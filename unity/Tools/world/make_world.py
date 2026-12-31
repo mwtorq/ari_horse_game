@@ -1372,6 +1372,17 @@ _lca = math.radians(math.degrees(math.atan2(ROADS[WR0 + 3]["pts"][-2][0] - P["li
 _lcx = P["linecamp"][0] + 13 * math.cos(_lca) - 11 * math.sin(_lca)               # the Line Camp's corral (B1018): trodden to bare
 _lcz = P["linecamp"][1] - 13 * math.sin(_lca) - 11 * math.cos(_lca)               # dirt by the horses kept in it
 W[L["path"]] += (1 - smoothstep(6.5, 10.5, np.hypot(X - _lcx, Z - _lcz))) * 3.0
+def _lcl(lx_, lz_):                                                            # a point in the Line Camp's own frame
+    return (P["linecamp"][0] + lx_ * math.cos(_lca) + lz_ * math.sin(_lca), P["linecamp"][1] - lx_ * math.sin(_lca) + lz_ * math.cos(_lca))
+for (ax_, az_), (bx_, bz_) in ((_lcl(-6, 11), _lcl(-2, 13)), (_lcl(-6, 11), _lcl(8, -3.5)), (_lcl(-6, 11), _lcl(-24, 16)),
+                               (_lcl(-6, 11), _lcl(-15, -4)), (_lcl(-6, 11), _lcl(4, 9))):    # footpaths worn from the cabin door
+    _px, _pz = bx_ - ax_, bz_ - az_                                               # to the fire, the corral gate, the outhouse,
+    _pt = np.clip(((X - ax_) * _px + (Z - az_) * _pz) / (_px * _px + _pz * _pz), 0, 1)   # the woodpile and the hitch rail
+    W[L["path"]] += (1 - smoothstep(0.5, 1.4, np.hypot(X - ax_ - _pt * _px, Z - az_ - _pt * _pz))) * 3.0
+_bf2 = (1 - smoothstep(45, 85, _bluff_d)) * smoothstep(0.05, 0.45, fbm(38, 3, seed=2116)) * smoothstep(0.1, 0.5, bluff)
+for k_ in ("grass", "meadow", "field", "forest"):                             # Red Bluffs (B1016): patches of dry red earth
+    W[L[k_]] *= 1 - 0.7 * _bf2                                                    # fading out into the grass beyond the scree
+W[L["redrock"]] += _bf2 * 1.2
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
@@ -3294,6 +3305,8 @@ for k_ in range(14):                                                          # 
 for lx_, lz_ in ((-12.5, 6), (-11, -1.5), (0.5, -2.5), (-13, 12)):
     put("DuneGrass", *local(Lc, lf_, lx_, lz_), r=float(_r87.uniform(0, 360)), s=float(_r87.uniform(0.9, 1.4)), col=0)
 put("LogPile", *local(Lc, lf_, -12.5, 9.5), r=lf_ + 170, s=0.6, col=1)
+put("Outhouse", *local(Lc, lf_, -25, 17), r=lf_ + 100, col=2)                 # the camp's outhouse, off behind the cabin
+put("Clothesline", *local(Lc, lf_, -14, 16), r=lf_ + 15, col=1)               # washing hung out to dry
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
@@ -3347,6 +3360,16 @@ for k_ in range(22):
     if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 10:
         continue
     put("Hoodoo", x_, z_, r=float(rng_w.uniform(0, 360)), s=float(rng_w.uniform(0.5, 1.3)), col=2, dy=-0.3)
+_r90 = np.random.default_rng(9016)                                            # piles of fallen rock right against the ledges
+for k_ in range(60):
+    x_ = float(_r90.uniform(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20))
+    zl_ = float(np.interp(x_, [p_[0] for p_ in BLUFF_LINE], [p_[1] for p_ in BLUFF_LINE]))
+    z_ = zl_ + float(_r90.choice((-1, 1))) * float(_r90.uniform(26, 31))
+    if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 6 or bluff[int((zl_ + HALF) / D), int((x_ + HALF) / D)] < 0.5:
+        continue
+    for j_ in range(3):
+        put("BeachRock", x_ + float(_r90.uniform(-2.2, 2.2)), z_ + float(_r90.uniform(-2.2, 2.2)), r=float(_r90.uniform(0, 360)),
+            s=float(_r90.uniform(0.6, 1.7)), col=1 if j_ == 0 else 0, dy=-0.25)
 _r89 = np.random.default_rng(8516)                                            # the foot of the bluffs (B1016): fallen rock,
 for k_ in range(170):                                                         # yuccas and dry grass in the red scree
     x_ = float(_r89.uniform(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20))

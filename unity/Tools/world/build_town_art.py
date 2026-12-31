@@ -5118,6 +5118,64 @@ def c_yucca():
     return m.finish()
 
 
+def c_outhouse():
+    """A cow camp's outhouse: a narrow weathered plank shed with a sloped tin roof, a plank door with a diamond vent
+    cut in it and a wooden latch, on two skids."""
+    m = Mesh("Outhouse")
+    w, d, hf, hb = 1.3, 1.4, 2.35, 2.05
+    for y in (-d / 2 + 0.1, d / 2 - 0.1):
+        m.box("t_timber", (0, y, 0.08), (w + 0.3, 0.16, 0.16))                    # skids
+    m.box("t_wood_old", (0, 0, 0.2), (w, d, 0.08))                                # floor
+    n_ = 7
+    for k in range(n_):                                                           # side planks, sloping front to back
+        y = -d / 2 + d * (k + 0.5) / n_
+        h_ = hf + (hb - hf) * (k + 0.5) / n_
+        for x in (-w / 2, w / 2):
+            m.box("t_wood_old", (x, y, 0.24 + h_ / 2), (0.04, d / n_ - 0.012, h_))
+    for k in range(6):                                                            # back planks
+        x = -w / 2 + w * (k + 0.5) / 6
+        m.box("t_wood_old", (x, d / 2, 0.24 + hb / 2), (w / 6 - 0.012, 0.04, hb))
+    for x in (-w / 2 + 0.09, w / 2 - 0.09):                                       # front corner boards
+        m.box("t_wood_old", (x, -d / 2, 0.24 + hf / 2), (0.18, 0.04, hf))
+    m.box("t_wood_old", (0, -d / 2, 0.24 + hf - 0.2), (w, 0.04, 0.4))             # header over the door
+    for k in range(4):                                                            # the plank door
+        x = -0.4 + 0.2667 * k
+        m.box("t_timber", (x, -d / 2 - 0.02, 0.26 + 0.95), (0.255, 0.04, 1.9))
+    m.box("g_black", (0, -d / 2 - 0.035, 1.85), (0.17, 0.02, 0.17), rot=(0, math.radians(45), 0))   # a diamond vent cut in it
+    for z in (0.6, 1.6):
+        m.box("t_timber", (0, -d / 2 - 0.06, z), (0.98, 0.025, 0.1))              # door battens
+    m.box("t_timber", (0.42, -d / 2 - 0.08, 1.15), (0.2, 0.03, 0.05))             # the latch
+    m.box("t_galv", (0, 0, 0.24 + (hf + hb) / 2 + 0.06), (w + 0.36, d + 0.5, 0.035), rot=(math.atan2(hb - hf, d), 0, 0))   # tin roof
+    return m.finish()
+
+
+def c_clothesline():
+    """A camp clothesline: two cedar posts with cross arms, a sagging rope, and shirts, a union suit, a towel and
+    socks pegged out to dry."""
+    m = Mesh("Clothesline")
+    L_, H_ = 5.2, 1.95
+    for x in (-L_ / 2, L_ / 2):
+        m.cyl("t_wood_old", (x, 0, 0), 0.06, H_ + 0.1, sides=8)
+        m.box("t_wood_old", (x, 0, H_ - 0.05), (0.07, 0.7, 0.07))
+        m.beam("t_wood_old", (x, 0, 0), (x * 0.8, 0, 1.0), 0.03)                  # a brace
+    n_ = 12
+    sag = lambda u: H_ - 0.22 * (1 - (2 * u - 1) ** 2)
+    for k in range(n_):                                                           # the rope, sagging under the wash
+        u0, u1 = k / n_, (k + 1) / n_
+        m.beam("t_canvas", (-L_ / 2 + L_ * u0, 0, sag(u0)), (-L_ / 2 + L_ * u1, 0, sag(u1)), 0.008)
+    for u, wd, hh, col_ in ((0.14, 0.62, 0.72, "t_red"), (0.31, 0.7, 1.05, "t_canvas"), (0.5, 0.62, 0.72, "t_plaster"),
+                            (0.67, 0.5, 0.8, "t_canvas"), (0.8, 0.12, 0.36, "t_plaster"), (0.86, 0.12, 0.36, "t_plaster")):
+        x, z = -L_ / 2 + L_ * u, sag(u)
+        m.box(col_, (x, 0, z - hh / 2), (wd, 0.018, hh), rot=(0.06, 0, 0))        # hanging cloth
+        if hh in (0.72,):                                                          # shirt sleeves hanging at the sides
+            for sx in (-1, 1):
+                m.box(col_, (x + sx * (wd / 2 + 0.07), 0, z - 0.3), (0.15, 0.018, 0.55), rot=(0.06, sx * 0.25, 0))
+        if hh == 1.05:                                                            # the union suit's legs
+            for sx in (-1, 1):
+                m.box(col_, (x + sx * 0.19, 0, z - hh - 0.3), (0.26, 0.018, 0.62), rot=(0.06, 0, 0))
+    return m.finish()
+
+
 def c_campkit():
     """A cow camp's gear round the fire (the fire itself is its own prop, at the middle): three bedrolls, a saddle
     for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
@@ -5258,7 +5316,7 @@ def c_adobewall():
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
                    ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),
-                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross), ("Yucca", c_yucca)]   # the west (B1010-B1019)
+                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross), ("Yucca", c_yucca), ("Outhouse", c_outhouse), ("Clothesline", c_clothesline)]   # the west (B1010-B1019)
 
 
 
