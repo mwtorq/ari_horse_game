@@ -623,6 +623,7 @@ Each sport has a venue out in the countryside, with a host:
   - Bushes also grow along the side walls of the winery and the Hillside Chapel, a creeper climbs the chapel's back corner, and brambles have grown up against the Standing Stones.
   - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
   - Long grass grows against the headstones and the Standing Stones, which are wedged with packing stones; one grave has a jar of flowers, and the churchyard cross is a wheel cross on worn steps.
+  - The headstones have worn, rounded edges, the old round-topped ones lean back where the ground has settled, and clipped bushes grow along the churchyard fence.
   - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
   - Inside the winery the barrels carry bungs, taps and chalk tallies, with a racking table, buckets, a coiled hose and a ladder in the aisle; the farm shop has wood-paneled walls, curtains, a price board, a bottle rack, baskets of fruit and herbs hung from a beam.
   - Grass and dock weeds grow at the foot of the farm walls, and the kitchen garden's tomato plants are bushy on their stakes.
@@ -1846,6 +1847,7 @@ Use those only for testing a branch.
   - They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
   - They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones),
   - The bags hang out on the horse's flank where the whole bag shows, with a darker stitched gusset and a brass buckle on each strap, and the bedroll sags a little under its straps.
+  - Each bag hangs from two short straps that run up the flank to the bedroll, so it reads as hung from behind the saddle, not stuck to the horse's side.
   - a rolled wool blanket with flat, soft-rimmed ends, stripes near them and the coil of its layers and its outer edge showing (barn red, navy, forest, mustard, oatmeal and more),
   - or both, and English saddles sit on pads of different colors.
   - Their horses differ a little in size.
