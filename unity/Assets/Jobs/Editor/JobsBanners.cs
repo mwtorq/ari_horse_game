@@ -136,7 +136,7 @@ namespace Jobs.EditorTools
             Vector3 mid = root.TransformPoint(new Vector3(0f, -0.5f, 0.5f));
             foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             {
-                if (mf.sharedMesh == null || mf.transform.IsChildOf(root) || mf.GetComponent<Collider>() != null) continue;
+                if (mf.sharedMesh == null || mf.transform.IsChildOf(root)) continue;      // (a tent's own collider is one box around all of it: the ray starts inside it, build 3713)
                 var mr = mf.GetComponent<MeshRenderer>();
                 if (mr == null || mr.bounds.SqrDistance(mid) > 1f) continue;
                 var mc = mf.gameObject.AddComponent<MeshCollider>();
@@ -145,8 +145,10 @@ namespace Jobs.EditorTools
             }
             Physics.SyncTransforms();
             float front = float.NaN;
-            foreach (var hit in Physics.RaycastAll(root.TransformPoint(new Vector3(0f, -0.5f, 1.6f)), -root.forward, 1.6f, ~0, QueryTriggerInteraction.Ignore))
+            var ray = new Ray(root.TransformPoint(new Vector3(0f, -0.5f, 1.6f)), -root.forward);
+            foreach (var mc in lent)
             {
+                if (!mc.Raycast(ray, out var hit, 1.6f)) continue;
                 float z = root.InverseTransformPoint(hit.point).z;
                 if (Vector3.Dot(hit.normal, root.forward) > 0.7f && (float.IsNaN(front) || z > front)) front = z;
             }
