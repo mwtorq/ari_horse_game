@@ -4666,7 +4666,8 @@ def _red_sheets(core, spots):
     ctr = sum(bb, Vector()) / 8
     for v in src.data.vertices:
         v.co -= ctr
-    src.data.materials[0] = bpy.data.materials.get("t_redrock")
+    # its own material: the scan's picture is darker than the tiled one, so it takes a stronger tint to match the red ground (B1984, build 3729)
+    src.data.materials[0] = bpy.data.materials.get("t_redrock_scan") or bpy.data.materials.new("t_redrock_scan")
     out = [core]
     for k, (loc, rot, scale) in enumerate(spots):
         o = src.copy()
@@ -4718,6 +4719,11 @@ def c_rockarch():
         x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
         slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
         spots.append(((x * 0.9, 0.0, z - 1.5), (-52, slope, 0), (0.8, 0.9, 0.8)))
+    for k in range(10):                                                           # slabs of bedrock breaking the sand round its feet, so it
+        a = 0.63 * k + 0.3                                                        # stands on rock and not on a bare sand floor (B1984)
+        sx = -9.6 if k % 2 == 0 else 9.4
+        d = 4.2 + 1.9 * ((k * 0.618) % 1.0)
+        spots.append(((sx + d * math.cos(a), d * 0.8 * math.sin(a), 0.05), (10 + 6 * (k % 3), 0, 37.0 * k), (0.55 + 0.1 * (k % 3), 0.6, 0.5)))
     return _red_sheets(m.finish(), spots)
 
 
