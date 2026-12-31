@@ -87,14 +87,14 @@ def _card(m, cards, c, sz, tilt, yaw, rng):
     cards.append((rng.randrange(4), rng.random() < 0.5))
 
 
-def _bush(m, cards, x, y, r, h, rng, cols=None, n=46):
+def _bush(m, cards, x, y, r, h, rng, cols=None, n=46, z0=0.0):
     """A leafy bush: a dark core rooted below the ground line under a dome of leaf sprays."""
     cs = 0.55 if n > 40 else 0.5                                                           # the dark core stays well inside the leaves
-    _blob(m, "t_vinecore", (x, y, h * 0.25), (r * cs, r * cs, h * (cs - 0.1)), rng, 0.15, 2)
+    _blob(m, "t_vinecore", (x, y, z0 + h * 0.25), (r * cs, r * cs, h * (cs - 0.1)), rng, 0.15, 2)
     for k in range(n):
         q, f = rng.uniform(0, 2 * math.pi), math.asin(rng.random() ** 0.8)
         d = r * math.cos(f) * rng.uniform(0.8, 1.0)
-        _card(m, cards, (x + d * math.cos(q), y + d * math.sin(q), h * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)), rng.uniform(0.36, 0.52),
+        _card(m, cards, (x + d * math.cos(q), y + d * math.sin(q), z0 + h * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)), rng.uniform(0.36, 0.52),
               max(5.0, 90 - math.degrees(f) * 0.85 + rng.uniform(-15, 15)), q - math.pi / 2 + rng.uniform(-0.4, 0.4), rng)
     if cols is not None:
         cols.append((x, y, h / 2, r * 1.3, r * 1.3, h))
@@ -658,6 +658,39 @@ def winery(G):
         f_ = m.bm.faces.new([m.bm.verts.new(c_ + p_ * u_ + q_ * v_) for p_, q_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
         f_.material_index = li_
         cards_.append((rng.randrange(4), rng.random() < 0.5))
+    # (Dec 31 evening, the bare yard) the farm's old basket press set up as the yard's centerpiece: a round stone
+    # plinth sunk well into the ground, the oak-slat basket in iron hoops on its tray, the screw and its cross bar
+    # under a timber frame, and three planted half barrels round it
+    ox_, oy_ = -5.0, -19.0                                                                 # world (3405, 335), 10 m from the door
+    m.cyl("t_stone", (ox_, oy_, -0.45), 1.75, 0.8, sides=24)
+    m.cyl("t_menhir", (ox_, oy_, 0.35), 1.82, 0.07, sides=24)
+    cols.append((ox_, oy_, 0.0, 3.3, 3.3, 0.84))
+    m.cyl("t_wood_old", (ox_, oy_, 0.42), 0.95, 0.16, sides=20)
+    m.cyl("t_wood", (ox_, oy_, 0.58), 0.98, 0.05, sides=20, cap=False)
+    m.box("t_wood_old", (ox_, oy_ - 1.05, 0.5), (0.22, 0.3, 0.1))
+    for k in range(26):
+        q = 2 * math.pi * k / 26
+        m.box("t_wood" if k % 3 else "t_wood_old", (ox_ + 0.66 * math.cos(q), oy_ + 0.66 * math.sin(q), 1.08), (0.03, 0.135, 1.0), rot=(0, 0, q))
+    for hz in (0.72, 1.08, 1.44):
+        m.cyl("t_iron", (ox_, oy_, hz), 0.685, 0.06, sides=26, cap=False)
+    m.cyl("t_wood_old", (ox_, oy_, 1.5), 0.62, 0.1, sides=20)
+    m.cyl("t_iron", (ox_, oy_, 0.58), 0.045, 2.2, sides=10)
+    m.cyl("t_iron", (ox_, oy_, 1.75), 0.12, 0.16, sides=8)
+    m.cyl("t_iron", (ox_ - 0.95, oy_, 1.83), 0.028, 1.9, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for sx in (-1, 1):
+        m.box("t_timber", (ox_ + sx * 1.2, oy_, 1.5), (0.2, 0.24, 2.3))
+        m.beam("t_timber", (ox_ + sx * 1.2, oy_, 2.1), (ox_ + sx * 0.7, oy_, 2.62), 0.1)
+    m.box("t_timber", (ox_, oy_, 2.72), (2.9, 0.26, 0.24))
+    cols.append((ox_, oy_, 1.5, 2.7, 1.5, 2.4))
+    for k in range(3):
+        q = 0.6 + 2 * math.pi * k / 3
+        px_, py_ = ox_ + 2.5 * math.cos(q), oy_ + 2.5 * math.sin(q)
+        m.cyl("t_wood", (px_, py_, -0.3), 0.36, 0.78, sides=14, r1=0.42)
+        for hz in (0.06, 0.36):
+            m.cyl("t_iron", (px_, py_, hz), 0.415, 0.035, sides=14, cap=False)
+        m.cyl("g_soil", (px_, py_, 0.44), 0.38, 0.02, sides=14)
+        _bush(m, cards_, px_, py_, 0.42, 0.42, rng, n=30, z0=0.42)
+        cols.append((px_, py_, 0.25, 0.8, 0.8, 0.5))
     for bx_, by_ in ((W / 2 + 0.7, -6.6), (W / 2 + 0.7, -4.4), (W / 2 + 0.75, -2.9), (-(W / 2 + 0.7), -3.2), (-(W / 2 + 0.7), -0.6),
                      (-(W / 2 + 0.75), 2.2), (-(W / 2 + 0.7), 4.6)):                       # (toward 88%) leafy bushes at the side walls
         _bush(m, cards_, bx_, by_, rng.uniform(0.5, 0.68), rng.uniform(0.8, 1.15), rng, cols)
