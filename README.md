@@ -1000,7 +1000,10 @@ Use those only for testing a branch.
   - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
   - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
   - The same page has a Heat line with how warm the device is, whether the game went to Cooler by itself, how many pictures a second it draws, and how much each picture holds.
-  - When the game can't keep even 20 of its 30 pictures a second for twenty seconds, it draws less by itself (B1974): a smaller picture, nearer shadows, and small things and real buildings only nearer by, in two steps, and it steps back after five good minutes.
+  - When the game can't keep even 20 of its 30 pictures a second for ten seconds, it draws less by itself (B1974), in two steps ten seconds apart, and steps back after five good minutes.
+  - The first step draws a smaller picture with simpler edge smoothing, nearer details on every model and small things and real buildings only nearer by; the second also turns shadows off.
+  - A glance at the menu or the map no longer keeps it from switching on.
+  - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
@@ -1351,6 +1354,7 @@ Use those only for testing a branch.
   - It shows when the game starts ("Loading your ranch and the world..."), when a profile's ranch loads ("Riding out to" and the ranch's name) and for the whole of a map trip ("Traveling to Wild Oaks...").
   - After a trip it stays until the new place runs smoothly, so the first thing you see is the finished place.
   - Going to bed says "Sleeping until morning..." while the screen is dark.
+  - A map trip loads only the buildings within about 150 m of where you arrive before it lands you, and the rest come in behind you, so a trip into the city no longer stops for 10 seconds or more (B2004).
 - **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - The trailer has rounded tread-plate fenders, a tread-plate stone guard on the nose, a rub rail and reflectors, cam-bar latches and barred windows on the rear doors, a cleated rubber ramp, and padded stalls with butt bars behind it.
   - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
