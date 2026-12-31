@@ -272,7 +272,7 @@ namespace Jobs.EditorTools
             return p;
         }
 
-        static GameObject Town(string model, Vector3 at, float yaw, Transform parent) =>
+        internal static GameObject Town(string model, Vector3 at, float yaw, Transform parent) =>
             Place(TownPrefabs + model + ".prefab", model, at, yaw, parent);
 
         static GameObject Place(string path, string model, Vector3 at, float yaw, Transform parent)
