@@ -37,7 +37,6 @@ rng = np.random.default_rng(1984)             # soft noise with features about 6
 coarse = rng.random((X.shape[0] // 3 + 3, X.shape[1] // 3 + 3))
 noise = np.kron(coarse, np.ones((3, 3)))[:X.shape[0], :X.shape[1]]
 noise = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1) + np.roll(noise, -1, 0) + np.roll(noise, -1, 1)) / 5
-want = np.maximum(want, box(3477.5, 300.0, 44.0, 102.0, 3.0) * (0.5 + 0.3 * noise))           # the vineyard block: mostly bare soil (grass stops at 0.63 dirt)
 for cx, cz, w, d in ((3398, 300.5, 8, 4), (3396, 362, 14, 5), (3420.5, 358, 5, 5), (3419, 300, 4, 12), (3389.5, 384, 4, 11), (3413.5, 330, 6, 8)):
     want = np.maximum(want, 0.8 * box(cx, cz, w, d, 2.5))                                     # worn aprons at the doors
 for a, b in (((3396, 362), (3413.5, 330)), ((3413.5, 330), (3455, 330))):                     # wheel tracks: one cell wide is as fine as it gets
@@ -55,6 +54,50 @@ new = cur * k[..., None]
 new[..., PATH] = cur[..., PATH] + add
 splat[i0:i1, j0:j1] = np.round(new / np.maximum(new.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8)
 changed = int((add > 0.02).sum())
+
+# The vineyard block (B1984, build 3710: "stark pale stripes between the vine rows"): dark tilled earth under the vines
+# in place of pale path dirt. The forest layer is the world's dark earth (leaf litter); no trees come from the paint.
+FOREST, GRASS, MEADOW, FIELD = 4, 0, 1, 3
+blk = box(3477.5, 300.0, 44.0, 102.0, 4.0)
+cur = splat[i0:i1, j0:j1].astype(np.float64) / 255
+over = np.where((blk > 0) & (want < 0.05), np.maximum(cur[..., PATH] - 0.12, 0), 0)          # pale dirt painted there before becomes earth
+cur[..., PATH] -= over
+cur[..., FOREST] += over
+need = np.clip(blk * (0.5 + 0.25 * noise) - cur[..., FOREST], 0, 1)
+green = cur[..., GRASS] + cur[..., MEADOW] + cur[..., FIELD]
+take = np.minimum(need, green)
+k = np.where(green > 1e-6, (green - take) / np.maximum(green, 1e-6), 1)
+for L in (GRASS, MEADOW, FIELD):
+    cur[..., L] *= k
+cur[..., FOREST] += take
+changed += int(((take > 0.02) | (over > 0.02)).sum())
+splat[i0:i1, j0:j1] = np.round(cur / np.maximum(cur.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8)
+
+# The lawns round the farm (B1984, build 3710: "flat bright lawn"): drifts of sparse meadow grass and dry, withered
+# patches through the mown green, in soft shapes 15 to 40 m across, fading out toward the edge of the farm's land.
+a0, a1 = int((170 + HALF) / D), int((470 + HALF) / D)
+b0, b1 = int((3290 + HALF) / D), int((3570 + HALF) / D)
+I, J = np.mgrid[a0:a1, b0:b1]
+X, Z = -HALF + (J + 0.5) * D, -HALF + (I + 0.5) * D
+
+
+def drift(seed, step):
+    g = np.random.default_rng(seed).random((X.shape[0] // step + 3, X.shape[1] // step + 3))
+    n = np.kron(g, np.ones((step, step)))[:X.shape[0], :X.shape[1]]
+    for _ in range(step * 4):                                    # box blurs: soft shapes about step cells across
+        n = (n + np.roll(n, 1, 0) + np.roll(n, -1, 0) + np.roll(n, 1, 1) + np.roll(n, -1, 1)) / 5
+    return np.clip((n - n.min()) / (n.max() - n.min() + 1e-9), 0, 1)
+
+
+edge = np.clip(np.minimum.reduce([X - 3290, 3570 - X, Z - 170, 470 - Z]) / 25.0, 0, 1)
+cur = splat[a0:a1, b0:b1].astype(np.float64) / 255
+green = cur[..., GRASS] + cur[..., MEADOW] + cur[..., FIELD]
+for L, share in ((MEADOW, edge * (0.1 + 0.5 * drift(841, 8))), (FIELD, edge * 0.45 * np.clip(drift(842, 12) * 2.2 - 1.1, 0, 1))):
+    add = np.minimum(np.clip(share * green - cur[..., L], 0, 1), cur[..., GRASS])      # only ever taken from the mown grass
+    cur[..., L] += add
+    cur[..., GRASS] -= add
+    changed += int((add > 0.02).sum())
+splat[a0:a1, b0:b1] = np.round(cur / np.maximum(cur.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8)
 if changed:
     open(os.path.join(OUT, "splat.bin"), "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
 print("ridge ground: %d cells painted" % changed)
