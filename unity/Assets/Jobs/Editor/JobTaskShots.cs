@@ -108,7 +108,14 @@ namespace Jobs.EditorTools
                             Vector3 ahead = at + j.at.Out * 0.8f;
                             ahead.y = JobHorses.Ground(ahead);
                             if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.62f, outYaw + 90f));
-                            else if (sh.name == "pour-bucket") kit.Add(JobsBuild.Town("WaterTrough", ahead + j.at.Out * 0.3f, outYaw + 90f, null));      // 0.8 m put the pail through the rim (build 3713)
+                            else if (sh.name == "pour-bucket") {
+                                // Long across your front, its near wall under your hands and its end clear of your legs from the
+                                // camera's side (build 3713: turned the other way it ran back under you and the pail went through its rim).
+                                // The trough is 2.0 x 0.62 m with its rim 0.62 m up; the tipped pail spans 0.45-0.8 m ahead at 0.63-0.86 m.
+                                Vector3 tr = at + j.at.Out * 0.84f - side * 0.55f;
+                                tr.y = JobHorses.Ground(tr);
+                                kit.Add(JobsBuild.Town("WaterTrough", tr, outYaw, null));
+                            }
                             else if (sh.name.StartsWith("fork") && JobsModels.Has("HayBale"))
                             {
                                 var heap = new GameObject("JobTaskStillHay");
@@ -116,7 +123,8 @@ namespace Jobs.EditorTools
                                 kit.Add(heap);
                                 JobsModels.Place("HayBale", heap.transform, new Vector3(-0.85f, 0.18f, 0.35f), Quaternion.Euler(0f, 20f, 0f));      // on the far side from the camera: it was cut off by the frame
                                 for (int f = 0; f < 3; f++)
-                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.15f + f * 0.14f, 0.08f + f * 0.04f, 0.1f + 0.05f * f), Quaternion.Euler(f * 4f, f * 35f, 0f));
+                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.15f + f * 0.14f, 0.08f + f * 0.04f, 0.3f + 0.05f * f)      // under the tines, which reach about 1.15 m ahead at the scoop
+                                        , Quaternion.Euler(f * 4f, f * 35f, 0f));
                             }
                         }
                         catch (Exception e) { Debug.LogWarning($"[Jobs] task still {sh.name}: no kit: {e.Message}"); }
@@ -136,7 +144,8 @@ namespace Jobs.EditorTools
                         fig.SetPositionAndRotation(at, Quaternion.LookRotation(j.at.Out, Vector3.up));
                         var bits = JobTask.StillPose(fig, sh.move, sh.t, sh.h, sh.tool, sh.load);
                         made.AddRange(bits);
-                        Vector3 mid = at + Vector3.up * 0.95f + j.at.Out * 0.25f;
+                        bool lowKit = sh.name.StartsWith("fork") || sh.name == "pour-bucket";
+                        Vector3 mid = at + Vector3.up * (lowKit ? 0.82f : 0.95f) + j.at.Out * (lowKit ? 0.45f : 0.25f);      // the hay and trough sit low and ahead
                         cam.fieldOfView = withHorse ? 52f : 46f;
                         cam.transform.position = withHorse ? at + side * 2.8f - j.at.Out * 0.15f + Vector3.up * 1.4f
                                                            : at + side * 2.3f + j.at.Out * 0.85f + Vector3.up * 1.35f;
