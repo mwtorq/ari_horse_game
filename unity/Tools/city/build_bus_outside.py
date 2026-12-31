@@ -3,7 +3,8 @@
     python3 -I unity/Tools/city/build_bus_outside.py [texture size] [samples]        (Blender's bpy module; about 3 minutes)
 
 Writes unity/Assets/CityLife/Art/Bus_Outside.fbx (objects Bus_Paint, Bus_Trim, Bus_Glass, Bus_Sign, Bus_Wheel),
-Bus_Outside_col.jpg (color with soft shade in it; the paint is near white, so each bus tints it) and Bus_Windows.jpg (what
+Bus_Outside_col.jpg (color with soft shade in it; the paint is near white, so each bus tints it), Bus_Windows_Day.jpg (the same
+glass by day, tinted and mirroring the street) and Bus_Windows.jpg (what
 shows through the glass: the real inside, from Bus_Inside.fbx, with riders' outlines; and the route sign).
 Same space as build_bus_inside.py: x to the curb, y up from the road, z to the nose, in meters; the windows, posts and doors
 sit where they do inside. Run build_bus_inside.py first.
@@ -442,4 +443,23 @@ for j in range(32):
         on = led.getpixel((i, j)) > 110
         d.ellipse((sx + i * 4, sy + j * 4, sx + i * 4 + 2.6, sy + j * 4 + 2.6), fill=(255, 170, 44) if on else (40, 28, 14))
 at.save(OUT + '/Art/Bus_Windows.jpg', quality=92, subsampling=0)
+# By day the glass is tinted and mirrors the street: the sky high in each pane, the dark fronts of buildings lower down, and
+# the inside only faintly behind them.
+rng = np.random.default_rng(12)
+day = np.asarray(at, np.float32) * 0.3
+rows = [(0, ROW), (ROW, ROW), (2 * ROW, LOW)]
+for y0, hh in rows:
+    t = np.clip((np.arange(hh) / hh - 0.05) / 0.5, 0, 1)[:, None, None]
+    sky = np.array((112, 134, 160), np.float32) * (1 - t) + np.array((34, 38, 46), np.float32) * t
+    blocks = np.zeros((hh, ATW), np.float32)
+    x = 0
+    while x < ATW:
+        wide, tall = int(rng.integers(60, 220)), float(rng.uniform(0.18, 0.5))
+        blocks[int(hh * tall):, x:x + wide] = float(rng.uniform(0.25, 0.6))
+        x += wide
+    blocks = np.asarray(Image.fromarray((blocks * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), np.float32) / 255
+    day[y0:y0 + hh] += sky * (1 - 0.55 * blocks[..., None]) * 0.8
+sx, sy, sw, sh = SIGN
+day[sy:sy + sh, sx:sx + sw] = np.asarray(at, np.float32)[sy:sy + sh, sx:sx + sw]
+Image.fromarray(np.clip(day, 0, 255).astype(np.uint8)).save(OUT + '/Art/Bus_Windows_Day.jpg', quality=92, subsampling=0)
 print('RESULT windows', at.size)

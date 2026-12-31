@@ -100,7 +100,8 @@ Shader "World/Water"
                 // still with distance, so the surface reads calm instead of busy.
                 // (B1984: 0.86 up close, was 0.6; at 0.6 every ripple facet mirrored its own bit of sky or bank, and a pond
                 // read as wet gravel with white flecks)
-                half calm = step(0.5, _Fresh) * (0.86h + 0.1h * saturate(dist / 150.0));
+                // A brook runs over stones, so close by it keeps a little more ripple than a pond (B1984, second pass).
+                half calm = step(0.5, _Fresh) * (0.86h - 0.12h * step(0.5, i.flow.x) + 0.1h * saturate(dist / 150.0));
                 float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();

@@ -294,13 +294,13 @@ namespace CityLife.EditorTools
             kit.Grid(SwingAt + new Vector3(0f, 0.02f, 0f), 3.6f, 2.8f, 24, 20, (x, z) =>
                 0.075f * Mathf.Exp(-(x * x / 1.5f + z * z / 1.2f)) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 11f, z * 2.4f + 5f), 0.9f);
             // A margin of trodden earth around the pad (B1986), where the grass is worn away by feet: it lies under the
-            // chips and timbers, and sinks below the lawn in an uneven line 0.2 to 0.5 m out.
+            // chips and timbers, and sinks below the lawn in an uneven line 0.15 to 0.4 m out.
             kit.Grid(new Vector3(0f, 0f, 0f), 13.6f, 12f, 54, 48, (x, z) =>
             {
                 float outside = Mathf.Max(Mathf.Abs(x) - 5.62f, Mathf.Abs(z) - 4.82f);
                 if (outside < -0.3f) return -0.04f;
-                float reach = 0.2f + 0.3f * Mathf.PerlinNoise(x * 0.7f + 21f, z * 0.7f + 4f);
-                return 0.014f - 0.06f * Mathf.Clamp01((outside - reach + 0.25f) / 0.3f);
+                float reach = 0.3f + 0.25f * Mathf.PerlinNoise(x * 0.5f + 21f, z * 0.5f + 4f);
+                return 0.014f - 0.06f * Mathf.Clamp01((outside - reach + 0.3f) / 0.6f);      // a gentle slope, so its edge in the lawn is a smooth line
             }, 0.9f);
             // And where children land at the foot of the slide.
             kit.Grid(SlideAt + new Vector3(0f, 0.02f, 3.1f), 2.2f, 2.2f, 16, 16, (x, z) =>
