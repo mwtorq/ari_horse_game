@@ -253,7 +253,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Opera House (a foyer under three gilt chandeliers, with a box office, a coat check, red sofas, posters, and stone stairs up both sides to a balcony bar),
   - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the elevator, which carries you up to an exhibit on how the game was made, or to an open viewing deck 212 meters high, above every other roof),
   - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked field with its netted goals, corner flags, team benches and a lit scoreboard with the teams, score, clock and scorers, ringed by advertising boards and rows of red and blue seats),
-  - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall;
+  - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten box stalls and tack on the wall;
   - outside, white-trimmed red barns with cupolas and horse weathervanes, a porch over the arena door, Dutch doors under a shed roof, a gravel yard, tree-lined lawns and a jumping course in the outdoor ring),
   - the City University (a Great Hall with stone flags, cut stone walls over wood paneling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   - the Botanic Garden (a palm house under a white-ribbed glass dome that you walk into, with tall palms in round beds, a lily pool and a stone urn;
@@ -441,6 +441,12 @@ Each sport has a venue out in the countryside, with a host:
   - In the aquarium's touch pool, sea stars and urchins lie under clear shallow water, and at the end of the room penguins waddle on an icy shore and swim behind glass.
   - The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   - The Post Office waiting line has a bordered red runner between brass posts with a sagging velvet rope.
+  - Each Post Office clerk window has its name card hung square on the beam above it, and its brass grille runs from the counter up to a wood head over the glass.
+  - The Equestrian Center's stable row has ten box stalls built like the City Horse Market's.
+    - Each has board partitions with an iron cap, posts, a kick board with bars above, and a hinged door on strap hinges with a latch and a name plate.
+    - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
+    - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.
+  - Landmark doorways no longer flicker where stone, brick, plaster and door frames met in one plane.
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
   - Their elevators have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the elevators.

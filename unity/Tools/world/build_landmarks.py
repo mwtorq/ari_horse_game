@@ -597,7 +597,7 @@ def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", flo
         for yy in (cy - d / 2 - 0.06, y0 + 0.06):
             m.box(door_frame, (cx + x, yy, z0 + dh + 0.1), (dw + 0.3, 0.14, 0.2))
             for sx in (-1, 1):
-                m.box(door_frame, (cx + x + sx * (dw / 2 + 0.08), yy, z0 + dh / 2), (0.16, 0.12, dh))
+                m.box(door_frame, (cx + x + sx * (dw / 2 + 0.07), yy, z0 + dh / 2), (0.16, 0.12, dh))   # 1 cm proud of the wall skin, or the two flicker (B2013)
         m.box("c_pave" if z0 < 0.3 else "t_stone", (cx + x, cy - d / 2 + T / 2, z0 + 0.01), (dw, T + 0.1, 0.02))
     LAMPS.setdefault(name, []).extend(lamps)
     LAMPS[name + ":floor"] = z0
@@ -2083,13 +2083,15 @@ def post_office(m):
         tall_window(m, 'x', d / 2, 1, x, 2.95, 1.8, 2.5, hood="arch", bars=(3, 4))
         tall_window(m, 'x', d / 2, 1, x, 8.0, 1.8, 2.9, hood="flat", bars=(3, 5))
     # the central bay (plaster, with a pediment and the clock) stands proud of the wall around the doors
-    front_band(m, "t_ashlar", 8.6, -d / 2 - 0.3, 0.0, 13.0, 0.8, [(x, dw, dh + F) for x, dw, dh in doors])
+    # B2013 (user, Dec 31, 2026: "Doorway flickering"): the bay used to reach 0.3 m into the brick wall, so in each door
+    # the stone and brick door sides lay in one plane and flickered; it now stops at the wall's outer face
+    front_band(m, "t_ashlar", 8.6, -d / 2 - 0.35, 0.0, 13.0, 0.7, [(x, dw, dh + F) for x, dw, dh in doors])
     pediment_at(m, 9.2, -d / 2 - 0.75, -d / 2 + 0.3, h + 0.7, mat="t_ashlar", ratio=0.22)
     clock(m, "LM_PostOffice", (0, -d / 2 - 0.78, 10.6), '-y', 1.3)
     for x, dw, dh in doors:                                               # door frames, and the doors standing open inward
         m.box("t_trim", (x, -d / 2 - 0.72, F + dh + 0.15), (dw + 0.6, 0.2, 0.35))
         for sx in (-1, 1):
-            m.box("t_trim", (x + sx * (dw / 2 + 0.15), -d / 2 - 0.72, F + dh / 2), (0.3, 0.16, dh))
+            m.box("t_trim", (x + sx * (dw / 2 + 0.14), -d / 2 - 0.72, F + dh / 2), (0.3, 0.16, dh))   # 1 cm proud of the stone (B2013)
             lx, ly = x + sx * (dw / 2 - 0.04), -d / 2 + T + 0.55                 # a leaf: wood below, glass above
             m.box("t_wood", (lx, ly, F + 0.75), (0.06, 1.05, 1.5))
             m.box("t_pane", (lx, ly, F + 2.45), (0.03, 0.8, 1.7))
@@ -2129,7 +2131,7 @@ def post_office(m):
         m.box("t_trim", (sx * (iw / 2 - 0.08), 0, F + 1.22), (0.08, id_, 0.08))
     for sy in (-1, 1):
         front_band(m, "t_wall_butter", iw, sy * (id_ / 2 - 0.02), F, top, 0.03, [(x, dw, dh) for x, dw, dh in doors] if sy < 0 else [])
-        front_band(m, "t_wood", iw, sy * (id_ / 2 - 0.05), F, F + 1.2, 0.06, [(x, dw, dh) for x, dw, dh in doors] if sy < 0 else [])
+        front_band(m, "t_wood", iw, sy * (id_ / 2 - 0.05), F, F + 1.2, 0.06, [(x, dw + 0.02, dh) for x, dw, dh in doors] if sy < 0 else [])
     # window glass seen from inside: the lower row of every window (the upper row is above the hall ceiling)
     def inner_panes(face, at, a0, a1, na, ww, wh, zc):
         for i in range(na):
@@ -2165,10 +2167,16 @@ def post_office(m):
         m.box("t_pane", (x, cy, F + 2.0), (2.6, 0.03, 1.5))
         for sx in (-1, 1):
             m.box("t_wood", (x + sx * 1.6, cy, F + 2.0), (1.0, 0.06, 1.6))       # panelled screen beside each window
+        # B2011, B2012 (user, Dec 31, 2026: "Letters sign specifically", "Gold bars floating in window"): the brass grille's bars
+        # hung in mid-air and the window card stood half over the glass. The bars now run from the counter top to a
+        # wood head over the glass, held by a brass rail at each end, and the card hangs centered on the head beam.
+        m.box("t_wood", (x, cy, F + 2.8), (2.2, 0.2, 0.1))                   # head over the glass, up to the beam
         for j in range(9):                                                 # the brass grille in the middle
-            m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, F + 2.05), (0.02, 0.02, 1.0))
-        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window card, lettered (no digits in text())
-        text(m, ("STAMPS", "PACKAGES", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.08, F + 2.75, 0.14, "g_black", depth=0.005)
+            m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, (F + 1.16 + F + 2.75) / 2), (0.02, 0.02, 2.75 - 1.16))
+        for zr in (F + 1.2, F + 2.72):
+            m.box("g_gold", (x, cy - 0.045, zr), (1.7, 0.03, 0.04))
+        m.box("t_white", (x, cy - 0.165, F + 3.0), (1.6, 0.02, 0.24))     # window card, lettered (no digits in text())
+        text(m, ("STAMPS", "PACKAGES", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.18, F + 3.0, 0.14, "g_black", depth=0.005)
         mail_parcel(m, x + 0.9, cy - 0.15, F + 1.16, (0.36, 0.26, 0.17), 0.1 * (k - 2), k)   # a parcel waiting on the counter
     for sx in (-1, 1):                                                    # counter ends back to the walls
         m.box("t_wood", (sx * 11.6, cy + (id_ / 2 - cy) / 2, F + 0.55), (0.8, id_ / 2 - cy, 1.1))
@@ -16384,14 +16392,51 @@ def lm_equestrian_in(m):
                               floor="c_concrete", ceil="t_ceiling", T=0.3, cx=-40.0, cy=-20.0, top=0.4,
                               back=[(0.0, 3.0, 3.6)], lamps=[(-43.5, -35, 4.6), (-43.5, -5, 4.6)])
     _P(m, "t_roof_green", (-40, -20, 6.4), 13, 61, 3.0, along="y")
+    # B2014 (user, Dec 31, 2026: "Gate floating", "What kind of stalls are these supposed to be?", "So like the horse
+    # market stables?"): the stall fronts were loose 2 m panels with bars standing in the aisle. Now ten box stalls built
+    # like the City Horse Market's (build_horse_market.stable_barn): board partitions with an iron cap, a front of posts,
+    # kick boards and bars, a hinged door hung on strap hinges with a latch and a name plate (a few stand open into the
+    # aisle), straw bedding, a water bucket and a hay net, and a blanket over some doors.
+    fx, ox, sx, sl, dw = -41.5, sx1, 1, 5.8, 1.35
+    m.box("t_cobble", ((sx0 + fx) / 2, -20.0, 0.032), (fx - sx0 - 0.1, 59.2, 0.024))      # brick-paver aisle
+    ends = [-46 - sl / 2 + sl * k for k in range(11)]
     for k in range(10):
-        y = -46 + 5.8 * k
+        sa, sb = ends[k], ends[k + 1]
+        sy = (sa + sb) / 2
+        m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))
         if k:
-            wall_x(m, "t_wood", y - 2.9, -41.5, sx1, 0.0, 2.4, 0.08)
-        m.box("t_wood", (-41.5, y, 0.65), (0.1, 2.0, 1.3))               # stall front with a gap
-        for q in range(6):
-            m.cyl("t_iron", (-41.5, y - 0.9 + q * 0.36, 1.3), 0.02, 1.0, sides=6)
-        m.box("t_hay", (-37.5, y + 0.6, 0.3), (1.6, 1.2, 0.6))
+            m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
+            m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
+        m.box("t_wood_old", (fx, sa + 0.06, 1.15), (0.16, 0.16, 2.3))
+        fixed_a, fixed_b = sa + 0.12, sb - 0.12 - dw
+        m.box("t_wood", (fx, (fixed_a + fixed_b) / 2, 0.6), (0.08, fixed_b - fixed_a, 1.2))
+        for q in range(int((fixed_b - fixed_a) / 0.18)):
+            m.box("t_iron", (fx, fixed_a + 0.09 + q * 0.18, 1.7), (0.03, 0.03, 1.0))
+        m.box("t_iron", (fx, (fixed_a + fixed_b) / 2, 2.22), (0.06, fixed_b - fixed_a, 0.06))
+        hinge = sb - 0.12                                          # the door hangs on the next post
+        m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
+        opened = k in (2, 7)
+        ang = math.radians(78) * (-sx) if opened else 0.0          # open doors swing out into the aisle
+        ux, uy = math.sin(ang), -math.cos(ang)
+        def D(mat, t, z, su, sz, th=0.07):
+            m.box(mat, (fx + ux * t, hinge + uy * t, z), (th, su, sz), rot=(0, 0, -ang))
+        D("t_wood", dw / 2, 0.62, dw, 1.2)
+        for q in range(7):
+            D("t_iron", 0.12 + q * 0.18, 1.7, 0.03, 0.95, th=0.03)
+        D("t_iron", dw / 2, 2.2, dw, 0.06, th=0.05)
+        for z in (0.35, 1.0, 1.9):
+            D("g_black", 0.2, z, 0.38, 0.06, th=0.09)
+        D("g_black", dw - 0.08, 1.05, 0.1, 0.12, th=0.11)
+        D("t_white", dw / 2, 1.0, 0.36, 0.12, th=0.09)             # name plate
+        m.cyl("t_blue", (ox - sx * 0.19, sa + 0.45, 0.85), 0.17, 0.3, sides=10)        # bucket on a wall hook
+        m.box("t_iron", (ox - sx * 0.03, sa + 0.45, 1.2), (0.06, 0.03, 0.1))
+        m.box("t_iron", (ox - sx * 0.1, sa + 0.45, 1.17), (0.16, 0.02, 0.02))
+        m.cyl("t_hay", (ox - sx * 0.3, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)    # hay net tied to a wall ring
+        m.box("g_black", (ox - sx * 0.16, sb - 0.6, 1.81), (0.3, 0.03, 0.03))
+        m.box("t_hay", (ox - 0.9, sy + 0.3, 0.36), (1.0, 1.2, 0.6))       # a bale
+        if k % 4 == 1 and not opened:
+            m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, hinge - dw / 2, 1.85), (0.06, dw * 0.9, 0.55))
+    m.box("t_wood_old", (fx, ends[-1] - 0.06, 1.15), (0.16, 0.16, 2.3))
     for k in range(6):                                               # tack on the aisle wall
         m.box("g_leather", (sx0 + 0.15, -40.0 + k * 3.5, 1.6), (0.25, 0.6, 0.5))
         m.box("t_iron", (sx0 + 0.1, -40.0 + k * 3.5, 1.9), (0.2, 0.08, 0.08))
