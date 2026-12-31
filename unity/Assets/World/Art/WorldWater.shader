@@ -106,7 +106,7 @@ Shader "World/Water"
                 // (B1984: 0.86 up close, was 0.6; at 0.6 every ripple facet mirrored its own bit of sky or bank, and a pond
                 // read as wet gravel with white flecks)
                 // A brook runs over stones, so close by it keeps a little more ripple than a pond (B1984, second pass).
-                half calm = step(0.5, _Fresh) * (0.86h - 0.12h * step(0.5, i.flow.x) + 0.1h * saturate(dist / 150.0));
+                half calm = step(0.5, _Fresh) * (0.86h - 0.16h * step(0.5, i.flow.x) + 0.1h * saturate(dist / 150.0));
                 float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
@@ -127,9 +127,9 @@ Shader "World/Water"
                 half bank = fresh * saturate(1.0h - reflect(-V, float3(0, 1, 0)).y * 8.0h);
                 refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
                 // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
-                fres = max(fres, brook * 0.22h);
+                fres = max(fres, brook * 0.16h);
                 half3 H = normalize(sun.direction + V);
-                half3 glint = sun.color * pow(saturate(dot(N, H)), lerp(350.0h, 120.0h, brook)) * _Glint;
+                half3 glint = sun.color * pow(saturate(dot(N, H)), lerp(350.0h, 220.0h, brook)) * _Glint;
 
                 half3 col = lerp(body, refl, fres) + glint;
                 // soft shore: a pale wet band where the water is a few centimeters deep
@@ -144,7 +144,7 @@ Shader "World/Water"
                 float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.11);
                 half s1 = Ripple(fl - float2(0.0, _Time.y * 0.12)).x, s2 = Ripple(fl * float2(1.7, 1.9) + float2(0.37, -_Time.y * 0.29)).y;
                 half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
-                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.3h);
+                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.14h);      // fourth pass: the streaks are a hint of current, not white dashes
                 alpha = max(alpha, streak * 0.35h);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);

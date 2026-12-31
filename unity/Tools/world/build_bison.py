@@ -7,7 +7,7 @@ a shaggy cape of long fur over the front half with a beard under the chin, short
 
 Run from unity/:  python3 -I Tools/world/build_bison.py
 It is exported skinned to the horse's skeleton with a grazing loop from the same clip (WorldGraze plays it).
-Materials (WorldTown specs): b_bison (body, the bay coat texture darkened), b_bisonshag (the cape), b_horn (horns and eyes).
+Materials (WorldTown specs): b_bison (body, the buckskin coat texture darkened), b_bisonshag (the cape), b_horn (horns and eyes).
 """
 import bpy, bmesh, math, os, sys
 import numpy as np
@@ -292,7 +292,7 @@ cx, ty, tz = float(crown[:, 0].mean()), float(crown[:, 1].mean()), float(hz)
 half = float(np.abs(HEADPTS[:, 0] - cx).max()) * 0.8
 for sx in (-1, 1):
     b0 = (cx + sx * (half - 0.03), ty, tz - 0.06)
-    cone(b0, (b0[0] + sx * 0.23, ty + 0.02, tz + 0.19), 0.062, bend=(sx * 0.07, 0, -0.07))   # B1984: long enough to show against the dark head
+    cone(b0, (b0[0] + sx * 0.15, ty + 0.03, tz + 0.27), 0.07, bend=(sx * 0.16, 0, -0.12))   # B1984: long enough to show against the dark head
 # A short tail with a tuft.
 rump = max((vv.co for vv in bm.verts if -vv.co.y < -0.55 and vv.co.z > 0.9), key=lambda p: p.y)
 cone((HEAD0[0], rump.y - 0.03, rump.z - 0.04), (HEAD0[0], rump.y + 0.04, rump.z - 0.42), 0.03)
@@ -357,12 +357,12 @@ if "--preview" in sys.argv:
             mt.node_tree.links.new(tx.outputs[0], mx.inputs[1]); mt.node_tree.links.new(mx.outputs[0], bs.inputs["Base Color"])
         else:
             bs.inputs["Base Color"].default_value = tint + (1,)
-    img("b_bison", "Assets/Ranch/Art/Textures/horse_coat_bay.jpg", (0.33, 0.26, 0.21))
-    img("b_bisonshag", "Assets/Ranch/Art/Textures/horse_coat_bay.jpg", (0.2, 0.13, 0.09))
-    img("b_horn", None, (0.03, 0.025, 0.02))
+    img("b_bison", "Assets/Ranch/Art/Textures/horse_coat_buckskin.jpg", (0.30, 0.25, 0.23))
+    img("b_bisonshag", "Assets/Ranch/Art/Textures/horse_coat_buckskin.jpg", (0.21, 0.17, 0.15))
+    img("b_horn", None, (0.085, 0.078, 0.07))
     hm = bpy.data.materials["b_bisonhair"]; hm.use_nodes = True; hb = hm.node_tree.nodes["Principled BSDF"]
     ht = hm.node_tree.nodes.new("ShaderNodeTexImage"); ht.image = bpy.data.images.load(os.path.abspath("Assets/Ranch/Art/Textures/horse_hair_cut.png"))
-    hx = hm.node_tree.nodes.new("ShaderNodeMix"); hx.data_type = "RGBA"; hx.blend_type = "MULTIPLY"; hx.inputs["Factor"].default_value = 1; hx.inputs[7].default_value = (0.13, 0.085, 0.06, 1)
+    hx = hm.node_tree.nodes.new("ShaderNodeMix"); hx.data_type = "RGBA"; hx.blend_type = "MULTIPLY"; hx.inputs["Factor"].default_value = 1; hx.inputs[7].default_value = (0.34, 0.26, 0.19, 1)
     hm.node_tree.links.new(ht.outputs[0], hx.inputs[6]); hm.node_tree.links.new(hx.outputs[2], hb.inputs["Base Color"]); hm.node_tree.links.new(ht.outputs[1], hb.inputs["Alpha"])
     s = bpy.context.scene
     for yaw, nm in ((80, "side"), (35, "front"), (10, "hoof")):
