@@ -739,7 +739,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 30, 4:52 PM:** Stay the night, Camp here, Sleep and the elevator buttons sit right above the buttons the right-hand column shows, with no empty rows under them, and still never on Dressage or Let go (B1967; replaces the fixed rows of B1109).
 - **Dec 30, 6:23 PM (B1973):** while the Bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it.
 - **Dec 30, 9:26 PM (B1981):** the game never shows a plain black screen while it loads or travels; the screen says what it is doing ("Cannot show a black screen - must say what you're doing").
-- **Dec 31, 1:59 PM:** "able to jump up on the edge of the wall": no one can stand on a narrow ledge along a wall; a jump that lands there steps you back down, away from the wall (B2003).
+- **Dec 31, 1:59 PM:** "able to jump up on the edge of the wall": no one can stand on a narrow ledge along a wall; a jump that lands there steps you back down, away from the wall (B2008).
 
 ## 9. Horse care and needs
 
@@ -1254,7 +1254,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:17 PM:** "Seasons should last 12 game days each": a year is 48 game days.
   This replaces 28 days a season (B1895, B438).
 - **Dec 29, 3:02 PM:** "Wake up time becomes 6am instead of 6:30am" (B1932).
-- **Dec 31, 1:54 PM:** "it is a leaf": falling leaves never come near the camera; they drift down only beyond the player, so none shows as a glowing disk beside the head (B2002).
+- **Dec 31, 1:54 PM:** "it is a leaf": falling leaves never come near the camera; they drift down only beyond the player, so none shows as a glowing disk beside the head (B2009).
 
 ## 17. Sound
 
