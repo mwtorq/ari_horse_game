@@ -473,6 +473,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   our pick: a new pair every ten minutes by the real clock, never swapped while you are in a hall.
 - **Dec 31, 2:21 PM:** The Equestrian Center's stables get real box stalls in the same style as the City Horse Market's: solid wood lower half, framed barred top, hinged doors with latches, straw, buckets and hay nets (user: "So like the horse market stables?", after "What kind of stalls are these supposed to be?";
   B2014).
+- **Dec 31, 2:52 PM:** Everyone who moves on their own stops short of walls and solid things: townsfolk, hired hands, farm people, merfolk and loose or wild horses (user: "Apply to everyone?", after Danny walked into the barn wall; B2015).
+  City walkers and pets are included too, steering around walls instead of freezing (user, 3:04 PM: "Fix it all in new pr").
 
 ## 6. Ranch, barn and house
 
