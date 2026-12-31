@@ -158,12 +158,12 @@ class Build:
                 for k in range(n + 1):
                     x = -(W / 2 + gable) + 0.05 + k * (W + 2 * gable - 0.1) / n
                     self.box("t_corr", (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
-                for k in range(5):
+                for k in range(2):
                     u = self.rng.uniform(0.15, 0.85)
                     x = -(W / 2 + gable) + 0.05 + (self.rng.randrange(n) + 0.5) * (W + 2 * gable - 0.1) / n
                     yy = cy + s * (hd + over) * u
                     zz = eave + rise - (hd + over) * u * math.tan(a) + (t + 0.012) / math.cos(a)
-                    self.box("t_rust", (x, yy, zz), ((W + 2 * gable - 0.1) / n - 0.05, self.rng.uniform(0.5, 1.4), 0.006), rot=(-s * a, 0, 0))
+                    self.box("t_wood_old", (x, yy, zz), ((W + 2 * gable - 0.1) / n - 0.05, self.rng.uniform(0.4, 0.8), 0.006), rot=(-s * a, 0, 0))
         for g in (-1, 1):
             x = g * (W / 2 - wall_t / 2)
             self.m.prism(wallmat, [(cy - hd + 0.01, eave), (cy + hd - 0.01, eave), (cy, eave + rise * 0.99)], 'x', x - wall_t / 2, x + wall_t / 2)
@@ -407,7 +407,7 @@ class Build:
             for q in range(4):                                                         # four soft folds, gathered at a tie
                 x = c + e * (w / 2 + 0.12 - q * 0.085)
                 self.box(mat, P(x, 0.06 + 0.012 * (q % 2), (z0 + z1) / 2 + 0.02), S(0.085, 0.03, z1 - z0 + 0.22))
-            self.box("g_cream", P(c + e * (w / 2 - 0.02), 0.085, z0 + (z1 - z0) * 0.38), S(0.36, 0.035, 0.05))
+            self.box("t_rope", P(c + e * (w / 2 - 0.02), 0.085, z0 + (z1 - z0) * 0.38), S(0.36, 0.035, 0.05))
 
     def trimmed(self, x0, x1, y0, y1, F, dado=0.0, door=None, mat="t_trim"):
         """Baseboards round a room (and a paneled dado with a cap rail when dado > 0); door = (x, width) on the y0 wall."""
@@ -901,10 +901,10 @@ def barn(G):
     for k in range(24):
         x = -(W + 0.6) / 2 + k * (W + 0.6) / 23
         B.box("t_corr", (x, 0, zc + 0.045 / math.cos(a)), (0.035, (D + 1.1) / math.cos(a) - 0.02, 0.05), rot=(a, 0, 0))
-    for k in range(7):
+    for k in range(3):
         x = -(W + 0.6) / 2 + (rng_ := B.rng).randrange(23) * (W + 0.6) / 23 + (W + 0.6) / 46
         y = rng_.uniform(-hd + 0.3, hd - 0.3)
-        B.box("t_rust", (x, y, slope(y) + 0.07 + 0.035 / math.cos(a)), ((W + 0.6) / 23 - 0.05, rng_.uniform(0.6, 1.8), 0.006), rot=(a, 0, 0))
+        B.box("t_wood_old", (x, y, slope(y) + 0.07 + 0.035 / math.cos(a)), ((W + 0.6) / 23 - 0.05, rng_.uniform(0.4, 0.9), 0.006), rot=(a, 0, 0))
     for k in range(29):
         x = -hw + 0.25 + k * (W - 0.5) / 28
         if abs(x) > 1.75:
@@ -1312,10 +1312,10 @@ def vhouse(G):
     ix, iy = hw - T, hd - T
     B.trimmed(-ix, ix, -iy, iy, F, dado=0.92, door=(0, 1.2))
     for x in (-3.3, 3.3):
-        B.curtains("x", -iy, x, 1.3, 1.1, 2.5, 1)
-    B.curtains("x", iy, 0.6, 1.0, 1.1, 2.5, -1)
-    B.curtains("y", -ix, -1.7, 1.1, 1.1, 2.5, 1); B.curtains("y", ix, -1.7, 1.1, 1.1, 2.5, -1)
-    B.rug(-2.6, -0.7, F, 3.0, 2.3, "t_weave_blue")
+        B.curtains("x", -iy, x, 1.3, 1.1, 2.5, 1, "g_cream")
+    B.curtains("x", iy, 0.6, 1.0, 1.1, 2.5, -1, "g_cream")
+    B.curtains("y", -ix, -1.7, 1.1, 1.1, 2.5, 1, "g_cream"); B.curtains("y", ix, -1.7, 1.1, 1.1, 2.5, -1, "g_cream")
+    B.rug(-2.6, -0.7, F, 3.0, 2.3, "t_weave_red")
     B.rug(0, -iy + 0.75, F, 1.1, 0.6, "t_weave_red", edge="t_timber")
     sx, sy = 2.5, -iy + 0.5                                                                # the sofa, its back to the front wall
     B.box("t_weave_green", (sx, sy + 0.05, F + 0.27), (2.0, 0.8, 0.3)); B.box("t_weave_green", (sx, sy - 0.3, F + 0.62), (2.0, 0.18, 0.62))
