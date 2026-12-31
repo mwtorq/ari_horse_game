@@ -915,8 +915,8 @@ namespace Style
             }
         }
 
-        static readonly Color WinterLeaf = new Color(0.56f, 0.52f, 0.50f, 1f);   // dry orange-brown -> dull gray-brown
-        const float WinterLeafCutoff = 1.55f;                                    // thinner crowns: sky shows through
+        static readonly Color WinterLeaf = new Color(0.94f, 0.94f, 0.94f, 1f);   // build 3737: the painted winter atlas itself was orange and dense; it is now gray-brown and thin, so only a light dimming is left here //   // dry orange-brown -> dull gray-brown
+        const float WinterLeafCutoff = 1.0f;                                    // thinner crowns: sky shows through
 
         static readonly Color FallCore = new Color(1.8f, 0.52f, 0.45f, 1f);     // green core -> warm orange-brown
         static readonly Color WinterCore = new Color(1.15f, 0.5f, 0.38f, 1f);   // green core -> dark dull brown, behind thin winter crowns
