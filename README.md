@@ -128,6 +128,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A theater seat with someone in it is taken while they are there, and a bench or stool with no back lets you sit facing either way.
   - The build checks that every seat can be sat on, and that no seat is inside its own furniture.
   - The Grand Hotel lobby's leather armchairs face the low tables between its sofas.
+  - Its runner and seating rugs are woven carpet in deep red and blue with tan borders and diamond medallions.
 
 ### What you do
 - A Horse Chapter is about **caring for horses, riding them, competing with them and building up the ranch**, all in one large world that you are free to roam.
