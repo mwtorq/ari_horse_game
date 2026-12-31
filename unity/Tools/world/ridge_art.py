@@ -357,6 +357,26 @@ def winery(G):
     for k in range(4):
         m.box("g_tan", (-0.55 - (k % 2) * 0.05, 3.3 + (k % 2) * 0.05, F + 0.09 + k * 0.17), (0.55, 0.85, 0.17), rot=(0, 0, 0.08 * (k % 3 - 1)))
     cols.append((-0.57, 3.32, F + 0.35, 0.65, 0.95, 0.7))
+    bx_, by_ = -1.7, -1.2                                                                  # (ninth pass) a barrel on a low cart, cases of bottles by the counter
+    m.box("t_wood_old", (bx_, by_, F + 0.3), (0.8, 1.3, 0.06))
+    for ex in (-0.4, 0.4):
+        for ey in (-0.45, 0.45):
+            m.cyl("t_iron", (bx_ + ex - 0.03 * (ex > 0) * 2 + 0.03, by_ + ey, F + 0.16), 0.16, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.cyl("t_wood_old", (bx_, by_ - 0.5, F + 0.75), 0.42, 1.0, sides=14, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    for hk in (-0.38, 0.38):
+        m.cyl("t_iron", (bx_, by_ + hk - 0.03, F + 0.75), 0.432, 0.06, sides=14, cap=False, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    for e in (-1, 1):
+        m.box("t_timber", (bx_ + e * 0.25, by_, F + 0.37), (0.1, 1.0, 0.1))
+    m.beam("t_iron", (bx_, by_ - 0.65, F + 0.3), (bx_, by_ - 1.5, F + 0.75), 0.03)
+    cols.append((bx_, by_, F + 0.6, 0.9, 1.3, 1.2))
+    for k in range(5):
+        cx2, cz2 = 2.95, F + 0.02 + (k % 3) * 0.3
+        cy2 = 5.7 + (k // 3) * 0.6
+        m.box("t_wood", (cx2, cy2, cz2 + 0.14), (0.5, 0.36, 0.28))
+        if k % 3 == 2 or k == 4:
+            for q in range(6):
+                m.cyl("t_green", (cx2 - 0.15 + (q % 3) * 0.15, cy2 - 0.08 + (q // 3) * 0.16, cz2 + 0.2), 0.035, 0.2, sides=6)
+    cols.append((2.95, 6.0, F + 0.45, 0.52, 1.0, 0.9))
     tx_, ty_ = 2.2, 0.3                                                                    # the racking table
     solid("t_wood_old", (tx_, ty_, F + 0.84), (0.8, 1.9, 0.06), col=False)
     for ex in (-0.33, 0.33):
@@ -375,7 +395,7 @@ def winery(G):
         m.cyl("t_galv", (bx_, by_, F), 0.13, 0.28, sides=14, r1=0.16)
         m.cyl("t_iron", (bx_, by_, F + 0.26), 0.165, 0.02, sides=14, cap=False)
     for k in range(5):                                                                     # hose coiled on a peg on the far post
-        m.cyl("t_green", (-0.17 - k * 0.022, 2.8, 1.5), 0.26 - (k % 2) * 0.02, 0.022, sides=18, cap=False, rot=Matrix.Translation((-0.17 - k * 0.022, 2.8, 1.5)) @ Matrix.Rotation(math.radians(-90), 4, 'Y') @ Matrix.Translation((0.17 + k * 0.022, -2.8, -1.5)))
+        m.cyl("t_green", (-0.17 - k * 0.022, 2.8, 1.5), 0.26 - (k % 2) * 0.02, 0.022, sides=18, cap=False, rot=Matrix.Rotation(math.radians(-90), 4, 'Y'))
     m.box("t_timber", (-0.2, 2.8, 1.76), (0.14, 0.05, 0.05))
     m.beam("t_green", (-0.2, 2.8, 1.25), (-0.5, 2.3, F + 0.02), 0.022)
     lx_ = -(W / 2 - T - 1.2)                                                               # a ladder against the racks
