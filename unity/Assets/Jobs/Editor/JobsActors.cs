@@ -623,6 +623,7 @@ namespace Jobs.EditorTools
                     foreach (var a in shown) a.gameObject.SetActive(false);
                     if (horse != null) UnityEngine.Object.DestroyImmediate(horse);
                     if (pony != null) UnityEngine.Object.DestroyImmediate(pony);
+                    JobsBuild.Memory("actor still " + sh.name, false);
                 }
             }
             ToolsStill(dir, render, cam);

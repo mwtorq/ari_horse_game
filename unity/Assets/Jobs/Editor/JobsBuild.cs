@@ -455,6 +455,7 @@ namespace Jobs.EditorTools
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
                     try { using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
                     finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); if (horse2 != null) UnityEngine.Object.DestroyImmediate(horse2); }
+                    Memory("site " + id, false);
                 }
             }
             finally
@@ -462,8 +463,25 @@ namespace Jobs.EditorTools
                 foreach (Transform t in root.transform) t.gameObject.SetActive(true);
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
+            Memory("workplace stills", true);
             try { JobsActors.Shots(dir, render); } catch (Exception e) { Debug.LogWarning("[Jobs] actor stills skipped: " + e.Message); }
+            Memory("actor stills", true);
             try { JobTaskShots.Take(dir, render); } catch (Exception e) { Debug.LogWarning("[Jobs] task stills skipped: " + e.Message); }
+            Memory("task stills", true);
+        }
+
+        /// <summary>The job stills' memory (build 3729: Unity's allocation rose about 100 MB a still through them and never
+        /// fell). Logs it after a still, so the next run shows which one grows; with release, frees what the stills made and
+        /// threw away (baked meshes, copied horses) before the next batch. Release is slow on the big scene, so only
+        /// between batches.</summary>
+        internal static void Memory(string after, bool release)
+        {
+            if (release)
+            {
+                GC.Collect();
+                EditorUtility.UnloadUnusedAssetsImmediate();
+            }
+            Debug.Log($"[Jobs] memory after {after}{(release ? " (released)" : "")}: {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB allocated, {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB reserved");
         }
     }
 }
