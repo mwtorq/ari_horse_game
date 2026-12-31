@@ -113,7 +113,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -205,14 +205,15 @@ def sofa(m, x, y, z, rot=0.0, w=2.0, mat="t_green"):
                           rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X'))
 
 
-def rug(m, cx, cy, w, l, z, field="t_weave_red"):
+def rug(m, cx, cy, w, l, z, field="t_rug_rust"):
     """A woven rug or runner instead of one flat red slab (B1984, build 3711): a brass-yellow edge, a dark band, a
     cream line, the field, and a row of diamond medallions down the middle with small ones between. Thin layers
     2 mm apart so none flicker.
     Build 3729: the flat red, blue and gold read toy-like, so the field and band are the woven carpet (t_weave_*) and the
-    edge and medallion hearts a muted tan."""
+    edge and medallion hearts a muted tan.
+    Build 3737: still bright red and blue in the hotel lobby, so the weave takes the faded rust and blue (t_rug_*)."""
     m.box("g_tan", (cx, cy, z), (w, l, 0.012))
-    m.box("t_weave_blue", (cx, cy, z + 0.002), (w - 0.1, l - 0.1, 0.012))
+    m.box("t_rug_blue", (cx, cy, z + 0.002), (w - 0.1, l - 0.1, 0.012))
     m.box("g_cream", (cx, cy, z + 0.004), (w - 0.34, l - 0.34, 0.012))
     m.box(field, (cx, cy, z + 0.006), (w - 0.4, l - 0.4, 0.012))
     m.box("g_tan", (cx, cy, z + 0.0065), (w - 0.62, l - 0.62, 0.012))     # a thin inner line round the field
@@ -225,7 +226,7 @@ def rug(m, cx, cy, w, l, z, field="t_weave_red"):
     for i in range(n):
         t = -span / 2 + 0.5 + (i + 0.5) * step
         x, y = (cx, cy + t) if long_y else (cx + t, cy)
-        m.box("t_weave_blue", (x, y, z + 0.008), (big, big, 0.012), rot=(0, 0, math.pi / 4))
+        m.box("t_rug_blue", (x, y, z + 0.008), (big, big, 0.012), rot=(0, 0, math.pi / 4))
         m.box("g_cream", (x, y, z + 0.010), (big * 0.72, big * 0.72, 0.012), rot=(0, 0, math.pi / 4))
         m.box(field, (x, y, z + 0.012), (big * 0.5, big * 0.5, 0.012), rot=(0, 0, math.pi / 4))
         m.box("g_tan", (x, y, z + 0.014), (big * 0.16, big * 0.16, 0.012), rot=(0, 0, math.pi / 4))
