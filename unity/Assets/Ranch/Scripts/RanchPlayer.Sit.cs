@@ -196,25 +196,31 @@ namespace Ranch
             swingTo = SeatView(seatSpot + Vector3.up * (seatTop + 0.68f), yaw);
             swingBehind = true;
             playing = seatPiano;
-            if (playing) GameSound.PianoMusic.Play(seatSpot + seatFace * 0.9f + Vector3.up * 0.8f);
+            if (playing && Application.isPlaying) GameSound.PianoMusic.Play(seatSpot + seatFace * 0.9f + Vector3.up * 0.8f);
         }
 
         bool seatPiano, playing;
 
         /// <summary>The bench of a grand piano, as Tools/world/build_landmarks.py grand_piano() lists it in seats.json:
         /// 78 cm wide, 36 cm deep, 50.5 cm high, with no back.</summary>
-        static bool IsPianoBench(global::World.SeatSpot s) =>
+        public static bool IsPianoBench(global::World.SeatSpot s) =>
             !s.back && Mathf.Abs(s.width - 0.78f) < 0.02f && Mathf.Abs(s.depth - 0.36f) < 0.02f && Mathf.Abs(s.height - 0.505f) < 0.02f;
 
         /// <summary>At the piano, both hands on the keys, moving along them a little as the music goes.</summary>
         void HandsOnKeys()
         {
             if (!playing) return;
-            Vector3 side = Vector3.Cross(Vector3.up, seatFace).normalized;
-            Vector3 keys = seatSpot + seatFace * 0.4f + Vector3.up * (seatTop + 0.3f);
-            float t = Time.time;
-            HoldAt(keys - side * (0.2f + 0.06f * Mathf.Sin(t * 1.7f)) + Vector3.up * 0.02f * Mathf.Abs(Mathf.Sin(t * 6.1f)),
-                   keys + side * (0.18f + 0.07f * Mathf.Sin(t * 1.3f + 1f)) + Vector3.up * 0.02f * Mathf.Abs(Mathf.Sin(t * 7.3f + 2f)));
+            KeyHands(seatSpot, seatFace, seatTop, Time.time, out Vector3 l, out Vector3 r);
+            HoldAt(l, r);
+        }
+
+        /// <summary>Where the hands rest on a piano's keys from a bench at spot, facing face, its top seatTop over the floor.</summary>
+        public static void KeyHands(Vector3 spot, Vector3 face, float seatTop, float t, out Vector3 left, out Vector3 right)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, face).normalized;
+            Vector3 keys = spot + face * 0.4f + Vector3.up * (seatTop + 0.3f);
+            left = keys - side * (0.2f + 0.06f * Mathf.Sin(t * 1.7f)) + Vector3.up * 0.02f * Mathf.Abs(Mathf.Sin(t * 6.1f));
+            right = keys + side * (0.18f + 0.07f * Mathf.Sin(t * 1.3f + 1f)) + Vector3.up * 0.02f * Mathf.Abs(Mathf.Sin(t * 7.3f + 2f));
         }
 
         public void StandUp()
