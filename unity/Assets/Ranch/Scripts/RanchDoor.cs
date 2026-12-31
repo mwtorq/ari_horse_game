@@ -12,7 +12,7 @@ namespace Ranch
         public float openAngle = -95f;
         public float openDistance = 1.9f;
         public float closeDistance = 2.7f;
-        public float swingsPerSecond = 1.1f;
+        public float swingsPerSecond = 1.8f;
         /// <summary>The middle of the doorway, in world space.</summary>
         public Vector3 midpoint;
 
@@ -58,7 +58,9 @@ namespace Ranch
             amount = Mathf.MoveTowards(amount, open ? 1f : 0f, swingsPerSecond * Time.deltaTime);
             float eased = amount * amount * (3f - 2f * amount);
             transform.localRotation = closed * Quaternion.Euler(0f, side * openAngle * eased, 0f);
-            bool block = amount < 0.05f || amount > 0.97f;
+            // Solid the whole time, swinging too: it swings away from you, so it never sweeps over you, and with the
+            // leaf off while it moved you could step into it and stand half way through (B1970, second report).
+            bool block = true;
             foreach (var c in blockers)
             {
                 if (c == null) continue;
