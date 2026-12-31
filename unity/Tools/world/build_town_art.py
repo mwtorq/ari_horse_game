@@ -693,6 +693,11 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
             m.box("t_wood_old", (sx * (hw + 0.2), y, eave + 0.06), (0.7, 0.18, 0.12))
         for y in (-hd * 0.45, hd * 0.3):
             opening(sx * hw, y, 2.0, 0.85, 1.05, 'x', sx)
+        # weathering on the side walls (B1984): earth splashed up the foot of the wall from the street, and patches where
+        # the plaster has fallen away from the mud bricks
+        m.box("t_street_dirt", (sx * (hw + 0.025), 0, 0.2), (0.05, d - 0.9, 0.42))
+        for j, (y, z, pw, ph) in enumerate(((-hd * 0.05, 0.9, 0.9, 0.5), (hd * 0.72, 2.9, 0.6, 0.4), (-hd * 0.8, 1.3, 0.5, 0.7))):
+            m.box("t_street_dirt", (sx * (hw + 0.015), y + sx * 0.3 * j, z), (0.03, pw, ph))
     n = int((w - 1.2) / 0.85)
     for k in range(n + 1):                                                        # roof beams
         x = -(w - 1.2) / 2 + (w - 1.2) * k / n
@@ -4223,9 +4228,12 @@ def c_fairtent():
     m.box("t_wood_old", (0, -2.1, 1.02), (5.8, 0.95, 0.05))                       # its top, overhanging
     for k in range(14):                                                           # a striped cloth skirt down its front
         m.box("t_red" if k % 2 == 0 else "t_canvas", (-2.6 + 0.4 * k, -2.515, 0.52), (0.4, 0.02, 0.96))
-    m.box("t_canvas", (0, 2.5, 1.3), (6.0, 0.05, 2.6))                            # back wall
-    for sx in (-1, 1):                                                            # half side walls at the back
-        m.box("t_canvas", (sx * 3.0, 1.5, 1.3), (0.05, 2.0, 2.6))
+    for k in range(12):                                   # back wall in the roof's stripes, so a stall seen from behind is a fair
+        m.box("t_red" if k % 2 == 0 else "t_canvas", (-2.75 + 0.5 * k, 2.5, 1.3), (0.5, 0.05, 2.6))       # stall, not a white box (B1984)
+    for sx in (-1, 1):                                                            # half side walls at the back, striped too
+        for k in range(4):
+            m.box("t_red" if k % 2 == 0 else "t_canvas", (sx * 3.0, 0.75 + 0.5 * k, 1.3), (0.05, 0.5, 2.6))
+        m.box("t_canvas", (sx * 3.0, 0.62, 0.08), (0.06, 0.25, 0.16))           # its hem pegged down
     for k in range(6):                                                            # striped roof
         mat_ = "t_red" if k % 2 == 0 else "t_canvas"
         _prism(m, mat_, (-2.5 + k, 0, 2.6), 1.0, 5.6, 1.1)
