@@ -13,7 +13,7 @@ namespace Rider
     [DefaultExecutionOrder(110)]   // after the horses and the rider have posed their heads this frame
     public class SeasonBreath : MonoBehaviour
     {
-        const int Sources = 8, PerPuff = 3, Puffs = 2, Quads = Sources * Puffs * PerPuff;
+        const int Sources = 8, PerPuff = 4, Puffs = 2, Quads = Sources * Puffs * PerPuff;
         const float Life = 1.5f, Near = 25f;
 
         Mesh mesh;
@@ -53,7 +53,9 @@ namespace Rider
             go = new GameObject("Season breath") { hideFlags = HideFlags.DontSave };
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mat = new Material(shader) { name = "Season breath" };
-            mat.SetColor("_Color", new Color(1f, 1f, 1f, 1f));
+            // Over 1, because the shader dims the color by the winter light: at 1 the puff came out as a gray smudge,
+            // darker than the snow behind it (build 3708). Vapor in daylight is brighter than what is behind it.
+            mat.SetColor("_Color", new Color(1.3f, 1.3f, 1.34f, 1f));
             mat.SetFloat("_Soft", 0.7f);   // a fuller core: at 1 the soft edge took most of each puff
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
@@ -224,6 +226,13 @@ namespace Rider
                         // a bright core with a cooler, grayer shaded side, as vapor looks in daylight: one flat white vanished against the snow
                         var c = j == 1 ? new Color32(176, 186, 202, (byte)(a * 0.8f)) : new Color32(228, 234, 244, a);
                         if (j == 1) w += Vector3.down * (half * 0.35f);
+                        if (j == 3)
+                        {
+                            // the thin jet between the nostril and the cloud, so the breath is seen to come out of the nose
+                            half *= 0.6f;
+                            w = mouth + dir * (go2 * 0.4f) + Vector3.up * (0.03f * age) - vel * (0.3f * age);
+                            c = new Color32(236, 240, 248, (byte)(a * 0.85f));
+                        }
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
                         verts[q * 4 + 2] = w + r + u; verts[q * 4 + 3] = w - r + u;

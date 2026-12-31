@@ -121,7 +121,7 @@ Shader "World/Vista Ground"
                 c *= 1.0h + half(patches - 0.5) * 0.35h * (1.0h - green);
                 // from this high, grass is a dull olive, never lime (B1984): pull pasture toward its own gray, a little warm
                 half gray = dot(c, half3(0.3h, 0.59h, 0.11h));
-                c = lerp(c, gray * half3(1.04h, 1.0h, 0.84h), 0.34h * green);
+                c = lerp(c, gray * half3(1.04h, 1.0h, 0.84h), 0.42h * green);
 
                 Light sun = GetMainLight();
                 // the trees' shade: under each one, and where its crown stands between the ground and the sun

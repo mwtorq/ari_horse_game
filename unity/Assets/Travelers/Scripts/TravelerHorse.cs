@@ -419,7 +419,15 @@ namespace Travelers
             Show(bags, withBags);
             Show(bedroll, withRoll);
             var block = new MaterialPropertyBlock();
-            if (bags != null) foreach (var r in bags.GetComponentsInChildren<Renderer>(true)) { r.GetPropertyBlock(block); block.SetColor(BaseColorId, bagColor); r.SetPropertyBlock(block); }
+            if (bags != null)
+                foreach (var r in bags.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.name == "Buckle") continue;       // brass keeps its own color
+                    r.GetPropertyBlock(block);
+                    // Straps and the gusset are the same leather, darker, so the bag's parts can be told apart.
+                    block.SetColor(BaseColorId, r.name == "Strap" ? new Color(bagColor.r * 0.55f, bagColor.g * 0.55f, bagColor.b * 0.55f, 1f) : bagColor);
+                    r.SetPropertyBlock(block);
+                }
             if (bedroll != null)
                 foreach (var r in bedroll.GetComponentsInChildren<Renderer>(true))
                 {
