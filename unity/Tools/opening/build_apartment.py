@@ -373,6 +373,7 @@ def sofa_part(name, size, loc, mat, bev, subs=1, rot=(0, 0, 0), puff=0.0):
             fx, fy, fz = 1 - (v.co.x / hx) ** 2, 1 - (v.co.y / hy) ** 2, 1 - (v.co.z / hz) ** 2
             v.co.z += math.copysign(puff * max(fx, 0) * max(fy, 0), v.co.z) if abs(v.co.z) > hz * 0.5 else 0
             v.co.y += math.copysign(puff * 0.6 * max(fx, 0) * max(fz, 0), v.co.y) if abs(v.co.y) > hy * 0.5 else 0
+            v.co.x += math.copysign(puff * 0.6 * max(fy, 0) * max(fz, 0), v.co.x) if abs(v.co.x) > hx * 0.5 else 0
         bm.to_mesh(ob.data); bm.free()
     if subs:
         md = ob.modifiers.new('subd', 'SUBSURF'); md.levels = subs; md.render_levels = subs
@@ -380,9 +381,9 @@ def sofa_part(name, size, loc, mat, bev, subs=1, rot=(0, 0, 0), puff=0.0):
     cube_uv(ob, 0.55)
     return ob
 sofa_part('SofaBase', (SW - 0.3, SD - 0.05, 0.24), (SX, SY, 0.24), M_SOFA, 0.03)
-sofa_part('SofaBack', (SW, 0.22, 0.56), (SX, SY - SD / 2 + 0.11, 0.48 + 0.07), M_SOFA, 0.06)
+sofa_part('SofaBack', (SW, 0.22, 0.56), (SX, SY - SD / 2 + 0.11, 0.48 + 0.07), M_SOFA, 0.06, puff=0.022)
 for nm, x in (('SofaArmL', SX - SW / 2 + 0.1), ('SofaArmR', SX + SW / 2 - 0.1)):
-    sofa_part(nm, (0.2, SD, 0.48), (x, SY, 0.36), M_SOFA, 0.07)
+    sofa_part(nm, (0.2, SD, 0.48), (x, SY, 0.36), M_SOFA, 0.07, puff=0.016)
 seat_w = (SW - 0.4) / 2
 for i, nm in enumerate(('SeatCushL', 'SeatCushR')):
     x = SX - seat_w / 2 - 0.005 + i * (seat_w + 0.01)
@@ -409,7 +410,7 @@ cube_uv(rug2, 0.45)
 # (the side the wide shot sees) and a little way down the front, and follows the back's rounded top.
 def throw(name, x0, width):
     yb, yf = SY - SD / 2, SY - SD / 2 + 0.22          # back and front faces of the couch back
-    top, r, off = 0.83, 0.06, 0.008
+    top, r, off = 0.83 + 0.012, 0.06, 0.02
     path = [(yb - off, 0.34), (yb - off, top - r)]
     for k in range(1, 6):
         a = math.pi - k * math.pi / 12                 # around the back's rounded rear edge
@@ -433,11 +434,11 @@ def throw(name, x0, width):
         row = []
         for j in range(n_w + 1):
             u = j / n_w
-            ripple = 0.004 * math.sin(u * 9.0 + i * 0.7) * (1 if z < top - r else 0.3)
+            ripple = (0.013 * (1 + math.sin(u * 11.0 + 0.6)) + 0.005 * (1 + math.sin(u * 23.0 + i * 0.4))) * (min(1.0, (top - r - z) / 0.12) if z < top - r else 0.0)
             row.append((bm.verts.new((x0 + u * width + 0.006 * math.sin(i * 0.5), y - ripple if y < SY - SD / 2 + 0.05 else y + ripple, z)), u * width, run))
         rows.append(row)
     for i in range(len(rows) - 1):
-        stripe = (i % 9) in (2, 3)
+        stripe = (i % 12) in (2, 4)
         for j in range(n_w):
             q = (rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j])
             f = bm.faces.new([v[0] for v in q]); f.material_index = 1 if stripe else 0; f.smooth = True
