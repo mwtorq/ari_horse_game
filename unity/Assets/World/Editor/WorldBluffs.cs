@@ -171,10 +171,18 @@ namespace World.EditorTools
             var root = new GameObject("City Bluffs").transform;
             root.SetParent(holder, false);                  // not under Places: seen from far off, so the memory stream leaves it on
             // pale, middle and dark beds; above 1 because the rock picture is a dark one
-            Color[] stone = { new Color(1.42f, 1.34f, 1.22f), new Color(1.2f, 1.15f, 1.08f), new Color(1.02f, 0.97f, 0.92f) };
+            // warm sandstone tans, not grays: from the Observation Tower the face read as a gray band (B1984, build 3729)
+            Color[] stone = { new Color(1.40f, 1.27f, 1.08f), new Color(1.18f, 1.06f, 0.90f), new Color(0.98f, 0.87f, 0.74f) };
             var face = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_rock_diff.png");
             var bump = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_rock_nor.jpg");
-            var mats = new Material[stone.Length];
+            int grass = stone.Length;                       // a last material: grass and scrub on the ledges' treads
+            var mats = new Material[stone.Length + 1];
+            var turf = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CityBluffsLedges" };
+            turf.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_grass_diff.png"));
+            turf.SetColor("_BaseColor", new Color(0.86f, 0.9f, 0.74f));
+            turf.SetFloat("_Smoothness", 0.02f);
+            AssetDatabase.CreateAsset(turf, $"{Gen}/Materials/{turf.name}.mat");
+            mats[grass] = turf;
             for (int i = 0; i < stone.Length; i++)
             {
                 var mat = mats[i] = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CityBluffs" + i };
@@ -194,7 +202,19 @@ namespace World.EditorTools
                     int to = Mathf.Min(from + piece, f.columns - 1);
                     var parts = new List<int>[mats.Length];
                     int corners = 0;
-                    for (int i = 0; i < parts.Length; i++) corners += (parts[i] = BluffTris(f, north, from, to, i)).Count;
+                    for (int i = 0; i < grass; i++) corners += (parts[i] = BluffTris(f, north, from, to, i)).Count;
+                    parts[grass] = new List<int>();
+                    for (int i = 0; i < grass; i++)             // a tread that faces the sky grows grass
+                    {
+                        var keep = new List<int>();
+                        for (int q = 0; q < parts[i].Count; q += 3)
+                        {
+                            var up = (f.nor[parts[i][q]] + f.nor[parts[i][q + 1]] + f.nor[parts[i][q + 2]]).normalized.y;
+                            var to3 = up > 0.62f ? parts[grass] : keep;
+                            to3.Add(parts[i][q]); to3.Add(parts[i][q + 1]); to3.Add(parts[i][q + 2]);
+                        }
+                        parts[i] = keep;
+                    }
                     if (corners == 0) continue;
                     var at = new Dictionary<int, int>();
                     var pos = new List<Vector3>();

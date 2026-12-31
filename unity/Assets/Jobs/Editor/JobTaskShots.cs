@@ -174,6 +174,17 @@ namespace Jobs.EditorTools
                 }
                 if (shod != null) shod.SetActive(false);
                 Debug.Log($"[Jobs] task stills: {taken} of {shots.Length}, figure at {at}");
+                // Does anything solid stand where the led horse's body (facing -side) or your body would be? The ground and the
+                // curb are below both shapes; the figure itself and anything already made for the stills are left out.
+                bool Blocked(Vector3 horseAt, Vector3 youAt)
+                {
+                    bool Solid(Collider c) => c != null && !c.isTrigger && !c.transform.IsChildOf(fig) && (player == null || !c.transform.IsChildOf(player.transform));
+                    foreach (var c in Physics.OverlapBox(horseAt + Vector3.up * 1.1f, new Vector3(0.42f, 0.72f, 1.25f), Quaternion.LookRotation(-side, Vector3.up), ~0, QueryTriggerInteraction.Ignore))
+                        if (Solid(c)) return true;
+                    foreach (var c in Physics.OverlapCapsule(youAt + Vector3.up * 0.42f, youAt + Vector3.up * 1.5f, 0.27f, ~0, QueryTriggerInteraction.Ignore))
+                        if (Solid(c)) return true;
+                    return false;
+                }
                 void Stand(Vector3 where, Vector3 facing)
                 {
                     fig.SetPositionAndRotation(where, Quaternion.LookRotation(facing, Vector3.up));
@@ -197,8 +208,28 @@ namespace Jobs.EditorTools
                     if (horse != null)
                     {
                         made.Add(horse);
+                        // A clear stretch of sidewalk for both of you (build 3729: you stood in a planter and the horse in a trash
+                        // can). Tried along the sidewalk until the horse's body and yours touch nothing (B1434).
+                        horse.SetActive(false);
+                        Physics.SyncTransforms();
                         Vector3 hAt = j.at.At(1.6f, 6.2f);
+                        bool clear = false;
+                        foreach (float o in new[] { 1.6f, 1.2f, 0.9f })
+                        {
+                            foreach (float d in new[] { 0f, 1.5f, -1.5f, 3f, -3f, 4.5f, -4.5f, 6f, -6f, 7.5f, -7.5f, 9f, -9f })
+                            {
+                                Vector3 h = j.at.At(o, 6.2f) + side * d;
+                                h.y = JobHorses.Ground(h);
+                                Vector3 m = h - side * 2.0f - j.at.Out * 0.7f;
+                                m.y = JobHorses.Ground(m);
+                                if (Blocked(h, m)) continue;
+                                hAt = h; clear = true; break;
+                            }
+                            if (clear) break;
+                        }
+                        if (!clear) { hAt = j.at.At(1.6f, 6.2f); Debug.LogWarning("[Jobs] lead still: no clear stretch of sidewalk found"); }
                         hAt.y = JobHorses.Ground(hAt);
+                        horse.SetActive(true);
                         horse.transform.SetPositionAndRotation(hAt, Quaternion.LookRotation(-side, Vector3.up));
                         var ha = horse.GetComponentInChildren<Animator>();
                         if (ha != null)
@@ -220,7 +251,7 @@ namespace Jobs.EditorTools
                         cam.transform.position = me - side * 2.1f + j.at.Out * 0.5f + Vector3.up * 1.6f;      // 1.7 out put a parked car in the frame (build 3710)
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, "jobs-task-lead-horse.png"));
-                        Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}");
+                        Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}, clear {clear}");
                         UnityEngine.Object.DestroyImmediate(horse);
                     }
                     else Debug.LogWarning("[Jobs] lead still skipped: no horse");
