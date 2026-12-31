@@ -113,7 +113,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_weave_red": 0.6, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -497,11 +497,16 @@ def shell(m, w, d, wall, accent, solid, lay):
     # B1984: in the stills of build 3708 every store's ceiling and pale floor was one bare flat sheet. Working stores
     # get the T-bar grid of a hung tile ceiling; the others get plaster beams a bay apart (set between the pendants,
     # which hang at 2.2 + 4.4 k). Pale stone and vinyl floors get their tile joints.
+    # Build 3729 (world-shop-inside-nora, -gus): the ceiling read as one dark olive-brown sheet, since URP gives a
+    # big room no bounce light up there, and the T-bar grid sat inside the 1 cm plaster sheet, so it never showed.
+    # A lit-looking ceiling face (t_hall_ceiling, drawn unlit at a mid warm white, as in the sale hall) just under the
+    # plaster, and the grid hung below that.
+    m.box("t_hall_ceiling", (0, 0, CEIL - 0.013), (iw - 0.02, idp - 0.02, 0.002))
     if theme in ("grocery", "feed", "vet", "farrier", "clothing"):
         for k in range(-int(iw / 2.4), int(iw / 2.4) + 1):
-            m.box("t_trim", (k * 1.2 + 0.6, 0, CEIL - 0.004), (0.03, idp - 0.22, 0.01))
+            m.box("t_trim", (k * 1.2 + 0.6, 0, CEIL - 0.021), (0.03, idp - 0.22, 0.01))
         for k in range(-int(idp / 2.4), int(idp / 2.4) + 1):
-            m.box("t_trim", (0, k * 1.2 + 0.6, CEIL - 0.004), (iw - 0.22, 0.03, 0.01))
+            m.box("t_trim", (0, k * 1.2 + 0.6, CEIL - 0.021), (iw - 0.22, 0.03, 0.01))
     else:
         for k in range(-6, 6):
             x = (k + 0.5) * BAY
