@@ -608,11 +608,22 @@ def aisles(m, w, d, BK, cols, theme):
                 run = 4 + (fi * 5) % 2
                 col, band = prods[fi % len(prods)]
                 hh = (0.10, 0.12, 0.085)[fi % 3]
-                for j in range(min(run, 22 - k)):
-                    y = cy - 0.7 + (k + j) * 0.053
-                    for r in (-0.06, 0.06):
-                        m.box(col, (rx + r, y, FLOOR + z + 0.01 + hh / 2), (0.1, 0.04, hh))
-                        m.box(band, (rx + r, y, FLOOR + z + 0.01 + hh * 0.62), (0.102, 0.042, hh * 0.22))
+                n = min(run, 22 - k)
+                # Build 3729 (84%): the packed slabs still read as bricks. Each facing stands in an open cardboard
+                # display tray, and the packs are thinner, a little uneven in height and set and some taken.
+                y0 = cy - 0.7 + k * 0.053
+                m.box("g_tan", (rx, y0 + (n - 1) * 0.0265, FLOOR + z + 0.028), (0.25, n * 0.053 - 0.006, 0.036))
+                for j in range(n):
+                    y = y0 + j * 0.053
+                    for ri, r in enumerate((-0.06, 0.06)):
+                        q = math.sin((fi * 13 + j * 7 + ri * 3 + z * 100) * 12.9898) * 43758.5453
+                        q -= math.floor(q)
+                        if q < 0.12:
+                            continue                                    # sold: a gap in the facing
+                        h = hh * (0.94 + 0.12 * q)
+                        yy = y + (q - 0.5) * 0.008
+                        m.box(col, (rx + r, yy, FLOOR + z + 0.012 + h / 2), (0.096, 0.03, h))
+                        m.box(band, (rx + r, yy, FLOOR + z + 0.012 + h * 0.62), (0.098, 0.032, h * 0.22))
                 k += run
                 fi += 3
         cols.append((rx, cy - 0.12, FLOOR + 0.6, 0.32, 1.3, 1.2))
