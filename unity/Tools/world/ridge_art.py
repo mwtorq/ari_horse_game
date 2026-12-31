@@ -682,28 +682,41 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
     rng = random.Random(seed)
     m = Mesh(name)
     r = bmesh.ops.create_cube(m.bm, size=1.0)
-    bmesh.ops.subdivide_edges(m.bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=5, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(m.bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=9, use_grid_fill=True)
     zs = h + 0.4
     slant = rng.uniform(0.04, 0.14) * rng.choice((-1, 1))                                  # one broken, sloping top
     for v in m.bm.verts:
         u = v.co.z + 0.5                                                                    # 0 at the foot, 1 at the top
         taper = 1.0 - 0.3 * u ** 1.4
         top = -(slant * (v.co.x + 0.5) + 0.04 * (v.co.y + 0.5) + rng.uniform(0.0, 0.015)) * zs if u > 0.99 else 0.0
-        v.co = Vector((v.co.x * w * taper * rng.uniform(0.86, 1.1) + lean * u * zs,
-                       v.co.y * d * taper * rng.uniform(0.8, 1.15),
+        cx_, cy_ = v.co.x * 2, v.co.y * 2                                                   # round the slab's four arrises off
+        rr = (abs(cx_) ** 4 + abs(cy_) ** 4) ** 0.25 or 1.0
+        k_ = 0.5 + 0.5 / max(rr, 0.6) if max(abs(cx_), abs(cy_)) > 0.99 else 1.0
+        belly = 1.0 + 0.1 * math.sin(u * 3.1 + seed)                                        # no two stones the same outline
+        v.co = Vector((v.co.x * k_ * w * taper * belly * rng.uniform(0.95, 1.05) + lean * u * zs,
+                       v.co.y * k_ * d * taper * rng.uniform(0.93, 1.07),
                        -0.4 + u * zs + top + rng.uniform(-0.05, 0.05) * (0 < u < 1)))
     from mathutils import noise                                                             # weathering: worn hollows and bulges
     m.bm.normal_update()
     off = Vector((seed * 7.1, seed * 3.3, seed * 5.7))
     for v in m.bm.verts:
         if v.co.z > -0.3:
-            v.co = v.co + v.normal * 0.1 * noise.fractal(v.co * 1.6 + off, 0.8, 2.0, 4)
+            v.co = v.co + v.normal * (0.13 * noise.fractal(v.co * 0.9 + off, 0.8, 2.0, 3) + 0.035 * noise.fractal(v.co * 4.0 + off, 0.9, 2.0, 3))
+    for f in m.bm.faces:
+        f.smooth = True
     if fallen:                                                                              # tipped over long ago, half sunk
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
     m._tag(list(m.bm.faces), "t_menhir")
     if not fallen:
         _carve(m, CARVINGS[name], 0.045 / 1.4)
+        for k in range(22):                                                                 # lichen in pale and rusty patches
+            q = rng.uniform(0, 2 * math.pi)
+            zz = rng.uniform(0.3, h * 0.9)
+            tp = 1.0 - 0.3 * ((zz + 0.4) / zs) ** 1.4
+            for j in range(rng.randint(2, 5)):
+                _blob(m, "t_lichen" if k % 3 else "g_gold", (math.cos(q) * w * 0.49 * tp + lean * zz + rng.uniform(-0.1, 0.1), math.sin(q) * d * 0.49 * tp + rng.uniform(-0.1, 0.1), zz + rng.uniform(-0.12, 0.12)),
+                      (rng.uniform(0.03, 0.08), rng.uniform(0.03, 0.08), rng.uniform(0.03, 0.08)), rng, jitter=0.3, subdiv=0)
         for k in range(14):                                                                 # moss banked against the foot (B1984)
             q = rng.uniform(0, 2 * math.pi)
             _blob(m, "t_moss", (math.cos(q) * w * 0.56, math.sin(q) * d * 0.6, rng.uniform(-0.12, 0.1)),
