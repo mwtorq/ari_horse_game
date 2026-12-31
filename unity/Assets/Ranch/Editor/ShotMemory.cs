@@ -72,7 +72,12 @@ namespace Ranch.EditorTools
             }
             catch (Exception) { }
             string grew = last >= 0 && process >= 0 ? $" ({(process - last >= 0 ? "+" : "")}{process - last})" : "";
-            Debug.Log($"[Memory] still {shots} {Path.GetFileNameWithoutExtension(path ?? "")}: process with swap {process} MB{grew}, unity {unity} MB");
+            // Where the growth sits (build 3714 ran out of memory in the style stills while "unity" stayed level):
+            // memory Unity holds but no longer uses, the script heap, and what the software graphics driver keeps.
+            long reserved = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576;
+            long scripts = UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / 1048576;
+            long driver = UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576;
+            Debug.Log($"[Memory] still {shots} {Path.GetFileNameWithoutExtension(path ?? "")}: process with swap {process} MB{grew}, unity {unity} MB, reserved {reserved} MB, scripts {scripts} MB, graphics {driver} MB");
             last = process;
         }
     }
