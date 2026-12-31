@@ -1,0 +1,2 @@
+## backlog: Open
+| B2016 | Equestrian Center stable doorway leads into a stall | built, awaiting your check: the stable's front and back doors now open onto its aisle (they sat in the middle of the building, in front of the stall row), so the stalls line the aisle you walk down | User → coordinator | 2026-12-31 | Device report ("Doorway in equestrian center leads into a stall"), after the B2014 box stalls | B2014 |

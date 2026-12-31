@@ -444,6 +444,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Post Office waiting line has a bordered red runner between brass posts with a sagging velvet rope.
   - Each Post Office clerk window has its name card hung square on the beam above it, and its brass grille runs from the counter up to a wood head over the glass.
   - The Equestrian Center's stable row has ten box stalls built like the City Horse Market's.
+    - Its front and back doors open onto the aisle, so you walk in between the stalls and the tack wall.
     - Each has board partitions with an iron cap, posts, a kick board with bars above, and a hinged door on strap hinges with a latch and a name plate.
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.
