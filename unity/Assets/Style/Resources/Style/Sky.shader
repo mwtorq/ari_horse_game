@@ -114,14 +114,19 @@ Shader "Style/Sky"
                     float px = (fx - cx) * cw, py = el - foot;
                     if (py < 0.0) continue;                         // the flat bottom
                     float d = -1.0;
-                    for (int k = 0; k < 5; k++)
+                    // Build 3730: five even round puffs on a ruler-straight base read as a cartoon cloud. Seven puffs
+                    // of uneven size, set at uneven heights, a ragged edge and a base that thins out instead of
+                    // stopping on a line, so the clouds read as soft cumulus.
+                    for (int k = 0; k < 7; k++)
                     {
-                        float rk = Hash2(c * 7.0 + k, seed + 9.0);
-                        float ox = (k - 2) * 0.075 * size * (0.8 + 0.4 * r0);
-                        float rad = (0.085 - 0.022 * abs(k - 2.0) + 0.03 * rk) * size;
-                        float2 q = float2(px - ox, (py - rad * 0.55) * 1.15);
+                        float rk = Hash2(c * 7.0 + k, seed + 9.0), rh = Hash2(c * 5.0 + k, seed + 17.0);
+                        float ox = (k - 3) * 0.052 * size * (0.8 + 0.4 * r0) + (rh - 0.5) * 0.03 * size;
+                        float rad = (0.08 - 0.014 * abs(k - 3.0) + 0.04 * rk) * size;
+                        float2 q = float2(px - ox, (py - rad * (0.35 + 0.45 * rh)) * 1.1);
                         d = max(d, 1.0 - length(q) / rad);
                     }
+                    d += 0.07 * sin(px * 150.0 + c * 3.1) * sin(py * 170.0 + c * 1.7) + 0.04 * sin(px * 330.0 - py * 290.0 + c);
+                    d = min(d, py / (0.035 * size) - 0.05);
                     if (d > best) { best = d; height = saturate(py / (0.11 * size)); }
                 }
                 return best;
@@ -149,11 +154,11 @@ Shader "Style/Sky"
                 float h1, h2;
                 float c1 = Cumulus(az, el, 12.0, 0.19, 0.82, 0.0, h1);
                 float c2 = Cumulus(az, el, 19.0, 0.08, 0.48, 13.0, h2);
-                half e1 = smoothstep(0.0, 0.035, c1), e2 = smoothstep(0.0, 0.05, c2);
+                half e1 = smoothstep(0.0, 0.09, c1), e2 = smoothstep(0.0, 0.11, c2);
                 e1 *= 1.0 - _AuroraOut;                                   // the northern lights need a clear sky
                 e2 *= 1.0 - _AuroraOut;
                 half3 under = _CloudBase.rgb, top = _CloudTop.rgb;
-                half3 cloud1 = lerp(under, top, smoothstep(0.04, 0.42, h1));
+                half3 cloud1 = lerp(under, top, smoothstep(0.04, 0.42, h1) * 0.75 + smoothstep(0.0, 0.5, c1) * 0.25);   // denser middles catch more light
                 half3 cloud2 = lerp(lerp(under, _Horizon.rgb, 0.45), lerp(top, _Horizon.rgb, 0.25), smoothstep(0.04, 0.42, h2));
                 half3 pink = half3(1.0, 0.80, 0.78);                      // clouds blush at sunset
                 cloud1 = lerp(cloud1, cloud1 * pink + half3(0.06, 0.02, 0.04), warm);
