@@ -126,6 +126,7 @@ namespace World.EditorTools
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
+            { "t_fallwater", new Spec(null, null, C(0.66f, 0.82f, 0.86f), 0.55f) },                                             // falling water between the white ropes of the waterfall (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
             // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange

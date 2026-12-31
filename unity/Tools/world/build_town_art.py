@@ -4779,8 +4779,8 @@ def c_waterfall():
               (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random()), 60 + k, sub=2, rough=0.4, freq=2.2)
     for x, z, w in ((-2.2, 13.3, 1.5), (2.3, 13.1, 1.6), (-1.9, 9.4, 0.9), (2.0, 7.6, 1.0), (-2.3, 4.2, 1.1), (2.4, 2.4, 1.2)):
         _blob(m, "t_moss", (x, 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2)) + 0.25, z), (w, 0.5, 0.3), int(z * 7), sub=2, rough=0.4, freq=2.4)    # moss where the spray wets the rock
-    m.lathe("t_water", [((0, 0.9, 13.6), 1.5), ((0, 0.2, 12.6), 1.2), ((0, -0.2, 9.0), 0.95), ((0, -0.4, 4.0), 0.9),
-                        ((0, -0.5, -0.3), 1.0)], sides=14, jitter=0.05, tip=False)        # the green core of the fall, seen between the white
+    m.lathe("t_fallwater", [((0, 1.5, 13.25), 0.5), ((0, 0.75, 13.0), 0.85), ((0, 0.3, 12.3), 0.95), ((0, 0.05, 9.0), 0.85), ((0, -0.1, 4.0), 0.85),
+                            ((0, -0.2, -0.3), 0.95)], sides=18, jitter=0.03, tip=False)   # the pale core of the fall, behind the white ropes: it was a dark teal block with a flat top (build 3737)
     for k in range(13):                                                           # the fall itself: ropes of white water, wider and looser as they drop
         x = -1.2 + 0.2 * k + 0.08 * (rng.random() - 0.5)
         r = 0.2 + 0.1 * rng.random()
@@ -4791,7 +4791,7 @@ def c_waterfall():
             z = top - (top + 0.2) * j / 16
             sway = 0.07 * math.sin(0.8 * j + k * 2.1)
             pts.append(((x * (1.0 + 0.016 * j) + sway, -0.35 - bow - 0.022 * j, z), r * (0.75 + 0.045 * j) * (1.0 + 0.14 * math.sin(1.1 * j + k))))
-        m.lathe("t_white" if k % 3 else "t_water", pts, sides=10, jitter=0.03, tip=False)
+        m.lathe("t_white" if k % 3 else "t_fallwater", pts, sides=10, jitter=0.03, tip=False)
     for k in range(10):                                                           # mist blown off the lower half
         _blob(m, "t_white", (-1.9 + 3.8 * rng.random(), -1.5 - 0.5 * rng.random(), 0.1 + 0.5 * rng.random()), (0.7, 0.5, 0.16), 80 + k, sub=3, rough=0.3, freq=2.2)
     for x, top, r in ((-1.75, 12.9, 0.34), (1.8, 12.7, 0.3), (-2.5, 9.0, 0.2), (2.45, 7.4, 0.22)):          # side strands off the ledges
