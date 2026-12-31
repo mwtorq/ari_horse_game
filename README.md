@@ -232,6 +232,7 @@ Each sport has a venue out in the countryside, with a host:
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
+  - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.

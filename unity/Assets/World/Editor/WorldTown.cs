@@ -798,6 +798,7 @@ namespace World.EditorTools
                 fish.lowSpots = low.ToArray();
                 AddSeaCityLife(parent, fish.center);
                 AddSeaCityCritters(parent, fish.center);
+                AddSeaCityGrowth(parent, fish.center);
             }
             // The Dark Forest has its own sounds (B676): ravens, a woodpecker and creaking trunks by day, an owl at night.
             if (file.gloom != null)
@@ -1668,6 +1669,45 @@ namespace World.EditorTools
             sc.turtles = turtles.ToArray(); sc.turtleRadius = tr.ToArray(); sc.turtleHeight = th.ToArray();
             sc.crabs = crabs.ToArray(); sc.seahorses = horses.ToArray();
             Debug.Log($"[World] sea city critters: {turtles.Count} turtles, {crabs.Count} crabs, {stars} sea stars, {horses.Count} seahorses");
+        }
+
+        /// <summary>Kelp and coral growing around Kelp Stables and the theater (B1984, realism to 85%: both stood alone on
+        /// bare sand). Copies of the city's own Kelp and Coral models on the sea floor in a loose ring behind and beside
+        /// each, the side toward the plaza left open for the way in. Like the city's other kelp and coral they have no
+        /// colliders and are not drawn once the murk has swallowed them.</summary>
+        static void AddSeaCityGrowth(Transform parent, Vector3 center)
+        {
+            var kelp = PrefabFor("Kelp"); var coral = PrefabFor("Coral");
+            if (kelp == null || coral == null) { Debug.LogWarning("[World] Kelp or Coral model missing: no growth at Kelp Stables and the theater"); return; }
+            var holder = new GameObject("MerCity Growth");
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = center;
+            var rnd = new System.Random(1984);
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            int n = 0;
+            foreach (float deg in new[] { 45f, 225f })                                         // make_world.MER_SPOTS: the theater, Kelp Stables
+            {
+                var mid = new Vector3(80f * Mathf.Cos(deg * Mathf.Deg2Rad), 0f, 80f * Mathf.Sin(deg * Mathf.Deg2Rad));
+                for (int k = 0; k < 12; k++)
+                {
+                    // around the far side: from 70 degrees off the line back to the plaza, all the way round
+                    float a = (deg + 180f + 70f + 220f * (k + R(0.1f, 0.9f)) / 12f) * Mathf.Deg2Rad;
+                    float far = R(15f, 24f);
+                    var at = mid + new Vector3(far * Mathf.Cos(a), 0f, far * Mathf.Sin(a));
+                    at.y = WorldBuilder.GroundAt(center.x + at.x, center.z + at.z) - center.y - 0.05f;
+                    bool tall = k % 3 != 1;
+                    var g = UnityEngine.Object.Instantiate(tall ? kelp : coral, holder.transform);
+                    g.name = tall ? "Kelp" : "Coral";
+                    foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                    g.transform.localPosition = at;
+                    g.transform.localRotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
+                    g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
+                    var mr = g.GetComponentInChildren<MeshRenderer>(true);
+                    if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, tall ? 0.04f : 0.028f);
+                    n++;
+                }
+            }
+            Debug.Log($"[World] sea city growth: {n} kelp and coral at Kelp Stables and the theater");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
