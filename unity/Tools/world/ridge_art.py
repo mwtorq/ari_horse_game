@@ -183,7 +183,8 @@ def chapel(G):
             for ex in (-1.22, 1.22):
                 m.box("t_wood", (px + ex, py - 0.05, F + 0.475), (0.06, 0.58, 0.95))     # pew ends
                 m.cyl("t_wood", (px + ex - 0.03, py - 0.05, F + 0.95), 0.2, 0.06, sides=12, rot=Matrix.Translation((0.03, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.03)))
-            cols.append((px, py - 0.05, F + 0.475, 2.56, 0.58, 0.95))
+            cols.append((px, py + 0.0, F + 0.21, 2.56, 0.5, 0.42))                        # the seat box stays under the sitter (B1444)
+            cols.append((px, py - 0.29, F + 0.5, 2.56, 0.08, 1.0))                        # the back, behind the sitter
             G["seats_along"](px - 1.19, py + 0.1, px + 1.19, py + 0.1, F + 0.45, 0, 1, 0.42, 0.45)
     m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
     CH = 0.30                                                                              # low enough to step up to from the boards
