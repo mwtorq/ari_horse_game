@@ -983,7 +983,9 @@ namespace CityLife.EditorTools
             var frame = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Bus_Shelter.fbx");
             var frameCol = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Shelter_col.jpg");
             var lit = Shader.Find("Universal Render Pipeline/Lit");
-            var part = frame != null ? frame.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Shelter_Frame") : null;
+            // The FBX holds one object, and Unity puts a lone object's mesh on the model's root, named after the file
+            // ("Bus_Shelter"), not "Shelter_Frame" (build 3729 fell back to boxes for that); so take its one mesh.
+            var part = frame != null ? frame.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null) : null;
             if (part != null && frameCol != null && lit != null)
             {
                 var g = new Boxes();
@@ -1002,7 +1004,7 @@ namespace CityLife.EditorTools
                 Debug.Log("[CityLife] bus shelter model: modeled frame in use");
                 return made;
             }
-            Debug.LogWarning("[CityLife] bus shelter model FAIL: Bus_Shelter files missing, shelters built from boxes");
+            Debug.LogWarning($"[CityLife] bus shelter model FAIL: fbx {(frame != null ? "found" : "missing")}, mesh {(part != null ? "found" : "missing")}, texture {(frameCol != null ? "found" : "missing")}; shelters built from boxes");
             var b = new Boxes();
             // +z faces the street; x along it.
             foreach (float x in new[] { -1.95f, 1.95f })
