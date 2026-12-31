@@ -1,6 +1,6 @@
 # Start here: pick up A Horse Chapter where it left off
 
-Updated Dec 30, 2026, 5:08 AM Central. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
+Updated Dec 31, 2026, 5:11 AM Central. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
 
 This page is enough to resume the work in a new session, with any assistant. It gives the state of the game, what is
 unfinished, and where every prompt, instruction and decision is kept.
@@ -23,47 +23,56 @@ To give this to a new assistant, paste: "Read docs/archive/START-HERE.md in the 
 
 ## Where the code stands
 
-- `ongoing` is the working branch, at `22737030`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
-- Latest download: [unity-dev-latest](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest), build 3689 ([run 52719906432](https://github.com/mwtorq/ari_horse_game/actions/runs/52719906432)).
+- `ongoing` is the working branch, at `e40d46da`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
+- Latest download: [unity-dev-latest](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest), build 3704 ([run 52891510046](https://github.com/mwtorq/ari_horse_game/actions/runs/52891510046)).
 - Builds run on GitHub Actions only, from `.github/workflows/build.yml`. There is no Mac.
 
 ## What was happening
 
-Written Dec 30, 2026, about 5:15 AM Central.
+Written Dec 31, 2026, about 5:20 AM Central.
 
-- The latest merged work is PR 1445, merged Dec 30 at 3:19 AM Central. It fixes the City Horse Market (no stutter, solid sale horses, walk-in hall doors, buying beside the horses, real wheelbarrows, trailers and signs), the city job poses, full-width streets on the city's edge, traffic lights you can walk under, the grocery store's signs, aisle boards and goods, and leaves falling indoors.
-- Build 3689 (run 52719906432) made the downloads for iPhone and iPad, Android and Windows from it, all up by 4:23 AM Central on Dec 30. Check build 3688 (run 52713501265) passed first.
-- No pull request is open, and nothing is building.
-- PR 1427 (MAIN) is merged, so `main` holds the work through PR 1426. The count toward the next MAIN pull request is 8 of 10.
-- Merged since the last archive, in order: PR 1417 (build 3630 notes: solid shops, clock tower stairs, named farm horses with Negotiate, two farms, two Wild Oaks stores, sea animals, quarry and cave water, cave interiors, memory savings), PR 1419, PR 1420 (city jobs done by hand, a fuller western land), PRs 1421 to 1426 (market trailers and trucks, solid shop walls with a build check, job tools), PR 1428 and 1429 (sale hall, walls of homes and hotels), PR 1433 (people watching the sale, hay wagons, trash cans and saddles out of the barn walls, buttons off the open menu), PR 1440 (job poses, SALE RING sign, winter tundra hills, city people's faces and hair in the bright style), PR 1442 (name labels no longer show through walls) and PR 1445.
-- New rules from Dec 29 and 30:
-  - Estimates come from measured working minutes in the estimates log, not guesses. A clock time is the time now plus the table's minutes, said to the minute, with no padding and no rounding up. While a cause is unknown, quote only a fix. Every finished job logs its estimate against the actual time (PRs 1418, 1434 and 1441).
-  - No check build starts without the user's go-ahead, except to fix a failed build.
-  - A series of reports goes into one pull request, and open pull requests of one series are combined into one.
-  - A name ending in s takes only an apostrophe, and every apostrophe is the curly one.
-  - The paused threads (jobs, market, western land, lodging stalls) were resumed on Dec 29: the weekly-limit pause no longer applies.
+- The latest merged work is PR 1457, merged Dec 30 at 9:08 PM Central: the kitchen side door can be walked through, the backpack stays out of an open door, the farm stand board is readable with its roof the right way up, and a phone that can't keep 20 frames a second draws less by itself (B1974).
+- Build 3704 (run 52891510046) made the downloads for iPhone and iPad, Android and Windows from it on Dec 30, about 9:45 to 10:15 PM Central.
+- One pull request is open: PR 1459, a draft into `ongoing`. It is the one pull request for everything in flight: every part of the game that read below 85% realism raised toward 85% (B1983, B1984), heavy-duty trucks that haul the horse trailers and the truck at Mark's at 1,800 coins (B1979, B1980), a loading card in place of the black screen on Android (B1981), ranch lanes on the map (B1978), and four more silly horse movies at the Majestic Cinema, which shows a random two of the six (B1982). PR 1458 was closed and folded into it.
+- Where the 85% work stands, from Unity stills of builds 3708 (before), 3710 and 3711 (after):
+  - At 85% or above: the dressage passage, trucks and trailer, night bus windows, pickaxe swing, ponds, Cottonwood Spring, windpumps, the lighthouse and trapper's cabin rooms, the sea city dome, the chapel inside, fairground stalls, mer-horses, the ice rink hut and the TV studio.
+  - At 82 to 84% with a further fix pushed and not yet seen in Unity: Red Bluffs, Old Mission, the city bus by day, street life, the playground, the opening apartment, faces and tears, the Gem Mine, job tools and workplaces, the tavern, the TV Tower hall and the Art Gallery.
+  - Still well short, each with a fix pushed: Ridge Vineyard outdoors (its ground), foals, travelers' bags, bright-style winter streets and desert sand, winter breath, the Polo Field and the Stone Arch.
+  - The 18 named townsfolk stop near 80% on their current models. A card in the thread "Make city people look natural" asks whether to rebuild them on the city people's models; it was not answered when this was written.
+  - The thread "Find everything below 85% realism" owns PR 1459 and merges every group's branch into it. It will ask once, on a card, for the confirming stills builds when every group says it is done.
+- Stills builds run out of memory past about 340 stills (builds 3708 and 3711 ended with exit code 137). Keep each stills run to about 340 stills or fewer. World data (props.json, splat.bin, trees.bin, world.json, world_map.jpg) is changed by one thread at a time, in turns.
+- PR 1450 (MAIN) is merged, so `main` holds the work through PR 1449. The count toward the next MAIN pull request is 7 of 10 (PRs 1451 to 1457).
+- Merged since the last archive, in order: PR 1448 (the CLOSED sign covers the OPEN sign and lies flat on the brick), PR 1449 (the yard fence lines up with the end of the barn), PR 1450 (MAIN), PR 1451 (Send home sits under Get off and every bottom-right button stays in one column), PR 1452 (docs/project-pages-kit.md, one file to rebuild the live pages in another project, B1966), PR 1453 (Farm stand, Shop, Talk and the other place buttons move to the bottom right, smaller), PR 1454 (the farm stand no longer blocks the way, open house doors are solid, the kitchen table moved clear), PR 1455 (the HUD stills no longer run the build machine out of memory), PR 1456 (the open bag hides every other button) and PR 1457.
+- New rules and decisions from Dec 30 and 31:
+  - Everything in the game should read at least 85% realism ("Anywhere in game").
+  - Keep the bottom right of the screen to one column of buttons. The larger place buttons sit there too, smaller than before and still bigger than the riding buttons.
+  - An estimate for a job with several parts is its largest row in the estimates table plus 2 minutes for each further part, never the rows added together. The same small change repeated across many screens is the "sweep" row.
+  - The Estimates page is kept current: every thread logs a finished job in the same turn, the 10-minute sweep redraws the page, and each job also shows its computed share of the 5-hour, weekly and Fable limits (B1977, B1987).
+  - The Build progress page checks GitHub every minute (picked on a card, B1968).
+  - No check build starts without the user's go-ahead. For the 85% series the user approved one stills build before the rework and two after it.
+  - Not every truck has dual rear wheels, and trucks and trailers that players already own change to the new ones too.
 - Until Thursday, Dec 31, 11 AM Central, threads use Fable where the work benefits from it.
 - The user tests each download on iPhone, iPad, Android and PC, and reports problems in short messages, often with a screenshot. Each batch of reports becomes one pull request.
 - Every build goes to a Firebase group with only the user in it. Other testers get a build, with an email, only when a pull request in it has the `notify testers` label. Add that label only when the user asks.
+- Open device questions: whether the guard that keeps buttons hidden under open panels holds in the barn (PR 1456), and what the Memory page names as the slowest step on Android after build 3704 (B1974).
 - Gem building (B1528, B1529) is noted but not started: the user said more notes are coming.
-- Waiting on the user: the privacy policy details (B1803), a check of the back door at level 10 (B1854), and their checks of the recent builds, including the sea animals and the walls at Ray's Clothing.
+- Waiting on the user: the choice about the named townsfolk, the privacy policy details (B1803), a check of the back door at level 10 (B1854), and their checks of the recent builds.
 - This archive is rebuilt every day at 5 AM Central until the user says otherwise, and each run covers everything since the run before it, whenever that was.
 - The prompts hold every message the user wrote in the project chat, except private ones (devices, tester invites, plan usage). Of the messages written inside single threads, and the choices picked on cards there, only some are included; the decisions made that way are in the design decisions record.
 
 ### Open pull requests
 
-None.
+- [#1459](https://github.com/mwtorq/ari_horse_game/pull/1459) Everything below 85% realism raised to 85%, heavy-duty trucks haul the horse trailers, truck at Mark's costs 1,800, a loading card, ranch lanes on the map, four more movies at the Majestic Cinema (into `ongoing`)
 
 ### In `ongoing`, not yet in `main`
 
-- [#1428](https://github.com/mwtorq/ari_horse_game/pull/1428) City Horse Market sale hall: boarded stand backs with painted SEATING and SALE RING boards and a guard rail
-- [#1429](https://github.com/mwtorq/ari_horse_game/pull/1429) Walls of homes and hotels hold by rule too, and the porch check stops failing on plants over a solid table (fixes build 3662)
-- [#1433](https://github.com/mwtorq/ari_horse_game/pull/1433) Talk only shows for people who are really there, people watching the City Horse Market sale with hay wagons by the farrier, and barn food room cans and saddles clear of the walls
-- [#1434](https://github.com/mwtorq/ari_horse_game/pull/1434) Estimating rule: clock ETAs come from the table of real working minutes, with no padding or rounding up
-- [#1440](https://github.com/mwtorq/ari_horse_game/pull/1440) City job work bends the knees, City Horse Market gets one SALE RING sign and rounder wagon wheels, winter tundra hills read white, city people's faces take the soft light, and a backlog cleanup
-- [#1441](https://github.com/mwtorq/ari_horse_game/pull/1441) Estimating rules: quote only a fix while the cause is unknown, and every finished job tunes the minutes table; Estimates page
-- [#1442](https://github.com/mwtorq/ari_horse_game/pull/1442) Name labels, price cards and sparkles no longer show through walls
-- [#1445](https://github.com/mwtorq/ari_horse_game/pull/1445) City Horse Market: no stutter, solid sale horses, walk-in hall doors, buy beside the horses, real wheelbarrows, shelves and trailers; city job poses; full-width edge streets; walk under traffic lights; readable store signs; grocery aisle boards and goods; no leaves indoors
+- [#1451](https://github.com/mwtorq/ari_horse_game/pull/1451) Send home sits under Get off, and every bottom-right button stays in one column
+- [#1452](https://github.com/mwtorq/ari_horse_game/pull/1452) Docs: project pages kit, one markdown file to rebuild the live pages in another project (B1966)
+- [#1453](https://github.com/mwtorq/ari_horse_game/pull/1453) Farm stand, Shop, Talk and the other place buttons move from the left edge to the bottom right, smaller
+- [#1454](https://github.com/mwtorq/ari_horse_game/pull/1454) Farm stand no longer blocks the way, open house doors are solid, kitchen table moved clear, steadier legs for Danny and Joe, jump pose keeps out of walls
+- [#1455](https://github.com/mwtorq/ari_horse_game/pull/1455) Build fix: the HUD stills no longer run the build machine out of memory
+- [#1456](https://github.com/mwtorq/ari_horse_game/pull/1456) The open bag hides every other button, the coins and the clock, and the three-dot list can't open over it
+- [#1457](https://github.com/mwtorq/ari_horse_game/pull/1457) Kitchen side door passable, backpack stays out of an open door, farm stand board readable with its roof the right way up, slow phones draw less by themselves
 
 ## Not finished
 
@@ -84,8 +93,22 @@ None.
 - **B671** Small towns at 60%: lanes are plain dirt (in progress (world map thread, Dec 23))
 - **B171** Keep expanding the world, adding features and improving it (after the gate and townsfolk fixes) (in progress (world map thread): pass 3 first landmarks built (gem mine with timber headframe on the city road, cave mouth in the NW with a walk-in tunnel, NE...)
 
-1199 more are built and wait for the user to check them in the game. The newest 40:
+1213 more are built and wait for the user to check them in the game. The newest 40:
 
+- **B1976** Farm stand button words are cut off
+- **B1975** Farm stand sign is hard to read and has a post going through it
+- **B1974** Android jittery and not immediately responsive: 5 of 30 frames a second at the ranch
+- **B1973** Background buttons stay on screen under the open Bag and three-dot menu, and the screen flickers
+- **B1972** Jumping beside a wall puts the player's leg through the wall
+- **B1971** Danny and Joe walk in the barn with weird leg motions
+- **B1970** Ranch kitchen outside door can be walked through, and the kitchen table blocks the way past
+- **B1969** HUD stills ran the build machine out of memory (check build 3697, run 52846184678, exit 137 at still 547 of about 560)
+- **B1969** Something unseen blocks walking forward beside the ranch farm stand
+- **B1967** Make the bigger left-side buttons smaller and put them on the right side
+- **B1966** Export one markdown file that lets another project rebuild all the pages
+- **B1965** Move Send home below Get off and keep the bottom right to one column
+- **B1964** Line up the fence closer to the end of the barn
+- **B1963** The CLOSED sign shows part of the OPEN face and hangs over the window
 - **B1962** Something unseen blocks walking in the street near the City Horse Market
 - **B1961** The grocery store's aisle signs are blank and its bottom shelves hold plain blocks
 - **B1960** The grocery store's sign has letters that misread and is cut off
@@ -112,227 +135,9 @@ None.
 - **B1937** The walls of Ray's Clothing are not solid: you can walk through them
 - **B1936** A live page that shows the progress of each build being watched, step by step
 - **B1935** Estimates run far above the real effort: review past work and find a better way to estimate
-- **B1934** The notes sent to testers cover everything since the last build that notified them
-- **B1932** Wake-up time is 6 AM instead of 6:30 AM
-- **B1930** The farm stand shows the items you put out for sale
-- **B1929** A door to the outside in the ranch house mudroom
-- **B1928** Mudroom of the ranch house: boots poke through the bench rack, and the ceiling is a flat dark plane
-- **B1927** A doorway in the ranch house flickers, and a table lamp's rod runs up toward the ceiling
-- **B1926** Bushes part around you and spring back when you walk through them
-- **B1925** Proper apostrophes in all game text and signs, such as Alexis’ Farm
-- **B1924** Better drawn water in the caves, the quarry and the mine
-- **B1923** Inside the quarry: flat crystals, a white panel, smeared walls and a cart off its rails
-- **B1922** Map: wild herds show as horseshoes only, with no label
-- **B1921** A store in Wild Oaks owned by Elise
-- **B1920** A store in Wild Oaks owned by Ethan
-- **B1919** Two more farms on the map, one owned by Maxenne and one by Alexis
 
 ## The user's last three days of messages
 
-- Dec 27, 9:13 AM: Yes
-- Dec 27, 9:14 AM: Build 3568 fixes/changes are tested good
-- Dec 27, 9:15 AM: You didn't update In Progress!l
-- Dec 27, 9:17 AM: Merged / No check build
-- Dec 27, 9:23 AM: 3572 failures
-- Dec 27, 9:23 AM: Cancel 3572
-- Dec 27, 9:41 AM: Able to run through vine rows at ridge vineyard
-- Dec 27, 9:42 AM: Was able to get in and now I can’t get out / [attached: IMG_0680.png]
-- Dec 27, 9:43 AM: The adopted dogs following you is great
-- Dec 27, 9:45 AM: Should you be able to take a job at a landmark when it’s closed?
-- Dec 27, 9:45 AM: Yes
-- Dec 27, 9:49 AM: Merged
-- Dec 27, 9:51 AM: Overlay / [attached: IMG_0681.png]
-- Dec 27, 9:51 AM: No chk build
-- Dec 27, 9:53 AM: Should either notice have the black background?
-- Dec 27, 9:53 AM: Leather is good
-- Dec 27, 9:53 AM: Leather card
-- Dec 27, 9:55 AM: Actually, no.  The leather cards are buttons.  The notices are not.  Make them visible depending on what it is over.
-- Dec 27, 9:56 AM: Visible/legible
-- Dec 27, 9:57 AM: Renames seem to work
-- Dec 27, 10:02 AM: Merged
-- Dec 27, 10:12 AM: Dogs were out with me / When I went back to ranch , they “headed home” and I had to call them with me again
-- Dec 27, 10:26 AM: 3575 canceled
-- Dec 27, 10:53 AM: 3576 failed
-- Dec 27, 10:55 AM: Horse and person still shiny on pc / [attached: 1000052431.jpg]
-- Dec 27, 11:18 AM: one PR - 1371 & 1372
-- Dec 27, 11:21 AM: build 3577
-- Dec 27, 11:27 AM: add Firebase for iOS distribution / https://firebase.google.com/docs/ios/setup
-- Dec 27, 11:28 AM: I have an Apple dev account
-- Dec 27, 11:34 AM: yes, testflight
-- Dec 27, 11:43 AM: 1,2,4,5 done / need to upload build to do 3
-- Dec 27, 11:43 AM: done
-- Dec 27, 11:51 AM: done
-- Dec 27, 11:53 AM: bundleID is com.timberwilde.ahorsechapter.[team ID left out]
-- Dec 27, 11:56 AM: failed again?
-- Dec 27, 12:09 PM: processed
-- Dec 27, 12:10 PM: yep
-- Dec 27, 12:19 PM: testflight will not work due to beta testers under age of 13
-- Dec 27, 12:31 PM: did 1, can't get to 2 yet because it wants me to add firebase sdk
-- Dec 27, 12:31 PM: SwiftUI / Swift / Objective-C / ?
-- Dec 27, 12:34 PM: 3 - service acct name/ID/org?
-- Dec 27, 12:34 PM: firebase admin or firebase app distribution admin?
-- Dec 27, 12:35 PM: app distribution admin doesn't exist as a role
-- Dec 27, 12:37 PM: where do I get that ios app id?
-- Dec 27, 12:38 PM: 1-4 done
-- Dec 27, 12:43 PM: failed
-- Dec 27, 12:49 PM: done
-- Dec 27, 12:50 PM: you told me to cancel 3582, which I did
-- Dec 27, 12:50 PM: 3583 blocked
-- Dec 27, 12:51 PM: unblocked
-- Dec 27, 12:54 PM: send to testers failed
-- Dec 27, 12:57 PM: no, ongoing as sent to testers
-- Dec 27, 1:17 PM: redo that because text is illegible
-- Dec 27, 1:18 PM: make 1377/1378 one PR
-- Dec 27, 1:18 PM: page that instruction an artifact
-- Dec 27, 1:22 PM: English tack: bridle and martingale are dragging/not set up correctly on the horse
-- Dec 27, 1:32 PM: when you let out horses, they should not be able to come back into barn on their own
-- Dec 27, 1:34 PM: teleport on ipad is crashing
-- Dec 27, 1:34 PM: [attached: 1000052438.jpg]
-- Dec 27, 1:35 PM: was teleporting to pet adoption center - teleport to horse & rider plaza did work
-- Dec 27, 1:35 PM: from horse & rider plaza to pet adoption center crashed again
-- Dec 27, 1:36 PM: takin' the bus
-- Dec 27, 1:38 PM: crashed on the bus, too, going to pet adoption center
-- Dec 27, 1:39 PM: person can't jump while running
-- Dec 27, 1:46 PM: 3585 done
-- Dec 27, 1:46 PM: make it one pr
-- Dec 27, 1:48 PM: single check
-- Dec 27, 2:17 PM: In Progress wall of text issue again
-- Dec 27, 2:17 PM: that cannot happen again.
-- Dec 27, 2:19 PM: 3577 does not fix ipad memory issues?
-- Dec 27, 2:19 PM: 1379 merged
-- Dec 27, 2:53 PM: add flag allowing me to indicate if a build should notify testers.  default to no.
-- Dec 27, 2:57 PM: merged
-- Dec 27, 3:05 PM: label format? / does what this build makes summary show email testers yes/no?
-- Dec 27, 3:09 PM: GH build summary
-- Dec 27, 3:27 PM: Text overlay on iPad / Crash seems to be fixed at pet adoption center / [attached: 1000052439.jpg]
-- Dec 27, 3:28 PM: pet adoption center: puppy images are skewed
-- Dec 27, 3:30 PM: do puppies/kittens you adopt grow up?
-- Dec 27, 3:30 PM: yes, grow up
-- Dec 27, 3:32 PM: make kittens/cats walk faster
-- Dec 27, 3:37 PM: next build will go to testers
-- Dec 27, 3:39 PM: you need to be able to buy different saddlebags for your pets (only one active) at rays clothing shop ( and other clothing shops) you should be able to buy backpacks  for your 2nd pet to be in
-- Dec 27, 3:40 PM: need to be able to see in horse inventory that a mare is pregnant and how far along
-- Dec 27, 3:41 PM: cancel 3591 so next PR will make the whole build
-- Dec 27, 3:41 PM: cancel 3590
-- Dec 27, 3:43 PM: yes on the backpack for small dogs
-- Dec 27, 3:44 PM: you should be able to buy toys for pets / at adoption center, you can buy toys/food/bowls/treats and then when you use those and play with pets, you bond more - make bond levels.  up to level 5 they learn a new trick - level appropriate and animal (dog/cat)/breed appropriate.
-- Dec 27, 3:45 PM: if you don't feed as necessary, bond amount (but not level) goes down
-- Dec 27, 3:47 PM: 6pm?!
-- Dec 27, 3:47 PM: it is 3:47pm
-- Dec 27, 3:48 PM: no, don't reuse - make good movements
-- Dec 27, 4:02 PM: merged
-- Dec 27, 4:20 PM: are we upgraded to  iOS 27 & iPadOS 27 SDK (via Xcode 27)?
-- Dec 27, 4:21 PM: reqd apr 2027
-- Dec 27, 4:24 PM: yes
-- Dec 27, 4:29 PM: link?
-- Dec 27, 4:49 PM: so now the xcode 27 test?
-- Dec 27, 5:09 PM: iphone seems to be good
-- Dec 27, 5:16 PM: ipad opened in a shrunk window, but I maximized it - reopening was maximized
-- Dec 27, 5:19 PM: [picked on a card] Run a quick iPad test build of the full-screen fix first?: Test build first
-- Dec 27, 5:35 PM: still did not open maximized
-- Dec 27, 5:39 PM: where did you see this Apple conclusion?
-- Dec 27, 5:40 PM: [picked on a card] Run a third iPad test build with one setting changed?: Run test build 3
-- Dec 27, 5:40 PM: I find it silly to expect all iPad apps to open non-full screen going forward / no, no builds have opened non-full screen on the ipad
-- Dec 27, 5:42 PM: it was windowed apps.  I set it to full.
-- Dec 27, 5:42 PM: now the ipad app opens full
-- Dec 27, 5:42 PM: yes, move to 27 now
-- Dec 27, 5:47 PM: merged
-- Dec 27, 5:49 PM: link?
-- Dec 27, 5:50 PM: https://github.com/mwtorq/ari_horse_game/actions/runs/52190294505
-- Dec 27, 5:51 PM: add brief instructions to the ipad for parents artifact on how to adjust from windowed mode to full screen
-- Dec 27, 5:54 PM: loading test 3 on ipad
-- Dec 27, 5:57 PM: did not open maximized
-- Dec 27, 6:13 PM: options for cloud profiles
-- Dec 27, 6:13 PM: "covers a family"?  I need this to be able to be distributed
-- Dec 27, 6:14 PM: unity "monthly allowance" ?  "pay per use" ?
-- Dec 27, 6:17 PM: okay, let's proceed with unity cloud save setup - need the ability to: / * import existing profiles from devices into cloud / * port/transfer profiles across devices into cloud / * create new profiles once cloud migrated
-- Dec 27, 6:17 PM: give me instructions
-- Dec 27, 6:19 PM: 3: player authentication?
-- Dec 27, 6:19 PM: identity provider?  google?
-- Dec 27, 6:20 PM: people will need Google for Firebase, so Google makes more sense
-- Dec 27, 6:20 PM: To set up Google authentication, create your app in the [Google Play Console](https://play.google.com/console/), install the Google Play Games plugin for Unity, and obtain your OAuth client ID. [Refer to setup documentation](https://docs.unity.com/ugs/en-us/manual/authentication/manual/platform-signin-google).
-- Dec 27, 6:21 PM: username/password was an option
-- Dec 27, 6:22 PM: so use unity player accounts using google?
-- Dec 27, 6:24 PM: projectID: [left out] / clientID: [left out]
-- Dec 27, 6:26 PM: separately, I need a privacy policy / replicate from this one: [link left out] / and publish to a similar google site for A Horse Chapter
-- Dec 27, 6:28 PM: trying to fill watering can for garden - does not appear to be a way to do this
-- Dec 27, 6:28 PM: move the last two requests back to the coordinator so it can assign them to threads
-- Dec 27, 6:29 PM: combine Call Horse button into the Horses button and functionality there
-- Dec 27, 6:29 PM: I cannot fill watering can in barn
-- Dec 27, 6:30 PM: jumping: needs to start at starting line, not fence
-- Dec 27, 6:30 PM: jumping fences are not logically positioned
-- Dec 27, 6:31 PM: good - proceed
-- Dec 27, 6:34 PM: signed in
-- Dec 27, 6:34 PM: title is messed up?
-- Dec 27, 6:35 PM: need to be able to quit a competition before finishing - in case you messed up
-- Dec 27, 6:37 PM: there need to be people sitting in the theatre when watching movies at Majestic Cinema
-- Dec 27, 6:41 PM: in jumping competitions, the more time left at the end, the more points you should be awarded
-- Dec 27, 6:41 PM: what's next?
-- Dec 27, 6:44 PM: "In the Unity editor: [Unity's guide](https://docs.unity.com/en-us/authentication/platform-signin/code-link) gives Edit > Project Settings > Services > Authentication, add Code-Link under ID Providers, then Save." doesn't work
-- Dec 27, 6:45 PM: one PR for all this
-- Dec 27, 6:46 PM: waiting for 1386
-- Dec 27, 6:49 PM: at ice rink, you can't rent skates
-- Dec 27, 6:50 PM: city pool - can't go down slide properly, walking on water
-- Dec 27, 7:05 PM: only 3594
-- Dec 27, 7:05 PM: merging PR
-- Dec 27, 7:06 PM: merged
-- Dec 27, 7:11 PM: 3594 finished
-- Dec 27, 7:13 PM: I think it's good so far
-- Dec 27, 7:15 PM: so what next?  wait for 3596?
-- Dec 27, 7:24 PM: 3596 Windows failed
-- Dec 27, 7:25 PM: canceled 3596
-- Dec 27, 7:26 PM: merged 1389
-- Dec 27, 7:32 PM: 3598 completed
-- Dec 27, 7:32 PM: Merge 1388?
-- Dec 27, 8:20 PM: 1388 merged
-- Dec 27, 8:40 PM: 3599 success
-- Dec 27, 8:40 PM: cloud signin is working!
-- Dec 27, 8:40 PM: iphone, ipad, and android so far
-- Dec 27, 8:40 PM: downloading now
-- Dec 27, 8:41 PM: can we push 3599 to Firebase?
-- Dec 27, 8:43 PM: when riding instr asst, and wants you to do the quest, you hit the button and it is done.  You need to instead do it with the person being trained - you need to do and they need to do the action.
-- Dec 27, 8:47 PM: tour guide - tourists need to ride their horses faster
-- Dec 27, 8:49 PM: another job: horse cart driver, you buy a cart to do it at Mark's, when you do you unlockt the cart driver job - you can then take people to different places, you get paid based on how far the ride is and for doing the job
-- Dec 27, 8:51 PM: need more than just 2 people when giving a tour
-- Dec 27, 8:52 PM: teleport to bank takes you to Grand Theater, instead of bank (which is next door)
-- Dec 27, 8:53 PM: can't get tickets to get on Ferris wheel / it also doesn't move
-- Dec 27, 8:53 PM: can't sell a horse that is pregnant
-- Dec 27, 8:54 PM: game should not allow
-- Dec 27, 8:54 PM: Carousel should also sell tickets and spin and be able to get on
-- Dec 27, 8:57 PM: Button text wraps [IMG_0683.png]
-- Dec 27, 8:57 PM: Buttons need better aligned [IMG_0684.png]
-- Dec 27, 8:57 PM: merhorses need to swim - not very high, but off the sea floor
-- Dec 27, 8:58 PM: can't fully tame a merhorse?
-- Dec 27, 8:59 PM: are all the things I've asked for here going into 1391?  don't see all in 1391
-- Dec 27, 9:00 PM: pets are not growing their bond? / need to be able to see bond of wild horse
-- Dec 27, 9:01 PM: merhorse gaits are jittery and they don't look correct
-- Dec 27, 9:03 PM: can't swim down when higher up in the sea
-- Dec 27, 9:03 PM: can only swim up
-- Dec 27, 9:04 PM: merhorses need to sell for much more / when trying to send merhorses to stall, it says it can't send them to the city - needs to go to stable in the sea
-- Dec 27, 9:05 PM: it said merhorses couldn't go to city - but they're in the ranch stable
-- Dec 27, 9:08 PM: foals emerge from the ground when born / they already have tack on them when born
-- Dec 27, 9:08 PM: cloud profiles work on pc
-- Dec 27, 9:09 PM: otherwise, foaling did work pretty well
-- Dec 27, 9:11 PM: how can I see player profiles in Unity?
-- Dec 27, 9:12 PM: how can I see email association?
-- Dec 27, 9:12 PM: no, leave it be
-- Dec 27, 9:14 PM: check build
-- Dec 27, 9:23 PM: in progress outdated again!
-- Dec 27, 9:24 PM: you've said that multiple times.  How do we ensure it happens?
-- Dec 27, 9:25 PM: yes
-- Dec 27, 9:36 PM: so you weren't doing it / and the thing you said would do it, ALSO wasn't working
-- Dec 27, 9:38 PM: right
-- Dec 27, 9:38 PM: right
-- Dec 27, 9:38 PM: I do not believe you
-- Dec 27, 11:06 PM: Why has the duration of ipa build creeped up so much?
-- Dec 27, 11:11 PM: Mark this as a todo
-- Dec 27, 11:18 PM: [IMG_0685.png]
-- Dec 27, 11:19 PM: The horse is part of the fountain statue
-- Dec 27, 11:21 PM: Sign above door [IMG_0686.png]
-- Dec 27, 11:22 PM: Counter at Ray’s, “shop” disappears [IMG_0687.png]
-- Dec 27, 11:22 PM: Further away from counter it is there
-- Dec 27, 11:23 PM: Ray’s too
-- Dec 27, 11:24 PM: Walking through items at Juan’s [IMG_0688.png]
 - Dec 28, 6:48 AM: Merged
 - Dec 28, 7:25 AM: Merged
 - Dec 28, 9:26 AM: Not published to fire base?
@@ -664,11 +469,111 @@ None.
 - Dec 30, 2:50 AM: Waiting on what?
 - Dec 30, 3:19 AM: Done
 - Dec 30, 3:19 AM: 1445 merged
+- Dec 30, 7:32 AM: Open/closed signs l [IMG_0781.png]
+- Dec 30, 8:57 AM: Merged
+- Dec 30, 10:29 AM: Line up fence closer to end of barn [IMG_0786.png]
+- Dec 30, 10:48 AM: Good
+- Dec 30, 11:40 AM: Merged
+- Dec 30, 11:42 AM: Merged
+- Dec 30, 11:42 AM: Yes
+- Dec 30, 12:17 PM: Move Send Home below Get Off [IMG_0787.png]
+- Dec 30, 12:18 PM: Try to keep bottom right to one column
+- Dec 30, 12:22 PM: Yes, other buttons one column
+- Dec 30, 12:27 PM: No / Merged
+- Dec 30, 12:40 PM: Export a single markdown files, with explanatory prompts to incorporate all artifact functionality into another project/etc.  Markdown should be detailed enough that another project or session could pick up and use immediately.
+- Dec 30, 12:44 PM: When complete, PR to ongoing with the markdown file
+- Dec 30, 2:05 PM: 3694 failed
+- Dec 30, 3:31 PM: All of the bigger buttons that show up on the left side - figure out a layout to display them a bit smaller and on the right hand side of screen.  Do this for ALL such larger left side buttons. [IMG_0788.png]
+- Dec 30, 3:33 PM: Smaller but still bigger than other right hand side buttons
+- Dec 30, 3:34 PM: 28 minutes?
+- Dec 30, 3:34 PM: So you’re content to overestimate?
+- Dec 30, 3:43 PM: Check
+- Dec 30, 3:46 PM: In right photo there is a block over the person’s head?
+- Dec 30, 3:52 PM: Why is nothing in build progress?
+- Dec 30, 3:53 PM: Are you certain it will refresh the moment any build starts?
+- Dec 30, 3:54 PM: Yes
+- Dec 30, 3:54 PM: Check builds should show links to associated or
+- Dec 30, 3:54 PM: Pr
+- Dec 30, 3:56 PM: [Card pick] "Check GitHub every minute" (question: Pick how the Build progress page learns that a build started Options: Workflow comments on a signal PR; Check GitHub every minute; Keep 3 and 5 minute checks)
+- Dec 30, 4:12 PM: Cannot walk forward for some reason - something blocking [IMG_0789.png]
+- Dec 30, 4:14 PM: Another door I can walk through - kitchen outside door at ranch / But kitchen table also in my way to walk by [IMG_0790.png]
+- Dec 30, 4:15 PM: Danny and Joe walking in barn have weird leg motions
+- Dec 30, 4:15 PM: What I meant with the kitchen door was in the image - I was literally passing through the door
+- Dec 30, 4:16 PM: It was open and I was passing through it
+- Dec 30, 4:17 PM: B671 status
+- Dec 30, 4:18 PM: B527?
+- Dec 30, 4:21 PM: Check
+- Dec 30, 4:26 PM: Danny and Joe - their legs/knees were wobbly
+- Dec 30, 4:27 PM: Jumping - leg goes through wall [IMG_0791.png]
+- Dec 30, 4:31 PM: Stop 3698
+- Dec 30, 5:06 PM: All pr merged
+- Dec 30, 5:09 PM: Run with 3702 / Stop other
+- Dec 30, 5:09 PM: S
+- Dec 30, 6:23 PM: Background buttons remain when hitting ellipses menu / When you hit ellipses again with the Bag dialog, screen flickers (photo is mid flicker) [1000052536.jpg] [1000052538.jpg]
+- Dec 30, 6:26 PM: Thread gave an estimate but you didn't pass along
+- Dec 30, 6:32 PM: It seems to only happen in place like my barn, when around stablehands or horses in stalls - so other buttons are up too
+- Dec 30, 6:37 PM: Merged
+- Dec 30, 8:55 PM: Still can't get through side door/kitchen table at ranch [1000052549.jpg]
+- Dec 30, 8:56 PM: The table is in the way of my passage
+- Dec 30, 8:57 PM: Backpack goes through kitchen door
+- Dec 30, 8:58 PM: [1000052551.jpg]
+- Dec 30, 8:59 PM: Android jittery and not immediately responsive to movements now [1000052553.jpg]
+- Dec 30, 9:00 PM: Can't realistically go down to 5f/sec
+- Dec 30, 9:00 PM: Makes the game difficult to play
+- Dec 30, 9:01 PM: Use one pr for these fixes
+- Dec 30, 9:02 PM: Barnstable sign hard to read, and has post going through it [1798686128969.jpeg]
+- Dec 30, 9:02 PM: Barnstand
+- Dec 30, 9:02 PM: Farmstand
+- Dec 30, 9:03 PM: Farmstand button text [1000052557.jpg]
+- Dec 30, 9:04 PM: Build progress page good now / Build 3703 good
+- Dec 30, 9:05 PM: Build 3702 and 3695 good
+- Dec 30, 9:05 PM: 3689 and 3691 good
+- Dec 30, 9:05 PM: 3687 3684 good
+- Dec 30, 9:06 PM: 3675 3671 3648 good
+- Dec 30, 9:07 PM: 3629 3616 3607 good
+- Dec 30, 9:07 PM: 3606 good
+- Dec 30, 9:07 PM: Update in progress with all this
+- Dec 30, 9:08 PM: 1457 merged
+- Dec 30, 9:08 PM: Android guide good
+- Dec 30, 9:09 PM: In progress again
+- Dec 30, 9:10 PM: Estimates not being kept updated
+- Dec 30, 9:10 PM: Estimates artifact
+- Dec 30, 9:11 PM: How will you enforce that?
+- Dec 30, 9:13 PM: Did Maxenne's and Alexis' farms ever get added to world map artifact?
+- Dec 30, 9:14 PM: Make sure world map artifact is 100% accurate and up to date
+- Dec 30, 9:15 PM: World map doesn't show stores in Wild Oaks
+- Dec 30, 9:18 PM: The Wild Oaks image is too basic
+- Dec 30, 9:21 PM: For horse trailers, incorporate more heavy duty trucks hauling them / Same for truck you buy at Mark's / Increase price of truck at Mark's to 1800
+- Dec 30, 9:22 PM: Update any existing truck/trailer owned by players in the game
+- Dec 30, 9:26 PM: Android game load/teleporting shows a black screen for 5+ seconds sometimes / Cannot show a black screen - must say what you're doing
+- Dec 30, 9:29 PM: Farm lanes at my ranch are missing, at a minimum [1798687739569.jpeg]
+- Dec 30, 9:31 PM: I think the world map and in game map also show lanes that do not exist in the game
+- Dec 30, 9:34 PM: I don't think there is a lane going through the dark forest?
+- Dec 30, 9:34 PM: Yes, restyle so lines don't look like roads
+- Dec 30, 9:35 PM: Okay / Thank you
+- Dec 30, 9:36 PM: Not all trucks should be dually
+- Dec 30, 9:37 PM: Create 4 more 1-2 min silly movies, and randomly rotate which 2 of the 6 total show at the Majestic Cinema at any given time
+- Dec 30, 9:37 PM: Silly horse movies
+- Dec 30, 9:40 PM: Anything below 80% accuracy/realism?
+- Dec 30, 9:40 PM: Anywhere in game
+- Dec 30, 9:40 PM: Make it 85%
+- Dec 30, 9:41 PM: Move anything below 85% to at leaat 85% realism
+- Dec 30, 9:46 PM: Bring it all up to at least 85%
+- Dec 30, 9:46 PM: [Card pick] "Run one stills build" (question: Run one stills build before reworking the 42 parts? Options: Run one stills build; Rework now, no build)
+- Dec 30, 9:47 PM: One pr for all the stuff in flight and not merged yet
+- Dec 30, 10:39 PM: 3708 failed
+- Dec 30, 11:46 PM: [Card pick] "Run both builds now" (question: Run two stills builds to check the rework? Options: Run both builds now; Wait for all groups; No more builds)
+- Dec 30, 11:59 PM: Why is builds not updated?
+- Dec 30, 11:59 PM: Can you send the 4 new movies?
+- Dec 31, 12:45 AM: So pr can be merged?
+- Dec 31, 12:46 AM: 3710 success
+- Dec 31, 12:55 AM: In Estimates artifact, in "Every job: quote against actual, newest first" section, log the actual % of 5 hr/weekly/Fable usage as well.
 
 ## The full record
 
-- **Prompts**: 2488 messages, word for word, one file per day.
-  - [Wed, Dec 30](prompts/2026-12-30.md): 25 messages
+- **Prompts**: 2587 messages, word for word, one file per day.
+  - [Thu, Dec 31](prompts/2026-12-31.md): 3 messages
+  - [Wed, Dec 30](prompts/2026-12-30.md): 121 messages
   - [Tue, Dec 29](prompts/2026-12-29.md): 164 messages
   - [Mon, Dec 28](prompts/2026-12-28.md): 142 messages
   - [Sun, Dec 27](prompts/2026-12-27.md): 227 messages
