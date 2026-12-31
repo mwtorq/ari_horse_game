@@ -641,8 +641,6 @@ def tasting(G):
         B.box("g_cream", (4.6 - (k % 2) * 0.06, -3.1 + (k % 2) * 0.05, F + 0.09 + k * 0.17), (0.75, 0.5, 0.17), rot=(0, 0, 0.07 * (k % 3 - 1)))
     B.col((4.58, -3.08, F + 0.42), (0.8, 0.56, 0.84))
     B.bench(-ix + 0.3, -1.45, -ix + 0.3, -0.35, F, 1, 0, back=False)
-    for e in (-1.2, 1.2):                                                                  # copper pans hung behind the counter's lamps
-        B.m.cyl("g_gold", (e, cy - 0.1, ceil - 0.75), 0.02, 0.5, sides=6)
     B.barrel((2.6, -2.6, F)); B.m.cyl("t_wood", (2.6, -2.6, F + 0.92), 0.46, 0.045, sides=24)   # (tenth pass) floor displays either side of the way in
     B.crate(2.6, -2.6, F + 0.965, 0.5, 0.36, 0.22, grapes=False)
     for q in range(6):
