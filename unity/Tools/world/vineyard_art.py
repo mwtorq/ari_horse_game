@@ -135,6 +135,35 @@ class Build:
                 self.box("t_trim", (g * (W / 2 + gable - 0.02), cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 - 0.03),
                          (0.05, L, 0.2), rot=(-s * a, 0, 0))
         self.box(mat, (0, cy, eave + rise + t + 0.02), (W + 2 * gable + 0.04, 0.3, 0.09))
+        # (B1984, fourth pass) gutters under both eaves on iron brackets, downspouts at the back corners with a
+        # splash stone; a tin roof gets standing seams, a few rusty sheets and a row of nail heads
+        ez = eave - over * math.tan(a)
+        for s in (-1, 1):
+            gy = cy + s * (hd + over + 0.05)
+            self.box("t_iron", (0, gy, ez - 0.03), (W + 2 * gable - 0.1, 0.12, 0.022))
+            self.box("t_iron", (0, gy + s * 0.06, ez + 0.02), (W + 2 * gable - 0.1, 0.02, 0.1))
+            for k in range(int(W // 1.5) + 1):
+                self.box("t_iron", (-W / 2 + 0.3 + k * 1.5, gy - s * 0.03, ez - 0.05), (0.03, 0.16, 0.03))
+        for g in (-1, 1):
+            dx, wy = g * (W / 2 + 0.07), cy + hd + 0.07
+            self.m.beam("t_iron", (dx, cy + hd + over + 0.05, ez - 0.05), (dx, wy, ez - 0.55), 0.075)
+            self.box("t_iron", (dx, wy, (ez - 0.55 + 0.3) / 2), (0.075, 0.075, ez - 0.85))
+            self.m.beam("t_iron", (dx, wy, 0.32), (dx, wy + 0.22, 0.12), 0.075)
+            for bz in (0.9, ez - 1.0):
+                self.box("t_iron", (dx, wy - 0.02, bz), (0.12, 0.05, 0.03))
+            self.box("t_stone", (dx, wy + 0.42, -0.02), (0.34, 0.5, 0.1))
+        if mat == "t_corr":
+            n = int((W + 2 * gable) // 0.62)
+            for s in (-1, 1):
+                for k in range(n + 1):
+                    x = -(W / 2 + gable) + 0.05 + k * (W + 2 * gable - 0.1) / n
+                    self.box("t_corr", (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
+                for k in range(5):
+                    u = self.rng.uniform(0.15, 0.85)
+                    x = -(W / 2 + gable) + 0.05 + (self.rng.randrange(n) + 0.5) * (W + 2 * gable - 0.1) / n
+                    yy = cy + s * (hd + over) * u
+                    zz = eave + rise - (hd + over) * u * math.tan(a) + (t + 0.012) / math.cos(a)
+                    self.box("t_rust", (x, yy, zz), ((W + 2 * gable - 0.1) / n - 0.05, self.rng.uniform(0.5, 1.4), 0.006), rot=(-s * a, 0, 0))
         for g in (-1, 1):
             x = g * (W / 2 - wall_t / 2)
             self.m.prism(wallmat, [(cy - hd + 0.01, eave), (cy + hd - 0.01, eave), (cy, eave + rise * 0.99)], 'x', x - wall_t / 2, x + wall_t / 2)
@@ -787,6 +816,44 @@ def barn(G):
     a = math.atan2(EB - EF, D)
     B.box("t_corr", (0, 0, (EF + EB) / 2 + 0.07), (W + 0.7, (D + 1.1) / math.cos(a), 0.04), rot=(a, 0, 0))
     B.box("t_trim", (0, -hd - 0.54, slope(-hd - 0.54) - 0.02), (W + 0.7, 0.05, 0.24))
+    # (B1984, fourth pass) so the back and ends are not blank slabs: battens over the board joints, a white-trimmed
+    # sliding hay door with cross braces on its rail, two louvered vents, roof seams with rusty sheets, a back gutter
+    zc = (EF + EB) / 2 + 0.07
+    for k in range(24):
+        x = -(W + 0.6) / 2 + k * (W + 0.6) / 23
+        B.box("t_corr", (x, 0, zc + 0.045 / math.cos(a)), (0.035, (D + 1.1) / math.cos(a) - 0.02, 0.05), rot=(a, 0, 0))
+    for k in range(7):
+        x = -(W + 0.6) / 2 + (rng_ := B.rng).randrange(23) * (W + 0.6) / 23 + (W + 0.6) / 46
+        y = rng_.uniform(-hd + 0.3, hd - 0.3)
+        B.box("t_rust", (x, y, slope(y) + 0.07 + 0.035 / math.cos(a)), ((W + 0.6) / 23 - 0.05, rng_.uniform(0.6, 1.8), 0.006), rot=(a, 0, 0))
+    for k in range(29):
+        x = -hw + 0.25 + k * (W - 0.5) / 28
+        if abs(x) > 1.75:
+            B.box("t_siding_red", (x, hd + 0.015, EB / 2 + 0.2), (0.06, 0.03, EB - 0.5))
+    for s in (-1, 1):
+        for k in range(13):
+            y = -hd + 0.3 + k * (D - 0.6) / 12
+            B.box("t_siding_red", (s * (hw + 0.015), y, slope(y) / 2 + 0.12), (0.03, 0.06, slope(y) - 0.45))
+        m.prism("t_trim", [(-hd - 0.1, EF + 0.02), (hd + 0.1, EB + 0.02), (hd + 0.1, EB - 0.14), (-hd - 0.1, EF - 0.14)], 'x', s * (hw + 0.03) - 0.02, s * (hw + 0.03) + 0.02)
+        B.box("t_trim", (s * (hw + 0.03), 0.2, 2.75), (0.04, 0.9, 0.7))                     # louvered vent high on each end
+        for q in range(6):
+            B.box("t_wood_old", (s * (hw + 0.045), 0.2, 2.5 + q * 0.1), (0.04, 0.78, 0.035), rot=(0, s * 0.5, 0))
+    B.box("t_trim", (0, hd + 0.02, EB / 2 + 0.25), (3.4, 0.05, EB - 0.6))                   # the hay door
+    B.box("t_siding_red", (0, hd + 0.04, EB / 2 + 0.25), (3.1, 0.04, EB - 0.9))
+    for e in (-1, 1):
+        m.beam("t_trim", (-1.5, hd + 0.07, 0.72), (1.5, hd + 0.07, EB - 0.22), 0.1) if e > 0 else m.beam("t_trim", (-1.5, hd + 0.07, EB - 0.22), (1.5, hd + 0.07, 0.72), 0.1)
+    B.box("t_iron", (0.9, hd + 0.08, EB - 0.02), (5.4, 0.05, 0.06))                        # its rail runs on to where the door slides
+    for x in (-1.3, 1.3):
+        B.box("t_iron", (x, hd + 0.08, EB - 0.1), (0.07, 0.04, 0.2))
+    B.box("t_iron", (1.45, hd + 0.09, 1.6), (0.04, 0.05, 0.3))
+    gz = EB - 0.16                                                                         # gutter along the low back eave
+    B.box("t_iron", (0, hd + 0.62, gz - 0.02), (W + 0.6, 0.12, 0.022)); B.box("t_iron", (0, hd + 0.68, gz + 0.03), (W + 0.6, 0.02, 0.1))
+    for g in (-1, 1):
+        dx = g * (hw + 0.09)
+        m.beam("t_iron", (dx, hd + 0.62, gz - 0.04), (dx, hd + 0.09, gz - 0.5), 0.075)
+        B.box("t_iron", (dx, hd + 0.09, (gz - 0.5 + 0.3) / 2), (0.075, 0.075, gz - 0.8))
+        m.beam("t_iron", (dx, hd + 0.09, 0.32), (dx, hd + 0.3, 0.12), 0.075)
+        B.box("t_stone", (dx, hd + 0.5, -0.02), (0.34, 0.5, 0.1))
     B.col((0, 0, (EF + EB) / 2 + 0.35), (W + 0.6, D + 1.0, 0.3))
     tractor(B, 0.0, -0.9)
     # stacked picking bins in the left bay
