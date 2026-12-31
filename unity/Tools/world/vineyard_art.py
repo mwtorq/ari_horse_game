@@ -592,6 +592,37 @@ def tasting(G):
     for x in (-1.75, 1.75):                                                                # crocks of flowers inside the door
         B.m.cyl("g_clay", (x, -iy + 0.3, F), 0.15, 0.3, sides=14, r1=0.19)
         B.flowers(x - 0.12, x + 0.12, -iy + 0.3, F + 0.27, 0.2)
+    mz = F + 1.345                                                                         # (eighth pass) the mantel dressed, a wreath over it
+    mx = hx + 0.62
+    B.box("t_timber", (mx, 1.3, mz + 0.14), (0.14, 0.26, 0.28)); B.m.cyl("g_cream", (mx + 0.075, 1.3, mz + 0.17), 0.085, 0.01, sides=18, rot=RY(90))
+    for e in (-0.75, 0.75):
+        B.m.cyl("g_gold", (mx, 1.3 + e, mz), 0.05, 0.03, sides=10); B.m.cyl("g_gold", (mx, 1.3 + e, mz + 0.03), 0.015, 0.16, sides=8); B.m.cyl("g_cream", (mx, 1.3 + e, mz + 0.19), 0.013, 0.14, sides=8)
+        B.m.cyl(("t_wall_blue", "t_white")[e > 0], (mx - 0.07, 1.3 + e * 0.45, mz + 0.13), 0.13, 0.012, sides=18, rot=RY(78))
+    for q in range(26):
+        a_ = q * 2 * math.pi / 26
+        blob(B.m, "g_leaf", (hx + 0.63, 1.3 + 0.3 * math.cos(a_), F + 2.25 + 0.3 * math.sin(a_)), (0.05, 0.08, 0.08), B.rng, 0.3, 0)
+        if q % 4 == 0:
+            blob(B.m, "t_red", (hx + 0.67, 1.3 + 0.3 * math.cos(a_), F + 2.25 + 0.3 * math.sin(a_)), (0.025, 0.025, 0.025), B.rng, 0.1, 0)
+    B.m.cyl("t_wood_old", (-4.85, -0.1, F), 0.26, 0.3, sides=14, r1=0.32)                    # a basket of split logs, fire irons
+    for q in range(6):
+        B.m.cyl(("t_wood", "t_timber")[q % 2], (-4.95 + (q % 3) * 0.1, -0.32, F + 0.2 + (q // 3) * 0.12), 0.06, 0.44, sides=7, rot=RX(-90))
+    B.col((-4.85, -0.1, F + 0.2), (0.6, 0.6, 0.4))
+    for q in range(3):
+        B.m.beam("t_iron", (hx + 0.2, 2.5 + q * 0.07, F + 0.02), (hx + 0.08, 2.5 + q * 0.07, F + 0.85), 0.016)
+    B.box("t_iron", (hx + 0.2, 2.57, F + 0.03), (0.16, 0.26, 0.03))
+    cz = F + 1.0                                                                           # more on the counter: a scale, bread, flowers, a jam pyramid
+    B.box("t_iron", (0.95, cy, cz + 0.02), (0.28, 0.2, 0.04)); B.box("t_iron", (0.95, cy, cz + 0.16), (0.03, 0.03, 0.26)); B.box("t_iron", (0.95, cy, cz + 0.29), (0.5, 0.02, 0.02))
+    for e in (-0.24, 0.24):
+        B.m.cyl("g_gold", (0.95 + e, cy, cz + 0.18), 0.1, 0.015, sides=14, r1=0.11); B.m.beam("t_iron", (0.95 + e, cy, cz + 0.29), (0.95 + e, cy, cz + 0.19), 0.006)
+    B.m.cyl("t_wood_old", (0.25, cy - 0.02, cz), 0.16, 0.1, sides=14, r1=0.2)
+    for q in range(4):
+        blob(B.m, "g_tan", (0.25 + 0.07 * math.cos(q * 1.6), cy - 0.02 + 0.07 * math.sin(q * 1.6), cz + 0.12), (0.09, 0.06, 0.045), B.rng, 0.12)
+    B.m.cyl("t_wall_blue", (2.35, cy - 0.05, cz), 0.06, 0.2, sides=12, r1=0.045); B.flowers(2.25, 2.45, cy - 0.05, cz + 0.2, 0.16)
+    for q, (jx, jz) in enumerate(((-2.35, 0), (-2.23, 0), (-2.11, 0), (-2.29, 1), (-2.17, 1), (-2.23, 2))):
+        B.jar(jx, cy - 0.18, cz + jz * 0.115, ("t_red", "t_grape", "g_gold")[q % 3])
+    for e in (-1, 1):                                                                      # produce crates at the counter's ends
+        B.crate(e * 2.05, cy - 0.58, F, 0.6, 0.42, 0.3, yaw=0.1 * e); B.crate(e * 2.1, cy - 0.6, F + 0.3, 0.6, 0.42, 0.3, yaw=-0.08 * e)
+        B.col((e * 2.07, cy - 0.59, F + 0.3), (0.64, 0.46, 0.6))
     B.picture("x", -iy, -1.75, F + 1.8, 1, 0.55, 0.45)
     B.picture("x", -iy, 1.75, F + 1.8, 1, 0.55, 0.45, art="t_grape", sky="g_cream")
     B.picture("y", -ix, -2.75, F + 2.05, 1, 0.6, 0.4)
@@ -1164,7 +1195,35 @@ def bunkhouse(G):
     # (B1984, fifth pass) the inside lived in: baseboards, curtains, rag rugs by the bunks, boots, a shelf of tin
     # cups and tins, a lantern on the table, a broom, a wood box by the stove, a calendar and a mirror
     ix, iy = hw - T, hd - T
-    B.trimmed(-ix, ix, -iy, iy, F, door=(0, 1.3), mat="t_wood")
+    B.trimmed(-ix, ix, -iy, iy, F, dado=1.0, door=(0, 1.3), mat="t_wood")
+    dx_, dy_ = -1.9, iy - 0.3                                                              # (eighth pass) a dresser with basin, pitcher and mirror
+    B.box("t_wood_old", (dx_, dy_, F + 0.45), (1.1, 0.5, 0.9)); B.box("t_wood", (dx_, dy_ - 0.01, F + 0.92), (1.18, 0.56, 0.04))
+    for j in range(3):
+        B.box("t_wood", (dx_, dy_ - 0.255, F + 0.2 + j * 0.27), (1.0, 0.012, 0.22))
+        for e in (-0.3, 0.3):
+            B.box("t_iron", (dx_ + e, dy_ - 0.27, F + 0.2 + j * 0.27), (0.08, 0.02, 0.02))
+    m.cyl("t_white", (dx_ - 0.2, dy_, F + 0.94), 0.12, 0.1, sides=18, r1=0.2); m.cyl("t_white", (dx_ + 0.3, dy_ + 0.05, F + 0.94), 0.09, 0.26, sides=14, r1=0.06)
+    B.box("t_white", (dx_ + 0.05, dy_ - 0.2, F + 0.95), (0.3, 0.12, 0.02))
+    B.box("t_timber", (dx_, iy - 0.02, F + 1.6), (0.56, 0.04, 0.72)); B.box("lamp_glass", (dx_, iy - 0.045, F + 1.6), (0.46, 0.008, 0.62))
+    B.col((dx_, dy_, F + 0.47), (1.18, 0.56, 0.94))
+    sx_, sy_ = 1.9, iy - 0.2                                                               # open shelves of folded blankets, a lantern on top
+    for e in (-0.55, 0.55):
+        B.box("t_wood_old", (sx_ + e, sy_, F + 0.8), (0.04, 0.36, 1.6))
+    for j in range(5):
+        B.box("t_wood_old", (sx_, sy_, F + 0.04 + j * 0.39), (1.1, 0.36, 0.035))
+        if j < 4:
+            for q in range(3):
+                if (j + q) % 4:
+                    B.box(("t_weave_red", "t_weave_blue", "g_cream", "t_weave_green", "g_tan")[(j * 2 + q) % 5], (sx_ - 0.34 + q * 0.34, sy_ - 0.02, F + 0.06 + j * 0.39 + 0.1), (0.3, 0.3, 0.16 + 0.04 * ((j + q) % 2)))
+    m.cyl("t_iron", (sx_ + 0.3, sy_, F + 1.62), 0.07, 0.05, sides=10); m.cyl("lamp_glass", (sx_ + 0.3, sy_, F + 1.67), 0.05, 0.14, sides=10, r1=0.035); m.cyl("t_iron", (sx_ + 0.3, sy_, F + 1.81), 0.055, 0.04, sides=10, r1=0.01)
+    for q in range(4):
+        B.box(("t_leather", "t_red", "t_green", "g_tan")[q], (sx_ - 0.35 + q * 0.05, sy_, F + 1.72), (0.045, 0.2, 0.26 - q * 0.02))
+    B.col((sx_, sy_, F + 0.8), (1.14, 0.38, 1.6))
+    gx_, gy_ = -3.05, iy - 0.14                                                            # a guitar stood in the corner by the bunks
+    m.cyl("t_wood", (gx_, gy_ + 0.05, F + 0.2), 0.19, 0.09, sides=16, rot=Matrix.Translation((gx_, gy_ + 0.05, F + 0.2)) @ RX(78) @ Matrix.Translation((-gx_, -(gy_ + 0.05), -(F + 0.2))))
+    m.cyl("t_wood", (gx_, gy_ + 0.02, F + 0.45), 0.14, 0.09, sides=16, rot=Matrix.Translation((gx_, gy_ + 0.02, F + 0.45)) @ RX(78) @ Matrix.Translation((-gx_, -(gy_ + 0.02), -(F + 0.45))))
+    m.beam("t_timber", (gx_, gy_ - 0.02, F + 0.5), (gx_, gy_ + 0.1, F + 1.12), 0.045)
+    B.box("t_timber", (gx_, gy_ + 0.11, F + 1.17), (0.07, 0.03, 0.14))
     for x in (-3.6, 3.6):
         B.curtains("x", -iy, x, 1.2, 1.05, 2.25, 1, "t_weave_red")
     B.curtains("x", iy, 0, 1.1, 1.1, 2.2, -1, "t_weave_red")
@@ -1396,6 +1455,22 @@ def vhouse(G):
         m.cyl("t_iron", (-ix + 0.03, 0.2 - j * 0.34, F + 1.55 - j * 0.03), 0.13 - j * 0.02, 0.035, sides=16, rot=RY(90))
         B.box("t_iron", (-ix + 0.03, 0.2 - j * 0.34, F + 1.78 - j * 0.03), (0.02, 0.03, 0.26))
     B.picture("y", -ix, -3.3, F + 1.75, 1, 0.7, 0.5)
+    kz = F + 0.91                                                                          # (eighth pass) the kitchen in use
+    B.box("t_wood", (-2.45, by + 0.05, kz + 0.11), (0.42, 0.28, 0.22)); B.box("t_timber", (-2.45, by - 0.09, kz + 0.11), (0.38, 0.012, 0.16))   # bread box
+    B.box("t_wood", (-3.95, by - 0.08, kz + 0.012), (0.42, 0.28, 0.024)); blob(m, "g_tan", (-3.98, by - 0.08, kz + 0.08), (0.15, 0.08, 0.06), B.rng, 0.1)
+    B.box("t_galv", (-3.75, by - 0.08, kz + 0.03), (0.2, 0.012, 0.012), rot=(0, 0, 0.5))
+    B.box("t_weave_red", (-3.1, by - 0.32, F + 0.62), (0.3, 0.012, 0.42)); B.box("t_iron", (-3.1, by - 0.325, F + 0.84), (0.36, 0.02, 0.02))
+    B.box("g_cream", (-3.1, iy - 0.06, F + 2.42), (1.95, 0.04, 0.32))                        # a valance over the sink window
+    for q in range(7):
+        B.box("g_cream", (-3.95 + q * 0.283, iy - 0.075, F + 2.26), (0.22, 0.03, 0.08))
+    m.cyl("t_galv", (-ix + 0.4, 0.95, F + 0.94), 0.11, 0.13, sides=14, r1=0.08); m.beam("t_galv", (-ix + 0.48, 0.95, F + 1.02), (-ix + 0.62, 0.95, F + 1.1), 0.02)   # kettle
+    m.cyl("t_iron", (-ix + 0.4, 0.95, F + 1.07), 0.02, 0.03, sides=8)
+    B.box("t_weave_red", (-2.6, -0.7, F + 0.763), (1.6, 0.34, 0.006))                       # table runner, fruit bowl, bread
+    m.cyl("g_clay", (-2.05, -0.7, F + 0.766), 0.13, 0.07, sides=16, r1=0.18)
+    for q in range(6):
+        blob(m, ("t_red", "g_gold", "t_green")[q % 3], (-2.05 + 0.08 * math.cos(q), -0.7 + 0.08 * math.sin(q), F + 0.86), (0.05, 0.05, 0.045), B.rng, 0.1)
+    for x, fx in ((-3.85, 1), (-1.35, -1)):                                                # chairs at the table's ends
+        B.chair(x, -0.7, F, fx, 0); B.col((x, -0.7, F + 0.23), (0.4, 0.44, 0.46))
     B.picture("y", ix, -3.4, F + 1.75, -1, 0.5, 0.6, art="t_wood_old", sky="g_cream")
     B.picture("x", -iy, 1.15, F + 1.75, 1, 0.45, 0.55, art="t_green", sky="g_cream")
     # The kitchen garden beside the house (B1984, second pass): a picket fence with a gap for the gate, three raised
