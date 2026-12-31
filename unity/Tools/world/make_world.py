@@ -1387,10 +1387,11 @@ for (ax_, az_), (bx_, bz_) in ((_lcl(-6, 11), _lcl(-2, 13)), (_lcl(-6, 11), _lcl
     W[L["path"]] += (1 - smoothstep(0.5, 1.4, np.hypot(X - ax_ - _pt * _px, Z - az_ - _pt * _pz))) * 3.0
 for k_ in ("grass", "meadow", "field", "forest"):
     W[L[k_]] *= 1 - 0.9 * _lcm
-_bf2 = (1 - smoothstep(45, 85, _bluff_d)) * smoothstep(0.05, 0.45, fbm(38, 3, seed=2116)) * smoothstep(0.1, 0.5, bluff)
-for k_ in ("grass", "meadow", "field", "forest"):                             # Red Bluffs (B1016): patches of dry red earth
-    W[L[k_]] *= 1 - 0.7 * _bf2                                                    # fading out into the grass beyond the scree
-W[L["redrock"]] += _bf2 * 1.2
+_bf2 = (1 - smoothstep(48, 105, _bluff_d)) * smoothstep(-0.2, 0.25, fbm(38, 3, seed=2116)) * smoothstep(-0.35, -0.1, fbm(260, 2, seed=84))   # (where the line stands)
+for k_ in ("grass", "meadow", "field", "forest"):                             # Red Bluffs (B1016): dry red earth and bare
+    W[L[k_]] *= 1 - 0.9 * _bf2                                                    # dirt fading out into the grass beyond the scree
+W[L["redrock"]] += _bf2 * 2.4
+W[L["path"]] += _bf2 * 0.9 * smoothstep(-0.1, 0.4, fbm(17, 2, seed=2117))
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
@@ -3281,6 +3282,13 @@ for k_ in range(12):
             or math.hypot(lx_ - 9.5, lz_ - 24) < 2.5:
         continue                                                              # clear of the walls, the well and the way to the door
     put("Yucca", *local(Ms, mf_, lx_, lz_), r=float(_r86.uniform(0, 360)), s=float(_r86.uniform(0.7, 1.25)), col=0, dy=-0.05)
+_r91 = np.random.default_rng(9114)                                            # low broken walls down both sides of the
+for lx_, lz_, sc_ in ((-12.5, 20, 0.5), (-12.5, 29, 0.38), (12.5, 20, 0.42), (12.5, 29, 0.5)):   # forecourt, a wrecked cart
+    put("AdobeWall", *local(Ms, mf_, lx_, lz_), r=mf_ + 90 + float(_r91.uniform(-4, 4)), s=[0.95, sc_, 0.9], col=2, dy=-0.2)
+put("WagonWreck", *local(Ms, mf_, -8.5, 24), r=mf_ + 65, col=1)
+for k_ in range(16):                                                          # and dry bunch grass along the walls
+    lx_ = float(_r91.choice((-1, 1))) * float(_r91.uniform(10.5, 15))
+    put("DuneGrass", *local(Ms, mf_, lx_, float(_r91.uniform(15, 36))), r=float(_r91.uniform(0, 360)), s=float(_r91.uniform(0.8, 1.3)), col=0)
 board("Old Mission", _mt[0][0] - 8, _mt[0][1] + 8, Ms)
 WEST_PLACES.append(("Old Mission", Ms[0], Ms[1], 0))
 WEST_PLACES += [(name_, c_[0], c_[1], 0) for _k, name_, c_, _y, _p in HOMES[18:20]]
@@ -3320,6 +3328,8 @@ for lx_, lz_ in ((-22, -4), (-11, -1.5), (0.5, -2.5), (3, -12)):
 put("LogPile", *local(Lc, lf_, 0.5, -7.5), r=lf_ + 90, s=0.6, col=1)
 put("Outhouse", *local(Lc, lf_, -16, -20), r=lf_ + 20, col=2)                 # the camp's outhouse, off behind the cabin
 put("Clothesline", *local(Lc, lf_, -7, -13), r=lf_ + 5, col=1)               # washing hung out to dry
+put("CampYardKit", *local(Lc, lf_, 12.5, 3.5), r=lf_ + 180, col=1)             # chopping block, washstand, saddle rack by the corral
+put("Barrel", *local(Lc, lf_, 16.6, 2.6), r=lf_ + 40, col=1)                   # a rain barrel by the washstand
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
@@ -3384,6 +3394,15 @@ for k_ in range(60):
     for j_ in range(3):
         put("BeachRock", x_ + float(_r90.uniform(-2.2, 2.2)), z_ + float(_r90.uniform(-2.2, 2.2)), r=float(_r90.uniform(0, 360)),
             s=float(_r90.uniform(0.6, 1.7)), col=1 if j_ == 0 else 0, dy=-0.25)
+_r92 = np.random.default_rng(9216)                                            # yuccas and bunch grass thinning out across
+for k_ in range(150):                                                         # the dry ground beyond the scree
+    x_ = float(_r92.uniform(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20))
+    zl_ = float(np.interp(x_, [p_[0] for p_ in BLUFF_LINE], [p_[1] for p_ in BLUFF_LINE]))
+    z_ = zl_ + float(_r92.choice((-1, 1))) * float(_r92.uniform(46, 95))
+    u_, v_ = float(_r92.uniform(0, 360)), float(_r92.uniform(0, 1))
+    if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 6 or bluff[int((zl_ + HALF) / D), int((x_ + HALF) / D)] < 0.5:
+        continue
+    put("Yucca" if k_ % 3 == 0 else "DuneGrass", x_, z_, r=u_, s=0.8 + 0.6 * v_, col=0, dy=-0.05 if k_ % 3 == 0 else 0.0)
 _r89 = np.random.default_rng(8516)                                            # the foot of the bluffs (B1016): fallen rock,
 for k_ in range(170):                                                         # yuccas and dry grass in the red scree
     x_ = float(_r89.uniform(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20))

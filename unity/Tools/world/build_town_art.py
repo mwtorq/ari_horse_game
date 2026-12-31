@@ -5234,6 +5234,12 @@ def c_missionfacade():
         if abs(x) < 0.8:
             continue
         m.cyl("t_timber", (x, -T / 2 - 0.42, 5.35), 0.11, 0.5, sides=8, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    for k in range(15):                                                           # the plaster is gone along the foot of the
+        x0 = -W / 2 + 0.25 + (W - 0.5) * k / 15                                   # wall: a ragged band of bare adobe brick
+        if abs(x0 + 0.33) < dw / 2 + 0.3:
+            continue
+        hh_ = rng.uniform(0.35, 1.05)
+        m.box("t_adobe", (x0 + 0.35, -T / 2 - 0.012, hh_ / 2), (0.72, 0.03, hh_))
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
@@ -5552,6 +5558,70 @@ def c_clothesline():
     return m.finish()
 
 
+def c_campyardkit():
+    """Working clutter for a cow camp's yard: a chopping block with an axe in it and split firewood, a washstand
+    with a tin basin, a bucket and a towel, a rail with saddle blankets and a coiled lariat, and a wagon wheel leaning
+    on a post with a lantern."""
+    import random as _r
+    rng = _r.Random(1218)
+    m = Mesh("CampYardKit")
+    rx_ = Matrix.Rotation(math.radians(90), 4, 'X')
+    # chopping block, axe, split wood
+    m.cyl("t_wood_old", (0, 0, 0), 0.3, 0.5, sides=12)
+    m.beam("t_timber", (0.05, 0, 0.5), (0.4, 0.1, 1.05), 0.035)                   # axe helve
+    m.box("t_iron", (0.07, 0.02, 0.56), (0.2, 0.035, 0.12), rot=(0, 0.6, 0.25))   # axe head sunk in the block
+    for k in range(11):
+        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.55, 1.5)
+        m.box("t_timber", (r_ * math.cos(a_), r_ * math.sin(a_), 0.06), (0.42, 0.11, 0.1), rot=(0, 0, rng.uniform(0, 3.1)))
+    # washstand
+    wx, wy = 3.2, 0.4
+    for sx in (-0.4, 0.4):
+        for sy in (-0.25, 0.25):
+            m.box("t_wood_old", (wx + sx, wy + sy, 0.4), (0.06, 0.06, 0.8))
+    m.box("t_wood_old", (wx, wy, 0.82), (0.98, 0.64, 0.045))
+    m.box("t_wood_old", (wx, wy, 0.3), (0.9, 0.56, 0.03))
+    m.cyl("t_galv", (wx - 0.12, wy, 0.845), 0.2, 0.11, sides=14, r1=0.25)         # tin basin
+    m.cyl("t_galv", (wx + 0.3, wy + 0.05, 0.315), 0.13, 0.26, sides=12, r1=0.15)  # bucket under it
+    m.box("t_canvas", (wx + 0.5, wy, 0.6), (0.02, 0.34, 0.5))                     # towel over the end
+    m.box("t_plaster", (wx + 0.28, wy - 0.15, 0.86), (0.1, 0.07, 0.04))           # soap
+    # a rail on two crossed-leg trestles with saddle blankets aired over it
+    ry0 = -2.6
+    for x in (-1.2, 1.2):
+        for sy in (-1, 1):
+            m.beam("t_wood_old", (x, ry0 + sy * 0.45, 0), (x, ry0 - sy * 0.12, 1.12), 0.045)
+    m.cyl("t_wood_old", (-1.45, ry0, 1.02), 0.06, 2.9, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for x, col_ in ((-0.6, "t_red"), (0.6, "t_canvas")):
+        for sy in (-1, 1):                                                        # blanket hanging down both sides
+            m.box(col_, (x, ry0 + sy * 0.16, 0.82), (0.7, 0.03, 0.52), rot=(sy * 0.28, 0, 0))
+        m.box(col_, (x, ry0, 1.09), (0.7, 0.3, 0.03))
+    for k in range(3):                                                            # a coiled lariat hung over the rail's end
+        for q in range(10):
+            a0, a1 = 6.283 * q / 10, 6.283 * (q + 1) / 10
+            rr_ = 0.2 - 0.012 * k
+            m.beam("t_canvas", (1.32 + 0.02 * k, ry0 + rr_ * math.cos(a0), 0.8 + rr_ * math.sin(a0)),
+                   (1.32 + 0.02 * k, ry0 + rr_ * math.cos(a1), 0.8 + rr_ * math.sin(a1)), 0.016)
+    # a post with a lantern, and a wagon wheel leaning on it
+    px, py = -2.8, 0.6
+    m.cyl("t_wood_old", (px, py, 0), 0.07, 1.9, sides=8)
+    m.box("t_iron", (px + 0.16, py, 1.78), (0.32, 0.02, 0.02))
+    m.cyl("t_iron", (px + 0.3, py, 1.5), 0.06, 0.05, sides=8)
+    m.cyl("lamp_glass", (px + 0.3, py, 1.55), 0.05, 0.14, sides=8)
+    m.cyl("t_iron", (px + 0.3, py, 1.69), 0.065, 0.05, sides=8, r1=0.02)
+    lean = Matrix.Translation((px + 0.32, py - 0.1, 0.0)) @ Matrix.Rotation(math.radians(-14), 4, 'Y')
+    R_ = 0.62
+    for k in range(12):                                                           # rim in 12 felloes, 12 spokes, hub
+        a0, a1 = 6.283 * k / 12, 6.283 * (k + 1) / 12
+        p0 = lean @ Vector((0, R_ * math.cos(a0), R_ + R_ * math.sin(a0)))
+        p1 = lean @ Vector((0, R_ * math.cos(a1), R_ + R_ * math.sin(a1)))
+        m.beam("t_wood_old", tuple(p0), tuple(p1), 0.06)
+        c_ = lean @ Vector((0, 0, R_))
+        m.beam("t_wood_old", tuple(c_), tuple(p0), 0.03)
+    hub = lean @ Vector((-0.08, 0, R_))
+    hub2 = lean @ Vector((0.08, 0, R_))
+    m.beam("t_iron", tuple(hub), tuple(hub2), 0.16)
+    return m.finish()
+
+
 def c_campkit():
     """A cow camp's gear round the fire (the fire itself is its own prop, at the middle): three bedrolls, a saddle
     for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
@@ -5692,7 +5762,7 @@ def c_adobewall():
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
                    ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),
-                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross), ("Yucca", c_yucca), ("Outhouse", c_outhouse), ("Clothesline", c_clothesline)]   # the west (B1010-B1019)
+                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross), ("Yucca", c_yucca), ("Outhouse", c_outhouse), ("Clothesline", c_clothesline), ("CampYardKit", c_campyardkit)]   # the west (B1010-B1019)
 
 
 
