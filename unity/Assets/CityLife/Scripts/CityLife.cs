@@ -104,7 +104,7 @@ namespace CityLife
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
             lowMemory = low;
             carCap = Mathf.Min(cars.Length, low ? 10 : 17);   // 14 cars and 3 buses (2 buses in the first 10)
-            walkerCap = Mathf.Min(walkers.Length, low ? 22 : 32);   // a quarter of them children (B1416)
+            walkerCap = Mathf.Min(walkers.Length, low ? 24 : 40);   // a quarter of them children (B1416); 40 from 32 for the 85% pass (B1986)
             if (GetComponent<BusRide>() == null) gameObject.AddComponent<BusRide>();       // riding the bus (B1547)
             foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
             foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
