@@ -62,6 +62,7 @@ def chapel(G):
     an altar, a pulpit and hanging lamps."""
     Mesh, _prism = G["Mesh"], G["_prism"]
     m = Mesh("RidgeChapel")
+    rng = random.Random(1021)
     W, L, T, F, EH, RISE = 8.0, 14.0, 0.25, 0.30, 5.6, 4.0      # width, length, wall, floor top, eave height, roof rise
     cols = []
 
@@ -170,11 +171,20 @@ def chapel(G):
         py = -4.8 + row * 1.15
         for sx in (-1, 1):
             px = sx * 2.0
-            solid("t_wood", (px, py, F + 0.23), (2.5, 0.42, 0.04), col=False)            # seat
-            solid("t_wood", (px, py + 0.24, F + 0.52), (2.5, 0.06, 0.55), col=False)    # back
+            # Pews face the altar at chair height, and you can sit in them (B1984, B1444): they faced the door, 25 cm high.
+            solid("t_wood", (px, py, F + 0.43), (2.5, 0.42, 0.04), col=False)            # seat
+            m.box("t_wood", (px, py + 0.17, F + 0.36), (2.44, 0.03, 0.1))               # its front apron
+            solid("t_wood", (px, py - 0.25, F + 0.62), (2.5, 0.05, 0.72), col=False, rot=(math.radians(-6), 0, 0))    # back
+            m.box("t_wood_old", (px, py - 0.3, F + 0.99), (2.56, 0.09, 0.04))            # cap rail
+            m.box("t_wood_old", (px, py - 0.34, F + 0.6), (2.3, 0.07, 0.03))             # hymnal rack for the row behind
+            m.box("t_wood_old", (px, py - 0.375, F + 0.65), (2.3, 0.015, 0.1))
+            for k in range(4):
+                m.box(("t_red", "g_soil", "t_green", "t_red")[(row + k) % 4], (px - 0.9 + k * 0.6 + rng.uniform(-0.08, 0.08), py - 0.345, F + 0.7), (0.13, 0.035, 0.19))
             for ex in (-1.22, 1.22):
-                m.box("t_wood", (px + ex, py + 0.05, F + 0.42), (0.06, 0.55, 0.84))     # pew ends
-            cols.append((px, py + 0.05, F + 0.42, 2.56, 0.56, 0.84))
+                m.box("t_wood", (px + ex, py - 0.05, F + 0.475), (0.06, 0.58, 0.95))     # pew ends
+                m.cyl("t_wood", (px + ex - 0.03, py - 0.05, F + 0.95), 0.2, 0.06, sides=12, rot=Matrix.Translation((0.03, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.03)))
+            cols.append((px, py - 0.05, F + 0.475, 2.56, 0.58, 0.95))
+            G["seats_along"](px - 1.19, py + 0.1, px + 1.19, py + 0.1, F + 0.45, 0, 1, 0.42, 0.45)
     m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
     CH = 0.30                                                                              # low enough to step up to from the boards
     solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
@@ -189,6 +199,53 @@ def chapel(G):
     m.box("t_wood_old", (0, y1 - T - 0.04, 3.95), (0.8, 0.05, 0.12))
     solid("t_wood_old", (-2.6, 4.7, F + CH + 0.55), (0.9, 0.7, 1.1))                       # pulpit
     m.box("t_wood", (-2.6, 4.55, F + CH + 1.15), (1.0, 0.6, 0.06), rot=(math.radians(-14), 0, 0))
+    # The chancel, furnished (B1984): a paneled reredos behind the altar, a rail with turned balusters and a gap at
+    # the aisle, paneling on the altar and pulpit, flowers, an open Bible, tall candle stands, a rug, wall sconces.
+    zc = F + CH
+    yb = y1 - T
+    m.box("t_wood", (0, yb - 0.05, zc + 1.1), (3.6, 0.06, 2.2))
+    m.box("t_wood_old", (0, yb - 0.09, zc + 2.24), (3.8, 0.14, 0.12))
+    m.box("t_wood_old", (0, yb - 0.09, zc + 0.08), (3.7, 0.1, 0.16))
+    for k in range(4):
+        m.box("t_wood_old", (-1.8 + k * 1.2, yb - 0.09, zc + 1.15), (0.1, 0.05, 2.1))
+    for k in range(3):
+        cx_ = -1.2 + k * 1.2
+        m.box("t_wood_old", (cx_, yb - 0.085, zc + 1.2), (0.86, 0.02, 1.5))
+        m.cyl("t_wood_old", (cx_, yb - 0.075, zc + 1.95), 0.43, 0.02, sides=16, rot=Matrix.Translation((0, 0.01, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.01)))
+    m.box("t_weave_red", (0, 5.2, zc + 0.012), (3.4, 1.3, 0.02))
+    for k in range(3):                                                                     # altar front panels
+        m.box("t_wood", (-0.64 + k * 0.64, 5.545, zc + 0.3), (0.5, 0.02, 0.36))
+    m.box("t_white", (0, 5.85, zc + 1.0), (0.42, 0.3, 0.025), rot=(math.radians(12), 0, 0))    # the open Bible
+    m.box("t_red", (0, 5.85, zc + 1.016), (0.012, 0.3, 0.004), rot=(math.radians(12), 0, 0))
+    for ax in (-0.92, 0.92):                                                               # flowers on the altar
+        m.cyl("g_gold", (ax, 6.05, zc + 0.985), 0.05, 0.2, sides=10, r1=0.075)
+        for k in range(7):
+            _blob(m, "g_leaf" if k < 3 else ("t_white", "t_petal")[k % 2], (ax + rng.uniform(-0.09, 0.09), 6.05 + rng.uniform(-0.06, 0.06), zc + 1.24 + rng.uniform(0, 0.12)),
+                  (0.06, 0.06, 0.06), rng, jitter=0.25, subdiv=0)
+    for ax in (-1.55, 1.55):                                                               # tall candle stands
+        m.cyl("g_gold", (ax, 6.1, zc), 0.14, 0.04, sides=10)
+        m.cyl("g_gold", (ax, 6.1, zc + 0.04), 0.025, 1.2, sides=8)
+        m.cyl("g_gold", (ax, 6.1, zc + 1.24), 0.07, 0.03, sides=10)
+        m.cyl("t_white", (ax, 6.1, zc + 1.27), 0.028, 0.3, sides=6)
+        cols.append((ax, 6.1, zc + 0.75, 0.2, 0.2, 1.5))
+    for sx in (-1, 1):                                                                     # the rail
+        x0_, x1_ = sx * 0.75, sx * (W / 2 - T - 0.05)
+        m.box("t_wood", ((x0_ + x1_) / 2, 4.3, zc + 0.8), (abs(x1_ - x0_), 0.1, 0.06))
+        m.box("t_wood", ((x0_ + x1_) / 2, 4.3, zc + 0.08), (abs(x1_ - x0_), 0.07, 0.05))
+        for k in range(11):
+            bx_ = x0_ + (x1_ - x0_) * k / 10
+            if k in (0, 10):
+                m.box("t_wood", (bx_, 4.3, zc + 0.44), (0.11, 0.11, 0.88))
+            else:
+                m.cyl("t_wood", (bx_, 4.3, zc + 0.1), 0.022, 0.68, sides=8)
+                m.cyl("t_wood", (bx_, 4.3, zc + 0.3), 0.04, 0.2, sides=8, r1=0.022)
+        cols.append(((x0_ + x1_) / 2, 4.3, zc + 0.42, abs(x1_ - x0_), 0.1, 0.84))
+        m.box("t_iron", (sx * 2.6, yb - 0.06, zc + 2.0), (0.04, 0.12, 0.04))               # sconces on the back wall
+        m.cyl("g_gold", (sx * 2.6, yb - 0.14, zc + 1.92), 0.06, 0.05, sides=8)
+        m.cyl("lamp_bulb", (sx * 2.6, yb - 0.14, zc + 1.97), 0.045, 0.14, sides=8, r1=0.02)
+    for k in range(3):                                                                     # pulpit panels and a step
+        m.box("t_wood", (-2.6 + (k - 1) * 0.28, 4.7 - 0.356, zc + 0.6), (0.22, 0.012, 0.7))
+    m.box("t_wood_old", (-2.6, 4.7, zc + 1.11), (1.0, 0.8, 0.05))
     for ly in (-3.0, 1.8):                                                                 # hanging lamps
         m.box("t_iron", (0, ly, EH - 0.75), (0.02, 0.02, 1.5))
         m.cyl("t_iron", (0, ly, EH - 1.75), 0.3, 0.26, sides=12, r1=0.12)
