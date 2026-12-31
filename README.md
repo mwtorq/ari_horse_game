@@ -598,6 +598,9 @@ Each sport has a venue out in the countryside, with a host:
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
+  - The winery has rafter tails under its eaves, a hoist beam over the loft window, an old grapevine trained up its sunny wall, barrels and a planted stone trough by the door, and the rows have weathered posts and a drip line.
+  - Behind the bunkhouse hang the pickers' shirts on a wash line beside a stack of split firewood, and weeds grow along the farm buildings' walls.
+  - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
   - The vines follow the year: small bright leaves in spring, full green rows with dark bunches in summer, gold and rust leaves in fall, and bare trunks and wires in winter.
   - Pick grapes along the rows in summer and fall; a picked vine bears again a game week later, and the farm shop, the Market Hall's fruit stand, Frank, Mary and Gus buy them.
   - The farm shop sells grape juice, cheese and grapes, bread with grape jelly, a grapevine wreath and a little oak barrel.

@@ -843,6 +843,23 @@ def barn(G):
     B.col((4.25, hd - 0.4, 1.1), (0.75, 0.5, 2.2))
     for x in (-hw * 2 / 3, 0.0, hw * 2 / 3):
         B.pendant(x, -0.6, slope(-0.6) - 0.05, 3.0, "t_iron")
+    # Outside (B1984, the 85% pass): weeds along the walls, a rusty drum and a stack of pallets at the side
+    rng = B.rng
+    for k in range(40):
+        side = k % 3
+        px, py = (rng.uniform(-hw, hw), hd + rng.uniform(0.15, 0.4)) if side == 0 else ((1 if side == 1 else -1) * (hw + rng.uniform(0.12, 0.35)), rng.uniform(-hd + 0.3, hd))
+        blob(m, "g_leaf", (px, py, rng.uniform(-0.02, 0.1)), (rng.uniform(0.1, 0.24), rng.uniform(0.1, 0.24), rng.uniform(0.08, 0.24)), rng, jitter=0.35, subdiv=0)
+    m.cyl("t_rust", (hw + 0.55, hd - 0.7, -0.3), 0.29, 1.18, sides=14)
+    for hz in (0.02, 0.3, 0.58):
+        m.cyl("t_iron", (hw + 0.55, hd - 0.7, hz), 0.3, 0.03, sides=14, cap=False)
+    B.col((hw + 0.55, hd - 0.7, 0.44), (0.58, 0.58, 0.88))
+    for k in range(5):
+        z = -0.02 + k * 0.15
+        for q in (-0.5, -0.25, 0.0, 0.25, 0.5):
+            B.box("t_wood_old", (hw + 0.85, 0.6 + q, z + 0.12), (1.1, 0.14, 0.022), rot=(0, 0, 0.03 * (k % 2)))
+        for q in (-0.48, 0.0, 0.48):
+            B.box("t_wood_old", (hw + 0.85 + q, 0.6, z + 0.055), (0.09, 1.1, 0.09), rot=(0, 0, 0.03 * (k % 2)))
+    B.col((hw + 0.85, 0.6, 0.36), (1.12, 1.14, 0.76))
     return B.done()
 
 
@@ -932,6 +949,33 @@ def bunkhouse(G):
             m.prism(c, [(x - 0.2, F + 0.85), (x + 0.2, F + 0.85), (x + 0.13, F + 1.62), (x - 0.13, F + 1.62)], 'y', -hd + T + 0.05, -hd + T + 0.15)
     B.rug(0.1, -1.35, F, 1.9, 1.2, "t_weave_blue")
     B.pendant(0, 0.5, ceil, 2.2, "t_red"); B.pendant(-3.6, -0.9, ceil, 2.25, "t_red"); B.pendant(3.6, -0.9, ceil, 2.25, "t_red")
+    # Outside (B1984, the 85% pass): split firewood stacked on the back wall, a wash line with the pickers' shirts
+    # off the end wall, a tin tub, weeds at the wall foot
+    rng = B.rng
+    for row in range(5):
+        for k in range(12):
+            r = rng.uniform(0.07, 0.1)
+            m.cyl(rng.choice(("t_wood", "t_wood_old", "t_timber")), (1.2 + k * 0.19 + (row % 2) * 0.09, hd + 0.06, 0.02 + row * 0.17 + r), r, 0.42, sides=7,
+                  rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    for x in (1.1, 3.55):
+        B.box("t_wood_old", (x, hd + 0.27, 0.4), (0.07, 0.07, 1.4))
+    B.col((2.33, hd + 0.27, 0.45), (2.6, 0.46, 0.9))
+    lx0, lx1, ly = hw + 0.9, hw + 4.3, -0.8
+    for x in (lx0, lx1):
+        B.box("t_wood_old", (x, ly, 0.6), (0.09, 0.09, 2.8))
+        B.box("t_wood_old", (x, ly, 1.95), (0.07, 0.9, 0.07))
+        B.col((x, ly, 0.9), (0.12, 0.12, 2.0))
+    for dy in (-0.38, 0.38):
+        B.box("t_rope", ((lx0 + lx1) / 2, ly + dy, 1.93), (lx1 - lx0, 0.012, 0.012))
+    for k, (mat, w, h) in enumerate((("t_white", 0.62, 0.7), ("t_blue", 0.5, 0.62), ("t_weave_red", 0.56, 0.5), ("t_white", 0.85, 0.95), ("t_siding_sage", 0.5, 0.66), ("t_white", 0.45, 0.5))):
+        x = lx0 + 0.45 + k * 0.5 + rng.uniform(-0.05, 0.05)
+        dy = -0.38 if k % 2 else 0.38
+        B.box(mat, (x, ly + dy + rng.uniform(-0.01, 0.01), 1.92 - h / 2), (w * 0.8, 0.015, h), rot=(rng.uniform(-0.12, 0.12), 0, 0))
+    m.cyl("t_corr", (hw + 0.6, 1.6, -0.02), 0.34, 0.3, sides=14, r1=0.4)
+    for k in range(34):
+        side = k % 3
+        px, py = (rng.uniform(-hw, 1.0) if k % 2 else rng.uniform(3.7, hw), hd + rng.uniform(0.12, 0.35)) if side == 0 else ((1 if side == 1 else -1) * (hw + rng.uniform(0.12, 0.3)), rng.uniform(-hd + 0.2, hd))
+        blob(m, "g_leaf", (px, py, rng.uniform(-0.02, 0.1)), (rng.uniform(0.1, 0.22), rng.uniform(0.1, 0.22), rng.uniform(0.08, 0.22)), rng, jitter=0.35, subdiv=0)
     return B.done()
 
 
