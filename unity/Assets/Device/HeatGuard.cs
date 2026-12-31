@@ -69,7 +69,15 @@ namespace DeviceFit
         public static bool Lighter => Mode == 1 || Heat >= 1;
 
         /// <summary>The step for the picture: 0 full, 2 Cooler (chosen, or a warm or hot device), 3 a very hot device.</summary>
-        static int Step => Lighter ? Mathf.Max(2, Heat) : 0;
+        static int Step => Lighter ? Mathf.Max(2 + (Strain > 0 ? 1 : 0), Heat) : Strain > 0 ? 3 : 0;
+
+        /// <summary>The game can't keep even 20 of its 30 pictures a second (B1974; user, Dec 30, 2026: "Can't realistically go
+        /// down to 5f/sec", "Makes the game difficult to play"): 0 no, 1 after twenty such seconds, 2 if it goes on. Each step
+        /// draws less still: the very hot device's picture size and shadows, and small things and real buildings only so near
+        /// (Squeeze, read by Ranch.RanchMemory). It steps back after five good minutes.</summary>
+        public static int Strain { get; private set; }
+        public static float Squeeze => Strain >= 2 ? 0.5f : Strain == 1 ? 0.7f : 1f;
+        const float TooSlow = 20f, GoodAgain = 27f;
 
         // ------------------------------------------------------------------ running
 
@@ -89,7 +97,8 @@ namespace DeviceFit
         float nextLook, coolerSince = -1f, coolFor = FirstCool;
         float steadyUntil, hold = FirstHold;
         float windowTime;
-        int windowFrames, slowWindows, goodWindows;
+        int windowFrames, slowWindows, goodWindows, poorWindows, calmWindows;
+        bool windowCovered;
         float sizeNow = 1f, shadowFull = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -106,6 +115,8 @@ namespace DeviceFit
             CountFrames(Time.unscaledDeltaTime);
             DeviceFit.ScreenBudget.Refit();      // a window made bigger or smaller (B1798)
             bool covered = Ranch.RanchHud.PageCovers || Ranch.RanchMap.IsOpen;
+            FrameParts.Covered(covered);
+            if (covered) windowCovered = true;
             if (Time.unscaledTime >= nextLook)
             {
                 nextLook = Time.unscaledTime + LookEvery;
@@ -143,12 +154,18 @@ namespace DeviceFit
         // Ten seconds at a time. A loading hitch (a frame over a quarter of a second) does not count.
         void CountFrames(float dt)
         {
-            if (dt <= 0f || dt > 0.25f) return;
+            if (dt <= 0f || dt > 1f) return;
             windowTime += dt; windowFrames++;
             if (windowTime < 10f) return;
             shownFps = windowFrames / windowTime;
             windowTime = 0f; windowFrames = 0;
-            if (Application.targetFrameRate != 60) return;
+            bool open = !windowCovered;
+            windowCovered = false;
+            if (Application.targetFrameRate != 60)
+            {
+                if (open) Strained(shownFps);
+                return;
+            }
             if (shownFps < 52f) { slowWindows++; goodWindows = 0; }
             else { slowWindows = 0; if (++goodWindows >= 30) hold = FirstHold; }          // five good minutes
             if (slowWindows < 2) return;
@@ -156,6 +173,28 @@ namespace DeviceFit
             steadyUntil = Time.unscaledTime + hold;
             Debug.Log($"[Heat] {shownFps:0} of 60 frames a second: an even 30 for {hold:0} s");
             hold = Mathf.Min(hold * 2f, LongestHold);
+        }
+
+        // At 30 a second: two windows in a row under 20 draw less; thirty good ones in a row give a step back.
+        void Strained(float fps)
+        {
+            if (fps < TooSlow)
+            {
+                calmWindows = 0;
+                if (++poorWindows < 2 || Strain >= 2) return;
+                poorWindows = 0;
+                Strain++;
+                nextLook = 0f;
+                Debug.Log($"[Heat] {fps:0} of 30 frames a second: drawing less, step {Strain}");
+            }
+            else
+            {
+                poorWindows = 0;
+                if (fps < GoodAgain || Strain == 0 || ++calmWindows < 30) return;
+                calmWindows = 0;
+                Strain--;
+                nextLook = 0f;
+            }
         }
 
         /// <summary>Picture size and shadow distance for the heat. Works beside RanchMemory, which cuts both on its own
@@ -259,7 +298,9 @@ namespace DeviceFit
             string feels = Reading < 0 ? "not readable on this device" : Words[Reading];
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             return $"{feels}{(Mode != 1 && Lighter ? ", on Cooler by itself" : "")}{(lowPower ? ", Low Power Mode" : "")}; {shownFps:0} of {Application.targetFrameRate} frames a second, " +
-                   $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work();
+                   $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work() +
+                   (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") +
+                   (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "");
         }
     }
 }
