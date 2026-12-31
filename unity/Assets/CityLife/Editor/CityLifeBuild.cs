@@ -780,6 +780,9 @@ namespace CityLife.EditorTools
                 c.y = cl.walkY;
                 var rot = Quaternion.LookRotation(-r, Vector3.up);          // open side toward the street
                 if (!Clear(c + Vector3.up * 1.4f, new Vector3(2.6f, 1.2f, 1.0f), rot)) continue;
+                // Out in the open, never under a roof: the cathedral's open front had one standing among its pews, where
+                // the box test above found no wall to hit (B2034; user: "Walk through bus station at cathedral").
+                if (Physics.Raycast(c + Vector3.up * 0.5f, Vector3.up, 40f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                 var go = UnityEngine.Object.Instantiate(model, holder);
                 go.name = "BusShelter_" + stops.Count;
                 go.transform.SetPositionAndRotation(c, rot);
@@ -1061,6 +1064,7 @@ namespace CityLife.EditorTools
                 fgo.transform.localPosition = Vector3.zero;
                 fgo.GetComponent<MeshRenderer>().sharedMaterial = fm;
                 AddPosters(made.transform);
+                ShelterSolids(made);
                 Debug.Log("[CityLife] bus shelter model: modeled frame in use");
                 return made;
             }
@@ -1091,7 +1095,27 @@ namespace CityLife.EditorTools
             b.Add("t_white", new Vector3(2.5f, 2.42f, 1.0f), new Vector3(0.05f, 0.06f, 0.24f));
             var shelter = b.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
             AddPosters(shelter.transform);
+            ShelterSolids(shelter);
             return shelter;
+        }
+
+        /// <summary>The shelter's glass, posts, bench and stop sign are solid (B2034; user: "Walk through bus station at
+        /// cathedral"): boxes over each, so you, your horse and your pets go round them. The open front stays open.</summary>
+        static void ShelterSolids(GameObject shelter)
+        {
+            void Solid(Vector3 c, Vector3 size)
+            {
+                var bc = shelter.AddComponent<BoxCollider>();
+                bc.center = c; bc.size = size;
+            }
+            Solid(new Vector3(0f, 1.3f, -0.71f), new Vector3(3.96f, 2.0f, 0.06f));             // back glass and its posts
+            foreach (float x in new[] { -1.95f, 1.95f })
+            {
+                Solid(new Vector3(x, 1.3f, -0.12f), new Vector3(0.08f, 2.0f, 1.24f));          // end glass
+                Solid(new Vector3(x, 1.2f, 0.65f), new Vector3(0.1f, 2.4f, 0.1f));             // front posts
+            }
+            Solid(new Vector3(0f, 0.24f, -0.45f), new Vector3(2.6f, 0.48f, 0.42f));            // bench
+            Solid(new Vector3(2.5f, 1.45f, 1.0f), new Vector3(0.08f, 2.9f, 0.08f));            // stop sign pole
         }
 
         /// <summary>A poster for the City Horse Market on both ends of the shelter, and the city bus route map
