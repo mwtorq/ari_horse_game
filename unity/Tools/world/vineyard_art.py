@@ -643,6 +643,14 @@ def tasting(G):
     B.bench(-ix + 0.3, -1.45, -ix + 0.3, -0.35, F, 1, 0, back=False)
     for e in (-1.2, 1.2):                                                                  # copper pans hung behind the counter's lamps
         B.m.cyl("g_gold", (e, cy - 0.1, ceil - 0.75), 0.02, 0.5, sides=6)
+    B.barrel((2.6, -2.6, F)); B.m.cyl("t_wood", (2.6, -2.6, F + 0.92), 0.46, 0.045, sides=24)   # (tenth pass) floor displays either side of the way in
+    B.crate(2.6, -2.6, F + 0.965, 0.5, 0.36, 0.22, grapes=False)
+    for q in range(6):
+        B.bottle(2.45 + (q % 3) * 0.15, -2.68 + (q // 3) * 0.16, F + 1.0, ("t_grape", "t_green")[q % 2])
+    B.col((2.6, -2.6, F + 0.6), (0.9, 0.9, 1.2))
+    for k in range(2):
+        B.crate(-2.0 + 0.03 * (k % 2), -2.95, F + k * 0.3, 0.6, 0.42, 0.3, yaw=0.12 * (k % 3 - 1), grapes=(k == 1))
+    B.col((-2.0, -2.95, F + 0.3), (0.66, 0.5, 0.6))
     cz = F + 1.0                                                                           # more on the counter: a scale, bread, flowers, a jam pyramid
     B.box("t_iron", (0.95, cy, cz + 0.02), (0.28, 0.2, 0.04)); B.box("t_iron", (0.95, cy, cz + 0.16), (0.03, 0.03, 0.26)); B.box("t_iron", (0.95, cy, cz + 0.29), (0.5, 0.02, 0.02))
     for e in (-0.24, 0.24):
@@ -1252,6 +1260,11 @@ def bunkhouse(G):
     for q in range(4):
         B.box(("t_leather", "t_red", "t_green", "g_tan")[q], (sx_ - 0.35 + q * 0.05, sy_, F + 1.72), (0.045, 0.2, 0.26 - q * 0.02))
     B.col((sx_, sy_, F + 0.8), (1.14, 0.38, 1.6))
+    for sg in (-1, 1):                                                                     # (tenth pass) curtains on the end windows
+        B.curtains("y", sg * ix, 0, 0.9, 1.1, 2.2, -sg, "t_weave_red")
+    B.box("t_rope", (-2.7, 1.2, F + 2.5), (2.4, 0.012, 0.012))                               # a line of washing strung between the beams
+    for j, (c, w_, h_) in enumerate((("t_white", 0.12, 0.3), ("t_white", 0.12, 0.3), ("t_blue", 0.4, 0.5), ("g_tan", 0.1, 0.26), ("g_tan", 0.1, 0.26), ("t_weave_red", 0.36, 0.3))):
+        B.box(c, (-3.7 + j * 0.4, 1.2, F + 2.5 - h_ / 2), (w_, 0.015, h_), rot=(B.rng.uniform(-0.08, 0.08), 0, 0))
     for sg in (-1, 1):                                                                     # (ninth pass) slept-in beds: soft pillows, a pushed-back blanket
         for bx in (sg * (ix - 0.55), sg * (ix - 2.05)):
             for z in (0.42, 1.62):
@@ -1537,6 +1550,13 @@ def vhouse(G):
         blob(m, ("g_leaf", "g_tan", "t_petal")[q % 3], (-3.4, y_, ceil - 0.55), (0.06, 0.06, 0.18), B.rng, 0.3, 1)
     for (x, y) in ((-3.05, -1.45), (-2.15, -1.45), (-3.05, 0.05), (-2.15, 0.05)):            # chair cushions
         B.box("t_weave_blue", (x, y, F + 0.475), (0.36, 0.34, 0.04))
+    ux = -4.65                                                                             # (tenth pass) a wall cupboard left of the sink window, a mat at the sink
+    B.box("t_trim", (ux, iy - 0.17, F + 1.95), (1.1, 0.34, 0.8)); B.box("t_wood", (ux, iy - 0.17, F + 2.37), (1.16, 0.38, 0.04))
+    for e in (-0.27, 0.27):
+        B.box("t_wall_sage", (ux + e, iy - 0.345, F + 1.95), (0.5, 0.012, 0.72)); B.box("t_iron", (ux + e * 0.25, iy - 0.36, F + 1.75), (0.025, 0.02, 0.08))
+    for q in range(4):
+        m.cyl(("t_white", "t_wall_blue")[q % 2], (ux - 0.36 + q * 0.24, iy - 0.17, F + 2.39), 0.07, 0.11, sides=12, r1=0.05)
+    B.rug(-3.1, iy - 1.05, F, 1.3, 0.6, "t_weave_green")
     kz = F + 0.91                                                                          # (eighth pass) the kitchen in use
     B.box("t_wood", (-2.45, by + 0.05, kz + 0.11), (0.42, 0.28, 0.22)); B.box("t_timber", (-2.45, by - 0.09, kz + 0.11), (0.38, 0.012, 0.16))   # bread box
     B.box("t_wood", (-3.95, by - 0.08, kz + 0.012), (0.42, 0.28, 0.024)); blob(m, "g_tan", (-3.98, by - 0.08, kz + 0.08), (0.15, 0.08, 0.06), B.rng, 0.1)

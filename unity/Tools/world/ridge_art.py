@@ -399,6 +399,11 @@ def winery(G):
             for q in range(6):
                 m.cyl("t_green", (cx2 - 0.15 + (q % 3) * 0.15, cy2 - 0.08 + (q // 3) * 0.16, cz2 + 0.2), 0.035, 0.2, sides=6)
     cols.append((2.95, 6.0, F + 0.45, 0.52, 1.0, 0.9))
+    for sx in (-1, 1):                                                                     # (tenth pass) iron lanterns on the stone walls
+        for ly in (-2.5, 2.5):
+            wx_ = sx * (W / 2 - T)
+            m.box("t_iron", (wx_ - sx * 0.1, ly, 2.85), (0.2, 0.03, 0.03)); m.box("t_iron", (wx_ - sx * 0.2, ly, 2.78), (0.14, 0.14, 0.02))
+            m.box("lamp_bulb", (wx_ - sx * 0.2, ly, 2.66), (0.1, 0.1, 0.22)); m.box("t_iron", (wx_ - sx * 0.2, ly, 2.54), (0.14, 0.14, 0.02))
     tx_, ty_ = 2.2, 0.3                                                                    # the racking table
     solid("t_wood_old", (tx_, ty_, F + 0.84), (0.8, 1.9, 0.06), col=False)
     for ex in (-0.33, 0.33):
