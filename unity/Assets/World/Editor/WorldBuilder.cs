@@ -1379,7 +1379,7 @@ namespace World.EditorTools
                     ("world-new-ranger", new Vector2(-190.0f, 3550.0f), new Vector2(-245.0f, 3612.0f), 2.5f),
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
-                    ("world-new-canyon-camp", new Vector2(517.4f, -3583.0f), new Vector2(505.0f, -3545.0f), 2.5f),   // from a spot with a clear line to the camp: it looked into a rock wall (B1984)
+                    ("world-new-canyon-camp", new Vector2(507.0f, -3557.0f), new Vector2(505.0f, -3541.0f), 1.7f),   // stands on the camp's own shelf, 10 m from the fire: build 3737 looked down on it from a rim 25 m above (B1984). Was:   // from a spot with a clear line to the camp: it looked into a rock wall (B1984)
                     ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
                     ("world-new-falls", new Vector2(1109.6f, -3968.9f), new Vector2(1138.0f, -3975.0f), 2.5f),   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
