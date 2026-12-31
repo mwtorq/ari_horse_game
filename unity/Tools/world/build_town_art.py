@@ -2527,12 +2527,21 @@ def mine_works(t, L, st, rnd):
         t.box("t_wood_old", (-2.4 + q * 0.6, py + 0.3, 5.75), (0.56, 1.2, 0.06))
     # Tailings: heaps of broken waste rock tipped beside the yard, with a few big blocks round their feet
     for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.6, 1.7), (-12.0, -15.5, 4.4, 2.1), (8.8, -11.5, 3.2, 1.4)):
-        # a rough mound with lobes where loads were tipped, its surface broken by noise (B1984; it was a smooth cone)
-        _blob(t, "cave_floor", (hx, hy, -0.25), (hr, hr * 0.92, hh + 0.25), int(hx * 13 + 500), sub=4, rough=0.28, freq=2.6)
-        for q in range(5):
-            a = 1.1 + 1.26 * q
-            _blob(t, "cave_floor", (hx + hr * 0.55 * math.cos(a), hy + hr * 0.55 * math.sin(a), -0.2),
-                  (hr * 0.5, hr * 0.42, hh * (0.45 + 0.1 * (q % 3)) + 0.2), int(hx * 13 + 510 + q), sub=3, rough=0.34, freq=3.2)
+        # a tipped heap of waste rock: a low cone with a pebbly skin, shoulders where loads were tipped, and loose
+        # stones rolled out round its foot (B1984; it was a smooth cone, then a pair of boulders)
+        # each mound is the cap of a much bigger ball sunk in the ground, so its sides lie at a heap's slope, not a boulder's
+        _blob(t, "cave_floor", (hx, hy, -1.2 * hh), (hr * 1.22, hr * 1.16, 2.2 * hh), int(hx * 13 + 500), sub=4, rough=0.06, freq=9.0)
+        for q in range(4):
+            a = 0.7 + 1.57 * q
+            h2 = hh * (0.5 + 0.08 * (q % 3))
+            _blob(t, "cave_floor", (hx + hr * 0.55 * math.cos(a), hy + hr * 0.55 * math.sin(a), -1.2 * h2),
+                  (hr * 0.72, hr * 0.64, 2.2 * h2), int(hx * 13 + 510 + q), sub=3, rough=0.07, freq=8.0)
+        for q in range(20):
+            a = q * 2.399963
+            d = hr * (0.75 + 0.45 * ((q * 0.618034) % 1.0))
+            rr = 0.14 + 0.2 * ((q * 7) % 5) / 4
+            _blob(t, "cave_floor", (hx + d * math.cos(a), hy + d * math.sin(a), rr * 0.25),
+                  (rr * 1.3, rr, rr * 0.75), int(hx * 13 + 530 + q), sub=1, rough=0.3, freq=2.5)
         for _ in range(9):
             a = rnd.uniform(0, 6.283)
             d = hr * rnd.uniform(0.85, 1.15)
@@ -4625,6 +4634,11 @@ def c_rockarch():
         slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
         for side in (0, 180):
             spots.append(((x, (-0.75 if side == 0 else 0.75), z + 0.35), (38, slope if side == 0 else -slope, side), (0.85, 1.0, 0.8)))
+    for k in range(6):                                                            # and under the span, facing down, so no bare lump shows from below
+        a = math.pi * (3.2 + 1.5 * k) / 14
+        x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
+        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
+        spots.append(((x * 0.9, 0.0, z - 1.5), (-52, slope, 0), (0.8, 0.9, 0.8)))
     return _red_sheets(m.finish(), spots)
 
 
