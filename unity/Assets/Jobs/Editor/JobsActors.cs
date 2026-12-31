@@ -654,6 +654,17 @@ namespace Jobs.EditorTools
                     Vector3 at = fork ? j.at.At(2.25f, 3.5f) : small ? j.at.At(1.95f, 3.5f + (i - 1) * 0.4f) : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
                     float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
+                    if (lay[i].name == "bandage")
+                    {
+                        // On the front edge of the hay flake with its loose end hanging over: on the pavement the end hung
+                        // below the roll and so under the ground, and the roll read as a teal blob (build 3729).
+                        Vector3 hay = j.at.At(1.25f, 3.3f + 0.6f);
+                        var turn = Quaternion.Euler(0f, j.at.face + 160f, 0f);
+                        at = hay + turn * new Vector3(0.1f, 0f, 0.15f);
+                        at.y = JobHorses.Ground(hay) + 0.17f + 0.029f;
+                        yaw = j.at.face + 160f;
+                        small = false;
+                    }
                     go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
                     mid += at;
                     if (small) { smallMid += at; smalls++; }
@@ -666,12 +677,15 @@ namespace Jobs.EditorTools
                 var lamp = lampGo.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(1f, 0.96f, 0.88f);
-                lamp.intensity = 4.5f;
+                lamp.intensity = 5.5f;
                 lamp.range = 10f;
-                lamp.shadows = LightShadows.None;
-                lampGo.transform.position = mid + j.at.Out * 1.6f + Vector3.up * 3.2f;      // high and soft: the first lamp bleached the wood and hay
-                Vector3 eye = mid + j.at.Out * 1.9f;
-                eye.y = JobHorses.Ground(mid) + 1.25f;
+                lamp.shadows = LightShadows.Soft;      // each tool sits in its own shadow: without one they looked pasted on (build 3729)
+                lamp.shadowStrength = 0.7f;
+                lampGo.transform.position = mid + j.at.Out * 1.2f + Vector3.Cross(Vector3.up, j.at.Out) * 1.1f + Vector3.up * 3.0f;      // high, a little to one side
+                float keepFov = cam.fieldOfView;
+                cam.fieldOfView = 44f;                 // the tools fill the frame; at the game's wide view they were a few pixels each
+                Vector3 eye = mid + j.at.Out * 1.75f;
+                eye.y = JobHorses.Ground(mid) + 1.15f;
                 cam.transform.position = eye;
                 cam.transform.LookAt(mid);
                 Debug.Log($"[Jobs] tools still: {made.Count - 1} of {lay.Length} models, eye {eye}, at {mid}");
@@ -686,6 +700,7 @@ namespace Jobs.EditorTools
                     Debug.Log($"[Jobs] tools still, small tools: {smalls} models, eye {eye}, at {smallMid}");
                     render(cam, Path.Combine(dir, "jobs-actors-tools-small.png"));
                 }
+                cam.fieldOfView = keepFov;
             }
             catch (Exception e) { Debug.LogWarning("[Jobs] tools still: " + e.Message); }
             finally { foreach (var go in made) UnityEngine.Object.DestroyImmediate(go); }
