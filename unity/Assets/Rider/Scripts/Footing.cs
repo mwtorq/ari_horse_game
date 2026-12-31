@@ -24,15 +24,39 @@ namespace Rider
             var rink = global::World.WorldRink.Near(feet);
             if (rink != null) return rink.OnIce(feet);
             int n = Physics.RaycastNonAlloc(feet + Vector3.up * 0.5f, Vector3.down, hits, 1.3f, ~0, QueryTriggerInteraction.Ignore);
-            Collider best = null;
+            int best = -1;
             float near = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
                 var c = hits[i].collider;
                 if (c == null || (self != null && c.transform.IsChildOf(self))) continue;
-                if (hits[i].distance < near) { near = hits[i].distance; best = c; }
+                if (hits[i].distance < near) { near = hits[i].distance; best = i; }
             }
-            return best != null && IsIce(best);
+            if (best < 0) return false;
+            // A big model drawn in one piece with many materials (the City Aquarium, whose penguin cove has ice behind the
+            // glass) counted as ice everywhere, walkway included (B2033). There, only the part of the mesh hit counts.
+            if (hits[best].collider is MeshCollider mc && mc.sharedMesh != null && mc.sharedMesh.subMeshCount > 1)
+                return SubMeshIce(mc, hits[best].triangleIndex);
+            return IsIce(hits[best].collider);
+        }
+
+        /// <summary>True when the triangle hit lies in a part of the mesh drawn with an ice material.</summary>
+        static bool SubMeshIce(MeshCollider mc, int triangle)
+        {
+            if (triangle < 0) return false;
+            var r = mc.GetComponent<Renderer>();
+            if (r == null) return false;
+            var mesh = mc.sharedMesh;
+            var mats = r.sharedMaterials;
+            int index = triangle * 3;
+            for (int k = 0; k < mesh.subMeshCount && k < mats.Length; k++)
+            {
+                var sub = mesh.GetSubMesh(k);                     // works on meshes that are not readable
+                if (sub.topology != MeshTopology.Triangles) continue;
+                if (index >= sub.indexStart && index < sub.indexStart + sub.indexCount)
+                    return mats[k] != null && IceName(mats[k].name);
+            }
+            return false;
         }
 
         /// <summary>Grip under the feet: 1 on ordinary ground, IceGrip on ice.</summary>
