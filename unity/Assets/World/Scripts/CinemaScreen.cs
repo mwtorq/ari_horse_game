@@ -21,8 +21,60 @@ namespace World
         const float Near = 9f;                          // the picture is already up this far outside the hall, for the doorway
         const float Loud = 0.75f;
 
-        /// <summary>The film's name in Resources/Cinema.</summary>
+        /// <summary>The film's name in Resources/Cinema. In play it is picked from Films each time the hall fills (B1982).</summary>
         public string film = "film_a";
+        /// <summary>Which of the cinema's screens this is: 0 or 1. The two never show the same film.</summary>
+        public int seat;
+
+        /// <summary>The six films (B1982, user, Dec 30, 2026: "Create 4 more 1-2 min silly movies, and randomly rotate
+        /// which 2 of the 6 total show at the Majestic Cinema at any given time").</summary>
+        public static readonly string[] Films = { "film_a", "film_b", "film_c", "film_d", "film_e", "film_f" };
+        const double Turn = 600.0;                      // a new pair of films every ten minutes by the clock on the wall
+        static readonly int[] pair = { 0, 1 };
+        static long pairSlot = -1;
+        static int showing;                             // screens with a film up; the pair never changes under them
+        bool held;
+
+        /// <summary>The film for a screen right now. The pair is drawn afresh for each ten minutes, and only while no
+        /// screen is showing, so a film is never swapped in front of you and the two screens always differ.</summary>
+        static string Pick(int seat)
+        {
+            long slot = (long)((DateTime.UtcNow - new DateTime(2026, 1, 1)).TotalSeconds / Turn);
+            if (showing <= 0 && slot != pairSlot)
+            {
+                pairSlot = slot;
+                var draw = new System.Random((int)(slot % 2000000000L) * 7919 + 13);
+                pair[0] = draw.Next(Films.Length);
+                pair[1] = (pair[0] + 1 + draw.Next(Films.Length - 1)) % Films.Length;
+            }
+            return Films[pair[seat & 1]];
+        }
+
+        /// <summary>For the build's check: the films whose sheet or timeline is missing from Resources/Cinema.</summary>
+        public static string Missing()
+        {
+            string lost = "";
+            foreach (string f in Films)
+            {
+                var text = Resources.Load<TextAsset>("Cinema/" + f);
+                var art = Resources.Load<Texture2D>("Cinema/" + f);
+                if (text == null || art == null) lost += (lost.Length > 0 ? ", " : "") + f;
+            }
+            return lost;
+        }
+
+        static Color GlowOf(string film)
+        {
+            switch (film.Length > 0 ? film[film.Length - 1] : 'a')
+            {
+                case 'a': return new Color(0.86f, 0.95f, 0.86f);
+                case 'b': return new Color(0.62f, 0.68f, 1f);
+                case 'c': return new Color(0.8f, 0.9f, 1f);
+                case 'd': return new Color(0.9f, 0.92f, 0.8f);
+                case 'e': return new Color(0.8f, 0.82f, 0.95f);
+                default: return new Color(1f, 0.8f, 0.88f);
+            }
+        }
         /// <summary>The hall's floor plan (x, z) in the building's local space.</summary>
         public Vector2 hallMin, hallMax;
         /// <summary>The people in the seats, there while the film plays (B1806).</summary>
@@ -113,10 +165,24 @@ namespace World
 
         bool Load()
         {
+            if (Application.isPlaying && !held)
+            {
+                string now = Pick(seat);
+                if (now != film)
+                {
+                    // another film than last time: let go of the old one's timeline and mesh
+                    film = now;
+                    reel = null;
+                    if (mesh != null) { Destroy(mesh); mesh = null; }
+                    tune = null;
+                }
+                held = true;
+                showing++;
+            }
             if (reel == null)
             {
                 var text = Resources.Load<TextAsset>("Cinema/" + film);
-                if (text == null) { enabled = false; return false; }
+                if (text == null) { enabled = false; Release(); return false; }
                 reel = JsonUtility.FromJson<Reel>(text.text);
                 Resources.UnloadAsset(text);
                 poses = new Pose[reel.nodes.Length];
@@ -126,7 +192,7 @@ namespace World
             }
             sheet = Resources.Load<Texture2D>("Cinema/" + film);
             var shader = Resources.Load<Shader>("Cinema/CinemaFilm");
-            if (sheet == null || shader == null) { enabled = false; return false; }
+            if (sheet == null || shader == null) { enabled = false; Release(); return false; }
             if (paint == null) paint = new Material(shader) { hideFlags = HideFlags.DontSave };
             paint.mainTexture = sheet;
             if (mesh == null)
@@ -143,6 +209,8 @@ namespace World
                 mesh.vertices = verts;
                 mesh.triangles = tris;
                 mesh.bounds = new Bounds(Vector3.zero, new Vector3(Wide, High, 0.1f));
+                var filter = GetComponent<MeshFilter>();
+                if (filter != null) filter.sharedMesh = mesh;
             }
             if (show == null)
             {
@@ -165,9 +233,9 @@ namespace World
                 glow.type = LightType.Point;
                 glow.range = 15f;
                 glow.intensity = 1.3f;
-                glow.color = film.EndsWith("a") ? new Color(0.86f, 0.95f, 0.86f) : new Color(0.62f, 0.68f, 1f);
                 glow.shadows = LightShadows.None;
             }
+            glow.color = GlowOf(film);
             glow.enabled = true;
             if (crowd != null) crowd.Show(true);
             if (Application.isPlaying)
@@ -189,6 +257,7 @@ namespace World
         void Unload()
         {
             near = false;
+            Release();
             if (crowd != null) crowd.Show(false);
             if (speaker != null) { speaker.Stop(); speaker.clip = null; }
             if (show != null) show.enabled = false;
@@ -198,8 +267,16 @@ namespace World
             if (sheet != null) { Resources.UnloadAsset(sheet); sheet = null; }
         }
 
+        void Release()
+        {
+            if (!held) return;
+            held = false;
+            showing = Mathf.Max(0, showing - 1);
+        }
+
         void OnDestroy()
         {
+            Release();
             if (mesh != null) DestroyImmediate(mesh);
             if (paint != null) DestroyImmediate(paint);
         }
