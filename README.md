@@ -1129,7 +1129,7 @@ Use those only for testing a branch.
   - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
-  - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2002).
+  - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2004).
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
   - The oil lamp on the table has a milk-glass chimney (B1927).
   - Furnished and lived in, with room to move easily through its doors and halls.
