@@ -1639,8 +1639,9 @@ namespace CityLife.EditorTools
                     Vector3 curb = new Vector3(cl.busStops[bi].x, cl.roadY, cl.busStops[bi].y);
                     shotBus.transform.SetPositionAndRotation(curb - r * 4.8f - d * 3f, Quaternion.LookRotation(d, Vector3.up));
                     cam.fieldOfView = 50f;
-                    cam.transform.position = curb + r * 2.4f + d * 14f + r * 0.3f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
-                    cam.transform.LookAt(curb + r * 1.5f - d * 2f + Vector3.up * 1.3f);
+                    // From the edge of the street, ahead of the bus: a wall on the sidewalk hid the shelter from the old spot (B1986).
+                    cam.transform.position = curb - r * 1.2f + d * 9f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
+                    cam.transform.LookAt(curb + r * 1.6f - d * 1f + Vector3.up * 1.3f);
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);
