@@ -89,7 +89,7 @@ def _card(m, cards, c, sz, tilt, yaw, rng):
 
 def _bush(m, cards, x, y, r, h, rng, cols=None, n=46):
     """A leafy bush: a dark core rooted below the ground line under a dome of leaf sprays."""
-    cs = 0.72 if n > 40 else 0.5                                                           # a small bramble keeps its core well inside the leaves
+    cs = 0.55 if n > 40 else 0.5                                                           # the dark core stays well inside the leaves
     _blob(m, "t_vinecore", (x, y, h * 0.25), (r * cs, r * cs, h * (cs - 0.1)), rng, 0.15, 2)
     for k in range(n):
         q, f = rng.uniform(0, 2 * math.pi), math.asin(rng.random() ** 0.8)
@@ -325,6 +325,9 @@ def chapel(G):
     for sx in (-1, 1):
         for by_ in (-5.8, -2.95, 0.0, 2.95, 5.8):
             _bush(m, cards, sx * (W / 2 + 0.7), by_ + rng.uniform(-0.2, 0.2), rng.uniform(0.5, 0.65), rng.uniform(0.8, 1.1), rng, cols)
+    for dX, dZ, r_, h_ in ((10.9, 9.0, 0.8, 1.7), (11.0, 12.6, 0.7, 1.4), (10.8, 16.2, 0.85, 1.8), (10.9, 19.4, 0.7, 1.5),
+                           (-10.6, 8.0, 0.75, 1.5), (-11.0, 14.6, 0.8, 1.9), (3.0, 7.7, 0.6, 1.1), (-3.5, 7.7, 0.6, 1.0)):
+        _bush(m, cards, -dZ, dX, r_, h_, rng, cols, n=int(75 * r_ * h_))                   # (B1984) clipped bushes by the churchyard fence
     cx_ = W / 2 + 0.03
     m.beam("t_timber", (cx_ + 0.04, 6.4, -0.3), (cx_ + 0.03, 6.3, 2.2), 0.05)
     for k in range(150):
@@ -718,22 +721,42 @@ def vine_row(G, name, seed):
     return ob
 
 
+def _worn(m, mat, c, s, rng, bev=0.025, rough=0.006):
+    """A stone block with its edges worn round and its faces a little uneven (B1984: sharp boxes read as cut-outs)."""
+    before = set(m.bm.faces)
+    r = bmesh.ops.create_cube(m.bm, size=1.0)
+    vs = r["verts"]
+    for v in vs:
+        v.co = Vector((c[0] + v.co.x * s[0], c[1] + v.co.y * s[1], c[2] + v.co.z * s[2]))
+    es = list({e for v in vs for e in v.link_edges})
+    bmesh.ops.bevel(m.bm, geom=vs + es, offset=bev, segments=2, affect='EDGES', profile=0.5)
+    fs = [f for f in m.bm.faces if f not in before]
+    vv = list({v for f in fs for v in f.verts})
+    for v in vv:
+        v.co += Vector((rng.uniform(-rough, rough), rng.uniform(-rough, rough), rng.uniform(-rough, rough) * 0.5))
+    fs = list({f for v in vv for f in v.link_faces})
+    for f in fs:
+        f.smooth = True
+    m._tag(fs, mat)
+
+
 def grave(G, kind):
     Mesh = G["Mesh"]
     m = Mesh("Grave" + kind)
-    if kind == "Round":                                                                     # rounded-top headstone
-        m.box("t_menhir", (0, 0, 0.42), (0.62, 0.12, 0.84))
-        m.cyl("t_menhir", (0, 0, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Translation((0, 0.06, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.06)))
-        m.box("t_menhir", (0, 0, 0.04), (0.78, 0.26, 0.1))
+    wrng = random.Random({"Round": 41, "Cross": 42, "Slab": 43}[kind])
+    if kind == "Round":                                                                     # rounded-top headstone, worn edges
+        _worn(m, "t_menhir", (0, 0, 0.42), (0.62, 0.12, 0.84), wrng)
+        m.cyl("t_menhir", (0, 0.06, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # flush with the slab (it sat behind and above)
+        _worn(m, "t_menhir", (0, 0, 0.04), (0.78, 0.26, 0.1), wrng, 0.02)
     elif kind == "Cross":
-        m.box("t_menhir", (0, 0, 0.06), (0.74, 0.56, 0.14))                           # two worn steps under the plinth
-        m.box("t_menhir", (0, 0, 0.17), (0.56, 0.42, 0.12))
-        m.box("t_menhir", (0, 0, 0.3), (0.38, 0.3, 0.18))
+        _worn(m, "t_menhir", (0, 0, 0.06), (0.74, 0.56, 0.14), wrng, 0.02)               # two worn steps under the plinth
+        _worn(m, "t_menhir", (0, 0, 0.17), (0.56, 0.42, 0.12), wrng, 0.02)
+        _worn(m, "t_menhir", (0, 0, 0.3), (0.38, 0.3, 0.18), wrng, 0.02)
         m.box("t_menhir", (0, 0, 0.9), (0.13, 0.12, 1.1))
         m.box("t_menhir", (0, 0, 1.15), (0.56, 0.105, 0.13))                           # a hair thinner than the post: no z-fight
-        m.cyl("t_menhir", (0, -0.05, 1.15), 0.2, 0.1, sides=16, cap=False, rot=Matrix.Translation((0, 0.05, 0)) @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Translation((0, 0, -0.05)))   # the ring of an old wheel cross
+        m.cyl("t_menhir", (0, 0.05, 1.15), 0.2, 0.1, sides=16, cap=False, rot=Matrix.Rotation(math.radians(90), 4, "X"))   # the ring of an old wheel cross
     else:                                                                                    # a slab with a low curb
-        m.box("t_menhir", (0, 0, 0.5), (0.55, 0.1, 1.0))
+        _worn(m, "t_menhir", (0, 0, 0.5), (0.55, 0.1, 1.0), wrng, 0.02)
         _prism = G["_prism"]
         _prism(m, "t_menhir", (0, 0, 1.0), 0.55, 0.1, 0.16)
         m.box("t_menhir", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
@@ -769,6 +792,10 @@ def grave(G, kind):
         for j, (lw, lz) in enumerate(((0.3, 0.78), (0.22, 0.7), (0.34, 0.58), (0.26, 0.5), (0.18, 0.42))):   # a worn inscription, front only
             for q in range(int(lw / 0.045)):                                               # letters worn to short dark cuts
                 m.box("g_soil", (-lw / 2 + q * 0.045 + rng.uniform(-0.006, 0.006), -fy - 0.0005, lz), (rng.uniform(0.014, 0.03), 0.003, 0.02 if j == 0 else 0.013))
+    if kind == "Round":                                                                     # settled over the years: leans back and a little aside
+        R = Matrix.Rotation(math.radians(-4.5), 3, 'X') @ Matrix.Rotation(math.radians(2.0), 3, 'Y')
+        for v in m.bm.verts:
+            v.co = R @ v.co + Vector((0, 0, -0.03))
     return m.finish()
 
 
