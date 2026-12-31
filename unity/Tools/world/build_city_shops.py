@@ -582,21 +582,32 @@ def aisles(m, w, d, BK, cols, theme):
         m.box("t_white", (cx + sx * 0.2, cy + 0.85, FLOOR + 1.08), (0.32, 0.3, 0.22))             # the register
         m.box("g_black", (cx + sx * 0.2, cy + 0.78, FLOOR + 1.12), (0.28, 0.02, 0.12))           # its screen
         m.box("t_iron", (cx, cy + 1.1, FLOOR + 1.4), (0.03, 0.03, 1.0))                          # lane light pole
-        m.box("t_red" if sx < 0 else "t_green", (cx, cy + 1.1, FLOOR + 1.95), (0.3, 0.06, 0.2))
+        # B1984: the lane sign is a framed light box (dark frame, pale face, a colored band at the top), not a solid block
+        m.box("g_black", (cx, cy + 1.1, FLOOR + 1.95), (0.32, 0.05, 0.22))
+        m.box("t_white", (cx, cy + 1.1, FLOOR + 1.94), (0.28, 0.056, 0.15))
+        m.box("t_red" if sx < 0 else "t_green", (cx, cy + 1.1, FLOOR + 2.035), (0.28, 0.056, 0.035))
         rx = cx - sx * 0.55                                                                      # a candy rack at the lane
         for ey in (-0.75, 0.5):
             m.box("t_iron", (rx, cy + ey, FLOOR + 0.6), (0.3, 0.03, 1.2))
         for z in (0.35, 0.7, 1.05):
             m.box("t_iron", (rx, cy - 0.12, FLOOR + z), (0.3, 1.25, 0.02))
             m.box("t_iron", (rx + sx * 0.15, cy - 0.12, FLOOR + z + 0.03), (0.01, 1.25, 0.05))   # B1363: a front lip
-            for k in range(22):                                                                   # B1363: small packets in rows, standing up
-                col = ("t_red", "g_gold", "t_blue", "t_green", "t_white", "g_leather", "t_red")[(k * 3 + int(z * 10)) % 7]
-                hh = 0.09 + ((k * 7 + int(z * 20)) % 3) * 0.02
-                band = "t_white" if col not in ("t_white", "g_gold") else "t_red"
-                for r in (-0.06, 0.06):
-                    m.box(col, (rx + r, cy - 0.7 + k * 0.053, FLOOR + z + 0.01 + hh / 2), (0.1, 0.035, hh))
-                    # a printed wrapper band round each packet, so they stop reading as plain colored blocks (build 3711)
-                    m.box(band, (rx + r, cy - 0.7 + k * 0.053, FLOOR + z + 0.01 + hh * 0.55), (0.102, 0.037, hh * 0.3))
+            # B1984 (build 3713: "blocks of color"): goods stand in facings, runs of four or five of one product with one
+            # height and one wrapper, as a real candy rack is stocked, in muted wrappers, not a confetti of primaries.
+            prods = (("g_leather", "g_gold"), ("t_white", "t_red"), ("g_black", "g_gold"), ("t_blue", "t_white"),
+                     ("g_leather", "t_white"), ("t_green", "t_white"), ("t_red", "t_white"))
+            k, fi = 0, int(z * 10)
+            while k < 22:
+                run = 4 + (fi * 5) % 2
+                col, band = prods[fi % len(prods)]
+                hh = (0.10, 0.12, 0.085)[fi % 3]
+                for j in range(min(run, 22 - k)):
+                    y = cy - 0.7 + (k + j) * 0.053
+                    for r in (-0.06, 0.06):
+                        m.box(col, (rx + r, y, FLOOR + z + 0.01 + hh / 2), (0.1, 0.04, hh))
+                        m.box(band, (rx + r, y, FLOOR + z + 0.01 + hh * 0.62), (0.102, 0.042, hh * 0.22))
+                k += run
+                fi += 3
         cols.append((rx, cy - 0.12, FLOOR + 0.6, 0.32, 1.3, 1.2))
     return rows
 

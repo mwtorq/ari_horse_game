@@ -89,6 +89,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
   - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, run evenly with a level head, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed around them.
   - Indoors, where there is no room behind you, such as at the top of the house stairs, the camera rises and looks down over your head at where you are going.
+  - A jump never leaves you standing on a narrow ledge along a wall, such as the lip at the foot of the ranch house; you step back down, away from the wall.
   - Two fingers swing the camera around you, and it stays where you put it.
   - Walking in at a door with the camera turned to one side, it swings around behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes around to the open side so you can see yourself and the room.
@@ -999,7 +1000,10 @@ Use those only for testing a branch.
   - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
   - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
   - The same page has a Heat line with how warm the device is, whether the game went to Cooler by itself, how many pictures a second it draws, and how much each picture holds.
-  - When the game can't keep even 20 of its 30 pictures a second for twenty seconds, it draws less by itself (B1974): a smaller picture, nearer shadows, and small things and real buildings only nearer by, in two steps, and it steps back after five good minutes.
+  - When the game can't keep even 20 of its 30 pictures a second for ten seconds, it draws less by itself (B1974), in two steps ten seconds apart, and steps back after five good minutes.
+  - The first step draws a smaller picture with simpler edge smoothing, nearer details on every model and small things and real buildings only nearer by; the second also turns shadows off.
+  - A glance at the menu or the map no longer keeps it from switching on.
+  - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
@@ -1128,6 +1132,7 @@ Use those only for testing a branch.
   - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
+  - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2004).
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
   - The oil lamp on the table has a milk-glass chimney (B1927).
   - Furnished and lived in, with room to move easily through its doors and halls.
@@ -1151,6 +1156,7 @@ Use those only for testing a branch.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
+  - Falling leaves drift down only beyond you, never right in front of the camera (B2002).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   - On most cold mornings late in fall, white frost lies on the grass and the ground at dawn and melts off by mid-morning.
   - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
@@ -1349,6 +1355,7 @@ Use those only for testing a branch.
   - It shows when the game starts ("Loading your ranch and the world..."), when a profile's ranch loads ("Riding out to" and the ranch's name) and for the whole of a map trip ("Traveling to Wild Oaks...").
   - After a trip it stays until the new place runs smoothly, so the first thing you see is the finished place.
   - Going to bed says "Sleeping until morning..." while the screen is dark.
+  - A map trip loads only the buildings within about 150 m of where you arrive before it lands you, and the rest come in behind you, so a trip into the city no longer stops for 10 seconds or more (B2004).
 - **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - The trailer has rounded tread-plate fenders, a tread-plate stone guard on the nose, a rub rail and reflectors, cam-bar latches and barred windows on the rear doors, a cleated rubber ramp, and padded stalls with butt bars behind it.
   - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
@@ -1591,6 +1598,7 @@ Use those only for testing a branch.
   - The button for the spot you stand at (Farm stand, Shop, Talk, Start show, Repair, the garden's, the trailer's, the pets' and every other like them) no longer sits large at the left edge: it stands on top of that same column at the bottom right, smaller than it was and still a little bigger than the riding buttons, and several of them stack in their old order (B1967).
   - Stay the night, Camp here, Sleep and the elevator buttons sit right above whatever that column shows, with no empty rows under them (B1967).
   - While the bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it (B1973).
+  - While the three-dot list is open the championship line under the coins hides, so it never lands on the coins, gems or clock.
 
 - Pets walk around shop furniture and around a horse's legs, never through them (B1909, B1911).
 
@@ -1707,6 +1715,7 @@ Use those only for testing a branch.
   - Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
   - The more shifts you work at a job, the higher your rank: Trusted after 5 shifts, Senior after 15 and Head after 30 (Head groom, Head vet nurse, Riding instructor, Sergeant and so on), shown on the Jobs page and noticed by your coworkers.
   - The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
+  - Those marks show only inside the map picture, never on the gray bar below it.
   - Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, a patient stands tied outside Vera's Vet Clinic, a big Percheron police horse waits at the Police Station's rail, a Morgan waits for the next delivery at Ida's Horse Feed, and a Thoroughbred and a Hanoverian stand tied ready for lessons at the Equestrian Center.
   - A workplace that is closed offers no job: its button gives way to "Jobs open at 8 AM" (that place's own opening time), and the Jobs page shows the same hour in place of Take job.
   - Hold up to three jobs and quit any time, and work as many shifts a day as fit in their hours.
@@ -2025,6 +2034,7 @@ Use those only for testing a branch.
   - The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
   - Gus's Grocery is a supermarket with aisles of shelves, a produce row, hanging aisle boards, a pale vinyl floor and two checkout lanes with belts, registers and candy racks of small packets by the doors, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
   - The grocery's hanging aisle boards are lettered on both faces (Canned Goods, Dairy & Eggs, Bread & Cereal, Snacks & Candy), and its bottom shelves hold jugs, crates and family packs instead of plain blocks.
+  - The candy racks at its checkout lanes are stocked in facings, runs of one product with one wrapper, and each lane's number sign is a framed light box.
   - Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-story brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   - Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   - Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths, a red runner from the door to the counter on a dark oak floor, and a brass chandelier with two rings of lights over the runner.

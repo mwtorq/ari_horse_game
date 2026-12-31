@@ -916,7 +916,14 @@ namespace CityLife.EditorTools
             var go = UnityEngine.Object.Instantiate(part.gameObject, at);
             go.name = "Model";
             go.transform.localPosition = Vector3.zero;
-            go.GetComponent<MeshRenderer>().sharedMaterial = streetMat;
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = streetMat;
+            // Gone past about 80 m, as the street trees are past theirs: 2,424 of them stood in every view of the city
+            // with no distance limit, a draw and a shadow each (B1974, Android at 8 frames a second).
+            var lod = at.gameObject.AddComponent<LODGroup>();
+            lod.fadeMode = LODFadeMode.None;
+            lod.SetLODs(new[] { new LOD(0.012f, new Renderer[] { mr }) });
+            lod.RecalculateBounds();
             var body = at.gameObject.AddComponent<CapsuleCollider>();
             body.radius = radius; body.height = Mathf.Max(height, 2f * radius); body.center = new Vector3(0f, body.height * 0.5f, 0f);
             return at;
