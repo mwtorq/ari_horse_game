@@ -4853,25 +4853,58 @@ def c_frozenlake():
 
 
 def c_palm():
-    """A date palm for the oasis, 7.5 m: a leaning ringed trunk and a crown of drooping fronds."""
+    """A date palm for the oasis, 7.5 m: a leaning trunk scarred by old leaf bases, a crown of feathered fronds (a rib
+    with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729)."""
     m = Mesh("Palm")
     top = None
     rings = []
     for k in range(9):
         t = k / 8
         c = (0.9 * t * t, 0.15 * t, 7.2 * t - 0.3)
-        rings.append((c, 0.3 - 0.11 * t + (0.03 if k % 2 else 0)))
+        rings.append((c, 0.3 - 0.1 * t + (0.03 if k % 2 else 0)))
         top = c
     m.lathe("t_wood_old", rings, sides=9, jitter=0.05, tip=False)
-    _blob(m, "g_leaf", (top[0], top[1], top[2] + 0.1), (0.45, 0.45, 0.4), 31, sub=2, rough=0.2, freq=2.0)
-    for k in range(15):
-        a = 2 * math.pi * k / 15 + 0.2 * (k % 3)
+    for k in range(26):                                                           # leaf-base scars up the trunk
+        t = 0.08 + 0.9 * k / 26
+        c = Vector((0.9 * t * t, 0.15 * t, 7.2 * t - 0.3))
+        a = 2.4 * k
+        r = 0.31 - 0.1 * t
+        m.beam("t_wood_old", c + Vector((math.cos(a) * r, math.sin(a) * r, 0)), c + Vector((math.cos(a) * (r + 0.07), math.sin(a) * (r + 0.07), 0.16)), 0.13, 0.05)
+    top = Vector(top)
+    _blob(m, "t_wood_old", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
+
+    def frond(a, rise, reach, mat, droop, n=7):
         dx, dy = math.cos(a), math.sin(a)
-        lift = 0.9 if k % 2 else 0.4
-        pts = [(top[0], top[1], top[2] + 0.2), (top[0] + dx * 1.1, top[1] + dy * 1.1, top[2] + 0.2 + lift),
-               (top[0] + dx * 2.3, top[1] + dy * 2.3, top[2] + lift * 0.6), (top[0] + dx * 3.2, top[1] + dy * 3.2, top[2] - 0.9 + lift * 0.2)]
-        for j, w in enumerate((1.0, 1.25, 0.7)):
-            m.beam("g_leaf", pts[j], pts[j + 1], w, 0.04)
+        side = Vector((-dy, dx, 0))
+        pts = []
+        for j in range(n + 1):                                                    # the rib: up and out, then bending over
+            u = j / n
+            pts.append(top + Vector((dx * reach * u, dy * reach * u, 0.25 + rise * math.sin(math.pi * u * 0.9) - droop * u * u)))
+        for j in range(n):
+            u = j / n
+            m.beam("t_dunegrass" if mat == "t_dunegrass" else "t_wood_old", pts[j], pts[j + 1], 0.05 - 0.03 * u, 0.035)
+            if j == 0:
+                continue
+            for h in range(4):                                                    # four pairs of leaflets to a segment
+                p0 = pts[j] + (pts[j + 1] - pts[j]) * (h * 0.25)
+                ln = (0.75 - 0.5 * abs(u - 0.4)) * (1.0 if mat == "g_leaf" else 0.7)
+                for sgn in (-1, 1):
+                    tip = p0 + side * sgn * ln * 0.85 + Vector((dx, dy, 0)) * ln * 0.3 + Vector((0, 0, -ln * (0.45 if mat == "g_leaf" else 0.75)))
+                    m.beam(mat, p0, tip, 0.12, 0.012)
+
+    for k in range(21):                                                           # the living crown, two tiers
+        a = 2 * math.pi * k / 21 + 0.13 * (k % 3)
+        if k % 2:
+            frond(a, 1.6, 2.9, "g_leaf", 0.9)
+        else:
+            frond(a, 0.8, 3.6, "g_leaf", 1.9)
+    for k in range(7):                                                            # dead fronds hanging against the trunk
+        frond(0.9 * k + 0.4, 0.05, 1.5, "t_dunegrass", 2.6, n=5)
+    for k in range(3):                                                            # bunches of dates on their stalks
+        a = 2.1 * k + 0.5
+        end = top + Vector((math.cos(a) * 0.75, math.sin(a) * 0.75, -0.55))
+        m.beam("g_orange", top + Vector((0, 0, 0.1)), end, 0.03)
+        _blob(m, "g_orange", end + Vector((0, 0, -0.2)), (0.17, 0.17, 0.3), 40 + k, sub=2, rough=0.35, freq=4.0)
     return m.finish()
 
 
