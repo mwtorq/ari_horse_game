@@ -4665,7 +4665,7 @@ def c_waterfall():
             pts.append(((x * (1.0 + 0.016 * j) + sway, -0.35 - bow - 0.022 * j, z), r * (0.75 + 0.045 * j) * (1.0 + 0.14 * math.sin(1.1 * j + k))))
         m.lathe("t_white" if k % 3 else "t_water", pts, sides=10, jitter=0.03, tip=False)
     for k in range(10):                                                           # mist blown off the lower half
-        _blob(m, "t_white", (-1.9 + 3.8 * rng.random(), -1.5 - 0.5 * rng.random(), 0.6 + 3.2 * rng.random() ** 2), (0.4, 0.35, 0.45), 80 + k, sub=3, rough=0.18, freq=1.6)
+        _blob(m, "t_white", (-1.9 + 3.8 * rng.random(), -1.5 - 0.5 * rng.random(), 0.1 + 0.5 * rng.random()), (0.7, 0.5, 0.16), 80 + k, sub=3, rough=0.3, freq=2.2)
     for x, top, r in ((-1.75, 12.9, 0.34), (1.8, 12.7, 0.3), (-2.5, 9.0, 0.2), (2.45, 7.4, 0.22)):          # side strands off the ledges
         m.lathe("t_white", [((x, 0.5, top), r * 0.45), ((x * 1.03, 0.1, top * 0.75), r * 0.6), ((x * 1.05, -0.2, top * 0.45), r * 0.4), ((x * 1.08, -0.5, top * 0.2), r * 0.2)], sides=8, jitter=0.04, tip=True)   # thin white threads, breaking up as they fall
     for k in range(9):                                                            # white water streaking the sheet
@@ -4676,7 +4676,7 @@ def c_waterfall():
     _blob(m, "t_white", (0, -0.8, 0.1), (2.6, 1.9, 0.45), 24, sub=3, rough=0.35, freq=2.2)       # foam where it lands
     for k in range(6):                                                            # spray thrown up round it
         a = math.radians(180 + 36 * k)
-        _blob(m, "t_white", (2.3 * math.cos(a), -1.0 + 1.5 * math.sin(a), 0.25 + 0.2 * rng.random()), (0.5, 0.45, 0.3), 70 + k, sub=3, rough=0.2, freq=1.6)
+        _blob(m, "t_white", (2.3 * math.cos(a), -1.0 + 1.5 * math.sin(a), 0.25 + 0.2 * rng.random()), (0.7, 0.55, 0.14), 70 + k, sub=3, rough=0.3, freq=2.2)
     spots = []                                                                    # scanned rock over the face, either side of the fall
     for row, (z, sc) in enumerate(((2.4, 2.0), (6.6, 2.1), (10.6, 1.9))):
         for sx in (-1, 1):
