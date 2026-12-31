@@ -845,9 +845,15 @@ namespace Pets
             // sits lower so its head stays under the roof.
             if (v.trailer != null || v.displayName == "truck")
             {
-                lanes.Add(new Lane(on, 0.40f, 0.75f, 0.16f, 1.16f, 1.57f, false));
-                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, 0.40f * e, -0.04f, -0.56f, 1.165f, 1.57f, true));
-                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, 0.28f * e, -1.12f, -2.36f, 0.655f, 9f, false));
+                // The heavy-duty pickup that hauls the trailer is the same body made 7% wider, 12% longer and 10% taller
+                // on bigger tires (Tools/blender/build_truck_hd.py, B1979), so its seats and bed are where these give.
+                bool hd = v.trailer != null && Trailer.HorseRig.HeavyDuty;
+                float X(float x) => hd ? x * 1.07f : x;
+                float Z(float z) => hd ? z * 1.12f : z;
+                float H(float h) => hd && h < 8f ? (h - 0.376f) * 1.10f + 0.494f : h;
+                lanes.Add(new Lane(on, X(0.40f), Z(0.75f), Z(0.16f), H(1.16f), H(1.57f), false));
+                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, X(0.40f) * e, Z(-0.04f), Z(-0.56f), H(1.165f), H(1.57f), true));
+                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, X(0.28f) * e, Z(-1.12f) - (hd ? 0.12f : 0f), Z(-2.36f), H(0.655f), 9f, false));
                 if (v.trailer != null && !Trailer.HorseRig.HorsesIn)
                     for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(v.trailer.transform, 0.45f * e, -2.1f, -5.2f, 0.845f, 9f, false));
             }

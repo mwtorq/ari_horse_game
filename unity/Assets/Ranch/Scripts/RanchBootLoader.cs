@@ -19,8 +19,6 @@ namespace Ranch
 
         float progress;
         float since;
-        Texture2D dot;
-        GUIStyle title, line;
 
         IEnumerator Start()
         {
@@ -50,6 +48,7 @@ namespace Ranch
         void OnDestroy()
         {
             Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
+            LoadCard.Done(0.8f, 6f);
             Debug.Log($"[Boot] world loaded in {Time.unscaledTime - since:0.0} s");
         }
 
@@ -60,39 +59,11 @@ namespace Ranch
             catch (System.Exception) { }
         }
 
-        // A covering screen, so it draws directly (the HUD rule, B1170, is for the game screens under it).
-        void OnGUI()
+        // The loading card says what is going on (B1981); it lives on into the world scene and goes once the frames run.
+        void Update()
         {
-            if (dot == null) { dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply(); }
-            float w = GameScreen.width, h = GameScreen.height;
-            var safe = GameScreen.safeArea;
-            float u = Mathf.Min(w, h);
-            if (title == null)
-            {
-                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                line = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
-            }
-            title.fontSize = Mathf.RoundToInt(u * 0.075f);
-            line.fontSize = Mathf.RoundToInt(u * 0.032f);
-            title.normal.textColor = new Color(0.95f, 0.9f, 0.8f);
-            line.normal.textColor = new Color(0.85f, 0.8f, 0.7f, 0.9f);
-
-            GUI.color = new Color(0.11f, 0.09f, 0.07f);
-            GUI.DrawTexture(new Rect(0, 0, w, h), dot);
-            float cy = safe.y + safe.height * 0.5f;
-            GUI.color = Color.white;
-            GUI.Label(new Rect(safe.x, cy - u * 0.16f, safe.width, u * 0.11f), "A Horse Chapter", title);
-            GUI.Label(new Rect(safe.x, cy + u * 0.02f, safe.width, u * 0.06f), "Saddling up...", line);
-
-            float bw = Mathf.Min(safe.width * 0.5f, u * 0.6f), bh = Mathf.Max(4f, u * 0.008f);
-            var bar = new Rect(safe.x + (safe.width - bw) * 0.5f, cy + u * 0.11f, bw, bh);
-            GUI.color = new Color(1f, 1f, 1f, 0.18f);
-            GUI.DrawTexture(bar, dot);
-            // Unity reports loading as 0 to 0.9, then sets the scene up.
-            float p = Mathf.Clamp01(progress / 0.9f);
-            GUI.color = new Color(0.78f, 0.58f, 0.36f);
-            GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * p, bar.height), dot);
-            GUI.color = Color.white;
+            float p = Mathf.Clamp01(progress / 0.9f);     // Unity reports loading as 0 to 0.9, then sets the scene up
+            LoadCard.Say("Loading your ranch and the world...", p >= 0.99f ? "Setting up the ranch (a few seconds)" : "Reading the game's files", p, 8f);
         }
     }
 }

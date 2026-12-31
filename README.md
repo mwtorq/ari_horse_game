@@ -234,6 +234,8 @@ Each sport has a venue out in the countryside, with a host:
 - Your ranch sits near the middle.
 - Close by are a small American country town, Wild Oaks, and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side).
   - Two more farms lie far out: Maxenne’s Farm in the west, off the road between Westport and Wild Oaks, and Alexis’ Farm in the north by the Ranger Station, on the way to Fernhill (B1919).
+  - The map shows every road and lane in the world, the three lanes from your ranch and the two farms’ lanes among them (B1978).
+  - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
     - Both show on the world map, and you can travel to them like any other place.
 - Forests and a darker pine forest lie between them.
@@ -1285,7 +1287,19 @@ Use those only for testing a branch.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
   - They leave the barn one after another, those nearest the door first, and trot off onto the grass (B1847).
   - Horses turned out in the pasture wear no tack, and it is back on the moment you ride or lead one (B1850).
-- **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
+- **Loading card:** the game never shows a plain black screen while it is busy (B1981).
+  - A saddle-brown card names the game, says what is happening and the step it is on, and shows a progress bar.
+  - It shows when the game starts ("Loading your ranch and the world..."), when a profile's ranch loads ("Riding out to" and the ranch's name) and for the whole of a map trip ("Traveling to Wild Oaks...").
+  - After a trip it stays until the new place runs smoothly, so the first thing you see is the finished place.
+  - Going to bed says "Sleeping until morning..." while the screen is dark.
+- **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
+  - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
+  - A truck and trailer you already own become the heavy-duty one at no cost (B1979).
+  - It costs 1,800 coins (B1980).
+  - The six trailers parked at the City Horse Market each stand hitched to a heavy-duty pickup (B1979).
+  - Not every hauling truck has dual rear wheels: three of the market's six, one of the two in traffic and about half of those on the country roads have single rear wheels and no fender flares (B1979).
+  - Two of the pickups in the city's traffic are heavy-duty ones hauling a horse trailer, which swings in behind the truck through every turn; the cars behind keep off the trailer (B1979).
+  - By day a heavy-duty pickup hauling a horse trailer drives the country roads now and then, on the right-hand side, and slows and waits behind you, your horses and the travelers on horseback (B1979).
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.
   - Left away from the ranch overnight, the truck and trailer (and the family car) are back at the ranch in the morning.

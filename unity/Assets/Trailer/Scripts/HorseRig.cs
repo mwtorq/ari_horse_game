@@ -43,6 +43,9 @@ namespace Trailer
 
         /// <summary>The truck while it takes you somewhere from the "Drive to" list, and whether horses are in the trailer (Pets.PetPack).</summary>
         public static Vehicles.VehicleDrive OnTrip { get; private set; }
+        /// <summary>True when the rig's truck is the heavy-duty pickup (its cab and bed are bigger; PetPack seats pets by it).</summary>
+        public static bool HeavyDuty { get; private set; }
+
         public static bool HorsesIn { get; private set; }
         float nearAt, ownedAt, fade;
         string said = "";
@@ -97,7 +100,9 @@ namespace Trailer
             length = Mathf.Abs(back);
             if (ramp != null) rampDown = RampAngle();
 
-            var kp = Resources.Load<GameObject>("Trailer/Truck");
+            // The heavy-duty pickup hauls the trailer (B1979); the model is loaded here, so a rig bought before has it too.
+            var kp = Resources.Load<GameObject>("Trailer/TruckHD") ?? Resources.Load<GameObject>("Trailer/Truck");
+            HeavyDuty = kp != null && kp.name == "TruckHD";
             if (kp != null)
             {
                 var root = new GameObject("RigTruck").transform;
@@ -117,8 +122,8 @@ namespace Trailer
                 hitch.localPosition = new Vector3(0f, 0f, tback - 0.15f);
                 length += truckAhead + tfront;
                 // Driver's door on the left: facing forward (+Z), left is -X in Unity.
-                doorLocal = new Vector3(-1.5f, 0f, tback + (tfront - tback) * 0.55f);
-                seatLocal = new Vector3(-0.4f, 1.15f, tback + (tfront - tback) * 0.5f);
+                doorLocal = new Vector3(-1.65f, 0f, tback + (tfront - tback) * 0.55f);
+                seatLocal = new Vector3(-0.42f, 1.32f, tback + (tfront - tback) * 0.5f);
                 tow = rig.gameObject.AddComponent<Vehicles.VehicleTrailer>();
                 float axle = 0f; int na = 0;
                 foreach (var w in wheels) if (w.name.StartsWith("Axle")) { axle += rig.InverseTransformPoint(w.position).z; na++; }

@@ -2804,9 +2804,12 @@ for bx_, by_ in ((-6.5, -30.0), (-6.5, -2.0), (6.2, -40.0), (6.2, -12.0), (-6.5,
     put("HitchRail", *hm(bx_, by_), r=0.0, col=1, y=hm_y)
 for bx_, by_ in ((-6.8, -22.0), (6.4, -26.0), (6.4, 4.0), (24.5, 15.0), (-14.0, 20.0)):   # water troughs
     put("WaterTrough", *hm(bx_, by_), r=0.0, col=1, y=hm_y)
-for bx_, by_, tr_ in ((-45.2, -56.0, 180.0), (-45.2, -48.0, 180.0), (-33.2, -58.0, 180.0), (37.2, -58.0, 0.0),
-                      (37.2, -50.0, 0.0), (58.0, 22.2, 90.0)):    # pickups hitched to the trailers in the model
-    put(("VehTruck_white", "VehTruck_red", "VehTruck_gray")[int(bx_ * 7 + by_) % 3], *hm(bx_, by_), r=tr_, col=1, y=hm_y)
+# Heavy-duty pickups hitched to the trailers in the model (B1979: "For horse trailers, incorporate more heavy duty trucks
+# hauling them"); they are half a meter longer behind the cab than the town pickups, so they stand that much farther on.
+for (bx_, by_, tr_), hd_ in zip(((-44.7, -56.0, 180.0), (-44.7, -48.0, 180.0), (-32.7, -58.0, 180.0), (36.7, -58.0, 0.0),
+                                 (36.7, -50.0, 0.0), (58.0, 22.2, 90.0)),
+                                ("VehTruckHD_white", "VehTruckHS_gray", "VehTruckHS_red", "VehTruckHD_red", "VehTruckHS_white", "VehTruckHD_gray")):   # HD dual rear wheels, HS single ("Not all trucks should be dually")
+    put(hd_, *hm(bx_, by_), r=tr_, col=1, y=hm_y)
 for by_ in (34.0, 50.0):                                                # two jumps in the try-out arena
     put("JumpVertical", *hm(32.0, by_), r=90.0, col=3, y=hm_y)
 for bx_, by_ in ((-9.0, -61.5), (9.0, -61.5), (-24.0, -34.5), (-24.0, -40.0)):  # flower barrels at the gate and the hall
@@ -4008,3 +4011,5 @@ import subprocess
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_places.py"), OUT], check=True)
 # The outer half of the streets on the city's edge (B1957): added to the finished data the same way.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_rim.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_lanes.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "forest_lanes.py"), OUT], check=True)

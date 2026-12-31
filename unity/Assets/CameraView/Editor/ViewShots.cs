@@ -261,7 +261,7 @@ namespace CameraView.EditorTools
             TheaterRide(cam, horse, player, dir, render);
             IpadShots(cam, horse, player, dir, fov0, render);
             // The truck is made at run time (HorseRig from Resources/Trailer/Truck): stand a copy of the model in town.
-            var truckModel = Resources.Load<GameObject>("Trailer/Truck");
+            var truckModel = Resources.Load<GameObject>("Trailer/TruckHD") ?? Resources.Load<GameObject>("Trailer/Truck");
             if (truckModel != null && doors.Length > 0)
             {
                 var truck = UnityEngine.Object.Instantiate(truckModel);
@@ -1668,7 +1668,7 @@ namespace CameraView.EditorTools
         /// as VehicleDrive does (13 m back and 3.6 m up with a trailer), with a still half-way.</summary>
         static void TruckTrailerTown(Camera cam, Transform[] doors, string dir, Action<Camera, string> render)
         {
-            var truckModel = Resources.Load<GameObject>("Trailer/Truck");
+            var truckModel = Resources.Load<GameObject>("Trailer/TruckHD") ?? Resources.Load<GameObject>("Trailer/Truck");
             var trailerModel = Resources.Load<GameObject>("Trailer/HorseTrailer");
             if (truckModel == null || trailerModel == null || doors.Length < 3) { Debug.Log("[View] no truck, trailer or street for the truck drive"); return; }
             var truck = UnityEngine.Object.Instantiate(truckModel).transform;

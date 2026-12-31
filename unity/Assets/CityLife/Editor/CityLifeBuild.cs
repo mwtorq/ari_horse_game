@@ -320,7 +320,11 @@ namespace CityLife.EditorTools
             {
                 bool truck = k % 3 == 2;
                 string paint = truck ? TruckPaints[(k / 3) % TruckPaints.Length] : CarPaints[(k - k / 3) % CarPaints.Length];
-                string model = (truck ? "VehTruck_" : "VehCar_") + paint;
+                // Two of the pickups are heavy-duty ones hauling a horse trailer (B1979, user, Dec 30, 2026: "For horse
+                // trailers, incorporate more heavy duty trucks hauling them").
+                bool hauls = truck && (k == 5 || k == 11);
+                // One has dual rear wheels, the other single ones (user: "Not all trucks should be dually").
+                string model = (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "VehCar_") + paint;
                 var prefab = VehicleModel(model);
                 if (prefab == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
@@ -357,6 +361,7 @@ namespace CityLife.EditorTools
                     foreach (var r in rs) box.Encapsulate(r.bounds);
                     car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents, truck);
                 }
+                if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -367,6 +372,34 @@ namespace CityLife.EditorTools
             }
             Debug.Log($"[CityLife] {list.Count} cars built");
             return list.ToArray();
+        }
+
+        /// <summary>Hitches a horse trailer behind a traffic pickup: the model the player's own rig uses, on the tow
+        /// ball just behind the back bumper, following the truck through turns (Trailer.TowedTrailer).</summary>
+        static void Hitch(GameObject go, CityCar car, Renderer[] truckParts)
+        {
+            var tp = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Trailer/Resources/Trailer/HorseTrailer.fbx");
+            if (tp == null) { Debug.LogWarning("[CityLife] no horse trailer model"); return; }
+            var box = truckParts[0].bounds;
+            foreach (var r in truckParts) box.Encapsulate(r.bounds);
+            float back = box.min.z - go.transform.position.z;                 // the back bumper, in the truck's own space
+            var tr = (GameObject)PrefabUtility.InstantiatePrefab(tp, go.transform);
+            PrefabUtility.UnpackPrefabInstance(tr, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            tr.name = "HorseTrailer";
+            tr.transform.localPosition = new Vector3(0f, 0f, back - 0.15f);
+            tr.transform.localRotation = Quaternion.identity;
+            foreach (var c in tr.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+            var tb = tr.AddComponent<BoxCollider>();
+            tb.center = new Vector3(0f, 1.55f, -3.5f);
+            tb.size = new Vector3(2.0f, 2.2f, 4.0f);
+            var tow = tr.AddComponent<Trailer.TowedTrailer>();
+            tow.tow = go.transform;
+            tow.hitchBack = 0.15f - back;
+            var axles = tr.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Axle")).ToArray();
+            tow.axles = axles;
+            if (axles.Length > 0) tow.axleBack = Mathf.Abs(axles.Average(t => tr.transform.InverseTransformPoint(t.position).z));
+            car.tail = 5.7f;                                                    // tongue and body behind the bumper
+            Debug.Log($"[CityLife] {go.name} hauls a horse trailer, tow ball {tow.hitchBack:0.00} m back, axles {tow.axleBack:0.00} m behind it");
         }
 
         static Material headMat, tailMat;
