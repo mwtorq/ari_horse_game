@@ -4162,3 +4162,5 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_banks.py"), OUT], check=True)
 # Sand lying in soft drifts over the red rock country, in place of one even orange (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_drifts.py"), OUT], check=True)
+# Low scrub in place of forest trees on the desert's sand and red rock (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
