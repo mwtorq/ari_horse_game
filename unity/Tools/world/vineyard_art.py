@@ -1510,6 +1510,28 @@ def bunkhouse(G):
         side = k % 3
         px, py = (rng.uniform(-hw, 1.0) if k % 2 else rng.uniform(3.7, hw), hd + rng.uniform(0.12, 0.35)) if side == 0 else ((1 if side == 1 else -1) * (hw + rng.uniform(0.12, 0.3)), rng.uniform(-hd + 0.2, hd))
         weed(m, px, py, rng, rng.uniform(0.2, 0.42))
+    # (Dec 31 evening, the bare yard) the pickers' fire ring out front: a ring of field stones round ash and charred
+    # logs, an iron grill over half of it, two plank benches to sit on, split wood stacked to hand
+    fx_, fy_ = 0.0, -10.0
+    m.cyl("g_black", (fx_, fy_, 0.0), 0.62, 0.02, sides=16)
+    for k in range(11):
+        q = 2 * math.pi * k / 11
+        blob(m, "t_menhir", (fx_ + 0.7 * math.cos(q), fy_ + 0.7 * math.sin(q), 0.06), (rng.uniform(0.15, 0.2), rng.uniform(0.13, 0.18), rng.uniform(0.11, 0.15)), rng, 0.2, 2)
+    for k in range(4):
+        q = rng.uniform(0, 3.1)
+        m.beam("g_black" if k % 2 else "t_timber", (fx_ + 0.4 * math.cos(q), fy_ + 0.4 * math.sin(q), 0.07 + k * 0.04), (fx_ - 0.4 * math.cos(q), fy_ - 0.4 * math.sin(q), 0.1 + k * 0.04), 0.09)
+    for k in range(6):
+        B.box("t_iron", (fx_ - 0.25 + k * 0.1, fy_ + 0.15, 0.3), (0.012, 0.8, 0.012))
+    for lx_, ly_ in ((-0.3, -0.25), (0.3, -0.25), (-0.3, 0.55), (0.3, 0.55)):
+        B.box("t_iron", (fx_ + lx_, fy_ + ly_, 0.14), (0.02, 0.02, 0.32))
+    B.col((fx_, fy_, 0.12), (1.7, 1.7, 0.3))
+    B.bench(fx_ - 1.1, fy_ + 1.7, fx_ + 1.1, fy_ + 1.7, -0.02, 0, -1, back=False, mat="t_wood_old")
+    B.bench(fx_ - 1.75, fy_ - 0.9, fx_ - 1.75, fy_ + 0.9, -0.02, 1, 0, back=False, mat="t_wood_old")
+    for row in range(3):
+        for k in range(7 - row):
+            r = rng.uniform(0.07, 0.1)
+            m.cyl(rng.choice(("t_wood", "t_wood_old", "t_timber")), (fx_ + 1.7, fy_ - 0.6 + k * 0.19 + row * 0.1, 0.0 + row * 0.16 + r), r, 0.42, sides=7, rot=RY(90))
+    B.col((fx_ + 1.91, fy_ - 0.05, 0.25), (0.44, 1.4, 0.5))
     spots = []                                                                         # (toward 88%) a creeper up the far end, bushes at the walls
     creeper(B, spots, 'y', -hw, -1, 1.9, 4.1, 0.34, avoid=((-0.45, 0.45, 1.0, 2.3),), top=lambda a: EH + 1.9 * (1 - abs(a) / hd))
     for y_ in (-1.7, -0.3):
