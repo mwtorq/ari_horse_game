@@ -26,6 +26,7 @@ Shader "Style/Toon"
         _MoonGray ("Moonlight color taken out", Range(0, 1)) = 0
         _ViewCutOn ("Not drawn between the riding camera and the rider", Float) = 0
         _Natural ("Real light and matte highlights (people and horses on a PC)", Range(0, 1)) = 0
+        _SunGain ("Sunlight taken (skin takes less, so a pale face does not burn out)", Range(0, 1.5)) = 1
         _EdgeToMask ("Soft cut edges (alpha to coverage)", Float) = 0
     }
     SubShader
@@ -57,6 +58,7 @@ Shader "Style/Toon"
             half _MoonGray;
             half _ViewCutOn;
             half _Natural;
+            half _SunGain;
             half _EdgeToMask;
         CBUFFER_END
 
@@ -229,7 +231,7 @@ Shader "Style/Toon"
                 // alone barely changed a white coat (B1493, blue to red 1.77 before and 1.62 after in the stills).
                 ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, _MoonGray);
                 half3 shade = lerp(_ShadeTint.rgb, half3(1.0h, 1.0h, 1.0h), max(lit, _MoonGray));
-                half3 light = sun.color * lit + ambient * shade;
+                half3 light = sun.color * (lit * _SunGain) + ambient * shade;
 
             #if defined(_ADDITIONAL_LIGHTS)
                 uint lightCount = GetAdditionalLightsCount();
