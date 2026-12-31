@@ -4821,27 +4821,92 @@ def c_waterfall():
 
 
 def c_igloo():
-    """A snow house with its entry tunnel toward -y."""
+    """A snow house with its entry tunnel toward -y: a dome built of cut snow blocks in a rising spiral, each course
+    stepped in from the one below, a tunnel of blocks with a dark mouth, snow banked against its foot and a pair of
+    skis and a sled by the door (B1984: it was one smooth dome)."""
     m = Mesh("Igloo")
-    _dome(m, "t_snow", (0, 0, 0), 2.7, 2.3, segs=24, rings=8)
+    _dome(m, "t_snow", (0, 0, 0), 2.62, 2.22, segs=24, rings=8)                    # the wall behind the blocks
+    R, H = 2.7, 2.3
+    for course in range(8):                                                       # cut blocks, course on course
+        z0, z1 = H * math.sin(math.radians(11 * course)), H * math.sin(math.radians(11 * (course + 1)))
+        r = R * math.cos(math.radians(11 * course + 5.5))
+        n = max(6, int(2 * math.pi * r / 0.82))
+        for q in range(n):
+            a = 2 * math.pi * (q + 0.5 * (course % 2)) / n
+            if course < 3 and abs(math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))) < 0.42:
+                continue                                                          # the doorway, toward -y
+            m.box("t_snow", ((r + 0.02) * math.cos(a), (r + 0.02) * math.sin(a), (z0 + z1) / 2), (0.3, 2 * math.pi * r / n - 0.035, (z1 - z0) - 0.03),
+                  rot=(0, -math.radians(11 * course + 5.5) * 0.85, a))
+    _blob(m, "t_snow", (0, 0, H - 0.08), (0.75, 0.75, 0.2), 3, sub=2, rough=0.15, freq=2.0)       # the key block, snowed over
     rx = Matrix.Rotation(math.radians(90), 4, 'X')
-    m.cyl("t_snow", (0, -2.0, 0), 1.05, 2.0, sides=14, rot=rx)
+    m.cyl("t_snow", (0, -2.0, 0), 1.0, 2.0, sides=14, rot=rx)                     # the tunnel, blocks arched over it
+    for row in range(4):
+        y = -2.3 - 0.47 * row
+        for q in range(7):
+            a = math.pi * (q + 0.5) / 7
+            m.box("t_snow", (1.03 * math.cos(a), y, 1.03 * math.sin(a)), (0.2, 0.44, 0.44), rot=(0, -a, 0))
     m.cyl("c_dark", (0, -4.02, 0), 0.78, 0.04, sides=14, rot=rx)
+    for k in range(9):                                                            # snow banked up round the foot
+        a = 0.7 * k + 0.2
+        _blob(m, "t_snow", (2.75 * math.cos(a), 2.75 * math.sin(a) + 0.2, 0.0), (1.1, 0.75, 0.3), 20 + k, sub=2, rough=0.3, freq=1.5)
+    for sx in (-0.16, 0.16):                                                      # a pair of skis stood crossed in the snow by the door
+        m.beam("t_wood", (1.5 + sx, -3.3, 0.0), (1.5 - sx * 0.6, -3.12, 1.7), 0.07, 0.02)
+    for sx in (-0.25, 0.25):                                                      # a small sled: runners, slats, a tow rope
+        m.beam("t_wood_old", (-1.7 + sx, -3.9, 0.06), (-1.7 + sx, -2.6, 0.06), 0.05, 0.1)
+    for k in range(5):
+        m.box("t_wood", (-1.7, -3.75 + 0.27 * k, 0.14), (0.62, 0.2, 0.03))
+    m.beam("t_rope", (-1.7, -3.9, 0.12), (-1.2, -4.5, 0.03), 0.025)
     return m.finish()
 
 
 def c_icehut():
-    """An ice-fishing shack on skids with a stovepipe, its door toward -y, and a hole in the ice beside it."""
+    """An ice-fishing shack on skids with a stovepipe, its door toward -y, and a hole in the ice beside it: board walls
+    with battens and corner posts, a plank door with a latch, a window with a frame, snow on the roof and banked at
+    the walls, a tip-up line over the hole, a bucket, an ice auger and the day's catch on the ice (B1984)."""
     m = Mesh("IceHut")
     for x in (-0.9, 0.9):
-        m.box("t_wood_old", (x, 0, 0.08), (0.14, 2.8, 0.16))
+        m.box("t_wood_old", (x, 0, 0.08), (0.14, 3.0, 0.16))
+        m.beam("t_wood_old", (x, -1.5, 0.08), (x, -1.75, 0.26), 0.14, 0.12)       # the skids turn up at the front
     m.box("t_siding_red", (0, 0, 1.25), (2.2, 2.2, 2.2))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_wood_old", (sx * 1.1, sy * 1.1, 1.25), (0.1, 0.1, 2.24))     # corner posts
+        for k in range(5):                                                        # battens over the board joints
+            m.box("t_wood_old", (sx * 1.115, -0.8 + 0.4 * k, 1.25), (0.02, 0.05, 2.2))
+            m.box("t_wood_old", (-0.8 + 0.4 * k, sx * 1.115, 1.25), (0.05, 0.02, 2.2))
     _prism(m, "t_corr", (0, 0, 2.35), 2.6, 2.6, 0.7)
-    m.box("t_wood", (0, -1.12, 1.05), (0.8, 0.06, 1.7))
+    for sx in (-1, 1):                                                            # snow lying on the roof and sliding off its eaves
+        m.box("t_snow", (sx * 0.62, 0, 2.74), (1.2, 2.5, 0.09), rot=(0, sx * 0.49, 0))
+        _blob(m, "t_snow", (sx * 1.3, 0.3, 2.42), (0.22, 1.0, 0.12), 60 + sx, sub=2, rough=0.3, freq=1.6)
+    m.box("t_wood", (0, -1.12, 1.05), (0.8, 0.06, 1.7))                           # plank door, ledged and latched
+    for z in (0.5, 1.6):
+        m.box("t_wood_old", (0, -1.16, z), (0.78, 0.03, 0.1))
+    m.box("t_iron", (0.3, -1.17, 1.05), (0.12, 0.03, 0.04))
     m.box("t_glass", (1.12, 0, 1.5), (0.05, 0.6, 0.5))
+    for z in (1.22, 1.78):
+        m.box("t_wood", (1.135, 0, z), (0.04, 0.7, 0.06))
+    for y in (-0.33, 0.33):
+        m.box("t_wood", (1.135, y, 1.5), (0.04, 0.06, 0.6))
     m.cyl("t_iron", (0.6, 0.6, 2.4), 0.09, 1.3, sides=8)
-    m.cyl("c_dark", (2.1, -0.6, 0.0), 0.42, 0.03, sides=14)
+    m.cyl("t_iron", (0.6, 0.6, 3.7), 0.15, 0.06, sides=8)                         # a rain cap on the stovepipe
+    for k in range(7):                                                            # snow drifted against the walls
+        a = 0.9 * k
+        _blob(m, "t_snow", (1.25 * math.cos(a), 1.25 * math.sin(a) + 0.2, 0.0), (0.7, 0.5, 0.22), 70 + k, sub=2, rough=0.3, freq=1.6)
+    m.cyl("c_dark", (2.1, -0.6, 0.0), 0.42, 0.03, sides=14)                       # the hole, a rim of chipped ice round it
+    for k in range(9):
+        a = 0.7 * k
+        _blob(m, "t_snow", (2.1 + 0.52 * math.cos(a), -0.6 + 0.52 * math.sin(a), 0.03), (0.16, 0.11, 0.06), 80 + k, sub=1, rough=0.3, freq=2.0)
     m.box("t_wood_old", (2.1, 0.1, 0.25), (0.5, 0.4, 0.5))                        # a crate to sit on
+    m.beam("t_wood", (2.1, -0.95, 0.03), (2.1, -0.25, 0.03), 0.04)                # a tip-up across the hole, its flag up
+    m.beam("t_wood", (2.1, -0.6, 0.03), (2.25, -0.6, 0.55), 0.02)
+    m.box("t_red", (2.3, -0.6, 0.5), (0.14, 0.01, 0.1))
+    m.cyl("t_galv", (2.75, -0.2, 0.0), 0.15, 0.3, sides=10, r1=0.18)              # a bucket
+    m.beam("t_iron", (2.9, -1.1, 0.0), (2.75, -1.05, 1.25), 0.03)                 # an ice auger stood in the snow
+    for k in range(3):
+        m.beam("t_iron", (2.9 - 0.04 * k, -1.1 + 0.01 * k, 0.1 + 0.12 * k), (2.98 - 0.04 * k, -1.02, 0.16 + 0.12 * k), 0.09, 0.012)
+    m.beam("t_iron", (2.75, -1.05, 1.25), (2.6, -1.0, 1.25), 0.03)
+    for k in range(3):                                                            # three fish on the ice
+        m.beam("t_galv", (1.6 + 0.12 * k, -1.2, 0.03), (1.7 + 0.12 * k, -0.85, 0.03), 0.09, 0.03)
     return m.finish()
 
 
