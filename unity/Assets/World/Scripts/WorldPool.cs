@@ -25,7 +25,10 @@ namespace World
 
         /// <summary>Pools open in spring and summer and are covered in fall and winter (user, Dec 31, 2026: "Pool should also
         /// open/close seasonally", "Open spring"; B2025). The gate shuts with the notice in Economy.ShopHours.</summary>
-        public static bool Closed => Application.isPlaying && global::Rider.Seasons.Now >= global::Rider.Seasons.Season.Fall;
+        public static bool Closed => ShowClosed ?? (Application.isPlaying && global::Rider.Seasons.Now >= global::Rider.Seasons.Season.Fall);
+
+        /// <summary>For the build's stills: shows every pool open (false) or closed (true) whatever the season; null to follow it.</summary>
+        public static bool? ShowClosed;
 
         GameObject cover;
         float coverAt;
@@ -34,14 +37,21 @@ namespace World
         {
             if (!Application.isPlaying || Time.unscaledTime < coverAt) return;
             coverAt = Time.unscaledTime + 2f;
+            Refresh();
+        }
+
+        /// <summary>Puts the cover on or takes it off, and the water away or back, for the season now. Returns the cover, if any.</summary>
+        public GameObject Refresh()
+        {
             bool shut = Closed;
             if (shut && cover == null) cover = MakeCover();
             if (cover != null && cover.activeSelf != shut) cover.SetActive(shut);
             // The water and its lane ropes are put away under the cover.
             var parent = transform.parent;
-            if (parent == null) return;
-            foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
-                if (r.name.StartsWith("PoolWater", System.StringComparison.Ordinal) && r.enabled == shut) r.enabled = !shut;
+            if (parent != null)
+                foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name.StartsWith("PoolWater", System.StringComparison.Ordinal) && r.enabled == shut) r.enabled = !shut;
+            return cover;
         }
 
         /// <summary>A taut blue cover over the water, which you can walk on, in the pool's own blue trim.</summary>
