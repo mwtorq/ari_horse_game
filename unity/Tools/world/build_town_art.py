@@ -2527,12 +2527,21 @@ def mine_works(t, L, st, rnd):
         t.box("t_wood_old", (-2.4 + q * 0.6, py + 0.3, 5.75), (0.56, 1.2, 0.06))
     # Tailings: heaps of broken waste rock tipped beside the yard, with a few big blocks round their feet
     for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.6, 1.7), (-12.0, -15.5, 4.4, 2.1), (8.8, -11.5, 3.2, 1.4)):
-        # a rough mound with lobes where loads were tipped, its surface broken by noise (B1984; it was a smooth cone)
-        _blob(t, "cave_floor", (hx, hy, -0.25), (hr, hr * 0.92, hh + 0.25), int(hx * 13 + 500), sub=4, rough=0.28, freq=2.6)
-        for q in range(5):
-            a = 1.1 + 1.26 * q
-            _blob(t, "cave_floor", (hx + hr * 0.55 * math.cos(a), hy + hr * 0.55 * math.sin(a), -0.2),
-                  (hr * 0.5, hr * 0.42, hh * (0.45 + 0.1 * (q % 3)) + 0.2), int(hx * 13 + 510 + q), sub=3, rough=0.34, freq=3.2)
+        # a tipped heap of waste rock: a low cone with a pebbly skin, shoulders where loads were tipped, and loose
+        # stones rolled out round its foot (B1984; it was a smooth cone, then a pair of boulders)
+        # each mound is the cap of a much bigger ball sunk in the ground, so its sides lie at a heap's slope, not a boulder's
+        _blob(t, "cave_floor", (hx, hy, -1.2 * hh), (hr * 1.22, hr * 1.16, 2.2 * hh), int(hx * 13 + 500), sub=4, rough=0.06, freq=9.0)
+        for q in range(4):
+            a = 0.7 + 1.57 * q
+            h2 = hh * (0.5 + 0.08 * (q % 3))
+            _blob(t, "cave_floor", (hx + hr * 0.55 * math.cos(a), hy + hr * 0.55 * math.sin(a), -1.2 * h2),
+                  (hr * 0.72, hr * 0.64, 2.2 * h2), int(hx * 13 + 510 + q), sub=3, rough=0.07, freq=8.0)
+        for q in range(20):
+            a = q * 2.399963
+            d = hr * (0.75 + 0.45 * ((q * 0.618034) % 1.0))
+            rr = 0.14 + 0.2 * ((q * 7) % 5) / 4
+            _blob(t, "cave_floor", (hx + d * math.cos(a), hy + d * math.sin(a), rr * 0.25),
+                  (rr * 1.3, rr, rr * 0.75), int(hx * 13 + 530 + q), sub=1, rough=0.3, freq=2.5)
         for _ in range(9):
             a = rnd.uniform(0, 6.283)
             d = hr * rnd.uniform(0.85, 1.15)
@@ -4625,6 +4634,11 @@ def c_rockarch():
         slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
         for side in (0, 180):
             spots.append(((x, (-0.75 if side == 0 else 0.75), z + 0.35), (38, slope if side == 0 else -slope, side), (0.85, 1.0, 0.8)))
+    for k in range(6):                                                            # and under the span, facing down, so no bare lump shows from below
+        a = math.pi * (3.2 + 1.5 * k) / 14
+        x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
+        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
+        spots.append(((x * 0.9, 0.0, z - 1.5), (-52, slope, 0), (0.8, 0.9, 0.8)))
     return _red_sheets(m.finish(), spots)
 
 
@@ -5741,12 +5755,14 @@ def c_sunflower():
         rot = Matrix.Translation(top) @ Matrix.Rotation(nod, 4, 'X')                            # the head faces -y and a little up
         r = rnd.uniform(0.15, 0.2)
         m.cyl("t_seedhead", (0, 0, 0), r, 0.035, sides=10, rot=rot @ Matrix.Translation((0, 0, 0.012)))
+        # B1984, second pass: the disc is not a flat black coin. Its middle is a low paler dome of unripe florets.
+        m.cyl("t_seedcenter", (0, 0, 0), r * 0.58, 0.024, sides=10, r1=r * 0.3, rot=rot @ Matrix.Translation((0, 0, 0.047)))
         m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.05, sides=8, r1=r * 0.25, rot=rot @ Matrix.Rotation(math.pi, 4, 'X') @ Matrix.Translation((0, 0, 0.0)))   # the green cup behind
-        for ring_, (count, length, lift, off) in enumerate(((9, 1.05, 0.02, 0.0), (9, 0.8, 0.035, 0.5))):
+        for ring_, (count, length, lift, off) in enumerate(((11, 1.28, 0.02, 0.0), (11, 1.0, 0.035, 0.5))):
             for q in range(count):
                 a = 2 * math.pi * (q + off) / count + rnd.uniform(-0.06, 0.06)
                 L = r * length * rnd.uniform(0.85, 1.1)
-                w = r * 0.27
+                w = r * 0.24
                 curl = rnd.uniform(-0.25, 0.35) * L
                 M = rot @ Matrix.Rotation(a, 4, 'Z')
                 pts = [M @ Vector(v) for v in ((r * 0.86, 0, lift), (r + L * 0.4, w, lift + 0.012 + curl * 0.3), (r + L, 0, lift + curl), (r + L * 0.4, -w, lift + 0.012 + curl * 0.3))]
@@ -7598,21 +7614,15 @@ def desert_street(name, edged=True):
         top = 0.0306 if k % 2 == 0 else 0.0312
         m.box("t_street_dirt", (x + rng.uniform(-0.15, 0.15), rng.uniform(-1.3, 1.3), top - 0.001), (rng.uniform(1.6, 2.0), rng.uniform(1.4, 1.8), 0.002),
               rot=(0, 0, rng.uniform(0.35, 1.2) * (1 if k % 2 else -1)))
-    for y in (-0.85, 0.85):                                            # wheel ruts: broken, narrow, wandering a little
-        x = -L / 2
-        while x < L / 2 - 0.1:
-            w = min(rng.uniform(0.7, 1.6), L / 2 - x)
-            if rng.random() > 0.15:
-                m.box("t_street_rut", (x + w / 2, y + rng.uniform(-0.07, 0.07), 0.0315),
-                      (w, rng.uniform(0.16, 0.26), 0.004), rot=(0, 0, rng.uniform(-0.04, 0.04)))
-            x += w + rng.uniform(0.0, 0.25)
-    x = -L / 2                                                         # hoof-worn patches down the middle
-    while x < L / 2 - 0.3:
-        w = rng.uniform(0.4, 1.0)
-        if rng.random() > 0.35:
-            m.box("t_street_rut", (x + w / 2, rng.uniform(-0.12, 0.12), 0.031),
-                  (w, rng.uniform(0.25, 0.5), 0.003), rot=(0, 0, rng.uniform(-0.3, 0.3)))
-        x += w + rng.uniform(0.3, 1.0)
+    # wheel ruts: one unbroken, faint track each side that drifts a little and fades at its edges (B1984: the short
+    # dark bars read as dashed stripes down the street). Each joins the next piece at the same place, y = +-0.85.
+    for y in (-0.85, 0.85):
+        n = 20
+        ys = [y + (0.0 if k in (0, n) else 0.09 * math.sin(0.9 * k + y * 3.0) + rng.uniform(-0.02, 0.02)) for k in range(n + 1)]
+        for k in range(n):
+            x0, x1 = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n
+            wide = 0.2 + 0.05 * math.sin(1.7 * k + y)
+            m.beam("t_street_rut", (x0 - 0.01, ys[k], 0.0325), (x1 + 0.01, ys[k + 1], 0.0325), wide, 0.002)
     if edged:
         for sgn in (-1, 1):
             x = -L / 2 + 0.2

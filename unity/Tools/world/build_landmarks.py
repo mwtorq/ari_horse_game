@@ -21,7 +21,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
@@ -746,7 +746,7 @@ def desk(m, x, y, z, w=4.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens
     m.cyl("g_gold", (x - w / 2 + 0.4, y - 0.25, z + h + 0.06), 0.06, 0.06, sides=8)
 
 
-def lifts(m, x, y, z, n=3, gap=3.0, face=-1, frame="g_gold", door="t_iron"):
+def lifts(m, x, y, z, n=3, gap=3.0, face=-1, frame="g_gold", door="t_steel"):
     """A row of n elevator doors on a wall at y (face = which way they open: -1 toward -y)."""
     for k in range(n):
         lx = x + (k - (n - 1) / 2) * gap
@@ -762,7 +762,7 @@ def lifts(m, x, y, z, n=3, gap=3.0, face=-1, frame="g_gold", door="t_iron"):
         for e in (-1, 1):
             m.box("g_black", (lx + e * 0.765, y + face * 0.075, z + 1.2), (0.03, 0.03, 2.3))
             dx = lx + e * 0.38
-            m.box(frame, (dx, f, z + 0.2), (0.7, 0.008, 0.3))               # a brass kick plate (black lines read as drawn on, build 3711)
+            m.box("g_gold", (dx, f, z + 0.2), (0.7, 0.008, 0.3))               # a brass kick plate (black lines read as drawn on, build 3711)
         m.box("g_black", (lx, y + face * 0.075, z + 2.365), (1.5, 0.03, 0.03))
         m.box("t_steel", (lx, y + face * 0.06, z + 0.012), (1.56, 0.12, 0.024))
         m.box(frame, (lx + 1.1, y + face * 0.07, z + 1.2), (0.16, 0.012, 0.36))
@@ -7866,7 +7866,7 @@ def ice_rink(m):
     # skate hire hut you walk through (B760): street door in front, rink door at the back; skate counter, shoe
     # cubbies, benches to lace up, a cocoa stand and lockers
     hx0, hx1, hy0, hy1 = hall(m, "LM_IceRink", 16.0, 6.6, 0.2, 3.8, [(0.0, 1.8, 2.5)], outer="t_wood", inner="t_wood_old",
-                              floor="t_wood", ceil="t_ceiling", T=0.25, cy=-16.5, top=0.3,
+                              floor="t_wood_floor", ceil="t_ceiling", T=0.25, cy=-16.5, top=0.3,
                               base="c_pave", back=[(4.0, 2.0, 2.5)], lamps=[(-4.0, -16.5, 3.0), (4.0, -16.5, 3.0)])
     # the hut from outside (B1559): a gable roof on white barge boards, corner boards, framed windows with shutters,
     # a name over the door and lanterns either side
@@ -14329,7 +14329,7 @@ def gallery_piece(m, x, y, z, k):
                 e = (1 - math.cos(math.pi * t)) / 2
                 fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * e))
         fine.append(prof[-1])
-        smooth_lathe(m, "statue", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
+        smooth_lathe(m, "t_bronze", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
     elif kind == 3:                                                # a bronze horse's head on a stem
         m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
         rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
@@ -14448,7 +14448,7 @@ def gallery_outside(m):
 @landmark("LmGallery", "Art Gallery")
 def lm_gallery_in(m):
     x0, x1, y0, y1 = hall(m, "LmGallery", 36, 26, 0.0, 7.5, [(0.0, 3.0, 3.4)], outer="t_ashlar", inner="t_white",
-                          floor="t_wood", ceil="t_white", T=0.4, cy=4.0, top=0.5,
+                          floor="t_wood_floor", ceil="t_white", T=0.4, cy=4.0, top=0.5,
                           lamps=[(-8, 0, 6.0), (8, 0, 6.0), (0, 10, 6.0)])
     gallery_outside(m)
     loading_bay(m, 9.0, 17.0, h=4.7, door="t_porch_red", sign="ART HANDLING")   # B1621
@@ -18612,7 +18612,7 @@ def old_town_in(m):
     W, D, H = 6 * BAYm, 4 * BAYm, 5 * BAYm                           # the CityLow1 footprint and height
     doors = [(-3.0, 1.8, 2.8), (5.0, 1.4, 2.6)]
     x0, x1, y0, y1 = hall(m, "LM_OldTownHall", W, D, 0.3, BAYm + 0.6, doors, outer="t_brick", inner="t_plaster_ochre",
-                          floor="t_wood_old", ceil="t_plaster", T=0.4, base="t_stone", top=0.3, door_frame="t_wood",
+                          floor="t_wood_old_floor", ceil="t_plaster", T=0.4, base="t_stone", top=0.3, door_frame="t_wood",
                           lamps=[(-4.5, -0.8, 3.0), (2.5, -0.8, 3.0), (-7.4, -4.4, 3.0)])         # B1740: pale plaster between the beams
     for dx, dw, _ in doors:                       # two 0.15 m steps up to each door: the 0.3 m sill alone was more than
         lobby_steps(m, dx, -D / 2, dw + 0.4, 0.3, mat="t_stone")   # a player's body steps up (B1438, enter check)

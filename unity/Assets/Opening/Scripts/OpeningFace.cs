@@ -267,7 +267,7 @@ namespace Opening
                 verts.Clear(); norms.Clear(); tris.Clear();
                 // From the lid down to the bead: a thin track, widening into the bead at its head.
                 float tip = Mathf.Max(run, 0.0035f);
-                const int Steps = 28;
+                const int Steps = 48;
                 for (int k = 0; k <= Steps; k++)
                 {
                     float d = tip * k / Steps;
@@ -276,7 +276,13 @@ namespace Opening
                     float fromTip = tip - d;
                     float bead = Mathf.Exp(-(fromTip * fromTip) / (0.0016f * 0.0016f));           // the drop at the head
                     float atLid = Mathf.Exp(-(d * d) / (0.0045f * 0.0045f));                      // a wet rim pooled at the lid
-                    float w = 0.0010f + 0.0015f * bead + 0.0024f * atLid;     // wide enough to read from the story camera, not only in a close-up
+                    // A real tear wanders: it follows the skin, hesitates and thins out, never a ruled line (B1985).
+                    float free = 1f - atLid;                                                     // no wander where it leaves the lid
+                    float wander = (Mathf.Sin(d * 520f + delay * 3.1f) * 0.0011f + Mathf.Sin(d * 1270f + delay * 7.7f) * 0.0004f
+                                    + (d / Mathf.Max(length, 0.001f)) * 0.0022f * (delay > 0.5f ? 1f : -1f)) * free;   // and drifts out toward the cheek as it falls
+                    c += side * wander;
+                    float film = 0.72f + 0.28f * Mathf.Sin(d * 900f + delay * 5.3f);              // the wet film is thicker in places
+                    float w = 0.0010f * Mathf.Lerp(1f, film, free) + 0.0015f * bead + 0.0024f * atLid;     // wide enough to read from the story camera, not only in a close-up
                     if (k == Steps) w *= 0.35f;                                                 // rounded end
                     float lift = 0.0003f + 0.0009f * bead;
                     verts.Add(c + nn * lift - side * w); verts.Add(c + nn * lift + side * w);

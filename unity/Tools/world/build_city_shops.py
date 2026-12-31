@@ -205,6 +205,32 @@ def sofa(m, x, y, z, rot=0.0, w=2.0, mat="t_green"):
                           rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X'))
 
 
+def rug(m, cx, cy, w, l, z, field="t_red"):
+    """A woven rug or runner instead of one flat red slab (B1984, build 3711): a brass-yellow edge, a dark band, a
+    cream line, the field, and a row of diamond medallions down the middle with small ones between. Thin layers
+    2 mm apart so none flicker."""
+    m.box("g_gold", (cx, cy, z), (w, l, 0.012))
+    m.box("t_blue", (cx, cy, z + 0.002), (w - 0.1, l - 0.1, 0.012))
+    m.box("g_cream", (cx, cy, z + 0.004), (w - 0.34, l - 0.34, 0.012))
+    m.box(field, (cx, cy, z + 0.006), (w - 0.4, l - 0.4, 0.012))
+    long_y = l >= w
+    span, across = (l, w) if long_y else (w, l)
+    big = min(across * 0.42, 0.9)
+    n = max(1, int((span - 0.8) / (big * 1.9)))
+    step = (span - 0.8) / n
+    for i in range(n):
+        t = -span / 2 + 0.4 + (i + 0.5) * step
+        x, y = (cx, cy + t) if long_y else (cx + t, cy)
+        m.box("t_blue", (x, y, z + 0.008), (big, big, 0.012), rot=(0, 0, math.pi / 4))
+        m.box("g_cream", (x, y, z + 0.010), (big * 0.72, big * 0.72, 0.012), rot=(0, 0, math.pi / 4))
+        m.box(field, (x, y, z + 0.012), (big * 0.5, big * 0.5, 0.012), rot=(0, 0, math.pi / 4))
+        m.box("g_gold", (x, y, z + 0.014), (big * 0.16, big * 0.16, 0.012), rot=(0, 0, math.pi / 4))
+        if i < n - 1:
+            t2 = t + step / 2
+            x2, y2 = (cx, cy + t2) if long_y else (cx + t2, cy)
+            m.box("g_gold", (x2, y2, z + 0.008), (big * 0.3, big * 0.3, 0.012), rot=(0, 0, math.pi / 4))
+
+
 def lobby(m, w, d, solid, cols):
     """B1091: the Grand Hotel's lobby instead of the inn room: a reception desk with the keeper behind it (Blender
     y 3.45), a key board, two pairs of sofas round low tables on a big rug, armchairs, columns, potted palms, a
@@ -240,13 +266,11 @@ def lobby(m, w, d, solid, cols):
         m.cyl("g_gold", (x, 2.6, FL + 1.16), 0.012, 0.3, sides=6)
         m.cyl("lamp_bulb", (x, 2.6, FL + 1.46), 0.09, 0.16, sides=12, r1=0.06)
     y0, y1 = -hd + 0.4, 1.9
-    m.box("g_gold", (0, (y0 + y1) / 2, FL + 0.024), (1.9, y1 - y0, 0.012))
-    m.box("t_red", (0, (y0 + y1) / 2, FL + 0.027), (1.75, y1 - y0 - 0.1, 0.014))
+    rug(m, 0, (y0 + y1) / 2, 1.9, y1 - y0, FL + 0.024)
     # seating: two groups either side of the walk to the desk, on red rugs with a gold border
     for sx in (-1, 1):
         cx = sx * (hw * 0.55)
-        m.box("g_gold", (cx, -1.0, FL + 0.024), (4.3, 3.5, 0.012))
-        m.box("t_red", (cx, -1.0, FL + 0.027), (4.1, 3.3, 0.014))
+        rug(m, cx, -1.0, 4.3, 3.5, FL + 0.024)
         solid("t_wood_old", (cx, -1.0, FL + 0.4), (1.1, 0.6, 0.04))                # low table top
         for ex in (-1, 1):
             for ey in (-1, 1):
@@ -566,8 +590,11 @@ def aisles(m, w, d, BK, cols, theme):
             for k in range(22):                                                                   # B1363: small packets in rows, standing up
                 col = ("t_red", "g_gold", "t_blue", "t_green", "t_white", "g_leather", "t_red")[(k * 3 + int(z * 10)) % 7]
                 hh = 0.09 + ((k * 7 + int(z * 20)) % 3) * 0.02
+                band = "t_white" if col not in ("t_white", "g_gold") else "t_red"
                 for r in (-0.06, 0.06):
                     m.box(col, (rx + r, cy - 0.7 + k * 0.053, FLOOR + z + 0.01 + hh / 2), (0.1, 0.035, hh))
+                    # a printed wrapper band round each packet, so they stop reading as plain colored blocks (build 3711)
+                    m.box(band, (rx + r, cy - 0.7 + k * 0.053, FLOOR + z + 0.01 + hh * 0.55), (0.102, 0.037, hh * 0.3))
         cols.append((rx, cy - 0.12, FLOOR + 0.6, 0.32, 1.3, 1.2))
     return rows
 

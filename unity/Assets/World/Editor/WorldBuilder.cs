@@ -1411,6 +1411,7 @@ namespace World.EditorTools
                     ("world-seabed-willowmere-mere", new Vector2(-2008.0f, 834.0f), new Vector2(-1998.0f, 856.0f), 1.6f),
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
+                    ("world-seabed-polo-stand", new Vector2(-2452.0f, -168.0f), new Vector2(-2566.0f, -200.0f), 2.0f),   // B1984: the stand, tents and benches
                     ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
                     // Orchard Brook at its map place, up and down stream (B1686)

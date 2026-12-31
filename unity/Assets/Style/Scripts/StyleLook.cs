@@ -135,12 +135,17 @@ namespace Style
             // Skin in shade is warm, from the light that passes through it; the cool shade tint of walls and cloth made
             // a face's shaded side gray, like wax or plaster.
             if (body && IsSkin(m.name)) m.SetColor(ToonShadeTint, SkinShade);
+            // Second pass (Dec 31, 2026, the city people read 84% in build 3711): the sunlit side of a pale face burned
+            // out to yellow-white, and the rim light sparkled on the weave of a dark jacket. Skin takes a little less
+            // sun, and a person's rim light is fainter.
+            m.SetFloat(ToonSunGain, body && IsSkin(m.name) ? 0.84f : 1f);
+            if (body && IsPerson(m.name)) m.SetFloat(ToonRim, BodyRim * 0.4f);
             m.SetFloat(ToonEdgeToMask, pc && m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
             return true;
         }
         static bool leafLooked;
 
-        static readonly int ToonShadeTint = Shader.PropertyToID("_ShadeTint");
+        static readonly int ToonShadeTint = Shader.PropertyToID("_ShadeTint"), ToonSunGain = Shader.PropertyToID("_SunGain");
         static readonly Color SkinShade = new Color(1.10f, 0.95f, 0.90f, 1f);
 
         /// <summary>A person's skin: the townsfolk's, the rider's and the merfolk's skin materials and the city people's heads.</summary>
