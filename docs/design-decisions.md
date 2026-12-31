@@ -1289,6 +1289,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 5:36 PM (B1875):** "Go to cooler as soon as categorized as warm - and of course if hot."
   This replaces the Dec 26 choice to cut picture size and shadows only on a device that is already hot (B1728).
   Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
+- **Dec 30, 9:00 PM (B1974):** "Can't realistically go down to 5f/sec."
+  A device that can't keep 20 of its 30 frames a second for twenty seconds draws less by itself, in two steps, and steps back after five good minutes.
 
 ## 20. Profiles, saves and accounts
 
