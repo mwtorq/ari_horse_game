@@ -215,6 +215,16 @@ namespace World
                     float bare = Weight(a, ri, ci, path) * 1.6f + Weight(a, ri, ci, sand) + Weight(a, ri, ci, beach) +
                                  Weight(a, ri, ci, rock) + Weight(a, ri, ci, snow) + Weight(a, ri, ci, forest) * 0.6f;
                     float green = Mathf.Clamp01((g + m + f * 0.25f) * (1f - Mathf.Clamp01(bare)));
+                    // Thin cover (grass fading into sand or beach) came out as one tuft in every cell: an even grid of
+                    // stamps over the sand (B1984, build 3737, the Lighthouse's shore). Where the cover is thin the
+                    // tufts now gather in patches a few meters across with bare ground between them.
+                    float thin = Mathf.Clamp01((0.32f - green) / 0.2f);
+                    if (thin > 0f)
+                    {
+                        float wx = corner.x + (c + 0.5f) * size.x / n;
+                        float patch = Mathf.PerlinNoise(wx * 0.11f + 37.3f, cz * 0.11f + 91.7f) * 0.7f + Mathf.PerlinNoise(wx * 0.37f + 5.1f, cz * 0.37f + 8.9f) * 0.3f;
+                        green *= Mathf.Lerp(1f, Mathf.Clamp01((patch - 0.44f) * 4.5f) * 2.2f, thin);
+                    }
                     uint h = (uint)(r * 73856093) ^ (uint)(c * 19349663) ^ (uint)(t.GetInstanceID() * 83492791);
                     h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
                     float rnd = (h & 0xFFFF) / 65535f;
