@@ -1285,6 +1285,11 @@ Use those only for testing a branch.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
   - They leave the barn one after another, those nearest the door first, and trot off onto the grass (B1847).
   - Horses turned out in the pasture wear no tack, and it is back on the moment you ride or lead one (B1850).
+- **Loading card:** the game never shows a plain black screen while it is busy (B1981).
+  - A saddle-brown card names the game, says what is happening and the step it is on, and shows a progress bar.
+  - It shows when the game starts ("Loading your ranch and the world..."), when a profile's ranch loads ("Riding out to" and the ranch's name) and for the whole of a map trip ("Traveling to Wild Oaks...").
+  - After a trip it stays until the new place runs smoothly, so the first thing you see is the finished place.
+  - Going to bed says "Sleeping until morning..." while the screen is dark.
 - **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
   - A truck and trailer you already own become the heavy-duty one at no cost (B1979).

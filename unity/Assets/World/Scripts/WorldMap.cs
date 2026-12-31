@@ -554,6 +554,10 @@ namespace World
             traveling = true;
             var pl = places[i];
             travelName = pl.Shown;
+            // The whole trip is under a card that says where you are going (B1981): the far land loads on the spot, and
+            // without it the screen stood still or black for seconds.
+            string going = "Traveling to " + Article(travelName) + "...";
+            Ranch.LoadCard.Say(going, "Loading the land there", -1f, 60f);
             // a frame for the "Teleporting to ..." note to show before the far land loads (user, Dec 25: "do you show a
             // message like "loading landmark" when traveling to a place that has to be loaded?")
             yield return null;
@@ -568,8 +572,11 @@ namespace World
                     else yield return new WaitForSecondsRealtime(0.15f);
                     Physics.SyncTransforms();
                 }
+                Ranch.LoadCard.Say(going, attempt == 0 ? "Loading the land there" : "Finding open ground", Mathf.Min(0.8f, 0.2f + attempt * 0.1f), 60f);
+                if (attempt == 0) yield return null;               // the card is drawn before the land loads
                 ok = TryArrival(i, pl, out spot, out yaw);
             }
+            Ranch.LoadCard.Say(going, "Arriving", 0.9f, 60f);
             if (!ok)
             {
                 try { ok = LooseArrival(pl.x, pl.z, out spot); if (ok) yaw = FaceLandmark(pl, spot, 0f); }
@@ -595,6 +602,7 @@ namespace World
                 Debug.LogWarning("[World] travel to " + pl.name + ": " + e);
                 Close();                                           // never leave the map up over a trip half made
             }
+            Ranch.LoadCard.Done(0.7f, 6f);                         // stays while the place is still arriving
         }
 
 #if UNITY_EDITOR
