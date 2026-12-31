@@ -32,6 +32,10 @@ COLORS = {
     "trl_red": ((0.55, 0.03, 0.02), 0.2, 0.0),         # tail lights
     "trl_amber": ((0.8, 0.42, 0.05), 0.2, 0.0),        # marker lights
     "trl_wood": ((0.32, 0.22, 0.13), 0.75, 0.0),       # ramp boards
+    "trl_mat": ((0.045, 0.045, 0.048), 0.85, 0.0),     # ribbed rubber on the ramp and the stall floor (worn gray, not black)
+    "trl_pad": ((0.11, 0.10, 0.09), 0.7, 0.0),         # vinyl padding on the butt bars and the stall walls
+    "trl_tread": ((0.50, 0.51, 0.52), 0.45, 0.9),      # tread plate on the nose and the fenders
+    "trl_plate": ((0.80, 0.80, 0.76), 0.5, 0.0),       # license plate
 }
 
 
@@ -159,9 +163,24 @@ for s in (-1, 1):
 # The ramp: boards and rubber on a steel frame, hinged at the bottom of the rear opening. Its pivot is the hinge.
 RAMP_H = 1.08
 # The rear opening behind the ramp: a dark stall interior with the divider's end, seen when the ramp is down.
-box("trl_dark", (0, BACK + 0.012, FLOOR + RAMP_H / 2 + 0.02), (W - 0.1, 0.01, RAMP_H - 0.02))
+# (The 88% realism pass, Dec 31, 2026: it was one flat black panel.) Now the opening is set 30 cm in, with padded stall
+# walls each side of the divider, a butt bar across each stall and the floor mat running out to the sill.
+box("trl_dark", (0, BACK + 0.007, FLOOR + RAMP_H / 2 + 0.02), (W - 0.1, 0.004, RAMP_H - 0.02))
+# What shows of the stalls in the opening (the body is one solid, so these lie on its back face, behind the shut ramp).
+for s in (-1, 1):
+    box("trl_pad", (s * (W / 2 - 0.09), BACK + 0.010, FLOOR + RAMP_H / 2 + 0.02), (0.08, 0.004, RAMP_H - 0.04))        # padded side wall
+    box("trl_pad", (s * W / 4, BACK + 0.011, FLOOR + 0.78), (W / 2 - 0.16, 0.006, 0.07), bevel=0.002)                  # butt bar
+    box("trl_rim", (s * (W / 2 - 0.15), BACK + 0.012, FLOOR + 0.78), (0.03, 0.006, 0.09))                              # its latch
+box("trl_alu", (0, BACK + 0.011, FLOOR + RAMP_H / 2 + 0.02), (0.05, 0.006, RAMP_H - 0.04))                            # divider's end post
+box("trl_mat", (0, BACK + 0.010, FLOOR + 0.05), (W - 0.12, 0.004, 0.06))                                             # floor mat's edge
+box("trl_alu", (0, BACK + 0.011, FLOOR + 0.012), (W - 0.08, 0.008, 0.024))                                           # sill
 box("trl_paint", (0, BACK + 0.04, FLOOR + RAMP_H / 2), (W - 0.06, 0.05, RAMP_H), bevel=0.02, into=ramp_parts)
-box("trl_rubber", (0, BACK + 0.012, FLOOR + RAMP_H / 2), (W - 0.2, 0.012, RAMP_H - 0.1), into=ramp_parts)
+box("trl_mat", (0, BACK + 0.012, FLOOR + RAMP_H / 2), (W - 0.2, 0.012, RAMP_H - 0.1), into=ramp_parts)
+for k in range(7):                                    # raised cleats across the ramp's walking side, for the horses' footing
+    box("trl_rubber", (0, BACK + 0.004, FLOOR + 0.12 + k * 0.14), (W - 0.24, 0.012, 0.022), bevel=0.004, into=ramp_parts)
+for s in (-1, 1):                                     # aluminum edge rails and a spring-assist arm each side
+    box("trl_alu", (s * (W / 2 - 0.06), BACK + 0.02, FLOOR + RAMP_H / 2), (0.05, 0.05, RAMP_H - 0.02), bevel=0.008, into=ramp_parts)
+    box("trl_steel", (s * (W / 2 - 0.04), BACK + 0.085, FLOOR + RAMP_H - 0.12), (0.05, 0.03, 0.12), bevel=0.006, into=ramp_parts)   # latch
 for k in range(6):
     box("trl_steel", (0, BACK + 0.07, FLOOR + 0.1 + k * 0.18), (W - 0.12, 0.012, 0.02), into=ramp_parts)
 for s in (-1, 1):
@@ -205,10 +224,50 @@ for ai, ay in enumerate((AX - 0.42, AX + 0.42)):
             cyl("trl_steel", (x1 - s * 0.01, ay + math.cos(a) * 0.09, R + math.sin(a) * 0.09), (x1 + s * 0.012, ay + math.cos(a) * 0.09, R + math.sin(a) * 0.09), 0.012, verts=6)
     axles["Axle%d" % ai] = (parts[n0:], ay)
     del parts[n0:]
-for s in (-1, 1):                                                           # fenders over the pair of wheels
-    box("trl_alu", (s * (W / 2 + 0.1), AX, 2 * R + 0.06), (0.26, 1.75, 0.02), bevel=0.008)
-    for ey in (AX - 0.9, AX + 0.9):
-        box("trl_alu", (s * (W / 2 + 0.1), ey, 2 * R - 0.08), (0.26, 0.02, 0.3), bevel=0.006)
+# Fenders over the pair of wheels: one rounded tread-plate fender a side, its ends curving down around the tires,
+# with a flat step lip and an inner panel back to the body (they were three flat plates).
+for s in (-1, 1):
+    fx = s * (W / 2 + 0.115)
+    top, rad, half = 2 * R + 0.07, 0.30, 0.42 + R + 0.04
+    box("trl_tread", (fx, AX, top), (0.27, 2 * (half - rad), 0.022), bevel=0.006)
+    for e in (-1, 1):
+        n = 7
+        for k in range(n):
+            a0, a1 = math.pi / 2 * k / n, math.pi / 2 * (k + 1) / n
+            am = (a0 + a1) / 2
+            seg = 2 * rad * math.sin((a1 - a0) / 2) + 0.01
+            box("trl_tread", (fx, AX + e * (half - rad + math.sin(am) * rad), top - rad + math.cos(am) * rad), (0.27, seg, 0.022),
+                rot=(-e * am, 0, 0))
+        box("trl_red" if e > 0 else "trl_amber", (s * (W / 2 + 0.255), AX + e * (half - 0.02), top - rad - 0.02), (0.012, 0.03, 0.07))   # marker
+    box("trl_alu", (s * (W / 2 + 0.25), AX, top - 0.03), (0.012, 2 * (half - rad), 0.05))          # outer lip
+    box("trl_steel", (s * (W / 2 + 0.01), AX, top - 0.17), (0.012, 2 * half - 0.1, 0.32))          # inner splash panel
+# Tread plate up the lower nose (stone guard), corner trim down the back edges, a mid rub rail and reflectors.
+bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=W / 2 + 0.01, depth=0.55, location=(0, FRONT + W / 2 * 0.55, FLOOR + 0.62))
+tp = bpy.context.active_object
+tp.scale = (1, 0.55, 1)
+bpy.ops.object.transform_apply(scale=True)
+bpy.ops.object.mode_set(mode='EDIT')
+import bmesh as _bm
+_m = _bm.from_edit_mesh(tp.data)
+_bm.ops.delete(_m, geom=[v for v in _m.verts if v.co.y > FRONT + 0.25], context='VERTS')       # only the front curve of it
+_bm.update_edit_mesh(tp.data)
+bpy.ops.object.mode_set(mode='OBJECT')
+add(tp, "trl_tread", smooth=True)
+for s in (-1, 1):
+    box("trl_alu", (s * (W / 2 - 0.012), BACK + 0.005, (FLOOR + ROOF) / 2), (0.05, 0.05, ROOF - FLOOR - 0.12), bevel=0.012)   # rear corner post
+    box("trl_alu", (s * (W / 2 + 0.006), mid + 0.2, FLOOR + 0.98), (0.018, L - 0.55, 0.05), bevel=0.006)                    # rub rail
+    for y, m in ((FRONT + 0.45, "trl_amber"), (mid + 0.2, "trl_amber"), (BACK - 0.2, "trl_red")):
+        box(m, (s * (W / 2 + 0.014), y, FLOOR + 0.26), (0.008, 0.09, 0.035))                                               # reflectors
+# Rear doors: a cam-bar latch down each door with its handle, door stays, a license plate with its lamp.
+for s in (-1, 1):
+    cyl("trl_rim", (s * 0.12, BACK + 0.05, 1.64), (s * 0.12, BACK + 0.05, 2.56), 0.012, verts=8)
+    box("trl_rim", (s * 0.17, BACK + 0.06, 2.0), (0.16, 0.012, 0.035), bevel=0.004)                 # handle
+    for z in (1.66, 2.54):
+        box("trl_steel", (s * 0.12, BACK + 0.045, z), (0.05, 0.03, 0.04))                           # keepers
+    for k in range(4):                                                                            # bars over the door window
+        cyl("trl_alu", (s * (W / 4 - 0.27 + k * 0.18), BACK + 0.05, 1.96), (s * (W / 4 - 0.27 + k * 0.18), BACK + 0.05, 2.40), 0.008, verts=6)
+box("trl_plate", (-W / 2 + 0.32, BACK + 0.075, FLOOR + 0.15), (0.30, 0.008, 0.15), bevel=0.003, into=ramp_parts)
+box("trl_steel", (-W / 2 + 0.32, BACK + 0.085, FLOOR + 0.245), (0.10, 0.03, 0.03), into=ramp_parts)    # plate lamp
 
 # ---------------------------------------------------------------- join and export
 
@@ -270,7 +329,7 @@ else:
     world.node_tree.links.new(sky.outputs[0], world.node_tree.nodes["Background"].inputs[0])
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
     bpy.ops.object.light_add(type='SUN', rotation=(math.radians(50), math.radians(10), math.radians(-35)))
-    bpy.context.active_object.data.energy = 3.2
+    bpy.context.active_object.data.energy = 2.0
     bpy.context.active_object.data.angle = math.radians(2)
     bpy.ops.object.camera_add(location=(-6.2, 10.8, 2.1))
     cam = bpy.context.active_object
@@ -280,9 +339,9 @@ else:
     sc = bpy.context.scene
     sc.camera = cam
     sc.render.engine = 'CYCLES'
-    sc.cycles.samples = 64
+    sc.cycles.samples = 24
     sc.cycles.device = 'CPU'
-    sc.render.resolution_x, sc.render.resolution_y = 1600, 900
+    sc.render.resolution_x, sc.render.resolution_y = 1000, 562
     sc.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
     sc.render.filepath = PREVIEW
     bpy.ops.render.render(write_still=True)
