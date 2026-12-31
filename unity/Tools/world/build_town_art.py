@@ -27,6 +27,7 @@ LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the s
 RIDGE_ONLY = "--ridge-only" in argv
 RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
+CITY_ONLY = "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
 TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
@@ -3023,19 +3024,67 @@ def facade_textures():
 BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of them
 
 
+SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_canvas")
+
+
+def _shopfronts(m, w, d, bx, by, seed):
+    """B1984 (build 3729, city street life 78%): the street floor was a concrete block with flat dark glass boxes on it.
+    Now each shopfront is set back between piers under a header: a low stall riser, clear glass, a lit shop behind it
+    (an unlit warm back wall with a stocked shelf), a sign panel on the header and, on the front, a framed glass door
+    and blade signs on the piers. Boxes only, about 70 triangles a shopfront, for the phones' frame rate."""
+    T = BAY + 0.4                                                       # the base course, -0.4 to 3.4 as before
+    m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w - 0.6, d - 0.6, T))  # the core behind the shop windows
+    ow = BAY * 1.5
+    k0 = 0
+    for side in ("-y", "y", "-x", "x"):
+        along_y = side in ("-x", "x")
+        L, n = (d, by // 2) if along_y else (w, bx // 2)
+        sg = -1 if side.startswith("-") else 1
+        face = (w if along_y else d) / 2 + 0.25                         # the piers' street face
+        front = side == "-y"
+
+        def put(mat, a, c, z, sa, sc, h):
+            """A box at a along the side and c out from the middle, sa long and sc deep."""
+            if along_y:
+                m.box(mat, (sg * c, a, z), (sc, sa, h))
+            else:
+                m.box(mat, (a, sg * c, z), (sa, sc, h))
+
+        cs = [-L / 2 + BAY + k * 2 * BAY for k in range(n)]
+        edges = [-L / 2 - 0.25] + [x for c in cs for x in (c - ow / 2, c + ow / 2)] + [L / 2 + 0.25]
+        for a, b in zip(edges[0::2], edges[1::2]):                      # piers, full height of the base
+            put("c_concrete", (a + b) / 2, face - 0.275, BAY / 2 - 0.2, b - a, 0.55, T)
+        put("c_concrete", 0, face - 0.275, 3.125, L + 0.5, 0.55, 0.55)   # the header over the shop windows
+        for i, c in enumerate(cs):
+            k0 += 1
+            paint = SHOP_PAINT[(seed + k0 * 7) % len(SHOP_PAINT)]
+            put("c_concrete", c, face - 0.4, 0.075, ow, 0.3, 0.95)       # stall riser under the glass
+            put("t_pane", c, face - 0.25, 1.7, ow, 0.03, 2.3)           # the shop window
+            put("t_hall_ceiling", c, face - 0.56, 1.65, ow, 0.02, 2.5)  # a lit shop inside (drawn unlit, warm)
+            put("t_beam_dark", c, face - 0.48, 1.45, ow - 0.5, 0.14, 0.05)          # a shelf
+            put(paint, c, face - 0.49, 1.62, ow - 0.9, 0.1, 0.3)                    # goods on it
+            if not front:                                               # the front's awnings cover its header
+                put(paint, c, face + 0.02, 3.12, ow - 0.4, 0.04, 0.42)              # sign panel on the header
+                put("t_white", c, face + 0.045, 3.12, ow - 1.4, 0.01, 0.1)          # its lettering, read from afar
+            else:
+                dx = c + (ow / 2 - 0.7) * (1 if (seed + i) % 2 else -1)              # a glass door at one end
+                for j in (-0.52, 0.52):
+                    put("g_black", dx + j, face - 0.23, 1.15, 0.06, 0.08, 2.3)
+                put("g_black", dx, face - 0.23, 2.33, 1.1, 0.08, 0.06)
+                put("t_iron", dx, face - 0.2, 1.05, 0.7, 0.04, 0.04)                   # push bar
+        if front:
+            for a, b in list(zip(edges[0::2], edges[1::2]))[1:-1]:      # blade signs on every other pier
+                if (seed + int(a)) % 2:
+                    put(SHOP_PAINT[(seed + int(a * 3)) % len(SHOP_PAINT)], (a + b) / 2, face + 0.4, 2.55, 0.05, 0.7, 0.8)
+
+
 def city_building(name, tiers, facade, crown=None):
     """tiers: [(bays_x, bays_y, floors)] stacked from the ground; bays are even so windows meet the corners whole."""
     m = Mesh(name)
     z = BAY                                                             # ground floor is the base course
     bx, by, _ = tiers[0]
     w, d = bx * BAY, by * BAY
-    m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w + 0.5, d + 0.5, BAY + 0.4))
-    for sx in (-1, 1):                                                  # shopfront glass between the piers
-        for k in range(by // 2):
-            m.box("t_glass", (sx * (w / 2 + 0.26), -d / 2 + BAY + k * 2 * BAY, 1.75), (0.06, BAY * 1.5, 2.5))
-    for sy in (-1, 1):
-        for k in range(bx // 2):
-            m.box("t_glass", (-w / 2 + BAY + k * 2 * BAY, sy * (d / 2 + 0.26), 1.75), (BAY * 1.5, 0.06, 2.5))
+    _shopfronts(m, w, d, bx, by, sum(map(ord, name)))
     for bx, by, fl in tiers:
         w, d, h = bx * BAY, by * BAY, fl * BAY
         m.box(facade, (0, 0, z + h / 2), (w, d, h))
@@ -3080,6 +3129,15 @@ def city_building(name, tiers, facade, crown=None):
     return m.finish()
 
 
+CITY_MODELS = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(8, 4, 3)], "c_fac_concrete", None),
+               ("CityLow3", [(4, 4, 5)], "c_fac_tile", None),
+               ("CityMid1", [(6, 6, 9)], "c_fac_tile", None), ("CityMid2", [(8, 6, 8), (6, 4, 5)], "c_fac_brick", "tank"),
+               ("CityMid3", [(6, 4, 12)], "c_fac_concrete", None),
+               ("CityTower1", [(8, 8, 16), (6, 6, 10)], "c_fac_glass", None),
+               ("CityTower2", [(6, 6, 20), (4, 4, 12)], "c_fac_glass", "spire"),
+               ("CityTower3", [(8, 6, 22)], "c_fac_concrete", None)]
+
+
 def city_block(pool=None):
     """One street cell, 74 m square: asphalt with a raised 60 m paved block in the middle and lane lines. pool (x0, x1, y0, y1)
     is left open through all of it: the block under the City Pool, whose basins go down there (B1809)."""
@@ -3087,6 +3145,13 @@ def city_block(pool=None):
     if pool is None:
         m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
         m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
+        # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it,
+        # where the lamps and trees stand, so the sidewalk reads as a city sidewalk. Eight boxes.
+        for sg in (-1, 1):
+            m.box("c_concrete", (0, sg * 29.85, 0.105), (60.0, 0.3, 0.21))
+            m.box("c_concrete", (sg * 29.85, 0, 0.105), (59.4, 0.3, 0.21))
+            m.box("t_cobble", (0, sg * 29.1, 0.101), (59.4, 1.2, 0.202))
+            m.box("t_cobble", (sg * 29.1, 0, 0.101), (57.0, 1.2, 0.202))
     else:
         for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 30.0, -0.2, 0.2)):
             x0, x1, y0, y1 = pool
@@ -7832,6 +7897,14 @@ def main():
             clear()
             export([fn()], name, smooth=False)
         return
+    if CITY_ONLY:                           # no textures or props needed
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        clear()
+        export([city_block()], "CityBlock")
+        for name, tiers, fac, crown in CITY_MODELS:
+            clear()
+            export([city_building(name, tiers, fac, crown)], name)
+        return
     if TOWER_ONLY:
         clear()
         export(clock_tower(), "ClockTower")
@@ -8057,14 +8130,7 @@ def main():
                      ("MineTrack", mine_track), ("CityBlock", city_block)] + list(CITY_EDGES.items()):
         clear()
         export([fn()], name)
-    city = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(8, 4, 3)], "c_fac_concrete", None),
-            ("CityLow3", [(4, 4, 5)], "c_fac_tile", None),
-            ("CityMid1", [(6, 6, 9)], "c_fac_tile", None), ("CityMid2", [(8, 6, 8), (6, 4, 5)], "c_fac_brick", "tank"),
-            ("CityMid3", [(6, 4, 12)], "c_fac_concrete", None),
-            ("CityTower1", [(8, 8, 16), (6, 6, 10)], "c_fac_glass", None),
-            ("CityTower2", [(6, 6, 20), (4, 4, 12)], "c_fac_glass", "spire"),
-            ("CityTower3", [(8, 6, 22)], "c_fac_concrete", None)]
-    for name, tiers, fac, crown in city:
+    for name, tiers, fac, crown in CITY_MODELS:
         clear()
         export([city_building(name, tiers, fac, crown)], name)
     clear()
