@@ -312,7 +312,9 @@ namespace People.EditorTools
             bool hangs = hair.Contains("long") || hair.Contains("bob") || hair.Contains("ponytail") || hair.Contains("braid") || hair.Contains("pigtails") || hair.Contains("culturalibre");
             m.SetFloat("_EdgeThin", hangs && !hair.Contains("shortponytail") ? 1f : 0.6f);
             m.SetFloat("_GapShade", 1f);
-            m.SetFloat("_Hairline", 1f);
+            // The strand-by-strand hairline is off: in build 3710 the skin it uncovered showed as pale flecks along the
+            // rider's hairline (the opening's close-up), not as fine hairs.
+            m.SetFloat("_Hairline", 0f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
