@@ -767,8 +767,8 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
             zz = rng.uniform(0.3, h * 0.9)
             tp = 1.0 - 0.3 * ((zz + 0.4) / zs) ** 1.4
             for j in range(rng.randint(2, 5)):
-                _blob(m, "t_lichen" if k % 3 else "g_gold", (math.cos(q) * w * 0.49 * tp + lean * zz + rng.uniform(-0.1, 0.1), math.sin(q) * d * 0.49 * tp + rng.uniform(-0.1, 0.1), zz + rng.uniform(-0.12, 0.12)),
-                      (rng.uniform(0.03, 0.08), rng.uniform(0.03, 0.08), rng.uniform(0.03, 0.08)), rng, jitter=0.3, subdiv=0)
+                _blob(m, "t_lichen", (math.cos(q) * w * 0.49 * tp + lean * zz + rng.uniform(-0.1, 0.1), math.sin(q) * d * 0.49 * tp + rng.uniform(-0.1, 0.1), zz + rng.uniform(-0.12, 0.12)),
+                      (rng.uniform(0.03, 0.07), rng.uniform(0.03, 0.07), rng.uniform(0.03, 0.07)), rng, jitter=0.3, subdiv=0)
         for k in range(14):                                                                 # moss banked against the foot (B1984)
             q = rng.uniform(0, 2 * math.pi)
             _blob(m, "t_moss", (math.cos(q) * w * 0.56, math.sin(q) * d * 0.6, rng.uniform(-0.12, 0.1)),
@@ -784,7 +784,7 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
     else:
         for k in range(12):                                                                 # moss along the fallen stone's top
             _blob(m, "t_moss", (rng.uniform(-w * 0.35, w * 0.35), rng.uniform(-h * 0.42, h * 0.42), d * 0.62 + rng.uniform(-0.03, 0.03)),
-                  (rng.uniform(0.12, 0.3), rng.uniform(0.14, 0.34), 0.05), rng, jitter=0.3, subdiv=0)
+                  (rng.uniform(0.1, 0.22), rng.uniform(0.12, 0.26), 0.025), rng, jitter=0.3, subdiv=0)
     return m.finish()
 
 

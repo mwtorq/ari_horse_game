@@ -634,7 +634,8 @@ def tasting(G):
     B.box("t_iron", (hx + 0.2, 2.57, F + 0.03), (0.16, 0.26, 0.03))
     for q in range(30):                                                                    # (ninth pass) a vine garland along the top of the shelves
         gx = -2.75 + q * 5.5 / 29
-        blob(B.m, "g_leaf", (gx, hd - T - 0.3 + B.rng.uniform(-0.05, 0.05), F + 2.56 + 0.04 * math.sin(q * 0.9)), (0.14, 0.1, 0.07), B.rng, 0.35, 0)
+        for t in range(3):
+            B.box("g_leaf", (gx + B.rng.uniform(-0.08, 0.08), hd - T - 0.3 + B.rng.uniform(-0.08, 0.08), F + 2.53 + B.rng.uniform(0, 0.06)), (0.14, 0.1, 0.004), rot=(B.rng.uniform(-0.6, 0.6), B.rng.uniform(-0.6, 0.6), B.rng.uniform(0, 3)))
         if q % 4 == 2:
             bunch(B.m, (gx, hd - T - 0.42, F + 2.45), B.rng, 0.8)
     for k in range(5):                                                                     # sacks of flour by the east window, a bench under the west one
@@ -1261,7 +1262,7 @@ def bunkhouse(G):
     for sg in (-1, 1):                                                                     # (tenth pass) curtains on the end windows
         B.curtains("y", sg * ix, 0, 0.9, 1.1, 2.2, -sg, "t_weave_red")
     B.box("t_rope", (-2.7, 1.2, F + 2.5), (2.4, 0.012, 0.012))                               # a line of washing strung between the beams
-    for j, (c, w_, h_) in enumerate((("t_white", 0.12, 0.3), ("t_white", 0.12, 0.3), ("t_blue", 0.4, 0.5), ("g_tan", 0.1, 0.26), ("g_tan", 0.1, 0.26), ("t_weave_red", 0.36, 0.3))):
+    for j, (c, w_, h_) in enumerate((("g_cream", 0.1, 0.3), ("g_cream", 0.1, 0.3), ("t_white", 0.4, 0.42), ("g_tan", 0.1, 0.26), ("g_tan", 0.1, 0.26), ("g_cream", 0.34, 0.5))):
         B.box(c, (-3.7 + j * 0.4, 1.2, F + 2.5 - h_ / 2), (w_, 0.015, h_), rot=(B.rng.uniform(-0.08, 0.08), 0, 0))
     for sg in (-1, 1):                                                                     # (ninth pass) slept-in beds: soft pillows, a pushed-back blanket
         for bx in (sg * (ix - 0.55), sg * (ix - 2.05)):
@@ -1473,7 +1474,7 @@ def vhouse(G):
         B.curtains("x", -iy, x, 1.3, 1.1, 2.5, 1, "g_cream")
     B.curtains("x", iy, 0.6, 1.0, 1.1, 2.5, -1, "g_cream")
     B.curtains("y", -ix, -1.7, 1.1, 1.1, 2.5, 1, "g_cream"); B.curtains("y", ix, -1.7, 1.1, 1.1, 2.5, -1, "g_cream")
-    B.rug(-2.6, -0.7, F, 3.0, 2.3, "t_weave_red")
+    B.rug(-2.6, -0.7, F, 3.0, 2.3, "t_weave_green")
     B.rug(0, -iy + 0.75, F, 1.1, 0.6, "t_weave_red", edge="t_timber")
     sx, sy = 2.5, -iy + 0.5                                                                # the sofa, its back to the front wall
     B.box("t_weave_green", (sx, sy + 0.05, F + 0.27), (2.0, 0.8, 0.3)); B.box("t_weave_green", (sx, sy - 0.3, F + 0.62), (2.0, 0.18, 0.62))
@@ -1545,9 +1546,9 @@ def vhouse(G):
     for q in range(6):
         y_ = 1.6 + q * 0.25
         m.beam("t_rope", (-3.4, y_, ceil - 0.2), (-3.4, y_, ceil - 0.4), 0.008)
-        blob(m, ("g_leaf", "g_tan", "t_petal")[q % 3], (-3.4, y_, ceil - 0.55), (0.06, 0.06, 0.18), B.rng, 0.3, 1)
+        blob(m, ("g_leaf", "g_tan")[q % 2], (-3.4, y_, ceil - 0.52), (0.035, 0.035, 0.13), B.rng, 0.3, 1)
     for (x, y) in ((-3.05, -1.45), (-2.15, -1.45), (-3.05, 0.05), (-2.15, 0.05)):            # chair cushions
-        B.box("t_weave_blue", (x, y, F + 0.475), (0.36, 0.34, 0.04))
+        B.box("g_tan", (x, y, F + 0.475), (0.36, 0.34, 0.04))
     ux = -4.65                                                                             # (tenth pass) a wall cupboard left of the sink window, a mat at the sink
     B.box("t_trim", (ux, iy - 0.17, F + 1.95), (1.1, 0.34, 0.8)); B.box("t_wood", (ux, iy - 0.17, F + 2.37), (1.16, 0.38, 0.04))
     for e in (-0.27, 0.27):
@@ -1565,7 +1566,7 @@ def vhouse(G):
         B.box("g_cream", (-3.95 + q * 0.283, iy - 0.075, F + 2.26), (0.22, 0.03, 0.08))
     m.cyl("t_galv", (-ix + 0.4, 0.95, F + 0.94), 0.11, 0.13, sides=14, r1=0.08); m.beam("t_galv", (-ix + 0.48, 0.95, F + 1.02), (-ix + 0.62, 0.95, F + 1.1), 0.02)   # kettle
     m.cyl("t_iron", (-ix + 0.4, 0.95, F + 1.07), 0.02, 0.03, sides=8)
-    B.box("t_weave_red", (-2.6, -0.7, F + 0.763), (1.6, 0.34, 0.006))                       # table runner, fruit bowl, bread
+    B.box("g_cream", (-2.6, -0.7, F + 0.763), (1.6, 0.34, 0.006))                       # table runner, fruit bowl, bread
     m.cyl("g_clay", (-2.05, -0.7, F + 0.766), 0.13, 0.07, sides=16, r1=0.18)
     for q in range(6):
         blob(m, ("t_red", "g_gold", "t_green")[q % 3], (-2.05 + 0.08 * math.cos(q), -0.7 + 0.08 * math.sin(q), F + 0.86), (0.05, 0.05, 0.045), B.rng, 0.1)
