@@ -856,6 +856,9 @@ namespace Jobs
                 bool mine = false;
                 foreach (var k in All) if (k.at.name == j.at.name && Has(k)) mine = true;
                 Vector2 s = toScreen(j.at.x, j.at.z);
+                // Only inside the map picture: a job place out of the zoomed-in view left its badge on the gray below the
+                // map (user, Dec 31, 2026: "What is dot near bottom?").
+                if (!World.WorldMap.MapBox.Contains(s)) continue;
                 float d = u * (mine ? 0.42f : 0.32f);
                 Box(new Rect(s.x + u * 0.5f - d - 1f, s.y - u * 0.5f - d - 1f, 2f * d + 2f, 2f * d + 2f), new Color(0f, 0f, 0f, 0.8f));
                 Box(new Rect(s.x + u * 0.5f - d, s.y - u * 0.5f - d, 2f * d, 2f * d), mine ? new Color(1f, 0.78f, 0.2f, 1f) : new Color(0.85f, 0.7f, 0.35f, 0.85f));
