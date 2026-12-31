@@ -614,6 +614,7 @@ Each sport has a venue out in the countryside, with a host:
   - Straw bales are stacked in steps in the barn's left bay, with two pulled down and loose straw on the floor.
   - Creepers climb the gable ends of the farm shop, the bunkhouse and the barn and the house wall beside the chimney, and trail over the stone front of the cellar; they turn with the seasons like the vines.
   - Leafy bushes grow along the back and end walls of the farm buildings.
+  - Bushes also grow along the side walls of the winery and the Hillside Chapel, a creeper climbs the chapel's back corner, and brambles have grown up against the Standing Stones.
   - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
   - Long grass grows against the headstones and the Standing Stones, which are wedged with packing stones; one grave has a jar of flowers, and the churchyard cross is a wheel cross on worn steps.
   - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
