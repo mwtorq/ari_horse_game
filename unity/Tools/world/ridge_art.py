@@ -78,6 +78,46 @@ def _roof(m, mat, cx, cy, w, l, z_eave, rise, over=0.5, t=0.16):
         m.box(mat, ((ex + rx) / 2, cy, (ez + rz) / 2 + t / 2), (L + 0.12, l + 2 * over, t), rot=(0, s * a, 0))
 
 
+def _card(m, cards, c, sz, tilt, yaw, rng):
+    """One cut-out spray of vine leaves (t_vineleaf, turns with the seasons): tilt in degrees up from flat, yaw about z."""
+    R = Matrix.Rotation(yaw, 3, 'Z') @ Matrix.Rotation(math.radians(tilt), 3, 'X')
+    u, v = R @ Vector((sz / 2, 0, 0)), R @ Vector((0, sz / 2, 0))
+    f = m.bm.faces.new([m.bm.verts.new(Vector(c) + a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    f.material_index = m.slot("t_vineleaf")
+    cards.append((rng.randrange(4), rng.random() < 0.5))
+
+
+def _bush(m, cards, x, y, r, h, rng, cols=None, n=46):
+    """A leafy bush: a dark core rooted below the ground line under a dome of leaf sprays."""
+    cs = 0.72 if n > 40 else 0.5                                                           # a small bramble keeps its core well inside the leaves
+    _blob(m, "t_vinecore", (x, y, h * 0.25), (r * cs, r * cs, h * (cs - 0.1)), rng, 0.15, 2)
+    for k in range(n):
+        q, f = rng.uniform(0, 2 * math.pi), math.asin(rng.random() ** 0.8)
+        d = r * math.cos(f) * rng.uniform(0.8, 1.0)
+        _card(m, cards, (x + d * math.cos(q), y + d * math.sin(q), h * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)), rng.uniform(0.36, 0.52),
+              max(5.0, 90 - math.degrees(f) * 0.85 + rng.uniform(-15, 15)), q - math.pi / 2 + rng.uniform(-0.4, 0.4), rng)
+    if cols is not None:
+        cols.append((x, y, h / 2, r * 1.3, r * 1.3, h))
+
+
+def _cards_uv(ob, cards):
+    """Give each leaf card its spray of the 2 x 2 atlas, in the order the cards were made."""
+    me = ob.data
+    leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"]
+    if not leaf:
+        return ob
+    uvl, k = me.uv_layers[0].data, 0
+    for p in me.polygons:
+        if p.material_index != leaf[0]:
+            continue
+        cell, flip = cards[k]
+        k += 1
+        cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return ob
+
+
 def chapel(G):
     """Hillside Chapel: a white clapboard country chapel on a fieldstone footing, a square bell tower over the
     entrance with an open belfry and a slate spire, pointed windows, and inside two banks of pews, a raised chancel,
@@ -280,7 +320,20 @@ def chapel(G):
     # a lamp over the door outside
     m.cyl("t_iron", (0, ty0 - 0.25, F + DH + 0.75), 0.12, 0.3, sides=8, r1=0.08)
     m.cyl("lamp_bulb", (0, ty0 - 0.25, F + DH + 0.72), 0.08, 0.04, sides=8)
-    return m.finish(), cols
+    # (toward 88%) leafy bushes along the side walls between the windows, and a creeper up the back corner
+    cards = []
+    for sx in (-1, 1):
+        for by_ in (-5.8, -2.95, 0.0, 2.95, 5.8):
+            _bush(m, cards, sx * (W / 2 + 0.7), by_ + rng.uniform(-0.2, 0.2), rng.uniform(0.5, 0.65), rng.uniform(0.8, 1.1), rng, cols)
+    cx_ = W / 2 + 0.03
+    m.beam("t_timber", (cx_ + 0.04, 6.4, -0.3), (cx_ + 0.03, 6.3, 2.2), 0.05)
+    for k in range(150):
+        z_ = 5.2 * math.sqrt(rng.random())
+        y_ = 6.35 + rng.uniform(-1, 1) * (0.25 + 0.16 * z_)
+        if z_ < 0.2 or y_ > 6.95 or (3.75 < y_ < 5.05 and 1.5 < z_ < 5.0):
+            continue
+        _card(m, cards, (cx_ + rng.uniform(0.05, 0.11), y_, z_), rng.uniform(0.36, 0.52), rng.uniform(72, 92), math.pi / 2 + rng.uniform(-0.45, 0.45), rng)
+    return _cards_uv(m.finish(), cards), cols
 
 
 def winery(G):
@@ -576,6 +629,9 @@ def winery(G):
         f_ = m.bm.faces.new([m.bm.verts.new(c_ + p_ * u_ + q_ * v_) for p_, q_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
         f_.material_index = li_
         cards_.append((rng.randrange(4), rng.random() < 0.5))
+    for bx_, by_ in ((W / 2 + 0.7, -6.6), (W / 2 + 0.7, -4.4), (W / 2 + 0.75, -2.9), (-(W / 2 + 0.7), -3.2), (-(W / 2 + 0.7), -0.6),
+                     (-(W / 2 + 0.75), 2.2), (-(W / 2 + 0.7), 4.6)):                       # (toward 88%) leafy bushes at the side walls
+        _bush(m, cards_, bx_, by_, rng.uniform(0.5, 0.68), rng.uniform(0.8, 1.15), rng, cols)
     ob = m.finish()
     me_ = ob.data
     leaf_ = [i for i, mm in enumerate(me_.materials) if mm.name == "t_vineleaf"][0]
@@ -760,6 +816,7 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
     m._tag(list(m.bm.faces), "t_menhir")
+    cards = []
     if not fallen:
         _carve(m, CARVINGS[name], 0.045 / 1.4)
         for k in range(22):                                                                 # lichen in pale and rusty patches
@@ -781,11 +838,15 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
             q = rng.uniform(0, 2 * math.pi)
             r_ = rng.uniform(0.05, 0.3)
             _tuft(m, math.cos(q) * (w * 0.5 + r_), math.sin(q) * (d * 0.5 + r_), rng, rng.uniform(0.22, 0.42))
+        for k in range(rng.randint(1, 2)):                                                  # (toward 88%) a bramble grown up against the stone
+            q = rng.uniform(0, 2 * math.pi)
+            _bush(m, cards, math.cos(q) * (w * 0.5 + 0.3), math.sin(q) * (d * 0.5 + 0.3), rng.uniform(0.35, 0.5), rng.uniform(0.4, 0.65), rng, n=30)
     else:
         for k in range(12):                                                                 # moss along the fallen stone's top
             _blob(m, "t_moss", (rng.uniform(-w * 0.35, w * 0.35), rng.uniform(-h * 0.42, h * 0.42), d * 0.62 + rng.uniform(-0.03, 0.03)),
                   (rng.uniform(0.1, 0.22), rng.uniform(0.12, 0.26), 0.025), rng, jitter=0.3, subdiv=0)
-    return m.finish()
+        _bush(m, cards, w * 0.5 + 0.3, h * 0.2, 0.45, 0.5, rng, n=30)
+    return _cards_uv(m.finish(), cards)
 
 
 def _ring(cx, cz, r, a0=0.0, a1=360.0, n=28):
