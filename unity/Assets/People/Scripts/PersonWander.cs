@@ -175,7 +175,7 @@ namespace People
                 if (over) { EndChat(); return false; }
                 var to = partner.transform.position - transform.position; to.y = 0f;
                 if (to.sqrMagnitude > 0.01f)
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized, Vector3.up), 110f * Time.deltaTime);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized, Vector3.up), 110f * Dt);
                 SetSpeed(0f);
                 if (chatLead && Time.time > nextTurn)
                 {
@@ -221,9 +221,29 @@ namespace People
         }
 
         void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.People, t0); } }      // B2042
+        // Townsfolk farther than 40 m from the camera think on one picture in three, each on its own picture so the work
+        // is spread out, with the time since their last turn to think (B2042). Their animators, off screen, then stop
+        // altogether (the walk falls back to the scripted step, as it always did for a culled animator).
+        const float ThinkFar = 40f;
+        float Dt, skipped;
+        bool farCulled;
+
         void TimedUpdate()
         {
             var cam = Camera.main;
+            bool far = cam != null && (cam.transform.position - transform.position).sqrMagnitude > ThinkFar * ThinkFar;
+            if (anim != null && far != farCulled)
+            {
+                farCulled = far;
+                anim.cullingMode = far ? AnimatorCullingMode.CullCompletely : AnimatorCullingMode.CullUpdateTransforms;
+            }
+            if (far && ((Time.frameCount + (seed & 0x7fffffff)) % 3) != 0) { skipped += Time.deltaTime; return; }
+            Dt = Time.deltaTime + skipped; skipped = 0f;
+            ThinkNow(cam);
+        }
+
+        void ThinkNow(Camera cam)
+        {
             if (Schedule(cam)) return;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
             Vary();
@@ -240,7 +260,7 @@ namespace People
             {
                 SetSpeed(0f);
                 Shift();
-                wait -= Time.deltaTime;
+                wait -= Dt;
                 if (wait > 0f) return;
                 turning = false;
                 if (PickTarget(out target)) walking = true;
@@ -271,13 +291,13 @@ namespace People
             bool go = facing > (turnFirst ? 0.95f : far ? 0.25f : 0.7f);
             if (go) turnFirst = false;
             float turnRate = moveSpeed > 0.2f ? 80f : 95f;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Dt);
             float speed = go ? walkSpeed : 0f;
             // Ease in and out with the animator's Idle-Walk blend, so the first and last steps don't skate.
-            moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Time.deltaTime);
+            moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Dt);
             // Step length comes from the walk clip itself when the animator gives it (root motion), so the body
             // moves exactly as far as the feet do, including through the idle/walk cross-fades (B574).
-            float step = RootStep(moveSpeed * Time.deltaTime);
+            float step = RootStep(moveSpeed * Dt);
             if (!go && moveSpeed <= 0f) step = 0f;
             var next = transform.position + transform.forward * step;
             if (step > 0f && BlockedAhead())
@@ -322,7 +342,7 @@ namespace People
         /// it, else the scripted step (animator culled off screen, or a clip without root motion).</summary>
         float RootStep(float scripted)
         {
-            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f)
+            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f || Dt > Time.deltaTime * 1.5f)
                 return rootSpeed > 0.3f && walkSpeed > 0f ? scripted * Mathf.Clamp(rootSpeed / walkSpeed, 0.6f, 1.2f) : scripted;
             // Sane bounds: never more than a brisk stride's worth, never runaway on a hitch frame.
             return Mathf.Min(rootForward, walkSpeed * 1.5f * Time.deltaTime);
@@ -495,7 +515,7 @@ namespace People
                 nextIdle = Time.time + (v == 2 ? 4.4f / Mathf.Max(0.5f, anim.speed) : Random.Range(6f, 15f));   // the look-around clip is 4.5 s
             }
             float was = calm;
-            calm = Mathf.MoveTowards(calm, talking ? calmArms : 0f, Time.deltaTime * 1.5f);
+            calm = Mathf.MoveTowards(calm, talking ? calmArms : 0f, Dt * 1.5f);
             if (calm != was && anim.layerCount > 1) anim.SetLayerWeight(1, calm);     // only when it changes (B2042)
         }
 
@@ -517,7 +537,7 @@ namespace People
                 }
             }
             if (!turning) return;
-            float y = Mathf.MoveTowardsAngle(transform.eulerAngles.y, faceYaw, 45f * Time.deltaTime);
+            float y = Mathf.MoveTowardsAngle(transform.eulerAngles.y, faceYaw, 45f * Dt);
             transform.rotation = Quaternion.Euler(0f, y, 0f);
             if (Mathf.Abs(Mathf.DeltaAngle(y, faceYaw)) < 0.5f) turning = false;
         }
@@ -578,7 +598,7 @@ namespace People
             }
             SetSpeed(0f);
             if (!busyTalking && d > 0.3f)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to / d, Vector3.up), 110f * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to / d, Vector3.up), 110f * Dt);
             return true;
         }
 
@@ -661,7 +681,7 @@ namespace People
 
         void SetSpeed(float s)
         {
-            if (anim != null && anim.runtimeAnimatorController != null) anim.SetFloat(SpeedId, s, 0.15f, Time.deltaTime);
+            if (anim != null && anim.runtimeAnimatorController != null) anim.SetFloat(SpeedId, s, 0.15f, Dt);
         }
 
         bool PickTarget(out Vector3 p)

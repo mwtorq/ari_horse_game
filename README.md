@@ -1044,6 +1044,7 @@ Use those only for testing a branch.
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk and city traffic take the most milliseconds a picture.
   - Townsfolk look at the way ahead five times a second instead of every picture.
+  - Townsfolk farther than 40 m away think on one picture in three, and stop animating while out of view.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
