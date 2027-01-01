@@ -298,9 +298,10 @@ namespace Jobs
                         L.Here(0f, 1.3f).Do("high", 5f, "Cutting grapes", 1.25f).Look(-43f, -10.7f) } },
                     new Step("Fill your crate down the row with Ben", "Ben: \"That's a full one. Bend your knees when you lift it.\"") { act = "Fill the crate", actor = "picker2", o = -40.9f, s = -28f, turn = 180f, legs = new[] {
                         L.Here(0f, 1.3f).Do("high", 5f, "Filling the crate", 1.2f).Look(-43f, -26.7f) } },
-                    new Step("Load the crate on the grape cart", "One more crate on the cart. The bees come along for the ride.") { act = "Load the crate", o = 3.85f, s = -5.35f, legs = new[] {
-                        // Beside the cart's bed (the GrapeCart at o 4.5, s -6.5, turned 300): at o 6.2 you stood between its shafts (build 3757).
-                        L.At(3.85f, -5.35f).Do("give", 2.5f, "Lifting the crate onto the cart", 1f).Look(4.5f, -6.5f).Hold("") } },
+                    new Step("Load the crate on the grape cart", "One more crate on the cart. The bees come along for the ride.") { act = "Load the crate", o = 3.0f, s = -7.4f, legs = new[] {
+                        // At the open back of the cart's bed (the GrapeCart at o 4.5, s -6.5, turned 300, its shafts toward +o):
+                        // at o 6.2 you stood between the shafts (build 3757), and its sides have the wheels.
+                        L.At(3.0f, -7.4f).Do("give", 2.5f, "Lifting the crate onto the cart", 1f).Look(3.72f, -6.95f).Hold("") } },
                     new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -3.1f, s = -1.9f, indoors = true, legs = new[] {
                         L.Here().Do("counter", 5f, "Picking out leaves and stems", 0.95f) } },
                     new Step("Tip the grapes into the press", "Sweet dark juice runs into the tub.") { act = "Tip them in", o = -3.9f, s = 1.6f, indoors = true, legs = new[] {
