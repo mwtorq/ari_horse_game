@@ -22,6 +22,8 @@ namespace CityLife
         [Tooltip("Brake lamps (B2058): the model's own red rear lamp glass, lit while the car slows or stands.")]
         public GameObject brakes;
         float brakeHold;
+        [Tooltip("Turn signals (B2060): the model's own amber lamps on each side, blinking before and through a turn.")]
+        public GameObject turnLeft, turnRight;
         [Tooltip("Engine and road sound, heard close by (the drive loop, CC0).")]
         public AudioSource engine;
         /// <summary>A city bus: slower, and it pulls up mid-block now and then to let riders on and off (B1057).</summary>
@@ -278,6 +280,18 @@ namespace CityLife
             bool braking = want < Speed - 0.3f || (Speed < 0.4f && want < 0.6f);
             brakeHold = braking ? 0.35f : brakeHold - dt;
             if (brakes != null && brakes.activeSelf != brakeHold > 0f) brakes.SetActive(brakeHold > 0f);
+            // The turn signals (B2060): for the last 35 m before a left or right turn at the crossing, and through it.
+            if (turnLeft != null && turnRight != null)
+            {
+                int side = 0;
+                if (turning || Length - s < 35f)
+                {
+                    Vector3 d1 = Dir(from, to), d2 = Dir(to, next);
+                    if (Mathf.Abs(Vector3.Dot(d1, d2)) < 0.5f) side = Vector3.Cross(d1, d2).y > 0f ? 1 : -1;
+                }
+                if (turnRight.activeSelf != side > 0) turnRight.SetActive(side > 0);
+                if (turnLeft.activeSelf != side < 0) turnLeft.SetActive(side < 0);
+            }
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
             s += Speed * dt;
             while (s >= Length)
