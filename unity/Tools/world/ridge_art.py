@@ -749,6 +749,9 @@ def vine_row(G, name, seed):
     for k in range(-2, 2):
         py = k * 5.0 + 2.5
         m.box("t_wood_old", (rng.uniform(-0.03, 0.03), py, 0.72), (0.085, 0.085, 2.45), rot=(rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 0))
+    for e in (-1, 1):                                                                      # (build 3738) a stout post at each end: the wires ended in the air
+        m.box("t_wood_old", (0, e * (Lh - 0.06), 0.78), (0.12, 0.12, 2.6))
+        m.beam("t_iron", (0, e * (Lh - 0.06), 1.7), (0, e * (Lh - 0.9), 0.02), 0.014)      # its stay wire, inside the row
     for zw in (0.8, 1.25, 1.65):
         m.box("t_iron", (0, 0, zw), (0.012, 2 * Lh, 0.012))
     m.box("t_iron", (0.03, 0, 0.45), (0.022, 2 * Lh, 0.022))                               # the black drip line under the vines
@@ -816,6 +819,8 @@ def _vine_row_far(G, name, seed):
     m = G["Mesh"](name)
     for k in range(-2, 2):
         m.box("t_wood_old", (0, k * 5.0 + 2.5, 0.72), (0.085, 0.085, 2.45))
+    for e in (-1, 1):
+        m.box("t_wood_old", (0, e * 9.94, 0.78), (0.12, 0.12, 2.6))
     m.box("t_vinecore", (0, 0, 1.34), (0.2, 19.7, 0.6))
     li = m.slot("t_vineleaf")
     cards = []
