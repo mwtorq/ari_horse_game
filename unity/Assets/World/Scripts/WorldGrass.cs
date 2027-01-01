@@ -215,6 +215,10 @@ namespace World
                     float bare = Weight(a, ri, ci, path) * 1.6f + Weight(a, ri, ci, sand) + Weight(a, ri, ci, beach) +
                                  Weight(a, ri, ci, rock) + Weight(a, ri, ci, snow) + Weight(a, ri, ci, forest) * 0.6f;
                     float green = Mathf.Clamp01((g + m + f * 0.25f) * (1f - Mathf.Clamp01(bare)));
+                    // Summer grass stood bright green on the snowfields wherever a snow cell kept some grass paint
+                    // (B1984, build 3738, the igloos and the frozen lake): under snow cover past a fifth it thins, and
+                    // past 45% nothing grows through.
+                    green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, snow) - 0.2f) / 0.25f);
                     // Thin cover (grass fading into sand or beach) came out as one tuft in every cell: an even grid of
                     // stamps over the sand (B1984, build 3737, the Lighthouse's shore). Where the cover is thin the
                     // tufts now gather in patches a few meters across with bare ground between them.
