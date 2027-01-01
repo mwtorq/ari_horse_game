@@ -18,7 +18,10 @@ Shader "Ranch/Leaf"
         _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 1
         _CPuff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0
         _CFlat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
-        _TopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.6
+        // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
+        // style swaps its shader in (the style lifts far less). _LiftScale is shared on purpose.
+        _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.3
+        _LiftScale ("Share of the lift this material takes (far-tree cards take less)", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -39,7 +42,8 @@ Shader "Ranch/Leaf"
             half _Cull;
             half _CWrap;
             half _CGlow;
-            half _TopLift;
+            half _CTopLift;
+            half _LiftScale;
             half _CShadowSoft;
             half _CPuff;
             half _CFlat;
@@ -162,7 +166,7 @@ Shader "Ranch/Leaf"
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
                 // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood.
                 half pv = Patch(i.positionWS.xz * 0.12);
-                albedo *= lerp(half3(0.84h, 0.92h, 1.02h), half3(1.12h, 1.04h, 0.86h), pv);
+                albedo *= lerp(half3(0.86h, 0.93h, 1.0h), half3(1.06h, 1.03h, 0.92h), pv);      // narrower since build 3748: the light end made cream-colored crowns
                 if (_CFlat > 0.5h)
                 {
                     half dab = Dabs(i.positionWS * 4.5);
@@ -193,9 +197,15 @@ Shader "Ranch/Leaf"
                 // probe, the tops came out at a third of the grass, so forests read as dark stickers from the air.
                 // The lift grows with how far up the leaves face and how far down you look, so crowns seen from the
                 // ground keep their shade (B1984; coordinator's reading of build 3743's air stills).
-                half fromAbove = saturate(V.y * 1.6h - 0.1h) * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat * 0.5h);   // from 0.3: the crowns' sides too, so a wood's edge is no dark rim on the grass
-                lit *= 1.0h + _TopLift * fromAbove * lerp(0.6h, 1.0h, shade);
-                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.05h, 1.0h, 0.8h), fromAbove);
+                // Build 3748's stills: a steep look down lifted the crowns, but a level look from high up (a ridge, a
+                // tower) left woods and pine forests dark, so being well above the leaves counts as much as looking
+                // down at them. From the ground neither holds, and the crowns keep their shade.
+                half high = saturate((_WorldSpaceCameraPos.y - i.positionWS.y - 6.0) / 40.0);
+                half seen = max(saturate(V.y * 1.6h - 0.1h), high);
+                // from 0.3: the crowns' sides too, so a wood's edge is no dark rim on the grass
+                half fromAbove = seen * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat * 0.5h) * _LiftScale;
+                lit *= 1.0h + _CTopLift * fromAbove * lerp(0.6h, 1.0h, shade);
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.04h, 1.0h, 0.86h), fromAbove);
 
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, 1.0h);

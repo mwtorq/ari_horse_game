@@ -685,7 +685,7 @@ for name, c in CAST.items():
     skin_spec = {'base': skin_col, 'normal': skin_nor, 'smoothness': 0.26}
     # B2050: the dark skins came out orange on bare-chested merfolk; a cool tint takes the red out and deepens them
     # (people_unity.json holds the same color for Nereus, Caspian and Thalassa)
-    if 'african' in c['skin']: skin_spec['color'] = [0.70, 0.76, 0.88, 1]
+    if 'african' in c['skin']: skin_spec['color'] = [0.61, 0.70, 0.84, 1]      # build 3748: 0.70, 0.76, 0.88 still read as an orange tan in daylight
     setm(body, f'M_{name}_Skin', skin_spec)
     ey = pc.mhmat_textures(MHDATA, 'eyes/materials/brown.mhmat')
     setm(eyes, 'M_NPC_Eyes', {'base': tex_out(ey['diffuseTexture'], 'NPC_Eyes', 512), 'smoothness': 0.85})
