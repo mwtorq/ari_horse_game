@@ -772,7 +772,7 @@ def vine_row(G, name, seed):
     while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
         for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
             _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
-                  (sx_ * rng.uniform(0.6, 0.95), rng.uniform(0.28, 0.36), rng.uniform(0.13, 0.17)), rng, jitter=0.3, subdiv=0)
+                  (sx_ * rng.uniform(0.4, 0.6), rng.uniform(0.28, 0.36), rng.uniform(0.09, 0.12)), rng, jitter=0.3, subdiv=0)   # thin: up close it showed as dark faceted lumps
         y += 0.5
     cards = []                                                                             # leaf sprays on cut-out cards over the hedge
     li = m.slot("t_vineleaf")
@@ -793,8 +793,11 @@ def vine_row(G, name, seed):
     for _ in range(14):                                                                    # grape bunches under the leaves
         gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
         gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
-        for k, (dz, r) in enumerate(((0.0, 0.07), (-0.1, 0.045))):
-            _blob(m, "t_vinegrape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
+        for dz, r, n_ in ((0.0, 0.034, 3), (-0.055, 0.03, 2), (-0.105, 0.026, 1)):        # a hanging cone of berries, not two balls
+            for j in range(n_):
+                q = rng.uniform(0, 2 * math.pi)
+                d = 0.03 if n_ > 1 else 0.0
+                _blob(m, "t_vinegrape", (gx + d * math.cos(q), gy + d * math.sin(q), 0.97 + dz + rng.uniform(-0.01, 0.01)), (r, r, r * 1.15), rng, jitter=0.12, subdiv=0)
     ob = m.finish()
     me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
     leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
