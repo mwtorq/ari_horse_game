@@ -9,7 +9,7 @@ color each far picture had, because those were set against stills of the game (t
   World/Art/Models                                       Imp_<kind>.fbx: the crossed cards, fitted to the new pictures
 The unused views from above stay as they are. Winter's leafy trees are drawn from the new outlines by
 Tools/seasons/bare_trees.py far, which comes after this.
-Run from unity/ whenever a tree model or a leaf sheet changes:  python3.11 -I Tools/world/bake_far_trees.py [kind ...]
+Run from unity/ whenever a tree model or a leaf sheet changes:  python3.11 -I Tools/world/bake_far_trees.py [kind ...] [look ...]   (a pine in the bright look needs the everyday look too)
 """
 import math
 import os
@@ -37,7 +37,8 @@ LOOKS = {
 }
 NEEDLES = WORLD + "Textures/world_needle_atlas.png", BRIGHT + "world_needle_atlas.png"
 T = 512
-only = sys.argv[1:]
+only = [a for a in sys.argv[1:] if a not in LOOKS]
+looks = [a for a in sys.argv[1:] if a in LOOKS] or list(LOOKS)
 
 
 def stage():
@@ -156,6 +157,8 @@ for i, (name, model) in KINDS.items():
     mats = {m.name.split(".")[0]: m for o in obs for m in o.data.materials}
     for look, (path, leaves, core) in LOOKS.items():
         pine = i in PINES
+        if look not in looks:
+            continue
         if pine:
             core = GREEN
             leaves = lambda _, sheet=NEEDLES[look == "bright"]: sheet
