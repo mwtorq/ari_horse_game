@@ -671,6 +671,8 @@ BLOCK_FAR = ("CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "Ci
 # water tank's boards and the dark timber become the brown of the leather-painted signs.
 CITY_FOLD = {"t_pane": None, "t_tankglass": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
              "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
+# The middle copy (B2190): the shops, trim and awnings as near by, in three materials less.
+CITY_MID_FOLD = {"t_tankglass": None, "t_iron": "g_black", "t_beam_dark": "g_leather"}
 
 
 def block_set(name, fn):
@@ -3576,6 +3578,11 @@ def _shopfronts(m, w, d, bx, by, seed, doors=True):
     for sx_ in (-1, 1):                                                 # the back walls: one strip of shop a side
         m.box("c_shopinside", (sx_ * (w / 2 - 1.09), 0, 1.7), (0.02, d - 2.18, 2.4))
         m.box("c_shopinside", (0, sx_ * (d / 2 - 1.09), 1.7), (w - 2.18, 0.02, 2.4))
+    # An end wall from each corner of the core to the corner pier: without it you saw the sky through the corner shop, in at
+    # one street's window and out of the other's.
+    for sx_ in (-1, 1):
+        for sy_ in (-1, 1):
+            m.box("c_shopinside", (sx_ * (w / 2 - 0.69), sy_ * (d / 2 - 0.69), 1.7), (1.16, 0.03, 2.4), rot=(0, 0, sx_ * sy_ * math.pi / 4))
     ow = BAY * 1.5
     k0 = 0
     for side in ("-y", "y", "-x", "x"):
@@ -3709,14 +3716,53 @@ def city_models(name, tiers, fac, crown):
     plain = city_building(name, tiers, fac, crown, boards=True)
     far = far_copy(plain, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)
     bpy.data.meshes.remove(plain.data)                                    # its object goes with it
-    return [city_building(name, tiers, fac, crown), far]
+    half = city_building(name, tiers, fac, crown, mid=True)
+    mid = far_copy(half, keep=0.3, fold=CITY_MID_FOLD)
+    bpy.data.meshes.remove(half.data)
+    near = city_building(name, tiers, fac, crown)
+    mid.name = mid.data.name = name + "_Mid"
+    return [near, mid, far, city_outline(name, tiers, fac, crown)]
+
+
+def city_outline(name, tiers, facade, crown):
+    """<name>_Block: a city building far down the street or across town, under a tenth of the screen high (B2190): its walls,
+    its band of shop windows, its parapets and the big shapes on its roof, in four or five materials and 120 to 250
+    triangles. Hundreds of them are in view at once from any street."""
+    m = Mesh(name + "_Block")
+    w, d, z = tiers[0][0] * BAY, tiers[0][1] * BAY, BAY
+    m.box("c_concrete", (0, 0, BAY / 2), (w + 0.5, d + 0.5, BAY))
+    m.box("c_shopinside", (0, 0, 1.7), (w - 2.0, d + 0.56, 2.3))
+    m.box("c_shopinside", (0, 0, 1.701), (w + 0.56, d - 2.0, 2.298))
+    for k in range(1, tiers[0][0] // 2):                                     # the piers between the shops, right through the building
+        m.box("c_concrete", (-w / 2 + 2 * k * BAY, 0, 1.7), (BAY / 2, d + 0.6, 2.32))
+    for k in range(1, tiers[0][1] // 2):
+        m.box("c_concrete", (0, -d / 2 + 2 * k * BAY, 1.7), (w + 0.6, BAY / 2, 2.32))
+    for bx, by, fl in tiers:
+        w, d, h = bx * BAY, by * BAY, fl * BAY
+        m.box(facade, (0, 0, z + h / 2), (w, d, h))
+        z += h
+        m.box("c_concrete", (0, 0, z + 0.33), (w + 0.4, d + 0.4, 0.94))
+        m.box("c_roof", (0, 0, z + 0.45), (w - 0.35, d - 0.35, 0.74))
+    z += 0.8
+    m.box("c_roof", (w * 0.18, -d * 0.15, z + 0.75), (min(4.0, w * 0.3), min(3.0, d * 0.3), 1.6))
+    m.box("c_concrete", (-w * 0.22, d * 0.22, z + 0.85), (2.4, 3.0, 1.8))
+    if crown == "tank":
+        m.cyl("g_leather", (-w * 0.25, -d * 0.2 + 1.2, z + 2.2), 1.7, 2.8, sides=8)
+        m.cyl("c_roof", (-w * 0.25, -d * 0.2 + 1.2, z + 5.0), 1.85, 1.1, sides=8, r1=0.05)
+        m.box("g_leather", (-w * 0.25, -d * 0.2 + 1.2, z + 1.05), (0.5, 0.5, 2.3))
+    elif crown == "spire":
+        m.cyl("c_concrete", (0, 0, z - 0.6), 2.2, 6.2, sides=8, r1=1.0)
+        m.cyl("c_roof", (0, 0, z + 5.6), 0.25, 14.0, sides=4, r1=0.05)
+    ob = m.finish()
+    shop_sign_uvs(ob, sum(map(ord, name)))
+    return ob
 
 
 # Where facade_relief.py paints the window in each 3.4 m bay: its width and height as parts of the bay.
 CITY_WINDOW = {"c_fac_brick": (0.42, 0.56), "c_fac_concrete": (0.62, 0.5), "c_fac_tile": (0.5, 0.6)}
 
 
-def _city_trim(m, facade, w, d, z0, floors, low):
+def _city_trim(m, facade, w, d, z0, floors, low, mid=False):
     """Stonework that stands out from a city building's walls and throws real shadows (B2187; the walls were flat pictures
     from the shops to the roof): sills and heads on the windows of the two floors over the shops, long and short corner
     stones on brick, a belt over the second floor, brackets under the cornice, and metal fins up the glass towers.
@@ -3761,7 +3807,7 @@ def _city_trim(m, facade, w, d, z0, floors, low):
             put("c_concrete", side, 0, 0.09, z0 + 2 * BAY - 0.03, L + (0.17 if side.endswith("y") else -0.05), 0.16)                # the belt
         if facade != "c_fac_concrete":
             put("c_concrete", side, 0, 0.12, top - 0.43, L + (0.23 if side.endswith("y") else -0.05), 0.14)                         # a second step under the cornice
-            for k in range(2 * n):                                        # and its brackets
+            for k in range(0 if mid else 2 * n):                          # and its brackets
                 put("c_concrete", side, -L / 2 + (k + 0.5) * BAY / 2, 0.20, top - 0.50, 0.14, 0.28)
     if facade == "c_fac_brick":                                           # corner stones, long and short by turns
         for sx in (-1, 1):
@@ -3769,11 +3815,11 @@ def _city_trim(m, facade, w, d, z0, floors, low):
                 if not low:
                     m.box("c_concrete", (sx * (w / 2 + 0.035 - 0.25), sy * (d / 2 + 0.035 - 0.25), (z0 + top) / 2 - 0.2), (0.5, 0.5, top - z0 - 0.7))
                     continue
-                z, k = z0 + 0.14, 0
-                while z + 0.62 < top - 0.5:
+                z, k, high = z0 + 0.14, 0, 1.25 if mid else 0.62
+                while z + high < top - 0.5:
                     a, b = (0.62, 0.38) if k % 2 else (0.38, 0.62)
-                    m.box("c_concrete", (sx * (w / 2 + 0.035 - a / 2), sy * (d / 2 + 0.035 - b / 2), z + 0.31), (a, b, 0.61))
-                    z += 0.63
+                    m.box("c_concrete", (sx * (w / 2 + 0.035 - a / 2), sy * (d / 2 + 0.035 - b / 2), z + high / 2), (a, b, high - 0.01))
+                    z += high + 0.01
                     k += 1
 
 
@@ -3909,7 +3955,7 @@ def _city_rooftop(m, w, d, z, seed, crown, far):
         m.beam("t_iron", (ax - 0.7 + k * 0.28, ay - h, z + 4.6), (ax - 0.7 + k * 0.28, ay + h, z + 4.6), 0.018)
 
 
-def _fire_escape(m, wall, f, far):
+def _fire_escape(m, wall, f, far, mid=False):
     """One floor of an iron fire escape on a building's side at x = wall (B2189): a landing of bars you can see through, a
     railing, brackets to the wall, and a stair with treads up to the next landing. It was a solid black plate with one beam.
     The floors high over the street have wider bars and no treads."""
@@ -3919,14 +3965,14 @@ def _fire_escape(m, wall, f, far):
         m.box("t_iron", (x0 + 0.62, 0, zf + 0.5), (0.04, 2 * half, 0.04))
         m.beam("t_iron", (x0, -BAY * 0.6, zf), (x0, BAY * 0.6, zf + BAY), 0.08)
         return
-    near = f <= 3
+    near = f <= 3 and not mid
     inner, outer, split = wall - 0.02, wall + 1.42, wall + 0.72             # people walk along the wall; the stair runs outside them
     foot, top = -BAY * 0.62, BAY * 0.62                                      # where the stair starts and ends along the wall
     for x in (inner + 0.03, split, outer - 0.03):
         m.box("t_iron", (x, 0, zf), (0.05, 2 * half, 0.09))
     for sg in (-1, 1):
         m.box("t_iron", (wall + 0.70, sg * (half - 0.025), zf - 0.001), (1.44, 0.05, 0.088))
-    bars = 9 if near else 4
+    bars = 9 if near else 3 if mid else 4
     for k in range(bars):                                                    # the landing's bars, along the wall
         x = inner + 0.10 + (split - inner - 0.16) * (k + 0.5) / bars
         m.box("t_iron", (x, 0, zf + 0.02), (0.035 if near else 0.08, 2 * half - 0.08, 0.03))
@@ -3942,7 +3988,7 @@ def _fire_escape(m, wall, f, far):
         m.box("t_iron", (outer - 0.03, 0, zf + h), (0.035, 2 * half, 0.035))
         for sg in (-1, 1):
             m.box("t_iron", (wall + 0.69, sg * (half - 0.02), zf + h), (1.40, 0.035, 0.034))
-    posts = 9 if near else 5
+    posts = 9 if near else 3 if mid else 5
     for k in range(posts):
         m.box("t_iron", (outer - 0.03, -half + 0.02 + (2 * half - 0.04) * k / (posts - 1), zf + 0.5), (0.03, 0.03, 1.0))
     for sg in (-1, 1):
@@ -3962,7 +4008,7 @@ def _fire_escape(m, wall, f, far):
             m.beam("t_iron", (outer + 0.02, half - 0.55, zf - 2.2 + k * 0.3), (outer + 0.02, half - 0.15, zf - 2.2 + k * 0.3), 0.025)
 
 
-def city_building(name, tiers, facade, crown=None, boards=False):
+def city_building(name, tiers, facade, crown=None, boards=False, mid=False):
     """tiers: [(bays_x, bays_y, floors)] stacked from the ground; bays are even so windows meet the corners whole."""
     m = Mesh(name)
     z = BAY                                                             # ground floor is the base course
@@ -3977,13 +4023,13 @@ def city_building(name, tiers, facade, crown=None, boards=False):
         m.box("c_concrete", (0, 0, z - 0.25), (w + 0.5, d + 0.5, 0.22))     # a cornice that throws a shadow line
         _city_parapet(m, w, d, z, boards)
         if not boards:
-            _city_trim(m, facade, w, d, z - h, fl, z - h < BAY + 0.1)
+            _city_trim(m, facade, w, d, z - h, fl, z - h < BAY + 0.1, mid)
         elif facade == "c_fac_brick":                                    # far off, the corner stones read as one strip
             for sx in (-1, 1):
                 for sy in (-1, 1):
                     m.box("c_concrete", (sx * (w / 2 + 0.03 - 0.24), sy * (d / 2 + 0.03 - 0.24), z - h / 2 - 0.3), (0.48, 0.48, h - 0.8))
     w, d = tiers[-1][0] * BAY, tiers[-1][1] * BAY
-    _city_rooftop(m, w, d, z + 0.2, sum(map(ord, name)), crown, boards)
+    _city_rooftop(m, w, d, z + 0.2, sum(map(ord, name)), crown, boards or mid)
     # Street level (B521): a canvas awning over each shopfront on the front (-y) and an iron fire escape up the
     # side of the brick and tile buildings, landing at each floor.
     bx0, by0, fl0 = tiers[0]
@@ -3997,7 +4043,7 @@ def city_building(name, tiers, facade, crown=None, boards=False):
         m.box("t_iron", (cx, -d0 / 2 - 1.6, 3.0), (BAY * 1.55, 0.04, 0.3))
     if facade in ("c_fac_brick", "c_fac_tile") and fl0 >= 4 and name != "CityLow3":     # CityLow3 fills 13 m store slots
         for f in range(1, fl0):
-            _fire_escape(m, w0 / 2, f, boards)
+            _fire_escape(m, w0 / 2, f, boards, mid)
     if crown == "spire":
         m.cyl("c_concrete", (0, 0, z + 0.15), 2.2, 6.25, sides=8, r1=1.0)
         m.cyl("t_iron", (0, 0, z + 6.4), 0.25, 14.0, sides=6, r1=0.05)

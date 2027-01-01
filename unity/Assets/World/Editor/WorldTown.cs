@@ -1258,7 +1258,16 @@ namespace World.EditorTools
                             // A Ridge building's creepers and arbor leaves (one draw call each, turned by the seasons) stay beside its far copy.
                             var farSet = new List<Renderer> { far };
                             if (RidgeFar.Contains(model)) farSet.AddRange(shell.Where(sr => sr.name.EndsWith("Creeper") || sr.name == "ArborLeaves"));
-                            lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, farSet.ToArray()) });
+                            // A plain city building has two more copies (B2190). The middle one has all its shops and trim without the roof
+                            // equipment and the fire escape's bars, and takes over when the building fills under 60% of the screen's height. The
+                            // outline is its walls and roof in 120 to 250 triangles, for under 10% (200 m off and more): some 300 of the city's
+                            // 1,100 buildings are in view from a street.
+                            Renderer Copy(string end) => CityStone(model) ? inst.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(hr => hr.name == model + end) : null;
+                            Renderer half = Copy("_Mid"), outline = Copy("_Block");
+                            if (outline != null) outline.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            if (half != null && outline != null)
+                                lmg.SetLODs(new[] { new LOD(0.60f, shell), new LOD(ShellShare(model), new[] { half }), new LOD(0.10f, farSet.ToArray()), new LOD(0.002f, new[] { outline }) });
+                            else lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, farSet.ToArray()) });
                         }
                         else lmg.SetLODs(new[] { new LOD(InsideShare(model), insides.ToArray()) });
                         lmg.RecalculateBounds();
@@ -2621,7 +2630,7 @@ namespace World.EditorTools
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null || NotSolid(mf.transform) || Moves(mf.transform)) continue;
-                if (mf.name.EndsWith("_Far")) continue;                 // a landmark's far copy is only drawn: the shell is solid
+                if (mf.name.EndsWith("_Far") || mf.name.EndsWith("_Mid") || mf.name.EndsWith("_Block")) continue;                 // a landmark's far copy is only drawn: the shell is solid
                 // parked cars and the cinema's audience have boxes of their own, and nothing collides with fish or the zoo's birds
                 if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || mf.GetComponentInParent<CinemaCrowd>(true) != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)
