@@ -1062,6 +1062,7 @@ namespace World.EditorTools
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
+                    if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
@@ -1477,6 +1478,77 @@ namespace World.EditorTools
         }
 
         /// <summary>Draws the object only while it is taller than the given share of the screen.</summary>
+        /// <summary>
+        /// A street lamp is about 4,600 triangles, and 77 of them stand within 250 m of the Bandshell (Android frame rate,
+        /// B2042). Past about 65 m (under 6% of the screen high) a stand-in of 44 triangles takes over: a six-sided post
+        /// and a box for the lantern, in the lamp's own paint, with no shadow; under 1.2% nothing is drawn.
+        /// </summary>
+        static void LampStandIn(GameObject inst)
+        {
+            if (inst.GetComponent<LODGroup>() != null) return;
+            var near = inst.GetComponentsInChildren<MeshRenderer>(true);
+            if (near.Length == 0) return;
+            var box = near[0].bounds;
+            foreach (var r in near) box.Encapsulate(r.bounds);
+            Vector3 lo = inst.transform.InverseTransformPoint(box.min), hi = inst.transform.InverseTransformPoint(box.max);
+            Vector3 min = Vector3.Min(lo, hi), max = Vector3.Max(lo, hi);
+            float h = max.y - min.y;
+            if (h < 1f) return;
+            string path = Gen + "/Meshes/StreetLamp_Far.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null)
+            {
+                var v = new List<Vector3>(); var t = new List<int>();
+                Vector3 c = new Vector3((min.x + max.x) * 0.5f, 0f, (min.z + max.z) * 0.5f);
+                float post = 0.07f, topY = max.y - h * 0.16f;
+                for (int i = 0; i < 6; i++)
+                {
+                    float a0 = i * Mathf.PI / 3f, a1 = (i + 1) * Mathf.PI / 3f;
+                    Vector3 p0 = c + new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * post, p1 = c + new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * post;
+                    int k = v.Count;
+                    v.Add(p0 + Vector3.up * min.y); v.Add(p1 + Vector3.up * min.y); v.Add(p1 + Vector3.up * topY); v.Add(p0 + Vector3.up * topY);
+                    t.AddRange(new[] { k, k + 2, k + 1, k, k + 3, k + 2 });
+                }
+                // the lantern: a box over the top sixth, no wider than the lamp itself
+                float hx = Mathf.Min((max.x - min.x) * 0.5f, 0.3f), hz = Mathf.Min((max.z - min.z) * 0.5f, 0.3f);
+                Vector3 b0 = new Vector3(c.x - hx, topY, c.z - hz), b1 = new Vector3(c.x + hx, max.y, c.z + hz);
+                Vector3[] q = {
+                    new Vector3(b0.x, b0.y, b0.z), new Vector3(b1.x, b0.y, b0.z), new Vector3(b1.x, b0.y, b1.z), new Vector3(b0.x, b0.y, b1.z),
+                    new Vector3(b0.x, b1.y, b0.z), new Vector3(b1.x, b1.y, b0.z), new Vector3(b1.x, b1.y, b1.z), new Vector3(b0.x, b1.y, b1.z) };
+                int[][] faces = { new[] { 0, 1, 5, 4 }, new[] { 1, 2, 6, 5 }, new[] { 2, 3, 7, 6 }, new[] { 3, 0, 4, 7 }, new[] { 4, 5, 6, 7 }, new[] { 3, 2, 1, 0 } };
+                foreach (var f in faces)
+                {
+                    int k = v.Count;
+                    foreach (int i in f) v.Add(q[i]);
+                    t.AddRange(new[] { k, k + 2, k + 1, k, k + 3, k + 2 });
+                }
+                mesh = new Mesh { name = "StreetLamp_Far" };
+                mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+                mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                // Faces wound the wrong way round are flipped so every face looks out from the post.
+                var nrm = mesh.normals; var tri = mesh.triangles; bool flip = false;
+                for (int i = 0; i < tri.Length; i += 3)
+                {
+                    Vector3 mid = (v[tri[i]] + v[tri[i + 1]] + v[tri[i + 2]]) / 3f, n = Vector3.Cross(v[tri[i + 1]] - v[tri[i]], v[tri[i + 2]] - v[tri[i]]);
+                    Vector3 out_ = mid - new Vector3(c.x, mid.y < topY - 0.01f ? mid.y : (topY + max.y) * 0.5f, c.z);
+                    if (Vector3.Dot(n, out_) < 0f) { (tri[i + 1], tri[i + 2]) = (tri[i + 2], tri[i + 1]); flip = true; }
+                }
+                if (flip) { mesh.triangles = tri; mesh.RecalculateNormals(); }
+                if (!AssetDatabase.IsValidFolder(Gen + "/Meshes")) AssetDatabase.CreateFolder(Gen, "Meshes");
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+            var far = new GameObject("StreetLamp_Far");
+            far.transform.SetParent(inst.transform, false);
+            far.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var fr = far.AddComponent<MeshRenderer>();
+            fr.sharedMaterial = near[0].sharedMaterials.FirstOrDefault(m => m != null && !m.name.Contains("glass") && !m.name.Contains("bulb")) ?? near[0].sharedMaterial;
+            fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var lg = inst.AddComponent<LODGroup>();
+            lg.fadeMode = LODFadeMode.None;
+            lg.SetLODs(new[] { new LOD(0.06f, near.Cast<Renderer>().ToArray()), new LOD(0.012f, new Renderer[] { fr }) });
+            lg.RecalculateBounds();
+        }
+
         static void Cull(GameObject go, float share)
         {
             var lods = go.AddComponent<LODGroup>();
