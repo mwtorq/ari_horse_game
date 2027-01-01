@@ -711,6 +711,7 @@ Each sport has a venue out in the countryside, with a host:
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
+  - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
   - The winery has rafter tails under its eaves, a hoist beam over the loft window, an old grapevine trained up its sunny wall, barrels and a planted stone trough at its side, and the rows have weathered posts and a drip line.
   - Behind the bunkhouse hang the pickers' shirts on a wash line beside a stack of split firewood, and weeds grow along the farm buildings' walls.
   - A galvanized water tank stands on a timber frame beside the equipment barn, the vintner's house has a fenced kitchen garden with raised beds of greens and staked tomatoes, and the farm shop has flower barrels at its arbor and a pyramid of show barrels at its side.
@@ -935,6 +936,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Fall crowns are the softer golds, rusts and olive greens of real leaves instead of neon yellow and lime (B2131).
   - In the default look, grass past the last tuft shows its clumps, dark and light, instead of turning to smooth felt along a line (B2131).
   - Leafy trees have domed crowns with a few boughs standing out, instead of a flat-topped box of leaves over a wide skirt (B2148).
+  - Their leaves are about 12 cm long and grow in pairs along real twigs, in every season and both looks except the winter branches (B2152).
   - Tree trunks stand nearly straight and run out into uneven root ridges at the grass, instead of widening like a cone (B2146).
   - In the default look, dirt and grass meet along a ragged, clear edge with patches of each in the other, instead of fading through a see-through green (B2146).
   - The tufts around you take those same clumps of light and dark green, and their blades are darker at the foot, so a lawn is no longer one even carpet that ends at a line (B2142).

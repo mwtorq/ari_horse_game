@@ -792,14 +792,17 @@ def vine_row(G, name, seed):
             _tuft(m, rng.uniform(-0.12, 0.12), y + rng.uniform(-0.3, 0.3), rng, rng.uniform(0.14, 0.28))
         y += 1.25
         k += 1
-    y = -Lh + 0.25
-    while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
-        for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
-            _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
-                  (sx_ * rng.uniform(0.4, 0.6), rng.uniform(0.28, 0.36), rng.uniform(0.09, 0.12)), rng, jitter=0.3, subdiv=0)   # thin: up close it showed as dark faceted lumps
-        y += 0.5
     cards = []                                                                             # leaf sprays on cut-out cards over the hedge
     li = m.slot("t_vineleaf")
+    y = -Lh + 0.2
+    while y < Lh - 0.1:                                                                    # the row's middle: more leaves. It was solid green lumps, and up close they read as eggs (build 3757)
+        for zc in (1.08, 1.42, 1.7):
+            sz, q = rng.uniform(0.5, 0.66), rng.uniform(-0.45, 0.45)
+            u, v = Vector((-math.sin(q), math.cos(q), 0)) * sz / 2, Vector((rng.uniform(-0.25, 0.25), 0, 1)).normalized() * sz / 2
+            c = Vector((rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.08, 0.08)))
+            m.bm.faces.new([m.bm.verts.new(c + a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).material_index = li
+            cards.append((rng.randrange(4), rng.random() < 0.5))
+        y += 0.36
     y = -Lh + 0.15
     while y < Lh - 0.1:
         for zc in (0.82, 1.0, 1.3, 1.6, 1.85):                                             # 0.82: sprays hanging below the wire
@@ -849,23 +852,19 @@ def _vine_row_alley(G, name, seed):
     rng = random.Random(seed + 13)
     m = G["Mesh"](name)
     Lh = 10.0
-    def strip(mat, xa, xb, z, wob):
-        """A ribbon along the row from xa to xb (either may wander by wob), facing up."""
-        i = m.slot(mat)
-        ea = [xa + rng.uniform(-wob, wob) for _ in range(21)]
-        eb = [xb + rng.uniform(-wob, wob) for _ in range(21)]
-        for k in range(20):
-            y0, y1 = -Lh + k, -Lh + k + 1
-            lo0, hi0, lo1, hi1 = min(ea[k], eb[k]), max(ea[k], eb[k]), min(ea[k + 1], eb[k + 1]), max(ea[k + 1], eb[k + 1])
-            f = m.bm.faces.new([m.bm.verts.new(Vector(q)) for q in ((lo0, y0, z), (hi0, y0, z), (hi1, y1, z), (lo1, y1, z))])
-            f.material_index = i
-    cards = []
+    cards, strips = [], []
     fi = m.slot("t_vinefall")
     for sx in (-1, 1):
-        strip("t_lawn_dark", sx * 1.02, sx * 1.5, 0.035, 0.09)                               # the mowed middle; its outer edge meets the next row's
-        strip("t_rut", sx * 0.58, sx * 0.94, 0.022, 0.1)                                   # the wheel rut, packed and darker than the hoed soil
-        for k in range(16):                                                                # tufts the mower missed along the strip's edge
-            tx, ty, gi = sx * rng.uniform(0.98, 1.12), rng.uniform(-Lh + 0.3, Lh - 0.3), m.slot("g_leaf")
+        ai = m.slot("t_vinealley")                                                          # rut and mowed strip, cut out with ragged edges (Tools/world/vine_alley.py)
+        for k in range(20):
+            xa, xb, z = sx * 0.50, sx * 1.62, 0.030 + 0.006 * (sx > 0)                       # the two rows' halves overlap in the middle
+            quad = [(xa, -Lh + k, z), (xb, -Lh + k, z), (xb, -Lh + k + 1, z), (xa, -Lh + k + 1, z)]
+            order = (0, 1, 2, 3) if sx > 0 else (3, 2, 1, 0)                                # facing up on both sides
+            m.bm.faces.new([m.bm.verts.new(Vector(quad[q])) for q in order]).material_index = ai
+            v0 = ((k + (2 if sx > 0 else 0)) % 4) * 0.25
+            strips.append([((0.0, v0), (1.0, v0), (1.0, v0 + 0.25), (0.0, v0 + 0.25))[q] for q in order])
+        for k in range(36):                                                                # tufts the mower missed along both edges of the strip
+            tx, ty, gi = sx * (rng.uniform(0.9, 1.14) if k % 2 else rng.uniform(1.34, 1.6)), rng.uniform(-Lh + 0.3, Lh - 0.3), m.slot("g_leaf")
             for b_ in range(4):                                                            # four blades, one triangle each, seen from both sides
                 q, hh = rng.uniform(0, 6.283), rng.uniform(0.04, 0.06)
                 tri = [Vector((tx + 0.012 * math.cos(q + 1.57), ty + 0.012 * math.sin(q + 1.57), 0.0)),
@@ -880,7 +879,15 @@ def _vine_row_alley(G, name, seed):
             f = m.bm.faces.new([m.bm.verts.new(c + a_ * u + b_ * v) for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
             f.material_index = fi
             cards.append((rng.randrange(4), rng.random() < 0.5))
-    return _cards_uv(m.finish_raw(), cards, "t_vinefall")
+    ob = _cards_uv(m.finish_raw(), cards, "t_vinefall")
+    alley = [i for i, mm in enumerate(ob.data.materials) if mm.name == "t_vinealley"][0]
+    uvl, k = ob.data.uv_layers[0].data, 0
+    for p in ob.data.polygons:
+        if p.material_index == alley:
+            for j, uv in zip(p.loop_indices, strips[k]):
+                uvl[j].uv = uv
+            k += 1
+    return ob
 
 
 def _vine_row_far(G, name, seed):

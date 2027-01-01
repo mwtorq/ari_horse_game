@@ -154,8 +154,7 @@ def atlas(name, tiles, tile=512):
 
 
 LEAF_GREEN = (86, 132, 48)
-atlas("foliage_leaf_atlas.png", [cluster(512, 190, 62, LEAF_GREEN), cluster(512, 210, 56, (74, 122, 44)),
-                                  cluster(512, 170, 66, (100, 142, 52)), cluster(512, 220, 54, (68, 112, 46))])
+# foliage_leaf_atlas.png is drawn by Tools/ranch/leaf_sprays.py since B1984 (finer leaves on real boughs).
 PINK = [(226, 122, 150), (240, 160, 180), (206, 96, 128)]
 WHITE = [(244, 240, 228), (250, 232, 236)]
 atlas("foliage_bloom_atlas.png", [cluster(512, 200, 52, (62, 110, 46), {"count": 12, "colors": PINK}),
