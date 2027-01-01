@@ -198,6 +198,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
+            Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
@@ -371,6 +372,7 @@ namespace CityLife.EditorTools
                     car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents, truck);
                 }
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
+                if (rs.Length > 0) Plates(go.transform, k);
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -451,6 +453,70 @@ namespace CityLife.EditorTools
             r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+        }
+
+        static Material plateMat;
+
+        /// <summary>License plates front and back (B2049), one of four invented plates from CityLife/Art/Car_Plates.png
+        /// (Tools/city/make_plates.py). Each is a 30 x 15 cm card set 5 mm off the body where the body's own surface is
+        /// at plate height in the middle of the bumper, so it never floats off the car or sinks into it.</summary>
+        static void Plates(Transform car, int k)
+        {
+            if (plateMat == null)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Car_Plates.png");
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                if (tex == null || lit == null) { Debug.LogWarning("[CityLife] car plates FAIL: Car_Plates.png missing"); return; }
+                plateMat = new Material(lit) { name = "City_CarPlates" };
+                plateMat.SetTexture("_BaseMap", tex);
+                plateMat.SetFloat("_Smoothness", 0.35f);
+            }
+            // The body's front and back at plate height, near the middle: from the mesh corners themselves.
+            float front = float.MinValue, back = float.MaxValue, yF = 0.5f, yB = 0.6f;
+            foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null || mf.name.StartsWith("Wheel") || mf.GetComponentInParent<Transform>().name.StartsWith("Wheel_")) continue;
+                if (!mf.sharedMesh.isReadable) continue;
+                var m = mf.transform.localToWorldMatrix;
+                foreach (var v0 in mf.sharedMesh.vertices)
+                {
+                    Vector3 v = car.InverseTransformPoint(m.MultiplyPoint3x4(v0));
+                    if (Mathf.Abs(v.x) > 0.25f || v.y < 0.35f || v.y > 0.75f) continue;
+                    if (v.z > front) { front = v.z; yF = v.y; }
+                    if (v.z < back) { back = v.z; yB = v.y; }
+                }
+            }
+            if (front == float.MinValue)
+            {
+                var all = car.GetComponentsInChildren<Renderer>(true);
+                var b = all[0].bounds;
+                foreach (var r0 in all) b.Encapsulate(r0.bounds);
+                front = b.max.z - car.position.z; back = b.min.z - car.position.z;     // the car stands unturned here
+            }
+            Rect cell = new Rect((k % 2) * 0.5f, ((k / 2) % 2) * 0.5f, 0.5f, 0.5f);
+            void Card(string name, float z, float y, bool atFront)
+            {
+                Vector3 r = new Vector3(0.15f, 0f, 0f), u = new Vector3(0f, 0.075f, 0f);
+                Vector3 c = new Vector3(0f, Mathf.Clamp(y, 0.4f, 0.7f), z + (atFront ? 0.005f : -0.005f));
+                if (atFront) r = -r;                                                   // read from in front of the car
+                var mesh = new Mesh { name = "City_" + name };
+                mesh.vertices = new[] { c - r - u, c + r - u, c + r + u, c - r + u };
+                mesh.uv = new[] { new Vector2(cell.xMin, cell.yMin), new Vector2(cell.xMax, cell.yMin), new Vector2(cell.xMax, cell.yMax), new Vector2(cell.xMin, cell.yMax) };
+                Vector3 nrm = atFront ? Vector3.forward : Vector3.back;
+                mesh.normals = new[] { nrm, nrm, nrm, nrm };
+                // front face toward the viewer (Cross(b - a, c - a) points at them)
+                bool toward = Vector3.Dot(Vector3.Cross(mesh.vertices[1] - mesh.vertices[0], mesh.vertices[2] - mesh.vertices[0]), nrm) > 0f;
+                mesh.triangles = toward ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };
+                mesh.RecalculateBounds();
+                var go = new GameObject(name);
+                go.transform.SetParent(car, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = plateMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Card("Plate_Front", front, yF, true);
+            Card("Plate_Back", back, yB, false);
         }
 
         /// <summary>The engine heard from the street: the drive loop (CC0, Sound/Vehicle), 3D, fading out by 40 m.</summary>
@@ -1159,6 +1225,137 @@ namespace CityLife.EditorTools
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.layer = 2;
             return count;
+        }
+
+        /// <summary>Where the street meets the curb and where the wheels run (B2048): a dark band of dirt in the gutter along
+        /// both curbs with an iron drain grate now and then, and darker, smoother wheel paths down each lane. Soft-edged
+        /// strips of one generated texture, blended over the asphalt a few mm above it, in one mesh; no solids, no shadow.
+        /// Stopped short of each crossing so the crosswalks stay clean.</summary>
+        static int StreetGrime(CityLife cl, Transform root)
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var tex = GrimeAtlas();
+            if (lit == null || tex == null || cl.segA.Length == 0) return 0;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Strip(Vector3 a, Vector3 b, float width, float y, Rect cell, float uLen)
+            {
+                Vector3 d = CityLife.Flat(b - a).normalized, r = new Vector3(d.z, 0f, -d.x) * (width * 0.5f);
+                a.y = b.y = y;
+                int at = v.Count;
+                v.Add(a - r); v.Add(a + r); v.Add(b + r); v.Add(b - r);
+                float len = Vector3.Distance(a, b) / uLen;
+                uv.Add(new Vector2(cell.xMin, 0f)); uv.Add(new Vector2(cell.xMax, 0f)); uv.Add(new Vector2(cell.xMax, len)); uv.Add(new Vector2(cell.xMin, len));
+                for (int q = 0; q < 4; q++) n.Add(Vector3.up);
+                t.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            var rnd = new System.Random(2048);
+            var gutter = new Rect(0f, 0f, 0.25f, 1f); var wheel = new Rect(0.25f, 0f, 0.25f, 1f); var grate = new Rect(0.5f, 0f, 0.5f, 1f);
+            int count = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                float len = CityLife.Flat(pb - pa).magnitude;
+                if (len < 24f) continue;
+                Vector3 a = pa + d * 9f, b = pb - d * 9f;                           // clear of the crossings and crosswalks
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    // run each gutter so its curb side is the strip's right-hand side (the texture's dark edge)
+                    if (side > 0) Strip(a + r * 6.72f, b + r * 6.72f, 0.56f, cl.roadY + 0.006f, gutter, 6f);
+                    else Strip(b - r * 6.72f, a - r * 6.72f, 0.56f, cl.roadY + 0.006f, gutter, 6f);
+                    count++;
+                    // the wheel paths of the lane on this side, a pair, a car's track apart
+                    foreach (float w in new[] { -0.78f, 0.78f })
+                    { Strip(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 0.55f, cl.roadY + 0.005f, wheel, 9f); count++; }
+                    // a drain grate in the gutter, one or two a block
+                    for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
+                    {
+                        Vector3 c = Vector3.Lerp(a, b, (float)(0.15 + rnd.NextDouble() * 0.7)) + r * side * 6.68f;
+                        Strip(c - d * 0.45f, c + d * 0.45f, 0.46f, cl.roadY + 0.009f, grate, 0.9f); count++;
+                    }
+                }
+            }
+            var mesh = new Mesh { name = "City_StreetGrime", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Street grime");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(lit) { name = "City_StreetGrime" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.15f);
+            // blended over the asphalt: URP Lit as transparent, alpha blend, no depth write
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 50;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.layer = 2;
+            return count;
+        }
+
+        /// <summary>The grime strips' texture, tiling along v: a gutter band (u 0 to 0.25: darkest at the curb side, with
+        /// blotches of dirt and wet-looking streaks), a wheel path (0.25 to 0.5: a faint dark band, soft both sides) and a
+        /// cast-iron drain grate with its frame (0.5 to 1, once along v). Written once as Generated/Street_Grime.png.</summary>
+        static Texture2D GrimeAtlas()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int W = 512, H = 512;
+                var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+                var px = new Color[W * H];
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        float vv = (y + 0.5f) / H, nz = Mathf.PerlinNoise(x * 0.05f, y * 0.03f), fine = Mathf.PerlinNoise(x * 0.3f + 7f, y * 0.3f);
+                        Color c;
+                        if (x < W / 4)
+                        {
+                            float u = (x + 0.5f) / (W / 4f);                                   // 0 street side, 1 curb side
+                            float a = Mathf.SmoothStep(0f, 1f, u) * (0.45f + 0.35f * nz) * (0.8f + 0.4f * fine);
+                            float k = 0.05f + 0.04f * nz;
+                            c = new Color(k * 1.05f, k, k * 0.9f, Mathf.Clamp01(a));
+                        }
+                        else if (x < W / 2)
+                        {
+                            float u = (x - W / 4 + 0.5f) / (W / 4f);
+                            float a = Mathf.Sin(u * Mathf.PI); a *= a;
+                            a *= 0.16f + 0.12f * nz;
+                            c = new Color(0.04f, 0.04f, 0.045f, a);
+                        }
+                        else
+                        {
+                            float u = (x - W / 2 + 0.5f) / (W / 2f) * 2f - 1f, w = vv * 2f - 1f;      // -1 to 1 across and along
+                            bool frame = Mathf.Abs(u) > 0.82f || Mathf.Abs(w) > 0.88f;
+                            bool bar = Mathf.Repeat((w + 1f) * 7f, 1f) < 0.55f;
+                            float g = frame ? 0.16f + 0.05f * fine : bar ? 0.12f + 0.05f * fine : 0.015f;
+                            if (!frame && !bar) c = new Color(0.01f, 0.01f, 0.01f, 0.96f);
+                            else c = Color.Lerp(new Color(g, g * 0.97f, g * 0.94f, 1f), new Color(0.28f, 0.15f, 0.08f, 1f), 0.25f * nz);
+                            if (Mathf.Abs(u) > 0.98f || Mathf.Abs(w) > 0.985f) c.a = 0f;
+                        }
+                        px[y * W + x] = c;
+                    }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+                {
+                    ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Repeat;
+                    ti.alphaIsTransparency = true;
+                    ti.SaveAndReimport();
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         /// <summary>Four cells, each with its shape in the alpha: a round cast-iron manhole cover with its rim and grip
@@ -1925,6 +2122,35 @@ namespace CityLife.EditorTools
         /// <summary>city-life-street.png (eye level along a downtown street), city-life-crossing.png (over a crossing)
         /// and city-life-rider.png (a rider at the curb with traffic): cars, walkers and a rider posed on the street
         /// map, then everything is put back where it was.</summary>
+        /// <summary>city-life-bench.png, city-life-rack.png and city-life-cafe.png (B2039, B2041): the bench, bike rack and
+        /// cafe table nearest the city center, each seen from the sidewalk a few meters off at eye height.</summary>
+        public static void SidewalkShots(string dir, Action<Camera, string> render)
+        {
+            var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
+            var cam = Camera.main;
+            if (cl == null || cam == null) return;
+            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 3.4f, 1.6f) };
+            var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
+            var all = cl.GetComponentsInChildren<Transform>(true);
+            Vector3 mid = new Vector3(cl.center.x, cl.walkY, cl.center.y);
+            try
+            {
+                foreach (var (file, prefix, back, side) in shots)
+                {
+                    string path = Path.Combine(dir, file);
+                    if (!Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    var it = all.Where(t => t.name.StartsWith(prefix)).OrderBy(t => (t.position - mid).sqrMagnitude).FirstOrDefault();
+                    if (it == null) { Debug.LogWarning($"[CityLife] {file}: nothing named {prefix}* to show"); continue; }
+                    Vector3 f = CityLife.Flat(it.forward).normalized, r = new Vector3(f.z, 0f, -f.x);
+                    cam.transform.position = it.position + f * back + r * side + Vector3.up * 1.6f;
+                    cam.transform.rotation = Quaternion.LookRotation(it.position + Vector3.up * 0.5f - cam.transform.position, Vector3.up);
+                    cam.fieldOfView = 55f;
+                    render(cam, path);
+                }
+            }
+            finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
+        }
+
         public static void Shots(string dir, Action<Camera, string> render)
         {
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
