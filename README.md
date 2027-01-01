@@ -180,6 +180,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 **Horses**
 - Every horse has its own name, breed, coat, sex and talents.
 - There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
+  - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
