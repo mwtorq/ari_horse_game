@@ -200,6 +200,7 @@ namespace World.EditorTools
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
+            { "t_persian", new Spec(Tex + "town_persian_diff.jpg", null, Color.white, 0.04f) },     // B2256: woven hall carpets (make_carpet_tex.py)
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.43f, 0.085f, 0.085f), 0.05f) },     // B1460: runner fields
             { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.15f, 0.24f, 0.47f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.16f, 0.325f, 0.19f), 0.05f) },

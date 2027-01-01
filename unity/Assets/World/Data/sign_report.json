@@ -548,7 +548,7 @@
    "hgt": 0.78,
    "turned": false,
    "blocked": false,
-   "contrast": 5.14
+   "contrast": 4.76
   },
   {
    "model": "LM_CityHall",
@@ -2842,6 +2842,16 @@
   },
   {
    "model": "LmHospital",
+   "text": "EXAM ROOM",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 8.04
+  },
+  {
+   "model": "LmHospital",
    "text": "MAIN ENTRANCE",
    "ink": "t_white",
    "back": "t_blue",
@@ -2867,6 +2877,16 @@
    "back": "t_blue",
    "hgt": 0.26,
    "turned": true,
+   "blocked": false,
+   "contrast": 8.04
+  },
+  {
+   "model": "LmHospital",
+   "text": "RECEPTION",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
    "blocked": false,
    "contrast": 8.04
   },
@@ -3518,7 +3538,7 @@
    "hgt": 0.74,
    "turned": false,
    "blocked": false,
-   "contrast": 11.03
+   "contrast": 10.21
   },
   {
    "model": "LmMuseum",
