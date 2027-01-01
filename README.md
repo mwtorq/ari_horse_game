@@ -2233,6 +2233,7 @@ Use those only for testing a branch.
   - Dirt and damp gather along the foot of the city buildings' walls, so they sit in the paving (B2174).
   - The shop windows of the city buildings show real displays: kitchen goods, suitcases and books, clothes on stands, and things for the home (B2175).
   - Behind the displays stands a stocked shop with cans, bottles, books, fruit and a cash register on wooden shelves, which used to be a flat drawing (B2176).
+  - Each window has a shop of its own, selling food and books, clothes or things for the home, with a name over it that fits what it sells (B2230).
   - Striped canvas awnings with a scalloped hanging edge shade the city shops, in green, red, navy or burgundy (B2179).
   - Each city shop has a painted door with glass, a kick plate and a pull handle (B2180).
   - After dark each car's own headlamps and tail lamps light up (B2170).

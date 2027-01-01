@@ -1721,8 +1721,10 @@ namespace CityLife.EditorTools
 
             var hits = new RaycastHit[32];
             var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
-            // What a shop has in its windows follows what it sells (B2193, WorldTown.CityShop): 1 clothes, 2 things for the home, 0 the rest.
-            int Sells(string shop) => shop == "c_shopclothes" ? 1 : shop == "c_shophome" ? 2 : 0;
+            // What a shop has in its windows follows what it sells (B2193): 1 clothes, 2 things for the home, 0 the rest. Each window has a
+            // shop of its own (B2230), worked out as build_town_art.shop_window does; on sides 0 and 3 it counts the windows from the other end.
+            int Sells(string model, int side, int window, int windows) =>
+                (model.Sum(ch => (int)ch) + side + (side == 0 || side == 3 ? windows - 1 - window : window)) % 3;
             int Shows(string kind) => kind.Contains("Clothes") ? 1 : kind.EndsWith("Home") ? 2 : 0;
             foreach (var p in props)
             {
@@ -1749,7 +1751,7 @@ namespace CityLife.EditorTools
                             if (Mathf.Abs(up) < 0.08f) paved = true; else if (up > 1.2f) blocked = true;
                         }
                         if (!paved || blocked) continue;
-                        spots.Add(at); yaws.Add(yaw); sorts.Add(Sells(global::World.EditorTools.WorldTown.CityShop(p.m)));
+                        spots.Add(at); yaws.Add(yaw); sorts.Add(Sells(p.m, side, w, n));
                     }
                 }
             }

@@ -457,9 +457,7 @@ namespace World.EditorTools
             // The plain city buildings' walls (B2117, Tools/world/facade_relief.py): windows set back in the wall, with the shine of
             // glass, frame and wall apart in city_facade_*_mask.png (set up in Mat()).
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", Tex + "city_facade_brick_nor.jpg", Color.white, 1f) },
-            { "c_shopinside", new Spec(Tex + "city_shop_inside.jpg", null, Color.white, 0.1f, 0f, 0.3f) },   // the lit shop behind the plain city buildings' windows (B2088); the glow follows the picture
-            { "c_shopclothes", new Spec(Tex + "city_shop_clothes.jpg", null, Color.white, 0.1f, 0f, 0.3f) },   // B2193: and two more shops, one to a building (CityShop)
-            { "c_shophome", new Spec(Tex + "city_shop_home.jpg", null, Color.white, 0.1f, 0f, 0.3f) },
+            { "c_shopinside", new Spec(Tex + "city_shops.jpg", null, Color.white, 0.1f, 0f, 0.3f) },   // the lit shop behind the plain city buildings' windows (B2088); the glow follows the picture
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", Tex + "city_facade_concrete_nor.jpg", Color.white, 1f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", Tex + "city_facade_tile_nor.jpg", Color.white, 1f) },
             { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", Tex + "city_facade_glass_nor.jpg", Color.white, 1f, 0.1f) },
@@ -787,7 +785,7 @@ namespace World.EditorTools
                 wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass"), Mat("t_winglass"), Mat("t_houseglass") };        // house and shop windows glow warm at night (B759)
-                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside"), Mat("c_shopclothes"), Mat("c_shophome") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
+                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
                 // The city's painted windows (B2116): the sizes are those build_town_art.py facade_textures draws.
                 wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass"), Mat("c_fac_mirror"), Mat("c_fac_brown") };
                 wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.42f, 0.56f, 0.185f, 1f) };
@@ -1231,7 +1229,6 @@ namespace World.EditorTools
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
                             if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
                             if (key == "t_glass" && TownHouse(model)) key = "t_houseglass";   // B2218
-                            if (key == "c_shopinside" && CityStone(model)) key = CityShop(model);
                             if (key == "c_fac_glass" && CityStone(model)) key = "c_fac_mirror";
                             if (key == "c_fac_brick" && model == "CityMid2") key = "c_fac_brown";
                             if (key == "c_concrete" && CityStone(model)) key = "c_stone";   // B2187: cut stone on the city's shop floors and trim
@@ -1946,10 +1943,6 @@ namespace World.EditorTools
         static bool TownHouse(string model) => model.StartsWith("House") || model.StartsWith("WinterHouse") || model.StartsWith("DesertHouse") ||
             model.StartsWith("Shop_") && !CityStores.Contains(model.Substring(5));
         static readonly HashSet<string> CityStores = new HashSet<string> { "Nora", "Owen", "Ida", "Leo", "Bea", "Cal", "Gus", "Vera", "Finn", "Jade", "Ben", "Gwen", "Hotel" };
-
-        /// <summary>The shop behind a plain city building's windows (B2193): pantry, clothes or home, so neighbors differ. One to a building, so it costs no draw call.</summary>
-        public static string CityShop(string model) =>
-            model == "CityLow2" || model == "CityMid1" || model == "CityTower2" ? "c_shopclothes" : model == "CityLow3" || model == "CityMid3" || model == "CityTower1" ? "c_shophome" : "c_shopinside";
 
         /// <summary>The tall towers (B2071): 10% of the screen high is over a kilometer off for a 150 m tower, so its 200 to 350 draw
         /// calls were drawn from all over the city. Their far copies take over under 30% of the screen high, about 500 m (half that on a phone).</summary>

@@ -3813,28 +3813,50 @@ SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark
 CENTER_LINE, LINE_END = 36.9, 26.35
 
 
-def shop_sign_uvs(ob, seed):
-    """Lay the painted signs of city_shop_inside.jpg (make_shop_inside.signs: eight boards two a row, then eleven square
-    signs, each row 86 of 1024 pixels) on the sign boards of a city building. The shops' back wall keeps its planar UVs."""
+SHOP_ROW, SHOP_ROOMS, SHOP_TALL = 86 / 2048, 608 / 2048, 480 / 2048      # the sheet of Tools/city/join_shops.py
+
+
+def shop_window(ob_seed, x, y, w, d):
+    """Which window of a city building a point on its shop floor belongs to, and what is sold there: (the window's middle
+    along the wall, shop 0 pantry, 1 clothes or 2 home, its number). Next-door windows always differ. CityLifeBuild.WindowDisplays
+    works the shop out the same way, so what stands in a window goes with the room behind it: keep the two alike."""
+    if abs(abs(x) - w / 2) < abs(abs(y) - d / 2):
+        side, t, L = 2 if x < 0 else 3, y, d
+    else:
+        side, t, L = 0 if y < 0 else 1, x, w
+    i = max(0, min(int(round(L / BAY)) // 2 - 1, int((t + L / 2) // (2 * BAY))))
+    return -L / 2 + BAY + i * 2 * BAY, (ob_seed + side + i) % 3, side * 5 + i
+
+
+def shop_sign_uvs(ob, seed, w, d):
+    """Lay city_shops.jpg (Tools/city/join_shops.py) on a city building: a shop of its own behind each window (B2230; every
+    window along a wall showed the same shelves), a name board and hanging signs for what that shop sells."""
     me = ob.data
     idx = [i for i, mm in enumerate(me.materials) if mm.name == "c_shopinside"]
-    uvl, h = me.uv_layers.active.data, 86 / 1024
+    uvl = me.uv_layers.active.data
     for p in me.polygons:
-        if p.material_index not in idx or p.center.z < 2.3:
-            continue                                                    # 1.7 is the back wall, 2.55 a hanging sign, 3.12 a board
+        if p.material_index not in idx:
+            continue
         n, c = p.normal, p.center
         u = Vector((0, 0, 1)).cross(n) if abs(n.z) < 0.95 else Vector((1, 0, 0))
         v = n.cross(u)
         co = [me.vertices[me.loops[l].vertex_index].co for l in p.loop_indices]
         us, vs = [q.dot(u) for q in co], [q.dot(v) for q in co]
-        if c.z > 2.9:
-            k = (seed + int(round(c.x / BAY)) * 3 + int(round(c.y / BAY)) * 5) % 8
-            u0, du, top = (k % 2) / 2, 0.5, (k // 2) * h
-        else:
-            k = (seed + int(round(c.x / BAY))) % 11
-            u0, du, top = k / 11, 1 / 11, 4 * h
+        mid, kind, k = shop_window(seed, c.x, c.y, w, d)
+        if c.z < 2.3:                                                   # the room: 1.7 m, half way up the back wall
+            turned, slide = -1 if k % 7 > 3 else 1, (k * 0.37) % 1
+            at = mid * (u.y if abs(u.y) > abs(u.x) else u.x)
+            for l, a, q in zip(p.loop_indices, us, co):
+                uvl[l].uv = (turned * (a - at) / 5.12 + slide, 1 - SHOP_ROOMS - SHOP_TALL * kind - SHOP_TALL * min(0.992, max(0.008, (2.9 - q.z) / 2.4)))
+            continue
+        if c.z > 2.9:                                                   # the name over the window
+            j = kind * 4 + (seed // 3 + k + k // 3) % 4
+            u0, du, top = (j % 2) / 2, 0.5, (j // 2) * SHOP_ROW
+        else:                                                           # a square sign on a pier
+            j = (0, 4, 8)[kind] + (seed + k) % (4, 4, 3)[kind]
+            u0, du, top = j / 11, 1 / 11, 6 * SHOP_ROW
         for l, a, b in zip(p.loop_indices, us, vs):
-            uvl[l].uv = (u0 + du * (a - min(us)) / max(1e-6, max(us) - min(us)), 1 - top - h * (1 - (b - min(vs)) / max(1e-6, max(vs) - min(vs))))
+            uvl[l].uv = (u0 + du * (a - min(us)) / max(1e-6, max(us) - min(us)), 1 - top - SHOP_ROW * (1 - (b - min(vs)) / max(1e-6, max(vs) - min(vs))))
 
 
 def _shopfronts(m, w, d, bx, by, seed, doors=True):
@@ -3849,9 +3871,13 @@ def _shopfronts(m, w, d, bx, by, seed, doors=True):
     m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w - 2.2, d - 2.2, T))  # the core behind the shops
     m.box("t_beam_dark", (0, 0, 0.52), (w - 0.6, d - 0.6, 0.06))       # the shops' floor, level with the stall risers
     m.box("t_white", (0, 0, 2.9), (w - 0.6, d - 0.6, 0.06))            # and their ceiling (a material the model already has)
-    for sx_ in (-1, 1):                                                 # the back walls: one strip of shop a side
-        m.box("c_shopinside", (sx_ * (w / 2 - 1.09), 0, 1.7), (0.02, d - 2.18, 2.4))
-        m.box("c_shopinside", (0, sx_ * (d / 2 - 1.09), 1.7), (w - 2.18, 0.02, 2.4))
+    for sx_ in (-1, 1):                                                 # the back walls: a shop of its own for each window (B2230)
+        for L, across in ((d, True), (w, False)):
+            n = int(round(L / BAY)) // 2
+            for i in range(n):
+                a, b = max(-L / 2 + 1.09, -L / 2 + i * 2 * BAY), min(L / 2 - 1.09, -L / 2 + (i + 1) * 2 * BAY)
+                at, size = ((sx_ * (w / 2 - 1.09), (a + b) / 2, 1.7), (0.02, b - a, 2.4)) if across else (((a + b) / 2, sx_ * (d / 2 - 1.09), 1.7), (b - a, 0.02, 2.4))
+                m.box("c_shopinside", at, size)
     # An end wall from each corner of the core to the corner pier: without it you saw the sky through the corner shop, in at
     # one street's window and out of the other's.
     for sx_ in (-1, 1):
@@ -4028,7 +4054,7 @@ def city_outline(name, tiers, facade, crown):
         m.cyl("c_concrete", (0, 0, z - 0.6), 2.2, 6.2, sides=8, r1=1.0)
         m.cyl("c_roof", (0, 0, z + 5.6), 0.25, 14.0, sides=4, r1=0.05)
     ob = m.finish()
-    shop_sign_uvs(ob, sum(map(ord, name)))
+    shop_sign_uvs(ob, sum(map(ord, name)), tiers[0][0] * BAY, tiers[0][1] * BAY)
     return ob
 
 
@@ -4322,7 +4348,7 @@ def city_building(name, tiers, facade, crown=None, boards=False, mid=False):
         m.cyl("c_concrete", (0, 0, z + 0.15), 2.2, 6.25, sides=8, r1=1.0)
         m.cyl("t_iron", (0, 0, z + 6.4), 0.25, 14.0, sides=6, r1=0.05)
     ob = m.finish()
-    shop_sign_uvs(ob, sum(map(ord, name)))
+    shop_sign_uvs(ob, sum(map(ord, name)), tiers[0][0] * BAY, tiers[0][1] * BAY)
     if crown == "tank":                                                  # the tank's boards stand on end
         k = [x.name for x in ob.data.materials].index("t_wood_old")
         uv = ob.data.uv_layers.active.data
