@@ -44,7 +44,8 @@ def mat(name, color, rough=0.5, metal=0.0):
 
 
 M = {k: mat(k, *v) for k, v in {
-    'galv': ((0.40, 0.41, 0.41), 0.5), 'galv2': ((0.33, 0.34, 0.34), 0.55), 'black': ((0.016, 0.016, 0.018), 0.55),
+    'galv': ((0.40, 0.41, 0.41), 0.5), 'galv2': ((0.33, 0.34, 0.34), 0.55), 'black': ((0.03, 0.03, 0.033), 0.5),
+    'slot': ((0.008, 0.008, 0.009), 0.8),
     'yellow': ((0.78, 0.56, 0.02), 0.4), 'concrete': ((0.2, 0.19, 0.175), 0.95), 'button': ((0.62, 0.48, 0.04), 0.45),
     'steel': ((0.5, 0.5, 0.5), 0.35), 'white': ((0.78, 0.78, 0.76), 0.5)}.items()}
 
@@ -88,19 +89,29 @@ def turned(m, prof, c=(0, 0, 0), axis='y', sides=12, a0=0.0, a1=2 * math.pi, clo
     return add(bm, m)
 
 
-def visor(c, facing, r=0.152, depth=0.24):
-    """The hood over a lamp: the top two thirds of a thin tube reaching out from the lamp, open below."""
+VISOR_DEPTH = 0.22
+
+
+def visor_reach(q_deg, depth=VISOR_DEPTH):
+    """How far the hood reaches out at this angle round the lamp (90 = the top): a cutaway visor, full depth over the
+    top and cut back toward its lower ends, so the lit lamp shows from the sidewalk as well as from the lane (B2074)."""
+    t = abs(q_deg - 90.0) / 125.0
+    return depth * (1.0 - 0.8 * t ** 1.2)
+
+
+def visor(c, facing, r=0.152):
+    """The hood over a lamp: the top two thirds of a thin tube reaching out from the lamp, open below, cut back at
+    the sides."""
     bm = bmesh.new()
-    rings = []
-    for d in (0.0, depth):
-        ring = []
-        for k in range(9):
-            q = math.radians(-35 + 250 * k / 8)
-            a, b = r * math.cos(q), r * math.sin(q)
+    rings = [[], []]
+    for k in range(13):
+        qd = -35 + 250 * k / 12
+        q = math.radians(qd)
+        a, b = r * math.cos(q), r * math.sin(q)
+        for ring, d in zip(rings, (0.0, visor_reach(qd))):
             p = (c[0] + a, c[1] + b, c[2] - d) if facing == 0 else (c[0] - d, c[1] + b, c[2] + a)
             ring.append(bm.verts.new(U(*p)))
-        rings.append(ring)
-    for k in range(8):
+    for k in range(12):
         bm.faces.new((rings[0][k], rings[0][k + 1], rings[1][k + 1], rings[1][k]))
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.006)
     return add(bm, 'black')
@@ -115,11 +126,11 @@ def head(x, y_top, z, facing, backplate):
         if facing == 0:
             ring = turned('black', [(-0.13, 0.162), (-0.146, 0.162), (-0.146, 0.139), (-0.135, 0.139)], (x, yc, z), 'z', 14)
             visor((x, yc, z - 0.146), 0)
-            lenses.append({'kind': i, 'x': x, 'y': yc, 'z': z - 0.137, 'face': 0, 'r': 0.138})
+            lenses.append({'kind': i, 'x': x, 'y': yc, 'z': z - 0.137, 'face': 0, 'r': 0.138, 'hood': VISOR_DEPTH})
         else:
             ring = turned('black', [(-0.13, 0.162), (-0.146, 0.162), (-0.146, 0.139), (-0.135, 0.139)], (x, yc, z), 'x', 14)
             visor((x - 0.146, yc, z), 1)
-            lenses.append({'kind': i, 'x': x - 0.137, 'y': yc, 'z': z, 'face': 1, 'r': 0.138})
+            lenses.append({'kind': i, 'x': x - 0.137, 'y': yc, 'z': z, 'face': 1, 'r': 0.138, 'hood': VISOR_DEPTH})
     yc = y_top - 0.54
     box('black', (x, y_top + 0.015, z), (0.3, 0.03, 0.2), 0.01)                 # top cap
     box('black', (x, y_top - 1.095, z), (0.3, 0.03, 0.2), 0.01)                 # bottom cap
@@ -131,7 +142,7 @@ def head(x, y_top, z, facing, backplate):
         for (cx, cy, sx, sy) in ((0, h / 2 - bw / 2, w, bw), (0, -h / 2 + bw / 2, w, bw), (w / 2 - bw / 2, 0, bw, h - 2 * bw), (-w / 2 + bw / 2, 0, bw, h - 2 * bw)):
             box('yellow', (x + cx, yc + cy, bz - t / 2 - 0.0015), (sx, sy, 0.003))
         for k in range(10):                                                     # louvers: slots that let the wind through
-            box('galv2', (x, yc - 0.6 + k * 0.133, bz - 0.0), (w - 0.16, 0.012, t + 0.002))
+            box('slot', (x, yc - 0.6 + k * 0.133, bz - 0.0), (w - 0.16, 0.012, t + 0.002))
 
 
 def walk_head(c, facing, kind):
