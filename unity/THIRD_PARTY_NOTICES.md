@@ -28,6 +28,8 @@ The zoo's penguins, flamingos and macaws (`ZooBirds.fbx`) are original work gene
 
 `Assets/World/Art/Textures/Vehicles/Car_Body_*.png` and `Truck_Body_*.png` (the parked cars and pickups in town and the city, `Tools/world/repaint_vehicles.py`) are repainted copies of the body textures of the same "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); changed: paint color. `Assets/World/Art/Models/Vehicles/CarLow.fbx` and `TruckLow.fbx` (`Tools/world/build_vehicle_lods.py`) are lighter copies of the same models, shown at a distance in the City Parking Garage (B1533).
 
+`Assets/World/Art/Models/Vehicles/Sedan*`, `Hatch*`, `Van*` and `Wagon*` and `Assets/World/Art/Textures/Vehicles/Sedan_*`, `Hatch_*`, `Van_*` and `Wagon_*` (`Tools/city/build_city_cars.py`) are the sedan, hatchback, minivan and wagon of the same "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); changed: repainted with road dust, scaled 3 to 6% larger, wheels split out to turn, textures resized, and lighter copies made for a distance.
+
 Changes made: only the SUV kept, repainted sage green, textures resized, wheels split out to turn, by `Tools/opening/build_car.py`. The original download is not committed.
 
 ## People (riders, townsfolk, background people)
@@ -421,6 +423,8 @@ No attribution is required; recorded here for provenance.
 Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close` and `latch`, `Action/Door/open` and `close`, `Action/Bucket/set`, `Tack/Saddle/creak`, `mount` and `dismount`, `Tack/Bit/jingle`, and the handle creak in `Action/Pump/stroke`.
 
 The city sidewalk pictures (`Assets/World/Art/Textures/Town/city_pave_diff.jpg` and `city_pave_nor.jpg`, and the bright style's copy) are made by `Tools/city/pave_joints.py` from Poly Haven's [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) and [concrete_floor_02](https://polyhaven.com/a/concrete_floor_02) (CC0 1.0, no attribution required; the downloads are not in this repository).
+
+The brick paving inside the city's blocks (`Assets/World/Art/Textures/Town/city_court_diff.jpg` and `city_court_nor.jpg`, and the bright style's copy) is made by `Tools/city/make_court_paving.py` from Poly Haven's [herringbone_pavement](https://polyhaven.com/a/herringbone_pavement) (CC0 1.0, no attribution required; the download is not in this repository).
 
 The city curb pictures (`Assets/World/Art/Textures/Town/city_curb_diff.jpg` and `city_curb_nor.jpg`, and the bright style's copy) are made by `Tools/city/make_curb.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
 

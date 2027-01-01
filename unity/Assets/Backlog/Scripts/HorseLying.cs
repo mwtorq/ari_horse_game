@@ -57,6 +57,11 @@ namespace Backlog
         Transform elbowL, elbowR;
         RanchHorse horse;
         bool found, clean = true;
+        readonly Transform[][] legs = new Transform[4][];
+        StrawNest nest;             // the straw pushed up around it in a bedded stall (B1984)
+        Vector3 nestAt;
+        bool nestTried;
+        float nestUp, build = 1f;
 
         public void Set(float want, float seconds)
         {
@@ -92,12 +97,13 @@ namespace Backlog
             var chain = new List<Fold>();
             foreach (string s in new[] { "L", "R" })
             {
-                // Each bone, the next one down, and where it points when the horse lies: outward, up, ahead.
+                // Each bone, the next one down, and where it points when the horse lies: outward, up, ahead. The knees stay
+                // a hand above the ground with the lower leg folded back beside the forearm and the hoof at the elbow.
                 var legs = new (string bone, string next, Vector3 under, Vector3 over)[]
                 {
-                    ("UpperArm", "Forearm", new Vector3(0.12f, -0.10f, 1f), new Vector3(0.30f, -0.16f, 1f)),
-                    ("Forearm", "Hand", new Vector3(0.18f, -0.05f, -1f), new Vector3(0.10f, -0.12f, -1f)),
-                    ("Hand", "Toe", new Vector3(0.10f, -0.1f, -1f), new Vector3(0.15f, -0.1f, -1f)),
+                    ("UpperArm", "Forearm", new Vector3(0.12f, 0.03f, 1f), new Vector3(0.28f, 0.12f, 1f)),
+                    ("Forearm", "Hand", new Vector3(0.18f, -0.12f, -1f), new Vector3(0.38f, -0.07f, -1f)),
+                    ("Hand", "Toe", new Vector3(0.10f, -0.15f, -1f), new Vector3(0.10f, -0.08f, -1f)),
                     ("Thing", "Calf", new Vector3(0.10f, -0.55f, 0.8f), new Vector3(0.50f, -0.55f, 0.8f)),
                     ("Calf", "HorseLink", new Vector3(0f, -0.10f, -1f), new Vector3(0.25f, -0.22f, -1f)),
                     ("HorseLink", "Foot", new Vector3(0.05f, -0.05f, 1f), new Vector3(0.22f, -0.05f, 1f)),
@@ -124,6 +130,12 @@ namespace Backlog
             if (nk != null) neck = Add(nk);
             root = Add(r);
             folds.AddRange(chain);
+            for (int side = 0; side < 2; side++)
+            {
+                legs[side] = new Transform[3];
+                legs[2 + side] = new Transform[4];
+                for (int i = 0; i < 7; i++) legs[i < 3 ? side : 2 + side][i < 3 ? i : i - 3] = chain[side * 7 + i].bone.t;
+            }
         }
 
         void LateUpdate()
@@ -135,10 +147,39 @@ namespace Backlog
             Now = Mathf.MoveTowards(Now, Want, rate * dt);
             headNow = Mathf.MoveTowards(headNow, head, 40f * dt);
             horse.lying = Now;
+            bool atOnce = rate > 100f;
             if (Now <= 0f && headNow == 0f && clean) return;
             Pose();
+            Settle(atOnce ? 1f : dt / 1.5f);
             clean = Now <= 0f && headNow == 0f;
         }
+
+        /// <summary>The straw rises around it once it is down, and sinks back as it gets up.</summary>
+        void Settle(float step)
+        {
+            if (nest != null && (Now <= 0f || (transform.position - nestAt).sqrMagnitude > 0.04f)) NoNest();
+            if (Now <= 0f) nestTried = false;
+            if (Now >= 1f && nest == null && !nestTried)
+            {
+                nestTried = true;
+                nestAt = transform.position;
+                nest = StrawNest.Make(legs, build);
+                nest?.Raise(0f);
+            }
+            if (nest == null) return;
+            nestUp = Mathf.MoveTowards(nestUp, Now * Now, step);
+            nest.Raise(nestUp);
+        }
+
+        void NoNest()
+        {
+            nest?.Clear();
+            nest = null;
+            nestTried = false;
+            nestUp = 0f;
+        }
+
+        void OnDisable() => NoNest();
 
         void Pose()
         {
@@ -178,6 +219,7 @@ namespace Backlog
             var cat = hb != null ? BreedCatalog.Find(hb.breed) : null;
             if (cat != null) gap = (0.13f + 0.3f * (cat.deep - 1f)) / Mathf.Max(0.5f, cat.legLength);
             var young = GetComponent<FoalBuild>();
+            build = elbow / 1.04f / (young != null ? young.Legs : 1f);
             if (young != null) gap = (gap + young.LegRoom) / young.Legs;
             float down = -elbow * (1f - gap) * w * w * (3f - 2f * w);
             root.t.position += Vector3.up * Mathf.Max(down, ground - Lowest());
@@ -205,6 +247,7 @@ namespace Backlog
             Now = Want = lying;
             headNow = head = headDown;
             Pose();
+            if (lying >= 1f) StrawNest.Make(legs, build)?.KeepWith(transform);
         }
     }
 }

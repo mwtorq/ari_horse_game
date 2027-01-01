@@ -88,6 +88,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Every option is unlocked from the start.
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
   - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, run evenly with a level head, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed around them.
+  - Your shirt, sweater, tee or coat hangs over your waistband however you stand, walk, sit or ride (B2164).
   - Indoors, where there is no room behind you, such as at the top of the house stairs, the camera rises and looks down over your head at where you are going.
   - A jump never leaves you standing on a narrow ledge along a wall, such as the lip at the foot of the ranch house; you step back down, away from the wall.
   - Two fingers swing the camera around you, and it stays where you put it.
@@ -671,6 +672,8 @@ Each sport has a venue out in the countryside, with a host:
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
   - The sunflowers are drawn as the plant grows: a round stem that bends over at the neck, heart-shaped leaves folded along the midrib, a seed disc in a green cup, and pointed petals that curl a little.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
+  - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
+  - The Endurance Trail's start has a striped tent, flags beside the trail, hay, firewood and a bench, and its sign and water trough stand beside the trail.
   - The Rodeo Grounds have a second stand and two show tents, the Cattle Drive Camp a wind pump and another tent, Hawk Ridge a ranger's tent, and the flats a herder's tent by the well.
   - The rodeo's grandstands are covered wooden bleachers, with a tin roof on posts and rafters, a board-and-batten back wall, aisle stairs with a handrail at both ends and a capped front rail.
   - Its judge's booth stands on a lap-sided base with a store door, with counters and open windows on three sides, steps up to a landing, a tin gable roof and a pair of loudspeaker horns.
@@ -690,7 +693,7 @@ Each sport has a venue out in the countryside, with a host:
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
   - Leafy evergreen shrubs grow along its house walls, and ten shade trees stand on and around the green.
   - Behind its houses hang two lines of washing and stand two outhouses, and a rain barrel stands at the tea room.
-  - The bison have heavier hindquarters and thighs.
+  - The bison have a hump that slopes back in a long line to the loins, a deep level belly, and heavy hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
   - Reeds and cattails stand in clumps along Pine Brook's banks at the Old Stone Bridge, with stones at the waterline.
@@ -701,6 +704,7 @@ Each sport has a venue out in the countryside, with a host:
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
 - **city walls with real windows**: the windows of the city's apartment houses and office towers sit back in the wall, with frames, stone sills and a course of bricks on end above them (B2117)
+  - Brick walls in the city and the towns have sound, even courses, with no rows of pits that come back every few steps (B2166).
   - Curtains, blinds, plants and ceiling lights show behind the glass, and the glass mirrors the sky and the roofs across the street.
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
 - **painted wooden houses**: painted houses in the towns have lap siding with real wood grain, knots and nail heads showing faintly through the paint (B2145).
@@ -715,6 +719,7 @@ Each sport has a venue out in the countryside, with a host:
 - **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run, and Pine Brook, which runs on across the old sea bed to the sea) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
   - In the classic look, ponds and brooks lie calm and mirror the sky and their banks, with a dark green middle instead of a gravel-like sparkle.
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
+  - Fern River's banks are grown over with beds of reeds and cattails, mossy stones and willow bushes, with open shore between them and at every crossing.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
 - The canyon country's cliffs are bedded rock walls.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
@@ -790,7 +795,8 @@ Each sport has a venue out in the countryside, with a host:
   - Reach the lookout after 6 PM and the game tells you whether to expect them tonight and about when, or how many nights to wait.
 - every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
-  - The oasis palms are date palms with feathered fronds of narrow leaflets in two tiers, leaf scars up the trunk, a skirt of dead fronds under the crown and bunches of dates.
+  - The oasis palms are date palms with a full round head of feathered gray-green leaves, leaf scars up the trunk, a skirt of dead leaves under the crown and bunches of dates.
+  - They grow in clumps of two to four that lean apart, with young palms at their feet, and only the trunk stops you, so you can walk or ride under the leaves.
   - Reeds and cattails grow in three stands around the oasis pool, with stones at the waterline and open shore between them.
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
@@ -1398,7 +1404,7 @@ Use those only for testing a branch.
 - **Seasons:** four seasons of 12 game days each, so a game year is 48 days, starting on spring, day 1.
   - The clock shows the season and its day, and the year from the second year on.
   - Championship Grand Finals still come every three game weeks.
-  - The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
+  - The grass, wildflowers and broadleaf trees change color (fresh green spring, sun-dried green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
   - and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
   - The sky is blue on the sun's side too: the wide white glare that filled a quarter of it is rolled off around the sun, and the sun and the clouds keep their light.
   - Country lanes and paths are a darker, firmer dirt instead of pale sand.
@@ -1418,15 +1424,18 @@ Use those only for testing a branch.
   - Each breath widens from the nose into a soft cone of vapor that thins as it drifts, never a thin feather or a string of beads.
   - The cloud is torn into billows that rise slowly, as vapor is.
   - Every broadleaf tree in the world is green in spring and summer, and the trees that once stood orange all year turn gold with the rest in fall.
+  - Fall woods run from scarlet over rust to gold, with some trees still green.
   - The solid middle of a tree's crown turns brown under fall leaves and gray-brown behind winter's thin ones, so no summer green shows through.
   - The rundown ranch's tall weeds turn tawny in fall and dormant tan in winter with the grass around them.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
+  - The blossom is real five-petal flowers in clusters on the twigs, among fine young leaves.
+  - The grass near you is the same natural green as the fields behind it in spring and summer.
   - In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
   - The gold trees carry real leaves in gold, amber and copper in both graphics styles.
   - Single fallen leaves of oak, maple and beech lie on the fall ground: layers deep on the forest floor, and a few blown across the straw-colored meadows.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
-  - Horses stand in the snow instead of on top of it: a low heap of snow lies around each hoof, over a shaded hollow.
+  - Horses stand in the snow instead of on top of it: each hoof has broken through into a shaded hole, with the snow it pushed out lying around it in an uneven collar.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
   - Buy seeds or half-grown starter plants at the garden center, plant, and water once a day.
@@ -1558,7 +1567,8 @@ Use those only for testing a branch.
   - A young foal of any breed has soft, short tufts standing up along its neck instead of a grown horse's mane, and its breed's own mane comes in when it is nearly grown.
   - A newborn is narrow through the chest, short in the muzzle and neck, and has a soft matte coat without a grown horse's sheen; all of it grows out with the foal.
   - Its body is its own shape, not a small grown horse: legs nearly as long as its mother's, a short back, a tucked-up belly, a thin neck, slim legs on small hooves and a domed forehead.
-  - The mare and her newborn lie as horses do, over on one hip, with their legs folded beside them.
+  - The mare and her newborn lie as horses do, over on one hip, with their front knees bent and every hoof tucked in beside them.
+  - The straw is pushed up around their bodies, with loose straws across it, and sinks back when they get up.
   - Every stall in the barn and both wings is bedded with loose straw, banked up along the walls and trodden thin at the gate.
   - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.
@@ -1732,6 +1742,8 @@ Use those only for testing a branch.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
   - The English saddle is worn brown leather, a little darker and lighter where it is handled, with waxed stitching around the flaps, the skirts, the knee rolls and the seat.
+  - Its seat sweeps up into a thin curved cantle, and two stuffed panels show under it with a gap along the horse's spine.
+  - Saddles and bridles take the shape of the horse under them, so a wide Quarter Horse or draft horse no longer shows through the Western saddle's leg pieces.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
@@ -1973,7 +1985,7 @@ Use those only for testing a branch.
   - **park ranger** riding Central Park (60),
   - **tour guide** on horseback with a guide line about each building (75),
   - **riding instructor's assistant**, training a rider named Lily at the Equestrian Center (70),
-  - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
+  - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out, with the Clydesdale holding his front hoof up for you while you work (65),
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
   - **horse cart driver** from Union Station, once you own a horse cart from Mark's Equipment (40 a shift, plus every passenger's fare),
   - and **mounted police officer** (120, level 10).
@@ -2156,12 +2168,18 @@ Use those only for testing a branch.
   - Children are home by 7 PM, and the stablehands keep working hours.
 - **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars, yellow cabs and pickups (the parked-car models in all their paints), up to 32 walkers on the sidewalks and one or two riders on horseback.
   - Every car in traffic has a driver with both hands on the wheel, and the yellow cabs carry a roof sign and "CITY CAB" on their doors (B2141).
+  - Sedans, hatchbacks, minivans and wagons share the streets, the curbs and the City Parking Garage with the SUVs, pickups and cabs, 13 paints among them (B2170).
+  - Street corners are rounded, with a curb ramp and a yellow raised-dot pad at each crosswalk, and the worn yellow center lines end at the stop lines (B2172).
+  - Behind a 5.5 m sidewalk with a stone edge, the city's blocks are paved in herringbone brick up to the buildings (B2173).
+  - After dark each car's own headlamps and tail lamps light up (B2170).
   - Cars, pickups and cabs show their true paint in the shade, with road dust along the lower doors and behind the wheels.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers in everyday and office clothes go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
     - There are 24 different grown-ups among them, from office suits to sweaters, sports jackets and jeans, and each is met only once (B2159).
+    - The people out walking keep to the streets you can look along, so a street you turn into has people on it (B2168).
+    - Cars, taxis and buses turn into your street more often than out of it, so traffic passes you (B2168).
   - Nobody walks through you or your horse: a walker stops short of you, whatever they are doing, and if you stay in the way they turn back after a few seconds (B2035).
   - Many carry something in their hand: office workers a leather briefcase or a takeaway coffee, shoppers a kraft or white paper bag with twisted paper handles.
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.

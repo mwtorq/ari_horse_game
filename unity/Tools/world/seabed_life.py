@@ -11,7 +11,7 @@ A prop that would stand within 2.6 m of anything already placed (3.4 m of a fenc
 
     python3 -I Tools/world/seabed_life.py Assets/World/Data
 """
-import json, math, os, random, sys, zlib
+import bisect, json, math, os, random, sys, zlib
 import numpy as np
 
 OUT = sys.argv[1]
@@ -98,6 +98,23 @@ ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere",
         ("cattlecamp", "CampTent", -4, -21, 30, 1.0, 0.0), ("cattlecamp", "HayStack", 36, -22, 20, 0.7, 0.0), ("cattlecamp", "WindPump", 46, -26, 0, 1.0, 0.0),
         ("hawkridge", "CampTent", 17, -13, 200, 1.0, 0.0), ("hawkridge", "Cairn", -19, 9, 0, 0.8, 0.0),
         ("wildflats", "CampTent", 42, 53, 200, 1.0, 0.08), ("wildflats", "HayStack", 37, 52, 60, 0.6, 0.0), ("wildflats", "Barrel", 23, 43, 0, 1.0, 0.0)]
+# Picnic Meadow had benches and no table, and no one's picnic on the grass (B1984, build 3756).
+for m_ in ("PicnicTable", "PicnicSpread", "XcFlags"):
+    like.setdefault(m_, (1 if m_ == "PicnicTable" else 0, -1))
+ADD += [("picnic", "PicnicTable", 15.0, -2.6, 25, 1.0, 0.0), ("picnic", "PicnicTable", 6.5, -11.5, 340, 1.0, 0.0), ("picnic", "PicnicTable", -5.0, 7.0, 80, 1.0, 0.0),
+        ("picnic", "PicnicSpread", 19.5, -6.5, 200, 1.0, 0.0), ("picnic", "PicnicSpread", 11.0, 13.0, 75, 1.0, 0.0)]
+# The Endurance Trail's start (B1984): the sign and the trough stood in the middle of the trail itself. They stand beside
+# it now, with a vet's tent, hay, a second bench and a barrel, and flags either side of the trail where a ride sets out.
+START = (-3500.0, 760.0)
+P.setdefault("endurance", list(START))
+for p in props:
+    for model, x0, z0, x1, z1 in (("FarmSign", -10, -12, 9.5, -10), ("WaterTrough", -16, -20, -9, -32)):
+        if p["m"] == model and math.hypot(p["x"] - START[0] - x0, p["z"] - START[1] - z0) < 0.6:
+            p["x"], p["z"] = round(START[0] + x1, 3), round(START[1] + z1, 3)
+            p["y"] = round(ground(p["x"], p["z"]), 3)
+ADD += [("endurance", "FairTent", 17.5, -24.0, 270, 1.0, 0.0), ("endurance", "XcFlags", 1.0, -17.0, 0, 1.0, 0.0), ("endurance", "HayStack", -3.5, -34.0, 25, 0.6, 0.0),
+        ("endurance", "Bench", 11.5, -16.0, 90, 1.0, 0.0), ("endurance", "Barrel", 11.0, -19.5, 0, 1.0, 0.0), ("endurance", "CampTent", -11.0, -40.0, 20, 1.0, 0.0),
+        ("endurance", "LogPile", -6.0, -21.5, 80, 0.4, 0.0), ("endurance", "BeachRock", 23.0, -13.0, 40, 0.9, 0.22), ("endurance", "BeachRock", 25.4, -15.9, 190, 0.5, 0.22)]
 for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
     for _ in range(count):
         a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1)
@@ -183,6 +200,93 @@ for rv in data.get("rivers", []):
             t += rb.uniform(-0.6, 0.2)
             edged += edge_plant(ox + math.cos(th) * t, oz + math.sin(th) * t, rb)
 print(f"seabed_life: {edged} reeds, cattails and stones at the water's edge")
+# Fern River's banks (B1984, build 3756): 10.7 km of water between two bare lawns read as a canal. Every 45 to 95 m one
+# bank is grown over for a stretch: a bed or two of reeds, mossy stones between them and willow bushes up the bank. The
+# ground rises 1 in 4 from the waterline all along the river, which is how the reed beds are built. Nothing within 14 m
+# of anything already placed (bridges, landings, houses) or within 12 m of a road, so crossings and paths stay open.
+rf, banks = random.Random(1987), 0
+main = max(data.get("rivers", []), key=lambda r: len(r["flat"]), default=None)
+if main is not None and len(main["flat"]) > 2000:
+    f = main["flat"]
+    pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+    taken = np.array([(p["x"], p["z"]) for p in props], np.float64)
+    lanes = []
+    for rd in data.get("roads", []):
+        rp_ = list(zip(rd["flat"][::2], rd["flat"][1::2]))
+        for a, b in zip(rp_, rp_[1:]):
+            (ax, az), (bx, bz) = a, b
+            n = max(1, int(math.hypot(bx - ax, bz - az) / 6))
+            lanes += [(ax + (bx - ax) * q / n, az + (bz - az) * q / n) for q in range(n)]
+    lanes = np.array(lanes or [(1e9, 1e9)], np.float64)
+
+    def at_bank(run, side):
+        """The waterline at this distance along the river, and the directions along the bank and up it."""
+        k = min(len(pts) - 3, max(1, bisect.bisect_right(far, run) - 1))
+        u = min(1.0, max(0.0, (run - far[k]) / max(1e-6, far[k + 1] - far[k])))
+        x, wy, z, hw = (a + (b - a) * u for a, b in zip(pts[k], pts[k + 1]))
+        tx, tz = pts[k + 1][0] - pts[k - 1][0], pts[k + 1][2] - pts[k - 1][2]
+        tl = math.hypot(tx, tz) or 1.0
+        nx, nz = -tz / tl * side, tx / tl * side
+        t = bank(x, z, nx, nz, wy, hw + 4.0)
+        return None if t is None or wy < 0.6 else (x + nx * t, z + nz * t, wy, tx / tl, tz / tl, nx, nz)
+
+    def grow(model, x, wy, z, yaw, size, sunk=0.0):
+        col, c = (0, -1) if model in ("ReedBed", "BrookStones") else (1, -1)
+        props.append({"m": model, "x": round(x, 3), "y": round(wy - sunk, 3), "z": round(z, 3), "r": round(yaw % 360, 1), "s": [size, size, size], "col": col, "c": c, "life": "seabed"})
+
+    far = [0.0]                                              # the distance along the river at each of its points
+    for a, b in zip(pts, pts[1:]):
+        far.append(far[-1] + math.hypot(b[0] - a[0], b[2] - a[2]))
+    total = far[-1]
+    for side in (-1, 1):
+        run = rf.uniform(20, 50)
+        while run < total - 30:
+            along = 0.0
+            for model in rf.choice((("ReedBed",), ("ReedBed", "ReedBed"), ("ReedBed", "BrookStones"), ("BrookStones", "ReedBed", "BankWillow"), ("ReedBed", "BankWillow"),
+                                    ("BankWillow", "BankWillow", "ReedBed"), ("BankWillow",), ("ReedBed", "ReedBed", "BankWillow", "BrookStones"))):
+                spot = at_bank(run + along, side)
+                along += {"ReedBed": 7.0, "BrookStones": 5.0, "BankWillow": rf.uniform(2.6, 5.2)}[model]
+                if spot is None:
+                    continue
+                x, z, wy, tx, tz, nx, nz = spot
+                if np.hypot(taken[:, 0] - x, taken[:, 1] - z).min() < 14 or np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() < 12:
+                    continue
+                inland = math.degrees(math.atan2(nz, nx))                     # the way up the bank, in the x-z plane
+                if model == "ReedBed":                                        # its +y is the bank's side
+                    grow(model, x, wy, z, 270 - inland, round(rf.uniform(0.85, 1.1), 2))
+                elif model == "BrookStones":                                  # and the stones' +x
+                    grow(model, x, wy, z, 180 - inland, round(rf.uniform(0.9, 1.3), 2))
+                else:
+                    up = rf.uniform(1.8, 4.5)
+                    x, z = x + nx * up, z + nz * up
+                    grow(model, x, ground(x, z), z, rf.uniform(0, 360), round(rf.uniform(0.7, 1.15), 2), 0.05)
+                banks += 1
+            run += along + rf.uniform(16, 52)
+    print(f"seabed_life: {banks} reed beds, stones and willows along Fern River")
+# The oasis (B1984, build 3756): eight palms of one size stood evenly around the pool like lamp posts. Date palms grow
+# in clumps from one root, so most of them get grown neighbors leaning apart and young ones at their feet.
+rp, grove = random.Random(1985), 0
+if "oasis" in P and "Palm" in like:
+    ox, oz = P["oasis"]
+    for p in [q for q in props if q["m"] == "Palm" and math.hypot(q["x"] - ox, q["z"] - oz) < 60]:
+        kin = rp.choice((1, 2, 2, 3))
+        a0 = rp.uniform(0, 360)
+        for model, count, near, far, s0, s1 in (("Palm", kin, 2.2, 4.6, 0.62, 1.3), ("PalmYoung", rp.choice((1, 2, 3)), 1.5, 5.5, 0.55, 1.15)):
+            for k in range(count):
+                for _ in range(8):
+                    a, r = math.radians(a0 + 360 * k / count + rp.uniform(-45, 45)), rp.uniform(near, far)
+                    x, z = p["x"] + r * math.cos(a), p["z"] + r * math.sin(a)
+                    clear = all(math.hypot(q["x"] - x, q["z"] - z) > (1.9 if model == "Palm" else 1.3) for q in props if q["m"] != "DuneGrass")
+                    if clear and ground(x, z) > 14.56 + 0.35:      # on the bank, clear of the pool's edge
+                        break
+                else:
+                    continue
+                size = round(rp.uniform(s0, s1), 3)
+                props.append({"m": model, "x": round(x, 3), "y": round(ground(x, z) - 0.05, 3), "z": round(z, 3),
+                              "r": round((180 - math.degrees(a)) % 360, 1),                           # the trunk leans along the model's +x: away from its neighbor
+                              "s": [size, size, size], "col": 1 if model == "Palm" else 0, "c": -1, "life": "seabed"})
+                grove += 1
+print(f"seabed_life: {grove} palms grown in around the oasis")
 json.dump(data, open(path, "w"))
 
 # The polo field is mown lawn, not a wildflower meadow (B1984, third pass): inside its fence the ground is all short

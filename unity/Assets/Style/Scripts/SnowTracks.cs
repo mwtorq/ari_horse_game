@@ -30,15 +30,20 @@ namespace Style
 
         class Hoof { public Transform t; public float sole; }
 
-        // The snow around a standing hoof: a shaded hollow under it and a low heap in front of it, so the hoof stands in
-        // the snow and not on top of it (B1984). One small mesh for the hooves nearest the camera.
-        const int Feet = 48, Parts = 4;
+        // The snow around a standing hoof (B1984): the hoof has broken through, so it stands in a hole with a shaded inside, and
+        // the snow it pushed out lies around it in a low uneven collar that runs out into the smooth snow. One mesh of
+        // these for the hooves nearest the camera, shaded here by the sun's direction. The shader writes no
+        // depth, so each collar is built from its far side to its near side: the near rim covers the hoof and the far rim.
+        const int Feet = 40, Sides = 18, Rings = 6;
         const float FeetReach = 28f;
+        static readonly float[] RingAt = { 0.048f, 0.066f, 0.088f, 0.118f, 0.165f, 0.235f };      // meters from the middle of the hoof
+        static readonly float[] RingUp = { 0.018f, 0.050f, 0.058f, 0.036f, 0.013f, 0.002f };
+        static readonly float[] RingSeen = { 1f, 1f, 1f, 0.85f, 0.45f, 0f };
         Mesh feetMesh;
         GameObject feetGo;
-        readonly Vector3[] feetVerts = new Vector3[Feet * Parts * 4];
-        readonly Color32[] feetCols = new Color32[Feet * Parts * 4];
-        static readonly Color32 Hollow = new Color32(148, 170, 214, 190), Heap = new Color32(255, 255, 255, 255);
+        readonly Vector3[] feetVerts = new Vector3[Feet * Sides * Rings];
+        readonly Color32[] feetCols = new Color32[Feet * Sides * Rings];
+        static readonly float[] heights = new float[Sides * Rings];
         static readonly RaycastHit[] hits = new RaycastHit[16];
 
         readonly List<Walker> walkers = new List<Walker>();
@@ -73,7 +78,7 @@ namespace Style
             if (shader == null || !shader.isSupported) { enabled = false; return; }
             printMesh = Build(Prints, printVerts, printCols, out printGo, "Snow prints", shader, new Color(0.56f, 0.67f, 0.88f, 0.85f), 0.45f);
             puffMesh = Build(Puffs, puffVerts, puffCols, out puffGo2, "Snow puffs", shader, new Color(0.97f, 0.98f, 1f, 0.8f), 0.9f);
-            feetMesh = Build(Feet * Parts, feetVerts, feetCols, out feetGo, "Snow around the hooves", shader, new Color(0.96f, 0.97f, 1f, 0.95f), 0.7f);
+            feetMesh = Collars(feetVerts, feetCols, out feetGo, shader);
             for (int i = 0; i < Prints; i++) printBorn[i] = -100f;
             for (int i = 0; i < Puffs; i++) puffBorn[i] = -100f;
         }
@@ -102,6 +107,7 @@ namespace Style
             var mat = new Material(shader) { name = name };
             mat.SetColor("_Color", color);
             mat.SetFloat("_Soft", soft);
+            mat.SetFloat("_Grounded", name == "Snow puffs" ? 0f : 1f);
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -140,10 +146,40 @@ namespace Style
             feetMesh.colors32 = feetCols;
         }
 
-        /// <summary>Lays the snow round every hoof that is down, for the horses near the eye. Returns how many hooves.</summary>
+        Mesh Collars(Vector3[] verts, Color32[] cols, out GameObject go, Shader shader)
+        {
+            var mesh = Build(0, new Vector3[0], new Color32[0], out go, "Snow around the hooves", shader, new Color(0.97f, 0.98f, 1f, 1f), 1f);
+            var uv = new Vector2[verts.Length];
+            for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(0.5f, 0.5f);      // the middle of the shader's soft spot: all there
+            var tris = new int[Feet * Sides * (Rings - 1) * 6];
+            int t = 0;
+            for (int f = 0; f < Feet; f++)
+                for (int n = 0; n < Sides; n++)
+                {
+                    // Side 0 is the far one; then one step to either side in turn, up to the near one.
+                    int k = (n & 1) == 0 ? n / 2 : Sides - 1 - n / 2;
+                    bool far = k < Sides / 4 || k >= Sides - Sides / 4;
+                    for (int m = 0; m < Rings - 1; m++)
+                    {
+                        int q = far ? Rings - 2 - m : m, a = (f * Sides + k) * Rings + q, b = (f * Sides + (k + 1) % Sides) * Rings + q;
+                        tris[t++] = a; tris[t++] = a + 1; tris[t++] = b + 1;
+                        tris[t++] = a; tris[t++] = b + 1; tris[t++] = b;
+                    }
+                }
+            mesh.vertices = verts;
+            mesh.uv = uv;
+            mesh.colors32 = cols;
+            mesh.triangles = tris;
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 20000f);
+            return mesh;
+        }
+
+        /// <summary>Lays the snow around every hoof that is down, for the horses near the eye. Returns how many hooves.</summary>
         static int SettleFeet(List<Walker> walkers, Vector3 eye, Vector3[] verts, Color32[] cols)
         {
             int n = 0;
+            var sun = RenderSettings.sun;
+            Vector3 light = sun != null && sun.transform.forward.y < -0.05f ? -sun.transform.forward : new Vector3(0.4f, 0.8f, 0.45f);
             foreach (var w in walkers)
             {
                 if (w.horse == null || w.t == null || w.snow == null || w.hooves == null) continue;
@@ -156,31 +192,45 @@ namespace Style
                     float land = w.snow.SampleHeight(g) + w.snow.transform.position.y, up = g.y - f.sole * size - land;
                     if (up > 0.05f || up < -0.12f) continue;            // in its stride, or standing on something else
                     g.y = land;
-                    Vector3 to = eye - g;
-                    to.y = 0f;
-                    to = to.sqrMagnitude > 1e-4f ? to.normalized : Vector3.forward;
-                    Vector3 side = new Vector3(to.z, 0f, -to.x);
-                    int q = n * Parts;
-                    Quad(verts, cols, q, g + Vector3.up * 0.012f, side * (0.13f * size), to * (0.13f * size), Hollow);
-                    for (int k = -1; k <= 1; k++)
-                    {
-                        // Three heaps that differ a little in size from hoof to hoof, sunk so only their tops show.
-                        float vary = 0.8f + 0.4f * Mathf.Repeat(g.x * 7.3f + g.z * 5.1f + k * 0.37f, 1f);
-                        Vector3 c = g + to * ((0.085f - 0.02f * Mathf.Abs(k)) * size) + side * (0.062f * k * size) + Vector3.up * (0.004f * size);
-                        Quad(verts, cols, q + 2 + k, c, side * (0.062f * size * vary), Vector3.up * (0.04f * size * vary), Heap);
-                    }
+                    Collar(verts, cols, n * Sides * Rings, g, size, eye, light);
                     n++;
                 }
             }
-            for (int i = n * Parts * 4; i < verts.Length; i++) verts[i] = Vector3.zero;
+            for (int i = n * Sides * Rings; i < verts.Length; i++) verts[i] = Vector3.zero;
             return n;
         }
 
-        static void Quad(Vector3[] verts, Color32[] cols, int i, Vector3 c, Vector3 r, Vector3 u, Color32 col)
+        static void Collar(Vector3[] verts, Color32[] cols, int first, Vector3 at, float size, Vector3 eye, Vector3 light)
         {
-            i *= 4;
-            verts[i] = c - r - u; verts[i + 1] = c + r - u; verts[i + 2] = c + r + u; verts[i + 3] = c - r + u;
-            cols[i] = cols[i + 1] = cols[i + 2] = cols[i + 3] = col;
+            float away = Mathf.Atan2(at.z - eye.z, at.x - eye.x);
+            for (int k = 0; k < Sides; k++)
+            {
+                float a = away + (k + 0.5f) * (2f * Mathf.PI / Sides), c = Mathf.Cos(a), s = Mathf.Sin(a);
+                for (int q = 0; q < Rings; q++)
+                {
+                    // Lumps that stay put on the ground while the camera turns around them, no two hooves alike.
+                    float wide = 1f + 0.16f * Mathf.Sin(a * 3f + at.x * 41f) + 0.10f * Mathf.Sin(a * 5f + at.z * 37f);
+                    float r = RingAt[q] * size * (q > 1 ? wide : 1f);
+                    float x = at.x + c * r, z = at.z + s * r;
+                    float lump = 1f + 0.27f * Mathf.Sin(a * 2f + at.x * 29f + at.z * 31f) + 0.16f * Mathf.Sin(x * 61f) * Mathf.Sin(z * 57f);
+                    heights[k * Rings + q] = RingUp[q] * size * lump;
+                    verts[first + k * Rings + q] = new Vector3(x, at.y + heights[k * Rings + q], z);
+                }
+            }
+            for (int k = 0; k < Sides; k++)
+                for (int q = 0; q < Rings; q++)
+                {
+                    int i = first + k * Rings + q;
+                    Vector3 down = verts[first + k * Rings + Mathf.Min(q + 1, Rings - 1)] - verts[first + k * Rings + Mathf.Max(q - 1, 0)];
+                    Vector3 along = verts[first + (k + 1) % Sides * Rings + q] - verts[first + (k + Sides - 1) % Sides * Rings + q];
+                    Vector3 up = Vector3.Cross(along, down);
+                    up = (up.y < 0f ? -up : up).normalized;
+                    // As bright as level snow where it lies level, a cool gray on the side away from the sun, darkest in the hole.
+                    float lit = Mathf.Clamp(Vector3.Dot(up, light) / Mathf.Max(0.25f, light.y), 0f, 1.06f);
+                    float deep = q == 0 ? 0.45f : q == 1 ? 0.8f : 1f;
+                    float red = Mathf.Lerp(0.56f, 0.97f, lit) * deep, green = Mathf.Lerp(0.64f, 0.975f, lit) * Mathf.Lerp(deep, 1f, 0.06f), blue = Mathf.Lerp(0.80f, 0.985f, lit) * Mathf.Lerp(deep, 1f, 0.16f);
+                    cols[i] = new Color(red, green, blue, RingSeen[q]);
+                }
         }
 
         static List<Hoof> HoovesOf(Transform root)
@@ -233,7 +283,7 @@ namespace Style
                 all.Add(w);
             }
             int n = SettleFeet(all, eye, maker.feetVerts, maker.feetCols);
-            maker.Build(Feet * Parts, maker.feetVerts, maker.feetCols, out var go, "Snow around the hooves", shader, new Color(0.96f, 0.97f, 1f, 0.95f), 0.7f);
+            maker.Collars(maker.feetVerts, maker.feetCols, out var go, shader);
             go.SetActive(n > 0);
             Debug.Log($"[Style] snow round the hooves: {n} hooves of {all.Count} horses");
             return made;

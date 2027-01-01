@@ -33,12 +33,13 @@ def material(name, base_override=None, tint=(1,1,1)):
     if base:
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(base)
         mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
-        mix.inputs["Factor"].default_value = 1; mix.inputs[7].default_value = (*tint, 1)
+        mix.inputs["Factor"].default_value = 1; mix.inputs[7].default_value = (*(c ** 2.2 for c in tint), 1)      # Unity reads a tint as sRGB
         nt.links.new(t.outputs["Color"], mix.inputs[6]); nt.links.new(mix.outputs[2], p.inputs["Base Color"])
         if spec.get("alphaClip", 0) > 0: nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
         if spec.get("alphaClip"):
             c = nt.nodes.new("ShaderNodeMath"); c.operation = 'GREATER_THAN'; c.inputs[1].default_value = spec["alphaClip"]
             nt.links.new(t.outputs["Alpha"], c.inputs[0]); nt.links.new(c.outputs[0], p.inputs["Alpha"])
+    elif spec.get("color"): p.inputs["Base Color"].default_value = (*(c ** 2.2 for c in spec["color"][:3]), 1)
     if spec.get("normal"):
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(spec["normal"], True)
         nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = spec.get("normalScale", 1)
@@ -271,6 +272,18 @@ def brush(o, arm, crest, gname):
     return ob
 
 
+def follow_hide(o, was, moved):
+    """Tack goes where the coat under it goes, the same maths as BreedSetup.FollowHide. was and moved: the coat's points
+    before the breed's shape and how far each went."""
+    from mathutils import kdtree
+    t = kdtree.KDTree(len(was))
+    for i, p in enumerate(was): t.insert(p, i)
+    t.balance(); mw = o.matrix_world; inv = mw.inverted()
+    for v in o.data.vertices:
+        p = mw @ v.co; near = t.find_n(p, 6); least = near[0][2] ** 2 * .05 + 1e-10; w = [1 / (d * d + least) for _, _, d in near]
+        v.co = inv @ (p + sum((moved[i] * k for (_, i, _), k in zip(near, w)), Vector()) / sum(w))
+
+
 def shape_mesh(o, arm, b, R):
     BODY, NECKB, LEGB = R['body'], R['neck'], R['legs']
     """Breed body shape: wider/deeper barrel, thicker neck and legs. Pushes each vertex away from the bones
@@ -440,7 +453,7 @@ def feathers(o, arm, b, _hair):
     return ob
 
 LIE = dict(roll=10, gap=0.13, legroom=0.13,
-           UpperArm=((.12, -.10, 1), (.30, -.16, 1)), Forearm=((.18, -.05, -1), (.10, -.12, -1)), Hand=((.1, -.1, -1), (.15, -.1, -1)),
+           UpperArm=((.12, .03, 1), (.28, .12, 1)), Forearm=((.18, -.12, -1), (.38, -.07, -1)), Hand=((.1, -.15, -1), (.1, -.08, -1)),
            Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
            HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)))
 LIE.update(json.loads(os.environ.get("LIE", "{}")))
@@ -501,8 +514,13 @@ def place(spec_name, x, y=0.0):
         if o.type == 'MESH' and o.vertex_groups:
             extra = hair_style(o, b, arm)
             if extra: o_extra.append(extra)
-        if o.type == 'MESH' and o.vertex_groups: shape_mesh(o, arm, b, RIGS[model])
+        if o.type == 'MESH' and o.vertex_groups and "tack" not in o.data.materials[0].name:
+            if "coat" in o.data.materials[0].name: was = [o.matrix_world @ v.co for v in o.data.vertices]; hide = o
+            shape_mesh(o, arm, b, RIGS[model])
         if foal and o.type == 'MESH' and o.vertex_groups: foal_shape(o, arm, RIGS[model])
+    moved = [hide.matrix_world @ v.co - p for v, p in zip(hide.data.vertices, was)]
+    for o in new:
+        if o.type == 'MESH' and o.vertex_groups and "tack" in o.data.materials[0].name: follow_hide(o, was, moved)
     for ob in o_extra:
         shape_mesh(ob, arm, b, RIGS[model]); new.append(ob)
         if foal: foal_shape(ob, arm, RIGS[model])
@@ -604,13 +622,72 @@ def stall(fbx):
     cam = sc.camera; cam.location = (-1.75, -1.5, 1.75); cam.data.lens = float(os.environ.get("LENS", "19"))
     cam.rotation_euler = (Vector((0.5, 0.55, 0.35)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 
+def nest(arm, size):
+    """The straw a lying horse has pushed up around itself, the same maths as Backlog/Scripts/StrawNest.cs."""
+    aw = arm.matrix_world; bpy.context.view_layer.update()
+    at = lambda k: (aw @ next(pb for pb in arm.pose.bones if pb.name.lower().startswith(k.lower()) and "end" not in pb.name.lower()).matrix).translation
+    chest, rump = (at("BN_L_UpperArm") + at("BN_R_UpperArm")) / 2, (at("BN_L_Thing") + at("BN_R_Thing")) / 2
+    along = Vector((rump.x - chest.x, rump.y - chest.y, 0)).normalized(); across = Vector((-along.y, along.x, 0))
+    caps = [(chest, rump, 0.31 * size, 0.085 * size, 0.30 * size)]
+    for d in "LR":
+        for a, b in (("UpperArm", "Forearm"), ("Forearm", "Hand"), ("Thing", "Calf"), ("Calf", "HorseLink"), ("HorseLink", "Foot")):
+            caps.append((at(f"BN_{d}_{a}"), at(f"BN_{d}_{b}"), 0.045 * size, 0.04 * size, 0.13 * size))
+    def off(p, a, b):
+        ax, ay, bx, by = a.x, a.y, b.x - a.x, b.y - a.y
+        t = max(0, min(1, ((p.x - ax) * bx + (p.y - ay) * by) / max(1e-6, bx * bx + by * by)))
+        return math.hypot(p.x - ax - t * bx, p.y - ay - t * by)
+    sm = lambda t: (lambda c: c * c * (3 - 2 * c))(max(0, min(1, t)))
+    def rise(p):
+        h = 0
+        for a, b, r, up, far in caps:
+            d = off(p, a, b) - r
+            vary = 0.65 + 0.5 * math.sin(p.x * 9.1 + 1.3 * math.sin(p.y * 7.7)) * math.sin(p.y * 8.3 + 2) + 0.35 * math.sin(p.x * 23 + p.y * 17)
+            h = max(h, up * max(0.25, vary) * sm((d + 0.10 * size) / (0.10 * size)) * (1 - sm(d / far)))
+        for a, b, r, up, far in caps[1:]:       # a leg lies on the straw, never under it
+            h = min(h, 0.028 * size + max(0, off(p, a, b) - r) * 0.9)
+        return h
+    dg = bpy.context.evaluated_depsgraph_get()
+    barn = next(o for o in sc.objects if o.type == 'MESH' and any(k.material and k.material.name.startswith("straw_bed") for k in o.material_slots))
+    inv = barn.matrix_world.inverted()
+    def bed(p):
+        hit, q, *_ = barn.ray_cast(inv @ Vector((p.x, p.y, 0.6)), (inv.to_3x3() @ Vector((0, 0, -1))).normalized())
+        return (barn.matrix_world @ q).z if hit else -9
+    mid = (chest + rump) / 2; L, W = (rump - chest).length / 2 + 0.85 * size, 0.95 * size
+    nu, nv = 44, 30; grid = {}; verts = []
+    for i in range(nu + 1):
+        for j in range(nv + 1):
+            p = mid + along * (L * (2 * i / nu - 1)) + across * (W * (2 * j / nv - 1)); h = rise(p)
+            if h < 0.002: h = -0.03
+            grid[i, j] = len(verts); verts.append((p.x, p.y, bed(p) + h - 0.004))
+    faces = [(grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]) for i in range(nu) for j in range(nv)
+             if max(rise(Vector(verts[grid[a, b]])) for a in (i, i + 1) for b in (j, j + 1)) > 0.002]
+    import random
+    rnd = random.Random(7); smooth = len(faces); tries = 0
+    while len(faces) < smooth + 90 and tries < 2000:
+        tries += 1
+        p = mid + along * rnd.uniform(-L, L) + across * rnd.uniform(-W, W); h = rise(p)
+        if h < 0.02 * size: continue
+        a, hl = rnd.uniform(0, 6.28), rnd.uniform(0.05, 0.11); d = Vector((math.cos(a), math.sin(a), 0)) * hl; w = Vector((-d.y, d.x, 0)).normalized() * 0.0022
+        z = Vector((0, 0, bed(p) + h + 0.004)); p = Vector((p.x, p.y, 0)); tip = Vector((0, 0, rnd.uniform(-0.01, 0.045)))
+        k = len(verts); verts += [p - d + z + w, p - d + z - w, p + d + z + tip - w, p + d + z + tip + w]; faces.append((k, k + 1, k + 2, k + 3))
+    me = bpy.data.meshes.new("nest"); me.from_pydata(verts, [], faces); uv = me.uv_layers.new()
+    for f in me.polygons:
+        f.use_smooth = f.index < smooth
+        for l, v in zip(f.loop_indices, f.vertices):
+            uv.data[l].uv = (verts[v][0] + 0.3, verts[v][1]) if f.index < smooth else (0.28 + 0.003 * (v % 2), 0.739)
+    me.materials.append(next(k.material for k in barn.material_slots if k.material and k.material.name.startswith("straw_bed")))
+    ob = bpy.data.objects.new("nest", me); sc.collection.objects.link(ob)
+
+
 for i, n in enumerate(NAMES):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     setup()
     if os.environ.get("STALL"):
         stall(os.environ["STALL"])
-        if n.startswith("pair:"): place(n[5:], 0.95, 0.3); place("foal:" + n[5:], 0.0, 0.1); n = None
+        if n.startswith("pair:"): 
+            pair = place(n[5:], 0.95, 0.3), place("foal:" + n[5:], 0.0, 0.1); n = None
+            if os.environ.get("LYING") and not os.environ.get("NONEST"): nest(pair[0], 1.0); nest(pair[1], 0.6)
     if n is None: pass
     elif n.startswith("pair:"): place(n[5:], 0.0, 0.25); place("foal:" + n[5:], 1.3, -0.35)     # a mare and her newborn
     else: place(n, 0.0)

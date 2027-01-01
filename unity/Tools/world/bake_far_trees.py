@@ -31,7 +31,7 @@ RED, LATE, GOLD, BLOOM, LIME = (SEASONS + n + "_atlas.png" for n in ("leaf_fall_
 LOOKS = {
     "everyday": (WORLD + "Textures/world_impostor_atlas.png", lambda i: RANCH + "Textures/foliage_leaf_atlas.png", GREEN),
     "bright": (BRIGHT + "world_impostor_atlas.png", lambda i: BRIGHT + "foliage_leaf_atlas.png", GREEN),
-    "fall": (SEASONS + "world_impostor_fall_atlas.png", lambda i: RED if i in (0, 3) else LATE if i == 2 else GOLD, BROWN),
+    "fall": (SEASONS + "world_impostor_fall_atlas.png", lambda i: RED if i == 0 else LATE if i == 2 else GOLD, BROWN),
     "spring": (SEASONS + "world_impostor_spring_atlas.png", lambda i: BLOOM if i in (1, 4) else LIME, GREEN),
     "winter": (SEASONS + "world_impostor_winter_atlas.png", None, GREEN),            # only the pines; bare_trees.py draws the rest
 }
@@ -187,9 +187,16 @@ for i, (name, model) in KINDS.items():
             aim = pine_aim * near_b[near_b[..., 3] > 110][:, :3].mean(0) / near_e[near_e[..., 3] > 110][:, :3].mean(0)
         elif pine and look == "everyday":
             pine_aim = aim
+        elif look == "spring":                                               # as dark against its spring leaves as the everyday far tree is against its own
+            mean = lambda f: (lambda q: q[q[..., 3] > 110][:, :3].mean(0))(np.asarray(Image.open(f).convert("RGBA"), np.float32))
+            day = sheets["everyday"][y:y + T, x:x + T]
+            aim = mean(leaves(i)) * day[(day[..., 3] > 110) & ~low][:, :3].mean() / mean(LOOKS["everyday"][1](i)).mean()
         elif look == "bright":                                               # near and far leaves go through the same shader here, so the same color
             sheet = np.asarray(Image.open(leaves(i)).convert("RGBA"), np.float32)
             aim = sheet[sheet[..., 3] > 110][:, :3].mean(0)
+        if look == "fall" and i == 3:                                          # rust: the gold leaves times Seasons.RustTint
+            gold = sheets[look][T:2 * T, 0:T]
+            aim = gold[gold[..., 3] > 110][:, :3].mean(0) * (0.95, 0.72, 0.58)
         leaf = solid & ~bark
         rgb = pic[..., :3].copy()
         # light the crown as one round mass, as the game does up close, with only a hint of each leaf card's own slant

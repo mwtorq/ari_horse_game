@@ -48,9 +48,10 @@ def smooth(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-def dust(kind, shape):
+def dust(kind, shape, h=None):
     """How much road dust lies on each point of the body picture, 0 to 1."""
-    h = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vehicle_heights.npz"))[kind]
+    if h is None:
+        h = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vehicle_heights.npz"))[kind]
     z = np.asarray(Image.fromarray(h[..., 0]).resize(shape[::-1], Image.BILINEAR)).astype(np.float32) / 100
     y = np.asarray(Image.fromarray(h[..., 1]).resize(shape[::-1], Image.BILINEAR)).astype(np.float32) / 40 - 3
     blotch, grain = noise(22, shape[0]), noise(2, shape[0])

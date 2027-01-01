@@ -644,6 +644,11 @@ namespace World.EditorTools
                     strips.Add(new Vector4(p.x - W, p.z - 3f, p.x + W, p.z + 3f));
                     continue;
                 }
+                if (p.m == "PicnicSpread")       // no grass grows up through the picnic cloth (B1984)
+                {
+                    strips.Add(new Vector4(p.x - 1.3f, p.z - 1.3f, p.x + 1.3f, p.z + 1.3f));
+                    continue;
+                }
                 if (!p.m.StartsWith("CityLawn", StringComparison.Ordinal)) continue;
                 foreach (var side in p.m == "CityLawnCorner" ? new[] { Vector3.right, Vector3.forward } : new[] { Vector3.right, Vector3.forward, Vector3.left, Vector3.back })
                 {
@@ -1543,7 +1548,7 @@ namespace World.EditorTools
                     ("world-water-orchard-brook", new Vector2(2895.8f, -1024.7f), new Vector2(2870.0f, -1064.6f), 2.0f),
                     ("world-water-fox-run", new Vector2(551.8f, -1523.2f), new Vector2(551.8f, -1570.8f), 2.0f),
                     ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
-                    ("world-new-lighthouse", new Vector2(-3150.0f, 3330.0f), new Vector2(-3320.0f, 3300.0f), 3.0f),
+                    ("world-new-lighthouse", new Vector2(-3243.0f, 3262.0f), new Vector2(-3320.0f, 3300.0f), 2.0f),   // from the beach below it: a tree hid the tower from the old spot (B1984)
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
                     ("world-new-marsh", new Vector2(-1496.0f, 2940.0f), new Vector2(-1532.0f, 2908.0f), 2.0f),
                     ("world-new-ruins", new Vector2(738.0f, 3340.0f), new Vector2(705.0f, 3390.0f), 2.5f),
@@ -1552,14 +1557,14 @@ namespace World.EditorTools
                     ("world-new-ruins-gate", new Vector2(700.0f, 3438.0f), new Vector2(712.0f, 3408.0f), 1.7f),
                     ("world-new-lake", new Vector2(14.0f, 2750.0f), new Vector2(-150.0f, 2750.0f), 2.2f),
                     ("world-new-fernhill", new Vector2(615.0f, 2805.0f), new Vector2(690.0f, 2760.0f), 3.0f),
-                    ("world-new-quarry", new Vector2(1660.0f, 3560.0f), new Vector2(1700.0f, 3720.0f), 3.0f),
+                    ("world-new-quarry", new Vector2(1692.0f, 3668.0f), new Vector2(1722.0f, 3790.0f), 2.2f),   // at the yard: from the lane a rise hid all but the top of the face (B1984)
                     ("world-new-ranger", new Vector2(-190.0f, 3550.0f), new Vector2(-245.0f, 3612.0f), 2.5f),
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
                     ("world-new-canyon-camp", new Vector2(514.5f, -3556.0f), new Vector2(507.0f, -3543.0f), 1.7f),   // from the road beside the camp, looking across the fire to the three tents on their terrace (B1984: the old spot had the fire's flame in front of the middle tent). Build 3737 looked down on the camp from a rim 25 m above; an earlier spot looked into a rock wall
                     ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
-                    ("world-new-falls", new Vector2(1121.0f, -3955.0f), new Vector2(1138.0f, -3975.0f), 1.7f),   // from the pool's far shore, facing the fall, where a rider arrives: it looked down on the rock from a slope beside it (build 3738). Was:   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
+                    ("world-new-falls", new Vector2(1118.5f, -3951.5f), new Vector2(1138.0f, -3975.0f), 1.7f),   // from the bank, over the reeds (B1984, build 3756); from the pool's far shore, facing the fall, where a rider arrives: it looked down on the rock from a slope beside it (build 3738). Was:   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
                     ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)
                     ("world-new-well", new Vector2(-2255.3f, -2565.9f), new Vector2(-2262.0f, -2572.0f), 1.7f),   // 9 m off, not 30: the well was a speck (build 3738)
                     // the west between the sea and the desert (B1010-B1019)
@@ -1581,7 +1586,7 @@ namespace World.EditorTools
                     // the old sea bed's landmarks (B1113-B1119)
                     ("world-seabed-air", new Vector2(-1700.0f, 0.0f), new Vector2(-2600.0f, 700.0f), 200.0f),
                     ("world-seabed-flats", new Vector2(-2954.0f, 488.0f), new Vector2(-2978.0f, 466.0f), 2.2f),   // nearer: the wind pump, troughs, well and tent filled a tenth of the picture
-                    ("world-seabed-endurance", new Vector2(-3603.0f, 626.0f), new Vector2(-3587.0f, 645.0f), 1.8f),
+                    ("world-seabed-endurance", new Vector2(-3494.5f, 750.0f), new Vector2(-3489.0f, 733.0f), 1.9f),
                     ("world-seabed-willowmere", new Vector2(-1998.0f, 780.0f), new Vector2(-1974.0f, 804.0f), 1.9f),   // on the green, looking across it at two houses and the tea room 22 to 38 m off (build 3748: four small houses far down a lane)
                     ("world-seabed-willowmere-faye", new Vector2(-2010.0f, 792.0f), new Vector2(-2036.0f, 797.0f), 1.7f),
                     ("world-seabed-willowmere-lottie", new Vector2(-1990.0f, 793.0f), new Vector2(-1964.0f, 798.0f), 1.7f),
@@ -1594,7 +1599,7 @@ namespace World.EditorTools
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
                     // Orchard Brook at its map place, up and down stream (B1686)
                     ("world-brook-orchard", new Vector2(2809.0f, -1131.0f), new Vector2(2795.0f, -1158.0f), 2.2f),
-                    ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
+                    ("world-seabed-picnic", new Vector2(-911.5f, 689.5f), new Vector2(-921.0f, 698.0f), 1.8f),
                     ("world-seabed-cattle", new Vector2(-4132.0f, -158.0f), new Vector2(-4108.0f, -164.0f), 1.8f),   // 12 m from the fire (build 3748: the camp was 30 m off across a meadow)
                     ("world-seabed-bison", new Vector2(-2592.0f, 4078.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),   // 18 m on: it stood under a tree, with a leaf across the lens (build 3743)
                     ("world-seabed-bison-close", new Vector2(-2589.6f, 4147.9f), new Vector2(-2593.1f, 4150.2f), 1.3f),
@@ -1607,7 +1612,7 @@ namespace World.EditorTools
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
                     ("world-new-sagebrush", new Vector2(-800.0f, -2750.0f), new Vector2(-800.0f, -2825.0f), 3.0f),
-                    ("world-new-windmills", new Vector2(-1888.0f, -1458.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
+                    ("world-new-windmills", new Vector2(-1930.0f, -1443.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
                     ("world-new-cove", new Vector2(-2900.0f, 1330.0f), new Vector2(-2900.0f, 1444.0f), 2.5f),
                     ("world-new-southwest-air", new Vector2(-1500.0f, -2300.0f), new Vector2(-600.0f, -3200.0f), 160.0f),
                     ("world-new-north-air", new Vector2(500.0f, 2200.0f), new Vector2(700.0f, 3000.0f), 140.0f),

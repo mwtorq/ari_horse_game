@@ -27,7 +27,8 @@ LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the s
 RIDGE_ONLY = "--ridge-only" in argv
 RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
-CITY_ONLY = "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
+BLOCKS_ONLY = "--blocks-only" in argv        # only the city's ground blocks: streets, curbs, sidewalks (B2172)
+CITY_ONLY = BLOCKS_ONLY or "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
 TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
@@ -49,7 +50,7 @@ UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embe
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
-       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
@@ -304,7 +305,7 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
-ONE_SIDED = ("t_shade", "t_corner", "t_palmleaf", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass")
+ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_willow")
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
@@ -670,6 +671,20 @@ BLOCK_FAR = ("CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "Ci
 # water tank's boards and the dark timber become the brown of the leather-painted signs.
 CITY_FOLD = {"t_pane": None, "t_tankglass": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
              "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
+
+
+def block_set(name, fn):
+    """A ground block and its far copy; the blocks with round corners and ramps make theirs from the plain square block (B2172)."""
+    ob = fn()
+    if name not in BLOCK_FAR:
+        return [ob]
+    plain = fn(far=True) if name.startswith(("CityBlock", "CityLawn")) else ob
+    copy = far_copy(plain, keep=0.0, fold=BLOCK_FOLD)
+    if plain is not ob:
+        copy.name = copy.data.name = ob.name.split(".")[0] + "_Far"
+        bpy.data.objects.remove(plain)
+        ob.name = ob.data.name = name
+    return [ob, copy]
 
 
 def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9, always=None, settle=False):
@@ -3551,7 +3566,9 @@ BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of
 SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark")   # build 3738: the canvas sign board read as a blank white panel
 
 
-CENTER_LINE, LINE_END = 36.9, 31.1      # a street's center line: each cell's yellow strip, and where it stops short of the crossing
+# A street's center line: each cell's yellow strip, and where it ends: at the stop lines, 10.65 m from the crossing's middle
+# (CityLifeBuild.Crosswalks). It ran through the crosswalks and out into the crossing (B2172).
+CENTER_LINE, LINE_END = 36.9, 26.35
 
 
 def shop_sign_uvs(ob, seed):
@@ -3738,36 +3755,98 @@ CITY_MODELS = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(
                ("CityTower3", [(8, 6, 22)], "c_fac_concrete", None)]
 
 
-def city_block(pool=None):
+def _sidewalk_edge(m, sides=("-y", "x", "y", "-x")):
+    """The outer 1.5 m of a block's sidewalk (B2172): a granite curb with a worn top edge, the band of brick pavers behind it,
+    corners rounded to 1.5 m, and a curb ramp for each crosswalk, 1 m wide with sloped sides, from the street up to the
+    paving. Corners were square and every curb was a 15 cm step. Flat strips between the lines d meters in from the curb's face;
+    where a neighbor side has no street, the sidewalk runs straight on to the cell's edge. CityLifeBuild.CurbRamps lays the
+    raised-dot pads on the ramps and stays in step with RAMP."""
+    R, TOP, ROAD = 1.5, 0.2, 0.05
+    lines = ((0.0, 0.17), (0.03, TOP), (0.31, TOP), (1.5, TOP))                # d, height
+    mats = ("c_concrete", "c_concrete", "t_cobble")
+    RAMP = (27.0, 27.2, 28.2, 28.4)                                            # along the side: flare, ramp, ramp, flare
+    order = ("-y", "x", "y", "-x")                                             # going round against the clock
+    out = {"-y": Vector((0, -1, 0)), "x": Vector((1, 0, 0)), "y": Vector((0, 1, 0)), "-x": Vector((-1, 0, 0))}
+
+    def face(mat, pts, want):
+        keep = [p for i, p in enumerate(pts) if (p - pts[i - 1]).length > 1e-5]
+        if len(keep) < 3:
+            return
+        if (keep[1] - keep[0]).cross(keep[2] - keep[0]).dot(want) < 0:
+            keep.reverse()
+        m.poly(mat, keep)
+
+    up = Vector((0, 0, 1))
+    for i, s in enumerate(order):
+        if s not in sides:
+            continue
+        n, t = out[s], out[order[(i + 1) % 4]]                                 # out of the block, and along the side
+        before, after = order[i - 1] in sides, order[(i + 1) % 4] in sides
+        at = lambda a, d, z: t * a + n * (30.0 - d) + up * z
+        cuts = ([-28.5] + [-a for a in reversed(RAMP)] if before else [-37.0]) + (list(RAMP) + [28.5] if after else [37.0])
+        for a, b in zip(cuts, cuts[1:]):
+            mid = abs(a + b) / 2
+            end = after if a + b > 0 else before
+            if end and RAMP[1] < mid < RAMP[2]:                                # the ramp itself
+                face("c_pave", [at(a, 0, ROAD + 0.005), at(b, 0, ROAD + 0.005), at(b, 1.5, TOP), at(a, 1.5, TOP)], up)
+                continue
+            if end and (RAMP[0] < mid < RAMP[1] or RAMP[2] < mid < RAMP[3]):   # its sloped sides
+                lo, hi = (b, a) if (mid < RAMP[1]) == (a + b > 0) else (a, b)
+                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0, 0.17), at(hi, 0.03, TOP)], up)
+                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0.03, TOP), at(lo, 1.5, TOP)], up)
+                face("c_pave", [at(hi, 0.03, TOP), at(hi, 1.5, TOP), at(lo, 1.5, TOP)], up)
+                face("c_concrete", [at(lo, 0, ROAD), at(hi, 0, ROAD), at(hi, 0, 0.17)], n)
+                continue
+            face("c_concrete", [at(a, 0, 0), at(b, 0, 0), at(b, 0, 0.17), at(a, 0, 0.17)], n)
+            for (d0, z0), (d1, z1), mat in zip(lines, lines[1:], mats):
+                face(mat, [at(a, d0, z0), at(b, d0, z0), at(b, d1, z1), at(a, d1, z1)], up)
+        if after:                                                              # round the corner to the next side
+            c, steps = (n + t) * 28.5, 6
+            arc = lambda k, d, z: c + (n * math.cos(k * math.pi / 2 / steps) + t * math.sin(k * math.pi / 2 / steps)) * (R - d) + up * z
+            for k in range(steps):
+                face("c_concrete", [arc(k, 0, 0), arc(k + 1, 0, 0), arc(k + 1, 0, 0.17), arc(k, 0, 0.17)], n + t)
+                for (d0, z0), (d1, z1), mat in zip(lines, lines[1:], mats):
+                    face(mat, [arc(k, d0, z0), arc(k + 1, d0, z0), arc(k + 1, d1, z1), arc(k, d1, z1)], up)
+
+
+def city_block(pool=None, far=False):
     """One street cell, 74 m square: asphalt with a raised 60 m paved block in the middle and lane lines. pool (x0, x1, y0, y1)
     is left open through all of it: the block under the City Pool, whose basins go down there (B1809)."""
     m = Mesh("CityBlock" if pool is None else "CityBlockPool")
+    if far:                                                            # from past 130 m: a plain square block, no curb
+        m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
+        m.box("c_court", (0, 0, 0.0), (48.8, 48.8, 0.4))               # the brick inside shows from afar too, so the swap is not seen
+        for sg in (-1, 1):
+            m.box("c_pave", (0, sg * 27.2, 0.0), (60.0, 5.6, 0.4))
+            m.box("c_pave", (sg * 27.2, 0, 0.0), (5.6, 48.8, 0.4))
+        return m.finish()
     if pool is None:
         m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
-        m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
-        # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it,
-        # where the lamps and trees stand, so the sidewalk reads as a city sidewalk. Eight boxes.
-        for sg in (-1, 1):
-            # Its face stands 1 cm out from the paving box's side: in one plane the two flickered as a dotted line (B2154).
-            m.box("c_concrete", (0, sg * 29.855, 0.105), (60.02, 0.31, 0.21))
-            m.box("c_concrete", (sg * 29.855, 0, 0.105), (0.31, 59.4, 0.21))
-            m.box("t_cobble", (0, sg * 29.1, 0.101), (59.4, 1.2, 0.202))
-            m.box("t_cobble", (sg * 29.1, 0, 0.101), (1.2, 57.0, 0.202))
+        m.box("c_court", (0, 0, 0.0), (48.4, 48.4, 0.4))
     else:
-        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 30.0, -0.2, 0.2)):
+        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_court", 24.2, -0.2, 0.2)):
             x0, x1, y0, y1 = pool
             for a, b, c, d in ((-half, half, -half, y0), (-half, half, y1, half), (-half, x0, y0, y1), (x1, half, y0, y1)):
                 m.box(mat, ((a + b) / 2, (c + d) / 2, (z0 + z1) / 2), (b - a, d - c, z1 - z0))
+    # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it, where
+    # the lamps and trees stand, so the sidewalk reads as a city sidewalk.
+    _sidewalk_edge(m)
+    # The sidewalk is 5.5 m wide, with a stone edge; behind it the block is paved in brick up to the buildings (B2173).
+    # It was one gray field of slabs 15 m deep, which read as an empty parade ground.
+    for mat, a, b in (("c_pave", 28.5, 24.5), ("c_concrete", 24.5, 24.2)):
+        for sg in (-1, 1):
+            m.box(mat, (0, sg * (a + b) / 2, 0.0), (2 * a, a - b, 0.4))
+            m.box(mat, (sg * (a + b) / 2, 0, 0.0), (a - b, 2 * b, 0.4))
     # The center line of each two-way street: a solid double yellow line, as on American streets (it was white dashes).
     # Each cell paints its own strip 5 cm in from its edge and the next cell paints the other, so they lie 10 cm apart.
     # They stop before the crossings, where the dashes did.
     for sgn in (-1, 1):
         m.box("t_paint_yellow", (0, sgn * CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))
         m.box("t_paint_yellow", (sgn * CENTER_LINE, 0, 0.055), (0.1, 2 * LINE_END, 0.01))
-    return m.finish()
+    return m.finish(recalc=False)
 
 
-def city_edge(name, open_sides=(), canal=False, canal_ends=()):
+def city_edge(name, open_sides=(), canal=False, canal_ends=(), far=False):
     """The street half, curb and sidewalk round a street cell that has no paved block: the parks' lawns and the canal's quays
     (B1867, user: "Grass in the road"; the cell's lawn ran out to the middle of every street round it). Sides are "-x", "x", "-y",
     "y". open_sides have no street: Central Park's cells join there. canal: the quays bring their own paving, and the canal
@@ -3791,7 +3870,9 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
 
     ring("c_asphalt", 37.0, 30.0, -0.45, 0.05)
     if not canal:
-        ring("c_pave", 30.0, 27.0, -0.2, 0.2)
+        ring("c_pave", 30.0 if far else 28.5, 27.0, -0.2, 0.2)
+        if not far:
+            _sidewalk_edge(m, [s for s in has if has[s]])                # curb, pavers, round corners and ramps, as city_block
         ring("c_concrete", 27.0, 26.6, -0.2, 0.1)                       # a low edge down to the lawn
     for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):                # the same solid yellow center lines as city_block
         if has[b]:
@@ -3801,7 +3882,7 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
         elif has[a]:                                                    # the canal crosses the middle: a line on each side of it
             for e in (-1, 1):
                 m.box("t_paint_yellow", (sgn * CENTER_LINE, e * (LINE_END + 20.7) / 2, 0.055), (0.1, LINE_END - 20.7, 0.01))
-    return m.finish()
+    return m.finish(recalc=False)
 
 
 def city_road_rim(name, corner=False):
@@ -3821,8 +3902,8 @@ def city_road_rim(name, corner=False):
 
 # Unity local x is Blender -x and z is -y, so a corner's streets are at +x and +z there; make_world.py turns it for each corner.
 CITY_EDGES = {"CityRoadSide": lambda: city_road_rim("CityRoadSide"), "CityRoadCorner": lambda: city_road_rim("CityRoadCorner", corner=True),
-              "CityLawnBlock": lambda: city_edge("CityLawnBlock"),
-              "CityLawnCorner": lambda: city_edge("CityLawnCorner", open_sides=("x", "y")),
+              "CityLawnBlock": lambda far=False: city_edge("CityLawnBlock", far=far),
+              "CityLawnCorner": lambda far=False: city_edge("CityLawnCorner", open_sides=("x", "y"), far=far),
               "CityCanalBlock": lambda: city_edge("CityCanalBlock", canal=True),
               "CityCanalEnd": lambda: city_edge("CityCanalEnd", canal=True, canal_ends=("x",))}      # the full street is at Unity -x
 
@@ -5502,6 +5583,26 @@ def c_redslab():
     return ob
 
 
+def _weather(ob, seed=1984):
+    """Weathers a red rock model's surface for a close view (B1984): thin beds that stand out or are worn back, in
+    layers that dip a little, rounded lumps, cracks that run down across the beds, and grit."""
+    from mathutils import noise
+    off = Vector((seed * 0.37, seed * 0.11, seed * 0.23))
+    me = ob.data
+    nor = [v.normal.copy() for v in me.vertices]
+    for v, n in zip(me.vertices, nor):
+        p = v.co + off
+        bed = v.co.z + 0.5 * noise.noise(p * 0.16) + 0.05 * v.co.x                 # how high in the layers this point lies
+        side = 1.0 - min(1.0, abs(n.z)) ** 2                                      # the beds show on the faces, not on top
+        thin = noise.noise(Vector((3.1, 7.7, bed * 3.4))) + 0.55 * noise.noise(Vector((1.3, 4.4, bed * 8.5)))
+        lump = noise.noise(p * 0.85) + 0.5 * noise.noise(p * 1.9)
+        crack = abs(noise.noise(Vector((p.x * 0.9, p.y * 0.9, p.z * 0.22))))
+        d = 0.17 * thin * side + 0.16 * lump + 0.05 * noise.noise(p * 4.5)
+        d -= 0.24 * max(0.0, 1.0 - crack / 0.07) * side
+        v.co += n * d
+    me.update()
+
+
 def c_canyonwall():
     """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
     in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
@@ -5510,12 +5611,15 @@ def c_canyonwall():
     The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
     (build 3747 failed the sink check, B1758, on 86 walls placed without colliders).
     The beds have their own material, t_redrock_bed, as light as the scanned sheets on them: in build 3748 they were
-    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes."""
+    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes.
+    CanyonWall_Close is the same beds four times as fine and weathered, drawn only for a wall that fills the screen
+    (build 3756, canyon camp: the wall over the tents was a few broad flat facets)."""
     import random as _r
     out = []
-    for far in (False, True):
+    for kind in ("CanyonWall", "CanyonWall_Far", "CanyonWall_Close"):
+        far, close = kind.endswith("_Far"), kind.endswith("_Close")
         rng = _r.Random(3747)
-        m = Mesh("CanyonWall_Far" if far else "CanyonWall")
+        m = Mesh(kind)
         # The core ends below the top bed (build 3748: seen from the overlook above it, a wall's top was one smooth
         # faceted dome), and the wall's top is capped with three more courses of slabs that step down into the slope.
         _blob(m, "t_redrock_bed", (0, 3.4, 5.0), (13.5, 4.2, 8.3), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
@@ -5525,7 +5629,7 @@ def c_canyonwall():
             while x < 12.0:
                 w = min(top.uniform(4.5, 8.0), (13.2 - x) / 1.06)
                 _blob(m, "t_redrock_bed", (x + w / 2, 2.6 + 2.3 * row + top.uniform(-0.4, 0.4), 13.3 - 0.75 * row + top.uniform(-0.25, 0.25)),
-                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 3, rough=0.34, freq=1.8)
+                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 4 if close else 3, rough=0.34, freq=1.8)
                 x += w * top.uniform(0.86, 1.0)
         spots = []
         for k in range(7):                                                        # the beds, bottom to top
@@ -5536,7 +5640,7 @@ def c_canyonwall():
                 w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
                 _blob(m, "t_redrock_bed", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
-                      sub=1 if far else 3, rough=0.32, freq=1.8)
+                      sub=1 if far else 4 if close else 3, rough=0.32, freq=1.8)
                 if not far and rng.random() < 0.62:
                     sc = rng.uniform(1.0, 1.5)
                     spots.append(((x + w / 2, y - 0.55, z + 0.2), (43 + rng.uniform(-5, 5), 0, rng.uniform(-9, 9)), (sc * 1.25, 1.3, sc * 0.8)))
@@ -5544,19 +5648,23 @@ def c_canyonwall():
         for k in range(7):                                                        # blocks fallen from the face
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
-            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 4 if close else 3, rough=0.45, freq=1.9)
         # The beds turn back into the slope at both ends: seen from the side a wall ended in the smooth ball of its core
         # (build 3748, overlook and canyon camp).
         side = _r.Random(3761)
         for sx in (-1, 1):
             for k in range(6):
                 _blob(m, "t_redrock_bed", (sx * (11.9 - side.uniform(0, 0.8)), 4.1 + side.uniform(-0.5, 0.5), 0.9 + 2.1 * k + side.uniform(-0.15, 0.15)),
-                      (side.uniform(1.3, 1.8), 4.3, side.uniform(1.15, 1.4)), 500 + 40 * sx + k, sub=1 if far else 3, rough=0.3, freq=1.8)
+                      (side.uniform(1.3, 1.8), 4.3, side.uniform(1.15, 1.4)), 500 + 40 * sx + k, sub=1 if far else 4 if close else 3, rough=0.3, freq=1.8)
         ob = m.finish()
+        if close:
+            _weather(ob)
+        if not far:
+            soften(ob, 62.0 if close else 50.0)
         # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
         # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
         _box_uv(ob, 5.0)
-        out += [ob] if far else _red_sheets(ob, spots, lift=0.8)
+        out += _red_sheets(ob, spots, lift=0.8) if kind == "CanyonWall" else [ob]
     return out
 
 
@@ -5983,11 +6091,11 @@ def c_frozenlake():
     return m.finish(recalc=False)                                                 # every face is wound to face up or out already
 
 
-def c_palm():
+def c_palm(far=False):
     """A date palm for the oasis, 7.5 m: a leaning trunk scarred by old leaf bases, a crown of feathered fronds (a rib
     with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729).
     The trunk is in bark: in sawn planks (build 3748, the desert village) it read as a stack of square wooden blocks."""
-    m = Mesh("Palm")
+    m = Mesh("Palm_Far" if far else "Palm")
     top = None
     rings = []
     for k in range(9):
@@ -5995,8 +6103,8 @@ def c_palm():
         c = (0.9 * t * t, 0.15 * t, 7.2 * t - 0.3)
         rings.append((c, 0.3 - 0.1 * t + (0.03 if k % 2 else 0)))
         top = c
-    m.lathe("t_bark", rings, sides=9, jitter=0.05, tip=False)
-    for k in range(72):                                                           # old leaf bases in a close spiral up the trunk
+    m.lathe("t_bark", rings, sides=6 if far else 9, jitter=0.05, tip=False)
+    for k in range(0 if far else 72):                                                           # old leaf bases in a close spiral up the trunk
         t = 0.05 + 0.93 * k / 72
         c = Vector((0.9 * t * t, 0.15 * t, 7.2 * t - 0.3))
         a = 2.39996 * k
@@ -6005,46 +6113,70 @@ def c_palm():
     top = Vector(top)
     _blob(m, "t_bark", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
 
-    def frond(a, rise, reach, mat, droop, n=7):
-        dx, dy = math.cos(a), math.sin(a)
-        side = Vector((-dy, dx, 0))
-        pts = []
-        for j in range(n + 1):                                                    # the rib: up and out, then bending over
-            u = j / n
-            pts.append(top + Vector((dx * reach * u, dy * reach * u, 0.25 + rise * math.sin(math.pi * u * 0.9) - droop * u * u)))
-        for j in range(n):
-            u = j / n
-            m.beam("t_dunegrass" if mat == "t_dunegrass" else "t_wood_old", pts[j], pts[j + 1], 0.05 - 0.03 * u, 0.035)
-            if j == 0:
-                continue
-            # Leaflets are narrow blades that taper to a point, ten pairs to a segment. As four pairs of square-ended strips
-            # a frond read as a saw blade against the sky (build 3748, the desert village's street and air stills).
-            for h in range(10):
-                f = h / 10
-                p0 = pts[j] + (pts[j + 1] - pts[j]) * f
-                w = (j + f) / n                                                   # 0 at the trunk, 1 at the frond's tip
-                ln = (0.78 - 0.95 * (w - 0.42) ** 2 - 0.35 * max(0.0, w - 0.75)) * (1.0 if mat == "g_leaf" else 0.7) * (0.9 + 0.2 * ((h * 7 + j * 3) % 5) / 5)
-                for sgn in (-1, 1):
-                    tip = p0 + side * sgn * ln * (0.86 - 0.35 * w) + Vector((dx, dy, 0)) * ln * (0.25 + 0.5 * w) + Vector((0, 0, -ln * (0.42 if mat == "g_leaf" else 0.75)))
-                    along = pts[j + 1] - pts[j]
-                    along = along.normalized() * (0.046 if mat == "g_leaf" else 0.03)
-                    mid = p0 + (tip - p0) * 0.38 + Vector((0, 0, 0.07 * ln))      # bowed a little, so it hangs over its own weight
-                    m.poly(mat, [p0, mid + along, tip, mid - along])
-                    m.poly(mat, [p0, mid - along, tip, mid + along])
+    _palm_crown(m, top, 42, 3.7, 31, n=3 if far else 7, pairs=9 if far else 30, blade=3.0 if far else 1.0)
+    for k in range(0 if far else 9):                                              # dead fronds folded down against the trunk
+        _palm_frond(m, top + Vector((0, 0, -0.1)), 0.7 * k + 0.4, -0.5 - 0.16 * (k % 3), 2.1 + 0.3 * (k % 2), 1.0, "t_palmdry", n=5, pairs=16)
+    for k in range(4):                                                            # bunches of dates on arching stalks
+        a = 1.6 * k + 0.5
+        d = Vector((math.cos(a), math.sin(a), 0))
+        mid, end = top + d * 0.42 + Vector((0, 0, 0.12)), top + d * 0.6 + Vector((0, 0, -0.3))
+        m.beam("g_orange", top + Vector((0, 0, 0.1)), mid, 0.03)
+        m.beam("g_orange", mid, end, 0.025)
+        _blob(m, "t_rust", end + Vector((0, 0, -0.22)), (0.12, 0.12, 0.26), 40 + k, sub=2, rough=0.4, freq=5.0)
+    return m.finish() if far else [m.finish(), c_palm(far=True)]
 
-    for k in range(21):                                                           # the living crown, two tiers
-        a = 2 * math.pi * k / 21 + 0.13 * (k % 3)
-        if k % 2:
-            frond(a, 1.6, 2.9, "g_leaf", 0.9)
-        else:
-            frond(a, 0.8, 3.6, "g_leaf", 1.9)
-    for k in range(7):                                                            # dead fronds hanging against the trunk
-        frond(0.9 * k + 0.4, 0.05, 1.5, "t_dunegrass", 2.6, n=5)
-    for k in range(3):                                                            # bunches of dates on their stalks
-        a = 2.1 * k + 0.5
-        end = top + Vector((math.cos(a) * 0.75, math.sin(a) * 0.75, -0.55))
-        m.beam("g_orange", top + Vector((0, 0, 0.1)), end, 0.03)
-        _blob(m, "g_orange", end + Vector((0, 0, -0.2)), (0.17, 0.17, 0.3), 40 + k, sub=2, rough=0.35, freq=4.0)
+
+def _palm_frond(m, root, a, up, reach, bend, mat, n=7, pairs=30, blade=1.0):
+    """One feathered palm leaf: it leaves the crown at `up` radians above the level and bends down by `bend` radians on
+    its way out. Its leaflets stand in a shallow V along the rib, long in the middle and short at both ends, each one
+    a narrow blade folded once. The material shows both sides, so a blade is two triangles."""
+    d, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+    pts, dirs, p = [], [], Vector(root)
+    for j in range(n + 1):
+        u = j / n
+        t = up - bend * u ** 1.5
+        dirs.append(d * math.cos(t) + Vector((0, 0, math.sin(t))))
+        pts.append(p.copy())
+        p = p + dirs[-1] * (reach / n)
+    for j in range(n):
+        m.beam("t_palmdry" if mat == "t_palmdry" else "t_datepalm", pts[j], pts[j + 1], 0.055 * (1 - 0.8 * j / n), 0.03 * (1 - 0.6 * j / n))
+    dry = mat == "t_palmdry"
+    for h in range(pairs):
+        w = 0.14 + 0.86 * (h + 0.5) / pairs
+        j = min(n - 1, int(w * n))
+        p0 = pts[j].lerp(pts[j + 1], w * n - j)
+        t = dirs[j]
+        nrm = side.cross(t).normalized()
+        if nrm.z < 0:
+            nrm = -nrm
+        ln = reach * 0.155 * (0.25 + 1.0 * math.sin(math.pi * min(1.0, 0.16 + 0.80 * w)) ** 0.8) * (0.9 + 0.2 * ((h * 7 + int(a * 10)) % 5) / 5)
+        for sgn in (-1, 1):
+            out = (side * sgn * (1.0 - 0.45 * w) + t * (0.45 + 0.75 * w) + nrm * (-0.35 if dry else 0.32)).normalized()
+            tip = p0 + out * ln + Vector((0, 0, -0.16 * ln if not dry else -0.4 * ln))
+            mid = p0 + out * ln * 0.45
+            wide = t * (0.031 if not dry else 0.016) * blade * (reach / 3.7)
+            m.poly(mat, [p0, mid + wide, tip, mid - wide])
+
+
+def _palm_crown(m, top, count, reach, seed, n=7, pairs=30, blade=1.0):
+    """A full round head of leaves: young ones near upright in the middle, older ones lower and more bent, in the same
+    golden-angle order a palm grows them."""
+    import random
+    rng = random.Random(seed)
+    for k in range(count):
+        t = k / (count - 1)                                                       # 0 the newest leaf, 1 the oldest
+        _palm_frond(m, top + Vector((0, 0, 0.35 - 0.3 * t)), 2.39996 * k + rng.uniform(-0.12, 0.12), 1.38 - 1.62 * t + rng.uniform(-0.08, 0.08),
+                    reach * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.25 + t * 0.6))) * rng.uniform(0.93, 1.05), 0.66 + 0.62 * t, "t_datepalm", n=n, pairs=pairs, blade=blade)
+
+
+def c_palmyoung():
+    """A young date palm, 3 m: an offshoot at the foot of a grown one, all leaves from a stub of trunk (B1984)."""
+    m = Mesh("PalmYoung")
+    m.lathe("t_bark", [((0, 0, -0.3), 0.24), ((0, 0, 0.15), 0.27), ((0, 0, 0.5), 0.2)], sides=9, jitter=0.05, tip=False)
+    _blob(m, "t_bark", Vector((0, 0, 0.5)), (0.24, 0.24, 0.26), 33, sub=2, rough=0.25, freq=2.5)
+    _palm_crown(m, Vector((0, 0, 0.55)), 20, 2.5, 7)
+    for k in range(4):
+        _palm_frond(m, Vector((0, 0, 0.5)), 1.5 * k + 0.9, 0.1, 1.5, 0.6, "t_palmdry", n=5, pairs=14)
     return m.finish()
 
 
@@ -6197,7 +6329,7 @@ COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("Des
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
-                  ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("StoneWell", c_stonewell),
+                  ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("PalmYoung", c_palmyoung), ("StoneWell", c_stonewell),
                   ("WagonWreck", c_wagonwreck)]
 
 
@@ -6212,7 +6344,7 @@ def export_country():
             made = made + [far_join(made, name, 0.2)]
         if name == "Sunflower":                                          # 228 clumps in the field (B2072)
             made = [made, sunflower_far(made)]
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones", "AdobeWall"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "PalmYoung", "BluffLedge", "BrookStones", "AdobeWall"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -6782,12 +6914,12 @@ def c_chuckwagon():
     return m.finish()
 
 
-def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4):
+def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4, z=0.0):
     """One long leaf from the ground: a thin three-sided blade that narrows to a point, leans the way it faces and bows over
     toward its tip (B1984: straight boxes read as planks stuck in the mud)."""
     f = Vector((math.cos(face), math.sin(face), 0))
     rows = []
-    p = Vector((x, y, -0.06))
+    p = Vector((x, y, z - 0.06))
     ang = lean
     for k in range(segs + 1):
         t = k / segs
@@ -6825,12 +6957,12 @@ def c_cattails():
         a_, r_ = rng.uniform(0, 6.283), 0.42 * math.sqrt(rng.random())
         dry = k % 7 == 0
         out = a_ + rng.uniform(-0.9, 0.9)                                         # leaves lean out from the middle of the clump
-        _reed_blade(m, "t_dunegrass" if dry else "g_leaf", r_ * math.cos(a_), r_ * math.sin(a_),
+        _reed_blade(m, "t_dunegrass" if dry else "t_reed", r_ * math.cos(a_), r_ * math.sin(a_),
                     rng.uniform(0.6, 1.0) if dry else rng.uniform(1.15, 1.95), rng.uniform(0.02, 0.032), out,
                     0.03 + 0.22 * r_ * rng.uniform(0.4, 1.6), rng.uniform(0.9, 1.7) if dry else rng.uniform(0.15, 0.85), rng.uniform(-0.8, 0.8))
     for k in range(7):
         a_, r_ = rng.uniform(0, 6.283), 0.38 * math.sqrt(rng.random())
-        _cattail(m, r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1))
+        _cattail(m, r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), stalk="t_reed")
     return m.finish()
 
 
@@ -7392,12 +7524,72 @@ def c_reeds():
         px, py = tr * math.cos(ta) + rnd.gauss(0, 0.07), tr * math.sin(ta) + rnd.gauss(0, 0.07)
         a, rr = math.atan2(py, px), math.hypot(px, py)
         dry = k % 11 == 5
-        _reed_blade(m, "t_dunegrass" if dry else "g_leaf", rr * math.cos(a), rr * math.sin(a),
+        _reed_blade(m, "t_dunegrass" if dry else "t_reed", rr * math.cos(a), rr * math.sin(a),
                     rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0), rnd.uniform(0.018, 0.03), a + rnd.uniform(-1.2, 1.2),
                     0.03 + 0.16 * rr * rnd.uniform(0.3, 1.6), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8))
     for k in range(6):
         a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.1, 0.6)
-        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1))
+        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1), stalk="t_reed")
+    return m.finish()
+
+
+BANK_SLOPE = 0.25                                                             # how the river banks rise from the waterline (measured, all along Fern River)
+
+
+def c_reedbed():
+    """A stretch of river bank grown over with reeds, 7 m along x, z = 0 at the waterline and +y the bank's side (B1984):
+    Fern River ran between bare lawns like a canal. Reeds stand in tufts out in the shallows, cattails among them, low
+    sedge behind them on the bank."""
+    import random
+    rnd = random.Random(1985)
+    m = Mesh("ReedBed")
+    tufts = [(-3.3 + 6.6 * (k + rnd.uniform(0.1, 0.9)) / 15, rnd.uniform(-0.75, 0.3)) for k in range(15)]
+    for k in range(160):
+        tx, ty = tufts[k % 15]
+        px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.12)
+        dry = k % 9 == 4
+        end = 1.0 - 0.45 * (abs(px) / 3.5) ** 2                                   # lower toward both ends, so the bed tails off
+        _reed_blade(m, "t_dunegrass" if dry else "t_reed", px, py, (rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0)) * end, rnd.uniform(0.028, 0.046),
+                    rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8), segs=3, z=BANK_SLOPE * py)
+    for k in range(9):
+        tx, ty = tufts[(k * 4) % 15]
+        _cattail(m, tx + rnd.gauss(0, 0.15), ty + rnd.gauss(0, 0.1), rnd.uniform(1.2, 1.8) + BANK_SLOPE * ty, rnd.uniform(-0.12, 0.12), rnd.uniform(-0.1, 0.1), stalk="t_reed")
+    for k in range(60):                                                           # sedge on the bank: short, fine and well bent over
+        px, py = -3.4 + 6.8 * rnd.random(), rnd.uniform(0.35, 1.25)
+        _reed_blade(m, "t_dunegrass" if k % 6 == 0 else "t_reed", px, py, rnd.uniform(0.35, 0.7), rnd.uniform(0.012, 0.02), rnd.uniform(0, 2 * math.pi),
+                    rnd.uniform(0.15, 0.5), rnd.uniform(0.7, 1.5), segs=2, z=BANK_SLOPE * py)
+    return m.finish()
+
+
+def c_bankwillow():
+    """A willow bush for a river bank, about 3 m high and 3.6 m across: thin stems from one foot, arching out every way
+    with narrow leaves hanging along them (B1984). The leaves are single sheets that show both sides."""
+    import random
+    rnd = random.Random(1986)
+    m = Mesh("BankWillow")
+    for k in range(40):
+        a = 2.39996 * k + rnd.uniform(-0.2, 0.2)
+        t_ = math.sqrt((k + 0.5) / 40)                                             # 0 upright in the middle, 1 low at the edge
+        up, ln = 1.53 - 0.75 * t_, rnd.uniform(2.3, 3.3) * (1.0 - 0.2 * t_)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        side = Vector((-math.sin(a), math.cos(a), 0))
+        p = d * 0.22 * t_ + Vector((0, 0, -0.1))
+        n = 6
+        for j in range(n):
+            u = j / n
+            el = up - (0.35 + 0.8 * t_) * u ** 1.4
+            dr = d * math.cos(el) + Vector((0, 0, math.sin(el)))
+            q = p + dr * (ln / n)
+            m.beam("t_bark" if u < 0.3 else "t_willow", p, q, 0.026 * (1 - 0.75 * u), 0.026 * (1 - 0.75 * u))
+            if j:
+                for h in range(7):
+                    c = p.lerp(q, (h + rnd.random()) / 7)
+                    sgn = 1 if h % 2 else -1
+                    out = (dr * rnd.uniform(0.3, 0.9) + side * sgn * rnd.uniform(0.4, 1.0) + Vector((0, 0, rnd.uniform(-0.6, 0.25)))).normalized()
+                    L_ = rnd.uniform(0.24, 0.42)
+                    w_ = out.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 1.2))).normalized() * L_ * 0.15
+                    m.poly("t_willow", [c, c + out * L_ * 0.4 + w_, c + out * L_, c + out * L_ * 0.4 - w_])
+            p = q
     return m.finish()
 
 
@@ -7425,7 +7617,200 @@ def c_reedbelt():
     return out
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt)]
+def c_picnictable():
+    """A long trestle table in weathered boards with a bench down each side (B1984: Picnic Meadow had no table). The benches
+    are objects of their own, named as benches, so each gets its own collider and the Sit button."""
+    import random
+    rnd = random.Random(700)
+    m = Mesh("PicnicTable")
+    for k in range(5):                                                            # the top: five boards, ends not quite in line
+        m.box("t_wood_old", (rnd.uniform(-0.015, 0.015), -0.31 + 0.155 * k, 0.735), (1.9, 0.145, 0.036), rot=(0, 0, rnd.uniform(-0.004, 0.004)))
+    for x in (-0.66, 0.66):
+        m.box("t_timber", (x, 0, 0.69), (0.08, 0.72, 0.055))                      # a cleat under the boards
+        for sy in (-1, 1):                                                        # crossed legs
+            m.beam("t_timber", (x + 0.035 * sy, -0.3 * sy, 0.0), (x + 0.035 * sy, 0.3 * sy, 0.68), 0.07, 0.07)
+    m.beam("t_timber", (-0.66, 0, 0.34), (0.66, 0, 0.34), 0.06, 0.08)             # the stretcher where the legs cross
+    out = [m.finish()]
+    for name, sy in (("PicnicBenchA", -1), ("PicnicBenchB", 1)):
+        b = Mesh(name)
+        for k in range(2):
+            b.box("t_wood_old", (rnd.uniform(-0.01, 0.01), sy * (0.66 + 0.145 * k), 0.435), (1.8, 0.135, 0.036))
+        for x in (-0.62, 0.62):
+            b.box("t_timber", (x, sy * 0.732, 0.39), (0.07, 0.27, 0.05))
+            for q in (-1, 1):
+                b.beam("t_timber", (x, sy * 0.732 + q * 0.12, 0.0), (x, sy * 0.732 + q * 0.07, 0.38), 0.055, 0.055)
+        b.beam("t_timber", (-0.62, sy * 0.732, 0.18), (0.62, sy * 0.732, 0.18), 0.045, 0.05)
+        out.append(b.finish())
+    return out
+
+
+def c_picnicspread():
+    """A picnic laid out on the grass: a checked blanket lying in soft folds, a wicker basket
+    with its lid open, a loaf, plates, apples, a jug and two cups (B1984)."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(935)
+    m = Mesh("PicnicSpread")
+    nx, ny, w, h = 24, 20, 2.1, 1.75
+
+    def at(i, j):
+        x, y = -w / 2 + w * i / nx, -h / 2 + h * j / ny
+        e = min(1.0, min(w / 2 - abs(x), h / 2 - abs(y)) / 0.22)                  # the cloth lies down to the ground at its edges
+        z = 0.01 + e * (0.026 + 0.022 * noise.noise(Vector((x * 2.3, y * 2.3, 4.0))) + 0.012 * noise.noise(Vector((x * 6.0, y * 6.0, 9.0))))
+        return Vector((x + 0.02 * noise.noise(Vector((y * 3, 1.0, 0))), y + 0.02 * noise.noise(Vector((x * 3, 7.0, 0))), max(0.008, z)))
+
+    grid = [[m.bm.verts.new(at(i, j)) for j in range(ny + 1)] for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny):
+            a, b = i % 2, j % 2
+            m._tag([m.bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))], "t_red" if a and b else "t_canvas" if not a and not b else "t_gingham")
+    for i in range(nx):                                                           # the edge, turned down into the grass
+        for j, o in ((0, -1), (ny, 1)):
+            p, q = grid[i][j].co, grid[i + 1][j].co
+            m.poly("t_red", [p, q, Vector((q.x, q.y + 0.01 * o, -0.02)), Vector((p.x, p.y + 0.01 * o, -0.02))][::o])
+    for j in range(ny):
+        for i, o in ((0, -1), (nx, 1)):
+            p, q = grid[i][j].co, grid[i][j + 1].co
+            m.poly("t_red", [p, q, Vector((q.x + 0.01 * o, q.y, -0.02)), Vector((p.x + 0.01 * o, p.y, -0.02))][::-o])
+    bx, by, bz = -0.55, 0.38, 0.05                                                # the basket: rings of cane round upright stakes
+    for k in range(9):
+        r = 1.0 + 0.012 * k + (0.012 if k % 2 else 0)
+        for a in range(20):
+            p0, p1 = (Vector((bx + 0.25 * r * math.cos(t), by + 0.17 * r * math.sin(t), bz + 0.012 + 0.022 * k)) for t in (math.tau * a / 20, math.tau * (a + 1) / 20))
+            m.beam("g_tan" if (a + k) % 2 else "t_rope", p0, p1, 0.016, 0.021)
+    m.cyl("g_tan", (bx, by, bz), 0.165, 0.02, sides=16)
+    for k in range(9):                                                            # the lid, leaning open on the back rim
+        m.beam("g_tan" if k % 2 else "t_rope", (bx - 0.24 + 0.06 * k, by + 0.19, bz + 0.2), (bx - 0.24 + 0.06 * k, by + 0.3, bz + 0.46), 0.056, 0.016)
+    for k in range(12):                                                           # the handle
+        a0, a1 = math.pi * k / 12, math.pi * (k + 1) / 12
+        m.beam("t_rope", (bx + 0.27 * math.cos(a0), by, bz + 0.2 + 0.2 * math.sin(a0)), (bx + 0.27 * math.cos(a1), by, bz + 0.2 + 0.2 * math.sin(a1)), 0.018, 0.026)
+    _blob(m, "t_canvas", (bx + 0.05, by - 0.02, bz + 0.2), (0.17, 0.11, 0.05), 11, sub=3, rough=0.3, freq=3.0)      # a napkin over what is left in it
+    _blob(m, "t_crust", (0.1, 0.42, 0.11), (0.17, 0.075, 0.062), 5, sub=3, rough=0.07, freq=2.0)                    # a loaf on a board
+    m.box("t_wood", (0.1, 0.42, 0.055), (0.46, 0.24, 0.02), rot=(0, 0, 0.2))
+    for x, y in ((-0.35, -0.42), (0.45, -0.38), (0.62, 0.3)):                      # plates
+        m.cyl("t_white", (x, y, 0.045), 0.085, 0.012, sides=20, r1=0.125)
+    for k, (x, y) in enumerate(((-0.02, -0.05), (0.08, -0.11), (0.03, 0.05), (0.46, -0.37))):                        # apples
+        _blob(m, "t_red" if k % 3 else "t_green", (x, y, 0.085 if k < 3 else 0.1), (0.04, 0.04, 0.036), 20 + k, sub=2, rough=0.06, freq=3.0)
+    m.cyl("g_clay", (0.32, 0.12, 0.04), 0.06, 0.12, sides=14, r1=0.075)            # a stone jug
+    m.cyl("g_clay", (0.32, 0.12, 0.16), 0.075, 0.07, sides=14, r1=0.035)
+    m.cyl("g_clay", (0.32, 0.12, 0.23), 0.035, 0.05, sides=12, r1=0.042)
+    for x, y in ((0.5, 0.02), (-0.15, -0.5)):
+        m.cyl("t_white", (x, y, 0.04), 0.032, 0.085, sides=12, r1=0.038)
+    return m.finish(recalc=False)
+
+
+def c_canyongrass():
+    """A tuft of dry bunch grass for the red rock country, about 0.6 m: fine blades that arch out from one crown, straw
+    with a little gray-green at the heart, and a few thin seed stalks (B1984; laid by canyon_plants.py)."""
+    import random
+    rnd = random.Random(3763)
+    m = Mesh("CanyonGrass")
+    for k in range(46):
+        a = rnd.uniform(0, 2 * math.pi)
+        r = 0.11 * math.sqrt(rnd.random())
+        green = r < 0.055 or k % 5 == 0
+        _reed_blade(m, "t_dunegrass" if green else "t_bunchgrass", r * math.cos(a), r * math.sin(a), rnd.uniform(0.38, 0.72), rnd.uniform(0.008, 0.014),
+                    a + rnd.uniform(-0.6, 0.6), 0.10 + 2.2 * r, rnd.uniform(0.5, 1.5), rnd.uniform(-0.6, 0.6), segs=2)
+    for k in range(6):
+        a = rnd.uniform(0, 2 * math.pi)
+        _reed_blade(m, "t_bunchgrass", 0.04 * math.cos(a), 0.04 * math.sin(a), rnd.uniform(0.75, 1.0), 0.007, a, 0.12, 0.35, 0.0, segs=2)
+    return m.finish()
+
+
+def c_marram():
+    """A clump of marram on a beach, about 2 m across: six tufts of thin arching blades leaning with the sea wind, gray
+    green with last year's straw between, and small runners around them (B1984; laid by shore_life.py)."""
+    import random
+    rnd = random.Random(3766)
+    m = Mesh("MarramClump")
+    tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.55), rnd.gauss(0, 0.42), rnd.uniform(0.55, 0.95)) for _ in range(5)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), 0.38) for _ in range(5)]
+    for tx, ty, big in tufts:
+        for k in range(int(6 + 14 * big)):
+            a = rnd.uniform(0, 2 * math.pi)
+            r = 0.13 * big * math.sqrt(rnd.random())
+            _reed_blade(m, "t_bunchgrass" if rnd.random() < 0.3 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0), rnd.uniform(0.009, 0.015),
+                        a * 0.6 + rnd.uniform(-0.8, 0.8), 0.12 + 1.6 * r, rnd.uniform(0.5, 1.5), rnd.uniform(-0.5, 0.5), segs=2)
+    return m.finish()
+
+
+def c_fernpatch():
+    """A drift of wood ferns for the forest floor, 3 m across: five crowns of fronds that rise and bow over, each frond a
+    rib with narrowing pairs of leaflets, and a few of last year's brown ones on the ground (B1984)."""
+    import random
+    rnd = random.Random(3767)
+    m = Mesh("FernPatch")
+    for cx, cy, size in ((0.0, 0.0, 1.0), (0.95, 0.35, 0.8), (-0.75, 0.7, 0.9), (-0.5, -0.85, 0.7), (0.7, -0.75, 0.55)):
+        root = Vector((cx, cy, 0))
+        for k in range(10):
+            dead = k == 9
+            a = 2 * math.pi * k / 9 + rnd.uniform(-0.25, 0.25)
+            f, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            reach, rise = size * rnd.uniform(0.5, 0.75), size * (0.12 if dead else rnd.uniform(0.42, 0.66))
+            at = lambda u: root + f * (0.03 + reach * u) + Vector((0, 0, -0.10 + (0.10 + rise) * math.sin(math.pi * min(1.0, 0.70 * u)) - (0.02 * u if dead else 0)))
+            faces = []
+            for j in range(4):                                            # the rib
+                p, q = at(j / 4), at((j + 1) / 4)
+                w = 0.007 * (1 - j / 4) + 0.002
+                faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - side * w, p + side * w, q + side * w * 0.8, q - side * w * 0.8)]))
+            n = 10
+            for j in range(2, n):                                         # leaflet pairs, longest a third of the way out
+                u = (j + 0.5) / n
+                long_ = 0.18 * math.sin(math.pi * min(1.0, 0.22 + 0.8 * u)) * (reach / 0.65) + 0.012
+                p, d = at(u), (at(min(1.0, u + 0.05)) - at(u - 0.05)).normalized()
+                half = reach / n * 0.5
+                for sgn in (-1, 1):
+                    out = (side * sgn + d * 0.45).normalized()
+                    tip = p + out * long_ + Vector((0, 0, -0.18 * long_ + rnd.uniform(-0.012, 0.012)))
+                    faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - d * half, tip, p + out * long_ * 0.45 + d * half, p + d * half)]))
+            m._tag(faces, "t_bunchgrass" if dead else "t_fern")
+    return m.finish(recalc=False)
+
+
+def c_deadfall():
+    """A pine that fell years ago (B1984): 7 m of trunk settling into the ground, the bark split, broken stubs of boughs, one
+    end torn to splinters, moss and a few shelf mushrooms along its top."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(3768)
+    m = Mesh("DeadFall")
+    sides, rows = 14, []
+    spine = lambda t: Vector((-3.5 + 7.0 * t, 0.22 * math.sin(2.1 * t + 0.4), 0.20 - 0.05 * t))
+    radius = lambda t: 0.33 - 0.15 * t
+    for k in range(23):
+        t = k / 22
+        c, r = spine(t), radius(t)
+        row = []
+        for j in range(sides):
+            a = 2 * math.pi * j / sides
+            b = r * (1 + 0.16 * noise.noise(Vector((3.0 * t * 7, math.cos(a) * 1.7, math.sin(a) * 1.7))) + (0.05 if j % 2 else -0.03))
+            end = rnd.uniform(-0.28, 0.10) if k in (0, 22) else 0.0                 # torn ends
+            row.append(m.bm.verts.new(c + Vector((end * (1 if k == 0 else -1), math.cos(a) * b, math.sin(a) * b))))
+        rows.append(row)
+    faces = [m.bm.faces.new((rows[k][j], rows[k + 1][j], rows[k + 1][(j + 1) % sides], rows[k][(j + 1) % sides])) for k in range(22) for j in range(sides)]
+    m._tag(faces, "t_bark")
+    for row, t, sx in ((rows[0], 0.0, 1), (rows[-1], 1.0, -1)):
+        mid = m.bm.verts.new(spine(t) + Vector((sx * 0.25, 0, 0)))
+        m._tag([m.bm.faces.new((row[j], row[(j + 1) % sides], mid) if sx > 0 else (row[(j + 1) % sides], row[j], mid)) for j in range(sides)], "t_wood_old")
+    for k in range(9):                                                        # stubs of boughs
+        t, a = rnd.uniform(0.12, 0.95), rnd.uniform(-0.2, math.pi + 0.2)
+        c, r = spine(t), radius(t)
+        d = Vector((0.35, math.cos(a), math.sin(a))).normalized()
+        ln = rnd.uniform(0.15, 0.7)
+        m.beam("t_bark", c + d * r * 0.7, c + d * (r + ln), 0.035 + 0.03 * (1 - t))
+    for k in range(13):                                                       # moss cushions along the top
+        t = rnd.uniform(0.04, 0.9)
+        a = math.pi / 2 + rnd.gauss(0, 0.45)
+        c, r = spine(t), radius(t)
+        _blob(m, "t_moss", c + Vector((0, math.cos(a) * r * 0.86, math.sin(a) * r * 0.86)), (rnd.uniform(0.18, 0.5), rnd.uniform(0.10, 0.17), 0.075), 60 + k, sub=2, rough=0.35, freq=2.6)
+    for k in range(5):                                                        # shelf mushrooms on one flank
+        t = 0.30 + 0.035 * k + rnd.uniform(-0.01, 0.01)
+        c, r = spine(t), radius(t)
+        a = rnd.uniform(0.35, 0.9)
+        m.cyl("t_dunegrass", (c.x, c.y + math.cos(a) * r, c.z + math.sin(a) * r), rnd.uniform(0.05, 0.09), 0.02, sides=9, r1=0.03)
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -9381,8 +9766,11 @@ def main():
     if CITY_ONLY:                           # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
         clear()
-        cb = city_block()
-        export([cb, far_copy(cb, keep=0.0, fold=BLOCK_FOLD)], "CityBlock")
+        for name, fn in [("CityBlock", city_block)] + list(CITY_EDGES.items()):
+            clear()
+            export(block_set(name, fn), name)
+        if BLOCKS_ONLY:
+            return
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
             cb = city_building(name, tiers, fac, crown)
@@ -9403,7 +9791,7 @@ def main():
         for name, fn in SEABED_MODELS:
             clear()
             ob = fn()
-            export([ob, sunflower_far(ob)] if name == "Sunflower" else [ob], name, smooth=False)
+            export([ob, sunflower_far(ob)] if name == "Sunflower" else ob if isinstance(ob, list) else [ob], name, smooth=False)
         return
     if SIGNS_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
@@ -9618,8 +10006,7 @@ def main():
     for name, fn in [("MineHeadframe", mine_headframe), ("MineShed", mine_shed), ("OreCart", ore_cart),
                      ("MineTrack", mine_track), ("CityBlock", city_block)] + list(CITY_EDGES.items()):
         clear()
-        ob = fn()
-        export([ob, far_copy(ob, keep=0.0, fold=BLOCK_FOLD)] if name in BLOCK_FAR else [ob], name)
+        export(block_set(name, fn), name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
         cb = city_building(name, tiers, fac, crown)

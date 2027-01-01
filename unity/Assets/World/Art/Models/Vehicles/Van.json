@@ -1,0 +1,65 @@
+{
+ "materials": [
+  {
+   "name": "Car_Body",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "Van_Body_silver.png",
+   "msMap": "Van_Body_ms.png",
+   "smoothness": 1.0,
+   "metallic": 0.0,
+   "transparent": false
+  },
+  {
+   "name": "Car_Wheel",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "Van_Wheel_col.jpg",
+   "msMap": "Van_Wheel_ms.png",
+   "smoothness": 1.0,
+   "metallic": 0.0,
+   "transparent": false
+  },
+  {
+   "name": "Car_Optics",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "Assets/Opening/Art/Textures/Car_Optics_col.jpg",
+   "msMap": "",
+   "smoothness": 0.85,
+   "metallic": 0.0,
+   "transparent": false
+  },
+  {
+   "name": "Car_Glass",
+   "color": [
+    0.04,
+    0.05,
+    0.05,
+    0.62
+   ],
+   "baseMap": "",
+   "msMap": "",
+   "smoothness": 0.95,
+   "metallic": 0.0,
+   "transparent": true
+  }
+ ],
+ "wheelRadius": 0.3275,
+ "length": 4.747,
+ "width": 1.924,
+ "height": 1.816,
+ "credit": "Based on \"Generic passenger car pack\" by Comrade1280 (sketchfab.com/comrade1280), CC-BY-4.0"
+}
