@@ -44,4 +44,4 @@ for x, z, rad, strength in spots:
     changed += int((add > 0.02).sum())
 if changed:
     open(os.path.join(OUT, "splat.bin"), "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-print("red aprons: %d cells painted round %d places" % (changed, len(spots)))
+print("red aprons: %d cells painted around %d places" % (changed, len(spots)))

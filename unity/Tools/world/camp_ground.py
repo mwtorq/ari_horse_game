@@ -26,8 +26,10 @@ for p in data["props"]:
         continue
     x, z = p["x"], p["z"]
     ci, cj = int((z + HALF) / D), int((x + HALF) / D)
-    c = splat[ci, cj].astype(int)
-    if c[RED] + c[SAND] + c[PATH] < 150:                                                       # a camp on grass keeps its grass
+    # Only a camp in red rock country: a camp on grass keeps its grass. The trodden dirt of a camp yard does not
+    # count as red country (the Line Camp's yard let it through, and its meadow would have turned to red rock).
+    around = splat[ci - 15:ci + 16, cj - 15:cj + 16].astype(np.float64) / 255
+    if float((around[..., RED] + around[..., SAND]).mean()) < 0.45:
         continue
     i0, i1, j0, j1 = ci - 18, ci + 19, cj - 18, cj + 19
     I, J = np.mgrid[i0:i1, j0:j1]
