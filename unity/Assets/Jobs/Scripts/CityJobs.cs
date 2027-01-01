@@ -246,7 +246,7 @@ namespace Jobs
                     new Step("Show Lily a balanced canter") { act = "Start the canter", ride = 4, o = 15f, s = -67.6f, indoors = true } } },
             new Job { id = "vetassist", title = "Vet assistant", at = VetClinic, level = 6, pay = 80, xp = 8, open = 9f, close = 17f, hours = 2f,
                 blurb = "Vera, the city vet, teaches you to care for sick horses and pets. You are paid for every treatment.",
-                // The patients you see outside the clinic: the mare at the rail and the pony past the planters (JobHorses
+                // The patients you see outside the clinic: the mare at the rail and the pony by the planter (JobHorses
                 // spots 1 and 6), and a barn kitten by the basket (B1413).
                 steps = new[] {
                     new Step("Walk the mare with colic", "Vera: \"Keep a colicky horse walking and never let it roll. She's easing already.\"") { act = "Untie her", o = 2.3f, s = -4.6f, legs = new[] {
@@ -254,16 +254,16 @@ namespace Jobs
                         L.At(4.8f, 4f).Say("Walk her along the curb"),
                         L.At(4.8f, -13f).Say("Turn and walk her back"),
                         L.At(2.4f, -2f).Say("Bring her back to the rail").Then("tie") } },
-                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Kneel by the pony", o = 1.5f, s = 6.2f, legs = new[] {
+                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Kneel by the pony", o = 1.5f, s = 0.3f, legs = new[] {
                         // On the shop side of the pony: the street side (o 2.7) stood you off the curb against a parked car (build 3686's stills).
-                        L.At(0.5f, 6.4f).Do("low", 6f, "Wrapping the bandage", 0.4f).Look(1.5f, 6.6f).With("bandage") } },
+                        L.At(0.5f, 0.5f).Do("low", 6f, "Wrapping the bandage", 0.4f).Look(1.5f, 0.7f).With("bandage") } },
                     new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") { act = "Feed her", actor = "kitten", o = 1.7f, s = -8.6f, turn = 200f, legs = new[] {
                         L.Here().Do("low", 5f, "Feeding her by hand", 0.3f) } },
                     new Step("Soak the mare's sore hoof", "Vera: \"Warm salt water draws an abscess out. Feel how the heat in the hoof has gone?\"") { act = "Fetch warm water", o = 2.3f, s = -4.6f, legs = new[] {
                         L.At(1.1f, -7.6f).Say("Fill a bucket at the trough").Do("scoop", 2.5f, "Filling the bucket", 0.6f).Look(2.3f, -7.6f).Hold("bucket"),      // from the sidewalk, not the crosswalk
                         L.At(1.3f, -4.8f).Say("Carry it to the mare").Do("low", 5f, "Soaking the hoof", 0.4f).Look(2.3f, -4.6f).Hold("") } },
-                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Take the carrot", o = 1.5f, s = 6.2f, legs = new[] {
-                        L.At(0.5f, 7f).Do("give", 4f, "Offering the carrot", 0.85f).Look(1.5f, 7.2f) } },
+                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Take the carrot", o = 1.5f, s = 0.3f, legs = new[] {
+                        L.At(0.5f, 1.1f).Do("give", 4f, "Offering the carrot", 0.85f).Look(1.5f, 1.3f) } },
                     new Step("Listen to the mare's heart", "Vera: \"Slow and steady. She can go home tonight.\"  Healed.") { act = "Take the stethoscope", o = 2.3f, s = -4.6f, legs = new[] {
                         L.At(1.3f, -4.8f).Do("listen", 5f, "Listening to her heart", 1.15f).Look(2.3f, -4.4f) } } } },
             // B1422 (user, Dec 25, 2026: "add city job as a farrier"): shoe the horse tied at Finn's rail (JobHorses spot 7),
