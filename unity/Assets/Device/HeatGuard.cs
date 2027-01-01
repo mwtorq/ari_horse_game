@@ -46,6 +46,9 @@ namespace DeviceFit
                 mode = (value % Modes.Length + Modes.Length) % Modes.Length;
                 PlayerPrefs.SetInt(ModeKey, mode);
                 if (instance != null) { instance.steadyUntil = 0f; instance.hold = FirstHold; instance.nextLook = 0f; }
+                // Choosing a setting is also a fresh try at the full picture: the remembered draw-less step is dropped,
+                // and comes back within seconds if the device still needs it.
+                if (Strain > 0 || relapsed) { Strain = 0; relapsed = false; gaveBackFrom = 0; KeepStrain(); }
             }
         }
 
@@ -87,7 +90,7 @@ namespace DeviceFit
         // minutes, the full picture back, slow again, over and over, was the unsteady pace.
         static bool relapsed;
         static int gaveBackFrom;
-        const float TooSlow = 24f, GoodAgain = 28f;
+        const float TooSlow = 24f, GoodAgain = 28f, VerySlow = 15f;
 
         // ------------------------------------------------------------------ running
 
@@ -118,6 +121,8 @@ namespace DeviceFit
             var go = new GameObject("Heat guard");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<HeatGuard>();
+            try { Strain = Mathf.Clamp(PlayerPrefs.GetInt(StrainKey, 0), 0, MostStrain); } catch (Exception) { }
+            if (Strain > 0) Debug.Log($"[Heat] this device needed step {Strain} last time: starting there");
         }
 
         void Update()
@@ -177,6 +182,15 @@ namespace DeviceFit
                 if (open) Strained(shownFps);
                 return;
             }
+            // Far too slow for 60 (under 24): an even 30 and the first draw-less step at once, not after two more windows.
+            if (open && shownFps < TooSlow)
+            {
+                slowWindows = 0; goodWindows = 0;
+                steadyUntil = Time.unscaledTime + hold;
+                hold = Mathf.Min(hold * 2f, LongestHold);
+                Strained(shownFps);
+                return;
+            }
             if (shownFps < 52f) { slowWindows++; goodWindows = 0; }
             else { slowWindows = 0; if (++goodWindows >= 30) hold = FirstHold; }          // five good minutes
             if (slowWindows < 2) return;
@@ -194,10 +208,12 @@ namespace DeviceFit
                 calmWindows = 0;
                 if (++poorWindows < 1 || Strain >= MostStrain) return;
                 poorWindows = 0;
-                Strain++;
+                // Under 15 a second one step is not enough to reach 24, so two are taken at once: ten more slow seconds saved.
+                Strain = Mathf.Min(MostStrain, Strain + (fps < VerySlow ? 2 : 1));
                 if (gaveBackFrom > 0 && Strain >= gaveBackFrom) relapsed = true;
                 nextLook = 0f;
-                Debug.Log($"[Heat] {fps:0} of 30 frames a second: drawing less, step {Strain}");
+                KeepStrain();
+                Debug.Log($"[Heat] {fps:0} of {Application.targetFrameRate} frames a second: drawing less, step {Strain}");
             }
             else
             {
@@ -207,7 +223,19 @@ namespace DeviceFit
                 gaveBackFrom = Strain;
                 Strain--;
                 nextLook = 0f;
+                KeepStrain();
             }
+        }
+
+        // The step a device needed is remembered for the next time the game starts (B2042): without that, a phone that
+        // can't draw the full picture spent the first minute of every play at a dozen pictures a second, finding the same
+        // step again. It is the device's, not the saved game's, and five good minutes still give a step back.
+        const string StrainKey = "frames_strain_v1";
+
+        static void KeepStrain()
+        {
+            try { PlayerPrefs.SetInt(StrainKey, Strain); PlayerPrefs.Save(); }
+            catch (Exception) { }
         }
 
         /// <summary>Picture size and shadow distance for the heat. Works beside RanchMemory, which cuts both on its own
