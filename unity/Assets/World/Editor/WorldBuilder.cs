@@ -319,8 +319,13 @@ namespace World.EditorTools
                     float up = t * t * (3f - 2f * t);
                     // Broad summits and saddles with shoulders on them, ribs and gullies down the faces, and only a little
                     // roughness at the crest (B1984, build 3765: every 20 m of the skyline was a needle of the same size).
-                    float big = Ridge(x * 0.0042f + 41.9f, z * 0.0042f + 233.1f), shoulder = Ridge(x * 0.0125f + 17.7f, z * 0.0125f + 5.3f);
-                    float tall = 52f + 70f * Mathf.Pow(big, 1.3f) + 30f * shoulder * (0.45f + 0.55f * big);
+                    // High groups of peaks with long low stretches between them, and no even spacing (build 3766, Westport Harbor: a
+                    // row of peaks of one size, as evenly spaced as battlements, ran the whole length of the far shore).
+                    float wx = x + 190f * (Mathf.PerlinNoise(x * 0.0031f + 77.3f, z * 0.0031f + 19.1f) - 0.5f);
+                    float wz = z + 190f * (Mathf.PerlinNoise(x * 0.0031f + 127.9f, z * 0.0031f + 211.4f) - 0.5f);
+                    float range = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.28f, 0.72f, Mathf.PerlinNoise(x * 0.00135f + 61.7f, z * 0.00135f + 143.9f)));
+                    float big = Ridge(wx * 0.0042f + 41.9f, wz * 0.0042f + 233.1f), shoulder = Ridge(wx * 0.0125f + 17.7f, wz * 0.0125f + 5.3f);
+                    float tall = 46f + 12f * range + (70f * Mathf.Pow(big, 1.3f) + 30f * shoulder * (0.45f + 0.55f * big)) * (0.36f + 1.09f * range);
                     float crag = rib * 27f * (0.14f + Mathf.Clamp01(1.15f - t))
                                + (Mathf.PerlinNoise(x * 0.055f + 71.1f, z * 0.055f + 29.9f) - 0.5f) * 11f
                                + (Mathf.PerlinNoise(x * 0.13f + 7.1f, z * 0.13f + 129.9f) - 0.5f) * 4f;
