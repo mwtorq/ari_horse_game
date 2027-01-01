@@ -193,6 +193,7 @@ namespace CityLife.EditorTools
             int shelters = BusStops(cl, life.transform);
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
+            Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
@@ -950,6 +951,153 @@ namespace CityLife.EditorTools
                 File.WriteAllBytes(path, tex.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(tex);
                 AssetDatabase.ImportAsset(path);
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>The small things a real street has (B2037): iron manhole covers in the lanes, steel utility hatches in
+        /// the sidewalk and dark stains here and there on both. Flat cut-out pieces of one generated texture, 1 cm over the
+        /// surface, in one mesh for the whole city; nothing solid, nothing to trip on.</summary>
+        static int StreetDetails(CityLife cl, Transform root)
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var tex = DetailAtlas();
+            if (lit == null || tex == null || cl.segA.Length == 0) return 0;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Piece(Vector3 c, Vector3 along, float size, int cell)
+            {
+                Vector3 across = new Vector3(along.z, 0f, -along.x);
+                Vector3 h = along * (size * 0.5f), w = across * (size * 0.5f);
+                float u0 = (cell % 2) * 0.5f, v0 = (cell / 2) * 0.5f;
+                int at = v.Count;
+                v.Add(c - h - w); v.Add(c - h + w); v.Add(c + h + w); v.Add(c + h - w);
+                uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u0 + 0.5f, v0)); uv.Add(new Vector2(u0 + 0.5f, v0 + 0.5f)); uv.Add(new Vector2(u0, v0 + 0.5f));
+                for (int q = 0; q < 4; q++) n.Add(Vector3.up);
+                t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            var rnd = new System.Random(2036);
+            int count = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                Vector3 mid = Vector3.Lerp(pa, pb, 0.5f);
+                Vector3 turn = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * d;
+                // A manhole cover or two in a lane, clear of the crosswalks.
+                for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
+                {
+                    Vector3 c = mid + d * (float)(rnd.NextDouble() * 36.0 - 18.0) + r * (CityLife.LaneOff * (rnd.Next(2) == 0 ? -1f : 1f) + (float)(rnd.NextDouble() - 0.5));
+                    c.y = cl.roadY + 0.012f;
+                    Piece(c, turn, 0.8f, 0); count++;
+                }
+                // A stain on the asphalt where cars wait, now and then.
+                if (rnd.NextDouble() < 0.6)
+                {
+                    Vector3 c = mid + d * (float)(rnd.NextDouble() * 30.0 - 15.0) + r * (CityLife.LaneOff * (rnd.Next(2) == 0 ? -1f : 1f));
+                    c.y = cl.roadY + 0.011f;
+                    Piece(c, d, 1.4f + (float)rnd.NextDouble() * 0.8f, 2); count++;
+                }
+                // On both sidewalks: a utility hatch and a stain or two.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (rnd.NextDouble() < 0.7)
+                    {
+                        Vector3 c = mid + d * (float)(rnd.NextDouble() * 40.0 - 20.0) + r * side * (8.2f + (float)rnd.NextDouble() * 2.5f);
+                        c.y = cl.walkY + 0.01f;
+                        Piece(c, d, 0.7f, 1); count++;
+                    }
+                    for (int k = 0, m = rnd.Next(3); k < m; k++)
+                    {
+                        Vector3 c = mid + d * (float)(rnd.NextDouble() * 50.0 - 25.0) + r * side * (8f + (float)rnd.NextDouble() * 12f);
+                        c.y = cl.walkY + 0.009f;
+                        Piece(c, Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * d, 0.6f + (float)rnd.NextDouble() * 0.9f, 3); count++;
+                    }
+                }
+            }
+            var mesh = new Mesh { name = "City_StreetDetails", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Street details");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(lit) { name = "City_StreetDetails" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.2f);
+            mat.SetFloat("_AlphaClip", 1f);
+            mat.SetFloat("_Cutoff", 0.5f);
+            mat.EnableKeyword("_ALPHATEST_ON");
+            mat.SetOverrideTag("RenderType", "TransparentCutout");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.layer = 2;
+            return count;
+        }
+
+        /// <summary>Four cells, each with its shape in the alpha: a round cast-iron manhole cover with its rim and grip
+        /// pattern (bottom left), a square steel hatch with diamond plate (bottom right), an oil stain for the asphalt (top
+        /// left) and a grimy stain for the paving (top right). Written once as a PNG in Generated.</summary>
+        static Texture2D DetailAtlas()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Details.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int N = 512, C = N / 2;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        int cell = (x / C) + 2 * (y / C);
+                        float u = (x % C + 0.5f) / C * 2f - 1f, w = (y % C + 0.5f) / C * 2f - 1f;     // -1 to 1 in the cell
+                        float rr = Mathf.Sqrt(u * u + w * w), nz = Mathf.PerlinNoise(x * 0.06f, y * 0.06f), fine = Mathf.PerlinNoise(x * 0.4f, y * 0.4f);
+                        Color c = Color.clear;
+                        if (cell == 0 && rr < 0.92f)
+                        {
+                            // Iron, darker in the grip pattern's grooves, a raised rim, rust at the edge.
+                            float rings = Mathf.Abs(Mathf.Sin(rr * 38f)) > 0.82f ? 0.6f : 1f;
+                            float grid = (Mathf.Abs(Mathf.Sin(u * 30f)) > 0.9f || Mathf.Abs(Mathf.Sin(w * 30f)) > 0.9f) && rr < 0.62f ? 0.65f : 1f;
+                            float rim = rr > 0.82f ? 1.25f : 1f;
+                            float g = (0.14f + 0.06f * nz) * rings * grid * rim;
+                            c = new Color(g * 1.05f, g, g * 0.95f, 1f);
+                            if (rr > 0.76f) c = Color.Lerp(c, new Color(0.3f, 0.17f, 0.1f, 1f), 0.35f * fine);
+                        }
+                        else if (cell == 1 && Mathf.Abs(u) < 0.9f && Mathf.Abs(w) < 0.9f)
+                        {
+                            // Steel diamond plate in a frame, dulled and dirty.
+                            float a1 = Mathf.Repeat((u + w) * 9f, 1f), a2 = Mathf.Repeat((u - w) * 9f, 1f);
+                            bool bump = Mathf.Abs(a1 - 0.5f) < 0.12f && Mathf.Abs(a2 - 0.5f) < 0.35f || Mathf.Abs(a2 - 0.5f) < 0.12f && Mathf.Abs(a1 - 0.5f) < 0.35f;
+                            bool frame = Mathf.Abs(u) > 0.8f || Mathf.Abs(w) > 0.8f;
+                            float g = (frame ? 0.24f : bump ? 0.36f : 0.28f) * (0.85f + 0.3f * nz);
+                            c = new Color(g, g * 1.01f, g * 1.03f, 1f);
+                        }
+                        else if (cell >= 2)
+                        {
+                            // A stain: an uneven blot, its edge given by noise, no more than a shade darker than the ground.
+                            float edge = rr + 0.45f * (nz - 0.5f) + 0.15f * (fine - 0.5f);
+                            if (edge < 0.7f)
+                            {
+                                float k = cell == 2 ? 0.07f + 0.03f * nz : 0.2f + 0.05f * nz;        // darker than the asphalt and the paving under them
+                                c = cell == 2 ? new Color(k, k, k * 1.05f, 1f) : new Color(k * 1.05f, k, k * 0.92f, 1f);
+                            }
+                        }
+                        px[y * N + x] = c;
+                    }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+                {
+                    ti.wrapMode = TextureWrapMode.Clamp;
+                    ti.alphaIsTransparency = true;
+                    ti.mipmapEnabled = true;
+                    ti.SaveAndReimport();
+                }
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
