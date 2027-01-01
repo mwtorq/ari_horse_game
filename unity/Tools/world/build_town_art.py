@@ -3595,7 +3595,7 @@ def shop_sign_uvs(ob, seed):
             uvl[l].uv = (u0 + du * (a - min(us)) / max(1e-6, max(us) - min(us)), 1 - top - h * (1 - (b - min(vs)) / max(1e-6, max(vs) - min(vs))))
 
 
-def _shopfronts(m, w, d, bx, by, seed):
+def _shopfronts(m, w, d, bx, by, seed, doors=True):
     """B1984 (build 3729, city street life 78%): the street floor was a concrete block with flat dark glass boxes on it.
     Now each shopfront is set back between piers under a header: a low stall riser, clear glass, a lit shop behind it
     (an unlit warm back wall with a stocked shelf), a sign panel on the header and, on the front, a framed glass door
@@ -3653,7 +3653,20 @@ def _shopfronts(m, w, d, bx, by, seed):
                 for j in (-0.52, 0.52):
                     put("g_black", dx + j, face - 0.23, 1.15, 0.06, 0.08, 2.3)
                 put("g_black", dx, face - 0.23, 2.33, 1.1, 0.08, 0.06)
-                put("t_iron", dx, face - 0.2, 1.05, 0.7, 0.04, 0.04)                   # push bar
+                # B2180: the door itself (the frame stood open in front of the low wall under the window): stiles, rails, a
+                # painted panel with a raised field below the glass, a kick plate and a pull handle on its plate
+                if doors:
+                    put(paint, dx, face - 0.215, 0.44, 0.98, 0.05, 0.84)
+                    put(paint, dx, face - 0.185, 0.56, 0.62, 0.03, 0.36)
+                    put("t_iron", dx, face - 0.186, 0.15, 0.94, 0.012, 0.2)
+                    for j in (-0.425, 0.425):
+                        put(paint, dx + j, face - 0.215, 1.575, 0.13, 0.05, 1.43)
+                    put(paint, dx, face - 0.215, 2.215, 0.72, 0.05, 0.15)
+                    hx = dx + 0.425 * (-1 if (seed + i) % 2 else 1)
+                    put("t_iron", hx, face - 0.186, 1.08, 0.07, 0.012, 0.34)
+                    put("t_iron", hx, face - 0.135, 1.08, 0.028, 0.028, 0.3)
+                    for z_ in (0.95, 1.21):
+                        put("t_iron", hx, face - 0.16, z_, 0.02, 0.06, 0.02)
         if front:
             for a, b in list(zip(edges[0::2], edges[1::2]))[1:-1]:      # blade signs on every other pier
                 if (seed + int(a)) % 2:
@@ -3739,7 +3752,7 @@ def city_building(name, tiers, facade, crown=None, boards=False):
     z = BAY                                                             # ground floor is the base course
     bx, by, _ = tiers[0]
     w, d = bx * BAY, by * BAY
-    _shopfronts(m, w, d, bx, by, sum(map(ord, name)))
+    _shopfronts(m, w, d, bx, by, sum(map(ord, name)), doors=not boards)
     for bx, by, fl in tiers:
         w, d, h = bx * BAY, by * BAY, fl * BAY
         m.box(facade, (0, 0, z + h / 2), (w, d, h))
