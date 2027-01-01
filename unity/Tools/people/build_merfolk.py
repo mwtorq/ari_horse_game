@@ -533,10 +533,13 @@ def make_mer_actions(arm, tail, F):
     act = bpy.data.actions.new('Idle'); act.use_fake_user = True; arm.animation_data.action = act
     for fr in range(1, 62, 4):
         ph = 2 * math.pi * (fr - 1) / 60
-        r = {'upperarm_l': (Y, 14 + 4 * math.sin(ph)), 'upperarm_r': (Y, -14 - 4 * math.sin(ph)),   # B2050: 22 put the fingers into the fuller hips   # +Y swings a left arm inward (down to the side)
-             'lowerarm_l': (X, -18 + 8 * math.sin(ph + 1)), 'lowerarm_r': (X, -18 + 8 * math.sin(ph + 1)),
-             'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(ph + 2)),
-             'spine_02': (X, -1.5 * math.sin(ph)), 'head': (X, 2 * math.sin(ph + 0.5)),
+        # B2050: both arms hung straight and moved as one, like a doll's. The elbows now bend so the forearms float forward,
+        # and the right arm sculls a beat behind the left; the head turns a little as the body sways.
+        pr = ph + 1.4
+        r = {'upperarm_l': (Y, 14 + 4 * math.sin(ph)), 'upperarm_r': (Y, -14 - 4 * math.sin(pr)),   # B2050: 22 put the fingers into the fuller hips   # +Y swings a left arm inward (down to the side)
+             'lowerarm_l': (X, -40 + 9 * math.sin(ph + 1)), 'lowerarm_r': (X, -36 + 9 * math.sin(pr + 1)),
+             'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(pr + 2)),
+             'spine_02': (X, -1.5 * math.sin(ph)), 'head': [(X, 2 * math.sin(ph + 0.5)), (Z, 5 * math.sin(ph - 0.9))],
              'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 0.85, 3, ph)}
         for k, n in enumerate(tail):
             r[n] = (X, (6 + 3 * k) * math.sin(ph - 0.7 * (k + 1)))
