@@ -808,12 +808,22 @@ namespace World.EditorTools
             return m;
         }
 
+        /// <summary>Leaf and needle cards in the classic look take Ranch/Leaf (B1984): lit as URP Lit lit them, plus
+        /// crown tops that are lighter and warmer seen from above and color that drifts from crown to crown. Keeps the
+        /// material's own values (the shader has URP Lit's property names).</summary>
+        static Material Leafy(Material m)
+        {
+            var sh = Shader.Find("Ranch/Leaf");
+            if (m != null && sh != null && m.shader != sh) { m.shader = sh; m.renderQueue = (int)RenderQueue.AlphaTest; }
+            return m;
+        }
+
         static Material MatFor(string key, bool autumn)
         {
             switch (key)
             {
                 case "leaf_cards":
-                    return autumn ? Cutout("leaf_autumn", Art + "/Textures/world_leaf_autumn_atlas.png", 0.38f, Color.white, true) : RanchMat("leaf_cards");
+                    return autumn ? Leafy(Cutout("leaf_autumn", Art + "/Textures/world_leaf_autumn_atlas.png", 0.38f, Color.white, true)) : RanchMat("leaf_cards");
                 case "canopy_core":
                     // An autumn tree kept the green tree's dark green core, which showed through the orange leaves as
                     // green blotches (B1984, build 3738 lane still); the far picture already uses this color.
@@ -821,7 +831,7 @@ namespace World.EditorTools
                 case "bark":
                     return RanchMat(key);
                 case "needle_cards":
-                    return Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true);
+                    return Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
                 case "pine_core":
                     return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
                 case "impostor":
@@ -1631,7 +1641,19 @@ namespace World.EditorTools
                             screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
                     if (v.name.StartsWith("world-lm-inside-cinema") && CinemaScreen.Missing().Length > 0)     // B1982: all six films are in the build
                         Debug.LogError("[World] cinema film FAIL: missing " + CinemaScreen.Missing());
-                    try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
+                    try
+                    {
+                        Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                        // The views from the air are also drawn in the look the game starts in (StyleLook, on by
+                        // default), so its tree crowns (Style/Leaf.shader's top lift, B1984) are judged as players see
+                        // them: the stills above use the classic look, whose leaves are plain URP Lit.
+                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over"))
+                        {
+                            global::Style.StyleLook.Apply();
+                            try { Render(cam, Path.Combine(dir, v.name + "-style.png"), 1600, 900); }
+                            finally { global::Style.StyleLook.Restore(); }
+                        }
+                    }
                     finally
                     {
                         Jobs.EditorTools.JobsBuild.Unbake(posed);
