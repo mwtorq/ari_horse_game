@@ -148,7 +148,7 @@ def build_tail(body, z_top, z_cut, length, F):
             bulge = 1 + 0.10 * math.sin(math.pi * min(s / 0.4, 1.0)) - 0.05 * math.exp(-((s - 0.52) / 0.09) ** 2)
             a = (a0 + 0.006) * shape * bulge * (0.96 if F else 1.0)
             b = (b0 + 0.006) * (1 - 0.70 * (0.4 * s + 0.6 * ease)) * bulge
-            close = 1 - 0.92 * max(0.0, (s - 0.86) / 0.14) ** 1.3      # closes softly inside the root of the fluke
+            close = 1 - 0.94 * max(0.0, (s - 0.875) / 0.125) ** 0.85      # closes softly inside the root of the fluke
             a *= close; b *= close
             ccx = cx
             cc = cy - 0.075 * math.sin(math.pi * min(s / 0.75, 1.0)) + 0.06 * max(0.0, (s - 0.55) / 0.45) ** 1.5   # a relaxed S: knees forward, the stalk trailing back
@@ -202,35 +202,45 @@ def build_tail(body, z_top, z_cut, length, F):
     return o, z_end, end_c
 
 
-def build_fluke(z_root, cx, cy, span, drop, w=0.042):
-    """Two-lobed fluke (spread left-right, hanging down in the rest pose): thick where it grows out of the tail (half
-    width w), thinning to a soft edge, with a scalloped, slightly ruffled trailing edge and tips that curl back."""
-    across, along = 48, 12
+SLEEVE = 0.10                                 # how far the fluke's scaled root runs up over the end of the tail
+
+
+def build_fluke(z_root, cx, cy, span, drop, back):
+    """Two-lobed fluke (spread left-right, hanging down in the rest pose). Its root is a sleeve that fits round the end of
+    the tail, so scales run on into it (B2050: it was a wedge set into the tail's tip). From there it thins to a soft edge,
+    each lobe a long curve back to a point, with the trailing edge rippling between the rays."""
+    top = min(back, key=lambda q: abs(q[0] - (z_root + SLEEVE)))
+    w, dp, sx, sy = top[3] * 1.03, max(0.02, top[2] - top[4]) * 1.05, top[1], top[4]
+    across, along = 52, 16
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
     for face in (-1, 1):                     # front and back sheet; they meet along the rim
         grid = []
         for i in range(across + 1):
             s = -1 + 2 * i / across; m = abs(s)
-            start = Vector((w * s, 0.055))
-            lobe = 0.5 + 0.5 * math.sin(min(1.0, m / 0.72) * math.pi / 2) ** 1.7 - 0.34 * max(0.0, (m - 0.72) / 0.28) ** 1.6
-            scallop = 0.012 * math.cos(m * math.pi * 9) * (1 - m ** 4)
-            end = Vector((span * math.sin(s * math.pi / 2), -drop * (lobe + scallop)))
-            bend = Vector((start.x * 0.35 + end.x * 0.65, end.y * 0.2))
+            start = Vector((w * math.sin(s * math.pi / 2), SLEEVE))
+            lobe = 0.52 + 0.48 * math.sin(min(1.0, m / 0.7) * math.pi / 2) ** 1.6 - 0.30 * max(0.0, (m - 0.7) / 0.3) ** 1.7
+            end = Vector((span * math.sin(s * math.pi / 2) ** (1 if s >= 0 else 1), -drop * lobe))
+            neck = Vector((start.x * 0.80, -0.01))                       # down the tail first, then out into the lobe
+            bend = Vector((start.x * 0.35 + end.x * 0.62, end.y * 0.16))
             row = []
             for k in range(along + 1):
                 t = k / along
-                x, z = start * (1 - t) ** 2 + bend * 2 * t * (1 - t) + end * t * t
-                thick = 0.03 * math.sqrt(max(0.0, 1 - m ** 2)) * (1 - t) ** 2.5 + 0.0015
-                y = t * t * (0.05 * s * s + 0.006 * math.sin(s * 14 + 0.6))
+                x, z = start * (1 - t) ** 3 + neck * 3 * t * (1 - t) ** 2 + bend * 3 * t * t * (1 - t) + end * t ** 3
+                thick = dp * math.cos(s * math.pi / 2) * (1 - t) ** 1.3 + 0.0012
+                ripple = t ** 3 * (0.011 * math.sin(s * 19 + 0.6) + 0.006 * math.sin(s * 37 + 2.0))
+                y = (sy - cy) * (1 - t) ** 2 + t * t * 0.06 * s * s + ripple
                 if k == along or i in (0, across): thick = 0.0      # the sheets meet, each with its own shading
-                row.append(bm.verts.new((cx + x, cy + y + face * thick, z_root + z)))
+                phi = s * 0.41; rho = 0.15 + 0.95 * t
+                row.append((bm.verts.new((cx + (sx - cx) * (1 - t) ** 2 + x, cy + y + face * thick, z_root + z)),
+                            (0.5 + rho * math.sin(phi), min(0.999, 1.0 - (rho * math.cos(phi) - 0.15)))))
             grid.append(row)
         for i in range(across):
             for k in range(along):
                 q = (grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k])
-                f = bm.faces.new(q if face < 0 else tuple(reversed(q))); f.smooth = True
-                for lp in f.loops:
-                    lp[uv].uv = (0.5 + (lp.vert.co.x - cx) / (2 * span), min(1.0, 1 + (lp.vert.co.z - z_root) / drop))
+                q = q if face < 0 else q[::-1]
+                f = bm.faces.new([c_[0] for c_ in q]); f.smooth = True
+                for lp, c_ in zip(f.loops, q):
+                    lp[uv].uv = c_[1]
     me = bpy.data.meshes.new('Fluke'); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new('Fluke', me); bpy.context.scene.collection.objects.link(o)
     return o
@@ -249,7 +259,9 @@ def tail_fins(back, z_cut, length):
             base.append(bm.verts.new((x, y - 0.006, z))); crest.append(bm.verts.new((x, y + h, z - 0.03 * t)))
         for k in range(len(rows) - 1):
             f = bm.faces.new((base[k], base[k + 1], crest[k + 1], crest[k]))
-            for lp, (u, v) in zip(f.loops, ((0.5, 1.0), (0.5, 1.0), (0.5 + 0.1 * (k + 1) / len(rows), 0.35), (0.5 + 0.1 * k / len(rows), 0.35))):
+            a0, a1 = (-0.3 + 0.6 * q / (len(rows) - 1) for q in (k, k + 1))          # its rays stand up off the back
+            for lp, (ph, rho) in zip(f.loops, ((a0, 0.3), (a1, 0.3), (a1, 1.08), (a0, 1.08))):
+                u, v = 0.5 + rho * math.sin(ph), min(0.99, 1.15 - rho * math.cos(ph))
                 lp[uv].uv = (u, v)
     knee = min(back, key=lambda r: abs((z_cut - r[0]) / length - 0.42))
     z, x, y, a, yc = knee
@@ -285,8 +297,8 @@ def tail_fins(back, z_cut, length):
                 # out from the tail's own side at this depth (it is narrower in front of its widest line)
                 px = fx + side * (fa * 0.9 * math.sqrt(max(0.15, 1 - ((py - fy) / max(fb, 0.02)) ** 2)) + d * math.cos(th))
                 v = bm.verts.new((px, py, pz))
-                phi = (s - 0.5) * 0.84; rho = 0.15 + 0.95 * rr      # the fin texture's rays fan out from (0.5, -0.15)
-                ring.append((v, (0.5 + side * rho * math.sin(phi), max(0.01, -0.15 + rho * math.cos(phi)))))
+                phi = (s - 0.5) * 0.46; rho = 0.26 + 0.84 * rr      # the fin texture's rays fan out from (0.5, -0.15)
+                ring.append((v, (0.5 + side * rho * math.sin(phi), min(0.99, 1.15 - rho * math.cos(phi)))))
             rings.append(ring)
         for j in range(len(rings) - 1):
             for k in range(N):
@@ -733,16 +745,17 @@ for name, c in CAST.items():
                            plane_no=(iw.to_3x3() @ Vector((0, 0, -1))).normalized(), clear_outer=True)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(body.data); bm.free()
-    span = 0.3 if F else 0.36; drop = 0.3 if F else 0.34
-    fluke = build_fluke(z_end + 0.03, tcx, tcy - 0.005, span, drop)
+    span = 0.34 if F else 0.40; drop = 0.33 if F else 0.37
+    fluke = build_fluke(z_end + 0.03, tcx, tcy - 0.005, span, drop, build_tail.back)
     tail_names, levels = rig_tail(arm, body, z_cut, z_end, drop, tcx, tcy)
     soft_elbows(arm, body)
     weight_by_height(tail, tail_names, levels, z_top, z_cut)
     weight_by_height(fluke, tail_names, levels, z_top, z_cut)
     weight_by_height(fins, tail_names, levels, z_top, z_cut)
     fins.name = f'{name}_Fins'
-    # the fluke follows the last bone only
+    # the fluke follows the last bone only, but its sleeve bends with the end of the tail it fits round
     for v in fluke.data.vertices:
+        if v.co.z > z_end + 0.01: continue
         for n in ['pelvis'] + tail_names[:-1]: fluke.vertex_groups[n].remove([v.index])
         fluke.vertex_groups[tail_names[-1]].add([v.index], 1.0, 'REPLACE')
     tail.name = f'{name}_Tail'; fluke.name = f'{name}_Fluke'
@@ -800,8 +813,9 @@ for name, c in CAST.items():
     mt.scales(os.path.join(TEX, sc), os.path.join(TEX, sn), top_c, bot_c, belly_c, seed=len(name))
     setm(tail, f'M_{name}_Tail', {'base': sc, 'normal': sn, 'smoothness': 0.5})   # B2050: 0.62 shone like wet plastic
     fc = f'Mer_{name}_Fin_col.png'
-    mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)))
-    setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.78], 'doubleSided': True, 'smoothness': 0.55})   # B2050: fins let the water's light through
+    mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)), root=bot_c,
+           path_nor=os.path.join(TEX, 'Mer_Fin_nor.png') if name == 'Marina' else None)
+    setm(fluke, f'M_{name}_Fin', {'base': fc, 'normal': 'Mer_Fin_nor.png', 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.9], 'doubleSided': True, 'smoothness': 0.5})   # B2050: fins let the water's light through
     fins.data.materials.clear(); fins.data.materials.append(bpy.data.materials[f'M_{name}_Fin'])
     smooth_back(body, z_top)
     pc.limit_tris(body, 14000)
@@ -831,7 +845,7 @@ for n, d in done.items():
     man['materials'][d['model']] = d.pop('materials'); man['merfolk'][n] = d
 for n, p in PALETTES.items():
     mt.scales(os.path.join(TEX, f'Mer_{n}_Scales_col.jpg'), os.path.join(TEX, 'Mer_Marina_Scales_nor.png'), *p['tail'], seed=len(n))
-    mt.fin(os.path.join(TEX, f'Mer_{n}_Fin_col.png'), p['fin'], 512, 512)
+    mt.fin(os.path.join(TEX, f'Mer_{n}_Fin_col.png'), p['fin'], 512, 512, root=p['tail'][1])
 for n, (body_of, hair, tail_of, top_of) in LOOKS.items():
     src = man['materials'].get(f'Mer_{body_of}')
     if src is None: continue

@@ -3511,8 +3511,6 @@ def facade_textures():
     for pid, out in (("asphalt_02", "city_asphalt"), ("concrete_pavement", "city_pave"), ("concrete_wall_004", "city_concrete")):
         shutil.copy(os.path.join(PH, f"{pid}_diff_1k.jpg"), os.path.join(TEX, f"{out}_diff.jpg"))
         shutil.copy(os.path.join(PH, f"{pid}_nor_gl_1k.jpg"), os.path.join(TEX, f"{out}_nor.jpg"))
-    shutil.copy(os.path.join(PH, "rock_face_01", "textures", "rock_face_01_diff_1k.jpg"), os.path.join(TEX, "rock_face_01_diff.jpg"))
-    shutil.copy(os.path.join(PH, "rock_face_01", "textures", "rock_face_01_nor_gl_1k.jpg"), os.path.join(TEX, "rock_face_01_nor.jpg"))
 
 
 BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of them
@@ -6551,7 +6549,6 @@ def c_bluffledge():
     rng = _r.Random(1016)
     m = Mesh("BluffLedge")
     L, nx, nz, LAY = 13.0, 65, 31, 1.6   # (lighter since the band of ledges became unbroken: about 7,700 triangles)
-    joints = [rng.uniform(-12.0, 12.0) for _ in range(9)]
     def ztop(x):
         return 9.0 + 0.9 * noise.noise(Vector((x * 0.21, 3.1, 0.7))) - 1.2 * (x / L) ** 2
     bed = [0.0]                                                                   # uneven layer tops
@@ -6559,14 +6556,18 @@ def c_bluffledge():
         bed.append(bed[-1] + rng.uniform(0.7, 2.3))
     back = [rng.uniform(0.0, 0.5) for _ in bed]                                   # how far each layer sits back
     cut = [rng.uniform(0.08, 0.42) for _ in bed]                                  # how deep its bedding line is
+    joints = [[rng.uniform(-12.5, 12.5) for _ in range(rng.randint(2, 6))] for _ in bed]   # each bed cracks in its own places: joints through all of them read as masonry
+    hard = [rng.random() for _ in bed]                                            # a hard bed stands out square, a soft one weathers to a slope
     def depth(x, z, side):
         zz = z + 0.3 * noise.noise(Vector((x * 0.13, side * 1.3, 4.4)))             # bedding lines wander a little
         i = max(0, min(len(bed) - 2, sum(1 for b_ in bed if b_ <= zz) - 1))
         f = (zz - bed[i]) / (bed[i + 1] - bed[i])
         d = 3.3 - sum(back[:i + 1])                                               # each layer set back a little
         d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.24) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
-        for jx in joints:                                                         # vertical joints
-            d -= 0.3 * math.exp(-((x - jx) / 0.3) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
+        d += (0.55 * hard[i] - 0.2) * (1 - 0.6 * f) + 0.5 * hard[i] * noise.noise(Vector((x * 0.35, i * 2.7, side * 3.0)))    # blocks fallen from a bed leave bays in it
+        d += 0.9 * noise.noise(Vector((x * 0.16, 0.8, side * 2.2 + z * 0.05)))      # buttresses and hollows through the whole face
+        for jx in joints[i]:                                                      # cracks across this bed
+            d -= 0.4 * math.exp(-((x - jx - 0.15 * math.sin(z * 2.0)) / 0.28) ** 2)
         d += 0.16 * noise.noise(Vector((x * 0.9, z * 0.6, side * 5.0))) + 0.05 * noise.noise(Vector((x * 3.1, z * 3.3, side * 2.0)))
         u = min(1.0, abs(x) / L)
         v = min(1.0, z / ztop(x))
@@ -6589,8 +6590,10 @@ def c_bluffledge():
         for i in range(n):
             fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
     fs.append(bm.faces.new(list(reversed(rings[-1]))))
-    m._tag(fs, "t_redrock")
-    return m.finish()
+    m._tag(fs, "t_redrock_bed")
+    ob = m.finish()
+    _box_uv(ob, 5.0)                                                              # laid face by face the picture read as courses of brick (build 3756)
+    return ob
 
 
 def c_windpump():
@@ -7353,7 +7356,31 @@ def c_reeds():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds)]
+def c_reedbelt():
+    """A stretch of reed bed for a marsh shore (B1984: the marshes' pools were cut out of plain lawn): about 4.4 m along the
+    waterline and 1.8 m deep, green blades in tufts with dry straw among them and a few cattails, and a light copy for
+    farther off. Laid along the shore by reed_shores.py."""
+    import random
+    out = []
+    for name, tufts_n, per, segs, wide, heads in (("ReedBelt", 20, 11, 2, 1.3, 7), ("ReedBelt_Far", 20, 4, 1, 3.6, 0)):
+        rnd = random.Random(1984)
+        m = Mesh(name)
+        for k in range(tufts_n):
+            tx, ty = 2.0 * (2 * (k + rnd.random()) / tufts_n - 1), 0.72 * rnd.uniform(-1, 1) * (1 - 0.35 * abs(2 * k / tufts_n - 1))
+            tall = rnd.uniform(0.78, 1.12)
+            tone = rnd.random()
+            for q in range(per):
+                px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.15)
+                dry = tone > 0.66 or q % 4 == 3
+                _reed_blade(m, "t_dunegrass" if dry else "g_leaf", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
+                            rnd.uniform(0.02, 0.032) * wide, rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.15, 0.95), rnd.uniform(-0.8, 0.8), segs=segs)
+        for k in range(heads):
+            _cattail(m, rnd.uniform(-1.8, 1.8), rnd.uniform(-0.5, 0.5), rnd.uniform(1.3, 1.9), rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12))
+        out.append(m.finish())
+    return out
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

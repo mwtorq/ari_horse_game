@@ -89,7 +89,7 @@ JOBS = [
     ("World/Art/Textures/Town/city_asphalt_diff.jpg", 1, 130, 1.00, 1.10),
     ("World/Art/Textures/Town/city_concrete_diff.jpg", 1, 130, 1.00, 1.10),
     ("World/Art/Textures/Town/city_pave_diff.jpg", 1, 130, 1.05, 1.10),
-    ("World/Art/Textures/Town/rock_face_01_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/red_sandstone_diff.jpg", 1, 130, 1.08, 1.10),   # red cliffs, arch, spires, bluffs (B1984)
     ("World/Art/Textures/Town/modular_fort_01_plaster_diff.jpg", 1, 130, 1.06, 1.10),
     ("World/Art/Textures/Town/modular_fort_01_trim_diff.jpg", 1, 130, 1.10, 1.10),
     ("World/Art/Textures/Town/modular_fort_01_wall_diff.jpg", 1, 130, 1.10, 1.10),
