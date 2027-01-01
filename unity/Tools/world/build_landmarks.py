@@ -2120,7 +2120,9 @@ def tower_base(m, W, D, H, doors, stone="t_ashlar", metal="t_steel", sign="", bo
     for face, at, L in (('x', -W / 2, D), ('x', W / 2, D), ('y', D / 2, W)):
         sg = 1 if at > 0 else -1
         n = int(L // 4.4)
-        windows(m, face, at, -L / 2 + 0.6, L / 2 - 0.6, 1.0, top - 0.3, n, 1, 2.5, top - 2.3, frame=metal)
+        # B2079: the wall behind is solid, so the glass stands 10 cm out from it (it was 1 cm, and from across a
+        # square the stone showed through the panes in triangles); the pilasters and the foot still stand prouder
+        windows(m, face, at + sg * 0.09, -L / 2 + 0.6, L / 2 - 0.6, 1.0, top - 0.3, n, 1, 2.5, top - 2.3, frame=metal)
         for k in range(n + 1):
             u = -L / 2 + 0.6 + (L - 1.2) * k / n
             c, sz = ((at + sg * 0.12, u, top / 2), (0.34, 0.8, top)) if face == 'x' else ((u, at + sg * 0.12, top / 2), (0.8, 0.34, top))
