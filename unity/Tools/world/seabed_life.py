@@ -77,7 +77,15 @@ ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere",
         ("rodeo", "Barrel", 8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", -8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", 0, -10, 0, 1.0, 0.0),
         ("rodeo", "HitchRail", 40, 5, 90, 1.0, 0.0), ("rodeo", "WaterTrough", 42, 12, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, 20, 30, 0.6, 0.0),
         ("cattlecamp", "CampTent", -30, 6, 120, 1.0, 0.0), ("cattlecamp", "Bench", 0, 6, 0, 1.0, 0.0), ("cattlecamp", "Barrel", -21, -11, 0, 1.0, 0.0),
-        ("hawkridge", "Barrel", -10, -10, 0, 1.0, 0.0), ("hawkridge", "WaterTrough", -15, -2, 110, 1.0, 0.0)]
+        ("hawkridge", "Barrel", -10, -10, 0, 1.0, 0.0), ("hawkridge", "WaterTrough", -15, -2, 110, 1.0, 0.0),
+        # fifth pass (B1984): from a distance these four still read as a few props on a lawn. A second stand and two
+        # show tents at the rodeo, another tent, hay and a wind pump at the cattle camp, a ranger's tent and a second
+        # cairn at Hawk Ridge, a herder's tent with hay and a barrel by the well on the flats.
+        ("rodeo", "Grandstand", 27, -32, 0, 1.0, 0.0), ("rodeo", "FairTent", -24, -32, 0, 1.0, 0.0), ("rodeo", "FairTent", -36, -31, 0, 1.0, 0.0),
+        ("rodeo", "Bench", -37, -10, 90, 1.0, 0.0), ("rodeo", "Bench", -37, -16, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, -26, 50, 0.6, 0.0),
+        ("cattlecamp", "CampTent", -4, -21, 30, 1.0, 0.0), ("cattlecamp", "HayStack", 36, -22, 20, 0.7, 0.0), ("cattlecamp", "WindPump", 46, -26, 0, 1.0, 0.0),
+        ("hawkridge", "CampTent", 17, -13, 200, 1.0, 0.0), ("hawkridge", "Cairn", -19, 9, 0, 0.8, 0.0),
+        ("wildflats", "CampTent", 42, 53, 200, 1.0, 0.08), ("wildflats", "HayStack", 37, 52, 60, 0.6, 0.0), ("wildflats", "Barrel", 23, 43, 0, 1.0, 0.0)]
 for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
     for _ in range(count):
         a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1)
