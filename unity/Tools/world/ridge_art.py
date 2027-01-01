@@ -832,7 +832,7 @@ def vine_row(G, name, seed):
 
 def _vine_row_alley(G, name, seed):
     """The ground of the alleys beside the row (Dec 31, 2026: the soil between the rows was bare, and the ground paint
-    is too coarse to draw a 90 cm strip): half of a mown grass strip down the middle of the alley on each side of the
+    is too coarse to draw a 90 cm strip): half of a mowed grass strip down the middle of the alley on each side of the
     row, a tractor's wheel rut between it and the vines, short tufts, and fallen vine leaves that show only in fall
     (t_vinefall, World.VineSeasons). Everything lies within 6 cm of z = 0 and is cut every meter, because the ground
     dips up to 45 cm along a 20 m row: WorldTown lays every point of this object onto the ground where the row
@@ -854,7 +854,7 @@ def _vine_row_alley(G, name, seed):
     cards = []
     fi = m.slot("t_vinefall")
     for sx in (-1, 1):
-        strip("t_lawn_dark", sx * 1.02, sx * 1.5, 0.035, 0.09)                               # the mown middle; its outer edge meets the next row's
+        strip("t_lawn_dark", sx * 1.02, sx * 1.5, 0.035, 0.09)                               # the mowed middle; its outer edge meets the next row's
         strip("t_rut", sx * 0.58, sx * 0.94, 0.022, 0.1)                                   # the wheel rut, packed and darker than the hoed soil
         for k in range(16):                                                                # tufts the mower missed along the strip's edge
             tx, ty, gi = sx * rng.uniform(0.98, 1.12), rng.uniform(-Lh + 0.3, Lh - 0.3), m.slot("g_leaf")
