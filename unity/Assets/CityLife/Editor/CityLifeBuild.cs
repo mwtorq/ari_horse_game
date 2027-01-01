@@ -211,11 +211,12 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] curb ramps: {CurbRamps(cl, life.transform, world)}");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
-            Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform)}");
+            Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
+            Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
 
             // ---------------------------------------------------------------- pools
@@ -1491,6 +1492,100 @@ namespace CityLife.EditorTools
             { "CityTower1", new Vector2Int(8, 8) }, { "CityTower2", new Vector2Int(6, 6) }, { "CityTower3", new Vector2Int(8, 6) },
         };
 
+        /// <summary>
+        /// What stands in the shop windows of the plain city buildings (B2175): kitchen goods, travel and books, clothes on
+        /// stands, and things for the home (Tools/city/build_window_displays.py), in place of the plain boxes, green cones and
+        /// faceted dress forms the buildings had built in. A small pool is moved to the windows near you by a
+        /// <see cref="CityParking"/>; farther off the picture of the stocked shop behind the glass is enough.
+        /// </summary>
+        static string WindowDisplays(CityLife cl, Transform root, Prop[] props)
+        {
+            const string art = "Assets/CityLife/Art/";
+            const int Pool = 15;
+            const float Bay = 3.4f, Floor = 0.55f, Shown = 34f;                  // the shops' floor over the building's foot (_shopfronts)
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Window_Displays.fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Window_Displays_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var kinds = model != null ? model.GetComponentsInChildren<MeshFilter>(true).OrderBy(f => f.name).ToArray() : new MeshFilter[0];
+            if (kinds.Length == 0 || col == null || lit == null) { Debug.LogWarning("[CityLife] shop window displays FAIL: Window_Displays files missing"); return "none"; }
+
+            var hits = new RaycastHit[32];
+            var spots = new List<Vector3>(); var yaws = new List<float>();
+            foreach (var p in props)
+            {
+                if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
+                for (int side = 0; side < 4; side++)
+                {
+                    bool ends = side > 1;
+                    int n = (ends ? bays.y : bays.x) / 2;
+                    float along = (ends ? bays.y : bays.x) * Bay, face = (ends ? bays.x : bays.y) * Bay * 0.5f;
+                    float yaw = p.r + (ends ? 90f : 0f) + (side % 2 == 0 ? 0f : 180f);
+                    var rot = Quaternion.Euler(0f, yaw, 0f);
+                    Vector3 o = rot * Vector3.forward, a = rot * Vector3.right;
+                    for (int w = 0; w < n; w++)
+                    {
+                        // The middle of the window, half way between the glass and the picture of the shop behind it.
+                        Vector3 at = new Vector3(p.x, p.y + Floor, p.z) + o * (face - 0.5f) + a * (-along * 0.5f + Bay + w * 2f * Bay);
+                        Vector3 outside = at + o * 1.9f; outside.y = cl.walkY + 1.6f;
+                        bool paved = false, blocked = false;                     // a window against the next building shows nothing
+                        int got = Physics.RaycastNonAlloc(outside, Vector3.down, hits, 2.2f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                        for (int q = 0; q < got; q++)
+                        {
+                            if (hits[q].collider.GetComponentInParent<Animator>() != null) continue;
+                            float up = hits[q].point.y - cl.walkY;
+                            if (Mathf.Abs(up) < 0.08f) paved = true; else if (up > 1.2f) blocked = true;
+                        }
+                        if (!paved || blocked) continue;
+                        spots.Add(at); yaws.Add(yaw);
+                    }
+                }
+            }
+            if (spots.Count == 0) { Debug.LogWarning("[CityLife] shop window displays FAIL: no window found"); return "none"; }
+
+            var mat = new Material(lit) { name = "Window_Displays" };
+            mat.SetTexture("_BaseMap", col);
+            mat.SetFloat("_Smoothness", 0.2f);
+            // Lit with the shop after dark, like the picture behind them, or they would stand as black shapes before it.
+            var lamps = UnityEngine.Object.FindFirstObjectByType<global::World.WorldLamps>(FindObjectsInactive.Include);
+            if (lamps != null) lamps.signs = (lamps.signs ?? new Material[0]).Append(mat).ToArray();
+            else Debug.LogWarning("[CityLife] shop window displays FAIL: no WorldLamps to light them at night");
+
+            var holder = new GameObject("Shop window displays").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var pool = new List<GameObject>();
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
+            for (int k = 0; k < Pool; k++)
+            {
+                var kind = kinds[k % kinds.Length];
+                var at = new GameObject("WindowDisplay_" + k).transform;
+                at.SetParent(holder, false);
+                var go = UnityEngine.Object.Instantiate(kind.gameObject, at);
+                go.name = kind.name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var lods = at.gameObject.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.05f, new Renderer[] { mr }) });
+                lods.RecalculateBounds();
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, lods.size / (Shown * view)), new Renderer[] { mr }) });
+                size = Mathf.Max(size, lods.size);
+                at.gameObject.SetActive(false);
+                pool.Add(at.gameObject);
+            }
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = spots.ToArray();
+            mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(1.4f, 0.7f, 0.33f), pool.Count).ToArray();
+            mover.indoors = true;
+            mover.lodSize = size; mover.lodEnd = size / (Shown * view);
+            return $"{spots.Count} windows, {kinds.Length} displays, a pool of {pool.Count}";
+        }
+
         /// <summary>After dark the shop windows of the plain city buildings throw warm light on the sidewalk in front of them
         /// (B2161): a patch of CityLife/ShopSpill before every window that has paving outside, in one mesh for each 222 m of the
         /// city. Each is named NightGlow, so <see cref="CityLife.nightGlows"/> shows it from dusk to dawn only.</summary>
@@ -2508,7 +2603,7 @@ namespace CityLife.EditorTools
         /// bench, planter, rack, cafe table and chair, which met the paving with no shade at all in a street's shadow. Drawn
         /// by World/StreetWear, which only darkens or lightens what is under it, from Art/Sidewalk_Wear.png
         /// (Tools/city/make_sidewalk_wear.py). One mesh per 222 m square, so the squares behind the camera are not drawn.</summary>
-        static string SidewalkWear(CityLife cl, Transform root)
+        static string SidewalkWear(CityLife cl, Transform root, Prop[] props)
         {
             const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";         // its import settings are in CityArtImportRules
             FreshWear(path);
@@ -2609,6 +2704,43 @@ namespace CityLife.EditorTools
                 }
             }
 
+            // Dirt along the foot of the plain city buildings' walls (B2174): they met the paving in one clean sharp line, like
+            // blocks set down on it. Pieces of one picture, 6.8 m long, joined at the corners, left out where there is no paving.
+            int walls = 0;
+            const float Bay = 3.4f, Reach = 0.9f;
+            foreach (var p in props)
+            {
+                if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
+                for (int side = 0; side < 4; side++)
+                {
+                    bool ends = side > 1;
+                    int n = (ends ? bays.y : bays.x) / 2;
+                    float half = (ends ? bays.y : bays.x) * Bay * 0.5f, face = (ends ? bays.x : bays.y) * Bay * 0.5f;
+                    var rot = Quaternion.Euler(0f, p.r + (ends ? 90f : 0f) + (side % 2 == 0 ? 0f : 180f), 0f);
+                    Vector3 o = rot * Vector3.forward, a = rot * Vector3.right, mid = new Vector3(p.x, cl.walkY + 0.019f, p.z);
+                    for (int w = 0; w < n; w++)
+                    {
+                        float start = -half + w * 2f * Bay;
+                        if (!Paved(mid + o * (face + 0.8f) + a * (start + Bay))) continue;
+                        // Half a pier, the wall under the shop window, which stands 25 cm back from the piers (_shopfronts in
+                        // build_town_art.py), and the next half pier. Each starts 3 cm in under its wall.
+                        void Strip(float from, float to, float inner, float turnFrom, float turnTo)
+                        {
+                            float v0 = 0.7515f + 0.247f * (from - start) / (2f * Bay), v1 = 0.7515f + 0.247f * (to - start) / (2f * Bay);
+                            Vector3 near = mid + o * (face + inner), far = near + o * Reach;
+                            Quad(new[] { near + a * (from - turnFrom), far + a * (from - turnFrom * (1f + Reach / 0.22f)), far + a * (to + turnTo * (1f + Reach / 0.22f)), near + a * (to + turnTo) },
+                                 new[] { new Vector2(0.502f, v0), new Vector2(0.998f, v0), new Vector2(0.998f, v1), new Vector2(0.502f, v1) },
+                                 new byte[] { 255, 255, 255, 255 });
+                        }
+                        Strip(start, start + Bay * 0.25f, 0.22f, w == 0 ? 0.22f : 0f, 0f);                     // the corners are mitered
+                        Strip(start + Bay * 0.25f, start + Bay * 1.75f, -0.03f, 0f, 0f);
+                        Strip(start + Bay * 1.75f, start + Bay * 2f, 0.22f, 0f, w == n - 1 ? 0.22f : 0f);
+                        walls++;
+                    }
+                }
+            }
+            if (walls == 0) Debug.LogWarning("[CityLife] sidewalk wear FAIL: no building's wall foot found");
+
             var holder = new GameObject("Sidewalk wear").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -2628,7 +2760,7 @@ namespace CityLife.EditorTools
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
             }
-            return $"{pieces} pieces of sidewalk ({bare} left out, no paving there), shade under {feet} feet, {chunks.Count} meshes, {tris} triangles";
+            return $"{pieces} pieces of sidewalk ({bare} left out, no paving there), shade under {feet} feet, dirt along {walls} pieces of wall foot, {chunks.Count} meshes, {tris} triangles";
         }
 
         /// <summary>The grime strips' texture, tiling along v: a wheel path (u 0 to 0.25: a faint dark band, soft both

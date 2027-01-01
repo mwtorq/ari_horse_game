@@ -259,7 +259,7 @@ namespace World
         public void SetSigns(float night)
         {
             if (signs == null) return;
-            if (signLit == null)
+            if (signLit == null || signLit.Length != signs.Length)
             {
                 signLit = new Shader[signs.Length]; signTint = new Color[signs.Length];
                 for (int i = 0; i < signs.Length; i++)

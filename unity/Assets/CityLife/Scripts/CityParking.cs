@@ -15,7 +15,7 @@ namespace CityLife
     /// Devices with 3 GB or less, and any device while the heat guard runs the lighter setting, use half the pool and
     /// every other place.
     /// The small gardens on the empty building lots (B2155, CityLifeBuild.LotGardens) are moved by a second copy of this
-    /// script, with a longer reach.
+    /// script, with a longer reach, and the displays in the city's shop windows (B2175, CityLifeBuild.WindowDisplays) by a third.
     /// </summary>
     public class CityParking : MonoBehaviour
     {
@@ -31,6 +31,8 @@ namespace CityLife
         public float lodSize = 5.2f, lodEnd = 0.08f;
         [Tooltip("Something big (a garden): how far its edge is from its middle. It arrives only where none of it is in view.")]
         public float radius;
+        [Tooltip("The places are inside a building (shop window displays, B2175): nothing can stand in them, so they are not tested.")]
+        public bool indoors;
 
         /// <summary>A place keeps its car until you are this much past the distance it was given at.</summary>
         const float Keep = 14f;
@@ -126,7 +128,7 @@ namespace CityLife
                 if (k < 0) break;
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);
                 // Nothing standing there now: you, a horse, a cart, a truck you left at the curb.
-                if (Physics.CheckBox(p + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                if (!indoors && Physics.CheckBox(p + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                 Put(k, i, rot);
                 free--;
                 any = true;
@@ -185,7 +187,7 @@ namespace CityLife
                 int k = Pick(i);
                 if (k < 0) break;
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);
-                if (Physics.CheckBox(spots[i] + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                if (!indoors && Physics.CheckBox(spots[i] + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                 Put(k, i, rot);
             }
         }
