@@ -886,7 +886,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.apk == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 145
+    timeout-minutes: 195
     concurrency:
       group: build-android-${{ github.ref }}
       cancel-in-progress: false
@@ -992,8 +992,9 @@ jobs:
       # Warm APK builds take about 32 min; cold ones (no saved Library) took 37-49 min, and the cold one in
       # run 51640857881 hit 70 min while still importing (peak 11.3 GB, no real swap), so allow 90 (B1122).
       # The bigger world's cold import passed 90 min (run 51675209877), so allow 120 (B1126).
+      # A cold build on a thread branch was cut off at 120 min one step from the end (build 3745), so allow 170.
       - name: Generate scene and build the APK
-        timeout-minutes: 120
+        timeout-minutes: 170
         uses: game-ci/unity-builder@v6
         env:
           UNITY_SERIAL: ${{ steps.serial.outputs.serial }}
