@@ -374,26 +374,30 @@ namespace Jobs.EditorTools
             var basket = JobsBuild.CopyOfRanch("H_wicker_basket_02", Vector3.zero, 0f, h.transform);
             if (basket != null)
             {
-                basket.transform.localPosition = new Vector3(0.45f, 0.02f, 0.2f);
+                basket.transform.localPosition = new Vector3(0.6f, 0.02f, 0.5f);
                 foreach (var c in basket.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
             }
             var food = new Parts();
             var plate = Mat("JobsPicnicPlate", new Color(0.9f, 0.9f, 0.88f), 0.5f);
             var bread = Mat("JobsPicnicBread", new Color(0.72f, 0.5f, 0.26f), 0.2f);
             var apple = Mat("JobsPicnicApple", new Color(0.62f, 0.09f, 0.07f), 0.55f);
-            foreach (var at in new[] { new Vector3(-0.4f, 0.03f, -0.25f), new Vector3(-0.1f, 0.03f, 0.35f) })
+            foreach (var at in new[] { new Vector3(-0.25f, 0.03f, -0.5f), new Vector3(0.0f, 0.03f, 0.45f) })
             {
                 food.Add(Cyl(), Matrix4x4.TRS(at, Quaternion.identity, new Vector3(0.24f, 0.006f, 0.24f)), plate);
                 food.Box(at + new Vector3(0f, 0.025f, 0f), new Vector3(0.12f, 0.035f, 0.08f), Quaternion.Euler(0f, 25f, 0f), bread);
             }
-            foreach (var at in new[] { new Vector3(0.1f, 0.05f, -0.3f), new Vector3(0.18f, 0.05f, -0.22f) })
+            foreach (var at in new[] { new Vector3(0.3f, 0.05f, 0.2f), new Vector3(0.38f, 0.05f, 0.28f) })
                 food.Add(Cyl(), Matrix4x4.TRS(at, Quaternion.identity, new Vector3(0.075f, 0.035f, 0.075f)), apple);
             food.Make("JobsPicnicFood", h.transform);
-            // A mother and her son beside it (the actor faces you only as a whole, so they face the blanket).
+            // A mother and her son sitting on it, facing each other across the food (build 3757: they stood on the blanket;
+            // JobActor.groundSit poses them, see Add).
             var mum = Person("Female_Adult_12");
-            if (mum != null) { mum.transform.SetParent(h.transform, false); mum.transform.localPosition = new Vector3(-1.7f, 0f, 0.25f); mum.transform.localRotation = Quaternion.Euler(0f, 100f, 0f); }
+            if (mum != null) { mum.transform.SetParent(h.transform, false); mum.transform.localPosition = new Vector3(-0.85f, 0f, 0f); mum.transform.localRotation = Quaternion.Euler(0f, 90f, 0f); }
             var son = Person("Male_Child_02");
-            if (son != null) { son.transform.SetParent(h.transform, false); son.transform.localPosition = new Vector3(1.5f, 0f, -0.55f); son.transform.localRotation = Quaternion.Euler(0f, -110f, 0f); }
+            if (son != null) { son.transform.SetParent(h.transform, false); son.transform.localPosition = new Vector3(0.8f, 0f, -0.35f); son.transform.localRotation = Quaternion.Euler(0f, -90f, 0f); }
+            var sit = h.AddComponent<JobActor>();
+            sit.riding = true;          // the riders' seated pose, then down onto the ground
+            sit.groundSit = true;
             return h;
         }
 
@@ -562,7 +566,7 @@ namespace Jobs.EditorTools
                 ("park-picnic", "ranger", new[] { 4 }, 6f, 3f, 2.4f),
                 ("park-branch", "ranger", new[] { 5 }, 4.5f, 2.5f, 2f),
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
-                ("vet-kitten", "vetassist", new[] { 2 }, 2.4f, -1f, 1.1f),
+                ("vet-kitten", "vetassist", new[] { 2 }, 1.3f, -1.1f, 0.75f),      // low and close from the shop side: from the street the trough hid her (build 3757)
                 ("pony-child", "ponyrides", new[] { 0 }, 5f, 2f, 1.9f),
                 ("vineyard-pickers", "harvest", new[] { 1 }, 2.2f, 3.4f, 1.7f),
             };
@@ -602,9 +606,11 @@ namespace Jobs.EditorTools
                     Vector3 eye = mid - o * sh.back + sd * sh.side;
                     if (sh.job == "ranger") { var toMid = (mid - new Vector3(j.at.x, 0f, j.at.z)); toMid.y = 0f; var dirIn = toMid.normalized; eye = mid + dirIn * sh.back + new Vector3(dirIn.z, 0f, -dirIn.x) * sh.side; }
                     if (sh.job == "steward" || sh.job == "vetassist" || sh.job == "harvest") eye = mid + o * sh.back + sd * sh.side;
+                    bool small = sh.name == "vet-kitten";
+                    if (small) eye = mid - o * sh.back + sd * sh.side;
                     eye.y = JobHorses.Ground(eye) + sh.h;
                     cam.transform.position = eye;
-                    cam.transform.LookAt(mid + Vector3.up * 0.8f);
+                    cam.transform.LookAt(mid + Vector3.up * (small ? 0.15f : 0.8f));
                     Debug.Log($"[Jobs] actor still {sh.name}: eye {eye}, at {mid}");
                     // The coworkers and townsfolk near the stop at ease too, not in the bind pose.
                     var jobsRoot = GameObject.Find(JobsBuild.RootName);

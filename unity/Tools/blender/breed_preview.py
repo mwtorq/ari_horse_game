@@ -3,8 +3,9 @@ files the same way Breeds/HorseBreed.cs and Breeds/Editor/BreedSetup.cs shape th
 
     python3 Tools/blender/breed_preview.py Assets/Ranch/Art Assets/Breeds/Resources/Breeds/breeds.json /tmp/out Saddlebred base:AkhalTekeHorse
 
-Writes /tmp/out_0.png, /tmp/out_1.png ... one per name ('base:Model' = the model unchanged). Env: VIEW=front for a
-three-quarter front view, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
+Writes /tmp/out_0.png, /tmp/out_1.png ... one per name ('base:Model' = the model unchanged,
+'foal:Breed' = a newborn shaped as Breeds/Editor/FoalShape.cs and FoalBuild.cs do it, 'pair:Breed' = a mare and her newborn). Env: VIEW=front for a
+three-quarter front view, LENS=mm, LYING=1 to lay them down, STALL=barn.fbx to stand them in a stall of that barn model, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
 import os, bpy, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breed_rigs import RIGS
@@ -325,6 +326,67 @@ def shape_mesh(o, arm, b, R):
                 d += g.weight * (k - 1) * off
         v.co = inv @ (mw @ v.co + __import__("mathutils").Vector(d))
 
+# A newborn's numbers, the same as Backlog/Scripts/FoalBuild.cs (bones, model scale) and Breeds/Editor/FoalShape.cs
+# (the "BreedFoal" blend shape).
+FOAL = dict(legs=1.34, head=1.22, neck=0.82, tail=0.36, width=0.86, face=0.90, jaw=1.04, length=0.86, size=0.57, breed=0.3)
+FOAL.update(json.loads(os.environ.get("FOAL", "{}")))
+
+def foal_shape(o, arm, R):
+    """A newborn's own body (B1984): shallow chest, belly tucked up to the flank, thin neck, slim legs with big joints,
+    small hooves, domed forehead over a small muzzle. Same maths as Breeds/Editor/FoalShape.cs."""
+    mw = o.matrix_world; inv = mw.inverted(); aw = arm.matrix_world
+    seg = {bn.name: (np.array(aw @ bn.head_local), np.array(aw @ bn.tail_local)) for bn in arm.data.bones}
+    # Blender's bone tails are not the game's: take each bone's first skinned child, as BreedSetup does.
+    for bn in arm.data.bones:
+        h = seg[bn.name][0]
+        if bn.children: t = np.array(aw @ bn.children[0].head_local)
+        elif bn.parent: t = h + 0.5 * (h - np.array(aw @ bn.parent.head_local))
+        else: t = h + np.array([0, 0, 0.01])
+        seg[bn.name] = (h, t)
+    gname = {g.index: g.name for g in o.vertex_groups}
+    def sstep(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+    hb = find(arm, R["roles"]["head"])[0]; hh = seg[hb][0]
+    kids = [c for c in arm.data.bones[hb].children_recursive]
+    far = max((np.array(aw @ c.head_local) - hh for c in kids), key=lambda d: d @ d); HL = np.linalg.norm(far); face = far / HL
+    SIDE, UP, AHEAD = np.array([1.0, 0, 0]), np.array([0, 0, 1.0]), np.array([0, -1.0, 0])
+    brow = np.cross(SIDE, face); brow *= np.sign(brow @ (UP + AHEAD))
+    spine_z = np.mean([h[2] for n_, (h, t) in seg.items() if R["body"][0] in n_])
+    lows, alongs, sides = [], [], []
+    G = []
+    for v in o.data.vertices:
+        gs = [(gname.get(g.group), g.weight) for g in v.groups if gname.get(g.group) in seg and g.weight > 1e-3]; G.append(gs)
+        if gs:
+            top = max(gs, key=lambda x: x[1])
+            if top[1] >= 0.5 and any(k in top[0] for k in R["body"]):
+                pw = mw @ v.co; lows.append(pw.z); alongs.append(-pw.y); sides.append(abs(pw.x))
+    low = min(lows) if lows else spine_z - 0.3
+    rear, front = (min(alongs), max(alongs)) if alongs else (-1.0, 1.0); wide = max(sides) if sides else 1.0
+    K = dict(deep=0.24, tuck=0.14, narrow=0.08, neck=0.24, shaft=0.30, thigh=0.16, hoof=0.24, dome=0.055, muzzle=0.16, cheek=0.10)
+    K.update(json.loads(os.environ.get("FOALK", "{}")))
+    for v, gs in zip(o.data.vertices, G):
+        p = np.array(mw @ v.co); d = np.zeros(3)
+        for nm, w in gs:
+            h, t = seg[nm]; ax = t - h; L = max(ax @ ax, 1e-9); u = float(np.clip((p - h) @ ax / L, 0, 1))
+            off = p - (h + u * ax); off = off - (off @ ax) / L * ax
+            if "Head" in nm or any(c.name == nm for c in kids):
+                q = p - hh; a = (q @ face) / HL; side = q @ SIDE; up = q @ brow; mid = max(0.0, 1 - (side / (0.2 * HL)) ** 2)
+                if up > 0: d += w * K["dome"] * HL * mid * math.exp(-((a - 0.30) / 0.17) ** 2) * brow
+                else: d -= w * K["cheek"] * up * sstep((0.62 - a) / 0.3) * sstep(a / 0.15) * brow
+                m = K["muzzle"] * sstep((a - 0.5) / 0.35)
+                d -= w * m * (side * SIDE + (up - 0.02 * HL) * brow)
+            elif any(k in nm for k in R["body"]):
+                ty = np.clip((-p[1] - rear) / (front - rear), 0, 1)
+                deep = K["deep"] * (1 - 0.45 * sstep((ty - 0.7) / 0.3)) + K["tuck"] * sstep((0.62 - ty) / 0.35) * sstep(ty / 0.12)
+                tx = min(1.0, abs(p[0]) / wide)
+                d[2] -= w * deep * (1 - 0.35 * tx * tx) * min(0.0, p[2] - spine_z)
+                d[0] -= w * K["narrow"] * off[0]
+            elif any(k in nm for k in R["neck"]): d -= w * K["neck"] * off
+            elif "Toe" in nm: off[2] = 0; d -= w * K["hoof"] * off
+            elif any(k in nm for k in R["legs"]):
+                upper = "UpperArm" in nm or "Thing" in nm
+                d -= w * (K["thigh"] if upper else K["shaft"] * (0.35 + 0.65 * math.sin(math.pi * u))) * off
+        v.co = inv @ (mw @ v.co + Vector(d))
+
 FEATHER_BONES = ("orearm", "Hand", "Toe", "HorseLink", "Foot")   # Paint rig: fore and hind cannon, pastern, hoof
 
 def feathers(o, arm, b, _hair):
@@ -377,8 +439,41 @@ def feathers(o, arm, b, _hair):
     print("feathers", b.get("name"), len(faces), "cards")
     return ob
 
-def place(spec_name, x):
+LIE = dict(roll=10, gap=0.13, legroom=0.13,
+           UpperArm=((.12, -.10, 1), (.30, -.16, 1)), Forearm=((.18, -.05, -1), (.10, -.12, -1)), Hand=((.1, -.1, -1), (.15, -.1, -1)),
+           Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
+           HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)))
+LIE.update(json.loads(os.environ.get("LIE", "{}")))
+
+
+def lie(arm, foal, lift):
+    """Lying down, the same maths as Backlog/Scripts/HorseLying.cs. Each leg bone points outward, up, ahead; the two
+    entries are the hip it lies on and the other side. Returns how far the body comes down."""
+    aw = arm.matrix_world
+    def bone(starts): return next(pb for pb in arm.pose.bones if pb.name.lower().startswith(starts.lower()) and "end" not in pb.name.lower())
+    def z(pb): return (aw @ pb.matrix).translation.z
+    low = [pb for pb in arm.pose.bones if any(k in pb.name for k in ("Hand", "Toe", "Foot", "HorseLink", "Forearm", "Calf"))]
+    ground = min(z(pb) for pb in low)
+    elbow = (z(bone("BN_L_UpperArm")) + z(bone("BN_R_UpperArm"))) / 2 - ground
+    horse_space_edit(arm, bone("BN_Root").name, Matrix.Rotation(math.radians(LIE["roll"]), 4, 'Y'))
+    nexts = dict(UpperArm="Forearm", Forearm="Hand", Thing="Calf", Calf="HorseLink", HorseLink="Foot", Foot="Toe_2")
+    for s in "LR":
+        for k in ("UpperArm", "Forearm", "Hand", "Thing", "Calf", "HorseLink", "Foot"):
+            b = bone(f"BN_{s}_{k}")
+            n = bone(f"BN_{s}_{nexts[k]}") if k in nexts else next(c for c in b.children if "Toe" in c.name)
+            p, q = (aw @ b.matrix).translation, (aw @ n.matrix).translation
+            side = -1 if (aw @ bone(f"BN_{s}_UpperArm").matrix).translation.x < 0 else 1
+            t = LIE[k][0 if side < 0 else 1]
+            turn = (q - p).normalized().rotation_difference(Vector((side * t[0], -t[2], t[1])).normalized())
+            horse_space_edit(arm, b.name, turn.to_matrix().to_4x4())
+    gap = (LIE["gap"] + (LIE["legroom"] if foal else 0)) / (FOAL["legs"] if foal else 1)
+    return max(-elbow * (1 - gap), ground - min(z(pb) for pb in low))
+
+
+def place(spec_name, x, y=0.0):
     model = "AkhalTekeHorse"; b = {}
+    foal = spec_name.startswith("foal:")
+    if foal: spec_name = spec_name[5:]
     if spec_name.startswith("base:"): model = spec_name[5:]
     else: b = BREEDS[spec_name]; model = b.get("model", model)
     before = set(bpy.data.objects)
@@ -388,6 +483,9 @@ def place(spec_name, x):
     c = b.get("coats", [{}])[int(os.environ.get("COAT", "0")) % max(1, len(b.get("coats", [{}])))] if b else {}
     coat = os.path.join(ASSETS, c["texture"]) if c.get("texture") else None
     tint = tuple(c.get("tint", (1,1,1))); hair = tuple(c.get("hair", (1,1,1)))
+    if foal:
+        b = dict(b, mane="foal", tail="foal", feather=0)
+        for k in ("wide", "deep", "neck", "legs"): b[k] = 1 + (b.get(k, 1.0) - 1) * FOAL["breed"]
     b = dict(b); b.setdefault("noTack", os.environ.get("TACK") != "1")
     for o in new:
         if o.type == 'MESH':
@@ -404,8 +502,10 @@ def place(spec_name, x):
             extra = hair_style(o, b, arm)
             if extra: o_extra.append(extra)
         if o.type == 'MESH' and o.vertex_groups: shape_mesh(o, arm, b, RIGS[model])
+        if foal and o.type == 'MESH' and o.vertex_groups: foal_shape(o, arm, RIGS[model])
     for ob in o_extra:
         shape_mesh(ob, arm, b, RIGS[model]); new.append(ob)
+        if foal: foal_shape(ob, arm, RIGS[model])
     hairmat = next((s.material for o in new if o.type == 'MESH' for s in o.material_slots if "hair" in s.material.name), None)
     for o in list(new):
         if o.type == 'MESH' and any(s.material.name.startswith("horse_coat") for s in o.material_slots):
@@ -441,8 +541,27 @@ def place(spec_name, x):
         lift = (ls - 1) * sum(hs) / len(hs)
     root = [o for o in new if o.parent is None]
     s = b.get("size", 1.0)
+    stretch = (1.0, 1.0, 1.0)
+    if foal:
+        # FoalBuild: local bone scales, then the whole model narrower and shorter.
+        hs = []
+        for key in (roles["fore"], roles["hind"]):
+            for bone in find(arm, key):
+                hs.append((arm.matrix_world @ arm.pose.bones[bone].matrix).translation.z); horse_space_edit(arm, bone, Matrix.Scale(FOAL["legs"], 4))
+        lift += (FOAL["legs"] - 1) * sum(hs) / len(hs)
+        horse_space_edit(arm, find(arm, roles["neck_base"])[0], Matrix.Scale(FOAL["neck"], 4))
+        hb = arm.pose.bones[find(arm, roles["head"])[0]]
+        far = max((c.head - hb.head for c in hb.children_recursive), key=lambda d: d.length)
+        ax = hb.matrix.to_3x3().inverted() @ far; ai = max(range(3), key=lambda k: abs(ax[k]))
+        hb.scale = [hb.scale[k] * FOAL["head"] * (FOAL["face"] if k == ai else FOAL["jaw"]) for k in range(3)]
+        for bone in find(arm, roles["tail_hair"])[:1]: horse_space_edit(arm, bone, Matrix.Scale(FOAL["tail"], 4))
+        s *= FOAL["size"]; stretch = (FOAL["width"], FOAL["length"], 1.0)
+    if os.environ.get("LYING"): lift += lie(arm, foal, lift)
     for o in root:
-        o.location.x += x; o.location.z += lift * s; o.scale = [v * s for v in o.scale]
+        o.location.x += x; o.location.y += y; o.location.z += lift * s
+        bpy.context.view_layer.update()
+        o.matrix_world = Matrix.Translation(o.location) @ Matrix.Diagonal((stretch[0], stretch[1], 1, 1)) @ Matrix.Translation(-o.location) @ o.matrix_world
+        o.scale = [v * s for v in o.scale]
     return arm
 
 
@@ -461,7 +580,7 @@ def setup():
     uv = g.data.uv_layers.active.data
     for l in uv: l.uv = l.uv * 14
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
-    cam.data.lens = 50
+    cam.data.lens = float(os.environ.get("LENS", "50"))
     if os.environ.get("VIEW") == "front":
         cam.location = (3.6, -4.6, 1.6); cam.rotation_euler = (math.radians(84), 0, math.radians(38))
     else:
@@ -470,10 +589,30 @@ def setup():
     sc.render.resolution_x, sc.render.resolution_y = 900, 760
     sc.view_settings.view_transform = 'AgX' if 'AgX' in [x.identifier for x in sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
 
+def stall(fbx):
+    """The barn around the horses, its middle right-hand stall at the origin, seen from the open gate."""
+    bpy.data.objects['Plane'].location.z = -0.5
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=fbx)
+    for o in set(bpy.data.objects) - before:
+        o.matrix_world = Matrix.Translation((-3.77, 0, -0.26)) @ o.matrix_world
+        for k in o.material_slots:
+            if k.material: k.material = material(k.material.name.split(".")[0])
+    for x, e in ((-0.4, 60), (-3.77, 90)):
+        a = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", 'AREA')); a.data.energy = e; a.data.size = 1.6
+        a.location = (x, 0.2, 3.6); sc.collection.objects.link(a)
+    cam = sc.camera; cam.location = (-1.75, -1.5, 1.75); cam.data.lens = float(os.environ.get("LENS", "19"))
+    cam.rotation_euler = (Vector((0.5, 0.55, 0.35)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+
 for i, n in enumerate(NAMES):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     setup()
-    place(n, 0.0)
+    if os.environ.get("STALL"):
+        stall(os.environ["STALL"])
+        if n.startswith("pair:"): place(n[5:], 0.95, 0.3); place("foal:" + n[5:], 0.0, 0.1); n = None
+    if n is None: pass
+    elif n.startswith("pair:"): place(n[5:], 0.0, 0.25); place("foal:" + n[5:], 1.3, -0.35)     # a mare and her newborn
+    else: place(n, 0.0)
     sc.render.filepath = OUT + f"_{i}.png"
     bpy.ops.render.render(write_still=True)

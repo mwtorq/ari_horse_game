@@ -182,6 +182,35 @@ def plate(m, mat, outline, sg, h, thick, rings=6, n=56, bump=lambda y, s: 0.0, s
     m.face_out(mat, start, True, rings * n * 2)
 
 
+def seam(m, pts, outs, w=.0085):
+    """A row of stitching: a narrow strip lying just over the leather, points and the way out of the leather at each."""
+    rows, uvs, run = [], [], 0.0
+    for i, p in enumerate(pts):
+        t = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]; t = t / np.linalg.norm(t)
+        side = np.cross(t, outs[i]); side /= np.linalg.norm(side)
+        if i: run += np.linalg.norm(p - pts[i - 1])
+        rows.append([p - side * w / 2 + outs[i] * .001, p + outs[i] * .0018, p + side * w / 2 + outs[i] * .001])
+        uvs.append([(run * 40, k) for k in (0, .5, 1)])
+    start = len(m.t.get("tack_english_seam", []))
+    m.grid("tack_english_seam", rows, uvs)
+    f = m.t["tack_english_seam"][start:start + 3]
+    if np.cross(m.v[f[1]] - m.v[f[0]], m.v[f[2]] - m.v[f[0]]) @ outs[0] < 0: m.t["tack_english_seam"][start:] = m.t["tack_english_seam"][start:][::-1]
+
+
+def edge_seam(m, outline, sg, h, inset, n=72, bump=lambda y, s: 0.0, keep=lambda y, s: True):
+    """Stitching along the edge of a plate, inset from it."""
+    o = spline(outline, n); c = o.mean(0)
+    t = np.roll(o, -1, 0) - np.roll(o, 1, 0); nrm = np.stack([t[:, 1], -t[:, 0]], 1); nrm /= np.linalg.norm(nrm, axis=1)[:, None]
+    if ((c - o) * nrm).sum() < 0: nrm = -nrm
+    q = o + nrm * inset
+    ok = [keep(y, s) for y, s in q]; first = next((i for i in range(n) if ok[i] and not ok[i - 1]), 0); run = []
+    for k in range(n + 1):
+        y, s = q[(first + k) % n]
+        if not ok[(first + k) % n]: break
+        run.append(on(y, sg * s, h + bump(y, s)))
+    seam(m, [r[0] for r in run], [r[1] / np.linalg.norm(r[1]) for r in run])
+
+
 # ------------------------------------------------------------------ English saddle
 sad = Mesh("SaddleEnglish")
 Y0, Y1 = -0.37, 0.12                          # pommel, cantle
@@ -212,6 +241,14 @@ for t, z in zip(T, zz):
     rows.append(row); uvs.append([(u * w * 4, y * 4) for u in U])
 sad.grid("tack_english_leather", rows, uvs)
 sad.face_out("tack_english_leather", 0, True)
+# the seat's own seams: one down each side where the seat meets the skirt, and one across behind the twist
+def seat_at(i, u):
+    r = np.array(rows[i]); x = (u + 1) / 2 * (len(U) - 1); k = min(int(x), len(U) - 2); f = x - k
+    a_, b_ = np.array(rows[max(i - 1, 0)])[k], np.array(rows[min(i + 1, len(rows) - 1)])[k]
+    n_ = np.cross(r[k + 1] - r[k], b_ - a_); n_ /= np.linalg.norm(n_)
+    return r[k] * (1 - f) + r[k + 1] * f, n_ if n_[2] > 0 else -n_
+for u_ in (-.80, .80):
+    q_ = [seat_at(i, u_) for i in range(1, len(rows) - 1)]; seam(sad, [a for a, _ in q_], [b for _, b in q_])
 # cantle and pommel closed underneath
 for r, rev in ((rows[0], True), (rows[-1], False)):
     e = .02 if rev else -.02
@@ -237,9 +274,16 @@ for sg in (-1, 1):
     sad.tube("tack_english_leather", pts, ups, panel)      # leather like the rest: black, its end read as a spike behind the cantle
     # flap, cut forward, with a knee roll; then the small skirt over the stirrup bar
     roll = lambda y, s: .013 * math.exp(-(((y + .335 + .10 * (s - .2)) / .026) ** 2)) * sm((s - .13) / .06) * sm((.40 - s) / .08)
-    plate(sad, "tack_english_leather", [(-.335, .085), (-.20, .065), (-.05, .07), (.045, .10), (.02, .20), (-.035, .33), (-.075, .43), (-.16, .475),
-                 (-.27, .47), (-.36, .41), (-.405, .30), (-.385, .18)], sg, .017, .006, 9, 64, roll)
-    plate(sad, "tack_english_leather", [(-.325, .07), (-.22, .055), (-.08, .06), (-.03, .10), (-.06, .165), (-.14, .19), (-.24, .185), (-.31, .14)], sg, .040, .005, 4, 40)
+    flap = [(-.335, .085), (-.20, .065), (-.05, .07), (.045, .10), (.02, .20), (-.035, .33), (-.075, .43), (-.16, .475),
+            (-.27, .47), (-.36, .41), (-.405, .30), (-.385, .18)]
+    skirt = [(-.325, .07), (-.22, .055), (-.08, .06), (-.03, .10), (-.06, .165), (-.14, .19), (-.24, .185), (-.31, .14)]
+    plate(sad, "tack_english_leather", flap, sg, .017, .006, 9, 64, roll)
+    plate(sad, "tack_english_leather", skirt, sg, .040, .005, 4, 40)
+    # stitching: round the flap's edge, behind the knee roll, and round the skirt
+    edge_seam(sad, flap, sg, .0232, .011, 96, roll, lambda y, s: s > .12)
+    q_ = [on(-.335 - .10 * (s - .2) + .046, sg * s, .0232) for s in np.linspace(.20, .42, 14)]
+    seam(sad, [a for a, _ in q_], [b / np.linalg.norm(b) for _, b in q_])
+    edge_seam(sad, skirt, sg, .0452, .009, 56, keep=lambda y, s: s > .085)
     # leather and iron
     yb = -.20
     lp = [on(yb, sg * s, h)[0] for s, h in ((.17, .037), (.21, .034), (.27, .030), (.34, .029), (.41, .030), (.47, .031))]
@@ -630,7 +674,7 @@ yy, xx = np.mgrid[0:N, 0:N] / N
 a, b = np.abs(((xx + yy) * 2) % 1 - .5) * 2, np.abs(((xx - yy) * 2) % 1 - .5) * 2      # 0..1, 1 on a stitch line
 hgt = np.sqrt(np.clip(1 - a ** 6, 0, 1)) * np.sqrt(np.clip(1 - b ** 6, 0, 1))
 noise = rng.normal(0, 1, (N, N)); noise = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1)) / 3
-q = 226 * (.50 + .50 * hgt) + noise * 5
+q = 226 * (.70 + .30 * hgt) + noise * 5
 Image.fromarray(np.clip(np.dstack([q, q, q]), 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_quilt_diff.png"))
 
 
@@ -638,6 +682,32 @@ def normal(h, k, path):
     dx, dy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
     n = np.dstack([-dx, dy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
     Image.fromarray(((n * .5 + .5) * 255).astype(np.uint8)).save(path)
+
+
+# Saddle leather: the grain of br_leather in a true oak-bark brown (it is an orange picture), darkened and lightened in soft
+# patches by handling, with fine scuffs. The seam strip is the same brown with a pressed groove and waxed thread.
+def soft(n, cells, seed):
+    g = np.random.default_rng(seed).normal(0, 1, (cells, cells)); k = np.arange(n) * cells / n; i = k.astype(int); f = k - i; f = f * f * (3 - 2 * f)
+    g1 = g[:, i % cells] * (1 - f) + g[:, (i + 1) % cells] * f
+    return g1[i % cells] * (1 - f)[:, None] + g1[(i + 1) % cells] * f[:, None]
+g_ = np.asarray(Image.open(os.path.join(TEX, "br_leather_diff.jpg")).convert("L").resize((1024, 1024), Image.LANCZOS), float); g_ = g_ / g_.mean()
+BROWN = np.array([92, 60, 39.0])
+tone = (1 + (g_ - 1) * 1.15) * (1 + .055 * soft(1024, 4, 1) + .05 * soft(1024, 9, 2) + .03 * soft(1024, 23, 3))
+from PIL import ImageDraw
+sc_ = Image.new("L", (1024, 1024), 0); dr = ImageDraw.Draw(sc_); r_ = np.random.default_rng(8)
+for _ in range(150):
+    x, y, a_, l_ = r_.uniform(0, 1024), r_.uniform(0, 1024), r_.uniform(0, 6.28), r_.uniform(8, 60)
+    for ox in (-1024, 0, 1024):
+        for oy in (-1024, 0, 1024): dr.line([(x + ox, y + oy), (x + ox + math.cos(a_) * l_, y + oy + math.sin(a_) * l_)], fill=int(r_.uniform(20, 75)), width=1)
+tone = tone + np.asarray(sc_.filter(ImageFilter.GaussianBlur(.7)), float) / 255 * .6
+Image.fromarray(np.clip(BROWN * tone[..., None], 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_saddle_diff.jpg"), quality=90)
+SW, SH = 256, 64                                        # five stitches in 25 mm, 8.5 mm across
+across = (np.arange(SH) + .5) / SH; along = (np.arange(SW) + .5) / SW * 5 % 1
+groove = np.exp(-((across - .5) / .13) ** 2)[:, None]
+st = np.clip((.36 - np.abs(along - .5)) / .05, 0, 1)[None] * np.clip((.085 - np.abs(across[:, None] - .5 - (along[None] - .5) * .07)) / .03, 0, 1)
+hole = np.clip((.10 - np.hypot(np.minimum(along, 1 - along)[None], (across[:, None] - .5) * 1.1)) / .03, 0, 1)
+base_ = BROWN * (1 - .38 * groove)[..., None] * np.ones((1, SW, 1)) * (1 - .6 * hole)[..., None]
+Image.fromarray(np.clip(base_ * (1 - st[..., None]) + np.array([186, 160, 118.0]) * st[..., None], 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_seam_diff.png"))
 
 
 normal(hgt, 2.2, os.path.join(TEX, "tack_quilt_nor.png"))
@@ -688,7 +758,7 @@ if PREVIEW:
         else: p.inputs[0].default_value = (*[c ** 2.2 for c in col], 1)
         return m
     X = lambda n: os.path.join(TEX, n)
-    M = {"tack_english_leather": mat("el", (.80, .50, .31), X("br_leather_diff.jpg"), .45), "tack_english_black": mat("eb", (.12, .1, .095), None, .5), "tack_halter_red": mat("hr", (.35, .04, .03)), "tack_iron": mat("ir", (.8, .8, .79), None, .25, .9),
+    M = {"tack_english_leather": mat("el", (1, 1, 1), X("tack_saddle_diff.jpg"), .5), "tack_english_seam": mat("es", (1, 1, 1), X("tack_seam_diff.png"), .55), "tack_english_black": mat("eb", (.12, .1, .095), None, .5), "tack_halter_red": mat("hr", (.35, .04, .03)), "tack_iron": mat("ir", (.8, .8, .79), None, .25, .9),
          "tack_pad": mat("pd", (1, 1, .98), X("tack_quilt_diff.png"), .9, 0, (16, 16, 0)), "tack_pad_trim": mat("pt", (.12, .14, .22), None, .8),
          "tack_blanket": mat("bl", (1, 1, 1), X("tack_blanket_diff.png"), .95, 0, (1 / .91, 4, .565 / .91)), "tack_boot": mat("bo", (.16, .15, .15), None, .6), "bridle": mat("br", (.13, .11, .10), None, .5)}
     tn = {"horse_tack": mat("ht", (1.3, 1.02, .80), X("horse_tack_diff.jpg"), .6), "horse_coat": mat("hc", (1, 1, 1), os.path.join(ART, "../../Breeds/Art/Textures/horse_coat_pasofino_chestnut.jpg"), .6),
@@ -717,15 +787,15 @@ if PREVIEW:
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("SAMPLES", "16")); sc.render.resolution_x, sc.render.resolution_y = 800, 640; sc.view_settings.view_transform = "Standard"
     ew = ["SaddleEnglish", "Pad", "BridleBands", "BootsEnglish", "BridleEnglish"]
-    tiles = []
+    tiles = []; TILE = PREVIEW + '.tile.png'
     for style in ("english", "western"):
         for n_, o in made.items(): o.hide_render = (n_ in ew) != (style == "english") or n_ == "Halter"
         west.hide_render = brid.hide_render = style == "english"
         for eye, at in (((2.9, -.35, 1.45), (0, -.35, 1.0)), ((1.6, 1.3, 2.05), (0, -.12, 1.35)), ((1.7, -2.6, 1.5), (0, -1.05, 1.25))) if rig.data.pose_position == "POSE" else (((3.0, -.25, 1.45), (0, -.25, 1.0)), ((1.6, 1.3, 2.05), (0, -.12, 1.35)), ((1.5, -2.0, .95), (0, -.95, .55))):
-            cam.location = eye; cam.rotation_euler = (Vector(at) - Vector(eye)).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = "/tmp/_t.png"; bpy.ops.render.render(write_still=True)
-            tiles.append(Image.open("/tmp/_t.png").convert("RGB"))
+            cam.location = eye; cam.rotation_euler = (Vector(at) - Vector(eye)).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = TILE; bpy.ops.render.render(write_still=True)
+            tiles.append(Image.open(TILE).convert("RGB"))
     for n_, o in made.items(): o.hide_render = n_ != "Halter"
-    west.hide_render = brid.hide_render = True; bpy.ops.render.render(write_still=True); Image.open("/tmp/_t.png").convert("RGB").save("/tmp/_halter.jpg")
+    west.hide_render = brid.hide_render = True; bpy.ops.render.render(write_still=True); Image.open(TILE).convert("RGB").save("/tmp/_halter.jpg")
     for n_, o in made.items(): o.hide_render = n_ not in ("Harness", "BridleBands", "BridleEnglish")
     rig.data.pose_position = "POSE"; sc.frame_set(1)
     for i, (eye, at) in enumerate((((3.0, -.1, 1.5), (0, -.1, 1.05)), ((1.7, -2.4, 1.6), (0, -.5, 1.05)), ((1.9, 2.3, 1.9), (0, .1, 1.1)))):

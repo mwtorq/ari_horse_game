@@ -35,8 +35,8 @@ namespace CameraView
                 case "TreeHero": low = 1.6f; high = 14.0f; r = 7.1f; return;
                 case "TreeFarA": case "AutumnA": low = 1.6f; high = 15.0f; r = 7.6f; return;
                 case "TreeFarB": low = 1.3f; high = 12.3f; r = 8.0f; return;
-                case "PineA": low = 1.1f; high = 19.6f; r = 3.6f; cone = true; return;
-                case "PineB": low = 0.8f; high = 15.6f; r = 3.2f; cone = true; return;
+                case "PineA": low = 3.1f; high = 19.6f; r = 3.6f; cone = true; return;
+                case "PineB": low = 2.4f; high = 15.6f; r = 3.2f; cone = true; return;
             }
             bool pine = kind.Contains("Pine");
             low = pine ? 1.0f : 1.6f; high = pine ? 16f : 13f; r = pine ? 3.4f : 6.8f; cone = pine;

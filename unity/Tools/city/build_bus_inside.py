@@ -8,6 +8,7 @@ x to the curb, y up from the road, z to the nose, in meters. The numbers below f
 posts every 1.4 m, doors at z 4.9 and -0.4. Run bus_signs.py first.
 B2108: rounder poles and seat edges, a molded panel on each seat's back, scuffs and dirt, and a seat cloth whose pattern is laid flat on the cloth;
 the seats and poles get twice the texture detail of the ceiling and walls.
+B2149: round grab handles and smoother seat corners, which are right in front of you in the window seat.
 """
 import json
 import math
@@ -357,8 +358,8 @@ def seat(x, z, aisle):
     """One seat facing the nose: a gray shell, a plush cushion and back."""
     box('shell', (x, FLOOR + 0.375, z), (0.43, 0.05, 0.43), 0.02)
     box('cloth', (x, FLOOR + 0.425, z + 0.01), (0.405, 0.075, 0.41), 0.032, seg=4)
-    for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.014, turn=-9),
-              slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9),
+    for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.0165, turn=-9, step=10),
+              slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9, step=10),
               slab('panel', (x, FLOOR + 0.69, z - 0.2815), (0.33, 0.50, 0.007), 0.05, 0.003, turn=-9, front=(90, 0), back=False),          # the molded panel on its back (B2108)
               *(slab('bolt', (x + bx, FLOOR + 0.69 + by * 0.988, z - 0.2855 - by * 0.156), (0.016, 0.016, 0.004), 0.0079, 0.0015, turn=-9, step=45, front=(0,), back=False) for bx in (-0.14, 0.14) for by in (-0.225, 0.225))):
         for v in o.data.vertices:                                       # molded: the sides wrap forward a little (B2044)
@@ -366,7 +367,7 @@ def seat(x, z, aisle):
             v.co.y -= 0.035 * k * k
     if aisle:
         s = aisle
-        tube('pole', bend([(x + s * 0.19, FLOOR + 0.96, z - 0.29), (x + s * 0.19, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 0.98, z - 0.29)], 0.05), 0.014, 8)
+        tube('pole', bend([(x + s * 0.19, FLOOR + 0.96, z - 0.29), (x + s * 0.19, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 1.0, z - 0.29)], 0.055, 8), 0.0145, 14)
 
 
 for sd in (-1, 1):

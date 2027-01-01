@@ -217,6 +217,7 @@ namespace Backlog
                     }
                     if (Glide(l.mare, l.nest.Mare(size)) && left < 0.55f)
                     {
+                        HorseLying.On(l.mare).open = l.nest.aisle;
                         HorseLying.On(l.mare).Set(1f, 6f);
                         l.stage = 1;
                         Say($"{Name(l.mare)} is lying down in the straw. It won't be long now.");
@@ -357,6 +358,7 @@ namespace Backlog
             h.homeRadius = 0.8f;
             h.held = h.keepIn = true;
             // On top of the straw behind her from the first moment, never up through the floor (B1825).
+            HorseLying.On(h).open = nest.along;
             if (watch) HorseLying.On(h).Set(1f, 0f);
             Together(dam, h);
             RanchStore.Flush();

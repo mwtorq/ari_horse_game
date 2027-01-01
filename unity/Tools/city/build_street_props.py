@@ -16,8 +16,8 @@ from mathutils import Matrix, Vector
 from PIL import Image
 
 OUT = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../../Assets/CityLife/Art')
-SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 1024
-SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64
+SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
+SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 32
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
@@ -42,6 +42,83 @@ M = {k: mat(k, c, r) for k, (c, r) in {
     'pot': ((0.42, 0.16, 0.08), 0.8), 'china': ((0.82, 0.81, 0.78), 0.25), 'coffee': ((0.09, 0.045, 0.02), 0.3),
     'slate': ((0.035, 0.04, 0.04), 0.85), 'chalk': ((0.8, 0.8, 0.76), 0.9), 'chalk2': ((0.85, 0.62, 0.25), 0.9), 'boardwood': ((0.3, 0.17, 0.08), 0.65),
     'soil': ((0.05, 0.035, 0.025), 1.0), 'leaf': ((0.03, 0.075, 0.025), 0.7), 'leaf2': ((0.05, 0.1, 0.03), 0.7)}.items()}
+
+
+def weather(name, kind):
+    """Years on the street, painted into a material's color (B2134): faded and blotched, bare at the edges, chipped down to
+    rust, dusty toward the pavement. Wood goes gray along its grain."""
+    nt = M[name].node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new
+    base = tuple(b.inputs['Base Color'].default_value)[:3]
+    co = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']
+
+    def val(op, x, y=None, clamp=False):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+        for i, v in enumerate((x, y)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L(v, n.inputs[i])
+        return n.outputs[0]
+
+    def noise(size, detail=6, rough=0.6, stretch=(1, 1, 1), off=0.0):
+        mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch; mp.inputs['Location'].default_value = (off, off * 0.7, off * 1.3); L(co, mp.inputs['Vector'])
+        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = size; n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough; L(mp.outputs[0], n.inputs['Vector'])
+        return n.outputs['Fac']
+
+    def ramp(x, lo, hi):
+        n = nt.nodes.new('ShaderNodeMapRange'); n.interpolation_type = 'SMOOTHSTEP'; n.inputs['From Min'].default_value = lo; n.inputs['From Max'].default_value = hi; L(x, n.inputs['Value'])
+        return n.outputs[0]
+
+    def mix(c, over, f):
+        n = nt.nodes.new('ShaderNodeMix'); n.data_type = 'RGBA'; a, d = [i for i in n.inputs if i.type == 'RGBA']
+        for s, v in ((a, c), (d, over)):
+            if isinstance(v, tuple): s.default_value = (*v, 1)
+            else: L(v, s)
+        L(f, n.inputs[0]) if not isinstance(f, float) else setattr(n.inputs[0], 'default_value', f)
+        return [o for o in n.outputs if o.type == 'RGBA'][0]
+
+    gray = sum(base) / 3
+    faded = tuple(0.80 * (c * 1.22 + 0.02) + 0.20 * (gray * 1.2 + 0.05) for c in base); deep = tuple(c * 0.72 for c in base)
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); L(co, sep.inputs[0]); up = sep.outputs['Z']
+    geo = nt.nodes.new('ShaderNodeNewGeometry'); bev = nt.nodes.new('ShaderNodeBevel'); bev.samples = 8; bev.inputs['Radius'].default_value = 0.009
+    dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; L(geo.outputs['Normal'], dot.inputs[0]); L(bev.outputs[0], dot.inputs[1])
+    edge = ramp(val('SUBTRACT', 1.0, dot.outputs['Value']), 0.015, 0.14)
+    if kind == 'wood':
+        grain = noise(1.0, 9, 0.72, (5, 75, 75)); long = noise(1.0, 4, 0.5, (0.9, 9, 9), 3.0)
+        c = mix(tuple(v * 0.55 for v in base), tuple(v * 1.45 + 0.02 for v in base), ramp(grain, 0.30, 0.70))
+        c = mix(c, (0.24, 0.215, 0.185), val('MULTIPLY', ramp(long, 0.42, 0.72), 0.55))                # silvered by the weather
+        c = mix(c, (0.05, 0.032, 0.02), val('MULTIPLY', ramp(noise(1.0, 9, 0.8, (3, 130, 130), 7.0), 0.60, 0.72), 0.75))      # open grain
+    elif kind == 'stone':
+        c = mix(base, tuple(v * 0.80 for v in base), ramp(noise(6.0, 8, 0.65), 0.42, 0.66))
+        c = mix(c, tuple(v * 0.55 for v in base), val('MULTIPLY', ramp(val('ABSOLUTE', val('SUBTRACT', noise(4.0, 5, 0.6, (1, 1, 1), 2.0), 0.5)), 0.022, 0.0), 0.5))      # thin veins
+    else:
+        chips, rusty, dusty = {'paint': (0.655, 0.9, 0.50), 'light': (0.70, 0.5, 0.40), 'metal': (0.72, 0.35, 0.45)}[kind]
+        c = mix(deep, faded, ramp(noise(3.2, 7, 0.62), 0.32, 0.68))
+        c = mix(c, faded, val('MULTIPLY', ramp(noise(1.0, 5, 0.6, (30, 30, 1.6), 1.0), 0.50, 0.75), 0.45))               # rain runs
+        rag = noise(38.0, 6, 0.7, (1, 1, 1), 5.0); bare = val('MULTIPLY', edge, ramp(rag, 0.40, 0.60), True)
+        spot = ramp(noise(17.0, 7, 0.62, (1, 1, 1), 9.0), chips, chips + 0.02)
+        primer = (0.30, 0.29, 0.27) if kind != 'metal' else tuple(v * 1.6 + 0.03 for v in base)
+        c = mix(c, primer, val('MULTIPLY', val('MAXIMUM', bare, spot), 0.85))
+        c = mix(c, (0.145, 0.058, 0.026), val('MULTIPLY', val('MAXIMUM', ramp(noise(17.0, 7, 0.62, (1, 1, 1), 9.0), chips + 0.022, chips + 0.05),
+                                                              val('MULTIPLY', bare, ramp(noise(9.0, 4, 0.6, (1, 1, 1), 4.0), 0.48, 0.62))), rusty))
+        low = val('MULTIPLY', val('SUBTRACT', 1.0, ramp(up, 0.0, 0.42)), val('ADD', 0.35, ramp(noise(7.0, 6, 0.65, (1, 1, 1), 11.0), 0.35, 0.65)), True)
+        c = mix(c, (0.21, 0.185, 0.15), val('MULTIPLY', low, dusty))                                    # splashed and dusty near the pavement
+    L(c, b.inputs['Base Color'])
+
+
+FONT = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../../Assets/Fonts/Resources/GameFont/Signika-Bold.ttf')
+
+
+def words(m, text, c, height):
+    """Painted words on a front (they face toward -z), 3 mm proud of it, so they never flicker from across the street."""
+    cu = bpy.data.curves.new('w', 'FONT'); cu.body = text; cu.font = bpy.data.fonts.load(FONT, check_existing=True); cu.size = height * 1.42; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.resolution_u = 2 if height > 0.04 else 1
+    o = bpy.data.objects.new('w', cu); sc.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    bm = bmesh.new(); bm.from_mesh(me)
+    for v in bm.verts: v.co = U(at + c[0] + v.co.x, c[1] + v.co.y, c[2])
+    o = add(bm, m)
+    for p in o.data.polygons:
+        if p.normal.y < 0: p.flip()                                        # Unity -z is Blender +y
+    return o
 
 
 def add(bm, m):
@@ -83,7 +160,10 @@ def turned(m, prof, c=(0, 0, 0), axis='y', sides=20):
 
 # Fire hydrant: a flanged barrel with a domed bonnet, two hose caps and a pumper cap toward the street.
 at = SPOT['Hydrant']
-turned('red', [(0, 0), (0, 0.15), (0.03, 0.15), (0.035, 0.105), (0.12, 0.1), (0.42, 0.095), (0.43, 0.125), (0.46, 0.125), (0.47, 0.1), (0.56, 0.095), (0.62, 0.07), (0.65, 0.03), (0.66, 0)])
+turned('red', [(0, 0), (0, 0.15), (0.03, 0.15), (0.035, 0.105), (0.12, 0.1), (0.42, 0.095), (0.43, 0.125), (0.46, 0.125), (0.47, 0.1), (0.56, 0.095), (0.62, 0.07), (0.65, 0.03), (0.66, 0)], sides=28)
+for k in range(8):                                                         # the bolts that hold the bonnet on
+    q = math.pi * (k + 0.5) / 4
+    for y in (0.424, 0.466): turned('cap', [(y - 0.006, 0), (y - 0.006, 0.0085), (y + 0.006, 0.0085), (y + 0.006, 0)], (0.113 * math.cos(q), 0, 0.113 * math.sin(q)), sides=6)
 turned('cap', [(0.65, 0.03), (0.7, 0.03), (0.7, 0)], sides=5)
 for sd in (-1, 1):
     turned('red', [(0, 0.05), (sd * 0.14, 0.05), (sd * 0.145, 0.06), (sd * 0.175, 0.06), (sd * 0.18, 0)], (0, 0.36, 0), 'x', 12)
@@ -113,12 +193,14 @@ for k in range(3):
 
 # Mailbox: a round-topped steel box on four legs, with a pull-down door and a label.
 at = SPOT['Mailbox']
-box('blue', (0, 0.72, 0), (0.52, 0.86, 0.5), 0.02)
-o = turned('blue', [(-0.26, 0), (-0.26, 0.25), (0.26, 0.25), (0.26, 0)], (0, 1.1, 0), 'x', 24)
+box('blue', (0, 0.695, 0), (0.52, 0.81, 0.5), 0.012)
+o = turned('blue', [(-0.26, 0), (-0.26, 0.25), (0.26, 0.25), (0.26, 0)], (0, 1.1, 0), 'x', 28)
+for v in o.data.vertices: v.co.z = max(v.co.z, 1.088)                       # only its upper half: the lower one lay in the box's own sides
 box('blue', (0, 1.19, -0.2), (0.44, 0.2, 0.14), 0.02)
 box('steel', (0, 1.25, -0.275), (0.2, 0.025, 0.03), 0.008)
 box('white', (0, 0.86, -0.252), (0.34, 0.2, 0.006))
-box('blue', (0, 0.86, -0.256), (0.26, 0.03, 0.004))
+words('blue', 'MAIL', (0, 0.895, -0.2585), 0.075)
+for y, wd in ((0.825, 0.26), (0.805, 0.26), (0.785, 0.17)): box('slate', (0, y, -0.2580), (wd, 0.006, 0.001))       # the pickup hours
 for sx in (-1, 1):
     for sz in (-1, 1):
         box('blue', (sx * 0.22, 0.15, sz * 0.21), (0.05, 0.3, 0.05), 0.008)
@@ -129,11 +211,17 @@ at = SPOT['News']
 box('yellow', (0, 0.78, 0), (0.44, 0.74, 0.4), 0.025)
 box('dark', (0, 0.9, -0.201), (0.36, 0.4, 0.008))
 box('glass', (0, 0.9, -0.206), (0.33, 0.37, 0.004))
-box('paper', (0, 0.87, -0.2035), (0.26, 0.28, 0.003))
-box('dark', (0, 0.93, -0.2045), (0.22, 0.03, 0.002))
+box('paper', (0, 0.875, -0.210), (0.27, 0.29, 0.004))                        # today's paper in the window
+words('slate', 'THE DAILY TRAIL', (0, 0.995, -0.2150), 0.021)
+box('slate', (0, 0.975, -0.2150), (0.245, 0.002, 0.001)); words('slate', 'BIG SHOW TODAY', (0, 0.953, -0.2150), 0.018)
+box('dark', (-0.045, 0.885, -0.2150), (0.155, 0.095, 0.001)); box('steel', (-0.045, 0.868, -0.2180), (0.155, 0.03, 0.001)); box('wood', (-0.04, 0.89, -0.2210), (0.05, 0.04, 0.001))      # its picture
+for c in range(2):
+    for k in range(7): box('steel', (0.083, 0.926 - k * 0.0135, -0.2150), (0.075 - 0.02 * (k == 6), 0.0045, 0.001)) if c == 0 else box('steel', (-0.045, 0.822 - k * 0.0125, -0.2150), (0.155 - 0.05 * (k % 3 == 2), 0.0045, 0.001))
+for k in range(5): box('steel', (0.083, 0.822 - k * 0.0125, -0.2150), (0.075, 0.0045, 0.001))
 box('steel', (0, 1.02, -0.225), (0.16, 0.02, 0.03), 0.006)
 box('yellow', (0, 1.21, 0.04), (0.3, 0.14, 0.2), 0.02)
 box('steel', (0.08, 1.21, -0.065), (0.07, 0.08, 0.012), 0.004)
+words('slate', 'CITY NEWS', (0, 0.655, -0.2035), 0.055)
 box('dark', (0, 0.3, 0), (0.1, 0.24, 0.1), 0.01)
 box('dark', (0, 0.1, 0), (0.42, 0.04, 0.38), 0.012)
 box('dark', (0, 0.4, 0), (0.3, 0.04, 0.28), 0.01)
@@ -170,29 +258,10 @@ at = SPOT['Planter']
 box('concrete', (0, 0.25, 0), (0.95, 0.5, 0.95), 0.04)
 box('concrete', (0, 0.49, 0), (1.02, 0.06, 1.02), 0.02)
 box('soil', (0, 0.5, 0), (0.86, 0.03, 0.86))
-import random
-rnd = random.Random(2038)
 bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.36)
 bmesh.ops.scale(bm, vec=(1, 1, 0.8), verts=bm.verts); bmesh.ops.translate(bm, vec=U(at, 0.74, 0), verts=bm.verts)
 add(bm, 'leaf')                                                          # the dark inside, so no gaps show through
-CORE = (0.36, 0.36 * 0.8)                                               # the core's radius across and up
-for k in range(120):                                                     # then small leafy tufts all over it
-    q = rnd.uniform(0, 2 * math.pi); e = math.asin(rnd.uniform(-0.25, 1.0))
-    dx, dy, dz = math.cos(e) * math.cos(q), math.sin(e), math.cos(e) * math.sin(q)
-    r = 0.37 + rnd.uniform(-0.02, 0.04)
-    # every third tuft keeps the finer ball (they break the outline); the rest are plain 20-face lumps
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2 if k % 3 == 0 else 1, radius=rnd.uniform(0.07, 0.11))
-    for v in bm.verts:
-        v.co *= 1 + 0.5 * (rnd.random() - 0.5)
-    bmesh.ops.translate(bm, vec=U(at + dx * r, max(0.56, 0.74 + dy * r * 0.8), dz * r), verts=bm.verts)
-    # The half of each tuft that lies inside the core is never seen: leave it out (B2081: the planter was 10,594
-    # faces, most of them buried).
-    mid = U(at, 0.74, 0)
-    def buried(f):
-        c = f.calc_center_median() - mid
-        return (c.x / CORE[0]) ** 2 + (c.y / CORE[0]) ** 2 + (c.z / CORE[1]) ** 2 < 0.94
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if buried(f)], context='FACES')
-    add(bm, 'leaf2' if rnd.random() < 0.45 else 'leaf')
+# (The game draws the clipped shrub of Curb_Kit.fbx, B2120; this plain one only stands in if that file is missing.)
 
 # Bike rack: three bent steel hoops (an upside-down U) set in the paving, along x.
 at = SPOT['Rack']
@@ -220,16 +289,33 @@ turned('bistro', [(0.0, 0.0), (0.0, 0.2), (0.012, 0.2), (0.03, 0.17), (0.045, 0.
                   (0.69, 0.05), (0.712, 0.11), (0.722, 0.11)], sides=16)                                      # foot, pedestal, collar
 box('steel', (0.1, 0.795, -0.06), (0.11, 0.09, 0.035), 0.004)                                                 # napkin holder
 box('paper', (0.1, 0.805, -0.06), (0.1, 0.1, 0.018))
-turned('pot', [(0.75, 0), (0.75, 0.03), (0.82, 0.042), (0.82, 0.034), (0.815, 0)], (-0.09, 0, 0.05), sides=10)
-for (dx, dy, dz, rr, lm) in ((0, 0.86, 0, 0.05, 'leaf'), (0.025, 0.885, 0.01, 0.038, 'leaf2'), (-0.02, 0.88, -0.015, 0.036, 'leaf2')):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rr)
-    bmesh.ops.translate(bm, vec=U(at - 0.09 + dx, dy, 0.05 + dz), verts=bm.verts); add(bm, lm)
+turned('pot', [(0.75, 0), (0.75, 0.03), (0.82, 0.042), (0.82, 0.034), (0.815, 0)], (-0.09, 0, 0.05), sides=16)
+# a little herb in it: fleshy pointed leaves in three whorls, each a closed shape (B2130; it was three faceted balls)
+for ring, (n, tilt, L, y0) in enumerate(((9, 0.32, 0.066, 0.818), (8, 0.72, 0.062, 0.826), (6, 1.14, 0.056, 0.834))):
+    for lm in ('leaf', 'leaf2'):
+        bm = bmesh.new()
+        for k in range(n):
+            if (k + ring) % 2 == (lm == 'leaf'): continue
+            q = 2 * math.pi * (k + 0.37 * ring) / n + 0.25 * math.sin(k * 5.1 + ring); ti = tilt + 0.14 * math.sin(k * 2.7 + ring * 1.9); LL = L * (1 + 0.16 * math.sin(k * 3.3 + ring))
+            ax = Vector((math.cos(ti) * math.cos(q), math.sin(ti), math.cos(ti) * math.sin(q))); sd = Vector((-math.sin(q), 0, math.cos(q))); nm = ax.cross(sd)
+            if nm.y < 0: nm = -nm
+            b = Vector((-0.09 + 0.006 * math.cos(q), y0, 0.05 + 0.006 * math.sin(q))); rows = []
+            for u, w, up in ((0.0, 0.004, 0.0), (0.35, 0.0125, 0.002), (0.68, 0.0115, 0.0), (0.9, 0.005, -0.004)):        # bends out a little toward its tip
+                m0 = b + ax * (LL * u) + nm * up
+                rows.append([bm.verts.new(U(at + pt.x, pt.y, pt.z)) for pt in (m0 - sd * w, m0 - nm * w * 0.34, m0 + sd * w, m0 + nm * w * 0.16)])
+            e = b + ax * LL - nm * 0.006; tip = bm.verts.new(U(at + e.x, e.y, e.z))
+            for A, B in zip(rows, rows[1:]):
+                for c in range(4): bm.faces.new((A[c], A[(c + 1) % 4], B[(c + 1) % 4], B[c]))
+            for c in range(4): bm.faces.new((rows[-1][c], rows[-1][(c + 1) % 4], tip))
+            bm.faces.new(rows[0])
+        add(bm, lm)
+turned('soil', [(0.812, 0), (0.813, 0.034)], (-0.09, 0, 0.05), sides=16)
 
 # two cups on their saucers, one before each chair (B2085)
 for (cx, cz) in ((0.2, 0.06), (-0.2, -0.05)):
-    turned('china', [(0.75, 0), (0.75, 0.062), (0.757, 0.07), (0.76, 0.066), (0.758, 0)], (cx, 0, cz), sides=12)       # saucer
-    turned('china', [(0.757, 0.024), (0.758, 0.03), (0.81, 0.04), (0.81, 0.034), (0.766, 0.026)], (cx, 0, cz), sides=12)
-    turned('coffee', [(0.8, 0), (0.8, 0.035)], (cx, 0, cz), sides=12)
+    turned('china', [(0.75, 0), (0.75, 0.062), (0.757, 0.07), (0.76, 0.066), (0.758, 0)], (cx, 0, cz), sides=20)       # saucer
+    turned('china', [(0.757, 0.024), (0.758, 0.03), (0.81, 0.04), (0.81, 0.034), (0.766, 0.026)], (cx, 0, cz), sides=20)
+    turned('coffee', [(0.8, 0), (0.8, 0.035)], (cx, 0, cz), sides=20)
     box('china', (cx + (0.05 if cx > 0 else -0.05), 0.785, cz), (0.022, 0.03, 0.008), 0.003)                            # the handle
 
 # Menu board (B2085): an A-frame of two wooden-framed slates, chalk lines and a drawn cup on each face.
@@ -326,6 +412,12 @@ lum = bake(SIZE, SAMPLES, {'DIRECT', 'INDIRECT'})
 on = lum[..., 3] > 0.5
 light = spread(lum[..., :3], on, 6).mean(-1)
 light = np.clip(light / max(np.percentile(light[on], 85), 1e-6), 0, 1.1)
+# the light is baked over the plain colors first: with the weathering in it, every bounce would work it out again
+for k in ('red', 'green', 'blue', 'yellow'): weather(k, 'paint')
+for k in ('bistro', 'iron'): weather(k, 'light')
+for k in ('steel', 'cap', 'dark'): weather(k, 'metal')
+for k in ('wood', 'boardwood'): weather(k, 'wood')
+weather('marble', 'stone')
 col = bake(SIZE, 4, {'COLOR'})
 a = spread(col[..., :3], col[..., 3] > 0.5, 6) * (0.42 + 0.58 * light)[..., None]
 a = np.where(a < 0.0031308, a * 12.92, 1.055 * np.clip(a, 1e-6, None) ** (1 / 2.4) - 0.055)

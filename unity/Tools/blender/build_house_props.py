@@ -7,6 +7,8 @@ bottom center, front facing Blender -Y as Poly Haven authors them) and exported 
 Its textures are shrunk to 512 px and copied to House/Textures/<id>_<n>_diff.jpg / _nor.jpg, and the
 materials (hp_<id>_<n>) are written to House/props_materials.json in the same format as materials.json.
 The footprint of every model goes to <unity_data_dir>/house_props.json for colliders.
+"--only a,b" after the three folders converts just those; materials and footprints already there are kept.
+Run build_house_table.py after it: it lays the table and fills the fruit bowl.
 """
 import bpy, json, os, sys
 import numpy as np
@@ -29,9 +31,16 @@ ASSETS = ["sofa_02", "ArmChair_01", "Rockingchair_01", "Ottoman_01", "side_table
           "vintage_wooden_drawer_01", "ornate_mirror_01", "vintage_day_bed", "GothicCommode_01",
           "hanging_picture_frame_01", "ClassicNightstand_01",
           # lived-in clutter (B191)
-          "wooden_crate_01", "wooden_broom", "vintage_suitcase", "wicker_basket_02"]
+          "wooden_crate_01", "wooden_broom", "vintage_suitcase", "wicker_basket_02",
+          # a home someone lives in (B2151)
+          "tea_set_01", "wooden_bowl_01", "food_apple_01", "hanging_picture_frame_02", "mantel_clock_01",
+          "brass_candleholders", "horse_statue_01", "book_encyclopedia_set_01"]
+if "--only" in argv:
+    ASSETS = argv[argv.index("--only") + 1].split(",")
 SMALL = {"wooden_crate_01": 2500, "wooden_broom": 2000,
-         "vintage_suitcase": 3000, "wicker_basket_02": 3000}
+         "vintage_suitcase": 3000, "wicker_basket_02": 3000, "wooden_bowl_01": 1500, "food_apple_01": 400, 
+         "mantel_clock_01": 3000, "brass_candleholders": 3000, "horse_statue_01": 3500, "book_encyclopedia_set_01": 2400, "hanging_picture_frame_02": 1200}
+KEEP_PARTS = {"brass_candleholders": ("brass_candleholder_02",)}       # only these objects of a set
 
 
 def linked_image(sock):
@@ -68,10 +77,16 @@ specs, sizes = [], {}
 for aid in ASSETS:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, aid, aid + ".gltf"))
+    for o in list(bpy.context.scene.objects):
+        if aid in KEEP_PARTS and o.type == 'MESH' and o.name not in KEEP_PARTS[aid]:
+            bpy.data.objects.remove(o)
     meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
     for o in bpy.context.scene.objects:
         o.select_set(o.type == 'MESH')
     bpy.context.view_layer.objects.active = meshes[0]
+    for o in meshes:
+        if o.data.shape_keys:
+            o.shape_key_clear()
     # Bake parents and transforms in, then join.
     bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
@@ -136,7 +151,11 @@ for aid in ASSETS:
     print("RESULT prop", aid, "tris", tris, "->", tris_after, "size", sizes["H_" + aid])
 
 os.makedirs(os.path.join(ART, "House"), exist_ok=True)
-with open(os.path.join(ART, "House", "props_materials.json"), "w") as f:
+mp = os.path.join(ART, "House", "props_materials.json")
+made = {m["name"] for m in specs}
+if os.path.exists(mp):
+    specs = [m for m in json.load(open(mp))["materials"] if m["name"] not in made] + specs
+with open(mp, "w") as f:
     json.dump({"materials": specs}, f, indent=1)
 sp = os.path.join(DATA, "house_props.json")
 old = json.load(open(sp))["items"] if os.path.exists(sp) else []

@@ -1,6 +1,6 @@
 """Fall ground with real fallen leaves (B1984).
 
-  python3 -I make_fall_ground.py <unity/Assets>
+  python3 -I make_fall_ground.py <unity/Assets> [folder for the pictures, "" = in place] [names]
 
 The fall ground pictures of make_season_ground.py painted their leaf litter with a noise mask: rust-red worms over
 straw in the classic look, rust squares in the bright one. This writes the same pictures again from the photo ground
@@ -21,7 +21,7 @@ import numpy as np
 from PIL import Image, ImageFilter, PngImagePlugin
 
 A = sys.argv[1]
-OUT = sys.argv[2] if len(sys.argv) > 2 else None
+OUT = (sys.argv[2] if len(sys.argv) > 2 else "") or None
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world"))
 from flatten_ground_tiles import flatten
 
@@ -29,12 +29,18 @@ SEAS, BRIGHT = os.path.join(A, "Rider/Resources/Seasons"), os.path.join(A, "Styl
 W, R = os.path.join(A, "World/Art/Textures"), os.path.join(A, "Ranch/Art/Textures")
 # name: spring picture, meters across a tile, leaves per square meter, average tone classic, average tone bright
 TONE = {
-    "ranch_grass_fall": (os.path.join(R, "terrain_grass_matte.png"), 3.0, 7, (137, 113, 63), (139, 122, 66)),
-    "ranch_dry_fall": (os.path.join(R, "terrain_dry_matte.png"), 3.0, 5, (140, 113, 65), None),
-    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 18, (136, 116, 68), (134, 115, 74)),
-    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (135, 112, 66), (131, 112, 72)),
+    # Everyday grass: green up 4% (B2163), because the blades drew 169,150,77 and the ground past them 168,142,76
+    # (build 3756, season-overlook-fall), so the pasture turned a browner tan along the line where the blades stop.
+    "ranch_grass_fall": (os.path.join(R, "terrain_grass_matte.png"), 3.0, 7, (137, 118, 63), (139, 122, 66)),
+    "ranch_dry_fall": (os.path.join(R, "terrain_dry_matte.png"), 3.0, 5, (140, 118, 65), None),
+    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 18, (136, 121, 68), (134, 115, 74)),
+    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (135, 117, 66), (131, 112, 72)),
     "world_forest_fall": (os.path.join(W, "world_forest_diff.png"), 4.0, 230, (104, 72, 41), (122, 88, 48)),
+    # The ranch's dirt lane (B1984, build 3756): a few leaves blown over the photo dirt. The game multiplies the lane's
+    # everyday picture by a tan (RanchSceneBuilder, B789) but not a season's, so TAN is baked in here, as in winter's.
+    "ranch_path_fall": (os.path.join(R, "terrain_path_matte.png"), 3.0, 9, (162, 135, 98), (160, 133, 99)),
 }
+TAN = np.array([0.58, 0.49, 0.41], np.float32) ** (1 / 2.2)
 LW = np.array([0.3, 0.59, 0.11], np.float32)
 atlas = Image.open(os.path.join(SEAS, "fallen_leaves_atlas.png")).convert("RGBA")
 CELL = atlas.width // 8
@@ -89,7 +95,7 @@ def toned(rgb, tone):
 
 def save(rgb, name, folder):
     path = os.path.join(folder, name + ".png")
-    was = Image.open(path)
+    was = Image.open(path if os.path.exists(path) else TONE[name][0])
     alpha = was.getchannel("A") if was.mode == "RGBA" else None
     im = Image.fromarray((rgb * 255 + 0.5).astype(np.uint8), "RGB")
     if alpha is not None:
@@ -101,19 +107,22 @@ def save(rgb, name, folder):
     print(name, "bright" if folder == BRIGHT else "classic", np.round(rgb.reshape(-1, 3).mean(0) * 255))
 
 
+ONLY = sys.argv[3:]                                                  # names to write; all when empty
 for name, (src, meters, per_m2, classic, bright) in TONE.items():
+    if ONLY and name not in ONLY:
+        continue
     seed = sum(map(ord, name))
     base = np.asarray(Image.open(src).convert("RGB").resize((1024, 1024), Image.LANCZOS), np.float32) / 255
-    ground = base if "forest" in name else straw(base, seed)
+    ground = base * TAN if "path" in name else base if "forest" in name else straw(base, seed)
     ground = flatten(toned(ground, classic))
     out = litter(ground, meters, per_m2, seed)
     save(toned(flatten(out, 0.8), classic), name, SEAS)
     b = os.path.join(BRIGHT, name + ".png")
-    if os.path.exists(b):
+    if os.path.exists(b) or "path" in name:
         if bright is None:
             bright = tuple(np.asarray(Image.open(b).convert("RGB"), np.float32).reshape(-1, 3).mean(0))
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
         a = np.asarray(im, np.float32) / 255
         mean = a.reshape(-1, 3).mean(0)
-        a = np.clip(mean + (a - mean) * (0.9 if "forest" in name else 0.72), 0, 1)
+        a = np.clip(mean + (a - mean) * (0.9 if "forest" in name or "path" in name else 0.72), 0, 1)
         save(toned(flatten(a, 0.9), bright), name, BRIGHT)

@@ -220,6 +220,8 @@ namespace Backlog.EditorTools
                     var f = part == "nursing" ? nest.Nursing(ms, fs) : nest.Born(ms, fs);
                     mare.transform.SetPositionAndRotation(Floor(m.Item1), Quaternion.Euler(0f, m.Item2, 0f));
                     foal.transform.SetPositionAndRotation(Floor(f.Item1), Quaternion.Euler(0f, f.Item2, 0f));
+                    HorseLying.On(mare.GetComponent<RanchHorse>()).open = nest.aisle;
+                    HorseLying.On(foal.GetComponent<RanchHorse>()).open = nest.along;
                     if (part == "lying") HorseLying.On(mare.GetComponent<RanchHorse>()).PoseForStill(1f, 0f);
                     HorseLying.On(foal.GetComponent<RanchHorse>()).PoseForStill(part == "lying" ? 1f : part == "standing" ? 0.5f : 0f, part == "nursing" ? 26f : 0f);
                     cam.transform.position = nest.middle + nest.aisle * 2.1f + Vector3.up * 2.05f;

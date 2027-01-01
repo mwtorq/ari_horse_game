@@ -74,7 +74,7 @@
   },
   {
    "name": "ip_wall_cream",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -92,7 +92,7 @@
   },
   {
    "name": "ip_wall_sage",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -110,7 +110,7 @@
   },
   {
    "name": "ip_wall_blue",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -128,7 +128,7 @@
   },
   {
    "name": "ip_wall_white",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -146,7 +146,7 @@
   },
   {
    "name": "ip_wallpaper",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -164,7 +164,7 @@
   },
   {
    "name": "ip_ceiling",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
@@ -259,9 +259,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.75,
-    0.68,
-    0.58
+    0.96,
+    0.9,
+    0.8
    ],
    "smoothness": 0.1,
    "metallic": 0.0,
@@ -354,6 +354,42 @@
     1.0
    ],
    "smoothness": 0.02,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "ip_curtain",
+   "base": "House/Textures/linen_diff.jpg",
+   "normal": "House/Textures/fabric_pattern_05_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.03,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "ip_jar",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.86,
+    0.82,
+    0.73
+   ],
+   "smoothness": 0.5,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -602,7 +638,7 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false,
-   "alpha": 0.98
+   "alpha": 0.3
   }
  ]
 }

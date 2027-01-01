@@ -4,7 +4,7 @@ dirt photo: the weeds are replaced with bare dirt from elsewhere in the picture 
 of dots), the white chips are toned down, and what is left is small grit and pebbles on even earth. The average color
 is the one the terrain shader and the builds were tuned to. Run from unity/:
 python3 -I Tools/style/packed_dirt.py Assets/World/Art/Textures/world_path_diff.png Assets/Style/Resources/Style/Tex
-It writes world_path_diff.png and terrain_path_matte.png, the same picture, so the ranch and the world meet with no seam.
+It writes world_path_diff.png and terrain_path_matte.png, the same dirt in the game, so the ranch and the world meet with no seam.
 
 The classic look's dirt had the same weeds, a row of green dots every 3 m along each street (B2101):
 python3 -I Tools/style/packed_dirt.py --classic Assets
@@ -136,10 +136,31 @@ def main(src, out_dir):
         info.add_text("flat", "1")                                         # already evened: flatten_ground_tiles.py leaves it alone
         made.save(dst, pnginfo=info, optimize=True)
         print("made ->", dst, made.size, out.mean((0, 1)).round(1))
+    ranch_lane(out_dir)
+
+
+def ranch_lane(out_dir):
+    """The ranch's copy of the dirt, lighter by the tan its layer is multiplied with (diffuseRemapMax, 0.58, 0.49, 0.41 in
+    RanchSceneBuilder), so the lane comes out the same dirt as the world's roads. With the same picture in both, the lane
+    was flat red-brown, (144,97,69), and changed color where it met the town (build 3756, style-lane and style-hills).
+    Alone: python3 -I Tools/style/packed_dirt.py --lane Assets/Style/Resources/Style/Tex"""
+    im = Image.open(os.path.join(out_dir, "world_path_diff.png")).convert("RGBA")
+    a = np.asarray(im, np.float64) / 255
+    c = a[..., :3]
+    light = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) / np.array([0.58, 0.49, 0.41])
+    light = np.clip(light, 0, 1)
+    c = np.where(light <= 0.0031308, light * 12.92, 1.055 * light ** (1 / 2.4) - 0.055)
+    info = PngImagePlugin.PngInfo()
+    info.add_text("flat", "1")
+    out = np.dstack([c, a[..., 3]])
+    Image.fromarray(np.round(out * 255).astype(np.uint8), "RGBA").save(os.path.join(out_dir, "terrain_path_matte.png"), pnginfo=info, optimize=True)
+    print("ranch lane", (c.mean((0, 1)) * 255).round())
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--classic":
+    if sys.argv[1] == "--lane":
+        ranch_lane(sys.argv[2])
+    elif sys.argv[1] == "--classic":
         classic(sys.argv[2])
     else:
         main(sys.argv[1], sys.argv[2])

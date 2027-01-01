@@ -347,21 +347,31 @@ namespace Ranch.EditorTools
             var extra = cam.GetUniversalAdditionalCameraData();
             extra.renderPostProcessing = true;
             extra.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            rt.Create();
+            var canvas = ShotMemory.Canvas(cam, 1280, 720);
+            // No clock runs here, so the rooms are given the light it gives them by day, and their lamps are turned low (B2151):
+            // these stills used to show the lamps' full night strength and the meadow's green shade on every ceiling.
+            var keep = (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
+            var own = house.GetComponent<Ranch.RanchHouse>();
+            var lamps = own != null && own.lamps != null ? own.lamps.Where(x => x != null).ToArray() : new Light[0];
+            var full = lamps.Select(x => x.intensity).ToArray();
             foreach (var s in shots)
             {
+                bool room = s.name != "house-front";
+                (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = keep;
+                if (room) Ranch.RanchClock.RoomLight(1f, Color.white);
+                for (int i = 0; i < lamps.Length; i++) lamps[i].intensity = full[i] * own.dayLampLevel;
                 Vector3 p = house.TransformPoint(new Vector3(-s.pos.x, s.pos.z, -s.pos.y));
                 Vector3 t = house.TransformPoint(new Vector3(-s.target.x, s.target.z, -s.target.y));
                 go.transform.SetPositionAndRotation(p, Quaternion.LookRotation(t - p, Vector3.up));
                 cam.fieldOfView = s.fov;
                 for (int pass = 0; pass < 2; pass++)
                 {
-                    var request = new RenderPipeline.StandardRequest { destination = rt };
+                    var request = new RenderPipeline.StandardRequest { destination = canvas };
                     if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
-                    else { cam.targetTexture = rt; cam.Render(); cam.targetTexture = null; }
+                    else { cam.targetTexture = canvas; cam.Render(); cam.targetTexture = null; }
                 }
                 var prev = RenderTexture.active;
+                var rt = ShotMemory.Develop(canvas);
                 RenderTexture.active = rt;
                 var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
@@ -370,7 +380,8 @@ namespace Ranch.EditorTools
                 File.WriteAllBytes(Path.Combine(dir, s.name + ".png"), tex.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(tex);
             }
-            rt.Release();
+            (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = keep;
+            for (int i = 0; i < lamps.Length; i++) lamps[i].intensity = full[i];
             UnityEngine.Object.DestroyImmediate(go);
             Debug.Log("[Ranch] house screenshots -> " + dir);
         }

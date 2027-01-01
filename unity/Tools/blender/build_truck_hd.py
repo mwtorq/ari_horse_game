@@ -231,8 +231,12 @@ for s in (-1, 1):
     add((s * (half + 0.15), my - 0.082, mz + 0.08), (s * (half + 0.22), my - 0.07, mz + 0.105), AMBER)   # turn light on the housing
 # Five clearance lights across the front of the roof, each a low rounded lens.
 ly = glo.y + (ghi.y - glo.y) * 0.34
+# Each sits on the roof under it (B2144): the body's highest point is its rails, so they hung 6 cm in the air.
+from mathutils.bvhtree import BVHTree
+skin = BVHTree.FromBMesh(bm)
 for x in (-0.5, -0.25, 0.0, 0.25, 0.5):
-    rbox((x - 0.05, ly - 0.03, roof - 0.01), (x + 0.05, ly + 0.035, roof + 0.026), AMBER, 0.011, 3)
+    under = [skin.ray_cast(Vector((x + i, ly + j, roof + 0.5)), Vector((0, 0, -1)))[0].z for i in (-0.05, 0.05) for j in (-0.03, 0.035)]
+    rbox((x - 0.05, ly - 0.03, min(under) - 0.006), (x + 0.05, ly + 0.035, max(under) + 0.022), AMBER, 0.011, 3)
 # Rack behind the cab: one bent tube hoop, cross tubes and a punched plate behind the window.
 ry = ghi.y + 0.2
 rz0, rz1 = glo.z - 0.12, roof + 0.03

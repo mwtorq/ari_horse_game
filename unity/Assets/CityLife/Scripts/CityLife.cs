@@ -244,6 +244,26 @@ namespace CityLife
 
         public static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
+        /// <summary>How far this spot is among the city's buildings: 0 out in the country, 1 from two blocks' edge inward (B2132).</summary>
+        public float Within(Vector3 p)
+        {
+            float deep = Mathf.Min(Mathf.Min(p.x - min.x, p.z - min.y), (p.x + p.z - diagonal) * 0.7071f);
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-40f, 60f, deep));
+        }
+
+        /// <summary>How much of the day's street fill a spot gets (B2132): all of it between buildings, under half on an open lawn,
+        /// where the sky already lights the shade. Felt out with eight level rays 12 m up.</summary>
+        public float DayFill(Vector3 p)
+        {
+            float w = Within(p);
+            if (w <= 0f) return 0f;
+            int walls = 0;
+            Vector3 from = new Vector3(p.x, Mathf.Max(p.y, walkY + 12f), p.z);
+            for (int k = 0; k < 8; k++)
+                if (Physics.Raycast(from, Quaternion.Euler(0f, k * 45f + 11f, 0f) * Vector3.forward, 48f, ~(1 << 2), QueryTriggerInteraction.Ignore)) walls++;
+            return w * Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(0f, 3f, walls));
+        }
+
         /// <summary>How far along a lane (from <paramref name="start"/>, heading <paramref name="dir"/>) a bus should
         /// stop for a shelter beside it, or -1 for none on this street.</summary>
         /// <summary>The bus stop within <paramref name="reach"/> of p (on the sidewalk beside it), or -1.</summary>
@@ -316,11 +336,28 @@ namespace CityLife
 
         // ------------------------------------------------------------------ the loop
 
+        Camera viewer; float fillWant, fillAt; Vector3 fillFrom;
+        void OnDisable() { RanchClock.StreetDay = 0f; }
         void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.CityTraffic, t0); } }      // B2042
         void TimedUpdate()
         {
             // The signals' lamps change with the same clock as the lights the cars obey (B2056).
             Shader.SetGlobalFloat(SignalTimeId, Time.time);
+            // The day's fill light in the streets, by where the camera is: it goes along on the bus (B2132).
+            if (viewer == null) viewer = Camera.main;
+            if (viewer == null || !viewer.isActiveAndEnabled) { fillWant = 0f; RanchClock.StreetDay = 0f; }
+            else
+            {
+                if (Time.time >= fillAt)
+                {
+                    fillAt = Time.time + 0.5f;
+                    Vector3 eye = viewer.transform.position;
+                    fillWant = DayFill(eye);
+                    if (Flat(eye - fillFrom).sqrMagnitude > 900f) RanchClock.StreetDay = fillWant;      // you arrived from somewhere else
+                    fillFrom = eye;
+                }
+                RanchClock.StreetDay = Mathf.MoveTowards(RanchClock.StreetDay, fillWant, Time.deltaTime * 0.35f);      // as an eye gets used to it
+            }
             // Who cars must not drive into, every frame (a few dozen at most).
             Obstacles.Clear();
             if (!inCity && Time.time < tickAt) return;
@@ -647,7 +684,7 @@ namespace CityLife
             GameObject cloth = null;
             foreach (var p in h.pads) if (p != null && (cloth == null || p.name.ToLowerInvariant().Contains("white"))) cloth = p;
             foreach (var p in h.pads) if (p != null) p.SetActive(p == cloth);
-            if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) SetColor(r, coat != null ? new Color(0.11f, 0.14f, 0.25f) : HiVis);
+            if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) if (!PoliceCloth(r)) SetColor(r, coat != null ? new Color(0.11f, 0.14f, 0.25f) : HiVis);
             // Yellow bands on the bridle: the English bridle's browband and noseband colors (B1162).
             if (h.englishBands != null) foreach (var r in h.englishBands.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
             // A navy POLICE panel across the back of the jacket (B1162), on the chest bone so it moves with the rider.
@@ -659,6 +696,52 @@ namespace CityLife
             catch (System.Exception e) { Debug.LogWarning("[CityLife] police boots: " + e.Message); }
             Debug.Log("[CityLife] a mounted police officer rides the city streets");
         }
+
+        static Material clothMat, clothEdge;
+
+        /// <summary>The police saddle cloth (B2147, Tools/city/make_police_cloth.py): navy quilting, a yellow stripe and POLICE in
+        /// each back corner, with a yellow bound edge. The plain cloth repeats its weave 16 times a meter, so the picture's scale
+        /// here lays it once over the whole cloth. False when the picture or the cloth's materials aren't there.</summary>
+        static bool PoliceCloth(Renderer r)
+        {
+            var picture = Resources.Load<Texture2D>("CityLife/police_cloth");
+            var mats = r.sharedMaterials;
+            int face = -1, edge = -1;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                if (mats[i] == clothMat || mats[i] == clothEdge) { r.SetPropertyBlock(null); return true; }     // wears it already
+                if (mats[i].name.StartsWith("tack_pad_trim")) edge = i;
+                else if (mats[i].name.StartsWith("tack_pad_")) face = i;
+            }
+            if (picture == null || face < 0) { Debug.LogWarning("[CityLife] police cloth FAIL: no picture or no cloth"); return false; }
+            if (clothMat == null)
+            {
+                const float u0 = -7.70f, u1 = 3.34f, v0 = -7.74f, v1 = 7.74f;
+                clothMat = new Material(mats[face]) { name = "PoliceCloth" };
+                clothMat.SetTexture("_BaseMap", picture);
+                clothMat.SetTextureScale("_BaseMap", new Vector2(1f / (u1 - u0), 1f / (v1 - v0)));
+                clothMat.SetTextureOffset("_BaseMap", new Vector2(-u0 / (u1 - u0), -v0 / (v1 - v0)));
+                clothMat.SetColor(BaseColorId, Color.white);
+                clothMat.SetTexture("_BumpMap", null);               // its small weave would be stretched over the cloth
+                clothMat.DisableKeyword("_NORMALMAP");
+            }
+            mats[face] = clothMat;
+            if (edge >= 0)
+            {
+                if (clothEdge == null)
+                {
+                    clothEdge = new Material(mats[edge]) { name = "PoliceClothEdge" };
+                    clothEdge.SetColor(BaseColorId, new Color(0.70f, 0.62f, 0.16f));
+                }
+                mats[edge] = clothEdge;
+            }
+            r.SetPropertyBlock(null);
+            plain[r] = r.sharedMaterials;
+            r.sharedMaterials = mats;
+            return true;
+        }
+        static readonly Dictionary<Renderer, Material[]> plain = new Dictionary<Renderer, Material[]>();
 
         static readonly Color HiVis = new Color(0.80f, 0.86f, 0.25f);
         static readonly Dictionary<Texture2D, Material> jackets = new Dictionary<Texture2D, Material>();
@@ -796,7 +879,11 @@ namespace CityLife
             }
             if (h != null && h == officer)
             {
-                foreach (var p in h.pads) if (p != null) foreach (var r in p.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(null);
+                foreach (var p in h.pads) if (p != null) foreach (var r in p.GetComponentsInChildren<Renderer>(true))
+                        {
+                            r.SetPropertyBlock(null);
+                            if (plain.TryGetValue(r, out var own)) { r.sharedMaterials = own; plain.Remove(r); }   // its own cloth again
+                        }
                 if (h.englishBands != null) foreach (var r in h.englishBands.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(null);
                 Kill(panel);
                 panel = null;

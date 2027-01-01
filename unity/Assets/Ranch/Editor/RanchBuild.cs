@@ -404,6 +404,7 @@ namespace Ranch.EditorTools
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
+            var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = canvas };
@@ -418,6 +419,7 @@ namespace Ranch.EditorTools
                     cam.targetTexture = null;
                 }
             }
+            street();
 
             var rt = global::Ranch.EditorTools.ShotMemory.Develop(canvas);
             var prev = RenderTexture.active;

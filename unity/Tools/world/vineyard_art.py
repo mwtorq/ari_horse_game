@@ -206,12 +206,12 @@ class Build:
             for bz in (0.9, ez - 1.0):
                 self.box("t_iron", (dx, wy - 0.02, bz), (0.12, 0.05, 0.03))
             self.box("t_stone", (dx, wy + 0.42, -0.02), (0.34, 0.5, 0.1))
-        if mat == "t_corr":
+        if mat.startswith("t_corr"):
             n = int((W + 2 * gable) // 0.62)
             for s in (-1, 1):
                 for k in range(n + 1):
                     x = -(W / 2 + gable) + 0.05 + k * (W + 2 * gable - 0.1) / n
-                    self.box("t_corr", (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
+                    self.box(mat, (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
                 for k in range(2):
                     u = self.rng.uniform(0.15, 0.85)
                     x = -(W / 2 + gable) + 0.05 + (self.rng.randrange(n) + 0.5) * (W + 2 * gable - 0.1) / n
@@ -335,7 +335,9 @@ class Build:
         self.barrel((x, y, z), RY(-90 * toward), **k)
         self.m.cyl("t_wood", (x - toward * 0.46, y, z + 0.35), 0.035, 0.03, sides=8)      # the bung on top
 
-    def crate(self, x, y, z, w=0.6, d=0.42, h=0.3, yaw=0.0, grapes=True, mat="t_wood"):
+    def crate(self, x, y, z, w=0.6, d=0.42, h=0.3, yaw=0.0, grapes=True, mat="t_wood", fine=False):
+        """A slatted crate, full of grapes or empty. fine: whole bunches on top and berries 4 cm across, for the crates a player
+        picks into and the cart; the ones that only stand about a room have bigger berries and a third of the triangles."""
         M = Matrix.Rotation(yaw, 4, 'Z')
         def p(lx, ly, lz):
             v = M @ Vector((lx, ly, 0))
@@ -353,20 +355,64 @@ class Build:
         for s in (-1, 1):                                                                  # a grip cleat on each end
             self.box("t_wood_old", p(s * (w / 2 + 0.006), 0, h - 0.075), (0.02, d * 0.5, 0.04), rot=r)
         if grapes:
-            # (build 3738: loose beads on a flat purple board, square leaf chips) a heaped fill, whole bunches lying on it
-            # with their stems, and a few vine leaves tucked in
-            self.box("t_vinegrape", p(0, 0, h - 0.11), (w - 0.06, d - 0.06, 0.04), rot=r)
-            for k in range(34):
-                lx, ly = self.rng.uniform(-w / 2 + 0.07, w / 2 - 0.07), self.rng.uniform(-d / 2 + 0.06, d / 2 - 0.06)
-                top = h - 0.075 + 0.075 * (1 - (2 * lx / w) ** 2) * (1 - (2 * ly / d) ** 2)
-                s_ = self.rng.uniform(0.034, 0.045)
-                blob(self.m, "t_vinegrape", p(lx, ly, top + self.rng.uniform(0, 0.015)), (s_, s_, s_ * 0.88), self.rng, 0.06, 1)
-            for k in range(4):                                                             # stems standing out of the heap
-                lx, ly, a = self.rng.uniform(-w / 4, w / 4), self.rng.uniform(-d / 4, d / 4), self.rng.uniform(0, 6.283)
-                self.m.beam("t_wood_old", p(lx, ly, h - 0.01), p(lx + 0.05 * math.cos(a), ly + 0.05 * math.sin(a), h + 0.05), 0.007)
-            for k in range(3):                                                             # vine leaves lying on top: soft ovals, not square chips
-                q = p(self.rng.uniform(-w / 3, w / 3), self.rng.uniform(-d / 3, d / 3), h + 0.012)
-                blob(self.m, "g_leaf", q, (self.rng.uniform(0.052, 0.07), self.rng.uniform(0.045, 0.058), 0.007), self.rng, 0.18, 1)
+            rng = random.Random(f"{x:.2f} {y:.2f} {z:.2f}")                                  # its own dice, so a fuller crate moves nothing else
+            # Whole bunches lying in a heap (build 3757: big loose beads and smooth green ovals, which read as plums and
+            # limes): each is an arched cluster of berries 3 cm across that narrows to its tip, with its stem, and two or
+            # three real vine leaves lie on top
+            self.box("t_vinegrape", p(0, 0, h - 0.10), (w - 0.06, d - 0.06, 0.05), rot=r)
+            def berry(lx, ly, z, s_):
+                """One berry; the faces that look down are left out, nobody can see them."""
+                before = set(self.m.bm.faces)
+                blob(self.m, "t_vinegrape", p(lx, ly, z), (s_, s_, s_), rng, 0.04, 0)
+                under = [f for f in self.m.bm.faces if f not in before and f.calc_center_median().z < z_of(z) - s_ * 0.35]
+                bmesh.ops.delete(self.m.bm, geom=under, context='FACES')
+            z_of = lambda lz: z + lz
+            def heap(lx, ly):
+                return h - 0.072 + 0.05 * (1 - (2 * lx / w) ** 2) * (1 - (2 * ly / d) ** 2)
+            gap = 0.034 if fine else 0.045
+            nx, ny = int((w - 0.09) / gap), int((d - 0.09) / gap)                      # the full crate: berries side by side
+            for i in range(nx + 1):
+                for j in range(ny + 1):
+                    lx = -w / 2 + 0.045 + (w - 0.09) * (i + 0.5 * (j % 2)) / (nx + 0.5) + rng.uniform(-0.005, 0.005)
+                    ly = -d / 2 + 0.045 + (d - 0.09) * j / ny + rng.uniform(-0.005, 0.005)
+                    berry(lx, ly, heap(lx, ly) + rng.uniform(-0.006, 0.008), rng.uniform(0.5, 0.6) * gap)
+            for k, (fx, fy) in enumerate(((-0.26, -0.2), (0.12, -0.22), (0.27, 0.14), (-0.12, 0.2)) if fine else ()):     # whole bunches on top
+                bx, by = fx * w, fy * d
+                lift = heap(bx, by) + 0.012
+                a = rng.uniform(-0.6, 0.6) + (math.pi if k % 2 else 0.0)
+                for row in range(7):
+                    t = row / 6.0                                                          # 0 at the stem, 1 at the tip
+                    wide = 0.046 * (1 - t) ** 0.55 * (0.75 + 0.25 * min(1.0, t * 5)) + 0.004
+                    n = max(1, round(wide / 0.0125))
+                    for j in range(n):
+                        q = math.pi * (j + 0.5) / n                                        # the upper half only; the rest is hidden
+                        u_, v_ = -0.08 + 0.16 * t + rng.uniform(-0.005, 0.005), wide * math.cos(q)
+                        lx, ly = bx + u_ * math.cos(a) - v_ * math.sin(a), by + u_ * math.sin(a) + v_ * math.cos(a)
+                        if abs(lx) > w / 2 - 0.035 or abs(ly) > d / 2 - 0.035:
+                            continue                                                       # inside the boards
+                        s_ = rng.uniform(0.0145, 0.0175)
+                        berry(lx, ly, lift + wide * 0.8 * math.sin(q), s_)
+                ex, ey = bx - 0.08 * math.cos(a), by - 0.08 * math.sin(a)
+                self.m.beam("t_wood_old", p(ex, ey, lift + 0.03), p(ex - 0.022 * math.cos(a), ey - 0.022 * math.sin(a), lift + 0.055), 0.006)
+            for k in range(3):
+                self.vine_leaf(p(rng.uniform(-w / 3.2, w / 3.2), rng.uniform(-d / 3.6, d / 3.6), h + 0.012), rng.uniform(0.05, 0.062), rng.uniform(0, 6.283))
+
+    def vine_leaf(self, c, size, yaw):
+        """One vine leaf lying loose: five pointed lobes, folded a little along its middle, seen from both sides."""
+        rim = ((-1.57, 0.3), (-1.15, 0.82), (-0.75, 0.74), (-0.15, 1.0), (0.35, 0.78), (0.85, 1.02), (1.25, 0.8), (1.57, 1.18))
+        rim += tuple((math.pi - a, k) for a, k in rim[-2:0:-1])
+        tilt = self.rng.uniform(-0.25, 0.25)
+        def at(a, k):
+            x, y = math.cos(a) * k * size, math.sin(a) * k * size
+            z = abs(x) * 0.3 - 0.12 * (x * x + y * y) / size + y * tilt
+            return Vector((c[0] + x * math.cos(yaw) - y * math.sin(yaw), c[1] + x * math.sin(yaw) + y * math.cos(yaw), c[2] + z))
+        pts, slot = [at(a, k) for a, k in rim], self.m.slot("g_leaf")
+        for side in (1, -1):
+            for k in range(len(pts)):
+                tri = [at(0, 0), pts[k], pts[(k + 1) % len(pts)]][::side]
+                if side < 0:
+                    tri = [v - Vector((0, 0, 0.0015)) for v in tri]
+                self.m.bm.faces.new([self.m.bm.verts.new(v) for v in tri]).material_index = slot
 
     def pendant(self, x, y, ztop, zlamp, shade="t_green"):
         self.box("t_iron", (x, y, (ztop + zlamp + 0.2) / 2), (0.015, 0.015, ztop - zlamp - 0.2))
@@ -555,6 +601,27 @@ def leaf_cards(G, name, spots, rng):
         cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
         for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
             uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return ob
+
+
+def turf_cards(G, name, spots, rng):
+    """Lawn tufts on a model: two crossed cards each, from the top row of ground_tuft_atlas.png (the lawn's own
+    picture). The material is a weeds_dry one, so Rider.Seasons gives it the season's grass. spots: (x, y, ground z)."""
+    m = G["Mesh"](name)
+    li, cells = m.slot("weeds_dry_turf"), []
+    for x, y, z in spots:
+        w, h, a = rng.uniform(0.55, 0.85), rng.uniform(0.15, 0.27), rng.uniform(0, math.pi)
+        cell = rng.choice((0, 0, 1, 1, 3))
+        for t in (a, a + math.pi / 2):
+            c, s_ = math.cos(t) * w / 2, math.sin(t) * w / 2
+            f = m.bm.faces.new([m.bm.verts.new(v) for v in ((x - c, y - s_, z - 0.07), (x + c, y + s_, z - 0.07), (x + c, y + s_, z + h), (x - c, y - s_, z + h))])
+            f.material_index = li
+            cells.append(cell)
+    ob = m.finish(recalc=False)
+    uvl = ob.data.uv_layers[0].data
+    for p, cell in zip(ob.data.polygons, cells):
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = ((cell + 0.01 + a * 0.98) / 4, 0.5 + b * 0.495)
     return ob
 
 
@@ -958,8 +1025,11 @@ def cellar(G):
     grid = [[m.bm.verts.new((x, y, -0.5 if (abs(x) < FW and y < fy0 + 0.3) else
                              hill(x, y) + (lump.uniform(-0.05, 0.05) if 0 < i < len(gx) - 1 and j > 5 else 0.0) - (0.35 if j in (0, len(gy) - 1) else 0)))
              for i, x in enumerate(gx)] for j, y in enumerate(gy)]
-    m._tag([m.bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i])) for j in range(len(gy) - 1) for i in range(len(gx) - 1)
-            if not (abs(gx[i]) < FW and abs(gx[i + 1]) < FW and gy[j] < fy0 + 0.4)], "t_lawn_dark")
+    turf = [m.bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i])) for j in range(len(gy) - 1) for i in range(len(gx) - 1)
+            if not (abs(gx[i]) < FW and abs(gx[i + 1]) < FW and gy[j] < fy0 + 0.4)]
+    for f_ in turf:
+        f_.smooth = True
+    m._tag(turf, "Garden_Lawn_turf")
     B.chimney(0, 2.0, CR + 0.7, s=0.5, z0=SP + R - 0.1)                                  # the cellar's vent
     # barrels on timber cradles down both sides
     for s in (-1, 1):
@@ -1010,7 +1080,14 @@ def cellar(G):
     for x_ in (-4.4, 4.4):
         shrub(B, spots, x_, fy0 - 0.6, 0.5, 0.7)
     obs, cols = B.done()
-    return obs + [vo, leaf_cards(G, "CellarCreeper", spots, B.rng)], cols
+    # the hill wears the lawn's own grass (B2165): it stood smooth, dark and bare between the tufts of the yard
+    tufts, tr = [], random.Random(2164)
+    while len(tufts) < 2800:
+        x_, y_ = tr.uniform(-HW + 0.1, HW - 0.1), tr.uniform(fy0 - 2.9, 12.7)
+        if (abs(x_) < FW + 0.35 and y_ < fy1 + 0.35) or math.hypot(x_, y_ - 2.0) < 0.45 or hill(x_, y_) < -0.15:      # the stone front and the vent stay clear
+            continue
+        tufts.append((x_, y_, hill(x_, y_)))
+    return obs + [vo, leaf_cards(G, "CellarCreeper", spots, B.rng), turf_cards(G, "CellarTurf_Inside", tufts, tr)], cols
 
 
 def wheel(m, c, r, w, rim, lugs=0, axis=0):
@@ -1408,13 +1485,13 @@ def bunkhouse(G):
         wall("y", s * (hw - T / 2), -hd + T, hd - T, s, [(0, 0.9, 1.1, 2.2, "window")])
         for y in (-hd, hd):
             B.box("t_trim", (s * (hw + 0.01), y, EH / 2 + 0.1), (0.13, 0.13, EH - 0.1))
-    B.roof_x("t_corr", "t_siding_sage", W, D, EH, 1.9, wall_t=T, t=0.06)
+    B.roof_x("t_corr_old", "t_siding_sage", W, D, EH, 1.9, wall_t=T, t=0.06)
     ceil = EH - 0.02
     B.box("t_siding", (0, 0, ceil + 0.04), (W - 2 * T, D - 2 * T, 0.08))
     for x in (-4, -1.4, 1.4, 4):
         B.box("t_timber", (x, 0, ceil - 0.08), (0.16, D - 2 * T, 0.16))
     B.box("t_wood", (0.67, -hd + T + 0.62, F + 1.05), (0.05, 1.2, 2.1))
-    B.porch(-hw + 0.1, hw - 0.1, -hd, 2.0, F - 0.005, 2.55, "t_corr", [-5.7, -3.4, -1.1, 1.1, 3.4, 5.7], rail_gaps=(0.0,))
+    B.porch(-hw + 0.1, hw - 0.1, -hd, 2.0, F - 0.005, 2.55, "t_corr_old", [-5.7, -3.4, -1.1, 1.1, 3.4, 5.7], rail_gaps=(0.0,))
     B.bench(-5.2, -hd - 0.3, -1.6, -hd - 0.3, F, 0, -1, back=False)
     B.bench(2.2, -hd - 0.3, 4.6, -hd - 0.3, F, 0, -1, back=False)
     B.barrel((5.3, -hd - 0.45, F)); B.col((5.3, -hd - 0.45, F + 0.46), (0.7, 0.7, 0.92))
@@ -1946,7 +2023,7 @@ def oak_barrel(G):
 
 def grape_crate(G):
     B = Build(G, "GrapeCrate")
-    B.crate(0, 0, 0)
+    B.crate(0, 0, 0, fine=True)
     return B.m.finish()
 
 
