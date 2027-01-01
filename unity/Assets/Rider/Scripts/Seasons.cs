@@ -65,12 +65,11 @@ namespace Rider
 
         Season shown = (Season)(-1);
         float checkAt;
-        int tilesSeen = -1;
 
         void Awake() { Instance = this; }
 
         /// <summary>A land piece streamed in: give its ground the season at the next check.</summary>
-        public void Refresh() { tilesSeen = -1; }
+        public void Refresh() { }                // Update looks at every piece of land it has not seen (B2042)
 
         void OnDestroy()
         {
@@ -82,12 +81,14 @@ namespace Rider
         {
             if (Time.unscaledTime < checkAt) return;
             checkAt = Time.unscaledTime + 2f;
-            // World grass tiles grow and release as you travel; a new tile gets the season too.
-            int tiles = Terrain.activeTerrains.Length;
+            // Land comes and goes as you travel; a new piece gets the season too. Only the new piece (B2042; user, Jan 1,
+            // 2027: "Was unplayable for 30 secs or so then settled down", "Unresponsiveness still not fixed"): every piece
+            // that came in used to have the whole world dressed again, which went through every renderer there is, took the
+            // drawn style's pictures off all the land and baked all of it again, every two seconds until the last piece
+            // around a place was in.
             Season now = Now;
-            if (now == shown && tiles == tilesSeen) return;
+            if (now == shown) { Look.AddLand(now); return; }
             shown = now;
-            tilesSeen = tiles;
             Look.Apply(now);
         }
 
@@ -339,13 +340,12 @@ namespace Rider
                         if (t != null && t.terrainData != null) t.terrainData.RefreshPrototypes();
             }
 
-            static void ApplyVariants(Season s)
+            static void ApplyVariants(Season s, bool added)
             {
                 if (s != Season.Fall && s != Season.Spring) return;
                 bool kinds = false;
-                foreach (var t in Terrain.activeTerrains)
+                foreach (var td in fresh)
                 {
-                    var td = t != null ? t.terrainData : null;
                     if (td == null) continue;
                     foreach (var tp in td.treePrototypes)
                     {
@@ -357,21 +357,21 @@ namespace Rider
                     }
                 }
                 if (kinds)
-                    foreach (var t in Terrain.activeTerrains)
-                        if (t != null && t.terrainData != null) t.terrainData.RefreshPrototypes();
+                    foreach (var td in fresh) if (td != null) td.RefreshPrototypes();
+                if (added) return;
                 // The ranch's own trees are scene objects: each by where it stands.
-                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     if (!swapped.ContainsKey(r)) Swap(r, ForTree(s, r.transform.position));
             }
             /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
-            /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest", and its "rock" (winter only, B687).
+            /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (fall and winter), the world's "grass", "meadow" and "forest", and its "rock" (winter only, B687).
             /// Paths, fields, sand and snow keep theirs. Null for other layers.</summary>
             static string GroundKey(string n)
             {
                 n = n.ToLowerInvariant();
                 if (n == "layer_grass") return "ranch_grass";
                 if (n == "layer_dry") return "ranch_dry";
-                if (n == "layer_path") return "ranch_path";           // winter only: patchy old snow (B436)
+                if (n == "layer_path") return "ranch_path";           // fall: blown leaves (B1984); winter: patchy old snow (B436)
                 if (n == "grass" || n == "meadow" || n == "forest" || n == "field") return "world_" + n;   // field: B436
                 if (n == "rock") return "world_rock";                 // winter only: snow in the rock's hollows (B687)
                 return null;
@@ -387,19 +387,52 @@ namespace Rider
                 };
             }
 
-            static void Gather(out List<Material> leaves, out List<Material> grass, out List<Material> flowers, out List<TerrainLayer> ground)
+            // The land, tree and grass kinds, materials and ground layers that already carry the season (B2042). Land is let go
+            // of by Forget when it streams out, so these never keep a piece in memory.
+            static readonly HashSet<TerrainData> seenLand = new HashSet<TerrainData>();
+            static readonly HashSet<GameObject> seenKinds = new HashSet<GameObject>();
+            static readonly HashSet<Material> seen = new HashSet<Material>();
+            static readonly HashSet<TerrainLayer> seenLayers = new HashSet<TerrainLayer>();
+            static readonly List<TerrainData> fresh = new List<TerrainData>();          // the pieces being dressed now
+            static readonly List<Terrain> land = new List<Terrain>();
+
+            /// <summary>A piece of land that is about to be let go of: nothing here holds on to it, and its ground cover has its
+            /// own heights again, so it can come back and be dressed afresh.</summary>
+            public static void Forget(TerrainData td)
+            {
+                if (ReferenceEquals(td, null)) return;
+                if (td != null && heights.ContainsKey(td)) SetDrift(td, false);
+                heights.Remove(td);
+                seenLand.Remove(td);
+            }
+
+            /// <summary>Gives the season to land that has come in since the last look, and to nothing else.</summary>
+            public static void AddLand(Season s)
+            {
+                Terrain.GetActiveTerrains(land);
+                bool any = false;
+                foreach (var t in land)
+                    if (t != null && t.terrainData != null && !seenLand.Contains(t.terrainData)) { any = true; break; }
+                if (any) Dress(s, true);
+            }
+
+            static void Gather(bool added, out List<Material> leaves, out List<Material> grass, out List<Material> flowers, out List<TerrainLayer> ground)
             {
                 var lv = new List<Material>(); var gr = new List<Material>(); var fl = new List<Material>();
                 leaves = lv; grass = gr; flowers = fl; ground = new List<TerrainLayer>();
-                roofs.Clear();
-                autumn.Clear();
-                impostors.Clear();
-                cores.Clear();
-                weeds.Clear();
-                var seen = new HashSet<Material>();
+                fresh.Clear();
+                if (!added)
+                {
+                    roofs.Clear();
+                    autumn.Clear();
+                    impostors.Clear();
+                    cores.Clear();
+                    weeds.Clear();
+                    seenLand.Clear(); seenKinds.Clear(); seen.Clear(); seenLayers.Clear();
+                }
                 void FromObject(GameObject go, bool detail, string protoName)
                 {
-                    if (go == null) return;
+                    if (go == null || !seenKinds.Add(go)) return;
                     foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                         foreach (var m in r.sharedMaterials)
                         {
@@ -420,23 +453,29 @@ namespace Rider
                             }
                         }
                 }
-                foreach (var t in Terrain.activeTerrains)
+                Terrain.GetActiveTerrains(land);
+                foreach (var t in land)
                 {
                     var td = t != null ? t.terrainData : null;
-                    if (td == null) continue;
+                    if (td == null || !seenLand.Add(td)) continue;
+                    fresh.Add(td);
                     foreach (var tp in td.treePrototypes) FromObject(tp.prefab, false, "");
                     foreach (var dp in td.detailPrototypes)
                         if (dp.usePrototypeMesh) FromObject(dp.prototype, true, dp.prototype != null ? dp.prototype.name : "");
                     foreach (var l in td.terrainLayers)
                     {
-                        if (l == null || GroundKey(l.name) == null) continue;
+                        if (l == null || !seenLayers.Add(l) || GroundKey(l.name) == null) continue;
                         if (!layers.ContainsKey(l)) layers[l] = l.diffuseTexture;
-                        if (!ground.Contains(l)) ground.Add(l);
+                        ground.Add(l);
                     }
                 }
-                // The ranch's own trees are scene objects, not terrain trees.
-                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-                    foreach (var m in r.sharedMaterials)
+                if (added) return;
+                // The ranch's own trees are scene objects, not terrain trees. Switched-off ones too (places far away), so
+                // this one look when the season turns is enough. It reads each renderer's list without making a copy.
+                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    r.GetSharedMaterials(slots);
+                    foreach (var m in slots)
                     {
                         if (m == null || !seen.Add(m)) continue;
                         if (IsAutumnLeaf(m.name) && autumnLeaves == null && m.HasProperty(BaseMap)) autumnLeaves = m.GetTexture(BaseMap);
@@ -446,20 +485,30 @@ namespace Rider
                         if (IsWeeds(m.name)) { Keep(m); weeds.Add(m); }
                         if (RoofKey(m.name) != null) { Keep(m); roofs.Add(m); }
                     }
+                }
+                slots.Clear();
             }
+            static readonly List<Material> slots = new List<Material>();
 
-            public static void Apply(Season s)
+            /// <summary>The whole world takes the season: at the start, when the season turns, and for the stills.</summary>
+            public static void Apply(Season s) => Dress(s, false);
+
+            // added: only what came in since the last time.
+            static void Dress(Season s, bool added)
             {
                 // Last season's tree-by-tree leaves come off first. Same season (a land tile streamed in): they
                 // stay, so the terrains don't rebuild their trees on every tile.
                 if (variantSeason != (int)s) { Unswap(); variantSeason = (int)s; }
-                Gather(out var leaves, out var grass, out var flowers, out var ground);
-                foreach (var kept in swapped.Values)                     // leaf materials now only on swapped renderers
+                int roofs0 = added ? roofs.Count : 0, autumn0 = added ? autumn.Count : 0, far0 = added ? impostors.Count : 0;
+                int cores0 = added ? cores.Count : 0;
+                Gather(added, out var leaves, out var grass, out var flowers, out var ground);
+                if (!added) foreach (var kept in swapped.Values)         // leaf materials now only on swapped renderers
                     foreach (var m in kept)
                         if (m != null && IsLeaf(m.name) && mats.ContainsKey(m) && !leaves.Contains(m)) leaves.Add(m);
                 // Roofs: snow lies on them in winter (B436).
-                foreach (var m in roofs)
+                for (int i = roofs0; i < roofs.Count; i++)
                 {
+                    var m = roofs[i];
                     var k = mats[m];
                     var snowy = s == Season.Winter ? Resources.Load<Texture2D>("Seasons/" + RoofKey(m.name) + "_winter") : null;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy != null ? snowy : k.map);
@@ -490,17 +539,17 @@ namespace Rider
                               Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, k.color * c);
                 }
-                foreach (var m in autumn)
-                    if (m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ak))
+                for (int i = autumn0; i < autumn.Count; i++)
+                    if (autumn[i] is Material m && m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ak))
                         m.SetTexture(BaseMap, winterLeaves != null ? winterLeaves : ak.map);
                 coreSeason = (int)s;
-                Cores();
-                ApplyVariants(s);
+                if (!added || cores.Count > cores0) Cores();
+                ApplyVariants(s, added);
                 // Far trees (B437): the billboards take a copy of their atlas recolored kind by kind to match the
                 // near trees (make_season_trees.py); summer keeps the original.
                 Texture farTrees = s != Season.Summer ? Resources.Load<Texture2D>("Seasons/world_impostor_" + s.ToString().ToLowerInvariant() + "_atlas") : null;
-                foreach (var m in impostors)
-                    if (m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ik))
+                for (int i = far0; i < impostors.Count; i++)
+                    if (impostors[i] is Material m && m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ik))
                         m.SetTexture(BaseMap, farTrees != null ? farTrees : ik.map);
                 // Ground cover: the lawn, tall grass and wildflower tufts share one card atlas. In fall and winter it
                 // takes a seasonal copy (tawny grass and faded flowers; then dormant tan grass with no flowers at
@@ -526,7 +575,7 @@ namespace Rider
                               s == Season.Winter ? new Color(0.5f, 0.42f, 0.33f) : Color.white;
                     if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
-                foreach (var m in weeds)
+                if (!added) foreach (var m in weeds)                     // scene objects only: never with new land
                 {
                     // the tall weeds follow the ground cover: the season's tuft cards in fall and winter, in its colors
                     if (m == null || !mats.TryGetValue(m, out var wk)) continue;
@@ -534,8 +583,8 @@ namespace Rider
                     if (m.HasProperty(BaseColor))
                         m.SetColor(BaseColor, tufts == null ? wk.color : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white);
                 }
-                frostShown = 0f;
-                frosted = false;
+                // New grass or ground under a frosty morning: the rime is laid again over everything. Else it stays as it is.
+                if (!added || grass.Count > 0 || flowers.Count > 0 || ground.Count > 0) { frostShown = 0f; frosted = false; }
                 if (s != Season.Fall) { frostGround.Clear(); frostTufts.Clear(); }
                 // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
                 // seasonal copy of their texture in fall and winter (loaded only then): tawny in fall, snow over
@@ -555,14 +604,14 @@ namespace Rider
                         l.diffuseRemapMax = t != null ? Vector4.one : remaps[l];
                     }
                 }
-                // Far ground is drawn from each tile's base map, which has to be baked again to match.
+                // Far ground is drawn from each tile's base map, which has to be baked again to match. A piece that came in with
+                // ground already dressed bakes its own from that the first time it is drawn.
                 if (ground.Count > 0)
-                    foreach (var t in Terrain.activeTerrains)
-                        if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
+                    foreach (var td in fresh) if (td != null) td.SetBaseMapDirty();
                 // Winter (B436): ground cover sinks into the snow, about half height, so a grass edge beside a path
                 // reads as a low drift rather than a white wall.
-                foreach (var t in Terrain.activeTerrains)
-                    if (t != null && t.terrainData != null) SetDrift(t.terrainData, s == Season.Winter);
+                foreach (var td in fresh) if (td != null) SetDrift(td, s == Season.Winter);
+                fresh.Clear(); land.Clear();
             }
 
             static void SetDrift(TerrainData td, bool on)
@@ -630,6 +679,7 @@ namespace Rider
             {
                 Unswap();
                 variantSeason = -1;
+                seenLand.Clear(); seenKinds.Clear(); seen.Clear(); seenLayers.Clear();
                 foreach (var kv in variantMats)
                     if (kv.Value != null) Object.DestroyImmediate(kv.Value);
                 variantMats.Clear();

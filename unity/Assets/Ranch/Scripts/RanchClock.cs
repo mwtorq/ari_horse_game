@@ -26,6 +26,11 @@ namespace Ranch
         /// <summary>0 in open country, 1 on a street full of lamps after dark (set by World.WorldLamps, B2116): the light of lamps,
         /// shop windows and lit rooms thrown back by pavement and walls.</summary>
         public static float StreetGlow;
+        /// <summary>0 in open country, 1 among the city's buildings (eased by CityLife.CityLife, B2132): by day the light that
+        /// sunlit walls, glass and pavement throw into a street's shade, and an eye that has got used to it.</summary>
+        public static float StreetDay;
+        /// <summary>How much more fill light a city street has by day (about twice as much light; these are screen values).</summary>
+        public static readonly Color StreetDaySky = new Color(1.38f, 1.38f, 1.34f), StreetDaySide = new Color(1.45f, 1.42f, 1.36f), StreetDayGround = new Color(1.46f, 1.42f, 1.36f);
         static readonly Color StreetSky = new Color(0.215f, 0.205f, 0.235f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
         static readonly Color HomeSky = new Color(0.30f, 0.25f, 0.19f), HomeSide = new Color(0.27f, 0.22f, 0.165f), HomeGround = new Color(0.19f, 0.155f, 0.12f);
         /// <summary>The fill light inside a hall, day and night: lamplight bounced off pale floors and walls.</summary>
@@ -240,6 +245,14 @@ namespace Ranch
                 float open = (1f - inside) * (1f - day01);
                 RenderSettings.ambientSkyColor += SkyGlow * open;
                 RenderSettings.ambientEquatorColor += SkyGlow * (0.6f * open);
+            }
+            if (StreetDay > 0f && !Style.StyleLook.On)                       // the bright look has a bright, cool shade of its own
+            {
+                // Snow already throws a winter day's light back up (Seasons), so less of it then.
+                float fill = Mathf.Clamp01(StreetDay) * (1f - inside) * day01 * (season == 3 ? 0.25f : 1f);
+                RenderSettings.ambientSkyColor *= Color.Lerp(Color.white, StreetDaySky, fill);
+                RenderSettings.ambientEquatorColor *= Color.Lerp(Color.white, StreetDaySide, fill);
+                RenderSettings.ambientGroundColor *= Color.Lerp(Color.white, StreetDayGround, fill);
             }
             if (StreetGlow > 0f)
             {

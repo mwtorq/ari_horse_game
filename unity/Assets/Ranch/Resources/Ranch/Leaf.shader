@@ -11,11 +11,13 @@ Shader "Ranch/Leaf"
         _BaseColor ("Color", Color) = (1, 1, 1, 1)
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.38
         _Cull ("Cull", Float) = 0
-        _CWrap ("Light wrap", Range(0, 1)) = 0
+        // A crown's shaded side, seen from the ground with the sun behind it, drew near black (28, 45, 16 beside shaded
+        // grass at 60, 80, 40: build 3756, world-ridge-lane). Leaves pass light on: these four let some through.
+        _CWrap ("Light wrap", Range(0, 1)) = 0.15
         _CTopTint ("Top tint", Color) = (1, 1, 1, 1)
-        _CShadeTint ("Underside tint", Color) = (1, 1, 1, 1)
-        _CGlow ("Back light glow", Range(0, 2)) = 0
-        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 1
+        _CShadeTint ("Underside tint", Color) = (1.3, 1.25, 1.1, 1)
+        _CGlow ("Back light glow", Range(0, 2)) = 0.7
+        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.8
         _CPuff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0
         _CFlat ("Even leaf shade (1 for the solid crown core)", Range(0, 1)) = 0
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
@@ -237,7 +239,7 @@ Shader "Ranch/Leaf"
                 // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
                 // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the
                 // leaves they came out near black: build 3748's forests read as rows of dark cutouts (B1984).
-                half deep = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * high;
+                half deep = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * high * (1.0h - _CFlat);     // not on a crown's core: its darkest gaps would turn the lightest
                 // A far tree's picture already holds its own light and shade, so the sun's side counts less there.
                 half even = lerp(0.9h, 0.45h, saturate(_LiftScale * 2.0h - 1.0h));
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(4.6h, 3.3h, 2.3h), deep * lerp(wrap * shade, 1.0h, even));

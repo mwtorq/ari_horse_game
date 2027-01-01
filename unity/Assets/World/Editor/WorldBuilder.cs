@@ -1765,6 +1765,10 @@ namespace World.EditorTools
                             if (anim != null && anim.isHuman && anim.gameObject.activeInHierarchy &&
                                 (anim.transform.position - p).sqrMagnitude < 45f * 45f)
                                 posed.AddRange(Jobs.EditorTools.JobsBuild.BakePeople(anim.transform));
+                    // A campfire's smoke cards stood in one stack in these stills, a hard pale column like a water jet
+                    // (world-seabed-cattle, build 3756); pose the fire as the game moves it.
+                    foreach (var fire in UnityEngine.Object.FindObjectsByType<CampfireFlames>(FindObjectsSortMode.None))
+                        if ((fire.transform.position - p).sqrMagnitude < 60f * 60f) fire.PoseFor(cam, 12.3f);
                     // B1539: inside a hall the game swaps the sky's fill light for the hall's own (World.HallLight). Edit
                     // mode doesn't rebuild fill light from its colors, so hand the renderer a match, as RiderShots does.
                     var fillMode = RenderSettings.ambientMode; var fillProbe = RenderSettings.ambientProbe;
@@ -2740,6 +2744,7 @@ namespace World.EditorTools
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
+            var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = canvas };
@@ -2752,6 +2757,7 @@ namespace World.EditorTools
                     cam.targetTexture = null;
                 }
             }
+            street();
             var rt = global::Ranch.EditorTools.ShotMemory.Develop(canvas);
             var prev = RenderTexture.active;
             RenderTexture.active = rt;

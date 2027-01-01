@@ -915,15 +915,23 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In the drawn style the desert sand, the dirt paths and the winter snow keep their color and grain in full sun, without washing out to white.
 - Switching styles takes a few seconds, so the button reads "Changing style..." at once and ignores extra taps until the new look is in place.
 - Horse and people models stay as they are; they only take the softer light.
-- The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, teal sea shading into blue, and surfaces repainted as flat, crisp dabs of color.
+- The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, teal sea shading into blue, and brighter surface colors with the same real grain as the everyday look.
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
-- Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are painted in soft pink-beige planes.
+- Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
+  - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
   - Close up, leaves seen edge-on thin out instead of stretching into long green blades, and the gaps in a crown show shaded leaves instead of black holes (B2129).
   - In fall the leaves coming down are shaped like leaves and tumble as they fall, and in winter the sky shows through the bare crowns in both looks (B2129).
-  - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
+  - Fall crowns are the softer golds, rusts and olive greens of real leaves instead of neon yellow and lime (B2131).
+  - In the default look, grass past the last tuft shows its clumps, dark and light, instead of turning to smooth felt along a line (B2131).
+  - Long grass stands in drifts with short lawn between, and wildflowers gather in patches of their own (B2131).
+  - In fall the ranch lane is real dirt with a few leaves blown over it in both looks (B2131).
+  - The classic look's trees do the same from above, with their own leaf shader.
+  - From the ground, a classic crown's shaded side lets some sunlight through, so it reads as green leaves instead of a near-black shape (B2133).
+  - No single squares of lawn lie on a dirt path's edge anymore: the grass stops where it gets that thin (B2133).
+  - On devices that draw without HDR (phones and tablets with 3 GB of memory), the everyday sky's bright clouds keep their shading instead of turning one flat gray (B2133).
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
   - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.
@@ -1181,6 +1189,10 @@ Use those only for testing a branch.
   - Before the loading card goes, the game draws the view all the way around behind it, in both the full and the Cooler look, so the graphics chip has met everything there before you can move (B2042).
   - The loading card waits for the places near you and for an even pace, at most 12 seconds after the ranch first appears and 6 after a trip (B2042).
   - The Memory page counts any drawing stall of a tenth of a second or more left in play, and says how long ago the last one was (B2042).
+  - As the land around you comes in, only the new piece takes the season's colors; the whole world used to be dressed again every two seconds until the last piece was in, which held the game up again and again after each arrival (B2042).
+  - The bright look goes through the game's materials a little in each picture, instead of all at once every eight seconds (B2042).
+  - The physics step runs once a picture on phones and tablets instead of up to twice (B2042).
+  - The Memory page lists what held the game up since it started, step by step and script by script, and which scripts use up the most memory, with every script in the game clocked (B2042).
   - After a trip by map, the walls of everything around the place you land are made on all cores together, so the black screen is shorter.
   - Benches, lamp posts and other small things load in the background as they come into view, and when many places come into view together they are switched on a few each picture.
   - The sound system finds new horses, gates and doors by their kind, instead of looking at every script in the world every two seconds.
@@ -2121,6 +2133,8 @@ Use those only for testing a branch.
   - The sidewalks are laid in concrete slabs with dark joints between them, each slab a slightly different shade, with grime along the joints (B2047).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
+  - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
+  - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
   - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
