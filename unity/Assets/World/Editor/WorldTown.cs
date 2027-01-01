@@ -1108,6 +1108,20 @@ namespace World.EditorTools
                         lg.SetLODs(new[] { new LOD(0.04f, new Renderer[] { gr }) });
                         lg.RecalculateBounds();
                     }
+                    // The small parts on the city stores' back and side walls (B2122: glazing bars, grilles, slats, meters,
+                    // build_city_shops.service_wall) are drawn only within about 60 m; windows, doors and stone stay.
+                    foreach (var tr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (!tr.name.EndsWith("_Trim") || !model.StartsWith("Shop_")) continue;
+                        tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        var tlg = tr.gameObject.AddComponent<LODGroup>();
+                        tlg.fadeMode = LODFadeMode.None;
+                        tlg.RecalculateBounds();
+                        var span = tr.bounds.size;
+                        float share = Mathf.Max(span.x, span.y, span.z) / (2f * 60f * Mathf.Tan(30f * Mathf.Deg2Rad));
+                        tlg.SetLODs(new[] { new LOD(Mathf.Clamp(share, 0.05f, 0.6f), new Renderer[] { tr }) });
+                        tlg.RecalculateBounds();
+                    }
                     // The Ridge farm's rooms (phone frame rate, Dec 31, 2026): the furniture of the farm shop, bunkhouse
                     // and house is in <model>_Inside (vineyard_art.py split_inside), 60,000 triangles that were drawn
                     // from any distance. It is drawn only while the room is over 7% of the screen high (about 110 m,

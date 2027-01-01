@@ -918,6 +918,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Tree crowns are painted leaf clumps, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are painted in soft pink-beige planes.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
+  - Close up, leaves seen edge-on thin out instead of stretching into long green blades, and the gaps in a crown show shaded leaves instead of black holes (B2129).
+  - In fall the leaves coming down are shaped like leaves and tumble as they fall, and in winter the sky shows through the bare crowns in both looks (B2129).
   - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
@@ -2118,6 +2120,7 @@ Use those only for testing a branch.
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
+  - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
   - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
   - The backs and open sides of the Main Street stores, which the bus drives past, have a stone base, steel windows with blinds and grilles, service and delivery doors under lamps, vents, gas meters and downpipes (B2122).
   - The shrubs beside the benches are clipped boxwoods of real leafy sprigs in weathered concrete tubs (B2120).

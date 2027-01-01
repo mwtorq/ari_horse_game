@@ -1489,7 +1489,8 @@ namespace CityLife.EditorTools
         }
 
         /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
-        /// 2.3 m, a crown 4 m wide), one to a sidewalk on most blocks, in a square pit of bare earth cut in the paving,
+        /// 2.3 m, a crown 4 m wide), one to a sidewalk on most blocks, in a square pit of bare earth cut in the paving
+        /// under a slotted iron grate (B2127, Tools/city/build_street_tree.py; the grate is gone past about 45 m),
         /// behind the walkers' line and only where the paving is clear. Named and built as the town's are, so the camera
         /// knows their crowns (CameraView.Canopy) and they are gone past about 300 m.</summary>
         static int StreetTrees(CityLife cl, Transform root)
@@ -1501,11 +1502,21 @@ namespace CityLife.EditorTools
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
             var soil = new Material(lit) { name = "City_TreePit" };
-            soil.SetColor("_BaseColor", new Color(0.2f, 0.16f, 0.12f));
+            var earth = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/garden_soil_diff.jpg");
+            soil.SetTexture("_BaseMap", earth);
+            soil.SetColor("_BaseColor", earth != null ? new Color(0.72f, 0.7f, 0.68f) : new Color(0.2f, 0.16f, 0.12f));
+            var grateModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Tree_Grate.fbx");
+            var grateMesh = grateModel != null ? grateModel.GetComponentInChildren<MeshFilter>() : null;
+            if (grateMesh == null) Debug.LogWarning("[CityLife] street trees FAIL: Tree_Grate.fbx missing, pits stay open");
+            var iron = new Material(lit) { name = "City_TreeGrate" };
+            iron.SetColor("_BaseColor", new Color(0.19f, 0.18f, 0.17f));
+            iron.SetFloat("_Smoothness", 0.28f);
+            iron.SetFloat("_Metallic", 0.3f);
             soil.SetFloat("_Smoothness", 0.05f);
             var pit = new Mesh { name = "City_TreePit" };
             pit.SetVertices(new[] { new Vector3(-0.65f, 0.02f, -0.65f), new Vector3(-0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, -0.65f) });
             pit.SetNormals(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+            pit.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) });
             pit.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
             pit.RecalculateBounds();
             var rnd = new System.Random(1988);
@@ -1532,6 +1543,24 @@ namespace CityLife.EditorTools
                     var pr = ground.AddComponent<MeshRenderer>();
                     pr.sharedMaterial = soil;
                     pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    if (grateMesh != null)
+                    {
+                        var grate = new GameObject("Grate").transform;
+                        grate.SetParent(tree, false);
+                        grate.localPosition = new Vector3(0f, 0.02f, 0f);
+                        var part = new GameObject("Iron").transform;
+                        part.SetParent(grate, false);
+                        part.localRotation = grateMesh.transform.localRotation;
+                        part.localScale = grateMesh.transform.lossyScale;
+                        part.gameObject.AddComponent<MeshFilter>().sharedMesh = grateMesh.sharedMesh;
+                        var gr = part.gameObject.AddComponent<MeshRenderer>();
+                        gr.sharedMaterial = iron;
+                        gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        var gl = grate.gameObject.AddComponent<LODGroup>();
+                        gl.fadeMode = LODFadeMode.None;
+                        gl.SetLODs(new[] { new LOD(0.045f, new Renderer[] { gr }) });
+                        gl.RecalculateBounds();
+                    }
                     var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
                     model.name = "Model";
                     model.transform.SetParent(tree, false);

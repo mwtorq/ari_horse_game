@@ -792,7 +792,7 @@ make_tree("TreeB",      27,  12.5,  6.0,   9.6,   0.56,  13,  1400, 1.55, lean=(
 make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(0.4, -0.5), core=0.4)
 # The tree in the iron grates of the town's and the city's sidewalks (B1836): a young street tree, pruned up to a clear
 # trunk and narrow enough to stay over the sidewalk. The bigger trees, shrunk, hung over the road from head height.
-make_tree("TreeStreet", 19,  6.4,   1.55,  3.7,   0.095, 8,   640,  0.62, lean=(0.05, -0.05), core=0.35)
+# It is now grown by Tools/city/build_street_tree.py (B2127), which reuses Raw, leaf_card and export_raw from this file.
 make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
 make_tree("TreeFarB",   63,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
 make_shrub("ShrubGreen", 5, 0.85, 1.1, "leaf_cards", 560)
