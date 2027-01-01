@@ -18,7 +18,7 @@ RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRoun
 
 def _blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
     """A lumpy ellipsoid (leaf masses, stones): an icosphere scaled to s, every vertex pushed in or out a little."""
-    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red", "t_vinecore")   # leaves, moss, stones, cloth: no facets (B1984)
+    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red")   # leaves, moss, stones, cloth: no facets (B1984)
     if soft and max(s) > 0.05:
         subdiv, jitter = max(subdiv, 2), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
@@ -805,6 +805,36 @@ def vine_row(G, name, seed):
         cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
         for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
             uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return [ob, _vine_row_far(G, name + "_Far", seed)]
+
+
+def _vine_row_far(G, name, seed):
+    """The row from far off (Android frame rate, Dec 31, 2026): 70 rows of 5,400 triangles and 7 materials were drawn
+    out to 870 m. This stand-in is the posts, a dark middle and big leaf sprays on both faces and the top, in the same
+    three materials, so World.VineSeasons dresses it with the near row. WorldTown swaps it in by an LODGroup."""
+    rng = random.Random(seed + 7)
+    m = G["Mesh"](name)
+    for k in range(-2, 2):
+        m.box("t_wood_old", (0, k * 5.0 + 2.5, 0.72), (0.085, 0.085, 2.45))
+    m.box("t_vinecore", (0, 0, 1.34), (0.2, 19.7, 0.6))
+    li = m.slot("t_vineleaf")
+    cards = []
+    y = -10.1
+    while y < 9.6:                                                                          # shaggy: sprays lean out, overlap and vary in height
+        for side in (-1, 1):
+            x0, x1 = side * rng.uniform(0.16, 0.3), side * rng.uniform(0.05, 0.24)
+            z0, z1, w = rng.uniform(0.62, 0.8), rng.uniform(1.85, 2.15), rng.uniform(1.0, 1.35)
+            ya = y + rng.uniform(-0.2, 0.2)
+            f = m.bm.faces.new([m.bm.verts.new(Vector(q)) for q in ((x0, ya, z0), (x0, ya + w, z0), (x1, ya + w, z1), (x1, ya, z1))])
+            f.material_index = li
+            cards.append((rng.randrange(4), rng.random() < 0.5))
+        zt, w = rng.uniform(1.78, 1.98), rng.uniform(1.0, 1.3)
+        f = m.bm.faces.new([m.bm.verts.new(Vector(q)) for q in ((-0.42, y, zt - 0.06), (0.42, y, zt + 0.05), (0.42, y + w, zt), (-0.42, y + w, zt - 0.03))])
+        f.material_index = li
+        cards.append((rng.randrange(4), rng.random() < 0.5))
+        y += 0.7
+    ob = m.finish()
+    _cards_uv(ob, cards)
     return ob
 
 
@@ -1105,7 +1135,8 @@ def export_ridge(G):
         if rough:
             soften(ob, angle=55.0)
         elif name.startswith(("VineRow", "GrapeBunch")):
-            soften(ob, angle=70.0)
+            for o_ in (ob if isinstance(ob, list) else [ob]):
+                soften(o_, angle=70.0)
         export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith(("VineRow", "GrapeBunch")))
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []

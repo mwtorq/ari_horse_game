@@ -1017,9 +1017,38 @@ namespace World.EditorTools
                         lg.SetLODs(new[] { new LOD(0.04f, new Renderer[] { gr }) });
                         lg.RecalculateBounds();
                     }
+                    // The Ridge farm's rooms (phone frame rate, Dec 31, 2026): the furniture of the farm shop, bunkhouse
+                    // and house is in <model>_Inside (vineyard_art.py split_inside), 60,000 triangles that were drawn
+                    // from any distance. It is drawn only while the room is over 7% of the screen high (about 110 m,
+                    // half that on a phone), and casts no shadow: the rooms are lit by lamps that cast none.
+                    foreach (var ir in inst.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (!ir.name.EndsWith("_Inside")) continue;
+                        ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        var ilg = ir.gameObject.AddComponent<LODGroup>();
+                        ilg.fadeMode = LODFadeMode.None;
+                        ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
+                        ilg.RecalculateBounds();
+                    }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
                     if (model.StartsWith("VineRow") || model.StartsWith("Grave") || model == "Reeds")   // and the mere's reed beds (B1201)
+                    {
+                        // A vine row has a light stand-in (VineRowA_Far, about 150 triangles, no shadow) that takes over
+                        // once the row is under 15% of the screen high, about 115 m off: 70 full rows were 380,000
+                        // triangles drawn out to 870 m (Android frame rate, Dec 31, 2026).
+                        MeshRenderer farRow = null, nearRow = null;
+                        foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                            if (vr.name.EndsWith("_Far")) farRow = vr; else nearRow = vr;
+                        if (model.StartsWith("VineRow") && farRow != null && nearRow != null && inst.GetComponent<LODGroup>() == null)
+                        {
+                            farRow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            var rlg = inst.AddComponent<LODGroup>();
+                            rlg.fadeMode = LODFadeMode.None;
+                            rlg.SetLODs(new[] { new LOD(0.15f, new Renderer[] { nearRow }), new LOD(0.02f, new Renderer[] { farRow }) });
+                            rlg.RecalculateBounds();
+                        }
+                        else
                         foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             var vlg = vr.gameObject.AddComponent<LODGroup>();
@@ -1027,6 +1056,7 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
+                    }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
