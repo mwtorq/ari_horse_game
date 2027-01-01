@@ -1539,7 +1539,31 @@ namespace CityLife.EditorTools
                 t.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
             }
             var rnd = new System.Random(2048);
-            var gutter = new Rect(0f, 0f, 0.25f, 1f); var wheel = new Rect(0.25f, 0f, 0.25f, 1f); var grate = new Rect(0.5f, 0f, 0.5f, 1f);
+            // The wheel path's cell is first, beside nothing bright: in build 3748 the grate's light iron bled into it in
+            // the far, smaller copies of the texture, and the paths showed as pale even stripes down the street (B2082).
+            var wheel = new Rect(0f, 0f, 0.25f, 1f); var gutter = new Rect(0.25f, 0f, 0.25f, 1f); var grate = new Rect(0.5f, 0f, 0.5f, 1f);
+            // A wheel path thins to nothing over its last 5 m, so it does not start with a square end.
+            void WheelPath(Vector3 a, Vector3 b, float width, float y)
+            {
+                Vector3 d = CityLife.Flat(b - a).normalized;
+                float len = CityLife.Flat(b - a).magnitude, fade = Mathf.Min(5f, len * 0.3f);
+                Vector3 r = new Vector3(d.z, 0f, -d.x) * (width * 0.5f);
+                a.y = b.y = y;
+                var pts = new[] { (a, 0.12f), (a + d * fade, 1f), (b - d * fade, 1f), (b, 0.12f) };
+                int at = v.Count;
+                foreach (var (p, k) in pts)
+                {
+                    float along = Vector3.Dot(p - a, d) / 9f;
+                    v.Add(p - r * k); v.Add(p + r * k);
+                    uv.Add(new Vector2(wheel.xMin, along)); uv.Add(new Vector2(wheel.xMax, along));
+                    n.Add(Vector3.up); n.Add(Vector3.up);
+                }
+                for (int q = 0; q < 3; q++)
+                {
+                    int i = at + q * 2;
+                    t.AddRange(new[] { i, i + 3, i + 1, i, i + 2, i + 3 });
+                }
+            }
             int count = 0;
             for (int s = 0; s < cl.segA.Length; s++)
             {
@@ -1556,12 +1580,12 @@ namespace CityLife.EditorTools
                     count++;
                     // the wheel paths of the lane on this side, a pair, a car's track apart
                     foreach (float w in new[] { -0.78f, 0.78f })
-                    { Strip(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 0.55f, cl.roadY + 0.005f, wheel, 9f); count++; }
+                    { WheelPath(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 0.55f, cl.roadY + 0.005f); count++; }
                     // a drain grate in the gutter, one or two a block
                     for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
                     {
                         Vector3 c = Vector3.Lerp(a, b, (float)(0.15 + rnd.NextDouble() * 0.7)) + r * side * 6.68f;
-                        Strip(c - d * 0.45f, c + d * 0.45f, 0.46f, cl.roadY + 0.009f, grate, 0.9f); count++;
+                        Strip(c - d * 0.5f, c + d * 0.5f, 0.51f, cl.roadY + 0.009f, grate, 1f); count++;      // a tenth of its cell is clear border
                     }
                 }
             }
@@ -1575,7 +1599,10 @@ namespace CityLife.EditorTools
             var mat = new Material(lit) { name = "City_StreetGrime" };
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
-            mat.SetFloat("_Smoothness", 0.15f);
+            mat.SetFloat("_Smoothness", 0f);
+            // no shine of its own: at a low angle the strips caught the sky and read lighter than the asphalt (B2082)
+            mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            mat.SetFloat("_EnvironmentReflections", 0f); mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             // blended over the asphalt: URP Lit as transparent, alpha blend, no depth write
             mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
             mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -1591,12 +1618,13 @@ namespace CityLife.EditorTools
             return count;
         }
 
-        /// <summary>The grime strips' texture, tiling along v: a gutter band (u 0 to 0.25: darkest at the curb side, with
-        /// blotches of dirt and wet-looking streaks), a wheel path (0.25 to 0.5: a faint dark band, soft both sides) and a
-        /// cast-iron drain grate with its frame (0.5 to 1, once along v). Written once as Generated/Street_Grime.png.</summary>
+        /// <summary>The grime strips' texture, tiling along v: a wheel path (u 0 to 0.25: a faint dark band, soft both
+        /// sides), a gutter band (0.25 to 0.5: darkest at the curb side, with blotches of dirt and wet-looking streaks) and
+        /// a cast-iron drain grate with its frame (0.5 to 1, once along v, a clear dark border a tenth of the cell wide
+        /// round it so it does not bleed into its neighbors). Written once as Generated/Street_Grime2.png.</summary>
         static Texture2D GrimeAtlas()
         {
-            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime.png";
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime2.png";
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(dir);
@@ -1608,16 +1636,16 @@ namespace CityLife.EditorTools
                     {
                         float vv = (y + 0.5f) / H, nz = Mathf.PerlinNoise(x * 0.05f, y * 0.03f), fine = Mathf.PerlinNoise(x * 0.3f + 7f, y * 0.3f);
                         Color c;
-                        if (x < W / 4)
+                        if (x >= W / 4 && x < W / 2)
                         {
-                            float u = (x + 0.5f) / (W / 4f);                                   // 0 street side, 1 curb side
+                            float u = (x - W / 4 + 0.5f) / (W / 4f);                           // 0 street side, 1 curb side
                             float a = Mathf.SmoothStep(0f, 1f, u) * (0.45f + 0.35f * nz) * (0.8f + 0.4f * fine);
                             float k = 0.05f + 0.04f * nz;
                             c = new Color(k * 1.05f, k, k * 0.9f, Mathf.Clamp01(a));
                         }
-                        else if (x < W / 2)
+                        else if (x < W / 4)
                         {
-                            float u = (x - W / 4 + 0.5f) / (W / 4f);
+                            float u = (x + 0.5f) / (W / 4f);
                             float a = Mathf.Sin(u * Mathf.PI); a *= a;
                             a *= 0.16f + 0.12f * nz;
                             c = new Color(0.04f, 0.04f, 0.045f, a);
@@ -1625,12 +1653,12 @@ namespace CityLife.EditorTools
                         else
                         {
                             float u = (x - W / 2 + 0.5f) / (W / 2f) * 2f - 1f, w = vv * 2f - 1f;      // -1 to 1 across and along
-                            bool frame = Mathf.Abs(u) > 0.82f || Mathf.Abs(w) > 0.88f;
-                            bool bar = Mathf.Repeat((w + 1f) * 7f, 1f) < 0.55f;
+                            bool frame = Mathf.Abs(u) > 0.74f || Mathf.Abs(w) > 0.79f;
+                            bool bar = Mathf.Repeat((w / 0.9f + 1f) * 7f, 1f) < 0.55f;
                             float g = frame ? 0.16f + 0.05f * fine : bar ? 0.12f + 0.05f * fine : 0.015f;
                             if (!frame && !bar) c = new Color(0.01f, 0.01f, 0.01f, 0.96f);
                             else c = Color.Lerp(new Color(g, g * 0.97f, g * 0.94f, 1f), new Color(0.28f, 0.15f, 0.08f, 1f), 0.25f * nz);
-                            if (Mathf.Abs(u) > 0.98f || Mathf.Abs(w) > 0.985f) c.a = 0f;
+                            if (Mathf.Abs(u) > 0.9f || Mathf.Abs(w) > 0.9f) c = new Color(0.03f, 0.03f, 0.03f, 0f);
                         }
                         px[y * W + x] = c;
                     }
