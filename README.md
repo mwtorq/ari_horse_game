@@ -434,6 +434,10 @@ Each sport has a venue out in the countryside, with a host:
   - Carpet runners in the city's halls have woven medallions in a second color with gilt edges.
   - The department store's shoe and hat salons have framed prints and brass wall lamps, and the aquarium has a polished concrete floor.
   - The hospital's exam room has a supply counter, glass-fronted cabinets, a mirror over the sink and framed pictures.
+  - Painted walls in city buildings show slight wear, and every room has soft shading in its corners and along its ceiling.
+  - The Crown Hotel's dining tables have cloths that hang in folds, and its bar has rounded leather sofas and bottles of many shapes.
+  - The opera house foyer has woven silk walls over marble panels.
+  - The police squad room has steel lockers, filing cabinets with drawers and paintings.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
@@ -1964,7 +1968,7 @@ Use those only for testing a branch.
   - **park ranger** riding Central Park (60),
   - **tour guide** on horseback with a guide line about each building (75),
   - **riding instructor's assistant**, training a rider named Lily at the Equestrian Center (70),
-  - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
+  - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out, with the Clydesdale holding his front hoof up for you while you work (65),
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
   - **horse cart driver** from Union Station, once you own a horse cart from Mark's Equipment (40 a shift, plus every passenger's fare),
   - and **mounted police officer** (120, level 10).
