@@ -31,6 +31,7 @@ namespace People.EditorTools
         {
             public SkinnedMeshRenderer smr;
             public Mesh mesh;
+            public int[] tris;              // its triangles, once asked for (Waist)
             public Matrix4x4 toRest;        // mesh space to the figure's own space, in the rest pose
             public Vector3[] at, up;        // position and normal, x across, y back, z up
             public Vector3 Back(Vector3 p) => toRest.inverse.MultiplyPoint3x4(new Vector3(p.x, p.z, -p.y));

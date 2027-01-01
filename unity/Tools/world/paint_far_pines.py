@@ -1,4 +1,5 @@
-"""Far pines in the color of the pines up close (B1984, build 3748).
+"""RETIRED: Tools/world/bake_far_trees.py makes the far pines from the pine models now (B2160).
+Far pines in the color of the pines up close (B1984, build 3748).
 
 The far-tree pictures are rendered from the tree models, so the game lights a picture that already holds the render's
 own shade: the two pine pictures came out near black and gray (mean 22, 30, 21 against 33, 59, 30 for the needles

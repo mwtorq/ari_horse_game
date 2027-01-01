@@ -53,6 +53,88 @@ def paint():
     save_gray("town_paint_diff.jpg", g - 0.05 * scuff)
 
 
+def wall():
+    """Rolled wall paint over plaster (B2150), 3 m to a tile: soft uneven patches a hand wide to a meter wide, the roller's
+    fine stipple, a few filled cracks and rubbed spots. The old picture had upright joints every 75 cm and nothing else."""
+    global N
+    N = 1024
+    rng = np.random.default_rng(2150)
+    patch = 0.008 * noise(2.5, rng) + 0.006 * noise(6, rng) + 0.004 * noise(15, rng)
+    grain = 0.007 * noise(110, rng) + 0.009 * noise(260, rng)
+    crack = np.clip(1 - np.abs(noise(5, rng, 0.45)) / 0.018, 0, 1) * np.clip(noise(3, rng) - 1.1, 0, 1)
+    rub = np.clip(noise(34, rng) - 2.1, 0, 1) * np.clip(noise(8, rng), 0, 1)
+    save_gray("town_wall_diff.jpg", 1.0 + patch + grain - 0.05 * crack - 0.05 * rub, (0.7315, 0.6946, 0.6408))
+    save_normal("town_wall_nor.png", 0.10 * noise(190, rng) + 0.35 * noise(5, rng) - 0.5 * crack, 0.5)
+    N = 512
+
+
+def corner():
+    """The shade in a room's corners (B2150): black, darkest along the bottom edge and gone at the top, with a grain too
+    fine to see that keeps the fade from showing steps. build_landmarks.edge_shade lays it along every edge."""
+    rng = np.random.default_rng(2151)
+    v = np.linspace(1, 0, 256)[:, None]                                                    # 0 at the picture's bottom row
+    a = 0.34 * (1 - v) ** 2.6 + 0.10 * np.exp(-v / 0.05)
+    a = np.clip(a * 255 + rng.uniform(-0.5, 0.5, (256, 64)), 0, 255) * (v < 0.97)
+    im = np.zeros((256, 64, 4), np.uint8)
+    im[..., :3] = (20, 15, 10)
+    im[..., 3] = a + 0.5
+    Image.fromarray(im).save(TEX + "town_corner_diff.png")
+
+
+def palm_leaf():
+    """A long house-plant leaf laid flat (B2150): midrib up the middle, veins leaning out from it, a drier tip."""
+    rng = np.random.default_rng(2152)
+    H, W = 512, 128
+    v, u = np.mgrid[1:0:H * 1j, -1:1:W * 1j]
+    wave = np.sin((v * 46 - np.abs(u) * 5) * 2 * np.pi)
+    low = np.array(Image.fromarray((rng.uniform(0, 255, (12, 4))).astype(np.uint8)).resize((W, H), Image.BICUBIC)) / 255.0 - 0.5
+    g = 1 + 0.06 * wave + 0.25 * low - 0.14 * np.abs(u) + 0.02 * rng.standard_normal((H, W))
+    col = np.stack([0.17 * g, 0.34 * g, 0.12 * g], -1)
+    rib = np.exp(-(u / 0.07) ** 2)[..., None]
+    col = col * (1 - 0.55 * rib) + np.array([0.42, 0.52, 0.26]) * 0.55 * rib
+    dry = (np.clip((v - 0.9) / 0.1, 0, 1) ** 2)[..., None]
+    col = col * (1 - 0.6 * dry) + np.array([0.48, 0.42, 0.2]) * 0.6 * dry
+    Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8)).save(TEX + "town_palmleaf_diff.jpg", quality=92)
+
+
+def damask():
+    """Woven silk for the opera house walls (B2150): leaf shapes in an ogee net, a shade lighter than the cloth, 0.7 m to a tile."""
+    S = 1024
+    im = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(im)
+    def leaf(cx, cy, a, L, w, f=255):
+        p = []
+        for side in (1, -1):
+            for k in range(13):
+                t = k / 12 if side > 0 else 1 - k / 12
+                r, o = L * t, side * w * np.sin(np.pi * t ** 0.8)
+                p.append((cx + r * np.sin(a) + o * np.cos(a), cy - r * np.cos(a) + o * np.sin(a)))
+        d.polygon(p, fill=f)
+    for ox in (-1, 0, 1):
+        for oy in (-1, 0, 1):
+            for cx, cy in ((S / 4, S / 4), (3 * S / 4, 3 * S / 4)):
+                cx, cy = cx + ox * S, cy + oy * S
+                for sg in (1, -1):                                                          # a tulip: two outer petals, a heart, a stem and two long leaves
+                    leaf(cx + sg * 14, cy + 40, sg * 0.42, 190, 52)
+                    leaf(cx + sg * 14, cy + 34, sg * 0.42, 150, 26, 0)
+                    leaf(cx, cy + 205, sg * 0.75, 170, 24)
+                leaf(cx, cy + 44, 0, 205, 44)
+                leaf(cx, cy + 30, 0, 150, 20, 0)
+                leaf(cx, cy + 20, 0, 110, 9)
+                d.line((cx, cy + 40, cx, cy + 215), fill=255, width=9)
+                for sg in (1, -1):                                                          # the net's curved stems, in pairs
+                    for off in (0, 20):
+                        q = [(cx + sg * ((S / 4 - off) * np.sin(np.pi * t / 40) ** 0.9), cy - S / 2 + S * t / 40) for t in range(41)]
+                        d.line(q, fill=255, width=9 if off == 0 else 4, joint="curve")
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(2)).resize((N * 2, N * 2))) / 255.0
+    rng = np.random.default_rng(2153)
+    yy, xx = np.mgrid[0:S, 0:S]
+    weave = 0.03 * np.sin(xx * np.pi / 2) * (1 - a) + 0.03 * np.sin(yy * np.pi / 2) * a + 0.015 * rng.standard_normal((S, S))
+    shade = np.kron(0.012 * noise(3, rng), np.ones((2, 2)))
+    col = np.array([0.50, 0.235, 0.225]) * (1 - a[..., None]) + np.array([0.62, 0.34, 0.31]) * a[..., None]
+    Image.fromarray((np.clip(col * (1 + weave + shade)[..., None], 0, 1) * 255).astype(np.uint8)).save(TEX + "town_damask_diff.jpg", quality=92)
+
+
 def leather():
     rng = np.random.default_rng(2097)
     pits = np.abs(noise(70, rng, 0.35))                                                   # a net of fine creases between the grains
@@ -210,6 +292,10 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         os.chdir(sys.argv[1])
     paint()
+    wall()
+    corner()
+    palm_leaf()
+    damask()
     leather()
     water()
     granite()

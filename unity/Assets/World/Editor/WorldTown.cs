@@ -77,24 +77,28 @@ namespace World.EditorTools
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
-            { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
-            { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.915f, 0.74f)) },
-            { "t_wall_court", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
+            { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.74f, 0.82f, 0.70f)) },
+            { "t_wall_butter", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.98f, 0.915f, 0.74f)) },
+            { "t_wall_court", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
             { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
             { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
-            { "t_wall_blue", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.70f, 0.80f, 0.88f)) },
-            { "t_wall_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.76f, 0.72f)) },
-            { "t_wall_gray", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.80f, 0.80f, 0.78f)) },
+            { "t_wall_blue", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.70f, 0.80f, 0.88f)) },
+            { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.93f, 0.76f, 0.72f)) },
+            { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.80f, 0.80f, 0.78f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
-            { "t_hall_ceiling", new Spec(Tex + "town_plaster_diff.jpg", null, C(0.66f, 0.61f, 0.52f)) },
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
+            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.66f, 0.61f, 0.52f)) },
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
             { "t_floor_wear", new Spec(Tex + "town_floor_wear.png", null, new Color(1f, 1f, 1f, 0.98f), 0.12f) },
             // B1038 baked-shadow fake for the city halls: plain see-through dark sheets on the floor along walls and
             // under counters (build_landmarks shade/room_shade). Each sheet darkens about 10%; overlaps stack in soft steps.
+            { "t_corner", new Spec(Tex + "town_corner_diff.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // B2150: the soft shade in a room's corners (make_surface_tex.corner)
+            { "t_palmleaf", new Spec(Tex + "town_palmleaf_diff.jpg", null, Color.white, 0.25f) },   // B2150: the potted palms' leaves
+            { "t_damask", new Spec(Tex + "town_damask_diff.jpg", null, Color.white, 0.12f) },       // B2150: silk on the opera foyer's wall
+            { "t_linen", new Spec(Tex + "town_paint_diff.jpg", null, C(0.93f, 0.92f, 0.88f), 0.03f) },   // B2150: tablecloths
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
@@ -156,12 +160,12 @@ namespace World.EditorTools
             { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
             { "t_museum", new Spec(Tex + "town_museum_diff.jpg", null, Color.white, 0.1f) },    // B1707: the City Museum's mural, fossils and charts
             { "t_parquet", new Spec(Tex + "town_parquet_diff.jpg", null, Color.white, 0.32f) },    // B1707: herringbone oak
-            { "t_wall_museum", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.50f, 0.66f, 0.60f)) },
+            { "t_wall_museum", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.50f, 0.66f, 0.60f)) },
             { "t_science", new Spec(Tex + "town_science_diff.jpg", null, Color.white, 0.15f) },    // B1708: the Science Center's murals and planets
             { "t_scifloor", new Spec(Tex + "town_scifloor_diff.jpg", null, Color.white, 0.3f) },    // B1708: speckled rubber floor
             { "t_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.2f) },    // B1709: the Observatory's star floor, moon and charts
             { "t_litglass_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.1f) },  // B1709: the planetarium's night all round
-            { "t_wall_night", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.46f, 0.56f, 0.76f)) },
+            { "t_wall_night", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.46f, 0.56f, 0.76f)) },
             { "t_halls", new Spec(Tex + "town_halls_diff.jpg", null, Color.white, 0.08f) },    // B1710: the University's tapestries and the hospital's mural
             { "t_flagstone", new Spec(Tex + "town_flagstone_diff.jpg", null, Color.white, 0.14f) },    // B1710: worn stone flags
             { "t_vinyl", new Spec(Tex + "town_vinyl_diff.jpg", null, Color.white, 0.4f) },    // B1710: pale green hospital floor
@@ -265,6 +269,7 @@ namespace World.EditorTools
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
+            { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
             // shop interiors (B172)
             { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
@@ -324,21 +329,24 @@ namespace World.EditorTools
             { "t_poolwater", new Spec(null, null, new Color(0.42f, 0.72f, 0.78f, 0.2f), 0.8f) },  // shallow clear water
             { "t_tankcase", new Spec(null, null, C(0.075f, 0.13f, 0.2f), 0.22f) },  // the dark blue casing round the tanks
             { "t_aquafloor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, C(0.33f, 0.42f, 0.47f), 0.45f) },  // B2128: polished blue-gray concrete in 2 m bays (the sidewalk slabs read as black boards)
-            { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.56f, 0.47f, 0.42f), 0.1f) },  // live rock, a little rosy
+            { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.44f, 0.40f, 0.36f), 0.1f) },  // live rock, a little rosy
             { "t_reefsand", new Spec(Tex + "town_reefsand_diff.jpg", null, Color.white, 0.08f) },
             { "t_bone", new Spec(null, null, C(0.88f, 0.83f, 0.72f), 0.25f) },  // whale bone
-            { "t_coral_pink", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.95f, 0.45f, 0.5f), 0.2f) },
-            { "t_coral_green", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.42f, 0.68f, 0.34f), 0.2f) },
-            { "t_coral_tan", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.82f, 0.62f, 0.38f), 0.2f) },
-            { "t_coral_purple", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.56f, 0.34f, 0.7f), 0.2f) },
-            { "t_coral_red", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.82f, 0.2f, 0.16f), 0.2f) },
-            { "t_coral_yellow", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.95f, 0.76f, 0.22f), 0.2f) },
+            { "t_coral_pink", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.78f, 0.50f, 0.48f), 0.2f) },
+            { "t_coral_green", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.42f, 0.50f, 0.32f), 0.2f) },
+            { "t_coral_tan", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.70f, 0.57f, 0.42f), 0.2f) },
+            { "t_coral_purple", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.47f, 0.36f, 0.52f), 0.2f) },
+            { "t_coral_red", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.60f, 0.24f, 0.19f), 0.2f) },
+            { "t_coral_yellow", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.76f, 0.63f, 0.31f), 0.2f) },
             { "t_litglass_blue", new Spec(null, null, C(0.16f, 0.25f, 0.62f), 0.5f) },
             { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
             { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
             // B1535: a mown lawn and its darker mowing stripe, from Tools/world/make_lawn.py
             { "t_lawn", new Spec(Tex + "town_lawn_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },
+            // The wine cellar's hill (B2165): the world lawn's ground and grass. Rider.Seasons knows both by the start of their names.
+            { "Garden_Lawn_turf", new Spec("Assets/World/Art/Textures/world_grass_diff.png", null, Color.white, 0.04f) },
+            { "weeds_dry_turf", new Spec(RanchTex + "ground_tuft_atlas.png", null, C(1.04f, 1.08f, 0.8f), 0f) },
             { "t_lawn_dark", new Spec(Tex + "town_lawn_diff.jpg", null, C(0.80f, 0.84f, 0.80f), 0.03f) },
             { "t_savanna", new Spec(Tex + "town_savanna_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },   // B1545: sun-dried grass of the zoo's big yards
             { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
@@ -355,7 +363,7 @@ namespace World.EditorTools
             // Build 3748 (world-ridge-vineyard-over, both looks): the vine block drew as one near-black slab, under half as
             // light as the lawn beside it (41, 59, 30 against 120, 146, 71). Leaves and the hedge inside are 1.4 times
             // lighter, the sunlit yellow-green of vine leaves; World.VineSeasons takes it back out of its spring tint.
-            { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.26f, 1.33f, 1.10f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
+            { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.14f, 1.14f, 0.86f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_shrubleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.95f, 1.05f, 0.85f), 0.1f) },          // the evergreen shrubs by Willowmere's houses (B1984): the same leaf sheet, a darker green that stays all year
             { "t_shrubcore", new Spec(null, null, C(0.13f, 0.22f, 0.09f), 0.05f) },                  // the dark inside them
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
@@ -647,7 +655,7 @@ namespace World.EditorTools
             var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector3(q.x, q.r, q.z)).ToList();
             foreach (var p in file.props)
             {
-                float turn = p.r;
+                float turn = p.m == "Kelp" ? Stream(p.r) : p.r;
                 var prefab = PrefabFor(BlockFor(p.m, p.x, p.z, poolsAt, ref turn));
                 if (prefab == null) { missing++; continue; }
                 var h = new GameObject(p.m.Replace("ranch:", "")).transform;
@@ -713,7 +721,7 @@ namespace World.EditorTools
                 wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
-                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
+                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
                 // The city's painted windows (B2116): the sizes are those build_town_art.py facade_textures draws.
                 wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass") };
                 wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f) };
@@ -960,6 +968,7 @@ namespace World.EditorTools
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
             string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater" : "Universal Render Pipeline/Lit";
             var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            if (key == "Garden_Lawn_turf" || key == "weeds_dry_turf") m.name = key;      // for Rider.Seasons, see the list above
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
@@ -1006,7 +1015,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1028,6 +1037,13 @@ namespace World.EditorTools
                     m.SetFloat("_CTopLift", 0.5f);         // the rows were already lightened for the view from the air
                 }
             }
+            if (key == "weeds_dry_turf")
+            {
+                var tuft = Shader.Find("Ranch/Tuft");         // the lawn tufts' own shader, as RanchSceneBuilder gives them
+                if (tuft != null && !ShaderUtil.ShaderHasError(tuft)) m.shader = tuft;
+                m.SetFloat("_Cutoff", 0.3f);
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            }
             if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
             if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
             {
@@ -1035,7 +1051,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_ruingrass")
+            if (key == "m_kelp" || key == "t_palmleaf" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_bunchgrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -1052,6 +1068,13 @@ namespace World.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (key == "t_corner")
+            {
+                m.SetFloat("_Cull", 0f);                     // one sheet, whichever way it faces, and no shadow or highlight of its own
+                m.SetShaderPassEnabled("ShadowCaster", false);
+                m.SetFloat("_SpecularHighlights", 0f);
+                m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             }
             if (key == "t_skylight")
                 m.SetShaderPassEnabled("ShadowCaster", false);   // the sun comes through clear roof panels
@@ -1099,7 +1122,7 @@ namespace World.EditorTools
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             m.enableInstancing = true;
-            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/Town_{key}.mat");
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{m.name}.mat");
             Mats[key] = m;
             return m;
         }
@@ -1184,7 +1207,7 @@ namespace World.EditorTools
                         if (landmark) { insides.Add(ir); continue; }
                         var ilg = ir.gameObject.AddComponent<LODGroup>();
                         ilg.fadeMode = LODFadeMode.None;
-                        ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
+                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") || ir.name.StartsWith("CellarTurf") ? 0.22f : 0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
                     }
                     // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,
@@ -1249,20 +1272,24 @@ namespace World.EditorTools
                     {
                         var nearRs = new List<Renderer>();
                         var farRs = new List<Renderer>();
+                        var closeRs = new List<Renderer>();          // the same beds weathered and four times as fine, for a wall that fills the screen: within about 60 m, half that on a phone
                         foreach (var wr in inst.GetComponentsInChildren<MeshRenderer>(true))
-                            (wr.name.EndsWith("_Far") ? farRs : nearRs).Add(wr);
+                            (wr.name.EndsWith("_Far") ? farRs : wr.name.EndsWith("_Close") ? closeRs : nearRs).Add(wr);
                         if (nearRs.Count > 0 && farRs.Count > 0)
                         {
                             var wlg = inst.AddComponent<LODGroup>();
                             wlg.fadeMode = LODFadeMode.None;
-                            wlg.SetLODs(new[] { new LOD(0.25f, nearRs.ToArray()), new LOD(0.01f, farRs.ToArray()) });
+                            if (closeRs.Count > 0) closeRs.AddRange(nearRs.Where(nr => nr.name.StartsWith("RedRock")));      // the scanned cladding stays on
+                            var near = new LOD(0.25f, nearRs.ToArray());
+                            var away = new LOD(0.01f, farRs.ToArray());
+                            wlg.SetLODs(closeRs.Count > 0 ? new[] { new LOD(0.95f, closeRs.ToArray()), near, away } : new[] { near, away });
                             wlg.RecalculateBounds();
                         }
                         // Solid as drawn (build 3747 failed the sink check, B1758: 86 walls had rock beds over the ground
                         // and no collider). One mesh collider from the wall's own beds and fallen blocks, so nobody
                         // walks through the rock and whoever steps onto a bed stands on it. The scanned cladding and
                         // the far stand-in get none: 90 colliders in all, not 1,800.
-                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.StartsWith("RedRock"));
+                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.EndsWith("_Close") && !wf.name.StartsWith("RedRock"));
                         if (wallCore == null) Debug.LogWarning("[World] CanyonWall has no bed mesh to make solid");
                         else if (wallCore.GetComponent<Collider>() == null)
                         {
@@ -1823,7 +1850,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "RedBoulders" || model == "RedSlab" ? 0.006f : 0f;
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f : 0f;
 
         static void Cull(GameObject go, float share)
         {
@@ -2058,6 +2085,10 @@ namespace World.EditorTools
             Debug.Log($"[World] sea city critters: {turtles.Count} turtles, {crabs.Count} crabs, {stars} sea stars, {horses.Count} seahorses");
         }
 
+        /// <summary>A stand of kelp's own turn, kept within 30 degrees of the current: its blades stream to one side (B1984), and
+        /// stands that streamed every way at once would belie the water.</summary>
+        static float Stream(float turn) => Mathf.Repeat(turn, 60f) - 30f;
+
         /// <summary>Kelp and coral growing around Kelp Stables and the theater (B1984, realism to 85%: both stood alone on
         /// bare sand). Copies of the city's own Kelp and Coral models on the sea floor in a loose ring behind and beside
         /// each, the side toward the plaza left open for the way in. Like the city's other kelp and coral they have no
@@ -2087,7 +2118,8 @@ namespace World.EditorTools
                     g.name = tall ? "Kelp" : "Coral";
                     foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
                     g.transform.localPosition = at;
-                    g.transform.localRotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
+                    float turn = R(0f, 360f);
+                    g.transform.localRotation = Quaternion.Euler(0f, tall ? Stream(turn) : turn, 0f);
                     g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
                     var mr = g.GetComponentInChildren<MeshRenderer>(true);
                     if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, tall ? 0.04f : 0.028f);
@@ -2097,13 +2129,14 @@ namespace World.EditorTools
             Debug.Log($"[World] sea city growth: {n} kelp and coral at Kelp Stables and the theater");
         }
 
-        /// <summary>Sea grass with broken coral in it (SeaMeadow.fbx, B1984) in meadows around the sea city's rocks, coral and
-        /// kelp, where wide sand lay bare. It keeps clear of every building, lamp and column and of the road under the
-        /// arches. No colliders and no shadows; a patch is drawn within about 45 m.</summary>
+        /// <summary>Sea grass (SeaMeadow.fbx, B1984) in meadows around the theater, Kelp Stables and the sea city's rocks, coral
+        /// and kelp, and pebbles, shells and broken coral (SeaLitter.fbx) on the open sand between, where wide sand lay bare.
+        /// Both keep clear of every building, lamp and column, and the grass of the road under the arches. No colliders and no
+        /// shadows; grass is drawn within about 45 m, pebbles and shells within about 25 m.</summary>
         static void AddSeaCityMeadows(Transform parent, Vector3 center, Prop[] props)
         {
-            var proto = PrefabFor("SeaMeadow");
-            if (proto == null) { Debug.LogWarning("[World] SeaMeadow model missing: no sea grass in the sea city"); return; }
+            var grass = PrefabFor("SeaMeadow"); var litter = PrefabFor("SeaLitter");
+            if (grass == null || litter == null) { Debug.LogWarning("[World] SeaMeadow or SeaLitter model missing: the sea city's sand stays bare"); return; }
             var holder = new GameObject("MerCity Meadows");
             holder.transform.SetParent(parent, false);
             holder.transform.position = center;
@@ -2113,7 +2146,16 @@ namespace World.EditorTools
                 m == "MerPlaza" ? 15.8f : m == "MerTheater" ? 11.5f : m == "MerStable" ? 8.2f : m == "MerWreck" ? 20f : m == "CaveMouth" ? 17f
                 : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
                 : m == "MerLamp" ? 0.5f : m.StartsWith("MerBoulder") ? 0.5f : 0f;
+            const float Edge = 112f;
             var near = new List<(Vector2 at, float r)>(); var seeds = new List<Vector2>();
+            // first a ring of meadows around the theater and Kelp Stables, open toward the plaza, then wherever the rocks are
+            foreach (float deg in new[] { 45f, 225f })
+                for (int k = 0; k < 11; k++)
+                {
+                    float a = (deg + 180f + 18f + 324f * (k + R(0.2f, 0.8f)) / 11f) * Mathf.Deg2Rad, far = R(11f, 18f);
+                    seeds.Add(80f * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) + far * new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
+                }
+            int rings = seeds.Count;
             foreach (var p in props)
             {
                 var at = new Vector2(p.x - center.x, p.z - center.z);
@@ -2122,39 +2164,44 @@ namespace World.EditorTools
                 if (reach > 0f) near.Add((at, reach));
                 if (p.m == "Coral" || p.m == "Kelp" || p.m.StartsWith("MerBoulder")) seeds.Add(at);
             }
-            int n = 0;
-            var placed = new List<Vector2>();
-            // first a ring of meadows round the theater and Kelp Stables, open toward the plaza, then wherever the rocks are
-            var rings = new List<Vector2>();
-            foreach (float deg in new[] { 45f, 225f })
-                for (int k = 0; k < 9; k++)
-                {
-                    float a = (deg + 180f + 24f + 312f * (k + R(0.2f, 0.8f)) / 9f) * Mathf.Deg2Rad, far = R(14f, 20f);
-                    rings.Add(80f * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) + far * new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
-                }
-            for (int k = 0; k < 66 && seeds.Count > 0; k++)
+            var placed = new List<Vector2>(); var strewn = new List<Vector2>();
+            bool Free(Vector2 at, float r, List<Vector2> others, float gap) =>
+                at.magnitude <= Edge && !near.Any(o => (o.at - at).magnitude < o.r + r) && !others.Any(o => (o - at).magnitude < gap);
+            void Put(GameObject proto, Vector2 at, float yaw, float size, float share)
             {
-                var seed = k < rings.Count ? rings[k] : seeds[rnd.Next(seeds.Count)];
-                int want = 2 + rnd.Next(4);
+                var g = UnityEngine.Object.Instantiate(proto, holder.transform);
+                g.name = proto.name;
+                foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                g.transform.localPosition = new Vector3(at.x, WorldBuilder.GroundAt(center.x + at.x, center.z + at.y) - center.y, at.y);
+                g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                g.transform.localScale = Vector3.one * size;
+                foreach (var mr in g.GetComponentsInChildren<MeshRenderer>(true)) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Cull(g, share);
+            }
+            for (int k = 0; k < 90 && seeds.Count > rings; k++)
+            {
+                var seed = k < rings ? seeds[k] : seeds[rings + rnd.Next(seeds.Count - rings)];
+                int want = 3 + rnd.Next(4);
                 float a0 = R(0f, 6.283f);
                 for (int j = 0; j < want; j++)
                 {
-                    float a = a0 + j * 1.1f + R(-0.3f, 0.3f), d = 1.6f + j * 1.1f + R(-0.5f, 0.5f), size = R(0.75f, 1.25f);
+                    float a = a0 + j * 1.1f + R(-0.3f, 0.3f), d = 1.2f + j * 0.9f + R(-0.5f, 0.5f), size = R(0.75f, 1.25f);
                     var at = seed + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
-                    if (at.magnitude > 112f || (at.x > 12f && Mathf.Abs(at.y) < 6f)) continue;      // the road in from the cave, under the arches
-                    if (near.Any(o => (o.at - at).magnitude < o.r + 1.7f * size) || placed.Any(o => (o - at).magnitude < 2.2f)) continue;
-                    var g = UnityEngine.Object.Instantiate(proto, holder.transform);
-                    g.name = "SeaMeadow";
-                    foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
-                    g.transform.localPosition = new Vector3(at.x, WorldBuilder.GroundAt(center.x + at.x, center.z + at.y) - center.y, at.y);
-                    g.transform.localRotation = Quaternion.Euler(0f, R(-30f, 30f), 0f);                 // all leaning with one current
-                    g.transform.localScale = Vector3.one * size;
-                    foreach (var mr in g.GetComponentsInChildren<MeshRenderer>(true)) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    Cull(g, 0.07f);
-                    placed.Add(at); n++;
+                    if (at.x > 12f && Mathf.Abs(at.y) < 6f) continue;                                // the road in from the cave, under the arches
+                    if (!Free(at, 1.7f * size, placed, 1.8f)) continue;
+                    Put(grass, at, R(-30f, 30f), size, 0.07f);                                       // all leaning with one current
+                    placed.Add(at);
                 }
             }
-            Debug.Log($"[World] sea city meadows: {n} patches of sea grass");
+            for (int k = 0; k < 420; k++)
+            {
+                float a = R(0f, 6.283f), d = Edge * Mathf.Sqrt(R(0.03f, 1f)), size = R(0.8f, 1.3f), yaw = R(0f, 360f);
+                var at = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                if (!Free(at, 2f * size, strewn, 4.5f)) continue;
+                Put(litter, at, yaw, size, 0.14f);
+                strewn.Add(at);
+            }
+            Debug.Log($"[World] sea city meadows: {placed.Count} patches of sea grass, {strewn.Count} of shells and pebbles");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
@@ -2548,7 +2595,9 @@ namespace World.EditorTools
 
         /// <summary>
         /// Dirt lanes from the ranch drive to the world road heads at the ranch tile's edge: blends the ranch terrain's
-        /// own path layer in along each lane (soft, slightly ragged edges) and clears the grass tufts on it.
+        /// own path layer in along each lane (soft, slightly ragged edges, worn grass down the middle between the wheels)
+        /// and thins the grass tufts toward it. The tufts used to stop at one value, cell by cell, which cut the lane's
+        /// edge into square steps (B2162); now fewer and fewer stand toward the dirt, by chance in each cell.
         /// </summary>
         static void PaintLanes(Terrain ranch, Lane[] lanes)
         {
@@ -2592,16 +2641,27 @@ namespace World.EditorTools
             var a = td.GetAlphamaps(0, 0, ar, ar);
             int L = a.GetLength(2);
             var w = new float[ar, ar];
+            var middle = new float[ar, ar];
             for (int r = 0; r < ar; r++)
             {
                 for (int c = 0; c < ar; c++)
                 {
                     if (dist[r, c] > reach) continue;
                     float wx = origin.x + (c + 0.5f) * cell, wz = origin.z + (r + 0.5f) * cell;
-                    float ragged = (Mathf.PerlinNoise(wx * 0.31f + 40f, wz * 0.31f + 40f) - 0.5f) * 1.5f
+                    float ragged = (Mathf.PerlinNoise(wx * 0.31f + 40f, wz * 0.31f + 40f) - 0.5f) * 1.2f
                                  + (Mathf.PerlinNoise(wx * 1.3f, wz * 1.3f) - 0.5f) * 0.5f;
                     float lane = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.2f, 3.7f, dist[r, c] + ragged));
                     if (lane <= 0f) continue;
+                    // Grass that the wheels and hooves miss: a broken strip along the middle, in stretches 5 to 15 m long.
+                    float strip = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.85f, dist[r, c] + ragged * 0.3f));
+                    strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.46f, Mathf.PerlinNoise(wx * 0.13f + 7f, wz * 0.13f + 90f)));
+                    // Where the lanes meet at the ranch drive, everything turns and the dirt is bare.
+                    float meet = float.MaxValue;
+                    foreach (var lp in lanes)
+                        if (lp.flat != null && lp.flat.Length > 1) meet = Mathf.Min(meet, new Vector2(wx - lp.flat[0], wz - lp.flat[1]).magnitude);
+                    strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 10f, meet));
+                    middle[r, c] = strip;
+                    lane *= 1f - 0.72f * strip;
                     w[r, c] = lane;
                     float target = Mathf.Max(a[r, c, path], lane * 0.96f);
                     float others = 0f;
@@ -2614,6 +2674,7 @@ namespace World.EditorTools
 
             int dr = td.detailResolution, cleared = 0;
             int dl = td.detailPrototypes != null ? td.detailPrototypes.Length : 0;
+            var chance = new System.Random(7);
             for (int layer = 0; layer < dl; layer++)
             {
                 var d = td.GetDetailLayer(0, 0, dr, dr, layer);
@@ -2622,14 +2683,27 @@ namespace World.EditorTools
                     int ra = Mathf.Min(ar - 1, r * ar / dr);
                     for (int c = 0; c < dr; c++)
                     {
-                        if (d[r, c] == 0) continue;
-                        if (w[ra, Mathf.Min(ar - 1, c * ar / dr)] > 0.3f) { d[r, c] = 0; cleared++; }
+                        int ca = Mathf.Min(ar - 1, c * ar / dr);
+                        float lane = w[ra, ca];
+                        if (lane <= 0f) continue;
+                        // Short lawn thins over the whole edge; long grass and flowers keep to the shoulder. The middle
+                        // strip stands full or not at all: a tuft alone on the dirt lies there like a green star.
+                        int left;
+                        if (dist[ra, ca] < 1.3f) left = layer == 0 && middle[ra, ca] > 0.5f ? Mathf.Max(d[r, c], 3) : 0;
+                        else
+                        {
+                            float keep = layer == 0 ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.5f, lane))
+                                                    : 1f - Mathf.InverseLerp(0f, 0.35f, lane);
+                            left = keep > 0f ? Mathf.FloorToInt(d[r, c] * keep + (float)chance.NextDouble()) : 0;
+                        }
+                        if (left < d[r, c]) cleared += d[r, c] - left;
+                        d[r, c] = left;
                     }
                 }
                 td.SetDetailLayer(0, 0, layer, d);
             }
             EditorUtility.SetDirty(td);
-            Debug.Log($"[World] painted {lanes.Length} lanes across the ranch tile ({cleared} grass cells cleared)");
+            Debug.Log($"[World] painted {lanes.Length} lanes across the ranch tile ({cleared} grass tufts cleared)");
         }
     }
 }

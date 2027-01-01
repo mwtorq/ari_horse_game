@@ -24,13 +24,19 @@ namespace CityLife.EditorTools
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
         static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
         static readonly string[] TruckPaints = { "white", "forest", "red", "gray", "navy", "tan" };
-        // City clothes first: office workers, then everyday city outfits, with a child after every three grown-ups
-        // (B1416), so the first 22 (3 GB devices) hold as many children for their size as all 32.
-        static readonly string[] Bodies = { "Business_Female_01", "Business_Male_01", "Business_Female_02", "Female_Child_02",
-            "Business_Male_02", "Business_Female_03", "Business_Male_03", "Male_Child_02", "Female_Adult_02", "Male_Adult_17",
-            "Female_Adult_15", "Female_Child_01", "Male_Adult_09", "Female_Adult_17", "Business_Male_04", "Male_Child_01" };
+        // 24 different grown-ups, five of them in office suits, with a child after every three (B1416), so the first 22 (3 GB
+        // devices) hold as many children for their size as all 32. Before B2159 it was 12 grown-ups, seven in office suits, each
+        // there twice. The standing crowd (CastPlacer.Spread) already draws on all of these bodies, so none is added just for this.
+        static readonly string[] Bodies = { "Female_Adult_05", "Male_Adult_08", "Female_Adult_01", "Female_Child_02",
+            "Business_Male_02", "Female_Adult_17", "Male_Adult_10", "Male_Child_02", "Business_Female_02", "Male_Adult_17",
+            "Female_Adult_14", "Female_Child_01", "Male_Adult_02", "Female_Adult_02", "Male_Adult_16", "Male_Child_01",
+            "Business_Female_03", "Male_Adult_14", "Female_Adult_03", "Female_Child_02", "Male_Adult_13", "Female_Adult_09",
+            "Male_Adult_01", "Male_Child_02", "Business_Male_01", "Female_Adult_13", "Male_Adult_04", "Female_Child_01",
+            "Female_Adult_07", "Male_Adult_03", "Business_Female_01", "Male_Child_01" };
+        // One of each carried thing for certain, early in the pool; the rest is by chance.
+        static readonly Dictionary<int, string> Carries = new Dictionary<int, string> { { 0, "bag_kraft" }, { 2, "cup" }, { 4, "brief" } };
 
-        [Serializable] class Prop { public string m; public float x, y, z; }
+        [Serializable] class Prop { public string m; public float x, y, z, r; }
         [Serializable] class Landmark { public string name, model; public float x, z; public int blocks; }
         [Serializable] class PropFile { public Prop[] props; public Landmark[] landmarks; }
 
@@ -195,6 +201,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length / 2} shelters lit at night (a pool of light out to the curb and lit back glass each)");
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
             Debug.Log($"[CityLife] street lamps between the corners: {MidBlockLamps(cl, life.transform)}");
+            Debug.Log($"[CityLife] shop window light: {ShopSpill(cl, life.transform, data.props)} patches on the sidewalks after dark");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -1405,6 +1412,89 @@ namespace CityLife.EditorTools
                     if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
                     if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
                 }
+            return made;
+        }
+
+        // Window bays along the two sides of each plain city building's ground floor (build_town_art.py CITY_MODELS).
+        static readonly Dictionary<string, Vector2Int> ShopBays = new Dictionary<string, Vector2Int>
+        {
+            { "CityLow1", new Vector2Int(6, 4) }, { "CityLow2", new Vector2Int(8, 4) }, { "CityLow3", new Vector2Int(4, 4) },
+            { "CityMid1", new Vector2Int(6, 6) }, { "CityMid2", new Vector2Int(8, 6) }, { "CityMid3", new Vector2Int(6, 4) },
+            { "CityTower1", new Vector2Int(8, 8) }, { "CityTower2", new Vector2Int(6, 6) }, { "CityTower3", new Vector2Int(8, 6) },
+        };
+
+        /// <summary>After dark the shop windows of the plain city buildings throw warm light on the sidewalk in front of them
+        /// (B2161): a patch of CityLife/ShopSpill before every window that has paving outside, in one mesh for each 222 m of the
+        /// city. Each is named NightGlow, so <see cref="CityLife.nightGlows"/> shows it from dusk to dawn only.</summary>
+        static int ShopSpill(CityLife cl, Transform root, Prop[] props)
+        {
+            var shader = Shader.Find("CityLife/ShopSpill");
+            if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] shop window light FAIL: the CityLife/ShopSpill shader did not compile"); return 0; }
+            const float Bay = 3.4f, Out = 3.3f;
+            var mat = new Material(shader) { name = "City_ShopSpill" };
+            var holder = new GameObject("Shop window light").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<int> t)>();
+            var hits = new RaycastHit[32];
+            int made = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
+                var c = new Vector3(p.x, cl.walkY + 0.03f, p.z);
+                for (int side = 0; side < 4; side++)
+                {
+                    bool ends = side > 1;                                         // the two sides along the model's depth
+                    int n = (ends ? bays.y : bays.x) / 2;
+                    float along = (ends ? bays.y : bays.x) * Bay, face = (ends ? bays.x : bays.y) * Bay * 0.5f + 0.27f;
+                    var rot = Quaternion.Euler(0f, p.r + (ends ? 90f : 0f) + (side % 2 == 0 ? 0f : 180f), 0f);
+                    Vector3 o = rot * Vector3.forward, a = rot * Vector3.right;
+                    for (int w = 0; w < n; w++)
+                    {
+                        Vector3 foot = c + o * face + a * (-along * 0.5f + Bay + w * 2f * Bay);
+                        bool paved = false, blocked = false;
+                        int got = Physics.RaycastNonAlloc(foot + o * 1.4f + Vector3.up * 1.6f, Vector3.down, hits, 2.2f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                        for (int q = 0; q < got; q++)
+                        {
+                            if (hits[q].collider.GetComponentInParent<Animator>() != null) continue;
+                            float up = hits[q].point.y - cl.walkY;
+                            if (Mathf.Abs(up) < 0.08f) paved = true; else if (up > 0.5f) blocked = true;
+                        }
+                        if (!paved || blocked) continue;
+                        var key = new Vector2Int(Mathf.FloorToInt((foot.x - cl.center.x) / 222f), Mathf.FloorToInt((foot.z - cl.center.y) / 222f));
+                        if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
+                        // Three strips out from the wall, so the picture does not bend where the patch widens.
+                        const int Rows = 3;
+                        for (int r = 0; r <= Rows; r++)
+                        {
+                            float f = r / (float)Rows, hw = Mathf.Lerp(2.5f, 3.3f, f);
+                            int at = k.v.Count;
+                            k.v.Add(foot + o * (Out * f) - a * hw); k.uv.Add(new Vector2(-1f, f));
+                            k.v.Add(foot + o * (Out * f) + a * hw); k.uv.Add(new Vector2(1f, f));
+                            if (r > 0) k.t.AddRange(new[] { at - 2, at, at - 1, at - 1, at, at + 1 });
+                        }
+                        made++;
+                    }
+                }
+            }
+            var glows = new List<GameObject>();
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = "City_ShopSpill_" + kv.Key.x + "_" + kv.Key.y };
+                if (kv.Value.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject("NightGlow") { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                go.SetActive(false);
+                glows.Add(go);
+            }
+            cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
             return made;
         }
 
@@ -3624,7 +3714,7 @@ namespace CityLife.EditorTools
                 foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
-                CityCarryBuild.Give(go, prefab.name, child, rnd);   // a bag, briefcase or coffee (B1168)
+                CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
                 go.SetActive(false);
                 list.Add(w);
                 // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.
