@@ -2541,6 +2541,7 @@ namespace World.EditorTools
                     lamps.Clear();
                     Render(cam, $"{dir}/world-night-{v.name}-before.png", 1280, 720);
                     lamps.Show(p, cam.transform.rotation, 1f);
+                    global::Ranch.RanchClock.StreetGlow = lamps.Street();
                     global::Ranch.RanchClock.Lamplit = home != null ? home.Lamplight(p) : 0f;
                     apply.Invoke(clock, null);
                     lamps.SetWindows(1f);                         // and the windows lit from inside (B759)
@@ -2734,19 +2735,20 @@ namespace World.EditorTools
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
-            var rt = global::Ranch.EditorTools.ShotMemory.Target(width, height);
+            var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
             for (int pass = 0; pass < 2; pass++)
             {
-                var request = new RenderPipeline.StandardRequest { destination = rt };
+                var request = new RenderPipeline.StandardRequest { destination = canvas };
                 if (RenderPipeline.SupportsRenderRequest(cam, request))
                     RenderPipeline.SubmitRenderRequest(cam, request);
                 else
                 {
-                    cam.targetTexture = rt;
+                    cam.targetTexture = canvas;
                     cam.Render();
                     cam.targetTexture = null;
                 }
             }
+            var rt = global::Ranch.EditorTools.ShotMemory.Develop(canvas);
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = global::Ranch.EditorTools.ShotMemory.Readback(width, height);

@@ -333,6 +333,7 @@ namespace Style
         public static void Apply()
         {
             if (On) return;
+            World.WorldLamps.DayFacades();      // the city's walls as they are by day (B2116)
             On = true;
             firstPass = true;
             MakeVolume();
@@ -345,6 +346,7 @@ namespace Style
         public static void Restore()
         {
             if (!On) return;
+            World.WorldLamps.DayFacades();
             On = false;
 
             if (sun != null)
@@ -521,7 +523,7 @@ namespace Style
             { "Town_t_winglass", 0.9f },       // landmark windows (B1599)
             { "Town_t_pane", 1.6f },           // see-through shop windows (alpha 0.22 dims the glow)
             { "glass", 0.55f },                // ranch buildings' windows (Ranch/Art/materials.json)
-            { "window_glass", 0.9f },          // the walk-in farmhouses' see-through panes: see PaneNight
+            { "window_glass", 0.62f },         // the walk-in farmhouses' see-through panes: see PaneNight; at 0.9 they drew white (build 3756)
             { "Town_lamp_glass", 1.6f },       // street lamp heads
             { "Town_lamp_bulb", 1.8f },        // bulbs: street lamps, cave lanterns, shop pendants, theater marquee
         };
@@ -534,7 +536,7 @@ namespace Style
         // cold white and pale green (build 3748, style-yard-night). From outside at night the glass itself holds
         // more of the lamplight, so the windows read warm; by day, and from indoors, it is as clear as it was.
         static readonly Dictionary<Material, float> panes = new Dictionary<Material, float>();
-        const float PaneNight = 0.55f;
+        const float PaneNight = 0.8f;          // 0.55 let the pale rooms through: white windows again (build 3756)
 
         /// <summary>Notes a window or lamp material (by its exact name) so SetGlow can light it.</summary>
         static void Glow(Material m)
@@ -905,7 +907,11 @@ namespace Style
                 Color gain = CoreGainFor(kv.Key.name, kv.Value.shader != null);
                 // An autumn tree's own core (canopy_core_autumn) is already brown: FallCore turned it dark red.
                 bool own = kv.Key.name.Contains("autumn");
-                kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? (own ? OwnWinterCore : WinterCore) : turned == 1 ? (own ? Color.white : FallCore) : Color.white));
+                Color core = kv.Value.color * gain * (turned == 2 ? (own ? OwnWinterCore : WinterCore) : turned == 1 ? (own ? Color.white : FallCore) : Color.white);
+                // A bare tree has no mass of shade in its middle: in winter the leaf shader cuts the core out (alpha 0 is under
+                // any cutoff), so the sky shows between the twigs. It stood as green lumps inside them (build 3756).
+                if (turned == 2 && leafShader != null && kv.Key.shader == leafShader) core.a = 0f;
+                kv.Key.SetColor(BaseColor, core);
             }
         }
 

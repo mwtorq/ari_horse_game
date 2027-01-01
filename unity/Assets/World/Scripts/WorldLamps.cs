@@ -24,6 +24,10 @@ namespace World
         public float windowGlow = 0.85f;
         public Material[] signs;            // shop name boards and landmark letters (B1420): lamp-lit after dark
         public float signGlow = 0.8f;
+        public Material[] facades;          // the city's wall pictures (B2116): rooms lit behind some of their windows after dark
+        public Vector4[] facadeWindows;     // each one's window width and height (of a bay), gap above it, and number of bars
+        public Vector4[] facadeBays;        // bays and floors in the picture; z = 1 for offices
+        public Shader facadeNight;          // World/CityNight
         Shader[] signLit; Color[] signTint; Shader unlit;
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
@@ -53,17 +57,22 @@ namespace World
         void LateUpdate()
         {
             var cam = Camera.main;
+            ReadyNightWalls(cam);
             if (cam == null || lamps == null || lamps.Length == 0) return;
             float night = NightAmount();
             if (night <= 0.01f)
             {
                 SetWindows(0f);
+                Ranch.RanchClock.StreetGlow = 0f;
                 if (holder != null && holder.gameObject.activeSelf) holder.gameObject.SetActive(false);
                 return;
             }
             Show(cam.transform.position, cam.transform.rotation, night, Time.unscaledTime >= nextSort);
             SetWindows(night);
-            if (Time.unscaledTime >= nextSort) nextSort = Time.unscaledTime + 0.4f;
+            Ranch.RanchClock.StreetGlow = Mathf.MoveTowards(Ranch.RanchClock.StreetGlow, Street(), Time.deltaTime * 0.4f);
+            if (Time.unscaledTime < nextSort) return;
+            nextSort = Time.unscaledTime + 0.4f;
+            if (facadesOf == this) Shader.SetGlobalFloat(CityAwakeId, LitShare());     // windows go dark one by one toward midnight
         }
 
         /// <summary>Places the lights and glows for a viewer. Called every frame at night; the editor's night stills
@@ -108,12 +117,22 @@ namespace World
             }
         }
 
+        /// <summary>How much of a lit street this is (B2116): 1 with about eight lamps close by, 0 in open country.</summary>
+        public float Street()
+        {
+            if (order == null || dist == null) return 0f;
+            float sum = 0f;
+            for (int k = 0; k < order.Length && k < 24; k++) sum += 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(40f, 130f, dist[order[k]]));
+            return Mathf.Clamp01(sum / 8f);
+        }
+
         float Head(int i) => heads != null && i < heads.Length && heads[i] != 0f ? heads[i] : headHeight;
 
         /// <summary>Removes the pooled lights and glows (the editor's stills leave nothing behind in the scene).</summary>
         public void Clear()
         {
             SetWindows(0f);
+            Ranch.RanchClock.StreetGlow = 0f;
             if (holder != null)
             {
                 if (Application.isPlaying) Destroy(holder.gameObject); else DestroyImmediate(holder.gameObject);
@@ -133,6 +152,104 @@ namespace World
             foreach (var w in windows)
                 if (w != null && w.HasProperty("_EmissionColor")) w.SetColor("_EmissionColor", c);
             SetSigns(night);
+            SetFacades(night);
+        }
+
+        GameObject nightCard;
+        bool nightReady;
+
+        /// <summary>Draws one speck with the night walls' shader behind the loading card, so the graphics chip builds its program then
+        /// and not at the first dusk, with the game standing still (performance thread, Jan 1, 2027).</summary>
+        void ReadyNightWalls(Camera cam)
+        {
+            if (nightReady) return;
+            if (!Ranch.LoadCard.Up)
+            {
+                if (nightCard == null) return;
+                DestroyNow(nightCard.GetComponent<MeshRenderer>().sharedMaterial);
+                DestroyNow(nightCard.GetComponent<MeshFilter>().sharedMesh);
+                DestroyNow(nightCard);
+                nightReady = true;
+                return;
+            }
+            if (cam == null || facadeNight == null || !facadeNight.isSupported || facades == null || facades.Length == 0 || facades[0] == null) return;
+            if (nightCard == null)
+            {
+                // the same parts to each corner as a wall: place, normal, tangent and picture spot
+                var card = new Mesh { name = "NightWallCard", hideFlags = HideFlags.DontSave };
+                card.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(0.5f, -0.5f, 0f) };
+                card.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+                card.tangents = new[] { new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f) };
+                card.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
+                card.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+                card.RecalculateBounds();
+                nightCard = new GameObject("Night wall card") { hideFlags = HideFlags.DontSave };
+                nightCard.AddComponent<MeshFilter>().sharedMesh = card;
+                var r = nightCard.AddComponent<MeshRenderer>();
+                r.sharedMaterial = new Material(facades[0]) { shader = facadeNight, hideFlags = HideFlags.DontSave };
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            float away = cam.nearClipPlane * 2f + 0.05f;
+            nightCard.transform.SetPositionAndRotation(cam.transform.position + cam.transform.forward * away, cam.transform.rotation);
+            nightCard.transform.localScale = Vector3.one * (away * 0.02f);
+        }
+
+        static WorldLamps facadesOf;        // who has the city's walls on the night shader now
+        Shader[] facadeDay;
+        static readonly int CityNightId = Shader.PropertyToID("_CityNight"), CityAwakeId = Shader.PropertyToID("_CityAwake");
+
+        /// <summary>After dark the city's walls take World/CityNight, which lights rooms behind some of the windows in their
+        /// picture (they were all black at night, B2116); by day their own shader is back.</summary>
+        public void SetFacades(float night)
+        {
+            if (facades == null || facadeNight == null || !facadeNight.isSupported) return;
+            bool on = night > 0.05f;
+            if (on)
+            {
+                Shader.SetGlobalFloat(CityNightId, night);
+                Shader.SetGlobalFloat(CityAwakeId, LitShare());
+            }
+            if (on == (facadesOf != null)) return;
+            if (!on) { DayFacades(); return; }
+            facadeDay = new Shader[facades.Length];
+            for (int i = 0; i < facades.Length; i++)
+            {
+                var m = facades[i];
+                if (m == null) continue;
+                facadeDay[i] = m.shader;
+                int queue = m.renderQueue;
+                m.shader = facadeNight;
+                m.renderQueue = queue;
+                if (facadeWindows != null && i < facadeWindows.Length) m.SetVector("_Window", facadeWindows[i]);
+                if (facadeBays != null && i < facadeBays.Length) { m.SetVector("_Bays", facadeBays[i]); m.SetFloat("_Office", facadeBays[i].z); }
+            }
+            facadesOf = this;
+        }
+
+        /// <summary>The part of the city's windows that are lit at an hour: most in the evening, few in the small hours.</summary>
+        static float LitShare()
+        {
+            float hour = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 21f;
+            if (hour >= 12f) return Mathf.Lerp(0.42f, 0.24f, Mathf.InverseLerp(21.5f, 24f, hour));
+            return hour < 4.5f ? Mathf.Lerp(0.24f, 0.07f, Mathf.InverseLerp(0f, 2f, hour)) : Mathf.Lerp(0.07f, 0.35f, Mathf.InverseLerp(4.5f, 6.5f, hour));
+        }
+
+        /// <summary>Gives the city's walls their own shader back. Style.StyleLook calls it before it changes the look, so it finds
+        /// them as they are by day; they light up again on the next frame after dark.</summary>
+        public static void DayFacades()
+        {
+            var w = facadesOf;
+            facadesOf = null;
+            if (w == null || w.facades == null || w.facadeDay == null) return;
+            for (int i = 0; i < w.facades.Length && i < w.facadeDay.Length; i++)
+            {
+                var m = w.facades[i];
+                if (m == null || w.facadeDay[i] == null) continue;
+                int queue = m.renderQueue;
+                m.shader = w.facadeDay[i];
+                m.renderQueue = queue;
+            }
+            w.windowsAt = -1f;
         }
 
         /// <summary>Lights the shop name boards and the landmarks' letters after dark (B1420), as if a lamp shines on
