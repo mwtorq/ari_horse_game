@@ -497,7 +497,34 @@ class Build:
         obs = [self.m.finish(recalc="out")]
         if len(self.kegs.bm.faces):
             obs.append(self.kegs.finish())
+        if getattr(self, "inside", None):                  # the furniture goes in <name>_Inside, which WorldTown stops drawing from afar
+            ins = [o for o in (split_inside(ob, self.inside, k) for k, ob in enumerate(obs)) if o]
+            obs = [o for o in obs if len(o.data.polygons)] + ins
         return obs, self.cols
+
+
+def split_inside(ob, box, k):
+    """Moves every face of ob that lies wholly inside the room (x0, x1, y0, y1, z0, z1) to a copy named <model>_Inside
+    (phone frame rate, Dec 31, 2026: the farm's rooms were drawn from any distance). Returns the copy, or None."""
+    import bpy
+    x0, x1, y0, y1, z0, z1 = box
+    me = ob.data
+    inside = [all(x0 < me.vertices[v].co.x < x1 and y0 < me.vertices[v].co.y < y1 and z0 < me.vertices[v].co.z < z1 for v in p.vertices)
+              for p in me.polygons]
+    if not any(inside):
+        return None
+    cp = ob.copy()
+    cp.data = me.copy()
+    cp.name = cp.data.name = ob.name.split("_")[0] + ("_Inside" if k == 0 else "_Barrels_Inside")
+    ob.users_collection[0].objects.link(cp)
+    for o, keep_inside in ((ob, False), (cp, True)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f, i in zip(bm.faces, inside) if i != keep_inside], context='FACES')
+        bm.to_mesh(o.data)
+        bm.free()
+    return cp
 
 
 def leaf_cards(G, name, spots, rng):
@@ -531,6 +558,7 @@ def tasting(G):
     B = Build(G, "RidgeTasting")
     W, D, T, F, EH = 11.0, 8.0, 0.24, 0.2, 3.5
     hw, hd = W / 2, D / 2
+    B.inside = (-hw + T + 0.01, hw - T - 0.01, -hd + T + 0.01, hd - T - 0.01, F + 0.004, EH - 0.05)
     B.box("t_stone", (0, 0, F / 2 - 0.2), (W - 0.02, D - 0.02, F + 0.38))
     B.box("t_wood", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
     B.col((0, 0, F / 2), (W, D, F + 0.01))
@@ -1349,6 +1377,7 @@ def bunkhouse(G):
     m = B.m
     W, D, T, F, EH = 12.0, 6.6, 0.2, 0.2, 3.1
     hw, hd = W / 2, D / 2
+    B.inside = (-hw + T + 0.01, hw - T - 0.01, -hd + T + 0.01, hd - T - 0.01, F + 0.004, EH - 0.05)
     B.box("t_stone", (0, 0, F / 2 - 0.2), (W - 0.02, D - 0.02, F + 0.38))
     B.box("t_wood", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
     B.col((0, 0, F / 2), (W, D, F + 0.01))
@@ -1584,6 +1613,7 @@ def vhouse(G):
     m = B.m
     W, D, T, F, C1, EH = 11.0, 8.6, 0.24, 0.3, 3.1, 5.9
     hw, hd = W / 2, D / 2
+    B.inside = (-hw + T + 0.01, hw - T - 0.01, -hd + T + 0.01, hd - T - 0.01, F + 0.004, C1 - 0.12)
     B.box("t_stone", (0, 0, F / 2 - 0.25), (W + 0.06, D + 0.06, F + 0.46))
     B.box("t_wood", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
     B.col((0, 0, F / 2), (W, D, F + 0.01))

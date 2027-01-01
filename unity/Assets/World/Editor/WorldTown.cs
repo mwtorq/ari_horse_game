@@ -1017,6 +1017,19 @@ namespace World.EditorTools
                         lg.SetLODs(new[] { new LOD(0.04f, new Renderer[] { gr }) });
                         lg.RecalculateBounds();
                     }
+                    // The Ridge farm's rooms (phone frame rate, Dec 31, 2026): the furniture of the farm shop, bunkhouse
+                    // and house is in <model>_Inside (vineyard_art.py split_inside), 60,000 triangles that were drawn
+                    // from any distance. It is drawn only while the room is over 7% of the screen high (about 110 m,
+                    // half that on a phone), and casts no shadow: the rooms are lit by lamps that cast none.
+                    foreach (var ir in inst.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (!ir.name.EndsWith("_Inside")) continue;
+                        ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        var ilg = ir.gameObject.AddComponent<LODGroup>();
+                        ilg.fadeMode = LODFadeMode.None;
+                        ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
+                        ilg.RecalculateBounds();
+                    }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
                     if (model.StartsWith("VineRow") || model.StartsWith("Grave") || model == "Reeds")   // and the mere's reed beds (B1201)
