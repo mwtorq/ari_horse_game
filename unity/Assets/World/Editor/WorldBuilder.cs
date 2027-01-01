@@ -644,6 +644,11 @@ namespace World.EditorTools
                     strips.Add(new Vector4(p.x - W, p.z - 3f, p.x + W, p.z + 3f));
                     continue;
                 }
+                if (p.m == "PicnicSpread")       // no grass grows up through the picnic cloth (B1984)
+                {
+                    strips.Add(new Vector4(p.x - 1.3f, p.z - 1.3f, p.x + 1.3f, p.z + 1.3f));
+                    continue;
+                }
                 if (!p.m.StartsWith("CityLawn", StringComparison.Ordinal)) continue;
                 foreach (var side in p.m == "CityLawnCorner" ? new[] { Vector3.right, Vector3.forward } : new[] { Vector3.right, Vector3.forward, Vector3.left, Vector3.back })
                 {
@@ -1552,7 +1557,7 @@ namespace World.EditorTools
                     ("world-new-ruins-gate", new Vector2(700.0f, 3438.0f), new Vector2(712.0f, 3408.0f), 1.7f),
                     ("world-new-lake", new Vector2(14.0f, 2750.0f), new Vector2(-150.0f, 2750.0f), 2.2f),
                     ("world-new-fernhill", new Vector2(615.0f, 2805.0f), new Vector2(690.0f, 2760.0f), 3.0f),
-                    ("world-new-quarry", new Vector2(1660.0f, 3560.0f), new Vector2(1700.0f, 3720.0f), 3.0f),
+                    ("world-new-quarry", new Vector2(1692.0f, 3668.0f), new Vector2(1722.0f, 3790.0f), 2.2f),   // at the yard: from the lane a rise hid all but the top of the face (B1984)
                     ("world-new-ranger", new Vector2(-190.0f, 3550.0f), new Vector2(-245.0f, 3612.0f), 2.5f),
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
@@ -1581,7 +1586,7 @@ namespace World.EditorTools
                     // the old sea bed's landmarks (B1113-B1119)
                     ("world-seabed-air", new Vector2(-1700.0f, 0.0f), new Vector2(-2600.0f, 700.0f), 200.0f),
                     ("world-seabed-flats", new Vector2(-2954.0f, 488.0f), new Vector2(-2978.0f, 466.0f), 2.2f),   // nearer: the wind pump, troughs, well and tent filled a tenth of the picture
-                    ("world-seabed-endurance", new Vector2(-3603.0f, 626.0f), new Vector2(-3587.0f, 645.0f), 1.8f),
+                    ("world-seabed-endurance", new Vector2(-3494.5f, 750.0f), new Vector2(-3489.0f, 733.0f), 1.9f),
                     ("world-seabed-willowmere", new Vector2(-1998.0f, 780.0f), new Vector2(-1974.0f, 804.0f), 1.9f),   // on the green, looking across it at two houses and the tea room 22 to 38 m off (build 3748: four small houses far down a lane)
                     ("world-seabed-willowmere-faye", new Vector2(-2010.0f, 792.0f), new Vector2(-2036.0f, 797.0f), 1.7f),
                     ("world-seabed-willowmere-lottie", new Vector2(-1990.0f, 793.0f), new Vector2(-1964.0f, 798.0f), 1.7f),
@@ -1594,7 +1599,7 @@ namespace World.EditorTools
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
                     // Orchard Brook at its map place, up and down stream (B1686)
                     ("world-brook-orchard", new Vector2(2809.0f, -1131.0f), new Vector2(2795.0f, -1158.0f), 2.2f),
-                    ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
+                    ("world-seabed-picnic", new Vector2(-911.5f, 689.5f), new Vector2(-921.0f, 698.0f), 1.8f),
                     ("world-seabed-cattle", new Vector2(-4132.0f, -158.0f), new Vector2(-4108.0f, -164.0f), 1.8f),   // 12 m from the fire (build 3748: the camp was 30 m off across a meadow)
                     ("world-seabed-bison", new Vector2(-2592.0f, 4078.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),   // 18 m on: it stood under a tree, with a leaf across the lens (build 3743)
                     ("world-seabed-bison-close", new Vector2(-2589.6f, 4147.9f), new Vector2(-2593.1f, 4150.2f), 1.3f),
