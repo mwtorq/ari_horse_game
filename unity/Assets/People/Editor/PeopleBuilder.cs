@@ -99,6 +99,8 @@ namespace People.EditorTools
                 app.bodyPieces = r.bodyPieces.Select(p => new BodyPiece { name = p.name, hiders = p.hiders }).ToArray();
                 try { RiderClothes.SplitSkin(go, app, Gen); }   // no skin through sweaters and breeches
                 catch (Exception e) { Debug.LogError($"[People] rider skin under clothes FAIL on {go.name}: {e}"); }
+                try { RiderClothes.Waist(go, Gen); }            // tops stay over the waistband, also in the saddle (B2164)
+                catch (Exception e) { Debug.LogError($"[People] rider waist FAIL on {go.name}: {e}"); }
                 app.conditionalHide = (r.conditionalHide ?? new Cond[0]).Select(c => new ConditionalHide { mesh = c.mesh, by = c.by }).ToArray();
                 app.materials = data.materials.Where(m => m.model == r.model && !RiderClothes.Retired(m.name))
                     .Select(m => new NamedMaterial { id = m.name, material = mats[m.model + "|" + m.name] }).ToArray();
