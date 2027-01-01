@@ -3777,6 +3777,191 @@ def _city_trim(m, facade, w, d, z0, floors, low):
                     k += 1
 
 
+def _city_parapet(m, w, d, z, far):
+    """A flat roof behind a stone parapet with a coping (B2188): the deck lies 50 cm below the top of the wall, and the roofing
+    turns up against the wall's foot. It was a bare slab laid over the walls."""
+    if far:                                                                  # the same outline in two boxes
+        m.box("c_concrete", (0, 0, z + 0.33), (w + 0.34, d + 0.34, 0.94))
+        m.box("c_roof", (0, 0, z + 0.45), (w - 0.35, d - 0.35, 0.74))
+        return
+    m.box("c_roof", (0, 0, z - 0.02), (w - 0.1, d - 0.1, 0.44))
+    for sg in (-1, 1):
+        for along_x in (True, False):
+            half, L = (d / 2, w + 0.3) if along_x else (w / 2, d - 0.3)      # the walls on the x sides stop against the others
+
+            def put(mat, at, thick, lo, hi, cut=0.0):
+                c, s_ = (0, sg * at, (lo + hi) / 2), (L - cut, thick, hi - lo)
+                m.box(mat, c if along_x else (c[1], 0, c[2]), s_ if along_x else (thick, L - cut, hi - lo))
+            put("c_concrete", half, 0.30, z - 0.14, z + 0.70)
+            put("c_concrete", half, 0.40, z + 0.70, z + 0.80, -0.1 if along_x else 0.1)
+            put("c_roof", half - 0.165, 0.03, z + 0.19, z + 0.45, 0.63 if along_x else 0.06)
+
+
+def _roof_tank(m, x, y, z, far):
+    """A wooden water tank on an iron stand: boards, hoops, a pointed roof, braces, a ladder and a pipe down (B2188)."""
+    R, FOOT, H = 1.7, 2.8, 2.8
+    legs = [(x + sx * 1.1, y + sy * 1.1) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for lx, ly in legs:
+        m.beam("t_iron", (lx, ly, z - 0.02), (lx, ly, z + FOOT), 0.14)
+    m.cyl("t_wood_old", (x, y, z + FOOT), R, H, sides=14 if far else 24, smooth=not far)
+    m.cyl("t_roof_slate", (x, y, z + FOOT + H), R + 0.15, 1.1, sides=14 if far else 24, r1=0.05, smooth=False)
+    if far:
+        return
+    for k in range(4):
+        (ax, ay), (bx, by) = legs[k], legs[(k + 1) % 4]
+        m.beam("t_iron", (ax, ay, z + FOOT - 0.08), (bx, by, z + FOOT - 0.08), 0.16)
+        m.beam("t_iron", (ax, ay, z + 0.25), (bx, by, z + FOOT - 0.3), 0.05)
+        m.beam("t_iron", (bx, by, z + 0.25), (ax, ay, z + FOOT - 0.3), 0.05)
+    for h in (0.18, 0.55, 0.98, 1.5, 2.1, 2.62):                             # the hoops sit closer near the foot, where the water pushes most
+        m.cyl("t_iron", (x, y, z + FOOT + h), R + 0.022, 0.05, sides=24, cap=False, smooth=True)
+    m.cyl("t_iron", (x, y, z - 0.02), 0.09, FOOT + 0.04, sides=8, cap=False, smooth=True)
+    for s_ in (-0.2, 0.2):
+        m.beam("t_iron", (x + s_, y - R - 0.16, z), (x + s_, y - R - 0.16, z + FOOT + H + 0.15), 0.04)
+    for k in range(18):
+        m.beam("t_iron", (x - 0.2, y - R - 0.16, z + 0.3 + k * 0.3), (x + 0.2, y - R - 0.16, z + 0.3 + k * 0.3), 0.025)
+    for h in (FOOT + 0.5, FOOT + H - 0.3):
+        m.box("t_iron", (x, y - R - 0.07, z + h), (0.44, 0.2, 0.04))
+
+
+def _city_rooftop(m, w, d, z, seed, crown, far):
+    """What stands on a city roof, whose deck is at z (B2188; it was three plain boxes): a corrugated machine house with a
+    louver, a masonry stair house with its door, air conditioners with fan grilles on feet, a duct, vent pipes and a hatch,
+    and a wooden tank on the older buildings. far: the same outlines only."""
+    px, py, pw, pd = w * 0.18, -d * 0.15, min(4.0, w * 0.3), min(3.0, d * 0.3)
+    if crown == "spire":                                                     # the spire stands in the middle
+        px, py, pw, pd = w * 0.33, -d * 0.30, 2.4, 2.4
+    sx, sy, sw, sd = -w * 0.22, d * 0.22, 2.3, 2.9
+    m.box("t_corr", (px, py, z + 1.1), (pw, pd, 2.24))
+    m.box("c_concrete", (sx, sy, z + 1.18), (sw, sd, 2.4))
+    m.box("c_roof", (sx, sy, z + 2.43), (sw + 0.3, sd + 0.3, 0.12))
+    units = [(-w * 0.3 + k * 2.4, -d * 0.32) for k in range(3 if w >= 20 else 2)]
+    if crown == "tank":                                                      # clear of the tank's legs
+        units = [(x + 0.4, -d / 2 + 1.5) for x, _ in units]
+        _roof_tank(m, -w * 0.25, -d * 0.2 + 1.2, z, far)
+    for ax, ay in units:
+        m.box("t_corr", (ax, ay, z + 0.62), (1.6, 1.1, 0.84))
+        m.cyl("g_black", (ax, ay, z + 1.03), 0.42, 0.035, sides=10 if far else 16)
+    if far:
+        return
+    m.box("t_iron", (px, py, z + 2.26), (pw + 0.16, pd + 0.16, 0.10))        # the machine house's roof edge and base
+    m.box("t_iron", (px, py, z + 0.06), (pw + 0.10, pd + 0.10, 0.14))
+    lw = pw * 0.55
+    m.box("g_black", (px, py - pd / 2 - 0.005, z + 1.25), (lw, 0.03, 1.1))    # a louver on the front
+    for k in range(9):
+        m.box("t_corr", (px, py - pd / 2 - 0.035, z + 0.77 + k * 0.12), (lw, 0.07, 0.02), rot=(math.radians(35), 0, 0))
+    for s_ in (-1, 1):
+        m.box("t_iron", (px + s_ * (lw / 2 + 0.03), py - pd / 2 - 0.03, z + 1.25), (0.06, 0.08, 1.2))
+    dy = sy - sd / 2                                                         # the stair house's door, on the front
+    m.box("t_iron", (sx, dy - 0.01, z + 1.03), (0.92, 0.05, 2.02))
+    for s_ in (-1, 1):
+        m.box("c_roof", (sx + s_ * 0.52, dy - 0.02, z + 1.06), (0.10, 0.10, 2.10))
+    m.box("c_roof", (sx, dy - 0.02, z + 2.16), (1.14, 0.10, 0.10))
+    m.box("t_corr", (sx + 0.34, dy - 0.07, z + 1.0), (0.13, 0.05, 0.03))
+    m.cyl("t_corr", (sx, dy - 0.08, z + 2.24), 0.07, 0.10, sides=8)           # the lamp over it
+    for k, (ax, ay) in enumerate(units):
+        for s_ in (-1, 1):
+            m.box("t_iron", (ax + s_ * 0.6, ay, z + 0.10), (0.10, 1.2, 0.22))  # feet
+            m.box("g_black", (ax + s_ * 0.805, ay, z + 0.62), (0.02, 0.86, 0.58))
+            m.box("g_black", (ax, ay + s_ * 0.555, z + 0.62), (1.3, 0.02, 0.58))
+            for j in range(4):                                               # the coils' guards
+                m.box("t_corr", (ax, ay + s_ * 0.57, z + 0.42 + j * 0.135), (1.32, 0.02, 0.025))
+        m.cyl("t_iron", (ax, ay, z + 1.02), 0.46, 0.09, sides=16, cap=False, smooth=True)
+        for j in range(4):
+            a = math.pi * j / 4
+            m.beam("t_iron", (ax - 0.45 * math.cos(a), ay - 0.45 * math.sin(a), z + 1.10), (ax + 0.45 * math.cos(a), ay + 0.45 * math.sin(a), z + 1.10), 0.018)
+        m.beam("t_iron", (ax + 0.5, ay + 0.5, z + 0.3), (ax + 0.5, ay + 1.3, z + 0.04), 0.05)
+    # a duct out of the machine house's side that turns down into the roof
+    run = min(3.2, w / 2 - px - pw / 2 - 1.0)
+    if run > 1.0:
+        x0 = px + pw / 2
+        m.box("t_corr", (x0 + run / 2 - 0.02, py + 0.3, z + 1.35), (run + 0.04, 0.6, 0.5))
+        m.box("t_corr", (x0 + run + 0.22, py + 0.3, z + 0.79), (0.5, 0.64, 1.64))
+        for k in range(int(run / 0.9)):
+            m.box("t_iron", (x0 + 0.6 + k * 0.9, py + 0.3, z + 1.35), (0.05, 0.66, 0.56))
+        m.box("t_iron", (x0 + run + 0.22, py + 0.3, z + 0.05), (0.66, 0.80, 0.14))
+    import random
+    rnd = random.Random(seed)
+    spots = [(x, y) for x in (-0.38, -0.08, 0.12, 0.40) for y in (-0.06, 0.16, 0.36)]
+    rnd.shuffle(spots)
+    stands = [(px + run / 2, py, (pw + run) / 2 + 1.2, pd / 2 + 1), (sx, sy, sw / 2 + 1, sd / 2 + 1)]
+    if crown == "tank":
+        stands.append((-w * 0.25, -d * 0.2 + 1.2, 2.3, 2.5))
+    if crown == "spire":
+        stands.append((0, 0, 3.0, 3.0))
+    clear = [(x * w, y * d) for x, y in spots if all(abs(x * w - a) > p or abs(y * d - b) > q for a, b, p, q in stands)]
+    for k, (x, y) in enumerate(clear[:6]):
+        m.cyl("c_roof", (x, y, z - 0.02), 0.20, 0.10, sides=10, r1=0.10, cap=False)     # the collar where it comes through
+        if k % 3 == 0:                                                       # a round vent with a hood
+            m.cyl("t_corr", (x, y, z), 0.17, 0.62, sides=12, cap=False, smooth=True)
+            m.cyl("t_corr", (x, y, z + 0.60), 0.30, 0.07, sides=12, smooth=False)
+            m.cyl("t_corr", (x, y, z + 0.67), 0.30, 0.15, sides=12, r1=0.05, smooth=False)
+        else:                                                                # a drain vent
+            m.cyl("t_iron", (x, y, z), 0.055, 0.55 + 0.25 * (k % 2), sides=8, smooth=True)
+    if len(clear) > 6:                                                       # a roof hatch on a curb
+        x, y = clear[6]
+        m.box("c_concrete", (x, y, z + 0.17), (1.0, 1.0, 0.36))
+        m.box("t_corr", (x, y, z + 0.38), (1.1, 1.1, 0.08))
+    ax, ay = sx - 0.8, sy + 1.1                                              # an aerial on the stair house
+    m.beam("t_iron", (ax, ay, z + 2.45), (ax, ay, z + 4.9), 0.04)
+    m.beam("t_iron", (ax - 0.75, ay, z + 4.6), (ax + 0.75, ay, z + 4.6), 0.025)
+    for k in range(6):
+        h = 0.42 - 0.045 * k
+        m.beam("t_iron", (ax - 0.7 + k * 0.28, ay - h, z + 4.6), (ax - 0.7 + k * 0.28, ay + h, z + 4.6), 0.018)
+
+
+def _fire_escape(m, wall, f, far):
+    """One floor of an iron fire escape on a building's side at x = wall (B2189): a landing of bars you can see through, a
+    railing, brackets to the wall, and a stair with treads up to the next landing. It was a solid black plate with one beam.
+    The floors high over the street have wider bars and no treads."""
+    x0, zf, half = wall + 0.75, BAY * (f + 1) - 0.1, BAY * 0.8
+    if far:
+        m.box("t_iron", (x0 - 0.05, 0, zf), (1.4, 2 * half, 0.06))
+        m.box("t_iron", (x0 + 0.62, 0, zf + 0.5), (0.04, 2 * half, 0.04))
+        m.beam("t_iron", (x0, -BAY * 0.6, zf), (x0, BAY * 0.6, zf + BAY), 0.08)
+        return
+    near = f <= 3
+    inner, outer, split = wall - 0.02, wall + 1.42, wall + 0.72             # people walk along the wall; the stair runs outside them
+    foot, top = -BAY * 0.62, BAY * 0.62                                      # where the stair starts and ends along the wall
+    for x in (inner + 0.03, split, outer - 0.03):
+        m.box("t_iron", (x, 0, zf), (0.05, 2 * half, 0.09))
+    for sg in (-1, 1):
+        m.box("t_iron", (wall + 0.70, sg * (half - 0.025), zf - 0.001), (1.44, 0.05, 0.088))
+    bars = 9 if near else 4
+    for k in range(bars):                                                    # the landing's bars, along the wall
+        x = inner + 0.10 + (split - inner - 0.16) * (k + 0.5) / bars
+        m.box("t_iron", (x, 0, zf + 0.02), (0.035 if near else 0.08, 2 * half - 0.08, 0.03))
+    # the outer half is open over the stair that comes up from below, and barred at its foot end
+    lo, hi = -half, -BAY * 0.05 if f > 1 else half
+    for k in range(bars):
+        x = split + 0.06 + (outer - split - 0.14) * (k + 0.5) / bars
+        m.box("t_iron", (x, (lo + hi) / 2, zf + 0.02), (0.035 if near else 0.08, hi - lo - 0.08, 0.03))
+    if f > 1:                                                                # the step off the stair's top, past the opening
+        m.box("t_iron", (wall + 1.06, (top + half) / 2 + 0.04, zf + 0.02), (0.66, half - top - 0.02, 0.03))
+        m.box("t_iron", (wall + 1.06, hi, zf), (0.66, 0.05, 0.088))
+    for h in ((0.55, 1.0) if near else (1.0,)):                              # rails on the three open sides
+        m.box("t_iron", (outer - 0.03, 0, zf + h), (0.035, 2 * half, 0.035))
+        for sg in (-1, 1):
+            m.box("t_iron", (wall + 0.69, sg * (half - 0.02), zf + h), (1.40, 0.035, 0.034))
+    posts = 9 if near else 5
+    for k in range(posts):
+        m.box("t_iron", (outer - 0.03, -half + 0.02 + (2 * half - 0.04) * k / (posts - 1), zf + 0.5), (0.03, 0.03, 1.0))
+    for sg in (-1, 1):
+        m.beam("t_iron", (inner, sg * half * 0.85, zf - 0.95), (outer - 0.1, sg * half * 0.85, zf - 0.03), 0.05)       # brackets
+    for x in (split + 0.06, outer - 0.10):                                   # the stair: two stringers, treads, a hand rail
+        m.beam("t_iron", (x, foot, zf + 0.02), (x, top, zf + BAY - 0.02), 0.03, 0.14)
+    if near:
+        for k in range(1, 14):
+            t = k / 14
+            m.box("t_iron", (split + 0.35, foot + (top - foot) * t, zf + BAY * t), (0.52, 0.20, 0.025))
+    m.beam("t_iron", (split + 0.05, foot, zf + 0.9), (split + 0.05, top - 0.6, zf + BAY * 0.86 + 0.9 - 0.02), 0.03)
+    m.beam("t_iron", (split + 0.05, foot, zf), (split + 0.05, foot, zf + 0.9), 0.03)
+    if f == 1:                                                               # the drop ladder, hung up out of reach
+        for y in (half - 0.55, half - 0.15):
+            m.beam("t_iron", (outer + 0.02, y, zf - 2.3), (outer + 0.02, y, zf + 1.1), 0.04)
+        for k in range(11):
+            m.beam("t_iron", (outer + 0.02, half - 0.55, zf - 2.2 + k * 0.3), (outer + 0.02, half - 0.15, zf - 2.2 + k * 0.3), 0.025)
+
+
 def city_building(name, tiers, facade, crown=None, boards=False):
     """tiers: [(bays_x, bays_y, floors)] stacked from the ground; bays are even so windows meet the corners whole."""
     m = Mesh(name)
@@ -3790,8 +3975,7 @@ def city_building(name, tiers, facade, crown=None, boards=False):
         m.box("c_concrete", (0, 0, z + 0.06), (w + 0.18, d + 0.18, 0.12))   # string course over the base (B521)
         z += h
         m.box("c_concrete", (0, 0, z - 0.25), (w + 0.5, d + 0.5, 0.22))     # a cornice that throws a shadow line
-        m.box("c_roof", (0, 0, z + 0.05), (w + 0.3, d + 0.3, 0.5))      # parapet slab
-        m.box("c_roof", (0, 0, z + 0.2), (w - 1.2, d - 1.2, 0.5))
+        _city_parapet(m, w, d, z, boards)
         if not boards:
             _city_trim(m, facade, w, d, z - h, fl, z - h < BAY + 0.1)
         elif facade == "c_fac_brick":                                    # far off, the corner stones read as one strip
@@ -3799,12 +3983,7 @@ def city_building(name, tiers, facade, crown=None, boards=False):
                 for sy in (-1, 1):
                     m.box("c_concrete", (sx * (w / 2 + 0.03 - 0.24), sy * (d / 2 + 0.03 - 0.24), z - h / 2 - 0.3), (0.48, 0.48, h - 0.8))
     w, d = tiers[-1][0] * BAY, tiers[-1][1] * BAY
-    m.box("t_corr", (w * 0.18, -d * 0.15, z + 1.3), (min(4.0, w * 0.3), min(3.0, d * 0.3), 2.2))     # plant room
-    m.box("c_concrete", (-w * 0.22, d * 0.2, z + 1.0), (2.4, 2.4, 1.6))
-    for k in range(3 if w >= 20 else 2):                                 # rooftop air conditioning units (B521)
-        ax, ay = -w * 0.3 + k * 2.4, -d * 0.32
-        m.box("t_iron", (ax, ay, z + 0.85), (1.6, 1.1, 0.9))
-        m.cyl("g_black", (ax, ay, z + 1.3), 0.42, 0.04, sides=12)
+    _city_rooftop(m, w, d, z + 0.2, sum(map(ord, name)), crown, boards)
     # Street level (B521): a canvas awning over each shopfront on the front (-y) and an iron fire escape up the
     # side of the brick and tile buildings, landing at each floor.
     bx0, by0, fl0 = tiers[0]
@@ -3817,25 +3996,20 @@ def city_building(name, tiers, facade, crown=None, boards=False):
         m.box(("t_green", "t_red", "t_canvas")[k % 3], (cx, -d0 / 2 - 0.85, 3.25), (BAY * 1.55, 1.6, 0.06), rot=(math.radians(18), 0, 0))    # for the far copy
         m.box("t_iron", (cx, -d0 / 2 - 1.6, 3.0), (BAY * 1.55, 0.04, 0.3))
     if facade in ("c_fac_brick", "c_fac_tile") and fl0 >= 4 and name != "CityLow3":     # CityLow3 fills 13 m store slots
-        x0 = w0 / 2 + 0.75
         for f in range(1, fl0):
-            zf = BAY * (f + 1) - 0.1
-            m.box("t_iron", (x0 - 0.05, 0, zf), (1.4, BAY * 1.6, 0.06))     # the landing reaches the wall (it stood 10 cm off it)
-            m.box("t_iron", (x0 + 0.62, 0, zf + 0.5), (0.04, BAY * 1.6, 0.04))
-            for j in range(-3, 4):
-                m.box("t_iron", (x0 + 0.62, j * BAY * 0.25, zf + 0.25), (0.03, 0.03, 0.5))
-            m.beam("t_iron", (x0, -BAY * 0.6, zf), (x0, BAY * 0.6, zf + BAY), 0.08)
+            _fire_escape(m, w0 / 2, f, boards)
     if crown == "spire":
-        m.cyl("c_concrete", (0, 0, z + 0.4), 2.2, 6.0, sides=8, r1=1.0)
+        m.cyl("c_concrete", (0, 0, z + 0.15), 2.2, 6.25, sides=8, r1=1.0)
         m.cyl("t_iron", (0, 0, z + 6.4), 0.25, 14.0, sides=6, r1=0.05)
-    elif crown == "tank":
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                m.beam("t_iron", (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 0.4), (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 3.0), 0.14)
-        m.cyl("t_wood_old", (-w * 0.25, -d * 0.2, z + 3.0), 1.7, 2.8, sides=14)
-        m.cyl("t_roof_slate", (-w * 0.25, -d * 0.2, z + 5.8), 1.85, 1.1, sides=14, r1=0.05)
     ob = m.finish()
     shop_sign_uvs(ob, sum(map(ord, name)))
+    if crown == "tank":                                                  # the tank's boards stand on end
+        k = [x.name for x in ob.data.materials].index("t_wood_old")
+        uv = ob.data.uv_layers.active.data
+        for p in ob.data.polygons:
+            if p.material_index == k:
+                for i in p.loop_indices:
+                    uv[i].uv = uv[i].uv.yx
     if not boards:
         awning_finish(ob, -d0 / 2 - 0.25, w0, sum(map(ord, name)))
     return ob

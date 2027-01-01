@@ -455,7 +455,7 @@ namespace World.EditorTools
             { "c_line", new Spec(Tex + "city_line_diff.jpg", null, Color.white, 0.1f) },   // B2172: the streets' yellow center lines, worn (t_paint_yellow on the city's ground blocks)
             { "c_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.08f) },
             { "c_plinth", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.48f, 0.46f), 0.08f) },   // B1093
-            { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
+            { "c_roof", new Spec(Tex + "city_roof_diff.jpg", Tex + "city_roof_nor.jpg", Color.white, 0.08f) },   // B2188: rolled tar roofing with seams
         };
 
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
@@ -1008,6 +1008,7 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
+            if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
             if (key == "c_line") m.SetTextureScale("_BaseMap", new Vector2(0.25f, 0.25f)); // 4 m of worn paint; the markings are laid out at 1 m
             m.SetFloat("_Metallic", s.metal);

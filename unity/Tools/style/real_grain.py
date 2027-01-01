@@ -33,6 +33,7 @@ LIST = {
     "barn_planks_diff.jpg": ((124, 47, 40), 0.9, 0.95),
     "boards_grey_diff.jpg": ((70, 68, 63), 0.9, 0.95),
     "city_concrete_diff.jpg": ((117, 115, 99), 0.9, 0.95),
+    "city_roof_diff.jpg": ((136, 133, 126), 0.9, 1),
     "city_stone_diff.jpg": ((172, 164, 149), 0.9, 1),
     "city_curb_diff.jpg": ((150, 144, 134), 0.9, 0.95),
     "city_court_diff.jpg": ((160, 134, 112), 0.9, 0.95),
