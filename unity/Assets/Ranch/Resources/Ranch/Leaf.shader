@@ -101,7 +101,10 @@ Shader "Ranch/Leaf"
 
         half4 LeafSample(float2 uv)
         {
-            half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+            // One step sharper than the card's size on screen asks for (B2280). A card turned from the eye takes the small copy
+            // its narrow side needs, so from about 40 m a spray of leaves was one solid blob with a round edge, and the
+            // trees looked dabbed on with a brush (build 3766, world-new-hills).
+            half4 c = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv, -1.0);
             clip(c.a * _BaseColor.a - _Cutoff);
             return c;
         }

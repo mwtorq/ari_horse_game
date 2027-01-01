@@ -2,10 +2,11 @@
 
 Build 3766's rooms were bare painted walls, rugs that read as floor tile, and a bed with one white sheet.
 Run after build_house_props.py and build_house_lived_in.py, before build_house.py:
-  python3.11 -I build_house_details.py -- <unity_art_dir> <unity_data_dir>
+  python3.11 -I build_house_details.py -- <unity_art_dir> <unity_data_dir> [<a still of a mare and foal, foal-pair.png>]
 Pictures (House/Textures), all drawn here: house_paper_diff.jpg (stripes and small sprigs, pale, tinted by the material),
 rag_rug_diff.jpg (woven rag strips, 1.2 m a tile, the strips along the picture's rows), quilt_diff.jpg (patchwork), beadboard_diff.jpg (white boards).
-Model: H_GothicBed_01.fbx gets a quilt laid over its bedding. Safe to run twice.
+Model: H_GothicBed_01.fbx gets a quilt laid over its bedding. The tall picture frame held its maker's gray sample card; with a still of the game it gets
+an old brown photograph of a mare and foal in a cream mat. Safe to run twice.
 """
 import bpy, bmesh, json, math, os, sys
 import numpy as np
@@ -13,7 +14,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image, ImageDraw, ImageFilter
 
-ART, DATA = sys.argv[sys.argv.index("--") + 1:][:2]
+ARGS = sys.argv[sys.argv.index("--") + 1:]
+ART, DATA = ARGS[:2]
 TEX = os.path.join(ART, "House", "Textures")
 MODELS = os.path.join(ART, "Models")
 rng = np.random.default_rng(21)
@@ -132,6 +134,24 @@ prof = 1 - 0.34 * np.exp(-(f / 1.3) ** 2) - 0.20 * np.exp(-((f - 7) / 1.1) ** 2)
 tone = np.random.default_rng(4).normal(0, 0.006, 12)[np.floor(u).astype(int) % 12]
 brush = 0.007 * noise(N, (300, 10), 11) + 0.006 * noise(N, (14, 5), 12)
 save("beadboard_diff.jpg", 226 * (prof[None] + tone[None] + brush)[..., None] * np.array([1.0, 0.99, 0.965]))
+
+# ------------------------------------------------------------------ the tall frame's photograph (the frame shows u 0.165 to 0.835)
+if len(ARGS) > 2:
+    im = Image.open(ARGS[2]).convert("L")
+    W, H = im.size
+    w, h = 400, 600                                                        # the mat's opening
+    c = im.crop((int(W * 0.395), int(H * 0.02), int(W * 0.395) + int(H * 0.74 * w / h), int(H * 0.76))).resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.9))
+    a = np.asarray(c, float) / 255
+    a = np.clip((a - 0.12) / 0.72, 0, 1) ** 1.1
+    yy, xx = np.mgrid[0:h, 0:w]
+    a *= 1 - 0.30 * ((xx / w - 0.5) ** 2 + (yy / h - 0.5) ** 2) * 2
+    a += np.random.default_rng(6).normal(0, 0.022, a.shape)
+    photo = np.array([44, 34, 26]) + np.clip(a, 0, 1)[..., None] * (np.array([222, 206, 176]) - np.array([44, 34, 26]))
+    sheet = np.ones((N, N, 3)) * np.array([214, 205, 184]) + noise(N, (240, 240), 13)[..., None] * 1.4
+    x0, y0 = (N - w) // 2, (N - h) // 2 - 14
+    sheet[y0 - 5:y0 + h + 5, x0 - 5:x0 + w + 5] = (176, 166, 146)            # the mat's cut edge
+    sheet[y0:y0 + h, x0:x0 + w] = photo
+    save("hanging_picture_frame_01_2_diff.jpg", sheet)
 
 # ------------------------------------------------------------------ materials
 mp = os.path.join(ART, "House", "props_materials.json")
