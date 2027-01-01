@@ -193,6 +193,7 @@ namespace CityLife.EditorTools
             int shelters = BusStops(cl, life.transform);
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
+            Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
@@ -889,6 +890,78 @@ namespace CityLife.EditorTools
                     made++;
                 }
             return made;
+        }
+
+        /// <summary>More for the sidewalks (B2041): steel bike racks at the curb, and outside the buildings a cafe table or
+        /// two with two chairs each, against the wall where the walkers don't go. The chairs are named as chairs and are
+        /// solid, so each gets the Sit button (B1444).</summary>
+        static int SidewalkVariety(CityLife cl, Transform root)
+        {
+            if (streetParts == null || streetMat == null || !streetParts.Any(f => f != null && f.name == "Prop_Rack")) { Debug.LogWarning("[CityLife] sidewalk variety FAIL: no Prop_Rack in Street_Props.fbx"); return 0; }
+            var holder = new GameObject("Sidewalk variety").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(2041);
+            int racks = 0, cafes = 0;
+            void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 mid = Vector3.Lerp(pa, pb, 0.5f);
+                    // A bike rack at the curb, along the street.
+                    if (rnd.NextDouble() < 0.3)
+                    {
+                        Vector3 c = mid + d * (float)(rnd.NextDouble() * 30.0 - 15.0) + r * 9.5f;
+                        c.y = cl.walkY;
+                        var rot = Quaternion.LookRotation(r, Vector3.up);
+                        if (Clear(c + Vector3.up * 0.45f, new Vector3(1.3f, 0.4f, 0.35f), rot) && !cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)
+                            && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f))
+                        {
+                            var rack = PlaceProp("Prop_Rack", 0.1f, 0.2f, c, rot, holder, "StreetRack_" + racks);
+                            if (rack != null)
+                            {
+                                UnityEngine.Object.DestroyImmediate(rack.GetComponent<CapsuleCollider>());
+                                foreach (float hx in new[] { -0.8f, 0f, 0.8f }) Box(rack, new Vector3(hx, 0.42f, 0f), new Vector3(0.66f, 0.84f, 0.06f));
+                                racks++;
+                            }
+                        }
+                    }
+                    // A cafe table or two against a building: find its wall out past the sidewalk.
+                    if (rnd.NextDouble() < 0.35)
+                    {
+                        Vector3 from = mid + d * (float)(rnd.NextDouble() * 24.0 - 12.0) + r * 10.5f;
+                        from.y = cl.walkY + 1.2f;
+                        if (!Physics.Raycast(from, r, out RaycastHit wall, 12f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                        if (wall.collider.bounds.size.y < 4f || Mathf.Abs(wall.normal.y) > 0.3f) continue;       // a building, not a tree or a sign
+                        Vector3 outward = CityLife.Flat(wall.normal).normalized;
+                        for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
+                        {
+                            Vector3 c = wall.point + outward * 1.3f + Vector3.Cross(Vector3.up, outward) * ((k - (m - 1) * 0.5f) * 2.2f);
+                            c.y = cl.walkY;
+                            var rot = Quaternion.LookRotation(outward, Vector3.up);
+                            if (!Clear(c + Vector3.up * 0.5f, new Vector3(0.95f, 0.45f, 0.5f), rot)) continue;
+                            if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
+                            var table = PlaceProp("Prop_Table", 0.36f, 0.75f, c, rot, holder, "CafeTable_" + cafes);
+                            if (table == null) continue;
+                            Vector3 across = Vector3.Cross(Vector3.up, outward);
+                            for (int ch = -1; ch <= 1; ch += 2)
+                            {
+                                // Each chair beside the table, facing it, its back away from it.
+                                Vector3 at = c + across * (ch * 0.62f);
+                                var chair = PlaceProp("Prop_Chair", 0.1f, 0.2f, at, Quaternion.LookRotation(across * ch, Vector3.up), holder, "CafeChair_" + cafes + "_" + (ch < 0 ? "a" : "b"));
+                                if (chair == null) continue;
+                                UnityEngine.Object.DestroyImmediate(chair.GetComponent<CapsuleCollider>());
+                                Box(chair, new Vector3(0f, 0.22f, 0f), new Vector3(0.4f, 0.44f, 0.4f));
+                                Box(chair, new Vector3(0f, 0.6f, 0.18f), new Vector3(0.36f, 0.3f, 0.05f));
+                            }
+                            cafes++;
+                        }
+                    }
+                }
+            return racks + cafes;
         }
 
         /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to

@@ -95,6 +95,17 @@ Shader "World/Vista Solid"
                     float2 p = i.positionWS.xz;
                     half wear = half(Bump(p / 130.0) * 0.4 + Bump(p / 41.0) * 0.35 + Bump(p / 9.0) * 0.25);
                     c *= 0.78h + 0.44h * wear;
+                    if (i.positionWS.w > 0.5 && i.rise > 6.0)
+                    {
+                        // a building's roof (B2041): air conditioners, vents and water tanks here and there, some darker,
+                        // some pale, fading out where they get smaller than a pixel
+                        float2 q = p / 6.5;
+                        float2 cell = floor(q), at = frac(q) - 0.5;
+                        float2 r2 = frac(sin(float2(dot(cell, float2(27.1, 61.7)), dot(cell, float2(57.3, 13.9)))) * 43758.5453);
+                        half fadeR = saturate(1.6 - 2.2 * max(fwidth(q).x, fwidth(q).y));
+                        half unit = step(r2.x, 0.4) * step(abs(at.x), 0.12 + 0.1 * r2.y) * step(abs(at.y), 0.1 + 0.08 * r2.x);
+                        c = lerp(c, c * lerp(0.55h, 1.35h, half(r2.y)), unit * fadeR);
+                    }
                 }
                 half3 lit = 0.0h, refl = 0.0h;
                 if (i.positionWS.w > 1.5) lit = half3(0.9h, 0.62h, 0.3h) * (_VistaNight * 0.8h);
