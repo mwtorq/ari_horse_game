@@ -38,6 +38,7 @@ PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # shop_goods.py sits next to this script
 import solid_furniture  # noqa: E402
+from leaves_up import SHEETS as LEAF_SHEETS, leaves_up  # noqa: E402
 MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
@@ -597,6 +598,9 @@ class Mesh:
                 print("FACES turned %d, sheets given a back %d" % self.face_out())
         else:
             bm.normal_update()
+        loose = [f for f in bm.faces if self.mats[f.material_index] in LEAF_SHEETS]
+        if loose:
+            print("LEAVES turned face up", leaves_up(bm, loose))
         for f in self.front:
             if f.is_valid and f.normal.y > 0:
                 f.normal_flip()
@@ -9957,7 +9961,7 @@ def c_reedbelt():
             for q in range(per):
                 px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.15)
                 dry = tone > 0.66 or q % 4 == 3
-                _reed_blade(m, "t_dunegrass" if dry else "g_leaf", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
+                _reed_blade(m, "t_dunegrass" if dry else "t_reed", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
                             rnd.uniform(0.02, 0.032) * wide, rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.15, 0.95), rnd.uniform(-0.8, 0.8), segs=segs)
         for k in range(heads):
             _cattail(m, rnd.uniform(-1.8, 1.8), rnd.uniform(-0.5, 0.5), rnd.uniform(1.3, 1.9), rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12))
