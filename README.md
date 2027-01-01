@@ -1012,6 +1012,9 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - The dome houses sit under a carved cornice, with barnacles low on their walls, sea grass around the footing and kelp hanging under the eaves.
   - The Shell Theater's great shell and the three towers are crusted and mossy in the same way, and each tower's door posts hold up a stone lintel with a shell on it.
   - The plaza's giant clam has a crusted, mossy shell with a closed hinge at the back, and sea grass grows around its stone foot and along the edge of the paving.
+  - The boulders on the sea floor wear olive algae, mauve and rust crusts and a dusting of sand, with small corals and tufts of weed standing on top.
+  - Sunlight through the waves draws a soft net of bright lines that drifts over the sand, the rocks, the domes and everyone swimming there, in the everyday look as well as the bright one.
+  - Faint shafts of daylight slant down through the water in the everyday look, and go out at night.
   - Giant kelp rises from a knot of roots on the sea floor, its stems bend lazily, and its long leaves roll and droop as they stream.
 - Boulders and smaller stones, from real scanned rocks, lie in a broken ring around its plaza and out across the sea floor, clear of the way in from the cave and the paths to the dome doors.
 - Its arches are smooth curved bands with a keystone.

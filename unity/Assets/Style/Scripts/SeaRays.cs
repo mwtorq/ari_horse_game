@@ -4,15 +4,18 @@ namespace Style
 {
     /// <summary>Drawn style under the sea (B449): soft shafts of sunlight slant down through the water around the
     /// camera and drift slowly, fading in and out, the way drawn underwater scenes show the sun from above. One
-    /// small mesh of a few quads, rebuilt in place each frame; nothing is kept when the camera is out of the sea or
-    /// the classic look is on. Same on iOS and Android (no platform code).</summary>
+    /// small mesh of a few quads, rebuilt in place each frame; nothing is kept when the camera is out of the sea. In the
+    /// realistic look they are much fainter and go out with the daylight (B1984). Same on iOS and Android.</summary>
     public class SeaRays : MonoBehaviour
     {
         const int Count = 12;
         const float Near = 9f, Far = 38f, Height = 34f;
 
         static SeaRays live;
+        static readonly Color Drawn = new Color(0.74f, 0.95f, 1f, 0.6f), Real = new Color(0.40f, 0.85f, 0.90f, 0.09f);   // a shaft in the bright look, and in the realistic one
+
         Mesh mesh;
+        Material paint;
         GameObject holder;
         readonly Vector3[] verts = new Vector3[Count * 4];
         readonly Color32[] cols = new Color32[Count * 4];
@@ -55,7 +58,7 @@ namespace Style
             holder.transform.SetParent(transform, false);
             holder.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = holder.AddComponent<MeshRenderer>();
-            r.sharedMaterial = new Material(shader) { name = "Style sea rays" };
+            r.sharedMaterial = paint = new Material(shader) { name = "Style sea rays" };
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
             holder.SetActive(false);
@@ -65,10 +68,17 @@ namespace Style
         /// <summary>True while the camera is in the sea's murk (the sea sets exponential fog; the open air uses linear).</summary>
         static bool Under => RenderSettings.fog && RenderSettings.fogMode != FogMode.Linear;
 
+        static float Strength()
+        {
+            if (StyleLook.On) return 1f;
+            var sun = RenderSettings.sun;
+            return sun == null ? 0f : Mathf.Clamp01((sun.intensity - 0.15f) / 0.6f);
+        }
+
         void LateUpdate()
         {
             var cam = Camera.main;
-            bool on = StyleLook.On && cam != null && Under;
+            bool on = cam != null && Under && Strength() > 0.01f;
             if (on) Draw(cam, Time.time);
             else if (shown) { holder.SetActive(false); shown = false; }
         }
@@ -97,6 +107,7 @@ namespace Style
 
         void Draw(Camera cam, float t)
         {
+            var tint = StyleLook.On ? Drawn : Real; tint.a *= Strength(); paint.color = tint;
             var c = cam.transform.position;
             var fwd = cam.transform.forward; fwd.y = 0;
             if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
