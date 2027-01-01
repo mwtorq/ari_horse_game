@@ -404,12 +404,15 @@ namespace Jobs.EditorTools
                     {
                         var job = CityJobs.Find(id);
                         if (job == null || job.steps == null) continue;
+                        string carrying = "";
                         for (int k = 0; k < job.steps.Length; k++)
                         {
                             var st = job.steps[k];
+                            string had = carrying;                     // what you bring to this stop from the ones before
+                            if (st.legs != null) foreach (var leg in st.legs) if (leg.hold != null) carrying = leg.hold;
                             if (st.legs == null || st.place != null) continue;
                             JobTask.Leg g = null;
-                            foreach (var leg in st.legs) if (leg.move != null) { g = leg; break; }
+                            foreach (var leg in st.legs) { if (leg.move != null) { g = leg; break; } if (leg.hold != null) had = leg.hold; }
                             if (g == null || g.beside) continue;
                             if ((g.rel || float.IsNaN(g.lo)) && (st.o == null || st.s == null)) continue;
                             try
@@ -423,7 +426,9 @@ namespace Jobs.EditorTools
                                 Stand(where, fwd);
                                 // What the work picks up shows in your hands (a box, a crate, a flake of hay), as it does in the game.
                                 bool picks = !string.IsNullOrEmpty(g.hold) && (g.move == "low" || g.move == "give");
-                                var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : null, picks && g.move == "low");
+                                // Handing over or loading what you brought (build 3765: the grape crate was missing from your hands at the cart).
+                                bool brings = !picks && g.move == "give" && g.hold == "" && !string.IsNullOrEmpty(had);
+                                var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : brings ? had : null, picks && g.move == "low");
                                 made.AddRange(bits);
                                 // Hoof work: the horse holds up the front hoof nearest you, as in the game (HoofHeld).
                                 GameObject hoofHorse = null;
@@ -447,7 +452,11 @@ namespace Jobs.EditorTools
                                 Vector3 eye = eyes[4];
                                 bool blockedA = true, blockedB = true;
                                 foreach (var e in eyes) if (!Physics.Linecast(e, mid)) { eye = e; blockedA = false; break; }
-                                foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid)) { eye = e; blockedB = false; break; }
+                                // Your head and knees in sight too, not only your middle (build 3765: at the stadium stall the jars on
+                                // the shelf hid all but your back as you bent for the box).
+                                Vector3 head = where + Vector3.up * 1.45f, knees = where + Vector3.up * 0.45f;
+                                foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid) && !InTheWay(e, head) && !InTheWay(e, knees)) { eye = e; blockedB = false; break; }
+                                if (blockedB) foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid)) { eye = e; blockedB = false; break; }
                                 lampGo.transform.position = mid + (eye - mid).normalized * 1.6f + Vector3.up * 2.2f;
                                 cam.fieldOfView = 46f;
                                 cam.transform.position = eye;

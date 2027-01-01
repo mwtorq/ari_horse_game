@@ -70,10 +70,12 @@ def paint(name, base, chip, rust=1.0):
     base = np.array(base); gray = base.mean()
     fade = noise(n, 3, 5); runs = noise(n, 22, 3, 14); c = base * (0.78 + 0.36 * fade)[..., None]
     c = c + (gray * 1.25 + 0.05 - c) * (0.10 + 0.22 * ss(0.55, 0.95, runs))[..., None]                       # chalked by the sun and rain
-    f = noise(n, 17, 5); b = ss(chip, chip + 0.03, f); r = ss(chip + 0.035, chip + 0.10, f)
+    # chips come in clusters, where hands and shoes rub, from a pinhead up; only the biggest have gone to rust (B2200: one size evenly all over read as polka dots)
+    f = 0.5 * noise(n, 41, 4) + 0.5 * noise(n, 9, 5) + 0.16 * (ss(0.45, 0.9, noise(n, 3, 4)) - 0.55); chip -= 0.075
+    b = ss(chip, chip + 0.03, f); r = ss(chip + 0.05, chip + 0.12, f)
     rim = ss(chip - 0.05, chip, f) * (1 - b); c = c * (1 - 0.25 * rim)[..., None]
     c = c * (1 - b[..., None]) + np.array([0.52, 0.50, 0.46]) * b[..., None]
-    c = c * (1 - (r * rust)[..., None]) + (np.array([0.36, 0.20, 0.12]) * (0.8 + 0.5 * noise(n, 30, 3))[..., None]) * (r * rust)[..., None]
+    c = c * (1 - (r * rust)[..., None]) + (np.array([0.27, 0.175, 0.12]) * (0.8 + 0.5 * noise(n, 30, 3))[..., None]) * (r * rust)[..., None]
     drip = np.zeros((n, n)); src = r.copy()
     for k in range(1, 60): drip = np.maximum(drip, np.roll(src, k, 0) * (1 - k / 60))
     drip = gaussian_filter(drip, (2, 1), mode='wrap') * (0.4 + 0.6 * noise(n, 30, 2, 8)); c = c * (1 - 0.30 * drip[..., None]) + np.array([0.34, 0.20, 0.12]) * 0.30 * drip[..., None]

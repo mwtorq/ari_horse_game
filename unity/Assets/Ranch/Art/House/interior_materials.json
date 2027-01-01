@@ -611,16 +611,16 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.68,
-    0.74,
-    0.74
+    0.42,
+    0.48,
+    0.48
    ],
    "smoothness": 0.9,
    "metallic": 0.0,
-   "cull": "off",
+   "cull": "back",
    "alphaClip": 0.0,
    "instancing": false,
-   "alpha": 0.2
+   "alpha": 0.07
   },
   {
    "name": "ip_decal_grime",

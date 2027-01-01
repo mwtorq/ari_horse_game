@@ -22,7 +22,7 @@ Shader "Ranch/Leaf"
         _CFlat ("Even leaf shade (1 for the solid crown core)", Range(0, 1)) = 0
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
         // style swaps its shader in (the style lifts far less). _LiftScale is shared on purpose.
-        _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.3
+        _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 0.8
         _LiftScale ("Share of the lift this material takes (far-tree cards take less)", Range(0, 1)) = 1
     }
     SubShader
@@ -88,7 +88,8 @@ Shader "Ranch/Leaf"
             float away = length(fromEye);
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             float facing = abs(dot(face, fromEye)) / max(length(face) * away, 1e-12);
-            float keep = max(smoothstep(0.18, 0.42, facing), saturate(away / 25.0 - 2.0));
+            float least = lerp(0.34, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
+            float keep = max(smoothstep(least, least + 0.24, facing), saturate(away / 25.0 - 2.0));
             float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
             clip(max(keep, step(0.5, _CFlat)) - 0.98 * n - 0.01);
         }
@@ -235,6 +236,13 @@ Shader "Ranch/Leaf"
                 half fromAbove = seen * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat * 0.5h) * _LiftScale;
                 lit *= 1.0h + _CTopLift * fromAbove * lerp(0.6h, 1.0h, shade);
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.04h, 1.0h, 0.86h), fromAbove);
+
+                // Leaves in full sun (build 3765): with the whole brightness range in the picture they came out neon, lime in
+                // summer and pure orange in fall. A real leaf has a waxy gray shine in the sun and never gets that light:
+                // the brighter it is the more it is held back, and a tenth of its color goes to a warm gray. Shade barely changes.
+                half bright = dot(lit, half3(0.2126h, 0.7152h, 0.0722h));
+                half sunny = saturate(bright * 4.0h);
+                lit = lerp(lit, bright * half3(1.05h, 1.0h, 0.7h), 0.1h * sunny) / (1.0h + 0.8h * bright);
 
                 // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
                 // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the

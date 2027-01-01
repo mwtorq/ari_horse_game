@@ -2748,7 +2748,6 @@ namespace World.EditorTools
             var a = td.GetAlphamaps(0, 0, ar, ar);
             int L = a.GetLength(2);
             var w = new float[ar, ar];
-            var middle = new float[ar, ar];
             for (int r = 0; r < ar; r++)
             {
                 for (int c = 0; c < ar; c++)
@@ -2767,7 +2766,6 @@ namespace World.EditorTools
                     foreach (var lp in lanes)
                         if (lp.flat != null && lp.flat.Length > 1) meet = Mathf.Min(meet, new Vector2(wx - lp.flat[0], wz - lp.flat[1]).magnitude);
                     strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 10f, meet));
-                    middle[r, c] = strip;
                     lane *= 1f - 0.72f * strip;
                     w[r, c] = lane;
                     float target = Mathf.Max(a[r, c, path], lane * 0.96f);
@@ -2794,9 +2792,9 @@ namespace World.EditorTools
                         float lane = w[ra, ca];
                         if (lane <= 0f) continue;
                         // Short lawn thins over the whole edge; long grass and flowers keep to the shoulder. The middle
-                        // strip stands full or not at all: a tuft alone on the dirt lies there like a green star.
+                        // strip is worn grass in the ground itself: tufts on it stood there like rugs (build 3765).
                         int left;
-                        if (dist[ra, ca] < 1.3f) left = layer == 0 && middle[ra, ca] > 0.5f ? Mathf.Max(d[r, c], 3) : 0;
+                        if (dist[ra, ca] < 1.3f) left = 0;
                         else
                         {
                             float keep = layer == 0 ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.5f, lane))
