@@ -5,6 +5,9 @@ shop window; from the sidewalk it read as a blank wall. This draws one strip of 
 seamless end to end: shelving bays stocked with goods, a counter, display tables, pendant lamps, a wood floor.
 build_town_art._shopfronts maps it by position (UVS c_shopinside 5.12), so every window shows a different part.
 
+The room below the signs is now rendered from real models by Tools/city/render_shop_inside.py (B2176), which keeps the sign
+rows this script draws: after changing a sign here, run that one too.
+
 Run from unity/:  python3 -I Tools/world/make_shop_inside.py
 Writes Assets/World/Art/Textures/Town/city_shop_inside.jpg (2048 x 1024; the rows for 0.4 m to 2.9 m hold the room).
 """
