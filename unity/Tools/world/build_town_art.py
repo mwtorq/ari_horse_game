@@ -30,6 +30,7 @@ LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you 
 BLOCKS_ONLY = "--blocks-only" in argv        # only the city's ground blocks: streets, curbs, sidewalks (B2172)
 CITY_ONLY = BLOCKS_ONLY or "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
 TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
+BENCH_ONLY = "--bench-only" in argv          # only the park bench (B2225)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
@@ -10117,17 +10118,49 @@ def water_trough():
 
 
 def bench():
-    """A park bench: slatted seat and back on cast iron ends (B520), 1.8 m. Sitters face -y."""
+    """A park bench: rounded wood slats on curved cast iron ends with scrolled arms (B520, B2225), 1.8 m. Sitters face -y."""
     m = Mesh("Bench")
+
+    def bend(pts, n=4):
+        """The line through pts (y, z), rounded (Catmull-Rom), n steps between each two."""
+        q = [Vector(p) for p in pts]; q = [q[0] * 2 - q[1]] + q + [q[-1] * 2 - q[-2]]; out = []
+        for k in range(1, len(q) - 2):
+            a, b, c, d = q[k - 1:k + 3]
+            out += [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for t in (v / n for v in range(n))]
+        return out + [q[-2]]
+
+    def bar(x, line, wide, thick, taper=1.0, sec=((-1, -.45), (-.6, -1), (.6, -1), (1, -.45), (1, .45), (.6, 1), (-.6, 1), (-1, .45))):
+        """Cast iron along a line (y, z) beside x: wide across the bench, thick in the line's own plane, its edges eased."""
+        loops = []; last = len(line) - 1
+        for k, p in enumerate(line):
+            t = (line[min(k + 1, last)] - line[max(k - 1, 0)]).normalized(); n = Vector((-t.y, t.x)); f = 1 + (taper - 1) * k / last; w, h = wide * f / 2, thick * f / 2
+            loops.append([m.bm.verts.new((x + sx * w, p.x + n.x * sn * h, p.y + n.y * sn * h)) for sx, sn in sec])
+        faces = [m.bm.faces.new((a[q], a[(q + 1) % len(sec)], b[(q + 1) % len(sec)], b[q])) for a, b in zip(loops, loops[1:]) for q in range(len(sec))]
+        for f in faces: f.smooth = len(sec) > 4
+        m._tag(faces + [m.bm.faces.new(loops[0][::-1]), m.bm.faces.new(loops[-1])], "t_iron")
+
+    def slat(y, z, deep, thick, lean):
+        """A board 1.8 m long with rounded edges, leaned back by an angle."""
+        c, s_ = math.cos(lean), math.sin(lean); a, b, e = deep / 2, thick / 2, thick * 0.32
+        pr = [(y + u * c - v * s_, z + u * s_ + v * c) for u, v in ((-a + e, -b), (a - e, -b), (a, -b + e), (a, b - e), (a - e, b), (-a + e, b), (-a, b - e), (-a, -b + e))]
+        L = [m.bm.verts.new((-0.9, *p)) for p in pr]; R = [m.bm.verts.new((0.9, *p)) for p in pr]
+        m._tag([m.bm.faces.new((L[k], L[(k + 1) % 8], R[(k + 1) % 8], R[k])) for k in range(8)] + [m.bm.faces.new(L[::-1]), m.bm.faces.new(R)], "t_wood")
+
+    flat = ((-1, -1), (1, -1), (1, 1), (-1, 1))
     for x in (-0.75, 0.75):
-        m.box("t_iron", (x, -0.18, 0.22), (0.05, 0.05, 0.44))
-        m.box("t_iron", (x, 0.2, 0.42), (0.05, 0.05, 0.84), rot=(math.radians(-8), 0, 0))
-        m.box("t_iron", (x, 0.0, 0.43), (0.05, 0.48, 0.04))
-        m.box("t_iron", (x, -0.05, 0.62), (0.04, 0.4, 0.04))
-    for k in range(4):
-        m.box("t_wood", (0, -0.2 + k * 0.12, 0.46), (1.8, 0.09, 0.035))
-    for k in range(3):
-        m.box("t_wood", (0, 0.23 + k * 0.012, 0.6 + k * 0.13), (1.8, 0.03, 0.09), rot=(math.radians(-8), 0, 0))
+        bar(x, bend([(0.25, 0.006), (0.215, 0.10), (0.165, 0.27), (0.165, 0.42), (0.205, 0.60), (0.245, 0.80), (0.268, 0.865)], 2), 0.045, 0.034, 0.8)         # back leg and back
+        bar(x, bend([(-0.245, 0.006), (-0.215, 0.10), (-0.185, 0.25), (-0.205, 0.42), (-0.215, 0.53), (-0.195, 0.625)], 2), 0.045, 0.034, 0.8)                 # front leg and arm post
+        bar(x, bend([(-0.205, 0.437), (-0.08, 0.428), (0.06, 0.424), (0.17, 0.434)], 1), 0.045, 0.03, 1.0, flat)                                                        # under the slats
+        bar(x, bend([(0.212, 0.625), (0.08, 0.648), (-0.10, 0.650), (-0.205, 0.632), (-0.233, 0.595), (-0.214, 0.568), (-0.192, 0.583)], 2), 0.05, 0.022, 0.85)     # the arm, scrolled at its front
+        bar(x, bend([(-0.19, 0.25), (-0.13, 0.33), (-0.02, 0.365), (0.09, 0.335), (0.165, 0.25)], 2), 0.03, 0.018, 1.0, flat)                                                       # the brace between the legs
+        bar(x, [Vector((-0.02 + 0.03 * math.cos(a), 0.3935 + 0.0285 * math.sin(a))) for a in (k * math.pi / 4 for k in range(9))], 0.022, 0.012, 1.0, flat)                 # and a ring above it
+        for y in (-0.245, 0.25):
+            m.box("t_iron", (x, y, 0.006), (0.07, 0.07, 0.012))
+    for k, (y, z, lean) in enumerate([(-0.214, 0.4575, 0.10), (-0.143, 0.4595, 0.02), (-0.072, 0.4590, -0.01), (-0.001, 0.4580, -0.01), (0.070, 0.4585, 0.02), (0.139, 0.4620, 0.07)]):
+        slat(y, z - 0.002, 0.061, 0.030, -lean if k == 0 else lean)
+        for x in (-0.75, 0.75): m.cyl("t_iron", (x, y, z + 0.0115), 0.008, 0.004, sides=6)
+    for y, z in ((0.172, 0.545), (0.188, 0.622), (0.204, 0.699), (0.220, 0.776), (0.236, 0.853)):
+        slat(y, z, 0.066, 0.026, math.radians(90 - 11))
     return m.finish()
 
 
@@ -10745,6 +10778,10 @@ def main():
     if TOWER_ONLY:
         clear()
         export(clock_tower(), "ClockTower")
+        return
+    if BENCH_ONLY:
+        clear()
+        export([bench()], "Bench")
         return
     if LOOKOUT_ONLY:                        # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
