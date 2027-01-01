@@ -474,7 +474,7 @@ namespace CityLife.EditorTools
 
         static CityCar[] BuildCars(Transform root)
         {
-            brakeCars = 0; turnCars = 0;
+            brakeCars = 0; turnCars = 0; int driven = 0;
             poolMesh = null; poolMat = null;
             Mesh carShade = null, truckShade = null;
             var list = new List<CityCar>();
@@ -529,7 +529,9 @@ namespace CityLife.EditorTools
                 car.turnRight = TurnLamps(go.transform, 1, k * 0.37f);
                 if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
+                CleanWheels(go.transform);
                 if (rs.Length > 0) Plates(go.transform, k);
+                if (AtTheWheel(go.transform, k, truck, hauls, paint == "taxi")) driven++;
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
                 UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
                 car.engine = Engine(go);
@@ -540,7 +542,8 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals");
+            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals, {driven} with a driver");
+            if (driven < list.Count) Debug.LogWarning($"[CityLife] car drivers FAIL: {list.Count - driven} cars have nobody at the wheel");
             return list.ToArray();
         }
 
@@ -652,6 +655,128 @@ namespace CityLife.EditorTools
             r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+        }
+
+        static readonly Dictionary<Mesh, Mesh> cleanBodies = new Dictionary<Mesh, Mesh>();
+
+        /// <summary>The car pack's body meshes carry little slivers of painted metal inside the wheels' spokes, which stood
+        /// still while the wheels turned (B2141). Traffic and parked cars share one copy of each body without them.</summary>
+        static void CleanWheels(Transform car)
+        {
+            var hubs = car.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Wheel_")).Select(r => car.InverseTransformPoint(r.bounds.center)).ToList();
+            if (hubs.Count == 0) return;
+            foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = mf.sharedMesh;
+                if (mesh == null || !mf.name.EndsWith("Body")) continue;
+                if (!cleanBodies.TryGetValue(mesh, out var clean))
+                {
+                    var at = car.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                    var inHub = mesh.vertices.Select(v =>
+                    {
+                        Vector3 p = at.MultiplyPoint3x4(v);
+                        return hubs.Any(h => p.x * h.x > 0f && Mathf.Abs(p.x) > Mathf.Abs(h.x) - 0.01f && new Vector2(p.z - h.z, p.y - h.y).sqrMagnitude < 0.3f * 0.3f);
+                    }).ToArray();
+                    clean = UnityEngine.Object.Instantiate(mesh);
+                    clean.name = mesh.name + "_CleanWheels";
+                    int cut = 0;
+                    for (int s = 0; s < mesh.subMeshCount; s++)
+                    {
+                        var all = mesh.GetTriangles(s); var keep = new List<int>(all.Length);
+                        for (int i = 0; i < all.Length; i += 3)
+                            if (inHub[all[i]] && inHub[all[i + 1]] && inHub[all[i + 2]]) cut++;
+                            else { keep.Add(all[i]); keep.Add(all[i + 1]); keep.Add(all[i + 2]); }
+                        clean.SetTriangles(keep, s);
+                    }
+                    if (cut == 0) { UnityEngine.Object.DestroyImmediate(clean); clean = mesh; }
+                    Debug.Log($"[CityLife] {mesh.name}: {cut} slivers taken out of the wheels");
+                    cleanBodies[mesh] = clean;
+                }
+                mf.sharedMesh = clean;
+            }
+        }
+
+        static readonly string[] DriverNames = { "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_02" };
+        static MeshFilter[] driverParts;
+        static Material taxiDoor, taxiRoof, clearGlass;
+        static readonly Dictionary<string, Material> driverLook = new Dictionary<string, Material>();
+
+        /// <summary>The driver of a car in traffic (B2141): one of four people from Art/Car_Drivers.fbx
+        /// (Tools/city/build_car_drivers.py), posed with both hands on the wheel, in the pictures the townsfolk already
+        /// use, drawn to about 45 m. Cabs also get their roof sign and door lettering.</summary>
+        static bool AtTheWheel(Transform car, int k, bool truck, bool heavy, bool taxi)
+        {
+            if (driverParts == null)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Car_Drivers.fbx");
+                driverParts = model != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+                var signs = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Taxi_Signs.png");
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                if (signs != null && lit != null)
+                {
+                    Material Sign(string name)
+                    {
+                        var m = new Material(lit) { name = name };
+                        m.SetTexture("_BaseMap", signs);
+                        m.SetFloat("_Smoothness", 0.4f);
+                        m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON");
+                        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                        return m;
+                    }
+                    taxiDoor = Sign("CityCab_Doors");
+                    taxiRoof = Sign("CityCab_Roof");                                   // lit from inside, seen most after dark
+                    taxiRoof.SetTexture("_EmissionMap", signs);
+                    taxiRoof.SetColor("_EmissionColor", new Color(0.34f, 0.31f, 0.24f));
+                    taxiRoof.EnableKeyword("_EMISSION");
+                    taxiRoof.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                }
+            }
+            MeshRenderer Part(Transform parent, string name, Material mat)
+            {
+                var part = driverParts.FirstOrDefault(f => f != null && f.name == name);
+                if (part == null || mat == null) return null;
+                var go = UnityEngine.Object.Instantiate(part.gameObject, parent);
+                go.name = name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterials = Enumerable.Repeat(mat, Mathf.Max(1, part.sharedMesh.subMeshCount)).ToArray();
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            if (taxi) { Part(car, "Taxi_Doors", taxiDoor); Part(car, "Taxi_Roof", taxiRoof); }
+            string who = DriverNames[(k * 3 + k / 4) % DriverNames.Length];
+            var person = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{who}.prefab");
+            if (person == null) return false;
+            var seat = new GameObject("Driver").transform;
+            seat.SetParent(car, false);
+            // The pickup's cab is 23.5 cm farther forward than the car's; the heavy-duty one's is higher too.
+            seat.localPosition = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : truck ? new Vector3(0f, 0f, 0.235f) : Vector3.zero;
+            var shown = new List<Renderer>();
+            foreach (string kind in new[] { "body", "head", "opacity" })
+            {
+                string key = who + "_" + kind;
+                if (!driverLook.TryGetValue(key, out var mat))
+                    driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + kind));
+                var mr = Part(seat, "Driver_" + key, mat);
+                if (mr != null) shown.Add(mr);
+            }
+            if (shown.Count < 2) { UnityEngine.Object.DestroyImmediate(seat.gameObject); return false; }      // a body and a head at least
+            var lod = seat.gameObject.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(0.011f, shown.ToArray()) });
+            lod.RecalculateBounds();
+            // Glass a little clearer than the parked cars', or nobody could be seen behind it.
+            foreach (var r in car.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.sharedMaterials.Length != 1 || r.sharedMaterial == null || !r.sharedMaterial.name.EndsWith("_Glass")) continue;
+                if (clearGlass == null)
+                {
+                    clearGlass = new Material(r.sharedMaterial) { name = "CityCar_ClearGlass" };
+                    var c = clearGlass.GetColor("_BaseColor"); c.a = 0.46f;
+                    clearGlass.SetColor("_BaseColor", c);
+                }
+                r.sharedMaterial = clearGlass;
+            }
+            return true;
         }
 
         static Material plateMat;
@@ -1100,6 +1225,7 @@ namespace CityLife.EditorTools
                 foreach (var r in near.GetComponentsInChildren<Renderer>(true)) { if (!boxed) { box = r.bounds; boxed = true; } else box.Encapsulate(r.bounds); }
                 if (!boxed) { UnityEngine.Object.DestroyImmediate(car); continue; }
                 Vector3 mid = box.center - car.transform.position;
+                CleanWheels(near.transform);
                 Plates(near.transform, k + 3);
                 var nearR = near.GetComponentsInChildren<Renderer>(true).ToList();
                 var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
