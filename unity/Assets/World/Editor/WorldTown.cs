@@ -1035,7 +1035,10 @@ namespace World.EditorTools
                     // are in room pieces <model>_R<i>_<j>_Inside, so each piece still takes the lamps over it. One LOD group
                     // for all of them, on the model, hides the whole inside at once while the building is under 35% of the
                     // screen high (about 50 to 75 m for a downtown landmark), instead of piece by piece.
-                    bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm");
+                    // The village homes, the run-in shed and the desert homes have them too (Android frame rate, Jan 1, 2027;
+                    // build_town_art.split_room and far_copy): 113 homes were 20 draw calls each from any distance. A home's
+                    // furniture shows while the house is over 20% of the screen high (about 45 m), its shell down to 10%.
+                    bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm") || LightFar.Contains(model);
                     var insides = new List<Renderer>();
                     foreach (var ir in inst.GetComponentsInChildren<MeshRenderer>(true))
                     {
@@ -1060,9 +1063,9 @@ namespace World.EditorTools
                         if (far != null && shell.Length > 0)
                         {
                             far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                            lmg.SetLODs(new[] { new LOD(0.35f, shell.Concat(insides).ToArray()), new LOD(0.10f, shell), new LOD(0.002f, new Renderer[] { far }) });
+                            lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(0.10f, shell), new LOD(0.002f, new Renderer[] { far }) });
                         }
-                        else lmg.SetLODs(new[] { new LOD(0.35f, insides.ToArray()) });
+                        else lmg.SetLODs(new[] { new LOD(InsideShare(model), insides.ToArray()) });
                         lmg.RecalculateBounds();
                     }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
@@ -1612,6 +1615,13 @@ namespace World.EditorTools
             lg.RecalculateBounds();
         }
 
+        /// <summary>Country and town models with a light far copy and their furniture split off, drawn like the landmarks (see PrefabFor).</summary>
+        static readonly HashSet<string> LightFar = new HashSet<string> { "House1", "House2", "House3", "House4", "House5", "House6", "House7", "House8",
+            "HomesteadShed", "DesertHouse1", "DesertHouse2", "WinterHouse1", "WinterHouse2" };
+
+        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%.</summary>
+        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : 0.20f;
+
         static void Cull(GameObject go, float share)
         {
             var lods = go.AddComponent<LODGroup>();
@@ -2103,7 +2113,7 @@ namespace World.EditorTools
             {
                 // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the
                 // model's own space. A warm lamp inside so the room is not a dark hole.
-                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && !f.name.EndsWith("_Goods"));
+                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && !f.name.EndsWith("_Goods") && !f.name.EndsWith("_Far") && !f.name.EndsWith("_Inside"));
                 if (first == null || !ModelBoxes.TryGetValue(model, out var b))
                 {
                     Debug.LogWarning("[World] no collider boxes for '" + model + "'; left without colliders");
