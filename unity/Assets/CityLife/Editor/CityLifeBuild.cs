@@ -2390,7 +2390,7 @@ namespace CityLife.EditorTools
             {
                 { "Stone", Look("Garden_Stone", town + "city_curb_diff.jpg", town + "city_curb_nor.jpg", Color.white) },
                 { "Lawn", Look("Garden_Lawn", town + "town_lawn_diff.jpg", null, Color.white) },
-                { "Hedge", Look("Garden_Hedge", art + "Garden_Hedge.jpg", null, Color.white) },
+                { "Hedge", Look("Garden_Hedge", art + "Garden_Hedge.jpg", art + "Garden_Hedge_nor.jpg", Color.white) },
                 { "Soil", Look("Garden_Soil", "Assets/Ranch/Art/Textures/garden_soil_diff.jpg", null, new Color(0.72f, 0.7f, 0.68f)) },
                 { "Leaves", Look("Garden_Leaves", art + "Garden_Leaf.png", null, Color.white) },
             };
@@ -2512,7 +2512,7 @@ namespace CityLife.EditorTools
         static string PlazaBeds(CityLife cl, Transform root, Prop[] props, Vector3[] people, Func<int, Transform, GameObject> make)
         {
             const float Out = 23.1f, Along = 12.2f, Long = 4.6f, Deep = 1.05f;      // from the block's middle; half a bed's length and depth
-            const int Pool = 16;                                                // no more than 16 lie within reach anywhere in the city
+            const int Pool = 18;                                                // about as many as lie within reach anywhere in the city
             var drives = new[] { "Garage", "Fire", "BusDepot", "Police", "Hospital", "Gate", "TVTower" };
             var blocks = props.Where(p => p.m == "CityBlock").ToArray();
             var spots = new List<Vector3>(); var yaws = new List<float>();
@@ -2536,6 +2536,30 @@ namespace CityLife.EditorTools
                     spots.Add(c); yaws.Add(yaw);
                 }
             }
+            // The same beds down the brick courts between the plain buildings (B2212), which were bare from the bus window: one
+            // along the middle of each gap, where a wall stands beside it and 2 m stay free on both sides for the shops' doors.
+            var rnd = new System.Random(2212);
+            int courts = 0, round = spots.Count;
+            foreach (var b in blocks)
+            {
+                if (!props.Any(p => p.m != null && (p.m.StartsWith("CityLow") || p.m.StartsWith("CityMid") || p.m.StartsWith("CityTower")) && Mathf.Abs(p.x - b.x) < 29f && Mathf.Abs(p.z - b.z) < 29f)) continue;
+                courts++;
+                var mid = new Vector3(b.x, cl.walkY, b.z);
+                for (int k = 0; k < 4; k++)
+                {
+                    Vector3 away = Quaternion.Euler(0f, k * 90f, 0f) * Vector3.forward, side = new Vector3(away.z, 0f, -away.x);
+                    // How far the wall is on one side of the gap (0 = none within 9 m), this far out from the block's middle.
+                    float Wall(float a, float sign) => Physics.Raycast(mid + away * a + Vector3.up * 1.1f, side * sign, out RaycastHit hit, 9f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Vector3.Dot(hit.normal, -side * sign) > 0.98f ? hit.distance : 0f;
+                    var c = mid + away * 14.5f;
+                    var rot = Quaternion.LookRotation(rnd.Next(2) == 0 ? side : -side, Vector3.up);
+                    bool Nobody(Vector3 at, float far) => !people.Any(q => CityLife.Flat(q - at).sqrMagnitude < far * far && Mathf.Abs(q.y - at.y) < 3f);
+                    if ((Wall(14.5f, 1f) > 0f || Wall(14.5f, -1f) > 0f) && Nobody(c, Long + 1f) && !Roofed(c)
+                        && Clear(c + Vector3.up * 1f, new Vector3(Long + 0.6f, 0.75f, Deep + 2f), rot) && Clear(c + Vector3.up * 3.9f, new Vector3(Long, 1.1f, 1.5f), rot))
+                    {
+                        spots.Add(c); yaws.Add(rot.eulerAngles.y);
+                    }
+                }
+            }
             var holder = new GameObject("City plaza beds").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -2550,11 +2574,11 @@ namespace CityLife.EditorTools
             mover.radius = 6f;
             float size = pool.Count > 0 ? pool.Max(g => g.GetComponent<LODGroup>().size) : 0f;
             if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (PlazaTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
-            return $"{spots.Count} round {halls} landmarks ({taken} places taken), a pool of {pool.Count}" + (spots.Count < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
+            return $"{round} round {halls} landmarks ({taken} places taken) and {spots.Count - round} in the courts of {courts} blocks, a pool of {pool.Count}" + (round < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
         }
 
         /// <summary>How far the lot gardens, the street trees and the landmarks' planted beds are drawn for real (m, at a 60 degree view and LOD bias 1).</summary>
-        const float GardenTo = 90f, StreetTreeTo = 120f, PlazaTo = 60f;
+        const float GardenTo = 90f, StreetTreeTo = 120f, PlazaTo = 50f;
 
         /// <summary>
         /// The same gardens and street trees from there on, to the far end of the city (B2194): past 90 m the lots were bare brick

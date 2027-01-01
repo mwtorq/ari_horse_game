@@ -437,7 +437,8 @@ namespace Training.EditorTools
                     root.SetActive(false);
                     render(cam, Path.Combine(dir, $"training-{v.Item1}-before.png"));
                     root.SetActive(true);
-                    render(cam, Path.Combine(dir, $"training-{v.Item1}-after.png"));
+                    // standing easy, as in the game: unposed, a person in a still holds both arms out
+                    using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"training-{v.Item1}-after.png"));
                 }
             }
             finally

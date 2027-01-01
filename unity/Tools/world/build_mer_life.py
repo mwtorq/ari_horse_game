@@ -1,4 +1,4 @@
-"""The sea city's coral heads and kelp (B1569): Models/Town/Coral.fbx, Kelp.fbx, SeaMeadow.fbx and SeaLitter.fbx.
+"""The sea city's coral heads and kelp (B1569): Models/Town/Coral.fbx, Kelp.fbx, SeaMeadow.fbx, SeaLitter.fbx and SeaOutcrop.fbx.
 
 Run (pip bpy works):  python3 -I build_mer_life.py -- <world_art_dir> [--preview out.png]
 
@@ -141,11 +141,11 @@ def dome(bm, at, q, seed, rows=8, seg=16):
         l[uv].uv = t
 
 
-def knobby(bm, at, q, seed, knobs=15):
+def knobby(bm, at, q, seed, knobs=15, fine=3):
     """A cauliflower coral: a dome all over blunt knobs (B1984, as on the dive reefs)."""
     r = random.Random(seed)
     b2 = bmesh.new()
-    bmesh.ops.create_icosphere(b2, subdivisions=3, radius=1.0)
+    bmesh.ops.create_icosphere(b2, subdivisions=fine, radius=1.0)
     pts = []
     for i in range(knobs):
         z = 1 - 1.4 * (i + 0.5) / knobs
@@ -340,6 +340,66 @@ def litter():
     return join([obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False), obj(bits, "m_shell")], "SeaLitter")
 
 
+def outcrop():
+    """What gathers at the foot of a rock or a column on the sea floor, 1.5 m across and under knee high: a few stones half in the
+    sand, tube sponges, a small branch coral, knobs of coral and weed (B1984: rocks and columns stood on bare sand with
+    nothing at their feet, as if set down an hour ago)."""
+    r = random.Random(88)
+    stone, rose, ochre, tips, weed = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    uv = stone.loops.layers.uv.verify()
+    rocks = ((0.0, 0.05, 0.34, 3), (0.42, -0.14, 0.20, 2), (-0.40, -0.10, 0.23, 2), (0.16, -0.40, 0.13, 2), (-0.20, 0.42, 0.15, 2), (0.66, 0.16, 0.09, 1), (-0.66, 0.16, 0.10, 1), (-0.12, -0.56, 0.07, 1), (0.48, 0.42, 0.11, 1))
+    for k, (x, y, q, fine) in enumerate(rocks):
+        b2, turn, flat, slim = bmesh.new(), r.uniform(0, math.tau), r.uniform(0.55, 0.75), r.uniform(0.7, 0.95)
+        bmesh.ops.create_icosphere(b2, subdivisions=fine, radius=1.0)
+        for v in b2.verts:
+            n = v.co.normalized()
+            g = 1 + 0.42 * noise.noise(n * 1.3 + Vector((k * 3.7, 1, 7))) + 0.16 * noise.noise(n * 3.6 + Vector((k, 0, 0)))
+            c = Vector((n.x * g, n.y * g * slim, max(-0.35, n.z * g * flat)))
+            v.co = Vector((x, y, 0.02)) + Matrix.Rotation(turn, 3, 'Z') @ c * q
+        b2.normal_update()
+        V = {v: stone.verts.new(v.co) for v in b2.verts}
+        for f in b2.faces:
+            a, g = max(range(3), key=lambda i: abs(f.normal[i])), stone.faces.new([V[v] for v in f.verts])
+            for l in g.loops:
+                l[uv].uv = [l.vert.co[i] * 2.2 + k * 0.37 for i in range(3) if i != a]
+        b2.free()
+    rock = obj(stone, "m_reefrock")
+
+    def on(x, y):
+        hit, p, _, _ = rock.ray_cast(Vector((x, y, 3)), Vector((0, 0, -1)))
+        return max(0.0, p.z) if hit else 0.0
+    for k in range(15):                                     # tube sponges in two clumps, each tube leaning out from the middle of its clump
+        mid, n = (Vector((0.20, 0.06, 0)), k) if k < 9 else (Vector((-0.43, -0.02, 0)), k - 9)
+        a, d = n * 2.4, 0.045 * math.sqrt(n) * (1 if k < 9 else 0.8)
+        x, y, h = mid.x + math.cos(a) * d, mid.y + math.sin(a) * d, (0.21 - 0.5 * d) * r.uniform(0.6, 1.1) * (1 if k < 9 else 0.66)
+        q, z = h * 0.15 + 0.012, on(x, y) - 0.03
+        lean, turn, P = Vector((math.cos(a) * d * 3.2 + 0.08, math.sin(a) * d * 3.2, 1)).normalized(), r.uniform(-0.12, 0.12), []
+        for t, w in ((0, 0.62), (0.35, 0.95), (0.75, 1.2), (1.0, 1.0), (1.0, 0.62), (0.62, 0.5)):      # swelling up to an open mouth, whose lip turns in
+            c = Vector((x, y, z)) + lean * (h + 0.03) * t + Vector((turn * h * math.sin(3 * t), turn * h * t * t, 0))
+            P.append([c + Vector((math.cos(j / 7 * math.tau), math.sin(j / 7 * math.tau), 0)) * q * w * (1 + 0.35 * noise.noise(Vector((j * 1.3, t * 4, k)))) for j in range(7)])
+        grid(ochre, P, [[(j / 7 * 0.5, i * 0.14 + k * 0.2) for j in range(7)] for i in range(6)], wrap=True, tip=Vector((x, y, z)) + lean * h * 0.55)
+    antlers(rose, r, (-0.10, 0.16, on(-0.10, 0.16) - 0.02), 5, 0.13, 0.018, 2, 0.85, tips)
+    for k, (x, y, q, where) in enumerate(((0.02, -0.16, 0.10, rose), (0.44, -0.18, 0.08, ochre), (-0.30, -0.20, 0.07, rose))):
+        knobby(where, (x, y, on(x, y) - 0.02), q, 51 + k, 11, 2)
+    for x, y, q in ((-0.22, 0.02, 0.17), (0.56, -0.02, 0.15), (0.06, -0.52, 0.17), (-0.58, -0.02, 0.19), (0.20, 0.42, 0.20), (-0.34, 0.46, 0.15), (0.74, 0.28, 0.13)):
+        tuft(weed, r, (x, y, on(x, y) - 0.02), q)
+    return join([rock, obj(rose, "m_reef_rose"), obj(tips, "m_reef_tip"), obj(ochre, "m_reef_ochre"), obj(weed, "m_kelpleaf", closed=False)], "SeaOutcrop")
+
+
+def lighter(o, share):
+    """The far copy <name>_Far: the same model in `share` of its triangles, for Unity's far level of detail."""
+    f = bpy.data.objects.new(o.name + "_Far", o.data.copy())
+    bpy.context.scene.collection.objects.link(f)
+    m = f.modifiers.new("far", 'DECIMATE')
+    m.ratio = share
+    bpy.context.view_layer.update()
+    f.data = bpy.data.meshes.new_from_object(f.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    f.modifiers.clear()
+    f.data.name = f.name
+    print("RESULT far", f.name, "tris", sum(len(p.vertices) - 2 for p in f.data.polygons))
+    return f
+
+
 def wrack():
     """What a high tide leaves along a beach, a strip 4 m long and about a meter wide: dried kelp straps in heaps, their
     stems, shells, pebbles and bits of stick (B1984: Driftwood Cove's clean, bare sand). It lies flat, along x."""
@@ -435,11 +495,12 @@ def preview(c, k):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-C, K, F, M, L, W = coral(), kelp(), kelp(far=True), meadow(), litter(), wrack()
+C, K, F, M, L, O, W = coral(), kelp(), kelp(far=True), meadow(), litter(), outcrop(), wrack()
 export(C)
 export(K, F)
 export(M)
 export(L)
+export(O, lighter(O, 0.2))
 export(W)
 if PREVIEW:
     F.hide_render = True

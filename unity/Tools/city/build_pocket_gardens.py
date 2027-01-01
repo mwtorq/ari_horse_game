@@ -111,13 +111,18 @@ CELL = [(0.25 * (k % 2), 0.5 * (k // 2)) for k in range(4)] + [(0.5, 0.5), (0.75
 # a clipped hedge's face: sprigs over sprigs, darker underneath, the same at opposite edges. One meter a side.
 H = 1024; hedge = Image.new('RGB', (H, H), (20, 28, 12))
 sprigs = [box_leaf.crop((512 * (k % 2), 512 * (k // 2), 512 * (k % 2) + 512, 512 * (k // 2) + 512)) for k in range(4)]
-for layer, (count, dim) in enumerate(((150, 0.42), (170, 0.66), (190, 0.88))):
+for layer, (count, dim) in enumerate(((150, 0.46), (180, 0.78), (210, 1.12))):
     for k in range(count):
         s = sprigs[pr.randrange(4)]; n = pr.randrange(150, 230); s = s.resize((n, n), Image.BILINEAR).rotate(pr.uniform(0, 360), Image.BILINEAR, expand=True)
         g = dim * pr.uniform(0.85, 1.12); rgb = s.convert('RGB').point(lambda v: int(min(255, v * g))); x, y = pr.randrange(H), pr.randrange(H)
         for ox in (0, -H):
             for oy in (0, -H): hedge.paste(rgb, (x + ox, y + oy), s.getchannel('A'))
 hedge.save(ART + '/Garden_Hedge.jpg', quality=90)
+# its relief, from the light and dark of the leaves (wrapped round, so it repeats as the picture does)
+e_ = np.fft.fft2(np.asarray(hedge.convert('L'), np.float32)); w_ = np.fft.fftfreq(H)[:, None] ** 2 + np.fft.fftfreq(H)[None] ** 2
+lift = sum(k * np.real(np.fft.ifft2(e_ * np.exp(-2 * (math.pi * r) ** 2 * w_))) for r, k in ((1.5, 0.5), (5, 1.0), (14, 1.6)))
+gx, gy = (np.roll(lift, -1, 1) - np.roll(lift, 1, 1)) * 0.16, (np.roll(lift, -1, 0) - np.roll(lift, 1, 0)) * 0.16; gl = np.sqrt(gx * gx + gy * gy + 1)
+Image.fromarray(((np.dstack([-gx / gl, gy / gl, 1 / gl]) * 0.5 + 0.5) * 255).astype(np.uint8)).save(ART + '/Garden_Hedge_nor.jpg', quality=92)
 # most snow where the picture crosses a hedge's top (0.6 m and more from its foot), little on the sides
 v_ = 1 - (np.arange(H) + 0.5) / H; v_ = np.where(v_ < 0.06, v_ + 1, v_); up_ = np.clip((v_ - 0.56) / 0.10, 0, 1)
 snowy(hedge.convert('RGBA'), 9, (0.34 + 0.40 * up_)[:, None]).convert('RGB').save(SEASON + '/garden_hedge_winter.jpg', quality=90)
@@ -166,30 +171,53 @@ def card(part, foot, up, w, h, cell, turn, soft):
     part.quad(pts, uv, [soft] * 4)
 
 
+def lumps(p):
+    """How far a clipped hedge bulges at a point (-1 to 1): soft waves of a hand's width and more, never twice the same."""
+    return (math.sin(p.x * 5.1 + 1.3 * math.sin(p.z * 3.7)) * math.sin(p.z * 4.7 + p.y * 3.1 + 1.1) + 0.7 * math.sin(p.x * 11.3 + p.y * 9.7 + 0.4) * math.sin(p.z * 12.1 - p.y * 6.3)) / 1.7
+
+
 def hedge_run(H_, L_, a, b, y0, w, h, near):
-    """A clipped hedge from a to b (x, z), its foot at y0. A slightly uneven box with sprigs standing out of it."""
-    a, b = Vector((a[0], 0, a[1])), Vector((b[0], 0, b[1])); d = b - a; n = d.length; d.normalize(); r = Vector((d.z, 0, -d.x)); k = max(2, int(n / 0.5)) if near else 1
-    wob = lambda: rnd.uniform(-0.025, 0.025) if near else 0.0
-    prof = [(-w / 2, 0), (-w / 2 - 0.01, h * 0.55), (-w / 2 + 0.05, h - 0.06), (-w / 2 + 0.13, h), (w / 2 - 0.13, h), (w / 2 - 0.05, h - 0.06), (w / 2 + 0.01, h * 0.55), (w / 2, 0)] if near else [(-w / 2, 0), (-w / 2, h), (w / 2, h), (w / 2, 0)]
+    """A clipped hedge from a to b (x, z), its foot at y0: round-shouldered and a little lumpy, in a coat of sprigs (B2215)."""
+    a, b = Vector((a[0], 0, a[1])), Vector((b[0], 0, b[1])); d = b - a; n = d.length; d.normalize(); r = Vector((d.z, 0, -d.x)); k = max(2, int(n / 0.36)) if near else 1
+    R = 0.15                                                                                       # the shoulders' radius
+    half = [(-w / 2 + 0.03, 0.0, -1.0, -0.1), (-w / 2, h * 0.34, -1.0, 0.05), (-w / 2 + 0.005, h - R, -0.97, 0.25), (-w / 2 + R * 0.30, h - R * 0.30, -0.7, 0.7), (-w / 2 + R, h, -0.2, 0.98), (0.0, h + 0.012, 0.0, 1.0)]
+    prof = half + [(-x, y, -nx, ny) for x, y, nx, ny in half[-2::-1]] if near else [(-w / 2, 0, -1, 0.1), (-w / 2, h - 0.04, -0.8, 0.5), (0, h, 0, 1), (w / 2, h - 0.04, 0.8, 0.5), (w / 2, 0, 1, 0.1)]
+    run = [0.0]
+    for p, q in zip(prof, prof[1:]): run.append(run[-1] + math.dist(p[:2], q[:2]))
+    run = [min(v, run[-1] - v) for v in run]                             # both sides read up from the foot, so winter's snow lies on top
     rows = []
     for i in range(k + 1):
-        rows.append([a + d * (n * i / k) + r * (x + wob()) + Vector((0, y0 + y + (wob() if y > 0 else 0), 0)) for x, y in prof])
-    run = [0.0]
-    for p, q in zip(prof, prof[1:]): run.append(run[-1] + math.dist(p, q))
-    run = [min(v, run[-1] - v) for v in run]                             # both sides read up from the foot, so winter's snow lies on top
+        end = 0.05 if near and i in (0, k) else 0.0                                                # drawn in a little at its two ends
+        row = []
+        for x, y, nx, ny in prof:
+            o = (r * nx + Vector((0, ny, 0))).normalized(); p = a + d * (n * i / k) + r * x * (1 - end * 2) + Vector((0, y0 + y * (1 - end * 0.6), 0))
+            if near and y > 0: p = p + o * (0.028 * lumps(p))
+            row.append((p, o))
+        rows.append(row)
     for i in range(k):
         for j in range(len(prof) - 1):
-            H_.quad([rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]], [(n * i / k, run[j]), (n * (i + 1) / k, run[j]), (n * (i + 1) / k, run[j + 1]), (n * i / k, run[j + 1])])
+            q = [rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]]
+            H_.quad([c[0] for c in q], [(n * i / k, run[j]), (n * (i + 1) / k, run[j]), (n * (i + 1) / k, run[j + 1]), (n * i / k, run[j + 1])], [c[1] for c in q])
     for end in (0, -1):
-        row = rows[end] if end else rows[end][::-1]; H_.quad(row, [((p - a).dot(r), p.y - y0) for p in row])
+        row = [c[0] for c in rows[end]]; row = row[::-1] if end else row; out = d if end else -d
+        H_.quad(row, [((p - a).dot(r), p.y - y0) for p in row], [(out + (r * (p - a).dot(r) / w + Vector((0, max(0, (p.y - y0) / h - 0.6), 0))) * 0.8).normalized() for p in row])
     if not near: return
-    for i in range(int(n * 34)):
-        t, q = rnd.uniform(0.03, n - 0.03), rnd.random() * (2 * h + w)
-        if q < h: p, out = a + d * t - r * (w / 2 - 0.05) + Vector((0, y0 + max(0.02, q - 0.06), 0)), -r
-        elif q < h + w: p, out = a + d * t + r * (q - h - w / 2) * 0.9 + Vector((0, y0 + h - 0.11, 0)), Vector((0, 1, 0))
-        else: p, out = a + d * t + r * (w / 2 - 0.05) + Vector((0, y0 + max(0.02, q - h - w - 0.06), 0)), r
-        up = (out * 0.75 + Vector((rnd.uniform(-.6, .6), rnd.uniform(0.1, 0.9), rnd.uniform(-.6, .6)))).normalized(); s = rnd.uniform(0.15, 0.22)
-        card(L_, p, up, s, s, rnd.randrange(2) + (0 if out.y > 0.5 else 2), rnd.uniform(0, 6.28), (out + Vector((0, 0.45, 0))).normalized())
+    for i in range(int(n * 38)):
+        t, q = rnd.uniform(0.0, n), rnd.random() * (2 * h + w)
+        if q < h: y = max(0.03, q); p, out = a + d * t - r * (w / 2 - (0.05 if y > h - 0.1 else 0)) + Vector((0, y0 + min(y, h - 0.04), 0)), -r
+        elif q < h + w: p, out = a + d * t + r * (q - h - w / 2) * 0.86 + Vector((0, y0 + h, 0)), Vector((0, 1, 0))
+        else: y = max(0.03, q - h - w); p, out = a + d * t + r * (w / 2 - (0.05 if y > h - 0.1 else 0)) + Vector((0, y0 + min(y, h - 0.04), 0)), r
+        if rnd.random() < 0.07: t = rnd.random() < 0.5; p = (a if t else b) + r * rnd.uniform(-w / 2, w / 2) * 0.85 + Vector((0, y0 + rnd.uniform(0.05, h - 0.05), 0)); out = -d if t else d
+        sprig(L_, p + out * (0.028 * lumps(p) - 0.012), out, rnd.uniform(0.17, 0.27))
+
+
+def sprig(part, p, out, s):
+    """A spray of leaves lying on the hedge, its tip lifted off it a little."""
+    t = Vector((rnd.uniform(-1, 1), rnd.uniform(-0.2, 1.2), rnd.uniform(-1, 1))); t = (t - out * t.dot(out)).normalized(); side = out.cross(t)
+    up = (t + out * rnd.uniform(0.12, 0.5)).normalized(); cu, cv = CELL[rnd.randrange(2) + (0 if out.y > 0.5 else 2)]; cu += 0.003; cv += 0.006; soft = (out + Vector((0, 0.35, 0)) + t * 0.25).normalized()
+    foot = p - t * s * 0.5; uv = [(cu, cv), (cu + .244, cv), (cu + .244, cv + .488), (cu, cv + .488)]
+    if rnd.random() < 0.5: uv = [uv[1], uv[0], uv[3], uv[2]]
+    part.quad([foot + side * s / 2, foot - side * s / 2, foot - side * s / 2 + up * s, foot + side * s / 2 + up * s], uv, [soft] * 4)
 
 
 def flowers(L_, spots, near, y0):

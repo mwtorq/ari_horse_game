@@ -108,6 +108,7 @@ namespace World.EditorTools
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
+            trees = WorldOrchard.Clear(trees);                     // no wild trees between the orchard's rows (B2220)
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
             var protos = meta.protos.Append(SageKind).Select(MakeTreePrefab).ToArray();
 
@@ -152,6 +153,8 @@ namespace World.EditorTools
             catch (Exception e) { Debug.LogError("[World] bluffs FAIL, the city's edge stays plain ground: " + e); }
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
+            try { WorldOrchard.Build(holder, trees, Data, Art, Gen, WorldTown.OldWood); }      // apples, crates and ladders (B2220)
+            catch (Exception e) { Debug.LogError("[World] orchard FAIL, its trees bear no apples: " + e); }
             try { WorldStreetWear.Build(holder, Gen); }                 // wheel tracks on the towns' dirt streets (B2099)
             catch (Exception e) { Debug.LogError("[World] street wear FAIL, the streets stay even dirt: " + e); }
             try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
@@ -720,6 +723,15 @@ namespace World.EditorTools
             g.streetEdges = StreetEdges();
             g.mowedAreas = MowedAreas();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
+            // Bank sedge (B1984) is the long grass again, up to twice as tall: it turns with the seasons like the rest.
+            int tallAt = Array.FindIndex(g.prototypes, q => q.name == "GrassTall");
+            if (tallAt >= 0)
+            {
+                g.sedge = g.prototypes.Length;
+                g.prototypes = g.prototypes.Append(g.prototypes[tallAt]).ToArray();
+                g.sizes = g.sizes.Append(new Vector4(1.0f, 1.7f, 1.05f, 2.2f)).ToArray();
+                g.banks = WorldTown.RiverMiddles();
+            }
             return g;
         }
 
@@ -819,14 +831,16 @@ namespace World.EditorTools
                 int k = trees[i];
                 int kind = KindOf(k);
                 float s = kind == brush ? treeData[k + 3] * 8.5f : treeData[k + 3];     // 0.09 to 0.16 of a tree: a bush 0.7 to 1.3 m tall
+                // Every tree has its own build, low and broad to tall and narrow (B2221: a far hillside was rows of one round
+                // ball). The same on every build (from the tree's position, not an unseeded random), so stills and camera
+                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`.
+                float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
                 inst[i] = new TreeInstance
                 {
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf(kind),
-                    widthScale = s,
-                    // a little height variety, the same on every build (from the tree's position, not an unseeded random),
-                    // so stills and camera test rides repeat
-                    heightScale = s * (0.92f + 0.16f * Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f)),
+                    widthScale = s * (1.08f - 0.24f * tall),
+                    heightScale = s * (0.82f + 0.34f * tall),
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
@@ -1685,7 +1699,7 @@ namespace World.EditorTools
                     ("world-new-bridge", new Vector2(1983.0f, -1669.0f), new Vector2(2015.0f, -1720.0f), 2.5f),
                     ("world-new-river", new Vector2(757.0f, -2074.0f), new Vector2(717.0f, -2119.0f), 6.0f),
                     ("world-new-fairground", new Vector2(1292.0f, -365.0f), new Vector2(1250.0f, -430.0f), 4.0f),
-                    ("world-new-orchard", new Vector2(2700.0f, -420.0f), new Vector2(2700.0f, -520.0f), 3.0f),
+                    ("world-new-orchard", new Vector2(2703.75f, -474.0f), new Vector2(2702.5f, -520.0f), 2.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),

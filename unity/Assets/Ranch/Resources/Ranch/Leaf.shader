@@ -181,7 +181,9 @@ Shader "Ranch/Leaf"
                 // Worked out here and not for every pixel (B2042): leaf cards lie many deep over each other, so a
                 // crown's pixels are shaded several times each. The patches are 8 m wide and the normals are rounded.
                 half3 N = normalize(lerp(normalize(o.normalWS), half3(0.0h, 1.0h, 0.0h), _CFlat));
-                o.skyPatch = half4(SampleSH(N), Patch(o.positionWS.xz * 0.12));
+                // Half of it is the tree's own (B2221), so two crowns side by side differ and the edge between them shows.
+                float3 foot = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
+                o.skyPatch = half4(SampleSH(N), lerp(Patch(o.positionWS.xz * 0.12), DabHash(floor(foot * 2.0) * 0.37), 0.5));
                 return o;
             }
 
@@ -191,9 +193,10 @@ Shader "Ranch/Leaf"
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.positionCS);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
-                // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood.
+                // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood. Less green than
+                // before (B2221): real leaves at a distance are olive and blue-green, and far woods read as one lime.
                 half pv = i.skyPatch.a;
-                albedo *= lerp(half3(0.86h, 0.93h, 1.0h), half3(1.06h, 1.03h, 0.92h), pv);      // narrower since build 3748: the light end made cream-colored crowns
+                albedo *= lerp(half3(0.82h, 0.84h, 0.98h), half3(1.08h, 0.96h, 0.90h), pv);      // narrow since build 3748: the light end made cream-colored crowns
                 if (_CFlat > 0.5h)
                 {
                     // Crown gaps (B1984, build 3756): the core was URP Lit in its own shade and showed between the leaves
