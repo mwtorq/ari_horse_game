@@ -6,7 +6,8 @@ namespace World
     /// The people watching the sale from the stands of the City Horse Market's sale hall (B1388). They are the same
     /// seated townsfolk as the Majestic Cinema's audience (CinemaCrowd turns their heads, and leaves half of them out
     /// on the oldest iPads); this shows them while the market is open, 8 AM to 8 PM, and you are near the hall, and
-    /// lets them go at night or when you are far away. The same on iOS, Android and Windows.
+    /// lets them go at night or when you are far away. The open stands at the Polo Field and the Rodeo Grounds hold their
+    /// crowds the same way (B1984). The same on iOS, Android and Windows.
     /// </summary>
     public class SaleCrowd : MonoBehaviour
     {

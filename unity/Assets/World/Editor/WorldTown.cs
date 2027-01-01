@@ -618,6 +618,7 @@ namespace World.EditorTools
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;
                 if (p.c >= 0) ApplySign(inst, p.c);
+                if (p.m == "Grandstand") AddStandCrowd(inst, p, file.props);     // B1984: people on the benches at polo and the rodeo
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "LookoutTower") GuardDeck(h);
                 if (p.m == "ClockTower") { GuardDeck(h, 20.25f, 3.6f, 2.8f); TowerDoors(h, holder); }     // B1912
