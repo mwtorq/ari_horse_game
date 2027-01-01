@@ -2241,6 +2241,8 @@ Use those only for testing a branch.
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
   - The curbs are concrete too, with a rounded, worn lip and a joint every two meters (B2154).
   - Empty building lots between the city's buildings are small gardens: lawn beds with clipped hedges, flowers and a stone flower bowl, or raised flower beds along a walk, each with street trees and benches you can sit on (B2155).
+    - City blocks that stood empty are small parks of four such gardens (B2207).
+    - City landmarks that stand alone on their block have raised stone flower beds with trees along the sidewalk, and a bench between each pair (B2207).
     - The gardens change with the season: rust, gold and burgundy flowers over tawny grass in fall, then dry stalks, a snowy lawn and snow along the hedge tops in winter (B2157).
     - From a tower or down a long street, the gardens and the street trees stay in view to the far end of the city, in the colors of the season (B2194).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).

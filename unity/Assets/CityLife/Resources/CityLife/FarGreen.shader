@@ -1,13 +1,13 @@
 // The city's lot gardens and street trees from where the real ones stop being drawn (B2194, CityLifeBuild.FarGreen): one
 // picture for the whole city, which Rider.Seasons changes with the season. uv1 = the point its distance is measured from, and the
-// sort (0 garden, 1 garden that only strong devices get, 2 street tree); uv2 = a tree card's corner across and up from its foot (m),
+// sort (0 garden, 1 garden that only strong devices get, 2 street tree, 3 a landmark's planted bed, 4 one that only strong devices get); uv2 = a tree card's corner across and up from its foot (m),
 // its tone, and 1 for a card, which turns to face the camera here. Light as on the far trees of World/Vista Tree.
 Shader "CityLife/FarGreen"
 {
     Properties
     {
         _BaseMap ("Picture", 2D) = "black" {}
-        _RealTo ("Real gardens, real street trees are drawn to (m)", Vector) = (90, 120, 0, 0)
+        _RealTo ("Real gardens, real street trees, real planted beds are drawn to (m)", Vector) = (90, 120, 60, 0)
     }
     SubShader
     {
@@ -72,9 +72,9 @@ Shader "CityLife/FarGreen"
                 // The same distance at which the real one's LOD group stops: farther with a narrow view and a high LOD bias.
                 // A garden's stops at 95 m whatever they are, as CityParking brings none farther out.
                 float stretch = abs(UNITY_MATRIX_P._m11) / 1.7320508 * (_CityLodBias > 0.0 ? _CityLodBias : 1.0);
-                float shown = (v.pivot.w > 1.5 ? _RealTo.y * stretch : min(_RealTo.x * stretch, 95.0)) - 1.0;
+                float shown = (v.pivot.w > 1.5 && v.pivot.w < 2.5 ? _RealTo.y * stretch : min((v.pivot.w > 2.5 ? _RealTo.z : _RealTo.x) * stretch, 95.0)) - 1.0;
                 float3 d = _WorldSpaceCameraPos - from;
-                bool none = v.pivot.w > 0.5 && v.pivot.w < 1.5 && _CityEveryOther > 0.5;
+                bool none = ((v.pivot.w > 0.5 && v.pivot.w < 1.5) || v.pivot.w > 3.5) && _CityEveryOther > 0.5;
                 if (none || dot(d, d) < shown * shown) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
                 return o;
             }
