@@ -339,6 +339,9 @@ namespace World.EditorTools
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
             // B1535: a mown lawn and its darker mowing stripe, from Tools/world/make_lawn.py
             { "t_lawn", new Spec(Tex + "town_lawn_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },
+            // The wine cellar's hill (B2165): the world lawn's ground and grass. Rider.Seasons knows both by the start of their names.
+            { "Garden_Lawn_turf", new Spec("Assets/World/Art/Textures/world_grass_diff.png", null, Color.white, 0.04f) },
+            { "weeds_dry_turf", new Spec(RanchTex + "ground_tuft_atlas.png", null, C(1.04f, 1.08f, 0.8f), 0f) },
             { "t_lawn_dark", new Spec(Tex + "town_lawn_diff.jpg", null, C(0.80f, 0.84f, 0.80f), 0.03f) },
             { "t_savanna", new Spec(Tex + "town_savanna_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },   // B1545: sun-dried grass of the zoo's big yards
             { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
@@ -960,6 +963,7 @@ namespace World.EditorTools
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
             string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater" : "Universal Render Pipeline/Lit";
             var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            if (key == "Garden_Lawn_turf" || key == "weeds_dry_turf") m.name = key;      // for Rider.Seasons, see the list above
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
@@ -1006,7 +1010,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1027,6 +1031,13 @@ namespace World.EditorTools
                     m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
                     m.SetFloat("_CTopLift", 0.5f);         // the rows were already lightened for the view from the air
                 }
+            }
+            if (key == "weeds_dry_turf")
+            {
+                var tuft = Shader.Find("Ranch/Tuft");         // the lawn tufts' own shader, as RanchSceneBuilder gives them
+                if (tuft != null && !ShaderUtil.ShaderHasError(tuft)) m.shader = tuft;
+                m.SetFloat("_Cutoff", 0.3f);
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
             if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
@@ -1099,7 +1110,7 @@ namespace World.EditorTools
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             m.enableInstancing = true;
-            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/Town_{key}.mat");
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{m.name}.mat");
             Mats[key] = m;
             return m;
         }
@@ -1184,7 +1195,7 @@ namespace World.EditorTools
                         if (landmark) { insides.Add(ir); continue; }
                         var ilg = ir.gameObject.AddComponent<LODGroup>();
                         ilg.fadeMode = LODFadeMode.None;
-                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") ? 0.22f : 0.07f, new Renderer[] { ir }) });
+                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") || ir.name.StartsWith("CellarTurf") ? 0.22f : 0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
                     }
                     // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,
@@ -2568,7 +2579,9 @@ namespace World.EditorTools
 
         /// <summary>
         /// Dirt lanes from the ranch drive to the world road heads at the ranch tile's edge: blends the ranch terrain's
-        /// own path layer in along each lane (soft, slightly ragged edges) and clears the grass tufts on it.
+        /// own path layer in along each lane (soft, slightly ragged edges, worn grass down the middle between the wheels)
+        /// and thins the grass tufts toward it. The tufts used to stop at one value, cell by cell, which cut the lane's
+        /// edge into square steps (B2162); now fewer and fewer stand toward the dirt, by chance in each cell.
         /// </summary>
         static void PaintLanes(Terrain ranch, Lane[] lanes)
         {
@@ -2612,16 +2625,27 @@ namespace World.EditorTools
             var a = td.GetAlphamaps(0, 0, ar, ar);
             int L = a.GetLength(2);
             var w = new float[ar, ar];
+            var middle = new float[ar, ar];
             for (int r = 0; r < ar; r++)
             {
                 for (int c = 0; c < ar; c++)
                 {
                     if (dist[r, c] > reach) continue;
                     float wx = origin.x + (c + 0.5f) * cell, wz = origin.z + (r + 0.5f) * cell;
-                    float ragged = (Mathf.PerlinNoise(wx * 0.31f + 40f, wz * 0.31f + 40f) - 0.5f) * 1.5f
+                    float ragged = (Mathf.PerlinNoise(wx * 0.31f + 40f, wz * 0.31f + 40f) - 0.5f) * 1.2f
                                  + (Mathf.PerlinNoise(wx * 1.3f, wz * 1.3f) - 0.5f) * 0.5f;
                     float lane = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.2f, 3.7f, dist[r, c] + ragged));
                     if (lane <= 0f) continue;
+                    // Grass that the wheels and hooves miss: a broken strip along the middle, in stretches 5 to 15 m long.
+                    float strip = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.85f, dist[r, c] + ragged * 0.3f));
+                    strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.46f, Mathf.PerlinNoise(wx * 0.13f + 7f, wz * 0.13f + 90f)));
+                    // Where the lanes meet at the ranch drive, everything turns and the dirt is bare.
+                    float meet = float.MaxValue;
+                    foreach (var lp in lanes)
+                        if (lp.flat != null && lp.flat.Length > 1) meet = Mathf.Min(meet, new Vector2(wx - lp.flat[0], wz - lp.flat[1]).magnitude);
+                    strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 10f, meet));
+                    middle[r, c] = strip;
+                    lane *= 1f - 0.72f * strip;
                     w[r, c] = lane;
                     float target = Mathf.Max(a[r, c, path], lane * 0.96f);
                     float others = 0f;
@@ -2634,6 +2658,7 @@ namespace World.EditorTools
 
             int dr = td.detailResolution, cleared = 0;
             int dl = td.detailPrototypes != null ? td.detailPrototypes.Length : 0;
+            var chance = new System.Random(7);
             for (int layer = 0; layer < dl; layer++)
             {
                 var d = td.GetDetailLayer(0, 0, dr, dr, layer);
@@ -2642,14 +2667,27 @@ namespace World.EditorTools
                     int ra = Mathf.Min(ar - 1, r * ar / dr);
                     for (int c = 0; c < dr; c++)
                     {
-                        if (d[r, c] == 0) continue;
-                        if (w[ra, Mathf.Min(ar - 1, c * ar / dr)] > 0.3f) { d[r, c] = 0; cleared++; }
+                        int ca = Mathf.Min(ar - 1, c * ar / dr);
+                        float lane = w[ra, ca];
+                        if (lane <= 0f) continue;
+                        // Short lawn thins over the whole edge; long grass and flowers keep to the shoulder. The middle
+                        // strip stands full or not at all: a tuft alone on the dirt lies there like a green star.
+                        int left;
+                        if (dist[ra, ca] < 1.3f) left = layer == 0 && middle[ra, ca] > 0.5f ? Mathf.Max(d[r, c], 3) : 0;
+                        else
+                        {
+                            float keep = layer == 0 ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.5f, lane))
+                                                    : 1f - Mathf.InverseLerp(0f, 0.35f, lane);
+                            left = keep > 0f ? Mathf.FloorToInt(d[r, c] * keep + (float)chance.NextDouble()) : 0;
+                        }
+                        if (left < d[r, c]) cleared += d[r, c] - left;
+                        d[r, c] = left;
                     }
                 }
                 td.SetDetailLayer(0, 0, layer, d);
             }
             EditorUtility.SetDirty(td);
-            Debug.Log($"[World] painted {lanes.Length} lanes across the ranch tile ({cleared} grass cells cleared)");
+            Debug.Log($"[World] painted {lanes.Length} lanes across the ranch tile ({cleared} grass tufts cleared)");
         }
     }
 }

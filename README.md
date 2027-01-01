@@ -168,6 +168,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
+  - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -261,6 +262,7 @@ Each sport has a venue out in the countryside, with a host:
   - Two more farms lie far out: Maxenne’s Farm in the west, off the road between Westport and Wild Oaks, and Alexis’ Farm in the north by the Ranger Station, on the way to Fernhill (B1919).
   - The map shows every road and lane in the world, the three lanes from your ranch and the two farms’ lanes among them (B1978).
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
+  - The three lanes from your ranch have soft grassy edges and a strip of worn grass down the middle between the wheel tracks (B2162).
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
     - Both show on the world map, and you can travel to them like any other place.
@@ -715,6 +717,7 @@ Each sport has a venue out in the countryside, with a host:
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
   - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
   - Seen from a hill the vines stand in clear rows, sunny along their tops and shaded between (B2158).
+  - The hill over the wine cellar wears the same grass as the lawn around it and changes with the seasons (B2165).
   - The old grape cart by the winery has spoked wheels with iron tires, and its crates are heaped with small grapes and vine leaves (B2156).
   - The winery has rafter tails under its eaves, a hoist beam over the loft window, an old grapevine trained up its sunny wall, barrels and a planted stone trough at its side, and the rows have weathered posts and a drip line.
   - Behind the bunkhouse hang the pickers' shirts on a wash line beside a stack of split firewood, and weeds grow along the farm buildings' walls.
