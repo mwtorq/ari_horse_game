@@ -271,6 +271,10 @@ namespace World
                     // (B1984, build 3738, the igloos and the frozen lake): under snow cover past a fifth it thins, and
                     // past 45% nothing grows through.
                     green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, snow) - 0.2f) / 0.25f);
+                    // Lawn tufts stood bright green in clumps on the desert's sand (B1984, build 3743, the rock spires'
+                    // basin). On ground more than a quarter sand the grass thins, and past 55% none grows: the desert
+                    // floor is bare between its brush. Beaches are their own layer and keep their dune grass.
+                    green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, sand) - 0.25f) / 0.3f);
                     // Thin cover (grass fading into sand or beach) came out as one tuft in every cell: an even grid of
                     // stamps over the sand (B1984, build 3737, the Lighthouse's shore). Where the cover is thin the
                     // tufts now gather in patches a few meters across with bare ground between them.
