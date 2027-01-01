@@ -33,8 +33,8 @@ namespace Backlog
         }
 
         /// <summary>Where a leg bone points when the horse lies: on the side it leans its weight on, and on the side its
-        /// legs come out.</summary>
-        class Fold { public Part bone; public Transform next; public Vector3 under, over; }
+        /// legs come out. rest: how high over the straw its far end comes to lie (m, on a horse 1.04 m to the elbow).</summary>
+        class Fold { public Part bone; public Transform next; public Vector3 under, over; public float rest; }
 
         /// <summary>A horse lies on one hip, leaned over this many degrees, with its legs out to the other side.</summary>
         const float Lean = 10f;
@@ -97,24 +97,25 @@ namespace Backlog
             var chain = new List<Fold>();
             foreach (string s in new[] { "L", "R" })
             {
-                // Each bone, the next one down, and where it points when the horse lies: outward, up, ahead. The knees stay
-                // a hand above the ground with the lower leg folded back beside the forearm and the hoof at the elbow.
-                var legs = new (string bone, string next, Vector3 under, Vector3 over)[]
+                // Each bone, the next one down, and where it points when the horse lies: outward, up, ahead, with the lower
+                // front leg folded back beside the forearm and the hoof at the elbow. Then how high its far end lies: every joint
+                // rests in the straw on any breed (B1984, build 3765: the legs on the open side hung 8 cm over it).
+                var legs = new (string bone, string next, Vector3 under, Vector3 over, float rest)[]
                 {
-                    ("UpperArm", "Forearm", new Vector3(0.12f, 0.03f, 1f), new Vector3(0.28f, 0.12f, 1f)),
-                    ("Forearm", "Hand", new Vector3(0.18f, -0.12f, -1f), new Vector3(0.38f, -0.07f, -1f)),
-                    ("Hand", "Toe", new Vector3(0.10f, -0.15f, -1f), new Vector3(0.10f, -0.08f, -1f)),
-                    ("Thing", "Calf", new Vector3(0.10f, -0.55f, 0.8f), new Vector3(0.50f, -0.55f, 0.8f)),
-                    ("Calf", "HorseLink", new Vector3(0f, -0.10f, -1f), new Vector3(0.25f, -0.22f, -1f)),
-                    ("HorseLink", "Foot", new Vector3(0.05f, -0.05f, 1f), new Vector3(0.22f, -0.05f, 1f)),
-                    ("Foot", "Toe_2", new Vector3(0f, -0.1f, 1f), new Vector3(0f, -0.1f, 1f)),
+                    ("UpperArm", "Forearm", new Vector3(0.12f, 0.03f, 1f), new Vector3(0.28f, 0.12f, 1f), 0.05f),
+                    ("Forearm", "Hand", new Vector3(0.18f, -0.12f, -1f), new Vector3(0.38f, -0.07f, -1f), 0.045f),
+                    ("Hand", "Toe", new Vector3(0.10f, -0.15f, -1f), new Vector3(0.10f, -0.08f, -1f), 0.05f),
+                    ("Thing", "Calf", new Vector3(0.10f, -0.55f, 0.8f), new Vector3(0.50f, -0.55f, 0.8f), -1f),
+                    ("Calf", "HorseLink", new Vector3(0f, -0.10f, -1f), new Vector3(0.25f, -0.22f, -1f), 0.07f),
+                    ("HorseLink", "Foot", new Vector3(0.05f, -0.05f, 1f), new Vector3(0.22f, -0.05f, 1f), 0.05f),
+                    ("Foot", "Toe_2", new Vector3(0f, -0.1f, 1f), new Vector3(0f, -0.1f, 1f), 0.06f),
                 };
                 foreach (var l in legs)
                 {
                     Transform b = Bone("BN_" + s + "_" + l.bone), n = l.next == "Toe" ? null : Bone("BN_" + s + "_" + l.next);
                     if (l.next == "Toe" && b != null) foreach (Transform c in b) if (c.name.Contains("Toe")) n = c;
                     if (b == null || n == null) return;
-                    chain.Add(new Fold { bone = Add(b), next = n, under = l.under, over = l.over });
+                    chain.Add(new Fold { bone = Add(b), next = n, under = l.under, over = l.over, rest = l.rest });
                 }
             }
             foreach (var t in all)
@@ -202,16 +203,6 @@ namespace Backlog
             float ground = Lowest();                                    // the hooves as the horse stands
             float elbow = (elbowL.position.y + elbowR.position.y) * 0.5f - ground;
             float outSide = open.sqrMagnitude > 1e-4f && Vector3.Dot(open, right) > 0f ? 1f : -1f;
-            root.t.rotation = Quaternion.AngleAxis(-outSide * Lean * w, ahead) * root.t.rotation;
-            foreach (var f in folds)
-            {
-                Vector3 at = f.next.position - f.bone.t.position;
-                if (at.sqrMagnitude < 1e-8f) continue;
-                float side = Vector3.Dot(f.bone.t.position - transform.position, right) < 0f ? -1f : 1f;
-                Vector3 way = side == outSide ? f.over : f.under;
-                Vector3 to = right * (side * way.x) + Vector3.up * way.y + ahead * way.z;
-                f.bone.t.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(at.normalized, to.normalized), w) * f.bone.t.rotation;
-            }
             // How far under the elbow the breastbone is, as a share of the elbow's height: 0.13 on the plain body,
             // more on a deep barrel, less on long legs.
             float gap = 0.13f;
@@ -221,10 +212,26 @@ namespace Backlog
             var young = GetComponent<FoalBuild>();
             build = elbow / 1.04f / (young != null ? young.Legs : 1f);
             if (young != null) gap = (gap + young.LegRoom) / young.Legs;
+            float straw = transform.position.y + elbow * (1f - gap);        // where the floor is for the body before it comes down
+            root.t.rotation = Quaternion.AngleAxis(-outSide * Lean * w, ahead) * root.t.rotation;
+            foreach (var f in folds)
+            {
+                Vector3 at = f.next.position - f.bone.t.position;
+                if (at.sqrMagnitude < 1e-8f) continue;
+                float side = Vector3.Dot(f.bone.t.position - transform.position, right) < 0f ? -1f : 1f;
+                Vector3 way = side == outSide ? f.over : f.under;
+                Vector3 to = (right * (side * way.x) + Vector3.up * way.y + ahead * way.z).normalized;
+                if (f.rest >= 0f)
+                {
+                    float dy = Mathf.Clamp((straw + f.rest * build - f.bone.t.position.y) / at.magnitude, -0.95f, 0.95f);
+                    to = new Vector3(to.x, 0f, to.z).normalized * Mathf.Sqrt(1f - dy * dy) + Vector3.up * dy;
+                }
+                f.bone.t.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(at.normalized, to), w) * f.bone.t.rotation;
+            }
             float down = -elbow * (1f - gap) * w * w * (3f - 2f * w);
             root.t.position += Vector3.up * Mathf.Max(down, ground - Lowest());
             // The tail, laid along the ground where it would hang into it.
-            float size = elbow / 1.04f, floor = ground + 0.05f * size;
+            float size = elbow / 1.04f, floor = transform.position.y + 0.03f * size;
             foreach (var (bone, next) in tail)
             {
                 Vector3 p = bone.t.position, v = next.position - p;
@@ -245,6 +252,7 @@ namespace Backlog
             if (!found) Find();
             if (root == null) { Debug.LogWarning("[Backlog] lying pose: bones not found on " + name); return; }
             Now = Want = lying;
+            if (horse != null) horse.lying = lying;
             headNow = head = headDown;
             Pose();
             if (lying >= 1f) StrawNest.Make(legs, build)?.KeepWith(transform);

@@ -5,7 +5,7 @@ files the same way Breeds/HorseBreed.cs and Breeds/Editor/BreedSetup.cs shape th
 
 Writes /tmp/out_0.png, /tmp/out_1.png ... one per name ('base:Model' = the model unchanged,
 'foal:Breed' = a newborn shaped as Breeds/Editor/FoalShape.cs and FoalBuild.cs do it, 'pair:Breed' = a mare and her newborn). Env: VIEW=front for a
-three-quarter front view, LENS=mm, LYING=1 to lay them down, STALL=barn.fbx to stand them in a stall of that barn model, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
+three-quarter front view, LENS=mm, LYING=1 to lay them down, FLAT=1 for lamps without shadows as in the game, STALL=barn.fbx to stand them in a stall of that barn model, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
 import os, bpy, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breed_rigs import RIGS
@@ -452,16 +452,18 @@ def feathers(o, arm, b, _hair):
     print("feathers", b.get("name"), len(faces), "cards")
     return ob
 
-LIE = dict(roll=10, gap=0.13, legroom=0.13,
+LIE = dict(roll=10, gap=0.13, legroom=0.05,
            UpperArm=((.12, .03, 1), (.28, .12, 1)), Forearm=((.18, -.12, -1), (.38, -.07, -1)), Hand=((.1, -.15, -1), (.1, -.08, -1)),
            Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
-           HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)))
+           HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)),
+           rest=dict(UpperArm=(.05, .05), Forearm=(.045, .045), Hand=(.05, .05), Calf=(.07, .07), HorseLink=(.05, .05), Foot=(.06, .06)))
 LIE.update(json.loads(os.environ.get("LIE", "{}")))
 
 
 def lie(arm, foal, lift):
     """Lying down, the same maths as Backlog/Scripts/HorseLying.cs. Each leg bone points outward, up, ahead; the two
-    entries are the hip it lies on and the other side. Returns how far the body comes down."""
+    entries are the hip it lies on and the other side; "rest" is how high over the straw a bone's far end comes to lie, on a
+    horse 1.04 m to the elbow. Returns how far the body comes down."""
     aw = arm.matrix_world
     def bone(starts): return next(pb for pb in arm.pose.bones if pb.name.lower().startswith(starts.lower()) and "end" not in pb.name.lower())
     def z(pb): return (aw @ pb.matrix).translation.z
@@ -469,6 +471,8 @@ def lie(arm, foal, lift):
     ground = min(z(pb) for pb in low)
     elbow = (z(bone("BN_L_UpperArm")) + z(bone("BN_R_UpperArm"))) / 2 - ground
     horse_space_edit(arm, bone("BN_Root").name, Matrix.Rotation(math.radians(LIE["roll"]), 4, 'Y'))
+    gap = (LIE["gap"] + (LIE["legroom"] if foal else 0)) / (FOAL["legs"] if foal else 1)
+    size, straw = elbow / 1.04 / (FOAL["legs"] if foal else 1), elbow * (1 - gap) - lift      # lift: the hooves stand at 0
     nexts = dict(UpperArm="Forearm", Forearm="Hand", Thing="Calf", Calf="HorseLink", HorseLink="Foot", Foot="Toe_2")
     for s in "LR":
         for k in ("UpperArm", "Forearm", "Hand", "Thing", "Calf", "HorseLink", "Foot"):
@@ -477,9 +481,12 @@ def lie(arm, foal, lift):
             p, q = (aw @ b.matrix).translation, (aw @ n.matrix).translation
             side = -1 if (aw @ bone(f"BN_{s}_UpperArm").matrix).translation.x < 0 else 1
             t = LIE[k][0 if side < 0 else 1]
-            turn = (q - p).normalized().rotation_difference(Vector((side * t[0], -t[2], t[1])).normalized())
+            to = Vector((side * t[0], -t[2], t[1])).normalized()
+            if k in LIE["rest"]:
+                dy = max(-.95, min(.95, (straw + LIE["rest"][k][0 if side < 0 else 1] * size - p.z) / (q - p).length))
+                to = Vector((to.x, to.y, 0)).normalized() * math.sqrt(1 - dy * dy) + Vector((0, 0, dy))
+            turn = (q - p).normalized().rotation_difference(to)
             horse_space_edit(arm, b.name, turn.to_matrix().to_4x4())
-    gap = (LIE["gap"] + (LIE["legroom"] if foal else 0)) / (FOAL["legs"] if foal else 1)
     return max(-elbow * (1 - gap), ground - min(z(pb) for pb in low))
 
 
@@ -617,7 +624,7 @@ def stall(fbx):
         for k in o.material_slots:
             if k.material: k.material = material(k.material.name.split(".")[0])
     for x, e in ((-0.4, 60), (-3.77, 90)):
-        a = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", 'AREA')); a.data.energy = e; a.data.size = 1.6
+        a = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", 'AREA')); a.data.energy = e; a.data.size = 1.6; a.data.use_shadow = not os.environ.get("FLAT")
         a.location = (x, 0.2, 3.6); sc.collection.objects.link(a)
     cam = sc.camera; cam.location = (-1.75, -1.5, 1.75); cam.data.lens = float(os.environ.get("LENS", "19"))
     cam.rotation_euler = (Vector((0.5, 0.55, 0.35)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
@@ -677,6 +684,44 @@ def nest(arm, size):
             uv.data[l].uv = (verts[v][0] + 0.3, verts[v][1]) if f.index < smooth else (0.28 + 0.003 * (v % 2), 0.739)
     me.materials.append(next(k.material for k in barn.material_slots if k.material and k.material.name.startswith("straw_bed")))
     ob = bpy.data.objects.new("nest", me); sc.collection.objects.link(ob)
+    # The shade on the straw around its body and legs (StrawNest.Dark).
+    def dark(p):
+        light = 1
+        for c, (a, b, r, up, far) in enumerate(caps):
+            d = off(p, a, b) - r
+            light *= 1 - 0.62 * (1 - sm((d + 0.12 * size) / (0.36 * size))) if c == 0 else 1 - 0.30 * (1 - sm((d + 0.01 * size) / (0.10 * size)))
+        return min(0.78, 1 - light)
+    pts = [Vector((verts[k][0], verts[k][1], max(bed(Vector(verts[k])), verts[k][2]) + 0.006)) for k in range((nu + 1) * (nv + 1))]
+    shade(pts, [(grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]) for i in range(nu) for j in range(nv)], [dark(p) for p in pts])
+
+
+def shade(pts, faces, dark):
+    """A dark layer with this much cover at each point, as Style/SnowPrint draws it."""
+    m = bpy.data.materials.get("shade")
+    if m is None:
+        m = bpy.data.materials.new("shade"); m.use_nodes = True; nt = m.node_tree; pb = nt.nodes["Principled BSDF"]
+        pb.inputs["Base Color"].default_value = (*(c ** 2.2 for c in (.10, .07, .04)), 1); pb.inputs["Roughness"].default_value = 1
+        vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "c"; nt.links.new(vc.outputs[0], pb.inputs["Alpha"])
+    me = bpy.data.meshes.new("shade"); me.from_pydata(pts, [], faces); ca = me.color_attributes.new("c", 'FLOAT_COLOR', 'POINT')
+    for k, a in enumerate(dark): ca.data[k].color = (a, a, a, 1)
+    me.materials.append(m); ob = bpy.data.objects.new("shade", me); ob.visible_shadow = False; sc.collection.objects.link(ob)
+
+
+def hoof_shade(arm, size):
+    """The soft spots under standing hooves, as Backlog/Scripts/StallShade.cs lays them."""
+    barn = next(o for o in sc.objects if o.type == 'MESH' and any(k.material and k.material.name.startswith("straw_bed") for k in o.material_slots))
+    inv = barn.matrix_world.inverted(); bpy.context.view_layer.update()
+    for pb in arm.pose.bones:
+        if not ("Toe" in pb.name and "end" not in pb.name.lower() and pb.parent and ("Hand" in pb.parent.name or "Foot" in pb.parent.name)): continue
+        c = (arm.matrix_world @ pb.matrix).translation
+        hit, q, *_ = barn.ray_cast(inv @ Vector((c.x, c.y, 0.6)), (inv.to_3x3() @ Vector((0, 0, -1))).normalized())
+        if not hit: continue
+        z = (barn.matrix_world @ q).z + 0.008; N = 12; pts, a = [], []
+        for i in range(N + 1):
+            for j in range(N + 1):
+                u, v = 2 * i / N - 1, 2 * j / N - 1
+                pts.append(Vector((c.x + u * 0.16 * size, c.y - 0.02 * size + v * 0.19 * size, z))); a.append(0.8 * max(0, 1 - u * u - v * v))
+        shade(pts, [(i * (N + 1) + j, (i + 1) * (N + 1) + j, (i + 1) * (N + 1) + j + 1, i * (N + 1) + j + 1) for i in range(N) for j in range(N)], a)
 
 
 for i, n in enumerate(NAMES):
@@ -688,6 +733,7 @@ for i, n in enumerate(NAMES):
         if n.startswith("pair:"): 
             pair = place(n[5:], 0.95, 0.3), place("foal:" + n[5:], 0.0, 0.1); n = None
             if os.environ.get("LYING") and not os.environ.get("NONEST"): nest(pair[0], 1.0); nest(pair[1], 0.6)
+            if not os.environ.get("LYING"): hoof_shade(pair[0], 1.0); hoof_shade(pair[1], 0.55)
     if n is None: pass
     elif n.startswith("pair:"): place(n[5:], 0.0, 0.25); place("foal:" + n[5:], 1.3, -0.35)     # a mare and her newborn
     else: place(n, 0.0)
