@@ -394,6 +394,7 @@ namespace World.EditorTools
             // with its shine from lake_ice_mask.png (set up in Mat()): clear ice like glass, snow matte.
             { "t_lake_ice", new Spec(Tex + "lake_ice_diff.jpg", null, Color.white, 1f) },
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
+            { "c_shopinside", new Spec(Tex + "city_shop_inside.jpg", null, Color.white, 0.1f, 0f, 0.3f) },   // the lit shop behind the plain city buildings' windows (B2088); the glow follows the picture
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
             { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", null, Color.white, 0.82f, 0.1f) },
@@ -990,7 +991,7 @@ namespace World.EditorTools
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 if ((key.StartsWith("m_reef") || key == "m_brain") && t != null) m.SetTexture("_EmissionMap", t);   // polyps and ridges keep their shade
-                if (key == "t_stained" && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
+                if ((key == "t_stained" || key == "c_shopinside") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
                 if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
                 if (key == "g_embers")
                 {

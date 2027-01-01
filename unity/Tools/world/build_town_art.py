@@ -49,7 +49,7 @@ UVS = {"t_lake_ice": 200.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_rut": 2.2, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
-       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0}
 
@@ -3547,9 +3547,13 @@ def _shopfronts(m, w, d, bx, by, seed):
             paint = SHOP_PAINT[(seed + k0 * 7) % len(SHOP_PAINT)]
             put("c_concrete", c, face - 0.4, 0.075, ow, 0.3, 0.95)       # stall riser under the glass
             put("t_pane", c, face - 0.25, 1.7, ow, 0.03, 2.3)           # the shop window
-            put("t_hall_ceiling", c, face - 0.56, 1.65, ow, 0.02, 2.5)  # a lit shop inside (drawn unlit, warm)
-            put("t_beam_dark", c, face - 0.48, 1.45, ow - 0.5, 0.14, 0.05)          # a shelf
-            put(paint, c, face - 0.49, 1.62, ow - 0.9, 0.1, 0.3)                    # goods on it
+            # B2088: the flat cream panel and one long colored slab read as a blank wall from the sidewalk. Now a
+            # picture of a stocked, lit shop stands behind the glass (make_shop_inside.py, mapped by position, so
+            # each window shows another part of it), and the glass has a storefront frame
+            put("c_shopinside", c, face - 0.56, 1.65, ow, 0.02, 2.5)
+            for j in (-1, 1):
+                put("g_black", c + j * ow / 6, face - 0.25, 1.7, 0.05, 0.06, 2.3)   # two mullions
+            put("g_black", c, face - 0.25, 2.42, ow, 0.06, 0.05)                    # and a transom bar
             if not front:                                               # the front's awnings cover its header
                 put(paint, c, face + 0.02, 3.12, ow - 0.4, 0.04, 0.42)              # sign panel on the header
                 put("t_white", c, face + 0.045, 3.12, ow - 1.4, 0.01, 0.1)          # its lettering, read from afar

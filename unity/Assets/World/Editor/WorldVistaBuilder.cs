@@ -1011,6 +1011,7 @@ namespace World.EditorTools
                 Shot("ranch-zoom", look.deckYaw, 2.5f, 10.4f, 16f);
                 Shot("farm-zoom", 198.2f, 6.3f, 10.4f, 5f);
                 Shot("town-zoom", 220.6f, 2.6f, 10.4f, 6f);
+                cam.fieldOfView = 60f;                     // B2087: the zoom stills above left it at 6 degrees, so both elevator stills showed a patch of steel door
                 cam.transform.SetPositionAndRotation(look.deck + new Vector3(-1.5f, 1.65f, -8.6f), Quaternion.LookRotation(new Vector3(1.4f, -0.1f, 5f)));
                 Render(cam, $"{dir}/world-tower-lift-deck.png", 1280, 720);
                 cam.transform.SetPositionAndRotation(look.hallSpot + new Vector3(1f, 1.65f, -2.4f), Quaternion.LookRotation(new Vector3(-1f, -0.1f, 3.4f)));
