@@ -292,6 +292,12 @@ namespace World.EditorTools
             { "g_gold", new Spec(Tex + "town_brass_diff.jpg", null, C(0.88f, 0.69f, 0.28f), 0.55f, 0.8f) },
             { "g_leather", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.36f, 0.205f, 0.11f), 0.3f) },   // B2096: grain and creases
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
+            { "t_bale", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(1.12f, 1.03f, 0.76f), 0.04f) },   // the stacked hay bales (B1984)
+            { "t_laundryblue", new Spec(null, null, C(0.36f, 0.45f, 0.58f), 0.05f) },   // washed blue cotton on the homestead's line (B1984)
+            { "t_cane", new Spec(null, null, C(0.36f, 0.24f, 0.18f), 0.10f) },       // blackberry canes
+            { "t_brambleleaf", new Spec(null, null, C(0.30f, 0.43f, 0.19f), 0.12f) },   // blackberry leaves, single sheets that show both sides
+            { "t_berry", new Spec(null, null, C(0.10f, 0.06f, 0.12f), 0.45f) },
+            { "t_stalk", new Spec(null, null, C(0.74f, 0.63f, 0.38f), 0.06f) },      // loose stalks
             { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },
             { "g_soil", new Spec(null, null, C(0.16f, 0.11f, 0.07f), 0.04f) },
             // City Horse Market grounds (B1080, Tools/world/build_horse_market.py): dry packed yard, gravel drive, arena
@@ -1066,7 +1072,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry" || key == "t_willow")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry" || key == "t_willow")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -1873,7 +1879,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "MarramClump" ? 0.008f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         static void Cull(GameObject go, float share)
         {

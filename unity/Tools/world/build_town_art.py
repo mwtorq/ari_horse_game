@@ -51,7 +51,7 @@ UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embe
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
@@ -3088,7 +3088,7 @@ def mine_works(t, L, st, rnd):
             rr = 0.16 + 0.26 * ((q * 7) % 9) / 8
             _blob(t, "cave_wall" if q % 3 == 0 else "cave_floor", (hx + x, hy + y, top + 0.08 + rr * 0.3),     # clear of the mound's own bumps, which buried them
                   (rr * 1.35, rr, rr * 0.8), int(hx * 13 + 530 + q), sub=1, rough=0.32, freq=2.5)
-        for q in range(54):                     # a skirt of stone down its sides to below the yard, as the ground falls away
+        for q in range(40):                     # a skirt of stone down its sides to below the yard, as the ground falls away
             a = q * 2.399963 + 0.4              # beside the yard and showed the mound's smooth flanks (B1984, build 3729)
             d = hr * (0.92 + 0.32 * ((q + 0.5) / 54.0))
             rr = 0.22 + 0.3 * ((q * 5) % 7) / 6
@@ -7762,6 +7762,219 @@ def c_canyongrass():
     return m.finish()
 
 
+def _bale(m, c, rot, seed, L=1.0, W=0.47, H=0.37):
+    """One small square bale: a packed block with soft corners, its long sides swelling between two sunk twines, and
+    stalks standing out of it, most at the cut ends. `c` is the middle of its underside, `rot` its turn and its tilt."""
+    import random
+    from mathutils import noise, Matrix
+    rnd = random.Random(seed)
+    M = Matrix.Translation(Vector(c)) @ Matrix.Rotation(rot[0], 4, 'Z') @ Matrix.Rotation(rot[1], 4, 'Y')
+    hx, hy, hz, r = L / 2, W / 2, H / 2, 0.05
+    nx, ny, nz = 10, 4, 3
+    cache = {}
+
+    def vert(i, j, k):
+        if (i, j, k) not in cache:
+            p = Vector((-hx + L * i / nx, -hy + W * j / ny, -hz + H * k / nz))
+            q = Vector((max(-hx + r, min(hx - r, p.x)), max(-hy + r, min(hy - r, p.y)), max(-hz + r, min(hz - r, p.z))))
+            d = p - q
+            d = q + (d.normalized() * r if d.length > 1e-6 else d)
+            t = min(abs(d.x - 0.22 * L), abs(d.x + 0.22 * L))                       # how far from a twine
+            sw = 0.018 * min(1.0, t / 0.09) - 0.008 if abs(d.x) < hx - 0.02 else -0.012
+            n = noise.noise(Vector((d.x * 7 + seed, d.y * 7, d.z * 7))) * 0.02 + noise.noise(Vector((d.x * 19, d.y * 19 + seed, d.z * 19))) * 0.009
+            d.y += math.copysign(1, d.y) * (sw + n) if abs(d.y) > 1e-4 else 0
+            d.z += math.copysign(1, d.z) * (sw * 0.6 + n * 0.7) if k in (0, nz) else 0
+            if i in (0, nx):
+                d.x += math.copysign(1, d.x) * 1.6 * n
+            cache[(i, j, k)] = m.bm.verts.new(M @ (d + Vector((0, 0, hz))))
+        return cache[(i, j, k)]
+
+    fs = []
+    for i in range(nx):
+        for j in range(ny):
+            fs += [m.bm.faces.new((vert(i, j, nz), vert(i + 1, j, nz), vert(i + 1, j + 1, nz), vert(i, j + 1, nz))),
+                   m.bm.faces.new((vert(i, j, 0), vert(i, j + 1, 0), vert(i + 1, j + 1, 0), vert(i + 1, j, 0)))]
+        for k in range(nz):
+            fs += [m.bm.faces.new((vert(i, 0, k), vert(i + 1, 0, k), vert(i + 1, 0, k + 1), vert(i, 0, k + 1))),
+                   m.bm.faces.new((vert(i, ny, k), vert(i, ny, k + 1), vert(i + 1, ny, k + 1), vert(i + 1, ny, k)))]
+    for j in range(ny):
+        for k in range(nz):
+            fs += [m.bm.faces.new((vert(0, j, k), vert(0, j, k + 1), vert(0, j + 1, k + 1), vert(0, j + 1, k))),
+                   m.bm.faces.new((vert(nx, j, k), vert(nx, j + 1, k), vert(nx, j + 1, k + 1), vert(nx, j, k + 1)))]
+    m._tag(fs, "t_bale")
+    for f in fs:
+        f.smooth = True
+    for x in (-0.22 * L, 0.22 * L):                                                 # the twines, just proud of the grooves
+        ring = [(hy + 0.001, 0.035), (hy + 0.001, H - 0.035), (hy - 0.04, H + 0.001), (-hy + 0.04, H + 0.001), (-hy - 0.001, H - 0.035), (-hy - 0.001, 0.035)]
+        for (y0, z0), (y1, z1) in zip(ring, ring[1:]):
+            m.beam("t_rope", M @ Vector((x, y0, z0)), M @ Vector((x, y1, z1)), 0.009, 0.009)
+    R = M.to_3x3()
+    for q in range(40):                                                            # loose stalks
+        if q < 22:                                                                 # out of the cut ends
+            s_ = rnd.choice((-1, 1))
+            p, d = Vector((s_ * (hx - 0.02), rnd.uniform(-hy, hy) * 0.95, rnd.uniform(0.02, H - 0.01))), Vector((s_, rnd.uniform(-0.9, 0.9), rnd.uniform(-0.7, 0.7)))
+        else:                                                                      # lying along the top and its edges
+            s_ = rnd.choice((-1, 1))
+            p, d = Vector((rnd.uniform(-hx, hx) * 0.9, s_ * (hy - 0.01), H - rnd.uniform(0.0, 0.05))), Vector((rnd.uniform(-1, 1), s_ * 0.8, rnd.uniform(-0.3, 0.6)))
+        p, d = M @ p, (R @ d).normalized()
+        if p.z < 0.02:
+            continue
+        L_ = rnd.uniform(0.04, 0.12)
+        a = d.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 1))).normalized() * 0.0028
+        e = p + d * L_ + Vector((0, 0, -0.25 * L_))
+        m.poly("t_stalk", [p - a, p + a, e])
+        m.poly("t_stalk", [p + a, p - a, e])
+
+
+def c_haystack():
+    """A stack of small square bales: six on the ground, four on them, one on the top and one pulled off and leaning on the
+    end, with loose hay trodden around the foot (B1984: the old stack was plain boxes, which read as orange planks from 20 m).
+    It is 3.9 by 1.1 m; the old one was 4.7 by 0.6 m."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(56)
+    m = Mesh("HayStack")
+    k = 0
+    for z, xs in ((0.0, (-1.24, -0.2, 0.84)), (0.375, (-0.95, 0.1))):
+        for x in xs:
+            for y in (-0.245, 0.245):
+                _bale(m, (x + rnd.uniform(-0.03, 0.03), y + rnd.uniform(-0.012, 0.012), z), (rnd.uniform(-0.03, 0.03), 0.0), 10 + k)
+                k += 1
+    _bale(m, (-0.55, 0.0, 0.75), (0.12, 0.0), 30)                                   # one alone on the top
+    _bale(m, (1.5, -0.06, 0.29), (0.06, 0.6), 31)                                # and one pulled off, leaning on the end
+    # loose hay: a low ragged mat, highest against the bales
+    n, ring0 = 30, None
+    c = m.bm.verts.new((0, 0, 0.05))
+    for t, h in ((0.6, 0.045), (0.8, 0.025), (0.92, -0.08)):
+        ring = []
+        for k in range(n):
+            a = math.tau * k / n
+            w = t * (1 + 0.16 * noise.noise(Vector((math.cos(a) * 3, math.sin(a) * 3, t))))
+            ring.append(m.bm.verts.new((1.9 * w * math.cos(a) + 0.15, 0.68 * w * math.sin(a), h)))
+        m._tag([m.bm.faces.new((ring[k], ring[(k + 1) % n], c)) if ring0 is None else m.bm.faces.new((ring0[k], ring[k], ring[(k + 1) % n], ring0[(k + 1) % n])) for k in range(n)], "t_bale")
+        ring0 = ring
+    for k in range(130):
+        a, t = rnd.uniform(0, math.tau), rnd.uniform(0.75, 1.15)
+        p = Vector((2.0 * t * math.cos(a) + 0.1, 0.8 * t * math.sin(a), 0.03 if t < 0.95 else 0.008))
+        b, L_ = rnd.uniform(0, math.tau), rnd.uniform(0.08, 0.2)
+        e = p + Vector((math.cos(b) * L_, math.sin(b) * L_, rnd.uniform(0.0, 0.05)))
+        w = Vector((-math.sin(b), math.cos(b), 0)) * 0.003
+        m.poly("t_stalk", [p - w, p + w, e])
+    return m.finish(recalc=False)
+
+
+def c_laundryline():
+    """Wash day at a homestead: two wooden T posts 6 m apart with two lines between them, and sheets, a patched quilt, shirts,
+    trousers and towels pegged out, each swung a little by the same breeze (B1984). Cloth is two-sided."""
+    import random
+    rnd = random.Random(1907)
+    m = Mesh("LaundryLine")
+    X = 3.0
+    for s_ in (-1, 1):
+        m.beam("t_timber", (s_ * X, 0, -0.3), (s_ * (X + 0.05), 0, 2.02), 0.1, 0.1)
+        m.beam("t_timber", (s_ * (X + 0.05), -0.62, 1.95), (s_ * (X + 0.05), 0.62, 1.95), 0.08, 0.08)
+        for q in (-1, 1):
+            m.beam("t_timber", (s_ * (X + 0.05), 0, 1.5), (s_ * (X + 0.05), q * 0.42, 1.93), 0.05, 0.05)
+
+    def line(x, y):                                                                # the rope sags under the wash
+        return Vector((x, y, 1.97 - 0.13 * (1 - (x / X) ** 2)))
+
+    for y in (-0.52, 0.52):
+        for k in range(12):
+            m.beam("t_rope", line(-X + 2 * X * k / 12, y), line(-X + 2 * X * (k + 1) / 12, y), 0.012)
+
+    def cloth(y, x0, w, h, mat, nx, nz, swing, shape=None):
+        """A piece pegged along its top edge from x0, w wide and h long; shape(u, v) says if a cell is there, mat may be a function."""
+        ph = rnd.uniform(0, 6)
+        def at(i, j):
+            u, v = i / nx, j / nz
+            t = line(x0 + w * u, y)
+            pin = 0.03 * math.sin(math.pi * u * max(1, round(w / 0.45))) ** 2      # the edge dips between the pegs
+            fold = 0.05 * math.sin(2 * math.pi * u * w / 0.5 + ph + 1.3 * v) * (0.25 + v)
+            return Vector((t.x + 0.015 * math.sin(5 * v + ph), y + fold + swing * v ** 1.5 * h, t.z - pin * (1 - v) - h * v * (1 - 0.18 * swing * v)))
+        for side in (0, 1):
+            g = [[m.bm.verts.new(at(i, j) + Vector((0, 0.004 * (1 if side else -1), 0))) for j in range(nz + 1)] for i in range(nx + 1)]
+            for i in range(nx):
+                for j in range(nz):
+                    if shape and not shape((i + 0.5) / nx, (j + 0.5) / nz):
+                        continue
+                    q = (g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j])
+                    f = m.bm.faces.new(q if not side else q[::-1])
+                    f.smooth = True
+                    m._tag([f], mat(i, j) if callable(mat) else mat)
+        for k in range(max(2, round(w / 0.45) + 1)):                               # pegs
+            p = line(x0 + w * min(0.97, max(0.03, k / max(1, round(w / 0.45)))), y)
+            m.box("t_wood", (p.x, y, p.z + 0.005), (0.018, 0.026, 0.085))
+
+    quilt = ("t_red", "g_cream", "t_laundryblue", "g_cream", "t_green", "g_cream")
+    shirt = lambda u, v: (0.24 < u < 0.76) or v < 0.3                              # sleeves hang from the line with the yoke
+    pants = lambda u, v: v < 0.28 or abs(u - 0.5) > 0.1
+    cloth(-0.52, -2.75, 1.9, 1.35, "t_white", 20, 10, 0.16)
+    cloth(-0.52, -0.6, 1.5, 1.25, lambda i, j: quilt[(i // 2 + 2 * (j // 2)) % 6], 14, 12, 0.10)
+    cloth(-0.52, 1.1, 1.65, 1.3, "g_cream", 18, 10, 0.2)
+    cloth(0.52, -2.6, 0.95, 0.72, "t_laundryblue", 14, 10, 0.22, shirt)
+    cloth(0.52, -1.45, 0.95, 0.72, "t_gingham", 14, 10, 0.18, shirt)
+    cloth(0.52, -0.25, 0.46, 1.0, "t_laundryblue", 11, 10, 0.12, pants)
+    cloth(0.52, 0.5, 0.5, 0.75, "t_white", 8, 8, 0.25)
+    cloth(0.52, 1.15, 0.5, 0.75, "g_cream", 8, 8, 0.2)
+    cloth(0.52, 1.85, 0.46, 0.95, "g_tan", 11, 10, 0.12, pants)
+    k = 9                                                                          # the basket, empty on the grass
+    for j in range(k):
+        r = 1.0 + 0.03 * j
+        for a in range(18):
+            p0, p1 = (Vector((0.4 + 0.27 * r * math.cos(t), -1.15 + 0.2 * r * math.sin(t), 0.02 + 0.026 * j)) for t in (math.tau * a / 18, math.tau * (a + 1) / 18))
+            m.beam("g_tan" if (a + j) % 2 else "t_rope", p0, p1, 0.018, 0.026)
+    m.cyl("g_tan", (0.4, -1.15, 0.0), 0.19, 0.025, sides=16)
+    return m.finish(recalc=False)
+
+
+def c_bramble():
+    """A wild blackberry thicket about 2.8 m across and 1.2 m high, for which the homestead is named (B1984): canes that
+    climb out of one crown and arch down to the ground every way, each with leaves in threes and clusters of berries,
+    red and black together."""
+    import random
+    rnd = random.Random(33)
+    m = Mesh("Bramble")
+
+    def leaf(p, d, L_):
+        side = d.cross(Vector((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 1))).normalized()
+        up = side.cross(d).normalized()
+        for s_, t in ((0, 1.0), (-1, 0.8), (1, 0.8)):                              # three leaflets, the middle one longest
+            dr = (d + side * s_ * 1.1).normalized()
+            w = (side * (1 - abs(s_) * 0.3) - d * s_ * 0.75).normalized() * L_ * 0.3 * t
+            b0 = p + dr * 0.01
+            mid = b0 + dr * L_ * 0.45 * t
+            tip = b0 + dr * L_ * t - up * L_ * 0.2
+            m.poly("t_brambleleaf", [b0, mid - w + up * 0.18 * L_, tip])           # folded along the midrib
+            m.poly("t_brambleleaf", [b0, tip, mid + w + up * 0.18 * L_])
+
+    for k in range(46):
+        a = 2.39996 * k + rnd.uniform(-0.2, 0.2)
+        t_ = math.sqrt((k + 0.5) / 46)
+        d = Vector((math.cos(a), 0.78 * math.sin(a), 0))
+        p = d * 0.55 * t_ * rnd.uniform(0.6, 1.1)
+        ln, hi = 0.35 + 0.75 * t_ * rnd.uniform(0.8, 1.25), rnd.uniform(0.95, 1.3) * (1.05 - 0.35 * t_)
+        prev, n = p, 6
+        for j in range(1, n + 1):
+            u = j / n
+            q = p + d * ln * u ** 1.25 + Vector((0, 0, hi * (math.sin(math.pi * min(1.0, 0.12 + 0.80 * u)) ** 0.8 - 0.25 * (1 - u))))
+            m.beam("t_cane", prev, q, 0.013 * (1.2 - 0.6 * u), 0.013 * (1.2 - 0.6 * u))
+            dr = (q - prev).normalized()
+            for h in range(3):
+                c = prev.lerp(q, (h + rnd.random()) / 3)
+                v = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.1, 0.9)))
+                leaf(c, (v + dr * 0.4).normalized(), rnd.uniform(0.11, 0.17))
+            if j > 3 and rnd.random() < 0.34:                                      # berries hang in the outer half
+                for h in range(4):
+                    c = q + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.09, -0.02)))
+                    r = bmesh.ops.create_icosphere(m.bm, subdivisions=1, radius=0.013)
+                    for v_ in r["verts"]:
+                        v_.co += c
+                    m._tag(list({f for v_ in r["verts"] for f in v_.link_faces}), "t_red" if rnd.random() < 0.4 else "t_berry")
+            prev = q
+    return m.finish(recalc=False)
+
+
 def c_marram():
     """A clump of marram on a beach, about 2 m across: six tufts of thin arching blades leaning with the sea wind, gray
     green with last year's straw between, and small runners around them (B1984; laid by shore_life.py)."""
@@ -7855,7 +8068,7 @@ def c_deadfall():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread)]
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

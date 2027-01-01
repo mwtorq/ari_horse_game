@@ -51,20 +51,20 @@ ADD = [
     ("picnic", "HitchRail", -18, 10, 30, 1.0, 0.0), ("picnic", "WaterTrough", -22, 15, 30, 1.0, 0.0),
     ("hawkridge", "Bench", 7, -12, 160, 1.0, 0.0), ("hawkridge", "HitchRail", -13, -6, 110, 1.0, 0.0), ("hawkridge", "Campfire", 11, -19, 0, 1.0, 0.0),
     ("hawkridge", "LogPile", 14, -21.5, 100, 0.4, 0.0),
-    ("huntclub", "HayStack", -36, 145, 20, 0.6, 0.0), ("huntclub", "Barrel", -26, 143, 0, 1.0, 0.0), ("huntclub", "Bench", -44, 141, 0, 1.0, 0.0),
+    ("huntclub", "HayStack", -28, 148, 20, 0.9, 0.0), ("huntclub", "Barrel", -26, 143, 0, 1.0, 0.0), ("huntclub", "Bench", -44, 141, 0, 1.0, 0.0),
     ("huntclub", "HitchRail", -30, 131, 90, 1.0, 0.0), ("huntclub", "SaltLick", -56, 131, 0, 1.0, 0.0),
     ("cattlecamp", "ChuckWagon", -19, -17, 40, 1.0, 0.0), ("cattlecamp", "LogPile", 4.5, -5, 30, 0.4, 0.0), ("cattlecamp", "Barrel", -10, -3, 0, 1.0, 0.0),
-    ("cattlecamp", "HitchRail", 19, -17, 0, 1.0, 0.0), ("cattlecamp", "SaltLick", 31, 4, 0, 1.0, 0.0), ("cattlecamp", "HayStack", 22, -9, 70, 0.6, 0.0),
+    ("cattlecamp", "HitchRail", 19, -17, 0, 1.0, 0.0), ("cattlecamp", "SaltLick", 31, 4, 0, 1.0, 0.0), ("cattlecamp", "HayStack", 22, -9, 70, 0.9, 0.0),
     ("bisonranch", "SaltLick", -20, 41, 0, 1.0, 0.0), ("bisonranch", "SaltLick", 1, 39, 90, 1.0, 0.0), ("bisonranch", "Barrel", 23, -2.5, 0, 1.0, 0.0),
     ("bisonranch", "LogPile", 13.5, -9.5, 0, 0.5, 0.0),
-    ("rodeo", "HayStack", 47, -17, 10, 0.7, 0.0), ("rodeo", "HayStack", 49.5, -13.5, 80, 0.5, 0.0), ("rodeo", "Bench", 35, -25, 0, 1.0, 0.0),
+    ("rodeo", "HayStack", 47, -17, 10, 0.9, 0.0), ("rodeo", "HayStack", 49.5, -13.5, 80, 0.9, 0.0), ("rodeo", "Bench", 35, -25, 0, 1.0, 0.0),
     ("rodeo", "Bench", 30, -25, 0, 1.0, 0.0),
     # The polo field (B1984) was an empty lawn with four goal posts: a stand and two tents on the west sideline, benches on
     # the east one, and rails, a trough and hay for the ponies behind the stand.
     ("huntclub", "Grandstand", -66, 0, 90, 1.0, 0.0), ("huntclub", "FairTent", -62, 42, 90, 1.0, 0.0), ("huntclub", "FairTent", -62, -42, 90, 1.0, 0.0),
     ("huntclub", "Bench", 56, 14, 270, 1.0, 0.0), ("huntclub", "Bench", 56, 0, 270, 1.0, 0.0), ("huntclub", "Bench", 56, -14, 270, 1.0, 0.0),
     ("huntclub", "HitchRail", -78, 24, 0, 1.0, 0.0), ("huntclub", "HitchRail", -78, -24, 0, 1.0, 0.0), ("huntclub", "WaterTrough", -80, 0, 90, 1.0, 0.0),
-    ("huntclub", "HayStack", -82, 34, 40, 0.6, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
+    ("huntclub", "HayStack", -82, 34, 40, 0.9, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
     ("huntclub", "PoloLines", 0, 0, 0, 1.0, 0.0),
     ("huntclub", "PoloScore", 54, 60, 0, 1.0, 0.0), ("huntclub", "PoloScore", 54, -60, 0, 1.0, 0.0),   # scoreboards outside the east rail                       # chalk lines on the mown field
 ]
@@ -87,22 +87,36 @@ ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere",
         ("willowmere", "OakBarrel", 29.8, 36.5, 0, 1.0, 0.0),
         # the Rodeo Grounds and Cattle Drive Camp in use: barrels set out for a run, rails and water for the horses, a third tent
         ("rodeo", "Barrel", 8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", -8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", 0, -10, 0, 1.0, 0.0),
-        ("rodeo", "HitchRail", 40, 5, 90, 1.0, 0.0), ("rodeo", "WaterTrough", 42, 12, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, 20, 30, 0.6, 0.0),
+        ("rodeo", "HitchRail", 40, 5, 90, 1.0, 0.0), ("rodeo", "WaterTrough", 42, 12, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, 20, 30, 0.9, 0.0),
         ("cattlecamp", "CampTent", -30, 6, 120, 1.0, 0.0), ("cattlecamp", "Bench", 0, 6, 0, 1.0, 0.0), ("cattlecamp", "Barrel", -21, -11, 0, 1.0, 0.0),
         ("hawkridge", "Barrel", -10, -10, 0, 1.0, 0.0), ("hawkridge", "WaterTrough", -15, -2, 110, 1.0, 0.0),
         # fifth pass (B1984): from a distance these four still read as a few props on a lawn. A second stand and two
         # show tents at the rodeo, another tent, hay and a wind pump at the cattle camp, a ranger's tent and a second
         # cairn at Hawk Ridge, a herder's tent with hay and a barrel by the well on the flats.
         ("rodeo", "Grandstand", 27, -32, 0, 1.0, 0.0), ("rodeo", "FairTent", -24, -32, 0, 1.0, 0.0), ("rodeo", "FairTent", -36, -31, 0, 1.0, 0.0),
-        ("rodeo", "Bench", -37, -10, 90, 1.0, 0.0), ("rodeo", "Bench", -37, -16, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, -26, 50, 0.6, 0.0),
-        ("cattlecamp", "CampTent", -4, -21, 30, 1.0, 0.0), ("cattlecamp", "HayStack", 36, -22, 20, 0.7, 0.0), ("cattlecamp", "WindPump", 46, -26, 0, 1.0, 0.0),
+        ("rodeo", "Bench", -37, -10, 90, 1.0, 0.0), ("rodeo", "Bench", -37, -16, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, -26, 50, 0.9, 0.0),
+        ("cattlecamp", "CampTent", -4, -21, 30, 1.0, 0.0), ("cattlecamp", "HayStack", 36, -22, 20, 0.9, 0.0), ("cattlecamp", "WindPump", 46, -26, 0, 1.0, 0.0),
         ("hawkridge", "CampTent", 17, -13, 200, 1.0, 0.0), ("hawkridge", "Cairn", -19, 9, 0, 0.8, 0.0),
-        ("wildflats", "CampTent", 42, 53, 200, 1.0, 0.08), ("wildflats", "HayStack", 37, 52, 60, 0.6, 0.0), ("wildflats", "Barrel", 23, 43, 0, 1.0, 0.0)]
+        ("wildflats", "CampTent", 42, 53, 200, 1.0, 0.08), ("wildflats", "HayStack", 37, 52, 60, 0.9, 0.0), ("wildflats", "Barrel", 23, 43, 0, 1.0, 0.0)]
 # Picnic Meadow had benches and no table, and no one's picnic on the grass (B1984, build 3756).
 for m_ in ("PicnicTable", "PicnicSpread", "XcFlags"):
     like.setdefault(m_, (1 if m_ == "PicnicTable" else 0, -1))
 ADD += [("picnic", "PicnicTable", 15.0, -2.6, 25, 1.0, 0.0), ("picnic", "PicnicTable", 6.5, -11.5, 340, 1.0, 0.0), ("picnic", "PicnicTable", -5.0, 7.0, 80, 1.0, 0.0),
         ("picnic", "PicnicSpread", 19.5, -6.5, 200, 1.0, 0.0), ("picnic", "PicnicSpread", 11.0, 13.0, 75, 1.0, 0.0)]
+# Blackberry Homestead's front yard (B1984): the lane stopped short in the grass and nothing stood before the porch. A
+# trodden walk to the door (WORN below), wild blackberry thickets, wash on the line, shrubs at the porch's corners and
+# firewood by the wall. The lodging's stall and rail find their own clear spot beside them (WorldTown.Lodging.cs).
+for m_ in ("LaundryLine", "Bramble", "YardShrubA", "YardShrubB"):
+    like.setdefault(m_, (0, -1))
+ADD += [("blackberry", "YardShrubA", 5.7, -6.2, 30, 1.0, 0.03), ("blackberry", "YardShrubB", -5.8, -6.2, 200, 0.95, 0.03), ("blackberry", "LaundryLine", 10.5, 4.5, 78, 1.0, 0.0),
+        ("blackberry", "Bramble", 17.2, -9.0, 20, 1.0, 0.02), ("blackberry", "Bramble", 20.2, -10.6, 130, 1.15, 0.02), ("blackberry", "Bramble", 23.2, -9.0, 260, 0.95, 0.02),
+        ("blackberry", "Bramble", -28.0, -6.5, 80, 1.1, 0.02), ("blackberry", "Bramble", -28.5, -3.2, 190, 0.95, 0.02), ("blackberry", "Bramble", -6.5, -21.0, 300, 0.9, 0.02),
+        ("blackberry", "Bramble", 7.2, -19.5, 45, 1.05, 0.02), ("blackberry", "LogPile", 6.6, 0.5, 90, 0.45, 0.0)]
+# Hawk Ridge read as a lawn with a tower on it (B1984): a ledge of bedrock breaks out of the grass beside the tower, with
+# blackberry growing in its lee.
+ADD += [("hawkridge", "BeachRock", -7.0, 13.0, 20, 2.6, 0.45), ("hawkridge", "BeachRock", -4.0, 15.0, 110, 3.3, 0.6), ("hawkridge", "BeachRock", -0.9, 12.6, 200, 2.4, 0.4),
+        ("hawkridge", "BeachRock", 2.4, 14.8, 290, 2.9, 0.5), ("hawkridge", "BeachRock", -3.2, 18.4, 65, 2.2, 0.4), ("hawkridge", "BeachRock", 5.8, 17.2, 150, 1.9, 0.35),
+        ("hawkridge", "Bramble", -10.2, 15.8, 40, 0.9, 0.02), ("hawkridge", "Bramble", 5.6, 13.2, 210, 0.8, 0.02)]
 # The Endurance Trail's start (B1984): the sign and the trough stood in the middle of the trail itself. They stand beside
 # it now, with a vet's tent, hay, a second bench and a barrel, and flags either side of the trail where a ride sets out.
 START = (-3500.0, 760.0)
@@ -112,7 +126,7 @@ for p in props:
         if p["m"] == model and math.hypot(p["x"] - START[0] - x0, p["z"] - START[1] - z0) < 0.6:
             p["x"], p["z"] = round(START[0] + x1, 3), round(START[1] + z1, 3)
             p["y"] = round(ground(p["x"], p["z"]), 3)
-ADD += [("endurance", "FairTent", 17.5, -24.0, 270, 1.0, 0.0), ("endurance", "XcFlags", 1.0, -17.0, 0, 1.0, 0.0), ("endurance", "HayStack", -3.5, -34.0, 25, 0.6, 0.0),
+ADD += [("endurance", "FairTent", 17.5, -24.0, 270, 1.0, 0.0), ("endurance", "XcFlags", 1.0, -17.0, 0, 1.0, 0.0), ("endurance", "HayStack", -3.5, -34.0, 25, 0.9, 0.0),
         ("endurance", "Bench", 11.5, -16.0, 90, 1.0, 0.0), ("endurance", "Barrel", 11.0, -19.5, 0, 1.0, 0.0), ("endurance", "CampTent", -11.0, -40.0, 20, 1.0, 0.0),
         ("endurance", "LogPile", -6.0, -21.5, 80, 0.4, 0.0), ("endurance", "BeachRock", 23.0, -13.0, 40, 0.9, 0.22), ("endurance", "BeachRock", 25.4, -15.9, 190, 0.5, 0.22)]
 for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
@@ -372,6 +386,7 @@ WORN = {
                   ("seg", 0, 0, -13, -6, 1.2, 0.5), ("seg", 0, 0, 11, -19, 1.2, 0.5)],
     "wildflats": [("disc", 32, 36, 5.0, 0.65), ("disc", 8, 52, 5.0, 0.65), ("disc", 26, 58, 5.0, 0.6), ("disc", 20, 40, 3.6, 0.5),
                   ("disc", 14, 46, 2.6, 0.5), ("disc", 37, 44, 2.6, 0.5), ("disc", 10, 37, 3.2, 0.45), ("seg", 20, 40, 32, 36, 1.2, 0.45)],
+    "blackberry": [("seg", 0, -24, 0, -7, 1.3, 0.85), ("disc", 0, -8.5, 2.6, 0.7), ("seg", 1, -8.5, 7.5, -8.5, 0.9, 0.4), ("disc", 10.5, 4.5, 3.2, 0.3)],
     "picnic": [("disc", 2, -2, 5.5, 0.55), ("disc", -10, 0, 2.2, 0.4), ("disc", 8, 6, 2.2, 0.4), ("disc", 0, -12, 2.2, 0.4),
                ("disc", 14, -8, 2.2, 0.4), ("disc", -20, 12.5, 4.6, 0.5)],
     "bisonranch": [("disc", 36, 24, 5.5, 0.65), ("disc", -20, 41, 2.8, 0.5), ("disc", 1, 39, 2.8, 0.5), ("rect", -47, -27, -23, -21, 0.5)],
