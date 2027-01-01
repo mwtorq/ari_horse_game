@@ -28,8 +28,8 @@ def RZ(deg):
 
 def blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
     soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_rug_rust")   # leaves, moss, stones, cloth: no facets (B1984)
-    if soft and max(s) > 0.05:
-        subdiv, jitter = max(subdiv, 2), min(jitter, 0.2)
+    if soft and max(s) > 0.05:                       # 320 triangles only for big shapes; a plant under 25 cm gets 80 (phone frame rate)
+        subdiv, jitter = max(subdiv, 2 if max(s) > 0.25 else 1), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
     for v in r["verts"]:
         k = 1 + rng.uniform(-jitter, jitter)
