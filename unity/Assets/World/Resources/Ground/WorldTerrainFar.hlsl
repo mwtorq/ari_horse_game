@@ -10,6 +10,44 @@
 TEXTURE2D(_WorldFarGrain); SAMPLER(sampler_WorldFarGrain);
 half _WorldFarGrainOn;
 
+float _WorldTuftEnd;                        // m from the eye where the grass tufts stop (WorldGrass); 0 until it says: 80
+#ifndef WORLD_TUFT_DEEP
+#ifdef WORLD_FAR_GRAIN_ONLY
+#define WORLD_TUFT_DEEP 1.0h                // the bright look lowers its grass light past the tufts itself
+#else
+#define WORLD_TUFT_DEEP 0.88h
+#endif
+#endif
+
+// 1 on grass, green or dried to straw: little blue, and not much more red than green. 0 on dirt, sand, rock, snow and
+// the forest floor. From shares of the color, since each near pass holds only part of it.
+half WorldGrassCover(half3 albedo)
+{
+    half g = max(albedo.g, 0.0005h);
+    return smoothstep(0.58h, 0.68h, (g - albedo.b) / g) * smoothstep(1.95h, 1.7h, albedo.r / g);
+}
+
+// 0 among the tufts, 1 past the last of them.
+half WorldPastTufts(float3 p)
+{
+    float end = _WorldTuftEnd > 1.0 ? _WorldTuftEnd : 80.0;
+    return smoothstep(0.55, 1.1, distance(p, _WorldSpaceCameraPos) / end);
+}
+
+// Grass past the last tuft (B1984, build 3756: the ridge from the air, the fall overlook): its picture repeats every few
+// meters and blurs to one flat color there, so a lawn turned from grass to smooth felt along a line. Real grass from far
+// shows its clumps: light and dark at 0.3, 1 and 4 m, the dark ones greener and the light ones drier. And a tuft stands
+// in its neighbors' shade, so the whole is a little darker than the bare picture. `wide` is the 231 m sample's turf;
+// `dx` and `dy` are the ground's steps per pixel, handed in so this can sit behind a branch.
+half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
+{
+    half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0) + p.y * float2(0.0057, 0.0083), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
+    half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g * 2.0h - 1.0h;
+    half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.45h, -0.42h, 0.42h);
+    half3 hue = n < 0.0h ? 1.0h - n * half3(-0.12h, 0.03h, -0.06h) : 1.0h + n * half3(0.10h, 0.0h, -0.06h);
+    return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
+}
+
 void WorldFarGrain(inout InputData inputData, inout half3 albedo)
 {
     if (_WorldFarGrainOn < 0.5h) return;
@@ -33,7 +71,9 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     half light = 1.0h + (g.r * 2.0h - 1.0h) * bare + (g.g * 2.0h - 1.0h) * turf * 0.8h;
     // Broad light and dark: broken patches on slopes of rock, soft ones on level ground, where WorldTerrainNear.hlsl lays the same.
     light *= 1.0h + (wide.r * 2.0h - 1.0h) * (1.0h - turf) * steep * 0.7h + (wide.g * 2.0h - 1.0h) * lerp(0.4h * (1.0h - steep), 0.4h, turf);
-    albedo *= clamp(light, 0.4h, 1.7h);
+    // The same look as the near ground past its tufts (WorldTerrainNear.hlsl), so no ring shows where the two meet.
+    half grass = WorldGrassCover(albedo) * smoothstep(0.55h, 0.75h, n.y) * WorldPastTufts(p);
+    albedo *= lerp(clamp(light, 0.4h, 1.7h).xxx, WorldTuftLook(p, wide.g, ddx(p.xz), ddy(p.xz)), grass);
 
     half2 dTop = (top.ba * 2.0h - 1.0h) * w.y, dX = (sideX.ba * 2.0h - 1.0h) * w.x, dZ = (sideZ.ba * 2.0h - 1.0h) * w.z;
     half3 bump = half3(dTop.x + dZ.x, dX.y + dZ.y, dTop.y + dX.x);
