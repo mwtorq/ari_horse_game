@@ -22,7 +22,9 @@ namespace CityLife.EditorTools
         const int CarPool = 14, WalkerPool = 32;
         const float Cell = 74f;
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
-        static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
+        /// <summary>The cars in traffic: three yellow cabs (B1055) and one each of the rest. The SUV and the pickup were the
+        /// only two shapes on the road until B2170 added a sedan, a hatchback, a minivan and a wagon.</summary>
+        static readonly string[] TrafficCars = { "Car_taxi", "Sedan_silver", "Hatch_blue", "Car_taxi", "Van_maroon", "Sedan_black", "Wagon_forest", "Car_taxi", "Hatch_red", "Car_navy" };
         static readonly string[] TruckPaints = { "white", "forest", "red", "gray", "navy", "tan" };
         // 24 different grown-ups, five of them in office suits, with a child after every three (B1416), so the first 22 (3 GB
         // devices) hold as many children for their size as all 32. Before B2159 it was 12 grown-ups, seven in office suits, each
@@ -489,12 +491,12 @@ namespace CityLife.EditorTools
             for (int k = 0; k < CarPool; k++)
             {
                 bool truck = k % 3 == 2;
-                string paint = truck ? TruckPaints[(k / 3) % TruckPaints.Length] : CarPaints[(k - k / 3) % CarPaints.Length];
+                string paint = truck ? TruckPaints[(k / 3) % TruckPaints.Length] : TrafficCars[(k - k / 3) % TrafficCars.Length];
                 // Two of the pickups are heavy-duty ones hauling a horse trailer (B1979, user, Dec 30, 2026: "For horse
                 // trailers, incorporate more heavy duty trucks hauling them").
                 bool hauls = truck && (k == 5 || k == 11);
                 // One has dual rear wheels, the other single ones (user: "Not all trucks should be dually").
-                string model = (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "VehCar_") + paint;
+                string model = (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "Veh") + paint;
                 var prefab = VehicleModel(model);
                 if (prefab == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
@@ -529,7 +531,7 @@ namespace CityLife.EditorTools
                 {
                     var box = rs[0].bounds;
                     foreach (var r in rs) box.Encapsulate(r.bounds);
-                    car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents, truck);
+                    car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents);
                 }
                 car.brakes = BrakeLamps(go.transform);
                 if (car.brakes != null) brakeCars++;
@@ -539,7 +541,7 @@ namespace CityLife.EditorTools
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 CleanWheels(go.transform);
                 if (rs.Length > 0) Plates(go.transform, k);
-                if (AtTheWheel(go.transform, k, truck, hauls, paint == "taxi")) driven++;
+                if (AtTheWheel(go.transform, k, model, hauls)) driven++;
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
                 UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
                 car.engine = Engine(go);
@@ -583,29 +585,33 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] {go.name} hauls a horse trailer, tow ball {tow.hitchBack:0.00} m back, axles {tow.axleBack:0.00} m behind it");
         }
 
-        static Material headMat, tailMat;
+        static Material headMat, tailMat, busHead, busTail;
 
-        /// <summary>Head and tail lamps (B1054): small glowing patches at the corners of the nose and the tail,
-        /// switched on after dark by CityCar. Unity's own quad, an unlit warm white or red.</summary>
-        static GameObject Lamps(Transform car, Vector3 c, Vector3 e, bool truck)
+        /// <summary>Head and tail lamps (B1054), switched on after dark by CityCar. They were glowing cards at the corners of
+        /// the car, 25 cm in front of the headlamps (B2170): now each car's own lenses are lit, with their glass and
+        /// reflectors showing.</summary>
+        static GameObject Lamps(Transform car, Vector3 c, Vector3 e, bool bus = false)
         {
             var unlit = Shader.Find("Universal Render Pipeline/Unlit");
             if (unlit == null) return null;
-            if (headMat == null)
-            {
-                headMat = new Material(unlit) { name = "CityCar_HeadLamp" };
-                headMat.SetColor("_BaseColor", new Color(1f, 0.95f, 0.82f));
-                tailMat = new Material(unlit) { name = "CityCar_TailLamp" };
-                tailMat.SetColor("_BaseColor", new Color(0.85f, 0.05f, 0.04f));
-            }
             var root = new GameObject("Lamps").transform;
             root.SetParent(car, false);
-            float hy = truck ? 0.95f : 0.8f, ty = truck ? 1.0f : 0.95f;
-            for (int side = -1; side <= 1; side += 2)
+            if (bus)                                                                    // its model has no lamp glass: cards on the flat ends
             {
-                Quad(root, headMat, new Vector3(c.x + side * (e.x - 0.3f), hy, c.z + e.z + 0.03f), 180f, new Vector2(0.24f, 0.12f));
-                Quad(root, tailMat, new Vector3(c.x + side * (e.x - 0.22f), ty, c.z - e.z - 0.03f), 0f, new Vector2(0.18f, 0.1f));
+                if (busHead == null)
+                {
+                    busHead = new Material(unlit) { name = "CityBus_HeadLamp" };
+                    busHead.SetColor("_BaseColor", new Color(1f, 0.95f, 0.82f));
+                    busTail = new Material(unlit) { name = "CityBus_TailLamp" };
+                    busTail.SetColor("_BaseColor", new Color(0.85f, 0.05f, 0.04f));
+                }
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Quad(root, busHead, new Vector3(c.x + side * (e.x - 0.3f), 0.95f, c.z + e.z + 0.03f), 180f, new Vector2(0.24f, 0.12f));
+                    Quad(root, busTail, new Vector3(c.x + side * (e.x - 0.22f), 1.0f, c.z - e.z - 0.03f), 0f, new Vector2(0.18f, 0.1f));
+                }
             }
+            else if (!Lenses(car, root, unlit, true) || !Lenses(car, root, unlit, false)) Debug.LogWarning($"[CityLife] car lamps FAIL: no lenses found on {car.name}");
             // The headlights' light on the road ahead (B2059): on with the lamps, from dusk to dawn.
             var pool = PoolMesh();
             if (pool != null)
@@ -622,6 +628,58 @@ namespace CityLife.EditorTools
             }
             root.gameObject.SetActive(false);
             return root.gameObject;
+        }
+
+        /// <summary>A copy of the car's headlamp or tail lamp glass, 3 mm off it, drawn bright in the lamp picture itself.</summary>
+        static bool Lenses(Transform car, Transform root, Shader unlit, bool ahead)
+        {
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            Texture picture = null;
+            foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mr = mf.GetComponent<MeshRenderer>(); var mesh = mf.sharedMesh;
+                if (mr == null || mesh == null || mf.name.StartsWith("Wheel_")) continue;
+                var mats = mr.sharedMaterials;
+                var toCar = car.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                var verts = mesh.vertices; var uvs = mesh.uv;
+                if (uvs.Length != verts.Length) continue;
+                for (int sm = 0; sm < mesh.subMeshCount && sm < mats.Length; sm++)
+                {
+                    if (mats[sm] == null || !mats[sm].name.Contains("Optics") || mats[sm].mainTexture == null) continue;
+                    var idx = mesh.GetTriangles(sm);
+                    for (int k = 0; k + 2 < idx.Length; k += 3)
+                    {
+                        Vector3 a = toCar.MultiplyPoint3x4(verts[idx[k]]), b = toCar.MultiplyPoint3x4(verts[idx[k + 1]]), c = toCar.MultiplyPoint3x4(verts[idx[k + 2]]);
+                        Vector3 mid = (a + b + c) / 3f, n = Vector3.Cross(b - a, c - a).normalized;
+                        // The lenses at that end, over the bumper (fog lamps stay off), and not the clearance lamps on a roof.
+                        if (ahead ? mid.z < 1f || n.z < 0.05f : mid.z > -1f || n.z > -0.05f) continue;
+                        if (mid.y < 0.55f || mid.y > 1.35f || Mathf.Abs(mid.x) < 0.2f) continue;
+                        picture = mats[sm].mainTexture;
+                        foreach (int i in new[] { idx[k], idx[k + 1], idx[k + 2] })
+                        { tri.Add(v.Count); v.Add(toCar.MultiplyPoint3x4(verts[i]) + n * 0.003f); uv.Add(uvs[i]); }
+                    }
+                }
+            }
+            if (tri.Count == 0) return false;
+            var look = ahead ? headMat : tailMat;
+            if (look == null)
+            {
+                look = new Material(unlit) { name = ahead ? "CityCar_HeadLamp" : "CityCar_TailLamp" };
+                look.SetColor("_BaseColor", ahead ? new Color(2.1f, 1.95f, 1.6f) : new Color(1.15f, 0.2f, 0.16f));
+                look.SetTexture("_BaseMap", picture);
+                if (ahead) headMat = look; else tailMat = look;
+            }
+            var lens = new Mesh { name = ahead ? "HeadLamps" : "TailLamps" };
+            lens.SetVertices(v); lens.SetUVs(0, uv); lens.SetTriangles(tri, 0);
+            lens.RecalculateNormals(); lens.RecalculateBounds();
+            var go = new GameObject(lens.name);
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = lens;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = look;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return true;
         }
 
         static Mesh poolMesh;
@@ -712,8 +770,9 @@ namespace CityLife.EditorTools
         /// <summary>The driver of a car in traffic (B2141): one of four people from Art/Car_Drivers.fbx
         /// (Tools/city/build_car_drivers.py), posed with both hands on the wheel, in the pictures the townsfolk already
         /// use, drawn to about 45 m. Cabs also get their roof sign and door lettering.</summary>
-        static bool AtTheWheel(Transform car, int k, bool truck, bool heavy, bool taxi)
+        static bool AtTheWheel(Transform car, int k, string make, bool heavy)
         {
+            bool taxi = make.EndsWith("_taxi");
             if (driverParts == null)
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Car_Drivers.fbx");
@@ -757,14 +816,19 @@ namespace CityLife.EditorTools
             if (person == null) return false;
             var seat = new GameObject("Driver").transform;
             seat.SetParent(car, false);
-            // The pickup's cab is 23.5 cm farther forward than the car's; the heavy-duty one's is higher too.
-            seat.localPosition = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : truck ? new Vector3(0f, 0f, 0.235f) : Vector3.zero;
+            // The people were posed for the SUV. The pickup's cab is 23.5 cm farther forward and the heavy-duty one's is higher
+            // too; the lower cars seat them lower and farther back, under the roof, and the minivan well forward (B2170).
+            // What sinks under the cabin's floor there is out of sight.
+            string kind = make.Split('_')[0];
+            seat.localPosition = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : kind == "VehTruck" ? new Vector3(0f, 0f, 0.235f)
+                               : kind == "VehSedan" || kind == "VehWagon" ? new Vector3(0f, -0.285f, -0.18f) : kind == "VehHatch" ? new Vector3(0.04f, -0.3f, -0.1f)
+                               : kind == "VehVan" ? new Vector3(0.02f, 0.03f, 0.48f) : Vector3.zero;
             var shown = new List<Renderer>();
-            foreach (string kind in new[] { "body", "head", "opacity" })
+            foreach (string part in new[] { "body", "head", "opacity" })
             {
-                string key = who + "_" + kind;
+                string key = who + "_" + part;
                 if (!driverLook.TryGetValue(key, out var mat))
-                    driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + kind));
+                    driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + part));
                 var mr = Part(seat, "Driver_" + key, mat);
                 if (mr != null) shown.Add(mr);
             }
@@ -1132,7 +1196,9 @@ namespace CityLife.EditorTools
 
         // ------------------------------------------------------------------ parked cars (B2065)
 
-        static readonly string[] ParkedPaints = { "silver", "navy", "white", "black", "maroon", "tan", "sage" };
+        /// <summary>The cars along the curbs besides the pickups, in turn (B2170: six shapes, no two alike in a row).</summary>
+        static readonly string[] ParkedKinds = { "Sedan_silver", "Car_navy", "Hatch_white", "Sedan_navy", "Van_silver", "Wagon_gray", "Car_black",
+            "Hatch_red", "Sedan_white", "Car_maroon", "Wagon_tan", "Van_sage", "Hatch_blue", "Car_white" };
         const int ParkedPool = 30;                                          // 40 at first; 30 asked by the performance thread (Jan 1)
         /// <summary>A parked car's middle is this far from the street's middle: 0.2 m off the curb (7 m out), half a
         /// car (1.03 m with its mirrors) in from there. Moving cars' mirrors are at 3.43 m, city riders at 4.1 m.</summary>
@@ -1146,11 +1212,11 @@ namespace CityLife.EditorTools
         /// is no sidewalk beside the lane (the city's outer edge), or where anything solid or anyone stands.</summary>
         static void ParkedCars(CityLife cl, Transform root, Transform world)
         {
-            var low = new[] { "CarLow", "TruckLow" }.Select(n => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Art/Models/Vehicles/" + n + ".fbx")).ToArray();
+            var low = new[] { "Car", "Truck", "Sedan", "Hatch", "Van", "Wagon" }.ToDictionary(n => n, n => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Art/Models/Vehicles/" + n + "Low.fbx"));
             var shade = Shader.Find("CityLife/UnderShadow");
-            if (low.Any(l => l == null) || shade == null || !shade.isSupported)
+            if (low.Values.Any(l => l == null) || shade == null || !shade.isSupported)
             {
-                Debug.LogWarning($"[CityLife] parked cars FAIL: {(shade == null || !shade.isSupported ? "the CityLife/UnderShadow shader did not compile" : "CarLow.fbx or TruckLow.fbx is missing")}; the curbs stay empty");
+                Debug.LogWarning($"[CityLife] parked cars FAIL: {(shade == null || !shade.isSupported ? "the CityLife/UnderShadow shader did not compile" : string.Join(", ", low.Where(l => l.Value == null).Select(l => l.Key + "Low.fbx")) + " missing")}; the curbs stay empty");
                 return;
             }
             var holder = new GameObject("Parked cars").transform;
@@ -1215,10 +1281,11 @@ namespace CityLife.EditorTools
             var shadeMat = new Material(shade) { name = "ParkedCar_UnderShadow" };
             var cars = new List<GameObject>(); var halves = new List<Vector3>();
             float lodSize = 0f;
+            int kinds = 0;
             for (int k = 0; k < ParkedPool; k++)
             {
                 bool truck = k % 10 == 2 || k % 10 == 6 || k % 10 == 9;
-                string model = truck ? "VehTruck_" + TruckPaints[(k / 3) % TruckPaints.Length] : "VehCar_" + ParkedPaints[(k - k / 3) % ParkedPaints.Length];
+                string model = truck ? "VehTruck_" + TruckPaints[(k / 3) % TruckPaints.Length] : "Veh" + ParkedKinds[kinds++ % ParkedKinds.Length];
                 var full = VehicleModel(model);
                 if (full == null) continue;
                 var car = new GameObject("ParkedCar_" + (k + 1) + "_" + model);
@@ -1237,7 +1304,7 @@ namespace CityLife.EditorTools
                 Plates(near.transform, k + 3);
                 var nearR = near.GetComponentsInChildren<Renderer>(true).ToList();
                 var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
-                var far = UnityEngine.Object.Instantiate(low[truck ? 1 : 0], car.transform);
+                var far = UnityEngine.Object.Instantiate(low[model.Substring(3).Split('_')[0]], car.transform);
                 far.name = "ModelFar";                                                 // keeps the model file's own turn, as the garage's cars do
                 foreach (var c in far.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
                 var farR = far.GetComponentsInChildren<Renderer>(true).ToList();
@@ -1296,7 +1363,7 @@ namespace CityLife.EditorTools
         /// the jobs thread: no parked car within 4.5 m, so a tied horse is never hidden behind one.</summary>
         static readonly Vector2[] Rails = { new Vector2(3303.0f, 3245.6f), new Vector2(3278.0f, 3232.4f), new Vector2(3226.0f, 3393.0f), new Vector2(3220.0f, 3393.0f) };
 
-        static bool IsParked(Transform t) => t.name.Contains("VehCar") || t.name.Contains("VehTruck");
+        static bool IsParked(Transform t) => new[] { "VehCar", "VehTruck", "VehSedan", "VehHatch", "VehVan", "VehWagon" }.Any(n => t.name.Contains(n));
 
         static int ClearRails(Transform world)
         {

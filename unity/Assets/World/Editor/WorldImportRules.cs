@@ -76,7 +76,7 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.wrapMode = TextureWrapMode.Repeat;
             }
-            if (file.EndsWith("_mask"))
+            if (file.EndsWith("_mask") || (assetPath.Contains("/Textures/Vehicles/") && file.EndsWith("_ms")))      // and the cars' (B2170)
             {
                 // Packed metal (R) and smoothness (A) for URP Lit, e.g. the shop goods atlas (B511): linear data.
                 ti.sRGBTexture = false;

@@ -1326,6 +1326,8 @@ namespace World.EditorTools
         [Serializable] class VehMat { public string name, baseMap, msMap; public float[] color; public float smoothness, metallic; public bool transparent; }
         [Serializable] class VehFile { public VehMat[] materials; }
 
+        static bool IsCityCar(string kind) => kind == "Sedan" || kind == "Hatch" || kind == "Van" || kind == "Wagon";
+
         /// <summary>Parked cars and pickups (B521): "VehCar_&lt;paint&gt;" is the opening's SUV, "VehTruck_&lt;paint&gt;" the
         /// ranch pickup, both from the CC-BY car pack, with the body texture from Art/Textures/Vehicles
         /// (Tools/world/repaint_vehicles.py) unless the paint is the model's own (sage, red).</summary>
@@ -1339,10 +1341,13 @@ namespace World.EditorTools
             // be dually").
             bool single = kind == "TruckHS", heavy = kind == "TruckHD" || single;
             if (heavy) kind = "Truck";
-            string dir = kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
-            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + (single ? "/TruckHDSingle.fbx" : heavy ? "/TruckHD.fbx" : "/Truck.fbx");
-            string texDir = kind == "Car" ? dir + "/Textures/" : dir + "/";
-            string json = Path.GetFullPath(kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
+            // "VehSedan_", "VehHatch_", "VehVan_" and "VehWagon_" (B2170): more everyday cars from the same pack, each with
+            // its model, pictures and materials in Art (Tools/city/build_city_cars.py).
+            bool city = IsCityCar(kind);
+            string dir = city ? Art : kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
+            string fbx = city ? dir + "/Models/Vehicles/" + kind + ".fbx" : kind == "Car" ? dir + "/Models/Car.fbx" : dir + (single ? "/TruckHDSingle.fbx" : heavy ? "/TruckHD.fbx" : "/Truck.fbx");
+            string texDir = city ? dir + "/Textures/Vehicles/" : kind == "Car" ? dir + "/Textures/" : dir + "/";
+            string json = Path.GetFullPath(city ? dir + "/Models/Vehicles/" + kind + ".json" : kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
             if (src == null || !File.Exists(json)) { Debug.LogWarning("[World] vehicle model missing: " + model); return null; }
             var specs = JsonUtility.FromJson<VehFile>(File.ReadAllText(json)).materials ?? new VehMat[0];
@@ -1350,7 +1355,8 @@ namespace World.EditorTools
             var mats = new Dictionary<string, Material>();
             foreach (var sp in specs)
             {
-                string key = "Veh_" + kind + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
+                // The lamps and the glass are the same on every car, so they share the SUV's materials.
+                string key = "Veh_" + (city && (sp.name.EndsWith("_Optics") || sp.name.EndsWith("_Glass")) ? "Car" : kind) + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
                 if (!Mats.TryGetValue(key, out var m))
                 {
                     m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = key };
@@ -1358,7 +1364,7 @@ namespace World.EditorTools
                     m.SetColor("_BaseColor", c);
                     Texture2D bt = null;
                     if (sp.name.EndsWith("_Body")) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(bodyTex);
-                    if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.baseMap);
+                    if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(sp.baseMap.StartsWith("Assets/") ? sp.baseMap : texDir + sp.baseMap);
                     if (bt) m.SetTexture("_BaseMap", bt);
                     var ms = string.IsNullOrEmpty(sp.msMap) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.msMap);
                     if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
@@ -1572,9 +1578,9 @@ namespace World.EditorTools
         }
 
         // B1533: landmarks.json "carsFlat" lists parked cars (x, y, z, yaw, index into CarModels), the same order as
-        // CAR_MODELS in Tools/world/build_landmarks.py.
-        static readonly string[] CarModels = { "VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black",
-            "VehCar_maroon", "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest" };
+        // CAR_MODELS in Tools/world/build_landmarks.py (B2170: five of its SUVs are a sedan, hatchback, minivan or wagon here).
+        static readonly string[] CarModels = { "VehSedan_silver", "VehCar_navy", "VehHatch_white", "VehTruck_gray", "VehSedan_black",
+            "VehVan_maroon", "VehWagon_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest" };
 
         /// <summary>B1533: the game's own SUVs and pickups in a landmark's parking bays. Up close the full model shows, from
         /// about 14 m a light copy (Tools/world/build_vehicle_lods.py), and past about 50 m nothing.</summary>
@@ -1588,7 +1594,7 @@ namespace World.EditorTools
             {
                 string kind = CarModels[Mathf.Clamp((int)cars[i + 4], 0, CarModels.Length - 1)];
                 var full = PrefabFor(kind);
-                var low = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/Vehicles/" + (kind.StartsWith("VehCar") ? "CarLow" : "TruckLow") + ".fbx");
+                var low = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/Vehicles/" + kind.Substring(3).Split('_')[0] + "Low.fbx");
                 if (full == null || low == null) { Debug.LogWarning("[World] parked car model missing: " + kind); continue; }
                 var car = new GameObject(kind);
                 car.transform.SetParent(holder, false);
