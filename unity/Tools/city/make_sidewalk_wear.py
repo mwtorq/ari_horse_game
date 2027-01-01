@@ -4,7 +4,8 @@ they looked laid on top of the picture. One gray picture, drawn by the World/Str
   u 0 to 0.5    a strip of sidewalk, 5 m across (u 0 at the curb) and 16 m along, repeating along v: trodden gum, drips,
                 spills, broad soft stains, and the line people walk, rubbed a little paler
   u 0.5 to 1    the shade at the foot of a solid thing (v 0 to 0.25), of a thing on legs at its two ends (0.25 to 0.5),
-                and of a round foot (0.5 to 0.75)
+                and of a round foot (0.5 to 0.75); and the dirt along the foot of a building's wall (0.75 to 1, B2174): the
+                wall is at u 0.5, 0.9 m of paving runs out from it, and 6.8 m along, its two ends alike so pieces join up
 Run from unity/: python3 -I Tools/city/make_sidewalk_wear.py        (a few seconds)
 """
 import math, os
@@ -75,8 +76,40 @@ def feet():
     return np.concatenate([a * rim for a in (solid, legs, foot, none)], 0)
 
 
+def wall():
+    """What gathers where a wall meets the paving: a black line of dirt in the joint, damp and splash above it in patches,
+    runs from the downspouts, and butts, gum and grit blown against the wall."""
+    n = 512
+    rng = np.random.default_rng(2174)
+    far = (np.arange(n) + 0.5) / n * 0.9                                        # meters from the wall
+    along = np.arange(n) / n * 2 * math.pi
+    def wave(k0, k1):                                                           # uneven along the wall, the same at both ends
+        w = sum(np.cos(along * k + rng.uniform(0, 7)) / math.sqrt(k) for k in range(k0, k1))
+        return (w - w.min()) / (w.max() - w.min())
+    grain = gaussian_filter(rng.standard_normal((n, n)), 2.2, mode=("wrap", "nearest"))
+    grain /= grain.std()
+    joint = np.exp(-far[None, :] / (0.02 + 0.035 * wave(2, 24)[:, None]))
+    band = np.exp(-(far[None, :] / (0.14 + 0.3 * wave(1, 12)[:, None])) ** 1.5)
+    out = -0.28 * joint - 0.19 * band * (0.75 + 0.25 * wave(3, 40)[:, None]) + 0.014 * grain * (0.4 + band)
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    def spot(x, y, rx, ry, depth):
+        dy = (yy - y / 6.8 * n + n / 2) % n - n / 2
+        d = np.hypot((xx - x / 0.9 * n) / (rx / 0.9 * n), dy / (ry / 6.8 * n))
+        return depth * np.clip((1 - d) * 3, 0, 1)
+    for y in (1.3, 5.2):                                                        # a run of damp out from a downspout
+        for k in range(5):
+            out += spot(0.08 + 0.1 * k, y + rng.normal(0, 0.05), 0.13 + 0.012 * k, 0.1 + 0.05 * k, -0.045)
+    for _ in range(90):
+        r = rng.uniform(0.008, 0.02)
+        out += spot(min(abs(rng.normal(0, 0.28)) + 0.01, 0.85), rng.uniform(0, 6.8), r, r * rng.uniform(0.8, 2.2), -rng.uniform(0.08, 0.2) if rng.random() < 0.8 else 0.16)
+    edge = np.clip((0.9 - far) / 0.3, 0, 1)
+    return np.maximum(out, -0.42) * (edge * edge * (3 - 2 * edge))[None, :]
+
+
 if __name__ == "__main__":
-    both = np.concatenate([strip(), feet()], 1)
+    right = feet()
+    right[-512:] = wall()
+    both = np.concatenate([strip(), right], 1)
     # row 0 of a picture is its top; in the game v runs up from the bottom
     im = Image.fromarray(np.clip(np.round(128 + both * 255), 0, 255).astype(np.uint8), "L").transpose(Image.FLIP_TOP_BOTTOM)
     im.save(OUT, optimize=True)
