@@ -52,7 +52,7 @@ UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embe
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
-       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
+       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
 # ------------------------------------------------------------------ textures
@@ -8875,26 +8875,37 @@ def mer_spire():
     cols.append((0, 0, UP - 0.1, 1.7, 1.7, 0.2))
     # second tier: the lookout room
     r, h = 2.52, 3.15
-    _ring(m, "m_shell", (0, 0, 0), r - 0.34, r, UP - 0.1, 3.9 + h, segs=24, r_in1=2.0, r_out1=r * 0.84,
+    _ring(m, "m_growth", (0, 0, 0), r - 0.34, r, UP - 0.1, 3.9 + h, segs=24, r_in1=2.0, r_out1=r * 0.84,
           cols=cols, mat_in="m_shell")
-    m.cyl("m_shell", (0, 0, 3.9 + h - 0.1), r * 0.9, 0.3, sides=36)
+    m.cyl("m_growth", (0, 0, 3.9 + h - 0.1), r * 0.9, 0.3, sides=36)
     for q in range(4):                                                                        # round windows of glowing pearl, through the wall
         a = math.radians(90 * q + 25)
         _porthole(m, a, 3.9 + h * 0.5, 0.3, r * 0.92, (r - 0.34 + 2.0) / 2, lean=-r * 0.16 / h)
     z, r = 3.9 + h, r * 0.84
     for k in range(2, 6):                                                                    # stacked tapering tiers, like a turret shell
         h = 3.4 - k * 0.25
-        m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=36, r1=r * 0.84)
-        m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=36)
+        m.cyl("m_stone" if k % 2 == 0 else "m_growth", (0, 0, z), r, h, sides=36, r1=r * 0.84)
+        m.cyl("m_growth", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=36)
         for q in range(4):
             a = math.radians(90 * q + 25 * k)
             _porthole(m, a, z + h * 0.5, 0.3 - 0.02 * k, r * 0.905, lean=-r * 0.16 / h)
         z += h
         r *= 0.84
-    m.cyl("m_shell", (0, 0, z), r, 3.2, sides=36, r1=0.05)
+    m.cyl("m_growth", (0, 0, z), r, 3.2, sides=36, r1=0.05)
     m.cyl("m_glow", (0, 0, z + 3.1), 0.35, 0.5, sides=10, r1=0.2)
     for sx in (-1, 1):
-        m.cyl("m_shell", (sx * 1.45, -3.0, MER_FLOOR), 0.17, h0, sides=10)
+        m.cyl("m_column", (sx * 1.45, -3.0, MER_FLOOR), 0.17, h0, sides=16)
+        m.cyl("m_stone", (sx * 1.45, -3.0, -0.1), 0.3, 0.24 + MER_FLOOR, sides=16, r1=0.24)
+    # B1984: the door posts carry something: a stone lintel out from the wall with a scallop standing on its front
+    m.box("m_stone", (0, -2.78, 3.96), (3.5, 0.86, 0.22))
+    soft.scallop(m, "m_shell", (0, -3.14, 4.02), (0, -1, 0), 1.15, 0.14, ribs=11, squash=0.72)
+    import mer_growth
+    wild = random.Random("mer spire outside")
+    mer_growth.barnacles(m, wild, (0, 0, 0), lambda z: 3.0 - 0.4 * (z - MER_FLOOR) / h0, 2.4, clumps=26, each=8, skip=(math.radians(270), 0.55), spread=0.04)
+    for k in range(26):
+        a = math.tau * (k + wild.uniform(0.0, 0.9)) / 26
+        if abs((a - math.radians(270) + math.pi) % math.tau - math.pi) > 0.6 and wild.random() < 0.7:
+            soft.grass(m, "m_seagrass", (3.62 * math.cos(a), 3.62 * math.sin(a), 0.0), wild, n=9, h=wild.uniform(0.3, 0.6), spread=0.12)
     # solid shell stairs up the wall, from the right of the door round the back to the upper floor (rise 0.275)
     steps = 14
     for k in range(steps):
@@ -8953,7 +8964,7 @@ def mer_stable():
     for x in (-6.6, -3.3, 0.0, 3.3, 6.6):
         m.prism("m_stone", [(2.9, 0.1), (2.9, 1.48), (0.4, 1.46), (-0.3, 1.38), (-0.72, 1.18), (-0.88, 0.95), (-0.88, 0.1)], 'x', x - 0.12, x + 0.12)   # stall partitions, each with a rounded coping and a post
         _bar(m, "m_shell", [(x, 2.9, 1.52), (x, 0.4, 1.50), (x, -0.3, 1.42), (x, -0.72, 1.24), (x, -0.9, 0.98)], 0.17, 8)
-        m.cyl("m_shell", (x, -0.95, 0.1), 0.17, 1.0, sides=14, r1=0.14)
+        m.cyl("m_column", (x, -0.95, 0.1), 0.17, 1.0, sides=14, r1=0.14)
         _ball(m, "m_shell", (x, -0.95, 1.18), 0.19)
         m.cyl("m_column", (x, -2.4, 0.1), 0.26, 3.5, sides=14)                               # front columns
         _grown(m, 40 + int(x), (x, -2.4, 0), 0.26, 2.4, None, clumps=4)
@@ -8997,7 +9008,7 @@ def mer_theater():
     """Shell Theater (B529): four curved tiers of seats round a tiled stage, a fan of tall shells behind it."""
     m = Mesh("MerTheater")
     m.cyl("m_mosaic", (0, 0, 0), 4.2, 0.5, sides=40)                                         # the stage
-    m.cyl("m_shell", (0, 0, 0), 4.45, 0.36, sides=40)
+    m.cyl("m_growth", (0, 0, 0), 4.45, 0.36, sides=40)
     m.cyl("m_stone", (0, 0, 0), 4.75, 0.2, sides=40)                                         # B1984: a lower step around the stage
     half = (math.radians(270), math.radians(70))                                               # seats round the back (+y)
     for k in range(4):
@@ -9011,7 +9022,7 @@ def mer_theater():
             a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
             seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
     import mer_room_art as soft
-    rim = soft.shell_wall(m, ("m_shell", "m_mosaic", "m_shell"), 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7)   # one great scallop behind the stage
+    rim = soft.shell_wall(m, ("m_growth", "m_mosaic", "m_growth"), 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7)   # one great scallop behind the stage
     for k in range(7):                                                                         # pearls along its rim
         p = rim((k + 0.5) / 7)
         m.cyl("m_shell", (p.x, p.y, p.z - 0.12), 0.07, 0.16, sides=10, r1=0.15)
@@ -9019,6 +9030,17 @@ def mer_theater():
     for sgn in (-1, 1):                                                                        # an end wall with a scroll closes the tiers on each side
         a = half[0] + sgn * half[1]
         _bar(m, "m_shell", soft.wing(m, a, -sgn, 5.75, 11.25, 0.62, 2.05), 0.13, 8)
+    import random                                                                              # B1984: what the sea grows round it
+    import mer_growth
+    wild = random.Random("mer theater outside")
+    mer_growth.barnacles(m, wild, (0, 0, 0.0), lambda z: 3.66 if z > 0.6 else 4.43, 2.2, clumps=30, each=8, skip=(math.radians(90), 2.0), spread=0.03)
+    for k in range(46):
+        a = half[0] + half[1] + 0.1 + (2 * math.pi - 2 * half[1] - 0.2) * (k + wild.uniform(0, 0.9)) / 46
+        if wild.random() < 0.75:
+            soft.grass(m, "m_seagrass", (11.4 * math.cos(a), 11.4 * math.sin(a), 0.0), wild, n=10, h=wild.uniform(0.35, 0.75), spread=0.16)
+    for k in range(20):
+        a = math.radians(200 + 140 * (k + wild.uniform(0, 0.9)) / 20)
+        soft.grass(m, "m_seagrass", (4.95 * math.cos(a), 4.95 * math.sin(a), 0.0), wild, n=9, h=wild.uniform(0.25, 0.5), spread=0.12)
     for sx in (-1, 1):
         m.cyl("m_stone", (sx * 2.6, -1.0, 0.5), 0.3, 0.9, sides=12, r1=0.2)                   # pearl lamps on the stage
         _ball(m, "m_glow", (sx * 2.6, -1.0, 1.55), 0.22)

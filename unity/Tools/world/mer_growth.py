@@ -1,6 +1,6 @@
 """What the sea grows on old stone (B1984): the sea city's columns were clean, even plaster.
 
-    python3 -I mer_growth.py -- <world_art_dir>     draws Textures/Town/mer_column_{diff,nor}.jpg (needs numpy, pillow)
+    python3 -I mer_growth.py -- <world_art_dir>     draws Textures/Town/mer_{column,wall}_{diff,nor}.jpg (needs numpy, pillow)
 
 The picture runs once around a column and once up 5.6 m: a brown-green film thick at the foot and thinning upward in
 streaks, mauve and rusty crusts, and rings of old barnacles. build_town_art.py gives the columns the material m_column,
@@ -19,9 +19,9 @@ def stain(ob):
     import numpy as np
     me = ob.data
     names = [m.name.split(".")[0] for m in me.materials]
-    if "m_column" not in names:
+    slots = [k for k, q in enumerate(names) if q in ("m_column", "m_growth")]
+    if not slots:
         return 0
-    slot = names.index("m_column")
     link = list(range(len(me.vertices)))
 
     def root(i):
@@ -29,7 +29,7 @@ def stain(ob):
             link[i] = link[link[i]]
             i = link[i]
         return i
-    faces = [f for f in me.polygons if f.material_index == slot]
+    faces = [f for f in me.polygons if f.material_index in slots]
     at = [tuple(round(c, 4) for c in v.co) for v in me.vertices]          # a split model joins again by place
     first = {}
     for f in faces:
@@ -56,6 +56,11 @@ def stain(ob):
         other = np.cross(axis, side)
         low = ((P - mid) @ axis).min()
         turn = 0.37 * n
+        big = max(wide[0], wide[1]) > 2.6                       # a tower or a round wall about the model's own middle
+        if big:
+            mid = np.array([0.0, 0.0, mid[2]])
+            axis, side, other = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])
+            times = max(1, round(2 * float(np.hypot(P[:, 0], P[:, 1]).mean())))
         for f in group:
             c = np.array(f.center) - mid
             a0 = math.atan2(c @ other, c @ side)
@@ -63,6 +68,16 @@ def stain(ob):
             for li, i in zip(f.loop_indices, f.vertices):
                 q = np.array(me.vertices[i].co) - mid
                 t = (q @ axis) - low
+                if big:
+                    z = me.vertices[i].co.z
+                    beat = (z - TALL * 0.9) / (0.4 * TALL) % 2                          # above the first 5 m: the upper, cleaner half, up and down
+                    up = z / TALL if z < TALL * 0.9 else 0.9 - 0.4 * (beat if beat < 1 else 2 - beat)
+                    if flat:
+                        uv[li].uv = (q[0] / 3.0, 0.45 + 0.06 * (q[1] % 6.0 if q[1] % 6.0 < 3 else 6 - q[1] % 6.0))
+                    else:
+                        a = a0 + (math.atan2(q[1], q[0]) - a0 + math.pi) % math.tau - math.pi
+                        uv[li].uv = (a / math.tau * times, max(0.01, up))
+                    continue
                 up = (me.vertices[i].co.z if standing else 0.9 + t) / TALL         # a fallen drum is grown over along its whole length
                 up = 1.96 - up if up > 0.98 else up                            # a capital above the picture's top runs back down it
                 if flat:
@@ -110,7 +125,9 @@ def weed(m, rnd, at, r, n=4, top=None):
             soft.strand(m, (at[0] + rr * math.cos(a), at[1] + rr * math.sin(a), at[2] + z), (math.cos(a), math.sin(a), 0), rnd.uniform(0.6, 1.3), rnd, blades=7)
 
 
-def texture(folder, n=1024):
+def texture(folder, n=1024, wall=False):
+    """The column picture, or with wall the one for broad curved faces (the towers, the theater's shell): the film lies in clouds
+    there and not in long tongues, which read as boards on anything wider than a column."""
     import numpy as np
     from PIL import Image
     rng = np.random.default_rng(56)
@@ -124,6 +141,8 @@ def texture(folder, n=1024):
         return g / g.std()
     step = lambda a, b, v: np.clip((v - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((v - a) / (b - a), 0, 1))
     lumps, fine, streak = noise(7, 12, 1), noise(60, 100, 2), noise(26, 3, 3)
+    if wall:
+        streak = 0.75 * noise(8, 14, 3) + 0.45 * noise(30, 50, 13)
     c = 0.80 + 0.035 * lumps + 0.03 * fine + 0.03 * noise(3, 5, 4)
     rgb = np.stack([c, c * 0.965, c * 0.90], -1)
     hgt = 0.25 * fine + 0.25 * lumps
@@ -138,6 +157,7 @@ def texture(folder, n=1024):
     turf = step(0.6, 1.7, 2.4 * (0.24 - up) / 0.24 + 0.8 * noise(14, 20, 5) + 0.5 * fine)    # short dark turf round the foot
     over((0.17, 0.19, 0.08), 0.85 * turf, 1.2, 0.9, 2)
     hang = step(0.9, 1.9, 1.6 * (up - 0.80) / 0.20 + 0.9 * streak)                           # drips below the capital
+    hang = hang * (0.0 if wall else 1.0)
     over((0.34, 0.36, 0.20), 0.55 * hang, 0.3, 0.1, 3)
     edge = noise(9, 16, 6) + 0.35 * fine - 0.9 * np.abs(up - 0.34)
     mauve = step(1.15, 1.45, edge)
@@ -161,13 +181,14 @@ def texture(folder, n=1024):
     over((0.10, 0.10, 0.08), 0.85 * hole)
     hgt = hgt + 5 * cone - 3.5 * hole
     rgb = rgb * (1 - 0.35 * np.clip(-(hgt - np.roll(hgt, 3, 0)) * 0.25, 0, 1))[..., None]
-    Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("uint8")).save(os.path.join(folder, "mer_column_diff.jpg"), quality=90)
+    Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("uint8")).save(os.path.join(folder, "mer_%s_diff.jpg" % ("wall" if wall else "column")), quality=90)
     gx = (np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1)) * 0.42
     gy = np.gradient(hgt, axis=0) * 2 * 0.42 / 1.78
     nrm = np.stack([-gx, gy, np.ones_like(hgt)], -1)
     nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
-    Image.fromarray(((nrm * 0.5 + 0.5) * 255).astype("uint8")).save(os.path.join(folder, "mer_column_nor.jpg"), quality=92)
+    Image.fromarray(((nrm * 0.5 + 0.5) * 255).astype("uint8")).save(os.path.join(folder, "mer_%s_nor.jpg" % ("wall" if wall else "column")), quality=92)
 
 
 if __name__ == "__main__":
-    texture(os.path.join(sys.argv[sys.argv.index("--") + 1], "Textures", "Town"))
+    for kind in (False, True):
+        texture(os.path.join(sys.argv[sys.argv.index("--") + 1], "Textures", "Town"), wall=kind)
