@@ -408,7 +408,7 @@ def winery(G):
     # stone lower story, timber upper story (inset a little), front and back gables in boards
     for sx in (-1, 1):
         solid("t_stone", (sx * (W / 2 - T / 2), 0, SH / 2), (T, L, SH))
-        m.box("t_wood_old", (sx * (W / 2 - 0.18), 0, (SH + EH) / 2), (0.16, L - 0.1, EH - SH))
+        m.box("t_wood_gray", (sx * (W / 2 - 0.18), 0, (SH + EH) / 2), (0.16, L - 0.1, EH - SH))
         cols.append((sx * (W / 2 - 0.18), 0, (SH + EH) / 2, 0.16, L, EH - SH))
         for k in range(18):                                                               # battens
             m.box("t_wood_old", (sx * (W / 2 - 0.08), y0 + 0.5 + k * (L - 1.0) / 17, (SH + EH) / 2), (0.05, 0.08, EH - SH))
@@ -417,16 +417,24 @@ def winery(G):
             m.box("t_timber", (sx * (W / 2 + 0.01), wy, 2.45), (0.06, 1.2, 0.12))         # lintel
             m.box("t_timber", (sx * (W / 2 + 0.01), wy, 1.36), (0.08, 1.1, 0.08))         # sill
     solid("t_stone", (0, y1 - T / 2, SH / 2), (W - 2 * T, T, SH))
-    m.box("t_wood_old", (0, y1 - 0.18, (SH + EH) / 2), (W - 0.6, 0.16, EH - SH))
+    m.box("t_wood_gray", (0, y1 - 0.18, (SH + EH) / 2), (W - 0.6, 0.16, EH - SH))
     for sx in (-1, 1):
         a, b = DW / 2, W / 2 - T
         solid("t_stone", (sx * (a + b) / 2, y0 + T / 2, SH / 2), (b - a, T, SH))
     m.box("t_timber", (0, y0 + T / 2, DH + 0.12), (DW + 0.6, T + 0.06, 0.24))               # door header beam
-    m.box("t_wood_old", (0, y0 + 0.18, (SH + EH) / 2 + 0.05), (W - 0.6, 0.16, EH - SH - 0.1))
+    m.box("t_wood_gray", (0, y0 + 0.18, (SH + EH) / 2 + 0.05), (W - 0.6, 0.16, EH - SH - 0.1))
     for cy in (y0 + 0.18, y1 - 0.18):
-        _prism(m, "t_wood_old", (0, cy, EH), W - 0.4, 0.16, RISE * 0.97, along="y")
-    for k in range(-5, 6):                                                                # battens on the front
-        m.box("t_wood_old", (k * 1.0, y0 + 0.08, (SH + EH) / 2), (0.08, 0.05, EH - SH))
+        _prism(m, "t_wood_gray", (0, cy, EH), W - 0.4, 0.16, RISE * 0.97, along="y")
+    # (build 3743, world-ridge-yard: the upper story was still one dark flat brown from across the yard) the boards are
+    # a lighter, sun-grayed wood (t_wood_gray) and the darker battens stand every half meter, on the gable too
+    for k in range(-11, 12):                                                              # battens on the front
+        bx_ = k * 0.5
+        if abs(bx_) > W / 2 - 0.5:
+            continue
+        m.box("t_wood_old", (bx_, y0 + 0.08, (SH + EH) / 2), (0.07, 0.05, EH - SH))
+        top = EH + RISE * 0.97 * (1 - abs(bx_) / (W / 2 - 0.2)) - 0.12
+        if top > EH + 0.3 and not (abs(bx_) < 0.75 and top > EH + 0.6):                   # clear of the loft window
+            m.box("t_wood_old", (bx_, y0 + 0.08, (EH + 0.1 + top) / 2), (0.07, 0.05, top - EH - 0.1))
     m.box("t_glass", (0, y0 + 0.08, EH + 1.4), (1.1, 0.1, 1.1))                             # hay-loft window
     # (build 3738: the upper story read as one flat dark brown) pale bargeboards up the rakes, a belt board at the eave
     # line, corner boards, and a framed four-pane loft window
