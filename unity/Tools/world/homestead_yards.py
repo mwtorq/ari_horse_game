@@ -1,4 +1,4 @@
-"""Lived-in yards at the country homesteads (B1984): each house and its shed stood on one even lawn, as if nobody had ever
+"""Lived-in yards at the country homesteads and the six big farms (B1984): each house and its shed stood on one even lawn, as if nobody had ever
 walked from one to the other. This wears paths into the grass from the porch to the lane, to the shed and around to the back
 door side, tramples the ground in front of the shed and the porch, and sets shrubs along the walls, a clothesline behind
 every other house and a few shade trees at its back.
@@ -66,11 +66,19 @@ def to_lane(x, z):
     return float(d[k]), tuple(q[k])
 
 
-houses = [p for p in props if re.fullmatch(r"House\d", p["m"])]
-sheds = [p for p in props if p["m"] == "HomesteadShed"]
+houses = [p for p in props if re.fullmatch(r"House\d|ranch:House", p["m"])]
+sheds = [p for p in props if p["m"] in ("HomesteadShed", "ranch:Barn")]
+# in the house's own space (x right, z out of the front door): the foot of its steps, its corners, where people turn to the back,
+# the shrubs' places along its walls; and how far out the shed's or barn's open front is, and how much room it takes
+HOME = {"porch": (0.0, 7.6), "corners": ((6.3, 6.6), (-6.3, 6.6)), "backs": ((6.4, -4.0), (-6.4, -4.0)), "front": 4.2, "room": 5.5, "wear": 4.6,
+        "beds": ((5.35, 3.4), (5.35, -2.9), (5.4, -0.2), (-5.35, 3.4), (-5.35, -2.9), (-5.4, -0.2), (-3.4, -5.85), (-1.1, -5.85), (1.3, -5.9), (3.5, -5.85))}
+FARM = {"porch": (0.0, 8.4), "corners": ((-7.9, 1.6), (6.6, 7.4)), "backs": ((-7.9, -3.5), (11.2, 1.5)), "front": 11.0, "room": 14.0, "wear": 7.0,
+        "beds": ((-6.05, -3.1), (-6.05, -1.2), (-4.2, -4.55), (-2.2, -4.55), (-0.2, -4.6), (1.6, -4.55), (4.9, -4.5), (6.7, -3.75), (8.3, -3.75), (9.65, -1.6),
+                 (6.7, 2.95), (-3.9, 6.9), (-2.5, 6.85), (2.5, 6.85), (3.9, 6.9))}
 stands = [(q["x"], q["z"]) for key in ("people", "markers") for q in data.get(key) or []]
 new, trees, cells, yards = [], [], 0, 0
 for n_, h in enumerate(houses):
+    K = FARM if h["m"] == "ranch:House" else HOME
     shed = min(sheds, key=lambda s: math.hypot(s["x"] - h["x"], s["z"] - h["z"]))
     if math.hypot(shed["x"] - h["x"], shed["z"] - h["z"]) > 45:
         continue
@@ -82,15 +90,15 @@ for n_, h in enumerate(houses):
         a = math.radians(p["r"])
         return p["x"] + x * math.cos(a) + z * math.sin(a), p["z"] - x * math.sin(a) + z * math.cos(a)
     rng = random.Random(int(h["x"] * 7 + h["z"] * 13))
-    porch = spot(h, 0.0, 7.6)
+    porch = spot(h, *K["porch"])
     # the nearest point of a road or lane, and the worn lines that join things up
     best = to_lane(*porch)
     lines = []
     if 3 < best[0] < 70:
         lines.append((bent(porch, best[1], rng, 0.10), 1.35, 0.80))
-    front = spot(shed, 0.0, 4.2)                                                          # the shed's open side
-    corner = min((spot(h, 6.3, 6.6), spot(h, -6.3, 6.6)), key=lambda q: math.hypot(q[0] - front[0], q[1] - front[1]))
-    back = min((spot(h, 6.4, -4.0), spot(h, -6.4, -4.0)), key=lambda q: math.hypot(q[0] - front[0], q[1] - front[1]))
+    front = spot(shed, 0.0, K["front"])                                                          # the shed's open side
+    corner = min((spot(h, *q) for q in K["corners"]), key=lambda q: math.hypot(q[0] - front[0], q[1] - front[1]))
+    back = min((spot(h, *q) for q in K["backs"]), key=lambda q: math.hypot(q[0] - front[0], q[1] - front[1]))
     behind = math.hypot(front[0] - back[0], front[1] - back[1]) < math.hypot(front[0] - corner[0], front[1] - corner[1])
     lines.append((bent(porch, corner, rng, 0.05), 1.0, 0.66))
     if behind:
@@ -108,7 +116,7 @@ for n_, h in enumerate(houses):
         pts = np.array(pts)
         d = np.min(np.hypot(X[..., None] - pts[:, 0], Z[..., None] - pts[:, 1]), -1)
         want = np.maximum(want, much * np.clip(1.25 - d / (half + 1.3 * (0.4 + noise)), 0, 1))
-    for (px, pz), rad, much in ((porch, 3.2, 0.66), (front, 4.6, 0.78)):
+    for (px, pz), rad, much in ((porch, 3.2, 0.66), (front, K["wear"], 0.78)):
         d = np.hypot(X - px, Z - pz)
         want = np.maximum(want, much * np.clip(1.5 * (1 - d / (rad * (0.75 + 0.6 * noise))), 0, 1))
     want *= 0.72 + 0.38 * noise
@@ -134,10 +142,10 @@ for n_, h in enumerate(houses):
     worn = np.array([q for l in lines for q in l[0]])
     put = []
     def free(x, z, r, wear=0.0):
-        return (all(math.hypot(p["x"] - x, p["z"] - z) > r + (5.5 if p is shed else 1.0 if p["m"] in ("Barrel", "FarmSign", "FenceRail") else 3.0) for p in near)
+        return (all(math.hypot(p["x"] - x, p["z"] - z) > r + (K["room"] if p is shed else 1.0 if p["m"] in ("Barrel", "FarmSign", "FenceRail") else 3.0) for p in near)
                 and all(math.hypot(a - x, b - z) > r + 1.0 for a, b in stands) and all(math.hypot(a - x, b - z) > r + c for a, b, c in put)
                 and np.hypot(worn[:, 0] - x, worn[:, 1] - z).min() > r * 0.6 + wear)
-    for lx, lz in ((5.35, 3.4), (5.35, -2.9), (5.4, -0.2), (-5.35, 3.4), (-5.35, -2.9), (-5.4, -0.2), (-3.4, -5.85), (-1.1, -5.85), (1.3, -5.9), (3.5, -5.85)):
+    for lx, lz in K["beds"]:
         if rng.random() < 0.22:
             continue                                                                      # a planted bed has gaps
         x, z = spot(h, lx + rng.uniform(-0.1, 0.1), lz + rng.uniform(-0.25, 0.25))
