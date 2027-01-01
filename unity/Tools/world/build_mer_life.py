@@ -14,6 +14,9 @@ import random
 import sys
 from mathutils import Matrix, Vector, noise
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))      # leaves_up.py sits next to this script
+from leaves_up import SHEETS, leaves_up  # noqa: E402
+
 argv = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
@@ -47,6 +50,8 @@ def grid(bm, P, UV, wrap=False, tip=None):
 def obj(bm, material, closed=True):
     if closed:
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    elif material in SHEETS:
+        leaves_up(bm, bm.faces)
     me = bpy.data.meshes.new(material)
     bm.to_mesh(me)
     bm.free()

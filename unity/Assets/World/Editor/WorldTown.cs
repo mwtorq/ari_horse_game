@@ -317,13 +317,13 @@ namespace World.EditorTools
             { "t_glasswort", new Spec(null, null, C(0.36f, 0.45f, 0.22f), 0.22f) },   // the Saltmarsh's fleshy glasswort, its red tips and sea lavender (B1984)
             { "t_glasswort_red", new Spec(null, null, C(0.46f, 0.29f, 0.21f), 0.15f) },
             { "t_sealavender", new Spec(null, null, C(0.55f, 0.46f, 0.62f), 0.05f) },
-            { "t_fern", new Spec(null, null, C(0.20f, 0.33f, 0.12f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
+            { "t_fern", new Spec(null, null, C(0.24f, 0.36f, 0.14f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
             { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
             { "t_datepalm", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
-            { "t_reed", new Spec(null, null, C(0.30f, 0.42f, 0.17f), 0.08f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
+            { "t_reed", new Spec(null, null, C(0.42f, 0.53f, 0.25f), 0.08f) },       // reeds, sedge and cattail leaves: duller than g_leaf, and light enough that a stand against the sun is not black (B1984, build 3766)
             { "t_willow", new Spec(null, null, C(0.37f, 0.46f, 0.23f), 0.10f) },     // a river bank willow's leaves, gray-green
             // shop interiors (B172)
             { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
@@ -341,7 +341,7 @@ namespace World.EditorTools
             { "t_bale", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(1.12f, 1.03f, 0.76f), 0.04f) },   // the stacked hay bales (B1984)
             { "t_laundryblue", new Spec(null, null, C(0.36f, 0.45f, 0.58f), 0.05f) },   // washed blue cotton on the homestead's line (B1984)
             { "t_cane", new Spec(null, null, C(0.36f, 0.24f, 0.18f), 0.10f) },       // blackberry canes
-            { "t_brambleleaf", new Spec(null, null, C(0.30f, 0.43f, 0.19f), 0.12f) },   // blackberry leaves, single sheets that show both sides
+            { "t_brambleleaf", new Spec(null, null, C(0.38f, 0.50f, 0.24f), 0.12f) },   // blackberry leaves, single sheets that show both sides
             { "t_berry", new Spec(null, null, C(0.10f, 0.06f, 0.12f), 0.45f) },
             { "t_stalk", new Spec(null, null, C(0.74f, 0.63f, 0.38f), 0.06f) },      // loose stalks
             { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },
@@ -435,7 +435,7 @@ namespace World.EditorTools
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_sunleaf", new Spec(null, null, C(0.37f, 0.48f, 0.21f), 0.10f) },                 // Sunflower Fields stems and leaves (B1984)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
-            { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
+            { "t_seedhead", new Spec(null, null, C(0.29f, 0.18f, 0.08f), 0.1f) },                 // and their seed heads
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
             { "b_bison", new Spec(Tex + "town_bison_diff.jpg", Tex + "town_bison_nor.jpg", Color.white, 0.0f) },   // the Bison Ranch herd (B1117): its own painted fur, tan wool in front, near-black head and legs (B1984, Tools/world/bison_fur.py)
             { "b_bisonfur", new Spec(Tex + "bisonfur_atlas.png", null, Color.white, 0.0f) },   // the woolly tufts of its cape
