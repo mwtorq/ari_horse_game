@@ -43,7 +43,7 @@ OWN_COLOR = [
     "RiderF_Hair_long_col.png", "RiderF_Hair_shortBob_col.png", "RiderF_Hair_wavyLong_col.png", "RiderF_Hair_wavyBob_col.png",
     "RiderF_Hair_braid_col.png", "RiderF_Hair_pigtails_col.png", "RiderF_Hair_ponytail_col.png", "RiderF_Hair_bun_col.png",
     "RiderM_Hair_prettyShort_col.png", "RiderM_Hair_shortPonytail_col.png",
-    "Cast_Hair_culturalibre_hair_01_col.png", "Cast_Hair_culturalibre_hair_05_col.png",
+    "Cast_Hair_culturalibre_hair_01_col.png",
 ]
 # Long or smooth hair, which needs the grooves between locks most (0 to 1). The rest already breaks up on its own.
 LOCKS = {"Cast_Hair_long01_col.png": 1.0, "Cast_Hair_toigo_inverted_bob_col.png": 1.0, "Cast_Hair_toigo_blunt_bob_col.png": 1.0,
