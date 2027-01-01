@@ -5613,7 +5613,8 @@ def c_frozenlake():
 
 def c_palm():
     """A date palm for the oasis, 7.5 m: a leaning trunk scarred by old leaf bases, a crown of feathered fronds (a rib
-    with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729)."""
+    with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729).
+    The trunk is in bark: in sawn planks (build 3748, the desert village) it read as a stack of square wooden blocks."""
     m = Mesh("Palm")
     top = None
     rings = []
@@ -5622,15 +5623,15 @@ def c_palm():
         c = (0.9 * t * t, 0.15 * t, 7.2 * t - 0.3)
         rings.append((c, 0.3 - 0.1 * t + (0.03 if k % 2 else 0)))
         top = c
-    m.lathe("t_wood_old", rings, sides=9, jitter=0.05, tip=False)
-    for k in range(26):                                                           # leaf-base scars up the trunk
-        t = 0.08 + 0.9 * k / 26
+    m.lathe("t_bark", rings, sides=9, jitter=0.05, tip=False)
+    for k in range(72):                                                           # old leaf bases in a close spiral up the trunk
+        t = 0.05 + 0.93 * k / 72
         c = Vector((0.9 * t * t, 0.15 * t, 7.2 * t - 0.3))
-        a = 2.4 * k
-        r = 0.31 - 0.1 * t
-        m.beam("t_wood_old", c + Vector((math.cos(a) * r, math.sin(a) * r, 0)), c + Vector((math.cos(a) * (r + 0.07), math.sin(a) * (r + 0.07), 0.16)), 0.13, 0.05)
+        a = 2.39996 * k
+        r = 0.295 - 0.1 * t
+        m.beam("t_bark", c + Vector((math.cos(a) * r, math.sin(a) * r, 0)), c + Vector((math.cos(a) * (r + 0.055), math.sin(a) * (r + 0.055), 0.13)), 0.12, 0.045)
     top = Vector(top)
-    _blob(m, "t_wood_old", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
+    _blob(m, "t_bark", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
 
     def frond(a, rise, reach, mat, droop, n=7):
         dx, dy = math.cos(a), math.sin(a)
