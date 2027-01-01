@@ -216,6 +216,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
+            Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
 
@@ -2137,7 +2138,7 @@ namespace CityLife.EditorTools
         {
             const string art = "Assets/CityLife/Art/", dataFile = "Assets/CityLife/Data/pocket_gardens.json", town = "Assets/World/Art/Textures/Town/";
             const float Lot = 15f, Half = 11.2f;
-            const int Pool = 14;
+            const int Pool = 18;                                                // no more than 18 lots lie within reach anywhere in the city
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Pocket_Gardens.fbx");
             string treePath = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
@@ -2240,7 +2241,8 @@ namespace CityLife.EditorTools
                 lods.fadeMode = LODFadeMode.None;
                 lods.SetLODs(new[] { new LOD(0.5f, near.ToArray()), new LOD(0.1f, far.ToArray()) });
                 lods.RecalculateBounds();
-                lods.SetLODs(new[] { new LOD(Mathf.Min(0.95f, lods.size / (32f * view)), near.ToArray()), new LOD(lods.size / (90f * view), far.ToArray()) });
+                lods.localReferencePoint = new Vector3(0f, 0.5f, 0f);              // FarGreen measures from the same point
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.95f, lods.size / (32f * view)), near.ToArray()), new LOD(lods.size / (GardenTo * view), far.ToArray()) });
                 size = Mathf.Max(size, lods.size);
                 for (int h = 0; h + 4 < plan.hedges.Length; h += 5)              // x, z, across, along, top
                 {
@@ -2273,7 +2275,8 @@ namespace CityLife.EditorTools
                     tl.fadeMode = LODFadeMode.None;
                     tl.SetLODs(new[] { new LOD(0.05f, crown.GetComponentsInChildren<Renderer>()) });
                     tl.RecalculateBounds();
-                    tl.SetLODs(new[] { new LOD(tl.size / (90f * view), crown.GetComponentsInChildren<Renderer>()) });
+                    tl.localReferencePoint = new Vector3(0f, 3.6f, 0f);
+                    tl.SetLODs(new[] { new LOD(tl.size / (GardenTo * view), crown.GetComponentsInChildren<Renderer>()) });
                     var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
                     trunk.center = new Vector3(0f, 1.5f, 0f); trunk.height = 3f; trunk.radius = 0.18f;
                 }
@@ -2286,8 +2289,143 @@ namespace CityLife.EditorTools
             mover.cars = pool.ToArray();
             mover.halves = Enumerable.Repeat(new Vector3(Half, 0.7f, Half), pool.Count).ToArray();
             mover.radius = 16f;
-            if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (90f * view); }
+            // Which of the two gardens a lot gets is settled here, so the far copy (FarGreen) shows the same one.
+            mover.placeSorts = Enumerable.Range(0, spots.Count).Select(i => i / 2 % 2).ToArray();
+            mover.poolSorts = pool.Select(g => int.Parse(g.name.Substring("CityGarden_".Length)) % 2).ToArray();
+            if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (GardenTo * view); }
             return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand), a pool of {pool.Count}";
+        }
+
+        /// <summary>How far the lot gardens and the street trees are drawn for real (m, at a 60 degree view and LOD bias 1).</summary>
+        const float GardenTo = 90f, StreetTreeTo = 120f;
+
+        /// <summary>
+        /// The same gardens and street trees from there on, to the far end of the city (B2194): past 90 m the lots were bare brick
+        /// and past 300 m the streets had no tree at all. Each garden is a picture of its beds on the ground, four strips for its
+        /// sides and a card for each tree, 18 triangles; each street tree is one card, where the full tree of 1,544 triangles
+        /// used to be drawn to 300 m. One mesh for each 444 m of the city, one material (CityLife/FarGreen), which folds a garden or
+        /// a tree away while the real one is shown. Pictures, one for each season: Tools/city/bake_far_gardens.py.
+        /// </summary>
+        static string FarGreen(CityLife cl, Transform root)
+        {
+            const string dataFile = "Assets/CityLife/Data/pocket_gardens.json", sheet = "Assets/Rider/Resources/Seasons/city_far_green_summer_atlas.png";
+            const float Side = 24f, Tall = 3f, Tree = 7.6f, Cell = 0.5f, Strip = 0.0625f;       // meters and shares of the picture (bake_far_gardens.py)
+            var shader = Shader.Find("CityLife/FarGreen");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet);
+            var lots = root.Find("Lot gardens"); var trees = root.Find("City street trees");
+            var mover = lots != null ? lots.GetComponent<CityParking>() : null;
+            if (shader == null || !shader.isSupported || picture == null || mover == null || trees == null || !File.Exists(dataFile)) { Debug.LogWarning("[CityLife] far gardens FAIL: the shader, the picture or the gardens are missing"); return "none"; }
+            var plans = JsonUtility.FromJson<GardenPlans>(File.ReadAllText(dataFile));
+            var mat = new Material(shader) { name = "Garden_Far" };
+            mat.SetTexture("_BaseMap", picture);
+            mat.SetVector("_RealTo", new Vector4(GardenTo, StreetTreeTo, 0f, 0f));
+
+            var chunks = new Dictionary<Vector2Int, FarPatch>();
+            FarPatch At(Vector3 p)
+            {
+                var key = new Vector2Int(Mathf.FloorToInt((p.x - cl.center.x) / 444f), Mathf.FloorToInt((p.z - cl.center.y) / 444f));
+                if (!chunks.TryGetValue(key, out var c)) chunks[key] = c = new FarPatch();
+                return c;
+            }
+            var rnd = new System.Random(2194);
+            // sort: 0 a garden, 1 a garden that only strong devices get, 2 a street tree
+            void Card(FarPatch c, Vector3 foot, float scale, int sort)
+            {
+                float tone = Mathf.Lerp(0.88f, 1.1f, (float)rnd.NextDouble());
+                bool flip = rnd.Next(2) == 0;
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    float x = k % 2, y = k / 2;
+                    c.v.Add(foot); c.n.Add(Vector3.up);
+                    c.uv.Add(new Vector2((flip ? 1f - x : x) * Cell, 1f - Cell + y * Cell));
+                    c.pivot.Add(new Vector4(foot.x, foot.y + 3.6f, foot.z, sort));
+                    c.card.Add(new Vector4((x - 0.5f) * Tree * scale, y * Tree * scale, tone, 1f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+            }
+            void Sheet(FarPatch c, Vector3 mid, Vector3 a, Vector3 up, Vector3 n, Rect uv, Vector3 pivot, int sort)       // a: to the picture's right edge, up: to its top
+            {
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    float x = k % 2, y = k / 2;
+                    c.v.Add(mid + a * (x * 2f - 1f) + up * (y * 2f - 1f)); c.n.Add(n);
+                    c.uv.Add(new Vector2(uv.x + x * uv.width, uv.y + y * uv.height));
+                    c.pivot.Add(new Vector4(pivot.x, pivot.y, pivot.z, sort));
+                    c.card.Add(new Vector4(0f, 0f, 1f, 0f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+            }
+            for (int i = 0; i < mover.spots.Length; i++)
+            {
+                bool lawn = mover.placeSorts[i] == 0;
+                int sort = i % 2;
+                Vector3 p = mover.spots[i], pivot = p + Vector3.up * 0.5f;
+                var rot = Quaternion.Euler(0f, mover.yaws[i], 0f);
+                Vector3 X = rot * Vector3.right, Z = rot * Vector3.forward;
+                var c = At(p);
+                // From above: the picture's right is -x and its top is -z.
+                Sheet(c, p + Vector3.up * (lawn ? 0.16f : 0.36f), -X * Side * 0.5f, -Z * Side * 0.5f, Vector3.up, lawn ? new Rect(Cell, Cell, Cell, Cell) : new Rect(Cell, 0f, Cell, Cell), pivot, sort);
+                // The sides, where the hedges and the beds' stone edges stand.
+                float ends = lawn ? 10.4f : 10.6f, sides = lawn ? 10.4f : 6.4f;
+                var view = new Rect(0f, Cell - Strip * (lawn ? 1f : 2f), Cell, Strip);
+                var flank = lawn ? view : new Rect(0f, Cell - Strip * 3f, Cell, Strip);
+                Vector3 half = Vector3.up * Tall * 0.5f;
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    Sheet(c, p + half + Z * (e * ends), -X * Side * 0.5f, half, (Z * e + Vector3.up).normalized, view, pivot, sort);
+                    Sheet(c, p + half + X * (e * sides), Z * Side * 0.5f, half, (X * e + Vector3.up).normalized, flank, pivot, sort);
+                }
+                var at = (lawn ? plans.A : plans.B).trees;
+                for (int t = 0; t + 1 < at.Length; t += 2) Card(c, p + rot * new Vector3(at[t], lawn ? 0.1f : 0.3f, at[t + 1]), 0.98f, sort);
+            }
+            // The real street trees stop where these begin.
+            float wide = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
+            int lined = 0;
+            foreach (Transform tree in trees)
+            {
+                var lod = tree.GetComponent<LODGroup>();
+                var crown = tree.Find("Model");
+                if (lod == null || crown == null) continue;
+                lod.localReferencePoint = new Vector3(0f, 3.6f, 0f);
+                var levels = lod.GetLODs();
+                levels[levels.Length - 1].screenRelativeTransitionHeight = lod.size / (StreetTreeTo * wide);
+                lod.SetLODs(levels);
+                Card(At(tree.position), tree.position, 0.96f, 2);
+                lined++;
+            }
+
+            var holder = new GameObject("City green far off").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            int tris = 0;
+            foreach (var kv in chunks)
+            {
+                var c = kv.Value;
+                var mesh = new Mesh { name = "City_FarGreen_" + kv.Key.x + "_" + kv.Key.y };
+                if (c.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(c.v); mesh.SetNormals(c.n); mesh.SetUVs(0, c.uv); mesh.SetUVs(1, c.pivot); mesh.SetUVs(2, c.card); mesh.SetTriangles(c.t, 0);
+                mesh.RecalculateBounds();
+                var b = mesh.bounds; b.Expand(new Vector3(8f, 18f, 8f)); mesh.bounds = b;       // the cards open out from the trees' feet
+                var go = new GameObject("FarGreen_" + kv.Key.x + "_" + kv.Key.y) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                tris += c.t.Count / 3;
+            }
+            return $"{mover.spots.Length} gardens and {lined} street trees in {chunks.Count} meshes, {tris} triangles";
+        }
+
+        class FarPatch
+        {
+            public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
+            public readonly List<Vector2> uv = new List<Vector2>();
+            public readonly List<Vector4> pivot = new List<Vector4>(), card = new List<Vector4>();
+            public readonly List<int> t = new List<int>();
         }
 
         /// <summary>For the stills: the parked cars and the lot gardens round a point (nothing moves them in the editor).</summary>

@@ -250,7 +250,7 @@ namespace Rider
             static readonly Color SpringTuft = new Color(0.98f, 0.99f, 1.08f), SummerTuft = new Color(1f, 0.93f, 1.03f);
             static readonly List<Material> weeds = new List<Material>();
             /// <summary>The city's lot gardens (B2157, CityLifeBuild.LotGardens): their lawn, hedges, and hedge and flower cards.</summary>
-            static bool IsGarden(string n) => n.StartsWith("Garden_Lawn") || n.StartsWith("Garden_Leaves") || n.StartsWith("Garden_Hedge");
+            static bool IsGarden(string n) => n.StartsWith("Garden_Lawn") || n.StartsWith("Garden_Leaves") || n.StartsWith("Garden_Hedge") || n.StartsWith("Garden_Far");
             static readonly List<Material> gardens = new List<Material>();
 
             /// <summary>A crown core's own color from before the seasons turned it, if they have (for Style.StyleLook).</summary>
@@ -600,7 +600,8 @@ namespace Rider
                 if (!added) foreach (var m in gardens)                   // the park grass's own season copies; fall flowers, then dry stalks and snow
                 {
                     if (m == null || !mats.TryGetValue(m, out var gk) || !m.HasProperty(BaseMap)) continue;
-                    string part = m.name.StartsWith("Garden_Lawn") ? (s == Season.Spring ? null : "world_grass_" + s.ToString().ToLowerInvariant())
+                    string part = m.name.StartsWith("Garden_Far") ? "city_far_green_" + s.ToString().ToLowerInvariant() + "_atlas"      // gardens and street trees far off in the city (B2194)
+                                : m.name.StartsWith("Garden_Lawn") ? (s == Season.Spring ? null : "world_grass_" + s.ToString().ToLowerInvariant())
                                 : m.name.StartsWith("Garden_Hedge") ? (s == Season.Winter ? "garden_hedge_winter" : null)
                                 : s == Season.Fall || s == Season.Winter ? "garden_leaf_" + s.ToString().ToLowerInvariant() + "_atlas" : null;
                     var t = part != null ? Resources.Load<Texture2D>("Seasons/" + part) : null;
