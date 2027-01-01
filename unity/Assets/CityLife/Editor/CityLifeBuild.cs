@@ -2215,6 +2215,7 @@ namespace CityLife.EditorTools
         /// knows their crowns (CameraView.Canopy) and they are gone past about 300 m.</summary>
         static int StreetTrees(CityLife cl, Transform root)
         {
+            Material streetLeaf = null;
             string path = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             if (lit == null || AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) { Debug.LogWarning("[CityLife] street trees FAIL: no TreeStreet model"); return 0; }
@@ -2290,6 +2291,18 @@ namespace CityLife.EditorTools
                     model.transform.localRotation = Quaternion.Euler(0f, (float)turn * 360f, 0f) * model.transform.localRotation;
                     model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, (float)size);
                     var seen = model.GetComponentsInChildren<Renderer>();
+                    foreach (var leafy in seen)
+                    {
+                        var own = leafy.sharedMaterials;
+                        for (int q = 0; q < own.Length; q++)
+                        {
+                            if (own[q] == null || own[q].name != "leaf_cards") continue;
+                            // The seasons and both looks know it by the start of its name.
+                            if (streetLeaf == null) { streetLeaf = new Material(own[q]) { name = "leaf_cards_street" }; streetLeaf.SetColor("_BaseColor", own[q].GetColor("_BaseColor") * Rider.Seasons.StreetLeafTint); }
+                            own[q] = streetLeaf;
+                        }
+                        leafy.sharedMaterials = own;
+                    }
                     var lod = tree.gameObject.AddComponent<LODGroup>();
                     lod.fadeMode = LODFadeMode.None;
                     lod.SetLODs(new[] { new LOD(0.02f, seen) });
