@@ -305,6 +305,16 @@ namespace Travelers
             return rr;
         }
 
+        /// <summary>Puts on the first of these coats (by name) the breed has; false, and no change, when it has none of them.</summary>
+        public bool Wear(params string[] names)
+        {
+            if (coatNames == null) return false;
+            foreach (var want in names)
+                for (int i = 0; i < coatNames.Length; i++)
+                    if (string.Equals(coatNames[i], want, System.StringComparison.OrdinalIgnoreCase)) { Coat(i); return true; }
+            return false;
+        }
+
         void Coat(int index)
         {
             CoatName = "";
