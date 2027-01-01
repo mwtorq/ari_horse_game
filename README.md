@@ -2060,6 +2060,8 @@ Use those only for testing a branch.
   - Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   - Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
   - In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay the bedroll out flat, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
+  - Their bedroll is a wool blanket folded in two that lies in soft creases on the grass, with a speckled coffee pot by the fire, a tin mug in reach and split firewood stacked on the far side.
+  - Ash and trodden earth lie under and around their fire, and by day its light no longer tints the grass yellow.
   - Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   - **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   - **News** for a tip about the land, with the way there told from where you stand (never directions to the place you are in);
@@ -2339,6 +2341,7 @@ Use those only for testing a branch.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there until morning (button from 8 PM, in the action column above the riding buttons, Dressage included, where "Stay the night" also shows at a homestead;
   - in the city the same place says "No camping in the city: find a hotel").
   - Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones with unbroken rock grain around charred round logs whose burned ends glow like charcoal, on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, red-orange and see-through at the edges around a yellow core, the middle one nearly half a meter tall over the logs, each orange tongue around a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
+  - The flames have soft edges with no square glow around them, and the sparks are small.
   - There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   - There is no camping in a town's streets either: ride out a little way, past the last shop.
   - Nor is there inside any building, in town or out in the country.

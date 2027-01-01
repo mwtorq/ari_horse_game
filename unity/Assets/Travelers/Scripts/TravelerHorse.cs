@@ -26,6 +26,9 @@ namespace Travelers
         public GameObject bedroll, bags;
         /// <summary>The blanket laid out flat at camp: the roll's wool without the rolled ends (TravelerCamp).</summary>
         public Material flatBlanket;
+        /// <summary>The camp's things (B2111, Tools/travelers/build_camp_gear.py): a blanket, coffee pot, mug and firewood.</summary>
+        public GameObject campGear;
+        public Material campGearLook, campBlanket, campGround;
         public Transform riderGirl, riderBoy;
 
         // ---------------------------------------------------------------- IRiderMount
