@@ -113,7 +113,7 @@ for i, (key, f) in enumerate(ROOFS.items()):
     # Thin in places, never down to bare slates: one big bare patch a tile drew a grid of dots over the barn (B1984,
     # build 3765). Long, faint drifts run across instead, and nothing in the picture stands out enough to be counted.
     cover = tiling_noise(n, 5, 500 + i) * 0.3 + tiling_noise(n, 30, 510 + i) * 0.7
-    m = np.clip((cover - 0.12) / 0.3, 0.84, 1)[..., None]
+    m = np.clip(0.9 + 0.14 * cover, 0, 1)[..., None]
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     relief = np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.6) / 1.6
     drift = tiling_noise(n, 3, 520 + i)[..., None] - 0.5
