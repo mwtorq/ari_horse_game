@@ -5218,13 +5218,15 @@ def c_canyonwall():
     its foot (B1984, build 3743: the cliffs were ramps with the rock picture stretched down them). It faces -y and its
     back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off.
     The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
-    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders)."""
+    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders).
+    The beds have their own material, t_redrock_bed, as light as the scanned sheets on them: in build 3748 they were
+    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes."""
     import random as _r
     out = []
     for far in (False, True):
         rng = _r.Random(3747)
         m = Mesh("CanyonWall_Far" if far else "CanyonWall")
-        _blob(m, "t_redrock", (0, 3.4, 6.0), (13.5, 4.2, 9.6), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        _blob(m, "t_redrock_bed", (0, 3.4, 6.0), (13.5, 4.2, 9.6), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
         spots = []
         for k in range(7):                                                        # the beds, bottom to top
             z = 0.9 + 2.1 * k
@@ -5233,7 +5235,7 @@ def c_canyonwall():
             while x < 12.0:
                 w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
-                _blob(m, "t_redrock", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
+                _blob(m, "t_redrock_bed", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
                       sub=1 if far else 3, rough=0.32, freq=1.8)
                 if not far and rng.random() < 0.62:
                     sc = rng.uniform(1.0, 1.5)
@@ -5242,7 +5244,7 @@ def c_canyonwall():
         for k in range(7):                                                        # blocks fallen from the face
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
-            _blob(m, "t_redrock", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
         ob = m.finish()
         out += [ob] if far else _red_sheets(ob, spots)
     return out
