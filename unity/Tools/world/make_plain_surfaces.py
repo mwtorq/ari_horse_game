@@ -1,10 +1,12 @@
-"""Rust, chipped drum paint and galvanized steel for what used to be one flat color each (B1984): Textures/Town/town_rust_diff.jpg,
-town_drum_diff.jpg and town_galv_diff.jpg, one meter to a tile. Each keeps the average color its material had, except that the
-drums' blue is duller than the toy blue it was.
+"""Real surfaces for what used to be one flat color each (B1984), in Textures/Town: town_rust_diff.jpg, town_drum_diff.jpg (paint
+chipped to rust), town_galv_diff.jpg and town_galv_old_diff.jpg (zinc, new and rust-streaked), town_clay_diff.jpg (terra-cotta),
+town_canvas_diff.jpg (clean canvas) and town_ballast_diff.jpg (a railroad's broken stone). Each keeps close to the average
+color its material had, except that the drums' blue is duller than the toy blue it was.
 
-Rust and chips come from Poly Haven's rust_coarse_01 and rusty_metal_04 (CC0); the zinc's crystals are drawn here.
+Rust and chips come from Poly Haven's rust_coarse_01 and rusty_metal_04, the stone from gravel_floor_02 (all CC0); the rest is
+drawn here.
 
-Run from unity/: python3 -I Tools/world/make_metals.py [folder for downloads]
+Run from unity/: python3 -I Tools/world/make_plain_surfaces.py [folder for downloads]
 """
 import os, sys, urllib.request
 import numpy as np
@@ -60,3 +62,22 @@ yy, xx = np.mgrid[:N, :N]
 near = tree.query(np.stack([yy.ravel(), xx.ravel()], 1))[1] % 900
 g = 0.66 * (1 + 0.055 * gaussian_filter(tone[near].reshape(N, N), 0.8, mode="wrap") + 0.05 * noise(45) + 0.02 * noise(2))
 save("town_galv_diff.jpg", g[..., None] * np.array((0.985, 1.0, 1.015)) * 255)
+
+old = g[..., None] * np.array((0.96, 0.985, 0.99)) * 255 * 0.97                                        # years of weather: chalky, with rust run down from seams
+streak = np.clip(gaussian_filter(rng.standard_normal((N, N)), (46, 1.6), mode="wrap"), 0, None)
+streak = np.clip(streak / streak.std() * 0.55 - 0.95, 0, 1) * np.clip(0.45 + 0.35 * noise(50), 0, 1)
+white = np.clip(0.10 + 0.07 * noise(24) + 0.05 * noise(3), 0, 0.5)[..., None]
+old = old * (1 - white) + 190 * white
+save("town_galv_old_diff.jpg", old * (1 - 0.6 * streak[..., None]) + rust * 1.25 * 0.6 * streak[..., None])
+
+clay = np.array((158.0, 86.0, 54.0)) * (1 + 0.05 * noise(36) + 0.035 * noise(4) + 0.03 * noise(0.8) + 0.02 * np.sin(np.arange(N)[:, None] / N * 2 * np.pi * 40 + 0.5 * noise(30)))[..., None]
+bloom = np.clip(0.10 + 0.13 * noise(26) + 0.07 * noise(5) + 0.05 * noise(1.2), 0, 0.55)[..., None]        # lime that came out of the clay
+save("town_clay_diff.jpg", clay * (1 - bloom) + np.array((196.0, 176.0, 158.0)) * bloom)
+
+thread = 0.022 * np.sin(np.arange(N) * 2 * np.pi * 128 / N)
+cloth = 1 + thread[:, None] + thread[None, :] + 0.018 * noise(1) + 0.022 * noise(9) + 0.022 * noise(48)
+soil = np.clip(0.05 * noise(34) + 0.03 * noise(8) - 0.03, 0, 0.2)[..., None]
+save("town_canvas_diff.jpg", np.array((229.0, 224.0, 205.0)) * cloth[..., None] * (1 - soil * np.array((0.5, 0.65, 0.95))))
+
+stone = even(get("gravel_floor_02"), 50)
+save("town_ballast_diff.jpg", np.array((118.0, 112.0, 104.0)) * (1 + (stone - 1) * np.array((0.95, 0.95, 0.95))))
