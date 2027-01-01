@@ -74,7 +74,7 @@ namespace CityLife
         List<int>[] carAdj, walkAdj;
         float[] nodeOffset;
         Dictionary<Vector2Int, int> nodeAt;
-        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime");
+        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime"), FarCrowdId = Shader.PropertyToID("_CityFarCrowd");
         RanchPlayer player;
         Travelers.TravelerRoads travelers;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -435,6 +435,8 @@ namespace CityLife
             float hour = Hour;
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
             Tend<CityWalker>(walkers, walkerCap, Busy(hour, false) * WalkerShare, WalkGone, cam, me, SpawnWalker);
+            // The people in the far streets (B2196, CityLife/FarWalkers): as many of them out as the hour has here. 1 is nobody, 2 everybody.
+            Shader.SetGlobalFloat(FarCrowdId, 1f + Mathf.Clamp01(Busy(hour, false)));
             TendRiders(cam, me, hour);
             bool dark = hour >= 18.5f || hour < 6.5f;
             if ((dark ? 1 : 0) != glowState)
