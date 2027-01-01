@@ -1771,6 +1771,7 @@ Use those only for testing a branch.
     - You carry what the task needs from where it is kept: a flake of hay, a bucket from the trough, a box of caps, a crate of grapes.
     - The tools in your hands are real ones: a four-tine pitchfork, a wooden-backed body brush with a leather strap, a farrier's hammer and rasp, a roll of cotton bandage, a galvanized bucket with water in it, a flake of hay tied with twine, a paper lunch bag and a slatted crate.
     - Forking hay lifts a flake on the tines and tosses it.
+    - A tipped pail pours a stream of water.
     - Each is finished like the real thing: grain along the wooden handles and slats, worn steel, dull galvanized metal, fine bristles, woven cotton, creased brown paper and strands in the hay.
     - A tied horse that needs walking comes out on a lead rope, follows in your footsteps and goes back to its rail.
     - In the saddle your horse has to stand while you unload, talk or hand something over.
