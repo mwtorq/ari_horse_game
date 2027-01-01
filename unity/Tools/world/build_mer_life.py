@@ -18,7 +18,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
 TEX = os.path.join(argv[0], "..", "..", "Economy", "Art", "Textures")
-LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
+LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_tip": ("dive_reef", (1.0, 0.86, 0.80)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
         "m_reefrock": ("dive_reefrock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10)),
         "m_seagrass": ("dive_weed", (0.75, 0.82, 0.55))}
 
@@ -67,8 +67,10 @@ def join(objs, name):
     return objs[0]
 
 
-def antlers(bm, r, at, starts, length, rad, depth, spread):
-    """A colony of branching coral: arms that bend up toward the light, fork, and end in round tips."""
+def antlers(bm, r, at, starts, length, rad, depth, spread, tips=None):
+    """A colony of branching coral: arms that bend up toward the light, fork, and end in round tips. The growing ends of a living
+    branch coral are pale: with `tips` they are built there, for a material of their own (B1984, build 3765: one even
+    brown from root to end read as charred sticks)."""
     def limb(p, d, L, q, left):
         s = d.orthogonal().normalized()
         t = d.cross(s)
@@ -78,7 +80,7 @@ def antlers(bm, r, at, starts, length, rad, depth, spread):
         for i in range(rows):                             # B1984: knuckles and waists, so an arm is grown, not a length of pipe
             e = i / (rows - 1)
             c = p + d * L * e + bend * e * e + (s * r.uniform(-1, 1) + t * r.uniform(-1, 1)) * q * (0.22 if 0 < i < rows - 1 else 0)
-            w = q * (1 - 0.25 * e) * (1.0 if left or i < rows - 1 else 0.86) * (1.16 if i == 0 and left == depth else r.uniform(0.86, 1.14) if 0 < i < rows - 1 else 1.0)
+            w = q * (1 - 0.30 * e) * (1.0 if left or i < rows - 1 else 0.86) * (1.16 if i == 0 and left == depth else r.uniform(0.86, 1.14) if 0 < i < rows - 1 else 1.0)
             P.append([c + (s * math.cos(j / m * math.tau) + t * math.sin(j / m * math.tau)) * w * r.uniform(0.9, 1.1) for j in range(m)])
             UV.append([(j / m, (left * 0.7 + e * L) * 3.0) for j in range(m)])
         end = p + d * L + bend
@@ -93,7 +95,16 @@ def antlers(bm, r, at, starts, length, rad, depth, spread):
         if not left:                                      # a round tip: one more ring drawn in, then the point
             P.append([(c - end) * 0.72 + end + on * q * 0.42 for c in P[-1]])
             UV.append([(u, v + 0.1) for u, v in UV[-1]])
-        grid(bm, P, UV, wrap=True, tip=end + on * q * (0.55 if left else 0.66))
+        if not left and tips is not None:
+            grid(bm, P[:-1], UV[:-1], wrap=True)
+            at_ = 0.38                                    # the pale end starts a little way down the last arm
+            ring = [b_.lerp(c_, 1 - at_) for b_, c_ in zip(P[-3], P[-2])]
+            mid_ = sum(ring, Vector()) / len(ring)
+            ring = [mid_ + (c_ - mid_) * 1.05 for c_ in ring]      # a hair outside the arm it caps
+            cap = [end + (c_ - end) * 1.05 for c_ in P[-2]]
+            grid(tips, [ring, cap, P[-1]], [UV[-3], UV[-2], UV[-1]], wrap=True, tip=end + on * q * 0.72)
+        else:
+            grid(bm, P, UV, wrap=True, tip=end + on * q * (0.55 if left else 0.66))
         if left:
             for _ in range(r.choice((2, 2, 3))):
                 v = Vector((d.x + r.uniform(-0.9, 0.9), d.y + r.uniform(-0.9, 0.9), d.z + r.uniform(0.0, 0.6))).normalized()
@@ -196,9 +207,9 @@ def foot():
 def coral():
     """A coral head 2 m across: rose antlers over a rock, a lower ochre colony, and three boulder corals."""
     r = random.Random(17)
-    rose, ochre, brain = bmesh.new(), bmesh.new(), bmesh.new()
-    antlers(rose, r, (-0.12, 0.05, 0.22), 6, 0.46, 0.066, 3, 0.66)
-    antlers(ochre, r, (0.55, -0.42, 0.10), 5, 0.26, 0.050, 2, 0.95)
+    rose, ochre, brain, tips = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    antlers(rose, r, (-0.12, 0.05, 0.20), 7, 0.36, 0.050, 3, 0.95, tips)
+    antlers(ochre, r, (0.55, -0.42, 0.10), 6, 0.24, 0.042, 2, 1.05, tips)
     for k, (x, y, z, q) in enumerate(((0.72, 0.36, 0.10, 0.36), (-0.74, -0.34, 0.06, 0.30), (-0.30, -0.72, 0.02, 0.21))):
         dome(brain, (x, y, z), q, k * 3.1)
     rock = foot()
@@ -211,7 +222,7 @@ def coral():
         knobby(where, (x, y, on(x, y) - 0.02), q, 31 + k)
     for x, y, q in ((0.30, -0.52, 0.24), (-0.05, -0.74, 0.2), (-0.72, 0.28, 0.24), (0.12, 0.66, 0.22), (0.86, -0.02, 0.2), (-0.34, -0.36, 0.2)):
         tuft(weed, r, (x, y, on(x, y) - 0.02), q)
-    return join([rock, obj(rose, "m_reef_rose"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
+    return join([rock, obj(rose, "m_reef_rose"), obj(tips, "m_reef_tip"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
 
 def kelp(far=False):
     """A stand of giant kelp 7 to 12 m tall: four stems with a ruffled blade at every joint, leaning together.

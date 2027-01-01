@@ -106,6 +106,81 @@ namespace Ranch.EditorTools
         /// lamps and doors, with the wall colors dealt out differently at each farm. No bed to sleep in: that is yours.</summary>
         public static void BuildFarmHouseInside(Transform house) => BuildHouseInside(house, false);
 
+        /// <summary>Soft shade on the floor under every piece of furniture that stands on it (B2151, build 3765: room lamps
+        /// cast no shadows, so chairs and tables seemed to hover). One mesh and one draw call for the whole house; every house
+        /// has the same rooms, so they share it.</summary>
+        static void BuildFurnitureShade(Transform inside, HouseData data, Dictionary<string, Vector3> sizes)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/House/Textures/furniture_shade.png");
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (tex == null || shader == null) { Debug.LogWarning("[Ranch] no furniture shade: picture or shader missing"); return; }
+            if (!Materials.TryGetValue("furniture_shade", out var mat) || mat == null)
+            {
+                mat = new Material(shader) { name = "furniture_shade" };
+                mat.SetTexture("_BaseMap", tex);
+                mat.SetColor("_BaseColor", new Color(0.05f, 0.035f, 0.02f, 0.62f));
+                mat.SetFloat("_Surface", 1f);
+                mat.SetFloat("_Blend", 0f);
+                mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+                mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+                mat.SetFloat("_ZWrite", 0f);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.SetOverrideTag("RenderType", "Transparent");
+                mat.renderQueue = (int)RenderQueue.Transparent - 10;       // before the window glass
+                AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/furniture_shade.mat");
+                Materials["furniture_shade"] = mat;
+            }
+            string meshPath = $"{Gen}/FurnitureShade.asset";
+            var mesh = farmHouses > 0 ? AssetDatabase.LoadAssetAtPath<Mesh>(meshPath) : null;
+            if (mesh == null)
+            {
+                var v = new List<Vector3>();
+                var uv = new List<Vector2>();
+                var tri = new List<int>();
+                float[] at = { 0f, 0.36f, 0.64f, 1f };
+                foreach (var p in data.props ?? new HouseProp[0])
+                {
+                    if (!p.solid || !sizes.TryGetValue(p.model, out var s)) continue;
+                    if (Mathf.Abs(p.pos[2] - data.floor) > 0.02f && Mathf.Abs(p.pos[2] - data.upstairs) > 0.02f) continue;
+                    var turn = Quaternion.Euler(0f, -p.yaw, 0f);
+                    var mid = L(p.pos) + Vector3.up * 0.016f;              // over the rugs, which are 12 mm thick
+                    const float soft = 0.16f;                              // how far the shade runs out past the piece
+                    float hx = s.x / 2f, hz = s.y / 2f, ix = Mathf.Max(0.02f, hx - soft), iz = Mathf.Max(0.02f, hz - soft);
+                    float[] xs = { -hx - soft, -ix, ix, hx + soft }, zs = { -hz - soft, -iz, iz, hz + soft };
+                    int first = v.Count;
+                    for (int j = 0; j < 4; j++)
+                        for (int i = 0; i < 4; i++)
+                        {
+                            v.Add(mid + turn * new Vector3(xs[i], 0f, zs[j]));
+                            uv.Add(new Vector2(at[i], at[j]));
+                        }
+                    for (int j = 0; j < 3; j++)
+                        for (int i = 0; i < 3; i++)
+                        {
+                            int a = first + j * 4 + i;
+                            tri.AddRange(new[] { a, a + 4, a + 5, a, a + 5, a + 1 });
+                        }
+                }
+                if (v.Count == 0) return;
+                mesh = new Mesh { name = "FurnitureShade" };
+                mesh.SetVertices(v);
+                mesh.SetUVs(0, uv);
+                mesh.SetTriangles(tri, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                AssetDatabase.CreateAsset(mesh, meshPath);
+            }
+            var go = new GameObject("FurnitureShade");
+            go.transform.SetParent(inside, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
         static int farmHouses;
 
         /// <summary>Gives a farmhouse its own wall colors out of the ones there are.</summary>
@@ -182,6 +257,8 @@ namespace Ranch.EditorTools
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.On;
                 props++;
             }
+
+            BuildFurnitureShade(inside, data, sizes);
 
             var lights = new GameObject("HouseLamps").transform;
             lights.SetParent(inside, false);

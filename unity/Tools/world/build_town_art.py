@@ -1115,12 +1115,16 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # the "Thank You, Come Again" sign over the door (B1829).
         for x in (() if city else (-hw * 0.62, -hw * 0.21, hw * 0.21, hw * 0.62) if store else (-hw * 0.62, 0, hw * 0.62)):
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
-        if store and not room:
+        home_in = theme == "home" and wall.startswith("t_siding")     # a home's room had the outside's painted siding on its walls (B1984)
+        if store and not room or home_in:
             # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
             # plaster above, a baseboard and a board ceiling between the beams. 1 cm liners on the room side.
             T, WN = 0.012, 1.0
             iw, idp = w - 2 * WT, d - 2 * WT
             wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood")
+            if home_in:
+                wallm = ("t_wall_butter", "t_wall_sage", "t_plaster", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_butter", "t_wall_gray")[seed % 8]
+                wains = "t_wood" if seed % 2 else None
             if wains is None:
                 WN = 0.0
             ph = CEIL - FLOOR - WN - 0.01
@@ -8448,6 +8452,80 @@ def c_marram():
     return m.finish()
 
 
+def _sprig(m, mats, a, b, r0, r1):
+    """A thin three-sided stalk from a to b without ends, one length for each material in mats."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    u = d.cross(Vector((1, 0, 0) if abs(d.x) < 0.8 else (0, 1, 0))).normalized()
+    v, n, rows = d.cross(u), len(mats), []
+    for k in range(n + 1):
+        r, c = r0 + (r1 - r0) * k / n, a.lerp(b, k / n)
+        rows.append([m.bm.verts.new(c + (u * math.cos(t) + v * math.sin(t)) * r) for t in (0.0, 2.094, 4.189)])
+    for k, mat in enumerate(mats):
+        m._tag({m.bm.faces.new((rows[k][q], rows[k][(q + 1) % 3], rows[k + 1][(q + 1) % 3], rows[k + 1][q])) for q in range(3)}, mat)
+
+
+def c_saltpatch():
+    """A patch of salt marsh, 3 m across (B1984: behind its reeds the Saltmarsh was one plain lawn): glasswort in fleshy
+    candles, green below and red at the tips, sea lavender with its dusty violet sprays over flat rosettes, and low
+    cordgrass leaning with the wind, with a light copy for farther off. Laid in drifts by reed_shores.py."""
+    import random
+    out = []
+    for name, full in (("SaltPatch", True), ("SaltPatch_Far", False)):
+        rnd = random.Random(2880)
+        m = Mesh(name)
+
+        def spot(r):
+            a, q = rnd.uniform(0, 2 * math.pi), r * math.sqrt(rnd.random())
+            return q * math.cos(a), q * math.sin(a)
+
+        for _ in range(9):                                                        # glasswort, in little crowded clumps
+            cx, cy = spot(1.35)
+            for k in range(7):
+                x, y = cx + rnd.gauss(0, 0.10), cy + rnd.gauss(0, 0.10)
+                ln, lx, ly, a, red = rnd.uniform(0.13, 0.24), rnd.gauss(0, 0.12), rnd.gauss(0, 0.12), rnd.uniform(0, math.pi), rnd.random() < 0.55
+                tip = "t_glasswort_red" if red else "t_glasswort"
+                if not full:
+                    if k < 3:
+                        _sprig(m, [tip], (x, y, -0.03), (x + lx * ln, y + ly * ln, ln), 0.05, 0.012)
+                    continue
+                _sprig(m, ["t_glasswort", tip], (x, y, -0.03), (x + lx * ln, y + ly * ln, ln), 0.012, 0.007)
+                for s_ in (-1, 1):
+                    q = s_ * ln * 0.28
+                    _sprig(m, [tip], (x, y, ln * 0.22), (x + q * math.cos(a), y + q * math.sin(a), ln * 0.78), 0.009, 0.006)
+        for _ in range(4):                                                        # sea lavender
+            cx, cy = spot(1.1)
+            for k in range(6):
+                a = math.pi * k / 3 + rnd.uniform(-0.3, 0.3)
+                if full:
+                    _reed_blade(m, "t_reed", cx, cy, rnd.uniform(0.12, 0.18), 0.045, a, 0.85, 0.5, segs=2)
+            for _ in range(4):
+                a, hi = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.24, 0.36)
+                fx, fy = cx + 0.08 * math.cos(a), cy + 0.08 * math.sin(a)
+                _sprig(m, ["t_reed"], (cx, cy, 0), (fx, fy, hi * 0.6), 0.004, 0.003)
+                for k in range(4):                                                # the flat-topped spray: twigs with florets along them
+                    b = a + rnd.uniform(-1.5, 1.5)
+                    tw = Vector((fx + 0.11 * math.cos(b), fy + 0.11 * math.sin(b), hi + rnd.uniform(-0.03, 0.03)))
+                    root = Vector((fx, fy, hi * 0.6))
+                    if full:
+                        _sprig(m, ["t_reed"], root, tw, 0.002, 0.002)
+                        for q in (0.68, 1.0):
+                            c = root.lerp(tw, q)
+                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.012)), c + Vector((0, 0, 0.012)), 0.017, 0.010)
+                    elif k < 2:
+                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.03, 0.02)
+        for _ in range(12):                                                       # cordgrass
+            cx, cy = spot(1.5)
+            for k in range(9):
+                a, mat = rnd.uniform(0, 2 * math.pi), "t_bunchgrass" if rnd.random() < 0.3 else "t_dunegrass" if rnd.random() < 0.5 else "t_reed"
+                px, py, ln, w = cx + rnd.gauss(0, 0.05), cy + rnd.gauss(0, 0.05), rnd.uniform(0.28, 0.55), rnd.uniform(0.008, 0.013)
+                face, lean, bow = 0.5 + rnd.gauss(0, 0.9), rnd.uniform(0.05, 0.35), rnd.uniform(0.3, 1.1)
+                if full or k < 3:
+                    _reed_blade(m, mat, px, py, ln, w if full else w * 3.2, face, lean, bow, segs=2 if full else 1)
+        out.append(m.finish())
+    return out
+
+
 def c_fernpatch():
     """A drift of wood ferns for the forest floor, 3 m across: five crowns of fronds that rise and bow over, each frond a
     rib with narrowing pairs of leaflets, and a few of last year's brown ones on the ground (B1984)."""
@@ -8525,7 +8603,7 @@ def c_deadfall():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -9658,25 +9736,54 @@ def town_street(name, road_half, walk):
 
 
 def town_street_end(road_half, walk):
-    """Where the paved town street meets the dirt road (B520): the asphalt narrows from the street's width to the
-    road's 3.6 m over 9 m and the sidewalks ramp down to the ground, so there is no hard edge. Runs along +x."""
+    """Where the paved town street meets the dirt road: the asphalt narrows and breaks off in a ragged edge with a few
+    loose lumps before it, and the sidewalks slope down to the ground, so there is no hard edge. Runs along -x, which is
+    +x in the game: it ran the other way until build 3765 (B1984), so every one lay hidden under its own street and the
+    paving stopped dead in a straight line across the dirt."""
     m = Mesh("TownStreetEnd" if road_half > 3.2 else "TownStreetEndB")
-    L, end_half = 9.0, 1.8
+    import random
+    rng = random.Random(41 if road_half > 3.2 else 42)
     bm = m.bm
-    def slab(mat, pts_top, z0):
-        top = [bm.verts.new((x, y, z)) for x, y, z in pts_top]
-        bot = [bm.verts.new((x, y, z0)) for x, y, _ in pts_top]
-        faces = [bm.faces.new(top), bm.faces.new(bot[::-1])]
-        n = len(top)
-        for i in range(n):
-            j = (i + 1) % n
-            faces.append(bm.faces.new((bot[i], bot[j], top[j], top[i])))
+
+    def strip(mat, rows, z0):
+        """Rows of points across the piece, joined to one top, with a skirt down to z0 all round."""
+        vs = [[bm.verts.new((-x, y, z)) for x, y, z in r] for r in rows]
+        faces, n = [], len(vs[0])
+        for a, b in zip(vs[:-1], vs[1:]):
+            for k in range(n - 1):
+                faces.append(bm.faces.new((a[k], a[k + 1], b[k + 1], b[k])))
+        rim = vs[0] + [r[-1] for r in vs[1:]] + vs[-1][-2::-1] + [r[0] for r in vs[-2:0:-1]]
+        low = [bm.verts.new((v.co.x, v.co.y, z0)) for v in rim]
+        for k in range(len(rim)):
+            q = (k + 1) % len(rim)
+            faces.append(bm.faces.new((rim[q], rim[k], low[k], low[q])))
+        if sum(f.calc_area() * (f.normal_update() or f.normal.z) for f in faces[:(len(vs) - 1) * (n - 1)]) < 0:
+            for f in faces:
+                f.normal_flip()
         m._tag(faces, mat)
-    slab("c_asphalt", [(0, -road_half, 0.05), (L, -end_half, -0.02), (L, end_half, -0.02), (0, road_half, 0.05)], -0.45)
+
+    L, rows = 8.0, []
+    for i in range(11):
+        t = i / 10
+        row = []
+        for k in range(9):
+            a = k / 4 - 1                                              # -1 .. 1 across
+            half = road_half * (1 - 0.42 * t ** 1.4) * (1 + (rng.uniform(-0.07, 0.05) if abs(a) == 1 and i else 0))
+            x = L * t * (1 - 0.34 * abs(a) ** 2 * t) + (rng.uniform(-0.75, 0.5) if i == 10 else rng.uniform(-0.12, 0.12) if i else 0)
+            row.append((x, a * half + (rng.uniform(-0.08, 0.08) if i and abs(a) < 1 else 0), 0.05 - 0.02 * t))
+        rows.append(row)
+    strip("c_asphalt", rows, -0.45)
+    for _ in range(9):                                                 # lumps broken off the edge, pressed into the dirt
+        x, y, r = L + rng.uniform(-0.5, 1.6), rng.uniform(-0.55, 0.55) * road_half, rng.uniform(0.08, 0.22)
+        ring = [(x + math.cos(a) * r * rng.uniform(0.7, 1.15), y + math.sin(a) * r * rng.uniform(0.6, 1.0)) for a in [k * math.tau / 6 for k in range(6)]]
+        strip("c_asphalt", [[(ring[0][0], ring[0][1], 0.03), (ring[1][0], ring[1][1], 0.035)],
+                            [(ring[5][0], ring[5][1], 0.035), (ring[2][0], ring[2][1], 0.04)],
+                            [(ring[4][0], ring[4][1], 0.03), (ring[3][0], ring[3][1], 0.03)]], -0.2)
     for sgn in (-1, 1):
-        a, b = sgn * (road_half + 0.0), sgn * (road_half + 0.15 + walk)
-        pts = [(0, a, 0.15), (4.0, a - sgn * 0.0, 0.02), (4.0, b, 0.02), (0, b, 0.15)]
-        slab("c_pave", pts if sgn > 0 else pts[::-1], -0.4)
+        out = []
+        for i, x in enumerate((0.0, 1.2, 2.4, 3.4)):
+            out.append([(x + (rng.uniform(-0.3, 0.3) if i == 3 else 0), sgn * (road_half + (0.15 + walk) * f), 0.15 - 0.12 * min(1, x / 2.8)) for f in (0, 0.34, 0.67, 1)])
+        strip("c_pave", out, -0.4)
     return m.finish()
 
 

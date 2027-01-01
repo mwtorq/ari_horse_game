@@ -1,0 +1,2 @@
+## backlog: Open
+| B2203 | The ranch yard's grass starts at the dirt, and trees seen from above have dark gaps | built, not yet seen in Unity | Ridge Vineyard thread | 2027-01-01 | Part of B1984, from build 3765 (run 53173586494): a band of bare, bright ground about 1.5 m wide lay between the yard's dirt and its lawn (`season-yard` in every season), and crowns seen from above had mint and bright yellow splashes where the inside shows between the leaves (`season-overlook`). About 1,000 more short tufts on the ranch tile; leaves seen edge-on fade with less speckle. |

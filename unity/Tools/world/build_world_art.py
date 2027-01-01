@@ -138,6 +138,47 @@ class Raw:
                                 ((i + 1) / sides * 2, d1 / vscale), (i / sides * 2, d1 / vscale)])
                 self.mi.append(idx)
 
+    def trunk(self, mat, at, height, radius, sides, seed, vscale=2.0):
+        """The same trunk as Tools/blender/build_env.py: round, swelling over the last half meter into uneven root ridges that
+        go well under the ground, as pines stand on slopes (B1984, build 3765: they were seven-sided posts set on the
+        ground). `at` gives the middle at a share of the height."""
+        r_ = random.Random(seed)
+        idx = self.mat(mat)
+        lobes = 3 if sides < 9 else 5
+        p1, p2, p3 = (r_.uniform(0, math.tau) for _ in range(3))
+        zs = [-0.5, 0.0, 0.14, 0.34, 0.7, 1.4] if sides >= 9 else [-0.5, 0.05, 0.4, 1.3]
+        ts = [(z + 0.5) / (height * 0.9 + 0.5) for z in zs]
+        ts += [k / 8 for k in range(1, 9) if k / 8 > ts[-1] + 0.05]
+
+        def rad(t, a):
+            z = height * 0.9 * t - 0.5 * (1 - t)
+            stem = radius * (1 - 0.86 * t) * (0.8 + 0.2 * min(1, t * 3))
+            ridge = 0.62 * math.cos(lobes * a + p1) + 0.38 * math.cos((lobes - 2) * a + p2)
+            flare = radius * 0.5 * math.exp(-max(z + 0.05, 0) / 0.3)
+            return max(0.035, stem * (1 + 0.07 * ridge * math.exp(-max(z, 0) / 2.5) + 0.03 * math.sin(a + p3 + z * 0.9)) + flare * (1 + 0.85 * ridge))
+
+        rings, dist = [], 0.0
+        for k, t in enumerate(ts):
+            c = at(t)
+            if k:
+                dist += (c - at(ts[k - 1])).length
+            b = len(self.v)
+            for i in range(sides + 1):
+                a = i % sides / sides * math.tau
+                r, e = rad(t, a), 0.05
+                out, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+                up = (rad(min(1, t + 0.004), a) - rad(max(0, t - 0.004), a)) / (height * 0.9 * (min(1, t + 0.004) - max(0, t - 0.004)))
+                n = (out - side * ((rad(t, a + e) - rad(t, a - e)) / (2 * e * r)) - Vector((0, 0, 1)) * up).normalized()
+                self.v.append(tuple(c + out * r))
+                self.n.append(tuple(n))
+            rings.append((b, dist))
+        for (b0, d0), (b1, d1) in zip(rings[:-1], rings[1:]):
+            for i in range(sides):
+                self.f.append((b0 + i, b0 + i + 1, b1 + i + 1, b1 + i))
+                u0, u1 = i / sides * 2, (i + 1) / sides * 2
+                self.uv.append([(u0, d0 / vscale), (u1, d0 / vscale), (u1, d1 / vscale), (u0, d1 / vscale)])
+                self.mi.append(idx)
+
     def cone(self, mat, z0, z1, r0, sides=10):
         idx = self.mat(mat)
         b = len(self.v)
@@ -201,9 +242,14 @@ def make_pine(name, seed, height, max_r, trunk_r, whorl_gap, slender=1.0, cards_
     cards over the cone surface and along drooping whorl branches, facing outward so the tree reads full from the
     side and from above (the render's near-black dense pine spires)."""
     r_ = random.Random(seed)
-    raw = Raw(name)
-    tp = [Vector((r_.uniform(-0.05, 0.05) * t, r_.uniform(-0.05, 0.05) * t, height * t - 0.3 * (1 - t))) for t in np.linspace(0, 1, 7)]
-    raw.tube("bark", tp, [trunk_r * (1.5 - 1.3 * t) + 0.02 for t in np.linspace(0, 1, 7)], 7)
+    raw, tone = Raw(name), random.Random(seed + 7000)
+    tp = [Vector((r_.uniform(-0.05, 0.05) * t, r_.uniform(-0.05, 0.05) * t, height * t - 0.5 * (1 - t))) for t in np.linspace(0, 1, 7)]
+
+    def middle(t):
+        i = min(5, int(t * 6))
+        return tp[i].lerp(tp[i + 1], t * 6 - i)
+
+    raw.trunk("bark", middle, height / 0.9, trunk_r * 1.3, 11, seed + 900)
     # The crown starts well over a rider's head (B1984, build 3756: at 0.14 of the height the boughs hung to the ground
     # and the Dark Forest was a black wall on stumps). Under it the trunk carries short dead snags, as in any pine wood.
     z_base = height * 0.25
@@ -221,7 +267,7 @@ def make_pine(name, seed, height, max_r, trunk_r, whorl_gap, slender=1.0, cards_
 
     raw.cone("pine_core", z_base + 0.6, height * 0.96, max_r * 0.62, 12)
 
-    def card(p, out, size, hang):
+    def card(p, out, size, hang, lit=1.0):
         # plane spanned by the branch direction and its horizontal side, tipped toward the viewer side
         side = Vector((0, 0, 1)).cross(out)
         if side.length < 1e-3:
@@ -239,7 +285,9 @@ def make_pine(name, seed, height, max_r, trunk_r, whorl_gap, slender=1.0, cards_
         h_ = size / 2
         pts = [p - a * h_, p + a * h_, p + a * h_ - b * size * 1.1, p - a * h_ - b * size * 1.1]
         pts = [q + b * size * 0.35 for q in pts]
-        nrm = (out * 0.65 + Vector((0, 0, 0.75))).normalized()
+        # Sprigs near the trunk face down into the tree's own shade and the outer ones up to the sky, and no two quite the
+        # same way: with one direction for all, a wood in shade was a flat green wall (build 3765, style-pines).
+        nrm = (out * 0.65 + Vector((tone.uniform(-0.4, 0.4), tone.uniform(-0.4, 0.4), 1.25 * lit - 0.5 + tone.uniform(-0.3, 0.3)))).normalized()
         raw.quad("needle_cards", pts, [nrm] * 4, atlas_uv(r_.randrange(4), 2, 2))
 
     # whorl branches
@@ -252,11 +300,13 @@ def make_pine(name, seed, height, max_r, trunk_r, whorl_gap, slender=1.0, cards_
             ang = phase + bi / n_br * math.tau + r_.uniform(-0.25, 0.25)
             out = Vector((math.cos(ang), math.sin(ang), 0))
             hang = 0.15 + 0.3 * (L / max_r)
+            if z < z_base + (height - z_base) * 0.55:            # the bough itself, seen from under the tree
+                raw.tube("bark", [Vector((0, 0, z)) + out * trunk_r * 0.5, Vector((0, 0, z - hang * L * 0.42)) + out * (L * 0.85)], [0.04, 0.012], 3)
             n_c = max(2, int(L / 0.55))
             for c in range(n_c):
                 s = (c + 0.7) / n_c
                 p = Vector((0, 0, z)) + out * (L * s) + Vector((0, 0, -hang * L * s * s * 0.6))
-                card(p, out, (0.8 + 0.9 * (1 - 0.4 * s)) * min(1.0, 0.5 + L / max_r) * r_.uniform(0.85, 1.15), hang)
+                card(p, out, (0.8 + 0.9 * (1 - 0.4 * s)) * min(1.0, 0.5 + L / max_r) * r_.uniform(0.85, 1.15), hang, s)
         z += whorl_gap * r_.uniform(0.85, 1.15)
     # fill the cone surface between whorls
     slant = math.hypot(max_r, height - z_base)

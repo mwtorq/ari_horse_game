@@ -4202,9 +4202,9 @@
    "baseMap": "Cast_Skin_middleage_african_male_col.jpg",
    "normalMap": "Cast_Skin_middleage_african_male_nor.png",
    "color": [
-    0.61,
-    0.7,
-    0.84,
+    0.76,
+    0.8,
+    0.86,
     1
    ],
    "smoothness": 0.26,
@@ -9107,9 +9107,9 @@
    "baseMap": "Cast_Skin_young_african_female_col.jpg",
    "normalMap": "Cast_Skin_young_african_female_nor.png",
    "color": [
-    0.61,
-    0.7,
-    0.84,
+    0.76,
+    0.8,
+    0.86,
     1
    ],
    "smoothness": 0.26,
@@ -9737,9 +9737,9 @@
    "baseMap": "Cast_Skin_young_african_male_col.jpg",
    "normalMap": "Cast_Skin_young_african_male_nor.png",
    "color": [
-    0.61,
-    0.7,
-    0.84,
+    0.76,
+    0.8,
+    0.86,
     1
    ],
    "smoothness": 0.26,
