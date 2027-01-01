@@ -62,6 +62,11 @@ LIST = {
     "barn_red_worn_diff.jpg": ((132, 54, 45), 0.7, 0.5),
     "paint_white_diff.jpg": ((206, 203, 196), 1, 1),
     "city_asphalt_diff.jpg": ((86, 87, 91), 0.6, 1),
+    "tree02_bark_diff.jpg": ((104, 88, 72), 0.85, 0.75),
+    # the sea city's walls, paving and pale stone: drawn soft-cornered blocks until now, which also missed the photo's relief
+    "mer_stone.png": ((138, 128, 107), 0.7, 0.8),
+    "mer_mosaic.png": ((118, 111, 95), 0.8, 0.8),
+    "mer_shell.png": ((193, 188, 176), 1, 1),
     "red_sandstone_diff.jpg": ((160, 86, 60), 0.9, 0.95),
     # city walls (B2145): the painter left smeared bricks, mustard concrete and neon glass
     "city_facade_brick.jpg": ((156, 113, 90), 0.9, 0.95),
@@ -74,7 +79,8 @@ LIST = {
 
 
 # A scan unwrapped for one model; laid over other shapes it drew stripes, so the tiling rock stands in for it.
-INSTEAD = {"rock_face_01_diff.jpg": "world_rock_diff.png"}
+INSTEAD = {"rock_face_01_diff.jpg": "world_rock_diff.png", "mer_stone.png": "town_stone_diff.jpg", "mer_mosaic.png": "town_cobble_diff.jpg",
+           "mer_shell.png": "town_plaster_diff.jpg"}
 
 
 def source(name):
