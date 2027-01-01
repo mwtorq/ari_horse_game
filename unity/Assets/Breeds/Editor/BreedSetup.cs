@@ -66,7 +66,7 @@ namespace Breeds.EditorTools
                 .FirstOrDefault(r => r.sharedMaterial != null && r.sharedMaterial.name.ToLowerInvariant().Contains("coat") && r.name != "Feathers");
             foreach (var smr in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var mesh = BreedMesh(smr, rig, tilt);
+                var mesh = BreedMesh(smr, rig, tilt, skin);
                 if (mesh == null) continue;
                 // The cut a young foal of any breed wears (B1984). Its tufts use the Paint model's hair picture.
                 if (skin != null && smr.sharedMaterial != null && smr.sharedMaterial.name.StartsWith("horse_hair"))
@@ -251,8 +251,50 @@ namespace Breeds.EditorTools
             return true;
         }
 
+        /// <summary>Gives every point of a piece of tack the move of the coat nearest to it, for each breed shape.</summary>
+        static void FollowHide(SkinnedMeshRenderer smr, Vector3[] verts, SkinnedMeshRenderer hide, Mesh coat, Vector3[] wide, Vector3[] deep, Vector3[] neck, Vector3[] legs, Vector3[] foal)
+        {
+            if (coat == null || coat.GetBlendShapeIndex("BreedWide") < 0) return;
+            var into = smr.transform.worldToLocalMatrix * hide.transform.localToWorldMatrix;
+            var at = coat.vertices;
+            for (int i = 0; i < at.Length; i++) at[i] = into.MultiplyPoint3x4(at[i]);
+            var names = new[] { "BreedWide", "BreedDeep", "BreedNeck", "BreedLegs", FoalShape.Name };
+            var to = new[] { wide, deep, neck, legs, foal };
+            var from = new Vector3[names.Length][];
+            for (int s = 0; s < names.Length; s++)
+            {
+                from[s] = new Vector3[at.Length];
+                int shape = coat.GetBlendShapeIndex(names[s]);
+                if (shape >= 0) coat.GetBlendShapeFrameVertices(shape, 0, from[s], new Vector3[at.Length], new Vector3[at.Length]);
+            }
+            const int Near = 6;
+            var best = new int[Near];
+            var dist = new float[Near];
+            for (int v = 0; v < verts.Length; v++)
+            {
+                for (int k = 0; k < Near; k++) { best[k] = -1; dist[k] = float.MaxValue; }
+                for (int i = 0; i < at.Length; i++)
+                {
+                    float d = (at[i] - verts[v]).sqrMagnitude;
+                    if (d >= dist[Near - 1]) continue;
+                    int k = Near - 1;
+                    while (k > 0 && dist[k - 1] > d) { dist[k] = dist[k - 1]; best[k] = best[k - 1]; k--; }
+                    dist[k] = d; best[k] = i;
+                }
+                if (best[Near - 1] < 0) continue;
+                float least = dist[0] * 0.05f + 1e-10f;
+                for (int s = 0; s < names.Length; s++)
+                {
+                    Vector3 sum = Vector3.zero;
+                    float all = 0f;
+                    for (int k = 0; k < Near; k++) { float w = 1f / (dist[k] + least); sum += from[s][best[k]] * w; all += w; }
+                    to[s][v] = into.MultiplyVector(sum / all);
+                }
+            }
+        }
+
         /// <summary>A copy of the skinned mesh with the four breed blend shapes, made once per model mesh.</summary>
-        static Mesh BreedMesh(SkinnedMeshRenderer smr, BreedCatalog.Rig rig, Transform tilt)
+        static Mesh BreedMesh(SkinnedMeshRenderer smr, BreedCatalog.Rig rig, Transform tilt, SkinnedMeshRenderer hide = null)
         {
             var src = smr.sharedMesh;
             if (src == null || smr.bones == null || smr.bones.Length == 0) return null;
@@ -340,12 +382,17 @@ namespace Breeds.EditorTools
                 }
                 Add(bw.boneIndex0, bw.weight0); Add(bw.boneIndex1, bw.weight1); Add(bw.boneIndex2, bw.weight2); Add(bw.boneIndex3, bw.weight3);
             }
+            if (frontBody <= rearBody) { rearBody = -1f; frontBody = 1f; }          // a mesh with no body of its own (hair)
+            var dFoal = FoalShape.Make(smr, rig, verts, weights, head, tail, cat, side, up, ahead, spineUp, rearBody, frontBody, maxSide);
+            // Saddle and bridle go where the coat under them goes (B1984). Shaped by their own outline, they widened less than
+            // the barrel did, and on a Quarter Horse or a draft horse the coat came through the saddle's fenders.
+            if (hide != null && hide != smr && smr.sharedMaterial != null && smr.sharedMaterial.name.ToLowerInvariant().Contains("tack"))
+                FollowHide(smr, verts, hide, BreedMesh(hide, rig, tilt), dWide, dDeep, dNeck, dLegs, dFoal);
             mesh.AddBlendShapeFrame("BreedWide", 100f, dWide, null, null);
             mesh.AddBlendShapeFrame("BreedDeep", 100f, dDeep, null, null);
             mesh.AddBlendShapeFrame("BreedNeck", 100f, dNeck, null, null);
             mesh.AddBlendShapeFrame("BreedLegs", 100f, dLegs, null, null);
-            if (frontBody <= rearBody) { rearBody = -1f; frontBody = 1f; }          // a mesh with no body of its own (hair)
-            mesh.AddBlendShapeFrame(FoalShape.Name, 100f, FoalShape.Make(smr, rig, verts, weights, head, tail, cat, side, up, ahead, spineUp, rearBody, frontBody, maxSide), null, null);
+            mesh.AddBlendShapeFrame(FoalShape.Name, 100f, dFoal, null, null);
 
             Directory.CreateDirectory(Path.GetFullPath(Gen));
             string path = $"{Gen}/{Sanitize(key)}.asset";

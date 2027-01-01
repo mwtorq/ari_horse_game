@@ -54,8 +54,11 @@ namespace CityLife
         /// <summary>The traffic signals (B2056) show amber for the last AmberTime of each green, and the walk heads show
         /// the walking person for the first WalkTime of the green beside them (walkers start only while it shows).</summary>
         public const float AmberTime = 3f, WalkTime = 5f;
-        public const float CarNear = 70f, CarFar = 240f, CarGone = 275f;
-        public const float WalkNear = 30f, WalkFar = 110f, WalkGone = 125f;
+        public const float CarNear = 70f, CarFar = 240f, CarGone = 275f, CarAway = 150f;
+        /// <summary>Walkers come out on the streets you can look along: 70 to 110 m ahead, or 30 to 60 m off where you don't look.
+        /// They go in past WalkGone when out of your sight, and past WalkAway behind the buildings. The same crowd was spread over
+        /// every block within 110 m, so most of it walked where no one could see it (B2168).</summary>
+        public const float WalkNear = 30f, WalkFar = 110f, WalkSide = 60f, WalkGone = 90f, WalkAway = 50f;
         public const float RideNear = 80f, RideFar = 200f, RideGone = 270f;
         public const int MaxRiders = 2;
         public const float RideFrom = 7f, RideUntil = 19.5f;
@@ -197,6 +200,8 @@ namespace CityLife
                 Vector3 d = (NodePos(o) - NodePos(at)).normalized;
                 float dot = Vector3.Dot(inDir, d);
                 float weight = dot > 0.5f ? 0.6f : dot < -0.5f ? 0.02f : 0.22f;
+                // Traffic turns into the street you are on more often than out of it, so the few cars there are pass you (B2168).
+                if (SameStreet(NodePos(at), here) && SameStreet(NodePos(o), here)) weight *= Flat(NodePos(o) - here).sqrMagnitude < Flat(NodePos(at) - here).sqrMagnitude ? 3f : 1.5f;
                 float score = weight * (float)rng.NextDouble() + weight * 0.25f;
                 if (score > bestScore) { bestScore = score; best = o; }
             }
@@ -361,7 +366,7 @@ namespace CityLife
             // Who cars must not drive into, every frame (a few dozen at most).
             Obstacles.Clear();
             if (!inCity && Time.time < tickAt) return;
-            Vector3 me = PlayerPos;
+            Vector3 me = here = PlayerPos;
             var cart = Jobs.HorseCart.Find();
             if (cart != null && cart.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = cart.transform.position, r = 1f, who = cart });      // cars wait for your cart too (B1812)
             if (player != null && !BusRide.Riding) Obstacles.Add(new Obstacle { pos = me, r = player.Riding ? 0.6f : 0.4f, who = player });
@@ -438,8 +443,15 @@ namespace CityLife
                 if (c is CityCar mine && mine.ride != null) { out_++; continue; }       // the player's bus is never put away (B1547)
                 float d = Flat(c.transform.position - me).magnitude;
                 bool seen = Seen(cam, c.transform.position + Vector3.up, 200f);
+                float off = gone, away = c is CityWalker ? WalkAway : CarAway;
+                if (d > away && !SameStreet(c.transform.position, me))
+                {
+                    off = away;
+                    // In front of the camera, but is a building between? Across a park or a plaza they stay.
+                    if (seen && Physics.Linecast(me + Vector3.up * 1.7f, c.transform.position + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore)) seen = false;
+                }
                 bool over = out_ >= want || (c is CityWalker cw && cw.child && (Hour < 8f || Hour >= 19f));   // children are home by 7 PM
-                if ((!seen && (d > gone || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
+                if ((!seen && (d > off || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
                 out_++;
             }
             // Bring out at most two a tick, so a street fills over a few seconds rather than all at once.
@@ -460,7 +472,7 @@ namespace CityLife
         bool SpawnCar(CityCar car, Vector3 me, Camera cam)
         {
             if (segA.Length == 0) return false;
-            for (int tries = 0; tries < 12; tries++)
+            for (int tries = 0; tries < 36; tries++)
             {
                 int s = rng.Next(segA.Length);
                 bool fwd = rng.Next(2) == 0;
@@ -472,7 +484,10 @@ namespace CityLife
                 Vector3 p = pa + dir * (StopBack + along) + right * LaneOff;
                 float d = Flat(p - me).magnitude;
                 if (d < CarNear || d > CarFar) continue;
-                if (Seen(cam, p + Vector3.up, 150f)) continue;
+                // First a street you can look along, out of your view; then anywhere a building stands between (B2168).
+                bool same = SameStreet(p, me);
+                if (!same && tries < 24) continue;
+                if (Seen(cam, p + Vector3.up, 150f) && (same || !Physics.Linecast(me + Vector3.up * 1.7f, p + Vector3.up, ~0, QueryTriggerInteraction.Ignore))) continue;
                 if (Crowded(p, 14f)) continue;
                 car.gameObject.SetActive(true);
                 car.Begin(a, b, along);
@@ -481,12 +496,26 @@ namespace CityLife
             return false;
         }
 
+        /// <summary>Both on one street, or on the two that meet at a crossing: the city's streets run north-south and east-west.</summary>
+        static bool SameStreet(Vector3 a, Vector3 b) => Mathf.Min(Mathf.Abs(a.x - b.x), Mathf.Abs(a.z - b.z)) < 20f;
+
+        readonly List<int> walkHere = new List<int>();
+        Vector3 here = new Vector3(1e6f, 0f, 1e6f);                     // where the player is
+
         bool SpawnWalker(CityWalker w, Vector3 me, Camera cam)
         {
             if (walkA.Length == 0) return false;
-            for (int tries = 0; tries < 12; tries++)
+            walkHere.Clear();
+            for (int i = 0; i < walkA.Length; i++)
             {
-                int e = rng.Next(walkA.Length);
+                if (walkCross[i]) continue;
+                Vector3 p0 = CornerPos(walkA[i]), p1 = CornerPos(walkB[i]);
+                if (SameStreet(p0, me) && SameStreet(p1, me) && Flat(Vector3.Lerp(p0, p1, 0.5f) - me).sqrMagnitude < (WalkFar + 40f) * (WalkFar + 40f)) walkHere.Add(i);
+            }
+            bool here = walkHere.Count > 1;                 // in a park or at the city's edge: any sidewalk near by, as before
+            for (int tries = 0; tries < 24; tries++)
+            {
+                int e = here ? walkHere[rng.Next(walkHere.Count)] : rng.Next(walkA.Length);
                 if (walkCross[e]) continue;
                 bool fwd = rng.Next(2) == 0;
                 int a = fwd ? walkA[e] : walkB[e], b = fwd ? walkB[e] : walkA[e];
@@ -494,7 +523,7 @@ namespace CityLife
                 Vector3 p = Vector3.Lerp(CornerPos(a), CornerPos(b), t);
                 float d = Flat(p - me).magnitude;
                 if (d < WalkNear || d > WalkFar) continue;
-                if (d < 70f && Seen(cam, p + Vector3.up, 200f)) continue;
+                if (Seen(cam, p + Vector3.up, 200f) ? d < 70f : here && d > WalkSide) continue;
                 bool crowded = false;
                 foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Flat(o.transform.position - p).sqrMagnitude < 9f) crowded = true;
                 if (crowded) continue;

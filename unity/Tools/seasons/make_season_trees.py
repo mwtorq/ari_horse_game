@@ -98,11 +98,7 @@ for name, cols, keep, seed in (('leaf_fall_red_atlas', SCARLET, 0.0, 41), ('leaf
         a = calm(a, *CALM[name])
     Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, name + '.png'))
     print(name, (a[solid, :3].mean(0) * 255).round())
-a = leaf.copy()
-a[..., :3] = np.clip(a[..., :3] * np.array([1.04, 1.1, 0.9]), 0, 1)
-a[..., :3], share = blossom(a[..., :3], solid, 0.42, 51)
-Image.fromarray((bleed(a, solid) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_blossom_atlas.png'))
-print('leaf_blossom_atlas share', round(share, 2))
+# The blossom trees' leaves (leaf_blossom_atlas.png): blossom_leaves.py (B2167).
 
 # Far trees: the world's impostor atlas, a copy per season. Kinds (build_world_art.KINDS): 0 TreeA, 1 TreeB,
 # 2 TreeC, 3 TreeFarA, 4 TreeFarB (broadleaf), 5 PineA, 6 PineB (stay as they are), 7 AutumnA (the world's own
