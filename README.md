@@ -927,7 +927,10 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In the default look, grass past the last tuft shows its clumps, dark and light, instead of turning to smooth felt along a line (B2131).
   - Long grass stands in drifts with short lawn between, and wildflowers gather in patches of their own (B2131).
   - In fall the ranch lane is real dirt with a few leaves blown over it in both looks (B2131).
-  - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
+  - The classic look's trees do the same from above, with their own leaf shader.
+  - From the ground, a classic crown's shaded side lets some sunlight through, so it reads as green leaves instead of a near-black shape (B2133).
+  - No single squares of lawn lie on a dirt path's edge anymore: the grass stops where it gets that thin (B2133).
+  - On devices that draw without HDR (phones and tablets with 3 GB of memory), the everyday sky's bright clouds keep their shading instead of turning one flat gray (B2133).
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
   - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.

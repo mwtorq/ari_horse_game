@@ -31,6 +31,7 @@ Shader "Ranch/Skybox/Cubemap"
             half4 _Tint;
             half _Exposure;
             float _Rotation;
+            half _SkyNoHDR;     // 1 on devices that draw without HDR (3 GB phones and tablets): set by World.WorldFarGround
 
             struct appdata_t
             {
@@ -70,6 +71,11 @@ Shader "Ranch/Skybox/Cubemap"
                 half3 c = DecodeHDR(tex, _Tex_HDR);
                 c = c * _Tint.rgb * unity_ColorSpaceDouble.rgb;
                 c *= _Exposure;
+                // Without HDR all over 1 is cut off, so the clouds on the sun's side (1.5 to 4) came out as one flat gray
+                // sheet (B1984, build 3756). There the top of the range is rolled off instead, each color keeping its hue.
+                half m = max(max(c.r, c.g), max(c.b, 0.0001));
+                half k = m < 0.55 ? m : 0.55 + 0.42 * (1.0 - exp(-(m - 0.55) / 0.9));
+                c *= lerp(1.0, k / m, _SkyNoHDR);
                 float up = normalize(i.texcoord).y;
                 half haze = 1.0 - smoothstep(-0.006, 0.075, up);
                 c = lerp(c, unity_FogColor.rgb, haze);

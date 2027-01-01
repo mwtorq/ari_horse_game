@@ -11,11 +11,13 @@ Shader "Ranch/Leaf"
         _BaseColor ("Color", Color) = (1, 1, 1, 1)
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.38
         _Cull ("Cull", Float) = 0
-        _CWrap ("Light wrap", Range(0, 1)) = 0
+        // A crown's shaded side, seen from the ground with the sun behind it, drew near black (28, 45, 16 beside shaded
+        // grass at 60, 80, 40: build 3756, world-ridge-lane). Leaves pass light on: these four let some through.
+        _CWrap ("Light wrap", Range(0, 1)) = 0.15
         _CTopTint ("Top tint", Color) = (1, 1, 1, 1)
-        _CShadeTint ("Underside tint", Color) = (1, 1, 1, 1)
-        _CGlow ("Back light glow", Range(0, 2)) = 0
-        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 1
+        _CShadeTint ("Underside tint", Color) = (1.3, 1.25, 1.1, 1)
+        _CGlow ("Back light glow", Range(0, 2)) = 0.7
+        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.8
         _CPuff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0
         _CFlat ("Even leaf shade (1 for the solid crown core)", Range(0, 1)) = 0
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
