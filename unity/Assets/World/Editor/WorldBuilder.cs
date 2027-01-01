@@ -608,6 +608,7 @@ namespace World.EditorTools
             {
                 if (pl.name == "huntclub") areas.Add(new Vector4(pl.x - 60f, pl.z - 129f, pl.x + 60f, pl.z + 152f));   // the run-off behind both goals and the ground up to the clubhouse rail are mowed too (build 3748: wildflowers in front of the goal)
                 if (pl.name == "willowmere") areas.Add(new Vector4(pl.x - 46f, pl.z - 9f, pl.x + 46f, pl.z + 58f));
+                if (pl.name == "cattlecamp") areas.Add(new Vector4(pl.x - 32f, pl.z - 26f, pl.x + 40f, pl.z + 14f));   // trampled camp ground: no tall grass or flowers between the tents, the fire and the pen (build 3748)
             }
             return areas.ToArray();
         }
@@ -1475,7 +1476,7 @@ namespace World.EditorTools
                     // Orchard Brook at its map place, up and down stream (B1686)
                     ("world-brook-orchard", new Vector2(2809.0f, -1131.0f), new Vector2(2795.0f, -1158.0f), 2.2f),
                     ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
-                    ("world-seabed-cattle", new Vector2(-4152.0f, -168.0f), new Vector2(-4112.0f, -164.0f), 2.2f),   // in the camp: the tents around the fire, the pen and wind pump behind
+                    ("world-seabed-cattle", new Vector2(-4132.0f, -158.0f), new Vector2(-4108.0f, -164.0f), 1.8f),   // 12 m from the fire (build 3748: the camp was 30 m off across a meadow)
                     ("world-seabed-bison", new Vector2(-2592.0f, 4078.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),   // 18 m on: it stood under a tree, with a leaf across the lens (build 3743)
                     ("world-seabed-bison-close", new Vector2(-2589.6f, 4147.9f), new Vector2(-2593.1f, 4150.2f), 1.3f),
                     ("world-seabed-bison-close-2", new Vector2(-2596.6f, 4152.6f), new Vector2(-2593.1f, 4150.2f), 1.3f),   // B1984: near enough to judge the coat, cape and horns
