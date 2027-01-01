@@ -560,7 +560,7 @@ def tasting(G):
     hw, hd = W / 2, D / 2
     B.inside = (-hw + T + 0.01, hw - T - 0.01, -hd + T + 0.01, hd - T - 0.01, F + 0.004, EH - 0.05)
     B.box("t_stone", (0, 0, F / 2 - 0.2), (W - 0.02, D - 0.02, F + 0.38))
-    B.box("t_wood", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
+    B.box("t_floorboards", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
     B.col((0, 0, F / 2), (W, D, F + 0.01))
     F += 0.005
     skirt = ("t_stone", 1.0)
@@ -1379,7 +1379,7 @@ def bunkhouse(G):
     hw, hd = W / 2, D / 2
     B.inside = (-hw + T + 0.01, hw - T - 0.01, -hd + T + 0.01, hd - T - 0.01, F + 0.004, EH - 0.05)
     B.box("t_stone", (0, 0, F / 2 - 0.2), (W - 0.02, D - 0.02, F + 0.38))
-    B.box("t_wood", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
+    B.box("t_floorboards", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
     B.col((0, 0, F / 2), (W, D, F + 0.01))
     F += 0.005
     wall = lambda axis, pos, a0, a1, out, op: B.wall(axis, pos, a0, a1, F, EH, T, "t_siding_sage", "t_siding", out, op)
@@ -1615,7 +1615,7 @@ def vhouse(G):
     hw, hd = W / 2, D / 2
     B.inside = (-hw + T + 0.01, hw - T - 0.01, -hd + T + 0.01, hd - T - 0.01, F + 0.004, C1 - 0.12)
     B.box("t_stone", (0, 0, F / 2 - 0.25), (W + 0.06, D + 0.06, F + 0.46))
-    B.box("t_wood", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
+    B.box("t_floorboards", (0, 0, F - 0.02), (W - 2 * T + 0.02, D - 2 * T + 0.02, 0.05))
     B.col((0, 0, F / 2), (W, D, F + 0.01))
     F += 0.005
     wall = lambda axis, pos, a0, a1, out, op: B.wall(axis, pos, a0, a1, F, C1, T, "t_siding", "t_wall_butter", out, op, shutters="t_green")
