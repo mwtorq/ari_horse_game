@@ -87,8 +87,8 @@ Shader "World/FallWater"
                     float thread = a.r * 0.55 + b.r * 0.45;
                     float body = a.g * 0.55 + b.g * 0.45;
                     float torn = saturate(fall / 13.0);
-                    float edge = smoothstep(0.55 - 0.12 * torn, 1.0, side);          // the sheet breaks into threads toward its edges
-                    float hold = part < 0.5 ? 1.06 - 0.28 * torn : 0.56 - 0.16 * torn;
+                    float edge = smoothstep(0.5 - 0.08 * torn, 1.0, side);          // the sheet breaks into threads toward its edges
+                    float hold = part < 0.5 ? 1.06 - 0.24 * torn : 0.5 - 0.1 * torn;
                     float solid = smoothstep(0.0, 0.42, hold * (0.55 + 0.45 * body) + 0.42 * thread - 0.42 - 0.95 * edge);
                     solid *= smoothstep(1.0, 0.9, side) * (part < 0.5 ? 0.95 : 0.8 * smoothstep(0.0, 0.5, fall));
                     float white = saturate(0.55 * thread + 0.55 * body + 0.25 * torn);
@@ -105,9 +105,13 @@ Shader "World/FallWater"
                 float ang = across * 3.14159;
                 float2 p = float2(cos(ang), sin(ang)) * uv.y;                        // foam: seen from above, drifting outward
                 float2 away = p / max(uv.y, 0.05);
-                float3 f = Mask(p * 0.62 - away * time * 0.05);
-                float3 g = Mask(p * 1.3 - away * time * 0.07 + 0.37);
-                float net = f.b * 0.6 + g.b * 0.4;
+                // Two pictures that each drift out a little and start again while the other one shows. One that drifted on
+                // and on was drawn out into a star of spikes after a few seconds (build 3765).
+                float2 run = frac(time * 0.22 + float2(0.0, 0.5));
+                float turn = abs(run.x * 2.0 - 1.0);
+                float3 f = Mask(p * 0.62 - away * run.x * 0.2);
+                float3 g = Mask(p * 0.62 - away * run.y * 0.2 + 0.37);
+                float net = lerp(f.b, g.b, turn);
                 float keep = smoothstep(uv.y * 1.05 - 0.22, uv.y * 1.05 + 0.16, net);
                 return float2(0.72 + 0.28 * net, keep * smoothstep(1.0, 0.8, uv.y) * 0.92);
             }

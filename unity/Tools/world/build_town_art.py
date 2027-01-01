@@ -3139,6 +3139,8 @@ def cave_system(k):
                     to = {"cave_wall": "quarry_wall", "rock_face": "quarry_wall", "cave_floor": "quarry_floor"}.get(m_.name if m_ else "")
                     if to:
                         ob.data.materials[i_] = bpy.data.materials.get(to) or bpy.data.materials.new(to)
+                if any(m_ and m_.name == "quarry_top" for m_ in ob.data.materials):
+                    _box_uv(ob, 16.0, "quarry_top")                # the ground's own rock picture at the ground's own size
     return obs
 
 
@@ -3290,27 +3292,39 @@ def quarry_works(t, L, st, rnd):
                     continue
             if b - a < 0.15 or z0 + course > 7.3:
                 continue
-            t.box("t_sawn" if rnd.random() < 0.75 else "t_sawn_old", ((a + b) / 2, y0 + rnd.uniform(-0.05, 0.05), z0 + course / 2),
+            t.box("t_sawn" if rnd.random() < 0.75 else "t_sawn_old", ((a + b) / 2, y0 + 1.6 * rnd.uniform(-0.05, 0.05), z0 + course / 2),
                   (b - a - 0.025, 1.3, course - 0.025))
+    for (x0_, x1_, z0_, z1_) in ((-6.9, -2.35, -0.9, 7.2), (2.35, 6.9, -0.9, 7.2), (-2.4, 2.4, 5.0, 7.2)):      # solid stone behind the joints: daylight showed through them (build 3765)
+        t.box("t_sawn_old", ((x0_ + x1_) / 2, y0 + 0.1, (z0_ + z1_) / 2), (x1_ - x0_, 1.0, z1_ - z0_))
     t.box("t_sawn", (0, y0 - 0.12, 5.06), (6.2, 1.5, 0.92))                                     # the lintel
     for sx in (-1, 1):                                                                             # its two bearing stones, and the jambs
         t.box("t_sawn", (sx * 2.55, y0 - 0.1, 2.3), (0.6, 1.46, 4.62))
         t.box("t_sawn", (sx * 2.75, y0 - 0.2, 0.2), (1.1, 1.7, 0.5))
     # the lid: the bench's rock over the cutting, a rough slab with its rim sunk into the ground beside it
-    nx_, ny_ = 12, 13
+    # Behind the cutting the next bench climbs, and the ground is open over the tunnel's first meters there, so the sky
+    # showed through the hill (build 3765): the lid now climbs with it. Rows of (y, rock height at x -8, -4, 0, 4, 8).
+    nx_, ny_ = 12, 17
+    climb = ((-9.0, (7.03,) * 5), (12.8, (7.03,) * 5), (14.0, (7.15, 7.05, 7.05, 7.25, 7.25)), (15.0, (7.3, 8.5, 8.6, 8.8, 7.6)), (16.0, (8.0, 9.5, 9.8, 9.5, 8.1)),
+             (17.0, (8.9, 9.9, 10.3, 10.2, 8.9)), (19.0, (10.3, 10.6, 10.8, 10.8, 10.4)))
+    def ground(x, y):
+        u = max(0.0, min(3.999, (x + 8.0) / 4.0))
+        q = next(k for k in range(1, len(climb)) if y <= climb[k][0])
+        (ya, ra), (yb, rb) = climb[q - 1], climb[q]
+        f, g, k = (y - ya) / (yb - ya), u - int(u), int(u)
+        return (ra[k] * (1 - g) + ra[k + 1] * g) * (1 - f) + (rb[k] * (1 - g) + rb[k + 1] * g) * f
     def top(i, j):
-        x, y = -7.6 + 15.2 * i / nx_, -0.6 + 17.2 * j / ny_
+        x, y = -7.6 + 15.2 * i / nx_, -0.6 + 18.7 * j / ny_
         rim = i in (0, nx_) or j == ny_
-        return (x, y, 6.55 if rim else 7.03 + 0.07 * math.sin(x * 1.9 + y) * math.cos(y * 1.3))
+        return (x, y, ground(x, y) + (-0.5 if rim else 0.06 + 0.1 * math.sin(x * 1.9 + y) * math.cos(y * 1.3)))
     up = [[t.bm.verts.new(top(i, j)) for j in range(ny_ + 1)] for i in range(nx_ + 1)]
-    lo = [[t.bm.verts.new((*top(i, j)[:2], 6.2)) for j in range(ny_ + 1)] for i in range(nx_ + 1)]
+    lo = [[t.bm.verts.new((*top(i, j)[:2], top(i, j)[2] - 0.9)) for j in range(ny_ + 1)] for i in range(nx_ + 1)]
     lid = [[g_[i][j], g_[i + 1][j], g_[i + 1][j + 1], g_[i][j + 1]] for g_ in (up, lo) for i in range(nx_) for j in range(ny_)]
     rim = [(i, 0) for i in range(nx_)] + [(nx_, j) for j in range(ny_)] + [(i, ny_) for i in range(nx_, 0, -1)] + [(0, j) for j in range(ny_, 0, -1)]
     lid += [[up[a][b], up[c][d], lo[c][d], lo[a][b]] for (a, b), (c, d) in zip(rim, rim[1:] + rim[:1])]
-    t._tag([t.bm.faces.new(f_) for f_ in lid], "cave_wall")
+    t._tag([t.bm.faces.new(f_) for f_ in lid], "quarry_top")
     for q in range(6):                                                                             # loose rock along the lip
         x, rr = -6.0 + q * 2.4 + rnd.uniform(-0.6, 0.6), rnd.uniform(0.18, 0.4)
-        t.lathe("cave_wall", [(Vector((x, 0.5, 6.95)), rr), (Vector((x, 0.5, 7.0 + rr * 0.7)), rr * 0.6)], sides=7, jitter=0.25, tip=True)
+        t.lathe("quarry_top", [(Vector((x, 0.5, 6.95)), rr), (Vector((x, 0.5, 7.0 + rr * 0.7)), rr * 0.6)], sides=7, jitter=0.25, tip=True)
     # the mouth's tunnel (4.4 x 4.6), through to where the drift's own rock begins at y 6.8
     for sx in (-1, 1):
         t.box("cave_wall", (sx * 2.5, 4.0, 2.3), (0.6, 7.6, 5.2))
@@ -6301,18 +6315,26 @@ def fall_water(rock):
             out.append((z, y))
         return out
 
+    # Build 3765: the sheet was a flat ribbon with two straight sides, and thin curls of water hung beside it like hair.
+    # It now leaves the notch narrow, strikes a ledge a third of the way up, and spreads from there over the rock in a
+    # wider, thinner apron; both its sides wander, and nothing runs beside it.
+    LEDGE = 5.2
     main = course([-1.1, -0.55, 0.0, 0.55, 1.1], 13.3, 0.18, 0.7)
+    main = [(z, y - 0.55 * max(0.0, min(1.0, (LEDGE - z) / 0.9))) for z, y in main]
     foot = main[-1][1]
-    for depth, part, wide in ((0.0, 0, 1.0), (0.3, 1, 1.12)):                      # the sheet, and a veil of loose threads before it
+
+    def side(s, z):
+        t = 13.3 - z
+        out = 1.3 + 0.045 * t + 1.15 * max(0.0, min(1.0, (LEDGE + 0.5 - z) / 3.4)) ** 0.8
+        return s * (out + 0.10 * math.sin((0.8 + 0.13 * s) * z + 1.7 * s) + 0.07 * math.sin((2.1 + 0.5 * s) * z + 4 * s))
+
+    for depth, part, wide in ((0.0, 0, 1.0), (0.3, 1, 1.25)):                      # the sheet, and a veil of loose threads before it
         rows = []
-        for z, y in main:
-            t = 13.3 - z
-            half = (1.7 + 0.075 * t) * wide
-            rows.append((t, [(a / 6, (half * a / 6, y - depth * min(1.0, t / 3) + 0.5 * (a / 6) ** 2 - 0.12 * math.sin(a * 1.9 + 0.5), z)) for a in range(-6, 7)]))
+        for (z0, y0), (z1, y1) in zip(main, main[1:] + [main[-1]]):
+            for z, y in ((z0, y0), ((z0 + z1) / 2, (y0 + y1) / 2))[:1 if z0 == z1 else 2]:
+                l, r, t = side(-1, z) * wide, side(1, z) * wide, 13.3 - z
+                rows.append((t, [((a / 6), (l + (r - l) * (a + 6) / 12, y - depth * min(1.0, t / 3) + 0.55 * (a / 6) ** 2 - 0.16 * math.sin(a * 1.9 + 0.5 + 0.25 * z), z)) for a in range(-6, 7)]))
         strip(part, rows)
-    for x, top, half in ((-2.15, 11.8, 0.5), (2.2, 12.3, 0.45), (-2.9, 8.6, 0.38), (2.95, 6.8, 0.42), (-2.3, 5.2, 0.5)):
-        strip(1, [(top - z, [(a / 2, (x + 0.13 * math.sin(1.3 * z + 5 * x) + 0.05 * math.sin(3.1 * z + x) + half * (0.75 + 0.04 * (top - z)) * a / 2, y + 0.06 * abs(a), z)) for a in range(-2, 3)])
-                  for z, y in course([x - 0.25, x, x + 0.25], top, 0.05, 0.1)])
     for off, half, high in ((0.25, 2.9, 2.6), (-0.7, 3.4, 3.2), (-1.5, 3.0, 1.9)):  # mist, standing behind and before the foot
         strip(2, [(j / 5, [(a / 6, (half * a / 6, foot + off + 0.5 * (a / 6) ** 2 - 0.25 * j / 5, 0.03 + high * j / 5)) for a in range(-6, 7)]) for j in range(6)])
     strip(3, [(j / 6, [(a / 16, (4.2 * j / 6 * math.cos(math.pi * a / 16), foot - 1.1 + 3.0 * j / 6 * math.sin(math.pi * a / 16), 0.06)) for a in range(-16, 17)]) for j in range(7)])

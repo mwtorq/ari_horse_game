@@ -108,8 +108,9 @@ namespace World.EditorTools
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
+            trees = WorldOrchard.Clear(trees);                     // no wild trees between the orchard's rows (B2220)
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
-            var protos = meta.protos.Select(MakeTreePrefab).ToArray();
+            var protos = meta.protos.Append(SageKind).Select(MakeTreePrefab).ToArray();
 
             var terrainMat = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
             // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
@@ -152,6 +153,8 @@ namespace World.EditorTools
             catch (Exception e) { Debug.LogError("[World] bluffs FAIL, the city's edge stays plain ground: " + e); }
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
+            try { WorldOrchard.Build(holder, trees, Data, Art, Gen, WorldTown.OldWood); }      // apples, crates and ladders (B2220)
+            catch (Exception e) { Debug.LogError("[World] orchard FAIL, its trees bear no apples: " + e); }
             try { WorldStreetWear.Build(holder, Gen); }                 // wheel tracks on the towns' dirt streets (B2099)
             catch (Exception e) { Debug.LogError("[World] street wear FAIL, the streets stay even dirt: " + e); }
             try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
@@ -801,17 +804,20 @@ namespace World.EditorTools
             td.SetAlphamaps(0, 0, a);
 
             // Trees: prototypes for the kinds that grow here, instances in tile-normalized coordinates.
-            var kinds = trees.Select(k => (int)treeData[k + 2]).Distinct().OrderBy(k => k).ToList();
+            int brush = meta.protos.Length;                             // the prefab after world.json's own kinds
+            int KindOf(int k) => IsBrush((int)treeData[k + 2], treeData[k + 3]) ? brush : (int)treeData[k + 2];
+            var kinds = trees.Select(KindOf).Distinct().OrderBy(k => k).ToList();
             td.treePrototypes = kinds.Select(k => new TreePrototype { prefab = protos[k], bendFactor = 0f }).ToArray();
             var inst = new TreeInstance[trees.Count];
             for (int i = 0; i < trees.Count; i++)
             {
                 int k = trees[i];
-                float s = treeData[k + 3];
+                int kind = KindOf(k);
+                float s = kind == brush ? treeData[k + 3] * 8.5f : treeData[k + 3];     // 0.09 to 0.16 of a tree: a bush 0.7 to 1.3 m tall
                 inst[i] = new TreeInstance
                 {
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
-                    prototypeIndex = kinds.IndexOf((int)treeData[k + 2]),
+                    prototypeIndex = kinds.IndexOf(kind),
                     widthScale = s,
                     // a little height variety, the same on every build (from the tree's position, not an unseeded random),
                     // so stills and camera test rides repeat
@@ -930,6 +936,8 @@ namespace World.EditorTools
                     return RanchMat(key);
                 case "needle_cards":
                     return Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
+                case "needle_cards_sage":
+                    return Leafy(Cutout("needle_cards_sage", Art + "/Textures/world_sage_atlas.png", 0.4f, Color.white, true));
                 case "pine_core":
                     return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
                 case "impostor":
@@ -1028,9 +1036,35 @@ namespace World.EditorTools
             return r;
         }
 
+        /// <summary>Desert brush (B1984, build 3765: the round leafy trees at a tenth of their size read as toy trees on the
+        /// sand). Every leafy tree under a fifth of its size is laid as sagebrush instead (Tools/world/build_sagebrush.py):
+        /// 260 triangles near, 20 far, no trunk to run into.</summary>
+        internal const string SageKind = "Sagebrush";
+        internal static bool IsBrush(int kind, float scale) => scale < 0.2f && kind >= 0 && kind < meta.protos.Length && !meta.protos[kind].StartsWith("Pine");
+
+        static GameObject MakeSagebrush()
+        {
+            var root = new GameObject(SageKind);
+            var near = Model($"{Art}/Models/Sagebrush.fbx", false);
+            near.name = "LOD0";
+            near.transform.SetParent(root.transform, false);
+            var far = Model($"{Art}/Models/Sagebrush_Far.fbx", false);
+            far.name = "Far";                                       // not "LOD1": WorldLookout takes the far trees' picture from that one
+            far.transform.SetParent(root.transform, false);
+            foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            var lod = root.AddComponent<LODGroup>();
+            lod.fadeMode = LODFadeMode.None;
+            lod.SetLODs(new[] { new LOD(0.035f, near.GetComponentsInChildren<Renderer>()), new LOD(0.0025f, far.GetComponentsInChildren<Renderer>()) });
+            lod.RecalculateBounds();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{SageKind}.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+            return prefab;
+        }
+
         /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
+            if (kind == SageKind) return MakeSagebrush();
             bool autumn = kind == "AutumnA";
             bool pine = kind.StartsWith("Pine");
             string meshPath = pine ? $"{Art}/Models/{kind}.fbx" : $"{RanchArt}/Models/{(autumn ? "TreeFarA" : kind)}.fbx";
@@ -1646,7 +1680,7 @@ namespace World.EditorTools
                     ("world-new-bridge", new Vector2(1983.0f, -1669.0f), new Vector2(2015.0f, -1720.0f), 2.5f),
                     ("world-new-river", new Vector2(757.0f, -2074.0f), new Vector2(717.0f, -2119.0f), 6.0f),
                     ("world-new-fairground", new Vector2(1292.0f, -365.0f), new Vector2(1250.0f, -430.0f), 4.0f),
-                    ("world-new-orchard", new Vector2(2700.0f, -420.0f), new Vector2(2700.0f, -520.0f), 3.0f),
+                    ("world-new-orchard", new Vector2(2703.75f, -474.0f), new Vector2(2702.5f, -520.0f), 2.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),

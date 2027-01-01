@@ -261,6 +261,18 @@ namespace World
             }
         }
 
+        /// <summary>The color of the light under water, from just under the surface (k 0) to 25 m down (k 1): the three ambient
+        /// fills and the sun. Also lights the merfolk's studio stills (PeopleShots.MerIdle).</summary>
+        public static void WaterLight(float k, Light sun)
+        {
+            // Enough red in the light for skin, sand and coral to keep their own colors close by, as they do to eyes used to
+            // the dark (B1984, build 3765: merfolk were pale green and the whole sea city one teal). The haze still turns everything blue with distance.
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.42f, 0.66f, 0.71f), new Color(0.38f, 0.60f, 0.68f), k);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.32f, 0.50f, 0.54f), new Color(0.30f, 0.49f, 0.57f), k);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.18f, 0.30f, 0.32f), new Color(0.18f, 0.31f, 0.37f), k);
+            if (sun != null) sun.color = Color.Lerp(new Color(0.78f, 0.94f, 0.95f), new Color(0.58f, 0.80f, 0.88f), k);
+        }
+
         void Tune(float depth)
         {
             float k = Mathf.Clamp01(depth / 25f);
@@ -270,14 +282,9 @@ namespace World
             if (cam != null && Application.isPlaying && !(depth > -CityRoof && InMerCity(cam.transform.position)))   // in the city itself it is clear
                 RenderSettings.fogDensity = Mathf.Max(RenderSettings.fogDensity, 0.22f * MurkAt(cam.transform.position));
             if (cam != null) cam.backgroundColor = haze;
-            // Enough red in the light for skin, sand and coral to keep their own colors close by, as they do to eyes used to
-            // the dark (B1984, build 3765: merfolk were pale green and the whole sea city one teal). The haze still turns everything blue with distance.
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.42f, 0.66f, 0.71f), new Color(0.38f, 0.60f, 0.68f), k);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.32f, 0.50f, 0.54f), new Color(0.30f, 0.49f, 0.57f), k);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.18f, 0.30f, 0.32f), new Color(0.18f, 0.31f, 0.37f), k);
+            WaterLight(k, sun);
             if (sun != null)
             {
-                sun.color = Color.Lerp(new Color(0.78f, 0.94f, 0.95f), new Color(0.58f, 0.80f, 0.88f), k);
                 sun.intensity = savedSunIntensity * Mathf.Lerp(0.75f, 0.6f, k) * SeaLight.Wear(sun, depth, Application.isPlaying ? Time.time : 7f);      // the net of light the waves throw (B1984)
             }
         }
