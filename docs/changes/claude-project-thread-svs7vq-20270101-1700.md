@@ -1,0 +1,2 @@
+## backlog: Open
+| B2268 | The build's stills are drawn with the same light as the devices | built, not yet seen in Unity | Ridge Vineyard thread | 2027-01-01 | Part of B1984, from build 3766 (run 53198398335). The project has no settings file, so each build started with Unity's old color setting and switched to real light only after all stills were drawn. Stills up to build 3766 therefore show deeper shade and stronger color than a phone, iPad or PC does, and the grass clumps past the last tuft never showed in them. Readings taken from those stills need to be taken again. |

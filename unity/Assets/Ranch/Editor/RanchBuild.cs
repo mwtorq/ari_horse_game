@@ -111,8 +111,21 @@ namespace Ranch.EditorTools
 
         /// <summary>Everything the platforms share before the player is built: the generated scene, the stills
         /// this build asks for, the memory report and the land streaming step. Returns the scene's path.</summary>
+        /// <summary>The project keeps no settings file, so Unity starts each build with its old default, where pictures are lit
+        /// by their screen numbers (gamma). ConfigurePlayer switched to real light (linear) only after every still was drawn
+        /// and every picture baked, so up to build 3766 the stills showed deeper shade and stronger color than any device
+        /// does, and shader tests on a color's share of blue (the grass past the last tuft) failed in them (B1984).</summary>
+        static void TrueColors()
+        {
+            var was = QualitySettings.activeColorSpace;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            Debug.Log($"[Ranch] colors: {was} before, {QualitySettings.activeColorSpace} for the scene and its stills ({SystemInfo.graphicsDeviceType})");
+            if (QualitySettings.activeColorSpace != ColorSpace.Linear) Debug.LogWarning("[Ranch] colors: the stills do NOT match the devices, which draw in linear light");
+        }
+
         static string PrepareScene()
         {
+            TrueColors();
             string shot = Arg("-ranchScreenshot") ?? "../build/screenshots/ranch-editor.png";
 
             Economy.EditorTools.ShopPictures.Prepare();           // before any still shows a shop (B1727)
