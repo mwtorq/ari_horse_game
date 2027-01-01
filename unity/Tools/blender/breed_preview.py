@@ -272,6 +272,18 @@ def brush(o, arm, crest, gname):
     return ob
 
 
+def follow_hide(o, was, moved):
+    """Tack goes where the coat under it goes, the same maths as BreedSetup.FollowHide. was and moved: the coat's points
+    before the breed's shape and how far each went."""
+    from mathutils import kdtree
+    t = kdtree.KDTree(len(was))
+    for i, p in enumerate(was): t.insert(p, i)
+    t.balance(); mw = o.matrix_world; inv = mw.inverted()
+    for v in o.data.vertices:
+        p = mw @ v.co; near = t.find_n(p, 6); least = near[0][2] ** 2 * .05 + 1e-10; w = [1 / (d * d + least) for _, _, d in near]
+        v.co = inv @ (p + sum((moved[i] * k for (_, i, _), k in zip(near, w)), Vector()) / sum(w))
+
+
 def shape_mesh(o, arm, b, R):
     BODY, NECKB, LEGB = R['body'], R['neck'], R['legs']
     """Breed body shape: wider/deeper barrel, thicker neck and legs. Pushes each vertex away from the bones
@@ -502,8 +514,13 @@ def place(spec_name, x, y=0.0):
         if o.type == 'MESH' and o.vertex_groups:
             extra = hair_style(o, b, arm)
             if extra: o_extra.append(extra)
-        if o.type == 'MESH' and o.vertex_groups: shape_mesh(o, arm, b, RIGS[model])
+        if o.type == 'MESH' and o.vertex_groups and "tack" not in o.data.materials[0].name:
+            if "coat" in o.data.materials[0].name: was = [o.matrix_world @ v.co for v in o.data.vertices]; hide = o
+            shape_mesh(o, arm, b, RIGS[model])
         if foal and o.type == 'MESH' and o.vertex_groups: foal_shape(o, arm, RIGS[model])
+    moved = [hide.matrix_world @ v.co - p for v, p in zip(hide.data.vertices, was)]
+    for o in new:
+        if o.type == 'MESH' and o.vertex_groups and "tack" in o.data.materials[0].name: follow_hide(o, was, moved)
     for ob in o_extra:
         shape_mesh(ob, arm, b, RIGS[model]); new.append(ob)
         if foal: foal_shape(ob, arm, RIGS[model])
