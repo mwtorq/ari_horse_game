@@ -49,7 +49,7 @@ UVS = {"t_lake_ice": 200.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_rut": 2.2, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
-       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0}
 
@@ -3547,9 +3547,13 @@ def _shopfronts(m, w, d, bx, by, seed):
             paint = SHOP_PAINT[(seed + k0 * 7) % len(SHOP_PAINT)]
             put("c_concrete", c, face - 0.4, 0.075, ow, 0.3, 0.95)       # stall riser under the glass
             put("t_pane", c, face - 0.25, 1.7, ow, 0.03, 2.3)           # the shop window
-            put("t_hall_ceiling", c, face - 0.56, 1.65, ow, 0.02, 2.5)  # a lit shop inside (drawn unlit, warm)
-            put("t_beam_dark", c, face - 0.48, 1.45, ow - 0.5, 0.14, 0.05)          # a shelf
-            put(paint, c, face - 0.49, 1.62, ow - 0.9, 0.1, 0.3)                    # goods on it
+            # B2088: the flat cream panel and one long colored slab read as a blank wall from the sidewalk. Now a
+            # picture of a stocked, lit shop stands behind the glass (make_shop_inside.py, mapped by position, so
+            # each window shows another part of it), and the glass has a storefront frame
+            put("c_shopinside", c, face - 0.56, 1.65, ow, 0.02, 2.5)
+            for j in (-1, 1):
+                put("g_black", c + j * ow / 6, face - 0.25, 1.7, 0.05, 0.06, 2.3)   # two mullions
+            put("g_black", c, face - 0.25, 2.42, ow, 0.06, 0.05)                    # and a transom bar
             if not front:                                               # the front's awnings cover its header
                 put(paint, c, face + 0.02, 3.12, ow - 0.4, 0.04, 0.42)              # sign panel on the header
                 put("t_white", c, face + 0.045, 3.12, ow - 1.4, 0.01, 0.1)          # its lettering, read from afar
@@ -5613,7 +5617,8 @@ def c_frozenlake():
 
 def c_palm():
     """A date palm for the oasis, 7.5 m: a leaning trunk scarred by old leaf bases, a crown of feathered fronds (a rib
-    with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729)."""
+    with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729).
+    The trunk is in bark: in sawn planks (build 3748, the desert village) it read as a stack of square wooden blocks."""
     m = Mesh("Palm")
     top = None
     rings = []
@@ -5622,15 +5627,15 @@ def c_palm():
         c = (0.9 * t * t, 0.15 * t, 7.2 * t - 0.3)
         rings.append((c, 0.3 - 0.1 * t + (0.03 if k % 2 else 0)))
         top = c
-    m.lathe("t_wood_old", rings, sides=9, jitter=0.05, tip=False)
-    for k in range(26):                                                           # leaf-base scars up the trunk
-        t = 0.08 + 0.9 * k / 26
+    m.lathe("t_bark", rings, sides=9, jitter=0.05, tip=False)
+    for k in range(72):                                                           # old leaf bases in a close spiral up the trunk
+        t = 0.05 + 0.93 * k / 72
         c = Vector((0.9 * t * t, 0.15 * t, 7.2 * t - 0.3))
-        a = 2.4 * k
-        r = 0.31 - 0.1 * t
-        m.beam("t_wood_old", c + Vector((math.cos(a) * r, math.sin(a) * r, 0)), c + Vector((math.cos(a) * (r + 0.07), math.sin(a) * (r + 0.07), 0.16)), 0.13, 0.05)
+        a = 2.39996 * k
+        r = 0.295 - 0.1 * t
+        m.beam("t_bark", c + Vector((math.cos(a) * r, math.sin(a) * r, 0)), c + Vector((math.cos(a) * (r + 0.055), math.sin(a) * (r + 0.055), 0.13)), 0.12, 0.045)
     top = Vector(top)
-    _blob(m, "t_wood_old", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
+    _blob(m, "t_bark", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
 
     def frond(a, rise, reach, mat, droop, n=7):
         dx, dy = math.cos(a), math.sin(a)

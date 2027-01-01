@@ -180,6 +180,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 **Horses**
 - Every horse has its own name, breed, coat, sex and talents.
 - There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
+  - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
@@ -334,6 +335,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral is honey sandstone with a deep pointed doorway, a tracery rose window, stepped buttresses, wooden belfry louvers and two ribbed spires with gold crosses.
   - The Opera House is rose and cream with arched windows, fanlights over its three doors, a balustrade and a green copper dome with gilt ribs.
   - The City Stadium has open concourses behind brick parapets and tall piers, club banners, a brick gate under the stadium's name, and a white roof hung from masts.
+    - Its piers are weathered concrete with a joint line between pours, on a darker foot, and a stone bracket carries each concourse floor (B2089).
   - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
   - City Hall is ochre with white corner stones, a steep slate roof with dormers, a balcony over its porch, and a clock tower with a bell.
   - Its front square has a round fountain with benches, and clipped gardens with trees and flowers on either side.
@@ -876,6 +878,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
+  - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.
 - The sky has soft, uneven cumulus clouds with ragged edges and bases that thin out, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
   - In winter the broadleaf trees are thin and gray-brown, holding only a few dead leaves, instead of full orange fall crowns standing in snow.
   - Pine boughs keep their ragged edges and darker undersides, so a pine reads as layered branches, not flat painted cards.
@@ -2043,6 +2046,7 @@ Use those only for testing a branch.
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
     - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs have a round wooden seat and a curved wooden back rail on green iron legs (B2076).
+    - Two cups on saucers stand on each table, and a chalk menu board on an A-frame stands beside each cafe's tables (B2085).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).
@@ -2064,6 +2068,8 @@ Use those only for testing a branch.
   - City riders keep a little nearer the middle of their lane, clear of the parked cars.
   - City cars light their red brake lamps when they slow down and while they wait at a light or in a line of traffic, and put them out as they pull away (B2058).
   - City cars blink their amber turn signals, front and back on the side they turn to, for the last 35 m before a turn at a crossing and through it (B2060).
+  - City buses light their brake lamps and blink their turn signals too, and a bus signals right as it pulls in to its stop and while it stands there (B2083).
+    - By day a bus's windows keep the sky's reflection and a faint view of the seats and riders inside on its shaded side too (B2086).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
@@ -2253,6 +2259,7 @@ Use those only for testing a branch.
   - Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
   - Street trees in grates, flower planters and crosswalks line it.
   - Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and trash cans; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
+  - Behind the street-floor windows of the plain city buildings you see a stocked, lit shop (shelves of goods, a counter, display tables, pendant lamps), and the glass has a storefront frame (B2088).
   - The Grand Hotel stands by a fountain at its end, eight stories of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
   - Its lobby has a pale stone floor, dark oak paneling with a brass rail, cushioned sofas on red rugs with gold borders and a red runner to a paneled reception desk with brass lamps.
   - Its lobby has a reception desk with two clerks and a key board behind it, brown leather Chesterfield sofas and armchairs with brass nailheads and buttoned backs on rugs, columns, potted palms, six two-tier brass chandeliers with open rims and a lit drop under each, and a brass luggage cart.
