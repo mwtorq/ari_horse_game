@@ -3447,7 +3447,8 @@ def _floor_at(st, x, y):
 
 
 def facade_textures():
-    """Bakes four tiling facade textures (4 window bays x 4 floors, 13.6 m square) from CC0 wall photos."""
+    """The layout of the four facade pictures (4 window bays x 4 floors, 13.6 m square) and the city's paving pictures. The facades
+    themselves come from facade_relief.py since B2117, in this same layout; this no longer writes them."""
     S, G = 1024, 4
     def base(pid, reps, tint=(1, 1, 1), bright=1.0):
         im = Image.open(os.path.join(PH, f"{pid}_diff_1k.jpg")).convert("RGB").resize((S // reps, S // reps))
@@ -3482,11 +3483,11 @@ def facade_textures():
                     d.rectangle((x0 - 9, y1 + 13, x1 + 9, y1 + 17), fill=(70, 62, 56))
         return img
     brick = windows(base("brick_wall_006", 4, bright=0.95), 0.42, 0.56, (226, 220, 206), (44, 56, 70), 1)
-    brick.save(os.path.join(TEX, "city_facade_brick.jpg"), quality=90)
+    # B2117: brick is no longer saved; facade_relief.py makes city_facade_brick.jpg, with its relief and shine
     conc = windows(base("concrete_wall_004", 2, bright=1.1), 0.62, 0.5, (58, 60, 64), (50, 66, 82), 2, sill=False, mullion=2)
-    conc.save(os.path.join(TEX, "city_facade_concrete.jpg"), quality=90)
+    # B2117: conc is no longer saved; facade_relief.py makes city_facade_concrete.jpg, with its relief and shine
     tile = windows(base("rectangular_facade_tiles", 4, tint=(1.0, 0.97, 0.9), bright=1.15), 0.5, 0.6, (60, 56, 52), (40, 52, 64), 3)
-    tile.save(os.path.join(TEX, "city_facade_tile.jpg"), quality=90)
+    # B2117: tile is no longer saved; facade_relief.py makes city_facade_tile.jpg, with its relief and shine
     # curtain wall: glass with mullions and a spandrel band per floor
     g = Image.new("RGB", (S, S), (52, 74, 96))
     d = ImageDraw.Draw(g)
@@ -3501,7 +3502,7 @@ def facade_textures():
         d.rectangle((0, j * c + int(c * 0.76), S, j * c + int(c * 0.78)), fill=(150, 156, 160))
     for i in range(G * 2):
         d.rectangle((i * c // 2 - 3, 0, i * c // 2 + 3, S), fill=(150, 156, 160))
-    g.save(os.path.join(TEX, "city_facade_glass.jpg"), quality=90)
+    # B2117: g is no longer saved; facade_relief.py makes city_facade_glass.jpg, with its relief and shine
     for pid, out in (("asphalt_02", "city_asphalt"), ("concrete_pavement", "city_pave"), ("concrete_wall_004", "city_concrete")):
         shutil.copy(os.path.join(PH, f"{pid}_diff_1k.jpg"), os.path.join(TEX, f"{out}_diff.jpg"))
         shutil.copy(os.path.join(PH, f"{pid}_nor_gl_1k.jpg"), os.path.join(TEX, f"{out}_nor.jpg"))

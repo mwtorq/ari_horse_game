@@ -57,6 +57,7 @@ namespace World
         void LateUpdate()
         {
             var cam = Camera.main;
+            ReadyNightWalls(cam);
             if (cam == null || lamps == null || lamps.Length == 0) return;
             float night = NightAmount();
             if (night <= 0.01f)
@@ -152,6 +153,45 @@ namespace World
                 if (w != null && w.HasProperty("_EmissionColor")) w.SetColor("_EmissionColor", c);
             SetSigns(night);
             SetFacades(night);
+        }
+
+        GameObject nightCard;
+        bool nightReady;
+
+        /// <summary>Draws one speck with the night walls' shader behind the loading card, so the graphics chip builds its program then
+        /// and not at the first dusk, with the game standing still (performance thread, Jan 1, 2027).</summary>
+        void ReadyNightWalls(Camera cam)
+        {
+            if (nightReady) return;
+            if (!Ranch.LoadCard.Up)
+            {
+                if (nightCard == null) return;
+                DestroyNow(nightCard.GetComponent<MeshRenderer>().sharedMaterial);
+                DestroyNow(nightCard.GetComponent<MeshFilter>().sharedMesh);
+                DestroyNow(nightCard);
+                nightReady = true;
+                return;
+            }
+            if (cam == null || facadeNight == null || !facadeNight.isSupported || facades == null || facades.Length == 0 || facades[0] == null) return;
+            if (nightCard == null)
+            {
+                // the same parts to each corner as a wall: place, normal, tangent and picture spot
+                var card = new Mesh { name = "NightWallCard", hideFlags = HideFlags.DontSave };
+                card.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(0.5f, -0.5f, 0f) };
+                card.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+                card.tangents = new[] { new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f) };
+                card.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
+                card.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+                card.RecalculateBounds();
+                nightCard = new GameObject("Night wall card") { hideFlags = HideFlags.DontSave };
+                nightCard.AddComponent<MeshFilter>().sharedMesh = card;
+                var r = nightCard.AddComponent<MeshRenderer>();
+                r.sharedMaterial = new Material(facades[0]) { shader = facadeNight, hideFlags = HideFlags.DontSave };
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            float away = cam.nearClipPlane * 2f + 0.05f;
+            nightCard.transform.SetPositionAndRotation(cam.transform.position + cam.transform.forward * away, cam.transform.rotation);
+            nightCard.transform.localScale = Vector3.one * (away * 0.02f);
         }
 
         static WorldLamps facadesOf;        // who has the city's walls on the night shader now
