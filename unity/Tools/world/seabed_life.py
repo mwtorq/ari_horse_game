@@ -73,6 +73,10 @@ for hx, hz, hr in ((-24, 12, 90), (24, 14, 270), (-18, 40, 160), (20, 42, 200)):
     for model, out, side, turn in (("Mailbox", 10.0, 3.2, hr), ("FlowerPot", 7.4, 1.7, hr), ("FlowerPot", 7.4, -1.7, hr), ("Barrel", 0.0, 6.6, 0)):   # the houses are 10 by 12.2 m
         ADD.append(("willowmere", model, round(hx + fx * out + sx * side, 1), round(hz + fz * out + sz * side, 1), float(turn), 1.0, 0.0))
 ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere", "Bench", -6.0, 50.0, 180, 1.0, 0.0), ("willowmere", "Bench", 6.0, 8.0, 0, 1.0, 0.0),
+        # sixth pass: what stands behind a house: washing on a line, an outhouse, a rain barrel at the tea room
+        ("willowmere", "Clothesline", -35.0, 8.0, 0, 1.0, 0.0), ("willowmere", "Outhouse", 36.5, 8.5, 270, 1.0, 0.0),
+        ("willowmere", "Clothesline", -21.6, 49.9, 250, 1.0, 0.0), ("willowmere", "Outhouse", 23.6, 51.9, 200, 1.0, 0.0),
+        ("willowmere", "OakBarrel", 29.8, 36.5, 0, 1.0, 0.0),
         # the Rodeo Grounds and Cattle Drive Camp in use: barrels set out for a run, rails and water for the horses, a third tent
         ("rodeo", "Barrel", 8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", -8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", 0, -10, 0, 1.0, 0.0),
         ("rodeo", "HitchRail", 40, 5, 90, 1.0, 0.0), ("rodeo", "WaterTrough", 42, 12, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, 20, 30, 0.6, 0.0),
@@ -137,7 +141,7 @@ if "huntclub" in P:
     splat[i0:i1, j0:j1] = np.round(lawn).astype(np.uint8)
     if not np.array_equal(before, splat[i0:i1, j0:j1]):
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-    print("seabed life: polo field mown, %d ground cells" % ((i1 - i0) * (j1 - j0)))
+    print("seabed life: polo field mowed, %d ground cells" % ((i1 - i0) * (j1 - j0)))
 # Willowmere stood in an untrodden wildflower meadow (B1984, fourth pass): its green is kept short, and worn earth
 # paths run from the lane to the well, around it, and across to the two shops and each house door. Sets the same
 # weights each run: the green's cells are written whole, then the paths over them.
@@ -166,7 +170,7 @@ if "willowmere" in P:
     if not np.array_equal(splat[i0:i1, j0:j1], new):
         splat[i0:i1, j0:j1] = new
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-    print("seabed life: Willowmere green mown with paths, %d ground cells" % ((i1 - i0) * (j1 - j0)))
+    print("seabed life: Willowmere green mowed with paths, %d ground cells" % ((i1 - i0) * (j1 - j0)))
 # Worn ground where feet and hooves fall every day (B1984, fifth pass): the rodeo arena and its pens, the cattle camp's
 # pen and fire, the earth around every trough, windpump, rail and fire ring at these places. Grass right up to a
 # trough or inside a working pen read as props set down on a lawn. Each cell's own mix of grass keeps its share of

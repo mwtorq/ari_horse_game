@@ -635,6 +635,7 @@ Each sport has a venue out in the countryside, with a host:
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
+  - Behind its houses hang two lines of washing and stand two outhouses, and a rain barrel stands at the tea room.
   - The bison have heavier hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
