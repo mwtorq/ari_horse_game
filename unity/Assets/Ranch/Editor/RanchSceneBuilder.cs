@@ -775,6 +775,16 @@ namespace Ranch.EditorTools
             RenderSettings.sun = light;
 
             var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_2k.hdr");
+            // A change to the import rules alone does not import a picture again when the build starts from a saved
+            // Library, so the sky kept its smaller copies, and the thin lines where the cube's faces meet, through
+            // build 3748 (B1984). A sky that still has them is imported again here, under the rules as they now stand.
+            if (cube != null && cube.mipmapCount > 1)
+            {
+                Debug.Log($"[Ranch] sky picture still had {cube.mipmapCount} sizes: importing it again");
+                AssetDatabase.ImportAsset(Art + "/Sky/sky_farm_2k.hdr", ImportAssetOptions.ForceUpdate);
+                cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_2k.hdr");
+                Debug.Log($"[Ranch] sky picture now has {(cube != null ? cube.mipmapCount : 0)} sizes");
+            }
             var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
             if (cube) sky.SetTexture("_Tex", cube);
             else Debug.LogWarning("[Ranch] sky cubemap failed to import");
