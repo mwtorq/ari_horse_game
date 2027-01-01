@@ -921,6 +921,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Horse and people models stay as they are; they only take the softer light.
 - The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, teal sea shading into blue, and brighter surface colors with the same real grain as the everyday look.
   - Its greens are the green of sunlit grass and leaves, and the ranch lane is the same tan packed dirt as the world's roads.
+  - In winter its snow is white with wind ripples and a few dry stems, and brown leaves and twigs lie on it under the trees.
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
