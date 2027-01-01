@@ -50,6 +50,7 @@ namespace Rider
             {
                 uv[i * 4] = new Vector2(0f, 0f); uv[i * 4 + 1] = new Vector2(1f, 0f);
                 uv[i * 4 + 2] = new Vector2(1f, 1f); uv[i * 4 + 3] = new Vector2(0f, 1f);
+                if (i >= Flakes) for (int k = 0; k < 4; k++) uv[i * 4 + k] += new Vector2(2f, 2f);      // Style/SnowPrint draws these as leaves
                 tris[i * 6] = i * 4; tris[i * 6 + 1] = i * 4 + 1; tris[i * 6 + 2] = i * 4 + 2;
                 tris[i * 6 + 3] = i * 4; tris[i * 6 + 4] = i * 4 + 2; tris[i * 6 + 5] = i * 4 + 3;
             }
@@ -159,7 +160,7 @@ namespace Rider
                 {
                     // a leaf flutters down slowly, swinging side to side
                     p += new Vector3(Mathf.Sin(t * 1.3f + ph) * 0.9f + t * 0.35f, -t * 0.75f, Mathf.Cos(t * 0.9f + ph) * 0.6f);
-                    half = 0.085f;
+                    half = 0.05f + 0.025f * Mathf.Repeat(ph * 5.1f, 1f);      // 10 to 15 cm with its stalk
                     c = LeafCols[i % LeafCols.Length];
                 }
                 else if (wet)
@@ -182,12 +183,12 @@ namespace Rider
                 Vector3 local = w - center;
                 float edge = Mathf.Clamp01(Mathf.Min(Box.x * 0.5f - Mathf.Abs(local.x), Box.z * 0.5f - Mathf.Abs(local.z), Box.y * 0.5f - Mathf.Abs(local.y)) / 2f);
                 edge *= Mathf.Clamp01(((w - eye.position).magnitude - 1.2f) / 1.5f);   // none right at the lens, where one flake would fill the screen
-                // A leaf is drawn as a soft colored spot, which reads as a leaf only from afar: near the lens, beside the
-                // player's head, it showed as a glowing yellow disk (user, Dec 31, 2026: "it is a leaf"). Leaves fall only
-                // beyond the player, more than 4.5 m from the camera.
+                // A leaf was a soft colored spot and showed near the lens, beside the player's head, as a glowing yellow disk
+                // (user, Dec 31, 2026: "it is a leaf"). It has a leaf's shape now, and still falls only beyond the player,
+                // more than 4.5 m from the camera.
                 if (leaf) edge *= Mathf.Clamp01(((w - eye.position).magnitude - 4.5f) / 2f);
                 c.a = (byte)(c.a * edge);
-                Vector3 r = right * half, u = up * (leaf ? half * 0.7f : half);
+                Vector3 r = right * half, u = up * half;
                 if (wet && !leaf)
                 {
                     // a streak along the fall, turned to face the eye
@@ -196,7 +197,13 @@ namespace Rider
                     r = side.sqrMagnitude > 1e-6f ? side.normalized * half : right * half;
                     u = fall * (on ? 0.15f + 0.08f * Mathf.Repeat(ph * 3.1f, 1f) : 0f);
                 }
-                if (leaf) { float s = Mathf.Sin(t * 2.1f + ph); r *= 0.4f + 0.6f * Mathf.Abs(s); }   // a leaf turns as it falls
+                if (leaf)
+                {
+                    // A leaf tumbles as it falls: it has its own tilt in the air and does not turn to face the eye.
+                    var turn = Quaternion.Euler(50f * Mathf.Sin(t * 1.7f + ph), t * 70f + ph * 57f, 60f * Mathf.Sin(t * 2.1f + ph * 1.3f));
+                    r = turn * Vector3.right * half;
+                    u = turn * Vector3.forward * half;
+                }
                 verts[i * 4] = w - r - u; verts[i * 4 + 1] = w + r - u;
                 verts[i * 4 + 2] = w + r + u; verts[i * 4 + 3] = w - r + u;
                 cols[i * 4] = c; cols[i * 4 + 1] = c; cols[i * 4 + 2] = c; cols[i * 4 + 3] = c;

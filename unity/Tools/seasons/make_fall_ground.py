@@ -9,7 +9,8 @@ fallen_leaves_atlas.png lying on it at their real size, each with its own turn, 
 the trees they lie layers deep; out in the open only a few have blown in.
 
 The average tone is set, not left to chance, so the ground meets the grass tufts that stand on it: see TONE (measured
-in build 3748's season-overlook-fall and style-fall-lane). Both looks get a copy; the bright one is the same picture
+in build 3748's season-overlook-fall and style-fall-lane; the bright world grass drew mustard, 181,149,56, beside tufts of
+164,149,82 in build 3756's style-fall-forest). Both looks get a copy; the bright one is the same picture
 in the bright look's tone with a little less grit. Each tile wraps, its broad light and dark is flattened
 (flatten_ground_tiles), and it keeps the old picture's alpha (the ground's shine). Run make_season_frost.py after it.
 """
@@ -30,8 +31,8 @@ W, R = os.path.join(A, "World/Art/Textures"), os.path.join(A, "Ranch/Art/Texture
 TONE = {
     "ranch_grass_fall": (os.path.join(R, "terrain_grass_matte.png"), 3.0, 7, (137, 113, 63), (139, 122, 66)),
     "ranch_dry_fall": (os.path.join(R, "terrain_dry_matte.png"), 3.0, 5, (140, 113, 65), None),
-    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 7, (136, 116, 65), None),
-    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 14, (138, 112, 61), None),
+    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 18, (136, 116, 68), (134, 115, 74)),
+    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (135, 112, 66), (131, 112, 72)),
     "world_forest_fall": (os.path.join(W, "world_forest_diff.png"), 4.0, 230, (104, 72, 41), (122, 88, 48)),
 }
 LW = np.array([0.3, 0.59, 0.11], np.float32)
