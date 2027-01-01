@@ -587,8 +587,9 @@ namespace Breeds.EditorTools
                         if (!top.TryGetValue(bin[v], out var tp) || hn[v] > tp.x && !loose) { top[bin[v]] = new Vector2(hn[v], hs[v]); topAt[bin[v]] = v; }
                     }
                     foreach (var kv in topAt) { crest.Add(kv.Value); crestN.Add(segN[sg[kv.Value]]); }
-                    float keep = pulled ? 0.55f : roached ? 0.3f : 0.15f;   // under a brush, the old mane is cropped right down
-                    for (int v = 0; v < n && !foal; v++)
+                    float keep = roached ? 0.3f : 0.15f;   // under a brush, the old mane is cropped right down
+                    if (pulled) PullMane(src, verts, v => dom[v] >= 0 && dom[v] < bones.Length && bones[dom[v]] != null ? bones[dom[v]].name : "", segH, segA, segN, side);
+                    for (int v = 0; v < n && !foal && !pulled; v++)
                     {
                         if (cls[v] != 1) continue;
                         var tp = top[bin[v]];
@@ -649,6 +650,113 @@ namespace Breeds.EditorTools
             Meshes[key] = mesh;
             Debug.Log($"[Breeds] {b.name} hair cut: mane '{mane}', tail '{tailCut}' -> {path}");
             return mesh;
+        }
+
+        /// <summary>
+        /// A pulled mane (B1984): each lock is shortened as one piece toward its own root, and toward the withers the locks get
+        /// shorter still and lie close, so the mane runs out there. Shortened point by point, the locks behind the ears,
+        /// which hang partly from the head, were torn into a loose tuft, and the mane ended in a lump. Same maths as
+        /// pull_mane in Tools/blender/breed_preview.py.
+        /// </summary>
+        static void PullMane(Mesh src, Vector3[] verts, System.Func<int, string> bone, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side)
+        {
+            const float keep = 0.55f;
+            int n = verts.Length;
+            // The locks: points joined by triangles, or lying on the same spot (the importer splits points at seams).
+            var par = new int[n];
+            for (int i = 0; i < n; i++) par[i] = i;
+            int Top(int a) { while (par[a] != a) { par[a] = par[par[a]]; a = par[a]; } return a; }
+            var at = new Dictionary<Vector3, int>();
+            for (int i = 0; i < n; i++)
+                if (at.TryGetValue(verts[i], out int same)) par[Top(i)] = Top(same); else at[verts[i]] = i;
+            for (int m = 0; m < src.subMeshCount; m++)
+            {
+                var tri = src.GetTriangles(m);
+                for (int i = 0; i + 2 < tri.Length; i += 3) { par[Top(tri[i])] = Top(tri[i + 1]); par[Top(tri[i + 1])] = Top(tri[i + 2]); }
+            }
+            var groups = new Dictionary<int, List<int>>();
+            for (int i = 0; i < n; i++)
+            {
+                int t = Top(i);
+                if (!groups.TryGetValue(t, out var g)) groups[t] = g = new List<int>();
+                g.Add(i);
+            }
+            bool Is(string name, string k) => name.IndexOf(k, System.StringComparison.OrdinalIgnoreCase) >= 0;
+            var locks = new List<(List<int> v, Vector3 nrm, Vector3 root, bool neck, bool spine, float wide, Vector3 mid)>();
+            foreach (var g in groups.Values)
+            {
+                bool tail = false, neck = false, spine = false;
+                Vector3 nrm = Vector3.zero, mid = Vector3.zero;
+                float lo = float.MaxValue, hi = float.MinValue;
+                foreach (int v in g)
+                {
+                    string nm = bone(v);
+                    tail |= Is(nm, "Tail"); spine |= Is(nm, "Spine"); neck |= Is(nm, "Neck") || Is(nm, "Spine") || Is(nm, "Hair");
+                    float best = float.MaxValue; int k = 0;
+                    for (int s = 0; s < segH.Count; s++)
+                    {
+                        float u = Mathf.Clamp01(Vector3.Dot(verts[v] - segH[s], segA[s]) / segA[s].sqrMagnitude);
+                        float d = (verts[v] - (segH[s] + segA[s] * u)).sqrMagnitude;
+                        if (d < best) { best = d; k = s; }
+                    }
+                    nrm += segN[k];
+                    mid += verts[v];
+                    float x = Vector3.Dot(verts[v], side);
+                    lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x);
+                }
+                if (tail) continue;
+                nrm.Normalize();
+                var order = new List<int>(g);
+                order.Sort((a, b) => Vector3.Dot(verts[b], nrm).CompareTo(Vector3.Dot(verts[a], nrm)));
+                Vector3 root = Vector3.zero;
+                int few = Mathf.Max(1, g.Count / 6);
+                for (int i = 0; i < few; i++) root += verts[order[i]];
+                locks.Add((g, nrm, root / few, neck, spine, hi - lo, mid / g.Count));
+            }
+            // Along the crest, from the poll to the withers.
+            Vector3 poll = Vector3.zero, end = Vector3.zero;
+            int polls = 0, ends = 0, necks = 0;
+            float middle = 0f;
+            foreach (var l in locks)
+            {
+                if (l.spine) { end += l.root; ends++; } else if (!l.neck) { poll += l.root; polls++; }
+                if (l.neck) { middle += Vector3.Dot(l.root, side); necks++; }
+            }
+            if (polls == 0 || ends == 0) { Debug.LogWarning("[Breeds] pulled mane: no poll or no withers on " + src.name); return; }
+            middle /= necks;
+            Vector3 way = (end / ends - poll / polls).normalized;
+            float last = float.MinValue, first = float.MaxValue;
+            foreach (var l in locks) { float p = Vector3.Dot(l.root, way); last = Mathf.Max(last, p); first = Mathf.Min(first, p); }
+            float L = last - first, falls = 0f;
+            var whole = new List<(Vector3 nrm, Vector3 root, Vector3[] at)>();
+            foreach (var l in locks)
+                if (l.wide >= (l.neck ? 0.07f : 0.1f) * L)
+                {
+                    whole.Add((l.nrm, l.root, l.v.ConvertAll(v => verts[v]).ToArray()));
+                    falls += Vector3.Dot(l.mid - l.root, side);
+                }
+            float fall = Mathf.Sign(falls);             // the side the mane hangs on
+            foreach (var l in locks)
+            {
+                Vector3 nrm = l.nrm, root = l.root;
+                if (l.wide < (l.neck ? 0.07f : 0.1f) * L)
+                {
+                    if ((Vector3.Dot(l.mid, side) - middle) * fall < 0.03f * L) continue;      // the short fringe along the crest, or the forelock
+                    // A loose piece of a lock goes with the lock it lies on.
+                    float best = float.MaxValue;
+                    foreach (var w in whole)
+                        foreach (var p in w.at)
+                            if ((p - l.mid).sqrMagnitude < best) { best = (p - l.mid).sqrMagnitude; nrm = w.nrm; root = w.root; }
+                }
+                float x = (last - Vector3.Dot(root, way)) / L, t = Mathf.SmoothStep(0f, 1f, x / 0.28f), k = Mathf.Clamp01(x / 0.06f);
+                float across = keep * (0.35f + 0.65f * t) * k, along = (0.3f + 0.7f * t) * k;
+                foreach (int v in l.v)
+                {
+                    Vector3 d = verts[v] - root, flat = Vector3.Dot(d, nrm) * nrm + Vector3.Dot(d, side) * side;
+                    verts[v] = root - nrm * (0.035f * L * (1f - t)) + flat * across + (d - flat) * along;     // near the withers, down onto the skin
+                }
+            }
+            Debug.Log($"[Breeds] pulled mane: {whole.Count} locks shortened of {locks.Count} pieces on {src.name}");
         }
 
         /// <summary>
