@@ -793,6 +793,8 @@ Each sport has a venue out in the countryside, with a host:
   - A tall clipped yew stands each side of the chapel door.
   - Worn flagstones sunk in the grass lead from the lych gate to the chapel steps.
   - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
+  - The bunks have soft mattresses, pillows and quilts, the vintner's armchairs and sofa are stuffed, and real paintings and rows of books line the house.
+  - The tasting room's shelves hold shaped bottles and labeled jars beside an old cash register, a leaf wreath and flour sacks.
   - Inside the winery the barrels carry bungs, taps and chalk tallies, with a racking table, buckets, a coiled hose and a ladder in the aisle; the farm shop has wood-paneled walls, curtains, a price board, a bottle rack, baskets of fruit and herbs hung from a beam.
   - Grass and dock weeds grow at the foot of the farm walls, and the kitchen garden's tomato plants are bushy on their stakes.
   - The farm buildings have gutters and downspouts; the barn's back has battens, a cross-braced sliding hay door and louvered vents, and the tin roofs have standing seams with a few rusty sheets.
@@ -913,6 +915,7 @@ Each sport has a venue out in the countryside, with a host:
 - Out in the country, people dress for the place (B1687).
   - The Mountain Hut has a hut keeper in a canvas vest and work boots.
   - Campers in jackets, flannel and denim shirts and boots stand by the campfires and wood piles at the Mountain Hut, Trapper's Cabin, the Ranger Station, Line Camp and the other camps.
+  - The Line Camp's fire has canvas and wool bedrolls, a slatted crate, a coffee pot and a dutch oven beside it.
   - Hard hats are only worn at the logging camp and in the city, and the build checks it.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.

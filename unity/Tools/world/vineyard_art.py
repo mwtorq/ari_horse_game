@@ -28,7 +28,9 @@ def RZ(deg):
 
 def blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
     soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_rug_rust", "t_vinegrape", "t_grape")   # leaves, moss, stones, cloth: no facets (B1984)
-    if soft and max(s) > 0.05:                       # 320 triangles only for big shapes; a plant under 25 cm gets 80 (phone frame rate)
+    if subdiv >= 2:                                                                     # fruit and loaves asked for round
+        soft, jitter = True, min(jitter, 0.2)
+    elif soft and max(s) > 0.05:                       # 320 triangles only for big shapes; a plant under 25 cm gets 80 (phone frame rate)
         subdiv, jitter = max(subdiv, 2 if max(s) > 0.25 else 1), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
     for v in r["verts"]:
@@ -108,6 +110,7 @@ class Build:
         self.G, self.m, self.cols = G, G["Mesh"](name), []
         self.kegs = G["Mesh"](name + "_Barrels")         # barrels on their own: open round shells that need no inside
         self.rng = random.Random(name)
+        self.prints = 0                                  # pictures hung so far
 
     def solid(self, mat, c, s, rot=(0, 0, 0)):
         self.m.box(mat, c, s, rot=rot)
@@ -462,7 +465,9 @@ class Build:
 
     def rug(self, x, y, F, w, d, mat="t_rug_rust", edge="g_cream"):
         self.box(edge, (x, y, F + 0.008), (w, d, 0.012))
-        self.box(mat, (x, y, F + 0.012), (w - 0.24, d - 0.24, 0.012))
+        self.box(mat, (x, y, F + 0.010), (w - 0.06, d - 0.06, 0.012))
+        self.box(edge, (x, y, F + 0.0115), (w - 0.22, d - 0.22, 0.012))
+        self.box(mat, (x, y, F + 0.013), (w - 0.27, d - 0.27, 0.012))
 
     def shelf(self, x, y, F, w, h, fy, levels, fill, d=0.32):
         """A wall shelf unit along x against y, open toward fy; fill(x, y, z, level, k) puts one thing on a board."""
@@ -483,14 +488,18 @@ class Build:
         self.col((x, cy, F + h / 2), (w, d, h))
 
     def bottle(self, x, y, z, mat="t_grape", s=1.0):
-        self.m.cyl(mat, (x, y, z), 0.04 * s, 0.19 * s, sides=8)
-        self.m.cyl(mat, (x, y, z + 0.19 * s), 0.04 * s, 0.05 * s, sides=8, r1=0.014 * s)
-        self.m.cyl("t_wood", (x, y, z + 0.24 * s), 0.015 * s, 0.05 * s, sides=6)
-        self.m.cyl("g_cream", (x, y, z + 0.06 * s), 0.0415 * s, 0.08 * s, sides=8, cap=False)
+        r = lambda q: q * s
+        for z0, z1, r0, r1 in ((0.0, 0.17, 0.038, 0.038), (0.17, 0.205, 0.038, 0.027), (0.205, 0.225, 0.027, 0.0145), (0.225, 0.28, 0.0145, 0.0135)):
+            self.m.cyl(mat, (x, y, z + r(z0)), r(r0), r(z1 - z0), sides=12, r1=r(r1), cap=False)
+        self.m.cyl("t_red" if mat == "t_grape" else "t_iron", (x, y, z + r(0.245)), r(0.0155), r(0.042), sides=12)      # the foil over its cork
+        self.m.cyl("g_cream", (x, y, z + r(0.055)), r(0.0387), r(0.085), sides=12, cap=False)
+        self.m.cyl("g_gold", (x, y, z + r(0.066)), r(0.0389), r(0.006), sides=12, cap=False)
 
     def jar(self, x, y, z, mat, lid="t_red"):
-        self.m.cyl(mat, (x, y, z), 0.045, 0.1, sides=10)
-        self.m.cyl(lid, (x, y, z + 0.1), 0.048, 0.022, sides=10)
+        self.m.cyl(mat, (x, y, z), 0.044, 0.085, sides=14, cap=False)
+        self.m.cyl(mat, (x, y, z + 0.085), 0.044, 0.015, sides=14, r1=0.036, cap=False)
+        self.m.cyl("g_cream", (x, y, z + 0.022), 0.0447, 0.042, sides=14, cap=False)      # its paper label
+        self.m.cyl(lid, (x, y, z + 0.098), 0.040, 0.016, sides=14)
 
     def flowers(self, x0, x1, y, z, depth=0.22, mats=("t_red", "t_petal", "t_white")):
         n = max(3, int(abs(x1 - x0) / 0.14))
@@ -517,10 +526,29 @@ class Build:
         self.box("t_iron", P(c, 0.07, z1 + 0.14), S(w + 0.5, 0.025, 0.025))
         for e in (-1, 1):
             self.box("t_iron", P(c + e * (w / 2 + 0.25), 0.07, z1 + 0.14), S(0.05, 0.05, 0.05))
-            for q in range(4):                                                         # four soft folds, gathered at a tie
-                x = c + e * (w / 2 + 0.12 - q * 0.085)
-                self.box(mat, P(x, 0.06 + 0.012 * (q % 2), (z0 + z1) / 2 + 0.02), S(0.085, 0.03, z1 - z0 + 0.22))
-            self.box("t_rope", P(c + e * (w / 2 - 0.02), 0.085, z0 + (z1 - z0) * 0.38), S(0.36, 0.035, 0.05))
+            top, drop, tie = z1 + 0.15, z1 - z0 + 0.24, 0.62                             # cloth in folds, gathered at the tie, falling free below it
+            def hang(u, v, e=e):
+                g = math.exp(-((v - tie) / 0.20) ** 2)
+                wide = 0.36 * (1 - 0.42 * g) * (1 + 0.10 * max(0.0, v - tie))
+                a = c + e * (w / 2 + 0.17 - wide * u - 0.03 * g)
+                fold = math.sin(u * math.tau * 4.2 + 0.8 * math.sin(v * 2.6 + e))
+                return P(a, 0.07 + (0.013 + 0.010 * v) * (1 - 0.45 * g) * fold, top - drop * v)
+            self.G["_cloth"](self.m, [mat], hang, 22, 8, thick=0.008)
+            zt = top - drop * tie
+            self.G["_tube"](self.m, "t_rope", [P(c + e * (w / 2 + 0.14) - e * 0.11 * (1 - math.cos(t)), 0.07 + 0.045 * math.sin(t), zt - 0.02 * math.sin(t / 2)) for t in [math.pi * k / 6 for k in range(7)]], 0.011, sides=6)
+
+    def quilt(self, x, y0, y1, half, z, drop, mats, seed=0):
+        """A quilt over a bed that runs along y: bands of cloth, hanging down both sides in soft folds."""
+        from mathutils import noise
+        def at(u, v):
+            yy, q = y1 + (y0 - y1) * u, (v - 0.5) * 2 * (half + drop)
+            over = max(0.0, abs(q) - half)
+            sg = 1 if q > 0 else -1
+            n_ = noise.noise(Vector((q * 3.1, yy * 2.7, seed * 3.3 + z)))
+            if over <= 0:
+                return (x + q, yy, z + 0.016 * n_ - 0.035 * (abs(q) / half) ** 6)
+            return (x + sg * (half + 0.014 + 0.018 * math.sin(yy * 15 + seed) * over / drop), yy, z - 0.03 - over + 0.012 * math.sin(yy * 6 + seed) * over / drop)
+        self.G["_cloth"](self.m, mats, at, 2, 16, thick=0.014)
 
     def trimmed(self, x0, x1, y0, y1, F, dado=0.0, door=None, mat="t_trim"):
         """Baseboards round a room (and a paneled dado with a cap rail when dado > 0); door = (x, width) on the y0 wall."""
@@ -545,8 +573,77 @@ class Build:
         P = (lambda a, off, zz: (a, pos + inn * off, zz)) if axis == "x" else (lambda a, off, zz: (pos + inn * off, a, zz))
         S = (lambda la, lt, lz: (la, lt, lz)) if axis == "x" else (lambda la, lt, lz: (lt, la, lz))
         self.box("t_timber", P(c, 0.015, z), S(w + 0.1, 0.03, h + 0.1))
-        self.box(sky, P(c, 0.032, z + h * 0.2), S(w, 0.008, h * 0.6))
-        self.box(art, P(c, 0.032, z - h * 0.3), S(w, 0.008, h * 0.4))
+        tile = (0, 4, 2, 9, 1, 11, 8, 10, 3)[self.prints % 9]                          # a painting of the ranch or its country (make_art_atlas.py)
+        self.prints += 1
+        k = w / h
+        a, b = (1.0, 1.0 / k) if k >= 1 else (k, 1.0)
+        row, col = divmod(tile, 4)
+        u0, v0 = (col + 0.5 - 0.492 * a) / 4, (3 - row + 0.5 - 0.492 * b) / 4
+        self.printed("t_art", P(c, 0.034, z), S(w, 0.012, h), (0, inn) if axis == "x" else (inn, 0), (u0, v0, u0 + 0.246 * a, v0 + 0.246 * b), (0.9, 0.1))
+
+    def printed(self, mat, c, s, out, uv, edge):
+        """A box whose face toward `out` shows one part (u0, v0, u1, v1) of a printed sheet; its other faces take one spot of it."""
+        m, (hx, hy, hz) = self.m, (s[0] / 2, s[1] / 2, s[2] / 2)
+        V = {(x, y, z): m.bm.verts.new((c[0] + x * hx, c[1] + y * hy, c[2] + z * hz)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)}
+        fs = set()
+        for ax in range(3):
+            for sg in (-1, 1):
+                o1, o2 = (ax + 1) % 3, (ax + 2) % 3
+                key = lambda p, q: tuple(sg if k == ax else p if k == o1 else q for k in range(3))
+                loop = [key(-1, -1), key(1, -1), key(1, 1), key(-1, 1)]
+                f = m.bm.faces.new([V[k] for k in (loop if sg > 0 else loop[::-1])])
+                fs.add(f)
+                if ax < 2 and sg == out[ax]:
+                    right = (lambda k: -out[1] * k[0] + out[0] * k[1])                  # to the viewer's right
+                    m.own_uv[f] = {V[k]: (uv[0] if right(k) < 0 else uv[2], uv[1] if k[2] < 0 else uv[3]) for k in loop}
+                else:
+                    m.own_uv[f] = {V[k]: edge for k in loop}
+        m._tag(fs, mat)
+
+    def books(self, x, y, z, fy, k, i, w=0.2, h=0.27):
+        """A fifth of a meter of books standing on a shelf, spines toward fy (make_books.py's bindings)."""
+        col, row = (k + 2 * i) % 7, (i * 3 + 1) % 4
+        self.printed("t_books", (x, y, z + h / 2), (w, 0.21, h), (0, fy), ((col + 0.004) / 8, (row + 0.004) / 4, (col + 0.996) / 8, (row + 0.99) / 4), (0.94, 0.12))
+
+    def armchair(self, x, y, F, a, mat="g_leather", cush="t_rug_rust", w=0.74):
+        """A stuffed chair (or, wider, a sofa) turned by a: rolled arms, a raked back, loose seat cushions, turned feet."""
+        G, m = self.G, self.m
+        R = RZ(math.degrees(a))
+        q = lambda lx, ly, z: tuple(Vector((x, y, F + z)) + R @ Vector((lx, ly, 0)))
+        soft = lambda c, s, r=None, mt=mat, nu=20: G["_cushion"](m, mt, q(*c), s, rot=(R @ r if r else R), nu=nu)
+        n = max(1, round((w - 0.1) / 0.62))
+        self.box(mat, q(0, 0.01, 0.21), (w - 0.04, 0.64, 0.16), rot=(0, 0, a))                       # the seat's frame
+        for k in range(n):
+            cw = (w - 0.12) / n
+            cx = (k + 0.5) * cw - (w - 0.12) / 2
+            soft((cx, -0.05, 0.37), (cw * 1.02, 0.66, 0.19), mt=cush)
+            soft((cx, 0.285, 0.70), (cw * 1.04, 0.74, 0.20), RX(78))
+        self.box(mat, q(0, 0.375, 0.52), (w - 0.02, 0.07, 0.66), rot=(0, 0, a))
+        for e in (-1, 1):
+            ex = e * (w / 2 + 0.01)
+            self.box(mat, q(ex, 0.02, 0.33), (0.12, 0.68, 0.40), rot=(0, 0, a))
+            G["_tube"](m, mat, [q(ex, t, 0.55 + 0.012 * math.sin((t + 0.34) * 4)) for t in (-0.345, -0.335, -0.30, -0.1, 0.12, 0.34)], (0.045, 0.078, 0.088, 0.088, 0.085, 0.082), sides=14)
+            for ly in (-0.27, 0.32):
+                m.cyl("t_wood", q(e * (w / 2 - 0.02), ly, 0.0), 0.022, 0.14, sides=10, r1=0.036)
+
+    def sack(self, x, y, z, s, yaw=0.0, mat="g_cream"):
+        self.G["_cushion"](self.m, mat, (x, y, z), s, rot=RZ(math.degrees(yaw)), nu=18)
+
+    def till(self, x, y, z, fy):
+        """An old cash register: drawer, sloping keyboard with four rows of keys, a hooded window of price flags."""
+        m = self.m
+        self.box("t_wood", (x, y, z + 0.045), (0.42, 0.40, 0.09)); self.box("g_gold", (x, y - fy * -0.203, z + 0.05), (0.09, 0.012, 0.02))
+        Y = lambda d: y + fy * d
+        m.prism("t_iron", [(Y(0.19), z + 0.09), (Y(0.17), z + 0.15), (Y(-0.02), z + 0.27), (Y(-0.18), z + 0.27), (Y(-0.18), z + 0.09)], 'x', x - 0.195, x + 0.195)
+        for r in range(4):
+            for c in range(8):
+                t = (r + 0.6) / 4.4
+                m.cyl(("g_cream", "g_cream", "t_red")[2 if c == 7 else 0], (x - 0.15 + c * 0.043, Y(0.17 - 0.19 * t), z + 0.15 + 0.12 * t), 0.014, 0.022, sides=8)
+        self.box("t_iron", (x, Y(-0.10), z + 0.36), (0.36, 0.14, 0.18)); self.box("g_cream", (x, Y(-0.027), z + 0.36), (0.29, 0.006, 0.09))
+        for c in range(4):
+            self.box("g_black", (x - 0.10 + c * 0.067, Y(-0.022), z + 0.36), (0.028, 0.004, 0.055))
+        m.cyl("g_gold", (x - 0.18, Y(-0.10), z + 0.45), 0.07, 0.36, sides=14, rot=RY(90))
+        m.beam("g_gold", (x + 0.2, Y(0.02), z + 0.2), (x + 0.26, Y(0.06), z + 0.33), 0.014); m.cyl("t_wood", (x + 0.26, Y(0.06), z + 0.32), 0.018, 0.05, sides=10)
 
     def done(self):
         obs = [self.m.finish(recalc="out")]
@@ -654,7 +751,7 @@ def tasting(G):
     ceil = EH - 0.02
     B.box("t_ceiling", (0, 0, ceil + 0.04), (W - 2 * T, D - 2 * T, 0.08))
     for x in (-3.6, -1.2, 1.2, 3.6):
-        B.box("t_timber", (x, 0, ceil - 0.1), (0.2, D - 2 * T, 0.2))
+        B.box("t_wood_old", (x, 0, ceil - 0.1), (0.2, D - 2 * T, 0.2))
     for s in (-1, 1):                                                                 # doors folded back inside
         B.box("t_wood", (s * 0.99, -hd + T + 0.48, F + 1.15), (0.06, 0.92, 2.25))
         B.box("t_pane", (s * 0.99, -hd + T + 0.48, F + 1.6), (0.075, 0.6, 1.0))
@@ -664,8 +761,7 @@ def tasting(G):
     for k in range(9):
         B.box("t_timber", (-2.35 + k * 0.587, cy - 0.317, F + 0.47), (0.05, 0.02, 0.9))
     B.box("t_wood", (0, cy, F + 0.97), (5.3, 0.8, 0.06))
-    B.box("t_iron", (1.9, cy + 0.02, F + 1.11), (0.42, 0.36, 0.22))
-    B.box("g_gold", (1.9, cy + 0.12, F + 1.29), (0.36, 0.12, 0.16))
+    B.till(1.9, cy, F + 1.0, 1)
     B.box("t_wood", (-0.4, cy - 0.05, F + 1.015), (0.7, 0.32, 0.03))                   # a cheese board
     B.m.cyl("t_petal", (-0.55, cy - 0.05, F + 1.03), 0.1, 0.07, sides=16)
     B.m.cyl("g_cream", (-0.28, cy - 0.02, F + 1.03), 0.075, 0.06, sides=14)
@@ -743,7 +839,7 @@ def tasting(G):
     for j, (bx, by, c) in enumerate(((-4.35, -1.75, "t_red"), (-2.1, -2.75, "g_gold"), (-2.75, -2.85, "t_green"))):   # baskets of fruit
         B.m.cyl("t_wood_old", (bx, by, F), 0.2, 0.22, sides=14, r1=0.27)
         for q in range(11):
-            blob(B.m, c, (bx + 0.16 * math.cos(q * 1.9) * (q % 3) / 2, by + 0.16 * math.sin(q * 1.9) * (q % 3) / 2, F + 0.24 + 0.03 * (q % 2)), (0.055, 0.055, 0.05), B.rng, 0.12)
+            blob(B.m, c, (bx + 0.16 * math.cos(q * 1.9) * (q % 3) / 2, by + 0.16 * math.sin(q * 1.9) * (q % 3) / 2, F + 0.24 + 0.03 * (q % 2)), (0.052, 0.052, 0.05), B.rng, 0.03, 2)
     for j in range(7):                                                                     # hung from the beam over the display table
         x, y = -3.6, -3.0 + j * 0.36
         B.m.beam("t_rope", (x - 0.1, y, ceil - 0.2), (x - 0.1, y, ceil - 0.45), 0.008)
@@ -763,9 +859,11 @@ def tasting(G):
         B.m.cyl(("t_wall_blue", "t_white")[e > 0], (mx - 0.07, 1.3 + e * 0.45, mz + 0.13), 0.13, 0.012, sides=18, rot=RY(78))
     for q in range(26):
         a_ = q * 2 * math.pi / 26
-        blob(B.m, "g_leaf", (hx + 0.63, 1.3 + 0.3 * math.cos(a_), F + 2.25 + 0.3 * math.sin(a_)), (0.05, 0.08, 0.08), B.rng, 0.3, 0)
+        for t in range(7):                                                                 # a wreath of leaves laid one over the next
+            b_, r_ = a_ + B.rng.uniform(-0.12, 0.12), 0.30 + B.rng.uniform(-0.055, 0.055)
+            B.box("g_leaf", (hx + 0.625 + B.rng.uniform(0, 0.05), 1.3 + r_ * math.cos(b_), F + 2.25 + r_ * math.sin(b_)), (0.003, 0.10, 0.036), rot=(b_ + 1.1 + B.rng.uniform(-0.7, 0.9), B.rng.uniform(-0.5, 0.5), B.rng.uniform(-0.5, 0.5)))
         if q % 4 == 0:
-            blob(B.m, "t_red", (hx + 0.67, 1.3 + 0.3 * math.cos(a_), F + 2.25 + 0.3 * math.sin(a_)), (0.025, 0.025, 0.025), B.rng, 0.1, 0)
+            blob(B.m, "t_red", (hx + 0.67, 1.3 + 0.3 * math.cos(a_), F + 2.25 + 0.3 * math.sin(a_)), (0.016, 0.016, 0.016), B.rng, 0.05, 2)
     B.m.cyl("t_wood_old", (-4.85, -0.1, F), 0.26, 0.3, sides=14, r1=0.32)                    # a basket of split logs, fire irons
     for q in range(6):
         B.m.cyl(("t_wood", "t_timber")[q % 2], (-4.95 + (q % 3) * 0.1, -0.32, F + 0.2 + (q // 3) * 0.12), 0.06, 0.44, sides=7, rot=RX(-90))
@@ -775,12 +873,12 @@ def tasting(G):
     B.box("t_iron", (hx + 0.2, 2.57, F + 0.03), (0.16, 0.26, 0.03))
     for q in range(30):                                                                    # (ninth pass) a vine garland along the top of the shelves
         gx = -2.75 + q * 5.5 / 29
-        for t in range(3):
-            B.box("g_leaf", (gx + B.rng.uniform(-0.08, 0.08), hd - T - 0.3 + B.rng.uniform(-0.08, 0.08), F + 2.53 + B.rng.uniform(0, 0.06)), (0.14, 0.1, 0.004), rot=(B.rng.uniform(-0.6, 0.6), B.rng.uniform(-0.6, 0.6), B.rng.uniform(0, 3)))
+        for t in range(7):
+            B.box("g_leaf", (gx + B.rng.uniform(-0.1, 0.1), hd - T - 0.3 + B.rng.uniform(-0.08, 0.08), F + 2.53 + B.rng.uniform(0, 0.06)), (0.095, 0.06, 0.003), rot=(B.rng.uniform(-0.6, 0.6), B.rng.uniform(-0.6, 0.6), B.rng.uniform(0, 3)))
         if q % 4 == 2:
             bunch(B.m, (gx, hd - T - 0.42, F + 2.45), B.rng, 0.8)
     for k in range(5):                                                                     # sacks of flour by the east window, a bench under the west one
-        B.box("g_cream", (4.6 - (k % 2) * 0.06, -3.1 + (k % 2) * 0.05, F + 0.09 + k * 0.17), (0.75, 0.5, 0.17), rot=(0, 0, 0.07 * (k % 3 - 1)))
+        B.sack(4.6 - (k % 2) * 0.06, -3.1 + (k % 2) * 0.05, F + 0.10 + k * 0.165, (0.78, 0.52, 0.21), 0.07 * (k % 3 - 1), ("g_cream", "t_canvas")[k % 2])
     B.col((4.58, -3.08, F + 0.42), (0.8, 0.56, 0.84))
     B.bench(-ix + 0.3, -1.45, -ix + 0.3, -0.35, F, 1, 0, back=False)
     B.barrel((2.6, -2.6, F)); B.m.cyl("t_wood", (2.6, -2.6, F + 0.92), 0.46, 0.045, sides=24)   # (tenth pass) floor displays either side of the way in
@@ -1489,7 +1587,7 @@ def bunkhouse(G):
     ceil = EH - 0.02
     B.box("t_siding", (0, 0, ceil + 0.04), (W - 2 * T, D - 2 * T, 0.08))
     for x in (-4, -1.4, 1.4, 4):
-        B.box("t_timber", (x, 0, ceil - 0.08), (0.16, D - 2 * T, 0.16))
+        B.box("t_wood_old", (x, 0, ceil - 0.08), (0.16, D - 2 * T, 0.16))
     B.box("t_wood", (0.67, -hd + T + 0.62, F + 1.05), (0.05, 1.2, 2.1))
     B.porch(-hw + 0.1, hw - 0.1, -hd, 2.0, F - 0.005, 2.55, "t_corr_old", [-5.7, -3.4, -1.1, 1.1, 3.4, 5.7], rail_gaps=(0.0,))
     B.bench(-5.2, -hd - 0.3, -1.6, -hd - 0.3, F, 0, -1, back=False)
@@ -1505,17 +1603,17 @@ def bunkhouse(G):
             by = hd - T - 1.05
             for px in (-0.47, 0.47):
                 for py in (-0.98, 0.98):
-                    B.box("t_timber", (bx + px, by + py, F + 1.05), (0.08, 0.08, 2.1))
+                    B.box("t_wood", (bx + px, by + py, F + 1.05), (0.08, 0.08, 2.1))
             for z in (0.42, 1.62):
                 B.box("t_wood", (bx, by, F + z - 0.06), (0.9, 1.98, 0.1))
-                B.box("g_cream", (bx, by, F + z + 0.06), (0.86, 1.9, 0.14))
-                B.box(quilts[(k + (z > 1) * 2) % 4], (bx, by - 0.3, F + z + 0.135), (0.9, 1.3, 0.035))
-                for e in (-1, 1):
-                    B.box(quilts[(k + (z > 1) * 2) % 4], (bx + e * 0.445, by - 0.3, F + z + 0.03), (0.02, 1.3, 0.22))
-                B.box("t_white", (bx, by + 0.7, F + z + 0.18), (0.62, 0.36, 0.11))
-                B.box("t_timber", (bx, by + 0.98, F + z + 0.2), (0.94, 0.05, 0.4))
-                B.box("t_timber", (bx, by - 0.98, F + z + 0.02), (0.94, 0.05, 0.24))
-            B.box("t_timber", (bx - s * 0.47, by - 0.1, F + 1.84), (0.05, 1.5, 0.08))
+                q = (k + (z > 1) * 2) % 4
+                G["_cushion"](m, "t_linen", (bx, by, F + z + 0.07), (0.84, 1.88, 0.18), nu=20)            # the mattress
+                band, line = quilts[q], ("g_tan", "t_rug_sage", "g_tan", "t_rug_rust")[q]
+                B.quilt(bx, by - 0.93, by + 0.40, 0.44, F + z + 0.175, 0.2, ["t_linen", band, line, band, band, line, band, band, line, band], seed=k + z)
+                G["_cushion"](m, "t_linen", (bx + 0.03 * (-1) ** k, by + 0.68, F + z + 0.215), (0.64, 0.38, 0.16), rot=RX(7))
+                B.box("t_wood", (bx, by + 0.98, F + z + 0.2), (0.94, 0.05, 0.4))
+                B.box("t_wood", (bx, by - 0.98, F + z + 0.02), (0.94, 0.05, 0.24))
+            B.box("t_wood", (bx - s * 0.47, by - 0.1, F + 1.84), (0.05, 1.5, 0.08))
             for j in range(5):
                 B.box("t_wood_old", (bx, by - 1.03, F + 0.62 + j * 0.27), (0.34, 0.04, 0.04))
             for e in (-0.18, 0.18):
@@ -1532,8 +1630,9 @@ def bunkhouse(G):
         m.cyl("t_blue", (x, y, F + 0.76), 0.045, 0.09, sides=12)
         m.cyl("t_white", (x + 0.24, y, F + 0.76), 0.12, 0.012, sides=18, r1=0.13)
     m.cyl("g_clay", (-0.1, 0.45, F + 0.76), 0.13, 0.08, sides=16, r1=0.18)
-    for j in range(7):
-        blob(m, "t_grape", (-0.1 + 0.07 * math.cos(j), 0.45 + 0.07 * math.sin(j), F + 0.87), (0.035,) * 3, B.rng, 0.1)
+    for j in range(34):
+        r_, a_ = 0.115 * math.sqrt((j + 0.5) / 34), j * 2.4
+        blob(m, "t_grape", (-0.1 + r_ * math.cos(a_), 0.45 + r_ * math.sin(a_), F + 0.875 - 2.6 * r_ * r_ + 0.006 * (j % 3)), (0.0155,) * 3, B.rng, 0.03, 1)
     B.stove(-hw + T + 0.7, -hd + T + 0.75, F, EH + 0.9)
     m.cyl("t_iron", (-hw + T + 0.7, -hd + T + 0.75, EH), 0.085, 1.6, sides=10)
     m.cyl("t_iron", (-hw + T + 0.7, -hd + T + 0.75, EH + 1.6), 0.15, 0.1, sides=10, r1=0.03)
@@ -1550,7 +1649,7 @@ def bunkhouse(G):
             m.cyl("g_tan", (x, -hd + T + 0.07, F + 1.66), 0.19, 0.012, sides=20, rot=RX(-80))
             m.cyl("g_tan", (x, -hd + T + 0.07, F + 1.66), 0.1, 0.11, sides=16, r1=0.08, rot=RX(-80))
         else:
-            m.prism(c, [(x - 0.2, F + 0.85), (x + 0.2, F + 0.85), (x + 0.13, F + 1.62), (x - 0.13, F + 1.62)], 'y', -hd + T + 0.05, -hd + T + 0.15)
+            G["_hung_coat"](m, ("t_weave_blue", "", "t_weave_dark")[j], (x, -hd + T + 0.115, F + 1.74), math.pi, long=0.96, wide=0.42, seed=j)
     B.rug(0.1, -1.35, F, 1.9, 1.2, "t_rug_blue")
     # (B1984, fifth pass) the inside lived in: baseboards, curtains, rag rugs by the bunks, boots, a shelf of tin
     # cups and tins, a lantern on the table, a broom, a wood box by the stove, a calendar and a mirror
@@ -1582,17 +1681,18 @@ def bunkhouse(G):
     for sg in (-1, 1):                                                                     # (tenth pass) curtains on the end windows
         B.curtains("y", sg * ix, 0, 0.9, 1.1, 2.2, -sg, "t_rug_rust")
     B.box("t_rope", (-2.7, 1.2, F + 2.5), (2.4, 0.012, 0.012))                               # a line of washing strung between the beams
-    for j, (c, w_, h_) in enumerate((("g_cream", 0.1, 0.3), ("g_cream", 0.1, 0.3), ("t_white", 0.4, 0.42), ("g_tan", 0.1, 0.26), ("g_tan", 0.1, 0.26), ("g_cream", 0.34, 0.5))):
-        B.box(c, (-3.7 + j * 0.4, 1.2, F + 2.5 - h_ / 2), (w_, 0.015, h_), rot=(B.rng.uniform(-0.08, 0.08), 0, 0))
-    for sg in (-1, 1):                                                                     # (ninth pass) slept-in beds: soft pillows, a pushed-back blanket
-        for bx in (sg * (ix - 0.55), sg * (ix - 2.05)):
-            for z in (0.42, 1.62):
-                blob(m, "t_white", (bx + B.rng.uniform(-0.05, 0.05), iy - 1.05 + 0.7, F + z + 0.22), (0.3, 0.18, 0.075), B.rng, 0.12, 2)
-                blob(m, ("g_tan", "g_cream", "t_siding_sage")[int(z > 1) + (sg > 0)], (bx + B.rng.uniform(-0.1, 0.1), iy - 1.05 - 0.75 + B.rng.uniform(0, 0.3), F + z + 0.17), (0.4, 0.2, 0.07), B.rng, 0.25, 2)
+    for j, (c, w_, h_) in enumerate((("g_cream", 0.085, 0.34), ("g_cream", 0.085, 0.34), ("t_linen", 0.44, 0.50), ("g_tan", 0.085, 0.30), ("g_tan", 0.085, 0.30), ("t_linen", 0.40, 0.58))):
+        wx_ = -3.72 + j * 0.42
+        if w_ < 0.2:                                                                       # a sock, pegged by its top
+            G["_tube"](m, c, [(wx_, 1.2, F + 2.50), (wx_, 1.2, F + 2.50 - h_ * 0.62), (wx_ + 0.025, 1.2, F + 2.50 - h_ * 0.82), (wx_ + 0.10, 1.2, F + 2.50 - h_ * 0.95)], (0.042, 0.038, 0.042, 0.030), sides=8, flat=0.35)
+        else:                                                                              # a towel folded over the line
+            G["_cloth"](m, [c], lambda u, v, x=wx_, w_=w_, h_=h_, j=j: (x + (u - 0.5) * w_ * (1 - 0.05 * v), 1.2 + 0.016 * v * math.sin(u * 11 + j) + 0.006, F + 2.505 - h_ * v - 0.012 * math.sin(u * math.pi) * (1 - v)), 14, 6, thick=0.008)
+        for e in (-0.38, 0.38):
+            B.box("t_wood", (wx_ + e * w_, 1.2, F + 2.50), (0.012, 0.022, 0.06))
     for j, (x, c) in enumerate(((2.65, "t_leather"), (2.95, "t_blue"), (3.2, "g_tan"))):       # coats and a hat on pegs by the shelf
         B.box("t_wood", (x, iy - 0.05, F + 1.75), (0.03, 0.1, 0.03))
         if j < 2:
-            m.prism(c, [(x - 0.2, F + 0.9), (x + 0.2, F + 0.9), (x + 0.13, F + 1.68), (x - 0.13, F + 1.68)], 'y', iy - 0.15, iy - 0.05)
+            G["_hung_coat"](m, ("g_leather", "t_weave_blue")[j], (x, iy - 0.115, F + 1.76), 0.0, long=0.92 + 0.1 * j, wide=0.42, seed=8 + j)
         else:
             m.cyl(c, (x, iy - 0.07, F + 1.7), 0.19, 0.012, sides=20, rot=RX(80)); m.cyl(c, (x, iy - 0.07, F + 1.7), 0.1, 0.11, sides=16, r1=0.08, rot=RX(80))
     B.box("t_wood_old", (2.92, iy - 0.03, F + 1.78), (0.8, 0.03, 0.1))
@@ -1618,11 +1718,11 @@ def bunkhouse(G):
         B.curtains("x", -iy, x, 1.2, 1.05, 2.25, 1, "t_rug_rust")
     B.curtains("x", iy, 0, 1.1, 1.1, 2.2, -1, "t_rug_rust")
     for sg in (-1, 1):
-        B.rug(sg * 4.5, 0.55, F, 2.3, 0.8, "t_rug_sage" if sg < 0 else "t_rug_rust")
+        G["_rag_rug"](m, (sg * 4.45, 0.45, F + 0.002), 1.15, 0.46, rings=8)
         for j, bx in enumerate((sg * (ix - 0.55), sg * (ix - 2.05))):                       # boots at the foot of each bunk
             for e in (-0.1, 0.1):
                 B.box("t_leather", (bx + 0.3 + e, iy - 2.2, F + 0.1), (0.1, 0.26, 0.12)); B.box("t_leather", (bx + 0.3 + e, iy - 2.12, F + 0.22), (0.1, 0.11, 0.22))
-            B.box(("t_blue", "g_tan", "t_red", "t_white")[(j + (sg > 0) * 2)], (bx - 0.1, iy - 1.35, F + 0.5), (0.5, 0.36, 0.03), rot=(0, 0, 0.2))   # a folded shirt on the quilt
+            G["_cushion"](m, ("t_weave_blue", "g_tan", "t_weave_red", "t_linen")[(j + (sg > 0) * 2)], (bx - 0.1, iy - 1.45, F + 0.625), (0.34, 0.28, 0.06), rot=RZ(12))   # a folded shirt on the quilt
     B.box("t_wood_old", (1.95, -iy + 0.09, F + 1.62), (1.4, 0.18, 0.035))
     for b in (1.45, 2.45):
         m.beam("t_iron", (b, -iy + 0.02, F + 1.42), (b, -iy + 0.16, F + 1.6), 0.02)
@@ -1751,7 +1851,16 @@ def vhouse(G):
     B.solid("t_stone", (0, -hd - 2.3 - 0.2, 0.05), (1.8, 0.42, 0.22))
     for x in (-3.3, 3.3):
         B.window_box(x, -hd - 0.02, 0.9, 1.4, -1)
-    B.box("t_green", (0.62, -hd + T + 0.58, F + 1.1), (0.05, 1.12, 2.15))
+    B.box("t_green", (0.62, -hd + T + 0.58, F + 1.1), (0.036, 1.12, 2.15))
+    for y_, w_ in ((0.07, 0.10), (0.58, 0.09), (1.09, 0.10)):                                 # stiles, rails and raised panels, a brass knob
+        B.box("t_green", (0.62, -hd + T + y_, F + 1.1), (0.054, w_, 2.15))
+    for z_, h_ in ((0.14, 0.22), (1.0, 0.16), (1.68, 0.10), (2.11, 0.12)):
+        B.box("t_green", (0.62, -hd + T + 0.58, F + z_), (0.050, 1.08, h_))
+    for y_ in (0.325, 0.835):
+        for z_, h_ in ((0.585, 0.53), (1.355, 0.41), (1.89, 0.20)):
+            B.box("t_green", (0.62, -hd + T + y_, F + z_), (0.046, 0.30, h_))
+    for e in (-1, 1):
+        m.cyl("g_gold", (0.62 + e * 0.025, -hd + T + 1.07, F + 1.0), 0.016, 0.04, sides=10, rot=RY(90 * e)); m.cyl("g_gold", (0.62 + e * 0.06, -hd + T + 1.07, F + 1.0), 0.024, 0.03, sides=12, r1=0.016, rot=RY(90 * e))
     B.wall_lantern(-0.95, -hd, 2.2, 0, -0.22)
     B.bench(-4.6, -hd - 0.62, -2.3, -hd - 0.62, F, 0, -1, back=True, mat="t_trim", leg="t_trim")
     for a in (2.4, 3.8):                                                               # two porch chairs, a crate between them
@@ -1764,7 +1873,7 @@ def vhouse(G):
     ceil = C1 + 0.0
     B.box("t_ceiling", (0, 0, ceil - 0.03), (W - 2 * T, D - 2 * T, 0.06))
     for x in (-3.4, -1.1, 1.1, 3.4):
-        B.box("t_timber", (x, 0, ceil - 0.14), (0.18, D - 2 * T, 0.17))
+        B.box("t_wood_old", (x, 0, ceil - 0.14), (0.18, D - 2 * T, 0.17))
     by = hd - T - 0.33
     B.solid("t_trim", (-3.1, by, F + 0.43), (3.9, 0.6, 0.86))
     B.box("t_wood", (-3.1, by - 0.01, F + 0.885), (4.0, 0.66, 0.05))
@@ -1782,11 +1891,17 @@ def vhouse(G):
     for x in (-3.05, -2.15):
         B.chair(x, -1.45, F, 0, 1); B.chair(x, 0.05, F, 0, -1)
         B.col((x, -1.5, F + 0.23), (0.44, 0.4, 0.46)); B.col((x, 0.1, F + 0.23), (0.44, 0.4, 0.46))
-    m.cyl("t_blue", (-2.6, -0.7, F + 0.76), 0.06, 0.2, sides=14, r1=0.05)
-    for k in range(7):
-        a = k * 0.9
-        m.beam("t_green", (-2.6, -0.7, F + 0.94), (-2.6 + 0.12 * math.cos(a), -0.7 + 0.12 * math.sin(a), F + 1.14), 0.01)
-        blob(m, ("t_petal", "t_red", "t_white")[k % 3], (-2.6 + 0.12 * math.cos(a), -0.7 + 0.12 * math.sin(a), F + 1.15), (0.04, 0.04, 0.03), B.rng, 0.2)
+    for z0, z1, r0, r1 in ((0.0, 0.07, 0.045, 0.066), (0.07, 0.14, 0.066, 0.046), (0.14, 0.19, 0.046, 0.034), (0.19, 0.215, 0.034, 0.046)):   # a glazed jug of tulips
+        m.cyl("t_wall_blue", (-2.6, -0.7, F + 0.76 + z0), r0, z1 - z0, sides=20, r1=r1, cap=z0 == 0.0)
+    for k in range(11):
+        a, far = k * 2.4, 0.05 + 0.10 * ((k * 7) % 11) / 11
+        top = Vector((-2.6 + far * math.cos(a), -0.7 + far * math.sin(a), F + 1.17 - 0.5 * far + 0.012 * (k % 3)))
+        G["_tube"](m, "g_leaf", [(-2.6 + 0.02 * math.cos(a), -0.7 + 0.02 * math.sin(a), F + 0.95), (-2.6 + far * 0.45 * math.cos(a), -0.7 + far * 0.45 * math.sin(a), F + 1.06), tuple(top)], 0.0035, sides=5)
+        flower = ("t_petal", "t_red", "g_cream")[k % 3]
+        for z0, z1, r0, r1 in ((0.0, 0.016, 0.006, 0.021), (0.016, 0.036, 0.021, 0.022), (0.036, 0.056, 0.022, 0.012)):
+            m.cyl(flower, (top.x, top.y, top.z + z0), r0, z1 - z0, sides=14, r1=r1, cap=z1 > 0.05)
+        b = a + 0.9
+        G["_tube"](m, "g_leaf", [(-2.6 + 0.03 * math.cos(b), -0.7 + 0.03 * math.sin(b), F + 0.95), (-2.6 + 0.08 * math.cos(b), -0.7 + 0.08 * math.sin(b), F + 1.05), (-2.6 + 0.14 * math.cos(b), -0.7 + 0.14 * math.sin(b), F + 1.03 + 0.03 * (k % 2))], (0.010, 0.014, 0.003), sides=6, flat=0.2)
     for x, y in ((-3.05, -0.98), (-2.15, -0.98), (-3.05, -0.42), (-2.15, -0.42)):
         m.cyl("t_white", (x, y, F + 0.76), 0.12, 0.012, sides=20, r1=0.13)
     hx = hw - T
@@ -1797,22 +1912,16 @@ def vhouse(G):
     B.box("t_timber", (hx - 0.66, 1.5, F + 1.28), (0.3, 2.3, 0.12)); B.box("g_embers", (hx - 0.32, 1.5, F + 0.065), (0.35, 0.65, 0.04))
     for k in range(3):
         m.cyl("t_timber", (hx - 0.24 - 0.09 * k, 1.2, F + 0.13 + 0.07 * (k == 1)), 0.055, 0.6, sides=8, rot=RX(-90))
-    B.box("t_wood", (hx - 0.62, 1.5, F + 1.95), (0.05, 1.1, 0.8)); B.box("g_leaf", (hx - 0.65, 1.5, F + 1.82), (0.012, 0.98, 0.42)); B.box("t_wall_blue", (hx - 0.65, 1.5, F + 2.15), (0.012, 0.98, 0.26))
+    B.box("t_wood", (hx - 0.62, 1.5, F + 1.95), (0.05, 1.1, 0.8)); B.printed("t_art", (hx - 0.648, 1.5, F + 1.95), (0.012, 0.98, 0.68), (-1, 0), (0.252, 0.79, 0.498, 0.961), (0.9, 0.1))
     B.rug(3.1, 0.9, F, 2.6, 2.0, "t_rug_sage")
     for ax, ay, fx, fy in ((2.6, 2.35, 0.55, -0.45), (2.6, 0.2, 0.55, 0.5)):              # wing chairs by the fire
         n = math.hypot(fx, fy); fx, fy = fx / n, fy / n
         a = math.atan2(fy, fx) + math.pi / 2
-        q = lambda lx, ly, z: (ax + math.cos(a) * lx - math.sin(a) * ly, ay + math.sin(a) * lx + math.cos(a) * ly, F + z)
-        for c, s in (((0, 0, 0.25), (0.74, 0.7, 0.24)), ((0, 0.32, 0.66), (0.74, 0.14, 0.78)), ((-0.34, 0.0, 0.48), (0.13, 0.66, 0.26)), ((0.34, 0.0, 0.48), (0.13, 0.66, 0.26))):
-            B.box("t_leather", q(*c), s, rot=(0, 0, a))
-        B.box("t_rug_rust", q(0, -0.05, 0.41), (0.54, 0.58, 0.1), rot=(0, 0, a))
-        for lx in (-0.3, 0.3):
-            for ly in (-0.28, 0.28):
-                B.box("t_timber", q(lx, ly, 0.06), (0.06, 0.06, 0.14), rot=(0, 0, a))
+        B.armchair(ax, ay, F, a)
         B.col((ax, ay, F + 0.23), (0.8, 0.8, 0.46))
         G["seat_at"](ax + fx * 0.05, ay + fy * 0.05, F + 0.465, fx, fy, 0.5, 0.5, 0.465)
     def books(x, y, z, i, k):
-        B.box(("t_leather", "g_tan", "t_red", "t_timber", "t_green")[(k * 3 + i) % 5], (x, y, z + 0.13), (0.15, 0.2, 0.26 - 0.02 * (k % 3)))
+        B.books(x, y, z, -1, k, i)
     B.shelf(2.9, hd - T - 0.02, F, 1.8, 2.0, -1, 5, books, d=0.3)
     B.solid("t_wood_old", (hx - 0.3, -2.4, F + 0.45), (0.5, 1.4, 0.9)); m.cyl("g_cream", (hx - 0.3, -2.7, F + 0.9), 0.07, 0.24, sides=12, r1=0.05); B.jar(hx - 0.3, -2.1, F + 0.9, "t_grape")
     B.pendant(-2.6, -0.7, ceil - 0.05, 2.1); B.pendant(2.6, 0.9, ceil - 0.05, 2.25, "g_cream"); B.pendant(-3.1, 2.7, ceil - 0.05, 2.25, "g_cream")
@@ -1827,14 +1936,9 @@ def vhouse(G):
     B.rug(-2.6, -0.7, F, 3.0, 2.3, "t_rug_sage")
     B.rug(0, -iy + 0.75, F, 1.1, 0.6, "t_rug_rust", edge="t_timber")
     sx, sy = 2.5, -iy + 0.5                                                                # the sofa, its back to the front wall
-    B.box("t_rug_sage", (sx, sy + 0.05, F + 0.27), (2.0, 0.8, 0.3)); B.box("t_rug_sage", (sx, sy - 0.3, F + 0.62), (2.0, 0.18, 0.62))
+    B.armchair(sx, sy + 0.05, F, math.pi, "t_rug_sage", "t_rug_sage", w=2.05)
     for e in (-1, 1):
-        B.box("t_rug_sage", (sx + e * 1.06, sy + 0.05, F + 0.42), (0.16, 0.84, 0.6))
-        B.box("t_rug_rust", (sx + e * 0.7, sy - 0.14, F + 0.6), (0.4, 0.14, 0.36), rot=(-0.25, 0, 0))
-        for q in (-0.3, 0.38):
-            B.box("t_timber", (sx + e * 1.04, sy + q, F + 0.06), (0.07, 0.07, 0.12))
-    for q in (-0.5, 0.5):
-        B.box("g_cream", (sx + q, sy + 0.1, F + 0.45), (0.96, 0.66, 0.1))
+        G["_cushion"](m, "t_rug_rust", (sx + e * 0.72, sy - 0.02, F + 0.62), (0.40, 0.38, 0.14), rot=RX(-68), nu=18)
     B.col((sx, sy + 0.05, F + 0.3), (2.3, 0.86, 0.6))
     G["seats_along"](sx - 0.95, sy + 0.2, sx + 0.95, sy + 0.2, F + 0.5, 0, 1, 0.5, 0.5)
     B.table(sx, sy + 1.25, F, 1.1, 0.55, 0.42); B.col((sx, sy + 1.25, F + 0.21), (1.1, 0.55, 0.42))
@@ -1844,7 +1948,7 @@ def vhouse(G):
     hx_, hy_ = -1.65, -iy + 0.24                                                            # the plate hutch
     B.box("t_wood", (hx_, hy_, F + 0.45), (1.2, 0.46, 0.9)); B.box("t_wood", (hx_, hy_ - 0.01, F + 0.92), (1.28, 0.5, 0.04))
     for e in (-1, 1):
-        B.box("t_timber", (hx_ + e * 0.29, hy_ + 0.235, F + 0.45), (0.5, 0.012, 0.7)); B.box("t_iron", (hx_ + e * 0.08, hy_ + 0.25, F + 0.5), (0.02, 0.02, 0.08))
+        B.box("t_wood_old", (hx_ + e * 0.29, hy_ + 0.235, F + 0.45), (0.5, 0.012, 0.7)); B.box("t_iron", (hx_ + e * 0.08, hy_ + 0.25, F + 0.5), (0.02, 0.02, 0.08))
         B.box("t_wood", (hx_ + e * 0.59, hy_ - 0.1, F + 1.5), (0.03, 0.26, 1.14))
     B.box("t_wood", (hx_, hy_ - 0.215, F + 1.5), (1.2, 0.02, 1.14)); B.box("t_wood", (hx_, hy_ - 0.1, F + 2.08), (1.28, 0.3, 0.04))
     for j, z in enumerate((1.3, 1.68)):
@@ -1888,9 +1992,12 @@ def vhouse(G):
     for q in range(6):
         m.cyl(("t_wood", "t_timber")[q % 2], (4.6 + (q % 3) * 0.1, 3.03, F + 0.2 + (q // 3) * 0.12), 0.06, 0.44, sides=7, rot=RX(-90))
     B.col((4.7, 3.25, F + 0.2), (0.6, 0.6, 0.4))
-    for j, (x, c) in enumerate(((-0.95, "t_blue"), (-0.78, "g_tan"))):
+    for j, (x, c) in enumerate(((-0.95, "t_blue"), (-0.68, "g_tan"))):
         B.box("t_wood", (x, -iy + 0.05, F + 1.75), (0.03, 0.1, 0.03))
-        m.prism(c, [(x - 0.14, F + 0.95), (x + 0.14, F + 0.95), (x + 0.1, F + 1.68), (x - 0.1, F + 1.68)], 'y', -iy + 0.05, -iy + 0.14 + j * 0.03)
+        if j:                                                                              # an oilskin on one peg, a straw hat on the other
+            G["_hung_coat"](m, "t_oilcloth", (x - 0.04, -iy + 0.115, F + 1.74), math.pi, long=0.96, wide=0.38, seed=4)
+        else:
+            m.cyl("g_tan", (x, -iy + 0.07, F + 1.68), 0.17, 0.010, sides=24, rot=RX(-80)); m.cyl("g_tan", (x, -iy + 0.07, F + 1.68), 0.095, 0.11, sides=18, r1=0.075, rot=RX(-80))
     for e in (-0.1, 0.1):
         B.box("t_leather", (-0.82 + e, -iy + 0.22, F + 0.07), (0.1, 0.26, 0.12)); B.box("t_leather", (-0.82 + e, -iy + 0.14, F + 0.2), (0.1, 0.11, 0.26))
     for q in range(6):
@@ -1898,7 +2005,7 @@ def vhouse(G):
         m.beam("t_rope", (-3.4, y_, ceil - 0.2), (-3.4, y_, ceil - 0.4), 0.008)
         blob(m, ("g_leaf", "g_tan")[q % 2], (-3.4, y_, ceil - 0.52), (0.035, 0.035, 0.13), B.rng, 0.3, 1)
     for (x, y) in ((-3.05, -1.45), (-2.15, -1.45), (-3.05, 0.05), (-2.15, 0.05)):            # chair cushions
-        B.box("g_tan", (x, y, F + 0.475), (0.36, 0.34, 0.04))
+        G["_cushion"](m, "t_rug_sage", (x, y, F + 0.487), (0.39, 0.37, 0.05), nu=18, nv=6)
     ux = -4.65                                                                             # (tenth pass) a wall cupboard left of the sink window, a mat at the sink
     B.box("t_trim", (ux, iy - 0.17, F + 1.95), (1.1, 0.34, 0.8)); B.box("t_wood", (ux, iy - 0.17, F + 2.37), (1.16, 0.38, 0.04))
     for e in (-0.27, 0.27):
@@ -1910,16 +2017,14 @@ def vhouse(G):
     B.box("t_wood", (-2.45, by + 0.05, kz + 0.11), (0.42, 0.28, 0.22)); B.box("t_timber", (-2.45, by - 0.09, kz + 0.11), (0.38, 0.012, 0.16))   # bread box
     B.box("t_wood", (-3.95, by - 0.08, kz + 0.012), (0.42, 0.28, 0.024)); blob(m, "g_tan", (-3.98, by - 0.08, kz + 0.08), (0.15, 0.08, 0.06), B.rng, 0.1)
     B.box("t_galv", (-3.75, by - 0.08, kz + 0.03), (0.2, 0.012, 0.012), rot=(0, 0, 0.5))
-    B.box("t_rug_rust", (-3.1, by - 0.32, F + 0.62), (0.3, 0.012, 0.42)); B.box("t_iron", (-3.1, by - 0.325, F + 0.84), (0.36, 0.02, 0.02))
-    B.box("g_cream", (-3.1, iy - 0.06, F + 2.42), (1.95, 0.04, 0.32))                        # a valance over the sink window
-    for q in range(7):
-        B.box("g_cream", (-3.95 + q * 0.283, iy - 0.075, F + 2.26), (0.22, 0.03, 0.08))
+    G["_cloth"](m, ["t_rug_rust"], lambda u, v: (-3.24 + 0.28 * u * (1 - 0.05 * v), by - 0.335 - 0.010 * v * math.sin(u * 13), F + 0.845 - 0.42 * v), 12, 5, thick=0.008); B.box("t_iron", (-3.1, by - 0.325, F + 0.84), (0.36, 0.02, 0.02))
+    G["_cloth"](m, ["g_cream"], lambda u, v: (-4.06 + 1.92 * u, iy - 0.075 - (0.010 + 0.012 * v) * math.sin(u * 62), F + 2.58 - v * (0.34 + 0.018 * math.sin(u * 31))), 60, 4, thick=0.008)   # a gathered valance over the sink window
     m.cyl("t_galv", (-ix + 0.4, 0.95, F + 0.94), 0.11, 0.13, sides=14, r1=0.08); m.beam("t_galv", (-ix + 0.48, 0.95, F + 1.02), (-ix + 0.62, 0.95, F + 1.1), 0.02)   # kettle
     m.cyl("t_iron", (-ix + 0.4, 0.95, F + 1.07), 0.02, 0.03, sides=8)
-    B.box("g_cream", (-2.6, -0.7, F + 0.763), (1.6, 0.34, 0.006))                       # table runner, fruit bowl, bread
+    B.box("t_linen", (-2.6, -0.7, F + 0.763), (1.6, 0.34, 0.006))                       # table runner, fruit bowl, bread
     m.cyl("g_clay", (-2.05, -0.7, F + 0.766), 0.13, 0.07, sides=16, r1=0.18)
     for q in range(6):
-        blob(m, ("t_red", "g_gold", "t_green")[q % 3], (-2.05 + 0.08 * math.cos(q), -0.7 + 0.08 * math.sin(q), F + 0.86), (0.05, 0.05, 0.045), B.rng, 0.1)
+        blob(m, ("t_red", "g_gold", "t_green")[q % 3], (-2.05 + 0.08 * math.cos(q), -0.7 + 0.08 * math.sin(q), F + 0.86), (0.045, 0.045, 0.043), B.rng, 0.03, 2)
     for x, fx in ((-3.85, 1), (-1.35, -1)):                                                # chairs at the table's ends
         B.chair(x, -0.7, F, fx, 0); B.col((x, -0.7, F + 0.23), (0.4, 0.44, 0.46))
     B.picture("y", ix, -3.4, F + 1.75, -1, 0.5, 0.6, art="t_wood_old", sky="g_cream")
