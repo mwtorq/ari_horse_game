@@ -846,7 +846,10 @@ namespace World.EditorTools
                 case "canopy_core":
                     // An autumn tree kept the green tree's dark green core, which showed through the orange leaves as
                     // green blotches (B1984, build 3738 lane still); the far picture already uses this color.
-                    return autumn ? Cutout("canopy_core_autumn", null, 0f, new Color(0.30f, 0.13f, 0.03f), false) : RanchMat(key);
+                    // Build 3748 (world-ridge-lane): in the crown's own shade that brown drew as near-black holes
+                    // (38, 20, 6 beside leaves at 84, 57, 13), so it is lighter and more golden: leaves in shade.
+                    // StyleLook.CoreGainFor takes the difference back out, so the bright look is unchanged.
+                    return autumn ? Cutout("canopy_core_autumn", null, 0f, new Color(0.50f, 0.29f, 0.06f), false) : RanchMat(key);
                 case "bark":
                     return RanchMat(key);
                 case "needle_cards":
