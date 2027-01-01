@@ -548,7 +548,7 @@
    "hgt": 0.78,
    "turned": false,
    "blocked": false,
-   "contrast": 5.14
+   "contrast": 4.76
   },
   {
    "model": "LM_CityHall",
@@ -3538,7 +3538,7 @@
    "hgt": 0.74,
    "turned": false,
    "blocked": false,
-   "contrast": 11.03
+   "contrast": 10.21
   },
   {
    "model": "LmMuseum",
