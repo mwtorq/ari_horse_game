@@ -823,14 +823,16 @@ namespace World.EditorTools
                 int k = trees[i];
                 int kind = KindOf(k);
                 float s = kind == brush ? treeData[k + 3] * 8.5f : treeData[k + 3];     // 0.09 to 0.16 of a tree: a bush 0.7 to 1.3 m tall
+                // Every tree has its own build, low and broad to tall and narrow (B2221: a far hillside was rows of one round
+                // ball). The same on every build (from the tree's position, not an unseeded random), so stills and camera
+                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`.
+                float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
                 inst[i] = new TreeInstance
                 {
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf(kind),
-                    widthScale = s,
-                    // a little height variety, the same on every build (from the tree's position, not an unseeded random),
-                    // so stills and camera test rides repeat
-                    heightScale = s * (0.92f + 0.16f * Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f)),
+                    widthScale = s * (1.08f - 0.24f * tall),
+                    heightScale = s * (0.82f + 0.34f * tall),
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
