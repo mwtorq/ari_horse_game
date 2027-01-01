@@ -4323,10 +4323,48 @@ def c_fairtent():
         m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=16, r1=0.23)
         m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=16, r1=0.15)
     m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
-    m.cyl("t_hay", (2.1, -2.1, 1.045), 0.2, 0.16, sides=12, r1=0.26)
-    for k in range(7):
+    # (B1984: the basket was a 12-sided tub and the apples 6-sided balls, about 68%.) A round woven basket with a rolled
+    # rim, and round apples, a little squat, each with a dimple and a stalk; all smooth shaded.
+    bm_ = m.bm
+    # The wall is coils of straw, one on the next: seven rounded ridges up the outside, then the thicker rim coil.
+    prof = [(0.17, 0.0)]
+    for q in range(7):
+        r_ = 0.196 + 0.058 * (q / 6) ** 0.8
+        z_ = 0.006 + 0.023 * q
+        prof += [(r_ - 0.004, z_), (r_ + 0.004, z_ + 0.0115), (r_ - 0.003, z_ + 0.023)]
+    prof += [(0.262, 0.172), (0.258, 0.183), (0.245, 0.176), (0.234, 0.13)]
+    seg_, rows_ = 32, []
+    for r_, z_ in prof:
+        rows_.append([bm_.verts.new((2.1 + r_ * math.cos(2 * math.pi * q / seg_), -2.1 + r_ * math.sin(2 * math.pi * q / seg_), 1.045 + z_)) for q in range(seg_)])
+    fs_ = set()
+    for i_ in range(len(rows_) - 1):
+        for q in range(seg_):
+            fs_.add(bm_.faces.new((rows_[i_][q], rows_[i_][(q + 1) % seg_], rows_[i_ + 1][(q + 1) % seg_], rows_[i_ + 1][q])))
+    fs_.add(bm_.faces.new(list(reversed(rows_[0]))))
+    for f_ in fs_:
+        f_.smooth = True
+    m._tag(fs_, "t_hay")
+    m.cyl("t_hay", (2.1, -2.1, 1.045 + 0.1), 0.23, 0.02, sides=32)                # the straw the apples lie on
+    for k in range(8):
         a_ = 0.9 * k
-        _ball(m, "t_red" if k % 3 else "t_green", (2.1 + 0.12 * math.cos(a_), -2.1 + 0.12 * math.sin(a_), 1.22 + 0.02 * (k % 2)), 0.07, seg=6)
+        rr_ = 0.125 if k < 7 else 0.0
+        c_ = (2.1 + rr_ * math.cos(a_), -2.1 + rr_ * math.sin(a_), (1.205 if k < 7 else 1.27) + 0.012 * (k % 3))
+        ap_ = bmesh.ops.create_uvsphere(bm_, u_segments=18, v_segments=12, radius=0.062)
+        for v_ in ap_["verts"]:
+            h_ = v_.co.z / 0.062
+            rad_ = math.hypot(v_.co.x, v_.co.y) / 0.062
+            v_.co.z *= 0.9
+            v_.co.x *= 1 + 0.07 * h_; v_.co.y *= 1 + 0.07 * h_                    # broader at the shoulder than the base
+            if abs(h_) > 0.8:
+                v_.co.z -= math.copysign(0.014 * (1 - rad_) ** 2 * 2.2, h_)       # the dimples at stalk and blossom
+        tilt_ = Matrix.Rotation(0.35 * math.sin(k * 2.1), 4, 'X') @ Matrix.Rotation(0.3 * math.cos(k * 1.3), 4, 'Y')
+        bmesh.ops.transform(bm_, matrix=Matrix.Translation(c_) @ tilt_, verts=ap_["verts"])
+        af_ = {f for v in ap_["verts"] for f in v.link_faces}
+        for f_ in af_:
+            f_.smooth = True
+        m._tag(af_, "t_green" if k % 3 == 2 else "t_red")
+        top_ = Matrix.Translation(c_) @ tilt_ @ Vector((0, 0, 0.05))
+        m.cyl("t_wood_old", (top_.x, top_.y, top_.z), 0.003, 0.02, sides=5)
     for k, (x, y, z, mat_) in enumerate(((-2.2, 1.9, 0.25, "t_wood_old"), (-1.5, 1.95, 0.25, "t_wood"), (-1.9, 1.9, 0.75, "t_wood"), (2.0, 1.9, 0.25, "t_wood_old"))):
         m.box(mat_, (x, y, z), (0.62, 0.5, 0.5))                                  # crates stacked at the back
         m.box("t_iron", (x, y - 0.255, z), (0.64, 0.01, 0.05))
