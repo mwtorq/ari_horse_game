@@ -27,7 +27,8 @@ LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the s
 RIDGE_ONLY = "--ridge-only" in argv
 RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
-CITY_ONLY = "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
+BLOCKS_ONLY = "--blocks-only" in argv        # only the city's ground blocks: streets, curbs, sidewalks (B2172)
+CITY_ONLY = BLOCKS_ONLY or "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
 TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
@@ -665,6 +666,20 @@ BLOCK_FAR = ("CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "Ci
 # water tank's boards and the dark timber become the brown of the leather-painted signs.
 CITY_FOLD = {"t_pane": None, "t_tankglass": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
              "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
+
+
+def block_set(name, fn):
+    """A ground block and its far copy; the blocks with round corners and ramps make theirs from the plain square block (B2172)."""
+    ob = fn()
+    if name not in BLOCK_FAR:
+        return [ob]
+    plain = fn(far=True) if name.startswith(("CityBlock", "CityLawn")) else ob
+    copy = far_copy(plain, keep=0.0, fold=BLOCK_FOLD)
+    if plain is not ob:
+        copy.name = copy.data.name = ob.name.split(".")[0] + "_Far"
+        bpy.data.objects.remove(plain)
+        ob.name = ob.data.name = name
+    return [ob, copy]
 
 
 def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9, always=None, settle=False):
@@ -3546,7 +3561,9 @@ BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of
 SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark")   # build 3738: the canvas sign board read as a blank white panel
 
 
-CENTER_LINE, LINE_END = 36.9, 31.1      # a street's center line: each cell's yellow strip, and where it stops short of the crossing
+# A street's center line: each cell's yellow strip, and where it ends: at the stop lines, 10.65 m from the crossing's middle
+# (CityLifeBuild.Crosswalks). It ran through the crosswalks and out into the crossing (B2172).
+CENTER_LINE, LINE_END = 36.9, 26.35
 
 
 def shop_sign_uvs(ob, seed):
@@ -3733,36 +3750,89 @@ CITY_MODELS = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(
                ("CityTower3", [(8, 6, 22)], "c_fac_concrete", None)]
 
 
-def city_block(pool=None):
+def _sidewalk_edge(m, sides=("-y", "x", "y", "-x")):
+    """The outer 1.5 m of a block's sidewalk (B2172): a granite curb with a worn top edge, the band of brick pavers behind it,
+    corners rounded to 1.5 m, and a curb ramp for each crosswalk, 1 m wide with sloped sides, from the street up to the
+    paving. Corners were square and every curb was a 15 cm step. Flat strips between the lines d meters in from the curb's face;
+    where a neighbor side has no street, the sidewalk runs straight on to the cell's edge. CityLifeBuild.CurbRamps lays the
+    raised-dot pads on the ramps and stays in step with RAMP."""
+    R, TOP, ROAD = 1.5, 0.2, 0.05
+    lines = ((0.0, 0.17), (0.03, TOP), (0.31, TOP), (1.5, TOP))                # d, height
+    mats = ("c_concrete", "c_concrete", "t_cobble")
+    RAMP = (27.0, 27.2, 28.2, 28.4)                                            # along the side: flare, ramp, ramp, flare
+    order = ("-y", "x", "y", "-x")                                             # going round against the clock
+    out = {"-y": Vector((0, -1, 0)), "x": Vector((1, 0, 0)), "y": Vector((0, 1, 0)), "-x": Vector((-1, 0, 0))}
+
+    def face(mat, pts, want):
+        keep = [p for i, p in enumerate(pts) if (p - pts[i - 1]).length > 1e-5]
+        if len(keep) < 3:
+            return
+        if (keep[1] - keep[0]).cross(keep[2] - keep[0]).dot(want) < 0:
+            keep.reverse()
+        m.poly(mat, keep)
+
+    up = Vector((0, 0, 1))
+    for i, s in enumerate(order):
+        if s not in sides:
+            continue
+        n, t = out[s], out[order[(i + 1) % 4]]                                 # out of the block, and along the side
+        before, after = order[i - 1] in sides, order[(i + 1) % 4] in sides
+        at = lambda a, d, z: t * a + n * (30.0 - d) + up * z
+        cuts = ([-28.5] + [-a for a in reversed(RAMP)] if before else [-37.0]) + (list(RAMP) + [28.5] if after else [37.0])
+        for a, b in zip(cuts, cuts[1:]):
+            mid = abs(a + b) / 2
+            end = after if a + b > 0 else before
+            if end and RAMP[1] < mid < RAMP[2]:                                # the ramp itself
+                face("c_pave", [at(a, 0, ROAD + 0.005), at(b, 0, ROAD + 0.005), at(b, 1.5, TOP), at(a, 1.5, TOP)], up)
+                continue
+            if end and (RAMP[0] < mid < RAMP[1] or RAMP[2] < mid < RAMP[3]):   # its sloped sides
+                lo, hi = (b, a) if (mid < RAMP[1]) == (a + b > 0) else (a, b)
+                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0, 0.17), at(hi, 0.03, TOP)], up)
+                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0.03, TOP), at(lo, 1.5, TOP)], up)
+                face("c_pave", [at(hi, 0.03, TOP), at(hi, 1.5, TOP), at(lo, 1.5, TOP)], up)
+                face("c_concrete", [at(lo, 0, ROAD), at(hi, 0, ROAD), at(hi, 0, 0.17)], n)
+                continue
+            face("c_concrete", [at(a, 0, 0), at(b, 0, 0), at(b, 0, 0.17), at(a, 0, 0.17)], n)
+            for (d0, z0), (d1, z1), mat in zip(lines, lines[1:], mats):
+                face(mat, [at(a, d0, z0), at(b, d0, z0), at(b, d1, z1), at(a, d1, z1)], up)
+        if after:                                                              # round the corner to the next side
+            c, steps = (n + t) * 28.5, 6
+            arc = lambda k, d, z: c + (n * math.cos(k * math.pi / 2 / steps) + t * math.sin(k * math.pi / 2 / steps)) * (R - d) + up * z
+            for k in range(steps):
+                face("c_concrete", [arc(k, 0, 0), arc(k + 1, 0, 0), arc(k + 1, 0, 0.17), arc(k, 0, 0.17)], n + t)
+                for (d0, z0), (d1, z1), mat in zip(lines, lines[1:], mats):
+                    face(mat, [arc(k, d0, z0), arc(k + 1, d0, z0), arc(k + 1, d1, z1), arc(k, d1, z1)], up)
+
+
+def city_block(pool=None, far=False):
     """One street cell, 74 m square: asphalt with a raised 60 m paved block in the middle and lane lines. pool (x0, x1, y0, y1)
     is left open through all of it: the block under the City Pool, whose basins go down there (B1809)."""
     m = Mesh("CityBlock" if pool is None else "CityBlockPool")
-    if pool is None:
+    if far:                                                            # from past 130 m: a plain square block, no curb
         m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
         m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
-        # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it,
-        # where the lamps and trees stand, so the sidewalk reads as a city sidewalk. Eight boxes.
-        for sg in (-1, 1):
-            # Its face stands 1 cm out from the paving box's side: in one plane the two flickered as a dotted line (B2154).
-            m.box("c_concrete", (0, sg * 29.855, 0.105), (60.02, 0.31, 0.21))
-            m.box("c_concrete", (sg * 29.855, 0, 0.105), (0.31, 59.4, 0.21))
-            m.box("t_cobble", (0, sg * 29.1, 0.101), (59.4, 1.2, 0.202))
-            m.box("t_cobble", (sg * 29.1, 0, 0.101), (1.2, 57.0, 0.202))
+        return m.finish()
+    if pool is None:
+        m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
+        m.box("c_pave", (0, 0, 0.0), (57.0, 57.0, 0.4))
     else:
-        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 30.0, -0.2, 0.2)):
+        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 28.5, -0.2, 0.2)):
             x0, x1, y0, y1 = pool
             for a, b, c, d in ((-half, half, -half, y0), (-half, half, y1, half), (-half, x0, y0, y1), (x1, half, y0, y1)):
                 m.box(mat, ((a + b) / 2, (c + d) / 2, (z0 + z1) / 2), (b - a, d - c, z1 - z0))
+    # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it, where
+    # the lamps and trees stand, so the sidewalk reads as a city sidewalk.
+    _sidewalk_edge(m)
     # The center line of each two-way street: a solid double yellow line, as on American streets (it was white dashes).
     # Each cell paints its own strip 5 cm in from its edge and the next cell paints the other, so they lie 10 cm apart.
     # They stop before the crossings, where the dashes did.
     for sgn in (-1, 1):
         m.box("t_paint_yellow", (0, sgn * CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))
         m.box("t_paint_yellow", (sgn * CENTER_LINE, 0, 0.055), (0.1, 2 * LINE_END, 0.01))
-    return m.finish()
+    return m.finish(recalc=False)
 
 
-def city_edge(name, open_sides=(), canal=False, canal_ends=()):
+def city_edge(name, open_sides=(), canal=False, canal_ends=(), far=False):
     """The street half, curb and sidewalk round a street cell that has no paved block: the parks' lawns and the canal's quays
     (B1867, user: "Grass in the road"; the cell's lawn ran out to the middle of every street round it). Sides are "-x", "x", "-y",
     "y". open_sides have no street: Central Park's cells join there. canal: the quays bring their own paving, and the canal
@@ -3786,7 +3856,9 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
 
     ring("c_asphalt", 37.0, 30.0, -0.45, 0.05)
     if not canal:
-        ring("c_pave", 30.0, 27.0, -0.2, 0.2)
+        ring("c_pave", 30.0 if far else 28.5, 27.0, -0.2, 0.2)
+        if not far:
+            _sidewalk_edge(m, [s for s in has if has[s]])                # curb, pavers, round corners and ramps, as city_block
         ring("c_concrete", 27.0, 26.6, -0.2, 0.1)                       # a low edge down to the lawn
     for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):                # the same solid yellow center lines as city_block
         if has[b]:
@@ -3796,7 +3868,7 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
         elif has[a]:                                                    # the canal crosses the middle: a line on each side of it
             for e in (-1, 1):
                 m.box("t_paint_yellow", (sgn * CENTER_LINE, e * (LINE_END + 20.7) / 2, 0.055), (0.1, LINE_END - 20.7, 0.01))
-    return m.finish()
+    return m.finish(recalc=False)
 
 
 def city_road_rim(name, corner=False):
@@ -3816,8 +3888,8 @@ def city_road_rim(name, corner=False):
 
 # Unity local x is Blender -x and z is -y, so a corner's streets are at +x and +z there; make_world.py turns it for each corner.
 CITY_EDGES = {"CityRoadSide": lambda: city_road_rim("CityRoadSide"), "CityRoadCorner": lambda: city_road_rim("CityRoadCorner", corner=True),
-              "CityLawnBlock": lambda: city_edge("CityLawnBlock"),
-              "CityLawnCorner": lambda: city_edge("CityLawnCorner", open_sides=("x", "y")),
+              "CityLawnBlock": lambda far=False: city_edge("CityLawnBlock", far=far),
+              "CityLawnCorner": lambda far=False: city_edge("CityLawnCorner", open_sides=("x", "y"), far=far),
               "CityCanalBlock": lambda: city_edge("CityCanalBlock", canal=True),
               "CityCanalEnd": lambda: city_edge("CityCanalEnd", canal=True, canal_ends=("x",))}      # the full street is at Unity -x
 
@@ -9505,8 +9577,11 @@ def main():
     if CITY_ONLY:                           # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
         clear()
-        cb = city_block()
-        export([cb, far_copy(cb, keep=0.0, fold=BLOCK_FOLD)], "CityBlock")
+        for name, fn in [("CityBlock", city_block)] + list(CITY_EDGES.items()):
+            clear()
+            export(block_set(name, fn), name)
+        if BLOCKS_ONLY:
+            return
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
             cb = city_building(name, tiers, fac, crown)
@@ -9742,8 +9817,7 @@ def main():
     for name, fn in [("MineHeadframe", mine_headframe), ("MineShed", mine_shed), ("OreCart", ore_cart),
                      ("MineTrack", mine_track), ("CityBlock", city_block)] + list(CITY_EDGES.items()):
         clear()
-        ob = fn()
-        export([ob, far_copy(ob, keep=0.0, fold=BLOCK_FOLD)] if name in BLOCK_FAR else [ob], name)
+        export(block_set(name, fn), name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
         cb = city_building(name, tiers, fac, crown)

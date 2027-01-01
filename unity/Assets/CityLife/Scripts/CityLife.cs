@@ -165,6 +165,34 @@ namespace CityLife
         // ------------------------------------------------------------------ map helpers
 
         public Vector3 NodePos(int n) => new Vector3(center.x + (nodes[n].x + 0.5f) * cell, roadY, center.y + (nodes[n].y + 0.5f) * cell);
+        /// <summary>Which curb ramps each crossing has (B2172), a bit each: see <see cref="Ramp"/>. Found by CityLifeBuild.CurbRamps.</summary>
+        public byte[] ramps = new byte[0];
+
+        /// <summary>The curb ramp a point lies on, by the crossing nearest to it: which one of its eight (-1 for none), how
+        /// far in from the curb's face (0 to 1.5 m) and how far into its sloped side (1 on the ramp itself). The sizes are
+        /// those of _sidewalk_edge in Tools/world/build_town_art.py.</summary>
+        public static int Ramp(Vector3 fromCrossing, out float inward, out float full)
+        {
+            float x = Mathf.Abs(fromCrossing.x), z = Mathf.Abs(fromCrossing.z);
+            bool side = x > z;
+            float along = side ? x : z;
+            inward = (side ? z : x) - 7f;
+            full = Mathf.Clamp01(Mathf.Min(along - 8.6f, 10f - along) / 0.2f);
+            if (full <= 0f || inward < 0f || inward > 1.5f) return -1;
+            return (fromCrossing.x > 0f ? 1 : 0) + (fromCrossing.z > 0f ? 2 : 0) + (side ? 4 : 0);
+        }
+
+        /// <summary>How far under the sidewalk's paving the ground is here: more than 0 only on a curb ramp.</summary>
+        public float RampDip(Vector3 p)
+        {
+            if (ramps.Length == 0 || cell < 1f) return 0f;
+            Map();
+            var at = new Vector2Int(Mathf.RoundToInt((p.x - center.x) / cell - 0.5f), Mathf.RoundToInt((p.z - center.y) / cell - 0.5f));
+            if (!nodeAt.TryGetValue(at, out int n) || n >= ramps.Length) return 0f;
+            int ramp = Ramp(p - NodePos(n), out float inward, out float full);
+            return ramp < 0 || (ramps[n] & (1 << ramp)) == 0 ? 0f : (walkY - roadY) * (1f - inward / 1.5f) * full;
+        }
+
         public Vector3 CornerPos(int c) => new Vector3(corners[c].x, walkY, corners[c].y);
         public int Other(int seg, int node) => segA[seg] == node ? segB[seg] : segA[seg];
         public int OtherCorner(int e, int c) => walkA[e] == c ? walkB[e] : walkA[e];

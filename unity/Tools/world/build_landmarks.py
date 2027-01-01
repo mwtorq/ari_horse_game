@@ -20604,7 +20604,7 @@ def main():
     for name, fn in _ns["CITY_EDGES"].items():                                     # B1867: a quick way to build just these
         if name in WANT:
             clear()
-            export([fn()], name)
+            export(_ns["block_set"](name, fn), name)                               # with its far copy (B2172)
     write_sign_report()
     write_door_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
