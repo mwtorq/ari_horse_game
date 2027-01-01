@@ -589,6 +589,106 @@ def decimate(o, ratio):
     bpy.ops.object.modifier_apply(modifier="dec")
 
 
+
+# ------------------------------------------------------------------ lighter copies for phones (Android frame rate, Jan 1, 2027)
+def split_room(ob, box, edge=0.03):
+    """Moves a walk-in building's furniture to <model>_Inside: every face whose middle lies inside box (x0, x1, y0, y1,
+    z0, z1, the room's inner wall faces, floor and ceiling) kept edge m clear of them, with all its corners within 1 cm
+    of the box. The walls' own room-side faces lie on the box and stay in the shell, so a culled inside never leaves a
+    wall open. WorldTown draws the copy only while the building is over 7% of the screen high. Returns the copy or None."""
+    me = ob.data
+    if not me.polygons:
+        return None
+    x0, x1, y0, y1, z0, z1 = box
+    def near(v):
+        return x0 - 0.01 <= v.x <= x1 + 0.01 and y0 - 0.01 <= v.y <= y1 + 0.01 and z0 - 0.01 <= v.z <= z1 + 0.01
+    inside = []
+    for p in me.polygons:
+        c = p.center
+        inside.append(x0 + edge < c.x < x1 - edge and y0 + edge < c.y < y1 - edge and z0 + edge < c.z < z1 - edge
+                      and all(near(me.vertices[i].co) for i in p.vertices))
+    if not any(inside):
+        return None
+    cp = ob.copy()
+    cp.data = me.copy()
+    cp.name = cp.data.name = ob.name + "_Inside"
+    ob.users_collection[0].objects.link(cp)
+    for o, keep in ((ob, False), (cp, True)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f, i in zip(bm.faces, inside) if i != keep], context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
+    _drop_slots(cp)
+    print("INSIDE", ob.name, len(cp.data.polygons), "faces moved,", len(ob.data.polygons), "left in the shell", flush=True)
+    return cp
+
+
+FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
+            "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
+
+
+def far_copy(ob, keep=0.4, fold=FAR_FOLD):
+    """<model>_Far, the light copy drawn from afar (as build_landmarks.make_far): pieces smaller than keep m every way are
+    left out (latches, hooks, small trim), and small-part materials are folded into the nearest big one (see-through
+    panes and iron into the dark window glass, timber and old boards into wood, concrete and white paint into the
+    trim), so a far house is a few draw calls. Returns the copy."""
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    me = ob.data
+    n = len(me.vertices)
+    co = np.empty(n * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    e = np.empty(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", e)
+    e = e.reshape(-1, 2)
+    k, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
+    lo = np.full((k, 3), 1e9)
+    hi = np.full((k, 3), -1e9)
+    np.minimum.at(lo, lab, co)
+    np.maximum.at(hi, lab, co)
+    small = (hi - lo).max(1) < keep
+    cp = ob.copy()
+    cp.data = me.copy()
+    cp.name = cp.data.name = ob.name + "_Far"
+    ob.users_collection[0].objects.link(cp)
+    bm = bmesh.new()
+    bm.from_mesh(cp.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if small[lab[v.index]]], context='VERTS')
+    bm.to_mesh(cp.data)
+    bm.free()
+    mats = cp.data.materials
+    names = [mt.name.split(".")[0] if mt else "" for mt in mats]
+    for src, dst in fold.items():
+        if src in names and src != dst:
+            if dst not in names:
+                mats.append(bpy.data.materials.get(dst) or bpy.data.materials.new(dst))
+                names.append(dst)
+    to = [names.index(fold.get(nm, nm)) if fold.get(nm, nm) in names else i for i, nm in enumerate(names)]
+    idx = [to[p.material_index] for p in cp.data.polygons]
+    cp.data.polygons.foreach_set("material_index", idx)
+    _drop_slots(cp)
+    print("FAR", ob.name, len(cp.data.polygons), "of", len(me.polygons), "faces,", len(cp.data.materials), "materials", flush=True)
+    return cp
+
+
+def _drop_slots(o):
+    """Drops the material slots no face of o uses (set the indices again after clear(), which resets them)."""
+    used = sorted({p.material_index for p in o.data.polygons})
+    remap = {old: new for new, old in enumerate(used)}
+    mats = [o.data.materials[i] for i in used]
+    new = [remap[p.material_index] for p in o.data.polygons]
+    o.data.materials.clear()
+    for mt in mats:
+        o.data.materials.append(mt)
+    o.data.polygons.foreach_set("material_index", new)
+
+
 # ------------------------------------------------------------------ sit points (B1444)
 # Every seat built into a model (sofas, chairs, benches, pews, stools, theater rows) leaves a sit point, so the
 # player can sit on it in the game ("need to be able to sit on all such things", user, Dec 25, 2026). The helpers
@@ -8530,7 +8630,11 @@ def main():
         # Homes are enterable too (B212): the shop shell (9 x 10 m) with a furnished room instead of a shop floor.
         clear()
         ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme="home")
-        export([ob], name)
+        # Android frame rate (Jan 1, 2027): 113 homes in the villages, each 20 draw calls with its furniture drawn from
+        # any distance. The room's furniture goes to <name>_Inside and a light copy to <name>_Far (WorldTown's LOD).
+        ins = split_room(ob, (-4.5 + WT, 4.5 - WT, -5.0 + WT, 5.0 - WT, FLOOR - 0.015, CEIL))
+        far = far_copy(ob)
+        export([ob] + ([ins] if ins else []) + [far], name)
         boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # The seven shops are enterable (B172): one model each, stocked by trade, with collider boxes for WorldTown.
     looks = [(6.0, "t_siding", "t_roof_green", "t_green"), (6.2, "t_siding_red", "t_roof_slate", None),
@@ -8554,7 +8658,8 @@ def main():
         clear()
         ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=20 + k, theme="home",
                          adobe={"DesertHouse1": "upper", "DesertHouse2": "flat"}.get(name))   # B1658
-        export([ob], name)
+        ins = split_room(ob, (-4.5 + WT, 4.5 - WT, -5.0 + WT, 5.0 - WT, FLOOR - 0.015, CEIL))      # as the village homes
+        export([ob] + ([ins] if ins else []) + [far_copy(ob)], name)
         boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     for k, (first, theme, e, wall, roof, sh) in enumerate([("Greta", "general", 6.0, "t_wood_old", "t_snow", "t_red"),
                                                            ("Diego", "general", 5.8, "t_plaster_ochre", "t_roof_clay", "t_blue"),
@@ -8662,7 +8767,7 @@ def main():
                 ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
-                ("Signpost", signpost), ("HomesteadShed", homestead_shed), ("SignBoard", sign_board),
+                ("Signpost", signpost), ("HomesteadShed", lambda: (lambda o: [o, far_copy(o)])(homestead_shed())), ("SignBoard", sign_board),
                 ("ShopSign", lambda: flat_sign("ShopSign", 2.6, 0.62, False)),
                 ("ShopSignBig", lambda: flat_sign("ShopSignBig", 6.4, 1.6, False)),
                 ("FarmSign", lambda: flat_sign("FarmSign", 2.3, 0.56, True))]
