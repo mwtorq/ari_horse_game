@@ -1639,7 +1639,7 @@ namespace World.EditorTools
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
                     ("world-new-sagebrush", new Vector2(-800.0f, -2750.0f), new Vector2(-800.0f, -2825.0f), 3.0f),
                     ("world-new-windmills", new Vector2(-1930.0f, -1443.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
-                    ("world-new-cove", new Vector2(-2900.0f, 1330.0f), new Vector2(-2900.0f, 1444.0f), 2.5f),
+                    ("world-new-cove", new Vector2(-2914.0f, 1408.0f), new Vector2(-2894.0f, 1452.0f), 2.4f),
                     ("world-new-southwest-air", new Vector2(-1500.0f, -2300.0f), new Vector2(-600.0f, -3200.0f), 160.0f),
                     ("world-new-north-air", new Vector2(500.0f, 2200.0f), new Vector2(700.0f, 3000.0f), 140.0f),
                     ("world-new-bridge", new Vector2(1983.0f, -1669.0f), new Vector2(2015.0f, -1720.0f), 2.5f),

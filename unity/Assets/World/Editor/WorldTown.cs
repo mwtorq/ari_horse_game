@@ -223,6 +223,9 @@ namespace World.EditorTools
             // the hidden mer-city
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
             { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // B1984: 0.62 gave the pale stone a wet plastic shine
+            { "m_column", new Spec(Tex + "mer_column_diff.jpg", Tex + "mer_column_nor.jpg", C(0.96f, 0.95f, 0.90f), 0.16f) },      // B1984: columns the sea has grown over (Tools/world/mer_growth.py)
+            { "m_growth", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.96f, 0.94f, 0.89f), 0.16f) },      // the same on broad round walls
+            { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
@@ -1311,7 +1314,8 @@ namespace World.EditorTools
                     }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
-                    if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
+                    if (model == "Coral") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, 0.028f);
+                    if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
                     // than a quarter of the screen high; past that its light stand-in (CanyonWall_Far) is drawn, and
@@ -1914,6 +1918,20 @@ namespace World.EditorTools
             model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "MarramClump" ? 0.008f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
             model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
+        /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
+        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it.</summary>
+        static void KelpFar(GameObject inst)
+        {
+            if (inst.GetComponentInChildren<LODGroup>(true) != null) return;
+            var all = inst.GetComponentsInChildren<Renderer>(true);
+            var far = all.Where(r => r.name.EndsWith("_Far")).ToArray();
+            if (far.Length == 0) { Cull(inst, 0.04f); return; }
+            var lods = inst.AddComponent<LODGroup>();
+            lods.fadeMode = LODFadeMode.None;
+            lods.SetLODs(new[] { new LOD(0.30f, all.Except(far).ToArray()), new LOD(0.04f, far) });
+            lods.RecalculateBounds();
+        }
+
         static void Cull(GameObject go, float share)
         {
             var lods = go.AddComponent<LODGroup>();
@@ -2184,7 +2202,8 @@ namespace World.EditorTools
                     g.transform.localRotation = Quaternion.Euler(0f, tall ? Stream(turn) : turn, 0f);
                     g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
                     var mr = g.GetComponentInChildren<MeshRenderer>(true);
-                    if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, tall ? 0.04f : 0.028f);
+                    if (tall) KelpFar(g);
+                    else if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, 0.028f);
                     n++;
                 }
             }
