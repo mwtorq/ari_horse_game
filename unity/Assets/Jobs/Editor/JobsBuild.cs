@@ -74,7 +74,7 @@ namespace Jobs.EditorTools
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f, grounds = Rect.MinMaxRect(3644f, 3544f, 3774f, 3674f),
                 kit = new[] { ("HitchRail", 3f, -37f, 0f), ("WaterTrough", 3f, -33.5f, 0f), ("Bench", 2f, -46f, 180f),
                     ("TrashCan", 2f, -48.5f, 0f), ("HayStack", 5f, -30.5f, 0f), ("R:H_wooden_crate_01", 4.2f, -40.5f, 0f),
-                    ("HomesteadShed", -4f, -31f, 0f), ("RoadSignHorse", 2.5f, -44.5f, 0f), ("LogPile", -3f, -24f, 90f), ("XcLog", 7f, -52f, 0f), ("Barrel", -0.5f, -34.8f, 0f) },
+                    ("HomesteadShed", -4f, -31f, 0f), ("LogPile", -3f, -24f, 90f), ("Barrel", -0.5f, -34.8f, 0f) },      // no road sign or jump log on a lawn (build 3757)
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 1f, -40f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
@@ -424,7 +424,7 @@ namespace Jobs.EditorTools
                 {
                     string id = t.name.Replace("Job_", "");
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
-                    if (id == "park") { eye = t.TransformPoint(new Vector3(-48f, 0f, 15f)); look = t.TransformPoint(new Vector3(-46f, 1.2f, 3f)); }
+                    if (id == "park") { eye = t.TransformPoint(new Vector3(-50f, 0f, 12f)); look = t.TransformPoint(new Vector3(-35f, 1.2f, 0f)); }      // the post: rail, trough, shed and Dale
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     if (id == "equestrian") { eye = t.TransformPoint(new Vector3(20f, 0f, 14f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 6f)); }    // along the yard, inside the ring's fence
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
@@ -432,7 +432,7 @@ namespace Jobs.EditorTools
                     else if (id == "farrier") { eye = t.TransformPoint(new Vector3(3.5f, 0f, 8f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }     // under the street trees' crowns
                     else if (id == "vineyard") { eye = t.TransformPoint(new Vector3(-13f, 0f, 14f)); look = t.TransformPoint(new Vector3(0f, 1.2f, 2f)); }
                     else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
-                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" || id == "vineyard" ? 1.8f : 3.2f);
+                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" || id == "vineyard" || id == "park" ? 1.8f : 3.2f);
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
