@@ -463,6 +463,8 @@ def snow(a, stem):
 def season_ground(assets, out_dir):
     made = []
     for stem, tone in SEASON_GROUND.items():
+        if stem.endswith("_fall"):
+            continue       # the fall ground lies under real leaves now: Tools/seasons/make_fall_ground.py writes both looks (B1984)
         src = os.path.join(assets, "Rider/Resources/Seasons", stem + ".png")
         if not os.path.exists(src):
             src = src[:-4] + ".jpg"
