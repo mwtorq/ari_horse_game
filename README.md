@@ -445,6 +445,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Art Gallery has a bronze rearing horse by its front desk.
   - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
+  - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.
+  - Union Station's front wall has stone piers, tall windows and travel posters, and its hanging clock has four painted dials.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
