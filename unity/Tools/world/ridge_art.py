@@ -439,6 +439,11 @@ def winery(G):
     for ty in (-5.6, -2.8, 0.0, 2.8, 5.6):                                                # exposed beams
         m.box("t_timber", (0, ty, EH - 0.16), (W - 0.5, 0.26, 0.3))
     m.box("t_timber", (0, 0, EH - 0.45), (0.3, L - 0.5, 0.3))
+    jy = -L / 2 + 0.75
+    while jy < L / 2 - 0.5:                                                               # (build 3738: a flat plain ceiling) loft joists between the beams
+        if min(abs(jy - ty) for ty in (-5.6, -2.8, 0.0, 2.8, 5.6)) > 0.3:
+            m.box("t_wood_old", (0, jy, EH - 0.06), (W - 0.5, 0.07, 0.17))
+        jy += 0.56
     for py in (-2.8, 2.8):                                                                # two posts down the middle
         solid("t_timber", (0, py, EH / 2), (0.3, 0.3, EH))
     # the barn door, slid open along its rail to the right
@@ -459,10 +464,15 @@ def winery(G):
                 if tier == 1 and k in (3, 8):
                     continue
                 L_ = 1.0
-                m.cyl("t_wood_old", (x_in - sx * L_ / 2, by + 0.4, bz), 0.42, L_, sides=14, rot=Matrix.Rotation(math.radians(90 * sx), 4, 'Y'))
-                for hk in (0.12, 0.88):
-                    m.cyl("t_iron", (x_in - sx * L_ / 2 + sx * hk * L_ - sx * 0.03, by + 0.4, bz), 0.432, 0.06,
-                          sides=14, rot=Matrix.Rotation(math.radians(90 * sx), 4, 'Y'))
+                # (build 3738: straight 14-sided drums with two hoops) staves that bulge, 18 sides, four hoops that follow the bulge
+                ry_ = Matrix.Rotation(math.radians(90 * sx), 4, 'Y')
+                rad_ = lambda u: 0.365 + 0.055 * (1 - (2 * u - 1) ** 2)
+                for u0, u1 in ((0.0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.0)):
+                    m.cyl("t_wood_old", (x_in - sx * L_ / 2 + sx * u0 * L_, by + 0.4, bz), rad_(u0), (u1 - u0) * L_, sides=18, r1=rad_(u1),
+                          cap=u0 == 0.0 or u1 == 1.0, rot=ry_)
+                for hk in (0.05, 0.27, 0.68, 0.9):
+                    m.cyl("t_iron", (x_in - sx * L_ / 2 + sx * hk * L_, by + 0.4, bz), rad_(hk) + 0.008, 0.05,
+                          sides=18, r1=rad_(hk + 0.05) + 0.008, cap=False, rot=ry_)
                 m.cyl("t_wood", (x_in - sx * L_ / 2 - sx * 0.005, by + 0.4, bz), 0.37, 0.01, sides=14,
                       rot=Matrix.Rotation(math.radians(-90 * sx), 4, 'Y'))               # the head facing the aisle
             m.box("t_timber", (x_in, by + 0.4, 1.2), (1.1, 0.12, 0.1))
