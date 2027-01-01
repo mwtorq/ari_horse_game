@@ -247,6 +247,7 @@ jobs:
       apk: ${{ steps.plan.outputs.apk }}
       pc: ${{ steps.plan.outputs.pc }}
       shots: ${{ steps.plan.outputs.shots }}
+      stills_only: ${{ steps.plan.outputs.stills_only }}
     steps:
       # The commit message goes in through env, never into the script text.
       - name: Decide Unity, IPA, APK, Windows and stills
@@ -318,6 +319,13 @@ jobs:
             if [ "${!k}" = "yes" ]; then echo "$k=true" >> "$GITHUB_OUTPUT"; else echo "$k=false" >> "$GITHUB_OUTPUT"; fi
           done
           echo "shots=$shots" >> "$GITHUB_OUTPUT"
+          # A hand-started run that asks for stills and no IPA is there for its pictures. Packing the iPhone project after a few
+          # hundred of them ran past the container's memory (exit 137, run 53198398335, build 3766), so it is left out (B1984).
+          stills_only=false
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$ipa" = "no" ]; then
+            case "$shots" in none|world-farm) ;; *) stills_only=true ;; esac
+          fi
+          echo "stills_only=$stills_only" >> "$GITHUB_OUTPUT"
           # Will this build email the Firebase testers (B1790)? Yes when a pull request merged since the last
           # published build has the "notify testers" label. The iPhone job reads the labels again when it uploads,
           # so a label added while the build runs still counts, and writes the final answer in the summary.
@@ -342,6 +350,7 @@ jobs:
             echo "- APK: $apk"
             echo "- Windows: $pc"
             echo "- Stills: \`$shots\`"
+            echo "- Pictures only, no iPhone project: $stills_only"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "Unity: $unity, IPA: $ipa, APK: $apk, Windows: $pc, stills: $shots, email testers: $email"
 
@@ -453,7 +462,7 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           dockerMemoryLimit: 13312m
-          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }} -ranchBuildNumber ${{ github.run_number }}
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }} -ranchStillsOnly ${{ needs.plan.outputs.stills_only == 'true' && 'yes' || 'no' }} -ranchBuildNumber ${{ github.run_number }}
 
       - name: Show the memory log
         if: always()
