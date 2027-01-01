@@ -8452,6 +8452,80 @@ def c_marram():
     return m.finish()
 
 
+def _sprig(m, mats, a, b, r0, r1):
+    """A thin three-sided stalk from a to b without ends, one length for each material in mats."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    u = d.cross(Vector((1, 0, 0) if abs(d.x) < 0.8 else (0, 1, 0))).normalized()
+    v, n, rows = d.cross(u), len(mats), []
+    for k in range(n + 1):
+        r, c = r0 + (r1 - r0) * k / n, a.lerp(b, k / n)
+        rows.append([m.bm.verts.new(c + (u * math.cos(t) + v * math.sin(t)) * r) for t in (0.0, 2.094, 4.189)])
+    for k, mat in enumerate(mats):
+        m._tag({m.bm.faces.new((rows[k][q], rows[k][(q + 1) % 3], rows[k + 1][(q + 1) % 3], rows[k + 1][q])) for q in range(3)}, mat)
+
+
+def c_saltpatch():
+    """A patch of salt marsh, 3 m across (B1984: behind its reeds the Saltmarsh was one plain lawn): glasswort in fleshy
+    candles, green below and red at the tips, sea lavender with its dusty violet sprays over flat rosettes, and low
+    cordgrass leaning with the wind, with a light copy for farther off. Laid in drifts by reed_shores.py."""
+    import random
+    out = []
+    for name, full in (("SaltPatch", True), ("SaltPatch_Far", False)):
+        rnd = random.Random(2880)
+        m = Mesh(name)
+
+        def spot(r):
+            a, q = rnd.uniform(0, 2 * math.pi), r * math.sqrt(rnd.random())
+            return q * math.cos(a), q * math.sin(a)
+
+        for _ in range(9):                                                        # glasswort, in little crowded clumps
+            cx, cy = spot(1.35)
+            for k in range(7):
+                x, y = cx + rnd.gauss(0, 0.10), cy + rnd.gauss(0, 0.10)
+                ln, lx, ly, a, red = rnd.uniform(0.13, 0.24), rnd.gauss(0, 0.12), rnd.gauss(0, 0.12), rnd.uniform(0, math.pi), rnd.random() < 0.55
+                tip = "t_glasswort_red" if red else "t_glasswort"
+                if not full:
+                    if k < 3:
+                        _sprig(m, [tip], (x, y, -0.03), (x + lx * ln, y + ly * ln, ln), 0.05, 0.012)
+                    continue
+                _sprig(m, ["t_glasswort", tip], (x, y, -0.03), (x + lx * ln, y + ly * ln, ln), 0.012, 0.007)
+                for s_ in (-1, 1):
+                    q = s_ * ln * 0.28
+                    _sprig(m, [tip], (x, y, ln * 0.22), (x + q * math.cos(a), y + q * math.sin(a), ln * 0.78), 0.009, 0.006)
+        for _ in range(4):                                                        # sea lavender
+            cx, cy = spot(1.1)
+            for k in range(6):
+                a = math.pi * k / 3 + rnd.uniform(-0.3, 0.3)
+                if full:
+                    _reed_blade(m, "t_reed", cx, cy, rnd.uniform(0.12, 0.18), 0.045, a, 0.85, 0.5, segs=2)
+            for _ in range(4):
+                a, hi = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.24, 0.36)
+                fx, fy = cx + 0.08 * math.cos(a), cy + 0.08 * math.sin(a)
+                _sprig(m, ["t_reed"], (cx, cy, 0), (fx, fy, hi * 0.6), 0.004, 0.003)
+                for k in range(4):                                                # the flat-topped spray: twigs with florets along them
+                    b = a + rnd.uniform(-1.5, 1.5)
+                    tw = Vector((fx + 0.11 * math.cos(b), fy + 0.11 * math.sin(b), hi + rnd.uniform(-0.03, 0.03)))
+                    root = Vector((fx, fy, hi * 0.6))
+                    if full:
+                        _sprig(m, ["t_reed"], root, tw, 0.002, 0.002)
+                        for q in (0.68, 1.0):
+                            c = root.lerp(tw, q)
+                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.012)), c + Vector((0, 0, 0.012)), 0.017, 0.010)
+                    elif k < 2:
+                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.03, 0.02)
+        for _ in range(12):                                                       # cordgrass
+            cx, cy = spot(1.5)
+            for k in range(9):
+                a, mat = rnd.uniform(0, 2 * math.pi), "t_bunchgrass" if rnd.random() < 0.3 else "t_dunegrass" if rnd.random() < 0.5 else "t_reed"
+                px, py, ln, w = cx + rnd.gauss(0, 0.05), cy + rnd.gauss(0, 0.05), rnd.uniform(0.28, 0.55), rnd.uniform(0.008, 0.013)
+                face, lean, bow = 0.5 + rnd.gauss(0, 0.9), rnd.uniform(0.05, 0.35), rnd.uniform(0.3, 1.1)
+                if full or k < 3:
+                    _reed_blade(m, mat, px, py, ln, w if full else w * 3.2, face, lean, bow, segs=2 if full else 1)
+        out.append(m.finish())
+    return out
+
+
 def c_fernpatch():
     """A drift of wood ferns for the forest floor, 3 m across: five crowns of fronds that rise and bow over, each frond a
     rib with narrowing pairs of leaflets, and a few of last year's brown ones on the ground (B1984)."""
@@ -8529,7 +8603,7 @@ def c_deadfall():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
