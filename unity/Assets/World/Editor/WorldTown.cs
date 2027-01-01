@@ -995,6 +995,8 @@ namespace World.EditorTools
             return Mats[key + "_hall"] = m;
         }
 
+        public static Material OldWood => Mat("t_wood_old");
+
         static Material Mat(string key)
         {
             if (Mats.TryGetValue(key, out var cached)) return cached;
