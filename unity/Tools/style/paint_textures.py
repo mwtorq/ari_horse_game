@@ -67,10 +67,10 @@ JOBS = [
     ("Ranch/Art/Textures/stone_base_diff.jpg", 1, 130, 1.10, 1.10),
     ("Ranch/Art/Textures/hay_diff.jpg", 1, 130, 1.18, 1.10),
     ("World/Art/Textures/Town/town_siding_diff.jpg", 1, 130, 1.10, 1.10),
-    ("World/Art/Textures/Town/town_brick_diff.jpg", 1, 140, 1.20, 1.12),
+    ("World/Art/Textures/Town/town_brick_diff.jpg", 1, 140, 1.06, 1.08),   # B2054: 1.20 read toy orange
     ("World/Art/Textures/Town/town_cobble_diff.jpg", 1, 130, 1.10, 1.10),
     ("World/Art/Textures/Town/town_roof_slate_diff.jpg", 1, 140, 1.18, 1.12),
-    ("World/Art/Textures/Town/town_stone_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/town_stone_diff.jpg", 1, 130, 1.00, 1.08),
     ("World/Art/Textures/Town/town_plaster_diff.jpg", 1, 130, 1.06, 1.10),
     # B449 second pass: the surfaces that still looked photographic (worn barn and house, bark, city)
     ("Ranch/Art/Textures/barn_red_worn_diff.jpg", 1, 130, 1.25, 1.10),
@@ -268,7 +268,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         # city ground: an even painted surface, cracks and stains kept only as a hint
         w = np.asarray(rgb, np.float32)
         paint = np.median(w.reshape(-1, 3), axis=0)
-        rgb = Image.fromarray(np.clip(paint + (w - paint) * 0.45, 0, 255).astype(np.uint8), "RGB")
+        # B2054: the city paving keeps most of its slab joints and slab-to-slab shade (at 0.45 it read as one flat sheet)
+        rgb = Image.fromarray(np.clip(paint + (w - paint) * (0.8 if "city_pave" in name else 0.45), 0, 255).astype(np.uint8), "RGB")
     if "rock" in name:
         # Rocks as the reference games paint them: a few broad flat planes in soft pink-lilac stone colors with
         # crisp borders, light planes and shade planes, and only a hint of the photo's cracks.
@@ -286,6 +287,18 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         w = flat * 0.7 + smooth * 0.3
         crack = (g - mid) / 255.0
         w = w * (1.0 + np.clip(crack, -0.3, 0.2)[..., None] * 0.6)
+        rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
+    if "plaster" in name:
+        # B2054: plaster walls read as flat toy color: fine painted trowel grain (a few pixels, never tile-sized
+        # patches, which show as a checker from the air) and faint upright weather streaks. Tiles both ways.
+        rs = np.random.RandomState(54)
+        n = rgb.size[0]
+        def soft(cells_x, cells_y, blur):
+            im = Image.fromarray((rs.rand(cells_y, cells_x) * 255).astype(np.uint8), "L").resize((n, n), Image.BICUBIC)
+            return np.asarray(wrapped(im.convert("RGB"), 32, lambda q: q.filter(ImageFilter.GaussianBlur(blur))), np.float32)[..., 0] / 255.0 - 0.5
+        grain = soft(n // 3, n // 3, 1.2) * 0.7 + soft(n // 12, n // 12, 3) * 0.3
+        streak = soft(n // 10, 6, 2)
+        w = np.asarray(rgb, np.float32) * (1.0 + grain[..., None] * 0.10 - np.clip(streak, 0, 1)[..., None] * 0.05)
         rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
     out = wrapped(rgb, 16, clean)
     a = np.asarray(out, np.float32) / 255.0
