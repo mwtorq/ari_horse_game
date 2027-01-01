@@ -58,8 +58,12 @@ def near(p, a, b):
 ramp = lambda a, b, v: np.clip((v - a) / (b - a), 0, 1)
 rng = np.random.default_rng(2285)
 pieces, total = [], 0.0
-for line, ranch in [(np.array(r["pts"], float), False) for r in load("world.json")["roads"]] + \
-                   [(curve(np.array(l["flat"], float).reshape(-1, 2)), True) for l in props["lanes"]]:
+# The ranch yard's own drive, to the porch and to the barn (make_data.py paths; its x and y run the other way from Unity's x
+# and z), is narrower than a road: only the middle of the picture is laid there, `half` meters to each side.
+yard = json.load(open(os.path.join(DATA, "..", "..", "Ranch", "Data", "layout.json"), encoding="utf-8"))["paths"]
+for line, ranch, half in [(np.array(r["pts"], float), False, 0) for r in load("world.json")["roads"]] + \
+                         [(curve(np.array(l["flat"], float).reshape(-1, 2)), True, 0) for l in props["lanes"]] + \
+                         [(curve(-np.array(q["points"], float)), True, round(q["half"] + 0.35, 2)) for q in yard]:
     p, length = even(line)
     if length < 16:
         continue
@@ -88,7 +92,7 @@ for line, ranch in [(np.array(r["pts"], float), False) for r in load("world.json
         # the line's direction at each point goes along too, so two pieces meet without a step
         d = side(p)[k:k + PIECE + 1]
         pieces.append({"start": round(k * length / (len(p) - 1), 2), "step": round(length / (len(p) - 1), 4),
-                       "p": [round(float(v), 2) for row in np.c_[q, d, o] for v in row]})
+                       "half": half, "p": [round(float(v), 2) for row in np.c_[q, d, o] for v in row]})
         total += (len(q) - 1) * STEP
 json.dump({"pieces": pieces}, open(os.path.join(DATA, "road_wear.json"), "w"), separators=(",", ":"))
 print("RESULT road wear: %.1f km in %d pieces, mean %.2f" % (total / 1000, len(pieces), np.mean([v for q in pieces for v in q["p"][4::5]])))

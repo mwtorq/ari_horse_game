@@ -16,7 +16,7 @@ namespace World.EditorTools
         [Serializable] class Street { public string town; public Line[] lines; }
         [Serializable] class Plan { public Street[] streets; }
 
-        [Serializable] class Piece { public float start, step; public float[] p; }          // p: x, z, across (x, z) and how worn, for each point
+        [Serializable] class Piece { public float start, step, half; public float[] p; }    // half: only so far to each side (0 = all of it); p: x, z, across (x, z) and how worn, for each point
         [Serializable] class Roads { public Piece[] pieces; }
 
         const string RoadFile = "Assets/World/Data/road_wear.json", DataFile = "Assets/World/Data/town_streets.json", Picture = "Assets/World/Art/Textures/street_wear.png";
@@ -89,12 +89,12 @@ namespace World.EditorTools
                     float V(int k) => Mathf.Lerp(q.p[i + k], q.p[i + 5 + k], f);
                     for (int c = 0; c <= Cols; c++)
                     {
-                        float across = (float)c / Cols, off = (across - 0.5f) * Width;
+                        float across = 0.5f + ((float)c / Cols - 0.5f) * (q.half > 0f ? 2f * q.half / Width : 1f), off = (across - 0.5f) * Width;
                         float x = V(0) + V(2) * off, z = V(1) + V(3) * off;
                         int k = r * (Cols + 1) + c;
                         v[k] = new Vector3(x, WorldBuilder.GroundAt(x, z) + Lift * 1.4f, z) - at;
                         uv[k] = new Vector2(across * 0.5f, (q.start + q.step * r / Fine) / Along);
-                        col[k] = new Color(0.5f, 0.5f, 0.5f, Mathf.Clamp01(V(4)));
+                        col[k] = new Color(0.5f, 0.5f, 0.5f, q.half > 0f && (c == 0 || c == Cols) ? 0f : Mathf.Clamp01(V(4)));
                         if (r == rows || c == Cols) continue;
                         int up = k + Cols + 1;
                         t.Add(k); t.Add(up); t.Add(k + 1);
