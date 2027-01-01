@@ -200,8 +200,8 @@ namespace Jobs
                 blurb = "Work the fan shop at the City Stadium, selling sports gear.",
                 // At Marcus's two-tent fan stall (JobsBuild "stadium": tents at 12 out, 14 and 19.5 to the side), fans at its counters.
                 // You work behind the counters (toward the stadium wall); the fans come up to them from the street side.
-                steps = new[] { new Step("Open the shop shutters") { act = "Open the shutters", o = 12.6f, s = 14f, legs = new[] {
-                        L.At(11.7f, 14f).Do("high", 4f, "Rolling up the shutters", 1.7f).Look(12.9f, 14f) } },
+                steps = new[] { new Step("Set out the stall") { act = "Set out the caps", o = 12.6f, s = 14f, legs = new[] {      // the tent has no shutters to roll: the hands reached into the air (build 3743)
+                        L.At(11.7f, 14f).Do("counter", 4f, "Laying out the caps and scarves", 1f).Look(12.9f, 14f) } },
                     new Step("Sell a team jersey") { act = "Serve the fan", actor = "fan1", o = 14.6f, s = 14f, turn = 180f, legs = new[] {
                         L.At(11.7f, 14f).Say("Fold a jersey for the fan").Do("counter", 3f, "Folding the jersey", 1f).Look(12.9f, 14f).Hold("bag").Then("come"),
                         L.At(11.7f, 14f).Do("give", 2.6f, "Handing over the jersey", 1.05f).Look(12.9f, 14f).Hold("").Then("leave") } },
