@@ -190,8 +190,8 @@ namespace World
         int Sedge(float x, float z, float above, float path, float bare, float snow)
         {
             if (above < -0.1f || path > 0.35f || snow > 0.25f) return 0;
-            float stand = Mathf.PerlinNoise(x * 0.10f + 311.7f, z * 0.10f + 57.3f) * 0.6f + Mathf.PerlinNoise(x * 0.43f + 17.9f, z * 0.43f + 143.1f) * 0.4f;
-            stand = Mathf.Clamp01((stand - 0.34f) * 5f) * (1f - Mathf.Clamp01((above - 0.2f) / 0.22f)) * (1f - 0.55f * Mathf.Clamp01(bare));
+            float stand = Mathf.PerlinNoise(x * 0.085f + 311.7f, z * 0.085f + 57.3f) * 0.68f + Mathf.PerlinNoise(x * 0.47f + 17.9f, z * 0.47f + 143.1f) * 0.32f;
+            stand = Mathf.Clamp01((stand - 0.43f) * 5f) * (1f - Mathf.Clamp01((above - 0.2f) / 0.22f)) * (1f - 0.55f * Mathf.Clamp01(bare));
             return Mathf.RoundToInt(stand * (countScale < 0.8f ? 2.2f : 2.6f));
         }
 

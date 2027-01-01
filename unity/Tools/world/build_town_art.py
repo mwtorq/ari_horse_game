@@ -30,6 +30,7 @@ LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you 
 BLOCKS_ONLY = "--blocks-only" in argv        # only the city's ground blocks: streets, curbs, sidewalks (B2172)
 CITY_ONLY = BLOCKS_ONLY or "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
 TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
+BENCH_ONLY = "--bench-only" in argv          # only the park bench (B2225)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
@@ -2183,6 +2184,56 @@ def track_rail():
     m.box("t_white", (-1.5, 0, 0.5), (0.1, 0.1, 1.2))
     m.box("t_white", (0, 0.07, 1.02), (3.02, 0.12, 0.09), rot=(0, 0, 0))
     m.box("t_white", (0, 0.07, 0.55), (3.02, 0.03, 0.12))
+    return m.finish()
+
+
+def track_gate():
+    """The training track's way in (B2224): a pipe gate standing open on its post. The post is at x 0 and the gate runs
+    along +x, so the builder turns it out of the way. The track's own rails used to end in the air at the gap."""
+    m = Mesh("TrackGate")
+    m.box("t_white", (0, 0, 0.53), (0.15, 0.15, 1.5))
+    m.cyl("t_white", (0, 0, 1.28), 0.115, 0.05, sides=4, r1=0.02, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
+    a, b, lo, hi = 0.13, 3.35, 0.24, 1.14
+    for z in (lo, 0.5, 0.78, hi):
+        m.beam("t_steel", (a, 0, z), (b, 0, z), 0.042)
+    for x in (a, (a + b) / 2, b):
+        m.beam("t_steel", (x, 0, lo), (x, 0, hi), 0.042)
+    m.beam("t_steel", (a, 0.03, lo), ((a + b) / 2, 0.03, hi), 0.024)
+    for z in (0.36, 1.0):                                                       # hinges
+        m.cyl("t_iron", (0.1, 0, z - 0.06), 0.028, 0.12, sides=8)
+    m.beam("t_iron", (b, 0, 0.3), (b, 0, -0.06), 0.03)                          # the drop rod it rests on
+    m.box("t_iron", (b, -0.03, 0.96), (0.05, 0.03, 0.14))
+    return m.finish()
+
+
+def track_pole():
+    """A furlong pole on the infield: striped, with a ball on top (B2224)."""
+    m = Mesh("TrackPole")
+    m.cyl("t_white", (0, 0, -0.3), 0.06, 3.0, sides=12, smooth=True)
+    for z in (0.55, 1.25, 1.95):
+        m.cyl("t_red", (0, 0, z), 0.0635, 0.35, sides=12, smooth=True)
+    m.lathe("t_red", [((0, 0, 2.68 + 0.115 * (1 - math.cos(a))), 0.115 * math.sin(a) + 0.002) for a in (0.15, 0.8, 1.57, 2.3, 3.1)], sides=12)
+    return m.finish()
+
+
+def track_drag():
+    """The chain harrow that leaves the furrows, left by the gate: a steel bar with a mat of links behind it (B2224)."""
+    m = Mesh("TrackDrag")
+    m.beam("t_wood_old", (-0.95, -0.62, 0.07), (0.95, -0.62, 0.07), 0.13)
+    for x in (-0.8, 0.8):
+        m.beam("t_iron", (x, -0.66, 0.11), (0, -1.5, 0.05), 0.02)
+    m.cyl("t_iron", (0, -1.53, 0.03), 0.05, 0.03, sides=10)
+    nx, ny, w, d = 14, 9, 1.72, 1.06
+    for i in range(nx):
+        for k in range(ny):
+            x, y = -w / 2 + w * i / (nx - 1), -0.5 + d * k / (ny - 1)
+            z = 0.022 + 0.012 * math.sin(i * 1.7 + k * 2.3)
+            if i < nx - 1 and (i + k) % 2 == 0:
+                m.beam("t_iron", (x, y, z), (x + w / (nx - 1), y + (d / (ny - 1) if k < ny - 1 else -d / (ny - 1)), z + 0.006), 0.014)
+            elif i < nx - 1:
+                m.beam("t_iron", (x, y + (d / (ny - 1) if k < ny - 1 else 0), z + 0.006), (x + w / (nx - 1), y, z), 0.014)
+            if (i + k) % 3 == 0:
+                m.beam("t_iron", (x, y, z + 0.01), (x, y + 0.01, -0.03), 0.012)
     return m.finish()
 
 
@@ -10166,17 +10217,49 @@ def water_trough():
 
 
 def bench():
-    """A park bench: slatted seat and back on cast iron ends (B520), 1.8 m. Sitters face -y."""
+    """A park bench: rounded wood slats on curved cast iron ends with scrolled arms (B520, B2225), 1.8 m. Sitters face -y."""
     m = Mesh("Bench")
+
+    def bend(pts, n=4):
+        """The line through pts (y, z), rounded (Catmull-Rom), n steps between each two."""
+        q = [Vector(p) for p in pts]; q = [q[0] * 2 - q[1]] + q + [q[-1] * 2 - q[-2]]; out = []
+        for k in range(1, len(q) - 2):
+            a, b, c, d = q[k - 1:k + 3]
+            out += [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for t in (v / n for v in range(n))]
+        return out + [q[-2]]
+
+    def bar(x, line, wide, thick, taper=1.0, sec=((-1, -.45), (-.6, -1), (.6, -1), (1, -.45), (1, .45), (.6, 1), (-.6, 1), (-1, .45))):
+        """Cast iron along a line (y, z) beside x: wide across the bench, thick in the line's own plane, its edges eased."""
+        loops = []; last = len(line) - 1
+        for k, p in enumerate(line):
+            t = (line[min(k + 1, last)] - line[max(k - 1, 0)]).normalized(); n = Vector((-t.y, t.x)); f = 1 + (taper - 1) * k / last; w, h = wide * f / 2, thick * f / 2
+            loops.append([m.bm.verts.new((x + sx * w, p.x + n.x * sn * h, p.y + n.y * sn * h)) for sx, sn in sec])
+        faces = [m.bm.faces.new((a[q], a[(q + 1) % len(sec)], b[(q + 1) % len(sec)], b[q])) for a, b in zip(loops, loops[1:]) for q in range(len(sec))]
+        for f in faces: f.smooth = len(sec) > 4
+        m._tag(faces + [m.bm.faces.new(loops[0][::-1]), m.bm.faces.new(loops[-1])], "t_iron")
+
+    def slat(y, z, deep, thick, lean):
+        """A board 1.8 m long with rounded edges, leaned back by an angle."""
+        c, s_ = math.cos(lean), math.sin(lean); a, b, e = deep / 2, thick / 2, thick * 0.32
+        pr = [(y + u * c - v * s_, z + u * s_ + v * c) for u, v in ((-a + e, -b), (a - e, -b), (a, -b + e), (a, b - e), (a - e, b), (-a + e, b), (-a, b - e), (-a, -b + e))]
+        L = [m.bm.verts.new((-0.9, *p)) for p in pr]; R = [m.bm.verts.new((0.9, *p)) for p in pr]
+        m._tag([m.bm.faces.new((L[k], L[(k + 1) % 8], R[(k + 1) % 8], R[k])) for k in range(8)] + [m.bm.faces.new(L[::-1]), m.bm.faces.new(R)], "t_wood")
+
+    flat = ((-1, -1), (1, -1), (1, 1), (-1, 1))
     for x in (-0.75, 0.75):
-        m.box("t_iron", (x, -0.18, 0.22), (0.05, 0.05, 0.44))
-        m.box("t_iron", (x, 0.2, 0.42), (0.05, 0.05, 0.84), rot=(math.radians(-8), 0, 0))
-        m.box("t_iron", (x, 0.0, 0.43), (0.05, 0.48, 0.04))
-        m.box("t_iron", (x, -0.05, 0.62), (0.04, 0.4, 0.04))
-    for k in range(4):
-        m.box("t_wood", (0, -0.2 + k * 0.12, 0.46), (1.8, 0.09, 0.035))
-    for k in range(3):
-        m.box("t_wood", (0, 0.23 + k * 0.012, 0.6 + k * 0.13), (1.8, 0.03, 0.09), rot=(math.radians(-8), 0, 0))
+        bar(x, bend([(0.25, 0.006), (0.215, 0.10), (0.165, 0.27), (0.165, 0.42), (0.205, 0.60), (0.245, 0.80), (0.268, 0.865)], 2), 0.045, 0.034, 0.8)         # back leg and back
+        bar(x, bend([(-0.245, 0.006), (-0.215, 0.10), (-0.185, 0.25), (-0.205, 0.42), (-0.215, 0.53), (-0.195, 0.625)], 2), 0.045, 0.034, 0.8)                 # front leg and arm post
+        bar(x, bend([(-0.205, 0.437), (-0.08, 0.428), (0.06, 0.424), (0.17, 0.434)], 1), 0.045, 0.03, 1.0, flat)                                                        # under the slats
+        bar(x, bend([(0.212, 0.625), (0.08, 0.648), (-0.10, 0.650), (-0.205, 0.632), (-0.233, 0.595), (-0.214, 0.568), (-0.192, 0.583)], 2), 0.05, 0.022, 0.85)     # the arm, scrolled at its front
+        bar(x, bend([(-0.19, 0.25), (-0.13, 0.33), (-0.02, 0.365), (0.09, 0.335), (0.165, 0.25)], 2), 0.03, 0.018, 1.0, flat)                                                       # the brace between the legs
+        bar(x, [Vector((-0.02 + 0.03 * math.cos(a), 0.3935 + 0.0285 * math.sin(a))) for a in (k * math.pi / 4 for k in range(9))], 0.022, 0.012, 1.0, flat)                 # and a ring above it
+        for y in (-0.245, 0.25):
+            m.box("t_iron", (x, y, 0.006), (0.07, 0.07, 0.012))
+    for k, (y, z, lean) in enumerate([(-0.214, 0.4575, 0.10), (-0.143, 0.4595, 0.02), (-0.072, 0.4590, -0.01), (-0.001, 0.4580, -0.01), (0.070, 0.4585, 0.02), (0.139, 0.4620, 0.07)]):
+        slat(y, z - 0.002, 0.061, 0.030, -lean if k == 0 else lean)
+        for x in (-0.75, 0.75): m.cyl("t_iron", (x, y, z + 0.0115), 0.008, 0.004, sides=6)
+    for y, z in ((0.172, 0.545), (0.188, 0.622), (0.204, 0.699), (0.220, 0.776), (0.236, 0.853)):
+        slat(y, z, 0.066, 0.026, math.radians(90 - 11))
     return m.finish()
 
 
@@ -10795,6 +10878,10 @@ def main():
         clear()
         export(clock_tower(), "ClockTower")
         return
+    if BENCH_ONLY:
+        clear()
+        export([bench()], "Bench")
+        return
     if LOOKOUT_ONLY:                        # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
         clear()
@@ -10998,7 +11085,7 @@ def main():
                 os.remove(pth)
 
     builders = [("ClockTower", clock_tower), ("PlazaCobble", plaza), ("Silo", silo), ("FenceRail", fence_rail),
-                ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),
+                ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("TrackGate", track_gate), ("TrackPole", track_pole), ("TrackDrag", track_drag), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
                 ("Signpost", signpost), ("HomesteadShed", lambda: (lambda o: [o, far_copy(o)])(homestead_shed())), ("SignBoard", sign_board),

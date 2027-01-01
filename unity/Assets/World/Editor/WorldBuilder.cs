@@ -156,6 +156,8 @@ namespace World.EditorTools
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
             try { WorldOrchard.Build(holder, trees, Data, Art, Gen, WorldTown.OldWood); }      // apples, crates and ladders (B2220)
             catch (Exception e) { Debug.LogError("[World] orchard FAIL, its trees bear no apples: " + e); }
+            try { BuildMist(holder, trees); }                          // damp air under the Dark Forest's pines (B2228)
+            catch (Exception e) { Debug.LogError("[World] forest mist FAIL, the air stays clear under the pines: " + e); }
             try { WorldStreetWear.Build(holder, Gen); }                 // wheel tracks on the towns' dirt streets (B2099)
             catch (Exception e) { Debug.LogError("[World] street wear FAIL, the streets stay even dirt: " + e); }
             try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
@@ -1189,6 +1191,44 @@ namespace World.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{prefabName}.prefab");
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        // ------------------------------------------------------------------ air under the pines
+        /// <summary>How thick the pines stand, in 60 m squares, for World.ForestMist: none under 70 to the hectare, all of it
+        /// from 150 (the Dark Forest has 200, the logging camp 100).</summary>
+        static void BuildMist(Transform holder, float[] trees)
+        {
+            int n = Mathf.RoundToInt(2f * meta.half / 60f);
+            var count = new float[n * n];
+            int pines = 0;
+            for (int i = 0; i + 4 < trees.Length; i += 5)
+            {
+                int kind = (int)trees[i + 2];
+                if (kind < 0 || kind >= meta.protos.Length || !meta.protos[kind].StartsWith("Pine")) continue;
+                int c = Mathf.FloorToInt((trees[i] + meta.half) / 60f), r = Mathf.FloorToInt((trees[i + 1] + meta.half) / 60f);
+                if (c < 0 || r < 0 || c >= n || r >= n) continue;
+                count[r * n + c]++;
+                pines++;
+            }
+            var thick = new byte[n * n];
+            int woods = 0;
+            for (int r = 1; r < n - 1; r++)
+                for (int c = 1; c < n - 1; c++)
+                {
+                    int k = r * n + c;
+                    float near = count[k] * 0.4f + (count[k - 1] + count[k + 1] + count[k - n] + count[k + n]) * 0.15f;      // trees in 60 x 60 m
+                    thick[k] = (byte)Mathf.RoundToInt(255f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(70f, 150f, near / 0.36f)));
+                    if (thick[k] > 127) woods++;
+                }
+            var go = new GameObject("ForestMist");
+            go.transform.SetParent(holder, false);
+            var mist = go.AddComponent<ForestMist>();
+            mist.half = meta.half;
+            mist.across = n;
+            mist.thick = thick;
+            EditorUtility.SetDirty(mist);
+            Debug.Log($"[World] forest mist: {pines} pines, {woods * 0.36f:F0} hectares of thick wood");
+            if (woods == 0) Debug.LogError("[World] forest mist FAIL: no thick wood found");
         }
 
         // ------------------------------------------------------------------ sea + edges
