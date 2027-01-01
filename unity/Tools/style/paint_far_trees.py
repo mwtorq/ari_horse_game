@@ -135,7 +135,10 @@ def far_trees():
     # mass. Five tones, wider apart and a little greener, spread over the whole of the picture's own light and dark,
     # so each far pine shows lit tiers over dark gaps; the mean stays where the near pines are.
     vp = np.clip(0.50 + (lum - mean_lum) * 8.0 + 0.10 * (0.5 - tx) + 0.10 * (0.5 - ty), 0, 0.999)
-    fir = bands(vp, [(13, 34, 30), (20, 48, 38), (30, 64, 46), (44, 84, 56), (62, 106, 68)])
+    # The near pines' needles are (38, 69, 44) in their picture now and show about 1.4 times that in the sun
+    # (53, 97, 62). A far picture shows about (2.3, 1.8, 1.65) times its own color (measured on the 3748 ridge still
+    # with the haze taken out, and the smaller top lift since), so its middle tone is (23, 54, 37).
+    fir = bands(vp, [(10, 28, 22), (16, 40, 29), (23, 54, 37), (33, 71, 46), (47, 91, 57)])
     out = np.where(autumn[..., None], gold, np.where(pine[..., None], fir, leaf))
     out = np.where(trunk[..., None], np.array([100, 76, 56], np.float32), out)
     # crowns become solid shapes: small dark gaps inside them are closed
