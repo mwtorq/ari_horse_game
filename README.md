@@ -620,6 +620,7 @@ Each sport has a venue out in the countryside, with a host:
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
   - On the polo field a crowd stands along the grandstand rail, and four polo ponies wait tied at the rails behind it.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
+  - Two green scoreboards stand outside its east rail, each with a rack of mallets.
   - The bison have heavier hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower

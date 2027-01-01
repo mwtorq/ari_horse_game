@@ -6232,6 +6232,30 @@ def c_pololines():
     return m.finish()
 
 
+def c_poloscore():
+    """The polo field's scoreboard: a green board on two posts, 4.2 m wide, with white frames for the two scores and the
+    chukker, painted on both faces, and a rack of six mallets at its foot (B1984). Its faces look along x."""
+    m = Mesh("PoloScore")
+    for y in (-2.0, 2.0):
+        m.box("t_wood", (0, y, 1.75), (0.16, 0.16, 3.5))
+    m.box("t_green", (0, 0, 2.5), (0.08, 4.2, 1.6))
+    m.box("t_wood", (0, 0, 3.36), (0.3, 4.5, 0.08))                      # a little roof
+    for sx in (-1, 1):
+        for y, w in ((-1.35, 0.9), (0.0, 0.5), (1.35, 0.9)):
+            m.box("t_white", (sx * 0.045, y, 2.45), (0.02, w, 0.9))
+            m.box("t_green", (sx * 0.05, y, 2.45), (0.02, w - 0.14, 0.76))
+        m.box("t_white", (sx * 0.045, 0, 3.12), (0.02, 3.6, 0.1))
+    # mallet rack: a low rail with six mallets leaning on it
+    for y in (-1.2, 1.2):
+        m.box("t_wood", (0.9, y, 0.45), (0.08, 0.08, 0.9))
+    m.box("t_wood", (0.9, 0, 0.88), (0.08, 2.6, 0.06))
+    for k in range(6):
+        y = -1.0 + 0.4 * k
+        m.cyl("t_wood", (1.18, y, 0.0), 0.014, 1.3, sides=6, rot=Matrix.Rotation(-0.3, 4, "Y"))
+        m.box("t_wood", (1.18, y, 0.03), (0.05, 0.22, 0.05))
+    return m.finish()
+
+
 def c_reeds():
     """A bed of reeds and cattails for a pond's edge, about 1.6 m across: thirty tall narrow blades, 1.1-2.0 m,
     leaning out every way, and six cattails with brown velvet heads (Willowmere's mere, B1201)."""
@@ -6260,7 +6284,7 @@ def c_reeds():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("Reeds", c_reeds)]
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

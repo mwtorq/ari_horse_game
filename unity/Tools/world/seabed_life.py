@@ -37,6 +37,7 @@ props[:] = [p for p in props if p.get("life") != "seabed"]
 like = {}                                            # each model's collider kind and color slot, as make_world.py places it
 for p in props:
     like.setdefault(p["m"], (p.get("col", 0), p.get("c", -1)))
+like.setdefault("PoloScore", (1, -1))            # a box collider, as the goals have
 like.setdefault("PoloLines", (0, -1))            # new with this pass: flat chalk, nothing to bump into
 rnd = random.Random(1984)
 # (place, model, east, north, turn, size, sunk)
@@ -61,7 +62,8 @@ ADD = [
     ("huntclub", "Bench", 56, 14, 270, 1.0, 0.0), ("huntclub", "Bench", 56, 0, 270, 1.0, 0.0), ("huntclub", "Bench", 56, -14, 270, 1.0, 0.0),
     ("huntclub", "HitchRail", -78, 24, 0, 1.0, 0.0), ("huntclub", "HitchRail", -78, -24, 0, 1.0, 0.0), ("huntclub", "WaterTrough", -80, 0, 90, 1.0, 0.0),
     ("huntclub", "HayStack", -82, 34, 40, 0.6, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
-    ("huntclub", "PoloLines", 0, 0, 0, 1.0, 0.0),                       # chalk lines on the mown field
+    ("huntclub", "PoloLines", 0, 0, 0, 1.0, 0.0),
+    ("huntclub", "PoloScore", 54, 60, 0, 1.0, 0.0), ("huntclub", "PoloScore", 54, -60, 0, 1.0, 0.0),   # scoreboards outside the east rail                       # chalk lines on the mown field
 ]
 # Willowmere (B1984, fifth pass: the village read as four bare houses on a lawn): each house gets its mailbox at the
 # lane, pots by the door and a barrel at the side; the green gets a trough by Faye's rail and two more benches.
