@@ -27,6 +27,7 @@ namespace Ranch.EditorTools
             public string name, @base, normal, metallicGloss, occlusion, cull;
             public float[] color;
             public float smoothness, metallic, alphaClip, normalScale;
+            public float tile;      // repeats of the picture for each repeat drawn into the model; 0 leaves it at 1
             public bool instancing;
         }
         [Serializable] class TerrainLayerSpec { public string key, @base, normal; public float tile; }
@@ -361,7 +362,7 @@ namespace Ranch.EditorTools
 
         // ------------------------------------------------------------------ materials + prefabs
         static Texture2D Tex(string rel) =>
-            string.IsNullOrEmpty(rel) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/" + rel);
+            string.IsNullOrEmpty(rel) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(rel.StartsWith("Assets/") ? rel : Art + "/" + rel);
 
         static Material CreateMaterial(MaterialSpec s)
         {
@@ -398,6 +399,11 @@ namespace Ranch.EditorTools
             {
                 m.SetTexture("_MetallicGlossMap", ms);
                 m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            }
+            if (s.tile > 0f)
+            {
+                m.SetTextureScale("_BaseMap", new Vector2(s.tile, s.tile));
+                m.SetTextureScale("_BumpMap", new Vector2(s.tile, s.tile));
             }
             m.SetFloat("_Metallic", s.metallic);
             m.SetFloat("_Smoothness", s.smoothness);

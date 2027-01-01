@@ -9662,25 +9662,54 @@ def town_street(name, road_half, walk):
 
 
 def town_street_end(road_half, walk):
-    """Where the paved town street meets the dirt road (B520): the asphalt narrows from the street's width to the
-    road's 3.6 m over 9 m and the sidewalks ramp down to the ground, so there is no hard edge. Runs along +x."""
+    """Where the paved town street meets the dirt road: the asphalt narrows and breaks off in a ragged edge with a few
+    loose lumps before it, and the sidewalks slope down to the ground, so there is no hard edge. Runs along -x, which is
+    +x in the game: it ran the other way until build 3765 (B1984), so every one lay hidden under its own street and the
+    paving stopped dead in a straight line across the dirt."""
     m = Mesh("TownStreetEnd" if road_half > 3.2 else "TownStreetEndB")
-    L, end_half = 9.0, 1.8
+    import random
+    rng = random.Random(41 if road_half > 3.2 else 42)
     bm = m.bm
-    def slab(mat, pts_top, z0):
-        top = [bm.verts.new((x, y, z)) for x, y, z in pts_top]
-        bot = [bm.verts.new((x, y, z0)) for x, y, _ in pts_top]
-        faces = [bm.faces.new(top), bm.faces.new(bot[::-1])]
-        n = len(top)
-        for i in range(n):
-            j = (i + 1) % n
-            faces.append(bm.faces.new((bot[i], bot[j], top[j], top[i])))
+
+    def strip(mat, rows, z0):
+        """Rows of points across the piece, joined to one top, with a skirt down to z0 all round."""
+        vs = [[bm.verts.new((-x, y, z)) for x, y, z in r] for r in rows]
+        faces, n = [], len(vs[0])
+        for a, b in zip(vs[:-1], vs[1:]):
+            for k in range(n - 1):
+                faces.append(bm.faces.new((a[k], a[k + 1], b[k + 1], b[k])))
+        rim = vs[0] + [r[-1] for r in vs[1:]] + vs[-1][-2::-1] + [r[0] for r in vs[-2:0:-1]]
+        low = [bm.verts.new((v.co.x, v.co.y, z0)) for v in rim]
+        for k in range(len(rim)):
+            q = (k + 1) % len(rim)
+            faces.append(bm.faces.new((rim[q], rim[k], low[k], low[q])))
+        if sum(f.calc_area() * (f.normal_update() or f.normal.z) for f in faces[:(len(vs) - 1) * (n - 1)]) < 0:
+            for f in faces:
+                f.normal_flip()
         m._tag(faces, mat)
-    slab("c_asphalt", [(0, -road_half, 0.05), (L, -end_half, -0.02), (L, end_half, -0.02), (0, road_half, 0.05)], -0.45)
+
+    L, rows = 8.0, []
+    for i in range(11):
+        t = i / 10
+        row = []
+        for k in range(9):
+            a = k / 4 - 1                                              # -1 .. 1 across
+            half = road_half * (1 - 0.42 * t ** 1.4) * (1 + (rng.uniform(-0.07, 0.05) if abs(a) == 1 and i else 0))
+            x = L * t * (1 - 0.34 * abs(a) ** 2 * t) + (rng.uniform(-0.75, 0.5) if i == 10 else rng.uniform(-0.12, 0.12) if i else 0)
+            row.append((x, a * half + (rng.uniform(-0.08, 0.08) if i and abs(a) < 1 else 0), 0.05 - 0.02 * t))
+        rows.append(row)
+    strip("c_asphalt", rows, -0.45)
+    for _ in range(9):                                                 # lumps broken off the edge, pressed into the dirt
+        x, y, r = L + rng.uniform(-0.5, 1.6), rng.uniform(-0.55, 0.55) * road_half, rng.uniform(0.08, 0.22)
+        ring = [(x + math.cos(a) * r * rng.uniform(0.7, 1.15), y + math.sin(a) * r * rng.uniform(0.6, 1.0)) for a in [k * math.tau / 6 for k in range(6)]]
+        strip("c_asphalt", [[(ring[0][0], ring[0][1], 0.03), (ring[1][0], ring[1][1], 0.035)],
+                            [(ring[5][0], ring[5][1], 0.035), (ring[2][0], ring[2][1], 0.04)],
+                            [(ring[4][0], ring[4][1], 0.03), (ring[3][0], ring[3][1], 0.03)]], -0.2)
     for sgn in (-1, 1):
-        a, b = sgn * (road_half + 0.0), sgn * (road_half + 0.15 + walk)
-        pts = [(0, a, 0.15), (4.0, a - sgn * 0.0, 0.02), (4.0, b, 0.02), (0, b, 0.15)]
-        slab("c_pave", pts if sgn > 0 else pts[::-1], -0.4)
+        out = []
+        for i, x in enumerate((0.0, 1.2, 2.4, 3.4)):
+            out.append([(x + (rng.uniform(-0.3, 0.3) if i == 3 else 0), sgn * (road_half + (0.15 + walk) * f), 0.15 - 0.12 * min(1, x / 2.8)) for f in (0, 0.34, 0.67, 1)])
+        strip("c_pave", out, -0.4)
     return m.finish()
 
 
