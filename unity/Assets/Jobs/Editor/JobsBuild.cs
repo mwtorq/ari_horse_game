@@ -59,7 +59,7 @@ namespace Jobs.EditorTools
                 coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 1.8f, 1.2f) },
             // Finn's Farrier (B1422), next door to Ida's: an anvil and the shoeing kit on the sidewalk, the rail for the horse.
             new Site { id = "farrier", name = "Finn's Farrier", x = 3322.4f, z = 3248.5f, face = 180f,
-                kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
+                kit = new[] { ("HitchRail", 2.9f, -5.8f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
                     ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f) } },
             new Site { id = "stadium", name = "City Stadium", x = 4046f, z = 3489f, face = 180f,      // the open corner left of the gate (B1586)
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
@@ -148,6 +148,9 @@ namespace Jobs.EditorTools
                             var made = Town(k.model, At(t, k.o, k.s), site.face + k.turn, t);
                             if (made == null) continue;
                             props++;
+                            // The grain barrel the stable hand scoops from stands open (B1984).
+                            if (k.model == "Barrel" && site.id == "equestrian" && k.o == 4.4f && k.s == -6f)
+                                try { JobsBanners.Grain(made, seed++); } catch (Exception e) { Debug.LogWarning("[Jobs] grain barrel: " + e.Message); }
                             // The stadium stall stands in the stadium's shade: a warm lamp under each tent roof.
                             if (k.model == "FairTent" && site.id == "stadium")
                             {
