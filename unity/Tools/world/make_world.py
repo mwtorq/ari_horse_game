@@ -4182,6 +4182,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "well_ground.py"), OUT], check=True)
 # Canyon country: stretches of bedded rock wall against the smooth red cliffs (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_walls.py"), OUT], check=True)
+# Fallen rock under the canyon walls, around the rock spires and by the Stone Arch (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_rocks.py"), OUT], check=True)
 # Ridge Vineyard: a post-and-wire fence with a gate around the vines (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vine_fence.py"), OUT], check=True)
 # Desert village: trodden earth around the houses, yard walls, a windpump and palms at the well (B1984)
