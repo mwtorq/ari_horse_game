@@ -333,8 +333,11 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
 # as RGBA with a low alpha. The terrain shader reads a ground texture's alpha as shine, and a JPG has none of its
 # own, which on a device left the fall and winter ground mirroring the sky to white.
 SEASON_GROUND = {
-    "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (170, 130, 58),
-    "world_meadow_fall": (166, 128, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon
+    # Build 3743 (style-fall-lane): the bare fall ground drew (208,194,102) beside grass tufts at (163,147,81), a pale
+    # lemon ribbon along both lane edges and on the far hills past the tufts. The ground is now the tufts' tone once
+    # lit (about 1.2 times the picture), and the world's mustard ground comes down with it.
+    "ranch_grass_fall": (142, 127, 70), "ranch_dry_fall": (145, 127, 73), "world_grass_fall": (150, 120, 58),
+    "world_meadow_fall": (146, 118, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon
     "world_forest_fall": (104, 84, 50),
     "ranch_grass_winter": (188, 170, 116), "ranch_dry_winter": (190, 170, 118), "world_grass_winter": (192, 174, 120),
     "world_meadow_winter": (186, 170, 116), "world_forest_winter": (98, 82, 58),
@@ -349,7 +352,7 @@ def litter(im, stem):
     from PIL import ImageDraw
     fall = stem.endswith("_fall")
     count = (520 if "forest" in stem else 240) if fall else (220 if "forest" in stem else 70)
-    tones = [(170, 72, 26), (204, 112, 30), (222, 162, 46), (236, 198, 86), (132, 52, 24)] if fall else \
+    tones = [(170, 72, 26), (198, 110, 30), (200, 146, 44), (204, 168, 70), (132, 52, 24)] if fall else \
             [(128, 92, 58), (150, 112, 70), (108, 76, 50)]
     rng = random.Random(sum(map(ord, stem)))
     w, h = im.size
@@ -442,7 +445,7 @@ def season_ground(assets, out_dir):
             straw = np.clip((0.36 - mid - edge) / 0.30, 0, 1)[..., None] * (1 - brown)
             forest = "forest" in stem
             a = a + brown * (t_ * (0.74 if forest else 0.70) + np.array([10, -2, -6], np.float32) - t_) * 0.55 \
-                  + green * (np.array([96, 104, 52] if forest else [128, 132, 62], np.float32) - t_) * 0.42 \
+                  + green * ((np.array([96, 104, 52], np.float32) if forest else t_ * np.array([0.9, 1.0, 0.86], np.float32)) - t_) * 0.42 \
                   + straw * (t_ * 1.10 + np.array([8, 8, 14], np.float32) - t_) * 0.5
         a = np.clip(a, 0, 255).astype(np.uint8)
         a = np.asarray(litter(Image.fromarray(a, "RGB"), stem), np.uint8)
