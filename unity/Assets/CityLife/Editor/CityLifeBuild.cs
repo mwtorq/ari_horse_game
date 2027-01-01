@@ -202,6 +202,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform)}");
+            Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             ParkedCars(cl, life.transform, world);
@@ -1781,6 +1782,92 @@ namespace CityLife.EditorTools
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.layer = 2;
             return count;
+        }
+
+        /// <summary>Cracks, tar seams, crazed asphalt, utility patches, trenches and oil on the streets (B2125), scattered so
+        /// no two blocks match. The asphalt picture itself had one long crack that came back every 6 m. Drawn by
+        /// World/StreetWear from Art/Street_Cracks.png (Tools/city/make_street_ground.py: eight pieces of 6 x 3 m, two across
+        /// and four up), one mesh per 222 m square like the sidewalks' wear.</summary>
+        static string RoadWear(CityLife cl, Transform root)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Street_Cracks.png");
+            var shader = Shader.Find("World/StreetWear");
+            if (tex == null || shader == null) { Debug.LogWarning("[CityLife] road wear FAIL: Street_Cracks.png or World/StreetWear missing"); return "none"; }
+            var mat = new Material(shader) { name = "City_RoadWear" };
+            mat.SetTexture("_BaseMap", tex);
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<Color32> c, List<int> t)>();
+            var rnd = new System.Random(2124);
+            int pieces = 0;
+            // One piece, its 6 m side along dir; turned end for end at random, and a little bigger or smaller.
+            void Piece(int cell, Vector3 at, Vector3 dir, float scale = 0f, byte show = 255)
+            {
+                if (scale <= 0f) scale = 0.85f + (float)rnd.NextDouble() * 0.25f;
+                if (rnd.Next(2) == 0) dir = -dir;
+                var key = new Vector2Int(Mathf.FloorToInt((at.x - cl.center.x) / 222f), Mathf.FloorToInt((at.z - cl.center.y) / 222f));
+                if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<Color32>(), new List<int>());
+                Vector3 u = dir * (3f * scale), w = new Vector3(-dir.z, 0f, dir.x) * (1.5f * scale);
+                at.y = cl.roadY + 0.007f;
+                float u0 = cell % 2 * 0.5f, v0 = cell / 2 * 0.25f;
+                int i = k.v.Count;
+                k.v.AddRange(new[] { at - u - w, at - u + w, at + u + w, at + u - w });
+                k.uv.AddRange(new[] { new Vector2(u0 + 0.001f, v0 + 0.001f), new Vector2(u0 + 0.001f, v0 + 0.249f), new Vector2(u0 + 0.499f, v0 + 0.249f), new Vector2(u0 + 0.499f, v0 + 0.001f) });
+                for (int q = 0; q < 4; q++) k.c.Add(new Color32(128, 128, 126, show));
+                k.t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                pieces++;
+            }
+            // How often each piece turns up: cracks and seams most, patches and trenches now and then.
+            int[] bag = { 0, 0, 0, 1, 1, 1, 2, 3, 4, 5, 6, 6 };
+            const float slot = 7.4f;
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                float len = CityLife.Flat(pb - pa).magnitude;
+                if (len < 24f) continue;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    int last = -1;
+                    for (float along = 12.5f; along < len - 12.5f; along += slot)
+                    {
+                        if (rnd.NextDouble() < 0.3) continue;
+                        int cell;
+                        do cell = bag[rnd.Next(bag.Length)]; while (cell == last);
+                        last = cell;
+                        float off = CityLife.LaneOff + ((float)rnd.NextDouble() - 0.5f) * (cell == 0 ? 0.2f : 1.6f);
+                        Vector3 at = pa + d * (along + ((float)rnd.NextDouble() - 0.5f) * 1.2f) + r * (side * off);
+                        Piece(cell, at, cell == 0 ? r : d);
+                    }
+                }
+                // The joint between two widths of paving has opened along part of the block.
+                float edge = (rnd.Next(2) == 0 ? -1f : 1f) * (rnd.Next(2) == 0 ? 0.5f : 5.1f), start = 12f + (float)rnd.NextDouble() * 12f;
+                for (int q = 0, m = 3 + rnd.Next(4); q < m && start + q * 6f < len - 12f; q++) Piece(7, pa + d * (start + q * 6f) + r * edge, d, 1.01f);
+            }
+            // In the crossings, where the wheels turn: a crack or a seam at any angle, and sometimes a patch.
+            for (int q = 0; q < cl.nodes.Length; q++)
+            {
+                float turn = (float)rnd.NextDouble() * Mathf.PI;
+                var dir = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+                Vector3 mid = cl.NodePos(q);
+                Piece(rnd.Next(2), mid + new Vector3(dir.z, 0f, -dir.x) * 2.2f, dir);
+                if (rnd.Next(2) == 0) Piece(rnd.Next(2) == 0 ? 3 : 1, mid - new Vector3(dir.z, 0f, -dir.x) * 1.8f, rnd.Next(2) == 0 ? Vector3.right : Vector3.forward);
+            }
+            var holder = new GameObject("Road wear").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = $"City_RoadWear_{kv.Key.x}_{kv.Key.y}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetColors(kv.Value.c); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject(mesh.name);
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                go.layer = 2;
+            }
+            return $"{pieces} cracks, seams, patches and stains in {chunks.Count} squares";
         }
 
         /// <summary>Wear on the sidewalks and the soft shade where furniture meets them (B2103): gum, drips, spills, grime along
