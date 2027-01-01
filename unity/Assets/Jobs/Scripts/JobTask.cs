@@ -53,6 +53,9 @@ namespace Jobs
             public Leg Beside(float seconds, string text) { beside = true; secs = seconds; doing = text; return this; }
             public Leg Hold(string p) { hold = p; return this; }
             public Leg With(string t) { tool = t; return this; }
+            /// <summary>The horse here holds up his front hoof for you while you work (the farrier's hoof work).</summary>
+            public Leg Hoof() { hoof = true; return this; }
+            public bool hoof;
             public Leg Then(string t) { then = t; return this; }
             public Leg Pace(float v) { pace = v; return this; }
             public Leg Look(float o_, float s_) { lo = o_; ls = s_; return this; }
@@ -73,6 +76,7 @@ namespace Jobs
         Vector3 stopPos;
         JobActor who;
         bool needRide;
+        GameObject heldHoof;
         string carried = "";
         float workT;
 
@@ -94,6 +98,7 @@ namespace Jobs
         public void Stop()
         {
             legs = null; working = false; hint = null;
+            if (heldHoof != null) { HoofHeld.Hold(heldHoof, heldHoof.transform.position, false); heldHoof = null; }
             Carry("");
             if (led != null) Tie();
             if (who != null && who.Saddled) who.GetOff(who.transform.position - who.transform.right * 1.2f);
@@ -147,6 +152,7 @@ namespace Jobs
             bool there = to.magnitude < reach;
             if (g.pace > 0f && speed > g.pace) { there = false; hint = "Too fast for a little rider. Slow to a walk or a trot."; }
             if (there && led != null && Flat(led.position - p).magnitude > 5.5f) { there = false; hint = "Wait for the horse to catch up."; }
+            if (g.hoof) { if (heldHoof == null) heldHoof = JobHorses.Near(stopPos, 9f); HoofHeld.Hold(heldHoof, p, there); }
             if (!there) { working = false; if (g.beside) done = Mathf.Max(0f, done - Time.deltaTime); return false; }
             if (g.secs > 0f)
             {
@@ -159,6 +165,7 @@ namespace Jobs
             }
             // The leg is done.
             working = false; done = 0f; lifting = false;
+            if (g.hoof) { HoofHeld.Hold(heldHoof, p, false); heldHoof = null; }
             if (g.hold != null) Carry(g.hold);
             Then(g.then, pl);
             at++;

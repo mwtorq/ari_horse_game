@@ -272,15 +272,15 @@ namespace Jobs
                 blurb = "Shoe city horses at Finn's Farrier: trim the hooves, shape the shoes at the anvil and nail them on.",
                 steps = new[] {
                     new Step("Pick up the horse's front hoof", "Finn: \"Run your hand down the leg and lean on his shoulder. He'll give it to you.\"") { act = "Pick up the hoof", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("low", 3.5f, "Lifting the hoof", 0.45f).Look(2.08f, -4.5f) } },
+                        L.At(1.45f, -4.75f).Do("low", 3.5f, "Lifting the hoof", 0.45f).Look(2.08f, -4.5f).Hoof() } },
                     new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.08f, -4.5f) } },
+                        L.At(1.45f, -4.75f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.08f, -4.5f).Hoof() } },
                     new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.08f, -4.5f).With("rasp") } },
+                        L.At(1.45f, -4.75f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.08f, -4.5f).With("rasp").Hoof() } },
                     new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Take the hammer", o = 1.4f, s = -0.8f, legs = new[] {
                         L.At(2.0f, -0.8f).Do("hammer", 6f, "Hammering the shoe", 0.92f).Look(1.4f, -0.8f) } },
                     new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.08f, -4.5f) } },
+                        L.At(1.45f, -4.75f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.08f, -4.5f).Hoof() } },
                     new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Untie him", o = 2.3f, s = -5.3f, legs = new[] {
                         L.Here().Then("take"),
                         L.At(4.8f, -13f).Say("Walk him along the curb"),
