@@ -209,6 +209,23 @@ Shader "Style/Leaf"
                 lit *= 1.0h + _TopLift * fromAbove * lerp(0.6h, 1.0h, shade);
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.03h, 1.0h, 0.9h), fromAbove);
 
+                // Value range of a crown seen from above (build 3748's bright-look air stills, read at 65%, and the
+                // simulation of the smaller lift at 80%): sunlit tops came out as light as the grass or lighter and
+                // went to cream where a channel ran out of range, over sides left in deep shade: popcorn. From above
+                // the gaps of a crown are open to the whole sky, so the shaded leaves take some of that light. And a
+                // sunlit top stays under the grass round it: its brightness rolls off gently from 0.55 of the grass's and
+                // never passes 0.95 of it (grass: its picture's 0.235 under the same sun and sky), each color keeping
+                // its hue. A tighter roll-off (0.5 to 0.75) made the crowns flat, dull blobs in simulation. Gold and scarlet crowns are lighter than grass in life, so they get more room. Neither
+                // holds from the ground, where `seen` is 0.
+                lit += albedo * tint * ambient * (0.30h * seen * (1.0h - wrap * shade) * (1.0h - _Flat));
+                half3 weigh = half3(0.2126h, 0.7152h, 0.0722h);
+                half grass = 0.235h * dot(sun.color * saturate(sun.direction.y) + SampleSH(half3(0.0h, 1.0h, 0.0h)), weigh);
+                grass *= lerp(1.0h, 1.7h, saturate((lit.r - lit.g) / max(lit.r, 0.0001h) * 2.0h));
+                half bright = dot(lit, weigh);
+                half knee = 0.55h * grass, room = max(0.40h * grass, 0.0001h);
+                half rolled = bright < knee ? bright : knee + room * (1.0h - exp(-(bright - knee) / room));
+                lit *= lerp(1.0h, rolled / max(bright, 0.0001h), seen);
+
                 lit = MixFog(StyleKnee(lit), i.fogFactor);
                 return half4(lit, 1.0h);
             }
