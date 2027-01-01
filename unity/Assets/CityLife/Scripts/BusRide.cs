@@ -337,14 +337,14 @@ namespace CityLife
             Say(string.IsNullOrEmpty(where) ? "You're off the bus." : where.StartsWith("near ") ? "You're off the bus, " + where + "." : "Here's your stop: " + where + ".");
         }
 
-        /// <summary>Clear sidewalk beside the bus: across from its doors, or along from there when someone is in the way.</summary>
+        /// <summary>Clear sidewalk beside the bus at the curb (B2181): across from its doors, or along from there when someone is in the way.</summary>
         Vector3 StepDown(Transform b)
         {
-            Vector3 best = b.TransformPoint(new Vector3(5.6f, 0f, -0.8f));
+            Vector3 best = b.TransformPoint(new Vector3(2.35f, 0f, -0.8f));
             best.y = life.walkY + 0.05f;
             foreach (float z in new[] { -0.8f, -2.2f, -3.6f, -5f, 7.2f, 8.6f })
             {
-                Vector3 p = b.TransformPoint(new Vector3(5.6f, 0f, z));
+                Vector3 p = b.TransformPoint(new Vector3(2.35f, 0f, z));
                 p.y = life.walkY + 0.05f;
                 if (Physics.CheckCapsule(p + Vector3.up * 0.45f, p + Vector3.up * 1.5f, 0.35f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 return p;

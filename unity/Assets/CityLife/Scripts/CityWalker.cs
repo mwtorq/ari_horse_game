@@ -88,7 +88,7 @@ namespace CityLife
             if (follower != null && follower.leader == this && follower.gameObject.activeSelf) follower.Board(door + (transform.position - door).normalized * 0.8f);
             follower = null;
             detour = true; boarding = true; waiting = false; standUntil = 0f; busWaitUntil = 0f;
-            a = transform.position; b = door; b.y = life.roadY;
+            a = transform.position; b = door; b.y = life.walkY;            // the bus stands at the curb (B2181)
             len = Mathf.Max(0.1f, CityLife.Flat(b - a).magnitude);
             s = 0f; cross = true;
         }
@@ -104,7 +104,7 @@ namespace CityLife
             from = c0; to = c1;
             detour = true; boarding = false; waiting = false; standUntil = 0f; cross = true;
             Vector3 onWalk = Vector3.Lerp(Corner(c0), Corner(c1), t);
-            a = door; a.y = life.roadY; b = onWalk;
+            a = door; a.y = life.walkY; b = onWalk;
             len = Mathf.Max(0.1f, CityLife.Flat(b - a).magnitude);
             s = 0f;
             transform.SetPositionAndRotation(a, Quaternion.LookRotation(CityLife.Flat(b - a).sqrMagnitude > 1e-4f ? CityLife.Flat(b - a) : transform.forward, Vector3.up));
@@ -425,7 +425,7 @@ namespace CityLife
             if (aside != 0f && !snap) { var f = CityLife.Flat(b - a).normalized; p += new Vector3(f.z, 0f, -f.x) * aside; }
             p.y = cross ? life.roadY : life.walkY - life.RampDip(p);       // down and up across a curb ramp (B2172)
             if (cross && (s < 0.33f || s > len - 0.33f)) p.y = life.walkY;   // up and down the curb, which the round corner sets back
-            if (detour) p.y = (boarding ? s < 0.6f : s > len - 0.6f) ? life.walkY : life.roadY;
+            if (detour) p.y = life.walkY;                                  // on and off a bus: the sidewalk all the way (B2181)
             Vector3 dir = CityLife.Flat(b - a);
             var rot = dir.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(dir, Vector3.up) : transform.rotation;
             if (facing && faceDir.sqrMagnitude > 1e-4f) rot = Quaternion.LookRotation(faceDir, Vector3.up);
