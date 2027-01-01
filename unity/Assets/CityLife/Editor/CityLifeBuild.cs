@@ -1018,6 +1018,7 @@ namespace CityLife.EditorTools
                 near.name = "Model";
                 near.transform.localPosition = Vector3.zero; near.transform.localRotation = Quaternion.identity;
                 foreach (var c in near.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                foreach (var g in near.GetComponentsInChildren<LODGroup>(true)) UnityEngine.Object.DestroyImmediate(g);   // one LOD group, the car's own
                 var box = new Bounds(Vector3.zero, Vector3.zero); bool boxed = false;
                 foreach (var r in near.GetComponentsInChildren<Renderer>(true)) { if (!boxed) { box = r.bounds; boxed = true; } else box.Encapsulate(r.bounds); }
                 if (!boxed) { UnityEngine.Object.DestroyImmediate(car); continue; }
@@ -1026,8 +1027,7 @@ namespace CityLife.EditorTools
                 var nearR = near.GetComponentsInChildren<Renderer>(true).ToList();
                 var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
                 var far = UnityEngine.Object.Instantiate(low[truck ? 1 : 0], car.transform);
-                far.name = "ModelFar";
-                far.transform.localPosition = Vector3.zero; far.transform.localRotation = Quaternion.identity;
+                far.name = "ModelFar";                                                 // keeps the model file's own turn, as the garage's cars do
                 foreach (var c in far.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
                 var farR = far.GetComponentsInChildren<Renderer>(true).ToList();
                 foreach (var r in farR)
