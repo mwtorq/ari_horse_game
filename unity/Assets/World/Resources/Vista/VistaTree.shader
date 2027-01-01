@@ -1,7 +1,7 @@
 // Every tree of the far land seen from the Observation Tower (B1731): the game's own far-tree picture (one atlas for
 // every kind, which the seasons and the style change), one card a tree, opened out toward the camera here.
 // The mesh holds four corners at each tree's foot: position.w = the kind x 4 + the corner; color = size / 4, tone,
-// height variety, mirrored or not. Trees nearer the tower than _Near are drawn for real, so these fold away.
+// height variety, mirrored or not (0 or 1; a pine that carries snow has 0.35 or 0.65). Trees nearer the tower than _Near are drawn for real, so these fold away.
 Shader "World/Vista Tree"
 {
     Properties
@@ -47,6 +47,7 @@ Shader "World/Vista Tree"
                 half3 normalWS : TEXCOORD1;
                 half4 look : TEXCOORD2;          // tone, height up the card, cool or warm leaves, fog
                 float3 viewWS : TEXCOORD3;
+                half snow : TEXCOORD4;
             };
 
             Varyings vert(Attributes v)
@@ -76,6 +77,7 @@ Shader "World/Vista Tree"
                 // build 3738: the Dark Forest's conifers stood as one near-black mass in the tower view; their far cards are lit a little more
                 o.look = half4(v.color.g * (kind > 4.5 && kind < 6.5 ? 1.5 : 1.0), up, frac(v.color.g * 37.0 + v.color.b * 11.0), ComputeFogFactor(o.positionCS.z));
                 o.viewWS = to;
+                o.snow = v.color.a > 0.2 && v.color.a < 0.8 ? 1.0h : 0.0h;
                 float2 gone = foot.xz - _Tower.xz;
                 if (dot(gone, gone) < _Near * _Near) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
                 return o;
@@ -99,6 +101,9 @@ Shader "World/Vista Tree"
                 clip(c.a - lerp(0.42, 0.28, saturate(level / most)));
                 // the atlas holds the dark between the leaves too, which small pictures mix in: lift it back, and no two trees alike
                 half3 albedo = c.rgb * _Tint.rgb * (i.look.x * 1.3h) * lerp(half3(0.86h, 0.98h, 1.02h), half3(1.2h, 1.04h, 0.82h), i.look.z);
+                // snow on the boughs of the snow country's pines, in lumps that come from the picture's own light and dark (B1984)
+                half lump = SAMPLE_TEXTURE2D_LOD(_Atlas, sampler_Atlas, i.uv, clamp(level + 1.0, 0.0, most)).g * 9.0h + sin(i.uv.x * 210.0 + 5.0 * sin(i.uv.y * 160.0)) * 0.25h;
+                albedo = lerp(albedo, half3(0.74h, 0.78h, 0.85h), i.snow * 0.9h * smoothstep(0.35h, 0.75h, lump));
                 half3 n = normalize(i.normalWS);
                 Light sun = GetMainLight();
                 half wrap = saturate((dot(n, sun.direction) + 0.45h) / 1.45h);

@@ -110,7 +110,7 @@ namespace World.EditorTools
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
             trees = WorldOrchard.Clear(trees);                     // no wild trees between the orchard's rows (B2220)
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
-            var protos = meta.protos.Append(SageKind).Append(JuniperKind).Select(MakeTreePrefab).ToArray();
+            var protos = meta.protos.Append(SageKind).Append(JuniperKind).Append("PineASnow").Append("PineBSnow").Select(MakeTreePrefab).ToArray();
 
             var terrainMat = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
             // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
@@ -127,6 +127,7 @@ namespace World.EditorTools
             trees = Enumerable.Range(0, trees.Length / 5).Where(k => !WorldAurora.InGlade(trees[k * 5], trees[k * 5 + 1]))
                 .SelectMany(k => new ArraySegment<float>(trees, k * 5, 5)).ToArray();       // open snow round Aurora Lookout (B1689)
             var byTile = BucketTrees(trees);
+            FindSnowPines(splat);
             int made = 0, placed = 0;
             for (int tz = 0; tz < T; tz++)
             {
@@ -822,7 +823,7 @@ namespace World.EditorTools
 
             // Trees: prototypes for the kinds that grow here, instances in tile-normalized coordinates.
             int brush = meta.protos.Length;                             // the prefab after world.json's own kinds
-            int KindOf(int k) => IsBrush((int)treeData[k + 2], treeData[k + 3]) ? brush : IsJuniper(splat, k) ? brush + 1 : (int)treeData[k + 2];
+            int KindOf(int k) => IsBrush((int)treeData[k + 2], treeData[k + 3]) ? brush : IsJuniper(splat, k) ? brush + 1 : snowPines.Contains(k) ? brush + (meta.protos[(int)treeData[k + 2]] == "PineA" ? 2 : 3) : (int)treeData[k + 2];
             var kinds = trees.Select(KindOf).Distinct().OrderBy(k => k).ToList();
             td.treePrototypes = kinds.Select(k => new TreePrototype { prefab = protos[k], bendFactor = 0f }).ToArray();
             var inst = new TreeInstance[trees.Count];
@@ -957,6 +958,18 @@ namespace World.EditorTools
                     return RanchMat(key);
                 case "needle_cards":
                     return Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
+                case "needle_cards_snow":                            // snow along the boughs (Tools/world/snow_pines.py, B1984)
+                    return Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
+                case "needle_cards_snowfar":
+                {
+                    // the two pines' far pictures only: columns 2 and 3, rows 2 to 4 of the far trees' atlas
+                    var sf = Leafy(Cutout("needle_cards_snowfar", Art + "/Textures/world_impostor_snow_atlas.png", 0.45f, Color.white, true));
+                    if (sf == null) return null;
+                    sf.SetTextureScale("_BaseMap", new Vector2(2f, 4f / 3f));
+                    sf.SetTextureOffset("_BaseMap", new Vector2(-0.5f, 0f));
+                    if (sf.HasProperty("_LiftScale")) sf.SetFloat("_LiftScale", 0.45f);
+                    return sf;
+                }
                 case "needle_cards_sage":
                     return Leafy(Cutout("needle_cards_sage", Art + "/Textures/world_sage_atlas.png", 0.4f, Color.white, true));
                 case "needle_cards_juniper":
@@ -1079,6 +1092,24 @@ namespace World.EditorTools
             return splat[g + sand] + splat[g + red] > 140;
         }
 
+        /// <summary>The pines that stand on snow (the indexes of their rows in treeData): they carry snow themselves (B1984, build
+        /// 3765: bare green pines around the igloos and the Winter Village).</summary>
+        internal static readonly HashSet<int> snowPines = new HashSet<int>();
+        static void FindSnowPines(byte[] splat)
+        {
+            snowPines.Clear();
+            int L = meta.layers.Length, S = meta.tiles * meta.splatRes, white = Array.IndexOf(meta.layers, "snow");
+            if (white < 0) return;
+            for (int k = 0; k + 4 < treeData.Length; k += 5)
+            {
+                int kind = (int)treeData[k + 2];
+                if (kind < 0 || kind >= meta.protos.Length || !meta.protos[kind].StartsWith("Pine")) continue;
+                int c = Mathf.Clamp((int)((treeData[k] + meta.half) / (2f * meta.half) * S), 0, S - 1), r = Mathf.Clamp((int)((treeData[k + 1] + meta.half) / (2f * meta.half) * S), 0, S - 1);
+                if (splat[(r * S + c) * L + white] > 110) snowPines.Add(k);
+            }
+            Debug.Log($"[World] {snowPines.Count} pines stand on snow and carry some");
+        }
+
         static GameObject MakeDesertPlant(string kind, float nearTo, float farTo)
         {
             var root = new GameObject(kind);
@@ -1110,10 +1141,13 @@ namespace World.EditorTools
         {
             if (kind == SageKind) return MakeDesertPlant(SageKind, 0.035f, 0.0025f);
             if (kind == JuniperKind) return MakeDesertPlant(JuniperKind, 0.06f, 0.004f);
+            bool snowy = kind.EndsWith("Snow");
+            string prefabName = kind;
+            if (snowy) kind = kind.Substring(0, kind.Length - 4);        // the same pine, other pictures
             bool autumn = kind == "AutumnA";
             bool pine = kind.StartsWith("Pine");
             string meshPath = pine ? $"{Art}/Models/{kind}.fbx" : $"{RanchArt}/Models/{(autumn ? "TreeFarA" : kind)}.fbx";
-            var root = new GameObject(kind);
+            var root = new GameObject(prefabName);
             // The world's own orange tree is a green tree outside fall now, like the rest (B1984: one tree in ten stood
             // orange in a spring wood). It keeps its shape and turns gold with the others in fall (Rider.Seasons);
             // MatFor's autumn materials are no longer used.
@@ -1135,6 +1169,9 @@ namespace World.EditorTools
             far.name = "LOD1";
             far.transform.SetParent(root.transform, false);
             foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            if (snowy)
+                foreach (var r in root.GetComponentsInChildren<Renderer>())
+                    r.sharedMaterials = r.sharedMaterials.Select(m => m == null ? m : m.name == "needle_cards" ? MatFor("needle_cards_snow", false) : m.name == "impostor" ? MatFor("needle_cards_snowfar", false) : m).ToArray();
             var lod = root.AddComponent<LODGroup>();
             lod.fadeMode = LODFadeMode.None;
             // Each LOD carries its own patch of shade; the near ones draw nothing until the real shadow has faded.
@@ -1149,7 +1186,7 @@ namespace World.EditorTools
             cap.radius = pine ? 0.4f : 0.5f;
             cap.height = 6f;
             cap.center = new Vector3(0f, 3f, 0f);
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{kind}.prefab");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{prefabName}.prefab");
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
         }
