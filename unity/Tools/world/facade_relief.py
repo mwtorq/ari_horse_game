@@ -24,6 +24,30 @@ def photo(folder, name, reps):
     return np.tile(np.asarray(im, np.float32), (reps, reps, 1))
 
 
+def masonry(folder, name):
+    """Brick laid by a mason (B2197): 45 courses to a floor (7.5 cm each with its joint), 16 bricks to a bay, a course of headers
+    every sixth, and a flush pale joint. The photo of an old wall gave broken bricks of 9 cm that read as rough stone from the
+    sidewalk; now only its colors and grain are taken from it. Returns the color and the relief, twice as fine as the sheet and
+    brought down to it."""
+    r = np.random.default_rng(2197); K = 2; n = S * K; im = np.asarray(Image.open(os.path.join(folder, name + "_diff.jpg")).convert("RGB"), np.float32)
+    soft = ndi.gaussian_filter(im, (5, 9, 0), mode="wrap"); sat = soft[..., 0] - soft[..., 2]; pal = soft[sat > np.percentile(sat, 45)]; mid = np.median(pal, axis=0)
+    rows = 45 * G; y = np.arange(n); row = np.minimum((y * rows / n).astype(int), rows - 1); top = np.round(row * n / rows); dy = y - top; high = np.round((row + 1) * n / rows) - top
+    col = np.empty((n, n, 3), np.float32); H2 = np.zeros((n, n), np.float32); x = np.arange(n); joint = 1.9 * K / 2
+    for c in range(rows):
+        ys = np.where(row == c)[0]; head = c % 6 == 5; wide = n / (16 * G * (2 if head else 1)); off = wide * (0.5 if c % 2 else 0.0) + (wide * .25 if head else 0)
+        k = np.floor((x + off) / wide).astype(int); cnt = int(round(n / wide)); k %= cnt; dx = (x + off) % wide
+        tone = pal[r.integers(0, len(pal), cnt)] * .62 + mid * .38; tone *= r.normal(1, .06, cnt)[:, None]; dark = r.random(cnt) < .05; tone[dark] *= .76
+        ex = np.minimum(dx, wide - dx)[None]; ey = np.minimum(dy[ys], high[ys] - dy[ys] - 0.0)[:, None]; e = np.minimum(ex - joint * .5, ey - joint * .5 + .6)
+        on = np.clip(e / 1.2, 0, 1); lean = r.normal(0, .35, cnt)[k][None]
+        mortar = np.array([176, 167, 152], np.float32)
+        col[ys] = mortar * (1 - on[..., None]) + tone[k][None] * on[..., None]; H2[ys] = np.minimum(on * 1.6, 1.6) + on * lean
+    grain = im.mean(2); grain = np.tile(grain / ndi.gaussian_filter(grain, 14, mode="wrap"), (4, 4)); grain = np.asarray(Image.fromarray(grain).resize((n, n), Image.BICUBIC)); col *= (1 + np.clip(grain - 1, -.3, .3) * .15)[..., None]
+    col *= (1 + .05 * noise(3, 2, 71, n) * (H2 > .8))[..., None]; H2 += .22 * noise(2.2, 1.6, 72, n) * (H2 > .8)
+    gy, gx = np.gradient(ndi.gaussian_filter(H2, .8, mode="wrap")); nor = np.dstack([-gx * .55, gy * .55, np.zeros_like(gx)])
+    small = lambda a: a.reshape(S, K, S, K, -1).mean((1, 3))
+    return small(col), small(nor)
+
+
 def noise(sx, sy, seed, size=S):
     n = np.random.default_rng(seed).standard_normal((size, size)).astype(np.float32)
     n = ndi.gaussian_filter(n, (sy, sx), mode="wrap")
@@ -100,6 +124,7 @@ def rect(a, x0, y0, x1, y1, val):
 def wall(src, name, photo_name, reps, tint, bright, wfrac, hfrac, frame, bars, kind, seed):
     col = photo(src, photo_name + "_diff.jpg", reps) * bright * np.array(tint, np.float32)
     nor = photo(src, photo_name + "_nor_gl.jpg", reps) / 127.5 - 1
+    if name == "brick": col, nor = masonry(src, photo_name); col *= bright
     # weather: broad tone changes that hide the photo's repeat, and grime washed down from the sills
     col *= (1 + 0.016 * noise(110, 110, seed) + (0.016 if name == "brick" else 0.007) * noise(18, 60, seed + 1))[..., None]
     H = np.zeros((S, S), np.float32); gloss = np.full((S, S), 0.14, np.float32); glass = np.zeros((S, S), bool)
@@ -121,7 +146,7 @@ def wall(src, name, photo_name, reps, tint, bright, wfrac, hfrac, frame, bars, k
             s = seed * 100 + i * 7 + j * 31
             if name == "brick":                                              # a lintel of bricks on end over each window
                 ya, yb = int(y0 - 46), int(y0 - 12)
-                band = np.array([146, 84, 62]) * (1 + 0.10 * noise(5, 7, seed + 5)[ya:yb, int(x0 - 24):int(x1 + 24)])[..., None]
+                band = np.median(col, axis=(0, 1)) * 0.97 * (1 + 0.10 * noise(5, 7, seed + 5)[ya:yb, int(x0 - 24):int(x1 + 24)])[..., None]
                 xs = np.arange(band.shape[1]); joint = (xs % 11) < 1.5
                 band[:, joint] = (150, 136, 116); band *= np.where((xs // 11) % 3 == 1, 0.92, 1.03)[None, :, None]
                 col[ya:yb, int(x0 - 24):int(x1 + 24)] = band

@@ -38,7 +38,7 @@ TONE = {
     "world_forest_fall": (os.path.join(W, "world_forest_diff.png"), 4.0, 230, (104, 72, 41), (122, 88, 48)),
     # The ranch's dirt lane (B1984, build 3756): a few leaves blown over the photo dirt. The game multiplies the lane's
     # everyday picture by a tan (RanchSceneBuilder, B789) but not a season's, so TAN is baked in here, as in winter's.
-    "ranch_path_fall": (os.path.join(R, "terrain_path_matte.png"), 3.0, 9, (162, 135, 98), (160, 133, 99)),
+    "ranch_path_fall": (os.path.join(R, "terrain_path_matte.png"), 3.0, 9, (143, 119, 86), (141, 117, 87)),
 }
 TAN = np.array([0.58, 0.49, 0.41], np.float32) ** (1 / 2.2)
 LW = np.array([0.3, 0.59, 0.11], np.float32)

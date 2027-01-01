@@ -85,6 +85,15 @@ solid = sheet[..., 3] > 110
 clear = sheet[..., 3] < 90
 near = ndimage.distance_transform_edt(clear, return_distances=False, return_indices=True)
 sheet[clear, :3] = sheet[near[0][clear], near[1][clear], :3]
+# A faint veil between the twigs, under the leaf shaders' cut-off (0.38), so nothing of it shows close up. In the picture's
+# smaller copies it lifts the thin twigs over the cut-off: without it a crown lost its branches some 60 m away and only the
+# trunk was left (build 3765). Keep VEIL under 0.34, and keep "preserve coverage" off for this picture (RiderImportRules).
+VEIL = 0.31
+for y in (0, SIZE):
+    for x in (0, SIZE):
+        a = sheet[y:y + SIZE, x:x + SIZE, 3] / 255                # a view: the veil goes straight into the sheet
+        by, wide = ndimage.gaussian_filter(a, 9), ndimage.gaussian_filter(a, 22)
+        sheet[y:y + SIZE, x:x + SIZE, 3] = 255 * np.maximum(a, VEIL * np.clip(by / 0.09, 0, 1) ** 0.6 * np.clip(wide / 0.05, 0, 1))
 im = Image.fromarray(np.clip(sheet + 0.5, 0, 255).astype(np.uint8), "RGBA")
 for p in OUT:
     im.save(p, optimize=True)

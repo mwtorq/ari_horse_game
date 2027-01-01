@@ -21,6 +21,9 @@ namespace Rider
     public class Seasons : MonoBehaviour
     {
         public enum Season { Spring, Summer, Fall, Winter }
+        /// <summary>City street trees are a duller, dustier green than the ranch's (B2200): in build 3765's stills they glowed lime against the
+        /// gray street. Their far pictures (city_far_green) are this green already.</summary>
+        public static readonly Color StreetLeafTint = new Color(0.98f, 0.84f, 1.12f);
         public const int DaysPerSeason = RanchClock.DaysPerSeason;
 
         public static Seasons Instance { get; private set; }
@@ -214,6 +217,10 @@ namespace Rider
 
             /// <summary>Leaf cards of the broadleaf trees (shared by the ranch and the world).</summary>
             static bool IsLeaf(string n) => n.StartsWith("leaf_cards");
+            /// <summary>A leaf material's own color under this season's picture. The city's street trees ("leaf_cards_street",
+            /// <see cref="StreetLeafTint"/>) take their duller green only with green leaves: fall gold, blossom and snow keep their own colors.</summary>
+            static Color LeafOwn(Material m, Color own, bool green) =>
+                green || !m.name.StartsWith("leaf_cards_street") ? own : new Color(own.r / StreetLeafTint.r, own.g / StreetLeafTint.g, own.b / StreetLeafTint.b, own.a);
             /// <summary>Roof materials that get a snowy copy in winter (B436): roof_slate, roof_metal, roof_rust,
             /// roof_slate_worn. Null for anything else.</summary>
             static string RoofKey(string n)
@@ -316,7 +323,7 @@ namespace Rider
                                                     v == Variant.Rust ? "Seasons/world_leaf_autumn_atlas" : "Seasons/leaf_blossom_atlas");
                 if (tex != null && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tex);
                 if (m.HasProperty(BaseColor) && mats.TryGetValue(leaf, out var k))
-                    m.SetColor(BaseColor, v == Variant.Rust ? k.color * RustTint : k.color);
+                    m.SetColor(BaseColor, LeafOwn(leaf, k.color, v == Variant.Late) * (v == Variant.Rust ? RustTint : Color.white));
                 return m;
             }
 
@@ -549,7 +556,7 @@ namespace Rider
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
                               Color.white;
-                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, k.color * c);
+                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, LeafOwn(m, k.color, s == Season.Spring || s == Season.Summer) * c);
                 }
                 for (int i = autumn0; i < autumn.Count; i++)
                     if (autumn[i] is Material m && m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ak))

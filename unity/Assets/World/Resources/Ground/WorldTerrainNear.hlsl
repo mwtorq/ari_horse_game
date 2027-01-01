@@ -11,6 +11,7 @@
 #define WORLD_TUFT_DEEP 0.88h
 #include "WorldTerrainFar.hlsl"
 #include "WorldGroundWander.hlsl"
+#include "WorldGroundNormal.hlsl"
 
 half3 WorldGroundTone(float3 p, half3 albedo, half up)
 {

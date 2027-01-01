@@ -19,8 +19,7 @@ void WorldSplatFragment(
     float3 p = IN.positionWS;
     float2 push = WorldGroundWander(p.xz) / 600.0;                      // a tile is 600 m, and the layers' repeats are counted per tile
 #ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
-    float2 normalUV = (IN.uvMainAndLM.xy / _TerrainHeightmapRecipSize.zw + 0.5f) * _TerrainHeightmapRecipSize.xy;
-    half3 n = normalize(SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, normalUV).rgb * 2.0h - 1.0h);
+    half3 n = WorldGroundNormal(IN.uvMainAndLM.xy, IN.normal.xyz);
 #else
     half3 n = normalize(IN.normal.xyz);
 #endif
@@ -85,6 +84,9 @@ void WorldSplatFragment(
 
     InputData inputData;
     InitializeInputData(IN, normalTS, inputData);
+#ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
+    inputData.normalWS = WorldGroundNormal(IN.uvMainAndLM.xy, IN.normal.xyz, normalTS);
+#endif
     SetupTerrainDebugTextureData(inputData, IN.uvMainAndLM.xy);
 
 #if defined(_DBUFFER)

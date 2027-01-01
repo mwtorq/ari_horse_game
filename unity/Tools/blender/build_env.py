@@ -799,7 +799,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     edge = random.Random(seed + 500)                           # boughs that stand out a little, so no two sides have the same outline
     for i in range(6 if limbs else 0):
         a, h, pr = i * 2.399963 + edge.uniform(-0.5, 0.5), edge.uniform(0.2, 0.68), crown_r * edge.uniform(0.17, 0.26)
-        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95)
+        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95) * (0.84 if name == "TreeHero" else 1.0)   # by the house one bough hung loose in the sky (build 3765)
         z = base + crown_h * h
         puffs.append((Vector((top.x * (z / height) ** 2 + math.cos(a) * wide, top.y * (z / height) ** 2 + math.sin(a) * wide, z)), pr))
     if limbs:
