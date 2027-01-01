@@ -119,7 +119,7 @@ back = back + bare
 changed = int((move > 5).sum())
 cliffs = int((back - bare > 5).sum())
 tops = int((bare > 5).sum())
-bald = np.argwhere(splat.sum(-1, dtype=np.int32) == 0)            # left with no ground at all by that wrap once: drawn black
+bald = np.argwhere(splat.sum(-1, dtype=np.int32) < 60)            # left with no ground at all by that wrap once: drawn black
 if changed or cliffs or tops or len(bald):
     splat[..., RED] = np.clip(red - move + back, 0, 255).astype(np.uint8)       # some cells add up to 256, which wraps to none
     splat[..., SAND] = np.clip(sand + move - back, 0, 255).astype(np.uint8)
