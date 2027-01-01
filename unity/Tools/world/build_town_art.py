@@ -4957,7 +4957,9 @@ def c_canyonwall():
     """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
     in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
     its foot (B1984, build 3743: the cliffs were ramps with the rock picture stretched down them). It faces -y and its
-    back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off."""
+    back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off.
+    The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
+    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders)."""
     import random as _r
     out = []
     for far in (False, True):
@@ -4970,7 +4972,7 @@ def c_canyonwall():
             proud = 1.5 if k % 2 == 0 else 0.5
             x = -13.0 + rng.uniform(0, 2.0)
             while x < 12.0:
-                w = rng.uniform(4.5, 8.5)
+                w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
                 _blob(m, "t_redrock", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
                       sub=1 if far else 3, rough=0.32, freq=1.8)

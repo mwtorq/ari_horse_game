@@ -4,7 +4,8 @@ ledges (a 40 m cliff is two height cells wide). Stretches of bedded canyon wall 
 against the steepest red slopes there, each at the cliff's foot, facing out, scaled to the cliff's height, and clear
 of every road, stream and thing placed. Appends to props.json; runs at the end of make_world.py:
 python3 -I canyon_walls.py <Assets/World/Data>
-It places nothing when the world already has canyon walls, so a second run changes nothing.
+When the world already has canyon walls it places nothing and only makes sure of their col value, so a second run
+changes nothing. The walls are solid all the same: WorldTown.cs gives each one mesh collider from its own beds.
 """
 import json, math, os, sys, zlib
 import numpy as np
@@ -12,8 +13,15 @@ import numpy as np
 OUT = sys.argv[1]
 path = os.path.join(OUT, "props.json")
 data = json.load(open(path, encoding="utf-8"))
-if any(p["m"] == "CanyonWall" for p in data["props"]):
-    print("canyon walls: already placed")
+COL = 0                 # WorldTown.cs gives each wall one mesh collider from its beds (build 3747: sink check, B1758); col 2 would add 20
+old = [p for p in data["props"] if p["m"] == "CanyonWall"]
+if old:
+    fixed = [p for p in old if p.get("col") != COL]
+    for p in fixed:
+        p["col"] = COL
+    if fixed:
+        json.dump(data, open(path, "w", encoding="utf-8"))
+    print("canyon walls: already placed; %d of %d set to col %d" % (len(fixed), len(old), COL))
     sys.exit(0)
 HALF = float(data.get("half", 4500))
 raw = zlib.decompress(open(os.path.join(OUT, "height.bin"), "rb").read())
@@ -83,7 +91,7 @@ for _, x, z, i, j in cand:
         continue
     bx, bz = fx - dx * 3.0 * sc, fz - dz * 3.0 * sc                                            # its back set into the slope
     walls.append({"m": "CanyonWall", "x": round(bx, 2), "y": round(float(H(fx, fz)) - 1.2 * sc, 2), "z": round(bz, 2),
-                  "r": round(math.degrees(math.atan2(dx, dz)) + float(rng.uniform(-7, 7)), 1), "s": [round(sc, 3)] * 3, "col": 0, "c": -1})
+                  "r": round(math.degrees(math.atan2(dx, dz)) + float(rng.uniform(-7, 7)), 1), "s": [round(sc, 3)] * 3, "col": COL, "c": -1})
 data["props"] += walls
 json.dump(data, open(path, "w", encoding="utf-8"))
 print("canyon walls: %d stretches of rock wall placed (cliffs %d to %d m tall)" % (len(walls), round(15 * min(w["s"][0] for w in walls)) if walls else 0, round(15 * max(w["s"][0] for w in walls)) if walls else 0))

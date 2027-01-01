@@ -1114,6 +1114,17 @@ namespace World.EditorTools
                             wlg.SetLODs(new[] { new LOD(0.25f, nearRs.ToArray()), new LOD(0.01f, farRs.ToArray()) });
                             wlg.RecalculateBounds();
                         }
+                        // Solid as drawn (build 3747 failed the sink check, B1758: 86 walls had rock beds over the ground
+                        // and no collider). One mesh collider from the wall's own beds and fallen blocks, so nobody
+                        // walks through the rock and whoever steps onto a bed stands on it. The scanned cladding and
+                        // the far stand-in get none: 90 colliders in all, not 1,800.
+                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.StartsWith("RedRock"));
+                        if (wallCore == null) Debug.LogWarning("[World] CanyonWall has no bed mesh to make solid");
+                        else if (wallCore.GetComponent<Collider>() == null)
+                        {
+                            var wallSolid = wallCore.gameObject.AddComponent<MeshCollider>();
+                            wallSolid.sharedMesh = wallCore.sharedMesh;
+                        }
                     }
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
