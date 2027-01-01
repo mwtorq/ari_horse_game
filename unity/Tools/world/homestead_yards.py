@@ -80,7 +80,8 @@ new, trees, cells, yards = [], [], 0, 0
 for n_, h in enumerate(houses):
     K = FARM if h["m"] == "ranch:House" else HOME
     shed = min(sheds, key=lambda s: math.hypot(s["x"] - h["x"], s["z"] - h["z"]))
-    if math.hypot(shed["x"] - h["x"], shed["z"] - h["z"]) > 45:
+    K = dict(K, **{k: (FARM if shed["m"] == "ranch:Barn" else HOME)[k] for k in ("front", "room", "wear")})
+    if math.hypot(shed["x"] - h["x"], shed["z"] - h["z"]) > (70 if shed["m"] == "ranch:Barn" else 45):
         continue
     i, j = int((h["z"] + HALF) / D), int((h["x"] + HALF) / D)
     if splat[i - 4:i + 5, j - 4:j + 5, [GRASS, MEADOW, PATH]].sum(-1).mean() < 130:            # snow, sand or woodland floor: not a lawn
