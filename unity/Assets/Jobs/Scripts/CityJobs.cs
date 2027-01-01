@@ -302,8 +302,9 @@ namespace Jobs
                         // At the open back of the cart's bed (the GrapeCart at o 4.5, s -6.5, turned 300, its shafts toward +o):
                         // at o 6.2 you stood between the shafts (build 3757), and its sides have the wheels.
                         L.At(3.0f, -7.4f).Do("give", 2.5f, "Lifting the crate onto the cart", 1f).Look(3.72f, -6.95f).Hold("") } },
-                    new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -3.1f, s = -1.9f, indoors = true, legs = new[] {
-                        L.Here().Do("counter", 5f, "Picking out leaves and stems", 0.95f) } },
+                    new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -9.3f, s = -1.45f, indoors = true, legs = new[] {
+                        // At the winery's racking table (ridge_art.winery, Blender (2.2, 0.3): o -8.8, s -2.2), where a crate waits.
+                        L.Here().Do("counter", 5f, "Picking out leaves and stems", 0.95f).Look(-9.3f, -2.2f) } },
                     new Step("Tip the grapes into the press", "Sweet dark juice runs into the tub.") { act = "Tip them in", o = -3.9f, s = 1.6f, indoors = true, legs = new[] {
                         L.Here().Do("pour", 3.5f, "Tipping the grapes into the press", 1f) } },
                     new Step("Report to Elena", "Elena: \"A good day's picking. Have a glass of juice in the farm shop, you've earned it.\"") { act = "Report in", o = 4.5f, s = 3f, legs = new[] {
