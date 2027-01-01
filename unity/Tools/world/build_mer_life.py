@@ -329,6 +329,53 @@ def litter():
     return join([obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False), obj(bits, "m_shell")], "SeaLitter")
 
 
+def wrack():
+    """What a high tide leaves along a beach, a strip 4 m long and about a meter wide: dried kelp straps in heaps, their
+    stems, shells, pebbles and bits of stick (B1984: Driftwood Cove's clean, bare sand). It lies flat, along x."""
+    r = random.Random(87)
+    strap, stem, stone, shell = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    heaps = [(-1.6, 0.05, 0.30), (-0.75, -0.08, 0.5), (0.3, 0.06, 0.38), (1.15, -0.02, 0.55), (1.75, 0.08, 0.26)]
+    def over(x, y):                                         # how deep the heap lies there
+        return sum(0.085 * q * math.exp(-((x - a) / (0.9 * q)) ** 2 - ((y - b) / (0.45 * q)) ** 2) for a, b, q in heaps)
+    for k in range(92):
+        a, b, q = heaps[r.choices(range(5), [h[2] for h in heaps])[0]] if k % 5 else (r.uniform(-2, 2), 0.0, 0.5)
+        x, y = a + r.gauss(0, 0.62 * q), b + r.gauss(0, 0.34 * q)
+        yaw, L, w = r.gauss(0, 0.75) + (math.pi if k % 2 else 0), r.uniform(0.25, 0.8), r.uniform(0.014, 0.034)
+        bend, lift, P, UV = r.uniform(-1.6, 1.6), r.uniform(0.006, 0.03), [], []
+        for i in range(6):
+            t = i / 5
+            on = Vector((math.cos(yaw), math.sin(yaw), 0))
+            c = Vector((x, y, over(x, y) * r.uniform(0.75, 1.1) + lift * math.sin(math.pi * t) + 0.004))
+            roll = Vector((-on.y, on.x, 0.5 * math.sin(7 * t + k)))
+            g = w * math.sin(math.pi * min(1, 0.12 + 0.88 * t)) ** 0.6 + 0.003
+            P.append([c - roll * g, c + roll * g])
+            UV.append([(0.25, t), (0.75, t)])
+            x, y, yaw = x + on.x * L / 5, y + on.y * L / 5, yaw + bend / 5
+        up = (P[1][0] - P[0][0]).cross(P[0][1] - P[0][0]).z
+        grid(strap, P if up < 0 else [row[::-1] for row in P], UV)
+    for k in range(13):                                     # stems, and sticks off the driftwood
+        yaw, L, q = r.gauss(0, 0.6), r.uniform(0.25, 0.7), r.uniform(0.006, 0.013)
+        on = Vector((math.cos(yaw), math.sin(yaw), 0))
+        s, c = Vector((-on.y, on.x, 0)), Vector((r.uniform(-1.9, 1.9), r.gauss(0, 0.2), 0))
+        c.z = over(c.x, c.y) + q * 0.8
+        P = [[c + on * L * (t - 0.5) + s * 0.05 * math.sin(3 * t + k) + (s * math.cos(j / 5 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 5 * math.tau)) * q * g for j in range(5)] for t, g in ((0, 0.9), (0.5, 1.0), (0.96, 0.7))]
+        grid(stem, P, [[(j / 5, t * 3) for j in range(5)] for t in (0, 0.5, 1)], wrap=True, tip=c + on * L * 0.52)
+    for k in range(40):
+        at = Vector((r.uniform(-2, 2), r.gauss(-0.05, 0.34), 0))
+        yaw = r.uniform(0, math.tau)
+        on = Vector((math.cos(yaw), math.sin(yaw), 0))
+        s = Vector((-on.y, on.x, 0))
+        if k % 5 < 3:
+            q, g = r.uniform(0.012, 0.034), r.uniform(0.6, 0.95)
+            P = [[at + Vector((0, 0, q * 0.3 * z)) + (on * math.cos(j / 6 * math.tau) + s * math.sin(j / 6 * math.tau) * g) * q * v for j in range(6)] for z, v in ((-1, 1.0), (0.6, 0.95), (1.5, 0.55))]
+            grid(stone, P, [[(j / 6, i * 0.3) for j in range(6)] for i in range(3)], wrap=True, tip=at + Vector((0, 0, q * 0.52)))
+        else:
+            q = r.uniform(0.018, 0.038)
+            P = [[at + (on * math.cos(j / 8 * math.pi) + s * math.sin(j / 8 * math.pi) * 1.15) * q * t + Vector((0, 0, q * 0.42 * (1 - t * t) + 0.003 * (j % 2) * t)) for j in range(9)] for t in (0.08, 0.55, 1.0)]
+            grid(shell, P, [[(j / 8, t) for j in range(9)] for t in (0.08, 0.55, 1.0)])
+    return join([obj(strap, "c_wrack", closed=False), obj(stem, "c_wrack"), obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False)], "SeaWrack")
+
+
 def export(o, *more):
     bpy.ops.object.select_all(action='DESELECT')
     for q in (o, *more):
@@ -377,11 +424,12 @@ def preview(c, k):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-C, K, F, M, L = coral(), kelp(), kelp(far=True), meadow(), litter()
+C, K, F, M, L, W = coral(), kelp(), kelp(far=True), meadow(), litter(), wrack()
 export(C)
 export(K, F)
 export(M)
 export(L)
+export(W)
 if PREVIEW:
     F.hide_render = True
     M.location = (0.6, -1.5, 0)

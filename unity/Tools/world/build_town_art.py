@@ -10299,36 +10299,6 @@ def desert_street(name, edged=True):
     return m.finish()
 
 
-def driftwood():
-    """A bleached log with two broken branch stubs, lying on the sand."""
-    from mathutils import noise
-    m = Mesh("Driftwood")
-    bm = m.bm
-    def limb(p0, p1, r0, r1, seed, n=9, sides=9):
-        p0, p1 = Vector(p0), Vector(p1)
-        ax = (p1 - p0).normalized()
-        u = ax.cross(Vector((0, 0, 1))).normalized()
-        w = ax.cross(u)
-        rings = []
-        for i in range(n + 1):
-            t = i / n
-            c = p0.lerp(p1, t) + u * 0.12 * math.sin(t * 3.1 + seed) + w * 0.05 * math.sin(t * 5 + seed * 2)
-            r = (r0 + (r1 - r0) * t) * (1 + 0.12 * noise.noise(Vector((t * 4, seed, 0))))
-            rings.append([bm.verts.new(c + (u * math.cos(a) + w * math.sin(a)) * r * (1 + 0.1 * math.sin(a * 3 + t * 9)))
-                          for a in [2 * math.pi * k / sides for k in range(sides)]])
-        fs = []
-        for i in range(n):
-            for k in range(sides):
-                fs.append(bm.faces.new((rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][(k + 1) % sides], rings[i + 1][k])))
-        fs.append(bm.faces.new(rings[0][::-1]))
-        fs.append(bm.faces.new(rings[-1]))
-        m._tag(fs, "t_driftwood")
-    limb((-1.5, 0, 0.13), (1.5, 0.2, 0.11), 0.15, 0.085, 1)
-    limb((0.3, 0.05, 0.14), (0.85, 0.55, 0.42), 0.06, 0.03, 2, n=4, sides=7)
-    limb((-0.6, 0.0, 0.14), (-0.95, -0.5, 0.30), 0.07, 0.035, 3, n=4, sides=7)
-    return m.finish()
-
-
 def dune_grass():
     """A clump of marram grass: narrow arching blades up to 0.9 m (its material is drawn two-sided)."""
     import random
@@ -10657,7 +10627,7 @@ def main():
     for name, fn, round_ in [("Pier", pier, False), ("PierLadder", pier_ladder, False), ("Rowboat", rowboat, True),
                              ("BeachUmbrellaRed", lambda: beach_umbrella("BeachUmbrellaRed", "t_red"), False),
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
-                             ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
+                             ("BeachChair", beach_chair, False),                       # Driftwood is build_driftwood.py's
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
                              ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
                              ("GardenBedGreens", lambda: garden_bed("GardenBedGreens", 8, (("cabbage", 3), ("chard", 5), ("strawberry", 5))), False), ("BerryRow", berry_row, False), ("PicketGate", picket_gate, False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:

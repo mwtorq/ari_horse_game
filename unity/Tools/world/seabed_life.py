@@ -408,6 +408,65 @@ if "oasis" in P and "Palm" in like:
                               "s": [size, size, size], "col": 1 if model == "Palm" else 0, "c": -1, "life": "seabed"})
                 grove += 1
 print(f"seabed_life: {grove} palms grown in around the oasis")
+# Driftwood lay at any angle on sloping sand, so one end hung up to 14 cm in the air and the other was buried, and some logs
+# ran through each other. The sea lays a log along the beach: each now lies within 14 degrees of level, clear of its
+# neighbors. Worked out from where it lies, so a rerun changes nothing.
+logs = [p for p in props if p["m"] == "Driftwood"]
+rocks_ = [p for p in props if p["m"] in ("BeachRock", "Rowboat")]
+for k, p in enumerate(logs):
+    for _ in range(8):                                   # along the beach until it is clear of the logs before it
+        gx, gz = ground(p["x"] + 1.5, p["z"]) - ground(p["x"] - 1.5, p["z"]), ground(p["x"], p["z"] + 1.5) - ground(p["x"], p["z"] - 1.5)
+        flat = math.degrees(math.atan2(gx, gz)) if math.hypot(gx, gz) > 0.03 else p["r"]      # yaw that runs +x along the contour
+        if all(math.hypot(q["x"] - p["x"], q["z"] - p["z"]) >= 1.55 * (q["s"][0] + p["s"][0]) for q in logs[:k]) \
+                and all(math.hypot(q["x"] - p["x"], q["z"] - p["z"]) >= 1.5 * p["s"][0] + 0.9 * q["s"][0] for q in rocks_):
+            break
+        t = math.radians(flat)
+        p["x"], p["z"] = round(p["x"] + 1.1 * math.cos(t), 3), round(p["z"] - 1.1 * math.sin(t), 3)
+    rl = random.Random(f"{p['x']:.3f} {p['z']:.3f}")
+    if math.hypot(gx, gz) > 0.03:
+        p["r"] = round((flat + 180 * rl.randrange(2) + rl.uniform(-14, 14)) % 360, 1)
+    t, sz = math.radians(p["r"]), p["s"][0]
+    p["y"] = round(sum(ground(p["x"] + e * sz * math.cos(t), p["z"] - e * sz * math.sin(t)) for e in (-1.2, 0, 1.2)) / 3 - 0.03 * sz, 3)
+
+# Driftwood Cove (B1984): clean sand that stopped at the lawn in one line. The last high tide's kelp, shells and sticks lie
+# along the beach in broken stretches, and beach grass stands thick where the sand gives way to the lawn.
+COVE, rc, tide = (-2900.0, 1444.0), random.Random(1444), 0
+if "Driftwood" in like:
+    def level(x, want, z=1475.0):                        # where the beach first comes up to a height, walking in from the sea
+        while z > 1380.0:
+            if ground(x, z) >= want:
+                return z
+            z -= 0.1
+        return None
+
+    def put(model, x, z, r, size, sunk, gap):
+        global tide
+        if any(math.hypot(q["x"] - x, q["z"] - z) < (gap + 1.7 if q["m"] in ("Driftwood", "Rowboat") else gap) for q in props):
+            return
+        col, c = like.get(model, (0, -1))
+        props.append({"m": model, "x": round(x, 3), "y": round(ground(x, z) - sunk, 3), "z": round(z, 3), "r": round(r % 360, 1), "s": [size, size, size],
+                      "col": col, "c": c, "life": "seabed"})
+        tide += 1
+    for want, x, far in ((0.62, COVE[0] - 52, 4.3), (1.05, COVE[0] - 47, 8.5)):        # the last tide's line, and an older one above it
+        while x < COVE[0] + 52:
+            z0, z1 = level(x - 1.5, want), level(x + 1.5, want)
+            if z0 and z1 and abs(z0 - z1) < 2.4:
+                put("SeaWrack", x, (z0 + z1) / 2 + rc.uniform(-0.15, 0.15), -math.degrees(math.atan2(z1 - z0, 3.0)) + 180 * rc.randrange(2), round(rc.uniform(0.85, 1.1), 2), 0.0, 1.5)
+            x += far * (rc.uniform(0.9, 1.15) if rc.random() < 0.7 else 2.2)
+    raw_ = zlib.decompress(open(os.path.join(OUT, "splat.bin"), "rb").read())
+    S_ = int(round((len(raw_) / 10) ** 0.5))
+    sp_ = np.frombuffer(raw_, np.uint8).reshape(S_, S_, 10)
+    sandy = lambda x, z: (int(sp_[int((z + HALF) * S_ / (2 * HALF)), int((x + HALF) * S_ / (2 * HALF)), 5]) + int(sp_[int((z + HALF) * S_ / (2 * HALF)), int((x + HALF) * S_ / (2 * HALF)), 6])) / 255
+    x = COVE[0] - 62
+    while x < COVE[0] + 62:
+        z = 1440.0
+        while z > 1340.0 and sandy(x, z) > 0.55:
+            z -= 0.5
+        if z > 1341.0:
+            for _ in range(rc.randrange(2, 5)):
+                put("MarramClump", x + rc.uniform(-1.6, 1.6), z + rc.gauss(0.6, 2.0), rc.uniform(0, 360), round(rc.uniform(0.8, 1.35), 2), 0.04, 0.8)
+        x += rc.uniform(1.6, 4.2)
+print(f"seabed_life: {tide} pieces of tide line and beach grass set out at Driftwood Cove")
 json.dump(data, open(path, "w"))
 
 # The polo field is mown lawn, not a wildflower meadow (B1984, third pass): inside its fence the ground is all short
