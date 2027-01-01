@@ -715,7 +715,7 @@ def _show_fronts(ob, others=()):
             for f in group:
                 f.normal_flip()
             turned += len(group)
-    front, back = look(18, 90)
+    back = [a + b for a, b in zip(look(18, 90)[1], look(23, 128)[1])]
     uv = bm.loops.layers.uv.active
     for f in [f for f in bm.faces if back[f.index] and not (f.material_index < len(skip) and skip[f.material_index])]:
         vs = [bm.verts.new(l.vert.co - f.normal * 0.004) for l in f.loops][::-1]
