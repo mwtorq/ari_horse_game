@@ -27,6 +27,17 @@ namespace DeviceFit
         static bool hidden;
         static string latest = "", latestOpen = "";
 
+        // The drawing step holds three things: the world's cameras, the buttons and words drawn after them, and the wait
+        // for the graphics chip. The cameras are timed by themselves, and the chip's own time for a picture is read where
+        // the device gives it, so the Memory page can tell these apart (B2042).
+        static int finishAt = -1;
+        static long frameStart, restTicks;
+        static int restAt = -1;
+        static long worldTicks, worldStart;
+        static double chipMs, mainMs, drawMs, waitMs, lastMainMs;
+        static int chipFrames, timedFrames;
+        static readonly FrameTiming[] timing = new FrameTiming[1];
+
         /// <summary>The slowest steps of the last few seconds of play, measured while no page covered the world; else of the
         /// last few seconds whatever was showing. Empty until the first reading.</summary>
         public static string Report => latestOpen.Length > 0 ? latestOpen : latest;
@@ -37,6 +48,17 @@ namespace DeviceFit
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
         {
+            // Every line the game writes to the device's log also had the list of calls that led to it worked out, which
+            // costs far more than the line (B2042). Plain lines and warnings go without; errors keep theirs.
+            if (!Application.isEditor)
+            {
+                try
+                {
+                    Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+                    Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
+                }
+                catch (System.Exception) { }
+            }
             if (names != null || Application.isEditor || PcPlay.PcInput.On) return;
             try { Install(); }
             catch (System.Exception e) { names = new string[0]; UnityEngine.Debug.Log("[Heat] no step clock on this device: " + e.GetType().Name); }
@@ -69,15 +91,57 @@ namespace DeviceFit
             last = windowStart = Stopwatch.GetTimestamp();
             loop.subSystemList = phases;
             PlayerLoop.SetPlayerLoop(loop);
+            finishAt = System.Array.IndexOf(names, "FinishFrameRendering");
+            restAt = System.Array.IndexOf(names, "PlayerUpdateTime");
+            UnityEngine.Rendering.RenderPipelineManager.beginContextRendering += (c, cams) => worldStart = Stopwatch.GetTimestamp();
+            UnityEngine.Rendering.RenderPipelineManager.endContextRendering += (c, cams) =>
+            {
+                if (worldStart != 0) worldTicks += Stopwatch.GetTimestamp() - worldStart;
+                worldStart = 0;
+            };
         }
 
         static void Mark(int index)
         {
             long now = Stopwatch.GetTimestamp();
             if (current >= 0) { ticks[current] += now - last; if (now - last > worst[current]) worst[current] = now - last; }
+            // Where the game rests to keep to its pace: between the steps, or in the step that reads the clock.
+            if (current == 0 || current == restAt) restTicks += now - last;
             last = now;
-            if (index == 1) { frames++; if ((now - windowStart) / (double)Stopwatch.Frequency >= WindowSeconds) Roll(now); }
+            if (index == 1)
+            {
+                frames++;
+                // Android is told how long the game worked on the picture just finished (AndroidPace, B2042).
+                Chip();
+                if (lastMainMs > 0.0) AndroidPace.Frame(lastMainMs / 1000.0);
+                else if (frameStart != 0) AndroidPace.Frame((now - frameStart - restTicks) / (double)Stopwatch.Frequency);
+                frameStart = now; restTicks = 0;
+                if ((now - windowStart) / (double)Stopwatch.Frequency >= WindowSeconds) Roll(now);
+            }
             current = index;
+        }
+
+        /// <summary>The graphics chip's time for the latest picture it has reported (none on devices that do not say).</summary>
+        static void Chip()
+        {
+            try
+            {
+                lastMainMs = 0.0;
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 0) return;
+                if (timing[0].gpuFrameTime > 0.0) { chipMs += timing[0].gpuFrameTime; chipFrames++; }
+                // Unity's own account of a recent picture: the main thread's work, the drawing thread's, and the wait for
+                // the screen and for the game's pace.
+                if (timing[0].cpuMainThreadFrameTime > 0.0)
+                {
+                    lastMainMs = System.Math.Max(timing[0].cpuMainThreadFrameTime, timing[0].cpuRenderThreadFrameTime);      // the busier of the two, for AndroidPace
+                    mainMs += timing[0].cpuMainThreadFrameTime;
+                    drawMs += timing[0].cpuRenderThreadFrameTime;
+                    waitMs += timing[0].cpuMainThreadPresentWaitTime;
+                    timedFrames++;
+                }
+            }
+            catch (System.Exception) { }
         }
 
         static readonly StringBuilder words = new StringBuilder();
@@ -87,6 +151,7 @@ namespace DeviceFit
             double toMs = 1000.0 / Stopwatch.Frequency / Mathf.Max(1, frames);
             words.Clear();
             words.Append(((now - windowStart) * toMs).ToString("0")).Append(" ms a picture");
+            double finish = finishAt >= 0 ? ticks[finishAt] * toMs : 0.0, world = worldTicks * toMs;
             for (int n = 0; n < Shown; n++)
             {
                 int best = -1;
@@ -95,6 +160,12 @@ namespace DeviceFit
                 words.Append(n == 0 ? ": " : ", ").Append(names[best]).Append(' ').Append((ticks[best] * toMs).ToString("0.#"));
                 ticks[best] = 0;
             }
+            if (world >= 0.5 && finish >= world)
+                words.Append("; of the drawing: the world ").Append(world.ToString("0.#")).Append(", buttons and waiting ").Append((finish - world).ToString("0.#"));
+            if (timedFrames > 0)
+                words.Append("; main thread ").Append((mainMs / timedFrames).ToString("0.#")).Append(", drawing thread ").Append((drawMs / timedFrames).ToString("0.#"))
+                     .Append(", waiting ").Append((waitMs / timedFrames).ToString("0.#"));
+            if (chipFrames > 0) words.Append("; graphics chip ").Append((chipMs / chipFrames).ToString("0.#"));
             // A steady pace and a pace broken by stalls read the same as an average (B2042: "unstable and keeps going low").
             // So the longest single run of any step is named too when it was 50 ms or more, and how often memory was swept.
             int slow = -1;
@@ -112,6 +183,8 @@ namespace DeviceFit
             if (!hidden) latestOpen = latest;
             for (int i = 0; i < ticks.Length; i++) { ticks[i] = 0; worst[i] = 0; }
             frames = 0; windowStart = now; hidden = false;
+            worldTicks = 0; chipMs = 0.0; chipFrames = 0;
+            mainMs = 0.0; drawMs = 0.0; waitMs = 0.0; timedFrames = 0;
         }
     }
 }

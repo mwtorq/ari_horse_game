@@ -107,6 +107,7 @@ namespace Ranch
             if (RanchPlaceStream.LoadedCount > 0) s += ", places " + RanchPlaceStream.LoadedCount;
             // B2042: wall shapes built away from the main thread as buildings streamed in, and on every core at once after a jump.
             if (RanchWallBake.Built + RanchWallBake.BuiltAtOnce > 0) s += ", walls built aside " + RanchWallBake.Built + " + " + RanchWallBake.BuiltAtOnce;
+            if (Freed > 0) s += ", cleanups " + Freed;
             if (room < float.MaxValue) s += ", real within " + Mathf.RoundToInt(room);
             if (cleanups > 0) s += ", cleaned " + cleanups + "x";
             if (Shed > 0) s += ", shed " + Shed;
@@ -376,15 +377,32 @@ namespace Ranch
         AsyncOperation freeing;
         bool Freeing => freeing != null && !freeing.isDone;
 
+        // The cleanup looks through everything the game holds, and the picture stands still while it does: a few tenths
+        // of a second on a phone, every 30 s of a ride through town (B2042: "unstable and keeps going low"). A device
+        // with memory to spare now waits two minutes between cleanups, or until 400 places are waiting to be freed. A
+        // 3 GB device, one that has had to give memory back, or one with under 700 MB free keeps the 30 s.
+        const float FreeGap = 30f, FreeGapRoomy = 120f;
+        const int FreeRoomyMb = 700, FreeMany = 400;
+        int freeNow = -1;                        // free memory at the last look, in MB (-1: the device does not say)
+
         void FreeLetGo()
         {
             if (letGo == 0) { freeSoon = false; return; }
-            if (!freeSoon && (letGo < 3 || Time.unscaledTime < freeAt)) return;
+            if (!freeSoon)
+            {
+                if (letGo < 3) return;
+                bool roomy = !Tiny && Shed == 0 && letGo < FreeMany && (freeNow < 0 || freeNow >= FreeRoomyMb);
+                if (Time.unscaledTime < freeAt + (roomy ? FreeGapRoomy - FreeGap : 0f)) return;
+            }
             freeSoon = false;
             letGo = 0;
-            freeAt = Time.unscaledTime + 30f;
+            freeAt = Time.unscaledTime + FreeGap;
+            Freed++;
             try { freeing = Resources.UnloadUnusedAssets(); } catch (Exception) { }
         }
+
+        /// <summary>How many cleanups there have been (the Memory page).</summary>
+        public static int Freed { get; private set; }
 
         bool firstStream = true;
 
@@ -922,6 +940,7 @@ namespace Ranch
             if (Time.unscaledTime < checkAt && !warned) return;
             checkAt = Time.unscaledTime + 1f;
             int free = AvailableMb();
+            freeNow = free;
             if (free >= 0 && free < lowestFree) lowestFree = free;
             if (free >= 0 && free < 400) Saves.Breadcrumb.Again();         // running short: the crash line stays a second old at most
             Tidy();

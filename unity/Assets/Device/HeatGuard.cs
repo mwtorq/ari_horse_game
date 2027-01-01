@@ -46,6 +46,9 @@ namespace DeviceFit
                 mode = (value % Modes.Length + Modes.Length) % Modes.Length;
                 PlayerPrefs.SetInt(ModeKey, mode);
                 if (instance != null) { instance.steadyUntil = 0f; instance.hold = FirstHold; instance.nextLook = 0f; }
+                // Choosing a setting is also a fresh try at the full picture: the remembered draw-less step is dropped,
+                // and comes back within seconds if the device still needs it.
+                if (Strain > 0 || relapsed) { Strain = 0; relapsed = false; gaveBackFrom = 0; KeepStrain(); }
             }
         }
 
@@ -87,7 +90,7 @@ namespace DeviceFit
         // minutes, the full picture back, slow again, over and over, was the unsteady pace.
         static bool relapsed;
         static int gaveBackFrom;
-        const float TooSlow = 24f, GoodAgain = 28f;
+        const float TooSlow = 24f, GoodAgain = 28f, VerySlow = 15f;
 
         // ------------------------------------------------------------------ running
 
@@ -118,6 +121,8 @@ namespace DeviceFit
             var go = new GameObject("Heat guard");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<HeatGuard>();
+            try { Strain = Mathf.Clamp(PlayerPrefs.GetInt(StrainKey, 0), 0, MostStrain); } catch (Exception) { }
+            if (Strain > 0) Debug.Log($"[Heat] this device needed step {Strain} last time: starting there");
         }
 
         void Update()
@@ -165,7 +170,7 @@ namespace DeviceFit
         // or a loading card must not hide a whole slow spell (build 3728 sat at 8 a second with Strain never switched on).
         void CountFrames(float dt, bool covered)
         {
-            if (dt <= 0f || dt > 1f) return;
+            if (dt <= 0f || dt > 0.4f) return;       // a stall (a place loading, a cleanup) is not a pace; the steadiest slow phone seen drew 5 a second
             windowTime += dt; windowFrames++;
             if (covered) coveredFrames++;
             if (windowTime < 10f) return;
@@ -175,6 +180,15 @@ namespace DeviceFit
             if (Application.targetFrameRate != 60)
             {
                 if (open) Strained(shownFps);
+                return;
+            }
+            // Far too slow for 60 (under 24): an even 30 and the first draw-less step at once, not after two more windows.
+            if (open && shownFps < TooSlow)
+            {
+                slowWindows = 0; goodWindows = 0;
+                steadyUntil = Time.unscaledTime + hold;
+                hold = Mathf.Min(hold * 2f, LongestHold);
+                Strained(shownFps);
                 return;
             }
             if (shownFps < 52f) { slowWindows++; goodWindows = 0; }
@@ -194,10 +208,12 @@ namespace DeviceFit
                 calmWindows = 0;
                 if (++poorWindows < 1 || Strain >= MostStrain) return;
                 poorWindows = 0;
-                Strain++;
+                // Under 15 a second one step is not enough to reach 24, so two are taken at once: ten more slow seconds saved.
+                Strain = Mathf.Min(MostStrain, Strain + (fps < VerySlow ? 2 : 1));
                 if (gaveBackFrom > 0 && Strain >= gaveBackFrom) relapsed = true;
                 nextLook = 0f;
-                Debug.Log($"[Heat] {fps:0} of 30 frames a second: drawing less, step {Strain}");
+                KeepStrain();
+                Debug.Log($"[Heat] {fps:0} of {Application.targetFrameRate} frames a second: drawing less, step {Strain}");
             }
             else
             {
@@ -207,7 +223,19 @@ namespace DeviceFit
                 gaveBackFrom = Strain;
                 Strain--;
                 nextLook = 0f;
+                KeepStrain();
             }
+        }
+
+        // The step a device needed is remembered for the next time the game starts (B2042): without that, a phone that
+        // can't draw the full picture spent the first minute of every play at a dozen pictures a second, finding the same
+        // step again. It is the device's, not the saved game's, and five good minutes still give a step back.
+        const string StrainKey = "frames_strain_v1";
+
+        static void KeepStrain()
+        {
+            try { PlayerPrefs.SetInt(StrainKey, Strain); PlayerPrefs.Save(); }
+            catch (Exception) { }
         }
 
         /// <summary>Picture size and shadow distance for the heat. Works beside RanchMemory, which cuts both on its own
@@ -230,6 +258,8 @@ namespace DeviceFit
                 lodNow = lod;
             }
             FitTrees(Strain >= 3 ? 0.55f : Strain == 2 ? 0.7f : 1f);
+            // Ground cover is drawn to 70% of its distance on Cooler and to half from the second draw-less step (B2042).
+            World.WorldGrass.SetShare(Strain >= 2 ? 0.5f : Lighter ? 0.7f : 1f);
             if (Ranch.RanchMemory.Shed >= 2) return;
             if (shadowFull < 0f) shadowFull = urp.shadowDistance;
             float shadow = Strain >= 2 ? 0f : shadowFull * ShadowFor(Mathf.Min(Step, 3));
@@ -275,7 +305,9 @@ namespace DeviceFit
             if (g.lodNow < 1f) QualitySettings.lodBias /= g.lodNow;
             g.lodNow = 1f;
             g.FitTrees(1f);
+            World.WorldGrass.SetShare(1f);
             g.PutShadowMapBack(urp);
+            g.FitGlow(false);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
         }
 
@@ -294,6 +326,7 @@ namespace DeviceFit
                 if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
             }
             FitShadowMap(urp, light);
+            FitGlow(light);
             var cam = Camera.main;
             if (cam == null) return;
             var data = cam.GetUniversalAdditionalCameraData();
@@ -301,6 +334,33 @@ namespace DeviceFit
             if (cam != edgeCam) { edgeCam = cam; edgesFull = data.antialiasing; }
             var edges = light && edgesFull != AntialiasingMode.None ? AntialiasingMode.FastApproximateAntialiasing : edgesFull;
             if (data.antialiasing != edges) data.antialiasing = edges;
+        }
+
+        // The soft glow round bright things is made from a dozen more passes over the picture at smaller sizes. It is a
+        // light touch (strength 0.16), so Lighter leaves it out (B2042): a rule above the game's own, on only while Lighter.
+        GameObject glowOff;
+
+        void FitGlow(bool light)
+        {
+            if (glowOff == null)
+            {
+                if (!light) return;
+                try
+                {
+                    var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                    profile.hideFlags = HideFlags.DontSave;
+                    var bloom = profile.Add<Bloom>(false);
+                    bloom.intensity.Override(0f);
+                    glowOff = new GameObject("No glow while cooler") { hideFlags = HideFlags.DontSave };
+                    glowOff.transform.SetParent(transform, false);
+                    var rule = glowOff.AddComponent<Volume>();
+                    rule.isGlobal = true;
+                    rule.priority = 100f;
+                    rule.sharedProfile = profile;
+                }
+                catch (Exception e) { Debug.LogWarning("[Heat] glow stays on: " + e.Message); return; }
+            }
+            if (glowOff != null && glowOff.activeSelf != light) glowOff.SetActive(light);
         }
 
         // Lighter also makes the sun's shadows cheaper to draw (B2042): one cascade instead of two, a 1024 shadow map, hard
@@ -383,7 +443,7 @@ namespace DeviceFit
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             return $"{feels}{(Mode != 1 && Lighter ? ", on Cooler by itself" : "")}{(lowPower ? ", Low Power Mode" : "")}; {shownFps:0} of {Application.targetFrameRate} frames a second, " +
                    $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work() +
-                   (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") +
+                   (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") + AndroidPace.Report +
                    (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "") +
                    (ScriptClock.Report.Length > 0 ? "\nBusiest scripts: " + ScriptClock.Report : "");
         }

@@ -19960,7 +19960,7 @@ def main():
         check_doorways(ob, name)
         BUILT.append(name)
         inside = None if name in OPEN_INSIDE else split_inside(ob, ROOMS.get(name))
-        far = make_far(ob) if name in ROOMS else None
+        far = make_far(ob) if name in ROOMS or name not in OPEN_INSIDE else None      # every landmark but the two seen whole (B2071: the towers and gates with no hall had none)
         parts = split_rooms(ob, LAMPS.get(name))
         if far is not None:
             parts.append(far)

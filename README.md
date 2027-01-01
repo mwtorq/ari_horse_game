@@ -1097,6 +1097,11 @@ Use those only for testing a branch.
     - The scanned rock on a hoodoo or a canyon wall is one piece now: 2 draws in place of 30 on a hoodoo and 20 on a canyon wall, with the same look.
     - A hoodoo becomes a lighter copy past about 70 m, with a fifth of the triangles.
     - A campfire past about 30 m keeps its stone ring, embers, two moving flames and two smoke puffs: 11 draws in place of 33.
+    - The seven Ridge farm buildings become a lighter copy past about 110 m: 7 to 12 draws in place of 26 to 65, with their bushes, creepers and arbor leaves still green and still turning with the seasons.
+  - Eleven more city landmarks have a lighter copy for far views (B2071): the Skyscraper, Glass Tower, TV Tower, Downtown Tower, Lantern Gate, Pet Center, Sports Center, Cinema, Cathedral, Bank and Post Office.
+    - Each was 184 to 356 draws from any distance and is 24 to 43 far off.
+    - The tall towers switch at about 500 m, half that on a phone, because a tower stays big on screen from much farther than a low building.
+  - The city's 515 ground blocks are 2 draws in place of 5 past about 130 m, where the curb, the cobble band and the center line are too thin to see (B2071).
   - City walkers more than 45 m from the camera (20 m when out of view), and cars more than 70 m away (40 m when out of view), check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk, city traffic and places coming in take the most milliseconds a picture, with the longest single call of each.
@@ -1110,6 +1115,17 @@ Use those only for testing a branch.
   - The bag, the shop counter and the horse-market button share one list of shop doors, instead of each searching the whole world every 10 to 15 seconds while no shop was near.
   - That list holds the shops of far places too, so a shop inside a landmark that was out of sight when the game started answers once you get there.
   - A building shows as soon as its file is in, while its walls are finished in the background; a landmark's walls are always in before you are within 120 m of its edge.
+  - Grass on land you are riding toward is grown a strip at a time over sixteen pictures, instead of all at once in one stall; land you are already standing on is still grown at once.
+  - The save made every ten seconds of play is written on another thread, so the picture no longer waits for the file; every other save still finishes before the game goes on.
+  - The memory cleanup, which holds the picture for a moment, runs every two minutes instead of every 30 seconds on a device with memory to spare; a 3 GB device, or one with under 700 MB free, keeps the 30 seconds.
+  - On Android 13 and later the game tells the phone how long a picture may take and how long each one took, so the phone keeps its processor fast enough instead of slowing it down while the game rests between pictures; the Heat line says whether this is on.
+  - An iPhone or iPad has no such setting to ask and does not need one.
+  - Plain lines written to the device's log no longer have their list of calls worked out, which cost more than the line itself.
+  - On Cooler the soft glow around bright things is left out, which saves a dozen passes over the picture.
+  - On Cooler grass and wildflowers are drawn to 70% of their usual distance, and to half from the second draw-less step.
+  - A device that had to draw less remembers its step for the next time the game starts, instead of spending the first minute of every play finding it again; five good minutes still give a step back, and tapping Frames on the Memory page tries the full picture again.
+  - Under 24 pictures a second while trying for 60, the game goes to an even 30 and the first draw-less step after ten seconds instead of thirty, and under 15 it takes two steps at once.
+  - The Heat line splits the drawing time into the world and the buttons, and gives Unity's own account of a picture: the main thread's work, the drawing thread's, the wait for the screen, and the graphics chip's time where the device reports it; the details line counts the memory cleanups.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
