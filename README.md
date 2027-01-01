@@ -934,6 +934,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In fall the leaves coming down are shaped like leaves and tumble as they fall, and in winter the sky shows through the bare crowns in both looks (B2129).
   - Fall crowns are the softer golds, rusts and olive greens of real leaves instead of neon yellow and lime (B2131).
   - In the default look, grass past the last tuft shows its clumps, dark and light, instead of turning to smooth felt along a line (B2131).
+  - Tree trunks stand nearly straight and run out into uneven root ridges at the grass, instead of widening like a cone (B2146).
+  - In the default look, dirt and grass meet along a ragged, clear edge with patches of each in the other, instead of fading through a see-through green (B2146).
   - The tufts around you take those same clumps of light and dark green, and their blades are darker at the foot, so a lawn is no longer one even carpet that ends at a line (B2142).
   - Long grass stands in drifts with short lawn between, and wildflowers gather in patches of their own (B2131).
   - In fall the ranch lane is real dirt with a few leaves blown over it in both looks (B2131).
