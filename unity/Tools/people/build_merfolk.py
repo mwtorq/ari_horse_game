@@ -160,7 +160,7 @@ def build_tail(body, z_top, z_cut, length, F):
             zz = z
             if z >= z_cut:                   # B1984: the waistline is not a level belt: it dips in front and behind and rides up over the hips
                 up = (z - z_cut) / max(z_top - z_cut, 1e-6)
-                zz = z + up * (0.045 * math.sin(th) ** 2 - 0.01 * max(0.0, -math.cos(th)) ** 2)      # (no deeper in front: the body ends 2 cm under the tail's top)
+                zz = z + up * 0.045 * math.sin(th) ** 2      # B2050: no dip in front: the body ends 2 cm under the tail's top, and a 1 cm dip left a dark slit there, seen from below
             p = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), zz))
             if z >= z_top - 0.04:
                 # over the hips (above the hip joints, where the body is one piece) the tail follows the real body shape (shrink-wrapped), not an ellipse
@@ -243,25 +243,25 @@ def tail_fins(back, z_cut, length):
     z, x, y, a, yc = knee
     # B2050: each pelvic fin is a fan of rays from a short root on the flank, cupped a little, with the membrane
     # dipping between the ray tips (they were flat five-cornered paddles).
-    N, L = 10, 0.185
+    N, L = 16, 0.185
     for side in (-1, 1):
         rings = []
-        for rr in (0.0, 0.5, 1.0):                      # root, middle, trailing edge
+        for rr in (0.0, 0.34, 0.68, 1.0):               # from the root out to the trailing edge
             ring = []
             for k in range(N + 1):
                 s = k / N
                 th = math.radians(24 - 104 * s)          # from a little above level around to nearly straight down
                 reach = L * (0.55 + 0.45 * math.sin(math.pi * s ** 0.8))
-                if rr == 1.0 and k % 2 == 1: reach *= 0.91          # the membrane between two rays
+                if rr == 1.0 and k % 2 == 1: reach *= 0.935         # the membrane between two rays
                 d = rr * reach
                 px = x + side * (a * 0.92 + d * math.cos(th))
-                py = yc - 0.02 - 0.28 * d + 0.035 * math.sin(math.pi * s) * rr      # swept a little forward, cupped
+                py = yc - 0.02 - 0.28 * d + 0.035 * math.sin(math.pi * s) * rr ** 1.5      # swept a little forward, cupped
                 pz = z + 0.035 - 0.07 * s + d * math.sin(th)
                 v = bm.verts.new((px, py, pz))
                 phi = (s - 0.5) * 0.84; rho = 0.15 + 0.95 * rr      # the fin texture's rays fan out from (0.5, -0.15)
                 ring.append((v, (0.5 + side * rho * math.sin(phi), max(0.01, -0.15 + rho * math.cos(phi)))))
             rings.append(ring)
-        for j in range(2):
+        for j in range(len(rings) - 1):
             for k in range(N):
                 quad = (rings[j][k], rings[j][k + 1], rings[j + 1][k + 1], rings[j + 1][k])
                 f = bm.faces.new([q[0] for q in (quad if side > 0 else quad[::-1])])
@@ -453,7 +453,7 @@ def make_mer_actions(arm, tail, F):
     return acts
 
 
-def clear_under(body, top, rim=0.018, gap=0.008):
+def clear_under(body, top, rim=0.04, gap=0.008):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
     """Take away the skin a top covers, and tuck what is left near its rim `gap` metres below it. The tube top has no
     delete list of its own, and both meshes are thinned separately, so the skin came through it in patches (B1574)."""
     from mathutils.bvhtree import BVHTree
