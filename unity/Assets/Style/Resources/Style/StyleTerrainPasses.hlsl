@@ -700,7 +700,8 @@ void SplatmapFragment(
     albedo *= StyleRipple(inputData.positionWS);
     // The sea floor glowed mint, (85,203,180) in build 3748's style-sea-city beside columns at (86,135,145): sand under
     // this much water gets about half that light and keeps more of its own gray.
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.84h, 0.52h, 0.64h), _StyleUnder * step(inputData.positionWS.y, -1.5) * (1.0h - cliff));
+    // The three numbers go with the beach picture's color (Tools/style/real_sand.py): change one and the other must follow.
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.88h, 0.38h, 0.25h), _StyleUnder * step(inputData.positionWS.y, -1.5) * (1.0h - cliff));
     // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
     // canyons are painted. Only on red ground (red well over green) and only where the slope is steep.
     half redrock = smoothstep(1.45h, 1.75h, albedo.r / max(albedo.g, 0.02h)) * smoothstep(0.82h, 0.55h, inputData.normalWS.y);
