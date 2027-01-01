@@ -766,6 +766,40 @@ def campfire_far(base):
     return far
 
 
+def sunflower_far(ob):
+    """Sunflower_Far (B2072): every stem and seed disc, every other petal and every other leaf, the disc one material
+    instead of two, so a far clump is 3 draw calls and about two thirds of the triangles. The heads still face -y.
+    (Thinning the mesh itself ate the stems and left leaves in the air.) The near model is untouched; WorldTown.cs
+    shows the copy past about 50 m on a phone."""
+    far = far_copy(ob, keep=0.0, fold={"t_seedcenter": "t_seedhead"}, always={"t_petal": 2})
+    leaf = [i for i, mt in enumerate(far.data.materials) if mt and mt.name.split(".")[0] == "g_leaf"]
+    bm = bmesh.new()
+    bm.from_mesh(far.data)
+    seen, drop, k = set(), [], 0
+    for v0 in bm.verts:
+        if v0.index in seen:
+            continue
+        isle, stack = [v0], [v0]
+        seen.add(v0.index)
+        while stack:
+            a = stack.pop()
+            for e in a.link_edges:
+                b_ = e.other_vert(a)
+                if b_.index not in seen:
+                    seen.add(b_.index)
+                    isle.append(b_)
+                    stack.append(b_)
+        zs = [v.co.z for v in isle]
+        if isle[0].link_faces and isle[0].link_faces[0].material_index in leaf and max(zs) - min(zs) < 0.8:   # a leaf, not a stem
+            k += 1
+            if k % 2:
+                drop += isle
+    bmesh.ops.delete(bm, geom=drop, context='VERTS')
+    bm.to_mesh(far.data)
+    bm.free()
+    return far
+
+
 def _drop_slots(o):
     """Drops the material slots no face of o uses (set the indices again after clear(), which resets them)."""
     used = sorted({p.material_index for p in o.data.polygons})
@@ -5659,6 +5693,8 @@ def export_country():
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
         if name == "Hoodoo":                                             # a light copy for far views (B2069); CanyonWall brings its own
             made = made + [far_join(made, name, 0.2)]
+        if name == "Sunflower":                                          # 228 clumps in the field (B2072)
+            made = [made, sunflower_far(made)]
         export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
 
 
@@ -8716,7 +8752,8 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         for name, fn in SEABED_MODELS:
             clear()
-            export([fn()], name, smooth=False)
+            ob = fn()
+            export([ob, sunflower_far(ob)] if name == "Sunflower" else [ob], name, smooth=False)
         return
     if SIGNS_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])

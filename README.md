@@ -1102,6 +1102,10 @@ Use those only for testing a branch.
     - Each was 184 to 356 draws from any distance and is 24 to 43 far off.
     - The tall towers switch at about 500 m, half that on a phone, because a tower stays big on screen from much farther than a low building.
   - The city's 515 ground blocks are 2 draws in place of 5 past about 130 m, where the curb, the cobble band and the center line are too thin to see (B2071).
+  - Small props that stand by the thousand are not drawn once they are a few pixels high (B2072).
+    - That covers 1,758 fence rails, 1,049 picket fences, 618 cross-country logs and 589 tufts of dune grass, past about 170 to 290 m on a phone.
+    - The City Horse Market has a lighter copy for far views: 55 draws in place of 398.
+    - A clump of sunflowers past about 50 m keeps every stem and seed disc and every other petal and leaf: 3 draws and two thirds of the triangles.
   - City walkers more than 45 m from the camera (20 m when out of view), and cars more than 70 m away (40 m when out of view), check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk, city traffic and places coming in take the most milliseconds a picture, with the longest single call of each.
