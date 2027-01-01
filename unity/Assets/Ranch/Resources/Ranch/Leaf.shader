@@ -212,6 +212,14 @@ Shader "Ranch/Leaf"
                 lit *= 1.0h + _CTopLift * fromAbove * lerp(0.6h, 1.0h, shade);
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.04h, 1.0h, 0.86h), fromAbove);
 
+                // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
+                // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the
+                // leaves they came out near black: build 3748's forests read as rows of dark cutouts (B1984).
+                half deep = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * high;
+                // A far tree's picture already holds its own light and shade, so the sun's side counts less there.
+                half even = lerp(0.9h, 0.45h, saturate(_LiftScale * 2.0h - 1.0h));
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(4.6h, 3.3h, 2.3h), deep * lerp(wrap * shade, 1.0h, even));
+
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, 1.0h);
             }
