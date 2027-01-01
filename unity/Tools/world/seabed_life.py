@@ -39,6 +39,8 @@ for p in props:
     like.setdefault(p["m"], (p.get("col", 0), p.get("c", -1)))
 like.setdefault("OakBarrel", like.get("Barrel", (1, -1)))
 like.setdefault("PoloScore", (1, -1))            # a box collider, as the goals have
+like.setdefault("YardShrubA", (1, -1))           # Willowmere's shrubs (build_yard_shrubs.py): a box, so nobody rides through them
+like.setdefault("YardShrubB", (1, -1))
 like.setdefault("PoloLines", (0, -1))            # new with this pass: flat chalk, nothing to bump into
 rnd = random.Random(1984)
 # (place, model, east, north, turn, size, sunk)
@@ -73,6 +75,11 @@ for hx, hz, hr in ((-24, 12, 90), (24, 14, 270), (-18, 40, 160), (20, 42, 200)):
     sx, sz = fz, -fx                                                         # and its right side
     for model, out, side, turn in (("Mailbox", 10.0, 3.2, hr), ("FlowerPot", 7.4, 1.7, hr), ("FlowerPot", 7.4, -1.7, hr), ("Barrel", 0.0, 6.6, 0)):   # the houses are 10 by 12.2 m
         ADD.append(("willowmere", model, round(hx + fx * out + sx * side, 1), round(hz + fz * out + sz * side, 1), float(turn), 1.0, 0.0))
+    # seventh pass: shrubs at the foot of both side walls (4.8 m out), a round one at the front corner, low ones behind
+    # it; the right wall keeps its barrel
+    for side in (-1, 1):
+        for model, out in (("YardShrubA", 4.3), ("YardShrubB", 2.1)) + ((("YardShrubB", -0.6),) if side < 0 else ()) + (("YardShrubB" if side > 0 else "YardShrubA", -3.3),):
+            ADD.append(("willowmere", model, round(hx + fx * out + sx * side * 5.65, 2), round(hz + fz * out + sz * side * 5.65, 2), float((hr + 90 + 180 * (side > 0) + 4 * out) % 360), 1.0, 0.0))
 ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere", "Bench", -6.0, 50.0, 180, 1.0, 0.0), ("willowmere", "Bench", 6.0, 8.0, 0, 1.0, 0.0),
         # sixth pass: what stands behind a house: washing on a line, an outhouse, a rain barrel at the tea room
         ("willowmere", "Clothesline", -35.0, 8.0, 0, 1.0, 0.0), ("willowmere", "Outhouse", 36.5, 8.5, 270, 1.0, 0.0),
@@ -107,6 +114,8 @@ for place, model, dx, dz, turn, size, sunk in ADD:
     clear = True
     for p in props:
         far = 3.4 if p["m"] in ("FenceRail", "Bison", "PicketFence") else 2.6
+        if model.startswith("YardShrub"):            # they stand close to a house and to each other
+            far = 1.3
         if abs(p["x"] - x) < far and abs(p["z"] - z) < far:
             clear = False
             break
@@ -231,6 +240,21 @@ if "willowmere" in P:
         splat[i0:i1, j0:j1] = new
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: Willowmere green mowed with paths, %d ground cells" % ((i1 - i0) * (j1 - j0)))
+# Shade trees on and around Willowmere's green (B1984, seventh pass): four houses and two shops stood without one tree
+# among them. Clear of the paths, doors, lamps and the wash lines; a second run finds the first one there and adds none.
+if "willowmere" in P:
+    tp = os.path.join(OUT, "trees.bin")
+    trees = np.frombuffer(zlib.decompress(open(tp, "rb").read()), "<f4").reshape(-1, 5)
+    wx, wz = P["willowmere"]
+    shade = [(wx + dx, wz + dz, kind, size, turn) for dx, dz, kind, size, turn in (
+        (-10.5, 17.5, 0, 0.92, 40), (13.0, 9.5, 1, 0.84, 200), (4.0, 45.0, 2, 1.0, 110), (-7.0, 55.5, 1, 0.95, 300), (33.0, 45.0, 0, 1.05, 15),
+        (-33.0, 45.0, 2, 1.0, 250), (-38.0, 14.5, 1, 1.0, 75), (37.5, 15.5, 2, 0.9, 160), (-13.0, 64.0, 0, 1.0, 330), (16.0, 61.0, 1, 1.05, 130))]
+    if np.hypot(trees[:, 0] - shade[0][0], trees[:, 1] - shade[0][1]).min() > 0.05:
+        close = [q for q in shade if np.hypot(trees[:, 0] - q[0], trees[:, 1] - q[1]).min() < 5.0
+                 or any(abs(p["x"] - q[0]) < 2.4 and abs(p["z"] - q[1]) < 2.4 for p in props)]
+        shade = [q for q in shade if q not in close]
+        open(tp, "wb").write(zlib.compress(np.concatenate([trees, np.array(shade, "<f4")]).astype("<f4").tobytes(), 9))
+        print("seabed life: %d shade trees at Willowmere, %d left out" % (len(shade), len(close)))
 # Worn ground where feet and hooves fall every day (B1984, fifth pass): the rodeo arena and its pens, the cattle camp's
 # pen and fire, the earth around every trough, windpump, rail and fire ring at these places. Grass right up to a
 # trough or inside a working pen read as props set down on a lawn. Each cell's own mix of grass keeps its share of
