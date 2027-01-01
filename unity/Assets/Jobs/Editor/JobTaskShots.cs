@@ -102,6 +102,12 @@ namespace Jobs.EditorTools
                             hp.y = JobHorses.Ground(hp);
                             shod.transform.SetPositionAndRotation(hp, Quaternion.LookRotation(-side, Vector3.up));
                         }
+                        if (sh.name.StartsWith("fork"))
+                        {
+                            // A step back from the curb, so the hay you fork lies on the sidewalk: in build 3738 it lay in the street.
+                            at = at0 - j.at.Out * 0.35f;
+                            at.y = JobHorses.Ground(at);
+                        }
                         if (shod != null) shod.SetActive(withHorse);
                         try
                         {
@@ -133,9 +139,9 @@ namespace Jobs.EditorTools
                                 var heap = new GameObject("JobTaskStillHay");
                                 heap.transform.SetPositionAndRotation(ahead, Quaternion.Euler(0f, outYaw, 0f));
                                 kit.Add(heap);
-                                JobsModels.Place("HayBale", heap.transform, new Vector3(-0.85f, 0.18f, 0.35f), Quaternion.Euler(0f, 20f, 0f));      // on the far side from the camera: it was cut off by the frame
+                                JobsModels.Place("HayBale", heap.transform, new Vector3(-0.85f, 0.18f, 0.12f), Quaternion.Euler(0f, 20f, 0f));      // on the far side from the camera: it was cut off by the frame
                                 for (int f = 0; f < 3; f++)
-                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.15f + f * 0.14f, 0.08f + f * 0.04f, 0.3f + 0.05f * f)      // under the tines, which reach about 1.15 m ahead at the scoop
+                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.15f + f * 0.14f, 0.08f + f * 0.04f, 0.2f + 0.05f * f)      // under the tines, which reach about 1.15 m ahead at the scoop
                                         , Quaternion.Euler(f * 4f, f * 35f, 0f));
                             }
                         }
