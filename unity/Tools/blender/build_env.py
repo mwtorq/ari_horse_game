@@ -745,6 +745,22 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         i = min(7, int(k))
         return tp[i].lerp(tp[i + 1], k - i), tr[i] + (tr[i + 1] - tr[i]) * (k - i)
 
+    def fit(c, r):
+        """Keeps a leaf mass inside the crown's outline (B1984, build 3756): a dome, widest a third of the way up. Left to
+        themselves the masses at the top all stood at one height and the low ones stuck out as a skirt, so from the
+        ground a tree looked like a box on a plate. The light far trees are left as they are."""
+        if not limbs:
+            return c
+        h = max(0.0, min(1.0, (c.z - base) / crown_h))
+        ax = Vector((top.x, top.y, 0)) * (c.z / height) ** 2
+        off = Vector((c.x - ax.x, c.y - ax.y, 0))
+        wide = crown_r * (max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 if h > 0.34 else 0.78 + 0.22 * h / 0.34)
+        d = min(off.length, max(0.0, wide * 1.04 - r * 0.8))
+        if off.length > 1e-4:
+            off = off.normalized() * d
+        roof = base + crown_h * (0.34 + 0.7 * max(0.0, 1 - ((d + r * 0.35) / (crown_r * 1.1)) ** 2) ** 0.8)
+        return Vector((ax.x + off.x, ax.y + off.y, min(c.z, max(base + r * 0.5, roof - r * 0.9))))
+
     puffs, tubes = [], []
     n_limbs = max(4, n_puffs // 2)
     az = r_.uniform(0, math.tau)
@@ -758,6 +774,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         tip = root + Vector((math.cos(az) * reach, math.sin(az) * reach, rise))
         pr = crown_r * r_.uniform(0.36, 0.5) * (1.0 - 0.15 * f)
         tip.z = min(tip.z, height - pr * 0.6)
+        tip = fit(tip, pr)
         puffs.append((tip, pr))
         limb_r = max(0.05, r_at * r_.uniform(0.5, 0.68))
         tubes.append((bough(root, tip, reach * 0.25), limb_r))
@@ -765,7 +782,9 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
             t = r_.uniform(0.35, 0.85)
             side = Vector((-math.sin(az), math.cos(az), 0)) * r_.choice((-1, 1)) * reach * r_.uniform(0.28, 0.5)
             c = root.lerp(tip, t) + side + Vector((0, 0, r_.uniform(0.1, 0.9) * pr))
-            puffs.append((c, pr * r_.uniform(0.6, 0.9)))
+            small = pr * r_.uniform(0.6, 0.9)
+            c = fit(c, small)
+            puffs.append((c, small))
             tubes.append((bough(root.lerp(tip, t * 0.7), c, 0.2, n=4), limb_r * 0.45))
     for i in range(7):                                         # the top and the heart of the crown, round the leader
         a = az + i * 2.399963
@@ -773,7 +792,15 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         pr = crown_r * r_.uniform(0.34, 0.46)
         drop = pr * r_.uniform(0.75, 1.1) + (crown_h * 0.11 * (i - 2) if i > 2 else 0.0)
         lead = on_trunk(height - drop)[0]
-        puffs.append((Vector((lead.x + math.cos(a) * k, lead.y + math.sin(a) * k, height - drop)), pr))
+        puffs.append((fit(Vector((lead.x + math.cos(a) * k, lead.y + math.sin(a) * k, height - drop)), pr), pr))
+    if limbs:
+        puffs.append((on_trunk(height)[0].lerp(Vector((top.x, top.y, height)), 0.5) + Vector((0, 0, -crown_r * 0.1)), crown_r * 0.27))
+    edge = random.Random(seed + 500)                           # boughs that stand out a little, so no two sides have the same outline
+    for i in range(6 if limbs else 0):
+        a, h, pr = i * 2.399963 + edge.uniform(-0.5, 0.5), edge.uniform(0.2, 0.68), crown_r * edge.uniform(0.17, 0.26)
+        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95)
+        z = base + crown_h * h
+        puffs.append((Vector((top.x * (z / height) ** 2 + math.cos(a) * wide, top.y * (z / height) ** 2 + math.sin(a) * wide, z)), pr))
     if limbs:
         for pts, r0 in tubes:
             n = len(pts)
