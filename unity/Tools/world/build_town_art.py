@@ -3024,7 +3024,7 @@ def facade_textures():
 BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of them
 
 
-SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_canvas")
+SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark")   # build 3738: the canvas sign board read as a blank white panel
 
 
 def _shopfronts(m, w, d, bx, by, seed):
