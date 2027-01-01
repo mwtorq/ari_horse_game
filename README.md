@@ -2287,6 +2287,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
+  - About one sidewalk square in eleven was poured at another time and is a shade paler or darker than its neighbors (B2253).
   - The curbs are concrete too, with a rounded, worn lip and a joint every two meters (B2154).
   - Empty building lots between the city's buildings are small gardens: lawn beds with clipped hedges, flowers and a stone flower bowl, or raised flower beds along a walk, each with street trees and benches you can sit on (B2155).
     - City blocks that stood empty are small parks of four such gardens (B2207).

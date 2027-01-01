@@ -3446,6 +3446,38 @@ namespace CityLife.EditorTools
             }
             if (walls == 0) Debug.LogWarning("[CityLife] sidewalk wear FAIL: no building's wall foot found");
 
+            // Squares of sidewalk poured at another time (B2253): about one in eleven, a shade paler or darker than the rest.
+            // The paving's picture repeats every 4 m, so they can't be in it. Its squares are 4/3 m, laid from the middle of each
+            // block (c_pave in city_block, build_town_art.py); the two whole rows are 25.33 and 26.67 m out.
+            int squares = 0;
+            const float Square = 4f / 3f;
+            var pour = new System.Random(2253);
+            foreach (var p in props)
+            {
+                if (p.m != "CityBlock") continue;
+                for (int side = 0; side < 4; side++)
+                {
+                    var rot = Quaternion.Euler(0f, p.r + side * 90f, 0f);
+                    Vector3 o = rot * Vector3.forward, a = rot * Vector3.right, mid = new Vector3(p.x, cl.walkY + 0.0175f, p.z);
+                    for (int row = 19; row <= 20; row++)
+                        for (int k = -17; k <= 17; k++)
+                        {
+                            bool here = pour.NextDouble() < 0.09, pale = pour.NextDouble() < 0.6;
+                            float much = (float)pour.NextDouble();
+                            if (!here) continue;
+                            Vector3 at = mid + o * (row * Square) + a * (k * Square);
+                            if (!Paved(at)) continue;
+                            const float h = Square * 0.5f - 0.006f;                                 // inside its joints
+                            Vector2 uv = pale ? new Vector2(0.5f, 0.5f) : new Vector2(0.752f, 0.125f);
+                            byte show = (byte)(255f * (pale ? Mathf.Lerp(0.35f, 0.8f, much) : Mathf.Lerp(0.09f, 0.22f, much)));
+                            Quad(new[] { at - o * h - a * h, at + o * h - a * h, at + o * h + a * h, at - o * h + a * h },
+                                 new[] { uv, uv, uv, uv }, new[] { show, show, show, show });
+                            squares++;
+                        }
+                }
+            }
+            if (squares == 0) Debug.LogWarning("[CityLife] sidewalk wear FAIL: no square of paving found");
+
             var holder = new GameObject("Sidewalk wear").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -3465,7 +3497,7 @@ namespace CityLife.EditorTools
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
             }
-            return $"{pieces} pieces of sidewalk ({bare} left out, no paving there), shade under {feet} feet, dirt along {walls} pieces of wall foot, {chunks.Count} meshes, {tris} triangles";
+            return $"{pieces} pieces of sidewalk ({bare} left out, no paving there), shade under {feet} feet, dirt along {walls} pieces of wall foot, {squares} squares poured later, {chunks.Count} meshes, {tris} triangles";
         }
 
         /// <summary>The grime strips' texture, tiling along v: a wheel path (u 0 to 0.25: a faint dark band, soft both
