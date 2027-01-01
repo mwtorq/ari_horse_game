@@ -233,6 +233,8 @@ Each sport has a venue out in the countryside, with a host:
 - They are by far the fastest swimmers in the game.
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
+  - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
+  - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.

@@ -884,6 +884,12 @@ namespace World.EditorTools
             m.SetTexture("_RippleTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_water_ripple.png"));
             m.SetTexture("_DepthTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_water_depth.png"));
             m.SetVector("_WorldRect", new Vector4(-meta.half, -meta.half, 2 * meta.half, 0));
+            // The two salt marshes get still, peat-dark water instead of the beaches' clear teal (B1984); radii as make_world.py lays them.
+            foreach (var pl in meta.placeList ?? new Place[0])
+            {
+                if (pl.name == "marsh") m.SetVector("_MarshA", new Vector4(pl.x, pl.z, 300f, 0));
+                if (pl.name == "heron") m.SetVector("_MarshB", new Vector4(pl.x, pl.z, 250f, 0));
+            }
             AssetDatabase.CreateAsset(m, Gen + "/Materials/WorldWater.mat");
 
             // The open sea lies west and north-west; the quad runs out past the map edge to the horizon. Its east

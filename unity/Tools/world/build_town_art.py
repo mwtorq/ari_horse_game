@@ -6819,6 +6819,11 @@ def mer_stable():
         m.box("m_shell" if x % 6.6 else "m_stone", (x, 1.0, 0.85), (0.28, 3.8, 1.5))          # stall partitions
         m.cyl("m_shell", (x, -2.4, 0.1), 0.26, 3.5, sides=14)                                # front columns
         m.cyl("m_shell", (x, -2.4, 3.55), 0.36, 0.25, sides=14, r1=0.26)
+        m.cyl("m_stone", (x, -2.4, 0.14), 0.42, 0.16, sides=14)                               # B1984: each column on a base of two drums,
+        m.cyl("m_shell", (x, -2.4, 0.30), 0.34, 0.12, sides=14, r1=0.27)                      # with a band under its capital
+        m.cyl("m_mosaic", (x, -2.4, 3.36), 0.285, 0.08, sides=14)
+    m.box("m_stone", (0, 0.3, 0.03), (14.0, 6.6, 0.06))                                       # a stone plinth a step wider than the floor
+    m.box("m_stone", (0, -2.4, 3.9), (13.9, 0.5, 0.2))                                        # the lintel the vault springs from
     for x in (-4.95, -1.65, 1.65, 4.95):                                                      # troughs of kelp, one per stall
         m.box("m_stone", (x, 2.45, 0.4), (1.8, 0.6, 0.55))
         m.box("m_kelp", (x, 2.45, 0.66), (1.6, 0.42, 0.06))
@@ -6840,10 +6845,13 @@ def mer_theater():
     m = Mesh("MerTheater")
     m.cyl("m_mosaic", (0, 0, 0), 4.2, 0.5, sides=40)                                         # the stage
     m.cyl("m_shell", (0, 0, 0), 4.45, 0.36, sides=40)
+    m.cyl("m_stone", (0, 0, 0), 4.75, 0.2, sides=40)                                         # B1984: a lower step around the stage
     half = (math.radians(270), math.radians(70))                                               # seats round the back (+y)
     for k in range(4):
         _ring(m, "m_stone" if k % 2 == 0 else "m_shell", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1),
               gap=half, segs=28)
+        _ring(m, "m_mosaic", (0, 0, 0), 5.97 + 1.3 * k, 6.12 + 1.3 * k, 0.45 * (k + 1) - 0.09, 0.45 * (k + 1) + 0.015,   # B1984: a tiled nosing along
+              gap=half, segs=28)                                                               # each tier's front edge
         r_ = 6.35 + 1.3 * k                                                                    # B1444: places along each tier
         n_ = int((2 * math.pi - 2 * half[1]) * r_ / 1.1)
         for i in range(n_):
