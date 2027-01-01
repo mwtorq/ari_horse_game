@@ -611,7 +611,7 @@ namespace Jobs.EditorTools
                     if (jobsRoot != null)
                         foreach (Transform site in jobsRoot.transform)
                             if ((site.position - mid).sqrMagnitude < 40f * 40f) baked.AddRange(JobsBuild.BakePeople(site));
-                    try { using (global::People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-actors-{sh.name}.png")); }
+                    try { using (JobsBuild.NearPeople(mid, 90f)) using (global::People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-actors-{sh.name}.png")); }
                     finally { JobsBuild.Unbake(new List<GameObject>()); }
                 }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] actor still {sh.name}: {e.Message}"); }
