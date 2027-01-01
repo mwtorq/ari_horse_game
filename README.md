@@ -1415,6 +1415,7 @@ Use those only for testing a branch.
   - Each breath widens from the nose into a soft cone of vapor that thins as it drifts, never a thin feather or a string of beads.
   - The cloud is torn into billows that rise slowly, as vapor is.
   - Every broadleaf tree in the world is green in spring and summer, and the trees that once stood orange all year turn gold with the rest in fall.
+  - Fall woods run from scarlet over rust to gold, with some trees still green.
   - The solid middle of a tree's crown turns brown under fall leaves and gray-brown behind winter's thin ones, so no summer green shows through.
   - The rundown ranch's tall weeds turn tawny in fall and dormant tan in winter with the grass around them.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
@@ -2158,6 +2159,8 @@ Use those only for testing a branch.
   - Children are home by 7 PM, and the stablehands keep working hours.
 - **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars, yellow cabs and pickups (the parked-car models in all their paints), up to 32 walkers on the sidewalks and one or two riders on horseback.
   - Every car in traffic has a driver with both hands on the wheel, and the yellow cabs carry a roof sign and "CITY CAB" on their doors (B2141).
+  - Sedans, hatchbacks, minivans and wagons share the streets, the curbs and the City Parking Garage with the SUVs, pickups and cabs, 13 paints among them (B2170).
+  - After dark each car's own headlamps and tail lamps light up (B2170).
   - Cars, pickups and cabs show their true paint in the shade, with road dust along the lower doors and behind the wheels.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
