@@ -1793,7 +1793,7 @@ namespace World.EditorTools
                     }
                     // below the surface, the same underwater light the game switches to at run time
                     var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
-                    if (seaLook != null) seaLook.Apply(cam, true);
+                    if (seaLook != null) { seaLook.Apply(cam, true); global::Style.SeaRays.Show(cam, 30f, true); }
                     int keepLimit = QualitySettings.globalTextureMipmapLimit;
                     if (v.name.EndsWith("-lowmem")) QualitySettings.globalTextureMipmapLimit = 3;   // B1453: as RanchMemory sheds
                     // B1464: skinning doesn't run in the batch-mode editor, so people near the camera stood in the bind
@@ -1839,7 +1839,7 @@ namespace World.EditorTools
                         RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe;
                     }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
-                    if (seaLook != null) seaLook.Apply(cam, false);
+                    if (seaLook != null) { global::Style.SeaRays.Show(cam, 0f, false); global::Style.SeaRays.Drop(); seaLook.Apply(cam, false); }
                     foreach (var t in near) WorldGrass.Clear(t);
                 }
             }
