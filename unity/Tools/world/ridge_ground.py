@@ -52,13 +52,14 @@ for cx, cz, rx, rz in ((3413.5, 330, 9, 8), (3396, 362, 9, 6), (3398, 301, 8, 6)
 # The paint is in 2.3 m cells and the grass reads it blended, so each box is the footprint plus a cell all round.
 for cx, cz, w, d in ((3398, 310.25, 11, 12.5), (3423, 300, 8.6, 12), (3425.35, 330, 19.7, 11), (3428, 358, 14, 5.5), (3396, 356, 14, 8), (3396, 384, 9.6, 12)):
     want = np.maximum(want, box(cx, cz, w + 2 * D, d + 2 * D, 2.0))
+built = want >= 0.999                          # under the buildings: always bare
 cur = splat[i0:i1, j0:j1].astype(np.float64) / 255
 yard = box(3477.5, 300.0, 44.0, 102.0, 3.0) <= 0                # not in the vineyard block, whose soil stays mottled
 # Build 3737: the yard and the lanes through it were one flat pale sheet. Damp, darker earth now lies through the bare
 # ground in soft patches (the forest layer is the world's dark earth). Any dark earth an earlier run put there is first
 # folded back into the dirt, so the paint below starts from the same ground every time.
 FOREST = 4
-plot = (box(3405.0, 335.0, 50.0, 90.0, 0.5) > 0) & yard
+plot = (box(3410.0, 338.0, 62.0, 106.0, 0.5) > 0) & yard       # the whole farmstead: house to bunkhouse, lane to cellar
 fold = np.where(plot & (cur[..., PATH] + cur[..., FOREST] >= 0.6), cur[..., FOREST], 0)
 cur[..., PATH] += fold
 cur[..., FOREST] -= fold
@@ -66,13 +67,28 @@ before = splat[i0:i1, j0:j1].copy()
 # Build 3729: dirt painted by earlier, bigger versions of this tool stayed (it only ever added), so the yard round the
 # farm buildings is now SET to what is wanted there, except on the roads, which keep their own paint.
 roads = np.zeros(X.shape, bool)
+lane, core = np.zeros(X.shape), np.zeros(X.shape, bool)
 for rd in json.load(open(os.path.join(OUT, "props.json"), encoding="utf-8")).get("roads", []):
     f = rd.get("flat", [])
     for ax_, az_, bx_, bz_ in zip(f[0::2], f[1::2], f[2::2], f[3::2]):
         if min(ax_, bx_) > 3460 or max(ax_, bx_) < 3370 or min(az_, bz_) > 400 or max(az_, bz_) < 230:
             continue
         roads |= track((ax_, az_), (bx_, bz_), 5.0) > 0.5
-farm = (box(3405.0, 335.0, 50.0, 90.0, 0.5) > 0) & ~roads & yard
+        lane = np.maximum(lane, track((ax_, az_), (bx_, bz_), 4.0))
+        core |= track((ax_, az_), (bx_, bz_), 2.4) > 0.5
+# Build 3738, from the air: the dirt met the lawn in ruler-straight rectangles along the lanes and round the buildings.
+# All the worn ground of the farm (lanes, aprons, yard) is now one soft shape with a ragged, wandering edge: blurred, then
+# cut off at a level that drifts with the noise. Only the middle of each lane and the buildings' footprints are fixed.
+G = np.maximum(want, lane)
+for _ in range(2):
+    G = (2 * G + np.roll(G, 1, 0) + np.roll(G, -1, 0) + np.roll(G, 1, 1) + np.roll(G, -1, 1)) / 6
+wander = np.random.default_rng(3738).random(X.shape)
+for _ in range(2):
+    wander = (wander + np.roll(wander, 1, 0) + np.roll(wander, -1, 0) + np.roll(wander, 1, 1) + np.roll(wander, -1, 1)) / 5
+wander = np.clip((wander - wander.min()) / (wander.max() - wander.min()), 0, 1)
+ragged = np.clip((G - (0.24 + 0.22 * noise + 0.22 * wander)) * 5.0, 0, 1)
+want = np.where(plot, np.maximum(np.where(built | core, 1.0, 0.0), 0.88 * ragged), want)
+farm = plot
 # the yard's worn dirt: where it was half dirt, lone tufts of grass stood on it like stamps; make it bare dirt (B1984)
 tot = np.where(farm, want, np.maximum(want, cur[..., PATH]))
 want = np.where(yard & (tot >= 0.5), np.maximum(tot, 0.72), want)
@@ -90,7 +106,8 @@ fine = np.random.default_rng(3737).random(X.shape)
 for _ in range(3):
     fine = (fine + np.roll(fine, 1, 0) + np.roll(fine, -1, 0) + np.roll(fine, 1, 1) + np.roll(fine, -1, 1)) / 5
 fine = np.clip((fine - fine.min()) / (fine.max() - fine.min()), 0, 1)
-damp = np.where(plot & (new[..., PATH] >= 0.6), 0.36 * np.clip(1.6 * noise + 1.4 * fine - 1.25, 0, 1), 0) * new[..., PATH]
+# Build 3738: still "a pale chalk color", so every bare cell now carries dark earth, more of it in the damp patches.
+damp = np.where(plot & (new[..., PATH] >= 0.6), 0.22 + 0.2 * np.clip(1.6 * noise + 1.4 * fine - 1.25, 0, 1), 0) * new[..., PATH]
 damp = np.minimum(damp, np.clip(1.6 * new[..., PATH] - 1.02, 0, 1))      # never so much that grass could come up through it
 new[..., PATH] -= damp                        # stays bare: WorldGrass counts dirt 1.6 and dark earth 0.6
 new[..., FOREST] += damp
