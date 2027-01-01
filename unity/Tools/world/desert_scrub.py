@@ -57,4 +57,4 @@ if len(cross) == 1:
 changed = int(big.sum() + fall.sum()) + planted
 if changed:
     open(os.path.join(OUT, "trees.bin"), "wb").write(zlib.compress(trees.astype("<f4").tobytes(), 9))
-print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green, %d bushes planted round the desert village" % (int(big.sum()), int(fall.sum()), planted))
+print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green, %d bushes planted around the desert village" % (int(big.sum()), int(fall.sum()), planted))
