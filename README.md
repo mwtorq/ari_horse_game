@@ -446,6 +446,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
   - Offices, stores and the hospital are lit by white ceiling panels, and the older halls by warm bulbs.
   - The Sports Center's arena has sound panels and oak boards on its upper walls.
+  - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.
   - Union Station's front wall has stone piers, tall windows and travel posters, and its hanging clock has four painted dials.
@@ -920,6 +921,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
   - A bus draws in to the curb at its stop, so people step on and off from the sidewalk, and the curb there is kept free of parked cars.
   - It signals, waits for a gap in the traffic and then pulls out, and the cars behind give it room.
+  - Through its windows you see its real riders and driver, and its sides carry the City Transit name, the bus's number and posters for the Grand Theater and the coast.
   - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat among the other riders.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
@@ -2365,6 +2367,11 @@ Use those only for testing a branch.
   - Gus's candy racks hold each product in its own open cardboard tray, with packs a little uneven and a few already sold.
   - Nora's Clothing has rails of coats, shirts and jeans along the full length of both side walls, under shelves of shoe boxes, with tall mirrors between them.
   - The other city buildings have real shopfronts at street level: shop windows set back between piers over a low base, a lit shop inside with stocked shelves, sign panels over the side windows, and framed glass doors and hanging blade signs along the front under the awnings.
+  - Their shop floors are cut stone, and the walls above have stone window sills and heads, corner stones, a belt over the second floor and brackets under the cornice that stand out and throw real shadows; the glass towers have metal fins.
+  - Their flat roofs are seamed tar roofing behind stone parapets, with a stair house, a machine house and its duct, air conditioners, vents, a roof hatch and an aerial, and the brick ones carry wooden water tanks with hoops and a ladder.
+  - The iron fire escapes have open bars you can see through, railings, stairs with treads and a drop ladder.
+  - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
+  - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
   - City sidewalks have a granite curb and a band of brick pavers along it, instead of one wide bare slab.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.

@@ -446,17 +446,19 @@ namespace World.EditorTools
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", Tex + "city_facade_concrete_nor.jpg", Color.white, 1f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", Tex + "city_facade_tile_nor.jpg", Color.white, 1f) },
             { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", Tex + "city_facade_glass_nor.jpg", Color.white, 1f, 0.1f) },
+            { "c_fac_mirror", new Spec(Tex + "city_facade_mirror.jpg", Tex + "city_facade_mirror_nor.jpg", Color.white, 1f, 0.1f) },   // B2191: c_fac_glass on the plain glass towers, whose coated panes mirror the sky
             { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
             { "c_patch", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.52f, 0.52f, 0.55f), 0.16f) },   // patched asphalt (B521)
             { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
             { "c_curb", new Spec(Tex + "city_curb_diff.jpg", Tex + "city_curb_nor.jpg", Color.white, 0.08f) },   // B2154: c_concrete on the city's ground blocks
             { "c_court", new Spec(Tex + "city_court_diff.jpg", Tex + "city_court_nor.jpg", Color.white, 0.1f) },   // B2173: the brick paving inside the blocks, behind the sidewalk
+            { "c_stone", new Spec(Tex + "city_stone_diff.jpg", Tex + "city_stone_nor.jpg", Color.white, 0.12f) },   // B2187: c_concrete on the city's plain buildings
             { "c_awning", new Spec(Tex + "city_awning_diff.jpg", null, Color.white, 0.04f) },   // B2179: the city shops' canvas awnings
             { "c_line", new Spec(Tex + "city_line_diff.jpg", null, Color.white, 0.1f) },   // B2172: the streets' yellow center lines, worn (t_paint_yellow on the city's ground blocks)
             { "c_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.08f) },
             { "c_plinth", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.48f, 0.46f), 0.08f) },   // B1093
-            { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
+            { "c_roof", new Spec(Tex + "city_roof_diff.jpg", Tex + "city_roof_nor.jpg", Color.white, 0.08f) },   // B2188: rolled tar roofing with seams
         };
 
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
@@ -750,9 +752,10 @@ namespace World.EditorTools
                 wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
                 // The city's painted windows (B2116): the sizes are those build_town_art.py facade_textures draws.
-                wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass") };
-                wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f) };
-                wl.facadeBays = new[] { new Vector4(4f, 4f, 0f, 0f), new Vector4(4f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f), new Vector4(8f, 4f, 1f, 0f) };
+                wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass"), Mat("c_fac_mirror") };
+                wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.95f, 0.75f, 0f, 0f) };
+                wl.facadeBays = new[] { new Vector4(4f, 4f, 0f, 0f), new Vector4(4f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f), new Vector4(8f, 4f, 1f, 0f), new Vector4(8f, 4f, 1f, 0f) };
+                wl.facadeDim = new[] { 1f, 1f, 1f, 1f, 0.24f };          // the coated glass is pale so that it mirrors; with no sky in it after dark it is as dark as the other glass
                 wl.facadeNight = AssetDatabase.LoadAssetAtPath<Shader>("Assets/World/Art/Night/CityNight.shader");
                 if (wl.facadeNight == null) Debug.LogWarning("[World] city night windows FAIL: no CityNight shader");
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
@@ -1009,6 +1012,7 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
+            if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
             if (key == "c_line") m.SetTextureScale("_BaseMap", new Vector2(0.25f, 0.25f)); // 4 m of worn paint; the markings are laid out at 1 m
             m.SetFloat("_Metallic", s.metal);
@@ -1184,6 +1188,8 @@ namespace World.EditorTools
                         {
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
                             if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
+                            if (key == "c_fac_glass" && CityStone(model)) key = "c_fac_mirror";
+                            if (key == "c_concrete" && CityStone(model)) key = "c_stone";   // B2187: cut stone on the city's shop floors and trim
                             if (key == "c_concrete" && (CityGround(model) || model == "CityBlockPool")) key = "c_curb";   // B2154: the curb, not the shops' wall concrete
                             if (key == "t_paint_yellow" && (CityGround(model) || model == "CityBlockPool")) key = "c_line";
                             shared[i] = (key.StartsWith("c_fac_") && OneHall.Contains(model) ? HallWall(key) : Mat(key)) ?? shared[i];
@@ -1257,7 +1263,16 @@ namespace World.EditorTools
                             // A Ridge building's creepers and arbor leaves (one draw call each, turned by the seasons) stay beside its far copy.
                             var farSet = new List<Renderer> { far };
                             if (RidgeFar.Contains(model)) farSet.AddRange(shell.Where(sr => sr.name.EndsWith("Creeper") || sr.name == "ArborLeaves"));
-                            lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, farSet.ToArray()) });
+                            // A plain city building has two more copies (B2190). The middle one has all its shops and trim without the roof
+                            // equipment and the fire escape's bars, and takes over when the building fills under 60% of the screen's height. The
+                            // outline is its walls and roof in 120 to 250 triangles, for under 10% (200 m off and more): some 300 of the city's
+                            // 1,100 buildings are in view from a street.
+                            Renderer Copy(string end) => CityStone(model) ? inst.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(hr => hr.name == model + end) : null;
+                            Renderer half = Copy("_Mid"), outline = Copy("_Block");
+                            if (outline != null) outline.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            if (half != null && outline != null)
+                                lmg.SetLODs(new[] { new LOD(0.60f, shell), new LOD(ShellShare(model), new[] { half }), new LOD(0.10f, farSet.ToArray()), new LOD(0.002f, new[] { outline }) });
+                            else lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, farSet.ToArray()) });
                         }
                         else lmg.SetLODs(new[] { new LOD(InsideShare(model), insides.ToArray()) });
                         lmg.RecalculateBounds();
@@ -1875,6 +1890,9 @@ namespace World.EditorTools
 
         /// <summary>The city's flat ground blocks, 74 m across: their curb, cobble band and center line show to half the screen wide, about 130 m.</summary>
         static bool CityGround(string model) => model == "CityBlock" || model == "CityRoadSide" || model.StartsWith("CityLawn") || model.StartsWith("CityCanal");
+
+        /// <summary>The city's plain buildings, whose shop floor and trim are cut stone (B2187, Tools/city/make_city_stone.py).</summary>
+        static bool CityStone(string model) => model.StartsWith("CityLow") || model.StartsWith("CityMid") || model.StartsWith("CityTower");
 
         /// <summary>The tall towers (B2071): 10% of the screen high is over a kilometer off for a 150 m tower, so its 200 to 350 draw
         /// calls were drawn from all over the city. Their far copies take over under 30% of the screen high, about 500 m (half that on a phone).</summary>
@@ -2617,7 +2635,7 @@ namespace World.EditorTools
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null || NotSolid(mf.transform) || Moves(mf.transform)) continue;
-                if (mf.name.EndsWith("_Far")) continue;                 // a landmark's far copy is only drawn: the shell is solid
+                if (mf.name.EndsWith("_Far") || mf.name.EndsWith("_Mid") || mf.name.EndsWith("_Block")) continue;                 // a landmark's far copy is only drawn: the shell is solid
                 // parked cars and the cinema's audience have boxes of their own, and nothing collides with fish or the zoo's birds
                 if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || mf.GetComponentInParent<CinemaCrowd>(true) != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)

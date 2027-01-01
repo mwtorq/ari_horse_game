@@ -4860,12 +4860,27 @@ def tv_tower(m):
     m.box("t_white", (-6.5, 3.5, 2.33), (0.24, 0.24, 0.07))
     m.box("t_white", (-6.5, 3.5, 2.62), (0.13, 0.13, 0.05))
     m.cyl("t_red", (-6.5, 3.5, 2.78), 0.014, 0.3, sides=6, r1=0.004)
-    m.cyl("t_iron", (5.0, -4.5, 1.0), 0.03, 1.6, sides=6)                    # postcard spinner
-    for q in range(4):
-        for r in range(3):
-            a_ = q * math.pi / 2
-            m.box(("t_blue", "g_orange", "t_white", "t_green")[(q + r) % 4], (5.0 + math.cos(a_) * 0.15, -4.5 + math.sin(a_) * 0.15, 1.7 + r * 0.25),
-                  (0.2, 0.02, 0.15), rot=(0, 0, a_ + math.pi / 2))
+    m.cyl("t_iron", (5.0, -4.5, 1.0), 0.26, 0.03, sides=20)                  # postcard spinner, with printed cards in wire pockets
+    m.cyl("t_steel", (5.0, -4.5, 1.03), 0.022, 1.72, sides=10)
+    m.cyl("t_red", (5.0, -4.5, 2.75), 0.2, 0.04, sides=20)
+    for r in range(5):
+        zz = 1.62 + r * 0.23
+        m.cyl("t_steel", (5.0, -4.5, zz - 0.1), 0.17, 0.008, sides=20)
+        for q in range(6):
+            a_ = (q + 0.5 * (r % 2)) * math.pi / 3
+            c_ = (5.0 + math.cos(a_) * 0.19, -4.5 + math.sin(a_) * 0.19)
+            photo(m, (*c_, zz), 0.17, 0.014, 0.125, (0, 8, 3, 9, 1, 10, 2, 4, 11)[(q * 2 + r) % 9], rot=(0, 0, a_ + math.pi / 2))
+            m.box("t_steel", (c_[0] + math.cos(a_) * 0.012, c_[1] + math.sin(a_) * 0.012, zz - 0.06), (0.18, 0.006, 0.006), rot=(0, 0, a_ + math.pi / 2))
+    # the shaft's bare sides: framed pictures under brass lamps on its flat faces, over the handrail
+    for a_, tl in ((-27, 3), (27, 1), (153, 10), (207, 8)):                 # the screens hang between each pair
+        a_ = math.radians(a_)
+        at = lambda r, z_: (math.cos(a_) * r, math.sin(a_) * r, z_)
+        q_ = (0, 0, a_ + math.pi / 2)
+        m.box("t_beam_dark", at(4.27, 3.1), (1.12, 0.05, 0.86), rot=q_)
+        m.box("g_cream", at(4.3, 3.1), (1.04, 0.03, 0.78), rot=q_)
+        photo(m, at(4.32, 3.1), 0.88, 0.02, 0.62, tl, rot=q_)
+        m.box("g_gold", at(4.38, 3.66), (0.5, 0.06, 0.05), rot=q_)
+        m.box("g_gold", at(4.3, 3.62), (0.04, 0.14, 0.03), rot=q_)
     for k in range(16):
         a_ = 2 * math.pi * k / 16
         m.box("lamp_bulb", (math.cos(a_) * 7.5, math.sin(a_) * 7.5, 6.53), (0.5, 0.5, 0.03), rot=(0, 0, a_))
@@ -11063,8 +11078,8 @@ def lm_station_in(m):
             m.box("t_iron", (wx - 0.9 + q * 0.9, y0 + 0.115, 7.5), (0.05, 0.03, 4.7))
         for zz in (6.3, 7.7, 9.0):
             m.box("t_iron", (wx, y0 + 0.115, zz), (2.7, 0.03, 0.05))
-    for k, px in enumerate((-19.8, -17.0, -15.4)):
-        poster(m, px, y0 + 0.02, 2.9, "travel", k, h=1.7, axis='x', sgn=1, frame="t_beam_dark")
+    for px, kind, k in ((-19.8, "fair", 1), (-17.0, "concert", 2), (-15.4, "opera", 0)):        # not the three travel ones on the side wall
+        poster(m, px, y0 + 0.02, 2.9, kind, k, h=1.7, axis='x', sgn=1, frame="t_beam_dark")
     for by in (-4.4, -1.6):                                       # double oak benches with tall backs (B1696)
         for sx in (-1, 1):
             for k in range(2):
@@ -17748,13 +17763,47 @@ def lm_university_in(m):
             m.box("t_wood", (-8.0, y + s * 0.8, 0.12), (23.4, 0.05, 0.05))
         m.box("t_red", (-8.0, y, 0.757), (23.0, 0.32, 0.012))              # a college-red runner down each table
         for q in range(8):
-            m.cyl("g_gold", (-19.0 + q * 3.1, y, 0.75), 0.05, 0.3, sides=6)
-            m.cyl("t_white", (-19.0 + q * 3.1, y, 1.05), 0.025, 0.14, sides=6)      # the candle
+            px = -19.0 + q * 3.1                                    # a turned brass candlestick (B2186: it was a gold peg)
+            for z0_, h_, r_, r1_ in ((0.763, 0.02, 0.075, 0.07), (0.783, 0.03, 0.05, 0.018), (0.813, 0.1, 0.016, 0.016), (0.913, 0.03, 0.03, 0.03), (0.943, 0.08, 0.015, 0.02),
+                                     (1.023, 0.012, 0.045, 0.05), (1.035, 0.03, 0.022, 0.024)):
+                m.cyl("g_gold", (px, y, z0_), r_, h_, sides=12, r1=r1_)
+            m.cyl("g_cream", (px, y, 1.06), 0.014, 0.2, sides=10, r1=0.012)
+            if q < 7:                                               # a board with a loaf, and a water jug, down the middle
+                if q % 2:
+                    m.box("t_wood_old", (px + 1.55, y, 0.775), (0.5, 0.24, 0.02))
+                    m.cyl("t_crust", (px + 1.4, y, 0.84), 0.065, 0.3, sides=14, rot=RY(90))
+                else:
+                    m.cyl("t_steel", (px + 1.55, y, 0.763), 0.065, 0.13, sides=14, r1=0.08)
+                    m.cyl("t_steel", (px + 1.55, y, 0.893), 0.08, 0.09, sides=14, r1=0.05)
             for s in (-1, 1):                                       # places laid: a plate each side
                 if q < 7:
-                    m.cyl("t_white", (-17.45 + q * 3.1, y + s * 0.3, 0.75), 0.13, 0.015, sides=14)
+                    u0 = -17.45 + q * 3.1
+                    for du in (-0.95, 0.0, 0.95):
+                        m.cyl("t_white", (u0 + du, y + s * 0.33, 0.752), 0.1, 0.014, sides=18, r1=0.135)
+                        for e, w_ in ((-0.19, 0.022), (0.19, 0.016)):
+                            m.box("t_steel", (u0 + du + e, y + s * 0.33, 0.756), (w_, 0.2, 0.006))
+                        gx, gy = u0 + du + s * 0.2, y + s * 0.19
+                        m.cyl("t_steel", (gx, gy, 0.752), 0.035, 0.012, sides=12, r1=0.012)
+                        m.cyl("t_steel", (gx, gy, 0.764), 0.009, 0.05, sides=8)
+                        m.cyl("t_steel", (gx, gy, 0.814), 0.022, 0.075, sides=12, r1=0.036)
     m.box("t_wood", (14.0, y1 - 1.6, 0.25), (8.0, 2.4, 0.5))               # the dais with a lectern
-    m.box("t_wood", (14.0, y1 - 1.8, 1.1), (0.8, 0.6, 1.2))
+    m.box("t_wood_old", (14.0, y1 - 1.8, 0.55), (0.8, 0.62, 0.1))           # a lectern with a sloping top, a shield and a book (B2186: a plain box)
+    m.box("t_wood", (14.0, y1 - 1.8, 1.08), (0.6, 0.44, 0.98))
+    for e in (-1, 1):
+        m.box("t_wood_old", (14.0 + e * 0.3, y1 - 2.02, 1.08), (0.07, 0.05, 0.98))
+    m.box("t_wood_old", (14.0, y1 - 1.8, 1.6), (0.72, 0.56, 0.08))
+    m.box("t_wood", (14.0, y1 - 1.8, 1.7), (0.84, 0.6, 0.04), rot=(math.radians(-16), 0, 0))
+    m.box("g_cream", (14.0, y1 - 1.78, 1.73), (0.44, 0.3, 0.035), rot=(math.radians(-16), 0, 0))
+    crest(m, 14.0, y1 - 2.025, 1.15, 0.34, 0.42)
+    for sx, xe in ((1, x0), (-1, x1)):                                     # the two end walls: stone piers and a band, and a portrait each side at the east end
+        for py in (44.0 - 7.9, 44.0 - 3.0, 44.0 + 3.0, 44.0 + 7.9):
+            m.box("t_trim", (xe + sx * 0.14, py, 7.7), (0.28, 0.44, 10.0))
+            m.box("t_trim", (xe + sx * 0.18, py, 2.88), (0.36, 0.7, 0.32))
+            m.box("t_trim", (xe + sx * 0.2, py, 12.7), (0.4, 0.74, 0.3))
+        for s in (-1, 1):
+            m.box("t_trim", (xe + sx * 0.06, 44.0 + s * 5.45, 10.4), (0.12, 4.4, 0.2))
+            if sx < 0:
+                painting(m, xe, 44.0 + s * 5.45, 6.6, 2.0, 2.7, axis='y', sgn=-1, seed=521 if s < 0 else 524)
     for k in range(6):                                              # portraits of past deans
         px = (-29.75, -21.25, -12.75, -4.25, 4.25, 14.0)[k]         # B2177: one to a bay, between the piers
         painting(m, px, y1, 4.5, 1.6, 2.2, axis='x', sgn=-1, seed=500 + k * 3)
