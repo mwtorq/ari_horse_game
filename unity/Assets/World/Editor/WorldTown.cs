@@ -209,7 +209,8 @@ namespace World.EditorTools
             { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.145f, 0.265f, 0.50f), 0.16f) },
             { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.155f, 0.34f, 0.195f), 0.16f) },
             { "t_drum", new Spec(null, null, C(0.14f, 0.28f, 0.52f), 0.35f, 0.3f) },
-            { "t_sail", new Spec(null, null, C(0.86f, 0.83f, 0.74f), 0.05f) },
+            { "t_sail", new Spec(Tex + "sail_cloth_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },           // old sailcloth (Tools/world/make_mill_wall.py, B1984)
+            { "t_millwall", new Spec(Tex + "mill_wall_diff.jpg", Tex + "mill_wall_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // whitewash over fieldstone, once around a windmill (B1984)
             { "fort_wall", new Spec(Tex + "modular_fort_01_wall_diff.jpg", Tex + "modular_fort_01_wall_nor.jpg", Color.white) },
             { "fort_trim", new Spec(Tex + "modular_fort_01_trim_diff.jpg", Tex + "modular_fort_01_trim_nor.jpg", Color.white) },
             { "fort_plaster", new Spec(Tex + "modular_fort_01_plaster_diff.jpg", Tex + "modular_fort_01_plaster_nor.jpg", Color.white) },

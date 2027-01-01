@@ -1963,34 +1963,131 @@ def plaza():
 
 
 def windmill():
+    """An old tower mill (B1984: it was a smooth gray cone with black boxes for windows): whitewash over fieldstone, one
+    picture around the whole tower (make_mill_wall.py), a plinth of laid stones, framed windows with sills and shutters, a
+    plank door under a lintel with steps up to it, a slated cap with a curb and a tail pole, and cloth on latticed sails."""
+    import random as _r
+    rnd = _r.Random(3766)
     m = Mesh("Windmill")
-    m.cyl("t_plaster", (0, 0, -0.3), 3.6, 12.3, sides=16, r1=2.5)
-    m.cyl("t_stone", (0, 0, -0.3), 3.75, 0.9, sides=16, r1=3.65)
-    m.box("t_wood", (0, -3.45, 1.25), (1.2, 0.5, 2.3), rot=(math.radians(-5), 0, 0))
-    for z, r in ((5.0, 3.05), (8.5, 2.75)):
+    S_, R0, R1, TOP = 40, 3.6, 2.5, 12.0
+    rows = [-0.3, 0.6, 1.6, 3.0, 4.6, 6.2, 7.8, 9.4, 10.8, TOP]
+    rad = lambda z: R0 + (R1 - R0) * (z + 0.3) / 12.3
+    loops = []
+    for z in rows:
+        loops.append([m.bm.verts.new((rad(z) * math.sin(2 * math.pi * i / S_) * (1 + 0.006 * math.sin(5 * i + z)),
+                                      -rad(z) * math.cos(2 * math.pi * i / S_) * (1 + 0.006 * math.sin(3 * i - z)), z)) for i in range(S_)])
+    m._tag([m.bm.faces.new((p[i], p[(i + 1) % S_], q[(i + 1) % S_], q[i])) for p, q in zip(loops, loops[1:]) for i in range(S_)], "t_millwall")
+    for row in range(2):                                                          # the plinth's stones, two courses
+        n = 22 - row
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5 * row + rnd.uniform(-0.1, 0.1)) / n
+            if abs((a + math.pi) % (2 * math.pi) - math.pi) < 0.24:
+                continue                                                          # the door's steps
+            m.box("t_stone", (3.66 * math.sin(a), -3.66 * math.cos(a), -0.05 + 0.42 * row), (1.0 + rnd.uniform(-0.08, 0.05), 0.5 + rnd.uniform(-0.08, 0.1) - 0.12 * row, 0.43),
+                  rot=(rnd.uniform(-0.04, 0.04), rnd.uniform(-0.03, 0.03), a))
+    lean = math.atan((R0 - R1) / 12.3)
+
+    def on_wall(ang, z):
+        """A frame to build in: x along the wall, y out of it, z up it."""
+        c = Vector((rad(z) * math.sin(ang), -rad(z) * math.cos(ang), z))
+        return Matrix.Translation(c) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Rotation(-lean, 4, 'X')
+
+    def part(F, mat, c, s, roll=0.0):
+        r = bmesh.ops.create_cube(m.bm, size=1.0)
+        bmesh.ops.transform(m.bm, matrix=F @ Matrix.Translation((c[0], -c[1], c[2])) @ Matrix.Rotation(roll, 4, 'Y') @ Matrix.Diagonal((*s, 1)), verts=r["verts"])
+        m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
+
+    for z in (5.0, 8.5):
         for a in (0, 120, 240):
-            ang = math.radians(a + 30)
-            x, y = math.sin(ang) * r, -math.cos(ang) * r
-            m.box("t_glass", (x, y, z), (0.6, 0.6, 0.9), rot=(0, 0, ang))
-    m.cyl("t_timber", (0, 0, 11.9), 2.75, 0.35, sides=16)
-    m.cyl("t_roof_slate", (0, 0, 12.2), 2.8, 2.6, sides=16, r1=0.3)
+            F = on_wall(math.radians(a + 30), z)
+            part(F, "t_glass", (0, 0.0, 0), (0.74, 0.10, 1.04))
+            for sx in (-1, 1):
+                part(F, "t_timber", (sx * 0.42, 0.03, 0), (0.11, 0.20, 1.26))
+                part(F, "t_wood_old", (sx * 0.83, 0.07, rnd.uniform(-0.02, 0.02)), (0.62, 0.05, 1.18), rnd.uniform(-0.02, 0.02))     # shutters, hooked open
+                for zz in (-0.38, 0.38):
+                    part(F, "t_timber", (sx * 0.83, 0.11, zz), (0.56, 0.03, 0.09))
+            part(F, "t_timber", (0, 0.04, 0.61), (1.02, 0.24, 0.15))
+            part(F, "t_stone", (0, 0.10, -0.63), (1.16, 0.36, 0.13))
+            part(F, "t_timber", (0, 0.06, 0), (0.05, 0.05, 1.04))
+            for zz in (-0.17, 0.17):
+                part(F, "t_timber", (0, 0.06, zz), (0.74, 0.05, 0.045))
+    D_ = on_wall(0.0, 1.75)
+    for k in range(6):                                                            # the door: six planks, three ledges, a ring
+        part(D_, "t_wood_old", (-0.5 + 0.2 * k, 0.06, 0), (0.19, 0.09 + 0.012 * (k % 2), 2.24))
+    for zz in (-0.8, 0.0, 0.8):
+        part(D_, "t_iron", (0, 0.125, zz), (1.12, 0.02, 0.07))
+    part(D_, "t_iron", (0.42, 0.15, -0.12), (0.10, 0.05, 0.16))
+    for sx in (-1, 1):
+        part(D_, "t_timber", (sx * 0.70, 0.07, 0), (0.17, 0.30, 2.4))
+    part(D_, "t_timber", (0, 0.09, 1.26), (1.72, 0.36, 0.24))
+    for k in range(3):                                                            # stone steps
+        m.box("t_stone", (0, -3.72 - 0.34 * k, 0.46 - 0.21 * k - 0.15), (1.7 + 0.22 * k, 0.62, 0.34))
+    m.cyl("t_timber", (0, 0, 11.86), 2.72, 0.30, sides=32, smooth=True)          # the curb the cap turns on
+    # the cap: courses of slates, each a little wider than the one over it
+    z, n = 12.14, 9
+    for k in range(n):
+        f0, f1 = k / n, (k + 1) / n
+        r0, r1 = 2.98 * math.cos(f0 * 1.36) + 0.06, 2.98 * math.cos(f1 * 1.36) + 0.02
+        h_ = 2.75 * (math.sin(f1 * 1.36) - math.sin(f0 * 1.36))
+        m.cyl("t_roof_slate", (0, 0, z), r0, h_ + 0.03, sides=32, r1=r1, smooth=True)
+        z += h_
+    m.cyl("t_timber", (0, 0, z - 0.05), 0.5, 0.34, sides=10, r1=0.1)
     m.beam("t_timber", (0, 0.6, 13.0), (0, -3.2, 13.0), 0.5)
+    m.box("t_timber", (0, -2.62, 12.98), (1.5, 0.5, 1.15))                        # the weather beam's housing
+    m.beam("t_timber", (0, 2.3, 12.6), (0, 6.4, 3.4), 0.22)                       # the tail pole that turns the cap, and its braces
+    for sx in (-1, 1):
+        m.beam("t_timber", (sx * 2.2, 1.4, 12.2), (0, 5.3, 5.8), 0.13)
     tower = m.finish()
+    uvl = tower.data.uv_layers.active.data
+    for poly in tower.data.polygons:
+        if tower.data.materials[poly.material_index].name != "t_millwall":
+            continue
+        mid = math.atan2(poly.center.x, -poly.center.y) % (2 * math.pi)
+        for li in poly.loop_indices:
+            co = tower.data.vertices[tower.data.loops[li].vertex_index].co
+            a = math.atan2(co.x, -co.y) % (2 * math.pi)
+            if a - mid > math.pi:
+                a -= 2 * math.pi
+            elif mid - a > math.pi:
+                a += 2 * math.pi
+            uvl[li].uv = (a / (2 * math.pi), co.z / 12.0)
+        poly.use_smooth = True
     s = Mesh("Sails")
     hub = Vector((0, -3.3, 13.0))
-    s.cyl("t_timber", (0, 0, 0), 0.55, 0.6, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    s.cyl("t_timber", (0, 0, 0), 0.55, 0.6, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    s.cyl("t_iron", (0, -0.58, 0), 0.24, 0.12, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
     for k in range(4):
         a = math.radians(45 + 90 * k)
         u = Vector((math.cos(a), 0, math.sin(a)))
         side = Vector((-math.sin(a), 0, math.cos(a)))
-        s.beam("t_timber", (0, -0.2, 0), tuple(u * 9.2 + Vector((0, -0.2, 0))), 0.24)
-        for t in [1.6 + 0.55 * i for i in range(14)]:
+        s.beam("t_timber", (0, -0.2, 0), tuple(u * 9.2 + Vector((0, -0.2, 0))), 0.22)
+        bars = [1.6 + 0.55 * i for i in range(14)]
+        for t in bars:
             p = u * t + Vector((0, -0.3, 0))
-            s.beam("t_wood_old", tuple(p), tuple(p + side * 1.7), 0.06)
-        s.beam("t_wood_old", tuple(u * 1.6 + side * 1.7 + Vector((0, -0.3, 0))), tuple(u * 9.2 + side * 1.7 + Vector((0, -0.3, 0))), 0.08)
-        c = u * 5.6 + side * 0.85 + Vector((0, -0.25, 0))
-        s.box("t_sail", tuple(c), (1.6, 0.03, 6.8), rot=(0, math.radians(90) - a, 0))
-    sails = s.finish()
+            s.beam("t_wood_old", tuple(p - side * 0.28), tuple(p + side * 1.74), 0.055)
+        for w_ in (0.9, 1.7):
+            s.beam("t_wood_old", tuple(u * 1.6 + side * w_ + Vector((0, -0.3, 0))), tuple(u * 9.0 + side * w_ + Vector((0, -0.3, 0))), 0.06)
+        # the cloth: it lies on the bars and sags a little between them, rolled back from the tip by a different amount on each sail
+        end = (9.0, 8.3, 8.85, 8.55)[k]
+        n_ = 26
+        rows_ = []
+        for i in range(n_ + 1):
+            t = 1.75 + (end - 1.75) * i / n_
+            sag = 0.05 * math.sin(math.pi * (((t - 1.6) / 0.55) % 1.0)) ** 2
+            rows_.append([s.bm.verts.new(u * t + side * (0.10 + 1.52 * q / 4 + 0.03 * math.sin(3.1 * t + k) * (q == 4)) +
+                                         Vector((0, -0.235 + sag + 0.05 * math.sin(math.pi * q / 4), 0))) for q in range(5)])
+        fs = [s.bm.faces.new((p[q], p[q + 1], r_[q + 1], r_[q])) for p, r_ in zip(rows_, rows_[1:]) for q in range(4)]
+        back = [s.bm.faces.new([s.bm.verts.new(v.co + Vector((0, 0.012, 0))) for v in reversed(f.verts)]) for f in fs]
+        s._tag(fs + back, "t_sail")
+        s.beam("t_sail", tuple(u * (end + 0.05) + side * 0.1 + Vector((0, -0.25, 0))), tuple(u * (end + 0.05) + side * 1.62 + Vector((0, -0.25, 0))), 0.13)
+    sails = s.finish(recalc=False)
+    for poly in sails.data.polygons:                                               # the cloth's seams run along the sail
+        if sails.data.materials[poly.material_index].name == "t_sail":
+            for li in poly.loop_indices:
+                co = sails.data.vertices[sails.data.loops[li].vertex_index].co
+                k = round((math.atan2(co.z, co.x) - math.radians(55)) / (math.pi / 2))
+                a = math.radians(45 + 90 * k)
+                sails.data.uv_layers.active.data[li].uv = ((-math.sin(a) * co.x + math.cos(a) * co.z) / 1.7, (math.cos(a) * co.x + math.sin(a) * co.z) / 1.7)
     sails.location = hub
     return [tower, sails]
 
