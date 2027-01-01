@@ -230,6 +230,7 @@ namespace World.EditorTools
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
+            { "m_seagrass", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.75f, 0.82f, 0.55f), 0.25f) },       // the sea grass between the sea city's buildings (B1984)
             { "m_silk", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.34f, 0.56f, 0.52f), 0.1f) },             // B1984: the sea city's woven cloth (Tools/world/mer_room_art.py): blankets and cushions
             { "m_silk_pale", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.93f, 0.91f, 0.84f), 0.1f) },       // pillows, sheets
             { "m_silk_rose", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.74f, 0.42f, 0.38f), 0.1f) },
@@ -869,6 +870,7 @@ namespace World.EditorTools
                 AddSeaCityLife(parent, fish.center);
                 AddSeaCityCritters(parent, fish.center);
                 AddSeaCityGrowth(parent, fish.center);
+                AddSeaCityMeadows(parent, fish.center, file.props);
             }
             // The Dark Forest has its own sounds (B676): ravens, a woodpecker and creaking trunks by day, an owl at night.
             if (file.gloom != null)
@@ -1016,7 +1018,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -2074,6 +2076,66 @@ namespace World.EditorTools
                 }
             }
             Debug.Log($"[World] sea city growth: {n} kelp and coral at Kelp Stables and the theater");
+        }
+
+        /// <summary>Sea grass with broken coral in it (SeaMeadow.fbx, B1984) in meadows around the sea city's rocks, coral and
+        /// kelp, where wide sand lay bare. It keeps clear of every building, lamp and column and of the road under the
+        /// arches. No colliders and no shadows; a patch is drawn within about 45 m.</summary>
+        static void AddSeaCityMeadows(Transform parent, Vector3 center, Prop[] props)
+        {
+            var proto = PrefabFor("SeaMeadow");
+            if (proto == null) { Debug.LogWarning("[World] SeaMeadow model missing: no sea grass in the sea city"); return; }
+            var holder = new GameObject("MerCity Meadows");
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = center;
+            var rnd = new System.Random(1985);
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            float Reach(string m) =>                          // how far each thing reaches from its middle, at scale 1
+                m == "MerPlaza" ? 15.8f : m == "MerTheater" ? 11.5f : m == "MerStable" ? 8.2f : m == "MerWreck" ? 20f : m == "CaveMouth" ? 17f
+                : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
+                : m == "MerLamp" ? 0.5f : m.StartsWith("MerBoulder") ? 0.5f : 0f;
+            var near = new List<(Vector2 at, float r)>(); var seeds = new List<Vector2>();
+            foreach (var p in props)
+            {
+                var at = new Vector2(p.x - center.x, p.z - center.z);
+                if (at.magnitude > 118f) continue;
+                float size = p.s != null && p.s.Length > 0 ? p.s[0] : 1f, reach = Reach(p.m) * size;
+                if (reach > 0f) near.Add((at, reach));
+                if (p.m == "Coral" || p.m == "Kelp" || p.m.StartsWith("MerBoulder")) seeds.Add(at);
+            }
+            int n = 0;
+            var placed = new List<Vector2>();
+            // first a ring of meadows round the theater and Kelp Stables, open toward the plaza, then wherever the rocks are
+            var rings = new List<Vector2>();
+            foreach (float deg in new[] { 45f, 225f })
+                for (int k = 0; k < 9; k++)
+                {
+                    float a = (deg + 180f + 24f + 312f * (k + R(0.2f, 0.8f)) / 9f) * Mathf.Deg2Rad, far = R(14f, 20f);
+                    rings.Add(80f * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) + far * new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
+                }
+            for (int k = 0; k < 66 && seeds.Count > 0; k++)
+            {
+                var seed = k < rings.Count ? rings[k] : seeds[rnd.Next(seeds.Count)];
+                int want = 2 + rnd.Next(4);
+                float a0 = R(0f, 6.283f);
+                for (int j = 0; j < want; j++)
+                {
+                    float a = a0 + j * 1.1f + R(-0.3f, 0.3f), d = 1.6f + j * 1.1f + R(-0.5f, 0.5f), size = R(0.75f, 1.25f);
+                    var at = seed + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                    if (at.magnitude > 112f || (at.x > 12f && Mathf.Abs(at.y) < 6f)) continue;      // the road in from the cave, under the arches
+                    if (near.Any(o => (o.at - at).magnitude < o.r + 1.7f * size) || placed.Any(o => (o - at).magnitude < 2.2f)) continue;
+                    var g = UnityEngine.Object.Instantiate(proto, holder.transform);
+                    g.name = "SeaMeadow";
+                    foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                    g.transform.localPosition = new Vector3(at.x, WorldBuilder.GroundAt(center.x + at.x, center.z + at.y) - center.y, at.y);
+                    g.transform.localRotation = Quaternion.Euler(0f, R(-30f, 30f), 0f);                 // all leaning with one current
+                    g.transform.localScale = Vector3.one * size;
+                    foreach (var mr in g.GetComponentsInChildren<MeshRenderer>(true)) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    Cull(g, 0.07f);
+                    placed.Add(at); n++;
+                }
+            }
+            Debug.Log($"[World] sea city meadows: {n} patches of sea grass");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in

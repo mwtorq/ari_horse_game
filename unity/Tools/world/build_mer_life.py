@@ -1,4 +1,4 @@
-"""The sea city's coral heads and kelp (B1569): Models/Town/Coral.fbx and Kelp.fbx.
+"""The sea city's coral heads and kelp (B1569): Models/Town/Coral.fbx, Kelp.fbx and SeaMeadow.fbx.
 
 Run (pip bpy works):  python3 -I build_mer_life.py -- <world_art_dir> [--preview out.png]
 
@@ -19,7 +19,8 @@ PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
 TEX = os.path.join(argv[0], "..", "..", "Economy", "Art", "Textures")
 LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
-        "m_reefrock": ("dive_reefrock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10))}
+        "m_reefrock": ("dive_reefrock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10)),
+        "m_seagrass": ("dive_weed", (0.75, 0.82, 0.55))}
 
 
 def grid(bm, P, UV, wrap=False, tip=None):
@@ -249,6 +250,32 @@ def kelp():
     return join([obj(leaves, "m_kelpleaf", closed=False), obj(stems, "m_kelpstem")], "Kelp")
 
 
+def meadow():
+    """A patch of sea grass 3.8 m across, thin at its edge, all leaning with the current, with broken coral lying in it
+    (B1984: wide bare sand between the sea city's buildings)."""
+    r = random.Random(85)
+    grass, bits = bmesh.new(), bmesh.new()
+    for k in range(150):
+        a, d = r.uniform(0, math.tau), 1.9 * r.random() ** 0.62
+        H, w = r.uniform(0.28, 0.62) * (1.15 - 0.3 * d), r.uniform(0.012, 0.02)
+        yaw, lean = r.uniform(0, math.tau), Vector((0.55 + r.uniform(-0.3, 0.3), 0.2 + r.uniform(-0.3, 0.3), 0))
+        side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
+        P, UV = [], []
+        for i in range(4):
+            t = i / 3
+            c = Vector((math.cos(a) * d, math.sin(a) * d, -0.12 * (1 - t))) + lean * H * 0.75 * t * t + Vector((0, 0, H * (t - 0.14 * t * t)))
+            P.append([c - side * (1 - 0.8 * t * t), c + side * (1 - 0.8 * t * t)])
+            UV.append([(0.3, t), (0.7, t)])
+        grid(grass, P, UV)
+    for k in range(11):                                     # broken branches, half in the sand
+        a, d, yaw = r.uniform(0, math.tau), 1.8 * r.random() ** 0.5, r.uniform(0, math.tau)
+        q, L, on = r.uniform(0.016, 0.034), r.uniform(0.10, 0.26), Vector((math.cos(yaw), math.sin(yaw), 0))
+        s, c0 = Vector((-on.y, on.x, 0)), Vector((math.cos(a) * d, math.sin(a) * d, q * 0.35))
+        P = [[c0 + on * L * (x - 0.5) + (s * math.cos(j / 5 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 5 * math.tau)) * q * g for j in range(5)] for x, g in ((0, 0.5), (0.5, 1.0), (0.94, 0.8))]
+        grid(bits, P, [[(j / 5, x * L * 3) for j in range(5)] for x in (0, 0.5, 0.94)], wrap=True, tip=c0 + on * L * 0.54)
+    return join([obj(grass, "m_seagrass", closed=False), obj(bits, "m_reef_ochre")], "SeaMeadow")
+
+
 def export(o):
     bpy.ops.object.select_all(action='DESELECT')
     o.select_set(True)
@@ -296,8 +323,10 @@ def preview(c, k):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-C, K = coral(), kelp()
+C, K, M = coral(), kelp(), meadow()
 export(C)
 export(K)
+export(M)
 if PREVIEW:
+    M.location = (0.6, -1.5, 0)
     preview(C, K)
