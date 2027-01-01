@@ -1,8 +1,9 @@
-"""Sidewalk furniture for the city streets (B1986): a fire hydrant, a trash can, a mailbox, a newspaper box and a parking meter.
+"""Sidewalk furniture for the city streets (B1986): a fire hydrant, a trash can, a mailbox, a newspaper box, a parking meter,
+a park bench and a concrete planter with a shrub (B2039).
 
     python3 -I unity/Tools/city/build_street_props.py [texture size] [samples]        (Blender's bpy module; under a minute)
 
-Writes unity/Assets/CityLife/Art/Street_Props.fbx (objects Prop_Hydrant, Prop_Bin, Prop_Mailbox, Prop_News, Prop_Meter, each
+Writes unity/Assets/CityLife/Art/Street_Props.fbx (objects Prop_Hydrant, Prop_Bin, Prop_Mailbox, Prop_News, Prop_Meter, Prop_Bench, Prop_Planter, each
 standing on y = 0 at its own middle, its front toward -z) and Street_Props_col.jpg (color with soft shade baked in).
 """
 import math
@@ -21,7 +22,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
 made = []
-SPOT = {'Hydrant': 0.0, 'Bin': 3.0, 'Mailbox': 6.0, 'News': 9.0, 'Meter': 12.0}   # where each is made, along x
+SPOT = {'Hydrant': 0.0, 'Bin': 3.0, 'Mailbox': 6.0, 'News': 9.0, 'Meter': 12.0, 'Bench': 16.0, 'Planter': 20.0}   # where each is made, along x
 at = 0.0
 
 
@@ -35,7 +36,9 @@ def mat(name, color, rough=0.5):
 M = {k: mat(k, c, r) for k, (c, r) in {
     'red': ((0.5, 0.045, 0.03), 0.45), 'cap': ((0.62, 0.6, 0.55), 0.4), 'green': ((0.035, 0.11, 0.065), 0.5), 'dark': ((0.02, 0.02, 0.022), 0.6),
     'blue': ((0.03, 0.08, 0.26), 0.4), 'white': ((0.8, 0.8, 0.78), 0.5), 'steel': ((0.36, 0.37, 0.38), 0.4), 'yellow': ((0.72, 0.5, 0.04), 0.45),
-    'paper': ((0.7, 0.68, 0.62), 0.8), 'glass': ((0.05, 0.06, 0.07), 0.1)}.items()}
+    'paper': ((0.7, 0.68, 0.62), 0.8), 'glass': ((0.05, 0.06, 0.07), 0.1),
+    'wood': ((0.2, 0.11, 0.055), 0.7), 'iron': ((0.025, 0.028, 0.026), 0.55), 'concrete': ((0.19, 0.18, 0.165), 0.95),
+    'soil': ((0.05, 0.035, 0.025), 1.0), 'leaf': ((0.03, 0.075, 0.025), 0.7), 'leaf2': ((0.05, 0.1, 0.03), 0.7)}.items()}
 
 
 def add(bm, m):
@@ -139,6 +142,45 @@ box('dark', (0, 1.2, 0), (0.15, 0.2, 0.1), 0.02)
 turned('dark', [(-0.05, 0), (-0.05, 0.075), (0.05, 0.075), (0.05, 0)], (0, 1.3, 0), 'z', 20)
 turned('glass', [(-0.053, 0), (-0.053, 0.055), (0.053, 0.055), (0.053, 0)], (0, 1.31, 0), 'z', 16)
 box('steel', (0.03, 1.17, -0.052), (0.035, 0.05, 0.008), 0.003)
+
+# Park bench: cast-iron ends, a seat of five wood slats, a back of four slats leaning back; front toward -z.
+at = SPOT['Bench']
+def lean(o, k=0.16, y0=0.46):
+    for v in o.data.vertices:
+        if v.co.z > y0: v.co.y -= (v.co.z - y0) * k                       # Blender -y is Unity +z: lean toward the back
+for k in range(5):
+    box('wood', (0, 0.445, -0.2 + k * 0.095), (1.7, 0.03, 0.08), 0.008)
+for k in range(4):
+    lean(box('wood', (0, 0.56 + k * 0.1, 0.24), (1.7, 0.08, 0.025), 0.008))
+for sx in (-0.78, 0.0, 0.78):
+    box('iron', (sx, 0.415, 0.02), (0.05, 0.03, 0.52), 0.006)              # the rail under the slats
+for sx in (-0.8, 0.8):
+    box('iron', (sx, 0.21, -0.2), (0.05, 0.42, 0.05), 0.008)               # front leg
+    box('iron', (sx, 0.21, 0.24), (0.05, 0.42, 0.05), 0.008)               # back leg
+    lean(box('iron', (sx, 0.66, 0.265), (0.05, 0.5, 0.045), 0.008))       # back post
+    box('iron', (sx, 0.64, -0.02), (0.055, 0.035, 0.5), 0.01)              # armrest
+    box('iron', (sx, 0.53, -0.22), (0.04, 0.2, 0.04), 0.006)               # its support
+    box('iron', (sx, 0.01, 0.02), (0.1, 0.02, 0.58), 0.005)                # foot
+
+# Planter: a cast-concrete tub with a chamfered lip, dark soil and a rounded clipped shrub.
+at = SPOT['Planter']
+box('concrete', (0, 0.25, 0), (0.95, 0.5, 0.95), 0.04)
+box('concrete', (0, 0.49, 0), (1.02, 0.06, 1.02), 0.02)
+box('soil', (0, 0.5, 0), (0.86, 0.03, 0.86))
+import random
+rnd = random.Random(2038)
+bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.36)
+bmesh.ops.scale(bm, vec=(1, 1, 0.8), verts=bm.verts); bmesh.ops.translate(bm, vec=U(at, 0.74, 0), verts=bm.verts)
+add(bm, 'leaf')                                                          # the dark inside, so no gaps show through
+for k in range(130):                                                     # then small leafy tufts all over it
+    q = rnd.uniform(0, 2 * math.pi); e = math.asin(rnd.uniform(-0.25, 1.0))
+    dx, dy, dz = math.cos(e) * math.cos(q), math.sin(e), math.cos(e) * math.sin(q)
+    r = 0.37 + rnd.uniform(-0.02, 0.04)
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rnd.uniform(0.07, 0.11))
+    for v in bm.verts:
+        v.co *= 1 + 0.5 * (rnd.random() - 0.5)
+    bmesh.ops.translate(bm, vec=U(at + dx * r, max(0.56, 0.74 + dy * r * 0.8), dz * r), verts=bm.verts)
+    add(bm, 'leaf2' if rnd.random() < 0.45 else 'leaf')
 
 # ------------------------------------------------------------------ one mesh, the bake, then one object each
 bpy.context.view_layer.update()
