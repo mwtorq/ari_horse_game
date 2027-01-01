@@ -10245,20 +10245,52 @@ def c_bramble():
     return m.finish(recalc=False)
 
 
+def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05):
+    """One grass blade as a single bent sheet, narrowing to a point; its material is drawn from both sides."""
+    f, p, ang, rows = Vector((math.cos(face), math.sin(face), 0)), Vector((x, y, z)), lean, []
+    for k in range(segs):
+        t = k / segs
+        sd = face + math.pi / 2 + twist * t
+        s_ = Vector((math.cos(sd), math.sin(sd), 0)) * (w * (1 - 0.75 * t * t) / 2)
+        rows.append((m.bm.verts.new(p - s_), m.bm.verts.new(p + s_)))
+        p = p + (f * math.sin(ang) + Vector((0, 0, math.cos(ang)))) * (ln / segs)
+        ang += droop * (0.25 + 1.5 * t) / segs
+    tip = m.bm.verts.new(p)
+    m._tag({m.bm.faces.new((a_[0], a_[1], b_[1], b_[0])) for a_, b_ in zip(rows, rows[1:])} | {m.bm.faces.new((rows[-1][0], rows[-1][1], tip))}, mat)
+
+
+def _sky_lit(ob, up=1.0):
+    """Turns a plant's normals toward the sky, so thin blades take the light of the ground they stand on: lit by their own
+    faces, half of them drew as black dashes (B1984, build 3766, Westport Harbor)."""
+    me, out = ob.data, []
+    for poly in me.polygons:
+        n = poly.normal if poly.normal.z >= 0 else -poly.normal
+        for _ in poly.loop_indices:
+            v = Vector((n.x * 0.45, n.y * 0.45, n.z * 0.45 + up)).normalized()
+            out.append((v.x, v.y, v.z))
+    me.normals_split_custom_set(out)
+    return ob
+
+
 def c_marram():
-    """A clump of marram on a beach, about 2 m across: six tufts of thin arching blades leaning with the sea wind, gray
-    green with last year's straw between, and small runners around them (B1984; laid by shore_life.py)."""
+    """A clump of marram on a beach, about 2 m across: tufts of thin arching blades leaning with the sea wind, gray green with
+    last year's straw between, and small runners around them (B1984; laid by shore_life.py), with a light copy of fewer,
+    broader blades for farther off."""
     import random
-    rnd = random.Random(3766)
-    m = Mesh("MarramClump")
-    tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.55), rnd.gauss(0, 0.42), rnd.uniform(0.55, 0.95)) for _ in range(5)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), 0.38) for _ in range(5)]
-    for tx, ty, big in tufts:
-        for k in range(int(6 + 14 * big)):
-            a = rnd.uniform(0, 2 * math.pi)
-            r = 0.13 * big * math.sqrt(rnd.random())
-            _reed_blade(m, "t_bunchgrass" if rnd.random() < 0.3 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0), rnd.uniform(0.009, 0.015),
-                        a * 0.6 + rnd.uniform(-0.8, 0.8), 0.12 + 1.6 * r, rnd.uniform(0.5, 1.5), rnd.uniform(-0.5, 0.5), segs=2)
-    return m.finish()
+    out = []
+    for name, full in (("MarramClump", True), ("MarramClump_Far", False)):
+        rnd = random.Random(3766)
+        m = Mesh(name)
+        tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.5), rnd.gauss(0, 0.4), rnd.uniform(0.6, 0.95)) for _ in range(6)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), rnd.uniform(0.32, 0.5)) for _ in range(6)]
+        for tx, ty, big in tufts:
+            for k in range(int(10 + 30 * big) if full else int(3 + 5 * big)):
+                a = rnd.uniform(0, 2 * math.pi)
+                r = 0.16 * big * math.sqrt(rnd.random())
+                lean = 0.10 + 1.9 * r
+                _flat_blade(m, "t_bunchgrass" if rnd.random() < 0.34 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0),
+                            rnd.uniform(0.011, 0.019) if full else rnd.uniform(0.05, 0.075), a * 0.75 + rnd.uniform(-0.8, 0.8), lean, rnd.uniform(0.6, 1.7), rnd.uniform(-0.7, 0.7), segs=3 if full else 2)
+        out.append(_sky_lit(m.finish(recalc=False)))
+    return out
 
 
 def _sprig(m, mats, a, b, r0, r1):
