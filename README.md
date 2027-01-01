@@ -334,6 +334,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral is honey sandstone with a deep pointed doorway, a tracery rose window, stepped buttresses, wooden belfry louvers and two ribbed spires with gold crosses.
   - The Opera House is rose and cream with arched windows, fanlights over its three doors, a balustrade and a green copper dome with gilt ribs.
   - The City Stadium has open concourses behind brick parapets and tall piers, club banners, a brick gate under the stadium's name, and a white roof hung from masts.
+    - Its piers are weathered concrete with a joint line between pours, on a darker foot, and a stone bracket carries each concourse floor (B2089).
   - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
   - City Hall is ochre with white corner stones, a steep slate roof with dormers, a balcony over its porch, and a clock tower with a bell.
   - Its front square has a round fountain with benches, and clipped gardens with trees and flowers on either side.

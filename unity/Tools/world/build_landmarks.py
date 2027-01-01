@@ -23,6 +23,7 @@ Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["cle
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
 _ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
+_ns["UVS"].update({"c_concrete_worn": 4.0})        # weathered concrete on landmarks, at the plain concrete's scale
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
@@ -9097,8 +9098,16 @@ def stadium_outside(m):
             _RING(m, "t_trim", (0, 0, 0), 62.0, 62.6, z + 1.35, z + 1.47, segs=72)
     for k in range(36):
         a = 2 * math.pi * (k + 0.5) / 36                                   # the piers, each up to the roof
-        m.box("t_wall_gray", at(62.55, a, 11.05), (1.3, 0.95, 22.1), rot=(0, 0, a))
+        # B2089 (jobs-stadium-after still, build 3748, about 82%: the frame read as flat gray in the shade): the piers
+        # are weathered board-formed concrete with a joint line between pours, on a darker foot, and a stone
+        # bracket carries each concourse floor
+        m.box("c_concrete_worn", at(62.55, a, 11.05), (1.3, 0.95, 22.1), rot=(0, 0, a))
         m.box("t_trim", at(62.55, a, 21.7), (1.6, 1.25, 0.3), rot=(0, 0, a))
+        m.box("c_plinth", at(62.55, a, 0.55), (1.5, 1.15, 1.1), rot=(0, 0, a))
+        for z in (5.85, 11.55, 17.25):
+            m.box("c_plinth", at(62.55, a, z), (1.34, 0.99, 0.05), rot=(0, 0, a))
+        for z in (8.7, 14.4, 20.0):
+            m.box("t_trim", at(62.5, a, z - 0.17), (1.5, 1.12, 0.34), rot=(0, 0, a))
         if k % 2 == 0 and not near(a, 0.25):                               # club banners on every other pier
             col = "t_blue" if k % 4 == 0 else "t_red"
             m.box(col, at(63.3, a, 11.6), (0.05, 1.5, 6.4), rot=(0, 0, a))
