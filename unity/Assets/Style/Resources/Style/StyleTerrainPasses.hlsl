@@ -743,8 +743,9 @@ void SplatmapFragment(
     // paler than the grass and gray, not maroon.
     // Where the lane fades into grass the mix is barely redder than it is green, and the lift drew a yellow-green rim
     // along the verge (build 3748): only ground that is clearly earth gets it.
+    // The lane's own picture is the roads' dirt now, half again as light as it was, so the lift is smaller (was 1.9, 2.25, 1.9).
     half clearEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h - 0.5h);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.9h, 2.25h, 1.9h), max(earth, nightEarth) * clearEarth * moonlit);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.35h, 1.6h, 1.5h), max(earth, nightEarth) * clearEarth * moonlit);
     half4 color = half4(StyleKnee(albedo * farGrain * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
