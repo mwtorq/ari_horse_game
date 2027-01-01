@@ -645,7 +645,7 @@ Each sport has a venue out in the countryside, with a host:
   - Straw bales are stacked in steps in the barn's left bay, with two pulled down and loose straw on the floor.
   - A hay wagon with a part load of straw bales is parked beside the barn.
   - The farm's stone well stands in front of the farm shop under a shingled roof, with a windlass, rope and bucket.
-  - A hitching rail with a plank water trough stands beside it for visitors' horses, and a red hen house with a wire run stands beside the vintner's house.
+  - A hitching rail with a plank water trough stands beside it for visitors' horses, and a weathered board hen house with a wire run stands beside the vintner's house.
   - The farm's old basket press stands on a round stone plinth in the middle of the yard, under its timber frame, with three planted half barrels around it.
   - In front of the bunkhouse the pickers have a fire ring of field stones with an iron grill, split wood to hand and two plank benches you can sit on.
   - Curtains, rugs, quilts and the chapel's aisle runner are faded farmhouse cloth in rust, dusty blue and sage, and the bunkhouse lamps have dark enamel shades.

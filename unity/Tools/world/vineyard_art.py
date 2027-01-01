@@ -1813,9 +1813,9 @@ def vhouse(G):
             B.box("t_timber", (cx_ + sx_ * 0.8, cy_ + sy_ * 0.6, 0.2), (0.09, 0.09, 1.0))
     B.box("t_wood_old", (cx_, cy_, 0.62), (1.8, 1.4, 0.05))
     for sy_ in (-1, 1):
-        B.box("t_siding_red", (cx_, cy_ + sy_ * 0.68, 1.1), (1.8, 0.04, 0.95))
+        B.box("t_wood_old", (cx_, cy_ + sy_ * 0.68, 1.1), (1.8, 0.04, 0.95))
     for sx_ in (-1, 1):
-        B.box("t_siding_red", (cx_ + sx_ * 0.88, cy_, 1.1), (0.04, 1.4, 0.95))
+        B.box("t_wood_old", (cx_ + sx_ * 0.88, cy_, 1.1), (0.04, 1.4, 0.95))
         B.box("t_trim", (cx_ + sx_ * 0.9, cy_ - 0.68, 1.1), (0.06, 0.06, 0.97))
         B.box("t_trim", (cx_ + sx_ * 0.9, cy_ + 0.68, 1.1), (0.06, 0.06, 0.97))
     B.box("t_corr", (cx_, cy_ + 0.04, 1.72), (2.1, 1.75, 0.03), rot=(0.2, 0, 0))
