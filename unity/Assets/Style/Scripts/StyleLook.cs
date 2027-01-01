@@ -82,6 +82,10 @@ namespace Style
             public Color color;
             public Shader shader;                          // the shader a leaf material had before ours
             public int queue;
+            public Texture lookedAt;                       // the picture it carried at the last look, and whether that is a winter one
+            public bool wintry;
+            string name;                                   // asking a material its name makes a new copy of it each time
+            public string Name(Material m) => name ??= m.name;
         }
 
         // Leaf cards get the style's own leaf shader (Resources/Style/Leaf.shader): light wraps round the crown and
@@ -273,12 +277,20 @@ namespace Style
         {
             if (!On) return;
             Step();
-            if (Time.unscaledTime > scanAt)
+            // Scenery that loads later (the world arrives in pieces on small devices) gets the same treatment. The look through
+            // every material the game holds used to be done in one picture, which stood still for it every eight seconds
+            // (B2042); now it goes on for about a thousandth of a second a picture until it is through.
+            if (scan == null)
             {
-                // Scenery that loads later (the world arrives in pieces on small devices) gets the same treatment.
-                scanAt = Time.unscaledTime + 8f;
-                Soften();
+                if (Time.unscaledTime < scanAt) return;
+                scan = Scan();
             }
+            long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 1000;
+            bool more = true;
+            while (more && System.Diagnostics.Stopwatch.GetTimestamp() < until) more = scan.MoveNext();
+            if (more) return;
+            scan = null;
+            scanAt = Time.unscaledTime + 8f;
         }
 
         // The swap takes a few seconds on a device (every material, terrain and texture), and the screen stood still
@@ -346,6 +358,7 @@ namespace Style
         {
             if (!On) return;
             On = false;
+            scan = null;
 
             if (sun != null)
             {
@@ -657,11 +670,30 @@ namespace Style
             return false;
         }
 
+        // The look through all materials and ground layers that is under way, a little in each picture, or null.
+        static IEnumerator scan;
+        // Materials the style has nothing to do with (other shaders, copies), by their number: asked once, not at every look.
+        static readonly HashSet<int> passed = new HashSet<int>();
+
+        /// <summary>The whole look at once: when the style is turned on, and for the stills.</summary>
         static void Soften()
         {
+            scan = null;
+            passed.Clear();
+            for (var all = Scan(); all.MoveNext(); ) { }
+        }
+
+        // Each step is small: a material, a ground layer, or one of the short jobs at the end.
+        static IEnumerator Scan()
+        {
+            int looked = 0;
             foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
             {
-                if (m == null || mats.ContainsKey(m) || m.shader == null) continue;
+                if ((++looked & 63) == 0) yield return null;
+                if (m == null || mats.ContainsKey(m) || seas.ContainsKey(m) || passed.Contains(m.GetHashCode())) continue;
+                yield return null;
+                if (m == null || m.shader == null) continue;
+                passed.Add(m.GetHashCode());
                 if (m.shader.name == "World/Water")
                 {
                     if (!seas.ContainsKey(m) && m.HasProperty(Shallow) && m.HasProperty(Deep))
@@ -820,6 +852,7 @@ namespace Style
                 if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(SwayId)) m.SetFloat(SwayId, 1f);   // swings in the current
                 mats[m] = keep;
             }
+            yield return null;
             bool ground = false;
             foreach (var l in Resources.FindObjectsOfTypeAll<TerrainLayer>())
             {
@@ -839,42 +872,46 @@ namespace Style
                 }
             }
             if (ground) RebakeFarGround();
+            yield return null;
             DrawGround();
             TallGrass(true);
-            Repaint();
+            yield return null;
+            for (var all = Repaint(); all.MoveNext(); ) yield return null;
             TurnCores();
         }
 
         /// <summary>The seasons hand a material another picture when the season turns (fall leaves, winter grass
         /// tufts). A material the style already holds then shows the plain picture, so every scan gives it the
         /// painted copy of whatever it carries now, when there is one.</summary>
-        static void Repaint()
+        static IEnumerator Repaint()
         {
             // Winter shows in the pictures the seasons hand out (its grass tufts carry "winter" in their name),
             // which also holds in the editor's stills, where no clock runs.
             bool winter = false;
+            int done = 0;
             foreach (var kv in mats)
             {
-                if (kv.Key == null || !kv.Key.HasProperty(BaseMap)) continue;
-                var held = kv.Key.GetTexture(BaseMap);
-                var plain = held == kv.Value.paintedMap ? kv.Value.map : held;
-                if (plain != null && plain.name.Contains("winter")) { winter = true; break; }
-            }
-            Shader.SetGlobalFloat(StyleSnow, winter ? 1f : 0f);
-            foreach (var kv in mats)
-            {
+                if ((++done & 31) == 0) yield return null;
                 var m = kv.Key;
-                if (m == null || !m.HasProperty(BaseMap) || SeaStone(m.name) != null) continue;
+                var keep = kv.Value;
+                if (m == null || !m.HasProperty(BaseMap)) continue;
                 var now = m.GetTexture(BaseMap);
                 if (now == null) continue;
-                var plain = now == kv.Value.paintedMap ? kv.Value.map : now;       // the picture under our copy
-                if (plain == null) continue;
+                // The same picture as at the last look: nothing to read or change (names are copied each time they are read).
+                if (now == keep.lookedAt) { winter |= keep.wintry; continue; }
+                var plain = now == keep.paintedMap ? keep.map : now;       // the picture under our copy
+                keep.lookedAt = now;
+                keep.wintry = plain != null && plain.name.Contains("winter");
+                winter |= keep.wintry;
+                if (plain == null || SeaStone(keep.Name(m)) != null) continue;
                 var copy = Painted(plain);
                 if (copy == null || copy == now) continue;
-                kv.Value.map = plain;
-                kv.Value.paintedMap = copy;
+                keep.map = plain;
+                keep.paintedMap = copy;
+                keep.lookedAt = copy;
                 m.SetTexture(BaseMap, copy);
             }
+            Shader.SetGlobalFloat(StyleSnow, winter ? 1f : 0f);
         }
 
         static readonly int StyleUnder = Shader.PropertyToID("_StyleUnder");
@@ -889,7 +926,7 @@ namespace Style
             int turned = 0;                          // 0 green, 1 fall, 2 winter
             foreach (var kv in mats)
             {
-                if (kv.Key == null || !kv.Key.name.StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
+                if (kv.Key == null || !kv.Value.Name(kv.Key).StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
                 var map = kv.Key.GetTexture(BaseMap);
                 if (map == null) continue;
                 if (map.name.Contains("winter")) { turned = 2; break; }
@@ -901,10 +938,10 @@ namespace Style
             coresTurned = turned;
             foreach (var kv in mats)
             {
-                if (kv.Key == null || !kv.Value.tinted || !kv.Key.name.StartsWith("canopy_core")) continue;
-                Color gain = CoreGainFor(kv.Key.name, kv.Value.shader != null);
+                if (kv.Key == null || !kv.Value.tinted || !kv.Value.Name(kv.Key).StartsWith("canopy_core")) continue;
+                Color gain = CoreGainFor(kv.Value.Name(kv.Key), kv.Value.shader != null);
                 // An autumn tree's own core (canopy_core_autumn) is already brown: FallCore turned it dark red.
-                bool own = kv.Key.name.Contains("autumn");
+                bool own = kv.Value.Name(kv.Key).Contains("autumn");
                 kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? (own ? OwnWinterCore : WinterCore) : turned == 1 ? (own ? Color.white : FallCore) : Color.white));
             }
         }
@@ -929,7 +966,7 @@ namespace Style
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseMap)) continue;
-                if (!m.name.StartsWith("leaf_cards") && !m.name.StartsWith("leaf_autumn")) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn")) continue;
                 var map = m.GetTexture(BaseMap);
                 bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red"));      // gold and scarlet; late-green trees stay cool
                 bool bare = map != null && map.name.Contains("winter");
@@ -943,7 +980,7 @@ namespace Style
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseColor)) continue;
-                if (!m.name.StartsWith("leaf_cards") && !m.name.StartsWith("leaf_autumn")) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn")) continue;
                 Color now = m.GetColor(BaseColor);
                 bool had = winterCrowns.TryGetValue(m, out var w);
                 if (winter)

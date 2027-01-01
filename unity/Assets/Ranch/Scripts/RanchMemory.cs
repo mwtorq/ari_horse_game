@@ -364,6 +364,7 @@ namespace Ranch
             if (col != null) col.terrainData = null;
             if (t != null) t.terrainData = null;
             tile.data = null;
+            Rider.Seasons.Look.Forget(td);
             // No Resources.UnloadAsset here: it dropped the land piece alone and left its splat maps behind, so a
             // piece loaded again could come back with no ground texture. The piece and everything inside it are
             // let go together by UnloadUnusedAssets below, and come back together from the build.

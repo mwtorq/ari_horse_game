@@ -1133,6 +1133,10 @@ Use those only for testing a branch.
   - Before the loading card goes, the game draws the view all the way around behind it, in both the full and the Cooler look, so the graphics chip has met everything there before you can move (B2042).
   - The loading card waits for the places near you and for an even pace, at most 12 seconds after the ranch first appears and 6 after a trip (B2042).
   - The Memory page counts any drawing stall of a tenth of a second or more left in play, and says how long ago the last one was (B2042).
+  - As the land around you comes in, only the new piece takes the season's colors; the whole world used to be dressed again every two seconds until the last piece was in, which held the game up again and again after each arrival (B2042).
+  - The bright look goes through the game's materials a little in each picture, instead of all at once every eight seconds (B2042).
+  - The physics step runs once a picture on phones and tablets instead of up to twice (B2042).
+  - The Memory page lists what held the game up since it started, step by step and script by script, and which scripts use up the most memory, with every script in the game clocked (B2042).
   - After a trip by map, the walls of everything around the place you land are made on all cores together, so the black screen is shorter.
   - Benches, lamp posts and other small things load in the background as they come into view, and when many places come into view together they are switched on a few each picture.
   - The sound system finds new horses, gates and doors by their kind, instead of looking at every script in the world every two seconds.
