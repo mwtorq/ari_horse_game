@@ -33,7 +33,7 @@ LIST = {
     "barn_planks_diff.jpg": ((124, 47, 40), 0.9, 0.95),
     "boards_grey_diff.jpg": ((70, 68, 63), 0.9, 0.95),
     "city_concrete_diff.jpg": ((117, 115, 99), 0.9, 0.95),
-    "city_pave_diff.jpg": ((126, 114, 100), 0.9, 0.95),
+    "city_pave_diff.jpg": ((142, 134, 124), 0.9, 0.95),
     "corrugated_iron_diff.jpg": ((169, 179, 175), 0.9, 0.95),
     "fence_worn_diff.jpg": ((187, 179, 162), 0.9, 0.95),
     "garden_soil_diff.jpg": ((88, 64, 40), 0.9, 0.95),

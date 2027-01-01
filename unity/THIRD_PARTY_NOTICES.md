@@ -408,4 +408,6 @@ By Kenney Vleugels ([kenney.nl](https://www.kenney.nl/assets/rpg-audio); copy at
 No attribution is required; recorded here for provenance.
 Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close` and `latch`, `Action/Door/open` and `close`, `Action/Bucket/set`, `Tack/Saddle/creak`, `mount` and `dismount`, `Tack/Bit/jingle`, and the handle creak in `Action/Pump/stroke`.
 
+The city sidewalk pictures (`Assets/World/Art/Textures/Town/city_pave_diff.jpg` and `city_pave_nor.jpg`, and the bright style's copy) are made by `Tools/city/pave_joints.py` from Poly Haven's [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) and [concrete_floor_02](https://polyhaven.com/a/concrete_floor_02) (CC0 1.0, no attribution required; the downloads are not in this repository).
+
 The sand in the city playground's sandbox (`Assets/CityLife/Art/Play_Tile_Sand.jpg`) is made by `Tools/city/make_play_tiles.py` from Poly Haven's [playground_sand](https://polyhaven.com/a/playground_sand) (CC0 1.0, no attribution required; the download is not in this repository). The other `Play_Tile_*` pictures are original, drawn by the same script.
