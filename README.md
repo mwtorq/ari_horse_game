@@ -168,6 +168,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
+  - In winter the leafy trees stand bare, with limbs and branches that carry fine twigs, near and far.
   - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
 
 **The ranch, from rundown to restored**
@@ -264,6 +265,7 @@ Each sport has a venue out in the countryside, with a host:
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
   - The three lanes from your ranch have soft grassy edges and a strip of worn grass down the middle between the wheel tracks (B2162).
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
+  - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
     - Both show on the world map, and you can travel to them like any other place.
 - Forests and a darker pine forest lie between them.
