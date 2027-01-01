@@ -90,6 +90,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - Whenever you tell the user a build time or ETA, give the linked GitHub Actions run ID with it (user rule, Dec 19, 2026).
     Whenever you mention a run, also give its build number (user rule, Dec 25, 2026: "when you mention a run, also mention the build number").
     **Every mention of a PR, build or run links to it** (user rule, Jan 1, 2027, B2112: "Every reference to any PR or build or run should have a link to it.  Rule."): in every post, page, doc and PR body, link the PR (`https://github.com/mwtorq/ari_horse_game/pull/<n>`) and the run (`.../actions/runs/<run id>`) for a build.
+    **Every GitHub link on a project page opens in the GitHub app** (user rule, Jan 1, 2027, B2119: "All artifact github links open in github app.  Rule."): give each one `target="_blank" rel="noopener"`; `/mnt/project-files/decisions/linkify.py <page>` adds them and links any plain PR, build or run number.
     The run ID is also in the release notes of each download.
   - Only builds of `ongoing` publish to the `unity-dev-latest` download; feature-branch builds go to `unity-dev-preview`.
   - **Check builds vs download builds** (Dec 23, 2026, B610-B612): a push to a thread branch is a check build (Linux only: compile, export, stills; no IPA, so it does not count against the one-IPA rule).
