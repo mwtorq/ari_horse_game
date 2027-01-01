@@ -192,7 +192,7 @@ namespace CityLife.EditorTools
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
             cl.nightGlows = life.GetComponentsInChildren<Transform>(true).Where(t => t.name == "NightGlow").Select(t => t.gameObject).ToArray();
-            Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length} pools of light at night");
+            Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length / 2} shelters lit at night (a pool of light out to the curb and lit back glass each)");
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
@@ -1313,7 +1313,7 @@ namespace CityLife.EditorTools
                                 if (chair == null) continue;
                                 UnityEngine.Object.DestroyImmediate(chair.GetComponent<CapsuleCollider>());
                                 Box(chair, new Vector3(0f, 0.22f, 0f), new Vector3(0.4f, 0.44f, 0.4f));
-                                Box(chair, new Vector3(0f, 0.6f, 0.18f), new Vector3(0.36f, 0.3f, 0.05f));
+                                Box(chair, new Vector3(0f, 0.66f, 0.19f), new Vector3(0.38f, 0.42f, 0.05f));       // its back, to 84 cm (B2076)
                             }
                             cafes++;
                         }
@@ -2252,14 +2252,37 @@ namespace CityLife.EditorTools
                 return go;
             }
             Quad("Lamp", new Vector3(0f, 2.405f, 0.05f), new Vector2(1.5f, 0.035f), true, lampMat);
-            if (glowMat != null) Quad("NightGlow", new Vector3(0f, 0.025f, 0.1f), new Vector2(2.6f, 1.7f), false, glowMat).SetActive(false);
+            if (glowMat == null) return;
+            // The pool of light on the sidewalk, from the back glass out to the curb (B2077: in build 3748 it was a
+            // patch a meter wide, and the shelter itself stood dark).
+            Quad("NightGlow", new Vector3(0f, 0.025f, 0.75f), new Vector2(3.0f, 1.55f), false, glowMat).SetActive(false);
+            // The lamp's light on the back glass: brightest under the lamp, fading down and toward the ends; seen from
+            // both sides, as lit glass is.
+            {
+                const float zq = -0.66f, half = 1.9f, low = 0.34f, top = 2.3f;
+                var mesh = new Mesh { name = "BusShelter_BackGlow" };
+                mesh.vertices = new[] { new Vector3(-half, low, zq), new Vector3(half, low, zq), new Vector3(half, top, zq), new Vector3(-half, top, zq) };
+                mesh.uv = new[] { new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0.6f), new Vector2(0f, 0.6f) };
+                mesh.normals = Enumerable.Repeat(Vector3.forward, 4).ToArray();
+                mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2 };
+                mesh.RecalculateBounds();
+                var go = new GameObject("NightGlow");
+                go.transform.SetParent(shelter, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = glowMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                go.layer = 2;
+                go.SetActive(false);
+            }
         }
 
         /// <summary>A soft warm pool, brightest under the lamp and fading to nothing at its edges, added over what it lies
-        /// on. Its picture is written once to Generated/Shelter_Glow.png.</summary>
+        /// on. Its picture is written once to Generated/Shelter_Glow2.png.</summary>
         static Material GlowMaterial(Shader unlit)
         {
-            const string dir = "Assets/CityLife/Generated", path = dir + "/Shelter_Glow.png";
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Shelter_Glow2.png";
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(dir);
@@ -2270,8 +2293,8 @@ namespace CityLife.EditorTools
                     for (int x = 0; x < N; x++)
                     {
                         float u = (x + 0.5f) / N * 2f - 1f, w = (y + 0.5f) / N * 2f - 1f;
-                        float d = Mathf.Sqrt(u * u * 0.8f + w * w * 1.3f);
-                        float k = Mathf.Pow(Mathf.Clamp01(1f - d), 2.2f);
+                        float d = Mathf.Sqrt(u * u + w * w);
+                        float k = Mathf.Pow(Mathf.Clamp01(1f - d), 1.5f);                 // a wide, even pool (B2077)
                         px[y * N + x] = new Color(k, k * 0.9f, k * 0.72f, 1f);
                     }
                 tex.SetPixels(px); tex.Apply();
@@ -2284,7 +2307,7 @@ namespace CityLife.EditorTools
             if (t == null) return null;
             var m = new Material(unlit) { name = "BusShelter_Glow" };
             m.SetTexture("_BaseMap", t);
-            m.SetColor("_BaseColor", new Color(0.55f, 0.55f, 0.55f));
+            m.SetColor("_BaseColor", new Color(0.6f, 0.6f, 0.6f));
             // Added on top, not blended: URP's Unlit as transparent, additive.
             m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f);
             m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
@@ -2717,13 +2740,14 @@ namespace CityLife.EditorTools
         /// and city-life-rider.png (a rider at the curb with traffic): cars, walkers and a rider posed on the street
         /// map, then everything is put back where it was.</summary>
         /// <summary>city-life-bench.png, city-life-rack.png and city-life-cafe.png (B2039, B2041): the bench, bike rack and
-        /// cafe table nearest the city center, each seen from the sidewalk a few meters off at eye height.</summary>
+        /// cafe table nearest the city center, each seen from the sidewalk a few meters off at eye height (the cafe set from
+        /// along its wall, so the sidewalk and street show behind it and not a blank wall, B2076).</summary>
         public static void SidewalkShots(string dir, Action<Camera, string> render)
         {
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null) return;
-            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 3.4f, 1.6f) };
+            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 1.5f, 3.1f) };
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
             var all = cl.GetComponentsInChildren<Transform>(true);
             Vector3 mid = new Vector3(cl.center.x, cl.walkY, cl.center.y);
@@ -2949,7 +2973,11 @@ namespace CityLife.EditorTools
                     Render(render, cam, dir, "city-life-rider-back.png");
                     // Close by, for the officer's clothes.
                     cam.fieldOfView = 30f;
-                    cam.transform.position = riderAt - new Vector3(hf.z, 0f, -hf.x) * 3.2f + hf * 1.8f + Vector3.up * 2f;
+                    // From the sunlit side (in build 3748 the still showed the shaded side, where horse and rider read flat).
+                    Vector3 hr = new Vector3(hf.z, 0f, -hf.x);
+                    var sunLight = RenderSettings.sun != null ? RenderSettings.sun : UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+                    float lit = sunLight != null && Vector3.Dot(hr, -sunLight.transform.forward) > 0f ? 1f : -1f;
+                    cam.transform.position = riderAt + hr * (3.2f * lit) + hf * 1.8f + Vector3.up * 2f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.75f);
                     Render(render, cam, dir, "city-life-rider-close.png");
                 }
