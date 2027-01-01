@@ -2179,8 +2179,12 @@ def grandstand():
     for y in (0.6, 2.4, 4.2, 5.25):
         m.box("t_timber", (0, y, roof_z(y) - 0.2), (W + 0.4, 0.08, 0.1))
     # the front: a kick board with a capped rail
-    m.box("t_wood_old", (0, 0.5, 0.45), (W, 0.06, 0.9))
-    m.box("t_wood", (0, 0.5, 0.93), (W + 0.2, 0.16, 0.05))
+    # (it stood at y 0.5, through the knees of whoever sat on the front bench; now there is leg room, B2104)
+    m.box("t_wood_old", (0, 0.03, 0.45), (W, 0.06, 0.9))
+    m.box("t_wood", (0, 0.03, 0.93), (W + 0.2, 0.16, 0.05))
+    for x in (-W / 2, -W / 4, 0, W / 4, W / 2):                                # an arm and a sill from each front post hold it
+        m.box("t_timber", (x, 0.3, 0.84), (0.09, 0.5, 0.1))
+        m.box("t_timber", (x, 0.37, 0.2), (0.12, 0.66, 0.12))
     # aisle stairs at both ends: half steps to every row, stringers, and a rail on posts outside
     for s in (-1, 1):
         xi, xo = s * (W / 2 + 0.08), s * (W / 2 + 0.94)

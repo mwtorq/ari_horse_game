@@ -119,7 +119,7 @@ namespace World.EditorTools
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
             { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
             { "t_bronze", new Spec(null, null, C(0.36f, 0.25f, 0.14f), 0.55f, 0.85f) },
-            { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
+            { "t_white", new Spec(Tex + "town_paint_diff.jpg", null, C(0.96f, 0.96f, 0.94f), 0.12f) },   // B2096: paint and cloth have a fine surface (make_surface_tex.py); each tint is the color over the tile's mean, 0.93
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
             { "t_stallboard", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.92f, 0.90f, 0.86f), 0.08f) },
@@ -132,7 +132,8 @@ namespace World.EditorTools
             { "t_corr_old", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", C(0.74f, 0.75f, 0.74f), 0.16f, 0.25f) },
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
-            { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
+            { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.21f, 0.47f, 0.55f), 0.92f) },   // B2096: ripples; it was one flat blue
+            { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
             { "t_fallwater", new Spec(null, null, C(0.66f, 0.82f, 0.86f), 0.55f) },                                             // falling water between the white ropes of the waterfall (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
@@ -189,10 +190,10 @@ namespace World.EditorTools
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
             { "t_ashlar", new Spec(Tex + "town_ashlar_diff.png", null, Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
-            { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
+            { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.61f, 0.115f, 0.10f), 0.16f) },     // a touch duller than the 0.62 that read as a toy
             { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
-            { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },
-            { "t_green", new Spec(null, null, C(0.14f, 0.32f, 0.18f), 0.2f) },
+            { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.145f, 0.265f, 0.50f), 0.16f) },
+            { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.155f, 0.34f, 0.195f), 0.16f) },
             { "t_drum", new Spec(null, null, C(0.14f, 0.28f, 0.52f), 0.35f, 0.3f) },
             { "t_sail", new Spec(null, null, C(0.86f, 0.83f, 0.74f), 0.05f) },
             { "fort_wall", new Spec(Tex + "modular_fort_01_wall_diff.jpg", Tex + "modular_fort_01_wall_nor.jpg", Color.white) },
@@ -261,9 +262,9 @@ namespace World.EditorTools
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
             { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },
             { "g_clay", new Spec(null, null, C(0.62f, 0.33f, 0.20f), 0.1f) },
-            { "g_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
+            { "g_orange", new Spec(Tex + "town_paint_diff.jpg", null, C(0.80f, 0.43f, 0.13f), 0.16f) },
             { "g_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
-            { "g_leather", new Spec(null, null, C(0.30f, 0.17f, 0.09f), 0.3f) },
+            { "g_leather", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.36f, 0.205f, 0.11f), 0.3f) },   // B2096: grain and creases
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
             { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },
             { "g_soil", new Spec(null, null, C(0.16f, 0.11f, 0.07f), 0.04f) },
