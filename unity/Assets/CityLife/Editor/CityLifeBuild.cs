@@ -191,6 +191,8 @@ namespace CityLife.EditorTools
 
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
+            cl.nightGlows = life.GetComponentsInChildren<Transform>(true).Where(t => t.name == "NightGlow").Select(t => t.gameObject).ToArray();
+            Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length} pools of light at night");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -1422,6 +1424,85 @@ namespace CityLife.EditorTools
             go.transform.SetParent(shelter, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            ShelterLamp(shelter, unlit != null ? unlit : lit);
+        }
+
+        static Material lampMat, glowMat;
+
+        /// <summary>A lamp under the shelter roof (B2045: the shelter stood dark at night in build 3738, only its poster
+        /// lit): a long diffuser along the front of the roof, and at night a soft pool of its light on the paving and the
+        /// bench (NightGlow, switched by CityLife). Both unlit; the pool adds light, it casts and takes no shadow.</summary>
+        static void ShelterLamp(Transform shelter, Shader unlit)
+        {
+            if (lampMat == null)
+            {
+                lampMat = new Material(unlit) { name = "BusShelter_Lamp" };
+                lampMat.SetColor("_BaseColor", new Color(0.96f, 0.93f, 0.84f));
+            }
+            if (glowMat == null) glowMat = GlowMaterial(unlit);
+            GameObject Quad(string name, Vector3 c, Vector2 size, bool down, Material m)
+            {
+                var v = new[] { new Vector3(-size.x, 0f, -size.y), new Vector3(size.x, 0f, -size.y), new Vector3(size.x, 0f, size.y), new Vector3(-size.x, 0f, size.y) };
+                var mesh = new Mesh { name = "BusShelter_" + name };
+                mesh.vertices = v;
+                mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
+                mesh.normals = Enumerable.Repeat(down ? Vector3.down : Vector3.up, 4).ToArray();
+                mesh.triangles = down ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };
+                mesh.RecalculateBounds();
+                var go = new GameObject(name);
+                go.transform.SetParent(shelter, false);
+                go.transform.localPosition = c;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = m;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                go.layer = 2;
+                return go;
+            }
+            Quad("Lamp", new Vector3(0f, 2.405f, 0.05f), new Vector2(1.5f, 0.035f), true, lampMat);
+            if (glowMat != null) Quad("NightGlow", new Vector3(0f, 0.025f, 0.1f), new Vector2(2.6f, 1.7f), false, glowMat).SetActive(false);
+        }
+
+        /// <summary>A soft warm pool, brightest under the lamp and fading to nothing at its edges, added over what it lies
+        /// on. Its picture is written once to Generated/Shelter_Glow.png.</summary>
+        static Material GlowMaterial(Shader unlit)
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Shelter_Glow.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int N = 128;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float u = (x + 0.5f) / N * 2f - 1f, w = (y + 0.5f) / N * 2f - 1f;
+                        float d = Mathf.Sqrt(u * u * 0.8f + w * w * 1.3f);
+                        float k = Mathf.Pow(Mathf.Clamp01(1f - d), 2.2f);
+                        px[y * N + x] = new Color(k, k * 0.9f, k * 0.72f, 1f);
+                    }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti) { ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+            }
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (t == null) return null;
+            var m = new Material(unlit) { name = "BusShelter_Glow" };
+            m.SetTexture("_BaseMap", t);
+            m.SetColor("_BaseColor", new Color(0.55f, 0.55f, 0.55f));
+            // Added on top, not blended: URP's Unlit as transparent, additive.
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            return m;
         }
 
         /// <summary>The same shelter view at 10:30 PM: street lamps, the lit bus windows and lamps, the backlit poster
@@ -1459,7 +1540,10 @@ namespace CityLife.EditorTools
                 if (bus.lamps != null) bus.lamps.SetActive(true);
                 lampsType?.GetMethod("Show")?.Invoke(lamps, new object[] { cam.transform.position, cam.transform.rotation, 1f, true });
                 lampsType?.GetMethod("SetWindows")?.Invoke(lamps, new object[] { 1f });
+                var glows = UnityEngine.Object.FindFirstObjectByType<CityLife>()?.nightGlows ?? new GameObject[0];
+                foreach (var g in glows) if (g != null) g.SetActive(true);
                 Render(render, cam, dir, "city-life-shelter-night.png");
+                foreach (var g in glows) if (g != null) g.SetActive(false);
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] night still: " + e.Message); }
             finally
