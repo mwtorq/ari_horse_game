@@ -4225,6 +4225,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark_floor.py"), OUT], check=True)
 # Willows and a few trees around every spring (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "spring_thickets.py"), OUT], check=True)
+# Willows, ferns, reeds and stones along the brooks (B1984, build 3766).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_life.py"), OUT], check=True)
 # Drifts of sagebrush around the desert places (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sage_flats.py"), OUT], check=True)
 # The slope over each cave's mouth closed again: the sky showed through the last of its openings (B1984, build 3765).
