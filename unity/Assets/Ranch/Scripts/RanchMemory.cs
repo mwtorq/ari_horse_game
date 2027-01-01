@@ -190,7 +190,8 @@ namespace Ranch
         // so people and horses far away keep standing; land beyond the reach simply is not drawn.
         const float NearReach = 900f, NearReachShed = 700f, ReachSlack = 150f;
         /// <summary>A device with 3 GB of memory.</summary>
-        public static bool Tiny => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
+        public static bool Tiny => tiny ?? (tiny = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200).Value;
+        static bool? tiny;      // asked once: it was read several times for each of 11,700 places at every look (B2042)
         Terrain[] land;
         float landAt;
         Transform player;
@@ -242,7 +243,7 @@ namespace Ranch
                 if (d > PlaceNear) continue;
                 if (!th.keep && !th.go.activeSelf) th.go.SetActive(true);
                 // On 3 GB only what could stand at the arrival point itself: the area being left is still in memory (B1143).
-                if (th.stream != null && !th.stream.Loaded && (!Tiny || d < NowReachSmall)) nowPlaces.Add(th.stream);
+                if (th.stream != null && !th.stream.Ready && (!Tiny || d < NowReachSmall)) nowPlaces.Add(th.stream);
             }
             // All of them together: their walls' shapes are built on every core at once, not one place after the other (B2042).
             RanchPlaceStream.LoadNow(nowPlaces);
@@ -435,7 +436,7 @@ namespace Ranch
             if (Time.unscaledTime < landAt && !jumped)
             {
                 // Places put off for time at the last look are switched on in the pictures before the next one (B2042).
-                if (thingsLate && things != null) { thingsAt = 0f; StreamThings(lastSpot, lastEye); }
+                if (thingsLate && things != null) StreamThings(lastSpot, lastEye, true);
                 return;
             }
             landAt = Time.unscaledTime + 0.25f;
@@ -447,6 +448,7 @@ namespace Ranch
                 player = null;
                 RanchWallBake.Fresh();
                 things = null;          // a freshly loaded scene: its places, people and horses are found again
+                lateThings.Clear(); thingsLate = false;
                 thingsNow = true;
                 horses = null;
             }
@@ -679,6 +681,7 @@ namespace Ranch
         // farther than most small things are drawn at all: every bench and lamp post coming into view was read from the
         // device on the main thread, and such a read also waits for every building still on its way in (B2042).
         const float LoadNear = 25f;
+        const float LoadNearWalls = 120f;   // a place with mesh walls of its own (a landmark), measured to its edge: as before
         // Switching places on costs time (their parts wake, their pictures and walls are put on). So many at once, as when
         // the drawing distance changes or a street comes into view, were all done in one picture; now a few milliseconds'
         // worth a picture, and the rest in the pictures after. Places this near are never put off.
@@ -687,6 +690,8 @@ namespace Ranch
         static readonly System.Collections.Generic.List<Thing> nowThings = new System.Collections.Generic.List<Thing>();
         bool thingsNow = true;          // load near places at once (start of play, after a jump), not in the background
         bool thingsLate;                // places were put off for time at the last look (B2042)
+        System.Collections.Generic.List<Thing> lateThings = new System.Collections.Generic.List<Thing>(), lateNext = new System.Collections.Generic.List<Thing>();
+        float loadedLogAt;
         Vector3 lastEye;
         int thingsOff = -1, horseRoster = -1, placesLoaded = -1;
         RanchHorse[] horses;
@@ -743,46 +748,71 @@ namespace Ranch
             Debug.Log($"[Ranch] by distance: {things.Length} places ({simple} with a simple shape for far off, {small} small), {bodies.Length} people");
         }
 
-        void StreamThings(Vector3 a, Vector3 b)
+        // rest: a short look between two full ones, only at the places that were put off for time (B2042).
+        void StreamThings(Vector3 a, Vector3 b, bool rest = false)
         {
-            if (Time.unscaledTime < thingsAt) return;
-            thingsAt = Time.unscaledTime + 1f;
-            if (things == null) CollectThings();
-            bool now = thingsNow;
-            thingsNow = false;
+            if (!rest)
+            {
+                if (Time.unscaledTime < thingsAt) return;
+                thingsAt = Time.unscaledTime + 1f;
+                if (things == null) CollectThings();
+            }
+            bool now = !rest && thingsNow;
+            if (!rest) thingsNow = false;
             int off = 0;
             bool pending = false;
             float at = Tiny ? NowReachSmall : NowReach;
             int loadsLeft = Tiny ? LoadsSmall : int.MaxValue;
-            if (shapes != null) Shader.SetGlobalFloat("_VistaNight", RanchClock.Instance != null ? 1f - RanchClock.Instance.Daylight : 0f);
+            if (!rest && shapes != null) Shader.SetGlobalFloat("_VistaNight", RanchClock.Instance != null ? 1f - RanchClock.Instance.Daylight : 0f);
             RanchWallBake.Pump();
-            // The time this look may spend switching places on (B2042); what is left over waits for the next picture.
-            long began = System.Diagnostics.Stopwatch.GetTimestamp();
+            // The time a look may spend switching places on and reading them at once (B2042); what is left over waits for
+            // the next picture. Only that work is counted, not the walk over the list.
+            long spent = 0, t0;
             long most = Application.isPlaying ? (long)(System.Diagnostics.Stopwatch.Frequency * (StreamMs / 1000.0)) : long.MaxValue;
-            bool late = false, putOff = false;
-            nowPlaces.Clear(); nowThings.Clear();
-            foreach (var th in things)
+            bool late = false;
+            nowPlaces.Clear(); nowThings.Clear(); lateNext.Clear();
+            int count = rest ? lateThings.Count : things.Length;
+            for (int k = 0; k < count; k++)
             {
+                var th = rest ? lateThings[k] : things[k];
                 if (th.go == null) continue;
                 float d = Mathf.Min(Flat(a, th.at), Flat(b, th.at));
                 bool was = th.keep ? th.stream.Loaded || th.stream.Loading : th.go.activeSelf;
                 float reach = ReachOf(th);
                 bool on = was ? d < reach + Mathf.Min(ThingSlack, reach * 0.15f) : d < reach;
+                var ps = th.stream;
+                // How near its edge is, not its middle: the biggest landmarks are 130 m across. A place with walls of its
+                // own (a landmark) is in, walls and all, before anyone is within 120 m of it, as it always was: townsfolk
+                // move about that far from you, and stand on its floors.
+                bool walled = ps != null && ps.walls != null && ps.walls.Length > 0;
+                float edge = Mathf.Max(0f, d - th.wide * 0.5f);
                 // Out of time for this picture: a place not yet on stays off a moment longer, unless it is near.
-                if (on && !was && late && d > (now ? Mathf.Max(at, NeverLate) : NeverLate)) { on = false; putOff = true; }
+                if (on && !was && late && edge > (walled ? LoadNearWalls : NeverLate) && !(now && d < at)) { on = false; lateNext.Add(th); }
                 if (!th.keep && th.go.activeSelf != on)
                 {
-                    th.go.SetActive(on);
-                    if (on && !late) late = System.Diagnostics.Stopwatch.GetTimestamp() - began > most;
+                    if (!on) th.go.SetActive(false);
+                    else
+                    {
+                        t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                        th.go.SetActive(true);
+                        spent += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+                        late = spent > most;
+                    }
                 }
                 if (!on) off++;
-                var ps = th.stream;
                 if (ps == null) { if (th.model >= 0) ShowShape(th, !on && d < Mathf.Min(ThingReach, th.seen * ShapeBy)); continue; }
                 // Its meshes come in with it and go out with it (B801): a place out of reach holds no mesh memory.
-                if (on && !ps.Loaded)
+                if (on && !ps.Ready)
                 {
-                    if (now && d < at) { nowPlaces.Add(ps); nowThings.Add(th); }      // all of these together, below
-                    else if (d < LoadNear) { ps.LoadNow(); if (!late) late = System.Diagnostics.Stopwatch.GetTimestamp() - began > most; }
+                    if (now && d < at) { nowPlaces.Add(ps); nowThings.Add(th); continue; }      // all of these together, below
+                    if (edge < (walled ? LoadNearWalls : LoadNear))
+                    {
+                        t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                        ps.LoadNow();
+                        spent += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+                        late = spent > most;
+                    }
+                    else if (ps.Loaded) { if (!ps.Poll()) pending = true; }     // showing; its walls are on their way
                     else if (Freeing || freeSoon) pending = true;          // the area left behind goes first
                     else if (loadsLeft-- <= 0) pending = true;             // a few at a time, so their loading never piles up
                     else { ps.Begin(); if (!ps.Poll()) pending = true; }
@@ -791,14 +821,27 @@ namespace Ranch
                 // The simple shape stays up until the real one is in, so no building blinks out.
                 if (th.model >= 0) ShowShape(th, !(on && ps.Loaded) && d < Mathf.Min(ThingReach, th.seen * ShapeBy));
             }
+            var swap = lateThings; lateThings = lateNext; lateNext = swap;
+            thingsLate = lateThings.Count > 0;
             if (nowPlaces.Count > 0)
             {
                 // At the start and after a jump, the places around come in together: their walls' shapes are built on every core at once.
                 RanchPlaceStream.LoadNow(nowPlaces);
-                foreach (var th in nowThings) if (th.model >= 0 && th.stream.Loaded) ShowShape(th, false);
+                foreach (var th in nowThings)
+                    if (th.model >= 0) ShowShape(th, !th.stream.Loaded && Mathf.Min(Flat(a, th.at), Flat(b, th.at)) < Mathf.Min(ThingReach, th.seen * ShapeBy));
                 nowPlaces.Clear(); nowThings.Clear();
             }
-            if (RanchPlaceStream.LoadedCount != placesLoaded) { placesLoaded = RanchPlaceStream.LoadedCount; Debug.Log($"[Ranch] place meshes loaded: {placesLoaded}"); }
+            if (rest)
+            {
+                if (pending) thingsAt = Mathf.Min(thingsAt, Time.unscaledTime + 0.25f);
+                return;
+            }
+            if (RanchPlaceStream.LoadedCount != placesLoaded && Time.unscaledTime >= loadedLogAt)
+            {
+                loadedLogAt = Time.unscaledTime + 1f;       // once a second at most: a log line is not free on a phone
+                placesLoaded = RanchPlaceStream.LoadedCount;
+                Debug.Log($"[Ranch] place meshes loaded: {placesLoaded}");
+            }
             foreach (var body in bodies)
             {
                 if (body.root == null) continue;
@@ -807,10 +850,10 @@ namespace Ranch
                 // Body meshes back first (B803). At the start, after a jump and up close they are read at once; otherwise in
                 // the background, and the person stays as they were until the meshes are in (B2042: a read on the main
                 // thread also waits for every building still on its way in).
-                if (!far && body.stream != null && !body.stream.Loaded)
+                if (!far && body.stream != null && !body.stream.Loaded && !body.stream.missing)
                 {
                     if (now || d < LoadNear) body.stream.LoadNow();
-                    else { body.stream.Begin(); if (!body.stream.Poll()) { pending = true; continue; } }
+                    else { body.stream.Begin(); if (!body.stream.Poll() && !body.stream.missing) { pending = true; continue; } }
                 }
                 if (far == body.far) continue;
                 body.far = far;
@@ -845,8 +888,7 @@ namespace Ranch
             }
             // Look again soon, to put the meshes on as they arrive; and at the next picture, for the places put off for time.
             if (pending) thingsAt = Time.unscaledTime + 0.25f;
-            thingsLate = putOff;
-            if (!putOff && off != thingsOff) { thingsOff = off; Debug.Log($"[Ranch] places switched off: {off} of {things.Length}"); }
+            if (!thingsLate && off != thingsOff) { thingsOff = off; Debug.Log($"[Ranch] places switched off: {off} of {things.Length}"); }
         }
 
         static float Flat(Vector3 p, Vector3 q)

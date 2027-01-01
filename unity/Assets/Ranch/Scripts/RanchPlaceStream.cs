@@ -30,58 +30,65 @@ namespace Ranch
         [System.NonSerialized] RanchPlaceMeshes held;
         [System.NonSerialized] ResourceRequest request;
         [System.NonSerialized] public bool missing;
-        // Loaded, and waiting for its walls' collision shapes, which are built on another thread (RanchWallBake, B2042).
-        [System.NonSerialized] RanchPlaceMeshes waiting;
+        // Its pictures are on; its walls wait for their collision shapes, which are built on another thread (RanchWallBake, B2042).
         [System.NonSerialized] int[] waitFor;
 
         /// <summary>How many places have their meshes loaded now (for the memory log).</summary>
         public static int LoadedCount { get; private set; }
 
+        /// <summary>Its pictures are on (its walls may still be on their way: see <see cref="Ready"/>).</summary>
         public bool Loaded => held != null;
-        public bool Loading => request != null || waiting != null;
+        /// <summary>Everything is on, walls too.</summary>
+        public bool Ready => held != null && waitFor == null;
+        public bool Loading => request != null;
 
         /// <summary>Starts loading in the background; <see cref="Poll"/> puts the meshes on once they are in.</summary>
         public void Begin()
         {
-            if (held != null || request != null || waiting != null || missing) return;
+            if (held != null || request != null || missing) return;
             request = Resources.LoadAsync<RanchPlaceMeshes>(resource);
         }
 
-        /// <summary>True once the meshes are on. A place with walls waits for their shapes first: those are built away
-        /// from the main thread, so giving the walls their meshes no longer holds the game up (B2042).</summary>
+        /// <summary>True once everything is on. The pictures go on as soon as the file is in; walls that are meshes wait
+        /// for their shapes, which are built away from the main thread, so giving the walls their meshes no longer holds
+        /// the game up (B2042).</summary>
         public bool Poll()
         {
-            if (held != null) return true;
-            if (waiting == null)
+            if (held == null)
             {
                 if (request == null || !request.isDone) return false;
                 var set = request.asset as RanchPlaceMeshes;
                 request = null;
-                waitFor = set != null && walls != null && walls.Length > 0
+                var wait = set != null && walls != null && walls.Length > 0
                     ? RanchWallBake.Begin(walls, set.meshes, slots, filters != null ? filters.Length : 0) : null;
-                if (waitFor == null) { Attach(set); return held != null; }
-                waiting = set;
-                return false;
+                Attach(set, wait == null);
+                if (held == null) return false;         // missing
+                waitFor = wait;
             }
-            if (!RanchWallBake.Ready(waitFor)) return false;
-            var ready = waiting;
-            waiting = null; waitFor = null;
-            Attach(ready);
-            return held != null;
+            if (waitFor != null)
+            {
+                if (!RanchWallBake.Ready(waitFor)) return false;
+                waitFor = null;
+                PutWalls(held);
+            }
+            return true;
         }
 
         /// <summary>Loads at once (start of play, fast travel): reading a request's asset finishes it now.</summary>
         public void LoadNow()
         {
-            if (held != null || missing) return;
-            var set = Take();
+            if (missing) return;
+            if (held != null && waitFor == null) return;
+            var set = held != null ? held : Take();
             if (set != null && walls != null && walls.Length > 0)
             {
                 nowWalls.Clear(); nowMeshes.Clear();
                 WallsOf(set, nowWalls, nowMeshes);
                 RanchWallBake.Now(nowWalls, nowMeshes);
+                nowWalls.Clear(); nowMeshes.Clear();
             }
-            Attach(set);
+            if (held != null) { waitFor = null; PutWalls(held); }
+            else Attach(set, true);
         }
 
         static readonly System.Collections.Generic.List<MeshCollider> nowWalls = new System.Collections.Generic.List<MeshCollider>();
@@ -99,7 +106,8 @@ namespace Ranch
             nowSets.Clear(); nowWalls.Clear(); nowMeshes.Clear();
             foreach (var p in places)
             {
-                var set = p == null || p.held != null || p.missing ? null : p.Take();
+                // Already showing and waiting for its walls: those join the batch. Else its list of meshes is taken now.
+                var set = p == null || p.missing ? null : p.held != null ? (p.waitFor != null ? p.held : null) : p.Take();
                 nowSets.Add(set);
                 if (set != null) p.WallsOf(set, nowWalls, nowMeshes);
             }
@@ -107,19 +115,20 @@ namespace Ranch
             for (int i = 0; i < places.Count; i++)
             {
                 var p = places[i];
-                if (p == null || p.held != null || p.missing) continue;
-                p.Attach(nowSets[i]);
+                if (p == null || p.missing) continue;
+                if (p.held != null) { if (p.waitFor != null) { p.waitFor = null; p.PutWalls(p.held); } continue; }
+                p.Attach(nowSets[i], true);
             }
             nowSets.Clear(); nowWalls.Clear(); nowMeshes.Clear();
         }
 
-        // Its list of meshes now, whatever state the place was in: waiting for its walls, on its way in, or not asked for.
+        // Its list of meshes, for a place not yet showing: the one on its way in, finished now, or read at once.
         RanchPlaceMeshes Take()
         {
-            if (waiting != null) { var w = waiting; waiting = null; waitFor = null; return w; }
             var r = request;
             request = null;
-            return r != null ? r.asset as RanchPlaceMeshes : Resources.Load<RanchPlaceMeshes>(resource);
+            var set = r != null ? r.asset as RanchPlaceMeshes : null;
+            return set != null ? set : Resources.Load<RanchPlaceMeshes>(resource);
         }
 
         // Each of its walls with the mesh it is about to take.
@@ -135,7 +144,8 @@ namespace Ranch
             }
         }
 
-        void Attach(RanchPlaceMeshes set)
+        // Pictures and bodies go on; walls too when withWalls, else PutWalls follows once their shapes are built.
+        void Attach(RanchPlaceMeshes set, bool withWalls)
         {
             if (set == null || set.meshes == null) { missing = true; Debug.LogWarning("[Ranch] place meshes missing: " + resource); return; }
             held = set;
@@ -146,17 +156,32 @@ namespace Ranch
                 int s = slots[i];
                 if (s < 0 || s >= set.meshes.Length) continue;
                 if (i < nf) { if (filters[i] != null) filters[i].sharedMesh = set.meshes[s]; }
-                else if (i < nf + nw) { if (walls[i - nf] != null) { walls[i - nf].sharedMesh = set.meshes[s]; RanchWallBake.Took(set.meshes[s]); } }    // takes its shape, built beforehand (RanchWallBake) or now
+                else if (i < nf + nw) continue;         // walls: below
                 else if (skins[i - nf - nw] != null) skins[i - nf - nw].sharedMesh = set.meshes[s];
             }
             LoadedCount++;
+            if (withWalls) PutWalls(set);
+        }
+
+        // Each wall takes its mesh: its collision shape was built beforehand (RanchWallBake), or is built now.
+        void PutWalls(RanchPlaceMeshes set)
+        {
+            if (set == null || set.meshes == null || walls == null || slots == null) return;
+            int nf = filters != null ? filters.Length : 0;
+            for (int i = 0; i < walls.Length && nf + i < slots.Length; i++)
+            {
+                int s = slots[nf + i];
+                if (walls[i] == null || s < 0 || s >= set.meshes.Length) continue;
+                walls[i].sharedMesh = set.meshes[s];
+                RanchWallBake.Took(set.meshes[s]);
+            }
         }
 
         /// <summary>Takes the meshes off again; RanchMemory's next tidy frees them (UnloadUnusedAssets).</summary>
         public void Release()
         {
             request = null;            // a load still running finishes with nothing holding it, and is freed with the rest
-            waiting = null; waitFor = null;     // walls still being built finish by themselves, and are freed with the rest
+            waitFor = null;                     // walls still being built finish by themselves, and are freed with the rest
             if (held == null) return;
             if (filters != null) foreach (var f in filters) if (f != null) f.sharedMesh = null;
             if (walls != null) foreach (var w in walls) if (w != null) { RanchWallBake.Gave(w.sharedMesh); w.sharedMesh = null; }
