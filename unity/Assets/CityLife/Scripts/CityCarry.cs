@@ -16,10 +16,11 @@ namespace CityLife
         [Tooltip("Held in front with a bent elbow (a cup), not hanging from the fingers (a bag or case).")]
         public bool cup;
 
-        const float CupRadius = 0.04f, PalmHalf = 0.018f;
+        const float CupRadius = 0.0365f, PalmHalf = 0.0155f;
 
         Transform upper, lower, middle, index, little;
         Transform[][] fingers;   // four fingers, three joints each
+        Transform[] thumb;
         bool looked;
 
         void LateUpdate() => Place();
@@ -39,6 +40,8 @@ namespace CityLife
                 fingers[f] = new Transform[3];
                 for (int j = 0; j < 3; j++) fingers[f][j] = a.GetBoneTransform((HumanBodyBones)(first + f * 3 + j));
             }
+            thumb = new Transform[3];
+            for (int j = 0; j < 3; j++) thumb[j] = a.GetBoneTransform((HumanBodyBones)((int)HumanBodyBones.RightThumbProximal + j));
             index = fingers[0][0]; middle = fingers[1][0]; little = fingers[3][0];
         }
 
@@ -64,9 +67,10 @@ namespace CityLife
                 Aim(upper, lower.position, Vector3.down - f * 0.05f + side * 0.14f + (lower.position - upper.position).normalized * 0.35f);
                 Vector3 ahead = (f + Vector3.up * 0.22f - side * 0.18f).normalized;
                 Aim(lower, hand.position, ahead);
-                // Thumb side up, palm in.
+                // Thumb side up, palm in, the wrist bent in a little so the fingers come round the front of the cup (B2222).
+                Vector3 reach = (f * 0.93f - side * 0.3f + Vector3.up * 0.1f).normalized;
                 Vector3 along = middle.position - hand.position, across = little.position - index.position;
-                hand.rotation = Quaternion.LookRotation(ahead, Vector3.down) * Quaternion.Inverse(Quaternion.LookRotation(along, across)) * hand.rotation;
+                hand.rotation = Quaternion.LookRotation(reach, Vector3.down) * Quaternion.Inverse(Quaternion.LookRotation(along, across)) * hand.rotation;
             }
             else if (upper != null && lower != null)
             {
@@ -78,7 +82,7 @@ namespace CityLife
             Vector3 d = (middle.position - hand.position).normalized;
             Vector3 axis = Vector3.ProjectOnPlane(little.position - index.position, d).normalized;
             Vector3 palm = Vector3.Cross(axis, d);   // out of the palm
-            float a0 = cup ? 28f : 50f, a1 = cup ? 78f : 125f, a2 = cup ? 118f : 170f;
+            float a0 = cup ? 30f : 50f, a1 = cup ? 84f : 125f, a2 = cup ? 128f : 170f;
             foreach (var joint in fingers)
             {
                 if (joint[0] == null || joint[1] == null || joint[2] == null) continue;
@@ -87,9 +91,15 @@ namespace CityLife
                 if (joint[2].childCount > 0) Aim(joint[2], joint[2].GetChild(0).position, Curl(d, palm, a2));
             }
             Vector3 at = cup
-                ? middle.position - d * 0.012f + palm * (CupRadius + PalmHalf)
+                ? middle.position - d * 0.008f + palm * (CupRadius + PalmHalf)
                 : (fingers[1][1] != null ? fingers[1][1].position : middle.position) - d * 0.012f + palm * 0.012f;
             item.SetPositionAndRotation(at, facing);
+            if (!cup || thumb[0] == null || thumb[1] == null || thumb[2] == null) return;
+            // The thumb goes round the near side of the cup, across from the fingers (B2222).
+            Vector3 top = -axis, near = at - d * (CupRadius + 0.01f) - palm * 0.012f + top * 0.022f;
+            Aim(thumb[0], thumb[1].position, near - thumb[0].position);
+            Aim(thumb[1], thumb[2].position, palm * 0.9f + d * 0.3f + top * 0.12f);
+            if (thumb[2].childCount > 0) Aim(thumb[2], thumb[2].GetChild(0).position, palm * 0.55f + d * 0.83f);
         }
 
         static Vector3 Curl(Vector3 d, Vector3 palm, float degrees) =>

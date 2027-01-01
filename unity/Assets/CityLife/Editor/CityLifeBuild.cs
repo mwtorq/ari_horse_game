@@ -5021,12 +5021,10 @@ namespace CityLife.EditorTools
                         at.y = cl.walkY;
                         w.transform.SetPositionAndRotation(at, Quaternion.LookRotation(CityLife.Flat(door - at), Vector3.up));
                         Bake(w.GetComponent<Animator>(), 0.2f + 0.4f * k, baked, hidden);
-                        var carried = w.GetComponent<CityCarry>();
-                        if (carried != null) carried.Place();
                     }
                 }
-                // Bags, cases and cups follow the posed hands (B1168).
-                foreach (var cw in cl.walkers) if (cw != null && cw.gameObject.activeSelf) { var cc = cw.GetComponent<CityCarry>(); if (cc != null) cc.Place(); }
+                // Bags, cases and cups were put in the hand as each walker was baked. Placing them again here moved the bare arm
+                // on once more without its skin, and the cup sank 5 cm out of the hand (B2222, build 3765's still).
                 // A rider at the curb on the first street, walking toward the crossing.
                 Vector3 riderAt = c0;
                 if (horse != null && streets.Count > 0)
@@ -5097,7 +5095,19 @@ namespace CityLife.EditorTools
                         cam.fieldOfView = 35f;
                         cam.transform.position = cw.transform.position + new Vector3(cf.z, 0f, -cf.x) * 1.9f + cf * 1.9f + Vector3.up * 1.5f;
                         cam.transform.LookAt(cw.transform.position + Vector3.up * 0.95f);
+                        // Nobody else between the camera and the walker, or right beside them (B2222).
+                        Vector3 me = CityLife.Flat(cw.transform.position), eye = CityLife.Flat(cam.transform.position), ray = (me - eye).normalized;
+                        var crowd = baked.Where(g =>
+                        {
+                            if (g == null || !g.activeSelf) return false;
+                            Vector3 o = CityLife.Flat(g.transform.position);
+                            if ((o - me).magnitude < 0.05f) return false;                  // the walker's own skin
+                            float on = Vector3.Dot(o - eye, ray);
+                            return on > -0.5f && on < (me - eye).magnitude + 1f && (o - eye - ray * on).magnitude < 1.1f;
+                        }).ToList();
+                        foreach (var g in crowd) g.SetActive(false);
                         Render(render, cam, dir, "city-life-carry-" + kind + ".png");
+                        foreach (var g in crowd) g.SetActive(true);
                         break;
                     }
                 AtTheStop();
