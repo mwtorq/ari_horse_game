@@ -1996,6 +1996,8 @@ Use those only for testing a branch.
     - People wait at the curb until the walking person shows, and cars stop with their front at a painted stop line behind the crosswalk, where they used to stop over it.
     - A green name blade on each mast arm names the street drivers are about to cross: the avenues count up eastward from 1st Ave (2nd, 3rd and 4th Ave cross Main St, as the signs there say), and the east-west streets have names such as Market St, Union St and Oak St.
     - The Main Street crossings keep their own traffic lights.
+  - City cars light their red brake lamps when they slow down and while they wait at a light or in a line of traffic, and put them out as they pull away (B2058).
+  - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
