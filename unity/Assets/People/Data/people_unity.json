@@ -4256,9 +4256,9 @@
    "baseMap": "NPC_Eyebrows_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.5,
+    0.52,
+    0.6,
     1
    ],
    "smoothness": 0.2,
@@ -4292,9 +4292,9 @@
    "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
    "normalMap": "",
    "color": [
-    0.05,
-    0.045,
-    0.04,
+    0.15,
+    0.12,
+    0.1,
     1
    ],
    "smoothness": 0.45,
@@ -4400,9 +4400,9 @@
    "baseMap": "NPC_EyebrowsF_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.55,
+    0.56,
+    0.62,
     1
    ],
    "smoothness": 0.2,
@@ -4436,9 +4436,9 @@
    "baseMap": "Cast_Hair_culturalibre_hair_01_col.png",
    "normalMap": "",
    "color": [
-    0.08,
-    0.06,
-    0.05,
+    0.16,
+    0.12,
+    0.1,
     1
    ],
    "smoothness": 0.45,
@@ -9161,9 +9161,9 @@
    "baseMap": "NPC_EyebrowsF_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.45,
+    0.47,
+    0.55,
     1
    ],
    "smoothness": 0.2,
@@ -9197,9 +9197,9 @@
    "baseMap": "Cast_Hair_long01_col.png",
    "normalMap": "",
    "color": [
-    0.05,
-    0.04,
-    0.035,
+    0.14,
+    0.11,
+    0.095,
     1
    ],
    "smoothness": 0.45,
@@ -9791,9 +9791,9 @@
    "baseMap": "NPC_Eyebrows_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.45,
+    0.47,
+    0.55,
     1
    ],
    "smoothness": 0.2,
@@ -9827,9 +9827,9 @@
    "baseMap": "Cast_Hair_short01_col.png",
    "normalMap": "",
    "color": [
-    0.05,
-    0.045,
-    0.04,
+    0.13,
+    0.11,
+    0.1,
     1
    ],
    "smoothness": 0.45,
@@ -9953,9 +9953,9 @@
    "baseMap": "Cast_Hair_long01_col.png",
    "normalMap": "",
    "color": [
-    0.06,
-    0.05,
-    0.045,
+    0.16,
+    0.13,
+    0.11,
     1
    ],
    "smoothness": 0.45,
@@ -10016,6 +10016,24 @@
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Isla",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    0.55,
+    0.56,
+    0.62,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
    "hairTint": false,
    "variants": []
   },
@@ -10092,6 +10110,24 @@
    "variants": []
   },
   {
+   "model": "Mer_Naia",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
    "model": "Mer_Galene",
    "name": "M_Thalassa_Hair",
    "baseMap": "Cast_Hair_long01_col.png",
@@ -10160,6 +10196,24 @@
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Galene",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
    "hairTint": false,
    "variants": []
   },
@@ -10362,6 +10416,24 @@
    "variants": []
   },
   {
+   "model": "Mer_Proteus",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    1.5,
+    1.9,
+    2.4,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
    "model": "Mer_Finn",
    "name": "M_Nereus_Hair",
    "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
@@ -10416,14 +10488,32 @@
    "variants": []
   },
   {
+   "model": "Mer_Finn",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
    "model": "Mer_Glaucus",
    "name": "M_Triton_Hair",
    "baseMap": "Cast_Hair_short04_col.png",
    "normalMap": "",
    "color": [
-    0.08,
-    0.065,
-    0.055,
+    0.17,
+    0.135,
+    0.11,
     1
    ],
    "smoothness": 0.45,
@@ -10466,6 +10556,24 @@
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Glaucus",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    0.55,
+    0.56,
+    0.62,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
    "hairTint": false,
    "variants": []
   },
@@ -10520,6 +10628,24 @@
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Morgan",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    0.8,
+    0.9,
+    1.1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
+   "doubleSided": true,
+   "transparent": false,
    "hairTint": false,
    "variants": []
   },
