@@ -2317,7 +2317,7 @@ namespace CityLife.EditorTools
         }
 
         [Serializable] class GardenPlan { public float[] trees, benches, hedges; public float bowl; }
-        [Serializable] class GardenPlans { public GardenPlan A, B; }
+        [Serializable] class GardenPlans { public GardenPlan A, B, C; }
 
         /// <summary>
         /// Small gardens on the city's empty building lots (B2155). A city block has four lots of 24 m, and many blocks leave
@@ -2332,7 +2332,7 @@ namespace CityLife.EditorTools
         {
             const string art = "Assets/CityLife/Art/", dataFile = "Assets/CityLife/Data/pocket_gardens.json", town = "Assets/World/Art/Textures/Town/";
             const float Lot = 15f, Half = 11.2f;
-            const int Pool = 18;                                                // no more than 18 lots lie within reach anywhere in the city
+            const int Pool = 20;                                                // no more than 19 lots lie within reach anywhere in the city
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Pocket_Gardens.fbx");
             string treePath = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
@@ -2353,10 +2353,16 @@ namespace CityLife.EditorTools
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var spots = new List<Vector3>(); var yaws = new List<float>();
             var rnd = new System.Random(2155);
-            int taken = 0, peopled = 0;
+            int taken = 0, peopled = 0, parks = 0;
             foreach (var p in props)
             {
-                if (p.m != "CityBlock" || !built.TryGetValue(Grid(cl.center, p.x, p.z), out int houses) || houses <= 0) continue;
+                if (p.m != "CityBlock") continue;
+                bool any = built.TryGetValue(Grid(cl.center, p.x, p.z), out int houses);
+                if (any && houses <= 0) continue;
+                // A block with nothing at all on it gets four gardens, a small park (B2207), but not where a hall, a stadium or
+                // a fairground that spans several blocks reaches in.
+                if (!any && props.Any(q => q.m != null && q.m != "StreetLamp" && !q.m.StartsWith("City") && Mathf.Abs(q.x - p.x) < 45f && Mathf.Abs(q.z - p.z) < 45f)) continue;
+                if (!any) parks++;
                 for (int k = 0; k < 4; k++)
                 {
                     float yaw = rnd.Next(4) * 90f;
@@ -2405,13 +2411,12 @@ namespace CityLife.EditorTools
             int feet = propFeet.Count;
             var pool = new List<GameObject>();
             float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
-            for (int k = 0; k < Pool; k++)
+            // One of the pool: a garden's parts, hedges, benches and trees. nearTo, farTo: how far the full and the light model show (m).
+            GameObject Make(string name, string kind, GardenPlan plan, Transform under, float nearTo, float farTo, float treeSize)
             {
-                bool lawn = k % 2 == 0;
-                string kind = lawn ? "Garden_A" : "Garden_B";
-                var plan = lawn ? plans.A : plans.B;
-                var at = new GameObject("CityGarden_" + k).transform;
-                at.SetParent(holder, false);
+                bool lawn = kind == "Garden_A";
+                var at = new GameObject(name).transform;
+                at.SetParent(under, false);
                 at.localPosition = Vector3.zero;
                 var near = new List<Renderer>(); var far = new List<Renderer>();
                 foreach (var f in parts)
@@ -2429,14 +2434,14 @@ namespace CityLife.EditorTools
                     (light ? far : near).Add(mr);
                     if (light && lawn && (part == "Stone" || part == "Lawn")) go.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;      // the beds can be walked on
                 }
-                if (near.Count == 0 || far.Count == 0) { Debug.LogWarning("[CityLife] lot gardens FAIL: no " + kind + " in Pocket_Gardens.fbx"); UnityEngine.Object.DestroyImmediate(at.gameObject); continue; }
+                if (near.Count == 0 || far.Count == 0) { Debug.LogWarning("[CityLife] lot gardens FAIL: no " + kind + " in Pocket_Gardens.fbx"); UnityEngine.Object.DestroyImmediate(at.gameObject); return null; }
                 // The full model to about 32 m, the light copy to about 90 m, then nothing (at a 60 degree view and LOD bias 1).
                 var lods = at.gameObject.AddComponent<LODGroup>();
                 lods.fadeMode = LODFadeMode.None;
                 lods.SetLODs(new[] { new LOD(0.5f, near.ToArray()), new LOD(0.1f, far.ToArray()) });
                 lods.RecalculateBounds();
                 lods.localReferencePoint = new Vector3(0f, 0.5f, 0f);              // FarGreen measures from the same point
-                lods.SetLODs(new[] { new LOD(Mathf.Min(0.95f, lods.size / (32f * view)), near.ToArray()), new LOD(lods.size / (GardenTo * view), far.ToArray()) });
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.95f, lods.size / (nearTo * view)), near.ToArray()), new LOD(lods.size / (farTo * view), far.ToArray()) });
                 size = Mathf.Max(size, lods.size);
                 for (int h = 0; h + 4 < plan.hedges.Length; h += 5)              // x, z, across, along, top
                 {
@@ -2464,19 +2469,25 @@ namespace CityLife.EditorTools
                     crown.transform.SetParent(tree, false);
                     crown.transform.localPosition = Vector3.zero;
                     crown.transform.localRotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * crown.transform.localRotation;
-                    crown.transform.localScale *= Mathf.Lerp(0.88f, 1.08f, (float)rnd.NextDouble());
+                    crown.transform.localScale *= treeSize * Mathf.Lerp(0.88f, 1.08f, (float)rnd.NextDouble());
                     var tl = tree.gameObject.AddComponent<LODGroup>();
                     tl.fadeMode = LODFadeMode.None;
                     tl.SetLODs(new[] { new LOD(0.05f, crown.GetComponentsInChildren<Renderer>()) });
                     tl.RecalculateBounds();
                     tl.localReferencePoint = new Vector3(0f, 3.6f, 0f);
-                    tl.SetLODs(new[] { new LOD(tl.size / (GardenTo * view), crown.GetComponentsInChildren<Renderer>()) });
+                    tl.SetLODs(new[] { new LOD(tl.size / (farTo * view), crown.GetComponentsInChildren<Renderer>()) });
                     var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
                     trunk.center = new Vector3(0f, 1.5f, 0f); trunk.height = 3f; trunk.radius = 0.18f;
                 }
                 at.gameObject.SetActive(false);
-                pool.Add(at.gameObject);
+                return at.gameObject;
             }
+            for (int k = 0; k < Pool; k++)
+            {
+                var one = Make("CityGarden_" + k, k % 2 == 0 ? "Garden_A" : "Garden_B", k % 2 == 0 ? plans.A : plans.B, holder, 32f, GardenTo, 1f);
+                if (one != null) pool.Add(one);
+            }
+            string strips = PlazaBeds(cl, root, props, people, (k, under) => Make("CityPlazaBed_" + k, "Garden_C", plans.C, under, 24f, PlazaTo, 0.8f));
             propFeet.RemoveRange(feet, propFeet.Count - feet);                   // the pool's benches have no place of their own
             mover.spots = spots.ToArray();
             mover.yaws = yaws.ToArray();
@@ -2488,11 +2499,62 @@ namespace CityLife.EditorTools
             mover.placeSorts = Enumerable.Range(0, spots.Count).Select(i => i / 2 % 2).ToArray();
             mover.poolSorts = pool.Select(g => int.Parse(g.name.Substring("CityGarden_".Length)) % 2).ToArray();
             if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (GardenTo * view); }
-            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand), a pool of {pool.Count}";
+            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand, {parks} blocks that stood empty), a pool of {pool.Count}; planted beds round the landmarks: {strips}";
         }
 
-        /// <summary>How far the lot gardens and the street trees are drawn for real (m, at a 60 degree view and LOD bias 1).</summary>
-        const float GardenTo = 90f, StreetTreeTo = 120f;
+        /// <summary>
+        /// Planted beds on the paving round the city's landmarks (B2207): a hall or tower alone on its block stood on bare brick, the
+        /// emptiest ground in build 3765's stills. Up to two on each side, along the outer edge of the brick: two stone beds
+        /// with a tree, a low hedge and flowers, and a bench between them that faces the street. The middle of each side stays open for
+        /// the way in, and 1.1 m behind the beds for walking along the wall. None goes where anything stands (steps, porches,
+        /// people), under a roof, or before the doors that cars and engines use.
+        /// </summary>
+        static string PlazaBeds(CityLife cl, Transform root, Prop[] props, Vector3[] people, Func<int, Transform, GameObject> make)
+        {
+            const float Out = 23.1f, Along = 12.2f, Long = 4.6f, Deep = 1.05f;      // from the block's middle; half a bed's length and depth
+            const int Pool = 16;                                                // no more than 16 lie within reach anywhere in the city
+            var drives = new[] { "Garage", "Fire", "BusDepot", "Police", "Hospital", "Gate", "TVTower" };
+            var blocks = props.Where(p => p.m == "CityBlock").ToArray();
+            var spots = new List<Vector3>(); var yaws = new List<float>();
+            int halls = 0, taken = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !(p.m.StartsWith("LM_") || p.m.StartsWith("Lm")) || drives.Any(w => p.m.Contains(w))) continue;
+                if (!blocks.Any(b => Mathf.Abs(b.x - p.x) < 1f && Mathf.Abs(b.z - p.z) < 1f)) continue;       // in the middle of a block of its own
+                halls++;
+                for (int k = 0; k < 8; k++)
+                {
+                    float yaw = k / 2 * 90f;
+                    var rot = Quaternion.Euler(0f, yaw, 0f);
+                    Vector3 front = rot * Vector3.forward;
+                    var c = new Vector3(p.x, cl.walkY, p.z) + front * Out + rot * Vector3.right * (k % 2 == 0 ? -Along : Along);
+                    bool open = Clear(c - front * 0.6f + Vector3.up * 1f, new Vector3(Long + 0.1f, 0.75f, Deep + 0.55f), rot)
+                                && Clear(c + Vector3.up * 3.9f, new Vector3(Long, 1.1f, 1.3f), rot) && !Roofed(c)            // the crowns
+                                && Physics.Raycast(c + Vector3.up, Vector3.down, out RaycastHit floor, 1.3f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(floor.point.y - cl.walkY) < 0.06f
+                                && !people.Any(q => { var o = Quaternion.Inverse(rot) * (q - c); return Mathf.Abs(o.x) < Long + 0.8f && Mathf.Abs(o.z) < Deep + 0.8f; });
+                    if (!open) { taken++; continue; }
+                    spots.Add(c); yaws.Add(yaw);
+                }
+            }
+            var holder = new GameObject("City plaza beds").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var pool = new List<GameObject>();
+            for (int k = 0; k < Pool; k++) { var one = make(k, holder); if (one != null) pool.Add(one); }
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = spots.ToArray();
+            mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(Long, 0.7f, Deep), pool.Count).ToArray();
+            mover.radius = 6f;
+            float size = pool.Count > 0 ? pool.Max(g => g.GetComponent<LODGroup>().size) : 0f;
+            if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (PlazaTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
+            return $"{spots.Count} round {halls} landmarks ({taken} places taken), a pool of {pool.Count}" + (spots.Count < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
+        }
+
+        /// <summary>How far the lot gardens, the street trees and the landmarks' planted beds are drawn for real (m, at a 60 degree view and LOD bias 1).</summary>
+        const float GardenTo = 90f, StreetTreeTo = 120f, PlazaTo = 60f;
 
         /// <summary>
         /// The same gardens and street trees from there on, to the far end of the city (B2194): past 90 m the lots were bare brick
@@ -2513,7 +2575,7 @@ namespace CityLife.EditorTools
             var plans = JsonUtility.FromJson<GardenPlans>(File.ReadAllText(dataFile));
             var mat = new Material(shader) { name = "Garden_Far" };
             mat.SetTexture("_BaseMap", picture);
-            mat.SetVector("_RealTo", new Vector4(GardenTo, StreetTreeTo, 0f, 0f));
+            mat.SetVector("_RealTo", new Vector4(GardenTo, StreetTreeTo, PlazaTo, 0f));
 
             var chunks = new Dictionary<Vector2Int, FarPatch>();
             FarPatch At(Vector3 p)
@@ -2523,7 +2585,7 @@ namespace CityLife.EditorTools
                 return c;
             }
             var rnd = new System.Random(2194);
-            // sort: 0 a garden, 1 a garden that only strong devices get, 2 a street tree
+            // sort: 0 a garden, 1 a garden that only strong devices get, 2 a street tree, 3 a landmark's planted bed, 4 one that only strong devices get
             void Card(FarPatch c, Vector3 foot, float scale, int sort)
             {
                 float tone = Mathf.Lerp(0.88f, 1.1f, (float)rnd.NextDouble());
@@ -2575,6 +2637,30 @@ namespace CityLife.EditorTools
                 var at = (lawn ? plans.A : plans.B).trees;
                 for (int t = 0; t + 1 < at.Length; t += 2) Card(c, p + rot * new Vector3(at[t], lawn ? 0.1f : 0.3f, at[t + 1]), 0.98f, sort);
             }
+            // The landmarks' planted beds (B2207), from the same pictures: a length of the other garden's stone beds.
+            var beds = root.Find("City plaza beds");
+            var bedded = beds != null ? beds.GetComponent<CityParking>() : null;
+            for (int i = 0; bedded != null && i < bedded.spots.Length; i++)
+            {
+                int sort = 3 + i % 2;
+                Vector3 p = bedded.spots[i], pivot = p + Vector3.up * 0.5f;
+                var rot = Quaternion.Euler(0f, bedded.yaws[i], 0f);
+                Vector3 X = rot * Vector3.right, Z = rot * Vector3.forward, half = Vector3.up * Tall * 0.5f;
+                var c = At(p);
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    Vector3 mid = p + X * (e * 2.8f);
+                    Sheet(c, mid + Vector3.up * 0.4f, Z * 1.05f, -X * 1.8f, Vector3.up, new Rect(0.6055f, 0.3f, 0.0438f, 0.075f), pivot, sort);
+                    var wall = new Rect(0.05f, Cell - Strip * 3f, 0.075f, Strip);
+                    var end = new Rect(0.05f, Cell - Strip * 3f, 0.0438f, Strip);
+                    for (int f = -1; f <= 1; f += 2)
+                    {
+                        Sheet(c, mid + half + Z * (f * 1.05f), -X * 1.8f, half, (Z * f + Vector3.up).normalized, wall, pivot, sort);
+                        Sheet(c, mid + half + X * (f * 1.8f), Z * 1.05f, half, (X * f + Vector3.up).normalized, end, pivot, sort);
+                    }
+                    Card(c, mid + Z * 0.25f + Vector3.up * 0.3f, 0.78f, sort);
+                }
+            }
             // The real street trees stop where these begin.
             float wide = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
             int lined = 0;
@@ -2612,7 +2698,7 @@ namespace CityLife.EditorTools
                 mr.receiveShadows = false;
                 tris += c.t.Count / 3;
             }
-            return $"{mover.spots.Length} gardens and {lined} street trees in {chunks.Count} meshes, {tris} triangles";
+            return $"{mover.spots.Length} gardens, {(bedded != null ? bedded.spots.Length : 0)} planted beds and {lined} street trees in {chunks.Count} meshes, {tris} triangles";
         }
 
         /// <summary>
