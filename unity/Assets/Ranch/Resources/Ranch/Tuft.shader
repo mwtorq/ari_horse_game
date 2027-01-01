@@ -114,9 +114,10 @@ Shader "Ranch/Tuft"
                     half wide = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 231.0) + p.y * float2(0.0031, 0.0017), 2.0).g;
                     half3 look = WorldTuftLook(p, wide, float2(0.5, 0.0), float2(0.0, 0.5));
                     // Softer underfoot, the whole of it where the land past the tufts takes over. The bright look's land
-                    // has no clumps there, so its tufts have fainter ones that are gone by then.
+                    // shows the same clumps there as light and dark alone (StyleTerrainPasses), so its tufts do too.
                     half past = half(WorldPastTufts(p));
-                    o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(lerp(0.7h, 1.0h, past), 0.45h * saturate(1.0h - past * 1.5h), _TuftDrawn));
+                    look = lerp(look, dot(look, half3(0.3h, 0.59h, 0.11h)).xxx, _TuftDrawn);
+                    o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(0.7h, 1.0h, past));
                 }
                 return o;
             }
