@@ -423,9 +423,12 @@ def place(spec_name, x):
     lift = 0.0
     roles = RIGS[model]["roles"]
     for e in b.get("edits", []):
-        for bone in find(arm, roles.get(e["bone"], e["bone"])):
+        hits = find(arm, roles.get(e["bone"], e["bone"]))
+        # One edit can match a whole chain (BN_Hair_0): only its top bone is scaled, as HorseBreed.Awake does.
+        tops = [n for n in hits if not any(q.name in hits for q in arm.pose.bones[n].parent_recursive)]
+        for bone in hits:
             if "pitch" in e: horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["pitch"]), 4, 'X'))
-            if "scale" in e: horse_space_edit(arm, bone, Matrix.Scale(e["scale"], 4))
+            if "scale" in e and bone in tops: horse_space_edit(arm, bone, Matrix.Scale(e["scale"], 4))
             if e.get("roll"): horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["roll"]), 4, 'Y'))
     # longer or shorter legs: scale from the elbow and stifle down, and raise the body to keep hooves on the ground
     ls = b.get("legLength", 1.0)

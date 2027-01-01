@@ -345,6 +345,8 @@ namespace World.EditorTools
             // light as the lawn beside it (41, 59, 30 against 120, 146, 71). Leaves and the hedge inside are 1.4 times
             // lighter, the sunlit yellow-green of vine leaves; World.VineSeasons takes it back out of its spring tint.
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.26f, 1.33f, 1.10f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
+            { "t_shrubleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.95f, 1.05f, 0.85f), 0.1f) },          // the evergreen shrubs by Willowmere's houses (B1984): the same leaf sheet, a darker green that stays all year
+            { "t_shrubcore", new Spec(null, null, C(0.13f, 0.22f, 0.09f), 0.05f) },                  // the dark inside them
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
             { "t_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.52f, 0.45f, 0.38f), 0.03f) },   // a wheel rut in the vineyard alleys
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
@@ -619,6 +621,7 @@ namespace World.EditorTools
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;
                 if (p.c >= 0) ApplySign(inst, p.c);
+                if (p.m == "Grandstand") AddStandCrowd(inst, p, file.props);     // B1984: people on the benches at polo and the rodeo
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "LookoutTower") GuardDeck(h);
                 if (p.m == "ClockTower") { GuardDeck(h, 20.25f, 3.6f, 2.8f); TowerDoors(h, holder); }     // B1912
@@ -939,7 +942,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;

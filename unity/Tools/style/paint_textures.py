@@ -47,12 +47,11 @@ ROCK_TONE = (1.10, 0.98, 1.10)
 JOBS = [
     ("Ranch/Art/Textures/terrain_grass_matte.png", 1, 120, 0.85, 1.10),
     ("Ranch/Art/Textures/terrain_dry_matte.png", 1, 120, 0.85, 1.10),
-    ("Ranch/Art/Textures/terrain_path_matte.png", 1, 120, 1.25, 1.12),
+    # the two dirt pictures (terrain_path_matte, world_path_diff) are made by packed_dirt.py (B2094), not painted here
     ("World/Art/Textures/world_grass_diff.png", 1, 120, 0.85, 1.10),
     ("World/Art/Textures/world_meadow_diff.png", 1, 120, 0.85, 1.10),
     ("World/Art/Textures/world_forest_diff.png", 1, 120, 1.25, 1.10),
     ("World/Art/Textures/world_field_diff.png", 1, 120, 1.20, 1.10),
-    ("World/Art/Textures/world_path_diff.png", 1, 120, 1.25, 1.12),
     ("World/Art/Textures/world_sand_diff.png", 1, 120, 1.18, 1.10),
     ("World/Art/Textures/world_beach_diff.png", 1, 120, 1.18, 1.10),
     ("World/Art/Textures/world_rock_diff.png", 1, 130, 1.10, 1.10),
@@ -463,6 +462,8 @@ def snow(a, stem):
 def season_ground(assets, out_dir):
     made = []
     for stem, tone in SEASON_GROUND.items():
+        if stem.endswith("_fall"):
+            continue       # the fall ground lies under real leaves now: Tools/seasons/make_fall_ground.py writes both looks (B1984)
         src = os.path.join(assets, "Rider/Resources/Seasons", stem + ".png")
         if not os.path.exists(src):
             src = src[:-4] + ".jpg"

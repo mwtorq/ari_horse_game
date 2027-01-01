@@ -48,7 +48,7 @@ namespace Ranch
         void OnDestroy()
         {
             Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
-            LoadCard.Done(0.8f, 6f);
+            LoadCard.Done(0.8f, 12f);
             Debug.Log($"[Boot] world loaded in {Time.unscaledTime - since:0.0} s");
         }
 

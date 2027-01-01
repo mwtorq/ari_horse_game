@@ -183,7 +183,8 @@ namespace Saves
                 if (data.ints != null) foreach (var e in data.ints) if (e != null && e.k != null) ints[e.k] = e.v;
                 if (data.texts != null) foreach (var e in data.texts) if (e != null && e.k != null) texts[e.k] = e.v ?? "";
             }
-            p.lastPlayedUtc = Now();
+            // Only playing moves the date (AddPlayTime): opening a profile on a second device left it newer than the
+            // save that was really played last (B2095).
             if (index.lastId != p.id) index.lastId = p.id;
             indexDirty = true;
             dataDirty = false;

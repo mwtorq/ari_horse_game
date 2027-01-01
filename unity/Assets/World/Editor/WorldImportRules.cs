@@ -69,6 +69,14 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
             }
+            if (file == "street_wear")
+            {
+                // Wheel tracks on the dirt streets (B2099): a multiplier, not a color, read at a slant from the saddle.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.None;
+                ti.anisoLevel = 9;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             if (assetPath.Contains("/Textures/Vehicles/"))
                 ti.maxTextureSize = 512;          // parked cars' repainted bodies (B521): small on screen, ten paints
             if (file == "town_sign_diff")
@@ -141,7 +149,7 @@ namespace World.EditorTools
             // Sign meshes are copied with new UVs per sign, so town models stay readable; shops are not (their goods,
             // B511, would keep a second, CPU copy of every mesh in memory on the device).
             mi.isReadable = assetPath.Contains("/Models/Town/") && !System.IO.Path.GetFileName(assetPath).StartsWith("Shop_")
-                && !assetPath.EndsWith("/CinemaCrowd.fbx") && !assetPath.EndsWith("/SaleCrowd.fbx");                      // nor the cinema's audience (B1806)
+                && !assetPath.EndsWith("/CinemaCrowd.fbx") && !assetPath.EndsWith("/SaleCrowd.fbx") && !assetPath.EndsWith("/StandCrowd.fbx");                      // nor the cinema's audience (B1806)
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;

@@ -1007,7 +1007,7 @@ namespace Style
             if (!on) grassWas.Clear();
         }
 
-        static readonly Color DuskFill = new Color(0.17f, 0.115f, 0.10f, 0f);
+        static readonly Color DuskFill = new Color(0.205f, 0.14f, 0.12f, 0f);   // a fifth more since the grass ground is lit like its tufts
         static readonly Color NightFill = new Color(0.075f, 0.09f, 0.16f, 0f);   // a little warmer so red rock and sand still read at night
         const float GrassTall = 1.35f, GrassWide = 1.1f;
         static bool grassTall;
