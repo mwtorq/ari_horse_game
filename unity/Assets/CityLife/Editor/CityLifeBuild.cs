@@ -224,7 +224,7 @@ namespace CityLife.EditorTools
             int cleared = ClearRails(world);
             if (cleared > 0) Debug.Log($"[CityLife] {cleared} parked cars moved off the curb at the job hitch rails");
             Debug.Log($"[CityLife] Main Street downtown: {MainStreet(cl, world)}");
-            Debug.Log($"[CityLife] small parks: {CityLawnParks.Build(life.transform, world, data.props.Where(p => p.m == "CityLawnBlock").Select(p => new Vector3(p.x, p.y, p.z)))}");
+            Debug.Log($"[CityLife] small parks: {CityLawnParks.Build(life.transform, world, data.props.Where(p => p.m == "CityLawnBlock").Select(p => new Vector3(p.x, p.y, p.z)), data.props.Where(p => p.m == "CityLawnCorner").Select(p => (float?)p.y).FirstOrDefault())}");
 
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
@@ -4952,7 +4952,7 @@ namespace CityLife.EditorTools
         // the Public Library and the City Museum. (x, z, children, grown-ups)
         static readonly Vector4[] PlaySpots =
         {
-            new Vector4(3709f, 3590f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
+            new Vector4(3709f + CityLawnParks.PlayEast, 3609f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
             new Vector4(3598f, 3612f, 2, 1), new Vector4(3820f, 3538f, 2, 1),
         };
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
