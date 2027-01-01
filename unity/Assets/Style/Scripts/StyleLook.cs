@@ -469,7 +469,7 @@ namespace Style
                 skyWas = null;
                 // The photo sky gives way to the drawn one (Resources/Style/Sky.shader): a clean gradient with
                 // drawn clouds. It reads the same _Exposure and _Tint, so the day clock keeps working on it.
-                if (sky != null && sky.shader != null && sky.shader.name == "Skybox/Cubemap")
+                if (sky != null && sky.shader != null && sky.shader.name.EndsWith("Skybox/Cubemap"))
                 {
                     if (!skyLooked) { skyShader = Resources.Load<Shader>("Style/Sky"); skyLooked = true; }
                     if (skyShader != null && skyShader.isSupported) { skyWas = sky.shader; sky.shader = skyShader; }
