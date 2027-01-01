@@ -497,6 +497,7 @@ namespace World.EditorTools
         /// <summary>One tree: four corners at its foot, which World/Vista Tree opens out toward the camera.</summary>
         static bool AddTree(Wood s, float x, float z, int kind, float scale, int k)
         {
+            if (IsBrush(kind, scale)) return false;                    // knee-high brush is not seen from a far tile (B1984)
             float y = VistaHeight(x, z);
             if (y < 0f || s.verts.Count > 65530) return false;
             kind = Mathf.Clamp(kind, 0, VistaCard.Length - 1);
