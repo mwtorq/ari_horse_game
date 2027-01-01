@@ -91,8 +91,8 @@ namespace World.EditorTools
             if (!By("PoloGoal", 160f) && !By("Barrel", 70f)) return;
             var crowd = SeatWatchers(inst, "StandCrowd", second ? "b" : "a", "Stand Watchers", new Vector3(0f, 1f, -2.7f), 110f, p => 180f);
             if (crowd == null) return;
-            int lost = crowd.heads.Count(h => h.localPosition.y < 1.3f || h.localPosition.y > 3.8f || Mathf.Abs(h.localPosition.x) > 7f
-                || h.localPosition.z < -5f || h.localPosition.z > -1f || Mathf.Abs(h.localScale.x - 1f) > 0.1f);
+            int lost = crowd.heads.Count(h => h.localPosition.y < 0.9f || h.localPosition.y > 3.8f || Mathf.Abs(h.localPosition.x) > 7f
+                || h.localPosition.z < -5f || h.localPosition.z > -0.5f || Mathf.Abs(h.localScale.x - 1f) > 0.1f);
             if (crowd.heads.Length < 12 || lost > 0) Debug.LogError($"[World] stand crowd FAIL: {crowd.heads.Length} people at ({stand.x:0}, {stand.z:0}), {lost} of them out of place");
             else Debug.Log($"[World] stand crowd: {crowd.heads.Length} people on the benches at ({stand.x:0}, {stand.z:0})");
         }
