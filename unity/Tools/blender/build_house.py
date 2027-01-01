@@ -959,8 +959,8 @@ for (name, base, nrm, color, smooth) in IP:
         s["emission"] = [1.6, 1.3, 0.95]
     specs.append(s)
 specs.append({"name": "window_glass", "base": "", "normal": "", "metallicGloss": "", "occlusion": "",
-              "color": [0.68, 0.74, 0.74], "smoothness": 0.9, "metallic": 0.0, "cull": "off", "alphaClip": 0.0,
-              "instancing": False, "alpha": 0.2})                                   # old glass
+              "color": [0.42, 0.48, 0.48], "smoothness": 0.9, "metallic": 0.0, "cull": "back", "alphaClip": 0.0,
+              "instancing": False, "alpha": 0.07})   # old glass: a pale tint on all four faces of a pane drew it white in the sun (build 3765)
 for (name, img, clip, alpha, cull) in (("ip_decal_grime", "decal_grime.png", 0.0, 0.3, "back"),):
     specs.append({"name": name, "base": tex(img), "normal": "", "metallicGloss": "", "occlusion": "",
                   "color": [1.0, 1.0, 1.0], "smoothness": 0.05, "metallic": 0.0, "cull": cull, "alphaClip": clip,
