@@ -90,10 +90,12 @@ print('leaf_blossom_atlas share', round(share, 2))
 
 # Far trees: the world's impostor atlas, a copy per season. Kinds (build_world_art.KINDS): 0 TreeA, 1 TreeB,
 # 2 TreeC, 3 TreeFarA, 4 TreeFarB (broadleaf), 5 PineA, 6 PineB (stay as they are), 7 AutumnA (the world's own
-# autumn tree: keeps its colors, winter brown).
+# autumn tree: green like the rest outside fall since B1984, orange and gold in fall, winter brown). The fall and
+# winter copies in the repository still hold AutumnA's tile as it was baked orange; a rerun repaints it from green.
 imp = np.asarray(Image.open(os.path.join(A, 'World/Art/Textures/world_impostor_atlas.png')).convert('RGBA'), np.float32) / 255
 T = imp.shape[0] // 4
-FALL = {0: SCARLET, 1: GOLD, 2: LATE, 3: EMBER, 4: GOLD}
+AUTUMN = [[0.86, 0.42, 0.10], [0.85, 0.66, 0.16], [0.62, 0.20, 0.08]]      # build_world_art.autumn_atlas's three hues
+FALL = {0: SCARLET, 1: GOLD, 2: LATE, 3: EMBER, 4: GOLD, 7: AUTUMN}
 FALL_KEEP = {2: 0.45}
 SPRING_BLOSSOM = {1, 4}                     # the same kinds Seasons gives the blossom leaves (TreeB, TreeFarB)
 
@@ -116,13 +118,13 @@ for season in ('spring', 'fall', 'winter'):
         for ys, xs in tiles(i):
             t = a[ys, xs]
             sol = t[..., 3] > 0.5
-            lf = leafy(t) if i != 7 else sol & (t[..., 0] > t[..., 2] * 1.3)
+            lf = leafy(t)
             if not lf.any():
                 continue
             rgb = t[..., :3].copy()
             if season == 'fall' and i in FALL:
                 new = recolor(rgb, lf, FALL[i], 5, 60 + i, FALL_KEEP.get(i, 0.0))
-            elif season == 'spring' and i != 7:
+            elif season == 'spring':
                 new = np.clip(rgb * np.array([1.04, 1.1, 0.9]), 0, 1)
                 if i in SPRING_BLOSSOM:
                     # many small clusters: a few big ones read as holes and bare rock from afar (B1843)

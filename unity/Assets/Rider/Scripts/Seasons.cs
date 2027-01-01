@@ -233,6 +233,36 @@ namespace Rider
             /// <summary>The world's far-tree billboards (one atlas for every kind, Tools/world/build_world_art.py).</summary>
             static bool IsImpostor(string n) => n.StartsWith("impostor");
             static readonly List<Material> impostors = new List<Material>();
+            // The solid middle of a broadleaf crown (B1984, build 3748 season-horse-winter): it stayed summer green under
+            // fall gold and showed as bright green blobs through the thin winter leaves. In this look the seasons turn
+            // it; in the bright look Style.StyleLook colors the cores itself (TurnCores) and asks CoreOwn for a core's
+            // own color, so the two never stack.
+            static bool IsCore(string n) => n.StartsWith("canopy_core") && !n.Contains("autumn");
+            static readonly List<Material> cores = new List<Material>();
+            static readonly Dictionary<Material, Color> coreOwn = new Dictionary<Material, Color>();
+            static readonly Color FallCore = new Color(0.36f, 0.21f, 0.06f), WinterCore = new Color(0.26f, 0.21f, 0.16f);
+            static int coreSeason = -1;
+            // The rundown ranch's tall weeds (weeds_dry: the tuft cards in a straw tint) are scene objects, so the
+            // ground cover's season pass never saw them: two clumps of summer green stood in the snow (same still).
+            static bool IsWeeds(string n) => n.StartsWith("weeds_dry");
+            static readonly List<Material> weeds = new List<Material>();
+
+            /// <summary>A crown core's own color from before the seasons turned it, if they have (for Style.StyleLook).</summary>
+            public static bool CoreOwn(Material m, out Color own) => coreOwn.TryGetValue(m, out own);
+
+            /// <summary>Gives the crown cores the color of the season last applied: brown under fall leaves, gray-brown
+            /// behind winter's thin ones, their own otherwise. Does nothing while the bright look is on, which colors
+            /// them itself; Style.StyleLook calls this when it hands them back.</summary>
+            public static void Cores()
+            {
+                if (Style.StyleLook.On) return;
+                foreach (var m in cores)
+                {
+                    if (m == null || !m.HasProperty(BaseColor)) continue;
+                    if (!coreOwn.TryGetValue(m, out var own)) coreOwn[m] = own = m.GetColor(BaseColor);
+                    m.SetColor(BaseColor, coreSeason == (int)Season.Fall ? FallCore : coreSeason == (int)Season.Winter ? WinterCore : own);
+                }
+            }
 
             // Tree by tree (B437): one shared leaf material made every broadleaf tree the same color, so a fall
             // wood read as one gold wall and spring blossom as faint specks. In fall a share of the trees take
@@ -364,6 +394,8 @@ namespace Rider
                 roofs.Clear();
                 autumn.Clear();
                 impostors.Clear();
+                cores.Clear();
+                weeds.Clear();
                 var seen = new HashSet<Material>();
                 void FromObject(GameObject go, bool detail, string protoName)
                 {
@@ -377,6 +409,7 @@ namespace Rider
                                 autumnLeaves = mats.TryGetValue(m, out var k) ? k.map : m.GetTexture(BaseMap);
                             if (IsAutumnLeaf(n)) { Keep(m); autumn.Add(m); }
                             if (IsImpostor(n)) { Keep(m); impostors.Add(m); }
+                            if (IsCore(n)) cores.Add(m);
                             if (IsLeaf(n)) { Keep(m); lv.Add(m); }
                             else if (detail)
                             {
@@ -409,6 +442,8 @@ namespace Rider
                         if (IsAutumnLeaf(m.name) && autumnLeaves == null && m.HasProperty(BaseMap)) autumnLeaves = m.GetTexture(BaseMap);
                         if (IsAutumnLeaf(m.name)) { Keep(m); autumn.Add(m); }
                         if (IsLeaf(m.name)) { Keep(m); leaves.Add(m); }
+                        if (IsCore(m.name)) cores.Add(m);
+                        if (IsWeeds(m.name)) { Keep(m); weeds.Add(m); }
                         if (RoofKey(m.name) != null) { Keep(m); roofs.Add(m); }
                     }
             }
@@ -436,6 +471,12 @@ namespace Rider
                 Texture winterLeaves = s == Season.Winter ? Resources.Load<Texture2D>("Seasons/leaf_winter_atlas") : null;
                 // Spring (B437): the green leaves with clusters of white and pale pink blossom on some boughs.
                 Texture springLeaves = s == Season.Spring ? Resources.Load<Texture2D>("Seasons/leaf_spring_atlas") : null;
+                // The gold and rust leaves used to be borrowed from the world's own orange trees. Those are green outside
+                // fall now like every other tree (B1984: an orange tree in a spring wood), so the picture is loaded here.
+                // Only while it is needed: fall (winter has its own leaves), and let go of again in spring.
+                if (s == Season.Spring || s == Season.Summer) autumnLeaves = null;
+                else if (autumnLeaves == null && (s == Season.Fall || winterLeaves == null))
+                    autumnLeaves = Resources.Load<Texture2D>("Seasons/world_leaf_autumn_atlas");
                 foreach (var m in leaves)
                 {
                     var k = mats[m];
@@ -452,6 +493,8 @@ namespace Rider
                 foreach (var m in autumn)
                     if (m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ak))
                         m.SetTexture(BaseMap, winterLeaves != null ? winterLeaves : ak.map);
+                coreSeason = (int)s;
+                Cores();
                 ApplyVariants(s);
                 // Far trees (B437): the billboards take a copy of their atlas recolored kind by kind to match the
                 // near trees (make_season_trees.py); summer keeps the original.
@@ -482,6 +525,14 @@ namespace Rider
                     Color c = s == Season.Fall ? new Color(0.82f, 0.66f, 0.46f) :
                               s == Season.Winter ? new Color(0.5f, 0.42f, 0.33f) : Color.white;
                     if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
+                }
+                foreach (var m in weeds)
+                {
+                    // the tall weeds follow the ground cover: the season's tuft cards in fall and winter, in its colors
+                    if (m == null || !mats.TryGetValue(m, out var wk)) continue;
+                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tufts != null ? tufts : wk.map);
+                    if (m.HasProperty(BaseColor))
+                        m.SetColor(BaseColor, tufts == null ? wk.color : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white);
                 }
                 frostShown = 0f;
                 frosted = false;
@@ -600,6 +651,11 @@ namespace Rider
                     if (kv.Key != null) SetDrift(kv.Key, false);
                 heights.Clear();
                 mats.Clear();
+                coreSeason = -1;
+                Cores();                                     // their own color again (unless the bright look has them)
+                cores.Clear();
+                coreOwn.Clear();
+                weeds.Clear();
                 frostBase.Clear();
                 frostShown = 0f;
                 frostGround.Clear(); frostTufts.Clear(); frosted = false;

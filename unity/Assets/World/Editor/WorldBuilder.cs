@@ -906,7 +906,10 @@ namespace World.EditorTools
             bool pine = kind.StartsWith("Pine");
             string meshPath = pine ? $"{Art}/Models/{kind}.fbx" : $"{RanchArt}/Models/{(autumn ? "TreeFarA" : kind)}.fbx";
             var root = new GameObject(kind);
-            var near = Model(meshPath, autumn);
+            // The world's own orange tree is a green tree outside fall now, like the rest (B1984: one tree in ten stood
+            // orange in a spring wood). It keeps its shape and turns gold with the others in fall (Rider.Seasons);
+            // MatFor's autumn materials are no longer used.
+            var near = Model(meshPath, false);
             near.name = "LOD0";
             near.transform.SetParent(root.transform, false);
             // The light tree mesh stands in from there to where the flat picture takes over (B1843). A phone halves the
