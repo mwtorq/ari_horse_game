@@ -19,6 +19,7 @@ namespace Ranch.EditorTools
         static readonly Dictionary<long, RenderTexture> targets = new Dictionary<long, RenderTexture>();
         static readonly Dictionary<long, RenderTexture> canvases = new Dictionary<long, RenderTexture>();
         static readonly Dictionary<long, Texture2D> readbacks = new Dictionary<long, Texture2D>();
+        static GameObject shade;             // the shade under everyone in the still being drawn
         static int shots;
 
         /// <summary>How many stills have been written so far in this build.</summary>
@@ -47,6 +48,9 @@ namespace Ranch.EditorTools
         /// (B1984). A camera with HDR on now draws into a half-float target, and Develop turns that into the 8-bit one.</summary>
         public static RenderTexture Canvas(Camera cam, int width, int height)
         {
+            if (shade != null) UnityEngine.Object.DestroyImmediate(shade);
+            // Hooves and feet stand in soft shade in the game (Backlog.StallShade), which runs no frames here.
+            shade = cam != null && Application.isPlaying == false ? Backlog.StallShade.PoseForStill(cam.transform.position) : null;
             var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
             if (cam == null || !cam.allowHDR || urp == null || !urp.supportsHDR || !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf))
                 return Target(width, height);
@@ -64,6 +68,7 @@ namespace Ranch.EditorTools
         /// <summary>The finished still, ready to be read back: the canvas copied into the 8-bit target (sRGB on the way in).</summary>
         public static RenderTexture Develop(RenderTexture canvas)
         {
+            if (shade != null) UnityEngine.Object.DestroyImmediate(shade);
             var rt = Target(canvas.width, canvas.height);
             if (canvas != rt) Graphics.Blit(canvas, rt);
             return rt;

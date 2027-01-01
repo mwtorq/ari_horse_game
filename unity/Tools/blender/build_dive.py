@@ -200,7 +200,7 @@ def materials():
     spec("dive_blackpearl", "dive_nacre_diff", color=(0.10, 0.13, 0.15), smooth=0.92)
     spec("dive_aqua", "dive_aqua_diff", smooth=0.88, emit=0.25)
     spec("dive_opal", "dive_opal_diff", smooth=0.9, emit=0.12)
-    spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3, emit=0.45)              # blue water swallows red, so it glows a little
+    spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3, emit=0.32)              # blue water swallows red, so it glows a little
     spec("dive_reef_ochre", "dive_reef_diff", "dive_reef_nor", (0.86, 0.62, 0.32), 0.12, emit=0.10)
     spec("dive_reef_violet", "dive_reef_diff", "dive_reef_nor", (0.74, 0.56, 0.50), 0.12, emit=0.08)
     spec("dive_reef_rose", "dive_reef_diff", "dive_reef_nor", (0.92, 0.45, 0.42), 0.12, emit=0.18)
@@ -427,31 +427,61 @@ def braincoral():
 
 
 def tablecoral():
-    """Tiers of flat, wavy plates on short stalks."""
+    """A table coral, one colony of three tiers: thin dished plates on trumpet stalks, their rims broken into short fingers,
+    with little upright branches all over the top (B1984: the plates were smooth slabs on posts, with polyps as big as plums)."""
     parts = []
-    for k, (x, y, z, q) in enumerate(((0, 0, 0.42, 0.62), (0.34, 0.26, 0.24, 0.40), (-0.36, 0.14, 0.18, 0.36), (0.02, -0.40, 0.14, 0.32))):
+    rnd = random.Random(429)
+    for k, (x, y, z, q) in enumerate(((0, 0, 0.46, 0.62), (0.36, 0.28, 0.27, 0.42), (-0.38, 0.10, 0.18, 0.38))):
+        N, off = 44, Vector((k * 7.3, 2.1, 0.4))
+        foot = Vector((x * 0.45, y * 0.45, -0.06))                                          # the stalks lean out from one foot
+        finger = [rnd.uniform(-0.07, 0.05) + (0.05 if j % 2 else -0.05) for j in range(N)]
+        def rim(a):
+            return 1 + 0.34 * noise.noise(Vector((math.cos(a) * 1.1, math.sin(a) * 1.1, 0)) + off) + 0.14 * noise.noise(Vector((math.cos(a) * 3.1, math.sin(a) * 3.1, 0)) + off)
+        def top(ex, ey, rr):
+            """Height of the upper face: a shallow dish that waves a little."""
+            return z + q * (0.13 * rr ** 2.2 + 0.11 * noise.noise(Vector((ex * 2.6, ey * 2.6, 1.0)) + off))
         P, UV = [], []
-        prof = [(0.03, 0.030), (0.35, 0.030), (0.70, 0.055), (0.95, 0.090), (1.0, 0.080), (0.93, 0.060), (0.60, 0.010), (0.22, -0.05), (0.13, -0.18), (0.16, -0.70)]
-        for rr, h in prof:
+        prof = [(0.02, 0), (0.30, 0), (0.58, 0), (0.82, 0), (1.0, 0), (0.97, -0.018), (0.72, -0.032), (0.40, -0.055), (0.17, -0.12), (0.10, -0.5), (0.13, -1.0)]
+        for n, (rr, h) in enumerate(prof):
             row, uvs = [], []
-            for j in range(30):
-                a = j / 30 * math.tau
-                e = q * rr * (1 + (0.16 * noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, k * 5))) + 0.05 * math.sin(a * 9 + k)) * min(1, rr * 1.4))
-                row.append((x + math.cos(a) * e, y + math.sin(a) * e, z + h * (1 if h > -0.1 else z / 0.6) + 0.05 * q * math.sin(a * 2 + k) * rr))
-                uvs.append((0.5 + e * math.cos(a) * 0.7, 0.5 + e * math.sin(a) * 0.7))
+            for j in range(N):
+                a = j / N * math.tau
+                e = q * rr * (rim(a) if rr > 0.2 else 1) * (1 + (finger[j] if rr > 0.95 else 0.25 * finger[j] if rr > 0.8 else 0))
+                ex, ey = math.cos(a) * e, math.sin(a) * e
+                if h > -0.1:
+                    at = Vector((x + ex, y + ey, top(ex, ey, rr) + h * (1 if n > 4 else 0)))
+                else:
+                    t = (-h - 0.12) / 0.88                                                   # down the stalk to the foot
+                    at = Vector((x + ex, y + ey, z - 0.12 * q)).lerp(foot + Vector((ex, ey, 0)), max(0.0, t))
+                row.append(tuple(at))
+                uvs.append((ex * 2.6 + k * 0.37, ey * 2.6) if h > -0.1 else (j / N * 0.8, at.z * 2.6))
             P.append(row)
             UV.append(uvs)
         bm = bmesh.new()
         uv = bm.loops.layers.uv.verify()
         V = [[bm.verts.new(p) for p in row] for row in P]
         for i in range(len(P) - 1):
-            for j in range(30):
-                m = (j + 1) % 30
+            for j in range(N):
+                m = (j + 1) % N
                 f = bm.faces.new((V[i][j], V[i][m], V[i + 1][m], V[i + 1][j]))
                 for l, (a, b) in zip(f.loops, ((i, j), (i, m), (i + 1, m), (i + 1, j))):
                     l[uv].uv = UV[a][b]
         bm.faces.new(V[0])
-        parts.append(obj("plate", bm, "dive_reef_violet" if k % 2 == 0 else "dive_reef_ochre"))
+        for _ in range(int(105 * q)):                                                        # the small branches on top, leaning outward
+            a, rr = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0.03, 0.9))
+            e = q * rr * rim(a)
+            ex, ey = math.cos(a) * e, math.sin(a) * e
+            c = Vector((x + ex, y + ey, top(ex, ey, rr) - 0.006))
+            tip = c + Vector((math.cos(a) * 0.014 * rr, math.sin(a) * 0.014 * rr, rnd.uniform(0.022, 0.045)))
+            r, ring = rnd.uniform(0.008, 0.013), []
+            for t in range(4):
+                b = a + t * math.pi / 2
+                ring.append((bm.verts.new(c + Vector((math.cos(b) * r, math.sin(b) * r, 0))), bm.verts.new(tip + Vector((math.cos(b) * r * 0.6, math.sin(b) * r * 0.6, 0)))))
+            fs = [bm.faces.new((ring[t][0], ring[(t + 1) % 4][0], ring[(t + 1) % 4][1], ring[t][1])) for t in range(4)] + [bm.faces.new([w[1] for w in ring])]
+            for f in fs:
+                for l in f.loops:
+                    l[uv].uv = (ex * 2.6 + k * 0.37 + (l.vert.co.z - c.z) * 1.5, ey * 2.6)
+        parts.append(obj("plate", bm, "dive_reef_violet"))
     return join(parts, "DiveTableCoral")
 
 

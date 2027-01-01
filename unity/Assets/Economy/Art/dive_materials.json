@@ -148,7 +148,7 @@
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
-   "emission": 0.45
+   "emission": 0.32
   },
   {
    "name": "dive_reef_ochre",

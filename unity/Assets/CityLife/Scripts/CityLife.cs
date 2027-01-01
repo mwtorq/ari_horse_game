@@ -800,6 +800,8 @@ namespace CityLife
             if (coat != null) Paint(app, app.shirt, jacket);
             // Dark navy breeches: the traveler's own (Traveler.Wear) had left their tan on them.
             Tint(app, "pants", app.pants, new Color(0.13f, 0.16f, 0.27f));
+            // A bay, as most police horses are (B2211): the black coat read as a flat gray horse in build 3765's stills.
+            h.Wear("Bay with a star and strip", "Bay", "Dark bay", "Brown", "Dark brown", "Chestnut", "Sorrel");
             // The horse: no packs, and a fluorescent saddle cloth under the saddle.
             try { h.Pack(false, false, Color.black, Color.black); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police pack: " + e.Message); }
             GameObject cloth = null;
