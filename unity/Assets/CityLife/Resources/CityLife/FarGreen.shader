@@ -72,10 +72,10 @@ Shader "CityLife/FarGreen"
                 // The same distance at which the real one's LOD group stops: farther with a narrow view and a high LOD bias.
                 // A garden's stops at 95 m whatever they are, as CityParking brings none farther out.
                 float stretch = abs(UNITY_MATRIX_P._m11) / 1.7320508 * (_CityLodBias > 0.0 ? _CityLodBias : 1.0);
-                float real = (v.pivot.w > 1.5 ? _RealTo.y * stretch : min(_RealTo.x * stretch, 95.0)) - 1.0;
+                float shown = (v.pivot.w > 1.5 ? _RealTo.y * stretch : min(_RealTo.x * stretch, 95.0)) - 1.0;
                 float3 d = _WorldSpaceCameraPos - from;
                 bool none = v.pivot.w > 0.5 && v.pivot.w < 1.5 && _CityEveryOther > 0.5;
-                if (none || dot(d, d) < real * real) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
+                if (none || dot(d, d) < shown * shown) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
                 return o;
             }
 

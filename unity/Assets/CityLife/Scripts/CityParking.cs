@@ -35,6 +35,8 @@ namespace CityLife
         public bool indoors;
         [Tooltip("The sort of each place and of each of the pool, when a place may take only its own sort (a shop window's display, B2193). Empty: any.")]
         public int[] placeSorts = new int[0], poolSorts = new int[0];
+        [Tooltip("A place whose own sort is all out takes another (a parked car): better than an empty place.")]
+        public bool anySort;
 
         /// <summary>A place keeps its car until you are this much past the distance it was given at.</summary>
         const float Keep = 14f;
@@ -138,13 +140,15 @@ namespace CityLife
             }
         }
 
+        [Tooltip("The places are also drawn from far off (gardens B2194, parked cars B2195), from where the real ones stop.")]
+        public bool farCopies;
         static readonly int LodBiasId = Shader.PropertyToID("_CityLodBias"), EveryOtherId = Shader.PropertyToID("_CityEveryOther");
 
-        /// <summary>The gardens (B2194): tells the far copies (CityLife/FarGreen) how far the real ones are drawn just now, and
+        /// <summary>Tells the far copies (CityLife/FarGreen, CityLife/FarCars) how far the real ones are drawn just now, and
         /// whether only every other place gets one.</summary>
         void TellFar()
         {
-            if (radius <= 0f) return;
+            if (!farCopies) return;
             Shader.SetGlobalFloat(LodBiasId, Mathf.Max(0.1f, QualitySettings.lodBias));
             Shader.SetGlobalFloat(EveryOtherId, step > 1 ? 1f : 0f);
         }
@@ -160,12 +164,18 @@ namespace CityLife
         /// you turn round), else the next free one.</summary>
         int Pick(int place)
         {
+            int k = Pick(place, true);
+            return k < 0 && anySort ? Pick(place, false) : k;
+        }
+
+        int Pick(int place, bool own)
+        {
             int first = (int)(((uint)place * 2654435761u) % (uint)cap);
             for (int n = 0; n < cap; n++)
             {
                 int k = (first + n) % cap;
                 if (placeOf[k] >= 0 || cars[k] == null) continue;
-                if (place < placeSorts.Length && k < poolSorts.Length && placeSorts[place] != poolSorts[k]) continue;
+                if (own && place < placeSorts.Length && k < poolSorts.Length && placeSorts[place] != poolSorts[k]) continue;
                 return k;
             }
             return -1;
