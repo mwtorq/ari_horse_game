@@ -1925,6 +1925,35 @@ namespace CityLife.EditorTools
         /// <summary>city-life-street.png (eye level along a downtown street), city-life-crossing.png (over a crossing)
         /// and city-life-rider.png (a rider at the curb with traffic): cars, walkers and a rider posed on the street
         /// map, then everything is put back where it was.</summary>
+        /// <summary>city-life-bench.png, city-life-rack.png and city-life-cafe.png (B2039, B2041): the bench, bike rack and
+        /// cafe table nearest the city center, each seen from the sidewalk a few meters off at eye height.</summary>
+        public static void SidewalkShots(string dir, Action<Camera, string> render)
+        {
+            var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
+            var cam = Camera.main;
+            if (cl == null || cam == null) return;
+            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 3.4f, 1.6f) };
+            var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
+            var all = cl.GetComponentsInChildren<Transform>(true);
+            Vector3 mid = new Vector3(cl.center.x, cl.walkY, cl.center.y);
+            try
+            {
+                foreach (var (file, prefix, back, side) in shots)
+                {
+                    string path = Path.Combine(dir, file);
+                    if (!Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    var it = all.Where(t => t.name.StartsWith(prefix)).OrderBy(t => (t.position - mid).sqrMagnitude).FirstOrDefault();
+                    if (it == null) { Debug.LogWarning($"[CityLife] {file}: nothing named {prefix}* to show"); continue; }
+                    Vector3 f = CityLife.Flat(it.forward).normalized, r = new Vector3(f.z, 0f, -f.x);
+                    cam.transform.position = it.position + f * back + r * side + Vector3.up * 1.6f;
+                    cam.transform.rotation = Quaternion.LookRotation(it.position + Vector3.up * 0.5f - cam.transform.position, Vector3.up);
+                    cam.fieldOfView = 55f;
+                    render(cam, path);
+                }
+            }
+            finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
+        }
+
         public static void Shots(string dir, Action<Camera, string> render)
         {
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
