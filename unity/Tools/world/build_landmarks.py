@@ -2909,8 +2909,8 @@ def coursing(m, axis, at, a0, a1, z0, z1, sgn=1, step=0.62, mat="t_trim", joint=
         k += 1
 
 
-def pedestal_desk(m, x, y, z, w=2.4, d=0.9, h=1.05, rot=0.0, top="t_stone", body="t_wood_old", panel="t_wood"):
-    """A standing writing desk: a stone top with a brass edge, two panelled pedestals and a recessed middle."""
+def pedestal_desk(m, x, y, z, w=2.4, d=0.9, h=1.05, rot=0.0, top="t_granite", body="t_wood_old", panel="t_wood"):
+    """A standing writing desk: a polished granite top (B2113) with a brass edge, two panelled pedestals and a recessed middle."""
     c, s_ = math.cos(rot), math.sin(rot)
     def at(u, v):
         return (x + u * c - v * s_, y + u * s_ + v * c)
@@ -4756,7 +4756,7 @@ def concert_foyer(m, x0, x1, y0, y1, z):
         cafe_set(m, x, y1 - 1.3, BZ)
     # the bar (left room)
     m.box("t_wood", (x0 + 1.0, (y0 + y1) / 2 + 0.5, z + 0.55), (0.8, 5.0, 1.1))
-    m.box("t_stone", (x0 + 1.05, (y0 + y1) / 2 + 0.5, z + 1.13), (1.0, 5.1, 0.06))
+    m.box("t_granite", (x0 + 1.05, (y0 + y1) / 2 + 0.5, z + 1.13), (1.0, 5.1, 0.06))
     back_bar(m, x0 + 0.08, (y0 + y1) / 2 + 0.5, 4.4, 1, seed=121, z0=z)
     for k in range(4):
         m.cyl("t_iron", (x0 + 2.0, y0 + 2.4 + k * 1.3, z), 0.04, 0.75, sides=6)
@@ -10639,7 +10639,7 @@ def lm_station_in(m):
     for k in range(6):
         m.box("t_wood", (CX - 3.75 + k * 1.5, TY - 0.71, 0.6), (1.2, 0.03, 0.7))
     m.box("g_gold", (CX, TY - 0.71, 0.06), (CW, 0.03, 0.12))
-    m.box("t_stone", (CX, TY - 0.05, 1.15), (CW + 0.1, 1.5, 0.08))
+    m.box("t_granite", (CX, TY - 0.05, 1.15), (CW + 0.1, 1.5, 0.08))
     for k in range(5):
         m.box("t_wood_old", (CX - 2 * PW + k * PW, TY - 0.6, 2.0), (0.3, 0.2, 1.64))
     for k in range(4):
