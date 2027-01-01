@@ -4149,6 +4149,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # The outer half of the streets on the city's edge (B1957): added to the finished data the same way.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_rim.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_lanes.py"), OUT], check=True)
+# The Mountain Hut stands on a craggy spur its lane can climb, in place of a smooth 135 m bell (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hut_hill.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "forest_lanes.py"), OUT], check=True)
 # Ridge Vineyard: tilled soil under the vines and worn dirt at the farm doors (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_ground.py"), OUT], check=True)
@@ -4194,6 +4196,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vine_fence.py"), OUT], check=True)
 # Desert village: trodden earth around the houses, yard walls, a windpump and palms at the well (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_yards.py"), OUT], check=True)
+# Tongues of turf between ragged outcrops on the river bluffs, in place of one even gray band (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "turf_banks.py"), OUT], check=True)
 # Open grassland: drifts of dry and lush tone, so a pasture seen from far is not one even green (B1984). Last of the ground paint.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "green_drifts.py"), OUT], check=True)
 # A darker floor under closed woods, after every other ground paint (B1984; proposed by the Ridge thread).
