@@ -186,7 +186,8 @@ def main():
     im.save(os.path.join(T.OUT, "town_halls_diff.jpg"), quality=90)
     flagstone().save(os.path.join(T.OUT, "town_flagstone_diff.jpg"), quality=89)
     chips((190, 208, 198), ((164, 188, 178), (214, 226, 218), (150, 176, 184)), 1300, 2.0, 4, 2).save(os.path.join(T.OUT, "town_vinyl_diff.jpg"), quality=89)
-    chips((126, 124, 122), ((74, 74, 78), (176, 172, 164), (150, 128, 104), (98, 104, 112)), 1500, 5.0, 5).save(os.path.join(T.OUT, "town_terrazzo_diff.jpg"), quality=89)
+    # B2257: marble chips close together in pale cement, 1.6 m to a tile (sparse dark chips on gray read as gravel, build 3765)
+    chips((168, 163, 153), ((134, 130, 126), (196, 190, 179), (178, 156, 132), (146, 150, 153), (186, 178, 166)), 5200, 3.4, 5).save(os.path.join(T.OUT, "town_terrazzo_diff.jpg"), quality=89)
 
 
 if __name__ == "__main__":

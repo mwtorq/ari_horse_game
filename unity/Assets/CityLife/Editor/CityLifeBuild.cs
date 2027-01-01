@@ -3906,7 +3906,8 @@ namespace CityLife.EditorTools
             var posts = world.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
                 .Where(q => (q.name.StartsWith("StreetSign") || q.name.StartsWith("StreetBlade")) && cl.InCity(q.position)).ToList();
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
-            int found = 0, moved = 0, blocked = 0;
+            int found = 0, moved = 0, blocked = 0, under = 0;
+            var padAt = new Dictionary<int, int>();                     // where each ramp's pad starts in the mesh
             float rise = cl.walkY - cl.roadY;
             for (int n = 0; n < cl.nodes.Length; n++)
             {
@@ -3927,6 +3928,7 @@ namespace CityLife.EditorTools
                     found++;
                     // The pad: 1 m wide, 61 cm deep, 10 cm in from the street, 4 mm over the slope.
                     int i = v.Count;
+                    padAt[n * 8 + k] = i;
                     v.Add(At(8.8f, 0.1f, 0.004f)); v.Add(At(9.8f, 0.1f, 0.004f)); v.Add(At(9.8f, 0.71f, 0.004f)); v.Add(At(8.8f, 0.71f, 0.004f));
                     uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(1f, 0f)); uv.Add(new Vector2(1f, 1f)); uv.Add(new Vector2(0f, 1f));
                     bool up = Vector3.Cross(v[i + 1] - v[i], v[i + 2] - v[i]).y > 0f;
@@ -3969,8 +3971,18 @@ namespace CityLife.EditorTools
                         }
                     }
                     if (Clear(mid, new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity)) { Debug.Log($"[CityLife] curb ramps: {what} moved off the ramp at ({mid.x:0.0}, {mid.z:0.0})"); continue; }
+                    // Where a landmark is built out over the corner (Union Station's platform fills that whole side of its block)
+                    // nobody can cross to it: no ramp for the walkers' feet and no pad (B2262).
+                    if (Physics.OverlapBox(mid, new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity, ~(1 << 2), QueryTriggerInteraction.Ignore).Any(h => h.name.StartsWith("Lm") || h.name.StartsWith("LM_")))
+                    {
+                        cl.ramps[n] &= (byte)~(1 << k);
+                        int i = padAt[n * 8 + k];
+                        v[i + 1] = v[i + 2] = v[i + 3] = v[i];
+                        under++;
+                        continue;
+                    }
                     blocked++;
-                    if (blocked <= 5) Debug.LogWarning($"[CityLife] curb ramps FAIL: {what} stands on the ramp at ({mid.x:0.0}, {mid.z:0.0})");
+                    if (blocked <= 12) Debug.LogWarning($"[CityLife] curb ramps FAIL: {what} stands on the ramp at ({mid.x:0.0}, {mid.z:0.0})");
                 }
             if (found == 0) return "none found; the city's ground blocks have no ramps (FAIL)";
             var lit = Shader.Find("Universal Render Pipeline/Lit");
@@ -3990,7 +4002,7 @@ namespace CityLife.EditorTools
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.layer = 2;
-            return $"{found} with raised-dot pads, {moved} street name posts moved off them, {blocked} with something on them";
+            return $"{found - under} with raised-dot pads, {under} left out under a landmark, {moved} street name posts moved off them, {blocked} with something on them";
         }
 
         [Serializable] class SignalLens { public int kind; public float x, y, z; public int face; public float r; public float hood; }

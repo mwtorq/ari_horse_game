@@ -109,7 +109,7 @@ namespace Style
         static bool toonLooked;
         static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
         static readonly int ToonBandSoft = Shader.PropertyToID("_BandSoft");
-        static readonly int ToonNatural = Shader.PropertyToID("_Natural"), ToonEdgeToMask = Shader.PropertyToID("_EdgeToMask");
+        static readonly int ToonNatural = Shader.PropertyToID("_Natural"), ToonEdgeToMask = Shader.PropertyToID("_EdgeToMask"), ToonStrand = Shader.PropertyToID("_Strand");
         static readonly int ToonMoonGray = Shader.PropertyToID("_MoonGray");
         const float SceneryRim = 0.12f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
 
@@ -197,11 +197,20 @@ namespace Style
             m.SetFloat(ToonMoonGray, HorseMoonGray);
             if (n.Contains("hair") || n.Contains("mane") || n.Contains("tail"))
             {
+                // Light that runs along the strands, and soft strand edges wherever the device smooths edges (B1984).
+                m.SetFloat(ToonStrand, 1f);
+                m.SetFloat(ToonEdgeToMask, m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
                 m.SetFloat(ToonRim, 0f);
                 m.SetFloat(ToonSheen, 0f);
                 m.SetFloat(ToonBandSoft, 0.5f);
             }
-            else if (n.Contains("coat")) m.SetFloat(ToonSheen, HorseCoatSheen);
+            else if (n.Contains("coat"))
+            {
+                m.SetFloat(ToonSheen, HorseCoatSheen);
+                // Real falloff, the muscles' full relief and a matte highlight on every device (B1984), as a PC and the
+                // people already had: the drawn highlight lay on a dark coat in gray patches with hard edges.
+                m.SetFloat(ToonNatural, 1f);
+            }
         }
         const float HorseCoatSheen = 0.35f;
         // How much of the blue night light a horse takes (B1493): enough left to read as night, not a lavender glow.

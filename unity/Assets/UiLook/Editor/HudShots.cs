@@ -280,6 +280,7 @@ namespace HorseChapter.UiLook.EditorTools
             // One render target and one readback texture per size, kept for the whole run (ShotMemory, B809):
             // a new pair for each of the 560 HUD stills was never handed back on the build machine, and
             // check build 3697 was killed for memory at still 547.
+            global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // B2261
             var rt = global::Ranch.EditorTools.ShotMemory.Target(w, h);
             for (int pass = 0; pass < 2; pass++)
             {
@@ -287,6 +288,7 @@ namespace HorseChapter.UiLook.EditorTools
                 if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
                 else { cam.targetTexture = rt; cam.Render(); cam.targetTexture = null; }
             }
+            global::Ranch.EditorTools.ShotDepth.Release();
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
             int calls = 0, fails = 0;

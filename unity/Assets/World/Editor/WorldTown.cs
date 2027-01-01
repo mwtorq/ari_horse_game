@@ -200,6 +200,7 @@ namespace World.EditorTools
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
+            { "t_persian", new Spec(Tex + "town_persian_diff.jpg", null, Color.white, 0.04f) },     // B2256: woven hall carpets (make_carpet_tex.py)
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.43f, 0.085f, 0.085f), 0.05f) },     // B1460: runner fields
             { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.15f, 0.24f, 0.47f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.16f, 0.325f, 0.19f), 0.05f) },
@@ -2794,8 +2795,20 @@ namespace World.EditorTools
                 else
                 {
                     var box = mf.gameObject.AddComponent<BoxCollider>();
-                    box.center = mf.sharedMesh.bounds.center;
-                    box.size = mf.sharedMesh.bounds.size;
+                    Bounds solid = mf.sharedMesh.bounds;
+                    // A plain city building is solid where its walls are (B2262). Round the whole model the box took in the fire
+                    // escape up on the wall and stood up to 1.4 m out over the sidewalk, where people ran into nothing and the
+                    // walkers had no room. "_Block" is the building's walls and roof alone.
+                    var walls = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(w => w.name == mf.name + "_Block" && w.sharedMesh != null);
+                    if (walls != null)
+                    {
+                        Bounds b = walls.sharedMesh.bounds;
+                        solid = new Bounds(mf.transform.InverseTransformPoint(walls.transform.TransformPoint(b.center)), Vector3.zero);
+                        for (int c = 0; c < 8; c++)
+                            solid.Encapsulate(mf.transform.InverseTransformPoint(walls.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c & 4) / 2 - 1)))));
+                    }
+                    box.center = solid.center;
+                    box.size = solid.size;
                 }
             }
         }
