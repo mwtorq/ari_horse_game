@@ -443,6 +443,7 @@ namespace World.EditorTools
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
             { "c_curb", new Spec(Tex + "city_curb_diff.jpg", Tex + "city_curb_nor.jpg", Color.white, 0.08f) },   // B2154: c_concrete on the city's ground blocks
             { "c_court", new Spec(Tex + "city_court_diff.jpg", Tex + "city_court_nor.jpg", Color.white, 0.1f) },   // B2173: the brick paving inside the blocks, behind the sidewalk
+            { "c_awning", new Spec(Tex + "city_awning_diff.jpg", null, Color.white, 0.04f) },   // B2179: the city shops' canvas awnings
             { "c_line", new Spec(Tex + "city_line_diff.jpg", null, Color.white, 0.1f) },   // B2172: the streets' yellow center lines, worn (t_paint_yellow on the city's ground blocks)
             { "c_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.08f) },
             { "c_plinth", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.48f, 0.46f), 0.08f) },   // B1093
@@ -1038,6 +1039,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
+            if (key == "c_awning") { m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; }         // one sheet of cloth, seen from below too
             if (key == "t_vineleaf")
             {
                 // The trees' leaf shader (B1984): a spray seen edge on fades out near the eye. In URP Lit the rows were full of

@@ -3661,7 +3661,79 @@ def _shopfronts(m, w, d, bx, by, seed):
                     put("c_shopinside", (a + b) / 2, face + 0.39, 2.55, 0.08, 0.64, 0.7)      # what the shop sells, on both sides
 
 
-def city_building(name, tiers, facade, crown=None):
+AWN_OUT, AWN_TOP, AWN_LOW = 1.42, 3.44, 2.92                             # how far out, and its height at the wall and at the front bar
+
+
+def _city_awning(m, cx, yF, w):
+    """A canvas awning over a shopfront of a city building (B2179): a sheet that sags between its four arms, a side panel at
+    each end, and a hanging edge cut in scallops. They were flat colored boards. yF is the piers' street face."""
+    nx, ny = 6, 3
+
+    def at(i, j):
+        u, f = i / nx, j / ny
+        sag = 0.035 * math.sin(u * 3 * math.pi) ** 2 * math.sin(f * math.pi * 0.85) + 0.03 * math.sin(f * math.pi)
+        return (cx - w / 2 + u * w, yF - 0.01 - f * AWN_OUT, AWN_TOP + (AWN_LOW - AWN_TOP) * f - sag)
+
+    for j in range(ny):
+        for i in range(nx):
+            m.poly("c_awning", [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)])
+    for i in (0, nx):                                                     # the ends
+        foot = [(at(i, j)[0], at(i, j)[1], min(at(i, j)[2] - 0.02, AWN_LOW - 0.04)) for j in range(ny + 1)]
+        for j in range(ny):
+            m.poly("c_awning", [at(i, j), at(i, j + 1), foot[j + 1], foot[j]])
+    n, yV = int(round(w / 0.34)) * 3, yF - 0.012 - AWN_OUT
+    xs = [cx - w / 2 + w * q / n for q in range(n + 1)]
+    zs = [AWN_LOW - (0.19, 0.265, 0.265)[q % 3] for q in range(n + 1)]
+    for a, b, za, zb in zip(xs, xs[1:], zs, zs[1:]):
+        m.poly("c_awning", [(a, yV, AWN_LOW), (b, yV, AWN_LOW), (b, yV - 0.012, zb), (a, yV - 0.012, za)])
+    m.beam("t_iron", (cx - w / 2, yF - AWN_OUT + 0.02, AWN_LOW - 0.035), (cx + w / 2, yF - AWN_OUT + 0.02, AWN_LOW - 0.035), 0.035)     # the front bar
+    for i in range(4):                                                    # and the arms that hold it, from the header
+        x = cx - w / 2 + 0.05 + i * (w - 0.1) / 3
+        m.beam("t_iron", (x, yF + 0.02, AWN_LOW - 0.05), (x, yF - AWN_OUT + 0.02, AWN_LOW - 0.045), 0.028)
+
+
+def awning_finish(ob, yF, w0, seed):
+    """Lay city_awning_diff.jpg (Tools/city/make_awning.py: four bands, 2.04 m across) on the awnings, and turn the cloth's
+    faces up and out: it is drawn from both sides."""
+    me = ob.data
+    idx = [i for i, mm in enumerate(me.materials) if mm.name == "c_awning"]
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uvl = bm.loops.layers.uv.active
+    bmesh.ops.remove_doubles(bm, verts=list({v for f in bm.faces if f.material_index in idx for v in f.verts}), dist=0.0005)      # one cloth, smooth over its folds
+    for f in bm.faces:
+        if f.material_index not in idx:
+            continue
+        c, n = f.calc_center_median(), f.normal
+        hang, side = c.y < yF - AWN_OUT - 0.002, abs(n.x) > 0.9
+        bay = int((c.x + w0 / 2) // (2 * BAY))
+        band = (seed + bay) % 4
+        if (hang and n.y > 0) or (not hang and not side and n.z < 0):
+            f.normal_flip()
+        f.smooth = not side
+        for l in f.loops:
+            p = l.vert.co
+            down = (yF - p.y) / AWN_OUT
+            if hang:
+                u, r = p.x / 2.04, 200 + (AWN_LOW - p.z) / 0.265 * 54
+            elif side:                                                    # the end panel: one color, the stripe next to the edge
+                u, r = 0.03 + 0.05 * (AWN_TOP - p.z), 8 + min(max(down, 0), 1) * 186
+            else:
+                u, r = p.x / 2.04, 1 + min(max(down, 0), 1) * 197
+            l[uvl].uv = (u, 1 - (band * 256 + r) / 1024)
+    bm.to_mesh(me)
+    bm.free()
+
+
+def city_models(name, tiers, fac, crown):
+    """A city building and its light copy for far streets (B2067), whose awnings are plain boards."""
+    plain = city_building(name, tiers, fac, crown, boards=True)
+    far = far_copy(plain, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)
+    bpy.data.meshes.remove(plain.data)                                    # its object goes with it
+    return [city_building(name, tiers, fac, crown), far]
+
+
+def city_building(name, tiers, facade, crown=None, boards=False):
     """tiers: [(bays_x, bays_y, floors)] stacked from the ground; bays are even so windows meet the corners whole."""
     m = Mesh(name)
     z = BAY                                                             # ground floor is the base course
@@ -3689,7 +3761,10 @@ def city_building(name, tiers, facade, crown=None):
     w0, d0 = bx0 * BAY, by0 * BAY
     for k in range(bx0 // 2):
         cx = -w0 / 2 + BAY + k * 2 * BAY
-        m.box(("t_green", "t_red", "t_canvas")[k % 3], (cx, -d0 / 2 - 0.85, 3.25), (BAY * 1.55, 1.6, 0.06), rot=(math.radians(18), 0, 0))
+        if not boards:
+            _city_awning(m, cx, -d0 / 2 - 0.25, BAY * 1.55)
+            continue
+        m.box(("t_green", "t_red", "t_canvas")[k % 3], (cx, -d0 / 2 - 0.85, 3.25), (BAY * 1.55, 1.6, 0.06), rot=(math.radians(18), 0, 0))    # for the far copy
         m.box("t_iron", (cx, -d0 / 2 - 1.6, 3.0), (BAY * 1.55, 0.04, 0.3))
     if facade in ("c_fac_brick", "c_fac_tile") and fl0 >= 4 and name != "CityLow3":     # CityLow3 fills 13 m store slots
         x0 = w0 / 2 + 0.75
@@ -3711,6 +3786,8 @@ def city_building(name, tiers, facade, crown=None):
         m.cyl("t_roof_slate", (-w * 0.25, -d * 0.2, z + 5.8), 1.85, 1.1, sides=14, r1=0.05)
     ob = m.finish()
     shop_sign_uvs(ob, sum(map(ord, name)))
+    if not boards:
+        awning_finish(ob, -d0 / 2 - 0.25, w0, sum(map(ord, name)))
     return ob
 
 
@@ -9741,8 +9818,7 @@ def main():
             return
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
-            cb = city_building(name, tiers, fac, crown)
-            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)], name)    # a light copy for far streets (B2067)
+            export(city_models(name, tiers, fac, crown), name)
         return
     if TOWER_ONLY:
         clear()
@@ -9977,8 +10053,7 @@ def main():
         export(block_set(name, fn), name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
-        cb = city_building(name, tiers, fac, crown)
-        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)], name)
+        export(city_models(name, tiers, fac, crown), name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
     export_caves()
