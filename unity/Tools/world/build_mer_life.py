@@ -19,7 +19,7 @@ PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
 TEX = os.path.join(argv[0], "..", "..", "Economy", "Art", "Textures")
 LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
-        "m_reefrock": ("dive_rock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10))}
+        "m_reefrock": ("dive_reefrock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10))}
 
 
 def grid(bm, P, UV, wrap=False, tip=None):
@@ -73,14 +73,22 @@ def antlers(bm, r, at, starts, length, rad, depth, spread):
         t = d.cross(s)
         bend = Vector((r.uniform(-0.1, 0.1), r.uniform(-0.1, 0.1), 0.22)) * L
         P, UV = [], []
-        for i in range(3):
-            e = i / 2
-            c = p + d * L * e + bend * e * e
-            w = q * (1 - 0.25 * e) * (1.0 if left or i < 2 else 0.8)
-            P.append([c + (s * math.cos(j / 5 * math.tau) + t * math.sin(j / 5 * math.tau)) * w for j in range(5)])
-            UV.append([(j / 5, (left * 0.7 + e * L) * 3.0) for j in range(5)])
+        m, rows = (5, 4) if left > 1 else (4, 4) if left else (4, 3)      # fewer sides on the thin arms: 150 of these stand in the city
+        for i in range(rows):                             # B1984: knuckles and waists, so an arm is grown, not a length of pipe
+            e = i / (rows - 1)
+            c = p + d * L * e + bend * e * e + (s * r.uniform(-1, 1) + t * r.uniform(-1, 1)) * q * (0.22 if 0 < i < rows - 1 else 0)
+            w = q * (1 - 0.25 * e) * (1.0 if left or i < rows - 1 else 0.86) * (1.16 if i == 0 and left == depth else r.uniform(0.86, 1.14) if 0 < i < rows - 1 else 1.0)
+            P.append([c + (s * math.cos(j / m * math.tau) + t * math.sin(j / m * math.tau)) * w * r.uniform(0.9, 1.1) for j in range(m)])
+            UV.append([(j / m, (left * 0.7 + e * L) * 3.0) for j in range(m)])
         end = p + d * L + bend
         on = (d + bend / L).normalized()
+        for _ in range(2 if left else 0):                 # the buds of new arms along it
+            e, a = r.uniform(0.25, 0.9), r.uniform(0, math.tau)
+            o2 = (s * math.cos(a) + t * math.sin(a)) * 0.9 + d * 0.55
+            c, x = p + d * L * e + bend * e * e + o2 * q * 0.45, o2.cross(d).normalized()
+            y = o2.cross(x).normalized()
+            P2 = [[c + o2 * q * h + (x * math.cos(j / 4 * math.tau) + y * math.sin(j / 4 * math.tau)) * q * w2 for j in range(4)] for h, w2 in ((0, 0.52), (1.1, 0.40))]
+            grid(bm, P2, [[(j / 4, (h * q + e) * 3) for j in range(4)] for h in (0, 1.1)], wrap=True, tip=c + o2 * q * 1.55)
         if not left:                                      # a round tip: one more ring drawn in, then the point
             P.append([(c - end) * 0.72 + end + on * q * 0.42 for c in P[-1]])
             UV.append([(u, v + 0.1) for u, v in UV[-1]])
@@ -121,20 +129,66 @@ def dome(bm, at, q, seed, rows=8, seg=16):
         l[uv].uv = t
 
 
+def knobby(bm, at, q, seed, knobs=15):
+    """A cauliflower coral: a dome all over blunt knobs (B1984, as on the dive reefs)."""
+    r = random.Random(seed)
+    b2 = bmesh.new()
+    bmesh.ops.create_icosphere(b2, subdivisions=3, radius=1.0)
+    pts = []
+    for i in range(knobs):
+        z = 1 - 1.4 * (i + 0.5) / knobs
+        a, k = i * 2.39996 + r.uniform(-0.25, 0.25), math.sqrt(max(0.0, 1 - z * z))
+        pts.append((Vector((k * math.cos(a), k * math.sin(a), z)), r.uniform(0.75, 1.2)))
+    for v in b2.verts:
+        d = v.co.normalized()
+        k = max(w * math.exp(-max(0.0, 2 - 2 * d.dot(c)) / (2.5 / knobs)) for c, w in pts)
+        v.co = Vector(at) + Vector((d.x, d.y, max(-0.3, d.z))) * q * (0.66 + 0.40 * min(1.0, k))
+    low = at[2] - 0.15 * q
+    bmesh.ops.delete(b2, geom=[v for v in b2.verts if v.co.z < low], context='VERTS')
+    b2.normal_update()
+    uv, V = bm.loops.layers.uv.verify(), {v: bm.verts.new(v.co) for v in b2.verts}
+    for f in b2.faces:
+        g = bm.faces.new([V[v] for v in f.verts])
+        a = max(range(3), key=lambda i: abs(f.normal[i]))
+        for l in g.loops:
+            l[uv].uv = [l.vert.co[i] * 3.0 for i in range(3) if i != a]
+    b2.free()
+
+
+def tuft(bm, r, at, size):
+    """A tuft of seaweed: short ribbons that arch outward from one foot."""
+    for k in range(9):
+        a = r.uniform(0, math.tau)
+        out, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        ln, w, p, g = size * r.uniform(0.6, 1.1), size * r.uniform(0.07, 0.11), Vector(at), r.uniform(0.1, 0.7)
+        P, UV = [], []
+        for i in range(4):
+            e = i / 3
+            d = w * (0.5 + 0.9 * e) * (1 - e ** 3) + 0.003
+            P.append([p - side * d, p + side * d])
+            UV.append([(0.1, e), (0.9, e)])
+            p = p + (out * math.sin(g + e) + Vector((0, 0, math.cos(g + e)))) * ln / 3
+        grid(bm, P, UV)
+
+
 def foot():
-    """The rock a coral head grows on, sunk 0.3 m into the sand."""
+    """The rock a coral head grows on, sunk 0.3 m into the sand: ledges, hollows and a living skin (B1984: it was a
+    smooth lump under a texture stretched to a blur)."""
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+    bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.0)
     for v in bm.verts:
         n = v.co.normalized()
-        k = 1 + 0.34 * noise.noise(n * 1.5 + Vector((4, 1, 7))) + 0.12 * noise.noise(n * 4.2)
-        v.co = Vector((n.x * k * 1.0, n.y * k * 0.86, n.z * k * 0.44 - 0.06))
+        k = 1 + 0.34 * noise.noise(n * 1.5 + Vector((4, 1, 7))) + 0.12 * noise.noise(n * 4.2) + 0.05 * noise.noise(n * 8.0) + 0.02 * noise.noise(n * 15.0)
+        z = n.z * k * 0.44 - 0.06
+        ledge = 0.028 * math.sin(z * 34 + 3 * noise.noise(n * 2.0)) * max(0.0, 1 - abs(n.z))
+        v.co = Vector((n.x * (k + ledge), n.y * (k + ledge) * 0.86, z))
+    bm.normal_update()
     uv = bm.loops.layers.uv.verify()
     for f in bm.faces:
         a = max(range(3), key=lambda i: abs(f.normal[i]))
         for l in f.loops:
             c = [l.vert.co[i] for i in range(3) if i != a]
-            l[uv].uv = (c[0] * 0.7, c[1] * 0.7)
+            l[uv].uv = (c[0] * 1.4, c[1] * 1.4)
     return obj(bm, "m_reefrock")
 
 
@@ -142,12 +196,21 @@ def coral():
     """A coral head 2 m across: rose antlers over a rock, a lower ochre colony, and three boulder corals."""
     r = random.Random(17)
     rose, ochre, brain = bmesh.new(), bmesh.new(), bmesh.new()
-    antlers(rose, r, (-0.12, 0.05, 0.22), 5, 0.52, 0.075, 3, 0.62)
+    antlers(rose, r, (-0.12, 0.05, 0.22), 6, 0.46, 0.066, 3, 0.66)
     antlers(ochre, r, (0.55, -0.42, 0.10), 5, 0.26, 0.050, 2, 0.95)
     for k, (x, y, z, q) in enumerate(((0.72, 0.36, 0.10, 0.36), (-0.74, -0.34, 0.06, 0.30), (-0.30, -0.72, 0.02, 0.21))):
         dome(brain, (x, y, z), q, k * 3.1)
-    return join([foot(), obj(rose, "m_reef_rose"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain")], "Coral")
+    rock = foot()
+    weed = bmesh.new()
 
+    def on(x, y):                                            # the top of the rock there
+        hit, p, _, _ = rock.ray_cast(Vector((x, y, 3)), Vector((0, 0, -1)))
+        return p.z if hit else -0.1
+    for k, (x, y, q, where) in enumerate(((0.16, -0.62, 0.17, ochre), (-0.52, 0.52, 0.22, rose), (-0.58, 0.02, 0.15, ochre))):
+        knobby(where, (x, y, on(x, y) - 0.02), q, 31 + k)
+    for x, y, q in ((0.30, -0.52, 0.24), (-0.05, -0.74, 0.2), (-0.72, 0.28, 0.24), (0.12, 0.66, 0.22), (0.86, -0.02, 0.2), (-0.34, -0.36, 0.2)):
+        tuft(weed, r, (x, y, on(x, y) - 0.02), q)
+    return join([rock, obj(rose, "m_reef_rose"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
 
 def kelp():
     """A stand of giant kelp 7 to 12 m tall: four stems with a ruffled blade at every joint, leaning together."""

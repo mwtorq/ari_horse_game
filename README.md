@@ -989,6 +989,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Painted houses, doors and shutters are a softer, weathered blue, red or green instead of bright toy colors.
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
+  - Its rocks have ledges and a living skin of pink crust and olive algae, with knobby corals and tufts of weed between the branches (B1984).
   - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
