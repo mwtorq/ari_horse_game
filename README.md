@@ -1960,6 +1960,7 @@ Use those only for testing a branch.
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
+  - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
   - The shelters are solid: you walk around their glass, posts, bench and stop sign, and they stand only out in the open on the sidewalk, never under a building's roof (B2034).
   - Each shelter has a modeled frame: round steel posts on bolted base plates, an arched roof of tinted panels on ribs, a slatted wood bench on steel brackets, and a stop sign with a bus on it by the curb (B1990).
   - Street trees stand in pits of bare earth along the sidewalks on most blocks (B1986).
@@ -1980,6 +1981,7 @@ Use those only for testing a branch.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
   - At night the inside is lit by its warm ceiling lights alone.
   - Drag a finger to look all around, inside the bus or out.
+  - Inside, a ribbed rubber runner lies down the aisle and the molded seat backs wrap around a little at the sides (B2044).
   - Tap Stop the bus to get off at the next stop on the way instead.
   - You step off onto the sidewalk facing the landmark.
   - Rides are free, and a horse you left at the curb stays there.

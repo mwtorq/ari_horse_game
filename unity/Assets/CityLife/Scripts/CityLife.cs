@@ -337,9 +337,19 @@ namespace CityLife
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
             Tend<CityWalker>(walkers, walkerCap, Busy(hour, false) * WalkerShare, WalkGone, cam, me, SpawnWalker);
             TendRiders(cam, me, hour);
+            bool dark = hour >= 18.5f || hour < 6.5f;
+            if ((dark ? 1 : 0) != glowState)
+            {
+                glowState = dark ? 1 : 0;
+                foreach (var g in nightGlows) if (g != null) g.SetActive(dark);
+            }
         }
 
         bool lowMemory;
+
+        /// <summary>The pools of light under the bus shelters' roof lamps (B2045), on from 6:30 PM to 6:30 AM.</summary>
+        public GameObject[] nightGlows = new GameObject[0];
+        int glowState = -1;
 
         /// <summary>On a small device fewer people are on the sidewalks while a tour group rides with you (B1813), so the
         /// street is no heavier to draw: two walkers fewer for each tourist.</summary>

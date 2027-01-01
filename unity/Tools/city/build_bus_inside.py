@@ -38,7 +38,7 @@ made = []
 
 # ------------------------------------------------------------------ materials (only for the bake)
 
-def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False):
+def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False, ribs=False):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -56,6 +56,13 @@ def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False):
         r.color_ramp.elements[0].color = (*speck[1], 1); r.color_ramp.elements[1].color = (*color, 1)
         nt.links.new(at.outputs['Object'], v.inputs['Vector']); nt.links.new(v.outputs['Distance'], r.inputs['Fac'])
         nt.links.new(r.outputs['Color'], b.inputs['Base Color'])
+    if ribs:                                                            # ribbed rubber down the aisle, worn paler in the middle
+        wv = nt.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 1.0; wv.bands_direction = 'Y'
+        mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 16, 1)             # ribs about 4 cm apart
+        r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = 0.45; r.color_ramp.elements[1].position = 0.6
+        r.color_ramp.elements[0].color = (*color, 1); r.color_ramp.elements[1].color = (*(c * 1.9 for c in color), 1)
+        nt.links.new(at.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], wv.inputs['Vector'])
+        nt.links.new(wv.outputs['Fac'], r.inputs['Fac']); nt.links.new(r.outputs['Color'], b.inputs['Base Color'])
     if cloth:                                                           # blue seat plush with small woven diamonds
         ck = nt.nodes.new('ShaderNodeTexVoronoi'); ck.inputs['Scale'].default_value = 26; ck.inputs['Randomness'].default_value = 0.0; ck.distance = 'MANHATTAN'
         r = nt.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; r.color_ramp.interpolation = 'CONSTANT'
@@ -74,6 +81,7 @@ def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False):
 
 M = {
     'floor': mat('floor', (0.078, 0.085, 0.10), 0.75, speck=(85, (0.21, 0.22, 0.24))),
+    'ribs': mat('ribs', (0.07, 0.075, 0.085), 0.8, ribs=True),
     'step': mat('step', (0.72, 0.47, 0.03), 0.7),
     'wall': mat('wall', (0.42, 0.42, 0.40), 0.6, speck=(110, (0.36, 0.37, 0.37))),
     'trim': mat('trim', (0.60, 0.59, 0.55), 0.55),
@@ -203,6 +211,8 @@ def spans(side):
 box('floor', (0, FLOOR - 0.02, (TAIL + NOSE) / 2), (1.3, 0.04, NOSE - TAIL))
 box('floor', (-0.925, FLOOR - 0.02, (TAIL + NOSE) / 2), (0.55, 0.04, NOSE - TAIL))
 for z0, z1 in spans(1): box('floor', (0.925, FLOOR - 0.02, (z0 + z1) / 2), (0.55, 0.04, z1 - z0))
+# A ribbed rubber runner down the aisle (B2044: the floor read as one flat gray in build 3738's ride stills).
+box('ribs', (0, FLOOR + 0.002, (TAIL + NOSE) / 2 - 0.2), (0.5, 0.004, NOSE - TAIL - 1.0))
 for z0, z1 in DOORS:                                                   # one step down at each door
     zm, L = (z0 + z1) / 2, z1 - z0
     box('floor', (0.94, 0.62, zm), (0.58, 0.04, L))
@@ -300,8 +310,11 @@ def seat(x, z, aisle):
     """One seat facing the nose: a gray shell, a plush cushion and back."""
     box('shell', (x, FLOOR + 0.375, z), (0.43, 0.05, 0.43), 0.02)
     box('cloth', (x, FLOOR + 0.425, z + 0.01), (0.405, 0.075, 0.41), 0.032, seg=3)
-    slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.014, turn=-9)
-    slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9)
+    for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.014, turn=-9),
+              slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9)):
+        for v in o.data.vertices:                                       # molded: the sides wrap forward a little (B2044)
+            k = (v.co.x + x) / 0.22
+            v.co.y -= 0.035 * k * k
     if aisle:
         s = aisle
         tube('pole', bend([(x + s * 0.19, FLOOR + 0.96, z - 0.29), (x + s * 0.19, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 0.98, z - 0.29)], 0.05), 0.014, 8)
