@@ -19,6 +19,7 @@ Shader "Style/Leaf"
         _ShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.6
         _Puff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0.14
         _Flat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
+        _TopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.6
     }
     SubShader
     {
@@ -40,6 +41,7 @@ Shader "Style/Leaf"
             half _Cull;
             half _Wrap;
             half _Glow;
+            half _TopLift;
             half _ShadowSoft;
             half _Puff;
             half _Flat;
@@ -175,6 +177,15 @@ Shader "Style/Leaf"
                 // Sun shining through the leaves toward the eye.
                 half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h) * (1.0h - _Flat);
                 lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _Glow * shade);
+
+                // Crown tops seen from above (a lookout tower, the air, a hilltop): a real canopy's sunlit top is
+                // bright and warm, about two thirds as light as the grass round it. Lit only by the wrap and the sky
+                // probe, the tops came out at a third of the grass, so forests read as dark stickers from the air.
+                // The lift grows with how far up the leaves face and how far down you look, so crowns seen from the
+                // ground keep their shade (B1984; coordinator's reading of build 3743's air stills).
+                half fromAbove = saturate(V.y * 1.6h - 0.1h) * smoothstep(0.55h, 1.0h, up) * (1.0h - _Flat * 0.5h);
+                lit *= 1.0h + _TopLift * fromAbove * lerp(0.6h, 1.0h, shade);
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.05h, 1.0h, 0.8h), fromAbove);
 
                 lit = MixFog(StyleKnee(lit), i.fogFactor);
                 return half4(lit, 1.0h);
