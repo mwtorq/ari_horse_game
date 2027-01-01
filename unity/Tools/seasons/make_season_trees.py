@@ -74,10 +74,13 @@ SCARLET = [[0.66, 0.14, 0.07], [0.54, 0.09, 0.06], [0.74, 0.26, 0.07], [0.46, 0.
 GOLD = [[0.86, 0.6, 0.12], [0.78, 0.46, 0.1], [0.9, 0.7, 0.2]]
 LATE = [[0.55, 0.62, 0.16], [0.8, 0.66, 0.14], [0.42, 0.55, 0.18]]
 EMBER = [[0.85, 0.36, 0.08], [0.74, 0.22, 0.08], [0.88, 0.5, 0.12]]
+# The gold trees' leaves (most of a fall wood), from clear gold through amber to a few coppery sprays. They used to be
+# build_world_art.autumn_atlas's three flat hues, whose borders ran straight through leaves (B1984).
+AMBER = [[0.80, 0.58, 0.17], [0.62, 0.25, 0.08], [0.78, 0.47, 0.12], [0.84, 0.62, 0.20], [0.70, 0.33, 0.09], [0.80, 0.52, 0.13]]
 
 leaf = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/foliage_leaf_atlas.png')).convert('RGBA'), np.float32) / 255
 solid = leaf[..., 3] > 0.5
-for name, cols, keep, seed in (('leaf_fall_red_atlas', SCARLET, 0.0, 41), ('leaf_fall_late_atlas', LATE, 0.45, 42)):
+for name, cols, keep, seed in (('leaf_fall_red_atlas', SCARLET, 0.0, 41), ('leaf_fall_late_atlas', LATE, 0.45, 42), ('world_leaf_autumn_atlas', AMBER, 0.0, 43)):
     a = leaf.copy()
     a[..., :3] = recolor(a[..., :3], solid, cols, 6, seed, keep)
     Image.fromarray((bleed(a, solid) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, name + '.png'))

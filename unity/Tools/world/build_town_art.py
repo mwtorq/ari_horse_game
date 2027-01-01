@@ -5808,12 +5808,20 @@ def c_palm():
             m.beam("t_dunegrass" if mat == "t_dunegrass" else "t_wood_old", pts[j], pts[j + 1], 0.05 - 0.03 * u, 0.035)
             if j == 0:
                 continue
-            for h in range(4):                                                    # four pairs of leaflets to a segment
-                p0 = pts[j] + (pts[j + 1] - pts[j]) * (h * 0.25)
-                ln = (0.75 - 0.5 * abs(u - 0.4)) * (1.0 if mat == "g_leaf" else 0.7)
+            # Leaflets are narrow blades that taper to a point, ten pairs to a segment. As four pairs of square-ended strips
+            # a frond read as a saw blade against the sky (build 3748, the desert village's street and air stills).
+            for h in range(10):
+                f = h / 10
+                p0 = pts[j] + (pts[j + 1] - pts[j]) * f
+                w = (j + f) / n                                                   # 0 at the trunk, 1 at the frond's tip
+                ln = (0.78 - 0.95 * (w - 0.42) ** 2 - 0.35 * max(0.0, w - 0.75)) * (1.0 if mat == "g_leaf" else 0.7) * (0.9 + 0.2 * ((h * 7 + j * 3) % 5) / 5)
                 for sgn in (-1, 1):
-                    tip = p0 + side * sgn * ln * 0.85 + Vector((dx, dy, 0)) * ln * 0.3 + Vector((0, 0, -ln * (0.45 if mat == "g_leaf" else 0.75)))
-                    m.beam(mat, p0, tip, 0.12, 0.012)
+                    tip = p0 + side * sgn * ln * (0.86 - 0.35 * w) + Vector((dx, dy, 0)) * ln * (0.25 + 0.5 * w) + Vector((0, 0, -ln * (0.42 if mat == "g_leaf" else 0.75)))
+                    along = pts[j + 1] - pts[j]
+                    along = along.normalized() * (0.046 if mat == "g_leaf" else 0.03)
+                    mid = p0 + (tip - p0) * 0.38 + Vector((0, 0, 0.07 * ln))      # bowed a little, so it hangs over its own weight
+                    m.poly(mat, [p0, mid + along, tip, mid - along])
+                    m.poly(mat, [p0, mid - along, tip, mid + along])
 
     for k in range(21):                                                           # the living crown, two tiers
         a = 2 * math.pi * k / 21 + 0.13 * (k % 3)
@@ -5995,7 +6003,7 @@ def export_country():
             made = made + [far_join(made, name, 0.2)]
         if name == "Sunflower":                                          # 228 clumps in the field (B2072)
             made = [made, sunflower_far(made)]
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones", "AdobeWall"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -6821,48 +6829,86 @@ def c_saddleshed():
 
 
 def c_adobewall():
-    """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a smooth, uneven line, plaster
-    left on the lower part in places, and the washed-down mud in a low mound along its foot."""
+    """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a rounded, uneven line, its faces
+    hollowed and streaked, plaster clinging to it in ragged islands, bare bricks where the face has fallen, and the
+    washed-down mud spreading from its foot. One skin of small faces, so nothing on it is a flat panel (B1984, build
+    3748: in the desert village's yards it read as sheets of cut plywood with square patches stuck on)."""
     import random as _r
+    from mathutils import noise
     rng = _r.Random(1015)
     m = Mesh("AdobeWall")
-    n_, L = 40, 8.0
+    L, NX = 8.0, 72
     ph = [rng.uniform(0, 6.3) for _ in range(3)]
     def top(x):
-        return 2.6 + 1.3 * math.sin(x * 0.55 + ph[0]) + 0.45 * math.sin(x * 1.7 + ph[1]) + 0.15 * math.sin(x * 4.3 + ph[2])
-    bm = m.bm                                                                     # one solid: a smooth worn top line
-    xs = [-L / 2 + L * k / n_ for k in range(n_ + 1)]
-    ring = []
-    for x in xs:
-        h = max(0.4, top(x))
-        th = 0.95 - 0.12 * min(1.0, h / 4.0)                                      # thinner toward the worn top
-        ring.append([bm.verts.new(v) for v in ((x, -th / 2, 0), (x, -th / 2, h - 0.12), (x, -th * 0.31, h),
-                                                (x, th * 0.31, h), (x, th / 2, h - 0.12), (x, th / 2, 0))])
-    fs = []
-    for a_, b_ in zip(ring, ring[1:]):
-        for j in range(5):
-            fs.append(bm.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1])))
-        fs.append(bm.faces.new((a_[5], b_[5], b_[0], a_[0])))
-    fs.append(bm.faces.new(list(reversed(ring[0]))))
-    fs.append(bm.faces.new(ring[-1]))
-    m._tag(fs, "t_plaster_ochre")
-    for x0, x1 in ((-3.6, -1.2), (0.6, 2.4)):                                    # plaster still on the lower wall
+        return 2.45 + 1.05 * math.sin(x * 0.55 + ph[0]) + 0.28 * math.sin(x * 1.7 + ph[1]) + 0.34 * noise.noise(Vector((x * 1.3, 4.0, 0))) + 0.16 * noise.noise(Vector((x * 3.7, 9.0, 0)))
+    def thick(h):
+        return 0.95 - 0.12 * min(1.0, h / 4.0)
+    def dent(x, z, s_):                                                          # how far the face is worn in there, 0 to about 0.16 m
+        return 0.09 * max(0.0, noise.noise(Vector((x * 0.9, z * 1.1, 20.0 * s_)))) + 0.05 * abs(noise.noise(Vector((x * 2.6, z * 1.2, 31.0 * s_)))) \
+            + 0.03 * noise.noise(Vector((x * 6.0, z * 6.0, 7.0 * s_)))
+    rings, NZ = [], 15
+    for k in range(NX + 1):
+        x = -L / 2 + L * k / NX
+        h = max(0.45, top(x))
+        half = thick(h) / 2
+        foot = 0.45 + 0.35 * noise.noise(Vector((x * 0.8, 50.0, 0)))              # how far the mud has spread
+        side = []
+        for q in range(NZ):                                                       # one face from the mud's edge to the crest
+            u = q / (NZ - 1)
+            if q < 4:                                                             # the apron, concave
+                t = q / 4
+                side.append((half + foot * (1 - t) ** 2 + 0.03, 0.55 * t * t * min(1.0, h / 1.2) - (0.12 if q == 0 else 0.0)))
+            else:
+                t = (q - 4) / (NZ - 5)
+                z = 0.55 * min(1.0, h / 1.2) + (h - 0.55 * min(1.0, h / 1.2)) * t
+                over = max(0.0, (z - (h - 0.42)) / 0.42)                          # the top 0.4 m turns over
+                side.append((half * math.sqrt(max(0.0, 1.0 - 0.94 * over * over)), z))
+        ring = []
         for s_ in (-1, 1):
-            m.box("t_plaster", ((x0 + x1) / 2, s_ * 0.48, 0.75), (x1 - x0, 0.03, rng.uniform(0.9, 1.4)))
-    for xc_, zc_, s_ in ((-2.2, 1.8, -1), (1.6, 1.5, 1), (3.0, 1.2, -1)):         # bare adobe bricks where the plaster fell
+            pts = [(x + 0.03 * noise.noise(Vector((x * 5, z * 5, s_))), s_ * max(0.06, y - (dent(x, z, s_) if z > 0.3 else 0.0)), z) for y, z in side]
+            ring += pts if s_ < 0 else pts[::-1]
+        rings.append([m.bm.verts.new(v) for v in ring])
+    def left(v):                                                                  # over 0 where the plaster still holds: out of the splash and the rain
+        n = noise.noise(Vector((v.x * 0.75, v.z * 0.9, 60.0 * (1 if v.y > 0 else -1)))) + 0.35 * noise.noise(Vector((v.x * 2.9, v.z * 2.9, 11.0)))
+        return min(n - 0.17, (v.z - 0.45) * 0.8, (max(0.45, top(v.x)) - 0.5 - v.z) * 0.8)
+    mud = []
+    for a_, b_ in zip(rings, rings[1:]):
+        n_ = len(a_)
+        for j_ in range(n_):
+            quad = [a_[j_], b_[j_], b_[(j_ + 1) % n_], a_[(j_ + 1) % n_]]
+            mud.append(m.bm.faces.new(quad))
+            if j_ >= n_ - 1:
+                continue
+            pts = []                                                              # the part of this face inside the plaster's edge, a thumb's width proud
+            for e in range(4):
+                p, q = quad[e].co, quad[(e + 1) % 4].co
+                lp, lq = left(p), left(q)
+                if lp > 0:
+                    pts.append(p.copy())
+                if (lp > 0) != (lq > 0):
+                    pts.append(p + (q - p) * (lp / (lp - lq)))
+            if len(pts) >= 3:
+                out = Vector((0, 0.018 if pts[0].y > 0 else -0.018, 0))
+                m.poly("t_plaster_ochre", [v + out for v in pts])
+    mud.append(m.bm.faces.new(list(reversed(rings[0]))))
+    mud.append(m.bm.faces.new(rings[-1]))
+    m._tag(mud, "t_earth")
+    for xc_, zc_, s_ in ((-2.2, 1.5, -1), (1.6, 1.3, 1), (3.0, 1.1, -1), (-0.6, 1.2, 1)):      # bare adobe bricks where the face has fallen
         for r_ in range(4):
             for c_ in range(4 - abs(r_ - 1)):
-                bx_ = xc_ + (c_ - 1.5 + 0.5 * (r_ % 2)) * 0.42
-                bz_ = zc_ + r_ * 0.2
-                if bz_ > top(bx_) - 0.35:
+                bx_ = xc_ + (c_ - 1.5 + 0.5 * (r_ % 2)) * 0.42 + rng.uniform(-0.02, 0.02)
+                bz_ = zc_ + r_ * 0.155
+                h = max(0.45, top(bx_))
+                if bz_ > h - 0.5:
                     continue
-                th_ = 0.95 - 0.12 * min(1.0, max(0.4, top(bx_)) / 4.0)
-                m.box("t_adobe", (bx_, s_ * (th_ / 2 + 0.005), bz_), (0.38, 0.03, 0.16))
-    _prism(m, "t_plaster_ochre", (0, 0, 0), L + 0.6, 2.2, 0.55)                  # washed-down mud along the foot
-    for k in range(8):
-        m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(1.0, 1.8), 0.1),
-              (rng.uniform(0.25, 0.55), rng.uniform(0.2, 0.4), rng.uniform(0.15, 0.3)), rot=(0, 0, rng.uniform(0, 3)))
-    return m.finish()
+                y_ = thick(h) / 2 - dent(bx_, bz_, s_)
+                m.box("t_earth", (bx_, s_ * (y_ - 0.05), bz_), (0.38, 0.15 + rng.uniform(0, 0.04), 0.125), rot=(0, 0, rng.uniform(-0.04, 0.04)))
+    for k in range(10):                                                           # clods come down from the top
+        _blob(m, "t_earth", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(0.9, 1.7), 0.03),
+              (rng.uniform(0.12, 0.3), rng.uniform(0.1, 0.22), rng.uniform(0.07, 0.15)), 70 + k, sub=2, rough=0.4, freq=2.0)
+    ob = m.finish()
+    _box_uv(ob, 3.0)
+    return ob
 
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
