@@ -2444,6 +2444,16 @@ namespace World.EditorTools
                 return;
             }
             if (kind <= 0) return;
+            // A hay stack is solid where its bales are, not out to the loose hay and stalks around its foot (B1984).
+            if (model == "HayStack")
+            {
+                var pile = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null);
+                if (pile == null) return;
+                var box = pile.gameObject.AddComponent<BoxCollider>();
+                box.center = new Vector3(pile.sharedMesh.bounds.center.x, 0.53f, 0f);
+                box.size = new Vector3(3.8f, 1.06f, 1.04f);
+                return;
+            }
             // A city block is a street with a raised paved middle. One box round both was as high as the paving out over the
             // street, so people, horses and things on the street stood 15 cm above it (B1612): use its own shape.
             if (GroundsCheck.IsStreetCell(model)) kind = 2;
