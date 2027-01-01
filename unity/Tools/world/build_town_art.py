@@ -6204,6 +6204,11 @@ def c_pologoal():
     for k in range(3):
         m.cyl("t_red", (0, 0, 0.5 + 0.9 * k), 0.17, 0.35, sides=12)
     m.cyl("t_white", (0, 0, 3.0), 0.2, 0.08, sides=12)
+    # B1984: a weighted base the padded post stands in, a thin staff on top and a club pennant
+    m.cyl("t_wood", (0, 0, 0), 0.3, 0.1, sides=12, r1=0.24)
+    m.cyl("t_white", (0, 0, 3.08), 0.02, 0.75, sides=6)
+    m.box("t_red", (0.21, 0, 3.66), (0.4, 0.012, 0.26))
+    m.box("t_white", (0.21, 0, 3.66), (0.41, 0.014, 0.07))
     return m.finish()
 
 
