@@ -9221,9 +9221,19 @@ def giant_clam(m, z_lip, r=2.0, gape=56, folds=6):
         put = (lambda q: lift @ q) if up > 0 else (lambda q: q)
         outer = [[put(point(t, k, up)) for k in ks] for t in ts]
         inner = [[put(point(t, k, up, 0.09)) for k in ks[::3]] for t in ts]
-        sheet(outer, "m_shell", up < 0)
+        sheet(outer, "m_growth", up < 0)                                                # crusted on the outside, clean within (B1984)
         sheet(inner, "m_shell", up > 0)
         sheet([[a[-1], b[-1]] for a, b in zip(outer, inner)], "m_shell", up < 0)            # the thick lip
+    for up in (-1, 1):                                                                  # and the beak, where the valve's two sides come round to the hinge
+        put = (lambda q: lift @ q) if up > 0 else (lambda q: q)
+        beak = [[put(point(-0.96, k, up)), put((point(-0.96, k, up) + point(0.96, k, up)) / 2 + Vector((0, 0.05, 0))), put(point(0.96, k, up))] for k in ks[:9]]
+        sheet(beak, "m_growth", False)
+        sheet(beak, "m_growth", True)
+    _ball(m, "m_growth", tuple(hinge + Vector((0, -0.02, -0.12))), 0.27, seg=14)                # the worn knob both valves grew from
+    for side in (-1, 1):                                                                # the hinge's dark ligament closes the back between the valves (B1984)
+        band = [[point(side, k, -1), lift @ point(side, k, 1)] for k in ks]
+        sheet(band, "m_kelpstem", False)
+        sheet(band, "m_kelpstem", True)
     rows = []
     for t in [0.9 * t for t in ts]:                                                     # the mantle, in close frills
         frill = 0.035 * r * math.sin(t * 60)
@@ -9249,6 +9259,18 @@ def mer_plaza():
         a = 2 * math.pi * (k + 0.5) / 24
         m.box("m_stone", (12.1 * math.cos(a), 12.1 * math.sin(a), 0.1175), (4.2, 0.12, 0.035), rot=(0, 0, a))
     giant_clam(m, 1.55)
+    import random
+    import mer_growth
+    import mer_room_art as soft
+    wild = random.Random("mer plaza")
+    mer_growth.barnacles(m, wild, (0, 0, 0.1), lambda z: 2.6 - 0.57 * z, 0.66, clumps=16, each=8, spread=0.05)
+    for k in range(13):                                                                     # weed in the joint round the clam's foot, and along the paving's rim
+        a = math.tau * (k + wild.uniform(0, 0.9)) / 13
+        soft.grass(m, "m_seagrass", (2.66 * math.cos(a), 2.66 * math.sin(a), 0.1), wild, n=8, h=wild.uniform(0.18, 0.36), spread=0.09)
+    for k in range(70):
+        a = math.tau * (k + wild.uniform(0, 0.9)) / 70
+        if wild.random() < 0.7:
+            soft.grass(m, "m_seagrass", (15.72 * math.cos(a), 15.72 * math.sin(a), 0.0), wild, n=8, h=wild.uniform(0.22, 0.5), spread=0.14)
     bm = m.bm
     r = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=0.62)
     bmesh.ops.translate(bm, vec=(0, 0.1, 1.5), verts=r["verts"])
