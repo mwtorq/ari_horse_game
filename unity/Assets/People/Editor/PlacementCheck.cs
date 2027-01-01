@@ -36,8 +36,8 @@ namespace People.EditorTools
                 if (bad > 0 && Strict && Application.isBatchMode)
                 {
                     Debug.LogError($"[People] placement check failed: {bad} people or horses float, sink or stand inside something (B1434)");
-                    EditorApplication.Exit(1);
                 }
+                global::World.EditorTools.SceneChecks.Report(bad > 0 && Strict);     // the build stops when every check has reported
             };
         }
 

@@ -34,8 +34,8 @@ namespace World.EditorTools
                 if (bad > 0 && Strict && Application.isBatchMode)
                 {
                     Debug.LogError($"[World] seat check failed: {bad} seats can't be sat on (B1444)");
-                    EditorApplication.Exit(1);
                 }
+                SceneChecks.Report(bad > 0 && Strict);     // the build stops when every check has reported
             };
         }
 

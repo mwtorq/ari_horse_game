@@ -34,8 +34,8 @@ namespace World.EditorTools
                 if (bad > 0 && Application.isBatchMode)
                 {
                     Debug.LogError($"[World] sink check failed: {bad} floors are drawn over the ground that holds you up (B1758)");
-                    EditorApplication.Exit(1);
                 }
+                SceneChecks.Report(bad > 0);     // the build stops when every check has reported
             };
         }
 

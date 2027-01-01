@@ -1,0 +1,2 @@
+## backlog: Open
+| B2062 | A failed build lists every scene check that failed, not only the first | in progress: built, first used in the next stills build | Audit thread, from stills build 3747 | 2026-12-31 | Build 3747 stopped on the canyon walls' sink check before the float, seat, grounds and placement checks had run, so a second fault could have cost another 35-minute build. The five checks now report to `unity/Assets/World/Editor/SceneChecks.cs`, which stops the build once all five have looked at the saved scene. A passing build is unchanged. | B1758 · B1984 |
