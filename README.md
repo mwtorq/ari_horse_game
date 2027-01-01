@@ -253,8 +253,10 @@ Each sport has a venue out in the countryside, with a host:
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
+  - Skin, sand and coral keep their own colors up close under the sea, and everything farther off fades into the blue.
   - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
   - Belts of reeds stand along their shores over dark mud and sedge.
+  - Red-tipped glasswort, violet sea lavender and low cordgrass grow in drifts on the Saltmarsh's open ground.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
@@ -1407,6 +1409,7 @@ Use those only for testing a branch.
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
+  - Soft shade lies on the floor under every piece of furniture.
   - The house doors swing away from you, and an open door is solid, so nobody walks through it (B1970).
   - The kitchen table stands lengthwise in the middle of the kitchen, clear of the side door and the hall door, with room to walk around it (B1970).
   - An open house door keeps you far enough off that a backpack never goes into it (B1970).

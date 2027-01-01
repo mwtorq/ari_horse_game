@@ -44,7 +44,7 @@ def smooth(shape, cell, seed):
 cells = {}                                                         # everything that already stands in a marsh, and its walks
 solid = []
 for p in props:
-    if p["m"] in ("ReedBelt", "DuneGrass", "BrookStones", "Reeds"):
+    if p["m"] in ("ReedBelt", "DuneGrass", "BrookStones", "Reeds", "SaltPatch"):
         continue
     for cx, cz, r in MARSHES:
         if math.hypot(p["x"] - cx, p["z"] - cz) < r + 20:
@@ -155,6 +155,36 @@ for at, (cx, cz, r) in enumerate(MARSHES):
         props.append({"m": "ReedBelt", "x": round(x, 3), "y": round(max(foot, y - 0.18) - 0.03, 3), "z": round(z, 3), "r": round(yaw % 360, 2),
                       "s": [round(size, 4)] * 3, "col": 0, "c": -1})
         laid += 1
+# Salt plants on the Saltmarsh's open ground (B1984): patches of glasswort, sea lavender and cordgrass (SaltPatch) in
+# drifts on the low meadow between the pools, thickest near the water. Laid once.
+salted = 0
+if not any(p["m"] == "SaltPatch" for p in props):
+    cx, cz, r = MARSHES[0]
+    rs = random.Random(2880)
+    drift = smooth((400, 400), 9, 288)
+    put = {}
+    for _ in range(60000):
+        if salted >= 640:
+            break
+        x, z = cx + rs.uniform(-1, 1) * r, cz + rs.uniform(-1, 1) * r
+        y = ground(x, z)
+        i, j = int((z + HALF) / D), int((x + HALF) / D)
+        w = splat[i, j].astype(float) / 255.0
+        if math.hypot(x - cx, z - cz) > r - 25 or not 0.06 < y < 1.5 or w[GRASS] + w[MEADOW] + w[FIELD] < 0.55 or w[PATH] > 0.3:
+            continue
+        d_ = drift[int((z - cz + r) / (2 * r) * 399), int((x - cx + r) / (2 * r) * 399)]
+        if rs.random() > max(0.0, (d_ - 0.38) * 4.5) * (1.3 - 0.65 * y):
+            continue
+        lo = [ground(x + a * 1.2, z + b_ * 1.2) for a, b_ in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if max(lo) - min(lo) > 0.35 or min(lo) < 0.0 or not clear(x, z):
+            continue
+        gx, gz = int(x // 2.3), int(z // 2.3)
+        if any(math.hypot(x - u, z - v) < 2.3 for di in (-1, 0, 1) for dj in (-1, 0, 1) for u, v in put.get((gx + di, gz + dj), ())):
+            continue
+        put.setdefault((gx, gz), []).append((x, z))
+        size = round(rs.uniform(0.8, 1.2), 3)
+        props.append({"m": "SaltPatch", "x": round(x, 3), "y": round(min(y, sum(lo) / 4) - 0.02, 3), "z": round(z, 3), "r": round(rs.uniform(-35, 35) % 360, 1), "s": [size] * 3, "col": 0, "c": -1})
+        salted += 1
 tp = os.path.join(OUT, "trees.bin")
 trees = np.frombuffer(zlib.decompress(open(tp, "rb").read()), "<f4").reshape(-1, 5)
 ti = np.clip(((trees[:, 1] + HALF) / D).round().astype(int), 0, N - 1)
@@ -164,8 +194,8 @@ for cx, cz, r in MARSHES:
     wet |= (np.hypot(trees[:, 0] - cx, trees[:, 1] - cz) < r + 40) & (h[ti, tj] < 0.12)
 if wet.any():
     open(tp, "wb").write(zlib.compress(trees[~wet].astype("<f4").tobytes(), 9))
-if laid:
+if laid or salted:
     json.dump(data, open(path, "w", encoding="utf-8"))
 if painted:
     open(os.path.join(OUT, "splat.bin"), "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-print("marsh shores: %d reed beds, %d cells painted, %d trees out of the water" % (laid, painted, int(wet.sum())))
+print("marsh shores: %d reed beds, %d salt patches, %d cells painted, %d trees out of the water" % (laid, salted, painted, int(wet.sum())))
