@@ -395,7 +395,7 @@ Each sport has a venue out in the countryside, with a host:
   - The grass of the city parks stops at the curb, clear of the road.
   - Each of the city's small parks has brick walks from its four sides to a garden with clipped hedges and flowers in the middle, benches beside the walks and shade trees on its lawns (B2241).
   - Every street around a small park, Central Park and the canal is paved across its full width, with a curb and a sidewalk along the lawn.
-    - Cars, buses and riders use these streets too, with parked cars, crosswalks and traffic signals, and people walk round the parks and along the canal's quays (B2245).
+    - Cars, buses and riders use these streets too, with parked cars, crosswalks and traffic signals, and people walk around the parks and along the canal's quays (B2245).
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
   - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
   - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a cart of trunks.
@@ -811,6 +811,8 @@ Each sport has a venue out in the countryside, with a host:
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
   - The stone arch and the hidden waterfall’s cliff are built in bedded ledges with fallen blocks at their feet, and the fall has side strands, white streaks, spray and moss at its wet lip (B1984).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
+  - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
+  - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
   - The County Fair’s stalls have guy ropes, a scalloped valance, bunting, a cloth-skirted counter with jars, pies and apples, and crates and a barrel behind (B1984).
   - The wagon wrecks have spoked wheels with iron tires, loose and missing boards, rags of canvas on the hoops and a split barrel (B1984).
   - The desert village’s street has water troughs, hitching rails, barrels, a parked chuck wagon, hay and a stone well beside it, and its packed earth no longer shows its grain in rows (B1984).
