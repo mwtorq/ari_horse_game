@@ -1045,11 +1045,22 @@ namespace World.EditorTools
                         ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
                     }
-                    if (insides.Count > 0 && inst.GetComponent<LODGroup>() == null)
+                    // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,
+                    // a few draw calls instead of 16 room pieces with every material each. The shell shows down to 10% of
+                    // the screen high (about 200 m for a downtown landmark), then the far copy; the inside only over 35%.
+                    var far = landmark ? inst.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(fr => fr.name.EndsWith("_Far")) : null;
+                    if ((insides.Count > 0 || far != null) && inst.GetComponent<LODGroup>() == null)
                     {
+                        var shell = inst.GetComponentsInChildren<MeshRenderer>(true)
+                            .Where(sr => (sr.name == model || sr.name.StartsWith(model + "_R")) && !sr.name.EndsWith("_Inside")).Cast<Renderer>().ToArray();   // only the room pieces: water, rides and cars stay drawn
                         var lmg = inst.AddComponent<LODGroup>();
                         lmg.fadeMode = LODFadeMode.None;
-                        lmg.SetLODs(new[] { new LOD(0.35f, insides.ToArray()) });
+                        if (far != null && shell.Length > 0)
+                        {
+                            far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            lmg.SetLODs(new[] { new LOD(0.35f, shell.Concat(insides).ToArray()), new LOD(0.10f, shell), new LOD(0.002f, new Renderer[] { far }) });
+                        }
+                        else lmg.SetLODs(new[] { new LOD(0.35f, insides.ToArray()) });
                         lmg.RecalculateBounds();
                     }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
@@ -2212,6 +2223,7 @@ namespace World.EditorTools
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null || NotSolid(mf.transform) || Moves(mf.transform)) continue;
+                if (mf.name.EndsWith("_Far")) continue;                 // a landmark's far copy is only drawn: the shell is solid
                 // parked cars and the cinema's audience have boxes of their own, and nothing collides with fish or the zoo's birds
                 if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || mf.GetComponentInParent<CinemaCrowd>(true) != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)
