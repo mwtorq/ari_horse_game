@@ -1045,12 +1045,12 @@ def barn(G):
     F = 0.05
     slope = lambda y: EF + (EB - EF) * (y + hd) / D
     B.box("t_siding_red", (0, hd - 0.06, EB / 2), (W, 0.12, EB)); B.col((0, hd - 0.06, EB / 2), (W, 0.12, EB))
-    B.box("t_stallboard_new", (0, hd - 0.13, EB / 2), (W - 0.24, 0.02, EB))
+    B.box("t_wood_old", (0, hd - 0.13, EB / 2), (W - 0.24, 0.02, EB))
     for s in (-1, 1):
         x = s * (hw - 0.06)
         m.prism("t_siding_red", [(-hd, 0), (hd, 0), (hd, EB), (-hd, EF)], 'x', x - 0.06, x + 0.06)
         x2 = s * (hw - 0.13)
-        m.prism("t_stallboard_new", [(-hd + 0.02, 0.02), (hd - 0.13, 0.02), (hd - 0.13, EB - 0.02), (-hd + 0.02, EF - 0.02)], 'x', x2 - 0.01, x2 + 0.01)
+        m.prism("t_wood_old", [(-hd + 0.02, 0.02), (hd - 0.13, 0.02), (hd - 0.13, EB - 0.02), (-hd + 0.02, EF - 0.02)], 'x', x2 - 0.01, x2 + 0.01)
         B.col((x, 0, EB / 2 + 0.3), (0.12, D, EB + 0.6))
         for y in (-hd, hd):
             B.box("t_trim", (s * hw, y, slope(y) / 2), (0.16, 0.16, slope(y)))
@@ -1277,6 +1277,28 @@ def barn(G):
         r = rng.uniform(0.045, 0.06)
         m.cyl("t_wood_old", (hw + 1.9 + (k % 4) * 0.13 + (k // 4) * 0.06, -3.0, 0.02 + (k // 4) * 0.11 + r), r, 2.5, sides=7, rot=Matrix.Rotation(math.radians(-90 + rng.uniform(-2, 2)), 4, 'X'))
     B.col((hw + 2.1, -1.75, 0.18), (0.6, 2.5, 0.36))
+    # (build 3738: bare pale yard before the barn) an old post-and-rail fence running out from the left corner, a plank
+    # trough against it, spare rails leaning on it, weeds at the post feet
+    fx_ = -hw - 0.6
+    for k in range(5):
+        fy_ = -hd - 0.3 - k * 2.1
+        B.box("t_wood_old", (fx_, fy_, 0.62), (0.13, 0.13, 1.34), rot=(B.rng.uniform(-0.03, 0.03), B.rng.uniform(-0.03, 0.03), 0))
+        weed(m, fx_ + 0.12, fy_ + 0.1, B.rng, 0.34); weed(m, fx_ - 0.14, fy_ - 0.12, B.rng, 0.28)
+        if k < 4:
+            for rz_ in (0.45, 0.82, 1.16):
+                m.beam("t_wood_old", (fx_ + 0.07, fy_ + 0.05, rz_ + B.rng.uniform(-0.02, 0.02)), (fx_ + 0.07, fy_ - 2.15, rz_ + B.rng.uniform(-0.02, 0.02)), 0.085)
+    B.col((fx_, -hd - 0.3 - 4.2, 0.65), (0.25, 8.7, 1.3))
+    ty_ = -hd - 3.4
+    for sx_ in (-0.24, 0.24):
+        B.box("t_wood_old", (fx_ + 0.55 + sx_, ty_, 0.32), (0.04, 2.0, 0.36))
+    for sy_ in (-0.98, 0.98):
+        B.box("t_wood_old", (fx_ + 0.55, ty_ + sy_, 0.32), (0.52, 0.05, 0.4))
+        B.box("t_wood_old", (fx_ + 0.55, ty_ + sy_ * 0.8, 0.09), (0.6, 0.1, 0.18))
+    B.box("t_wood_old", (fx_ + 0.55, ty_, 0.17), (0.5, 1.96, 0.04))
+    B.box("t_water", (fx_ + 0.55, ty_, 0.44), (0.44, 1.92, 0.01))
+    B.col((fx_ + 0.55, ty_, 0.26), (0.6, 2.05, 0.52))
+    for k in range(3):
+        m.beam("t_wood_old", (fx_ - 0.5 - k * 0.07, -hd - 6.2 - k * 0.25, 0.04), (fx_ - 0.08, -hd - 6.0 - k * 0.3, 1.2), 0.08)
     # (Dec 31 evening) a hay wagon parked beside the barn: plank bed on iron-tired wheels, stake sides, a draw tongue
     # resting on a block, and a part load of straw bales
     wx, wy, bz = hw + 3.4, 1.0, 0.86
