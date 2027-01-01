@@ -25,6 +25,8 @@ namespace Ranch
             for (int i = 0; i < lamps.Length; i++) lampBase[i] = lamps[i] != null ? lamps[i].intensity : 0f;
         }
 
+        void OnDisable() { if (RanchClock.Visiting == this) RanchClock.Visiting = null; }
+
         void Update()
         {
             if (Time.unscaledTime < nextLook) return;
@@ -33,6 +35,11 @@ namespace Ranch
             if (cam == null || inside == null) return;
             bool show = (cam.transform.position - transform.position).sqrMagnitude < showDistance * showDistance;
             if (inside.activeSelf != show) inside.SetActive(show);
+            // In its rooms the light is that of your own house (B2151).
+            Vector3 p = transform.InverseTransformPoint(cam.transform.position);
+            bool within = show && Mathf.Abs(p.x) < 5.2f && Mathf.Abs(p.z) < 3.7f && p.y > 0.6f && p.y < 6.2f;
+            if (within) RanchClock.Visiting = this;
+            else if (RanchClock.Visiting == this) RanchClock.Visiting = null;
             if (!show) return;
             var clock = RanchClock.Instance;
             float level = clock != null ? Mathf.Lerp(1f, dayLampLevel, clock.Daylight) : 1f;

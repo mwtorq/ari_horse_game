@@ -237,17 +237,19 @@ namespace People.EditorTools
                     anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                     Pose(anim, "Idle", 0.3f, 0f);
                     // The whole body from the crown to the tips of the tail fin (the fin was cut off below the picture).
-                    var c = go.transform.position + Vector3.up * 0.72f;
-                    cam.transform.position = c + go.transform.forward * 3.75f + Vector3.up * 0.1f;
+                    // The men are up to 20 cm taller, and lost their heads above it (build 3757).
+                    var c = go.transform.position + Vector3.up * 0.8f;
+                    const float away = 4.35f;
+                    cam.transform.position = c + go.transform.forward * away + Vector3.up * 0.1f;
                     cam.transform.LookAt(c);
                     Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-idle.png"), false);
                     // Two of them from the side and from behind as well: the tail's curve, the fin down its back and the two at the knees.
                     if (stem == "Mer_Marina" || stem == "Mer_Nereus")
                     {
-                        cam.transform.position = c + (go.transform.right * 0.92f + go.transform.forward * 0.38f).normalized * 3.75f + Vector3.up * 0.1f;
+                        cam.transform.position = c + (go.transform.right * 0.92f + go.transform.forward * 0.38f).normalized * away + Vector3.up * 0.1f;
                         cam.transform.LookAt(c);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-side.png"), false);
-                        cam.transform.position = c + (go.transform.right * 0.5f - go.transform.forward * 0.86f).normalized * 3.75f + Vector3.up * 0.1f;
+                        cam.transform.position = c + (go.transform.right * 0.5f - go.transform.forward * 0.86f).normalized * away + Vector3.up * 0.1f;
                         cam.transform.LookAt(c);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-back.png"), false);
                     }

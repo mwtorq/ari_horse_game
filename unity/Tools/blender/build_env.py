@@ -204,12 +204,8 @@ def round_part(mesh, mat, c, r_bottom, r_top, depth, sides=12):
 _rb = random.Random(7)
 for s in (-1, 1):
     for y0 in STALL_Y:
-        cx = s * (DW + 0.06 + STALL_D / 2)
-        m.box("hay", (cx, y0 + 2.0, FL + 0.03), (STALL_D - 0.14, 3.8, 0.06))                         # bedding
-        for _ in range(4):                                                                           # banked heaps
-            m.box("hay", (cx + _rb.uniform(-0.8, 0.8), y0 + _rb.uniform(1.0, 3.3), FL + _rb.uniform(0.06, 0.1)),
-                  (_rb.uniform(0.9, 1.6), _rb.uniform(0.8, 1.4), 0.08), rz=_rb.uniform(0, 3.1),
-                  ry=_rb.uniform(-0.03, 0.03))
+        for _ in range(28):                     # the draws of the old flat mat, so the bales below stay where they were;
+            _rb.random()                        # the straw itself is laid by straw_bed.py, just before the export
         bx, by = s * (hw - T - 0.24), y0 + 3.55                                                      # water bucket
         round_part(m, "trough_rim", (bx, by, FL + 0.95), 0.125, 0.155, 0.27)
         round_part(m, "trough_water", (bx, by, FL + 1.082), 0.14, 0.14, 0.01)
@@ -447,6 +443,9 @@ for sy in (ly0, ly1):
 _lean = {"door": [LDX, ly0, LFL], "doorHalf": LDW, "doorHeight": LDH, "partition": LPY, "floor": LFL,
          "x": [lx0, lx1], "y": [ly0, ly1], "wall": LT, "roof": [lz_hi, lz_lo], "barnDoor": [hw, FDY, FDW, FDH]}
 barn = m.finish()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import straw_bed
+straw_bed.lay(barn, straw_bed.barn_beds())
 export([barn], "Barn")
 with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
     _json.dump(_lean, f, indent=1)
@@ -685,14 +684,18 @@ def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias
     raw.quad(mat, pts, normals, atlas_uv(r_.choice(tiles), 2, 2))
 
 
-def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None):
+def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None, hide=0.0):
     """Leaf cards over a set of (center, radius) masses. squash flattens each mass; open_under leaves the
-    underside of each mass bare below that fraction of its radius, so limbs and shade show from below."""
+    underside of each mass bare below that fraction of its radius, so limbs and shade show from below. hide (m)
+    keeps the solid cores out of sight (B1984): none in a mass smaller than that, the rest drawn in toward the crown's
+    middle, and no mass with only a handful of leaves. They showed in the outline as smooth balls."""
     total = sum(r * r for _, r in puffs)
     for i, (c, r) in enumerate(puffs):
         if core:
-            raw.blob("canopy_core", c, r * core, 0.9 * squash, seed=r_.randrange(1 << 30))
-        want = max(6, int(cards * r * r / total))
+            blob_seed = r_.randrange(1 << 30)
+            if r >= hide:
+                raw.blob("canopy_core", c.lerp(crown_c, 0.3) if hide else c, r * core, 0.9 * squash, seed=blob_seed)
+        want = max(30 if hide else 6, int(cards * r * r / total))
         made = tries = 0
         while made < want and tries < want * 12:
             tries += 1
@@ -809,7 +812,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
     puffs = [(c, r * 1.12) for c, r in puffs]
     canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=core, squash=0.93,
-           open_under=0.86)
+           open_under=0.86, hide=crown_r * 0.34 if limbs else 0.0)
     export_raw(raw)
 
 

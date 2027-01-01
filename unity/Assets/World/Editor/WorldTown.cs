@@ -228,8 +228,9 @@ namespace World.EditorTools
             { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.40f, 0.36f), 0.12f, 0f, 0.38f) },
             { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.62f, 0.30f), 0.12f, 0f, 0.24f) },
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
-            { "m_reefrock", new Spec(DiveTex + "dive_rock_diff.jpg", DiveTex + "dive_rock_nor.jpg", Color.white, 0.12f) },
+            { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
+            { "m_seagrass", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.75f, 0.82f, 0.55f), 0.25f) },       // the sea grass between the sea city's buildings (B1984)
             { "m_silk", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.34f, 0.56f, 0.52f), 0.1f) },             // B1984: the sea city's woven cloth (Tools/world/mer_room_art.py): blankets and cushions
             { "m_silk_pale", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.93f, 0.91f, 0.84f), 0.1f) },       // pillows, sheets
             { "m_silk_rose", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.74f, 0.42f, 0.38f), 0.1f) },
@@ -358,7 +359,7 @@ namespace World.EditorTools
             { "t_shrubleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.95f, 1.05f, 0.85f), 0.1f) },          // the evergreen shrubs by Willowmere's houses (B1984): the same leaf sheet, a darker green that stays all year
             { "t_shrubcore", new Spec(null, null, C(0.13f, 0.22f, 0.09f), 0.05f) },                  // the dark inside them
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
-            { "t_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.52f, 0.45f, 0.38f), 0.03f) },   // a wheel rut in the vineyard alleys
+            { "t_vinealley", new Spec(Tex + "vine_alley_atlas.png", null, C(1f, 1f, 1f), 0.03f) },     // the alley between two vine rows: wheel rut and mowed strip, cut out (Tools/world/vine_alley.py)
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
@@ -873,6 +874,7 @@ namespace World.EditorTools
                 AddSeaCityLife(parent, fish.center);
                 AddSeaCityCritters(parent, fish.center);
                 AddSeaCityGrowth(parent, fish.center);
+                AddSeaCityMeadows(parent, fish.center, file.props);
             }
             // The Dark Forest has its own sounds (B676): ravens, a woodpecker and creaking trunks by day, an owl at night.
             if (file.gloom != null)
@@ -1004,7 +1006,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1014,6 +1016,18 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
+            if (key == "t_vineleaf")
+            {
+                // The trees' leaf shader (B1984): a spray seen edge on fades out near the eye. In URP Lit the rows were full of
+                // long green blades (build 3757). Same property names, so World.VineSeasons dresses the vines as before.
+                var leafy = Shader.Find("Ranch/Leaf");
+                if (leafy != null)
+                {
+                    m.shader = leafy;
+                    m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                    m.SetFloat("_CTopLift", 0.5f);         // the rows were already lightened for the view from the air
+                }
+            }
             if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
             if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
             {
@@ -1021,7 +1035,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -2081,6 +2095,66 @@ namespace World.EditorTools
                 }
             }
             Debug.Log($"[World] sea city growth: {n} kelp and coral at Kelp Stables and the theater");
+        }
+
+        /// <summary>Sea grass with broken coral in it (SeaMeadow.fbx, B1984) in meadows around the sea city's rocks, coral and
+        /// kelp, where wide sand lay bare. It keeps clear of every building, lamp and column and of the road under the
+        /// arches. No colliders and no shadows; a patch is drawn within about 45 m.</summary>
+        static void AddSeaCityMeadows(Transform parent, Vector3 center, Prop[] props)
+        {
+            var proto = PrefabFor("SeaMeadow");
+            if (proto == null) { Debug.LogWarning("[World] SeaMeadow model missing: no sea grass in the sea city"); return; }
+            var holder = new GameObject("MerCity Meadows");
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = center;
+            var rnd = new System.Random(1985);
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            float Reach(string m) =>                          // how far each thing reaches from its middle, at scale 1
+                m == "MerPlaza" ? 15.8f : m == "MerTheater" ? 11.5f : m == "MerStable" ? 8.2f : m == "MerWreck" ? 20f : m == "CaveMouth" ? 17f
+                : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
+                : m == "MerLamp" ? 0.5f : m.StartsWith("MerBoulder") ? 0.5f : 0f;
+            var near = new List<(Vector2 at, float r)>(); var seeds = new List<Vector2>();
+            foreach (var p in props)
+            {
+                var at = new Vector2(p.x - center.x, p.z - center.z);
+                if (at.magnitude > 118f) continue;
+                float size = p.s != null && p.s.Length > 0 ? p.s[0] : 1f, reach = Reach(p.m) * size;
+                if (reach > 0f) near.Add((at, reach));
+                if (p.m == "Coral" || p.m == "Kelp" || p.m.StartsWith("MerBoulder")) seeds.Add(at);
+            }
+            int n = 0;
+            var placed = new List<Vector2>();
+            // first a ring of meadows round the theater and Kelp Stables, open toward the plaza, then wherever the rocks are
+            var rings = new List<Vector2>();
+            foreach (float deg in new[] { 45f, 225f })
+                for (int k = 0; k < 9; k++)
+                {
+                    float a = (deg + 180f + 24f + 312f * (k + R(0.2f, 0.8f)) / 9f) * Mathf.Deg2Rad, far = R(14f, 20f);
+                    rings.Add(80f * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) + far * new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
+                }
+            for (int k = 0; k < 66 && seeds.Count > 0; k++)
+            {
+                var seed = k < rings.Count ? rings[k] : seeds[rnd.Next(seeds.Count)];
+                int want = 2 + rnd.Next(4);
+                float a0 = R(0f, 6.283f);
+                for (int j = 0; j < want; j++)
+                {
+                    float a = a0 + j * 1.1f + R(-0.3f, 0.3f), d = 1.6f + j * 1.1f + R(-0.5f, 0.5f), size = R(0.75f, 1.25f);
+                    var at = seed + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                    if (at.magnitude > 112f || (at.x > 12f && Mathf.Abs(at.y) < 6f)) continue;      // the road in from the cave, under the arches
+                    if (near.Any(o => (o.at - at).magnitude < o.r + 1.7f * size) || placed.Any(o => (o - at).magnitude < 2.2f)) continue;
+                    var g = UnityEngine.Object.Instantiate(proto, holder.transform);
+                    g.name = "SeaMeadow";
+                    foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                    g.transform.localPosition = new Vector3(at.x, WorldBuilder.GroundAt(center.x + at.x, center.z + at.y) - center.y, at.y);
+                    g.transform.localRotation = Quaternion.Euler(0f, R(-30f, 30f), 0f);                 // all leaning with one current
+                    g.transform.localScale = Vector3.one * size;
+                    foreach (var mr in g.GetComponentsInChildren<MeshRenderer>(true)) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    Cull(g, 0.07f);
+                    placed.Add(at); n++;
+                }
+            }
+            Debug.Log($"[World] sea city meadows: {n} patches of sea grass");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
