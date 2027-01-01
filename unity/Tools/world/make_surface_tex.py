@@ -71,6 +71,18 @@ def water():
     save_normal("town_water_nor.png", h, 0.32)
 
 
+def granite():
+    """Polished bar-top granite (B2110): dark and light grains a few millimeters across in a warm gray, with soft clouds."""
+    rng = np.random.default_rng(2110)
+    g = 0.50 + 0.035 * noise(3, rng) + 0.03 * noise(9, rng)
+    im = np.stack([g * 1.03, g, g * 0.95], -1)
+    for cyc, cut, col in ((48, 0.75, (0.16, 0.15, 0.15)), (62, 0.95, (0.74, 0.70, 0.64)), (80, 1.05, (0.44, 0.27, 0.20)), (110, 1.15, (0.10, 0.10, 0.10))):
+        a = np.clip((noise(cyc, rng, 0.3) - cut) * 2.5, 0, 0.9)[..., None]
+        im = im * (1 - a) + np.array(col) * a
+    Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(TEX + "town_granite_diff.jpg", quality=92)
+    print("town_granite_diff.jpg mean", np.round(im.mean((0, 1)), 3))
+
+
 BOARDS = (("MAJESTIC CINEMA", "Limelight-Regular.ttf", (116, 30, 28), (238, 212, 150)), ("GO GALLOPERS", "GermaniaOne-Regular.ttf", (28, 54, 104), (240, 236, 224)),
           ("Crown Hotel", "AbrilFatface-Regular.ttf", (226, 220, 204), (96, 34, 36)), ("WESTGATE MALL", "GermaniaOne-Regular.ttf", (34, 74, 52), (240, 232, 206)),
           ("City Six News", "AbrilFatface-Regular.ttf", (222, 222, 220), (28, 54, 104)), ("HORSE EXPO", "GermaniaOne-Regular.ttf", (176, 102, 34), (250, 240, 214)),
@@ -123,4 +135,5 @@ if __name__ == "__main__":
     paint()
     leather()
     water()
+    granite()
     seats()

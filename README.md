@@ -415,6 +415,10 @@ Each sport has a venue out in the countryside, with a host:
   - The bandshell is an Art Deco shell of five arches with a glowing strip behind each, a sunburst on the back wall, a grand piano, drums and an orchestra's chairs on the stage, and rows of benches on the lawn.
   - The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   - The Convention Center's twelve stands have steel frames, name fascias and their own goods, from saddles and hay to riding jackets, with carpeted aisles and a draped stage.
+  - Printed banners of horses hang over the Convention Center's aisles, each with one word: Ride, Care, Show, Race or Tack.
+  - Water spills off the upper bowl of Westgate Mall's fountain in thin sheets and lands in a ring of foam.
+  - The Crown Hotel's bar has leather sofas and armchairs to sit in, framed paintings, a polished granite bar top with brass taps, and glasses on the tables.
+  - Union Station's ticket counter, the Concert Hall's bar and the City Bank's writing desks have polished granite tops.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
   - The Arena Cafe at the City Arena Stables has cream and barn-red walls, a wall bench, prize ribbons and cakes on the counter.
@@ -733,6 +737,8 @@ Each sport has a venue out in the countryside, with a host:
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - Mountain Hut stands on a craggy rock spur, with a lane up to it that a horse can climb (B1984).
+  - Far hills keep their rock and turf grain all the way out, river bluffs are broken rock and grass, and the sky fades into the haze at the horizon (B1984).
   - The yards of Winter Village and the igloo camp lie under clean, even white snow, with no green lawn showing through (B2092).
   - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
   - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
@@ -809,6 +815,7 @@ Each sport has a venue out in the countryside, with a host:
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
   - City walkers hold their coffee in front of them with their fingers around the cup, and carry bags and briefcases by the handles.
+  - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the people on the town square are counted too when look-alikes are spread apart, so no two of the same body stand near each other (B992);
@@ -928,6 +935,11 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
 - The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
   - Inside every dome, strings of small pearls loop under the cornice, kelp garlands hang beside the windows and a branching coral stands in a stone urn each side of the door (B1984).
+  - The garlands are strands of real kelp shape, with long ruffled blades that curl off a swaying stem.
+  - The shell bed has a ribbed scallop headboard, a filled mattress, two soft pillows and a woven blanket that hangs over its sides in folds.
+  - Stools and the tea house's floor seats have puffed cushions, cloth hangs in folds from a rail in the weaver's room, and a border of leaf-shaped tiles runs around the middle of each floor.
+  - The weaver keeps yarn in baskets of coiled rope.
+  - The towers' winding stairs have rounded treads, and the lookout room has a curved handrail on turned posts, a shell wreath in its floor and a chest with a rounded lid.
 - Soft shafts of sunlight slant down through the water and drift as you swim.
 - Looking up, the sea's surface glows with rippling light and a soft sun spot.
 - Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.
@@ -2037,6 +2049,7 @@ Use those only for testing a branch.
   - skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   - They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
   - They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones),
+  - Their rolled wool blankets have a woven face and are drawn in where the two straps hold them.
   - The bags hang out on the horse's flank where the whole bag shows, with a darker stitched gusset and a brass buckle on each strap, and the bedroll sags a little under its straps.
   - The bedroll spans the horse's back, the bags hang from straps that run up the flank to just under its ends, and each buckle is an open brass frame with the strap showing through (B2053).
   - Each bag hangs from two short straps that run up the flank to the bedroll, so it reads as hung from behind the saddle, not stuck to the horse's side.
@@ -2049,6 +2062,8 @@ Use those only for testing a branch.
   - Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   - Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
   - In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay the bedroll out flat, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
+  - Their bedroll is a wool blanket folded in two that lies in soft creases on the grass, with a speckled coffee pot by the fire, a tin mug in reach and split firewood stacked on the far side.
+  - Ash and trodden earth lie under and around their fire, and by day its light no longer tints the grass yellow.
   - Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   - **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   - **News** for a tip about the land, with the way there told from where you stand (never directions to the place you are in);
@@ -2070,11 +2085,14 @@ Use those only for testing a branch.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - The playground has a green steel swing set of bent tube with linked chains and rubber belt seats, a slide with a ladder, blue side panels and a molded yellow chute, a red seesaw with saddle seats, handles and tire bumpers, and a timber sandbox, on a wood-chip surface.
+  - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
   - A margin of trodden earth runs around the pad where feet have worn the grass away, and a trash can stands beside it (B1986).
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
   - Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
-  - About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, with a navy POLICE panel across the back, on a horse with a matching yellow saddle cloth and yellow bands on the bridle (one at a time, and too busy on duty to stop and chat).
+  - About one city rider in four is a mounted police officer on patrol (one at a time, and too busy on duty to stop and chat).
+  - The officer wears a navy uniform coat under a fluorescent yellow vest with silver tape and POLICE across the back, navy breeches, a black helmet and tall black boots, on a horse with a navy saddle cloth and yellow bands on the bridle.
+  - Travelers and officers in riding helmets wear long hair tied back, so none of it stands out through the helmet.
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
@@ -2327,6 +2345,7 @@ Use those only for testing a branch.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there until morning (button from 8 PM, in the action column above the riding buttons, Dressage included, where "Stay the night" also shows at a homestead;
   - in the city the same place says "No camping in the city: find a hotel").
   - Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones with unbroken rock grain around charred round logs whose burned ends glow like charcoal, on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, red-orange and see-through at the edges around a yellow core, the middle one nearly half a meter tall over the logs, each orange tongue around a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
+  - The flames have soft edges with no square glow around them, and the sparks are small.
   - There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   - There is no camping in a town's streets either: ride out a little way, past the last shop.
   - Nor is there inside any building, in town or out in the country.
@@ -2344,6 +2363,8 @@ Use those only for testing a branch.
     - Your ranch and Wild Oaks always show their names, even among the squares around them, and a crowded name can sit a line further out.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
+    - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
+    - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
     - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.
     - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.

@@ -214,6 +214,82 @@ namespace Travelers
             SoftShapes.Soften(pad, 0.22f);          // a blanket laid flat with soft, rounded edges, not a cushion
             pillow = Part(PrimitiveType.Capsule, "Bedroll_Roll");
             SoftShapes.Rolled(pillow);
+            var h = Owner != null ? Owner.horse : null;
+            if (h == null) return;
+            // Ash and trodden earth under the fire (B2111), a mesh that follows the ground (LayGround).
+            if (h.campGround != null)
+            {
+                ground = new GameObject("Camp_Ground") { layer = 2 };
+                ground.transform.SetParent(root.transform, false);
+                ground.AddComponent<MeshFilter>();
+                var gr = ground.AddComponent<MeshRenderer>();
+                gr.sharedMaterial = h.campGround;
+                gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            // A coffee pot, a tin mug and split firewood, and a blanket that lies like cloth in place of the flat pad.
+            if (h.campGear == null) return;
+            var all = Instantiate(h.campGear, root.transform);
+            all.name = "Camp_Gear";
+            foreach (var mr in all.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                mr.gameObject.layer = 2;
+                if (h.campGearLook != null) mr.sharedMaterial = h.campGearLook;
+                if (mr.name == "Camp_Blanket") { blanket = mr; pad.SetActive(false); }
+                else if (mr.name == "Camp_Pot") pot = mr.transform;
+                else if (mr.name == "Camp_Mug") mug = mr.transform;
+                else if (mr.name == "Camp_Wood") wood = mr.transform;
+            }
+        }
+
+        GameObject ground;
+        MeshRenderer blanket;
+        Transform pot, mug, wood;
+        Mesh groundMesh;
+
+        /// <summary>The ash and trodden earth round the fire, 2.6 m across, a finger's width over the turf and following it.</summary>
+        void LayGround(float turn)
+        {
+            if (ground == null) return;
+            const int n = 10;
+            const float size = 2.6f;
+            if (groundMesh == null) groundMesh = new Mesh { name = "Camp_Ground" };
+            var verts = new Vector3[(n + 1) * (n + 1)];
+            var uvs = new Vector2[verts.Length];
+            var tris = new int[n * n * 6];
+            Quaternion q = Quaternion.Euler(0f, turn, 0f);
+            for (int j = 0, k = 0, t = 0; j <= n; j++)
+                for (int i = 0; i <= n; i++, k++)
+                {
+                    Vector3 p = fireAt + q * new Vector3(((float)i / n - 0.5f) * size, 0f, ((float)j / n - 0.5f) * size);
+                    p.y = TravelerHorse.Ground(p, fireAt.y) + 0.014f;
+                    verts[k] = p - fireAt;
+                    uvs[k] = new Vector2((float)i / n, (float)j / n);
+                    if (i == n || j == n) continue;
+                    tris[t++] = k; tris[t++] = k + n + 1; tris[t++] = k + 1;
+                    tris[t++] = k + 1; tris[t++] = k + n + 1; tris[t++] = k + n + 2;
+                }
+            groundMesh.Clear();
+            groundMesh.vertices = verts;
+            groundMesh.uv = uvs;
+            groundMesh.triangles = tris;
+            groundMesh.RecalculateNormals();
+            groundMesh.RecalculateBounds();
+            ground.transform.SetPositionAndRotation(fireAt, Quaternion.identity);
+            ground.GetComponent<MeshFilter>().sharedMesh = groundMesh;
+        }
+
+        /// <summary>Stands a thing on the ground, leaning with the slope under it (reach = how far its foot goes).</summary>
+        static void Stand(Transform tr, Vector3 at, Vector3 forward, float reach, float fallback)
+        {
+            if (tr == null) return;
+            Vector3 f = new Vector3(forward.x, 0f, forward.z).normalized, r = Vector3.Cross(Vector3.up, f);
+            Vector3 On(Vector3 p) { p.y = TravelerHorse.Ground(p, fallback); return p; }
+            Vector3 a = On(at + f * reach), b = On(at - f * reach), c = On(at + r * reach * 0.5f), d = On(at - r * reach * 0.5f);
+            Vector3 up = Vector3.Cross(a - b, c - d).normalized;
+            if (up.y < 0.8f) up = Vector3.up;
+            Vector3 mid = On(at);
+            mid.y = Mathf.Max(mid.y, (a.y + b.y + c.y + d.y) * 0.25f);
+            tr.SetPositionAndRotation(mid, Quaternion.LookRotation(Vector3.ProjectOnPlane(f, up), up));
         }
 
         GameObject Part(PrimitiveType type, string name)
@@ -241,6 +317,7 @@ namespace Travelers
             // Lay it out on the ground.
             fireAt.y = TravelerHorse.Ground(fireAt, h.transform.position.y);
             if (fire != null) fire.transform.SetPositionAndRotation(fireAt, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            LayGround(Random.Range(0f, 360f));
             glow.transform.position = fireAt + Vector3.up * 0.45f;
             Vector3 bed = fireAt + along * 1.75f;
             bed.y = TravelerHorse.Ground(bed, fireAt.y);
@@ -250,6 +327,17 @@ namespace Travelers
             pad.transform.localScale = new Vector3(0.72f, 0.95f, 0.035f);
             pillow.transform.SetPositionAndRotation(bed + away * 0.82f + Vector3.up * 0.08f, Quaternion.LookRotation(away, Vector3.up) * Quaternion.Euler(0f, 0f, 90f));
             pillow.transform.localScale = new Vector3(0.17f, 0.34f, 0.17f);
+            if (blanket != null)
+            {
+                Stand(blanket.transform, bed, away, 0.8f, groundY);
+                // the rolled end lies on the blanket, on its slope
+                pillow.transform.position = blanket.transform.position + blanket.transform.rotation * new Vector3(0f, 0.105f, 0.8f);
+                pillow.transform.rotation = blanket.transform.rotation * Quaternion.Euler(0f, 0f, 90f);
+            }
+            // The pot by the stones, the mug within the sitter's reach, the firewood across the fire.
+            Stand(pot, fireAt + along * 0.80f + away * 0.42f, along * 0.9f + away * 0.5f, 0.06f, fireAt.y);
+            Stand(mug, bed - along * 0.56f + away * 0.50f, away * 0.6f - along, 0.04f, groundY);
+            Stand(wood, fireAt - along * 1.25f + away * 0.35f, away * 0.8f + along * 0.5f, 0.2f, fireAt.y);
             // In the blanket's own material and color, from the roll behind the saddle; that roll is unpacked.
             Renderer roll = null;
             if (h.bedroll != null)
@@ -258,17 +346,18 @@ namespace Travelers
             {
                 var block = new MaterialPropertyBlock();
                 roll.GetPropertyBlock(block);
-                foreach (var g in new[] { pad, pillow })
+                foreach (var g in new[] { pad, pillow, blanket != null ? blanket.gameObject : pad })
                 {
                     var rend = g.GetComponent<Renderer>();
                     if (rend == null) continue;
-                    Material m = g == pad && h.flatBlanket != null ? h.flatBlanket : roll.sharedMaterial;
+                    Material m = blanket != null && g == blanket.gameObject ? h.campBlanket : g == pad && h.flatBlanket != null ? h.flatBlanket : roll.sharedMaterial;
                     if (m != null) rend.sharedMaterial = m;
                     rend.SetPropertyBlock(block);
                 }
             }
             rollWasOn = h.bedroll != null && h.bedroll.activeSelf;
             if (h.bedroll != null) h.bedroll.SetActive(false);
+            glow.intensity = lightBase * Daylight();
             root.SetActive(true);
             // The traveler sits on the bedroll, facing the fire.
             seatAt = bed - away * 0.15f;
@@ -366,8 +455,16 @@ namespace Travelers
             if (glow != null)
             {
                 float t = Time.time;
-                glow.intensity = lightBase * (0.82f + 0.12f * Mathf.PerlinNoise(t * 5.3f, 0.3f) + 0.08f * Mathf.Sin(t * 17f));
+                glow.intensity = lightBase * Daylight() * (0.82f + 0.12f * Mathf.PerlinNoise(t * 5.3f, 0.3f) + 0.08f * Mathf.Sin(t * 17f));
             }
+        }
+
+        /// <summary>How much the fire lights the ground: little in full sun, where it washed the grass yellow, more at dusk.</summary>
+        static float Daylight()
+        {
+            var sun = RenderSettings.sun;
+            float day = sun != null && sun.isActiveAndEnabled ? Mathf.Clamp01(sun.intensity * Mathf.Clamp01(-sun.transform.forward.y * 3f)) : 0f;
+            return Mathf.Lerp(1.6f, 0.3f, day);
         }
 
         void LateUpdate() { if (stage == Stage.Up) Pose(); }

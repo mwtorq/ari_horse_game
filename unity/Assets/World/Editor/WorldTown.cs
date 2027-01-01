@@ -168,6 +168,7 @@ namespace World.EditorTools
             { "t_terrazzo", new Spec(Tex + "town_terrazzo_diff.jpg", null, Color.white, 0.38f) },    // B1710: gray station floor
             { "t_marble_green", new Spec(Tex + "town_marble_green_diff.jpg", null, Color.white, 0.55f) },    // B1712: Liberty Tower's floor
             { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
+            { "t_granite", new Spec(Tex + "town_granite_diff.jpg", null, Color.white, 0.6f) },    // B2110: a bar's polished top (make_surface_tex.py; 1 m to a tile)
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },
             // the film's name over each screen door (user, Dec 31, 2026), one row a film; CinemaScreen.ShowTitle picks the row
@@ -225,6 +226,9 @@ namespace World.EditorTools
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_rock_diff.jpg", DiveTex + "dive_rock_nor.jpg", Color.white, 0.12f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
+            { "m_silk", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.34f, 0.56f, 0.52f), 0.1f) },             // B1984: the sea city's woven cloth (Tools/world/mer_room_art.py): blankets and cushions
+            { "m_silk_pale", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.93f, 0.91f, 0.84f), 0.1f) },       // pillows, sheets
+            { "m_silk_rose", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.74f, 0.42f, 0.38f), 0.1f) },
             { "m_kelpstem", new Spec(null, null, C(0.30f, 0.27f, 0.10f), 0.3f) },
             // the Sunken Ship (B1536, Tools/world/build_wreck.py)
             { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
@@ -1005,7 +1009,17 @@ namespace World.EditorTools
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 if ((key.StartsWith("m_reef") || key == "m_brain") && t != null) m.SetTexture("_EmissionMap", t);   // polyps and ridges keep their shade
                 if ((key == "t_stained" || key == "c_shopinside") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
-                if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
+                if (key.StartsWith("g_flame") && t != null)
+                {
+                    // the glow follows the painted flame and is black outside it, and the card takes no shine from the fire's
+                    // own light: the card's square showed round the flames (B2111, Tools/world/flame_glow.py)
+                    var flameGlow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "flame_card_glow.png");
+                    m.SetTexture("_EmissionMap", flameGlow != null ? flameGlow : t);
+                    m.SetFloat("_SpecularHighlights", 0f);
+                    m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                    m.SetFloat("_EnvironmentReflections", 0f);
+                    m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                }
                 if (key == "g_embers")
                 {
                     var emberGlow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "embers_glow.png");      // only the cracks glow

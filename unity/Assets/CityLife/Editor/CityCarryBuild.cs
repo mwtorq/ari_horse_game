@@ -1,12 +1,14 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 namespace CityLife.EditorTools
 {
     /// <summary>
-    /// Shopping bags, briefcases and coffee cups for the city walkers (B1168), modelled in code once and shared by
-    /// every walker that carries one: kraft and white paper bags with twisted paper handles and a folded top, a
-    /// leather briefcase with a handle and brass latches, and a takeaway cup with a card sleeve and lid. Office
+    /// Shopping bags, briefcases and coffee cups for the city walkers (B1168), shared by every walker that carries one:
+    /// open paper bags with something in them, a leather briefcase with brass latches, and a takeaway cup with a card
+    /// sleeve and lid, from Art/Carry_Items.fbx (B2109, Tools/city/build_carry_items.py). The plain shapes made in code
+    /// below stand in only if that file is missing. Office
     /// workers mostly carry a briefcase or a coffee; others now and then a shopping bag or a coffee; children nothing.
     /// </summary>
     static class CityCarryBuild
@@ -54,6 +56,20 @@ namespace CityLife.EditorTools
         static (Mesh, Material[]) Model(string kind)
         {
             if (made.TryGetValue(kind, out var m) && m.mesh != null) return m;
+            const string art = "Assets/CityLife/Art/Carry_Items";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            MeshFilter part = null;
+            if (model != null) foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == "Carry_" + kind) part = f;
+            if (part != null && part.sharedMesh != null && picture != null)
+            {
+                var one = new Mesh { name = "CityCarry_" + kind };
+                one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = part.transform.localToWorldMatrix } }, true, true);
+                var look = Mat("Items", Color.white, 0.25f);
+                look.SetTexture("_BaseMap", picture);
+                return made[kind] = (one, new[] { look });
+            }
+            Debug.LogWarning("[CityLife] carried items FAIL: no Carry_" + kind + " in Carry_Items.fbx, plain shapes used");
             var parts = new List<(CityPlayground.Kit kit, Material mat)>();
             CityPlayground.Kit K(Material mat) { var k = new CityPlayground.Kit(); parts.Add((k, mat)); return k; }
             if (kind.StartsWith("bag"))
