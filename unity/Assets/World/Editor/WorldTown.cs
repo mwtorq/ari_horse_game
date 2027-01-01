@@ -713,7 +713,7 @@ namespace World.EditorTools
                 wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
-                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
+                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
                 // The city's painted windows (B2116): the sizes are those build_town_art.py facade_textures draws.
                 wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass") };
                 wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f) };
