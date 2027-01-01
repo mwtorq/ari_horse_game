@@ -304,12 +304,15 @@ namespace CityLife
             bool stop = false;
             if (waiting)
             {
-                // At the curb: go once no car is close (or after a long wait; the cars stop for walkers anyway).
+                // At the curb: go once the walk head shows the walking person (B2056) and no car is close (or after a
+                // long wait; the cars stop for walkers anyway).
                 waitedFor += dt;
                 if (Time.time >= waitUntil)
                 {
                     waitUntil = Time.time + 0.5f;
-                    if (!life.CarClose(a, b, 24f) || waitedFor > 12f) waiting = false;
+                    bool walk = life.WalkOn(a, b);
+                    if (walk && (!life.CarClose(a, b, 24f) || waitedFor > 12f)) waiting = false;
+                    else if (waitedFor > CityLife.Cycle * 1.5f) waiting = false;
                 }
                 stop = waiting;
             }
