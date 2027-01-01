@@ -717,8 +717,10 @@ namespace Jobs
                     // The fore hand goes low so the tines reach the ground at the scoop (build 3713: the fork lay level at the
                     // waist, over the hay), and high at the toss so the load goes up and over.
                     // (build 3729: at 1.22 m the toss held the arm out stiff at shoulder height; a toss ends at the chest)
-                    l = P + U * Mathf.Lerp(0.56f, 1.08f, lift) + F * (Mathf.Lerp(0.6f, 0.48f, lift) + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
-                    r = P + U * Mathf.Lerp(1.0f, 0.98f, lift) + F * (0.12f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
+                    // (build 3738: with both hands near chest height the fork lay level and the toss read as pointing; the fore
+                    // hand now ends higher and nearer, elbow bent, and the rear hand drops to the hip, so the tines tip up and over)
+                    l = P + U * Mathf.Lerp(0.56f, 1.18f, lift) + F * (Mathf.Lerp(0.6f, 0.38f, lift) + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.32f, lift);
+                    r = P + U * Mathf.Lerp(1.0f, 0.86f, lift) + F * (Mathf.Lerp(0.12f, 0.08f, lift) + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.12f, lift);
                     break;
                 }
                 case "brush":

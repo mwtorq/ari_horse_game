@@ -11,9 +11,31 @@ namespace Jobs.EditorTools
     /// each task stands in the city.</summary>
     public static class JobTaskShots
     {
+        static MeshRenderer[] props;
+
+        /// <summary>True when a person standing at p touches nothing: no collider, and no model that rises from the ground
+        /// there (some props have no collider). Paving and whole buildings are too wide to count.</summary>
+        static bool StandClear(Vector3 p, Transform fig, Transform player)
+        {
+            Physics.SyncTransforms();
+            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.42f, p + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore))
+                if (c != null && !c.transform.IsChildOf(fig) && (player == null || !c.transform.IsChildOf(player))) return false;
+            var yb = new Bounds(p + Vector3.up * 0.95f, new Vector3(0.66f, 1.3f, 0.66f));
+            props ??= UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            foreach (var r in props)
+            {
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(fig)) continue;
+                var b = r.bounds;
+                if (b.size.x > 8f || b.size.z > 8f || b.max.y < p.y + 0.25f) continue;
+                if (b.Intersects(yb)) return false;
+            }
+            return true;
+        }
+
         public static void Take(string dir, Action<Camera, string> render)
         {
             var cam = Camera.main;
+            props = null;
             var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>(FindObjectsInactive.Include);
             var fig = player != null ? player.riderFigure : null;
             var j = CityJobs.Find("farrier");
@@ -102,11 +124,18 @@ namespace Jobs.EditorTools
                             hp.y = JobHorses.Ground(hp);
                             shod.transform.SetPositionAndRotation(hp, Quaternion.LookRotation(-side, Vector3.up));
                         }
-                        if (sh.name.StartsWith("fork"))
+                        if (!withHorse)
                         {
-                            // A step back from the curb, so the hay you fork lies on the sidewalk: in build 3738 it lay in the street.
-                            at = at0 - j.at.Out * 0.35f;
-                            at.y = JobHorses.Ground(at);
+                            // A step back from the curb, so what you work at stands on the sidewalk: in build 3738 the forked
+                            // hay lay in the street and the trough hung over the curb. The first spot that touches nothing.
+                            foreach (var (back, along) in new[] { (0.35f, 0f), (0.35f, -0.3f), (0.35f, 0.3f), (0.25f, 0f), (0.25f, -0.3f), (0.25f, 0.3f), (0.15f, 0f) })
+                            {
+                                Vector3 p = at0 - j.at.Out * back + side * along;
+                                p.y = JobHorses.Ground(p);
+                                if (!StandClear(p, fig, player != null ? player.transform : null)) continue;
+                                at = p;
+                                break;
+                            }
                         }
                         if (shod != null) shod.SetActive(withHorse);
                         try
@@ -252,7 +281,7 @@ namespace Jobs.EditorTools
                         bool clear = false;
                         var yard = CityJobs.Find("stablehand");
                         var tries = new List<(CityJobs.Job job, float[] os, float s0)>();
-                        if (yard != null) tries.Add((yard, new[] { 14f, 17f, 20f, 11f }, 0f));
+                        if (yard != null) tries.Add((yard, new[] { 14f, 17f, 20f, 11f, 24f, 28f }, 0f));
                         tries.Add((j, new[] { 1.6f, 1.2f, 0.9f }, 6.2f));
                         foreach (var tr in tries)
                         {
