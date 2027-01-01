@@ -666,7 +666,12 @@ void SplatmapFragment(
     // teal grass, the wrong way around: dry dirt is the palest thing in a field by moonlight. At night earth is
     // lifted and cooled to a pale gray-brown.
     half moonlit = saturate((sun.color.b - sun.color.r) / max(sun.color.b, 0.001h) * 3.0h);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.55h, 1.75h, 2.05h), earth * moonlit);
+    // Build 3743: the ranch lane is redder than "earth" allows (it stops at red 1.45 times green, where red rock
+    // begins), so it stayed near-black. At night every level stretch of red-brown ground counts, up to 2.1 times.
+    half redRatio = albedo.r / max(albedo.g, 0.02h);
+    half nightEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(2.1h, 1.8h, redRatio)
+        * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow) * smoothstep(0.80h, 0.95h, inputData.normalWS.y);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.55h, 1.75h, 2.05h), max(earth, nightEarth) * moonlit);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
