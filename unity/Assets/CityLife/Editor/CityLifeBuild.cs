@@ -1632,6 +1632,20 @@ namespace CityLife.EditorTools
             }
             cl.busStops = stops.ToArray();
             cl.busStopDir = dirs.ToArray();
+            // The lamp under each roof really lights the bench and whoever waits there (B2223): one more spot for the few
+            // lights WorldLamps moves to the nearest lamps, a small one as on a porch, with no halo of its own.
+            var lamps = UnityEngine.Object.FindFirstObjectByType<global::World.WorldLamps>(FindObjectsInactive.Include);
+            if (lamps == null || lamps.lamps == null) Debug.LogWarning("[CityLife] shelter lights FAIL: no WorldLamps");
+            else
+            {
+                var at = new List<Vector3>();
+                foreach (Transform t in holder) if (t.gameObject.activeSelf) at.Add(t.TransformPoint(new Vector3(0f, 0f, 0.3f)));
+                var heads = lamps.heads != null && lamps.heads.Length == lamps.lamps.Length ? lamps.heads : new float[lamps.lamps.Length];
+                lamps.lamps = lamps.lamps.Concat(at).ToArray();
+                lamps.heads = heads.Concat(at.Select(_ => -2.15f)).ToArray();
+                EditorUtility.SetDirty(lamps);
+                Debug.Log($"[CityLife] shelter lights: {at.Count} shelters lit by the street lamps' moving lights");
+            }
             return stops.Count;
         }
 
