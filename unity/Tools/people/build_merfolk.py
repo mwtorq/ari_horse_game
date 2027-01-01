@@ -366,8 +366,9 @@ def hip_scales(body, tail, seed):
             u0 = (c + 0.5 - 0.5 * (row % 2)) / SCALE_ACROSS
             side = math.sin(2 * math.pi * u0) ** 2                       # 1 over the hips, 0 in front and behind
             front = math.exp(-((u0 % 1.0 - 0.5) / 0.09) ** 2)            # the belly keeps fewer
-            if rng.random() > chance * (1.0 if r <= 0 else 0.62 + 0.38 * side) * (1 - 0.45 * front * (r > 0)): continue
-            sz = size * rng.uniform(0.9, 1.0)
+            spine = abs((u0 + 0.5) % 1.0 - 0.5) < 0.04 and r <= 3        # always covered: the skin picture has a dark line there
+            if rng.random() > chance * (1.0 if r <= 0 else 0.62 + 0.38 * side) * (1 - 0.45 * front * (r > 0)) and not spine: continue
+            sz = (1.0 if spine else size) * rng.uniform(0.9, 1.0)
             tcol = round(u0 * SCALE_ACROSS - 0.5 + 0.5 * (tex_row % 2))
             pts = []
             for fx, fy in [(0.0, 0.78)] + SCALE_EDGE:
@@ -598,6 +599,55 @@ def make_mer_actions(arm, tail, F):
     return acts
 
 
+def drape(top, passes=260, hem=0.03):
+    """B2050: a top is thick, lined cloth that hangs over the chest, not a coat of paint: every small form of the body
+    under it is smoothed away. The skin under it is cut out first (clear_under keeps 3 cm inside each hem), so the cloth
+    keeps its place within hem of an edge and the smoothing comes in over the next 2.5 cm."""
+    from mathutils.kdtree import KDTree
+    mw = top.matrix_world
+    bm = bmesh.new(); bm.from_mesh(top.data); bm.verts.ensure_lookup_table()
+    n = len(bm.verts); at = [mw @ v.co for v in bm.verts]
+    cx, cy = sum(q.x for q in at) / n, sum(q.y for q in at) / n
+    sector = [int((math.atan2(q.y - cy, q.x - cx) + math.pi) / (2 * math.pi) * 48) % 48 for q in at]
+    ends = {}                                       # the hems rise and dip round the body: their height by direction
+    for q, k in zip(at, sector):
+        a = ends.get(k, (9.0, -9.0)); ends[k] = (min(a[0], q.z), max(a[1], q.z))
+    edge = [q for q, k in zip(at, sector) if q.z > ends[k][1] - 0.008 or q.z < ends[k][0] + 0.008]
+    kd = KDTree(len(edge))
+    for k, q in enumerate(edge): kd.insert(q, k)
+    kd.balance()
+    was = [v.co.copy() for v in bm.verts]; w = []
+    for q in at:
+        t = min(1.0, max(0.0, (kd.find(q)[2] - hem) / 0.025)); w.append(t * t * (3 - 2 * t))
+    for _ in range(passes):
+        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        for v, o, t in zip(bm.verts, was, w):
+            if t < 1.0: v.co = o.lerp(v.co, t)
+    bm.to_mesh(top.data); bm.free()
+    print('RESULT drape', sum(t > 0 for t in w), 'of', n, 'points smoothed, farthest', round(max((v.co - o).length for v, o in zip(top.data.vertices, was)), 3))
+
+
+def smooth_back(body, z_top):
+    """B2050: the small of the back above the scales is smooth skin, as on a fish's back; the body's own crease there
+    showed between the single scales. Only front to back, so the edge of the cut stays level."""
+    mw = body.matrix_world
+    bm = bmesh.new(); bm.from_mesh(body.data); bm.verts.ensure_lookup_table()
+    mid = [mw @ v.co for v in bm.verts]
+    ring = [q for q in mid if abs(q.z - z_top) < 0.03 and abs(q.x) < 0.25]
+    cy = (min(q.y for q in ring) + max(q.y for q in ring)) / 2
+    pick = []
+    for v, q in zip(bm.verts, mid):
+        if q.y < cy + 0.02 or q.z > z_top + 0.11: continue
+        t = min(1.0, max(0.0, (0.085 - abs(q.x)) / 0.04)) * min(1.0, max(0.0, (z_top + 0.11 - q.z) / 0.05))
+        if t > 0: pick.append((v, v.co.copy(), t))
+    for _ in range(140):
+        bmesh.ops.smooth_vert(bm, verts=[q[0] for q in pick], factor=0.5, use_axis_x=False, use_axis_y=True, use_axis_z=False)
+        for v, o, t in pick:
+            if t < 1.0: v.co = o.lerp(v.co, t)
+    bm.to_mesh(body.data); bm.free()
+    print('RESULT back', len(pick), 'points smoothed')
+
+
 def clear_under(body, top, rim=0.04, gap=0.008, above=None):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
     """Take away the skin a top covers, and tuck what is left near its rim `gap` metres below it. The tube top has no
     delete list of its own, and both meshes are thinned separately, so the skin came through it in patches (B1574)."""
@@ -739,9 +789,9 @@ for name, c in CAST.items():
             o.name = f'{name}_Hair'
         else:
             tag = ''.join(f'{int(round(v * 255)):02x}' for v in col)
-            # the asset's own pattern reads as dark stains under water, so the top is a plain woven cloth
+            # the asset's own pattern reads as dark stains under water, so the top is a plain gathered cloth
             fn = f'Cast_{asset}_{tag}_col.jpg'
-            mt.weave(os.path.join(TEX, fn), os.path.join(TEX, 'Mer_Top_nor.png'), col)
+            mt.gathered(os.path.join(TEX, fn), os.path.join(TEX, 'Mer_Top_nor.png'), col, o.data)
             setm(o, f'M_{name}_{asset}', {'base': fn, 'normal': 'Mer_Top_nor.png', 'smoothness': 0.3})
             o.name = f'{name}_{asset}'
     top_c, bot_c, belly_c = c['tail']
@@ -753,9 +803,12 @@ for name, c in CAST.items():
     mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)))
     setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.78], 'doubleSided': True, 'smoothness': 0.55})   # B2050: fins let the water's light through
     fins.data.materials.clear(); fins.data.materials.append(bpy.data.materials[f'M_{name}_Fin'])
+    smooth_back(body, z_top)
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
-    if c['top']: clear_under(body, objs[c['top'][0]])
+    if c['top']:
+        clear_under(body, objs[c['top'][0]], rim=0.028)          # no wider than the strip drape() leaves in place
+        drape(objs[c['top'][0]])
     # B2050: seen at a low angle, as when a merperson swims at you, the gaps between locks showed pale flecks of scalp on
     # the crown (build 3748). The scalp 3 cm and more behind the hairline goes, so a gap shows hair behind it.
     clear_under(body, objs[c['hair'][0]], rim=0.03, gap=0.0, above=pc.bone_head_world(arm, 'head').z + 0.06)

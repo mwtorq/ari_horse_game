@@ -79,6 +79,95 @@ def fin(path_col, colour, w=1024, h=1024, rays=34):
     Image.fromarray((out * 255).astype(np.uint8), 'RGBA').save(path_col)
 
 
+def _edge_lines(me, size):
+    """The tube top's sheets as they lie in the picture: for each, its columns and, per column, the picture row of its
+    upper hem and of its lower hem. u runs across the body and v up or down it in every sheet of this pattern."""
+    uv = me.uv_layers.active.data
+    key = lambda l: (round(uv[l].uv[0], 4), round(uv[l].uv[1], 4))
+    up, edges = {}, {}
+    def root(a):
+        while up.setdefault(a, a) != a: a = up[a]
+        return a
+    for p in me.polygons:
+        ls = list(p.loop_indices); ks = [key(l) for l in ls]
+        for a, b in zip(ks, ks[1:]): up[root(a)] = root(b)
+        for a, b, la, lb in zip(ks, ks[1:] + ks[:1], ls, ls[1:] + ls[:1]):
+            edges.setdefault(tuple(sorted((a, b))), []).append((la, lb, p))
+    sheets = {}
+    for (a, b), use in edges.items():
+        if len(use) != 1 or abs(a[0] - b[0]) < abs(a[1] - b[1]): continue      # an open edge that runs across: a hem
+        la, lb, p = use[0]
+        z = sum(me.vertices[me.loops[l].vertex_index].co.z for l in (la, lb)) / 2
+        sheets.setdefault(root(a), []).append((a, b, z))
+    out = []
+    for es in sheets.values():
+        zs = [e[2] for e in es]
+        if max(zs) - min(zs) < 0.1: continue                                     # the folded rims, a plain strip each
+        mid = (max(zs) + min(zs)) / 2
+        u0, u1 = min(min(e[0][0], e[1][0]) for e in es), max(max(e[0][0], e[1][0]) for e in es)
+        cols = np.arange(max(0, int(u0 * size) - 3), min(size, int(u1 * size) + 4))
+        lines = []
+        for top in (True, False):
+            pts = sorted({q for e in es if (e[2] > mid) == top for q in e[:2]})
+            lines.append(np.interp((cols + 0.5) / size, [q[0] for q in pts], [q[1] for q in pts]))
+        out.append((cols, (1 - lines[0]) * size, (1 - lines[1]) * size))
+    return out
+
+
+def gathered(path_col, path_nor, colour, me, size=1024, seed=3, per_m=1384.0):
+    """Soft cloth for the mermaids' tops (B2050: the basket weave read as a checked tablecloth): a fine plain weave drawn
+    into gathers that run down from the upper hem and up from the lower one and stretch smooth over the chest, with a
+    turned, stitched hem at both edges and a row of small shell beads along the upper one. per_m: pixels to a meter."""
+    rng = np.random.default_rng(seed)
+    hgt = np.zeros((size, size), np.float32); bead = np.zeros_like(hgt); dark = np.zeros_like(hgt)
+    def noise1(n, wave):                                                         # smooth noise along a line, -1..1
+        k = max(4, int(n / wave) + 3); a = rng.uniform(-1, 1, k)
+        t = np.arange(n) / wave; i = t.astype(int); f = t - i; f = f * f * (3 - 2 * f)
+        return a[i] * (1 - f) + a[i + 1] * f
+    for cols, top, bot in _edge_lines(me, size):
+        n = len(cols); span = bot - top                                          # signed: some sheets lie upside down
+        sgn = np.sign(np.median(span)); L = np.abs(span)
+        y0 = int(max(0, min(top.min(), bot.min()) - 4)); y1 = int(min(size, max(top.max(), bot.max()) + 5))
+        yy = np.arange(y0, y1)[:, None] + 0.5
+        d_top = (yy - top[None]) * sgn                                           # pixels down from the upper hem
+        d_bot = L[None] - d_top
+        s = np.clip(d_top / np.maximum(L[None], 1), 0, 1)
+        folds = np.zeros((y1 - y0, n), np.float32)
+        for wave, amp in ((0.030, 1.0), (0.017, 0.8), (0.009, 0.45)):
+            a, b = noise1(n + 80, wave * per_m), noise1(n + 80, wave * per_m)     # the gathers at each hem are their own
+            drift = 14 * np.sin(s * 2.2 + wave * 90)                              # and wander a little on their way
+            x = np.clip(np.arange(n)[None] + 40 + drift, 0, n + 78)
+            i = x.astype(int); f = x - i
+            at = lambda q: q[i] * (1 - f) + q[np.minimum(i + 1, n + 79)] * f
+            fa = np.exp(-(s / 0.34) ** 1.5); fb = np.exp(-((1 - s) / 0.36) ** 1.5)
+            folds += amp * (at(a) * (0.38 + 0.8 * fa) * (1 - fb) + at(b) * (0.38 + 0.8 * fb) * (1 - fa))
+        h = 5.0 * folds
+        hem = 0.011 * per_m
+        for d in (d_top, d_bot):                                                 # a turned hem, flat and a little proud, and its stitch line
+            flat = np.clip((hem - d) / 3.0 + 0.5, 0, 1)
+            h = h * (1 - 0.75 * flat) + 2.0 * flat
+            stitch = np.exp(-((d - hem + 3.0) / 1.1) ** 2) * (np.sin(np.arange(n)[None] * 2 * np.pi / 6.5) > -0.2)
+            h -= 1.0 * stitch; dark[y0:y1, cols] = np.maximum(dark[y0:y1, cols], 0.3 * stitch + 0.28 * np.exp(-((d - hem - 1.0) / 1.6) ** 2))
+        pitch = 0.0095 * per_m; r = 0.0026 * per_m
+        bx = (np.arange(n)[None] % pitch) - pitch / 2
+        q = np.sqrt(np.clip(1 - (bx ** 2 + (d_top - 0.0062 * per_m) ** 2) / r ** 2, 0, 1))
+        ins = (d_top > -4) & (d_bot > -4)
+        hgt[y0:y1, cols] = np.where(ins, h + 4.0 * q, hgt[y0:y1, cols]); bead[y0:y1, cols] = np.where(ins, np.clip(q * 2.2, 0, 1), bead[y0:y1, cols])
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)                            # the weave: threads 1.5 mm apart, seen only close up
+    weave = 0.5 * np.sin(x * np.pi) * np.cos(y * np.pi) + 0.35 * (rng.random((size, 1)) + rng.random((1, size)) - 1) + 0.3 * (rng.random((size, size)) - 0.5)
+    f = np.fft.fftfreq(size)                                                      # the height without its folds (blurred over 9 pixels)
+    low = np.fft.ifft2(np.fft.fft2(hgt) * np.exp(-2 * (np.pi * 9) ** 2 * (f[None] ** 2 + f[:, None] ** 2))).real
+    shade = 0.86 + 0.045 * np.clip(hgt - low, -5, 4) + 0.07 * weave - dark
+    rgb = np.array(colour, np.float32) * np.clip(shade, 0.3, 1.15)[..., None]
+    rgb = rgb * (1 - bead[..., None]) + np.array((0.86, 0.80, 0.70), np.float32) * (0.72 + 0.28 * bead[..., None]) * bead[..., None]
+    Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8), 'RGB').save(path_col, quality=90)
+    hh = hgt + 0.25 * weave
+    dx, dy = (np.roll(hh, -1, 1) - np.roll(hh, 1, 1)) * 0.5, (np.roll(hh, -1, 0) - np.roll(hh, 1, 0)) * 0.5
+    nor = np.dstack([-dx, dy, np.ones_like(dx)])
+    nor /= np.linalg.norm(nor, axis=2, keepdims=True)
+    Image.fromarray(((nor * 0.5 + 0.5) * 255).astype(np.uint8), 'RGB').save(path_nor)
+
+
 def weave(path_col, path_nor, colour, size=1024, step=8, seed=3):
     """A basket weave of flat sea-grass strands for the mermaids' tops, `step` pixels a strand (about half a centimeter on the body).
     It looks the same whichever way up a piece of the pattern lies, and it repeats across the edges of the image."""
