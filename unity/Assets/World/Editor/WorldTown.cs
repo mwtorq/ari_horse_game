@@ -264,6 +264,7 @@ namespace World.EditorTools
             { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
+            { "t_rope_laid", new Spec(Tex + "rope_diff.jpg", Tex + "rope_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // three strands twisted (Tools/world/make_rope.py, B1984)
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
             { "t_adobe", new Spec(null, null, C(0.56f, 0.39f, 0.26f), 0.08f) },              // bare adobe brick at the Old Mission (B1014)
