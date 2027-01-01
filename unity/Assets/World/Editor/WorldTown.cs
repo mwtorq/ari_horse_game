@@ -58,8 +58,10 @@ namespace World.EditorTools
             { "t_plaster", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.95f, 0.80f, 0.55f)) },
             { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
-            { "t_earth", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.80f, 0.61f, 0.43f)) },         // earthen desert homes (B1658)
-            { "t_adobe_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.79f, 0.54f, 0.41f)) },
+            // earthen desert homes (B1658): hand-troweled mud plaster with its swaths, hairline cracks, pits and straw
+            // (B2057, Tools/world/make_adobe_plaster.py), in place of the smooth plaster that read as flat boxes
+            { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.61f, 0.43f)) },
+            { "t_adobe_rose", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.79f, 0.54f, 0.41f)) },
             // country-town look (B198): painted lap siding in five colors, brick, white trim, shingle roofs
             { "t_siding", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.95f, 0.94f, 0.90f), 0.1f) },
             { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
