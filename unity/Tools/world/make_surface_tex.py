@@ -83,6 +83,83 @@ def granite():
     print("town_granite_diff.jpg mean", np.round(im.mean((0, 1)), 3))
 
 
+def limestone():
+    """Honed limestone floor tiles (B2114): 4 x 4 tiles of 0.8 m, each cut from another part of the stone, with soft beds,
+    small fossils and pits, and a thin worn joint. Laid at 3.2 m to the picture."""
+    rng = np.random.default_rng(2114)
+    bed = noise(6, rng)
+    for _ in range(3):                                                                   # the beds run one way across each tile
+        bed = (bed + np.roll(bed, 9, 1) + np.roll(bed, -9, 1) + np.roll(bed, 21, 1) + np.roll(bed, -21, 1)) / 5
+    bed = bed / bed.std()
+    g = 1 + 0.030 * bed + 0.022 * noise(5, rng) + 0.014 * noise(40, rng) + 0.014 * noise(120, rng)
+    fossil = np.clip(noise(55, rng, 0.25) - 1.9, 0, 1)
+    pit = np.clip(noise(95, rng, 0.3) - 2.0, 0, 1)
+    g = g + 0.10 * fossil - 0.22 * pit
+    K = N // 4 * 2
+    big = np.kron(g, np.ones((2, 2)))
+    big = sum(np.roll(big, (a, b), (0, 1)) for a in (0, 1) for b in (0, 1)) / 4
+    out = np.empty((2 * N, 2 * N, 3))
+    for i in range(4):
+        for j in range(4):
+            u, v = rng.integers(0, 2 * N - K, 2)
+            cut = big[u:u + K, v:v + K]
+            cut = np.rot90(cut, 2 * rng.integers(2) + (i + j) % 2)
+            warm = rng.uniform(-0.008, 0.008)
+            out[i * K:(i + 1) * K, j * K:(j + 1) * K] = (cut * rng.uniform(0.97, 1.03))[..., None] * np.array((0.775 + warm, 0.725, 0.635 - warm))
+    d = np.minimum(np.arange(2 * N) % K, K - 1 - np.arange(2 * N) % K).astype(float)
+    d = np.minimum(d[:, None], d[None, :])
+    wob = np.kron(noise(50, rng), np.ones((2, 2)))
+    line = np.clip(1.5 + 0.2 * wob - d, 0, 1)[..., None]
+    edge = np.exp(-d / 9.0)[..., None] * 0.05                                            # dirt gathers along the joints
+    out = out * (1 - edge) * (1 - line) + np.array((0.40, 0.36, 0.30)) * line
+    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(TEX + "town_limestone_diff.jpg", quality=90)
+    print("town_limestone_diff.jpg mean", np.round(out.mean((0, 1)), 3))
+
+
+def concrete_floor():
+    """A polished concrete hall floor (B2114): slow clouds from the trowel, fine sand, hairline cracks and saw cuts 3 m
+    apart. Laid at 6 m to the picture."""
+    rng = np.random.default_rng(2115)
+    two = lambda a: np.asarray(Image.fromarray(np.pad(a, 8, mode="wrap").astype(np.float32)).resize((2 * N + 32, 2 * N + 32), Image.BICUBIC))[16:-16, 16:-16]
+    g = 1 + 0.05 * two(noise(3, rng)) + 0.035 * two(noise(9, rng)) + 0.02 * two(noise(30, rng))
+    g += 0.022 * rng.standard_normal(g.shape)
+    swirl = np.abs(np.sin(6.0 * two(noise(5, rng, 0.35))))                                # the power trowel's arcs
+    g += 0.018 * (swirl - 0.64)
+    crack = np.clip(1 - np.abs(two(noise(3, rng, 0.8))) / 0.012, 0, 1) * np.clip(two(noise(4, rng)) - 0.9, 0, 1)
+    g -= 0.22 * np.clip(crack, 0, 1)
+    d = np.minimum(np.arange(2 * N) % N, N - 1 - np.arange(2 * N) % N).astype(float)
+    d = np.minimum(d[:, None], d[None, :])
+    g = g * (1 - 0.55 * np.clip(2.0 - d, 0, 1)) * (1 - 0.05 * np.exp(-d / 14))
+    out = g[..., None] * np.array((0.63, 0.61, 0.575))
+    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(TEX + "town_concrete_floor_diff.jpg", quality=88)
+    print("town_concrete_floor_diff.jpg mean", np.round(out.mean((0, 1)), 3))
+
+
+def brass():
+    """Handled brass (B2114): a fine rub in every direction with duller clouds; the color stays in the tint."""
+    rng = np.random.default_rng(2116)
+    g = 0.88 + 0.045 * noise(4, rng) + 0.02 * noise(12, rng) + 0.02 * noise(90, rng)
+    save_gray("town_brass_diff.jpg", g, (1.0, 0.985, 0.95))
+
+
+def glazed_tile():
+    """Glazed wall tiles (B2115): 8 x 16 tiles of 20 x 10 cm in running bond, each its own shade of glaze with a soft
+    pool of light, and a gray joint. Nearly white; the glaze's color is the tint. Laid at 1.6 m to the picture."""
+    rng = np.random.default_rng(2117)
+    W, H = 2 * N // 8, 2 * N // 16
+    y, x = np.mgrid[0:2 * N, 0:2 * N]
+    row = y // H
+    xs = (x + (row % 2) * (W // 2)) % (2 * N)
+    col = xs // W
+    shade = rng.uniform(0.84, 0.97, (16, 8))[row, col]
+    u, v = (xs % W) / W - 0.5, (y % H) / H - 0.5
+    glaze = 0.035 * np.exp(-((u + 0.15) ** 2 / 0.05 + (v + 0.2) ** 2 / 0.05)) - 0.05 * np.clip(np.maximum(np.abs(u) * 1.0, np.abs(v)) - 0.40, 0, 1) * 10
+    g = shade + glaze + 0.012 * np.kron(noise(20, rng), np.ones((2, 2)))
+    d = np.minimum(np.minimum(xs % W, W - 1 - xs % W), np.minimum(y % H, H - 1 - y % H))
+    joint = np.clip(2.2 - d, 0, 1)
+    save_gray("town_tile_glazed_diff.jpg", g * (1 - joint) + 0.62 * joint)
+
+
 BOARDS = (("MAJESTIC CINEMA", "Limelight-Regular.ttf", (116, 30, 28), (238, 212, 150)), ("GO GALLOPERS", "GermaniaOne-Regular.ttf", (28, 54, 104), (240, 236, 224)),
           ("Crown Hotel", "AbrilFatface-Regular.ttf", (226, 220, 204), (96, 34, 36)), ("WESTGATE MALL", "GermaniaOne-Regular.ttf", (34, 74, 52), (240, 232, 206)),
           ("City Six News", "AbrilFatface-Regular.ttf", (222, 222, 220), (28, 54, 104)), ("HORSE EXPO", "GermaniaOne-Regular.ttf", (176, 102, 34), (250, 240, 214)),
@@ -136,4 +213,8 @@ if __name__ == "__main__":
     leather()
     water()
     granite()
+    limestone()
+    concrete_floor()
+    brass()
+    glazed_tile()
     seats()

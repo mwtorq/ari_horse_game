@@ -419,6 +419,9 @@ Each sport has a venue out in the countryside, with a host:
   - Water spills off the upper bowl of Westgate Mall's fountain in thin sheets and lands in a ring of foam.
   - The Crown Hotel's bar has leather sofas and armchairs to sit in, framed paintings, a polished granite bar top with brass taps, and glasses on the tables.
   - Union Station's ticket counter, the Concert Hall's bar and the City Bank's writing desks have polished granite tops.
+  - Union Station, Westgate Mall, the Bus Terminal and the Concert Hall have floors of honed limestone tiles, and the Convention Center and Fire Station have polished concrete.
+  - The Bus Terminal's lower walls are green glazed tile, and the Fire Station's are white glazed tile.
+  - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
   - The Arena Cafe at the City Arena Stables has cream and barn-red walls, a wall bench, prize ribbons and cakes on the counter.
