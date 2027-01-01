@@ -24,30 +24,33 @@ for tile in range(4):
     def grow(p, a, L, w, level):
         pts = [p]
         for i in range(10):
-            a += r.uniform(-0.12, 0.12)
+            a += r.uniform(-0.14, 0.14)
             pts.append((pts[-1][0] + math.sin(a) * L / 10, pts[-1][1] - math.cos(a) * L / 10))
         twigs.append((pts, w, level))
         if level < 2:
-            for i in range(2, 10):
+            for i in range(1 if level else 2, 10):
                 for side in (-1, 1):
-                    if r.random() < (0.95 if level == 0 else 0.62):
-                        grow(pts[i], a + side * r.uniform(0.45, 0.95), L * r.uniform(0.26, 0.42) * (1.2 - 0.07 * i), w * 0.6, level + 1)
+                    if r.random() < (1.0, 0.8)[level]:
+                        grow(pts[i], a + side * r.uniform(0.35, 0.8), L * r.uniform(0.3, 0.46) * (1.25 - 0.07 * i), w * 0.6, level + 1)
     for k in range(5):
         u = (k - 2) / 2
-        grow((t * (0.5 + 0.06 * u), t * 0.97), 0.8 * u + r.uniform(-0.1, 0.1), t * (0.66 - 0.15 * abs(u)) * r.uniform(0.9, 1.08), 12, 0)
+        grow((t * (0.5 + 0.05 * u), t * 0.97), 0.78 * u + r.uniform(-0.12, 0.12), t * (0.62 - 0.19 * abs(u)) * r.uniform(0.8, 1.08), 11, 0)
     for pts, w, _ in twigs[:]:
-        d.line(pts, fill=(88, 70, 50, 255), width=max(3, int(w)))
+        d.line(pts, fill=(96, 78, 58, 255), width=max(2, int(w)))
     order = sorted(twigs, key=lambda q: (q[2], r.random()))
-    for pts, w, level in order:                                         # cords of tiny scale leaves, thick and blunt
-        for i in range(3 if level == 0 else 1, 11):
+    for pts, w, level in order:                                         # thin cords of tiny scale leaves, tapering to a point
+        if level == 0 and r.random() < 0.5:
+            continue
+        own = r.uniform(-0.16, 0.16)                                    # one cord is older, the next one fresher
+        for i in range(4 if level == 0 else 1, 11):
             f = i / 10
-            lit = 0.1 + 0.25 * level * 0.5 + 0.35 * f + 0.3 * (1 - pts[i][1] / t) + r.uniform(-0.2, 0.2)
+            lit = 0.08 + 0.10 * level + 0.34 * f + 0.28 * (1 - pts[i][1] / t) + own + r.uniform(-0.1, 0.1)
             lit = min(1, max(0, lit))
             col = deep + (mid - deep) * min(1, lit * 2) + (tip_ - mid) * max(0, lit * 2 - 1)
             a_, b_ = pts[i - 1], pts[i]
-            rad = t * 0.0075 * (1.15 - 0.5 * f) * r.uniform(0.8, 1.25)
-            for q in range(3):
-                c = (a_[0] + (b_[0] - a_[0]) * q / 3 + r.uniform(-1, 1) * rad * 0.7, a_[1] + (b_[1] - a_[1]) * q / 3 + r.uniform(-1, 1) * rad * 0.7)
+            rad = t * 0.0046 * (1.25 - 0.95 * f) * r.uniform(0.85, 1.2)
+            for q in range(6):
+                c = (a_[0] + (b_[0] - a_[0]) * q / 6 + r.uniform(-1, 1) * rad * 0.5, a_[1] + (b_[1] - a_[1]) * q / 6 + r.uniform(-1, 1) * rad * 0.5)
                 d.ellipse((c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad), fill=(*[int(v) for v in col * r.uniform(0.9, 1.1)], 255))
     a = np.asarray(im).astype(np.float32)
     al = a[..., 3:] / 255
@@ -65,8 +68,10 @@ import bpy
 from mathutils import Vector
 
 # the crown's lumps: center and half sizes, in meters
-LUMPS = [((0.1, 0.0, 2.85), (1.1, 1.05, 1.1)), ((-1.05, 0.35, 2.05), (1.05, 0.95, 0.9)), ((1.05, -0.45, 1.85), (1.1, 1.0, 0.9)), ((0.25, 1.1, 1.6), (1.0, 0.9, 0.8)),
-         ((-0.45, -1.1, 1.45), (1.05, 0.9, 0.75)), ((1.45, 0.75, 1.1), (0.75, 0.75, 0.6)), ((-1.65, -0.45, 1.05), (0.75, 0.8, 0.6))]
+LUMPS = [((0.15, 0.05, 2.7), (0.85, 0.8, 0.8)), ((-0.85, 0.3, 2.3), (0.8, 0.75, 0.7)), ((0.95, -0.3, 2.05), (0.8, 0.75, 0.7)), ((0.25, 0.95, 1.9), (0.8, 0.7, 0.65)),
+         ((-0.25, -0.95, 1.85), (0.8, 0.7, 0.65)), ((-1.55, 0.5, 1.5), (0.7, 0.65, 0.6)), ((1.6, -0.75, 1.25), (0.72, 0.66, 0.6)), ((1.4, 0.75, 1.3), (0.7, 0.66, 0.6)),
+         ((-0.6, 1.4, 1.15), (0.68, 0.6, 0.55)), ((0.5, -1.5, 1.0), (0.7, 0.6, 0.55)), ((-1.3, -0.85, 1.05), (0.7, 0.66, 0.55)), ((-1.95, -0.1, 0.8), (0.5, 0.55, 0.42)),
+         ((2.0, 0.1, 0.7), (0.5, 0.52, 0.4)), ((0.0, 0.1, 1.5), (0.95, 0.95, 0.7)), ((-0.3, 0.1, 3.35), (0.42, 0.42, 0.5)), ((0.55, 0.9, 0.85), (0.6, 0.55, 0.45))]
 
 
 def build(name, per, size, sides, seed):
@@ -100,20 +105,20 @@ def build(name, per, size, sides, seed):
     if sides:
         limb((0.05, 0, -0.25), (-0.05, 0.05, 0.75), 0.24, 0.16, (0.10, 0.05, 0), 3)
         for k, (c, s) in enumerate(LUMPS):
-            limb((-0.03 + 0.05 * math.cos(k * 2.4), 0.05 * math.sin(k * 2.4), 0.45 + 0.05 * (k % 3)), (c[0] * 0.85, c[1] * 0.85, c[2] - 0.1), 0.115 if k < 3 else 0.075, 0.03, (-c[1] * 0.18, c[0] * 0.18, -0.25), 3)
+            limb((-0.03 + 0.05 * math.cos(k * 2.4), 0.05 * math.sin(k * 2.4), 0.45 + 0.05 * (k % 3)), (c[0] * 0.85, c[1] * 0.85, c[2] - 0.1), 0.10 if k < 5 else 0.055, 0.02, (-c[1] * 0.18, c[0] * 0.18, -0.25), 3)
         limb((0.05, -0.1, 0.5), (0.9, -1.25, 1.35), 0.05, 0.012, (0.1, -0.25, -0.15), 3)      # a dead gray branch
     for c, s in LUMPS:
         c, s = Vector(c), Vector(s)
         n = max(2, int(per * s.x * s.z))
         for k in range(n):
             z = 1 - 2 * (k + 0.5) / n
-            z = z * 0.9 + 0.1
+            z = z * 0.85 + 0.15
             a = k * 2.39996 + r.uniform(-0.35, 0.35)
             w = math.sqrt(max(0, 1 - z * z))
             out = Vector((math.cos(a) * w, math.sin(a) * w, z))
             up = (out + Vector((0, 0, 0.55)) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), r.uniform(-0.2, 0.2)))).normalized()
             side = up.cross(Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1)))).normalized()
-            ln = size * r.uniform(0.8, 1.2)
+            ln = size * r.choice((0.7, 0.9, 1.0, 1.35)) * r.uniform(0.9, 1.1)
             foot = c + Vector((out.x * s.x, out.y * s.y, out.z * s.z)) * 0.92 - up * ln * 0.62
             q = r.randrange(4)
             u0, v0, e = (q % 2) * 0.5, 0.5 * (1 - q // 2), 0.004
@@ -121,7 +126,7 @@ def build(name, per, size, sides, seed):
             if r.random() < 0.5:
                 uvs = [uvs[1], uvs[0], uvs[3], uvs[2]]
             whole = (c + Vector((out.x * s.x, out.y * s.y, out.z * s.z)) - Vector((0, 0, 1.5))).normalized()
-            nrm = (out * 0.6 + whole * 0.5 + Vector((0, 0, 0.25))).normalized()
+            nrm = (out * 0.35 + whole * 0.75 + Vector((0, 0, 0.25))).normalized()
             quad([foot - side * ln * 0.5, foot + side * ln * 0.5, foot + side * ln * 0.5 + up * ln, foot - side * ln * 0.5 + up * ln], nrm, uvs, 0)
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(p) for p in v], [], f)
@@ -146,5 +151,5 @@ def build(name, per, size, sides, seed):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-build("Juniper", 70, 0.72, 6, 181)
-build("Juniper_Far", 9, 1.35, 0, 182)
+build("Juniper", 92, 0.74, 6, 181)
+build("Juniper_Far", 20, 1.15, 0, 182)
