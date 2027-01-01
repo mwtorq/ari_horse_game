@@ -731,7 +731,7 @@ namespace Jobs
                     float u = (t % 1.8f) / 1.8f;
                     float lift = u < 0.45f ? 0f : u < 0.75f ? Mathf.SmoothStep(0f, 1f, (u - 0.45f) / 0.3f) : 1f - Mathf.SmoothStep(0f, 1f, (u - 0.75f) / 0.25f);
                     float push = u < 0.45f ? Mathf.Sin(u / 0.45f * Mathf.PI) : 0f;
-                    bend = Mathf.Lerp(36f, 8f, lift);
+                    bend = Mathf.Lerp(36f, 16f, lift);      // still leaning into the load at the top: upright at 8 read as holding nothing
                     // The fore hand goes low so the tines reach the ground at the scoop (build 3713: the fork lay level at the
                     // waist, over the hay), and high at the toss so the load goes up and over.
                     // (build 3729: at 1.22 m the toss held the arm out stiff at shoulder height; a toss ends at the chest)
