@@ -22,6 +22,17 @@ SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry':
 SEASON = {'summer': (np.array([1.06, 1.0, 0.62]), 0.36, 1.0),     # sun-dried, a touch golden (B270 polish)
           'fall': (np.array([1.16, 0.92, 0.5]), 0.68, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
 SNOW = np.array([233, 238, 245]) / 255           # a little under white: devices without HDR burn white out
+# Grass ground set to the grass that grows on it. Build 3729 (season-overlook, style-fall-lane-before): the bare summer
+# and fall ground drew 15 to 25% lighter than the tufted grass, so a straight line showed where the tufts stop and the
+# far fields were paler than the near ones. Measured tuft over ground, by channel; grass layers only (the forest
+# floor and the crop fields carry few tufts). The frosty-morning copies follow (make_season_frost.py reads fall).
+# The everyday (spring) pictures this script reads were darkened to their tufts the same way afterward (build 3743,
+# world-ridge-lane and farm-over: bare world lawn drew 179,190,112 beside tufts at 126,152,76; ranch times 0.85, 0.87,
+# 0.82, world times 0.75, 0.81, 0.74), so the figures here are what is left to do on top of them.
+TO_TUFTS = {('summer', 'ranch_grass'): np.array([0.94, 0.97, 0.91]), ('fall', 'ranch_grass'): np.array([1.04, 0.98, 0.93]),
+            ('summer', 'ranch_dry'): np.array([0.94, 0.97, 0.91]), ('fall', 'ranch_dry'): np.array([1.04, 0.98, 0.93]),
+            ('summer', 'world_grass'): np.array([0.96, 0.96, 0.91]), ('fall', 'world_grass'): np.array([1.05, 0.98, 0.92]),
+            ('summer', 'world_meadow'): np.array([1.07, 1.04, 1.01]), ('fall', 'world_meadow'): np.array([1.17, 1.05, 1.03])}
 
 
 def tiling_noise(n, scale, seed):
@@ -49,6 +60,8 @@ for key, rel in SRC.items():
             pal = np.array([[0.78, 0.5, 0.16], [0.62, 0.27, 0.12], [0.45, 0.3, 0.17]])
             leaf = pal[hue] * (0.75 + 0.5 * lum)
             out = np.where(spots, out * 0.3 + leaf * 0.7, out)
+        if (s, key) in TO_TUFTS:
+            out = out * TO_TUFTS[(s, key)]
         if s == 'winter':
             # Snow (B436): drifts over most of the ground, the ground's own relief showing as soft blue-gray
             # hollows, and dry straw breaking through in patches.

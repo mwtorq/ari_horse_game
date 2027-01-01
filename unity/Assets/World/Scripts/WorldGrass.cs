@@ -23,6 +23,7 @@ namespace World
         public Vector2[] streetPlates;           // centers (x, z) of the city's street plates: nothing grows through them
         public Vector4[] streetEdges;            // the street and sidewalk round each city lawn, as x0, z0, x1, z1 (B1867)
         public float streetPlateHalf = 37.4f;    // a plate is 74 m square
+        public Vector4[] mowedAreas;              // mowed ground as x0, z0, x1, z1: short lawn only, no tall grass or flowers (B1984)
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
         readonly List<Terrain> grown = new List<Terrain>();
@@ -179,6 +180,11 @@ namespace World
             if (streetEdges != null)
                 foreach (var e in streetEdges)
                     if (e.z > corner.x && e.x < corner.x + size.x && e.w > corner.z && e.y < corner.z + size.z) edges.Add(e);
+            var mowed = new List<Vector4>();                   // the mowed areas that reach into this tile
+            var rowMowed = new List<Vector4>();
+            if (mowedAreas != null)
+                foreach (var e in mowedAreas)
+                    if (e.z > corner.x && e.x < corner.x + size.x && e.w > corner.z && e.y < corner.z + size.z) mowed.Add(e);
             // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
             const int Strip = 16;
             float[,,] a = null;
@@ -198,6 +204,8 @@ namespace World
                 foreach (var q in plates) if (Mathf.Abs(cz - q.y) < streetPlateHalf) rowPlates.Add(q.x);
                 rowEdges.Clear();
                 foreach (var e in edges) if (cz > e.y && cz < e.w) rowEdges.Add(e);
+                rowMowed.Clear();
+                foreach (var e in mowed) if (cz > e.y && cz < e.w) rowMowed.Add(e);
                 for (int c = 0; c < n; c++)
                 {
                     if (rowPlates.Count > 0 || rowEdges.Count > 0)
@@ -235,6 +243,14 @@ namespace World
                     lawn[r, c] = Mathf.RoundToInt(countScale * green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f));
                     tall[r, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd));
                     bloom[r, c] = rnd > 0.82f ? Mathf.RoundToInt(green * m * 3f) : 0;
+                    // A mowed field or green keeps its short lawn and grows no hand-high clumps or flowers (B1984: the
+                    // polo field read as rough pasture).
+                    if (rowMowed.Count > 0)
+                    {
+                        float mx = corner.x + (c + 0.5f) * size.x / n;
+                        for (int i = 0; i < rowMowed.Count; i++)
+                            if (mx > rowMowed[i].x && mx < rowMowed[i].z) { tall[r, c] = bloom[r, c] = 0; break; }
+                    }
                 }
             }
             td.SetDetailLayer(0, 0, 0, lawn);

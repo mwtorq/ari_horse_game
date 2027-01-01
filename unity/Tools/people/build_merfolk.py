@@ -160,7 +160,7 @@ def build_tail(body, z_top, z_cut, length, F):
             zz = z
             if z >= z_cut:                   # B1984: the waistline is not a level belt: it dips in front and behind and rides up over the hips
                 up = (z - z_cut) / max(z_top - z_cut, 1e-6)
-                zz = z + up * (0.045 * math.sin(th) ** 2 - 0.01 * max(0.0, -math.cos(th)) ** 2)      # (no deeper in front: the body ends 2 cm under the tail's top)
+                zz = z + up * 0.045 * math.sin(th) ** 2      # B2050: no dip in front: the body ends 2 cm under the tail's top, and a 1 cm dip left a dark slit there, seen from below
             p = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), zz))
             if z >= z_top - 0.04:
                 # over the hips (above the hip joints, where the body is one piece) the tail follows the real body shape (shrink-wrapped), not an ellipse
@@ -241,13 +241,32 @@ def tail_fins(back, z_cut, length):
                 lp[uv].uv = (u, v)
     knee = min(back, key=lambda r: abs((z_cut - r[0]) / length - 0.42))
     z, x, y, a, yc = knee
+    # B2050: each pelvic fin is a fan of rays from a short root on the flank, cupped a little, with the membrane
+    # dipping between the ray tips (they were flat five-cornered paddles).
+    N, L = 16, 0.185
     for side in (-1, 1):
-        L, H = 0.17, 0.12
-        outline = [(0, 0.0, 0.03), (0.35, 0.06, -0.01), (1.0, 0.10, -0.55), (0.7, 0.07, -1.0), (0.2, 0.02, -0.6)]
-        vs = [bm.verts.new((x + side * (a * 0.93 + u * L), yc - 0.02 - fwd, z + w * H)) for u, fwd, w in outline]      # on the flanks, swept a little forward
-        f = bm.faces.new(vs)
-        for lp, (u, fwd, w) in zip(f.loops, outline):
-            lp[uv].uv = (0.5 + side * 0.4 * u, 1.0 + 0.7 * w)
+        rings = []
+        for rr in (0.0, 0.34, 0.68, 1.0):               # from the root out to the trailing edge
+            ring = []
+            for k in range(N + 1):
+                s = k / N
+                th = math.radians(24 - 104 * s)          # from a little above level around to nearly straight down
+                reach = L * (0.55 + 0.45 * math.sin(math.pi * s ** 0.8))
+                if rr == 1.0 and k % 2 == 1: reach *= 0.935         # the membrane between two rays
+                d = rr * reach
+                px = x + side * (a * 0.92 + d * math.cos(th))
+                py = yc - 0.02 - 0.28 * d + 0.035 * math.sin(math.pi * s) * rr ** 1.5      # swept a little forward, cupped
+                pz = z + 0.035 - 0.07 * s + d * math.sin(th)
+                v = bm.verts.new((px, py, pz))
+                phi = (s - 0.5) * 0.84; rho = 0.15 + 0.95 * rr      # the fin texture's rays fan out from (0.5, -0.15)
+                ring.append((v, (0.5 + side * rho * math.sin(phi), max(0.01, -0.15 + rho * math.cos(phi)))))
+            rings.append(ring)
+        for j in range(len(rings) - 1):
+            for k in range(N):
+                quad = (rings[j][k], rings[j][k + 1], rings[j + 1][k + 1], rings[j + 1][k])
+                f = bm.faces.new([q[0] for q in (quad if side > 0 else quad[::-1])])
+                for lp in f.loops:
+                    lp[uv].uv = next(q[1] for q in quad if q[0] is lp.vert)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     print('RESULT fins: dorsal rows', len(rows), 'faces', len(bm.faces))
     me = bpy.data.meshes.new('Fins'); bm.to_mesh(me); bm.free()
@@ -434,7 +453,7 @@ def make_mer_actions(arm, tail, F):
     return acts
 
 
-def clear_under(body, top, rim=0.018, gap=0.008):
+def clear_under(body, top, rim=0.04, gap=0.008):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
     """Take away the skin a top covers, and tuck what is left near its rim `gap` metres below it. The tube top has no
     delete list of its own, and both meshes are thinned separately, so the skin came through it in patches (B1574)."""
     from mathutils.bvhtree import BVHTree
@@ -545,7 +564,14 @@ for name, c in CAST.items():
         m = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
         o.data.materials.clear(); o.data.materials.append(m); mats[mname] = spec
     sk = pc.mhmat_textures(MHDATA, pc.asset_rel(MHDATA, c['skin'], 'mhmat'))
-    skin_spec = {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 1024), 'smoothness': 0.45}
+    # B2050: skin is matte under water (the wet shine on skin is the meeting of water and air, and there is none
+    # down here), and it takes the same pore and crease relief as the townsfolk's skin (skin_relief.py).
+    skin_col = tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 1024)
+    skin_nor = os.path.splitext(skin_col)[0].replace('_col', '') + '_nor.png'
+    if not os.path.exists(os.path.join(TEX, skin_nor)):
+        import skin_relief
+        skin_relief.relief(os.path.join(TEX, skin_col), 8600 + len(name))[0].save(os.path.join(TEX, skin_nor))
+    skin_spec = {'base': skin_col, 'normal': skin_nor, 'smoothness': 0.26}
     # B2050: the dark skins came out orange on bare-chested merfolk; a cool tint takes the red out and deepens them
     # (people_unity.json holds the same color for Nereus, Caspian and Thalassa)
     if 'african' in c['skin']: skin_spec['color'] = [0.70, 0.76, 0.88, 1]

@@ -19,6 +19,7 @@ Shader "Style/Leaf"
         _ShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.6
         _Puff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0.14
         _Flat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
+        _TopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.6
     }
     SubShader
     {
@@ -40,6 +41,7 @@ Shader "Style/Leaf"
             half _Cull;
             half _Wrap;
             half _Glow;
+            half _TopLift;
             half _ShadowSoft;
             half _Puff;
             half _Flat;
@@ -131,6 +133,17 @@ Shader "Style/Leaf"
                 return frac((p.x + p.y) * p.z);
             }
 
+            // Smooth tree-sized patches (about 8 m) across a wood, from four hashes (cheap enough for phones): one
+            // crown a shade lighter and yellower, the next darker and bluer, as real mixed woods look from above.
+            half Patch(float2 p)
+            {
+                float2 c = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a = lerp(DabHash(float3(c, 7.0)), DabHash(float3(c + float2(1, 0), 7.0)), f.x);
+                float b = lerp(DabHash(float3(c + float2(0, 1), 7.0)), DabHash(float3(c + float2(1, 1), 7.0)), f.x);
+                return lerp(a, b, f.y);
+            }
+
             // Leaf-sized patches of lighter and darker green in world space, with crisp edges: painted on the
             // solid crown core, so it reads as leaf masses in shade rather than one flat green slab.
             half Dabs(float3 p)
@@ -149,6 +162,9 @@ Shader "Style/Leaf"
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
+                // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood.
+                half pv = Patch(i.positionWS.xz * 0.12);
+                albedo *= lerp(half3(0.84h, 0.92h, 1.02h), half3(1.12h, 1.04h, 0.86h), pv);
                 if (_Flat > 0.5h)
                 {
                     half dab = Dabs(i.positionWS * 4.5);
@@ -175,6 +191,15 @@ Shader "Style/Leaf"
                 // Sun shining through the leaves toward the eye.
                 half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h) * (1.0h - _Flat);
                 lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _Glow * shade);
+
+                // Crown tops seen from above (a lookout tower, the air, a hilltop): a real canopy's sunlit top is
+                // bright and warm, about two thirds as light as the grass round it. Lit only by the wrap and the sky
+                // probe, the tops came out at a third of the grass, so forests read as dark stickers from the air.
+                // The lift grows with how far up the leaves face and how far down you look, so crowns seen from the
+                // ground keep their shade (B1984; coordinator's reading of build 3743's air stills).
+                half fromAbove = saturate(V.y * 1.6h - 0.1h) * smoothstep(0.3h, 1.0h, up) * (1.0h - _Flat * 0.5h);   // from 0.3: the crowns' sides too, so a wood's edge is no dark rim on the grass
+                lit *= 1.0h + _TopLift * fromAbove * lerp(0.6h, 1.0h, shade);
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.05h, 1.0h, 0.8h), fromAbove);
 
                 lit = MixFog(StyleKnee(lit), i.fogFactor);
                 return half4(lit, 1.0h);

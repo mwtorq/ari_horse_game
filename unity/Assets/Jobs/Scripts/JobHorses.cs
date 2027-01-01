@@ -120,6 +120,19 @@ namespace Jobs
             return go;
         }
 
+        /// <summary>The polo ponies for the editor's world stills (in the game they are made as the player nears the
+        /// field); the caller removes them again.</summary>
+        public static System.Collections.Generic.List<GameObject> PoloStillShow()
+        {
+            var made = new System.Collections.Generic.List<GameObject>();
+            for (int k = 0; k < Polo.Length; k++)
+            {
+                var pony = MakePony(k);
+                if (pony != null) made.Add(pony);
+            }
+            return made;
+        }
+
         /// <summary>A tied or led horse wears a halter: the lead rope went to a bare head (build 3738). Shows the horse
         /// model's own halter (Tack_Halter) when the display copy still has it; true when it is on.</summary>
         public static bool WearHalter(GameObject horse)

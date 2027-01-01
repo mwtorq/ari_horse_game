@@ -141,6 +141,42 @@ OFF_WHITE = {"town_siding_diff.jpg", "paint_white_diff.jpg", "city_facade_tile.j
              "world_grass_diff.png", "terrain_grass_matte.png", "world_meadow_diff.png", "terrain_dry_matte.png"}
 OFF_WHITE_MEAN, OFF_WHITE_KNEE, OFF_WHITE_TOP = 208.0, 200.0, 236.0
 
+# Summer grass ground, set to the color of the grass tufts that grow on it. Builds 3729 and 3743 (style-lane,
+# style-hills): the ground drew pale mint (165,207,133) and the tufts (116,174,78), so a mint ribbon ran along every
+# lane edge and every field past the tufts' reach was mint beside dark green. The ground draws about 1.18 times its
+# picture, so the picture averages the tufts' color divided by that.
+TUFT_TONE = {"terrain_grass_matte.png": (102, 152, 68), "terrain_dry_matte.png": (104, 152, 68),
+             "world_grass_diff.png": (102, 152, 68), "world_meadow_diff.png": (104, 151, 66)}
+
+
+# Summer: the seasons tint the tufts drier (Rider/Scripts/Seasons.cs, 1.1, 0.98, 0.68 against spring's 1.02, 1.12,
+# 0.84), so the summer grass ground is the everyday copy times the same change. StyleLook.Painted loads these by the
+# season picture's own name (ranch_grass_summer and so on).
+SUMMER_TUFTS = (1.1 / 1.02, 0.98 / 1.12, 0.68 / 0.84)
+SUMMER_COPY = {"ranch_grass_summer.png": "terrain_grass_matte.png", "ranch_dry_summer.png": "terrain_dry_matte.png",
+               "world_grass_summer.png": "world_grass_diff.png", "world_meadow_summer.png": "world_meadow_diff.png"}
+
+
+def summer_ground(out_dir):
+    made = []
+    for dst, src in SUMMER_COPY.items():
+        im = Image.open(os.path.join(out_dir, src))
+        alpha = im.getchannel("A") if im.mode == "RGBA" else None
+        a = np.asarray(im.convert("RGB"), np.float32) * np.array(SUMMER_TUFTS, np.float32)
+        res = Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8), "RGB")
+        if alpha is not None:
+            res.putalpha(alpha)
+        res.save(os.path.join(out_dir, dst))
+        made.append(dst)
+    return made
+
+
+def to_tuft_tone(a, name):
+    """a: 0..1 floats, RGB. Scales each channel so the picture's average is the tuft tone; the painting is kept."""
+    if name not in TUFT_TONE:
+        return a
+    return np.clip(a * (np.array(TUFT_TONE[name], np.float32) / 255 / np.maximum(a.reshape(-1, 3).mean(0), 1e-4)), 0, 1)
+
 
 def finish(a, mean_before, alpha, dst):
     """Puts the average color back where the source had it (seasons and far-ground colors are tuned to it)."""
@@ -149,6 +185,7 @@ def finish(a, mean_before, alpha, dst):
     name = os.path.basename(dst)
     if name in OFF_WHITE and name not in FACADES:          # city fronts are lifted after this; see city_facades()
         a = keep_off_white(a * 255) / 255
+    a = to_tuft_tone(a, name)
     res = Image.fromarray((a * 255 + 0.5).astype(np.uint8), "RGB")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if alpha is not None:
@@ -333,8 +370,11 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
 # as RGBA with a low alpha. The terrain shader reads a ground texture's alpha as shine, and a JPG has none of its
 # own, which on a device left the fall and winter ground mirroring the sky to white.
 SEASON_GROUND = {
-    "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (170, 130, 58),
-    "world_meadow_fall": (166, 128, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon
+    # Build 3743 (style-fall-lane): the bare fall ground drew (208,194,102) beside grass tufts at (163,147,81), a pale
+    # lemon ribbon along both lane edges and on the far hills past the tufts. The ground is now the tufts' tone once
+    # lit (about 1.2 times the picture), and the world's mustard ground comes down with it.
+    "ranch_grass_fall": (142, 127, 70), "ranch_dry_fall": (145, 127, 73), "world_grass_fall": (150, 120, 58),
+    "world_meadow_fall": (146, 118, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon
     "world_forest_fall": (104, 84, 50),
     "ranch_grass_winter": (188, 170, 116), "ranch_dry_winter": (190, 170, 118), "world_grass_winter": (192, 174, 120),
     "world_meadow_winter": (186, 170, 116), "world_forest_winter": (98, 82, 58),
@@ -349,7 +389,7 @@ def litter(im, stem):
     from PIL import ImageDraw
     fall = stem.endswith("_fall")
     count = (520 if "forest" in stem else 240) if fall else (220 if "forest" in stem else 70)
-    tones = [(170, 72, 26), (204, 112, 30), (222, 162, 46), (236, 198, 86), (132, 52, 24)] if fall else \
+    tones = [(170, 72, 26), (198, 110, 30), (200, 146, 44), (204, 168, 70), (132, 52, 24)] if fall else \
             [(128, 92, 58), (150, 112, 70), (108, 76, 50)]
     rng = random.Random(sum(map(ord, stem)))
     w, h = im.size
@@ -442,7 +482,7 @@ def season_ground(assets, out_dir):
             straw = np.clip((0.36 - mid - edge) / 0.30, 0, 1)[..., None] * (1 - brown)
             forest = "forest" in stem
             a = a + brown * (t_ * (0.74 if forest else 0.70) + np.array([10, -2, -6], np.float32) - t_) * 0.55 \
-                  + green * (np.array([96, 104, 52] if forest else [128, 132, 62], np.float32) - t_) * 0.42 \
+                  + green * ((np.array([96, 104, 52], np.float32) if forest else t_ * np.array([0.9, 1.0, 0.86], np.float32)) - t_) * 0.42 \
                   + straw * (t_ * 1.10 + np.array([8, 8, 14], np.float32) - t_) * 0.5
         a = np.clip(a, 0, 255).astype(np.uint8)
         a = np.asarray(litter(Image.fromarray(a, "RGB"), stem), np.uint8)
@@ -512,5 +552,6 @@ if __name__ == "__main__":
         src = os.path.join(assets, rel)
         print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)
     print("made ->", season_ground(assets, out_dir))
+    print("made ->", summer_ground(out_dir))
     print("made ->", city_facades(assets, out_dir))
     print("made ->", tundra_snow(out_dir))

@@ -19,6 +19,9 @@ namespace CityLife
         public float tail;
         [Tooltip("Head and tail lamps, on from dusk to dawn (B1054).")]
         public GameObject lamps;
+        [Tooltip("Brake lamps (B2058): the model's own red rear lamp glass, lit while the car slows or stands.")]
+        public GameObject brakes;
+        float brakeHold;
         [Tooltip("Engine and road sound, heard close by (the drive loop, CC0).")]
         public AudioSource engine;
         /// <summary>A city bus: slower, and it pulls up mid-block now and then to let riders on and off (B1057).</summary>
@@ -215,12 +218,15 @@ namespace CityLife
             float want = turning ? Mathf.Lerp(4.5f, cruise, Mathf.Clamp01(Vector3.Dot(Dir(from, to), Dir(to, next)))) : cruise;
             if (!turning)
             {
-                // The light at the crossing ahead: stop at the line on red, unless too close to stop (amber).
+                // The light at the crossing ahead: stop at the line on red, unless too close to stop (amber). The front
+                // stops just behind the painted stop line, clear of the crosswalk (B2056; the middle stopped there
+                // before, with the hood over the walkers' bars).
                 float left = Length - s;
+                float line = left - Mathf.Max(0f, halfLength - 0.2f);
                 bool green = life.Green(to, Dir(from, to));
-                if (green && left < 3f) committed = true;
-                if (!green && !committed && left > Speed * Speed / (2f * Hard) - 0.5f)
-                    want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, left - 0.3f)));
+                if (green && line < 1f) committed = true;
+                if (!green && !committed && line > Speed * Speed / (2f * Hard) - 0.5f)
+                    want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, line)));
                 // Slow ahead of a bend.
                 float bend = Vector3.Dot(Dir(from, to), Dir(to, next));
                 if (bend < 0.5f) want = Mathf.Min(want, Mathf.Sqrt(4.5f * 4.5f + 2f * Brake * Mathf.Max(0f, left)));
@@ -267,6 +273,11 @@ namespace CityLife
             if (stuck > 9f && by != null) { ignoreCars = 2.5f; stuck = 0f; }
             if (ignoreCars > 0f) ignoreCars -= dt;
             float rate = want > Speed ? Accel : gap < 6f ? Hard : Brake;
+            // The brake lamps (B2058): on while the driver brakes and while the car stands, held a moment so a short
+            // dab doesn't flicker them; off again once it pulls away.
+            bool braking = want < Speed - 0.3f || (Speed < 0.4f && want < 0.6f);
+            brakeHold = braking ? 0.35f : brakeHold - dt;
+            if (brakes != null && brakes.activeSelf != brakeHold > 0f) brakes.SetActive(brakeHold > 0f);
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
             s += Speed * dt;
             while (s >= Length)
