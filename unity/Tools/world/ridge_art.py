@@ -1215,22 +1215,44 @@ def vine_gate(G):
 
 
 def grape_cart(G):
-    """An old two-wheeled wooden cart with a load of picked grapes in crates, parked by the winery."""
-    Mesh = G["Mesh"]
-    m = Mesh("GrapeCart")
-    m.box("t_wood_old", (0, 0, 0.75), (1.5, 2.4, 0.08))
+    """An old two-wheeled wooden cart with a load of picked grapes in crates, parked by the winery: a plank bed on two
+    spoked wheels with iron tires, slatted sides held by stakes, and two shafts resting on the ground."""
+    B = vineyard_art.Build(G, "GrapeCart")
+    m, rng = B.m, B.rng
+    for k in range(6):                                                                     # bed planks, with gaps
+        m.box("t_wood_old", (-0.615 + k * 0.246, 0, 0.75 + rng.uniform(-0.004, 0.004)), (0.236, 2.4, 0.045))
+    for y in (-0.95, 0.1, 0.95):
+        m.box("t_timber", (0, y, 0.69), (1.44, 0.09, 0.08))
     for sx in (-1, 1):
-        m.box("t_wood_old", (sx * 0.73, 0, 0.98), (0.05, 2.4, 0.4))
-        m.cyl("t_wood_old", (sx * 0.86, 0.1, 0.55), 0.55, 0.08, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.04)))
-        m.cyl("t_iron", (sx * 0.86, 0.1, 0.55), 0.57, 0.06, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.03)))
-    m.box("t_wood_old", (0, 0.1, 0.5), (1.8, 0.1, 0.1))
-    for sx in (-0.4, 0.4):
-        m.beam("t_wood_old", (sx, -1.2, 0.75), (sx * 0.6, -2.4, 0.15), 0.08)
-    rng = random.Random(1026)
-    for cx, cy in ((-0.35, -0.6), (0.35, -0.6), (-0.35, 0.3), (0.35, 0.3), (0, 0.95)):
-        m.box("t_wood", (cx, cy, 0.97), (0.6, 0.45, 0.36))
-        for _ in range(4):
-            _blob(m, "t_vinegrape", (cx + rng.uniform(-0.18, 0.18), cy + rng.uniform(-0.12, 0.12), 1.16), (0.13, 0.11, 0.08), rng)
+        m.box("t_timber", (sx * 0.5, 0, 0.625), (0.08, 2.36, 0.08))
+        for z in (0.87, 1.04):                                                             # two side boards on three stakes
+            m.box("t_wood_old", (sx * 0.73, rng.uniform(-0.01, 0.01), z), (0.03, 2.4, 0.145), rot=(rng.uniform(-0.004, 0.004), 0, 0))
+        for y in (-1.1, 0.0, 1.1):
+            m.box("t_timber", (sx * 0.765, y, 0.93), (0.045, 0.07, 0.48))
+            for z in (0.87, 1.04):
+                m.cyl("t_iron", (sx * 0.79 - 0.006, y, z), 0.012, 0.012, sides=6, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        # the wheel: twelve felloes under an iron tire, twelve spokes, a turned hub with its iron ring and linchpin
+        cx, cy, R = sx * 0.87, 0.1, 0.55
+        for k in range(12):
+            q = 2 * math.pi * k / 12
+            seg = 2 * (R - 0.04) * math.tan(math.pi / 12) + 0.012
+            for w_, at_, mat, t_ in ((0.06, R - 0.045, "t_wood_old", 0.07), (0.066, R - 0.007, "t_iron", 0.012)):
+                for half in (-1, 1) if mat == "t_iron" else (0,):                         # the tire in 24 pieces, so it is round
+                    q_ = q + half * math.pi / 24
+                    len_ = seg if half == 0 else 2 * R * math.tan(math.pi / 24) + 0.01
+                    m.box(mat, (cx, cy + at_ * math.cos(q_), R + at_ * math.sin(q_)), (w_, len_, t_), rot=(q_ + math.pi / 2, 0, 0))
+        for k in range(6):
+            m.box("t_wood", (cx, cy, R), (0.036, 2 * R - 0.12, 0.042), rot=(math.pi * k / 6 + 0.13, 0, 0))
+        m.cyl("t_wood_old", (cx - 0.1, cy, R), 0.085, 0.2, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.cyl("t_iron", (cx + sx * 0.085 - 0.012, cy, R), 0.09, 0.024, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.cyl("t_iron", (cx + sx * 0.115 - 0.02, cy, R), 0.03, 0.04, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.beam("t_wood_old", (sx * 0.5, -1.0, 0.66), (sx * 0.34, -2.4, 0.06), 0.075)      # a shaft, its iron-shod end on the ground
+        m.beam("t_iron", (sx * 0.348, -2.33, 0.09), (sx * 0.338, -2.42, 0.052), 0.084)
+    m.box("t_iron", (0, 0.1, 0.55), (1.72, 0.06, 0.06))
+    for y in (-1, 1):
+        m.box("t_wood_old", (0, y * 1.185, 0.865), (1.43, 0.03, 0.15))
+    for cx, cy, yaw in ((-0.36, -0.82, 0.03), (0.35, -0.8, -0.04), (-0.35, -0.3, 0.0), (0.36, -0.28, 0.05), (-0.02, 0.28, 0.06)):
+        B.crate(cx, cy, 0.775, yaw=yaw, fine=True)
     return m.finish()
 
 
