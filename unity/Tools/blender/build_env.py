@@ -799,7 +799,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     edge = random.Random(seed + 500)                           # boughs that stand out a little, so no two sides have the same outline
     for i in range(6 if limbs else 0):
         a, h, pr = i * 2.399963 + edge.uniform(-0.5, 0.5), edge.uniform(0.2, 0.68), crown_r * edge.uniform(0.17, 0.26)
-        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95)
+        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95) * (0.84 if name == "TreeHero" else 1.0)   # by the house one bough hung loose in the sky (build 3765)
         z = base + crown_h * h
         puffs.append((Vector((top.x * (z / height) ** 2 + math.cos(a) * wide, top.y * (z / height) ** 2 + math.sin(a) * wide, z)), pr))
     if limbs:
@@ -840,15 +840,18 @@ def make_shrub(name, seed, radius, height, mat, cards):
 
 
 def make_tuft(name, seed, width, height, tiles, quads=3, bend=0.25):
-    """Crossed alpha-tested grass cards. Normals point up so tufts take the same light as the lawn under them."""
+    """Alpha-tested grass cards standing in a loose clump, each leaning out of it. Normals point up so tufts take the same
+    light as the lawn under them. The cards used to cross in the middle: looked down on, a tuft by itself was a flat green
+    star (B1984, build 3765). Rebuild the three tufts alone with Tools/blender/build_tufts.py."""
     r_ = random.Random(seed)
     raw = Raw(name)
     up = (0, 0, 1)
     for q in range(quads):
-        a = q / quads * math.pi + r_.uniform(-0.2, 0.2)
+        a = q / quads * math.pi + r_.uniform(-0.3, 0.3)
         d = Vector((math.cos(a), math.sin(a), 0))
-        side = Vector((-d.y, d.x, 0)) * bend * height * r_.uniform(-1, 1)
-        off = Vector((r_.uniform(-0.1, 0.1), r_.uniform(-0.1, 0.1), 0)) * width
+        out = Vector((-d.y, d.x, 0)) * (1 if q != 1 else -1)
+        off = out * width * r_.uniform(0.09, 0.16) + d * width * r_.uniform(-0.12, 0.12)
+        side = out * height * bend * r_.uniform(0.5, 1.2)
         h = height * r_.uniform(0.8, 1.1)
         w = width / 2 * r_.uniform(0.85, 1.1)
         pts = [off - d * w, off + d * w, off + d * w + side + Vector((0, 0, h)), off - d * w + side + Vector((0, 0, h))]

@@ -69,8 +69,8 @@ Shader "Hidden/World/Terrain/Lit Far"
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
 
-            #pragma vertex SplatmapVert
-            #pragma fragment SplatmapFragment
+            #pragma vertex WorldSplatVertex
+            #pragma fragment WorldFarFragment
 
             #pragma multi_compile_local _ _NORMALMAP
             // Sample normal in pixel shader when doing instancing
@@ -84,6 +84,7 @@ Shader "Hidden/World/Terrain/Lit Far"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl"
             #include "WorldTerrainFar.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
+            #include "WorldGroundVertex.hlsl"
             ENDHLSL
         }
 

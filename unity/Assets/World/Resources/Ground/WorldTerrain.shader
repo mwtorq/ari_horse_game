@@ -59,7 +59,7 @@ Shader "World/Terrain/Lit"
             HLSLPROGRAM
             #pragma target 3.0
 
-            #pragma vertex SplatmapVert
+            #pragma vertex WorldSplatVertex
             #pragma fragment WorldSplatFragment
 
             #define _METALLICSPECGLOSSMAP 1
@@ -111,6 +111,7 @@ Shader "World/Terrain/Lit"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl"
             #include "WorldTerrainNear.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
+            #include "WorldGroundVertex.hlsl"
             #include "WorldTerrainNearFragment.hlsl"
             ENDHLSL
         }

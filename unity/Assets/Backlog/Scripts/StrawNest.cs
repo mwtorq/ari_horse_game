@@ -6,7 +6,8 @@ namespace Backlog
 {
     /// <summary>
     /// The straw a horse pushes up around itself when it lies down in a bedded stall (B1984): a low uneven bank against its
-    /// body and legs with loose straws across it, so it lies in the straw and not on top of it. Shaped once from
+    /// body and legs with loose straws across it, so it lies in the straw and not on top of it, darker where its
+    /// body and legs keep the light off the straw (the barn's lamps cast no shadows). Shaped once from
     /// where the bones come to rest, over the stall's own bed, and raised as the horse settles. It is there only while
     /// the horse lies, and only where the ground under it is a straw bed. Tried out in Blender first
     /// (Tools/blender/breed_preview.py, nest()).
@@ -18,8 +19,11 @@ namespace Backlog
         struct Limb { public Vector2 a, b; public float r, up, far; }
 
         GameObject go;
-        Mesh mesh;
+        Mesh mesh, shade;
         Vector3[] bed, shown;       // on the bed, and as drawn now
+        Vector3[] under;            // the shade, on the bank
+        Color32[] dark;
+        float[] darkness;
         float[] lift;
         float drawn = -1f;
         static readonly RaycastHit[] hits = new RaycastHit[16];
@@ -77,6 +81,18 @@ namespace Backlog
             return Mathf.Min(h, most);
         }
 
+        /// <summary>How dark the straw is at a spot: 1 right under it, fading out a hand or two from its side.</summary>
+        static float Dark(Vector2 p, List<Limb> limbs, float size)
+        {
+            float light = 1f;
+            for (int i = 0; i < limbs.Count; i++)
+            {
+                float d = Off(p, limbs[i]);
+                light *= i == 0 ? 1f - 0.62f * (1f - Soft((d + 0.12f * size) / (0.36f * size))) : 1f - 0.30f * (1f - Soft((d + 0.01f * size) / (0.10f * size)));
+            }
+            return Mathf.Min(0.78f, 1f - light);
+        }
+
         void Shape(Vector3 chest, Vector3 rump, Transform[][] legs, float size, Collider ground, Material straw)
         {
             Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
@@ -99,6 +115,11 @@ namespace Backlog
             }
             var index = new int[(Along + 1) * (Across + 1)];
             var high = new float[index.Length];
+            under = new Vector3[index.Length];
+            darkness = new float[index.Length];
+            dark = new Color32[index.Length];
+            var spot = new Vector2[index.Length];
+            var shadeTris = new List<int>();
             for (int i = 0; i <= Along; i++)
                 for (int j = 0; j <= Across; j++)
                 {
@@ -112,6 +133,10 @@ namespace Backlog
                     at.Add(new Vector3(p.x, y - 0.034f, p.y));
                     up.Add(high[k] < 0.002f ? 0f : high[k] + 0.03f);
                     uv.Add(new Vector2(p.x + 0.3f, p.y));
+                    bool rim = i == 0 || j == 0 || i == Along || j == Across;
+                    darkness[k] = held && !rim ? Dark(p, limbs, size) : 0f;
+                    under[k] = new Vector3(p.x, y, p.y);
+                    spot[k] = new Vector2(0.5f, 0.5f);      // the middle of the shader's soft spot: all there
                 }
             for (int i = 0; i < Along; i++)
                 for (int j = 0; j < Across; j++)
@@ -119,7 +144,13 @@ namespace Backlog
                     int a = i * (Across + 1) + j, b = a + Across + 1;
                     float least = Mathf.Min(Mathf.Min(high[a], high[a + 1]), Mathf.Min(high[b], high[b + 1]));
                     float most = Mathf.Max(Mathf.Max(high[a], high[a + 1]), Mathf.Max(high[b], high[b + 1]));
-                    if (least < 0f || most <= 0.002f) continue;
+                    if (least < 0f) continue;
+                    if (darkness[a] + darkness[a + 1] + darkness[b] + darkness[b + 1] > 0.01f)
+                    {
+                        shadeTris.Add(a); shadeTris.Add(a + 1); shadeTris.Add(b + 1);
+                        shadeTris.Add(a); shadeTris.Add(b + 1); shadeTris.Add(b);
+                    }
+                    if (most <= 0.002f) continue;
                     tris.Add(index[a]); tris.Add(index[a + 1]); tris.Add(index[b + 1]);
                     tris.Add(index[a]); tris.Add(index[b + 1]); tris.Add(index[b]);
                 }
@@ -152,7 +183,24 @@ namespace Backlog
             go = new GameObject("Straw around a lying horse");
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = straw;
+            var soft = StallShade.Paint();
+            if (soft != null)
+            {
+                shade = new Mesh { name = "Shade under a lying horse" };
+                var sg = new GameObject("Shade under a lying horse");
+                sg.transform.SetParent(go.transform, false);
+                sg.AddComponent<MeshFilter>().sharedMesh = shade;
+                var sr = sg.AddComponent<MeshRenderer>();
+                sr.sharedMaterial = soft;
+                sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             Raise(1f);
+            if (shade != null)
+            {
+                shade.uv = spot;
+                shade.SetTriangles(shadeTris, 0);
+                shade.RecalculateBounds();
+            }
             mesh.SetUVs(0, uv);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
@@ -167,6 +215,16 @@ namespace Backlog
             drawn = w;
             for (int i = 0; i < bed.Length; i++) shown[i] = new Vector3(bed[i].x, bed[i].y + lift[i] * w, bed[i].z);
             mesh.vertices = shown;
+            if (shade == null) return;
+            // The first points of the bank are the same grid: the shade lies on whichever is higher, the bank or the bed.
+            var on = new Vector3[under.Length];
+            for (int i = 0; i < on.Length; i++)
+            {
+                on[i] = new Vector3(under[i].x, Mathf.Max(under[i].y, shown[i].y) + 0.006f, under[i].z);
+                dark[i] = new Color32(255, 255, 255, (byte)(255f * darkness[i] * (0.4f + 0.6f * w)));
+            }
+            shade.vertices = on;
+            shade.colors32 = dark;
         }
 
         /// <summary>For a still: gone when the horse is.</summary>
@@ -176,8 +234,9 @@ namespace Backlog
         {
             if (go != null) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
             if (mesh != null) { if (Application.isPlaying) Object.Destroy(mesh); else Object.DestroyImmediate(mesh); }
+            if (shade != null) { if (Application.isPlaying) Object.Destroy(shade); else Object.DestroyImmediate(shade); }
             go = null;
-            mesh = null;
+            mesh = shade = null;
         }
     }
 }
