@@ -200,10 +200,17 @@ def curtain():
 # the average color of the pictures these replace: the city's far copies and drawn look are set to it
 MEAN = {"brick": (142.1, 106.4, 85.5), "concrete": (101.3, 103.6, 96.8), "tile": (83.6, 82.2, 76.5), "glass": (55.8, 75.9, 95.9)}
 
+# and the color of the wall itself (B2187): the cast panels and the glazed brick were olive, now gray-white stone and buff
+WALL = {"concrete": (163, 157, 145), "tile": (166, 142, 112)}
+
 
 def save(out, name, col, nor, H, gloss, glass):
     col = np.clip(col, 0, 255)
     col = col * (np.array(MEAN[name], np.float32) / col.mean(axis=(0, 1)))
+    if name in WALL:
+        on = gloss == np.float32(0.14)
+        was = np.median(col[on], axis=0)
+        col[on] *= np.array(WALL[name], np.float32) / was * (1 if name == "concrete" else 1 + 0.05 * noise(3, 1.2, 77)[on][:, None])
     Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).save(os.path.join(out, f"city_facade_{name}.jpg"), quality=90)
     h = ndi.gaussian_filter(H, 0.9, mode="wrap")
     gy, gx = np.gradient(np.pad(h, 1, mode="wrap")); gy, gx = gy[1:-1, 1:-1], gx[1:-1, 1:-1]

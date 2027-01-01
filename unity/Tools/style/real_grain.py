@@ -33,6 +33,7 @@ LIST = {
     "barn_planks_diff.jpg": ((124, 47, 40), 0.9, 0.95),
     "boards_grey_diff.jpg": ((70, 68, 63), 0.9, 0.95),
     "city_concrete_diff.jpg": ((117, 115, 99), 0.9, 0.95),
+    "city_stone_diff.jpg": ((172, 164, 149), 0.9, 1),
     "city_curb_diff.jpg": ((150, 144, 134), 0.9, 0.95),
     "city_court_diff.jpg": ((160, 134, 112), 0.9, 0.95),
     "city_pave_diff.jpg": ((142, 134, 124), 0.9, 0.95),
@@ -71,8 +72,8 @@ LIST = {
     "red_sandstone_diff.jpg": ((160, 86, 60), 0.9, 0.95),
     # city walls (B2145): the painter left smeared bricks, mustard concrete and neon glass
     "city_facade_brick.jpg": ((156, 113, 90), 0.9, 0.95),
-    "city_facade_concrete.jpg": ((141, 137, 124), 0.9, 1),
-    "city_facade_tile.jpg": ((124, 113, 96), 0.9, 1),
+    "city_facade_concrete.jpg": ((158, 153, 142), 0.9, 1),
+    "city_facade_tile.jpg": ((156, 138, 113), 0.9, 1),
     "city_facade_glass.jpg": ((74, 106, 134), 0.9, 1),
     "town_plaster_diff.jpg": ((186, 177, 163), 1, 1),
     "town_siding_diff.jpg": ((199, 198, 193), 1, 1),

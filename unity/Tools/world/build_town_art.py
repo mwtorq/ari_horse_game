@@ -3712,6 +3712,71 @@ def city_models(name, tiers, fac, crown):
     return [city_building(name, tiers, fac, crown), far]
 
 
+# Where facade_relief.py paints the window in each 3.4 m bay: its width and height as parts of the bay.
+CITY_WINDOW = {"c_fac_brick": (0.42, 0.56), "c_fac_concrete": (0.62, 0.5), "c_fac_tile": (0.5, 0.6)}
+
+
+def _city_trim(m, facade, w, d, z0, floors, low):
+    """Stonework that stands out from a city building's walls and throws real shadows (B2187; the walls were flat pictures
+    from the shops to the roof): sills and heads on the windows of the two floors over the shops, long and short corner
+    stones on brick, a belt over the second floor, brackets under the cornice, and metal fins up the glass towers.
+    low is the building's lowest tier. All in materials the model already has."""
+    top = z0 + floors * BAY
+
+    def put(mat, side, a, out, z, sa, h):
+        """A box a along a side, standing out from the wall by out, its middle at z, sa long and h high."""
+        sg = -1 if side.startswith("-") else 1
+        if side in ("-x", "x"):
+            m.box(mat, (sg * (w / 2 + out / 2 - 0.02), a, z), (out + 0.04, sa, h))
+        else:
+            m.box(mat, (a, sg * (d / 2 + out / 2 - 0.02), z), (sa, out + 0.04, h))
+
+    sides = [(s, w if s.endswith("y") else d) for s in ("-y", "y", "-x", "x")]
+    if facade == "c_fac_glass":
+        for side, L in sides:
+            n = int(round(L / BAY))
+            for k in range(1, n):
+                put("t_white", side, -L / 2 + k * BAY, 0.10, (z0 + top) / 2, 0.07, top - z0 - 0.4)
+            if low:
+                for f in range(1, 4):
+                    put("t_white", side, 0, 0.06, z0 + f * BAY - 0.04, L + (0.11 if side.endswith("y") else -0.05), 0.08)
+        return
+    wf, hf = CITY_WINDOW[facade]
+    ww, foot = wf * BAY, BAY * (1 - (1 - hf) * 0.42 - hf)                  # the window's width, and its foot above the floor line
+    head = foot + hf * BAY
+    for side, L in sides:
+        n = int(round(L / BAY))
+        for f in range(2 if low else 0):
+            for k in range(n):
+                a, zf = -L / 2 + (k + 0.5) * BAY, z0 + f * BAY
+                if facade == "c_fac_concrete":                            # a cast frame around the whole window
+                    put("c_concrete", side, a, 0.14, zf + foot - 0.07, ww + 0.28, 0.10)
+                    put("c_concrete", side, a, 0.16, zf + head + 0.07, ww + 0.28, 0.10)
+                    for s_ in (-1, 1):
+                        put("c_concrete", side, a + s_ * (ww / 2 + 0.08), 0.12, zf + (foot + head) / 2, 0.10, hf * BAY + 0.06)
+                else:
+                    put("c_concrete", side, a, 0.11, zf + foot - 0.055, ww + 0.20, 0.09)
+                    put("c_concrete", side, a, 0.07, zf + head + (0.14 if facade == "c_fac_brick" else 0.10), ww + 0.28, 0.20 if facade == "c_fac_brick" else 0.14)
+        if low and floors > 3:
+            put("c_concrete", side, 0, 0.09, z0 + 2 * BAY - 0.03, L + (0.17 if side.endswith("y") else -0.05), 0.16)                # the belt
+        if facade != "c_fac_concrete":
+            put("c_concrete", side, 0, 0.12, top - 0.43, L + (0.23 if side.endswith("y") else -0.05), 0.14)                         # a second step under the cornice
+            for k in range(2 * n):                                        # and its brackets
+                put("c_concrete", side, -L / 2 + (k + 0.5) * BAY / 2, 0.20, top - 0.50, 0.14, 0.28)
+    if facade == "c_fac_brick":                                           # corner stones, long and short by turns
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                if not low:
+                    m.box("c_concrete", (sx * (w / 2 + 0.035 - 0.25), sy * (d / 2 + 0.035 - 0.25), (z0 + top) / 2 - 0.2), (0.5, 0.5, top - z0 - 0.7))
+                    continue
+                z, k = z0 + 0.14, 0
+                while z + 0.62 < top - 0.5:
+                    a, b = (0.62, 0.38) if k % 2 else (0.38, 0.62)
+                    m.box("c_concrete", (sx * (w / 2 + 0.035 - a / 2), sy * (d / 2 + 0.035 - b / 2), z + 0.31), (a, b, 0.61))
+                    z += 0.63
+                    k += 1
+
+
 def city_building(name, tiers, facade, crown=None, boards=False):
     """tiers: [(bays_x, bays_y, floors)] stacked from the ground; bays are even so windows meet the corners whole."""
     m = Mesh(name)
@@ -3727,6 +3792,12 @@ def city_building(name, tiers, facade, crown=None, boards=False):
         m.box("c_concrete", (0, 0, z - 0.25), (w + 0.5, d + 0.5, 0.22))     # a cornice that throws a shadow line
         m.box("c_roof", (0, 0, z + 0.05), (w + 0.3, d + 0.3, 0.5))      # parapet slab
         m.box("c_roof", (0, 0, z + 0.2), (w - 1.2, d - 1.2, 0.5))
+        if not boards:
+            _city_trim(m, facade, w, d, z - h, fl, z - h < BAY + 0.1)
+        elif facade == "c_fac_brick":                                    # far off, the corner stones read as one strip
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    m.box("c_concrete", (sx * (w / 2 + 0.03 - 0.24), sy * (d / 2 + 0.03 - 0.24), z - h / 2 - 0.3), (0.48, 0.48, h - 0.8))
     w, d = tiers[-1][0] * BAY, tiers[-1][1] * BAY
     m.box("t_corr", (w * 0.18, -d * 0.15, z + 1.3), (min(4.0, w * 0.3), min(3.0, d * 0.3), 2.2))     # plant room
     m.box("c_concrete", (-w * 0.22, d * 0.2, z + 1.0), (2.4, 2.4, 1.6))
