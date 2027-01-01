@@ -229,10 +229,30 @@ namespace DeviceFit
                 QualitySettings.lodBias = Mathf.Max(0.1f, QualitySettings.lodBias * lod / lodNow);
                 lodNow = lod;
             }
+            FitTrees(Strain >= 3 ? 0.55f : Strain == 2 ? 0.7f : 1f);
             if (Ranch.RanchMemory.Shed >= 2) return;
             if (shadowFull < 0f) shadowFull = urp.shadowDistance;
             float shadow = Strain >= 2 ? 0f : shadowFull * ShadowFor(Mathf.Min(Step, 3));
             if (Mathf.Abs(urp.shadowDistance - shadow) > 0.1f) urp.shadowDistance = shadow;
+        }
+
+        // Trees on the land are drawn nearer at the second and third steps (B2042): to 70% and 55% of their distance.
+        // Each piece of land keeps the distance it had, and gets it back when the phone keeps up again.
+        readonly System.Collections.Generic.Dictionary<Terrain, float> treesFull = new System.Collections.Generic.Dictionary<Terrain, float>();
+        float treesNow = 1f;
+
+        void FitTrees(float share)
+        {
+            if (share >= 1f && treesNow >= 1f) return;
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null) continue;
+                if (!treesFull.TryGetValue(t, out float full)) { full = t.treeDistance; treesFull[t] = full; }
+                float want = full * share;
+                if (Mathf.Abs(t.treeDistance - want) > 0.5f) t.treeDistance = want;
+            }
+            treesNow = share;
+            if (share >= 1f) treesFull.Clear();
         }
 
         /// <summary>Puts the full picture back before the start-up fit of a freshly loaded world (Ranch.RanchBootstrap), which
@@ -247,6 +267,7 @@ namespace DeviceFit
             if (g.samplesFull > 0 && Ranch.RanchMemory.Shed < 2) urp.msaaSampleCount = g.samplesFull;
             if (g.lodNow < 1f) QualitySettings.lodBias /= g.lodNow;
             g.lodNow = 1f;
+            g.FitTrees(1f);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
         }
 
