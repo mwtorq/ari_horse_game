@@ -503,7 +503,7 @@ namespace World.EditorTools
             kind = Mathf.Clamp(kind, 0, VistaCard.Length - 1);
             // the height variety BuildTile gives the real tree there
             float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
-            var color = new Color32((byte)Mathf.RoundToInt(scale / 4f * 255f), (byte)(255f * (0.68f + 0.32f * Chance(k * 7 + 3))), (byte)(255f * tall), (byte)(Chance(k + 9) < 0.5f ? 0 : 255));
+            var color = new Color32((byte)Mathf.RoundToInt(scale / 4f * 255f), (byte)(255f * (0.68f + 0.32f * Chance(k * 7 + 3))), (byte)(255f * tall), (byte)(snowPines.Contains(k) ? (Chance(k + 9) < 0.5f ? 89 : 166) : Chance(k + 9) < 0.5f ? 0 : 255));
             int first = s.verts.Count;
             var foot = new Vector3(x, y, z) - s.at;
             s.lo = Vector3.Min(s.lo, foot);
@@ -520,8 +520,9 @@ namespace World.EditorTools
 
         static void VistaWoods(float[] trees, Vector3 eye)
         {
-            int T = meta.tiles, kept = 0;
+            int T = meta.tiles, kept = 0, brush = 0;
             var by = BucketTrees(trees);
+            for (int k = 0; k + 4 < trees.Length; k += 5) if (IsBrush((int)trees[k + 2], trees[k + 3])) brush++;      // left out on purpose
             var done = new List<Mesh>();
             var names = new List<string>();
             var spots = new List<Vector3>();
@@ -592,7 +593,7 @@ namespace World.EditorTools
             vista.beyondTrees = past.ToArray();
             vista.beyondTreeAt = pastAt.ToArray();
             Debug.Log($"[World] vista woods: {kept} of {trees.Length / 5} trees, {mirrored} more past the edge");
-            if (kept < trees.Length / 5 * 0.97f) Debug.LogError("[World] vista FAIL: the far woods lost trees");
+            if (kept < (trees.Length / 5 - brush) * 0.97f) Debug.LogError("[World] vista FAIL: the far woods lost trees");
         }
 
         // ------------------------------------------------------------------ the buildings

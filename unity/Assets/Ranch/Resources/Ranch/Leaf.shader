@@ -247,8 +247,10 @@ Shader "Ranch/Leaf"
                 // summer and pure orange in fall. A real leaf has a waxy gray shine in the sun and never gets that light:
                 // the brighter it is the more it is held back, and a tenth of its color goes to a warm gray. Shade barely changes.
                 half bright = dot(lit, half3(0.2126h, 0.7152h, 0.0722h));
+                // Snow on a pine's boughs is as white as the snow on the ground: only leaves are held back.
+                half leaf = 1.0h - 0.85h * smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
                 half sunny = saturate(bright * 4.0h);
-                lit = lerp(lit, bright * half3(1.05h, 1.0h, 0.7h), 0.1h * sunny) / (1.0h + 0.8h * bright);
+                lit = lerp(lit, bright * half3(1.05h, 1.0h, 0.7h), 0.1h * sunny * leaf) / (1.0h + 0.8h * bright * leaf);
 
                 // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
                 // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the
