@@ -40,6 +40,7 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     inputData.normalWS = NormalizeNormalPerPixel(n + (bump + half3(swell.x, 0.0h, swell.y)) * bare);
 }
 
+#ifndef WORLD_FAR_GRAIN_ONLY                // the bright look (StyleTerrainPasses.hlsl) takes the grain and lights it itself
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
     WorldFarGrain(inputData, albedo);
@@ -53,5 +54,6 @@ half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 }
 
 #define UniversalFragmentPBR WorldFarGroundPBR
+#endif
 
 #endif
