@@ -92,10 +92,11 @@ Shader "World/Water"
                 // pond's meter or two, so it gets the same body color, cover and sky. Drawn thin and see-through it read
                 // as a dirt road. Its very edge still thins out to nothing.
                 // A brook's edge is a narrow band of wet, dark earth and stones under a film of water, not a pale fade (B1984).
-                float edge = saturate(depth * lerp(6.0, 16.0, step(0.5, i.flow.x) * step(0.5, _Fresh)));
+                float edge = saturate(depth * lerp(6.0, lerp(16.0, 7.0, saturate((i.flow.z - 3.5) / 2.5)), step(0.5, i.flow.x) * step(0.5, _Fresh)));   // a river's bank shelves more gently
                 // and the waterline wanders: a ruler-straight edge on a brook gave it away as a strip (B1984)
                 half wob = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.21).x - 0.5h;
-                edge = saturate(edge + wob * 1.6h * step(0.5, i.flow.x) * step(0.5, _Fresh) * (1.0h - edge) * 2.0h);
+                // (and never where the depth is nothing: there the ground cuts the water, and any color left showed as a hard line)
+                edge = saturate(edge + wob * 3.4h * step(0.5, i.flow.x) * step(0.5, _Fresh) * (1.0h - edge) * edge);
                 depth = lerp(depth, depth * 3.0, step(0.5, i.flow.x) * step(0.5, _Fresh));      // B1984: x5 read navy; x3 keeps it green-dark
 
                 float t = _Time.y * _Speed;
