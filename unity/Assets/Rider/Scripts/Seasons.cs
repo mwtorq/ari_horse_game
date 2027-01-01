@@ -128,12 +128,13 @@ namespace Rider
             SnowVolume().weight = s == Season.Winter ? day : 0f;
             snowExposure.postExposure.Override(lit ? 0.2f : 0.4f);
             if (s != Season.Winter) return;
+            float outside = day * (1f - Mathf.Clamp01(Ranch.RanchClock.Indoor));          // a room has its own light (B2151)
             // Far snow (B687): the haze is the sky's mid blue, so distant white hills sank to a flat blue-gray. Over snow
             // the haze is lit from below too: paler and nearly white, with a little blue left for distance.
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Color.Lerp(RenderSettings.fogColor, WinterHaze, 0.6f), day);
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.3f : 1.55f), day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * (lit ? 1.15f : 1.35f), day);
-            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), lit ? 0.5f : 0.7f), day);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.3f : 1.55f), outside);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * (lit ? 1.15f : 1.35f), outside);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), lit ? 0.5f : 0.7f), outside);
         }
 
         const string FillKeyword = "_TERRAIN_INSTANCED_PERPIXEL_NORMAL";

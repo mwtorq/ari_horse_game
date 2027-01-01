@@ -33,8 +33,8 @@ TILE = {"trim_white": (1.2, False), "house_siding": (2.4, True), "roof_slate": (
         "ip_stair": (1.2, True), "ip_cabinet": (1.2, True), "ip_counter": (1.0, True), "ip_planks": (2.0, True),
         "ip_beadboard": (1.0, False), "ip_rug": (0.9, False), "ip_runner": (0.6, False), "ip_porcelain": (1.0, False),
         "ip_chrome": (1.0, False), "ip_firebox": (1.0, False), "ip_ember": (1.0, False), "ip_lampglass": (1.0, False), "ip_towel": (0.5, False),
-        "ip_quilt": (0.7, False), "ip_floor_planks": (2.0, True), "ip_seat": (1.0, False)}
-SMOOTH = {"ip_boot_brown", "ip_boot_black", "ip_boot_green", "ip_lampglass"}            # round shapes, shaded smooth
+        "ip_quilt": (0.7, False), "ip_curtain": (0.5, False), "ip_floor_planks": (2.0, True), "ip_seat": (1.0, False)}
+SMOOTH = {"ip_boot_brown", "ip_boot_black", "ip_boot_green", "ip_lampglass", "ip_jar", "ip_curtain"}            # round shapes, shaded smooth
 
 
 class Mesh:
@@ -638,8 +638,61 @@ for dx in (-0.12, 0.12):
     house.cyl("ip_chrome", (3.0 + dx, sy1 - 0.03, FL + 0.95), 0.025, 0.025, 0.06, sides=8)
 # open shelf with jars on the partition wall
 house.span("ip_counter", (HX + e + 0.02, -0.4, 1.95 + FL - 0.72), (HX + e + 0.28, 0.9, 2.0 + FL - 0.72))
-for k, yj in enumerate((-0.25, -0.02, 0.2, 0.45, 0.7)):
-    house.cyl("glass" if k % 2 else "ip_porcelain", (HX + e + 0.15, yj, 2.0 + 0.11), 0.06, 0.06, 0.2, sides=10)
+# Stoneware jars with wooden lids, big to small (B2151; they were ten-sided and read as a row of books).
+for yj, rj, hj in ((-0.24, 0.072, 0.20), (-0.03, 0.066, 0.17), (0.16, 0.058, 0.145), (0.33, 0.05, 0.12), (0.64, 0.07, 0.10)):
+    ring = lambda rr, h: [(HX + e + 0.15 + rr * math.cos(2 * math.pi * k / 20), yj + rr * math.sin(2 * math.pi * k / 20), 2.0 + h) for k in range(20)]
+    house.loft("ip_jar", [ring(rj * 0.9, 0), ring(rj, 0.012), ring(rj, hj * 0.8), ring(rj * 0.93, hj * 0.93), ring(rj * 0.8, hj)])
+    house.loft("ip_counter", [ring(rj * 0.86, hj), ring(rj * 0.86, hj + 0.014), ring(rj * 0.5, hj + 0.018), ring(rj * 0.18, hj + 0.02), ring(rj * 0.16, hj + 0.03),
+                              ring(rj * 0.26, hj + 0.042), ring(rj * 0.18, hj + 0.052), ring(0.001, hj + 0.054)])
+
+
+def curtains(c, w, zb, zt, along, sgn, sides=(-1, 1), ceil=99.0, bottom=None):
+    """A pair of linen curtains drawn open on an iron rod, just inside a window (B2151: every window was a bare white square).
+    c, along and sgn as for window_unit: the wall's outside face, and which way is out."""
+    x, y = c
+    zr = min(zt + 0.06, ceil - 0.05)
+    zl = bottom if bottom is not None else zb - 0.05
+    if along == 'X':
+        at = lambda a, d, z: (x + a, y - sgn * (T + d), z)
+    else:
+        at = lambda a, d, z: (x - sgn * (T + d), y + a, z)
+    half = w / 2 + 0.16
+    house.cyl("metal_dark", at(0, 0.095, zr), 0.0075, 0.0075, half * 2, sides=8, axis=along)
+    for s in (-1, 1):
+        house.cyl("metal_dark", at(s * half, 0.095, zr), 0.014, 0.014, 0.022, sides=10, axis=along)
+        b0, b1 = at(s * (half - 0.03) - 0.006, 0.038, zr - 0.006), at(s * (half - 0.03) + 0.006, 0.095, zr + 0.006)
+        house.span("metal_dark", [min(p) for p in zip(b0, b1)], [max(p) for p in zip(b0, b1)])
+    idx = house.mi("ip_curtain")
+    for s in sides:
+        outer, inner = w / 2 + 0.125, w / 2 - 0.125
+        N, rowz = 20, (zr + 0.018, zr - 0.02, zr - 0.25, (zr + zl) / 2, zl + 0.2, zl)
+        rows = []
+        for q, zz in enumerate(rowz):
+            full = (0.5, 0.45, 0.8, 1.0, 1.05, 1.1)[q]
+            row = []
+            for k in range(N + 1):
+                u = k / N
+                a = outer + (inner - outer) * (u if q < 2 else 0.02 + 0.96 * u) * (1.0 if q < 3 else 1.04)
+                d = 0.095 + 0.017 * full * math.sin(u * 2 * math.pi * 4.5 + 0.35 * q * (q > 2)) + 0.006 * math.sin(u * 9 + q)
+                row.append(house.bm.verts.new(at(s * a, d, zz)))
+            rows.append(row)
+        for r0, r1 in zip(rows[:-1], rows[1:]):
+            for k in range(N):
+                house.bm.faces.new((r0[k], r0[k + 1], r1[k + 1], r1[k])).material_index = idx
+
+
+for x in FRONT_G:
+    curtains((x, -hd), W, *WIN_G, 'X', -1, ceil=GC)
+for x in FRONT_U:
+    curtains((x, -hd), W, *WIN_U, 'X', -1)
+curtains((0.0, hd), W, *WIN_G, 'X', 1, sides=(1,), ceil=GC)                                       # the grandfather clock stands on its other side
+curtains((3.0, hd), W, *WIN_G, 'X', 1, ceil=GC, bottom=1.98)                                      # short ones over the sink
+for x in BACK_U:
+    curtains((x, hd), W, *WIN_U, 'X', 1)
+curtains((hw, 1.6), W, *WIN_G, 'Y', 1, ceil=GC)
+for y in (-1.6, 1.6):
+    curtains((hw, y), W, *WIN_U, 'Y', 1)
+    curtains((-hw, y), W, *WIN_UX, 'Y', -1)
 
 # ------------------------------------------------------------------ bathroom fixtures
 def superellipse(cx, cy, a, b, z, n=24, p=4.0):
@@ -657,8 +710,33 @@ house.cyl("ip_chrome", (-1.6, 1.0 + PT / 2 + 0.06, UF + 1.25), 0.012, 0.012, 0.6
 house.span("ip_towel", (-1.85, 1.0 + PT / 2 + 0.03, UF + 0.75), (-1.35, 1.0 + PT / 2 + 0.09, UF + 1.27))
 
 # ------------------------------------------------------------------ mudroom bits and the hall
-for k in range(5):                                                                              # coat pegs (wing)
-    house.cyl("metal_dark", (-8.2 + k * 0.32, wy_in1 - 0.06, FL + 1.7), 0.015, 0.015, 0.12, sides=6, axis='Y')
+def coat_hook(x, y, z, nx, ny):
+    """An old cast-iron coat hook on a board whose face is at (x, y) and looks along (nx, ny): a screwed back plate, a long
+    arm curving out and up for hats, a short one under it for coats, a ball on each tip. The old pegs were six-sided rods
+    as thick as a broom handle that read as black bars floating before the wall (B2151)."""
+    sx, sy = -ny, nx
+    at = lambda out, side, h: Vector((x + nx * out + sx * side, y + ny * out + sy * side, z + h))
+    house.span("metal_dark", [min(a, b) for a, b in zip(at(0.0, -0.011, -0.055), at(0.005, 0.011, 0.045))],
+               [max(a, b) for a, b in zip(at(0.0, -0.011, -0.055), at(0.005, 0.011, 0.045))])
+    for path, r0 in ((((0.0, 0.012), (0.022, 0.0), (0.045, 0.002), (0.064, 0.018), (0.074, 0.042), (0.077, 0.064)), 0.0062),
+                     (((0.0, -0.022), (0.014, -0.040), (0.027, -0.044), (0.038, -0.034), (0.042, -0.018)), 0.0056)):
+        rings = []
+        for i, (o, h) in enumerate(path):
+            a, b = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]
+            to, th = b[0] - a[0], b[1] - a[1]
+            n = math.hypot(to, th)
+            rr = r0 * (1.15 - 0.35 * i / (len(path) - 1))
+            rings.append([at(o + math.cos(t) * rr * -th / n, math.sin(t) * rr, h + math.cos(t) * rr * to / n)
+                          for t in (2 * math.pi * k / 8 for k in range(8))])
+        house.loft("metal_dark", rings)
+        o, h = path[-1]
+        ball = [[at(o + math.cos(t) * 0.0095 * math.sin(v), math.sin(t) * 0.0095 * math.sin(v), h - 0.0095 * math.cos(v))
+                 for t in (2 * math.pi * k / 8 for k in range(8))] for v in (0.25, 0.9, 1.57, 2.24, 2.9)]
+        house.loft("metal_dark", ball)
+
+
+for k in range(5):                                                                              # coat hooks (wing)
+    coat_hook(-8.2 + k * 0.32, wy_in1 - 0.03, FL + 1.7, 0, -1)
 house.span("ip_counter", (-8.4, wy_in1 - 0.03, FL + 1.62), (-6.6, wy_in1 - 0.005, FL + 1.78))
 def boot(x, y, z, mat, tall, yaw):
     """One boot standing on z with its toe toward -y, turned by yaw: a sole and heel, a shaped foot, a shaft tall
@@ -687,7 +765,7 @@ house.span("ip_runner", (-0.5, -iy + 0.15, FL), (0.5, -iy + 1.1, FL + 0.012))   
 # e (the lining offset), which put this board, and every piece of furniture set by e below, a meter off its wall (B1767).
 assert abs(e - (PT / 2 - 0.01)) < 1e-6, "e is the lining offset; don't reuse the name"
 for k in range(4):
-    house.cyl("metal_dark", (-HX + e + 0.07, -2.695 + k * 0.25, FL + 1.68), 0.015, 0.015, 0.12, sides=6, axis='X')
+    coat_hook(-HX + e + 0.03, -2.695 + k * 0.25, FL + 1.68, 1, 0)
 house.span("ip_counter", (-HX + e, -2.75, FL + 1.6), (-HX + e + 0.03, -1.89, FL + 1.76))
 
 # ------------------------------------------------------------------ ceiling lights
@@ -840,22 +918,24 @@ IP = [
     ("ip_floor_oak", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.82, 0.76, 0.7], 0.26),
     ("ip_tile", tex("interior_tiles_diff.jpg"), tex("interior_tiles_nor.jpg"), [0.9, 0.78, 0.67], 0.26),
     ("ip_bath_floor", tex("marble_01_diff.jpg"), tex("marble_01_nor.jpg"), [0.98, 0.98, 0.96], 0.45),
-    ("ip_wall_cream", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.91, 0.8], 0.07),
-    ("ip_wall_sage", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.83, 0.9, 0.76], 0.07),
-    ("ip_wall_blue", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.7, 0.81, 0.95], 0.07),
-    ("ip_wall_white", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.96, 0.92], 0.09),
-    ("ip_wallpaper", tex("plastered_wall_04_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.95, 0.84, 0.8], 0.1),   # Nina's room: dusty rose paint
-    ("ip_ceiling", tex("plastered_wall_04_diff.jpg"), "", [0.96, 0.94, 0.9], 0.05),
+    ("ip_wall_cream", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.91, 0.8], 0.07),
+    ("ip_wall_sage", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.83, 0.9, 0.76], 0.07),
+    ("ip_wall_blue", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.7, 0.81, 0.95], 0.07),
+    ("ip_wall_white", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.96, 0.92], 0.09),
+    ("ip_wallpaper", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.95, 0.84, 0.8], 0.1),   # Nina's room: dusty rose paint
+    ("ip_ceiling", tex("house_paint_diff.jpg"), "", [0.96, 0.94, 0.9], 0.05),
     ("ip_trim", "Textures/paint_white_diff.jpg", "", [0.94, 0.92, 0.86], 0.26),
     ("ip_stair", tex("stair_planks_diff.jpg"), tex("stair_planks_nor.jpg"), [1.0, 1.0, 1.0], 0.35),
     ("ip_cabinet", tex("blue_painted_planks_diff.jpg"), tex("blue_painted_planks_nor.jpg"), [0.95, 1.0, 1.0], 0.2),
     ("ip_counter", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.85, 0.72, 0.6], 0.35),
-    ("ip_planks", tex("brown_planks_05_diff.jpg"), tex("brown_planks_05_nor.jpg"), [0.75, 0.68, 0.58], 0.1),
+    ("ip_planks", tex("brown_planks_05_diff.jpg"), tex("brown_planks_05_nor.jpg"), [0.96, 0.9, 0.8], 0.1),
     ("ip_floor_planks", tex("old_planks_02_diff.jpg"), tex("old_planks_02_nor.jpg"), [0.95, 0.92, 0.88], 0.1),
     ("ip_beadboard", "Textures/planks_white_diff.jpg", "Textures/planks_white_nor.jpg", [0.97, 0.97, 0.95], 0.3),
     ("ip_rug", tex("fabric_pattern_05_diff.jpg"), tex("fabric_pattern_05_nor.jpg"), [0.85, 0.55, 0.45], 0.02),
     ("ip_runner", tex("quatrefoil_jacquard_fabric_diff.jpg"), tex("quatrefoil_jacquard_fabric_nor.jpg"), [0.66, 0.58, 0.52], 0.05),
     ("ip_towel", tex("fabric_pattern_05_diff.jpg"), "", [0.95, 0.97, 1.0], 0.02),
+    ("ip_curtain", tex("linen_diff.jpg"), tex("fabric_pattern_05_nor.jpg"), [1.0, 1.0, 1.0], 0.03),
+    ("ip_jar", "", "", [0.86, 0.82, 0.73], 0.5),
     ("ip_porcelain", "", "", [0.9, 0.89, 0.85], 0.75),
     ("ip_seat", "", "", [0.93, 0.92, 0.88], 0.55),
     ("ip_boot_brown", "", "", [0.27, 0.15, 0.08], 0.14),
@@ -872,7 +952,7 @@ specs = []
 for (name, base, nrm, color, smooth) in IP:
     s = {"name": name, "base": base, "normal": nrm, "metallicGloss": "", "occlusion": "", "color": color,
          "smoothness": smooth, "metallic": 1.0 if name == "ip_chrome" else 0.0,
-         "cull": "off" if name == "ip_porcelain" else "back", "alphaClip": 0.0, "instancing": False, "alpha": 1.0}
+         "cull": "off" if name in ("ip_porcelain", "ip_curtain") else "back", "alphaClip": 0.0, "instancing": False, "alpha": 1.0}
     if name == "ip_ember":
         s["emission"] = [3.0, 1.1, 0.25]
     if name == "ip_lampglass":
@@ -881,7 +961,7 @@ for (name, base, nrm, color, smooth) in IP:
 specs.append({"name": "window_glass", "base": "", "normal": "", "metallicGloss": "", "occlusion": "",
               "color": [0.68, 0.74, 0.74], "smoothness": 0.9, "metallic": 0.0, "cull": "off", "alphaClip": 0.0,
               "instancing": False, "alpha": 0.2})                                   # old glass
-for (name, img, clip, alpha, cull) in (("ip_decal_grime", "decal_grime.png", 0.0, 0.98, "back"),):
+for (name, img, clip, alpha, cull) in (("ip_decal_grime", "decal_grime.png", 0.0, 0.3, "back"),):
     specs.append({"name": name, "base": tex(img), "normal": "", "metallicGloss": "", "occlusion": "",
                   "color": [1.0, 1.0, 1.0], "smoothness": 0.05, "metallic": 0.0, "cull": cull, "alphaClip": clip,
                   "instancing": False, "alpha": alpha})
@@ -914,7 +994,15 @@ props = [
     P("side_table_01", -4.25, 0.05, FL, 0),
     P("vintage_oil_lamp", -4.25, 0.05, FL + 0.551, 0, False),
     P("wooden_bookshelf_worn", -ix + 0.3, -2.7, FL, 90),
-    P("wall_clock", CHX, iy - 0.53, 2.0, 0, False),
+    P("wall_clock", CHX, iy - 0.53, 2.12, 0, False),
+    # the mantel (its shelf's top is at 1.8) and the sofa (B2151)
+    P("horse_statue_01", CHX - 0.42, iy - 0.57, 1.8, 35, False),
+    P("brass_candleholders", CHX + 0.55, iy - 0.57, 1.8, 20, False),
+    P("painting_a", -ix + 0.042, -1.25, FL + 1.28, 90, False),
+    P("mantel_clock_01", -ix + 0.33, -2.36, FL + 1.278, 90, False),                                    # on the bookshelf, with the books
+    P("book_encyclopedia_set_01", -ix + 0.33, -2.98, FL + 1.278, 90, False),
+    P("book_encyclopedia_set_01", -ix + 0.33, -2.42, FL + 0.961, 90, False),
+    P("book_encyclopedia_set_01", -ix + 0.33, -2.9, FL + 0.393, 90, False),
     # hall
     P("vintage_grandfather_clock_01", -0.62, iy - 0.24, FL, 0),
     # kitchen
@@ -925,6 +1013,9 @@ props = [
     P("painted_wooden_chair_01", 1.75, 0.5, FL, 90),
     P("painted_wooden_chair_01", 3.45, -0.5, FL, 270),
     P("painted_wooden_chair_01", 3.45, 0.5, FL, 270),
+    P("tea_set_01", 2.6, 0.42, FL + 0.8, 90, False),
+    P("fruit_bowl", 2.6, -0.45, FL + 0.8, 25, False),
+    P("painting_b", ix - 0.042, 0.15, FL + 1.35, 270, False),
     P("lantern_chandelier_01", 2.6, 0.0, GC - 0.88, 0, False),
     P("painted_wooden_cabinet", HX + e + 0.32, 1.55, FL, 90),
     P("electric_stove", 4.68, iy - 0.34, FL, 0),
@@ -959,7 +1050,8 @@ props = [
 
 def L(x, y, z, intensity, rng, warm=True, down=True):
     # down: a ceiling bowl light, shining downward only (a spot in Unity, so the ceiling gets no hot spot)
-    return {"pos": [x, y, z], "intensity": intensity, "range": rng, "down": down,
+    # The paint throws back three times the light the old gray plaster did, so the lamps are turned down for it (B2151).
+    return {"pos": [x, y, z], "intensity": round(intensity * 0.62, 2), "range": rng, "down": down,
             "color": [1.0, 0.82, 0.6] if warm else [1.0, 0.93, 0.84]}
 
 lamps = [

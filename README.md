@@ -1359,6 +1359,10 @@ Use those only for testing a branch.
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
   - The oil lamp on the table has a milk-glass chimney (B1927).
   - Furnished and lived in, with room to move easily through its doors and halls.
+  - A checked cloth covers the kitchen table and hangs in folds all around, with a tea set and a wooden bowl of apples on it (B2151).
+  - Linen curtains hang open on iron rods at the windows, and old iron coat hooks line the boards by the front door and in the mudroom (B2151).
+  - The living room has a brown leather sofa, a wall clock you can read, a horse figurine and candles on the mantel, books on the shelves and a painting of a horse by the barn (B2151).
+  - Its walls are clean painted plaster, and by day the light from the windows reaches the walls and ceiling in every room, in the neighbors' farmhouses too (B2151).
 - **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
   - The clock stands still while any menu is open, from the three-dot list and the map to a shop or the Pets page, and your horses get no hungrier or thirstier meanwhile (B1761, B1762, B1835).
   - From 6 PM on, sleep in your bed to skip to morning.
