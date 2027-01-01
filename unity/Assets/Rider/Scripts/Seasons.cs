@@ -247,6 +247,7 @@ namespace Rider
             // The rundown ranch's tall weeds (weeds_dry: the tuft cards in a straw tint) are scene objects, so the
             // ground cover's season pass never saw them: two clumps of summer green stood in the snow (same still).
             static bool IsWeeds(string n) => n.StartsWith("weeds_dry");
+            static readonly Color SpringTuft = new Color(0.98f, 0.99f, 1.08f), SummerTuft = new Color(1f, 0.93f, 1.03f);
             static readonly List<Material> weeds = new List<Material>();
             /// <summary>The city's lot gardens (B2157, CityLifeBuild.LotGardens): their lawn, hedges, and hedge and flower cards.</summary>
             static bool IsGarden(string n) => n.StartsWith("Garden_Lawn") || n.StartsWith("Garden_Leaves") || n.StartsWith("Garden_Hedge");
@@ -310,7 +311,7 @@ namespace Rider
                 var tex = Resources.Load<Texture2D>(v == Variant.Red ? "Seasons/leaf_fall_red_atlas" : v == Variant.Late ? "Seasons/leaf_fall_late_atlas" : "Seasons/leaf_blossom_atlas");
                 if (tex != null && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tex);
                 if (m.HasProperty(BaseColor) && mats.TryGetValue(leaf, out var k))
-                    m.SetColor(BaseColor, k.color * (v == Variant.Blossom ? new Color(1.02f, 1.06f, 0.94f) : Color.white));
+                    m.SetColor(BaseColor, k.color);
                 return m;
             }
 
@@ -538,7 +539,7 @@ namespace Rider
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : springLeaves != null ? springLeaves : k.map);
-                    Color c = s == Season.Spring ? (springLeaves != null ? new Color(1.04f, 1.1f, 0.9f) : new Color(1.06f, 1.16f, 0.8f)) :     // fresh lime of new leaves (milder under blossom, to keep it white)
+                    Color c = s == Season.Spring ? (springLeaves != null ? Color.white : new Color(1.06f, 1.16f, 0.8f)) :     // the picture holds the young leaves' color (blossom_leaves.py); without it, a fresh lime
                               s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
@@ -568,8 +569,9 @@ namespace Rider
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
                     if (swap && s == Season.Fall) frostTufts[m] = tufts;
-                    Color c = s == Season.Spring ? new Color(1.02f, 1.12f, 0.84f) :
-                              s == Season.Summer ? new Color(1.1f, 0.98f, 0.68f) :
+                    // Close to the blades' own green, as the ground under them is (B2167): with stronger tints the grass near the
+                    // player was neon lime in spring and mustard in summer, and natural green where the blades stop.
+                    Color c = s == Season.Spring ? SpringTuft : s == Season.Summer ? SummerTuft :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
@@ -587,7 +589,8 @@ namespace Rider
                     if (m == null || !mats.TryGetValue(m, out var wk)) continue;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tufts != null ? tufts : wk.map);
                     if (m.HasProperty(BaseColor))
-                        m.SetColor(BaseColor, tufts == null ? wk.color : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white);
+                        m.SetColor(BaseColor, tufts == null ? wk.color * (!m.name.StartsWith("weeds_dry_turf") ? new Color(0.95f, 0.97f, 1.3f) :      // straw, not mustard
+                                                                          s == Season.Spring ? SpringTuft : SummerTuft) : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white);
                 }
                 if (!added) foreach (var m in gardens)                   // the park grass's own season copies; fall flowers, then dry stalks and snow
                 {
