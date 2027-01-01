@@ -41,6 +41,10 @@ half WorldPastTufts(float3 p)
 // `dx` and `dy` are the ground's steps per pixel, handed in so this can sit behind a branch.
 half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
 {
+    // Seen from a rider's height a far field is so foreshortened that the picture blurred to one flat color (build 3765,
+    // style-fall-lane): its steps stop at 5 m, so clumps of that size and up still show.
+    dx *= min(1.0, 5.0 / max(length(dx), 0.001));
+    dy *= min(1.0, 5.0 / max(length(dy), 0.001));
     half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0) + p.y * float2(0.0057, 0.0083), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
     half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g * 2.0h - 1.0h;
     half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.45h, -0.42h, 0.42h);

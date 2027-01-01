@@ -132,7 +132,7 @@ Shader "Ranch/Tuft"
             {
                 // The picture holds two rows of tufts, each from foot to tip.
                 half up = half(frac(i.lit.uv.y * 2.0));
-                tuftTone = i.tone * lerp(0.72h, 1.06h, smoothstep(0.0h, 0.6h, up));
+                tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
                 LitPassFragment(i.lit, outColor
             #ifdef _WRITE_RENDERING_LAYERS
                     , outRenderingLayers
