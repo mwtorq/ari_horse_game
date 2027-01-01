@@ -220,16 +220,33 @@ turned('bistro', [(0.0, 0.0), (0.0, 0.2), (0.012, 0.2), (0.03, 0.17), (0.045, 0.
                   (0.69, 0.05), (0.712, 0.11), (0.722, 0.11)], sides=16)                                      # foot, pedestal, collar
 box('steel', (0.1, 0.795, -0.06), (0.11, 0.09, 0.035), 0.004)                                                 # napkin holder
 box('paper', (0.1, 0.805, -0.06), (0.1, 0.1, 0.018))
-turned('pot', [(0.75, 0), (0.75, 0.03), (0.82, 0.042), (0.82, 0.034), (0.815, 0)], (-0.09, 0, 0.05), sides=10)
-for (dx, dy, dz, rr, lm) in ((0, 0.86, 0, 0.05, 'leaf'), (0.025, 0.885, 0.01, 0.038, 'leaf2'), (-0.02, 0.88, -0.015, 0.036, 'leaf2')):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rr)
-    bmesh.ops.translate(bm, vec=U(at - 0.09 + dx, dy, 0.05 + dz), verts=bm.verts); add(bm, lm)
+turned('pot', [(0.75, 0), (0.75, 0.03), (0.82, 0.042), (0.82, 0.034), (0.815, 0)], (-0.09, 0, 0.05), sides=16)
+# a little herb in it: fleshy pointed leaves in three whorls, each a closed shape (B2130; it was three faceted balls)
+for ring, (n, tilt, L, y0) in enumerate(((9, 0.32, 0.066, 0.818), (8, 0.72, 0.062, 0.826), (6, 1.14, 0.056, 0.834))):
+    for lm in ('leaf', 'leaf2'):
+        bm = bmesh.new()
+        for k in range(n):
+            if (k + ring) % 2 == (lm == 'leaf'): continue
+            q = 2 * math.pi * (k + 0.37 * ring) / n + 0.25 * math.sin(k * 5.1 + ring); ti = tilt + 0.14 * math.sin(k * 2.7 + ring * 1.9); LL = L * (1 + 0.16 * math.sin(k * 3.3 + ring))
+            ax = Vector((math.cos(ti) * math.cos(q), math.sin(ti), math.cos(ti) * math.sin(q))); sd = Vector((-math.sin(q), 0, math.cos(q))); nm = ax.cross(sd)
+            if nm.y < 0: nm = -nm
+            b = Vector((-0.09 + 0.006 * math.cos(q), y0, 0.05 + 0.006 * math.sin(q))); rows = []
+            for u, w, up in ((0.0, 0.004, 0.0), (0.35, 0.0125, 0.002), (0.68, 0.0115, 0.0), (0.9, 0.005, -0.004)):        # bends out a little toward its tip
+                m0 = b + ax * (LL * u) + nm * up
+                rows.append([bm.verts.new(U(at + pt.x, pt.y, pt.z)) for pt in (m0 - sd * w, m0 - nm * w * 0.34, m0 + sd * w, m0 + nm * w * 0.16)])
+            e = b + ax * LL - nm * 0.006; tip = bm.verts.new(U(at + e.x, e.y, e.z))
+            for A, B in zip(rows, rows[1:]):
+                for c in range(4): bm.faces.new((A[c], A[(c + 1) % 4], B[(c + 1) % 4], B[c]))
+            for c in range(4): bm.faces.new((rows[-1][c], rows[-1][(c + 1) % 4], tip))
+            bm.faces.new(rows[0])
+        add(bm, lm)
+turned('soil', [(0.812, 0), (0.813, 0.034)], (-0.09, 0, 0.05), sides=16)
 
 # two cups on their saucers, one before each chair (B2085)
 for (cx, cz) in ((0.2, 0.06), (-0.2, -0.05)):
-    turned('china', [(0.75, 0), (0.75, 0.062), (0.757, 0.07), (0.76, 0.066), (0.758, 0)], (cx, 0, cz), sides=12)       # saucer
-    turned('china', [(0.757, 0.024), (0.758, 0.03), (0.81, 0.04), (0.81, 0.034), (0.766, 0.026)], (cx, 0, cz), sides=12)
-    turned('coffee', [(0.8, 0), (0.8, 0.035)], (cx, 0, cz), sides=12)
+    turned('china', [(0.75, 0), (0.75, 0.062), (0.757, 0.07), (0.76, 0.066), (0.758, 0)], (cx, 0, cz), sides=20)       # saucer
+    turned('china', [(0.757, 0.024), (0.758, 0.03), (0.81, 0.04), (0.81, 0.034), (0.766, 0.026)], (cx, 0, cz), sides=20)
+    turned('coffee', [(0.8, 0), (0.8, 0.035)], (cx, 0, cz), sides=20)
     box('china', (cx + (0.05 if cx > 0 else -0.05), 0.785, cz), (0.022, 0.03, 0.008), 0.003)                            # the handle
 
 # Menu board (B2085): an A-frame of two wooden-framed slates, chalk lines and a drawn cup on each face.

@@ -160,7 +160,7 @@ namespace CityLife
         }
 
         /// <summary>The wrist to a spot, the hand along fingers with its little finger's side toward little.</summary>
-        static void Arm(Animator a, bool left, Vector3 wrist, Vector3 elbow, Vector3 fingers, Vector3 little)
+        internal static void Arm(Animator a, bool left, Vector3 wrist, Vector3 elbow, Vector3 fingers, Vector3 little)
         {
             var hand = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
             CityPlay.IK(a.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm),
@@ -173,7 +173,7 @@ namespace CityLife
         }
 
         /// <summary>Closes the fingers toward the palm: the bend of each joint from the line of the hand, in degrees.</summary>
-        static void Grip(Animator a, bool left, float a0, float a1, float a2)
+        internal static void Grip(Animator a, bool left, float a0, float a1, float a2)
         {
             int first = (int)(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
             Transform Bone(int finger, int joint) => a.GetBoneTransform((HumanBodyBones)(first + finger * 3 + joint));
