@@ -10,6 +10,7 @@ half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by St
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "StyleUnder.hlsl"
 #include "Assets/World/Resources/Ground/WorldGroundWander.hlsl"
+#include "Assets/World/Resources/Ground/WorldGroundNormal.hlsl"
 #define WORLD_FAR_GRAIN_ONLY 1                            // only the grain itself; this file has its own light
 #include "Assets/World/Resources/Ground/WorldTerrainFar.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
@@ -78,10 +79,7 @@ void InitializeInputData(Varyings IN, half3 normalTS, out InputData inputData)
         half3 SH = 0;
     #elif defined(ENABLE_TERRAIN_PERPIXEL_NORMAL)
         half3 viewDirWS = GetWorldSpaceNormalizeViewDir(IN.positionWS);
-        float2 sampleCoords = (IN.uvMainAndLM.xy / _TerrainHeightmapRecipSize.zw + 0.5f) * _TerrainHeightmapRecipSize.xy;
-        half3 normalWS = TransformObjectToWorldNormal(normalize(SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, sampleCoords).rgb * 2 - 1));
-        half3 tangentWS = cross(GetObjectToWorldMatrix()._13_23_33, normalWS);
-        inputData.normalWS = TransformTangentToWorld(normalTS, half3x3(-tangentWS, cross(normalWS, tangentWS), normalWS));
+        inputData.normalWS = WorldGroundNormal(IN.uvMainAndLM.xy, IN.normal.xyz, normalTS);
         half3 SH = IN.vertexSH;
     #else
         half3 viewDirWS = GetWorldSpaceNormalizeViewDir(IN.positionWS);
@@ -445,6 +443,9 @@ Varyings SplatmapVert(Attributes v)
         o.tangent = half4(normalInput.tangentWS, viewDirWS.y);
         o.bitangent = half4(normalInput.bitangentWS, viewDirWS.z);
     #else
+        #ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
+        v.normalOS = WorldCornerNormal(v.texcoord);
+        #endif
         o.normal = TransformObjectToWorldNormal(v.normalOS);
         OUTPUT_SH4(Attributes.positionWS, o.normal.xyz, GetWorldSpaceNormalizeViewDir(Attributes.positionWS), o.vertexSH, o.probeOcclusion);
     #endif

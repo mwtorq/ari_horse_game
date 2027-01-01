@@ -82,14 +82,32 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
 }
 
 #ifndef WORLD_FAR_GRAIN_ONLY                // the bright look (StyleTerrainPasses.hlsl) takes the grain and lights it itself
+#define WORLD_FAR_NORMAL 1
+#include "WorldGroundNormal.hlsl"
+// Set by WorldFarFragment (WorldGroundVertex.hlsl): what WorldGroundNormal needs, which this stage is not handed.
+static half3 worldCorner = half3(0.0h, 1.0h, 0.0h), worldCornerSH = half3(0.0h, 0.0h, 0.0h);
+static float2 worldTileUV = float2(0.0, 0.0);
+
+void WorldFarNormal(inout InputData inputData)
+{
+#ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
+    inputData.normalWS = NormalizeNormalPerPixel(TransformObjectToWorldNormal(WorldGroundNormal(worldTileUV, worldCorner)));
+    #if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON) && !defined(PROBE_VOLUMES_L1) && !defined(PROBE_VOLUMES_L2) && !defined(_SCREEN_SPACE_IRRADIANCE)
+    inputData.bakedGI = SampleSHPixel(worldCornerSH, inputData.normalWS);
+    #endif
+#endif
+}
+
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
+    WorldFarNormal(inputData);
     WorldFarGrain(inputData, albedo);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
 }
 
 half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 {
+    WorldFarNormal(inputData);
     WorldFarGrain(inputData, surfaceData.albedo);
     return UniversalFragmentPBR(inputData, surfaceData);
 }
