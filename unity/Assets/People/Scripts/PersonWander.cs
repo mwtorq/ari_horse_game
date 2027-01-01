@@ -220,7 +220,8 @@ namespace People
             if (p != null && p.partner == this) p.EndChat();
         }
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.People, t0); } }      // B2042
+        void TimedUpdate()
         {
             var cam = Camera.main;
             if (Schedule(cam)) return;
@@ -279,7 +280,7 @@ namespace People
             float step = RootStep(moveSpeed * Time.deltaTime);
             if (!go && moveSpeed <= 0f) step = 0f;
             var next = transform.position + transform.forward * step;
-            if (step > 0f && Blocked(transform.position, transform.forward, 0.5f))
+            if (step > 0f && BlockedAhead())
             {
                 // In a tight place (the barn aisle) the curve toward the target can point at a wall or a horse while
                 // the straight way is clear. Then turn on the spot and walk straight, instead of stopping, picking
@@ -713,6 +714,20 @@ namespace People
         }
 
         bool Mine(Collider c) => c != null && c.transform.IsChildOf(transform);
+
+        // The way ahead while walking, looked at five times a second rather than every picture (B2042): two physics queries
+        // a frame for every walking person was the heaviest part of a picture in a crowd. In a fifth of a second a walker
+        // moves about 25 cm, inside the half meter looked ahead.
+        float aheadAt;
+        bool aheadBlocked;
+
+        bool BlockedAhead()
+        {
+            if (Time.time < aheadAt) return aheadBlocked;
+            aheadAt = Time.time + 0.2f;
+            aheadBlocked = Blocked(transform.position, transform.forward, 0.5f);
+            return aheadBlocked;
+        }
 
         bool Blocked(Vector3 from, Vector3 dir, float dist)
         {

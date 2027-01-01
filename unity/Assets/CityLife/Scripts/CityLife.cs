@@ -291,7 +291,8 @@ namespace CityLife
 
         // ------------------------------------------------------------------ the loop
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.CityTraffic, t0); } }      // B2042
+        void TimedUpdate()
         {
             // Who cars must not drive into, every frame (a few dozen at most).
             Obstacles.Clear();

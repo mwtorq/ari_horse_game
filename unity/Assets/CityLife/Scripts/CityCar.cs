@@ -201,7 +201,8 @@ namespace CityLife
             return last + dir * (d - Length);
         }
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Cars, t0); } }      // B2042
+        void TimedUpdate()
         {
             float dt = Time.deltaTime;
             if (dt <= 0f || life == null || pts.Count < 2) return;

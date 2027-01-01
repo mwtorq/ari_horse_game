@@ -210,7 +210,8 @@ namespace Pets
             }
         }
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Pets, t0); } }      // B2042
+        void TimedUpdate()
         {
             if (motion == null || motion.Moves == null) return;
             float dt = Time.deltaTime;

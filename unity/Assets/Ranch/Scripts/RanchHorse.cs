@@ -859,7 +859,8 @@ namespace Ranch
         }
 
         // ---------------------------------------------------------------- update
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Horses, t0); } }      // B2042
+        void TimedUpdate()
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
@@ -1339,7 +1340,8 @@ namespace Ranch
             return true;
         }
 
-        void LateUpdate()
+        void LateUpdate() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedLateUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.HorsesLate, t0); } }      // B2042
+        void TimedLateUpdate()
         {
             LiftOverFence();
             if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;

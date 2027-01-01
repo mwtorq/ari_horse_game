@@ -263,7 +263,8 @@ namespace CityLife
             foreach (var r in looks) if (r != null) r.forceRenderingOff = near;
         }
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Walkers, t0); } }      // B2042
+        void TimedUpdate()
         {
             if (life == null) return;
             if (aboard) { gameObject.SetActive(false); return; }

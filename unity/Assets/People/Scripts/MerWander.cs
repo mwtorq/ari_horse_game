@@ -221,7 +221,8 @@ namespace People
             return at.y - 50f;
         }
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Merfolk, t0); } }      // B2042
+        void TimedUpdate()
         {
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
