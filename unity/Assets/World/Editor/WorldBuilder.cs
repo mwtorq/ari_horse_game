@@ -1631,7 +1631,7 @@ namespace World.EditorTools
                     ("world-seabed-bison-close", new Vector2(-2589.6f, 4147.9f), new Vector2(-2593.1f, 4150.2f), 1.3f),
                     ("world-seabed-bison-close-2", new Vector2(-2596.6f, 4152.6f), new Vector2(-2593.1f, 4150.2f), 1.3f),   // B1984: near enough to judge the coat, cape and horns
                     ("world-seabed-bison-herd", new Vector2(-2583.0f, 4140.0f), new Vector2(-2600.0f, 4152.0f), 1.6f),
-                    ("world-seabed-sunflowers-close", new Vector2(-1002.0f, -217.5f), new Vector2(-1000.0f, -210.0f), 1.9f),      // the flowers themselves (B1984)
+                    ("world-seabed-sunflowers-close", new Vector2(-998.9f, -217.0f), new Vector2(-1006.0f, -213.5f), 1.9f),      // the flowers themselves, from the alley (B1984); they face east
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3854.0f), new Vector2(-2798.0f, 3876.0f), 1.9f),
                     ("world-seabed-hawk", new Vector2(-3873.0f, 3946.0f), new Vector2(-3852.0f, 3934.0f), 2.2f),   // nearer the tower and its camp
                     ("world-new-igloos", new Vector2(2995.0f, -2659.0f), new Vector2(3002.0f, -2679.0f), 1.8f),   // 20 m off, not 40: the snow blocks could not be seen (build 3738)
