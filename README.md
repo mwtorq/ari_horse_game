@@ -2321,7 +2321,8 @@ Use those only for testing a branch.
     - People wait at the curb until the walking person shows, and cars stop with their front at a painted stop line behind the crosswalk, where they used to stop over it.
     - A green name blade on each mast arm names the street drivers are about to cross: the avenues count up eastward from 1st Ave (2nd, 3rd and 4th Ave cross Main St, as the signs there say), and the east-west streets have names such as Market St, Union St and Oak St.
     - Two of the poles at each crossing carry a street light on a curved arm, which lights the crossing after dark (B2210).
-    - The Main Street crossings keep their own traffic lights.
+    - The shopping street's crossings have them too (B2238).
+    - The poles are weathered galvanized steel, and a sign over each push button shows a walking person, an arrow and what the button is for (B2239).
     - Each lamp has a cutaway hood, deep over the top and cut back at the sides, and the lit lamp lights the inside of its hood, so a signal reads as red, amber or green from the sidewalk as well as from the lane (B2074).
   - Parked cars and pickups line the city's curbs, facing the way traffic goes on their side, with a gap here and there (B2065).
     - They stand along the curbs all the way down the street and can be seen from the towers, each in its own shape and color (B2195).
