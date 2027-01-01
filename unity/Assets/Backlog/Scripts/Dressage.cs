@@ -65,20 +65,9 @@ namespace Backlog
         // button shows up during opening scene and drive up to ranch", user, Dec 22, 2026; B534).
         bool Active => player != null && player.Riding && player.Mount != null && !player.Mount.Swimming && !InStory;
 
-        static float storyCheckAt = -1f;
-        static bool storyOn;
-        static bool InStory
-        {
-            get
-            {
-                if (Time.unscaledTime >= storyCheckAt)
-                {
-                    storyCheckAt = Time.unscaledTime + 0.5f;
-                    storyOn = GameObject.Find("Opening Story") != null;
-                }
-                return storyOn;
-            }
-        }
+        // The opening says itself whether it runs; before, every object in the world was searched by name twice a second
+        // while you rode (B2042).
+        static bool InStory => Opening.OpeningStory.Running;
 
         void Update()
         {
