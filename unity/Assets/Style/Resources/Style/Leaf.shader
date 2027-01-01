@@ -199,8 +199,12 @@ Shader "Style/Leaf"
                 // Needles and the far pines' pictures are a third as light as leaves: `deep` is 1 on them, 0 on leaves.
                 half deep = saturate(1.75h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 18.0h) * high;
                 half pv = lerp(i.skyPatch.a, 0.5h + 0.6h * (i.skyPatch.a - 0.3h), deep);
+                // Snow on a pine's boughs (B2231) stays as white as the snow on the ground: no leaf color is laid over it.
+                half white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+                half3 own = albedo;
                 albedo *= lerp(lerp(half3(0.86h, 0.93h, 1.0h), half3(0.58h, 0.72h, 0.86h), high),
                                lerp(half3(1.06h, 1.03h, 0.92h), half3(1.16h, 1.04h, 0.78h), high), pv);
+                albedo = lerp(albedo, own, white);
                 if (_Flat > 0.5h)
                 {
                     half dab = Dabs(i.positionWS * 4.5);
@@ -220,6 +224,7 @@ Shader "Style/Leaf"
 
                 half up = saturate(N.y * 0.5h + 0.5h);
                 half3 tint = lerp(_ShadeTint.rgb, _TopTint.rgb, up * up * (3.0h - 2.0h * up));
+                tint = lerp(tint, half3(0.97h, 1.0h, 1.05h), white);
                 half3 ambient = i.skyPatch.rgb;
                 half3 lit = albedo * tint * (sun.color * (wrap * shade) + ambient);
 
