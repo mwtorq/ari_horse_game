@@ -324,18 +324,29 @@ namespace CityLife.EditorTools
 
         // ------------------------------------------------------------------ cars
 
-        static int brakeCars;
-        static readonly Dictionary<Texture, Material> brakeLook = new Dictionary<Texture, Material>();
+        static int brakeCars, turnCars;
+        /// <summary>Which lenses of the cars' shared lamp atlas are red and which amber (Tools/city/make_lamp_kinds.py).</summary>
+        const string LampKindsPath = "Assets/CityLife/Art/Lamp_Kinds.png";
+        static readonly Dictionary<(Texture, bool), Material> brakeLook = new Dictionary<(Texture, bool), Material>();
 
         /// <summary>Brake lamps (B2058): a copy of the car model's own rear lamp glass (its optics material, the faces at the
-        /// back), lifted 5 mm off the body and drawn by CityLife/BrakeGlow, which lights the red of the lamp texture and
-        /// cuts the rest away, so only the red lenses glow and exactly on the model's lamps. Off until CityCar brakes or
+        /// back), lifted 5 mm off the body and drawn by CityLife/BrakeGlow, which lights the red lenses of the lamp atlas
+        /// and cuts the rest away, so only the red lenses glow and exactly on the model's lamps. Off until CityCar brakes or
         /// stands.</summary>
-        static GameObject BrakeLamps(Transform car)
+        static GameObject BrakeLamps(Transform car) => LampCopy(car, "BrakeLamps", false, 0, 0f);
+
+        /// <summary>Turn signals (B2060): the model's lamp glass on one side (right when <paramref name="side"/> is 1, left
+        /// when -1), front and back, drawn by the same shader in its amber mode, which lights only the amber of the lamp
+        /// texture and blinks it (each car at its own beat, <paramref name="beat"/>). Off until CityCar is about to turn.</summary>
+        static GameObject TurnLamps(Transform car, int side, float beat) => LampCopy(car, side > 0 ? "TurnRight" : "TurnLeft", true, side, beat);
+
+        static GameObject LampCopy(Transform car, string name, bool amber, int side, float beat)
         {
             var shader = Shader.Find("CityLife/BrakeGlow");
             if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] brake lamps FAIL: the CityLife/BrakeGlow shader did not compile"); return null; }
-            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            var kinds = AssetDatabase.LoadAssetAtPath<Texture2D>(LampKindsPath);
+            if (kinds == null) { Debug.LogWarning("[CityLife] brake lamps FAIL: " + LampKindsPath + " is missing (Tools/city/make_lamp_kinds.py)"); return null; }
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var beats = new List<Vector2>(); var tri = new List<int>();
             Material glow = null;
             foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
             {
@@ -349,19 +360,24 @@ namespace CityLife.EditorTools
                 {
                     if (mats[sm] == null || !mats[sm].name.Contains("Optics") || mats[sm].mainTexture == null) continue;
                     var tex = mats[sm].mainTexture;
-                    if (!brakeLook.TryGetValue(tex, out glow))
+                    if (!tex.name.EndsWith("_Optics_col")) continue;                                   // the lens kinds fit this lamp atlas only
+                    if (!brakeLook.TryGetValue((tex, amber), out glow))
                     {
-                        glow = new Material(shader) { name = "CityCar_BrakeLamp" };
+                        glow = new Material(shader) { name = amber ? "CityCar_TurnLamp" : "CityCar_BrakeLamp" };
                         glow.SetTexture("_BaseMap", tex);
-                        brakeLook[tex] = glow;
+                        glow.SetTexture("_Kinds", kinds);
+                        glow.SetFloat("_Amber", amber ? 1f : 0f);
+                        brakeLook[(tex, amber)] = glow;
                     }
                     var idx = mesh.GetTriangles(sm);
-                    float rear = float.MaxValue;
-                    foreach (int i in idx) rear = Mathf.Min(rear, toCar.MultiplyPoint3x4(verts[i]).z);
+                    float rear = float.MaxValue, front = float.MinValue;
+                    foreach (int i in idx) { float z = toCar.MultiplyPoint3x4(verts[i]).z; rear = Mathf.Min(rear, z); front = Mathf.Max(front, z); }
                     for (int k = 0; k + 2 < idx.Length; k += 3)
                     {
                         Vector3 a = toCar.MultiplyPoint3x4(verts[idx[k]]), b = toCar.MultiplyPoint3x4(verts[idx[k + 1]]), c = toCar.MultiplyPoint3x4(verts[idx[k + 2]]);
-                        if ((a.z + b.z + c.z) / 3f > rear + 0.35f) continue;          // only the lamps at the back
+                        Vector3 mid = (a + b + c) / 3f;
+                        if (!amber && mid.z > rear + 0.35f) continue;                                  // brakes: the lamps at the back
+                        if (amber && (mid.x * side < 0.2f || (mid.z > rear + 0.35f && mid.z < front - 0.45f))) continue;   // one side, front and back
                         int at = v.Count;
                         for (int j = 0; j < 3; j++)
                         {
@@ -369,16 +385,17 @@ namespace CityLife.EditorTools
                             Vector3 n = norms.Length == verts.Length ? toCar.MultiplyVector(norms[i]).normalized : Vector3.back;
                             v.Add(toCar.MultiplyPoint3x4(verts[i]) + n * 0.005f);
                             uv.Add(uvs[i]);
+                            beats.Add(new Vector2(beat, 0f));
                         }
                         tri.Add(at); tri.Add(at + 1); tri.Add(at + 2);
                     }
                 }
             }
             if (tri.Count == 0 || glow == null) return null;
-            var mesh2 = new Mesh { name = "CityCar_BrakeLamps" };
-            mesh2.SetVertices(v); mesh2.SetUVs(0, uv); mesh2.SetTriangles(tri, 0);
+            var mesh2 = new Mesh { name = "CityCar_" + name };
+            mesh2.SetVertices(v); mesh2.SetUVs(0, uv); mesh2.SetUVs(1, beats); mesh2.SetTriangles(tri, 0);
             mesh2.RecalculateNormals(); mesh2.RecalculateBounds();
-            var go = new GameObject("BrakeLamps");
+            var go = new GameObject(name);
             go.transform.SetParent(car, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh2;
             var r = go.AddComponent<MeshRenderer>();
@@ -391,7 +408,7 @@ namespace CityLife.EditorTools
 
         static CityCar[] BuildCars(Transform root)
         {
-            brakeCars = 0;
+            brakeCars = 0; turnCars = 0;
             poolMesh = null; poolMat = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
@@ -441,6 +458,9 @@ namespace CityLife.EditorTools
                 }
                 car.brakes = BrakeLamps(go.transform);
                 if (car.brakes != null) brakeCars++;
+                car.turnLeft = TurnLamps(go.transform, -1, k * 0.37f);
+                car.turnRight = TurnLamps(go.transform, 1, k * 0.37f);
+                if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 if (rs.Length > 0) Plates(go.transform, k);
                 car.engine = Engine(go);
@@ -451,7 +471,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps");
+            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals");
             return list.ToArray();
         }
 
