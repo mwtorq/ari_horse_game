@@ -4,6 +4,8 @@ drawn style's clear leaf greens with a light side and a shaded side, so tree lin
 trees up close. Same size, layout, names and cut-out shapes as the originals.
 
 Run from unity/: python3 -I Tools/style/paint_far_trees.py Assets/World/Art/Textures Assets/Style/Resources/Style/Tex
+Add --far-only to repaint only the far-tree pictures (the pine boughs have since been repainted by hand-tuned passes;
+needles() here no longer draws the atlas that is committed, so don't run it without checking).
 """
 import math, os, random, sys
 import numpy as np
@@ -124,7 +126,13 @@ def far_trees():
     v = np.clip(0.78 - 0.50 * ty - 0.26 * tx + (lum - mean_lum) * 2.2, 0, 0.999)
     leaf = bands(v, [(40, 92, 48), (60, 118, 54), (86, 144, 60), (118, 168, 74)])
     gold = bands(v, [(170, 96, 30), (204, 128, 36), (226, 160, 48), (240, 190, 76)])
-    fir = bands(v, [(28, 70, 58), (40, 92, 68), (58, 114, 78), (84, 138, 92)])
+    # Far pines (B1984, build 3748): the old tones (28, 70, 58 up to 84, 138, 92) drew a far pine forest pale mint
+    # behind deep green pines up close. A far picture faces the sky and takes the full light, where a near pine's
+    # boughs are mostly in their own shade (measured on the ridge still: far 115, 187, 142 against near 65, 108, 92),
+    # so its tones are the near pines' color as it shows on screen, not the needle picture's own. Light and dark
+    # follow the classic picture's own boughs more than the crown-wide slope, so each tree keeps its tiers.
+    vp = np.clip(0.50 + (lum - mean_lum) * 4.5 + 0.10 * (0.5 - tx) + 0.10 * (0.5 - ty), 0, 0.999)
+    fir = bands(vp, [(17, 42, 36), (24, 54, 44), (34, 68, 50), (48, 84, 58)])
     out = np.where(autumn[..., None], gold, np.where(pine[..., None], fir, leaf))
     out = np.where(trunk[..., None], np.array([100, 76, 56], np.float32), out)
     # crowns become solid shapes: small dark gaps inside them are closed
@@ -135,5 +143,6 @@ def far_trees():
     print("made ->", os.path.join(out_dir, "world_impostor_atlas.png"))
 
 
-needles()
+if "--far-only" not in sys.argv:
+    needles()
 far_trees()
