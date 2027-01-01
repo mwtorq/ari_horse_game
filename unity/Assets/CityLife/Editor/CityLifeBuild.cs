@@ -2390,7 +2390,7 @@ namespace CityLife.EditorTools
             {
                 { "Stone", Look("Garden_Stone", town + "city_curb_diff.jpg", town + "city_curb_nor.jpg", Color.white) },
                 { "Lawn", Look("Garden_Lawn", town + "town_lawn_diff.jpg", null, Color.white) },
-                { "Hedge", Look("Garden_Hedge", art + "Garden_Hedge.jpg", null, Color.white) },
+                { "Hedge", Look("Garden_Hedge", art + "Garden_Hedge.jpg", art + "Garden_Hedge_nor.jpg", Color.white) },
                 { "Soil", Look("Garden_Soil", "Assets/Ranch/Art/Textures/garden_soil_diff.jpg", null, new Color(0.72f, 0.7f, 0.68f)) },
                 { "Leaves", Look("Garden_Leaves", art + "Garden_Leaf.png", null, Color.white) },
             };

@@ -32,6 +32,7 @@ namespace CityLife.EditorTools
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
             if (assetPath.EndsWith("/Garden_Hedge.jpg")) ti.wrapMode = TextureWrapMode.Repeat;      // B2155
+            if (assetPath.EndsWith("/Garden_Hedge_nor.jpg")) { ti.textureType = TextureImporterType.NormalMap; ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 1024; }      // B2215
             if (assetPath.EndsWith("/Curb_Leaf.png") || assetPath.EndsWith("/Garden_Leaf.png"))
             {
                 // Boxwood sprigs (B2120) and garden flowers (B2155): cut out on their alpha, and as full in the distance as up close.

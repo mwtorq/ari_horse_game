@@ -2257,6 +2257,7 @@ Use those only for testing a branch.
   - The curbs are concrete too, with a rounded, worn lip and a joint every two meters (B2154).
   - Empty building lots between the city's buildings are small gardens: lawn beds with clipped hedges, flowers and a stone flower bowl, or raised flower beds along a walk, each with street trees and benches you can sit on (B2155).
     - City blocks that stood empty are small parks of four such gardens (B2207).
+    - The clipped hedges are round-shouldered and leafy, with small twigs standing off them (B2215).
     - City landmarks that stand alone on their block have raised stone flower beds with trees along the sidewalk, and a bench between each pair (B2207).
     - The same beds, trees and benches run down the brick courts between the shops (B2212).
     - The gardens change with the season: rust, gold and burgundy flowers over tawny grass in fall, then dry stalks, a snowy lawn and snow along the hedge tops in winter (B2157).
