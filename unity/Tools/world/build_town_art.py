@@ -1441,6 +1441,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 for y in (-hd * 0.5, hd * 0.5):
                     window(x, y, 1.75, 0.9, 1.3, f)
                     window(x, y, 4.35, 0.9, 1.25, f)
+        if shop and not store or store and not (city or adobe):       # B1984: the shops have them too, and a back door
             for sg in (-1, 1):
                 yg = sg * (hd + 0.62)
                 m.box("t_trim", (0, yg, eave - 0.33), (w + 0.9, 0.15, 0.14))                       # gutter
@@ -1455,6 +1456,11 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     if sg > 0:
                         m.beam("t_trim", (x, hd + 0.1, zb + 0.02), (x, hd + 0.42, 0.12), 0.08)         # kicked out at the foot
                         m.box("c_concrete", (x, hd + 0.62, 0.03), (0.3, 0.55, 0.06))                    # onto a splash block
+        if store and not (city or adobe):
+            for x, f in ((-hw, 'x-'), (hw, 'x+')):                                  # the rooms over the shop
+                for y in (-hd * 0.42, hd * 0.42):
+                    window(x, y, 4.35, 0.9, 1.25, f)
+            _back_door(m, hw * 0.3, hd, shutters or "t_green", wall)
         dx = xs[door_i]
         if not shop:
             # door with a stone step and a small canopy
@@ -1767,6 +1773,47 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         cols = [(c[0], c[1] + BK) + tuple(c[2:]) for c in cols]
         _SEAT_LOG[seat0:] = [(t[0], t[1] + BK) + tuple(t[2:]) for t in _SEAT_LOG[seat0:]]
     return ob, cols
+
+
+def _back_door(m, x, hd, paint, wall):
+    """A shop's locked delivery door in its back wall, with a stone step, a small roof, a lamp, a transom window and the
+    electric meter. The back was one blank wall under the upper windows (B1984)."""
+    f = hd + 0.03
+    m.box("t_trim", (x, f, 1.2), (1.14, 0.06, 2.36))                                 # casing
+    m.box("t_wood_old", (x, f + 0.02, 1.1), (0.94, 0.06, 2.06))                      # the door: planks, rails and a brace
+    for k in range(5):
+        m.box("t_wood_old", (x - 0.37 + k * 0.185, f + 0.052, 1.1), (0.176, 0.016, 2.04))
+    for z in (0.35, 1.1, 1.9):
+        m.box("t_wood_old", (x, f + 0.07, z), (0.92, 0.03, 0.14))
+    m.beam("t_wood_old", (x - 0.38, f + 0.066, 0.42), (x + 0.38, f + 0.066, 1.04), 0.03, 0.12)
+    for z in (0.35, 1.9):
+        m.box("t_iron", (x - 0.26, f + 0.088, z), (0.4, 0.01, 0.045))                # strap hinges
+    m.box("t_iron", (x + 0.38, f + 0.085, 1.16), (0.05, 0.016, 0.2))                 # latch plate and pull
+    m.beam("t_iron", (x + 0.38, f + 0.13, 1.1), (x + 0.38, f + 0.13, 1.24), 0.02)
+    for z in (1.1, 1.24):
+        m.beam("t_iron", (x + 0.38, f + 0.08, z), (x + 0.38, f + 0.135, z), 0.018)
+    m.box("c_concrete", (x, hd + 0.42, 0.02), (1.5, 0.78, 0.12))                     # step, 8 cm
+    sl = math.radians(20)                                                            # a little roof on two brackets
+    m.box("t_trim", (x, hd + 0.4, 2.66), (1.6, 0.84, 0.05), rot=(-sl, 0, 0))
+    for k in range(3):
+        m.box("t_roof_brown", (x, hd + 0.15 + k * 0.27, 2.79 - k * 0.27 * math.tan(sl)), (1.68, 0.32, 0.03), rot=(-sl + 0.07, 0, 0))
+    for s_ in (-1, 1):
+        m.beam("t_trim", (x + s_ * 0.68, hd + 0.04, 2.1), (x + s_ * 0.68, hd + 0.62, 2.52), 0.06)
+        m.box("t_trim", (x + s_ * 0.68, hd + 0.04, 2.38), (0.07, 0.06, 0.72))
+    lx = x - 0.95                                                                    # barn lamp
+    m.beam("t_iron", (lx, hd, 2.05), (lx, hd + 0.2, 2.16), 0.025)
+    m.cyl("t_iron", (lx, hd + 0.22, 1.99), 0.13, 0.13, sides=14, r1=0.03)
+    m.cyl("t_glass", (lx, hd + 0.22, 1.91), 0.045, 0.09, sides=10)
+    ex = x + 1.5                                                                     # electric meter and its pipe
+    m.box("t_galv", (ex, hd + 0.06, 1.5), (0.24, 0.12, 0.36))
+    m.cyl("t_glass", (ex, hd + 0.11, 1.55), 0.075, 0.07, sides=14, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    m.cyl("t_galv", (ex, hd + 0.05, 1.66), 0.022, 1.6, sides=8)
+    wx = x - 2.1                                                                     # a small high window over the stock room
+    m.box("t_glass", (wx, hd + 0.03, 1.9), (0.8, 0.04, 0.5))
+    for dz in (-0.27, 0.27):
+        m.box("t_trim", (wx, hd + 0.05, 1.9 + dz), (1.0, 0.1, 0.1))
+    for dx in (-0.42, 0, 0.42):
+        m.box("t_trim", (wx + dx, hd + 0.045, 1.9), (0.1 if dx else 0.04, 0.09, 0.5))
 
 
 SHOP_ROOMS = []       # per shop model: width, depth and keeper spot, written to Data/shop_rooms.json
@@ -4210,7 +4257,7 @@ SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark
 CENTER_LINE, LINE_END = 36.9, 26.35
 
 
-SHOP_ROW, SHOP_ROOMS, SHOP_TALL = 86 / 2048, 608 / 2048, 480 / 2048      # the sheet of Tools/city/join_shops.py
+SHOP_ROW, SHEET_ROOMS, SHOP_TALL = 86 / 2048, 608 / 2048, 480 / 2048      # the sheet of Tools/city/join_shops.py
 
 
 def shop_window(ob_seed, x, y, w, d):
@@ -4244,7 +4291,7 @@ def shop_sign_uvs(ob, seed, w, d):
             turned, slide = -1 if k % 7 > 3 else 1, (k * 0.37) % 1
             at = mid * (u.y if abs(u.y) > abs(u.x) else u.x)
             for l, a, q in zip(p.loop_indices, us, co):
-                uvl[l].uv = (turned * (a - at) / 5.12 + slide, 1 - SHOP_ROOMS - SHOP_TALL * kind - SHOP_TALL * min(0.992, max(0.008, (2.9 - q.z) / 2.4)))
+                uvl[l].uv = (turned * (a - at) / 5.12 + slide, 1 - SHEET_ROOMS - SHOP_TALL * kind - SHOP_TALL * min(0.992, max(0.008, (2.9 - q.z) / 2.4)))
             continue
         if c.z > 2.9:                                                   # the name over the window
             j = kind * 4 + (seed // 3 + k + k // 3) % 4
