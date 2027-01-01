@@ -424,6 +424,8 @@ Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close
 
 The city sidewalk pictures (`Assets/World/Art/Textures/Town/city_pave_diff.jpg` and `city_pave_nor.jpg`, and the bright style's copy) are made by `Tools/city/pave_joints.py` from Poly Haven's [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) and [concrete_floor_02](https://polyhaven.com/a/concrete_floor_02) (CC0 1.0, no attribution required; the downloads are not in this repository).
 
+The brick paving inside the city's blocks (`Assets/World/Art/Textures/Town/city_court_diff.jpg` and `city_court_nor.jpg`, and the bright style's copy) is made by `Tools/city/make_court_paving.py` from Poly Haven's [herringbone_pavement](https://polyhaven.com/a/herringbone_pavement) (CC0 1.0, no attribution required; the download is not in this repository).
+
 The city curb pictures (`Assets/World/Art/Textures/Town/city_curb_diff.jpg` and `city_curb_nor.jpg`, and the bright style's copy) are made by `Tools/city/make_curb.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
 
 The city's lot gardens (`Assets/CityLife/Art/Pocket_Gardens.fbx`, `Garden_Leaf.png` and `Garden_Hedge.jpg`, with their fall and winter copies `garden_*` in `Assets/Rider/Resources/Seasons`) are made by `Tools/city/build_pocket_gardens.py`; the flowers, grass and hedge are drawn by the script, with no outside pictures.
