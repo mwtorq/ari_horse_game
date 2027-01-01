@@ -1098,6 +1098,10 @@ Use those only for testing a branch.
     - A hoodoo becomes a lighter copy past about 70 m, with a fifth of the triangles.
     - A campfire past about 30 m keeps its stone ring, embers, two moving flames and two smoke puffs: 11 draws in place of 33.
     - The seven Ridge farm buildings become a lighter copy past about 110 m: 7 to 12 draws in place of 26 to 65, with their bushes, creepers and arbor leaves still green and still turning with the seasons.
+  - Eleven more city landmarks have a lighter copy for far views (B2071): the Skyscraper, Glass Tower, TV Tower, Downtown Tower, Lantern Gate, Pet Center, Sports Center, Cinema, Cathedral, Bank and Post Office.
+    - Each was 184 to 356 draws from any distance and is 24 to 43 far off.
+    - The tall towers switch at about 500 m, half that on a phone, because a tower stays big on screen from much farther than a low building.
+  - The city's 515 ground blocks are 2 draws in place of 5 past about 130 m, where the curb, the cobble band and the center line are too thin to see (B2071).
   - City walkers more than 45 m from the camera (20 m when out of view), and cars more than 70 m away (40 m when out of view), check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk, city traffic and places coming in take the most milliseconds a picture, with the longest single call of each.
