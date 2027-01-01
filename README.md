@@ -722,6 +722,7 @@ Each sport has a venue out in the countryside, with a host:
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - The yards of Winter Village and the igloo camp lie under clean, even white snow, with no green lawn showing through (B2092).
   - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
   - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
   - Snow and rain stop and the clouds clear before they come out.

@@ -104,6 +104,7 @@ namespace World.EditorTools
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
             ShapeCourse(splat);                                    // the Cross Country Course's ditches, pond and track (B1690)
+            SnowYards(splat);                                      // no green lawns under the snow of Winter Village and the igloos (B2092)
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
@@ -407,6 +408,45 @@ namespace World.EditorTools
                 Debug.Log($"[World] rim: {snowCells} ground cells of snow and {redCells} of red rock on the mountains");
             }
             Debug.Log($"[World] rim: mountains up to {top:F0} m over {rise.Count} height samples round the edge, {rivers.Count} river points kept open");
+        }
+
+        /// <summary>Snow lies on the yards of Winter Village and the igloo camp (B2092). The world data mows a ring of green
+        /// yards around every village, these two as well, so a quarter of the ground there was green meadow mixed into
+        /// the snow, and the two together read as turquoise ice. The green there becomes snow, all but the trace the open
+        /// tundra has too; streets and bare earth stay as they are.</summary>
+        static void SnowYards(byte[] splat)
+        {
+            int L = meta.layers.Length, S = meta.tiles * meta.splatRes;
+            int white = Array.IndexOf(meta.layers, "snow");
+            var green = new[] { "grass", "meadow", "forest" }.Select(n => Array.IndexOf(meta.layers, n)).Where(k => k >= 0).ToArray();
+            float cell = 2f * meta.half / S;
+            const float reach = 72f;
+            int turned = 0, places = 0;
+            foreach (var place in meta.placeList ?? new Place[0])
+            {
+                if (white < 0 || place.name != "village_winter" && place.name != "igloos") continue;
+                places++;
+                int c0 = Mathf.Max(0, Mathf.FloorToInt((place.x - reach + meta.half) / cell)), c1 = Mathf.Min(S - 1, Mathf.CeilToInt((place.x + reach + meta.half) / cell));
+                int r0 = Mathf.Max(0, Mathf.FloorToInt((place.z - reach + meta.half) / cell)), r1 = Mathf.Min(S - 1, Mathf.CeilToInt((place.z + reach + meta.half) / cell));
+                for (int r = r0; r <= r1; r++)
+                    for (int c = c0; c <= c1; c++)
+                    {
+                        int g = (r * S + c) * L, lawn = 0;
+                        foreach (int k in green) lawn += splat[g + k];
+                        if (lawn <= 7 || splat[g + white] == 0) continue;
+                        int moved = 0;
+                        foreach (int k in green)
+                        {
+                            int stays = splat[g + k] * 7 / lawn;
+                            moved += splat[g + k] - stays;
+                            splat[g + k] = (byte)stays;
+                        }
+                        splat[g + white] = (byte)Mathf.Min(255, splat[g + white] + moved);
+                        turned++;
+                    }
+            }
+            if (places == 2 && turned > 0) Debug.Log($"[World] snow yards: {turned} ground cells of lawn turned to snow at {places} places");
+            else Debug.LogWarning($"[World] snow yards FAIL: {places} of 2 places found, {turned} cells turned");
         }
 
         /// <summary>The trees that suit the ground near the world's edge (B1553): none on slopes too steep to hold one, only
