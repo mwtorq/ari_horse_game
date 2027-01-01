@@ -1549,7 +1549,7 @@ namespace World.EditorTools
                     ("world-water-orchard-brook", new Vector2(2895.8f, -1024.7f), new Vector2(2870.0f, -1064.6f), 2.0f),
                     ("world-water-fox-run", new Vector2(551.8f, -1523.2f), new Vector2(551.8f, -1570.8f), 2.0f),
                     ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
-                    ("world-new-lighthouse", new Vector2(-3150.0f, 3330.0f), new Vector2(-3320.0f, 3300.0f), 3.0f),
+                    ("world-new-lighthouse", new Vector2(-3243.0f, 3262.0f), new Vector2(-3320.0f, 3300.0f), 2.0f),   // from the beach below it: a tree hid the tower from the old spot (B1984)
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
                     ("world-new-marsh", new Vector2(-1496.0f, 2940.0f), new Vector2(-1532.0f, 2908.0f), 2.0f),
                     ("world-new-ruins", new Vector2(738.0f, 3340.0f), new Vector2(705.0f, 3390.0f), 2.5f),
@@ -1558,7 +1558,7 @@ namespace World.EditorTools
                     ("world-new-ruins-gate", new Vector2(700.0f, 3438.0f), new Vector2(712.0f, 3408.0f), 1.7f),
                     ("world-new-lake", new Vector2(14.0f, 2750.0f), new Vector2(-150.0f, 2750.0f), 2.2f),
                     ("world-new-fernhill", new Vector2(615.0f, 2805.0f), new Vector2(690.0f, 2760.0f), 3.0f),
-                    ("world-new-quarry", new Vector2(1660.0f, 3560.0f), new Vector2(1700.0f, 3720.0f), 3.0f),
+                    ("world-new-quarry", new Vector2(1692.0f, 3668.0f), new Vector2(1722.0f, 3790.0f), 2.2f),   // at the yard: from the lane a rise hid all but the top of the face (B1984)
                     ("world-new-ranger", new Vector2(-190.0f, 3550.0f), new Vector2(-245.0f, 3612.0f), 2.5f),
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
@@ -1613,7 +1613,7 @@ namespace World.EditorTools
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
                     ("world-new-sagebrush", new Vector2(-800.0f, -2750.0f), new Vector2(-800.0f, -2825.0f), 3.0f),
-                    ("world-new-windmills", new Vector2(-1888.0f, -1458.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
+                    ("world-new-windmills", new Vector2(-1930.0f, -1443.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
                     ("world-new-cove", new Vector2(-2900.0f, 1330.0f), new Vector2(-2900.0f, 1444.0f), 2.5f),
                     ("world-new-southwest-air", new Vector2(-1500.0f, -2300.0f), new Vector2(-600.0f, -3200.0f), 160.0f),
                     ("world-new-north-air", new Vector2(500.0f, 2200.0f), new Vector2(700.0f, 3000.0f), 140.0f),

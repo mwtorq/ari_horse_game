@@ -438,6 +438,13 @@ Each sport has a venue out in the countryside, with a host:
   - The Crown Hotel's dining tables have cloths that hang in folds, and its bar has rounded leather sofas and bottles of many shapes.
   - The opera house foyer has woven silk walls over marble panels.
   - The police squad room has steel lockers, filing cabinets with drawers and paintings.
+  - The hospital and the police station have white acoustic ceiling tiles, and the hospital's waiting rooms have padded steel chairs.
+  - The Courthouse's tall walls have piers, molding frames and portraits of past judges.
+  - The Crown Hotel and the Riverside Apartments have patterned wallpaper, and the office towers have paneled lobbies.
+  - The Convention Center's stands have fabric walls with large horse prints.
+  - The Art Gallery has a bronze rearing horse by its front desk.
+  - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
+  - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
@@ -2165,6 +2172,8 @@ Use those only for testing a branch.
 - **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars, yellow cabs and pickups (the parked-car models in all their paints), up to 32 walkers on the sidewalks and one or two riders on horseback.
   - Every car in traffic has a driver with both hands on the wheel, and the yellow cabs carry a roof sign and "CITY CAB" on their doors (B2141).
   - Sedans, hatchbacks, minivans and wagons share the streets, the curbs and the City Parking Garage with the SUVs, pickups and cabs, 13 paints among them (B2170).
+  - Street corners are rounded, with a curb ramp and a yellow raised-dot pad at each crosswalk, and the worn yellow center lines end at the stop lines (B2172).
+  - Behind a 5.5 m sidewalk with a stone edge, the city's blocks are paved in herringbone brick up to the buildings (B2173).
   - After dark each car's own headlamps and tail lamps light up (B2170).
   - Cars, pickups and cabs show their true paint in the shade, with road dust along the lower doors and behind the wheels.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).

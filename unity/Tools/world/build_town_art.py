@@ -27,7 +27,8 @@ LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the s
 RIDGE_ONLY = "--ridge-only" in argv
 RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
-CITY_ONLY = "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
+BLOCKS_ONLY = "--blocks-only" in argv        # only the city's ground blocks: streets, curbs, sidewalks (B2172)
+CITY_ONLY = BLOCKS_ONLY or "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
 TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
@@ -49,7 +50,7 @@ UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embe
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
-       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
@@ -308,6 +309,9 @@ ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
+ROUND = False
+
+
 class Mesh:
     """Collects boxes, cylinders and polygons with material slots, then writes planar per-face UVs."""
 
@@ -343,7 +347,9 @@ class Mesh:
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
         self._tag({f for v in r["verts"] for f in v.link_faces}, m)
 
-    def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None, smooth=False):
+    def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None, smooth=None):
+        if smooth is None:
+            smooth = ROUND and sides >= 10        # B2169: landmarks shade every round post, cup and plinth round
         r = bmesh.ops.create_cone(self.bm, cap_ends=cap, cap_tris=False, segments=sides, radius1=r0,
                                   radius2=r0 if r1 is None else r1, depth=h)
         M = Matrix.Translation(Vector(c) + Vector((0, 0, h / 2)))
@@ -665,6 +671,20 @@ BLOCK_FAR = ("CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "Ci
 # water tank's boards and the dark timber become the brown of the leather-painted signs.
 CITY_FOLD = {"t_pane": None, "t_tankglass": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
              "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
+
+
+def block_set(name, fn):
+    """A ground block and its far copy; the blocks with round corners and ramps make theirs from the plain square block (B2172)."""
+    ob = fn()
+    if name not in BLOCK_FAR:
+        return [ob]
+    plain = fn(far=True) if name.startswith(("CityBlock", "CityLawn")) else ob
+    copy = far_copy(plain, keep=0.0, fold=BLOCK_FOLD)
+    if plain is not ob:
+        copy.name = copy.data.name = ob.name.split(".")[0] + "_Far"
+        bpy.data.objects.remove(plain)
+        ob.name = ob.data.name = name
+    return [ob, copy]
 
 
 def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9, always=None, settle=False):
@@ -3546,7 +3566,9 @@ BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of
 SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark")   # build 3738: the canvas sign board read as a blank white panel
 
 
-CENTER_LINE, LINE_END = 36.9, 31.1      # a street's center line: each cell's yellow strip, and where it stops short of the crossing
+# A street's center line: each cell's yellow strip, and where it ends: at the stop lines, 10.65 m from the crossing's middle
+# (CityLifeBuild.Crosswalks). It ran through the crosswalks and out into the crossing (B2172).
+CENTER_LINE, LINE_END = 36.9, 26.35
 
 
 def shop_sign_uvs(ob, seed):
@@ -3733,36 +3755,98 @@ CITY_MODELS = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(
                ("CityTower3", [(8, 6, 22)], "c_fac_concrete", None)]
 
 
-def city_block(pool=None):
+def _sidewalk_edge(m, sides=("-y", "x", "y", "-x")):
+    """The outer 1.5 m of a block's sidewalk (B2172): a granite curb with a worn top edge, the band of brick pavers behind it,
+    corners rounded to 1.5 m, and a curb ramp for each crosswalk, 1 m wide with sloped sides, from the street up to the
+    paving. Corners were square and every curb was a 15 cm step. Flat strips between the lines d meters in from the curb's face;
+    where a neighbor side has no street, the sidewalk runs straight on to the cell's edge. CityLifeBuild.CurbRamps lays the
+    raised-dot pads on the ramps and stays in step with RAMP."""
+    R, TOP, ROAD = 1.5, 0.2, 0.05
+    lines = ((0.0, 0.17), (0.03, TOP), (0.31, TOP), (1.5, TOP))                # d, height
+    mats = ("c_concrete", "c_concrete", "t_cobble")
+    RAMP = (27.0, 27.2, 28.2, 28.4)                                            # along the side: flare, ramp, ramp, flare
+    order = ("-y", "x", "y", "-x")                                             # going round against the clock
+    out = {"-y": Vector((0, -1, 0)), "x": Vector((1, 0, 0)), "y": Vector((0, 1, 0)), "-x": Vector((-1, 0, 0))}
+
+    def face(mat, pts, want):
+        keep = [p for i, p in enumerate(pts) if (p - pts[i - 1]).length > 1e-5]
+        if len(keep) < 3:
+            return
+        if (keep[1] - keep[0]).cross(keep[2] - keep[0]).dot(want) < 0:
+            keep.reverse()
+        m.poly(mat, keep)
+
+    up = Vector((0, 0, 1))
+    for i, s in enumerate(order):
+        if s not in sides:
+            continue
+        n, t = out[s], out[order[(i + 1) % 4]]                                 # out of the block, and along the side
+        before, after = order[i - 1] in sides, order[(i + 1) % 4] in sides
+        at = lambda a, d, z: t * a + n * (30.0 - d) + up * z
+        cuts = ([-28.5] + [-a for a in reversed(RAMP)] if before else [-37.0]) + (list(RAMP) + [28.5] if after else [37.0])
+        for a, b in zip(cuts, cuts[1:]):
+            mid = abs(a + b) / 2
+            end = after if a + b > 0 else before
+            if end and RAMP[1] < mid < RAMP[2]:                                # the ramp itself
+                face("c_pave", [at(a, 0, ROAD + 0.005), at(b, 0, ROAD + 0.005), at(b, 1.5, TOP), at(a, 1.5, TOP)], up)
+                continue
+            if end and (RAMP[0] < mid < RAMP[1] or RAMP[2] < mid < RAMP[3]):   # its sloped sides
+                lo, hi = (b, a) if (mid < RAMP[1]) == (a + b > 0) else (a, b)
+                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0, 0.17), at(hi, 0.03, TOP)], up)
+                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0.03, TOP), at(lo, 1.5, TOP)], up)
+                face("c_pave", [at(hi, 0.03, TOP), at(hi, 1.5, TOP), at(lo, 1.5, TOP)], up)
+                face("c_concrete", [at(lo, 0, ROAD), at(hi, 0, ROAD), at(hi, 0, 0.17)], n)
+                continue
+            face("c_concrete", [at(a, 0, 0), at(b, 0, 0), at(b, 0, 0.17), at(a, 0, 0.17)], n)
+            for (d0, z0), (d1, z1), mat in zip(lines, lines[1:], mats):
+                face(mat, [at(a, d0, z0), at(b, d0, z0), at(b, d1, z1), at(a, d1, z1)], up)
+        if after:                                                              # round the corner to the next side
+            c, steps = (n + t) * 28.5, 6
+            arc = lambda k, d, z: c + (n * math.cos(k * math.pi / 2 / steps) + t * math.sin(k * math.pi / 2 / steps)) * (R - d) + up * z
+            for k in range(steps):
+                face("c_concrete", [arc(k, 0, 0), arc(k + 1, 0, 0), arc(k + 1, 0, 0.17), arc(k, 0, 0.17)], n + t)
+                for (d0, z0), (d1, z1), mat in zip(lines, lines[1:], mats):
+                    face(mat, [arc(k, d0, z0), arc(k + 1, d0, z0), arc(k + 1, d1, z1), arc(k, d1, z1)], up)
+
+
+def city_block(pool=None, far=False):
     """One street cell, 74 m square: asphalt with a raised 60 m paved block in the middle and lane lines. pool (x0, x1, y0, y1)
     is left open through all of it: the block under the City Pool, whose basins go down there (B1809)."""
     m = Mesh("CityBlock" if pool is None else "CityBlockPool")
+    if far:                                                            # from past 130 m: a plain square block, no curb
+        m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
+        m.box("c_court", (0, 0, 0.0), (48.8, 48.8, 0.4))               # the brick inside shows from afar too, so the swap is not seen
+        for sg in (-1, 1):
+            m.box("c_pave", (0, sg * 27.2, 0.0), (60.0, 5.6, 0.4))
+            m.box("c_pave", (sg * 27.2, 0, 0.0), (5.6, 48.8, 0.4))
+        return m.finish()
     if pool is None:
         m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
-        m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
-        # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it,
-        # where the lamps and trees stand, so the sidewalk reads as a city sidewalk. Eight boxes.
-        for sg in (-1, 1):
-            # Its face stands 1 cm out from the paving box's side: in one plane the two flickered as a dotted line (B2154).
-            m.box("c_concrete", (0, sg * 29.855, 0.105), (60.02, 0.31, 0.21))
-            m.box("c_concrete", (sg * 29.855, 0, 0.105), (0.31, 59.4, 0.21))
-            m.box("t_cobble", (0, sg * 29.1, 0.101), (59.4, 1.2, 0.202))
-            m.box("t_cobble", (sg * 29.1, 0, 0.101), (1.2, 57.0, 0.202))
+        m.box("c_court", (0, 0, 0.0), (48.4, 48.4, 0.4))
     else:
-        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 30.0, -0.2, 0.2)):
+        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_court", 24.2, -0.2, 0.2)):
             x0, x1, y0, y1 = pool
             for a, b, c, d in ((-half, half, -half, y0), (-half, half, y1, half), (-half, x0, y0, y1), (x1, half, y0, y1)):
                 m.box(mat, ((a + b) / 2, (c + d) / 2, (z0 + z1) / 2), (b - a, d - c, z1 - z0))
+    # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it, where
+    # the lamps and trees stand, so the sidewalk reads as a city sidewalk.
+    _sidewalk_edge(m)
+    # The sidewalk is 5.5 m wide, with a stone edge; behind it the block is paved in brick up to the buildings (B2173).
+    # It was one gray field of slabs 15 m deep, which read as an empty parade ground.
+    for mat, a, b in (("c_pave", 28.5, 24.5), ("c_concrete", 24.5, 24.2)):
+        for sg in (-1, 1):
+            m.box(mat, (0, sg * (a + b) / 2, 0.0), (2 * a, a - b, 0.4))
+            m.box(mat, (sg * (a + b) / 2, 0, 0.0), (a - b, 2 * b, 0.4))
     # The center line of each two-way street: a solid double yellow line, as on American streets (it was white dashes).
     # Each cell paints its own strip 5 cm in from its edge and the next cell paints the other, so they lie 10 cm apart.
     # They stop before the crossings, where the dashes did.
     for sgn in (-1, 1):
         m.box("t_paint_yellow", (0, sgn * CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))
         m.box("t_paint_yellow", (sgn * CENTER_LINE, 0, 0.055), (0.1, 2 * LINE_END, 0.01))
-    return m.finish()
+    return m.finish(recalc=False)
 
 
-def city_edge(name, open_sides=(), canal=False, canal_ends=()):
+def city_edge(name, open_sides=(), canal=False, canal_ends=(), far=False):
     """The street half, curb and sidewalk round a street cell that has no paved block: the parks' lawns and the canal's quays
     (B1867, user: "Grass in the road"; the cell's lawn ran out to the middle of every street round it). Sides are "-x", "x", "-y",
     "y". open_sides have no street: Central Park's cells join there. canal: the quays bring their own paving, and the canal
@@ -3786,7 +3870,9 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
 
     ring("c_asphalt", 37.0, 30.0, -0.45, 0.05)
     if not canal:
-        ring("c_pave", 30.0, 27.0, -0.2, 0.2)
+        ring("c_pave", 30.0 if far else 28.5, 27.0, -0.2, 0.2)
+        if not far:
+            _sidewalk_edge(m, [s for s in has if has[s]])                # curb, pavers, round corners and ramps, as city_block
         ring("c_concrete", 27.0, 26.6, -0.2, 0.1)                       # a low edge down to the lawn
     for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):                # the same solid yellow center lines as city_block
         if has[b]:
@@ -3796,7 +3882,7 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
         elif has[a]:                                                    # the canal crosses the middle: a line on each side of it
             for e in (-1, 1):
                 m.box("t_paint_yellow", (sgn * CENTER_LINE, e * (LINE_END + 20.7) / 2, 0.055), (0.1, LINE_END - 20.7, 0.01))
-    return m.finish()
+    return m.finish(recalc=False)
 
 
 def city_road_rim(name, corner=False):
@@ -3816,8 +3902,8 @@ def city_road_rim(name, corner=False):
 
 # Unity local x is Blender -x and z is -y, so a corner's streets are at +x and +z there; make_world.py turns it for each corner.
 CITY_EDGES = {"CityRoadSide": lambda: city_road_rim("CityRoadSide"), "CityRoadCorner": lambda: city_road_rim("CityRoadCorner", corner=True),
-              "CityLawnBlock": lambda: city_edge("CityLawnBlock"),
-              "CityLawnCorner": lambda: city_edge("CityLawnCorner", open_sides=("x", "y")),
+              "CityLawnBlock": lambda far=False: city_edge("CityLawnBlock", far=far),
+              "CityLawnCorner": lambda far=False: city_edge("CityLawnCorner", open_sides=("x", "y"), far=far),
               "CityCanalBlock": lambda: city_edge("CityCanalBlock", canal=True),
               "CityCanalEnd": lambda: city_edge("CityCanalEnd", canal=True, canal_ends=("x",))}      # the full street is at Unity -x
 
@@ -7844,7 +7930,100 @@ def c_bramble():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+def c_marram():
+    """A clump of marram on a beach, about 2 m across: six tufts of thin arching blades leaning with the sea wind, gray
+    green with last year's straw between, and small runners around them (B1984; laid by shore_life.py)."""
+    import random
+    rnd = random.Random(3766)
+    m = Mesh("MarramClump")
+    tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.55), rnd.gauss(0, 0.42), rnd.uniform(0.55, 0.95)) for _ in range(5)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), 0.38) for _ in range(5)]
+    for tx, ty, big in tufts:
+        for k in range(int(6 + 14 * big)):
+            a = rnd.uniform(0, 2 * math.pi)
+            r = 0.13 * big * math.sqrt(rnd.random())
+            _reed_blade(m, "t_bunchgrass" if rnd.random() < 0.3 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0), rnd.uniform(0.009, 0.015),
+                        a * 0.6 + rnd.uniform(-0.8, 0.8), 0.12 + 1.6 * r, rnd.uniform(0.5, 1.5), rnd.uniform(-0.5, 0.5), segs=2)
+    return m.finish()
+
+
+def c_fernpatch():
+    """A drift of wood ferns for the forest floor, 3 m across: five crowns of fronds that rise and bow over, each frond a
+    rib with narrowing pairs of leaflets, and a few of last year's brown ones on the ground (B1984)."""
+    import random
+    rnd = random.Random(3767)
+    m = Mesh("FernPatch")
+    for cx, cy, size in ((0.0, 0.0, 1.0), (0.95, 0.35, 0.8), (-0.75, 0.7, 0.9), (-0.5, -0.85, 0.7), (0.7, -0.75, 0.55)):
+        root = Vector((cx, cy, 0))
+        for k in range(10):
+            dead = k == 9
+            a = 2 * math.pi * k / 9 + rnd.uniform(-0.25, 0.25)
+            f, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            reach, rise = size * rnd.uniform(0.5, 0.75), size * (0.12 if dead else rnd.uniform(0.42, 0.66))
+            at = lambda u: root + f * (0.03 + reach * u) + Vector((0, 0, -0.10 + (0.10 + rise) * math.sin(math.pi * min(1.0, 0.70 * u)) - (0.02 * u if dead else 0)))
+            faces = []
+            for j in range(4):                                            # the rib
+                p, q = at(j / 4), at((j + 1) / 4)
+                w = 0.007 * (1 - j / 4) + 0.002
+                faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - side * w, p + side * w, q + side * w * 0.8, q - side * w * 0.8)]))
+            n = 10
+            for j in range(2, n):                                         # leaflet pairs, longest a third of the way out
+                u = (j + 0.5) / n
+                long_ = 0.18 * math.sin(math.pi * min(1.0, 0.22 + 0.8 * u)) * (reach / 0.65) + 0.012
+                p, d = at(u), (at(min(1.0, u + 0.05)) - at(u - 0.05)).normalized()
+                half = reach / n * 0.5
+                for sgn in (-1, 1):
+                    out = (side * sgn + d * 0.45).normalized()
+                    tip = p + out * long_ + Vector((0, 0, -0.18 * long_ + rnd.uniform(-0.012, 0.012)))
+                    faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - d * half, tip, p + out * long_ * 0.45 + d * half, p + d * half)]))
+            m._tag(faces, "t_bunchgrass" if dead else "t_fern")
+    return m.finish(recalc=False)
+
+
+def c_deadfall():
+    """A pine that fell years ago (B1984): 7 m of trunk settling into the ground, the bark split, broken stubs of boughs, one
+    end torn to splinters, moss and a few shelf mushrooms along its top."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(3768)
+    m = Mesh("DeadFall")
+    sides, rows = 14, []
+    spine = lambda t: Vector((-3.5 + 7.0 * t, 0.22 * math.sin(2.1 * t + 0.4), 0.20 - 0.05 * t))
+    radius = lambda t: 0.33 - 0.15 * t
+    for k in range(23):
+        t = k / 22
+        c, r = spine(t), radius(t)
+        row = []
+        for j in range(sides):
+            a = 2 * math.pi * j / sides
+            b = r * (1 + 0.16 * noise.noise(Vector((3.0 * t * 7, math.cos(a) * 1.7, math.sin(a) * 1.7))) + (0.05 if j % 2 else -0.03))
+            end = rnd.uniform(-0.28, 0.10) if k in (0, 22) else 0.0                 # torn ends
+            row.append(m.bm.verts.new(c + Vector((end * (1 if k == 0 else -1), math.cos(a) * b, math.sin(a) * b))))
+        rows.append(row)
+    faces = [m.bm.faces.new((rows[k][j], rows[k + 1][j], rows[k + 1][(j + 1) % sides], rows[k][(j + 1) % sides])) for k in range(22) for j in range(sides)]
+    m._tag(faces, "t_bark")
+    for row, t, sx in ((rows[0], 0.0, 1), (rows[-1], 1.0, -1)):
+        mid = m.bm.verts.new(spine(t) + Vector((sx * 0.25, 0, 0)))
+        m._tag([m.bm.faces.new((row[j], row[(j + 1) % sides], mid) if sx > 0 else (row[(j + 1) % sides], row[j], mid)) for j in range(sides)], "t_wood_old")
+    for k in range(9):                                                        # stubs of boughs
+        t, a = rnd.uniform(0.12, 0.95), rnd.uniform(-0.2, math.pi + 0.2)
+        c, r = spine(t), radius(t)
+        d = Vector((0.35, math.cos(a), math.sin(a))).normalized()
+        ln = rnd.uniform(0.15, 0.7)
+        m.beam("t_bark", c + d * r * 0.7, c + d * (r + ln), 0.035 + 0.03 * (1 - t))
+    for k in range(13):                                                       # moss cushions along the top
+        t = rnd.uniform(0.04, 0.9)
+        a = math.pi / 2 + rnd.gauss(0, 0.45)
+        c, r = spine(t), radius(t)
+        _blob(m, "t_moss", c + Vector((0, math.cos(a) * r * 0.86, math.sin(a) * r * 0.86)), (rnd.uniform(0.18, 0.5), rnd.uniform(0.10, 0.17), 0.075), 60 + k, sub=2, rough=0.35, freq=2.6)
+    for k in range(5):                                                        # shelf mushrooms on one flank
+        t = 0.30 + 0.035 * k + rnd.uniform(-0.01, 0.01)
+        c, r = spine(t), radius(t)
+        a = rnd.uniform(0.35, 0.9)
+        m.cyl("t_dunegrass", (c.x, c.y + math.cos(a) * r, c.z + math.sin(a) * r), rnd.uniform(0.05, 0.09), 0.02, sides=9, r1=0.03)
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -9800,8 +9979,11 @@ def main():
     if CITY_ONLY:                           # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
         clear()
-        cb = city_block()
-        export([cb, far_copy(cb, keep=0.0, fold=BLOCK_FOLD)], "CityBlock")
+        for name, fn in [("CityBlock", city_block)] + list(CITY_EDGES.items()):
+            clear()
+            export(block_set(name, fn), name)
+        if BLOCKS_ONLY:
+            return
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
             cb = city_building(name, tiers, fac, crown)
@@ -10037,8 +10219,7 @@ def main():
     for name, fn in [("MineHeadframe", mine_headframe), ("MineShed", mine_shed), ("OreCart", ore_cart),
                      ("MineTrack", mine_track), ("CityBlock", city_block)] + list(CITY_EDGES.items()):
         clear()
-        ob = fn()
-        export([ob, far_copy(ob, keep=0.0, fold=BLOCK_FOLD)] if name in BLOCK_FAR else [ob], name)
+        export(block_set(name, fn), name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
         cb = city_building(name, tiers, fac, crown)
