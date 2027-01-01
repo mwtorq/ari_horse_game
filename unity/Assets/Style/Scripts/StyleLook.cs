@@ -738,7 +738,7 @@ namespace Style
                     }
                     continue;
                 }
-                if (m.shader.name != "Universal Render Pipeline/Lit" && m.shader.name != "Ranch/Leaf" && m.shader.name != "Ranch/Tuft") continue;    // the classic leaf cards and grass tufts (B1984)
+                if (m.shader.name != "Universal Render Pipeline/Lit" && m.shader.name != "Ranch/Leaf" && m.shader.name != "Ranch/Tuft" && m.shader.name != "World/CaveRock") continue;    // the classic leaf cards and grass tufts (B1984)
                 // A copy made after the style came on already carries the softened values of its source.
                 if (!firstPass && m.name.EndsWith("(Instance)")) continue;
                 Glow(m);
