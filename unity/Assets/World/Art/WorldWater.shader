@@ -123,7 +123,7 @@ Shader "World/Water"
                 // clear teal. How far inside one of the two marshes this point lies, 0 to 1, for the sea only.
                 half marsh = max(1.0h - smoothstep(0.6, 1.1, distance(i.positionWS.xz, _MarshA.xy) / max(_MarshA.z, 1.0)),
                                  1.0h - smoothstep(0.6, 1.1, distance(i.positionWS.xz, _MarshB.xy) / max(_MarshB.z, 1.0))) * (1.0h - step(0.5, _Fresh));
-                calm = max(calm, marsh * 0.88h);
+                calm = max(calm, marsh * 0.93h);      // 0.88 still showed broad dark swells on a marsh (build 3743)
                 float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
