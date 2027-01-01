@@ -649,6 +649,7 @@ Each sport has a venue out in the countryside, with a host:
   - Each goal post stands in a weighted base and flies a club pennant.
   - Its turf is mowed short, without the tall clumps and wildflowers of the meadow around it, and worn to earth in both goal mouths and at the center spot.
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
+  - Three of the drovers' horses stand, drink and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
