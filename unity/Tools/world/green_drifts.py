@@ -43,9 +43,11 @@ dz = np.maximum.reduce([RZ0 - ax, ax - RZ1, np.zeros(S, np.float32)])[:, None]
 halo = np.clip(1.0 - np.hypot(dx, dz) / 300.0, 0, 1)
 dry *= 1.0 + 0.7 * halo
 deep *= 1.0 + 0.4 * halo
-# Two places set their own ground outright and would set it back on their next run: the oasis (oasis_ground.py) and
-# the Ridge farmstead's plot (ridge_ground.py). The drifts stay out of both.
+# Three places set their own ground outright and would set it back on their next run: the oasis (oasis_ground.py),
+# the Ridge farmstead's plot (ridge_ground.py) and the sea shore by the old sea floor (seabed_life.py, which set
+# 3,328 drifted cells back). The drifts stay out of all three.
 keep = (np.hypot(ax[None, :] + 3350.0, ax[:, None] + 3450.0) > 85.0) & ~((np.abs(ax[None, :] - 3410.0) < 38.0) & (np.abs(ax[:, None] - 338.0) < 60.0))
+keep &= ~((ax[None, :] > -2562.0) & (ax[None, :] < -1948.0) & (ax[:, None] > -328.0) & (ax[:, None] < 834.0))
 dry *= keep
 deep *= keep
 cur = splat.astype(np.int32)                                                                    # whole steps of 1/255, so a rerun finds nothing left

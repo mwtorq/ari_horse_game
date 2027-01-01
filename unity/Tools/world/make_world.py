@@ -3014,9 +3014,11 @@ for k_ in range(13):
 board("Hoodoo Garden", _mr[3][0] - 30, _mr[3][1] - 9, Hd)
 LATE_PLACES.append(("Hoodoo Garden", Hd[0], Hd[1], 0))
 Cc = P["canyoncamp"]
+# The tents stand on the terrace that camp_pad.py levels north and east of the road's bend (B1984: they stood on
+# the bank, doors in the air), 3.5 m east of the place's middle so the west tent clears the road.
 for k_ in range(3):
-    put("CampTent", Cc[0] - 5 + 5 * k_, Cc[1] + 5, r=180.0 + 20 * (k_ - 1), col=1)
-put("Campfire", Cc[0], Cc[1] - 2, col=1)
+    put("CampTent", Cc[0] - 1.5 + 5 * k_, Cc[1] + 4.5, r=180.0 + 20 * (k_ - 1), col=1)
+put("Campfire", Cc[0] + 3.5, Cc[1] - 1.2, col=1)
 put("HitchRail", Cc[0] + 7, Cc[1] - 5, r=90, col=1)
 LATE_PLACES.append(("Canyon Camp", Cc[0], Cc[1], 0))
 Ov = P["overlook"]
@@ -4172,6 +4174,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oasis_ground.py"), OUT], check=True)
 # Ridge pasture: hedgerows and lone shade trees in the open green west of the vineyard (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_trees.py"), OUT], check=True)
+# Canyon camp: a level terrace for the tents, cut into the bank beside the road (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "camp_pad.py"), OUT], check=True)
 # Canyon camp: trodden dirt around the fire and tents, no lawn tufts on the slickrock (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "camp_ground.py"), OUT], check=True)
 # The old well: trodden dirt at the well and thin dry grass around it instead of a thick lawn (B1984)

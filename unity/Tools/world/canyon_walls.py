@@ -83,7 +83,7 @@ def redat(x, z):
 near = [(p["x"], p["z"]) for p in data["props"] if X0 - 60 < p["x"] < X1 + 60 and Z0 - 60 < p["z"] < Z1 + 60]
 for key in ("signs", "people", "portals", "inns", "markers", "mapPlaces", "landmarks"):
     near += [(p["x"], p["z"]) for p in data.get(key) or [] if isinstance(p, dict) and "x" in p and "z" in p]
-near += [(870.0, -3370.0), (507.0, -3557.0), (250.0, -2900.0), (505.0, -3541.0)]                 # where the views are taken from: keep them open
+near += [(870.0, -3370.0), (514.5, -3556.0), (250.0, -2900.0), (505.0, -3541.0)]                 # where the views are taken from: keep them open
 segs = []
 for key in ("roads", "lanes", "rivers"):
     for rd in data.get(key) or []:

@@ -636,13 +636,16 @@ CITY_FOLD = {"t_pane": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t
              "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
 
 
-def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9):
+def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9, always=None, settle=False):
     """<model>_Far, the light copy drawn from afar (as build_landmarks.make_far): pieces smaller than keep m every way are
     left out (latches, hooks, small trim), and small-part materials are folded into the nearest big one (see-through
     panes and iron into the dark window glass, timber and old boards into wood, concrete and white paint into the
     trim), so a far house is a few draw calls. thin also leaves out pieces under thin m in two directions (rails, bars,
     shelves, lettering), unless they stand tall m high or more (the legs of a roof tank, which would float without
-    them); a material folded to None is left out. Returns the copy."""
+    them); a material folded to None is left out. always = {material: n} keeps every n-th piece of that material whatever
+    its size (bushes and leaf cards, which are many small pieces). settle also leaves out what the rules above left
+    standing on nothing (a rail whose posts went): a piece stays if it reaches the ground or lies within 5 cm of one
+    that stays, and a big piece (a roof, a spire) always stays with what joins it. Returns the copy."""
     import numpy as np
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -661,6 +664,37 @@ def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9):
     np.maximum.at(hi, lab, co)
     ext = np.sort(hi - lo, axis=1)
     small = (ext[:, 2] < keep) | ((ext[:, 1] < thin) & ((hi - lo)[:, 2] < tall))
+    free = np.zeros(k, dtype=bool)                                   # pieces of an always material
+    if always:
+        nm_ = [mt.name.split(".")[0] if mt else "" for mt in me.materials]
+        mi = np.empty(len(me.polygons), dtype=np.int64)
+        me.polygons.foreach_get("material_index", mi)
+        ls = np.empty(len(me.polygons), dtype=np.int64)
+        me.polygons.foreach_get("loop_start", ls)
+        lv = np.empty(len(me.loops), dtype=np.int64)
+        me.loops.foreach_get("vertex_index", lv)
+        isl_mat = np.full(k, -1)
+        isl_mat[lab[lv[ls]]] = mi
+        for nm, every in always.items():
+            if nm in nm_:
+                ids = np.flatnonzero(isl_mat == nm_.index(nm))
+                free[ids] = True
+                small[ids] = (np.arange(len(ids)) % every) != 0
+    if settle:
+        ids = np.flatnonzero(~small & ~free)
+        if len(ids):
+            l_, h_ = lo[ids], hi[ids]
+            near = np.ones((len(ids), len(ids)), dtype=bool)
+            for ax in range(3):
+                near &= (l_[:, None, ax] - 0.05 <= h_[None, :, ax]) & (h_[:, None, ax] + 0.05 >= l_[None, :, ax])
+            # held: on the ground, or a big piece (a roof, a spire, a slab: those always stay, with what hangs on them)
+            held = (l_[:, 2] < 0.06) | ((ext[ids, 2] >= 2.0) & (ext[ids, 1] >= 0.8))
+            while True:
+                more = held | near[:, held].any(axis=1)
+                if (more == held).all():
+                    break
+                held = more
+            small[ids[~held]] = True
     cp = ob.copy()
     cp.data = me.copy()
     cp.name = cp.data.name = ob.name + "_Far"
