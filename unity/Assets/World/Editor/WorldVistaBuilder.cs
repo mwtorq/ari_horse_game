@@ -698,7 +698,7 @@ namespace World.EditorTools
                 var r = mf.GetComponent<MeshRenderer>();
                 var mesh = mf.sharedMesh;
                 if (r != null && simpler.Contains(r)) continue;
-                if (r == null || !r.enabled || mesh == null || mf.name.EndsWith("_Goods") || mf.GetComponentInParent<WorldSpin>(true) != null) continue;
+                if (r == null || !r.enabled || mesh == null || mf.name.EndsWith("_Goods") || mf.name.EndsWith("_Inside") || mf.GetComponentInParent<WorldSpin>(true) != null) continue;
                 var to = into * mf.transform.localToWorldMatrix;
                 bool mirrored = to.determinant < 0f;
                 mesh.GetVertices(verts);
