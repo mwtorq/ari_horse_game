@@ -2839,17 +2839,17 @@ def mine_headframe():
     H, b, t = 14.0, 3.2, 1.25                       # height, half base, half top
     legs = [((sx * b, sy * b, -0.4), (sx * t, sy * t, H)) for sx in (-1, 1) for sy in (-1, 1)]
     for a, c in legs:
-        m.beam("t_wood_old", a, c, 0.42)
+        m.beam("t_timber", a, c, 0.42)
     def at(sx, sy, z):
         k = b + (t - b) * z / H
         return (sx * k, sy * k, z)
     levels = [0.6, 4.2, 7.8, 11.2, H - 0.2]
     for z in levels:
         for (ax, ay), (bx, by) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
-            m.beam("t_wood_old", at(ax, ay, z), at(bx, by, z), 0.3)
+            m.beam("t_timber", at(ax, ay, z), at(bx, by, z), 0.3)
     for z0, z1 in zip(levels[:-1], levels[1:]):
         for (ax, ay), (bx, by) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
-            m.beam("t_wood_old", at(ax, ay, z0), at(bx, by, z1), 0.2)
+            m.beam("t_timber", at(ax, ay, z0), at(bx, by, z1), 0.2)
     m.box("t_wood", (0, 0, H + 0.12), (3.6, 3.6, 0.24))                             # sheave deck
     for x in (-0.45, 0.45):                                                          # two sheave wheels
         sheave_wheel(m, x, H + 1.75)
@@ -2867,10 +2867,46 @@ def mine_headframe():
     m.box("c_dark", (0, 0, 0.3), (3.0, 3.0, 0.12))
     # winding house: corrugated shed on a stone footing
     m.box("t_stone", (0, 12.5, 0.2), (6.4, 5.4, 0.8))
-    m.box("t_corr", (0, 12.5, 2.2), (6.0, 5.0, 3.4))
-    m.prism("t_corr", [(-3.3, 3.85), (0, 5.3), (3.3, 3.85)], 'y', 9.8, 15.2)
-    m.box("t_wood_old", (0, 9.97, 1.6), (1.3, 0.08, 2.2))
-    m.box("t_glass", (-1.9, 9.97, 2.4), (1.0, 0.08, 0.9))
+    m.box("t_corr_old", (0, 12.5, 2.2), (5.9, 4.9, 3.4))
+    import random as _r
+    rnd = _r.Random(2760)                                                         # B1984: sheets of different ages on a timber frame (it was one pale box)
+    for k in range(6):
+        x = -2.5 + 1.0 * k
+        for y in (9.995, 15.005):
+            if y < 12 and k in (2, 3):
+                continue
+            m.box(("t_roof_rust", "t_corr_old", "t_corr_old")[rnd.randrange(3)], (x, y + rnd.uniform(-0.006, 0.006), 2.2), (1.02, 0.03, 3.38))
+    for k in range(5):
+        y = 10.5 + 1.0 * k
+        for sx in (-1, 1):
+            m.box(("t_roof_rust", "t_corr_old", "t_corr_old")[rnd.randrange(3)], (sx * (2.995 + rnd.uniform(-0.006, 0.006)), y, 2.2), (0.03, 1.02, 3.38))
+    _prism(m, "t_corr_old", (0, 12.5, 3.84), 5.4, 5.9, 1.27, along="y")
+    slope = math.atan2(1.45, 3.3)
+    for sx in (-1, 1):
+        for k in range(5):
+            m.box(("t_roof_rust", "t_corr_old", "t_roof_rust")[(k + (sx > 0)) % 3], (sx * 1.72, 10.34 + 1.08 * k, 5.34 - 1.72 * 1.45 / 3.3 + 0.008 * (k % 2)), (3.66, 1.14, 0.025), rot=(0, sx * slope, 0))
+        for y in (10.0, 15.0):
+            m.box("t_timber", (sx * 3.0, y, 2.15), (0.17, 0.17, 3.4))
+        m.beam("t_timber", (sx * 3.42, 9.82, 3.78), (0, 9.82, 5.26), 0.05, 0.16)
+        m.beam("t_timber", (sx * 3.42, 15.18, 3.78), (0, 15.18, 5.26), 0.05, 0.16)
+    m.box("t_corr_old", (0.12, 12.5, 5.34), (0.34, 5.5, 0.02), rot=(0, slope, 0))
+    m.box("t_corr_old", (-0.12, 12.5, 5.34), (0.34, 5.5, 0.02), rot=(0, -slope, 0))
+    for k in range(6):                                                            # double plank doors under the rope's slot
+        m.box("t_wood_old", (-0.8 + 0.32 * k, 9.96, 1.62), (0.31, 0.06, 2.2))
+    for sx in (-1, 1):
+        for z in (0.95, 2.3):
+            m.box("t_timber", (sx * 0.49, 9.915, z), (0.9, 0.035, 0.15))
+        m.beam("t_timber", (sx * 0.9, 9.915, 1.04), (sx * 0.08, 9.915, 2.2), 0.03, 0.12)
+        m.box("t_timber", (sx * 1.07, 9.94, 1.7), (0.15, 0.1, 2.4))
+    m.box("t_timber", (0, 9.94, 2.93), (2.4, 0.12, 0.17))
+    for x in (-2.0, 2.0):
+        m.box("t_glass", (x, 9.97, 2.4), (0.96, 0.04, 0.86))
+        for d in (-0.5, 0.5):
+            m.box("t_wood_gray", (x + d, 9.94, 2.4), (0.09, 0.08, 1.04))
+            m.box("t_wood_gray", (x, 9.94, 2.4 + d * 0.94), (1.1, 0.09, 0.09))
+        for d in (-0.16, 0.16):
+            m.box("t_wood_gray", (x + d, 9.945, 2.4), (0.03, 0.03, 0.86))
+        m.box("t_wood_gray", (x, 9.945, 2.4), (0.96, 0.03, 0.03))
     return m.finish()
 
 
@@ -2892,7 +2928,8 @@ def mine_shed():
     for sx in (-1, 1):
         for k in range(20):
             y = -2.5 + 5.0 * (k + 0.5) / 20
-            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, 2.55), (0.05, 0.244, 1.05 * 2 + 2 * max(0.0, 0.96 - abs(y) * 0.431)))
+            top = 4.52 - abs(y) * 0.431                                           # up to the slope of the roof
+            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, (0.48 + top) / 2), (0.05, 0.244, top - 0.48))
         for y in (-2.5, 2.5):
             m.box("t_timber", (sx * 4.0, y, 1.92), (0.17, 0.17, 2.96))            # corner posts
     slope = math.atan2(1.25, 2.9)
@@ -9388,8 +9425,9 @@ def c_stonebridge():
 
 
 def c_brookstones():
-    """A run of mossy stones at a brook's edge (B1686), 4.2 m along y and about a meter wide, z = 0 at the water: big
-    ones half in the bank (+x is the bank's side), small ones trailing into the water."""
+    """A run of stones at a brook's edge (B1686), 4.2 m along y and about a meter wide, z = 0 at the water: big ones half in
+    the bank (+x is the bank's side), small ones trailing into the water. Worn round by the water, lichen on the dry ones
+    and the wet ones dark (B1984: they wore the picture of a masonry wall)."""
     import random
     rnd = random.Random(1686)
     m = Mesh("BrookStones")
@@ -9397,9 +9435,17 @@ def c_brookstones():
         big = k in (1, 5, 8)
         r_ = rnd.uniform(0.34, 0.5) if big else rnd.uniform(0.12, 0.26)
         x = rnd.uniform(0.15, 0.55) if big else rnd.uniform(-0.7, 0.35)
-        _blob(m, "t_stone_moss" if big or k % 3 == 0 else "t_stone_stained", (x, -2.0 + 0.4 * k + rnd.uniform(-0.15, 0.15), 0.02 + (0.05 if big else -0.03)),
-              (r_ * rnd.uniform(0.9, 1.3), r_, r_ * rnd.uniform(0.5, 0.7)), 60 + k, sub=2 if big else 1, rough=0.45, freq=1.5)
-    return m.finish()
+        dry = big or k % 3 == 0
+        _blob(m, "t_lichenrock" if dry else "t_wetrock", (x, -2.0 + 0.4 * k + rnd.uniform(-0.15, 0.15), 0.02 + (0.05 if big else -0.03)),
+              (r_ * rnd.uniform(0.9, 1.3), r_, r_ * rnd.uniform(0.5, 0.7)), 60 + k, sub=3 if k == 5 else 2, rough=0.34 if big else 0.24, freq=1.25)
+    for k in range(9):                                                            # cobbles between them
+        q = rnd.uniform(0.05, 0.10)
+        _blob(m, "t_wetrock", (rnd.uniform(-0.75, 0.15), rnd.uniform(-2.0, 2.0), -0.01), (q * 1.3, q, q * 0.65), 90 + k, sub=1, rough=0.15, freq=1.2)
+    ob = m.finish()
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    _box_uv(ob, 1.1)
+    return ob
 
 
 def c_pologoal():

@@ -222,6 +222,8 @@ namespace World.EditorTools
             { "t_yucca", new Spec(null, null, C(0.37f, 0.44f, 0.27f), 0.14f) },   // stiff, waxy, gray-green
             { "t_yucca_pale", new Spec(null, null, C(0.50f, 0.53f, 0.31f), 0.12f) },
             { "t_oldred_cloth", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.17f, 0.14f), 0.04f) },   // a washed-out red work shirt
+            { "t_lichenrock", new Spec(Tex + "lichen_rock_diff.jpg", null, C(1f, 1f, 1f), 0.06f) },   // dry brook stones
+            { "t_wetrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.42f, 0.46f, 0.47f), 0.42f) },   // and wet ones
             { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // a circular saw's plate, bright from use
             { "t_netcord", new Spec(null, null, C(0.19f, 0.17f, 0.13f), 0.08f) },   // tarred twine on the lobster pots
             { "t_sail", new Spec(Tex + "sail_cloth_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },           // old sailcloth (Tools/world/make_mill_wall.py, B1984)

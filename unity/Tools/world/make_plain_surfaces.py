@@ -1,9 +1,10 @@
 """Real surfaces for what used to be one flat color each (B1984), in Textures/Town: town_rust_diff.jpg, town_drum_diff.jpg (paint
 chipped to rust), town_galv_diff.jpg and town_galv_old_diff.jpg (zinc, new and rust-streaked), town_clay_diff.jpg (terra-cotta),
-town_canvas_diff.jpg (clean canvas) and town_ballast_diff.jpg (a railroad's broken stone). Each keeps close to the average
+town_canvas_diff.jpg (clean canvas) town_ballast_diff.jpg (a railroad's broken stone) and
+lichen_rock_diff.jpg (the brooks' stones). Each keeps close to the average
 color its material had, except that the drums' blue is duller than the toy blue it was.
 
-Rust and chips come from Poly Haven's rust_coarse_01 and rusty_metal_04, the stone from gravel_floor_02 (all CC0); the rest is
+Rust and chips come from Poly Haven's rust_coarse_01 and rusty_metal_04, the stone from gravel_floor_02 and mossy_rock (all CC0); the rest is
 drawn here.
 
 Run from unity/: python3 -I Tools/world/make_plain_surfaces.py [folder for downloads]
@@ -81,3 +82,8 @@ save("town_canvas_diff.jpg", np.array((229.0, 224.0, 205.0)) * cloth[..., None] 
 
 stone = even(get("gravel_floor_02"), 50)
 save("town_ballast_diff.jpg", np.array((118.0, 112.0, 104.0)) * (1 + (stone - 1) * np.array((0.95, 0.95, 0.95))))
+
+rock = get("mossy_rock")
+light = (rock @ (.3, .59, .11))[..., None]
+rock = light + (rock - light) * 0.72                                                                  # the photo's lichen is a shade too yellow-green for a shaded brook
+save("lichen_rock_diff.jpg", even(rock, 60) * np.array((112.0, 113.0, 97.0)) * 1.0)
