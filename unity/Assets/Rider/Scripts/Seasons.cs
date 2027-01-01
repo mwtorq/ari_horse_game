@@ -364,14 +364,14 @@ namespace Rider
                     if (!swapped.ContainsKey(r)) Swap(r, ForTree(s, r.transform.position));
             }
             /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
-            /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest", and its "rock" (winter only, B687).
+            /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (fall and winter), the world's "grass", "meadow" and "forest", and its "rock" (winter only, B687).
             /// Paths, fields, sand and snow keep theirs. Null for other layers.</summary>
             static string GroundKey(string n)
             {
                 n = n.ToLowerInvariant();
                 if (n == "layer_grass") return "ranch_grass";
                 if (n == "layer_dry") return "ranch_dry";
-                if (n == "layer_path") return "ranch_path";           // winter only: patchy old snow (B436)
+                if (n == "layer_path") return "ranch_path";           // fall: blown leaves (B1984); winter: patchy old snow (B436)
                 if (n == "grass" || n == "meadow" || n == "forest" || n == "field") return "world_" + n;   // field: B436
                 if (n == "rock") return "world_rock";                 // winter only: snow in the rock's hollows (B687)
                 return null;

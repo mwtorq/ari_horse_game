@@ -55,6 +55,16 @@ def bleed(a, solid):
     return a
 
 
+def calm(a, sat, val):
+    """Fall leaves as they really are, a step duller and darker (B1984): build 3756's sunlit crowns drew neon yellow and
+    lime. Keeps alpha."""
+    lum = (a[..., :3] * np.array([0.30, 0.59, 0.11])).sum(-1, keepdims=True)
+    return np.concatenate([np.clip((lum + (a[..., :3] - lum) * sat) * val, 0, 1), a[..., 3:]], -1)
+
+
+CALM = {'world_leaf_autumn_atlas': (0.80, 0.90), 'leaf_fall_late_atlas': (0.78, 0.90), 'leaf_fall_red_atlas': (0.80, 0.96)}
+
+
 def blossom(rgb, solid, share, seed, scale_petal=220, scale_bough=5):
     """White and pale pink flower clusters over about `share` of the leaves (some boughs only)."""
     H, W = rgb.shape[:2]
@@ -83,7 +93,10 @@ solid = leaf[..., 3] > 0.5
 for name, cols, keep, seed in (('leaf_fall_red_atlas', SCARLET, 0.0, 41), ('leaf_fall_late_atlas', LATE, 0.45, 42), ('world_leaf_autumn_atlas', AMBER, 0.0, 43)):
     a = leaf.copy()
     a[..., :3] = recolor(a[..., :3], solid, cols, 6, seed, keep)
-    Image.fromarray((bleed(a, solid) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, name + '.png'))
+    a = bleed(a, solid)
+    if name in CALM:
+        a = calm(a, *CALM[name])
+    Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, name + '.png'))
     print(name, (a[solid, :3].mean(0) * 255).round())
 a = leaf.copy()
 a[..., :3] = np.clip(a[..., :3] * np.array([1.04, 1.1, 0.9]), 0, 1)
@@ -130,6 +143,7 @@ for season in ('spring', 'fall', 'winter'):
             rgb = t[..., :3].copy()
             if season == 'fall' and i in FALL:
                 new = recolor(rgb * OLD_GREEN if i in FALL_KEEP else rgb, lf, FALL[i], FALL_MIX.get(i, 9 if FALL[i] is AMBER else 5), 60 + i, FALL_KEEP.get(i, 0.0))
+                new = calm(new, 0.80, 0.91)
             elif season == 'spring':
                 new = np.clip(rgb * np.array([1.04, 1.1, 0.9]), 0, 1)
                 if i in SPRING_BLOSSOM:

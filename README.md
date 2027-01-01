@@ -924,6 +924,10 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
   - Close up, leaves seen edge-on thin out instead of stretching into long green blades, and the gaps in a crown show shaded leaves instead of black holes (B2129).
   - In fall the leaves coming down are shaped like leaves and tumble as they fall, and in winter the sky shows through the bare crowns in both looks (B2129).
+  - Fall crowns are the softer golds, rusts and olive greens of real leaves instead of neon yellow and lime (B2131).
+  - In the default look, grass past the last tuft shows its clumps, dark and light, instead of turning to smooth felt along a line (B2131).
+  - Long grass stands in drifts with short lawn between, and wildflowers gather in patches of their own (B2131).
+  - In fall the ranch lane is real dirt with a few leaves blown over it in both looks (B2131).
   - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.

@@ -38,10 +38,21 @@ namespace World
             share = Mathf.Clamp(share, 0.3f, 1f);
             if (Mathf.Abs(share - Share) < 0.001f) return;
             Share = share;
+            TellGround();
             foreach (var g in FindObjectsByType<WorldGrass>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 foreach (var t in g.grown)
                     if (t != null && t.terrainData != null && t.detailObjectDistance > 0f) t.detailObjectDistance = g.drawDistance * Share;
         }
+
+        static readonly int TuftEnd = Shader.PropertyToID("_WorldTuftEnd");
+        static float fullReach;
+
+        /// <summary>Tells the ground where the tufts stop: past it the lawn itself shows clumps (WorldTerrainFar.hlsl, B1984).</summary>
+        static void TellGround()
+        {
+            if (fullReach > 0f) Shader.SetGlobalFloat(TuftEnd, fullReach * Share);
+        }
+
         Terrain[] tiles;
 
         // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
@@ -62,6 +73,8 @@ namespace World
                 countScale = Mathf.Min(countScale, 0.5f);
                 maxGrown = Mathf.Min(maxGrown, 2);
             }
+            fullReach = drawDistance;
+            TellGround();
             StartCoroutine(Watch());
         }
 
@@ -288,9 +301,16 @@ namespace World
                     uint h = (uint)(r * 73856093) ^ (uint)(c * 19349663) ^ (uint)(t.GetInstanceID() * 83492791);
                     h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
                     float rnd = (h & 0xFFFF) / 65535f;
-                    lawn[b, c] = Mathf.RoundToInt(countScale * green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f));
-                    tall[b, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd));
-                    bloom[b, c] = rnd > 0.82f ? Mathf.RoundToInt(green * m * 3f) : 0;
+                    // One even mix of tufts from fence to fence read as a carpet (B1984, build 3756, Hilltop Lookout). Long
+                    // grass stands in drifts 10 to 30 m across with short lawn between, and flowers gather in patches of
+                    // their own. About as many tufts in all as before.
+                    float gx = corner.x + (c + 0.5f) * size.x / n;
+                    float drift = Mathf.PerlinNoise(gx * 0.045f + 411.3f, cz * 0.045f + 207.9f) * 0.68f + Mathf.PerlinNoise(gx * 0.16f + 73.1f, cz * 0.16f + 19.7f) * 0.32f;
+                    drift = Mathf.Clamp01((drift - 0.36f) * 3.6f);
+                    float flowers = Mathf.Clamp01((Mathf.PerlinNoise(gx * 0.07f + 155.7f, cz * 0.07f + 633.1f) - 0.45f) * 5f);
+                    lawn[b, c] = Mathf.RoundToInt(countScale * green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f) * (1.08f - 0.16f * drift));
+                    tall[b, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd) * (0.15f + 1.7f * drift));
+                    bloom[b, c] = rnd > 1f - 0.45f * flowers ? Mathf.RoundToInt(green * m * 3f) : 0;
                     // A mowed field or green keeps its short lawn and grows no hand-high clumps or flowers (B1984: the
                     // polo field read as rough pasture).
                     if (rowMowed.Count > 0)
