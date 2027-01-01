@@ -813,40 +813,6 @@ def campfire_far(base):
     return far
 
 
-def sunflower_far(ob):
-    """Sunflower_Far (B2072): every stem and seed disc, every other petal and every other leaf, the disc one material
-    instead of two, so a far clump is 3 draw calls and about two thirds of the triangles. The heads still face -y.
-    (Thinning the mesh itself ate the stems and left leaves in the air.) The near model is untouched; WorldTown.cs
-    shows the copy past about 50 m on a phone."""
-    far = far_copy(ob, keep=0.0, fold={"t_seedcenter": "t_seedhead"}, always={"t_petal": 2})
-    leaf = [i for i, mt in enumerate(far.data.materials) if mt and mt.name.split(".")[0] == "g_leaf"]
-    bm = bmesh.new()
-    bm.from_mesh(far.data)
-    seen, drop, k = set(), [], 0
-    for v0 in bm.verts:
-        if v0.index in seen:
-            continue
-        isle, stack = [v0], [v0]
-        seen.add(v0.index)
-        while stack:
-            a = stack.pop()
-            for e in a.link_edges:
-                b_ = e.other_vert(a)
-                if b_.index not in seen:
-                    seen.add(b_.index)
-                    isle.append(b_)
-                    stack.append(b_)
-        zs = [v.co.z for v in isle]
-        if isle[0].link_faces and isle[0].link_faces[0].material_index in leaf and max(zs) - min(zs) < 0.8:   # a leaf, not a stem
-            k += 1
-            if k % 2:
-                drop += isle
-    bmesh.ops.delete(bm, geom=drop, context='VERTS')
-    bm.to_mesh(far.data)
-    bm.free()
-    return far
-
-
 def _drop_slots(o):
     """Drops the material slots no face of o uses (set the indices again after clear(), which resets them)."""
     used = sorted({p.material_index for p in o.data.polygons})
@@ -6310,8 +6276,6 @@ def export_country():
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
         if name == "Hoodoo":                                             # a light copy for far views (B2069); CanyonWall brings its own
             made = made + [far_join(made, name, 0.2)]
-        if name == "Sunflower":                                          # 228 clumps in the field (B2072)
-            made = [made, sunflower_far(made)]
         export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "PalmYoung", "BluffLedge", "BrookStones", "AdobeWall"))
 
 
@@ -7268,81 +7232,116 @@ COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPo
 
 # ------------------------------------------------------------------ the old sea bed (B1113-B1119)
 # User, Dec 24: the sea shrank to about 2 sq mi and its old bed holds new places ("new landmarks are good").
-def c_sunflower():
-    """A clump of six sunflowers, 1.7-2.4 m tall over about 2 m of ground, their big heads turned toward -y
-    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115).
-    B1984: drawn as the plant grows, not from boxes: a round stem that bends over into the neck, heart-shaped leaves
-    folded along the midrib on short stalks, a seed disc with a ring of green bracts behind it, and two rings of
-    pointed ray petals, every other one longer, each a little curled."""
+def _sunflower_rows(name, far):
+    """Four drilled rows of sunflowers, six plants to a row (B1984: the field was 228 clumps four meters apart on bare
+    ground, with heads 0.8 m across). Rows run along x, 0.8 m apart; every head faces -y, as a ripe field faces east.
+    The stand is the same near and far; the far copy is a thin stem, five leaves and a star of petals, 34 triangles a plant.
+    Leaves and petals are single sheets (WorldTown.cs draws them from both sides)."""
     import random
     rnd = random.Random(1113)
-    m = Mesh("Sunflower")
+    m = Mesh(name)
 
-    def both(mat, pts):
-        m.poly(mat, pts)
-        m.poly(mat, pts[::-1])
+    def face(mat, pts):
+        f = m.bm.faces.new([m.bm.verts.new(p) for p in pts])
+        m._tag([f], mat)
+        return f
 
-    for k in range(6):
-        a0 = 2 * math.pi * k / 6 + rnd.uniform(-0.4, 0.4)
-        rr = 0.0 if k == 0 else rnd.uniform(0.45, 0.95)
-        x0, y0 = rr * math.cos(a0), rr * math.sin(a0)
-        hh = rnd.uniform(1.7, 2.4)
-        lean = rnd.uniform(-0.12, 0.12)
-        nod = math.radians(rnd.uniform(58, 80))                                              # how far the head tips forward
-        # the stem's middle line: up, leaning a little, then curving over toward -y at the neck
-        line = [Vector((x0 + lean * t, y0 - 0.04 * t, hh * t)) for t in (0.0, 0.3, 0.6, 0.86)]
-        neck = line[-1]
-        line += [neck + Vector((lean * 0.07, -0.05, hh * 0.085)), neck + Vector((lean * 0.1, -0.13, hh * 0.125))]
-        rads = [0.034, 0.03, 0.026, 0.022, 0.02, 0.019]
-        rings = []
-        for i, (c, r) in enumerate(zip(line, rads)):
-            t = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
-            sx = t.cross(Vector((0, 1, 0))).normalized()
-            sy = sx.cross(t).normalized()
-            rings.append([c + sx * (r * math.cos(2 * math.pi * j / 5)) + sy * (r * math.sin(2 * math.pi * j / 5)) for j in range(5)])
-        for r0, r1 in zip(rings, rings[1:]):
-            for j in range(5):
-                m.poly("g_leaf", [r0[j], r0[(j + 1) % 5], r1[(j + 1) % 5], r1[j]])
-        for t, turn in ((0.22, 0.0), (0.42, 2.4), (0.62, 4.8), (0.8, 7.2)):         # leaves, one at each joint, spiraling up
-            c = Vector((x0 + lean * t, y0 - 0.04 * t, hh * t))
-            a = a0 + turn + rnd.uniform(-0.3, 0.3)
-            out = Vector((math.cos(a), math.sin(a), 0))
-            side = Vector((-math.sin(a), math.cos(a), 0))
-            ln = rnd.uniform(0.3, 0.4) * (1.15 - 0.5 * t)                                        # big low leaves, smaller near the head
-            wd = ln * 0.42
-            st = c + out * 0.09 + Vector((0, 0, 0.03))                                           # the leaf stalk
-            m.beam("g_leaf", c, st, 0.012)
-            droop = rnd.uniform(0.25, 0.5)
-            mid = [st, st + out * (ln * 0.45) + Vector((0, 0, 0.02 - ln * 0.1 * droop)), st + out * (ln * 0.8) + Vector((0, 0, -ln * 0.35 * droop)),
-                   st + out * ln + Vector((0, 0, -ln * 0.75 * droop))]
-            for sg in (-1, 1):                                                                 # two halves, lifted at the edges: a fold along the midrib
-                edge = [st - out * (ln * 0.07) + side * (sg * wd * 0.55) + Vector((0, 0, 0.035)),
-                        mid[1] + side * (sg * wd) + Vector((0, 0, 0.04)), mid[2] + side * (sg * wd * 0.62) + Vector((0, 0, 0.025))]
-                quads = ([mid[0], edge[0], edge[1], mid[1]], [mid[1], edge[1], edge[2], mid[2]], [mid[2], edge[2], mid[3]])
-                for q in quads:
-                    both("g_leaf", q if sg > 0 else q[::-1])
-        top = line[-1]
-        rot = Matrix.Translation(top) @ Matrix.Rotation(nod, 4, 'X')                            # the head faces -y and a little up
-        r = rnd.uniform(0.15, 0.2)
-        m.cyl("t_seedhead", (0, 0, 0), r, 0.035, sides=10, rot=rot @ Matrix.Translation((0, 0, 0.012)))
-        # B1984, second pass: the disc is not a flat black coin. Its middle is a low paler dome of unripe florets.
-        m.cyl("t_seedcenter", (0, 0, 0), r * 0.58, 0.024, sides=10, r1=r * 0.3, rot=rot @ Matrix.Translation((0, 0, 0.047)))
-        m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.05, sides=8, r1=r * 0.25, rot=rot @ Matrix.Rotation(math.pi, 4, 'X') @ Matrix.Translation((0, 0, 0.0)))   # the green cup behind
-        for ring_, (count, length, lift, off) in enumerate(((11, 1.28, 0.02, 0.0), (11, 1.0, 0.035, 0.5))):
-            for q in range(count):
-                a = 2 * math.pi * (q + off) / count + rnd.uniform(-0.06, 0.06)
-                L = r * length * rnd.uniform(0.85, 1.1)
-                w = r * 0.24
-                curl = rnd.uniform(-0.25, 0.35) * L
-                M = rot @ Matrix.Rotation(a, 4, 'Z')
-                pts = [M @ Vector(v) for v in ((r * 0.86, 0, lift), (r + L * 0.4, w, lift + 0.012 + curl * 0.3), (r + L, 0, lift + curl), (r + L * 0.4, -w, lift + 0.012 + curl * 0.3))]
-                both("t_petal", pts)
-        for q in range(8):                                                                     # pointed green bracts showing behind the petals
-            a = 2 * math.pi * (q + 0.25) / 8
-            M = rot @ Matrix.Rotation(a, 4, 'Z')
-            pts = [M @ Vector(v) for v in ((r * 0.8, 0.045, -0.012), (r * 1.32, 0, -0.03), (r * 0.8, -0.045, -0.012))]
-            both("g_leaf", pts)
-    return m.finish()
+    for row in range(4):
+        for k in range(6):
+            x0 = -1.875 + 0.75 * k + rnd.uniform(-0.12, 0.12)
+            y0 = -1.2 + 0.8 * row + rnd.uniform(-0.07, 0.07)
+            hh = rnd.uniform(1.55, 2.1) if rnd.random() < 0.88 else rnd.uniform(1.25, 1.5)
+            lx, ly = rnd.uniform(-0.1, 0.1), rnd.uniform(-0.05, 0.05)
+            nod, turn = math.radians(rnd.uniform(62, 104)), rnd.uniform(-0.4, 0.4)      # ripe heads hang, young ones look up
+            a0, r = rnd.uniform(0, 6.28), rnd.uniform(0.08, 0.115)
+            tone = [rnd.random() for _ in range(40)]                                    # the same draws near and far
+            fw = Vector((math.sin(turn), -math.cos(turn), 0))
+            at = lambda t: Vector((x0 + lx * t * t, y0 + ly * t * t, hh * t))
+            line = [Vector((x0, y0, -0.3)), at(0.4), at(0.75), at(0.92)]
+            line += [line[-1] + fw * 0.035 + Vector((0, 0, 0.1)), line[-1] + fw * 0.12 + Vector((0, 0, 0.13))]
+            n = 3 if far else 6
+            if far:
+                line = [line[0], line[3], line[5]]
+            rads = [0.019, 0.015, 0.012] if far else [0.02, 0.019, 0.016, 0.014, 0.013, 0.014]
+            rings = []
+            for c, rr in zip(line, rads):
+                rings.append([m.bm.verts.new(c + Vector((rr * math.cos(math.tau * j / n), rr * math.sin(math.tau * j / n), 0))) for j in range(n)])
+            fs = [m.bm.faces.new((r0[j], r0[(j + 1) % n], r1[(j + 1) % n], r1[j])) for r0, r1 in zip(rings, rings[1:]) for j in range(n)]
+            for f in fs:
+                f.smooth = True
+            m._tag(fs, "t_sunleaf")
+            for q in range(10):
+                t = 0.16 + 0.074 * q
+                an = a0 + 2.4 * q
+                ln = (0.19 + 0.13 * math.sin(math.pi * min(1, t * 1.15)) + 0.06 * tone[q]) * hh / 1.9
+                if far and q % 2:
+                    continue
+                c = at(t)
+                out, side = Vector((math.cos(an), math.sin(an), 0)), Vector((-math.sin(an), math.cos(an), 0))
+                dr = 0.35 + 0.75 * tone[q + 10] + (0.5 if t < 0.3 else 0)               # low leaves hang
+                st = c + out * 0.085 + Vector((0, 0, 0.035))
+                m1, tip = st + out * ln * 0.5 + Vector((0, 0, -ln * 0.16 * dr)), st + out * ln * 0.95 + Vector((0, 0, -ln * 0.72 * dr))
+                w = side * ln * 0.43
+                if far:
+                    face("t_sunleaf", [st, m1 - w, tip, m1 + w])
+                    continue
+                face("t_sunleaf", [c, st + side * 0.006, st - side * 0.006])
+                V = lambda p: m.bm.verts.new(p)
+                v0, v1, v2, v3 = V(st), V(m1), V(m1.lerp(tip, 0.55) + Vector((0, 0, 0.012))), V(tip)
+                for sg in (-1, 1):                                                       # two halves folded along the midrib, a heart at the stalk
+                    e0 = V(st - out * ln * 0.05 + w * sg * 0.62 + Vector((0, 0, 0.03)))
+                    e1 = V(st + out * ln * 0.33 + w * sg + Vector((0, 0, 0.035 - ln * 0.08 * dr)))
+                    e2 = V(st + out * ln * 0.68 + w * sg * 0.66 + Vector((0, 0, 0.015 - ln * 0.33 * dr)))
+                    fs = [m.bm.faces.new(q_[::sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]
+                    for f in fs:
+                        f.smooth = True
+                    m._tag(fs, "t_sunleaf")
+            head = Matrix.Translation(line[-1]) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Rotation(nod, 4, 'X')
+            H = lambda x, y, z: head @ Vector((x, y, z))
+            ph = tone[30] * 6.28
+            sides = 6 if far else 12
+            rim = [H(r * math.cos(math.tau * j / sides), r * math.sin(math.tau * j / sides), 0.018) for j in range(sides)]
+            if far:
+                face("t_seedhead", rim)
+                for q in range(8):
+                    an = ph + math.tau * q / 8
+                    L = r + 0.1 * (0.85 + 0.3 * tone[31])
+                    face("t_petal", [H(r * 0.9 * math.cos(an - 0.36), r * 0.9 * math.sin(an - 0.36), 0.012), H(L * math.cos(an), L * math.sin(an), 0.0), H(r * 0.9 * math.cos(an + 0.36), r * 0.9 * math.sin(an + 0.36), 0.012)])
+                continue
+            dome = [[m.bm.verts.new(H(f_ * r * math.cos(math.tau * j / 12), f_ * r * math.sin(math.tau * j / 12), z_)) for j in range(12)] for f_, z_ in ((1.0, 0.016), (0.74, 0.034), (0.44, 0.032))]
+            mid_ = m.bm.verts.new(H(0, 0, 0.022))                                        # the disc: a raised brown ring around a paler hollow
+            fs = [m.bm.faces.new((d0[j], d0[(j + 1) % 12], d1[(j + 1) % 12], d1[j])) for d0, d1 in zip(dome, dome[1:]) for j in range(12)]
+            m._tag(fs, "t_seedhead")
+            f2 = [m.bm.faces.new((dome[2][j], dome[2][(j + 1) % 12], mid_)) for j in range(12)]
+            m._tag(f2, "t_seedcenter")
+            for f in fs + f2:
+                f.smooth = True
+            cup = H(0, 0, -0.035)
+            for j in range(0, 12, 2):                                                    # the green cup, with its bracts
+                an = math.tau * (j + 1) / 12
+                face("t_sunleaf", [rim[(j + 2) % 12], rim[j], cup])
+                face("t_sunleaf", [rim[j], rim[(j + 2) % 12], H(r * 1.5 * math.cos(an), r * 1.5 * math.sin(an), -0.012)])
+            for q in range(21):                                                          # ray petals in two overlapping rows, each folded and pointed
+                an = ph + math.tau * q / 21 + 0.16 * (tone[q + 12] - 0.5)
+                L = r + 0.088 * (0.8 + 0.45 * tone[q + 18]) * (1.0 if q % 2 else 0.88)
+                z, cu, hw = (0.004 if q % 2 else 0.013), 0.045 * (tone[q + 8] - 0.35), 0.019 + 0.07 * r
+                c_, s_ = math.cos(an), math.sin(an)
+                def at_(f_, side_, z_):
+                    d_ = r * 0.9 + (L - r * 0.9) * f_
+                    return m.bm.verts.new(H(d_ * c_ + side_ * hw * s_, d_ * s_ - side_ * hw * c_, z + z_))
+                sp = [at_(0, 0, 0), at_(0.5, 0, 0.002 + cu * 0.3), at_(1, 0, cu)]
+                fs = []
+                for sg in (-1, 1):
+                    e0, e1 = at_(0, sg * 0.62, 0.004), at_(0.5, sg, 0.009 + cu * 0.3)
+                    fs += [m.bm.faces.new((sp[0], e0, e1, sp[1])[::sg]), m.bm.faces.new((sp[1], e1, sp[2])[::sg])]
+                for f in fs:
+                    f.smooth = True
+                m._tag(fs, "t_petal")
+    return m.finish(recalc=False)
+
+
+def c_sunflower():
+    return [_sunflower_rows("Sunflower", False), _sunflower_rows("Sunflower_Far", True)]
 
 
 def c_stonebridge():
@@ -9972,7 +9971,7 @@ def main():
         for name, fn in SEABED_MODELS:
             clear()
             ob = fn()
-            export([ob, sunflower_far(ob)] if name == "Sunflower" else ob if isinstance(ob, list) else [ob], name, smooth=False)
+            export(ob if isinstance(ob, list) else [ob], name, smooth=False)
         return
     if SIGNS_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
