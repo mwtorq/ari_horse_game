@@ -24,6 +24,8 @@ namespace World
         public Vector4[] streetEdges;            // the street and sidewalk round each city lawn, as x0, z0, x1, z1 (B1867)
         public float streetPlateHalf = 37.4f;    // a plate is 74 m square
         public Vector4[] mowedAreas;              // mowed ground as x0, z0, x1, z1: short lawn only, no tall grass or flowers (B1984)
+        public Vector4[] banks;                  // the middle of every river, brook and pond: x, water height, z, half width (B1984)
+        public int sedge = -1;                   // the prototype that grows in clumps along their banks, or -1 for none
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
         readonly List<Terrain> grown = new List<Terrain>();
@@ -58,7 +60,8 @@ namespace World
         // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
         // of rows at a time (B2042), so these hold one band, not the whole tile.
         const int Band = 32;
-        static int[,] lawnBuf, tallBuf, bloomBuf;
+        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf;
+        static float[,] waterBuf, middleBuf;          // the water's height beside each cell, and how far off its middle is
 
         void Start()
         {
@@ -158,6 +161,40 @@ namespace World
             t.detailObjectDistance = 0f;
         }
 
+        /// <summary>Marks the cells of a band of rows that lie in or beside a river with the height of its nearest water.</summary>
+        static void FindWater(List<Vector4> shores, float beside, Vector3 corner, Vector3 size, int n, int r0, int rows)
+        {
+            rows = Mathf.Min(rows, waterBuf.GetLength(0));
+            for (int b = 0; b < rows; b++) for (int c = 0; c < n; c++) { waterBuf[b, c] = -1e6f; middleBuf[b, c] = float.MaxValue; }
+            float cw = size.x / n, ch = size.z / n;
+            foreach (var q in shores)
+            {
+                float far = q.w + beside;
+                int b0 = Mathf.Max(0, Mathf.CeilToInt((q.z - far - corner.z) / ch - 0.5f) - r0), b1 = Mathf.Min(rows - 1, Mathf.FloorToInt((q.z + far - corner.z) / ch - 0.5f) - r0);
+                for (int b = b0; b <= b1; b++)
+                {
+                    float dz = corner.z + (r0 + b + 0.5f) * ch - q.z, half = Mathf.Sqrt(Mathf.Max(0f, far * far - dz * dz));
+                    int c0 = Mathf.Max(0, Mathf.CeilToInt((q.x - half - corner.x) / cw - 0.5f)), c1 = Mathf.Min(n - 1, Mathf.FloorToInt((q.x + half - corner.x) / cw - 0.5f));
+                    for (int c = c0; c <= c1; c++)
+                    {
+                        float dx = corner.x + (c + 0.5f) * cw - q.x, d = dx * dx + dz * dz;
+                        if (d >= middleBuf[b, c]) continue;
+                        middleBuf[b, c] = d;
+                        waterBuf[b, c] = q.y;
+                    }
+                }
+            }
+        }
+
+        /// <summary>How many clumps of sedge stand in a cell `above` meters over the water beside it.</summary>
+        int Sedge(float x, float z, float above, float path, float bare, float snow)
+        {
+            if (above < -0.1f || path > 0.35f || snow > 0.25f) return 0;
+            float stand = Mathf.PerlinNoise(x * 0.10f + 311.7f, z * 0.10f + 57.3f) * 0.6f + Mathf.PerlinNoise(x * 0.43f + 17.9f, z * 0.43f + 143.1f) * 0.4f;
+            stand = Mathf.Clamp01((stand - 0.34f) * 5f) * (1f - Mathf.Clamp01((above - 0.2f) / 0.22f)) * (1f - 0.55f * Mathf.Clamp01(bare));
+            return Mathf.RoundToInt(stand * (countScale < 0.8f ? 2.2f : 2.6f));
+        }
+
         static float Weight(float[,,] a, int r, int c, int k) => k < 0 ? 0f : a[r, c, k];
 
         /// <summary>Remove grown cover again (the editor uses this after its screenshots).</summary>
@@ -213,6 +250,9 @@ namespace World
                 lawnBuf = new int[Band, n];
                 tallBuf = new int[Band, n];
                 bloomBuf = new int[Band, n];
+                sedgeBuf = new int[Band, n];
+                waterBuf = new float[Band, n];
+                middleBuf = new float[Band, n];
             }
             int[,] lawn = lawnBuf, tall = tallBuf, bloom = bloomBuf;
             t.detailObjectDistance = drawDistance * Share;
@@ -234,6 +274,12 @@ namespace World
             if (mowedAreas != null)
                 foreach (var e in mowedAreas)
                     if (e.z > corner.x && e.x < corner.x + size.x && e.w > corner.z && e.y < corner.z + size.z) mowed.Add(e);
+            const float BankReach = 3.5f;                      // how far past a river's own strip its bank is looked for
+            var shores = new List<Vector4>();
+            if (banks != null && sedge >= 0 && sedge < prototypes.Length)
+                foreach (var q in banks)
+                    if (q.x + q.w + BankReach > corner.x && q.x - q.w - BankReach < corner.x + size.x &&
+                        q.z + q.w + BankReach > corner.z && q.z - q.w - BankReach < corner.z + size.z) shores.Add(q);
             // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
             const int Strip = 16;
             float[,,] a = null;
@@ -245,6 +291,7 @@ namespace World
               {
                   lawn = new int[rows, n]; tall = new int[rows, n]; bloom = new int[rows, n];
               }
+              if (shores.Count > 0) FindWater(shores, BankReach, corner, size, n, r0, rows);
               for (int r = r0; r < r0 + rows; r++)
               {
                 int b = r - r0;
@@ -273,7 +320,7 @@ namespace World
                             street = Mathf.Abs(cx - rowPlates[i]) < streetPlateHalf;
                         for (int i = 0; i < rowEdges.Count && !street; i++)
                             street = cx > rowEdges[i].x && cx < rowEdges[i].z;
-                        if (street) { lawn[b, c] = tall[b, c] = bloom[b, c] = 0; continue; }
+                        if (street) { lawn[b, c] = tall[b, c] = bloom[b, c] = sedgeBuf[b, c] = 0; continue; }
                     }
                     int ci = Mathf.Min(ar - 1, c * ar / n);
                     float g = Weight(a, ri, ci, grass), m = Weight(a, ri, ci, meadow), f = Weight(a, ri, ci, field);
@@ -305,6 +352,21 @@ namespace World
                         // and the Lighthouse's shore). Beach grass grows in stands: tall clumps close together in the heart
                         // of a patch, none between.
                         if (Weight(a, ri, ci, beach) > 0.35f) dune = Mathf.Clamp01((patch - 0.56f) * 6f);
+                    }
+                    // A brook was cut out of plain lawn: short grass ran to a clean edge and on under the water (B1984,
+                    // build 3765). Sedge now stands in clumps along the waterline and hangs over it, with gaps between,
+                    // and nothing grows on the bed.
+                    if (shores.Count > 0)
+                    {
+                        sedgeBuf[b, c] = 0;
+                        float water = waterBuf[b, c];
+                        if (water > -1e5f)
+                        {
+                            float above = corner.y + td.GetInterpolatedHeight((c + 0.5f) / n, (r + 0.5f) / n) - water;
+                            if (above < 0.42f) sedgeBuf[b, c] = Sedge(corner.x + (c + 0.5f) * size.x / n, cz, above,
+                                Weight(a, ri, ci, path), Weight(a, ri, ci, sand) + Weight(a, ri, ci, beach) + Weight(a, ri, ci, rock), Weight(a, ri, ci, snow));
+                            if (above < -0.1f) { lawn[b, c] = tall[b, c] = bloom[b, c] = 0; continue; }
+                        }
                     }
                     bool shore = thin > 0f && Weight(a, ri, ci, beach) > 0.35f;
                     if (shore && dune <= 0f)
@@ -343,6 +405,7 @@ namespace World
               td.SetDetailLayer(0, r0, 0, lawn);
               if (prototypes.Length > 1) td.SetDetailLayer(0, r0, 1, tall);
               if (prototypes.Length > 2) td.SetDetailLayer(0, r0, 2, bloom);
+              if (shores.Count > 0 && rows == sedgeBuf.GetLength(0)) td.SetDetailLayer(0, r0, sedge, sedgeBuf);
               yield return null;
               // The land can be unloaded or its cover given back while the player rides on (B540): then there is nothing
               // to finish.
