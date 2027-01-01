@@ -1,4 +1,6 @@
-"""Drawn masonry for the sea city (B449): fitted courses of soft-cornered stone blocks with calm color, a lit
+"""RETIRED (B1984): Tools/style/real_grain.py now makes these three pictures from photos. Do not run this over them.
+
+Drawn masonry for the sea city (B449): fitted courses of soft-cornered stone blocks with calm color, a lit
 top edge and a soft mortar line, instead of the busy photo stone. Tileable. Writes style copies that StyleLook
 gives the sea city's own stone materials (Town_m_stone, Town_m_mosaic).
 

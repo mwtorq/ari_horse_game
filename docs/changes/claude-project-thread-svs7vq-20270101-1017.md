@@ -1,0 +1,2 @@
+## backlog: Open
+| B2165 | Wine cellar hill wears the lawn's grass in every season | built, not yet seen in Unity | Coordinator → Ridge Vineyard thread | 2027-01-01 | Part of B1984: in `world-ridge-farm-over` and `world-ridge-cellar` of build 3756 (run 53144731484) the hill over the cellar was smooth, dark, faceted and bare among grassy lawns, and stayed green all year. It now has the lawn's own ground and grass tufts, smooth slopes, and changes with the seasons. |

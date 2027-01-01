@@ -1,4 +1,5 @@
-"""The bright look's far-tree pictures with real leaves (B1984): the painted patches of four greens are softened to broad
+"""RETIRED for leafy trees: Tools/world/bake_far_trees.py makes these pictures from the tree models now (B2160).
+The bright look's far-tree pictures with real leaves (B1984): the painted patches of four greens are softened to broad
 light and shade, and the everyday look's own pictures of the same trees give the leaves, gaps and trunks.
 Run once from unity/ right after paint_far_trees.py --far-only (a second run would soften it again):
 python3 -I Tools/style/real_far_trees.py

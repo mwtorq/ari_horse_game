@@ -1,0 +1,2 @@
+## backlog: Open
+| B2162 | Ranch lanes: no square steps in the grass edge, worn grass down the middle | built, not yet seen in Unity | Coordinator → Ridge Vineyard thread | 2027-01-01 | Part of B1984: `style-fall-lane` read 80 in build 3756 (run 53144731484). The grass beside the three lanes out of the ranch stopped cell by cell, which cut the edge into square steps, in both looks and every season. It now thins out by chance toward the dirt, and a broken strip of grass runs down the middle between the wheel tracks. |

@@ -103,6 +103,22 @@ def _bush(m, cards, x, y, r, h, rng, cols=None, n=46, z0=0.0):
         cols.append((x, y, h / 2, r * 1.3, r * 1.3, h))
 
 
+def leaf_light(ob, mat="t_vineleaf", middle=1.38):
+    """A vine row's leaves take the light of the hedge they make up, not each card its own: lit along the top, in shade
+    low on the sides. With flat cards every spray caught the light differently, and from a hill the vineyard was one
+    field of green confetti with no rows in it (B1984, build 3756, world-ridge-vineyard-over). Run it after soften()."""
+    me = ob.data
+    slots = [i for i, mm in enumerate(me.materials) if mm.name == mat]
+    own = [(0.0, 0.0, 0.0)] * len(me.loops)                                                # zero: keep the face's own
+    for p in me.polygons:
+        if p.material_index not in slots:
+            continue
+        for j in p.loop_indices:
+            v = me.vertices[me.loops[j].vertex_index].co
+            own[j] = tuple(Vector((max(-1.0, min(1.0, v.x / 0.22)) * 0.8, 0.0, (v.z - middle) * 2.0 + 0.1)).normalized())
+    me.normals_split_custom_set(own)
+
+
 def _cards_uv(ob, cards, mat="t_vineleaf"):
     """Give each leaf card its spray of the 2 x 2 atlas, in the order the cards were made."""
     me = ob.data
@@ -792,14 +808,17 @@ def vine_row(G, name, seed):
             _tuft(m, rng.uniform(-0.12, 0.12), y + rng.uniform(-0.3, 0.3), rng, rng.uniform(0.14, 0.28))
         y += 1.25
         k += 1
-    y = -Lh + 0.25
-    while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
-        for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
-            _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
-                  (sx_ * rng.uniform(0.4, 0.6), rng.uniform(0.28, 0.36), rng.uniform(0.09, 0.12)), rng, jitter=0.3, subdiv=0)   # thin: up close it showed as dark faceted lumps
-        y += 0.5
     cards = []                                                                             # leaf sprays on cut-out cards over the hedge
     li = m.slot("t_vineleaf")
+    y = -Lh + 0.2
+    while y < Lh - 0.1:                                                                    # the row's middle: more leaves. It was solid green lumps, and up close they read as eggs (build 3757)
+        for zc in (1.08, 1.42, 1.7):
+            sz, q = rng.uniform(0.5, 0.66), rng.uniform(-0.45, 0.45)
+            u, v = Vector((-math.sin(q), math.cos(q), 0)) * sz / 2, Vector((rng.uniform(-0.25, 0.25), 0, 1)).normalized() * sz / 2
+            c = Vector((rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.08, 0.08)))
+            m.bm.faces.new([m.bm.verts.new(c + a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).material_index = li
+            cards.append((rng.randrange(4), rng.random() < 0.5))
+        y += 0.36
     y = -Lh + 0.15
     while y < Lh - 0.1:
         for zc in (0.82, 1.0, 1.3, 1.6, 1.85):                                             # 0.82: sprays hanging below the wire
@@ -849,23 +868,19 @@ def _vine_row_alley(G, name, seed):
     rng = random.Random(seed + 13)
     m = G["Mesh"](name)
     Lh = 10.0
-    def strip(mat, xa, xb, z, wob):
-        """A ribbon along the row from xa to xb (either may wander by wob), facing up."""
-        i = m.slot(mat)
-        ea = [xa + rng.uniform(-wob, wob) for _ in range(21)]
-        eb = [xb + rng.uniform(-wob, wob) for _ in range(21)]
-        for k in range(20):
-            y0, y1 = -Lh + k, -Lh + k + 1
-            lo0, hi0, lo1, hi1 = min(ea[k], eb[k]), max(ea[k], eb[k]), min(ea[k + 1], eb[k + 1]), max(ea[k + 1], eb[k + 1])
-            f = m.bm.faces.new([m.bm.verts.new(Vector(q)) for q in ((lo0, y0, z), (hi0, y0, z), (hi1, y1, z), (lo1, y1, z))])
-            f.material_index = i
-    cards = []
+    cards, strips = [], []
     fi = m.slot("t_vinefall")
     for sx in (-1, 1):
-        strip("t_lawn_dark", sx * 1.02, sx * 1.5, 0.035, 0.09)                               # the mowed middle; its outer edge meets the next row's
-        strip("t_rut", sx * 0.58, sx * 0.94, 0.022, 0.1)                                   # the wheel rut, packed and darker than the hoed soil
-        for k in range(16):                                                                # tufts the mower missed along the strip's edge
-            tx, ty, gi = sx * rng.uniform(0.98, 1.12), rng.uniform(-Lh + 0.3, Lh - 0.3), m.slot("g_leaf")
+        ai = m.slot("t_vinealley")                                                          # rut and mowed strip, cut out with ragged edges (Tools/world/vine_alley.py)
+        for k in range(20):
+            xa, xb, z = sx * 0.50, sx * 1.62, 0.030 + 0.006 * (sx > 0)                       # the two rows' halves overlap in the middle
+            quad = [(xa, -Lh + k, z), (xb, -Lh + k, z), (xb, -Lh + k + 1, z), (xa, -Lh + k + 1, z)]
+            order = (0, 1, 2, 3) if sx > 0 else (3, 2, 1, 0)                                # facing up on both sides
+            m.bm.faces.new([m.bm.verts.new(Vector(quad[q])) for q in order]).material_index = ai
+            v0 = ((k + (2 if sx > 0 else 0)) % 4) * 0.25
+            strips.append([((0.0, v0), (1.0, v0), (1.0, v0 + 0.25), (0.0, v0 + 0.25))[q] for q in order])
+        for k in range(36):                                                                # tufts the mower missed along both edges of the strip
+            tx, ty, gi = sx * (rng.uniform(0.9, 1.14) if k % 2 else rng.uniform(1.34, 1.6)), rng.uniform(-Lh + 0.3, Lh - 0.3), m.slot("g_leaf")
             for b_ in range(4):                                                            # four blades, one triangle each, seen from both sides
                 q, hh = rng.uniform(0, 6.283), rng.uniform(0.04, 0.06)
                 tri = [Vector((tx + 0.012 * math.cos(q + 1.57), ty + 0.012 * math.sin(q + 1.57), 0.0)),
@@ -880,7 +895,15 @@ def _vine_row_alley(G, name, seed):
             f = m.bm.faces.new([m.bm.verts.new(c + a_ * u + b_ * v) for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
             f.material_index = fi
             cards.append((rng.randrange(4), rng.random() < 0.5))
-    return _cards_uv(m.finish_raw(), cards, "t_vinefall")
+    ob = _cards_uv(m.finish_raw(), cards, "t_vinefall")
+    alley = [i for i, mm in enumerate(ob.data.materials) if mm.name == "t_vinealley"][0]
+    uvl, k = ob.data.uv_layers[0].data, 0
+    for p in ob.data.polygons:
+        if p.material_index == alley:
+            for j, uv in zip(p.loop_indices, strips[k]):
+                uvl[j].uv = uv
+            k += 1
+    return ob
 
 
 def _vine_row_far(G, name, seed):
@@ -1179,9 +1202,10 @@ def vine_fence(G):
         m.box("t_wood_old", (rng.uniform(-0.02, 0.02), py, 0.4), (0.11, 0.1, 1.85), rot=(rng.uniform(-0.03, 0.03), rng.uniform(-0.04, 0.04), rng.uniform(0, 0.5)))
         _tuft(m, rng.uniform(-0.1, 0.1), py + rng.uniform(-0.15, 0.15), rng, rng.uniform(0.18, 0.3))
     m.beam("t_wood_old", (0, -3.0, 1.2), (0, 3.0, 1.2), 0.08, 0.05)                        # top rail
-    for zw in (0.35, 0.65, 0.95):
-        m.box("t_iron", (0.03, 0, zw), (0.012, 6.0, 0.012))
-    return m.finish()
+    wires = G["Mesh"]("VineFence_Inside")                                                  # on their own, drawn only within about 25 m:
+    for zw in (0.35, 0.65, 0.95):                                                          # farther off a wire is thinner than a pixel and broke up into rows of black dots
+        wires.box("t_iron", (0.03, 0, zw), (0.012, 6.0, 0.012))
+    return [m.finish(), wires.finish()]
 
 
 def vine_gate(G):
@@ -1208,22 +1232,44 @@ def vine_gate(G):
 
 
 def grape_cart(G):
-    """An old two-wheeled wooden cart with a load of picked grapes in crates, parked by the winery."""
-    Mesh = G["Mesh"]
-    m = Mesh("GrapeCart")
-    m.box("t_wood_old", (0, 0, 0.75), (1.5, 2.4, 0.08))
+    """An old two-wheeled wooden cart with a load of picked grapes in crates, parked by the winery: a plank bed on two
+    spoked wheels with iron tires, slatted sides held by stakes, and two shafts resting on the ground."""
+    B = vineyard_art.Build(G, "GrapeCart")
+    m, rng = B.m, B.rng
+    for k in range(6):                                                                     # bed planks, with gaps
+        m.box("t_wood_old", (-0.615 + k * 0.246, 0, 0.75 + rng.uniform(-0.004, 0.004)), (0.236, 2.4, 0.045))
+    for y in (-0.95, 0.1, 0.95):
+        m.box("t_timber", (0, y, 0.69), (1.44, 0.09, 0.08))
     for sx in (-1, 1):
-        m.box("t_wood_old", (sx * 0.73, 0, 0.98), (0.05, 2.4, 0.4))
-        m.cyl("t_wood_old", (sx * 0.86, 0.1, 0.55), 0.55, 0.08, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.04)))
-        m.cyl("t_iron", (sx * 0.86, 0.1, 0.55), 0.57, 0.06, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.03)))
-    m.box("t_wood_old", (0, 0.1, 0.5), (1.8, 0.1, 0.1))
-    for sx in (-0.4, 0.4):
-        m.beam("t_wood_old", (sx, -1.2, 0.75), (sx * 0.6, -2.4, 0.15), 0.08)
-    rng = random.Random(1026)
-    for cx, cy in ((-0.35, -0.6), (0.35, -0.6), (-0.35, 0.3), (0.35, 0.3), (0, 0.95)):
-        m.box("t_wood", (cx, cy, 0.97), (0.6, 0.45, 0.36))
-        for _ in range(4):
-            _blob(m, "t_vinegrape", (cx + rng.uniform(-0.18, 0.18), cy + rng.uniform(-0.12, 0.12), 1.16), (0.13, 0.11, 0.08), rng)
+        m.box("t_timber", (sx * 0.5, 0, 0.625), (0.08, 2.36, 0.08))
+        for z in (0.87, 1.04):                                                             # two side boards on three stakes
+            m.box("t_wood_old", (sx * 0.73, rng.uniform(-0.01, 0.01), z), (0.03, 2.4, 0.145), rot=(rng.uniform(-0.004, 0.004), 0, 0))
+        for y in (-1.1, 0.0, 1.1):
+            m.box("t_timber", (sx * 0.765, y, 0.93), (0.045, 0.07, 0.48))
+            for z in (0.87, 1.04):
+                m.cyl("t_iron", (sx * 0.79 - 0.006, y, z), 0.012, 0.012, sides=6, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        # the wheel: twelve felloes under an iron tire, twelve spokes, a turned hub with its iron ring and linchpin
+        cx, cy, R = sx * 0.87, 0.1, 0.55
+        for k in range(12):
+            q = 2 * math.pi * k / 12
+            seg = 2 * (R - 0.04) * math.tan(math.pi / 12) + 0.012
+            for w_, at_, mat, t_ in ((0.06, R - 0.045, "t_wood_old", 0.07), (0.066, R - 0.007, "t_iron", 0.012)):
+                for half in (-1, 1) if mat == "t_iron" else (0,):                         # the tire in 24 pieces, so it is round
+                    q_ = q + half * math.pi / 24
+                    len_ = seg if half == 0 else 2 * R * math.tan(math.pi / 24) + 0.01
+                    m.box(mat, (cx, cy + at_ * math.cos(q_), R + at_ * math.sin(q_)), (w_, len_, t_), rot=(q_ + math.pi / 2, 0, 0))
+        for k in range(6):
+            m.box("t_wood", (cx, cy, R), (0.036, 2 * R - 0.12, 0.042), rot=(math.pi * k / 6 + 0.13, 0, 0))
+        m.cyl("t_wood_old", (cx - 0.1, cy, R), 0.085, 0.2, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.cyl("t_iron", (cx + sx * 0.085 - 0.012, cy, R), 0.09, 0.024, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.cyl("t_iron", (cx + sx * 0.115 - 0.02, cy, R), 0.03, 0.04, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.beam("t_wood_old", (sx * 0.5, -1.0, 0.66), (sx * 0.34, -2.4, 0.06), 0.075)      # a shaft, its iron-shod end on the ground
+        m.beam("t_iron", (sx * 0.348, -2.33, 0.09), (sx * 0.338, -2.42, 0.052), 0.084)
+    m.box("t_iron", (0, 0.1, 0.55), (1.72, 0.06, 0.06))
+    for y in (-1, 1):
+        m.box("t_wood_old", (0, y * 1.185, 0.865), (1.43, 0.03, 0.15))
+    for cx, cy, yaw in ((-0.36, -0.82, 0.03), (0.35, -0.8, -0.04), (-0.35, -0.3, 0.0), (0.36, -0.28, 0.05), (-0.02, 0.28, 0.06)):
+        B.crate(cx, cy, 0.775, yaw=yaw, fine=True)
     return m.finish()
 
 
@@ -1272,6 +1318,11 @@ def export_ridge(G):
         elif name.startswith(("VineRow", "GrapeBunch")):
             for o_ in (ob if isinstance(ob, list) else [ob]):
                 soften(o_, angle=70.0)
+                if name.startswith("VineRow") and not o_.name.endswith("_Alley"):
+                    leaf_light(o_)
+        for o_ in (ob if isinstance(ob, list) else [ob]):
+            if o_.name.startswith("CellarTurf"):                                # grass takes the light from above, as the lawn's own tufts do
+                o_.data.normals_split_custom_set([(0.0, 0.0, 1.0)] * len(o_.data.loops))
         if name in FAR_RIDGE:                                               # a light copy of the shell for far views (B2069)
             obs = ob if isinstance(ob, list) else [ob]
             ob = obs + [G["far_copy"](next(o_ for o_ in obs if o_.name == name), keep=0.6, fold=RIDGE_FOLD, thin=0.15, tall=2.0,

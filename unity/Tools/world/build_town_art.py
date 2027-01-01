@@ -44,10 +44,10 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_lake_ice": 200.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
-       "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_rut": 2.2, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
+       "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
@@ -343,14 +343,41 @@ class Mesh:
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
         self._tag({f for v in r["verts"] for f in v.link_faces}, m)
 
-    def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None):
+    def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None, smooth=False):
         r = bmesh.ops.create_cone(self.bm, cap_ends=cap, cap_tris=False, segments=sides, radius1=r0,
                                   radius2=r0 if r1 is None else r1, depth=h)
         M = Matrix.Translation(Vector(c) + Vector((0, 0, h / 2)))
         if rot is not None:
             M = Matrix.Translation(Vector(c)) @ rot @ Matrix.Translation((0, 0, h / 2))
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
-        self._tag({f for v in r["verts"] for f in v.link_faces}, m)
+        fs = {f for v in r["verts"] for f in v.link_faces}
+        self._tag(fs, m)
+        if smooth:                  # round sides shaded round; the flat ends stay flat
+            for f in fs:
+                f.normal_update()
+                f.smooth = abs(f.normal.dot(M.to_3x3() @ Vector((0, 0, 1)))) < 0.9
+
+    def text(self, m, words, c, size):
+        """Painted words in the game font, standing upright and facing -y, centered on c (B1984: a blank board)."""
+        cu = bpy.data.curves.new("words", type='FONT')
+        cu.body = words
+        cu.font = bpy.data.fonts.load(FONT, check_existing=True)
+        cu.size = size
+        cu.resolution_u = 3         # painted words: flat, and few points to a curve
+        cu.align_x, cu.align_y = 'CENTER', 'CENTER'
+        ob = bpy.data.objects.new("words", cu)
+        bpy.context.scene.collection.objects.link(ob)
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        old = set(self.bm.faces)
+        oldv = set(self.bm.verts)
+        self.bm.from_mesh(me)
+        new_v = [v for v in self.bm.verts if v not in oldv]
+        bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Rotation(math.radians(90), 4, 'X'), verts=new_v)
+        self._tag({f for f in self.bm.faces if f not in old}, m)
+        bpy.data.objects.remove(ob)
+        bpy.data.curves.remove(cu)
+        bpy.data.meshes.remove(me)
 
     def lathe(self, m, rings, sides=9, jitter=0.0, flip=False, tip=True):
         """A tube through rings [(center, radius)], closed at the start, ending in a point if tip. Radii get
@@ -2115,10 +2142,10 @@ def jump(name, oxer):
 
 def barrel():
     m = Mesh("Barrel")
-    m.cyl("t_drum", (0, 0, 0), 0.29, 0.88, sides=16)
+    m.cyl("t_drum", (0, 0, 0), 0.29, 0.88, sides=32, smooth=True)          # round (build 3757: eight-sided to the eye)
     for z in (0.29, 0.58):
-        m.cyl("t_drum", (0, 0, z - 0.02), 0.302, 0.04, sides=16)
-    m.cyl("t_iron", (0, 0, 0.875), 0.27, 0.01, sides=16)
+        m.cyl("t_drum", (0, 0, z - 0.02), 0.302, 0.04, sides=32, smooth=True)
+    m.cyl("t_iron", (0, 0, 0.875), 0.27, 0.01, sides=32)
     return m.finish()
 
 
@@ -3716,8 +3743,9 @@ def city_block(pool=None):
         # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it,
         # where the lamps and trees stand, so the sidewalk reads as a city sidewalk. Eight boxes.
         for sg in (-1, 1):
-            m.box("c_concrete", (0, sg * 29.85, 0.105), (60.0, 0.3, 0.21))
-            m.box("c_concrete", (sg * 29.85, 0, 0.105), (0.3, 59.4, 0.21))
+            # Its face stands 1 cm out from the paving box's side: in one plane the two flickered as a dotted line (B2154).
+            m.box("c_concrete", (0, sg * 29.855, 0.105), (60.02, 0.31, 0.21))
+            m.box("c_concrete", (sg * 29.855, 0, 0.105), (0.31, 59.4, 0.21))
             m.box("t_cobble", (0, sg * 29.1, 0.101), (59.4, 1.2, 0.202))
             m.box("t_cobble", (sg * 29.1, 0, 0.101), (1.2, 57.0, 0.202))
     else:
@@ -4854,12 +4882,12 @@ def c_fairtent():
     m = Mesh("FairTent")
     for x in (-3, 3):
         for y in (-2.5, 2.5):
-            m.cyl("t_iron", (x, y, 0), 0.06, 2.6, sides=8)
+            m.cyl("t_iron", (x, y, 0), 0.05, 2.6, sides=20, smooth=True)         # round poles (build 3757: eight-sided in the foreground)
             sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
             m.beam("t_rope", (x, y, 2.55), (x + sx * 1.1, y + sy * 0.9, 0.05), 0.02)        # guy rope to a peg
             m.beam("t_wood_old", (x + sx * 1.05, y + sy * 0.86, 0.3), (x + sx * 1.14, y + sy * 0.93, -0.1), 0.05)
     for y in (-2.5, 2.5):
-        m.cyl("t_iron", (-3, y, 2.58), 0.04, 6.0, sides=6, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.cyl("t_iron", (-3, y, 2.58), 0.035, 6.0, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'), smooth=True)
     m.box("t_wood", (0, -2.1, 0.5), (5.6, 0.8, 1.0))                              # the counter
     m.box("t_wood_old", (0, -2.1, 1.02), (5.8, 0.95, 0.05))                       # its top, overhanging
     for k in range(14):                                                           # a striped cloth skirt down its front
@@ -4887,12 +4915,19 @@ def c_fairtent():
             m.box(("t_red", "t_blue", "t_paint_yellow", "t_green")[k % 4], (x, -2.56, z - 0.1), (0.16, 0.012, 0.2), rot=(0, math.radians(45), 0))
     for k in range(6):                                                            # jars of preserves in a row, cloth caps tied on
         x = -2.4 + 0.24 * k
-        m.cyl(("t_red", "t_paint_yellow", "g_orange")[k % 3], (x, -2.2, 1.045), 0.075, 0.17, sides=10)
-        m.cyl("t_canvas", (x, -2.2, 1.215), 0.085, 0.025, sides=10)
+        m.cyl(("t_red", "t_paint_yellow", "g_orange")[k % 3], (x, -2.2, 1.045), 0.075, 0.17, sides=28, smooth=True)       # round, not eight-sided (build 3757)
+        m.cyl("t_canvas", (x, -2.2, 1.215), 0.085, 0.025, sides=28, smooth=True)
+        m.cyl("t_canvas", (x, -2.2, 1.19), 0.089, 0.03, sides=28, r1=0.078, smooth=True)           # the cloth's skirt, tied under the rim
     for k in range(3):                                                            # pies cooling on the counter
         x = -0.6 + 0.55 * k
-        m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=16, r1=0.23)
-        m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=16, r1=0.15)
+        m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=32, r1=0.23, smooth=True)
+        m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=32, r1=0.15, smooth=True)
+        for q in range(24):                                                       # the crimped crust round the edge
+            a_ = 2 * math.pi * q / 24
+            _ball(m, "g_tan", (x + 0.2 * math.cos(a_), -2.1 + 0.2 * math.sin(a_), 1.082), 0.024, seg=8)
+        for q in range(3):                                                        # steam slits cut in the lid
+            a_ = 2 * math.pi * q / 3 + 0.4
+            m.box("t_wood_old", (x + 0.06 * math.cos(a_), -2.1 + 0.06 * math.sin(a_), 1.126), (0.05, 0.008, 0.004), rot=(0, 0, a_))
     m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
     # (B1984: the basket was a 12-sided tub and the apples 6-sided balls, about 68%.) A round woven basket with a rolled
     # rim, and round apples, a little squat, each with a dimple and a stalk; all smooth shaded.
@@ -4933,15 +4968,19 @@ def c_fairtent():
         af_ = {f for v in ap_["verts"] for f in v.link_faces}
         for f_ in af_:
             f_.smooth = True
-        m._tag(af_, "t_green" if k % 3 == 2 else "t_red")
+        m._tag(af_, "t_red")          # all red: a squashed green one read as a bottle (build 3757)
         top_ = Matrix.Translation(c_) @ tilt_ @ Vector((0, 0, 0.05))
         m.cyl("t_wood_old", (top_.x, top_.y, top_.z), 0.003, 0.02, sides=5)
     for k, (x, y, z, mat_) in enumerate(((-2.2, 1.9, 0.25, "t_wood_old"), (-1.5, 1.95, 0.25, "t_wood"), (-1.9, 1.9, 0.75, "t_wood"), (2.0, 1.9, 0.25, "t_wood_old"))):
-        m.box(mat_, (x, y, z), (0.62, 0.5, 0.5))                                  # crates stacked at the back
+        m.box(mat_, (x, y, z), (0.6, 0.48, 0.48))                                 # crates stacked at the back, slatted
+        for q in range(3):
+            m.box(mat_, (x, y - 0.245, z - 0.16 + 0.16 * q), (0.62, 0.02, 0.12))
+        for sx_ in (-1, 1):
+            m.box("t_wood_old", (x + sx_ * 0.29, y - 0.25, z), (0.04, 0.025, 0.5))
         m.box("t_iron", (x, y - 0.255, z), (0.64, 0.01, 0.05))
-    m.cyl("t_wood_old", (1.0, 1.8, 0), 0.3, 0.8, sides=12)                        # a barrel, hooped
+    m.cyl("t_wood_old", (1.0, 1.8, 0), 0.3, 0.8, sides=28, smooth=True)          # a barrel, hooped
     for z in (0.15, 0.65):
-        m.cyl("t_iron", (1.0, 1.8, z), 0.31, 0.04, sides=12)
+        m.cyl("t_iron", (1.0, 1.8, z), 0.31, 0.04, sides=28, smooth=True)
     for k in range(11):                                                           # a string of bulbs under the front eave
         _ball(m, "lamp_bulb", (-2.75 + 0.55 * k, -2.7, 2.5 - 0.06 * math.sin(math.pi * k / 10)), 0.045, seg=6)
     m.cyl("t_iron", (-2.75, -2.7, 2.52), 0.008, 5.5, sides=4, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
@@ -4954,6 +4993,7 @@ def c_fairtent():
         m.box("t_red", (-0.3 + 0.5 * k, -2.25, 1.053), (0.08, 0.6, 0.008))
     m.box("t_wood", (0, 2.44, 1.9), (2.4, 0.04, 0.5))                             # a painted board on the back wall
     m.box("t_paint_yellow", (0, 2.415, 1.9), (2.2, 0.01, 0.34))
+    m.text("t_red", "PIES  JAM  APPLES", (0, 2.408, 1.9), 0.2)                        # its lettering (build 3757: blank)
     return m.finish()
 
 

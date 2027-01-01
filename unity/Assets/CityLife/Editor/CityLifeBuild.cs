@@ -24,13 +24,19 @@ namespace CityLife.EditorTools
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
         static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
         static readonly string[] TruckPaints = { "white", "forest", "red", "gray", "navy", "tan" };
-        // City clothes first: office workers, then everyday city outfits, with a child after every three grown-ups
-        // (B1416), so the first 22 (3 GB devices) hold as many children for their size as all 32.
-        static readonly string[] Bodies = { "Business_Female_01", "Business_Male_01", "Business_Female_02", "Female_Child_02",
-            "Business_Male_02", "Business_Female_03", "Business_Male_03", "Male_Child_02", "Female_Adult_02", "Male_Adult_17",
-            "Female_Adult_15", "Female_Child_01", "Male_Adult_09", "Female_Adult_17", "Business_Male_04", "Male_Child_01" };
+        // 24 different grown-ups, five of them in office suits, with a child after every three (B1416), so the first 22 (3 GB
+        // devices) hold as many children for their size as all 32. Before B2159 it was 12 grown-ups, seven in office suits, each
+        // there twice. The standing crowd (CastPlacer.Spread) already draws on all of these bodies, so none is added just for this.
+        static readonly string[] Bodies = { "Female_Adult_05", "Male_Adult_08", "Female_Adult_01", "Female_Child_02",
+            "Business_Male_02", "Female_Adult_17", "Male_Adult_10", "Male_Child_02", "Business_Female_02", "Male_Adult_17",
+            "Female_Adult_14", "Female_Child_01", "Male_Adult_02", "Female_Adult_02", "Male_Adult_16", "Male_Child_01",
+            "Business_Female_03", "Male_Adult_14", "Female_Adult_03", "Female_Child_02", "Male_Adult_13", "Female_Adult_09",
+            "Male_Adult_01", "Male_Child_02", "Business_Male_01", "Female_Adult_13", "Male_Adult_04", "Female_Child_01",
+            "Female_Adult_07", "Male_Adult_03", "Business_Female_01", "Male_Child_01" };
+        // One of each carried thing for certain, early in the pool; the rest is by chance.
+        static readonly Dictionary<int, string> Carries = new Dictionary<int, string> { { 0, "bag_kraft" }, { 2, "cup" }, { 4, "brief" } };
 
-        [Serializable] class Prop { public string m; public float x, y, z; }
+        [Serializable] class Prop { public string m; public float x, y, z, r; }
         [Serializable] class Landmark { public string name, model; public float x, z; public int blocks; }
         [Serializable] class PropFile { public Prop[] props; public Landmark[] landmarks; }
 
@@ -195,6 +201,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length / 2} shelters lit at night (a pool of light out to the curb and lit back glass each)");
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
             Debug.Log($"[CityLife] street lamps between the corners: {MidBlockLamps(cl, life.transform)}");
+            Debug.Log($"[CityLife] shop window light: {ShopSpill(cl, life.transform, data.props)} patches on the sidewalks after dark");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -205,6 +212,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
+            Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
 
             // ---------------------------------------------------------------- pools
@@ -474,7 +482,7 @@ namespace CityLife.EditorTools
 
         static CityCar[] BuildCars(Transform root)
         {
-            brakeCars = 0; turnCars = 0;
+            brakeCars = 0; turnCars = 0; int driven = 0;
             poolMesh = null; poolMat = null;
             Mesh carShade = null, truckShade = null;
             var list = new List<CityCar>();
@@ -529,7 +537,9 @@ namespace CityLife.EditorTools
                 car.turnRight = TurnLamps(go.transform, 1, k * 0.37f);
                 if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
+                CleanWheels(go.transform);
                 if (rs.Length > 0) Plates(go.transform, k);
+                if (AtTheWheel(go.transform, k, truck, hauls, paint == "taxi")) driven++;
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
                 UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
                 car.engine = Engine(go);
@@ -540,7 +550,8 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals");
+            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals, {driven} with a driver");
+            if (driven < list.Count) Debug.LogWarning($"[CityLife] car drivers FAIL: {list.Count - driven} cars have nobody at the wheel");
             return list.ToArray();
         }
 
@@ -652,6 +663,128 @@ namespace CityLife.EditorTools
             r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+        }
+
+        static readonly Dictionary<Mesh, Mesh> cleanBodies = new Dictionary<Mesh, Mesh>();
+
+        /// <summary>The car pack's body meshes carry little slivers of painted metal inside the wheels' spokes, which stood
+        /// still while the wheels turned (B2141). Traffic and parked cars share one copy of each body without them.</summary>
+        static void CleanWheels(Transform car)
+        {
+            var hubs = car.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Wheel_")).Select(r => car.InverseTransformPoint(r.bounds.center)).ToList();
+            if (hubs.Count == 0) return;
+            foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = mf.sharedMesh;
+                if (mesh == null || !mf.name.EndsWith("Body")) continue;
+                if (!cleanBodies.TryGetValue(mesh, out var clean))
+                {
+                    var at = car.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                    var inHub = mesh.vertices.Select(v =>
+                    {
+                        Vector3 p = at.MultiplyPoint3x4(v);
+                        return hubs.Any(h => p.x * h.x > 0f && Mathf.Abs(p.x) > Mathf.Abs(h.x) - 0.01f && new Vector2(p.z - h.z, p.y - h.y).sqrMagnitude < 0.3f * 0.3f);
+                    }).ToArray();
+                    clean = UnityEngine.Object.Instantiate(mesh);
+                    clean.name = mesh.name + "_CleanWheels";
+                    int cut = 0;
+                    for (int s = 0; s < mesh.subMeshCount; s++)
+                    {
+                        var all = mesh.GetTriangles(s); var keep = new List<int>(all.Length);
+                        for (int i = 0; i < all.Length; i += 3)
+                            if (inHub[all[i]] && inHub[all[i + 1]] && inHub[all[i + 2]]) cut++;
+                            else { keep.Add(all[i]); keep.Add(all[i + 1]); keep.Add(all[i + 2]); }
+                        clean.SetTriangles(keep, s);
+                    }
+                    if (cut == 0) { UnityEngine.Object.DestroyImmediate(clean); clean = mesh; }
+                    Debug.Log($"[CityLife] {mesh.name}: {cut} slivers taken out of the wheels");
+                    cleanBodies[mesh] = clean;
+                }
+                mf.sharedMesh = clean;
+            }
+        }
+
+        static readonly string[] DriverNames = { "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_02" };
+        static MeshFilter[] driverParts;
+        static Material taxiDoor, taxiRoof, clearGlass;
+        static readonly Dictionary<string, Material> driverLook = new Dictionary<string, Material>();
+
+        /// <summary>The driver of a car in traffic (B2141): one of four people from Art/Car_Drivers.fbx
+        /// (Tools/city/build_car_drivers.py), posed with both hands on the wheel, in the pictures the townsfolk already
+        /// use, drawn to about 45 m. Cabs also get their roof sign and door lettering.</summary>
+        static bool AtTheWheel(Transform car, int k, bool truck, bool heavy, bool taxi)
+        {
+            if (driverParts == null)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Car_Drivers.fbx");
+                driverParts = model != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+                var signs = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Taxi_Signs.png");
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                if (signs != null && lit != null)
+                {
+                    Material Sign(string name)
+                    {
+                        var m = new Material(lit) { name = name };
+                        m.SetTexture("_BaseMap", signs);
+                        m.SetFloat("_Smoothness", 0.4f);
+                        m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON");
+                        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                        return m;
+                    }
+                    taxiDoor = Sign("CityCab_Doors");
+                    taxiRoof = Sign("CityCab_Roof");                                   // lit from inside, seen most after dark
+                    taxiRoof.SetTexture("_EmissionMap", signs);
+                    taxiRoof.SetColor("_EmissionColor", new Color(0.34f, 0.31f, 0.24f));
+                    taxiRoof.EnableKeyword("_EMISSION");
+                    taxiRoof.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                }
+            }
+            MeshRenderer Part(Transform parent, string name, Material mat)
+            {
+                var part = driverParts.FirstOrDefault(f => f != null && f.name == name);
+                if (part == null || mat == null) return null;
+                var go = UnityEngine.Object.Instantiate(part.gameObject, parent);
+                go.name = name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterials = Enumerable.Repeat(mat, Mathf.Max(1, part.sharedMesh.subMeshCount)).ToArray();
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            if (taxi) { Part(car, "Taxi_Doors", taxiDoor); Part(car, "Taxi_Roof", taxiRoof); }
+            string who = DriverNames[(k * 3 + k / 4) % DriverNames.Length];
+            var person = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{who}.prefab");
+            if (person == null) return false;
+            var seat = new GameObject("Driver").transform;
+            seat.SetParent(car, false);
+            // The pickup's cab is 23.5 cm farther forward than the car's; the heavy-duty one's is higher too.
+            seat.localPosition = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : truck ? new Vector3(0f, 0f, 0.235f) : Vector3.zero;
+            var shown = new List<Renderer>();
+            foreach (string kind in new[] { "body", "head", "opacity" })
+            {
+                string key = who + "_" + kind;
+                if (!driverLook.TryGetValue(key, out var mat))
+                    driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + kind));
+                var mr = Part(seat, "Driver_" + key, mat);
+                if (mr != null) shown.Add(mr);
+            }
+            if (shown.Count < 2) { UnityEngine.Object.DestroyImmediate(seat.gameObject); return false; }      // a body and a head at least
+            var lod = seat.gameObject.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(0.011f, shown.ToArray()) });
+            lod.RecalculateBounds();
+            // Glass a little clearer than the parked cars', or nobody could be seen behind it.
+            foreach (var r in car.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.sharedMaterials.Length != 1 || r.sharedMaterial == null || !r.sharedMaterial.name.EndsWith("_Glass")) continue;
+                if (clearGlass == null)
+                {
+                    clearGlass = new Material(r.sharedMaterial) { name = "CityCar_ClearGlass" };
+                    var c = clearGlass.GetColor("_BaseColor"); c.a = 0.46f;
+                    clearGlass.SetColor("_BaseColor", c);
+                }
+                r.sharedMaterial = clearGlass;
+            }
+            return true;
         }
 
         static Material plateMat;
@@ -1100,6 +1233,7 @@ namespace CityLife.EditorTools
                 foreach (var r in near.GetComponentsInChildren<Renderer>(true)) { if (!boxed) { box = r.bounds; boxed = true; } else box.Encapsulate(r.bounds); }
                 if (!boxed) { UnityEngine.Object.DestroyImmediate(car); continue; }
                 Vector3 mid = box.center - car.transform.position;
+                CleanWheels(near.transform);
                 Plates(near.transform, k + 3);
                 var nearR = near.GetComponentsInChildren<Renderer>(true).ToList();
                 var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
@@ -1281,6 +1415,89 @@ namespace CityLife.EditorTools
             return made;
         }
 
+        // Window bays along the two sides of each plain city building's ground floor (build_town_art.py CITY_MODELS).
+        static readonly Dictionary<string, Vector2Int> ShopBays = new Dictionary<string, Vector2Int>
+        {
+            { "CityLow1", new Vector2Int(6, 4) }, { "CityLow2", new Vector2Int(8, 4) }, { "CityLow3", new Vector2Int(4, 4) },
+            { "CityMid1", new Vector2Int(6, 6) }, { "CityMid2", new Vector2Int(8, 6) }, { "CityMid3", new Vector2Int(6, 4) },
+            { "CityTower1", new Vector2Int(8, 8) }, { "CityTower2", new Vector2Int(6, 6) }, { "CityTower3", new Vector2Int(8, 6) },
+        };
+
+        /// <summary>After dark the shop windows of the plain city buildings throw warm light on the sidewalk in front of them
+        /// (B2161): a patch of CityLife/ShopSpill before every window that has paving outside, in one mesh for each 222 m of the
+        /// city. Each is named NightGlow, so <see cref="CityLife.nightGlows"/> shows it from dusk to dawn only.</summary>
+        static int ShopSpill(CityLife cl, Transform root, Prop[] props)
+        {
+            var shader = Shader.Find("CityLife/ShopSpill");
+            if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] shop window light FAIL: the CityLife/ShopSpill shader did not compile"); return 0; }
+            const float Bay = 3.4f, Out = 3.3f;
+            var mat = new Material(shader) { name = "City_ShopSpill" };
+            var holder = new GameObject("Shop window light").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<int> t)>();
+            var hits = new RaycastHit[32];
+            int made = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
+                var c = new Vector3(p.x, cl.walkY + 0.03f, p.z);
+                for (int side = 0; side < 4; side++)
+                {
+                    bool ends = side > 1;                                         // the two sides along the model's depth
+                    int n = (ends ? bays.y : bays.x) / 2;
+                    float along = (ends ? bays.y : bays.x) * Bay, face = (ends ? bays.x : bays.y) * Bay * 0.5f + 0.27f;
+                    var rot = Quaternion.Euler(0f, p.r + (ends ? 90f : 0f) + (side % 2 == 0 ? 0f : 180f), 0f);
+                    Vector3 o = rot * Vector3.forward, a = rot * Vector3.right;
+                    for (int w = 0; w < n; w++)
+                    {
+                        Vector3 foot = c + o * face + a * (-along * 0.5f + Bay + w * 2f * Bay);
+                        bool paved = false, blocked = false;
+                        int got = Physics.RaycastNonAlloc(foot + o * 1.4f + Vector3.up * 1.6f, Vector3.down, hits, 2.2f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                        for (int q = 0; q < got; q++)
+                        {
+                            if (hits[q].collider.GetComponentInParent<Animator>() != null) continue;
+                            float up = hits[q].point.y - cl.walkY;
+                            if (Mathf.Abs(up) < 0.08f) paved = true; else if (up > 0.5f) blocked = true;
+                        }
+                        if (!paved || blocked) continue;
+                        var key = new Vector2Int(Mathf.FloorToInt((foot.x - cl.center.x) / 222f), Mathf.FloorToInt((foot.z - cl.center.y) / 222f));
+                        if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
+                        // Three strips out from the wall, so the picture does not bend where the patch widens.
+                        const int Rows = 3;
+                        for (int r = 0; r <= Rows; r++)
+                        {
+                            float f = r / (float)Rows, hw = Mathf.Lerp(2.5f, 3.3f, f);
+                            int at = k.v.Count;
+                            k.v.Add(foot + o * (Out * f) - a * hw); k.uv.Add(new Vector2(-1f, f));
+                            k.v.Add(foot + o * (Out * f) + a * hw); k.uv.Add(new Vector2(1f, f));
+                            if (r > 0) k.t.AddRange(new[] { at - 2, at, at - 1, at - 1, at, at + 1 });
+                        }
+                        made++;
+                    }
+                }
+            }
+            var glows = new List<GameObject>();
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = "City_ShopSpill_" + kv.Key.x + "_" + kv.Key.y };
+                if (kv.Value.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject("NightGlow") { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                go.SetActive(false);
+                glows.Add(go);
+            }
+            cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
+            return made;
+        }
+
         /// <summary>A street lamp halfway along the downtown blocks (B2116). The world's own lamps stand on two corners of each block,
         /// so the middle of every block was black at night. One for each stretch of street within 620 m of the middle of
         /// downtown, on alternating sides, added to the lamps World.WorldLamps lights after dark.</summary>
@@ -1364,12 +1581,7 @@ namespace CityLife.EditorTools
                     var bench = PlaceProp("Prop_Bench", 0.1f, 0.2f, c, rot, holder, "StreetBench_" + made);
                     if (bench == null) continue;
                     // Solids that match the model: the seat (top 0.46 m), the leaning back and the two iron ends.
-                    UnityEngine.Object.DestroyImmediate(bench.GetComponent<CapsuleCollider>());
-                    void Solid(Vector3 at, Vector3 size) { var b = bench.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
-                    Solid(new Vector3(0f, 0.23f, -0.01f), new Vector3(1.72f, 0.46f, 0.5f));
-                    Solid(new Vector3(0f, 0.7f, 0.29f), new Vector3(1.72f, 0.46f, 0.08f));
-                    Solid(new Vector3(-0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
-                    Solid(new Vector3(0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
+                    BenchSolids(bench);
                     var planter = PlaceProp("Prop_Planter", 0.52f, 1.1f, pot, rot, holder, "StreetPlanter_" + made);
                     if (planter != null)
                     {
@@ -1379,6 +1591,17 @@ namespace CityLife.EditorTools
                     made++;
                 }
             return made;
+        }
+
+        /// <summary>Solids that match the bench model: the seat (top 0.46 m), the leaning back and the two iron ends.</summary>
+        static void BenchSolids(Transform bench)
+        {
+            UnityEngine.Object.DestroyImmediate(bench.GetComponent<CapsuleCollider>());
+            void Solid(Vector3 at, Vector3 size) { var b = bench.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
+            Solid(new Vector3(0f, 0.23f, -0.01f), new Vector3(1.72f, 0.46f, 0.5f));
+            Solid(new Vector3(0f, 0.7f, 0.29f), new Vector3(1.72f, 0.46f, 0.08f));
+            Solid(new Vector3(-0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
+            Solid(new Vector3(0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
         }
 
         /// <summary>More for the sidewalks (B2041): steel bike racks at the curb, and outside the buildings a cafe table or
@@ -1712,6 +1935,179 @@ namespace CityLife.EditorTools
             return made;
         }
 
+        [Serializable] class GardenPlan { public float[] trees, benches, hedges; public float bowl; }
+        [Serializable] class GardenPlans { public GardenPlan A, B; }
+
+        /// <summary>
+        /// Small gardens on the city's empty building lots (B2155). A city block has four lots of 24 m, and many blocks leave
+        /// one or more without a building: bare paving, the empty gray ground in the street stills. Each such lot gets one of
+        /// two gardens (Tools/city/build_pocket_gardens.py): lawn beds with hedges round a flower bowl, or raised beds along a
+        /// walk, with street trees and benches. Their paths run down the lot's two middle lines, where the doors of the
+        /// buildings beside it are, and they end 1 m short of the lot, clear of the walkers' line. Blocks with a landmark or a
+        /// shop keep their open ground. A small pool is moved to the lots near you by a <see cref="CityParking"/>, so the whole
+        /// city costs no more than the gardens round you.
+        /// </summary>
+        static string LotGardens(CityLife cl, Transform root, Prop[] props)
+        {
+            const string art = "Assets/CityLife/Art/", dataFile = "Assets/CityLife/Data/pocket_gardens.json", town = "Assets/World/Art/Textures/Town/";
+            const float Lot = 15f, Half = 11.2f;
+            const int Pool = 14;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Pocket_Gardens.fbx");
+            string treePath = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
+            if (lit == null || model == null || !File.Exists(dataFile) || AssetDatabase.LoadAssetAtPath<GameObject>(treePath) == null) { Debug.LogWarning("[CityLife] lot gardens FAIL: a model or pocket_gardens.json is missing"); return "none"; }
+            var plans = JsonUtility.FromJson<GardenPlans>(File.ReadAllText(dataFile));
+            var parts = model.GetComponentsInChildren<MeshFilter>(true);
+
+            // ---- the lots
+            var built = new Dictionary<Vector2Int, int>();                      // buildings on a block, or -1 with anything else on it
+            foreach (var p in props)
+            {
+                if (p.m == null || p.m == "CityBlock" || p.m == "StreetLamp") continue;
+                var b = Grid(cl.center, p.x, p.z);
+                built.TryGetValue(b, out int n);
+                bool house = p.m.StartsWith("CityLow") || p.m.StartsWith("CityMid") || p.m.StartsWith("CityTower");
+                built[b] = n < 0 || !house ? -1 : n + 1;
+            }
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var spots = new List<Vector3>(); var yaws = new List<float>();
+            var rnd = new System.Random(2155);
+            int taken = 0, peopled = 0;
+            foreach (var p in props)
+            {
+                if (p.m != "CityBlock" || !built.TryGetValue(Grid(cl.center, p.x, p.z), out int houses) || houses <= 0) continue;
+                for (int k = 0; k < 4; k++)
+                {
+                    float yaw = rnd.Next(4) * 90f;
+                    var c = new Vector3(p.x + (k % 2 == 0 ? -Lot : Lot), cl.walkY, p.z + (k < 2 ? -Lot : Lot));
+                    if (!Clear(c + Vector3.up * 1.0f, new Vector3(Half + 0.3f, 0.75f, Half + 0.3f), Quaternion.identity)) { taken++; continue; }
+                    if (people.Any(q => Mathf.Abs(q.x - c.x) < Half + 1.5f && Mathf.Abs(q.z - c.z) < Half + 1.5f)) { peopled++; continue; }
+                    spots.Add(c); yaws.Add(yaw);
+                }
+            }
+
+            // ---- the pool
+            Material Look(string name, string tex, string nor, Color color)
+            {
+                var t = AssetDatabase.LoadAssetAtPath<Texture2D>(tex);
+                if (t == null) Debug.LogWarning("[CityLife] lot gardens FAIL: no " + tex);
+                var m = new Material(lit) { name = name };
+                m.SetTexture("_BaseMap", t);
+                m.SetColor("_BaseColor", color);
+                m.SetFloat("_Smoothness", 0.06f);
+                var n = nor != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(nor) : null;
+                if (n != null) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); }
+                return m;
+            }
+            var looks = new Dictionary<string, Material>
+            {
+                { "Stone", Look("Garden_Stone", town + "city_curb_diff.jpg", town + "city_curb_nor.jpg", Color.white) },
+                { "Lawn", Look("Garden_Lawn", town + "town_lawn_diff.jpg", null, Color.white) },
+                { "Hedge", Look("Garden_Hedge", art + "Garden_Hedge.jpg", null, Color.white) },
+                { "Soil", Look("Garden_Soil", "Assets/Ranch/Art/Textures/garden_soil_diff.jpg", null, new Color(0.72f, 0.7f, 0.68f)) },
+                { "Leaves", Look("Garden_Leaves", art + "Garden_Leaf.png", null, Color.white) },
+            };
+            var leaf = looks["Leaves"];
+            leaf.SetFloat("_Cull", 0f);                                         // a sprig is one sheet, seen from both sides
+            leaf.doubleSidedGI = true;
+            leaf.SetFloat("_AlphaClip", 1f);
+            leaf.SetFloat("_Cutoff", 0.4f);
+            leaf.EnableKeyword("_ALPHATEST_ON");
+            leaf.SetOverrideTag("RenderType", "TransparentCutout");
+            leaf.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+
+            var holder = new GameObject("Lot gardens").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            int feet = propFeet.Count;
+            var pool = new List<GameObject>();
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
+            for (int k = 0; k < Pool; k++)
+            {
+                bool lawn = k % 2 == 0;
+                string kind = lawn ? "Garden_A" : "Garden_B";
+                var plan = lawn ? plans.A : plans.B;
+                var at = new GameObject("CityGarden_" + k).transform;
+                at.SetParent(holder, false);
+                at.localPosition = Vector3.zero;
+                var near = new List<Renderer>(); var far = new List<Renderer>();
+                foreach (var f in parts)
+                {
+                    if (!f.name.StartsWith(kind + "_")) continue;
+                    string part = f.name.Substring(f.name.LastIndexOf('_') + 1);
+                    if (!looks.TryGetValue(part, out var look)) continue;
+                    bool light = f.name.Contains("_Far_");
+                    var go = UnityEngine.Object.Instantiate(f.gameObject, at);
+                    go.name = f.name;
+                    go.transform.localPosition = Vector3.zero;
+                    var mr = go.GetComponent<MeshRenderer>();
+                    mr.sharedMaterial = look;
+                    mr.shadowCastingMode = !light && (part == "Hedge" || part == "Stone") ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                    (light ? far : near).Add(mr);
+                    if (light && lawn && (part == "Stone" || part == "Lawn")) go.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;      // the beds can be walked on
+                }
+                if (near.Count == 0 || far.Count == 0) { Debug.LogWarning("[CityLife] lot gardens FAIL: no " + kind + " in Pocket_Gardens.fbx"); UnityEngine.Object.DestroyImmediate(at.gameObject); continue; }
+                // The full model to about 32 m, the light copy to about 90 m, then nothing (at a 60 degree view and LOD bias 1).
+                var lods = at.gameObject.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.5f, near.ToArray()), new LOD(0.1f, far.ToArray()) });
+                lods.RecalculateBounds();
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.95f, lods.size / (32f * view)), near.ToArray()), new LOD(lods.size / (90f * view), far.ToArray()) });
+                size = Mathf.Max(size, lods.size);
+                for (int h = 0; h + 4 < plan.hedges.Length; h += 5)              // x, z, across, along, top
+                {
+                    var b = at.gameObject.AddComponent<BoxCollider>();
+                    b.center = new Vector3(plan.hedges[h], plan.hedges[h + 4] * 0.5f, plan.hedges[h + 1]);
+                    b.size = new Vector3(plan.hedges[h + 2], plan.hedges[h + 4], plan.hedges[h + 3]);
+                }
+                if (plan.bowl > 0f)
+                {
+                    var b = at.gameObject.AddComponent<CapsuleCollider>();
+                    b.radius = plan.bowl * 0.85f; b.height = 1.9f; b.center = new Vector3(0f, 0.05f, 0f);
+                }
+                for (int b = 0; b + 2 < plan.benches.Length; b += 3)
+                {
+                    var bench = PlaceProp("Prop_Bench", 0.1f, 0.2f, new Vector3(plan.benches[b], 0f, plan.benches[b + 1]), Quaternion.Euler(0f, plan.benches[b + 2], 0f), at, "GardenBench_" + b / 3);
+                    if (bench != null) BenchSolids(bench);
+                }
+                for (int t = 0; t + 1 < plan.trees.Length; t += 2)
+                {
+                    var tree = new GameObject("TreeStreet").transform;
+                    tree.SetParent(at, false);
+                    tree.localPosition = new Vector3(plan.trees[t], lawn ? 0.1f : 0.3f, plan.trees[t + 1]);
+                    var crown = global::World.EditorTools.WorldBuilder.TreeModel(treePath);
+                    crown.name = "Model";
+                    crown.transform.SetParent(tree, false);
+                    crown.transform.localPosition = Vector3.zero;
+                    crown.transform.localRotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * crown.transform.localRotation;
+                    crown.transform.localScale *= Mathf.Lerp(0.88f, 1.08f, (float)rnd.NextDouble());
+                    var tl = tree.gameObject.AddComponent<LODGroup>();
+                    tl.fadeMode = LODFadeMode.None;
+                    tl.SetLODs(new[] { new LOD(0.05f, crown.GetComponentsInChildren<Renderer>()) });
+                    tl.RecalculateBounds();
+                    tl.SetLODs(new[] { new LOD(tl.size / (90f * view), crown.GetComponentsInChildren<Renderer>()) });
+                    var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
+                    trunk.center = new Vector3(0f, 1.5f, 0f); trunk.height = 3f; trunk.radius = 0.18f;
+                }
+                at.gameObject.SetActive(false);
+                pool.Add(at.gameObject);
+            }
+            propFeet.RemoveRange(feet, propFeet.Count - feet);                   // the pool's benches have no place of their own
+            mover.spots = spots.ToArray();
+            mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(Half, 0.7f, Half), pool.Count).ToArray();
+            mover.radius = 16f;
+            if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (90f * view); }
+            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand), a pool of {pool.Count}";
+        }
+
+        /// <summary>For the stills: the parked cars and the lot gardens round a point (nothing moves them in the editor).</summary>
+        static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); }
+        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); }
+
         /// <summary>Crosswalk paint in eight steps of wear (B1986), one row each: off-white paint, grimy at its edges, with
         /// cracks and a dark tire smear along the middle that grows row by row until the asphalt shows through.
         /// Written once as a PNG in Generated.</summary>
@@ -1950,6 +2346,7 @@ namespace CityLife.EditorTools
         /// and four up), one mesh per 222 m square like the sidewalks' wear.</summary>
         static string RoadWear(CityLife cl, Transform root)
         {
+            FreshWear("Assets/CityLife/Art/Street_Cracks.png");
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Street_Cracks.png");
             var shader = Shader.Find("World/StreetWear");
             if (tex == null || shader == null) { Debug.LogWarning("[CityLife] road wear FAIL: Street_Cracks.png or World/StreetWear missing"); return "none"; }
@@ -2030,6 +2427,14 @@ namespace CityLife.EditorTools
             return $"{pieces} cracks, seams, patches and stains in {chunks.Count} squares";
         }
 
+        /// <summary>Imports a wear picture again if it was last imported under older rules (B2154). In build 3757 the sidewalk's did
+        /// not repeat along the street, so one gum spot in its last row ran down every curb as a black line.</summary>
+        static void FreshWear(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.wrapModeV != TextureWrapMode.Repeat || ti.sRGBTexture))
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        }
+
         /// <summary>Wear on the sidewalks and the soft shade where furniture meets them (B2103): gum, drips, spills, grime along
         /// the curb and a paler trodden line on a 5 m strip of every sidewalk, and a dark patch under each hydrant, can, box,
         /// bench, planter, rack, cafe table and chair, which met the paving with no shade at all in a street's shadow. Drawn
@@ -2038,6 +2443,7 @@ namespace CityLife.EditorTools
         static string SidewalkWear(CityLife cl, Transform root)
         {
             const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";         // its import settings are in CityArtImportRules
+            FreshWear(path);
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             var shader = Shader.Find("World/StreetWear");
             if (tex == null || shader == null) { Debug.LogWarning("[CityLife] sidewalk wear FAIL: Sidewalk_Wear.png or World/StreetWear missing"); return "none"; }
@@ -3308,7 +3714,7 @@ namespace CityLife.EditorTools
                 foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
-                CityCarryBuild.Give(go, prefab.name, child, rnd);   // a bag, briefcase or coffee (B1168)
+                CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
                 go.SetActive(false);
                 list.Add(w);
                 // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.
@@ -3456,6 +3862,7 @@ namespace CityLife.EditorTools
                     var baked = new List<GameObject>(); var hidden = new List<SkinnedMeshRenderer>();
                     try
                     {
+                        FillStreet(cl, it.position);
                         if (guests != null)
                         {
                             guests.FillAround(it.position);
@@ -3468,11 +3875,34 @@ namespace CityLife.EditorTools
                         foreach (var b in baked) { UnityEngine.Object.DestroyImmediate(b.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(b); }
                         foreach (var h in hidden) if (h != null) h.enabled = true;
                         if (guests != null) guests.ClearAll();
+                        ClearStreet(cl);
                     }
                 }
+                GardenShot(cl, cam, dir, render, mid);
             }
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
             SignalShots(cl, cam, dir, render, all, mid);
+        }
+
+        /// <summary>city-life-garden.png (B2155): the lot garden nearest the city center with a lawn, from its path at eye height.</summary>
+        static void GardenShot(CityLife cl, Camera cam, string dir, Action<Camera, string> render, Vector3 mid)
+        {
+            string path = Path.Combine(dir, "city-life-garden.png");
+            if (!Ranch.EditorTools.ShotFilter.Want(path)) return;
+            FillStreet(cl, mid);
+            try
+            {
+                var it = cl.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("CityGarden_") && t.Find("Garden_A_Lawn") != null).OrderBy(t => (t.position - mid).sqrMagnitude).FirstOrDefault();
+                if (it == null) { Debug.LogWarning("[CityLife] city-life-garden: no garden to show"); return; }
+                // In from the street on the lot's outer side, looking over the bowl toward the building behind it.
+                var block = Grid(cl.center, it.position.x, it.position.z);
+                float out_ = Mathf.Sign(it.position.z - (cl.center.y + block.y * Cell));
+                cam.transform.position = it.position + new Vector3(0.9f, 1.6f, out_ * 12.6f);
+                cam.transform.rotation = Quaternion.LookRotation(it.position + Vector3.up * 0.9f - cam.transform.position, Vector3.up);
+                cam.fieldOfView = 58f;
+                render(cam, path);
+            }
+            finally { ClearStreet(cl); }
         }
 
         /// <summary>Stills of a traffic signal (B2056): from a driver's seat in the lane coming in, and from the corner across
@@ -3483,10 +3913,9 @@ namespace CityLife.EditorTools
             if (pole == null) { Debug.LogWarning("[CityLife] city-life-signal: no traffic signal to show"); return; }
             Vector3 u = pole.forward, rr = pole.right, p = pole.position;
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
-            var parking = cl.GetComponentInChildren<CityParking>(true);
             try
             {
-                if (parking != null) parking.FillAround(p, 90f);                      // parked cars at the curbs (B2065)
+                FillStreet(cl, p);                      // parked cars at the curbs (B2065)
                 var views = new (string file, Vector3 at, Vector3 look)[]
                 {
                     ("city-life-signal.png", p - u * 34f - rr * 6.1f + Vector3.up * 1.3f, p + Vector3.up * 4.2f - rr * 3f),
@@ -3504,7 +3933,7 @@ namespace CityLife.EditorTools
                     render(cam, path);
                 }
             }
-            finally { if (parking != null) parking.ClearAll(); cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
+            finally { ClearStreet(cl); cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
         }
 
         /// <summary>The day's fill light of the city streets (B2132) for one picture: the game's clock sets it, and no clock runs
@@ -3552,7 +3981,6 @@ namespace CityLife.EditorTools
             var hidden = new List<SkinnedMeshRenderer>();
             Travelers.TravelerHorse horse = null;
             var braked = new List<GameObject>();
-            CityParking parking = null;
             var roads = UnityEngine.Object.FindFirstObjectByType<Travelers.TravelerRoads>(FindObjectsInactive.Include);
             if (roads != null && roads.pool.Length > 0) { horse = roads.pool[roads.pool.Length - 1]; if (horse != null) Keep(horse); }
             try
@@ -3582,8 +4010,7 @@ namespace CityLife.EditorTools
                 // editor either: stand them in their idle so none shows the bind pose with arms held out.
                 PoseCast(cl.NodePos(node), baked, hidden);
                 // Parked cars at the curbs around the crossing (B2065); nothing moves them in the editor.
-                parking = cl.GetComponentInChildren<CityParking>(true);
-                if (parking != null) parking.FillAround(cl.NodePos(node), 90f);
+                FillStreet(cl, cl.NodePos(node));
                 // Walkers on the sidewalks of the four blocks round the crossing.
                 Vector3 c0 = cl.NodePos(node);
                 var near = Enumerable.Range(0, cl.walkA.Length).Where(e => !cl.walkCross[e] &&
@@ -3789,7 +4216,7 @@ namespace CityLife.EditorTools
             finally
             {
                 CityLife.ClearPolice();
-                if (parking != null) parking.ClearAll();
+                ClearStreet(cl);
                 foreach (var lit in braked) if (lit != null) lit.SetActive(false);
                 if (horse != null) { horse.Unseat(); }
                 foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }

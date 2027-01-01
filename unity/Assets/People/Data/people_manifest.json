@@ -4267,7 +4267,7 @@
     "smoothness": 0.2
    },
    "M_Nereus_Hair": {
-    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "base": "Cast_Hair_culturalibre_hair_01_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.45,
@@ -5647,7 +5647,7 @@
   },
   "Mer_Proteus": {
    "M_Nereus_Hair": {
-    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "base": "Cast_Hair_culturalibre_hair_01_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.45,
@@ -5673,7 +5673,7 @@
   },
   "Mer_Finn": {
    "M_Nereus_Hair": {
-    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "base": "Cast_Hair_culturalibre_hair_01_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.45,

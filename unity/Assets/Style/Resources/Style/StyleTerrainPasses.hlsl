@@ -682,7 +682,8 @@ void SplatmapFragment(
     half3 lightOpen = sun.color * litOpen * 0.92h + inputData.bakedGI * occlusion * lerp(shadeTint, half3(1.0h, 1.0h, 1.0h), litOpen);
     half open = dot(lightOpen, lum);
     half amount = min(open * 1.3h, 1.55h) * dot(light, lum) / max(open, 0.001h);
-    light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
+    // The shade was violet-blue on screen, (160,178,215), in build 3756; snow in shade is a cooler gray, about (165,176,200).
+    light = lerp(light, amount * lerp(half3(0.84h, 0.89h, 0.99h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     light *= lerp(1.0h, 0.84h, cliff * snow);      // steep snow in full sun sat at pure white and lost its shape
     // Winter, bare ground between the snow (paths, town streets): the snow season's brighter sun washed it out to a pale
     // pink with no grain (builds 3711 and 3714, about 74%). Bare earth beside snow reads dark, so it takes less of that light.

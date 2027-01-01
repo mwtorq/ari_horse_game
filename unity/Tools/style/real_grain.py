@@ -33,7 +33,8 @@ LIST = {
     "barn_planks_diff.jpg": ((124, 47, 40), 0.9, 0.95),
     "boards_grey_diff.jpg": ((70, 68, 63), 0.9, 0.95),
     "city_concrete_diff.jpg": ((117, 115, 99), 0.9, 0.95),
-    "city_pave_diff.jpg": ((126, 114, 100), 0.9, 0.95),
+    "city_curb_diff.jpg": ((150, 144, 134), 0.9, 0.95),
+    "city_pave_diff.jpg": ((142, 134, 124), 0.9, 0.95),
     "corrugated_iron_diff.jpg": ((169, 179, 175), 0.9, 0.95),
     "fence_worn_diff.jpg": ((187, 179, 162), 0.9, 0.95),
     "garden_soil_diff.jpg": ((88, 64, 40), 0.9, 0.95),
@@ -52,6 +53,7 @@ LIST = {
     "stone_base_diff.jpg": ((71, 53, 36), 0.9, 0.95),
     "town_brick_diff.jpg": ((168, 116, 86), 0.9, 0.95),
     "town_cobble_diff.jpg": ((126, 114, 97), 0.9, 0.95),
+    "town_wood_diff.jpg": ((121, 88, 57), 0.8, 0.9),
     "town_roof_clay_diff.jpg": ((145, 84, 54), 0.9, 0.95),
     "town_roof_slate_diff.jpg": ((144, 134, 117), 0.9, 0.95),
     "town_stone_diff.jpg": ((138, 126, 102), 0.9, 0.95),
@@ -60,11 +62,25 @@ LIST = {
     "barn_red_worn_diff.jpg": ((132, 54, 45), 0.7, 0.5),
     "paint_white_diff.jpg": ((206, 203, 196), 1, 1),
     "city_asphalt_diff.jpg": ((86, 87, 91), 0.6, 1),
+    "tree02_bark_diff.jpg": ((104, 88, 72), 0.85, 0.75),
+    # the sea city's walls, paving and pale stone: drawn soft-cornered blocks until now, which also missed the photo's relief
+    "mer_stone.png": ((138, 128, 107), 0.7, 0.8),
+    "mer_mosaic.png": ((118, 111, 95), 0.8, 0.8),
+    "mer_shell.png": ((193, 188, 176), 1, 1),
+    "red_sandstone_diff.jpg": ((160, 86, 60), 0.9, 0.95),
+    # city walls (B2145): the painter left smeared bricks, mustard concrete and neon glass
+    "city_facade_brick.jpg": ((156, 113, 90), 0.9, 0.95),
+    "city_facade_concrete.jpg": ((141, 137, 124), 0.9, 1),
+    "city_facade_tile.jpg": ((124, 113, 96), 0.9, 1),
+    "city_facade_glass.jpg": ((74, 106, 134), 0.9, 1),
+    "town_plaster_diff.jpg": ((186, 177, 163), 1, 1),
+    "town_siding_diff.jpg": ((199, 198, 193), 1, 1),
 }
 
 
 # A scan unwrapped for one model; laid over other shapes it drew stripes, so the tiling rock stands in for it.
-INSTEAD = {"rock_face_01_diff.jpg": "world_rock_diff.png"}
+INSTEAD = {"rock_face_01_diff.jpg": "world_rock_diff.png", "mer_stone.png": "town_stone_diff.jpg", "mer_mosaic.png": "town_cobble_diff.jpg",
+           "mer_shell.png": "town_plaster_diff.jpg"}
 
 
 def source(name):

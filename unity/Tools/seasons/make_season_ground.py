@@ -170,6 +170,7 @@ a[..., 3] = np.where(gone, 0, a[..., 3])
 # blends in (the source's clear pixels are pale, which made far trees look white, like blossom).
 solid = a[..., 3] > 0.5
 a[~solid, :3] = brown[solid].mean(0)
+# After this, run bare_trees.py and ../style/real_snow.py: they replace the winter leaves, tufts and lawns written here (B1984).
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
 
 # Spring leaves (B437): the green leaf atlas with blossom, so spring reads from the normal camera. Clusters of small

@@ -163,7 +163,7 @@ namespace Rider.EditorTools
                 Vector3 hp = near.transform.position, side = near.transform.right;
                 Vector3 head = hp + near.transform.forward * 1.1f + Vector3.up * 1.6f;
                 Array.Resize(ref views, views.Length + 1);
-                views[views.Length - 1] = ("horse", hp + side * 4f + near.transform.forward * 1.5f + Vector3.up * 1.7f, head);
+                views[views.Length - 1] = ("horse", hp + side * 4.6f + near.transform.forward * 1.5f + Vector3.up * 1.7f, head + Vector3.down * 0.4f);   // its hooves in the picture too
             }
             var fog = RenderSettings.fogColor;
             var skyA = RenderSettings.ambientSkyColor;
@@ -196,7 +196,9 @@ namespace Rider.EditorTools
                         cam.transform.LookAt(v.look);
                         SeasonFall.Preview(cam, s);                      // falling snow, leaves or rain around this view
                         SeasonBreath.Preview(cam, s);                    // winter breath from the horses in view
+                        var settled = s == Seasons.Season.Winter ? Style.SnowTracks.PoseForStill(UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None), v.pos) : null;
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
+                        if (settled != null) UnityEngine.Object.DestroyImmediate(settled);
                     }
                     if (s == Seasons.Season.Summer) NightStill(cam, views[0].pos, views[0].look, dir, render);   // fireflies (B437)
                     if (s == Seasons.Season.Fall)

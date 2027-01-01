@@ -128,12 +128,13 @@ namespace Rider
             SnowVolume().weight = s == Season.Winter ? day : 0f;
             snowExposure.postExposure.Override(lit ? 0.2f : 0.4f);
             if (s != Season.Winter) return;
+            float outside = day * (1f - Mathf.Clamp01(Ranch.RanchClock.Indoor));          // a room has its own light (B2151)
             // Far snow (B687): the haze is the sky's mid blue, so distant white hills sank to a flat blue-gray. Over snow
             // the haze is lit from below too: paler and nearly white, with a little blue left for distance.
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Color.Lerp(RenderSettings.fogColor, WinterHaze, 0.6f), day);
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.3f : 1.55f), day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * (lit ? 1.15f : 1.35f), day);
-            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), lit ? 0.5f : 0.7f), day);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.3f : 1.55f), outside);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * (lit ? 1.15f : 1.35f), outside);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), lit ? 0.5f : 0.7f), outside);
         }
 
         const string FillKeyword = "_TERRAIN_INSTANCED_PERPIXEL_NORMAL";
@@ -247,6 +248,9 @@ namespace Rider
             // ground cover's season pass never saw them: two clumps of summer green stood in the snow (same still).
             static bool IsWeeds(string n) => n.StartsWith("weeds_dry");
             static readonly List<Material> weeds = new List<Material>();
+            /// <summary>The city's lot gardens (B2157, CityLifeBuild.LotGardens): their lawn, hedges, and hedge and flower cards.</summary>
+            static bool IsGarden(string n) => n.StartsWith("Garden_Lawn") || n.StartsWith("Garden_Leaves") || n.StartsWith("Garden_Hedge");
+            static readonly List<Material> gardens = new List<Material>();
 
             /// <summary>A crown core's own color from before the seasons turned it, if they have (for Style.StyleLook).</summary>
             public static bool CoreOwn(Material m, out Color own) => coreOwn.TryGetValue(m, out own);
@@ -428,6 +432,7 @@ namespace Rider
                     impostors.Clear();
                     cores.Clear();
                     weeds.Clear();
+                    gardens.Clear();
                     seenLand.Clear(); seenKinds.Clear(); seen.Clear(); seenLayers.Clear();
                 }
                 void FromObject(GameObject go, bool detail, string protoName)
@@ -483,6 +488,7 @@ namespace Rider
                         if (IsLeaf(m.name)) { Keep(m); leaves.Add(m); }
                         if (IsCore(m.name)) cores.Add(m);
                         if (IsWeeds(m.name)) { Keep(m); weeds.Add(m); }
+                        if (IsGarden(m.name)) { Keep(m); gardens.Add(m); }
                         if (RoofKey(m.name) != null) { Keep(m); roofs.Add(m); }
                     }
                 }
@@ -582,6 +588,15 @@ namespace Rider
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tufts != null ? tufts : wk.map);
                     if (m.HasProperty(BaseColor))
                         m.SetColor(BaseColor, tufts == null ? wk.color : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white);
+                }
+                if (!added) foreach (var m in gardens)                   // the park grass's own season copies; fall flowers, then dry stalks and snow
+                {
+                    if (m == null || !mats.TryGetValue(m, out var gk) || !m.HasProperty(BaseMap)) continue;
+                    string part = m.name.StartsWith("Garden_Lawn") ? (s == Season.Spring ? null : "world_grass_" + s.ToString().ToLowerInvariant())
+                                : m.name.StartsWith("Garden_Hedge") ? (s == Season.Winter ? "garden_hedge_winter" : null)
+                                : s == Season.Fall || s == Season.Winter ? "garden_leaf_" + s.ToString().ToLowerInvariant() + "_atlas" : null;
+                    var t = part != null ? Resources.Load<Texture2D>("Seasons/" + part) : null;
+                    m.SetTexture(BaseMap, t != null ? t : gk.map);
                 }
                 // New grass or ground under a frosty morning: the rime is laid again over everything. Else it stays as it is.
                 if (!added || grass.Count > 0 || flowers.Count > 0 || ground.Count > 0) { frostShown = 0f; frosted = false; }
@@ -706,6 +721,7 @@ namespace Rider
                 cores.Clear();
                 coreOwn.Clear();
                 weeds.Clear();
+                gardens.Clear();
                 frostBase.Clear();
                 frostShown = 0f;
                 frostGround.Clear(); frostTufts.Clear(); frosted = false;

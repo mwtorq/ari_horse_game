@@ -400,18 +400,22 @@ namespace Jobs.EditorTools
                                 var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : null, picks && g.move == "low");
                                 made.AddRange(bits);
                                 Vector3 right = Vector3.Cross(Vector3.up, fwd);
-                                Vector3 mid = where + fwd * 0.5f + Vector3.up * 0.95f;
+                                // Aimed nearly level from eye height: from high up a wide lens splays uprights at the edges (build 3757:
+                                // the street tree at Finn's leaned like a broken pole).
+                                bool low = g.move == "low" || g.move == "nail" || g.move == "scoop";
+                                Vector3 mid = where + fwd * 0.5f + Vector3.up * (low ? 0.8f : 1.0f);
                                 // From a side that sees you: not through a wall, a horse or a counter, nor past a horse's head or a
                                 // barrel right in front of the lens (build 3743: neither has a collider there, and both filled the frame).
-                                var eyes = new[] { mid + right * 3.1f - fwd * 0.6f + Vector3.up * 0.6f, mid - right * 3.1f - fwd * 0.6f + Vector3.up * 0.6f,
-                                    mid + right * 2.4f + fwd * 1.2f + Vector3.up * 0.6f, mid - right * 2.4f + fwd * 1.2f + Vector3.up * 0.6f,
-                                    mid - fwd * 2.3f + right * 0.8f + Vector3.up * 1.1f };
+                                Vector3 lift = Vector3.up * (where.y + 1.5f - mid.y);
+                                var eyes = new[] { mid + right * 3.4f - fwd * 0.6f + lift, mid - right * 3.4f - fwd * 0.6f + lift,
+                                    mid + right * 2.6f + fwd * 1.3f + lift, mid - right * 2.6f + fwd * 1.3f + lift,
+                                    mid - fwd * 3.0f + right * 0.8f + lift };
                                 Vector3 eye = eyes[4];
                                 bool blockedA = true, blockedB = true;
                                 foreach (var e in eyes) if (!Physics.Linecast(e, mid)) { eye = e; blockedA = false; break; }
                                 foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid)) { eye = e; blockedB = false; break; }
                                 lampGo.transform.position = mid + (eye - mid).normalized * 1.6f + Vector3.up * 2.2f;
-                                cam.fieldOfView = 50f;
+                                cam.fieldOfView = 46f;
                                 cam.transform.position = eye;
                                 cam.transform.LookAt(mid);
                                 render(cam, Path.Combine(dir, $"jobs-site-{id}-{k + 1}.png"));

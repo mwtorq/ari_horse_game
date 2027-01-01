@@ -153,6 +153,14 @@ No attribution is required. It is recorded here for provenance.
 | wooden_broom (model) | house furniture, `Models/H_wooden_broom.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wooden_broom](https://polyhaven.com/a/wooden_broom) |
 | vintage_suitcase (model) | house furniture, `Models/H_vintage_suitcase.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) |
 | wicker_basket_02 (model) | house furniture, `Models/H_wicker_basket_02.fbx` (reduced to at most 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
+| tea_set_01 (model) | house furniture, `Models/H_tea_set_01.fbx` (reduced to 6k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/tea_set_01](https://polyhaven.com/a/tea_set_01) |
+| wooden_bowl_01 (model) | house furniture, `Models/H_fruit_bowl.fbx` (reduced to 1.5k triangles, textures 512 px, by `Tools/blender/build_house_props.py` and `build_house_lived_in.py`) | [polyhaven.com/a/wooden_bowl_01](https://polyhaven.com/a/wooden_bowl_01) |
+| food_apple_01 (model) | house furniture, `Models/H_fruit_bowl.fbx` (reduced to 400 triangles, textures 512 px, by `Tools/blender/build_house_props.py` and `build_house_lived_in.py`) | [polyhaven.com/a/food_apple_01](https://polyhaven.com/a/food_apple_01) |
+| hanging_picture_frame_02 (model) | house furniture, `Models/H_painting_a.fbx`, `Models/H_painting_b.fbx` (its picture replaced by one made from stills of this game, textures 512 px, by `Tools/blender/build_house_props.py` and `build_house_lived_in.py`) | [polyhaven.com/a/hanging_picture_frame_02](https://polyhaven.com/a/hanging_picture_frame_02) |
+| mantel_clock_01 (model) | house furniture, `Models/H_mantel_clock_01.fbx` (reduced to 3k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/mantel_clock_01](https://polyhaven.com/a/mantel_clock_01) |
+| brass_candleholders (model) | house furniture, `Models/H_brass_candleholders.fbx` (one of the set, reduced to 3k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/brass_candleholders](https://polyhaven.com/a/brass_candleholders) |
+| horse_statue_01 (model) | house furniture, `Models/H_horse_statue_01.fbx` (reduced to 3.5k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/horse_statue_01](https://polyhaven.com/a/horse_statue_01) |
+| book_encyclopedia_set_01 (model) | house furniture, `Models/H_book_encyclopedia_set_01.fbx` (reduced to 2.4k triangles, textures 512 px, by `Tools/blender/build_house_props.py`) | [polyhaven.com/a/book_encyclopedia_set_01](https://polyhaven.com/a/book_encyclopedia_set_01) |
 | garden_hose_wall_mounted_01 (model) | hose reel on the wash rack, part of `Models/WashRack.fbx` (textures 512 px, by `Tools/blender/build_washrack.py`) | [polyhaven.com/a/garden_hose_wall_mounted_01](https://polyhaven.com/a/garden_hose_wall_mounted_01) |
 | wooden_bucket_01 (model) | bucket on the wash rack, part of `Models/WashRack.fbx` (reduced to 3k triangles, textures 512 px) | [polyhaven.com/a/wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) |
 | planter_box_02 (model) | the six raised beds of the kitchen garden, part of `Models/GardenBeds.fbx` (reduced to 2.6k triangles each, textures 512 px, by `Tools/blender/build_garden.py`) | [polyhaven.com/a/planter_box_02](https://polyhaven.com/a/planter_box_02) |
@@ -270,6 +278,10 @@ Changes: scaled to life size and re-exported by `Tools/blender/build_cat.py`; a 
 Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat_walk.py`; a gray tabby coat was derived from the ginger one. The download itself is not in this repository.
 
 ## Town notice board (B235)
+
+`Assets/Ranch/Art/Textures/straw_bed_diff.jpg` and `straw_bed_nor.jpg` are drawn by `Tools/blender/straw_bed.py` (original work, no source picture).
+
+`Assets/Ranch/Art/Textures/tack_saddle_diff.jpg` (the grain of `br_leather_diff.jpg`, recolored) and `tack_seam_diff.png` (drawn) are made by `Tools/blender/build_tack.py`.
 
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering, and the live lines on the poster, use the game font Signika (SIL OFL, see "Game font" below).
 
@@ -407,3 +419,13 @@ They bring `com.unity.nuget.newtonsoft-json` (Json.NET by James Newton-King, MIT
 By Kenney Vleugels ([kenney.nl](https://www.kenney.nl/assets/rpg-audio); copy at [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects)).
 No attribution is required; recorded here for provenance.
 Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close` and `latch`, `Action/Door/open` and `close`, `Action/Bucket/set`, `Tack/Saddle/creak`, `mount` and `dismount`, `Tack/Bit/jingle`, and the handle creak in `Action/Pump/stroke`.
+
+The city sidewalk pictures (`Assets/World/Art/Textures/Town/city_pave_diff.jpg` and `city_pave_nor.jpg`, and the bright style's copy) are made by `Tools/city/pave_joints.py` from Poly Haven's [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) and [concrete_floor_02](https://polyhaven.com/a/concrete_floor_02) (CC0 1.0, no attribution required; the downloads are not in this repository).
+
+The city curb pictures (`Assets/World/Art/Textures/Town/city_curb_diff.jpg` and `city_curb_nor.jpg`, and the bright style's copy) are made by `Tools/city/make_curb.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
+
+The city's lot gardens (`Assets/CityLife/Art/Pocket_Gardens.fbx`, `Garden_Leaf.png` and `Garden_Hedge.jpg`, with their fall and winter copies `garden_*` in `Assets/Rider/Resources/Seasons`) are made by `Tools/city/build_pocket_gardens.py`; the flowers, grass and hedge are drawn by the script, with no outside pictures.
+
+The painted siding on town houses (`Assets/World/Art/Textures/Town/town_siding_diff.jpg` and `town_siding_nor.jpg`, and the bright style's copy) is made by `Tools/world/siding_grain.py` from Poly Haven's [weathered_plank_siding](https://polyhaven.com/a/weathered_plank_siding) (CC0 1.0, no attribution required; the download is not in this repository).
+
+The sand in the city playground's sandbox (`Assets/CityLife/Art/Play_Tile_Sand.jpg`) is made by `Tools/city/make_play_tiles.py` from Poly Haven's [playground_sand](https://polyhaven.com/a/playground_sand) (CC0 1.0, no attribution required; the download is not in this repository). The other `Play_Tile_*` pictures are original, drawn by the same script.

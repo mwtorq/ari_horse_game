@@ -344,6 +344,8 @@ namespace Breeds.EditorTools
             mesh.AddBlendShapeFrame("BreedDeep", 100f, dDeep, null, null);
             mesh.AddBlendShapeFrame("BreedNeck", 100f, dNeck, null, null);
             mesh.AddBlendShapeFrame("BreedLegs", 100f, dLegs, null, null);
+            if (frontBody <= rearBody) { rearBody = -1f; frontBody = 1f; }          // a mesh with no body of its own (hair)
+            mesh.AddBlendShapeFrame(FoalShape.Name, 100f, FoalShape.Make(smr, rig, verts, weights, head, tail, cat, side, up, ahead, spineUp, rearBody, frontBody, maxSide), null, null);
 
             Directory.CreateDirectory(Path.GetFullPath(Gen));
             string path = $"{Gen}/{Sanitize(key)}.asset";
