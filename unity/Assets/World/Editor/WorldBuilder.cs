@@ -593,9 +593,9 @@ namespace World.EditorTools
             return strips.ToArray();
         }
 
-        /// <summary>Ground that is kept mown (B1984): the polo field inside its fence and Willowmere's green. The same
+        /// <summary>Ground that is kept mowed (B1984): the polo field inside its fence and Willowmere's green. The same
         /// rectangles Tools/world/seabed_life.py paints as short lawn.</summary>
-        static Vector4[] MownAreas()
+        static Vector4[] MowedAreas()
         {
             var areas = new List<Vector4>();
             foreach (var pl in meta.placeList ?? new Place[0])
@@ -615,7 +615,7 @@ namespace World.EditorTools
             g.sizes = new[] { new Vector4(0.85f, 1.35f, 0.7f, 1.25f), new Vector4(0.8f, 1.3f, 0.65f, 1.2f), new Vector4(0.8f, 1.2f, 0.75f, 1.15f) };
             g.streetPlates = StreetPlates();
             g.streetEdges = StreetEdges();
-            g.mownAreas = MownAreas();
+            g.mowedAreas = MowedAreas();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
             return g;
         }
