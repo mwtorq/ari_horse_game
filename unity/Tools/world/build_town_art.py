@@ -50,7 +50,7 @@ UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embe
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
-       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
@@ -3810,19 +3810,28 @@ def city_block(pool=None, far=False):
     m = Mesh("CityBlock" if pool is None else "CityBlockPool")
     if far:                                                            # from past 130 m: a plain square block, no curb
         m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
-        m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
+        m.box("c_court", (0, 0, 0.0), (48.8, 48.8, 0.4))               # the brick inside shows from afar too, so the swap is not seen
+        for sg in (-1, 1):
+            m.box("c_pave", (0, sg * 27.2, 0.0), (60.0, 5.6, 0.4))
+            m.box("c_pave", (sg * 27.2, 0, 0.0), (5.6, 48.8, 0.4))
         return m.finish()
     if pool is None:
         m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
-        m.box("c_pave", (0, 0, 0.0), (57.0, 57.0, 0.4))
+        m.box("c_court", (0, 0, 0.0), (48.4, 48.4, 0.4))
     else:
-        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 28.5, -0.2, 0.2)):
+        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_court", 24.2, -0.2, 0.2)):
             x0, x1, y0, y1 = pool
             for a, b, c, d in ((-half, half, -half, y0), (-half, half, y1, half), (-half, x0, y0, y1), (x1, half, y0, y1)):
                 m.box(mat, ((a + b) / 2, (c + d) / 2, (z0 + z1) / 2), (b - a, d - c, z1 - z0))
     # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it, where
     # the lamps and trees stand, so the sidewalk reads as a city sidewalk.
     _sidewalk_edge(m)
+    # The sidewalk is 5.5 m wide, with a stone edge; behind it the block is paved in brick up to the buildings (B2173).
+    # It was one gray field of slabs 15 m deep, which read as an empty parade ground.
+    for mat, a, b in (("c_pave", 28.5, 24.5), ("c_concrete", 24.5, 24.2)):
+        for sg in (-1, 1):
+            m.box(mat, (0, sg * (a + b) / 2, 0.0), (2 * a, a - b, 0.4))
+            m.box(mat, (sg * (a + b) / 2, 0, 0.0), (a - b, 2 * b, 0.4))
     # The center line of each two-way street: a solid double yellow line, as on American streets (it was white dashes).
     # Each cell paints its own strip 5 cm in from its edge and the next cell paints the other, so they lie 10 cm apart.
     # They stop before the crossings, where the dashes did.
