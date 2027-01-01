@@ -464,6 +464,21 @@
    "cull": "off",
    "alphaClip": 0.0,
    "emission": 0.0
+  },
+  {
+   "name": "dive_reefrock",
+   "base": "Economy/Art/Textures/dive_reefrock_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_reefrock_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.04
   }
  ]
 }
