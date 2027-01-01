@@ -312,7 +312,7 @@ The mushrooms, crystals and their rock, the stand's posts, boards and corrugated
 
 ## Everyday ground shader with far land grain (B1984)
 
-`Assets/World/Resources/Ground/WorldTerrain.shader` and `WorldTerrainFar.shader` are copies of the same Universal Render Pipeline 17.3 Terrain Lit shader and its base map shader, under the same Unity Companion License. Only the names and the shader for far land are changed; the grain code (`WorldTerrainFar.hlsl`) is this project's own. `far_grain.png` is made by `Tools/world/make_far_grain.py` from the world's rock and meadow ground pictures listed above (Poly Haven, CC0).
+`Assets/World/Resources/Ground/WorldTerrain.shader`, `WorldTerrainAdd.shader` and `WorldTerrainFar.shader` are copies of the same Universal Render Pipeline 17.3 Terrain Lit shader, its added-layers shader and its base map shader, under the same Unity Companion License. Only the names, the pixel stage's includes and the shaders for added layers and far land are changed; the grain and ground code (the `.hlsl` files beside them) is this project's own. `far_grain.png` is made by `Tools/world/make_far_grain.py` from the world's rock and meadow ground pictures listed above (Poly Haven, CC0).
 
 ## Shop goods (B511)
 

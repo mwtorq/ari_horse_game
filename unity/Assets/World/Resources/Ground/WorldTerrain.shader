@@ -60,7 +60,7 @@ Shader "World/Terrain/Lit"
             #pragma target 3.0
 
             #pragma vertex SplatmapVert
-            #pragma fragment SplatmapFragment
+            #pragma fragment WorldSplatFragment
 
             #define _METALLICSPECGLOSSMAP 1
             #define _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A 1
@@ -109,7 +109,9 @@ Shader "World/Terrain/Lit"
             #endif
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl"
+            #include "WorldTerrainNear.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
+            #include "WorldTerrainNearFragment.hlsl"
             ENDHLSL
         }
 
@@ -297,7 +299,7 @@ Shader "World/Terrain/Lit"
 
         UsePass "Hidden/Nature/Terrain/Utilities/PICKING"
     }
-    Dependency "AddPassShader" = "Hidden/Universal Render Pipeline/Terrain/Lit (Add Pass)"
+    Dependency "AddPassShader" = "Hidden/World/Terrain/Lit Add"
     Dependency "BaseMapShader" = "Hidden/World/Terrain/Lit Far"
     Dependency "BaseMapGenShader" = "Hidden/Universal Render Pipeline/Terrain/Lit (Basemap Gen)"
 
