@@ -2886,7 +2886,9 @@ namespace World.EditorTools
                     foreach (var lp in lanes)
                         if (lp.flat != null && lp.flat.Length > 1) meet = Mathf.Min(meet, new Vector2(wx - lp.flat[0], wz - lp.flat[1]).magnitude);
                     strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 10f, meet));
-                    lane *= 1f - 0.72f * strip;
+                    // Only a hint of it: at 0.72 the bright look, which sharpens the edge between two grounds, drew each stretch as
+                    // a solid green blob in the middle of the lane (build 3766, style-lane).
+                    lane *= 1f - 0.42f * strip;
                     w[r, c] = lane;
                     float target = Mathf.Max(a[r, c, path], lane * 0.96f);
                     float others = 0f;
