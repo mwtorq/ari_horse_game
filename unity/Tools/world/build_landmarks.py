@@ -22,7 +22,7 @@ exec(compile(_src, "build_town_art.py", "exec"), _ns)
 _ns["ROUND"] = True            # B2169: posts, stools, cups and plinths with ten sides or more are shaded round
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
+_ns["UVS"].update({"t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.6, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 _ns["UVS"].update({"c_concrete_worn": 4.0})        # weathered concrete on landmarks, at the plain concrete's scale
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
@@ -1652,6 +1652,9 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
 
 
 def rug(m, x, y, z, w, d, mat="t_red", edge="g_gold"):
+    if edge == "g_gold" and mat in WEAVE and min(w, d) >= 1.3:
+        carpet(m, x, y, z - 0.012, w, d, PERSIAN.index(WEAVE[mat]))        # B2256
+        return
     if edge == "g_gold" and mat in WEAVE:                                  # B2098: a dark border, a thin gilt line and a woven field
         m.box("t_wood_old", (x, y, z + 0.021), (w, d, 0.01))
         m.box(edge, (x, y, z + 0.025), (w - 0.34, d - 0.34, 0.01))
@@ -2083,7 +2086,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     narrow = RX < 9.8                                                     # a slim tower: the lounge goes beside a narrower runner
     # B1274 (Unity stills: a flat red or blue sheet): a patterned runner with a dark border, a gilt line and lozenges
     runner(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 2.4 if narrow else 4.0, (ccy - cd / 2 - y0) - 3.0,
-           field=field, border="t_wood_old", line=frame, axis='y', motif_mat="t_wood_old",
+           field=field, border="t_wood_old", line=frame, axis='y', motif=not modern, motif_mat="t_wood_old",
            inner_line=True)                                     # B1297: black lozenges read as holes in Unity
     desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=1 if hotel else 2)
     chair(m, -RX + 4.45, ccy - cd / 2 - 2.05, 0.0, rot=0.35, mat="g_leather")          # beside the clerk, who stood in it
@@ -3270,6 +3273,10 @@ def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", 
     """A patterned carpet runner: a dark border, a thin gilt line, a field with a row of lozenges and fringes at
     both ends, instead of one flat red sheet."""
     field = WEAVE.get(field, field)                                       # B1460: a woven damask field, not flat color
+    if motif and field in PERSIAN and border in ("t_wood_old", "g_black") and min(w, d) <= 6.5:
+        carpet(m, x, y, z, w, d, PERSIAN.index(field))
+        fringe(m, x, y, z, w, d, axis)
+        return
     m.box(border, (x, y, z + 0.038), (w, d, 0.008))
     m.box(line, (x, y, z + 0.046), (w - 0.36, d - 0.36, 0.004))
     m.box(field, (x, y, z + 0.052), (w - 0.46, d - 0.46, 0.004))
@@ -3287,6 +3294,61 @@ def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", 
             other = {"t_weave_red": "t_weave_blue", "t_weave_blue": "t_weave_red", "t_weave_green": "t_weave_red"}.get(field, motif_mat or border)
             for mt, sz, dz in ((line, s + 0.05, 0.056), (other, s, 0.059), (line, s * 0.5, 0.062), (field, s * 0.5 - 0.05, 0.065)):
                 m.box(mt, (px, py, z + dz), (sz, sz, 0.004), rot=(0, 0, math.pi / 4))
+    fringe(m, x, y, z, w, d, axis)
+
+
+# B2256: the hall carpets with a real woven pattern (Tools/world/make_carpet_tex.py; they were one color with a row of
+# nested squares, the same in every hall). Three colorways side by side in town_persian_diff.jpg.
+PERSIAN = ("t_weave_red", "t_weave_blue", "t_weave_green")
+CARPETS = []      # (model, middle, width along x, length along y, colorway, part: 0 the carpet, -1 / 1 its end borders) for fix_carpets
+CARPET_BORDER = 0.17                                                      # make_carpet_tex.BORDER
+
+
+def carpet(m, x, y, z, w, d, way=0):
+    """A woven carpet on the floor: the pattern runs its long way, and a border closes each end."""
+    short, along = (w, d) if d >= w else (d, w)
+    bw = short * CARPET_BORDER
+    m.box("t_persian", (x, y, z + 0.044), (w, d, 0.012))
+    CARPETS.append((CUR_LM[0], Vector((x, y, z + 0.044)), w, d, way, 0))
+    for e in (-1, 1):
+        o = e * (along - bw) / 2
+        c, s = ((x, y + o, z + 0.0455), (w, bw, 0.0125)) if d >= w else ((x + o, y, z + 0.0455), (bw, d, 0.0125))
+        m.box("t_persian", c, s)
+        CARPETS.append((CUR_LM[0], Vector(c), s[0], s[1], way, e))
+
+
+def fix_carpets(ob):
+    """UVs for carpet(): across the carpet is across its colorway, and the repeats along it come out whole."""
+    me = ob.data
+    names = [mm.name if mm else "" for mm in me.materials]
+    mine = [q for q in CARPETS if q[0] == ob.name]
+    if not mine or "t_persian" not in names:
+        return
+    uvl, third = me.uv_layers.active.data, 682 / 2048
+    for p in me.polygons:
+        if names[p.material_index] != "t_persian":
+            continue
+        cos = [me.vertices[i].co for i in p.vertices]
+        def miss(q):                                                      # how far this face's corners lie from that piece
+            return sum(max(0.0, abs(v.x - q[1].x) - q[2] / 2) + max(0.0, abs(v.y - q[1].y) - q[3] / 2) + abs(v.z - q[1].z) for v in cos) + q[2] * q[3] * 1e-5
+        _, c, w, d, way, end = min(mine, key=miss)
+        ns = d >= w if not end else d <= w                                # the carpet's long way is y
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co - c
+            a, l_ = (v.x, v.y) if ns else (v.y, v.x)                      # across the carpet, and along it
+            if end:                                                       # the end: the side border turned around, its outer edge outward
+                wide, bw = (w, d) if ns else (d, w)
+                f, t = 0.5 - end * l_ / bw, a / (1.5 * wide)
+                u = 0.006 + (CARPET_BORDER - 0.006) * min(max(f, 0.0), 1.0)
+            else:
+                wide, ln = (w, d) if ns else (d, w)
+                n = max(1, round(ln / (1.5 * wide)))
+                u, t = min(max(a / wide + 0.5, 0.004), 0.996), l_ / ln * n + (0.5 if n % 2 == 0 else 0.0)
+            uvl[li].uv = ((way + u) * third, 0.5 + t)
+
+
+def fringe(m, x, y, z, w, d, axis='y'):
+    W = w if axis == 'y' else d
     for e in (-1, 1):                                                     # fringes
         for q in range(int(W / 0.04)):                                    # B1483: close-set tan tufts, not sparse white dashes
             v = -W / 2 + 0.02 + q * 0.04
@@ -12631,6 +12693,12 @@ def lm_police_in(m):
                           inner="t_wall_sage", floor="t_plaster", ceil="t_ceiling", T=0.4, cy=3.0, top=0.4,
                           lamps=[(0, -2.0, 3.4), (-10, 8.0, 3.2), (11, 8.0, 3.2)])
     m.box("t_terrazzo", ((x0 + x1) / 2, (y0 + y1) / 2, 0.014), (x1 - x0, y1 - y0, 0.028))     # B1710
+    gx_ = [x0 + 1.8 * q for q in range(1, int((x1 - x0) / 1.8) + 1)]          # B2257: brass strips divide the terrazzo into bays
+    gy_ = [y0 + 1.8 * q for q in range(1, int((y1 - y0) / 1.8) + 1)]
+    for q in gx_:
+        m.box("t_bronze", (min(q, x1 - 0.05), (y0 + y1) / 2, 0.0285), (0.014, y1 - y0, 0.004))
+    for q in gy_:
+        m.box("t_bronze", ((x0 + x1) / 2, min(q, y1 - 0.05), 0.0287), (x1 - x0, 0.014, 0.004))
     police_outside(m)                                                      # B1602
     _STEPS(m, "c_concrete", 0, -13, 12, 3)
     _FLAG(m, -15, -12)
@@ -12708,7 +12776,11 @@ def lm_police_in(m):
     m.cyl("g_gold", (dg0 + 0.05, 8.02, 1.1), 0.03, 0.04, sides=10, rot=RY(90))
     for axis_, at_, a0, a1 in (('x', y1 - 0.05, 6.1, x1), ('y', x1 - 0.05, 7.1, y1), ('y', 6.13, 7.1, y1)):
         c_, sz_ = (((a0 + a1) / 2, at_, 2.1), (a1 - a0, 0.04, 4.2)) if axis_ == 'x' else ((at_, (a0 + a1) / 2, 2.1), (0.04, a1 - a0, 4.2))
-        m.box("t_brick", c_, sz_)
+        # B2257: gray paint over white glazed tile with a dark line between (it was raw orange brick)
+        m.box("t_wall_gray", (c_[0], c_[1], 3.0), (*sz_[:2], 2.4))
+        m.box("t_tile_white", (c_[0], c_[1], 0.9), (sz_[0] + 0.02 * (axis_ == 'y'), sz_[1] + 0.02 * (axis_ == 'x'), 1.8))
+        m.box("t_tile_green", (c_[0], c_[1], 1.83), (sz_[0] + 0.03 * (axis_ == 'y'), sz_[1] + 0.03 * (axis_ == 'x'), 0.08))
+    m.box("t_aquafloor", ((6.1 + x1) / 2, (7.05 + y1) / 2, 0.02), (x1 - 6.1, y1 - 7.05, 0.034))       # sealed concrete in the cell
     m.box("t_steel", (x1 - 0.55, 10.6, 0.42), (0.95, 2.1, 0.06))    # bunk
     for u in (x1 - 0.98, x1 - 0.12):
         for v in (9.6, 11.6):
@@ -14941,7 +15013,7 @@ def lm_mall_in(m):
         tile_floor(m, xa, xb, Y0 + 3.0, Y1, UZ + 0.005, step=1.5)
         # B1711: gray stripes lay along the shops instead of shade, and the walls were bare: a carpet down the walkway,
         # striped awnings and pale piers on the upper shops, and big posters over the front doors
-        runner(m, sx * (SX + 2.9), (Y0 + 3.6 + Y1 - 2.4) / 2, UZ + 0.012, 1.9, Y1 - Y0 - 6.0, field="t_blue" if sx < 0 else "t_red", border="t_wood_old", axis='y')
+        runner(m, sx * (SX + 2.9), (Y0 + 3.6 + Y1 - 2.4) / 2, UZ + 0.012, 1.9, Y1 - Y0 - 6.0, field="t_blue" if sx < 0 else "t_red", border="t_wood_old", axis='y', motif=False)
         for k in range(N):
             yw, n = Y0 + (k + 0.5) * step - 0.9, 9
             for q in range(n):
@@ -21105,6 +21177,7 @@ def main():
         fix_glass(ob)
         fix_tanks(ob)
         fix_sheets(ob)
+        fix_carpets(ob)
         stadium_uvs(ob)
         corner_uvs(ob)
         joinery(ob, name)
