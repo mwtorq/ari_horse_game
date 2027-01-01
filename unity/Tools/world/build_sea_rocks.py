@@ -5,14 +5,17 @@ Run (pip bpy works):  python3 -I build_sea_rocks.py -- <dl_dir> <world_art_dir>
   textures/ folder beside the .gltf (api.polyhaven.com/files/<id> lists the files).
 Writes <world_art_dir>/Models/Town/MerBoulder1.fbx and MerBoulder2.fbx, and their diffuse and normal maps as
 <world_art_dir>/Textures/Town/rock_07_diff.jpg (and _nor.jpg, and the same for rock_09). WorldTown.cs gives the
-materials "r_rock07" and "r_rock09" those textures.
+materials "r_rock07" and "r_rock09" those textures. rock_growth.py paints the sea's growth on them first.
 
 Each rock is decimated to about 1,600 triangles, set on its flattest side, sunk 8 cm so it sits in the sand, and
 scaled to about 1.9 m across, the size of the BeachRock it replaces on the sea floor (make_world.py scales it).
 Models face -Y (Blender front), which lands on Unity +Z.
 """
-import bpy, os, shutil, sys
+import bpy, os, shutil, sys, tempfile
 from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rock_growth
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 DL, ART = argv[0], argv[1]
@@ -54,6 +57,10 @@ for k, asset in enumerate(("rock_07", "rock_09")):
     for p in o.data.polygons:
         p.use_smooth = True
     name = "MerBoulder%d" % (k + 1)
+    clean = tempfile.mkdtemp()
+    for kind, out in (("diff", "diff"), ("nor_gl", "nor")):
+        shutil.copy(os.path.join(src, "textures", "%s_%s_1k.jpg" % (asset, kind)), os.path.join(clean, "%s_%s.jpg" % (asset, out)))
+    rock_growth.finish(o, clean, ART, asset, k + 1)                                    # B1984: algae, crusts, coral knobs and weed
     o.name = name
     bpy.ops.object.select_all(action='DESELECT')
     o.select_set(True)
@@ -63,5 +70,3 @@ for k, asset in enumerate(("rock_07", "rock_09")):
                              embed_textures=False, add_leaf_bones=False)
     print("RESULT model", name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons),
           "size %.2f x %.2f x %.2f" % ((hi.x - lo.x) * s, (hi.y - lo.y) * s, (hi.z - lo.z) * s))
-    for kind, out in (("diff", "diff"), ("nor_gl", "nor")):
-        shutil.copy(os.path.join(src, "textures", "%s_%s_1k.jpg" % (asset, kind)), os.path.join(TEX, "%s_%s.jpg" % (asset, out)))
