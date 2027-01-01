@@ -234,7 +234,7 @@ namespace Ranch.EditorTools
             Vector3 rollAt = seat - f * 0.34f - up * 0.085f;       // resting on the back, against the cantle
             roll.transform.SetPositionAndRotation(rollAt, horse.rotation);
             Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
-            var rollBody = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.15f, 0.34f, 0.18f), packRoll);   // a little flattened by its own weight and the straps
+            var rollBody = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.15f, 0.46f, 0.18f), packRoll);   // B2053: as wide as the horse, so the bag hangers tie under its ends   // a little flattened by its own weight and the straps
             Travelers.SoftShapes.Rolled(rollBody);    // flat ends with a soft rim, the coil lying flat on them
             foreach (float side in new[] { -0.16f, 0.16f })
                 Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.156f, 0.012f, 0.187f), packStrap);
@@ -260,12 +260,24 @@ namespace Ranch.EditorTools
                 {
                     Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.01f + right * (0.064f * side) + f * along, lean, new Vector3(0.008f, 0.17f, 0.022f), packStrap);
                     // A brass buckle on each strap, just under the flap's edge.
-                    Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * 0.035f + right * (0.068f * side) + f * along, lean, new Vector3(0.008f, 0.026f, 0.032f), packBrass);
+                    // a brass frame round the strap, not a solid block: two bars across it, the strap showing between (B2053)
+                    foreach (float bar in new[] { -0.011f, 0.011f })
+                        Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * (0.035f + bar) + right * (0.069f * side) + f * along, lean, new Vector3(0.007f, 0.005f, 0.032f), packBrass);
+                    foreach (float bar in new[] { -0.0145f, 0.0145f })
+                        Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * 0.035f + right * (0.069f * side) + f * (along + bar), lean, new Vector3(0.007f, 0.027f, 0.004f), packBrass);
                 }
                 // Hangers: the bag hangs from the yoke under the bedroll, so two short straps run from the flap up
                 // the flank to the roll's end; without them the bag read as stuck on the horse's side (B1984, build 3713).
-                foreach (float along in new[] { -0.1f, 0.1f })
-                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.185f + right * (-0.012f * side) + f * along, lean, new Vector3(0.008f, 0.12f, 0.026f), packStrap);
+                // They run from the bag's top edge up and in over the flank to the roll's end and under it, so they are
+                // tied to something: in build 3713's side still the rear one stood up behind the roll on its own (B2053).
+                foreach (float along in new[] { -0.055f, 0.055f })
+                {
+                    Vector3 from = at + up * 0.07f + right * (0.02f * side) + f * along;
+                    Vector3 to = rollAt + right * (0.2f * side) - up * 0.06f + f * (along * 0.8f);        // up the flank to just under the roll's end
+                    Vector3 run = to - from;
+                    var hang = Quaternion.LookRotation(f, run.normalized);     // the strap's long side (its y) along the run, its face outward
+                    Part(PrimitiveType.Cube, "Strap", bags.transform, (from + to) * 0.5f, hang, new Vector3(0.008f, run.magnitude + 0.02f, 0.026f), packStrap);
+                }
                 // The gusset: a darker band around the pouch's edge, so the bag reads as stitched leather, not one block.
                 var gusset = Part(PrimitiveType.Capsule, "Strap", bags.transform, at - right * (0.012f * side), lean, new Vector3(0.085f, 0.155f, 0.285f), packStrap);
                 Travelers.SoftShapes.Soften(gusset, 0.42f);
