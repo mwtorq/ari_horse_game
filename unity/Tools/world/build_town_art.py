@@ -9250,6 +9250,39 @@ def mer_stable():
         for k in range(5):
             soft.grass(m, "m_kelpleaf", (x - 0.6 + k * 0.3, 2.45, 0.66), rnd, n=7, h=0.55, spread=0.08)
         _ball(m, "m_glow", (x, 2.9, 2.4), 0.14)
+    # What a stable that is lived in holds (B1984: the stalls stood bare and dim): weed bedding, a rope net of kelp on the back
+    # wall, bridles on pegs, and a lantern over each stall's front.
+    lived = random.Random("mer stable stalls")
+    for x in (-4.95, -1.65, 1.65, 4.95):
+        for _ in range(230):                                                                  # cut weed strewn over the tiles, deeper at the back
+            px, py = x + lived.uniform(-1.42, 1.42), 2.1 - 2.6 * lived.random() ** 1.7
+            a, ln, w = lived.uniform(0, math.tau), lived.uniform(0.14, 0.34), lived.uniform(0.016, 0.032)
+            f, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            z0 = 0.146 + 0.05 * lived.random() * max(0.1, (py + 0.6) / 2.7)
+            p, mid, q = Vector((px, py, z0)) - f * ln / 2, Vector((px, py, z0 + 0.018)) + t * 0.02, Vector((px, py, z0)) + f * ln / 2
+            m.poly(("m_kelp", "m_seagrass", "m_kelpleaf")[lived.randrange(3)], [p - t * w * 0.5, mid - t * w, q, mid + t * w])
+        nx, ny, nz, r = x + 1.05, 2.66, 1.72, 0.25                                             # the kelp net
+        _ball(m, "m_kelp", (nx, ny, nz), r * 0.92)
+        for k in range(9):
+            soft.strand(m, (nx + r * 0.8 * math.cos(k * 0.7), ny - 0.12 - 0.08 * math.sin(k * 0.35), nz + r * 0.5 * math.cos(k * 1.9)), (0, -1, 0), lived.uniform(0.18, 0.4), lived, blades=3)
+        pt = lambda u, v: Vector((nx + r * math.sin(v) * math.cos(u), ny + 0.8 * r * math.sin(v) * math.sin(u), nz + r * math.cos(v)))
+        for k in range(9):                                                                     # its cords, slanting both ways into a mesh
+            for way in (-1, 1):
+                for j in range(5):
+                    u = math.tau * k / 9
+                    m.beam("t_rope", pt(u + way * 0.35 * j, 0.25 + 0.53 * j), pt(u + way * 0.35 * (j + 1), 0.25 + 0.53 * (j + 1)), 0.012)
+        m.beam("t_rope", (nx, ny, nz + r * 0.95), (nx, 2.87, 2.28), 0.018)
+        _ball(m, "m_shell", (nx, 2.86, 2.28), 0.055)
+        hx = x - 1.05                                                                          # a bridle of cord on a shell peg
+        _ball(m, "m_shell", (hx, 2.83, 1.95), 0.06)
+        loop = [Vector((hx + 0.15 * math.sin(b), 2.84 + 0.01 * k, 1.66 + 0.27 * math.cos(b))) for k, b in enumerate(math.tau * q / 14 for q in range(15))]
+        for a, b in zip(loop, loop[1:]):
+            m.beam("t_rope", a, b, 0.02)
+        m.beam("t_bronze", (hx - 0.13, 2.83, 1.58), (hx + 0.13, 2.83, 1.58), 0.022)
+        m.beam("t_rope", (x, -2.4, 3.8), (x, -2.4, 3.52), 0.02)                                # the lantern: a pearl in a shell cap
+        m.cyl("t_bronze", (x, -2.4, 3.42), 0.20, 0.11, sides=14, r1=0.05)
+        _ball(m, "m_glow", (x, -2.4, 3.33), 0.135)
+        m.cyl("t_bronze", (x, -2.4, 3.17), 0.05, 0.05, sides=10, r1=0.10)
     # the shell vault: wedge-cut stones from the column line over to the top of the back wall
     n = 20
     for k in range(n):
