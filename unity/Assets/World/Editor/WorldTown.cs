@@ -350,7 +350,7 @@ namespace World.EditorTools
             { "t_lawn", new Spec(Tex + "town_lawn_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },
             // The wine cellar's hill (B2165): the world lawn's ground and grass. Rider.Seasons knows both by the start of their names.
             { "Garden_Lawn_turf", new Spec("Assets/World/Art/Textures/world_grass_diff.png", null, Color.white, 0.04f) },
-            { "weeds_dry_turf", new Spec(RanchTex + "ground_tuft_atlas.png", null, C(1.04f, 1.08f, 0.8f), 0f) },
+            { "weeds_dry_turf", new Spec(RanchTex + "ground_tuft_atlas.png", null, Color.white, 0f) },
             { "t_lawn_dark", new Spec(Tex + "town_lawn_diff.jpg", null, C(0.80f, 0.84f, 0.80f), 0.03f) },
             { "t_savanna", new Spec(Tex + "town_savanna_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },   // B1545: sun-dried grass of the zoo's big yards
             { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
