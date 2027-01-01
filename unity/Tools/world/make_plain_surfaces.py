@@ -2,7 +2,8 @@
 chipped to rust), town_galv_diff.jpg and town_galv_old_diff.jpg (zinc, new and rust-streaked), town_clay_diff.jpg (terra-cotta),
 town_canvas_diff.jpg (clean canvas) town_ballast_diff.jpg (a railroad's broken stone) and
 lichen_rock_diff.jpg (the brooks' stones) and
-town_painted_brick_diff.jpg (the lighthouse: lime paint over our own brick wall picture, chipped and rain-streaked). Each keeps close to the average
+town_painted_brick_diff.jpg (the lighthouse: lime paint over our own brick wall picture, chipped and rain-streaked) and
+town_shutter_diff.jpg (one louvered window shutter, tinted by its material). Each keeps close to the average
 color its material had, except that the drums' blue is duller than the toy blue it was.
 
 Rust and chips come from Poly Haven's rust_coarse_01 and rusty_metal_04, the stone from gravel_floor_02 and mossy_rock (all CC0); the rest is
@@ -101,3 +102,28 @@ streak = np.clip(field(120, 3) * 0.6 + field(60, 8) * 0.5 - 0.5, 0, 2)[..., None
 paint = paint * (1 - streak * np.array((0.055, 0.065, 0.085)))
 chip = np.clip((field(4, 6) * 0.55 + field(1.3, 1.6) * 0.4 + field(40, 40) * 0.7 - 0.5 * joint - 2.3) * 4, 0, 1)[..., None]
 save("town_painted_brick_diff.jpg", paint * (1 - chip) + (brick * 0.8 + 30) * chip)
+
+H_, W_ = 1024, 384                                                                                    # one louvered shutter, drawn twice as fine and halved
+v, u = np.mgrid[0:H_, 0:W_].astype(float)
+slat = (v % 34) / 34                                                                                  # each slat: light at its top edge, falling into shade under the next
+face = 0.60 + 0.38 * np.sin(np.clip(slat * 1.25, 0, 1) * np.pi) ** 0.7 - 0.35 * (slat > 0.86)
+frame = (u < 52) | (u > W_ - 53) | (v < 62) | (v > H_ - 82) | (abs(v - H_ * 0.52) < 34)
+inner = gaussian_filter(frame.astype(float), 5)
+tone = np.where(frame, 0.97, face * (1 - 0.35 * np.clip(inner * 2, 0, 1)))                             # the slats lie back, in the frame's shade
+tone -= 0.30 * (((abs(u - 52) < 2) | (abs(u - W_ + 53) < 2)) & ((v < 62) | (v > H_ - 82) | (abs(v - H_ * 0.52) < 34)))   # joints of rails and stiles
+tone -= 0.12 * ((u < 5) | (u > W_ - 6) | (v < 5) | (v > H_ - 6))
+wear = (lambda g: g / g.std())(gaussian_filter(rng.standard_normal((H_, W_)), (9, 2)))
+dirt = (lambda g: g / g.std())(gaussian_filter(rng.standard_normal((H_, W_)), (60, 12)))
+tone = np.clip(tone * (1 + 0.025 * wear + 0.035 * dirt - 0.07 * np.clip((v - H_ * 0.8) / (H_ * 0.2), 0, 1)), 0.05, 1)
+tone = tone.reshape(H_ // 2, 2, W_ // 2, 2).mean((1, 3))
+save("town_shutter_diff.jpg", tone[..., None] * np.array((232.0, 230.0, 224.0)))
+
+# the roof shingles' picture had one corner bluer and darker than the rest, which showed on a roof as broad stripes; evened in place (a second run changes nothing)
+path = os.path.join(OUT, "town_roof_slate_diff.jpg")
+roof = np.asarray(Image.open(path).convert("RGB"), float)
+mean = roof.reshape(-1, 3).mean(0)
+broad = np.stack([gaussian_filter(roof[..., c], roof.shape[0] * 0.09, mode="wrap") for c in range(3)], -1) / mean
+if np.ptp(broad) > 0.06:
+    for _ in range(2):
+        roof = roof / np.stack([gaussian_filter(roof[..., c], roof.shape[0] * 0.09, mode="wrap") for c in range(3)], -1) * mean
+    save("town_roof_slate_diff.jpg", roof)

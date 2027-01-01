@@ -228,6 +228,10 @@ namespace World.EditorTools
             { "t_brushgreen", new Spec(null, null, C(0.20f, 0.26f, 0.11f), 0.03f) },   // and the birch tops still green
             { "t_whitebrick", new Spec(Tex + "town_painted_brick_diff.jpg", Tex + "town_brick_nor.jpg", C(1f, 1f, 1f), 0.12f) },   // the lighthouse: painted masonry
             { "t_redpaintbrick", new Spec(Tex + "town_painted_brick_diff.jpg", Tex + "town_brick_nor.jpg", C(0.66f, 0.13f, 0.10f), 0.14f) },
+            { "t_shutter_white", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.98f, 0.97f, 0.93f), 0.15f) },   // louvered window shutters
+            { "t_shutter_green", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.17f, 0.31f, 0.21f), 0.15f) },
+            { "t_shutter_red", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.48f, 0.13f, 0.10f), 0.15f) },
+            { "t_shutter_blue", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.20f, 0.30f, 0.45f), 0.15f) },
             { "t_lichenrock", new Spec(Tex + "lichen_rock_diff.jpg", null, C(1f, 1f, 1f), 0.06f) },   // dry brook stones
             { "t_wetrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.42f, 0.46f, 0.47f), 0.42f) },   // and wet ones
             { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // a circular saw's plate, bright from use

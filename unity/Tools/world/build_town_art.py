@@ -825,7 +825,7 @@ def split_room(ob, box, edge=0.03):
     return cp
 
 
-FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
+FAR_FOLD = {"t_shutter_white": "t_trim", "t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
             "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_rope_laid": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
 
 
@@ -1222,6 +1222,17 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
             m.beam("t_red", (x, -hd - 0.08, 2.52 - 0.045 * k), (x + 0.09 * math.cos(a_), -hd - 0.1 - 0.05 * abs(math.sin(a_)), 2.42 - 0.045 * k), 0.035)
 
 
+def _shutter(m, paint, c, size, facing):
+    """A louvered shutter on a front (facing -1) or back (+1) wall: a thin board whose face carries the drawn slats (B1984)."""
+    mat = paint.replace("t_", "t_shutter_") if paint in ("t_white", "t_green", "t_red", "t_blue") else paint
+    before = set(m.bm.faces)
+    m.box(mat, c, size)
+    if mat != paint:
+        for f in set(m.bm.faces) - before:
+            flat = abs((f.verts[1].co - f.verts[0].co).cross(f.verts[2].co - f.verts[1].co).normalized().y) > 0.9
+            m.own_uv[f] = {v: ((v.co.x - c[0]) / size[0] * (0.999 if flat else 0.1) + 0.5, (v.co.z - c[2]) / size[2] * 0.999 + 0.5) for v in f.verts}
+
+
 def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None, city=None, adobe=None):
     """A country-town house: painted lap siding, white trim, brick footing and chimney (B198). With shop=True the ground floor is a hollow room with an open doorway, see-through
     shop windows, a counter, shelves and goods (theme); returns (object, collider boxes) instead of the object."""
@@ -1380,7 +1391,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 yy = y + facing * 0.05
                 m.box(pane, (x, yy, z), (ww, 0.04, wh))
                 for dz in (-wh / 2, wh / 2):
-                    m.box("t_trim", (x, yy + facing * 0.03, z + dz), (ww + 0.2, 0.1, 0.12))
+                    m.box("t_trim", (x, yy + facing * 0.036, z + dz), (ww + 0.22, 0.1, 0.12))
                 for dx in (-ww / 2, ww / 2):
                     m.box("t_trim", (x + dx, yy + facing * 0.03, z), (0.1, 0.1, wh + 0.2))
                 m.box("t_trim", (x, yy + facing * 0.04, z), (0.05, 0.05, wh))
@@ -1388,13 +1399,13 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box("t_trim", (x, yy + facing * 0.1, z - wh / 2 - 0.08), (ww + 0.3, 0.18, 0.08))     # sill
                 if shut and shutters:
                     for dx in (-1, 1):
-                        m.box(shutters, (x + dx * (ww / 2 + 0.28), yy + facing * 0.04, z), (0.48, 0.05, wh + 0.05))
+                        _shutter(m, shutters, (x + dx * (ww / 2 + 0.28), yy + facing * 0.04, z), (0.48, 0.05, wh + 0.05), facing)
             else:
                 sx = 1 if facing == 'x+' else -1
                 xx = x + sx * 0.05
                 m.box("t_glass", (xx, y, z), (0.04, ww, wh))
                 for dz in (-wh / 2, wh / 2):
-                    m.box("t_trim", (xx + sx * 0.03, y, z + dz), (0.1, ww + 0.2, 0.12))
+                    m.box("t_trim", (xx + sx * 0.036, y, z + dz), (0.1, ww + 0.22, 0.12))
                 for dy in (-ww / 2, ww / 2):
                     m.box("t_trim", (xx + sx * 0.03, y + dy, z), (0.1, 0.1, wh + 0.2))
                 m.box("t_trim", (xx + sx * 0.04, y, z), (0.05, 0.05, wh))                      # muntins and sill, as on the long sides
@@ -1476,7 +1487,25 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     m.cyl("t_green", (x + 0.17, -hd - 0.45, 0.38 + hh * 0.45), 0.05, hh * 0.4, sides=8, r1=0.04)
                     m.beam("t_green", (x, -hd - 0.45, 0.4 + hh * 0.45), (x + 0.17, -hd - 0.45, 0.42 + hh * 0.45), 0.07)
         elif not store:
-            m.box(roof, (0, -hd - 0.75, 3.02), (pw + 0.3, 1.6, 0.08), rot=(math.radians(-13), 0, 0))
+            slope_ = math.radians(13)
+            for k in range(6):                                                     # B1984: lapped courses on rafters, trim at the eave, brackets on the posts (it was one thin board on bare sticks)
+                y_ = -hd - 0.75 + (k - 2.5) * 0.262
+                m.box(roof, (0, y_, 3.04 + (y_ + hd + 0.75) * math.tan(slope_)), (pw + 0.3, 0.32, 0.035), rot=(slope_ - 0.07, 0, 0))
+            m.box("t_trim", (0, -hd - 1.565, 2.82), (pw + 0.32, 0.03, 0.15))
+            for k in range(9):
+                x = (pw - 0.1) * (k / 8 - 0.5)
+                m.beam("t_trim", (x, -hd - 0.02, 3.13), (x, -hd - 1.53, 2.785), 0.06, 0.1)
+            for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
+                m.box(post, (x, -hd - 1.45, 0.19), (0.2, 0.2, 0.2))                 # each post's base and cap
+                m.box(post, (x, -hd - 1.45, 2.3), (0.19, 0.19, 0.05))
+                m.box(post, (x, -hd - 1.45, 2.66), (0.2, 0.2, 0.08))
+                for sx in (-1, 1):
+                    if abs(x + sx * 0.4) > pw / 2:
+                        continue
+                    arc = [(x + sx * (0.07 + 0.42 * (1 - math.cos(a))), -hd - 1.45, 2.30 + 0.42 * math.sin(a)) for a in (math.pi / 2 * q / 5 for q in range(6))]
+                    for a_, b_ in zip(arc, arc[1:]):
+                        m.beam(post, a_, b_, 0.05, 0.06)
+                    m.cyl(post, (x + sx * 0.17, -hd - 1.475, 2.60), 0.05, 0.05, sides=10, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
         else:
             # striped canvas awning with a hanging valance, in the shop's own color
             ns = 2 * int((pw + 0.3) / 1.1) + 1
