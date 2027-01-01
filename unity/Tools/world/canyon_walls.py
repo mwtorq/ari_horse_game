@@ -68,68 +68,89 @@ if old:
         json.dump(data, open(path, "w", encoding="utf-8"))
     moved = sum(1 for a, b in zip(json.loads(before), old) if a != b)                          # a wall taken away is left as it was
     print("canyon walls: already placed; %d of %d set to col %d, %d seated lower or made smaller, %d taken away" % (len(fixed), len(old), COL, moved, len(gone)))
-    sys.exit(0)
 sraw = zlib.decompress(open(os.path.join(OUT, "splat.bin"), "rb").read())
 S = int(round((len(sraw) / 10) ** 0.5))
 red = np.frombuffer(sraw, np.uint8).reshape(S, S, 10)[..., 9]
-VIEWS = ((505.0, -3541.0), (760.0, -3460.0), (450.0, -3200.0))                                 # canyon camp, overlook, canyon view
-X0, X1, Z0, Z1 = 50.0, 1250.0, -3950.0, -2750.0
-j0, j1, i0, i1 = int((X0 + HALF) / D), int((X1 + HALF) / D), int((Z0 + HALF) / D), int((Z1 + HALF) / D)
-sub = h[i0:i1, j0:j1]
-gz, gx = np.gradient(sub, D)
-slope = np.hypot(gx, gz)
 def redat(x, z):
     return red[min(S - 1, int((z + HALF) / (2 * HALF) * S)), min(S - 1, int((x + HALF) / (2 * HALF) * S))]
-near = [(p["x"], p["z"]) for p in data["props"] if X0 - 60 < p["x"] < X1 + 60 and Z0 - 60 < p["z"] < Z1 + 60]
-for key in ("signs", "people", "portals", "inns", "markers", "mapPlaces", "landmarks"):
-    near += [(p["x"], p["z"]) for p in data.get(key) or [] if isinstance(p, dict) and "x" in p and "z" in p]
-near += [(870.0, -3370.0), (514.5, -3556.0), (250.0, -2900.0), (505.0, -3541.0)]                 # where the views are taken from: keep them open
-segs = []
-for key in ("roads", "lanes", "rivers"):
-    for rd in data.get(key) or []:
-        f = rd.get("flat", []) if isinstance(rd, dict) else []
-        segs += [q for q in zip(f[0::2], f[1::2], f[2::2], f[3::2]) if min(q[0], q[2]) < X1 + 60 and max(q[0], q[2]) > X0 - 60 and min(q[1], q[3]) < Z1 + 60 and max(q[1], q[3]) > Z0 - 60]
 def off(x, z, q):
     t = max(0.0, min(1.0, ((x - q[0]) * (q[2] - q[0]) + (z - q[1]) * (q[3] - q[1])) / max((q[2] - q[0]) ** 2 + (q[3] - q[1]) ** 2, 1e-6)))
     return math.hypot(x - q[0] - t * (q[2] - q[0]), z - q[1] - t * (q[3] - q[1]))
-I, J = np.nonzero(slope > 0.7)
-cand = []
-for i, j in zip(I.tolist(), J.tolist()):
-    x, z = -HALF + (j0 + j) * D, -HALF + (i0 + i) * D
-    cand.append((min(math.hypot(x - vx, z - vz) for vx, vz in VIEWS) - 40.0 * slope[i, j], x, z, i, j))
-cand.sort()
-rng = np.random.default_rng(3747)
-walls = []
-for _, x, z, i, j in cand:
-    if len(walls) >= 90:
-        break
-    g = math.hypot(gx[i, j], gz[i, j])
-    dx, dz = -gx[i, j] / g, -gz[i, j] / g                                                      # downhill, out of the cliff
-    fx, fz, top = x, z, H(x, z)
-    for _s in range(40):                                                                       # down to the cliff's foot
-        nx, nz = fx + dx * 2.0, fz + dz * 2.0
-        if H(fx, fz) - H(nx, nz) < 0.8:
+
+
+def place(views, box, most, open_spots, seed):
+    """Walls against the steepest red cliffs in the box, nearest the views first, clear of every road, stream, thing
+    placed and of the walls that stand already."""
+    X0, X1, Z0, Z1 = box
+    j0, j1, i0, i1 = int((X0 + HALF) / D), int((X1 + HALF) / D), int((Z0 + HALF) / D), int((Z1 + HALF) / D)
+    sub = h[i0:i1, j0:j1]
+    gz, gx = np.gradient(sub, D)
+    slope = np.hypot(gx, gz)
+    near = [(p["x"], p["z"]) for p in data["props"] if X0 - 60 < p["x"] < X1 + 60 and Z0 - 60 < p["z"] < Z1 + 60 and p["m"] != "CanyonWall"]
+    for key in ("signs", "people", "portals", "inns", "markers", "mapPlaces", "landmarks"):
+        near += [(p["x"], p["z"]) for p in data.get(key) or [] if isinstance(p, dict) and "x" in p and "z" in p]
+    near += list(open_spots)                                                                   # where the views are taken from: keep them open
+    segs = []
+    for key in ("roads", "lanes", "rivers"):
+        for rd in data.get(key) or []:
+            f = rd.get("flat", []) if isinstance(rd, dict) else []
+            segs += [q for q in zip(f[0::2], f[1::2], f[2::2], f[3::2]) if min(q[0], q[2]) < X1 + 60 and max(q[0], q[2]) > X0 - 60 and min(q[1], q[3]) < Z1 + 60 and max(q[1], q[3]) > Z0 - 60]
+    I, J = np.nonzero(slope > 0.7)
+    cand = []
+    for i, j in zip(I.tolist(), J.tolist()):
+        x, z = -HALF + (j0 + j) * D, -HALF + (i0 + i) * D
+        cand.append((min(math.hypot(x - vx, z - vz) for vx, vz in views) - 40.0 * slope[i, j], x, z, i, j))
+    cand.sort()
+    rng = np.random.default_rng(seed)
+    stand = [p for p in data["props"] if p["m"] == "CanyonWall"]
+    walls = []
+    for _, x, z, i, j in cand:
+        if len(walls) >= most:
             break
-        fx, fz = nx, nz
-    tx, tz = x, z
-    for _s in range(40):                                                                       # and up to its brow
-        nx, nz = tx - dx * 2.0, tz - dz * 2.0
-        if H(nx, nz) - H(tx, tz) < 0.8:
-            break
-        tx, tz = nx, nz
-    tall = H(tx, tz) - H(fx, fz)
-    if tall < 10.0 or int(redat(fx, fz)) + int(redat(tx, tz)) < 200:
-        continue
-    sc = float(np.clip(tall / 15.0, 0.75, 2.4))
-    if any(math.hypot(fx - w["x"], fz - w["z"]) < 17.0 * (sc + w["s"][0]) * 0.5 for w in walls):
-        continue
-    if any(math.hypot(fx - px, fz - pz) < 14.0 * sc + 10.0 for px, pz in near) or any(off(fx, fz, q) < 14.0 * sc + 8.0 for q in segs):
-        continue
-    bx, bz = fx - dx * 3.0 * sc, fz - dz * 3.0 * sc                                            # its back set into the slope
-    wall = seat({"m": "CanyonWall", "x": round(bx, 2), "y": round(float(H(fx, fz)) - 1.2 * sc, 2), "z": round(bz, 2),
-                 "r": round(math.degrees(math.atan2(dx, dz)) + float(rng.uniform(-7, 7)), 1), "s": [round(sc, 3)] * 3, "col": COL, "c": -1})
-    if wall is not None:
-        walls.append(wall)
-data["props"] += walls
-json.dump(data, open(path, "w", encoding="utf-8"))
-print("canyon walls: %d stretches of rock wall placed (cliffs %d to %d m tall)" % (len(walls), round(15 * min(w["s"][0] for w in walls)) if walls else 0, round(15 * max(w["s"][0] for w in walls)) if walls else 0))
+        g = math.hypot(gx[i, j], gz[i, j])
+        dx, dz = -gx[i, j] / g, -gz[i, j] / g                                                  # downhill, out of the cliff
+        fx, fz = x, z
+        for _s in range(40):                                                                   # down to the cliff's foot
+            nx, nz = fx + dx * 2.0, fz + dz * 2.0
+            if H(fx, fz) - H(nx, nz) < 0.8:
+                break
+            fx, fz = nx, nz
+        tx, tz = x, z
+        for _s in range(40):                                                                   # and up to its brow
+            nx, nz = tx - dx * 2.0, tz - dz * 2.0
+            if H(nx, nz) - H(tx, tz) < 0.8:
+                break
+            tx, tz = nx, nz
+        tall = H(tx, tz) - H(fx, fz)
+        if tall < 10.0 or int(redat(fx, fz)) + int(redat(tx, tz)) < 200:
+            continue
+        sc = float(np.clip(tall / 15.0, 0.75, 2.4))
+        if any(math.hypot(fx - w["x"], fz - w["z"]) < 17.0 * (sc + w["s"][0]) * 0.5 for w in walls + stand):
+            continue
+        if any(math.hypot(fx - px, fz - pz) < 14.0 * sc + 10.0 for px, pz in near) or any(off(fx, fz, q) < 14.0 * sc + 8.0 for q in segs):
+            continue
+        bx, bz = fx - dx * 3.0 * sc, fz - dz * 3.0 * sc                                        # its back set into the slope
+        wall = seat({"m": "CanyonWall", "x": round(bx, 2), "y": round(float(H(fx, fz)) - 1.2 * sc, 2), "z": round(bz, 2),
+                     "r": round(math.degrees(math.atan2(dx, dz)) + float(rng.uniform(-7, 7)), 1), "s": [round(sc, 3)] * 3, "col": COL, "c": -1})
+        if wall is not None:
+            walls.append(wall)
+    return walls
+
+
+added = []
+if not old:                                                                                    # the canyon camp, the overlook and the canyon view
+    added = place(((505.0, -3541.0), (760.0, -3460.0), (450.0, -3200.0)), (50.0, 1250.0, -3950.0, -2750.0), 90,
+                  ((870.0, -3370.0), (514.5, -3556.0), (250.0, -2900.0), (505.0, -3541.0)), 3747)
+    data["props"] += added
+# The mesas behind the Stone Arch (B1984, build 3743: smooth clay-colored ramps in its view, the nearest wall 360 m
+# off). Placed once: when a wall stands within 300 m of the arch they are there.
+arch = [p for p in data["props"] if p["m"] == "RockArch"]
+more = []
+if arch and not any(math.hypot(p["x"] - arch[0]["x"], p["z"] - arch[0]["z"]) < 300.0 for p in data["props"] if p["m"] == "CanyonWall"):
+    ax, az = arch[0]["x"], arch[0]["z"]
+    more = place(((ax + 60.0, az), (ax - 50.0, az + 12.0)), (ax - 160.0, ax + 420.0, az - 330.0, az + 330.0), 34, ((ax - 50.0, az + 12.0),), 3749)
+    data["props"] += more
+if added or more:
+    json.dump(data, open(path, "w", encoding="utf-8"))
+    new = added + more
+    print("canyon walls: %d stretches of rock wall placed (%d by the Stone Arch; cliffs %d to %d m tall)" % (len(new), len(more), round(15 * min(w["s"][0] for w in new)), round(15 * max(w["s"][0] for w in new))))

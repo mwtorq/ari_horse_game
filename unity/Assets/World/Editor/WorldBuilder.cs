@@ -329,7 +329,7 @@ namespace World.EditorTools
                 for (int side = 0; side < 4; side++)
                 {
                     snowy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 220f, 300f, 400f }, white, white, false);
-                    ruddy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 300f, 450f, 600f, 750f, 900f }, red, sand, true);
+                    ruddy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 300f, 450f, 600f, 750f, 900f }, red, sand, true, 110);
                 }
                 int snowCells = 0, redCells = 0, wide = Mathf.CeilToInt(350f / d), trail = Array.IndexOf(meta.layers, "path");
                 for (int r = 0; r < S; r++)
@@ -356,7 +356,14 @@ namespace World.EditorTools
                         float snow = (ws * snowy[0][c] + wn * snowy[1][c] + ww * snowy[2][r] + we * snowy[3][r]) / all;
                         float ruddyHere = (ws * ruddy[0][c] + wn * ruddy[1][c] + ww * ruddy[2][r] + we * ruddy[3][r]) / all;
                         snow = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.28f, snow));
-                        ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, ruddyHere)) * (1f - snow);
+                        // Where red rock country gives way to gray, the two meet along a ragged border, in tongues and outcrops
+                        // of one among the other over some 350 m. Decided by the place along the edge alone, the border was a
+                        // ruler line straight up the mountains, plain from a mile off (B1984, builds 3743: the rock spires
+                        // and desert village views). The wander only acts where the country behind is part red, part not.
+                        float wander = 2.4f * (Mathf.PerlinNoise(hc * 0.018f + 201.7f, hr * 0.018f + 39.1f) - 0.5f)
+                                     + 1.0f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
+                        ruddyHere = Mathf.Clamp01(ruddyHere);
+                        ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, ruddyHere + wander * 4f * ruddyHere * (1f - ruddyHere))) * (1f - snow);
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
                         float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t));
                         float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
@@ -436,8 +443,8 @@ namespace World.EditorTools
 
         /// <summary>For every ground cell along one side of the world (0 south, 1 north, 2 west, 3 east), how much of one or two
         /// ground layers lies in the country behind the rim: the mean over the given depths, or the most at any of them,
-        /// smoothed over about 200 m along the edge.</summary>
-        static float[] Behind(byte[] splat, int S, int L, int side, float cell, float[] depths, int a, int b, bool most)
+        /// averaged along the edge over reach cells each way (40 is about 200 m in all).</summary>
+        static float[] Behind(byte[] splat, int S, int L, int side, float cell, float[] depths, int a, int b, bool most, int reach = 40)
         {
             var raw = new float[S];
             for (int i = 0; i < S; i++)
@@ -453,8 +460,7 @@ namespace World.EditorTools
                 }
                 raw[i] = v;
             }
-            var smooth = new float[S];
-            const int reach = 40;
+            var smooth = new float[S];                               // averaged along the edge over reach cells each way
             for (int i = 0; i < S; i++)
             {
                 float v = 0f;

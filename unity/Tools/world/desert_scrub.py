@@ -22,6 +22,21 @@ big = desert & (trees[:, 3] > 0.39)            # build 3738: at 0.30 to 0.55 the
 trees[big, 3] = 0.20 + 0.18 * dice[big]
 fall = desert & (trees[:, 2] == 7)                                        # no autumn colors on desert scrub
 trees[fall, 2] = np.where(dice[fall] < 0.5, 1, 2)
+# Red rock country (the canyon lands and the rock spires' basin, east of the open desert) grows juniper and pinyon among
+# low brush. At 0.26 to 0.39 of a 14 m tree its bushes still stood 4 to 5 m tall with a trunk and a round crown: toy
+# oaks among the red rock (B1984, build 3743, the rock spires). On that country's sand and slickrock a little over
+# half of them become small dark conifers 3 to 6 m high, and the rest low brush 1.3 to 2.3 m high.
+dice2 = np.abs(np.sin(trees[:, 0] * 39.3468 + trees[:, 1] * 11.135) * 24634.6345) % 1.0
+dice3 = np.abs(np.sin(trees[:, 0] * 7.1234 + trees[:, 1] * 93.9898) * 31758.1453) % 1.0
+canyon = desert & (trees[:, 0] > -1150) & (trees[:, 1] < -2500) & (trees[:, 2] < 5) & (trees[:, 3] >= 0.19)
+juniper = canyon & (dice2 < 0.55)
+tall = juniper & (dice3 < 0.5)
+trees[tall, 2], trees[tall, 3] = 5, 0.17 + 0.12 * dice[tall]                # PineA is 19 m at full size
+short = juniper & ~tall
+trees[short, 2], trees[short, 3] = 6, 0.22 + 0.16 * dice[short]             # PineB is 15 m
+brush = canyon & ~juniper
+trees[brush, 2] = np.where(dice3[brush] < 0.5, 1, 2)
+trees[brush, 3] = 0.09 + 0.07 * dice[brush]
 # Build 3738, from the air: the desert village was six houses and a street on empty sand. Clumps of low scrub now
 # dot the ground round it, 25 to 150 m out, clear of the street, the lanes and everything that stands there.
 import json, math
@@ -54,7 +69,7 @@ if len(cross) == 1:
         if new:
             trees = np.concatenate([trees, np.array(new, "<f4")])
             planted = len(new)
-changed = int(big.sum() + fall.sum()) + planted
+changed = int(big.sum() + fall.sum() + canyon.sum()) + planted
 if changed:
     open(os.path.join(OUT, "trees.bin"), "wb").write(zlib.compress(trees.astype("<f4").tobytes(), 9))
-print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green, %d bushes planted around the desert village" % (int(big.sum()), int(fall.sum()), planted))
+print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green, %d junipers and %d low brush in red rock country, %d bushes planted around the desert village" % (int(big.sum()), int(fall.sum()), int(juniper.sum()), int(brush.sum()), planted))
