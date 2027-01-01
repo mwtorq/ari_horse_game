@@ -281,6 +281,14 @@ on_grass = smoothstep(-0.3, 2.6, pd + 1.2 * (n3 - 0.5) + 0.5 * (n2 - 0.5)) * \
     (rnd2 < smoothstep(-0.6, 2.2, pd + 0.8 * (n3 - 0.5))).astype(float)
 # short lawn fuzz everywhere off the lane
 lawn = np.where(open_ground, np.floor(on_grass * (2.1 + 1.2 * n) + rnd * 0.8), 0)
+# Two ramps multiplied left the first meter and a half beside the lane with no tufts at all: a band of bare, bright
+# ground between dirt and lawn (build 3765, season-yard-spring and -summer). Within 2.6 m of the lane the short lawn
+# starts where the painted dirt thins out (path_field), as single tufts, and is full about 1 m on; chance decides each
+# tuft, so the edge is still no line.
+dirt = path_field(X, Y)
+verge = (1 - smoothstep(0.1, 0.75, dirt + 0.5 * (n3 - 0.5))) * smoothstep(-1.1, 0.5, pd + 0.8 * (n3 - 0.5))
+fringe = np.floor(verge * (1.8 + 1.0 * n) + rnd2 * np.minimum(1, verge * 4)) * (dirt < 0.6)
+lawn = np.where(open_ground & (pd < 2.6), np.maximum(lawn, fringe), lawn)
 # long grass where a mower cannot reach: fence lines, the tree foot, the lane shoulders and the rough foreground corners
 hero = np.hypot(X - trees[0]["pos"][0], Y - trees[0]["pos"][1])
 rough = (1 - smoothstep(0.25, 0.95, fd)) * 1.6

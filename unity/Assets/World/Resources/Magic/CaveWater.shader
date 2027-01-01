@@ -11,8 +11,8 @@ Shader "World/CaveWater"
 {
     Properties
     {
-        _Deep ("Deep water", Color) = (0.030, 0.062, 0.066, 1)
-        _Shallow ("Shallow water", Color) = (0.150, 0.170, 0.150, 1)
+        _Deep ("Deep water", Color) = (0.070, 0.118, 0.116, 1)
+        _Shallow ("Shallow water", Color) = (0.190, 0.205, 0.175, 1)
         _Wet ("Wet rock", Color) = (0.050, 0.045, 0.040, 1)
         _Roof ("Roof seen in the water", Color) = (0.34, 0.27, 0.20, 1)
     }
@@ -116,9 +116,10 @@ Shader "World/CaveWater"
                 // water: its own color by depth, the dim roof mirrored more at a low angle, glints on top
                 half deep = saturate(depth / 0.26);
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, deep) * lit;
-                half3 mirror = _Roof.rgb * lit * 0.55h;
+                half3 mirror = _Roof.rgb * lit;
                 half3 wcol = lerp(body, mirror, fres) + glint * 1.4h;
-                half walpha = max(lerp(0.55h, 0.94h, deep), fres);
+                // clear cave water: the gravel shows through it, dimmer with depth (at 94% a pool was a black hole in the floor, B1984)
+                half walpha = max(lerp(0.30h, 0.72h, deep), fres);
                 // wet rock: darker and a little shiny, fading to dry
                 half wet = saturate(i.kind.y);
                 half3 rcol = _Wet.rgb * lit + glint * 0.22h * wet;
