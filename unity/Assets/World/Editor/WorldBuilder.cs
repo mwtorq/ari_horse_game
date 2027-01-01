@@ -364,12 +364,15 @@ namespace World.EditorTools
                         float snow = (ws * snowy[0][c] + wn * snowy[1][c] + ww * snowy[2][r] + we * snowy[3][r]) / all;
                         float ruddyHere = (ws * ruddy[0][c] + wn * ruddy[1][c] + ww * ruddy[2][r] + we * ruddy[3][r]) / all;
                         snow = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.28f, snow));
-                        // Where red rock country gives way to gray, the two meet along a ragged border, in tongues and outcrops
-                        // of one among the other over some 350 m. Decided by the place along the edge alone, the border was a
-                        // ruler line straight up the mountains, plain from a mile off (B1984, builds 3743: the rock spires
-                        // and desert village views). The wander only acts where the country behind is part red, part not.
-                        float wander = 2.4f * (Mathf.PerlinNoise(hc * 0.018f + 201.7f, hr * 0.018f + 39.1f) - 0.5f)
-                                     + 1.0f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
+                        // Where red rock country gives way to gray, the two meet as beds of stone do: level layers of one run out
+                        // into the other, high and low, over some 350 m. Decided by the place along the edge the border was a
+                        // ruler line straight up the mountains (B1984, build 3743); as tongues on the map it still ran straight
+                        // up a cliff, and stood a bare pale patch on a red peak (build 3756, behind the oasis). The wander only
+                        // acts where the country behind is part red, part not.
+                        float ax = (c + 0.5f) * cell - meta.half, az = (r + 0.5f) * cell - meta.half;
+                        float bed = H(hr, hc) + 16f * (Mathf.PerlinNoise(hc * 0.021f + 5.1f, hr * 0.021f + 9.7f) - 0.5f) + 0.02f * (ax - az);
+                        float wander = 3.0f * (Mathf.PerlinNoise(bed * 0.075f + 233.3f, (ax + az) * 0.0011f + 71.9f) - 0.5f)
+                                     + 0.7f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
                         ruddyHere = Mathf.Clamp01(ruddyHere);
                         ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, ruddyHere + wander * 4f * ruddyHere * (1f - ruddyHere))) * (1f - snow);
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
@@ -950,8 +953,8 @@ namespace World.EditorTools
             ["TreeC"] = new Vector3(4.4f, 5.9f, 3.2f),
             ["TreeFarA"] = new Vector3(4.9f, 7.3f, 3.6f),
             ["TreeFarB"] = new Vector3(5.2f, 6.2f, 3.1f),
-            ["PineA"] = new Vector3(3.1f, 9.2f, 7.4f),
-            ["PineB"] = new Vector3(2.6f, 7.7f, 6.1f),
+            ["PineA"] = new Vector3(3.1f, 10.4f, 6.8f),
+            ["PineB"] = new Vector3(2.6f, 8.6f, 5.6f),
             ["AutumnA"] = new Vector3(4.9f, 7.3f, 3.6f),
         };
 

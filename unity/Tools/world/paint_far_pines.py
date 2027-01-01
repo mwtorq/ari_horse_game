@@ -77,6 +77,8 @@ def side(tile, seed):
     t += 0.10 * (cx - xx) / half + 0.08 * (1 - f)                   # sun from the upper left; the tip catches the sky
     t = np.where(yy > y1, 0.10, t)                                  # the trunk in the crown's shade
     out = ramp(t)
+    bark = np.array((62, 52, 42), np.float32) * (1 + 0.16 * noise(3, 20))[..., None] * (1.12 - 0.5 * np.clip((xx - cx) / (0.16 * half), -0.4, 1))[..., None]
+    out = np.where((yy > y1)[..., None], np.clip(bark, 0, 255), out)   # the bare trunk under the crown, lit from the left like the boughs
     out[~m] = FILL
     return Image.fromarray(np.dstack([out, al[..., None]]).astype(np.uint8), "RGBA")
 

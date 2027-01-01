@@ -4197,6 +4197,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vine_fence.py"), OUT], check=True)
 # Desert village: trodden earth around the houses, yard walls, a windpump and palms at the well (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_yards.py"), OUT], check=True)
+# Tracks over open sand wander and are half swept over, in place of ruler-straight gray bands (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_track.py"), OUT], check=True)
 # Tongues of turf between ragged outcrops on the river bluffs, in place of one even gray band (B1984, build 3748).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "turf_banks.py"), OUT], check=True)
 # Open grassland: drifts of dry and lush tone, so a pasture seen from far is not one even green (B1984). Last of the ground paint.
