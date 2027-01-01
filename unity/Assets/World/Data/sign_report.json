@@ -2648,7 +2648,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 8.89
   },
   {
    "model": "LmCourthouse",
@@ -3748,7 +3748,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 8.89
   },
   {
    "model": "LmPolice",
@@ -3768,7 +3768,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 8.04
   },
   {
    "model": "LmPolice",
@@ -3778,7 +3778,7 @@
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 8.04
   },
   {
    "model": "LmScience",

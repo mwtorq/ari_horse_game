@@ -2979,6 +2979,8 @@ def pews(m, x0, x1, y0, n, z, step=1.1, mat="t_wood_old", trim="t_wood"):
     """B1039: rows of wooden public pews from y0 going +y, facing +y: a seat with a front lip, a panelled back
     with a top rail, shaped end panels and a centre support (instead of block seats)."""
     L, cx = x1 - x0, (x0 + x1) / 2
+    fine = {"t_wood": "t_wood_floor", "t_wood_old": "t_wood_old_floor"}        # the boards at furniture size (B2121)
+    mat, trim = fine.get(mat, mat), fine.get(trim, trim)
     for r in range(n):
         y = y0 + r * step
         m.box(mat, (cx, y, z + 0.44), (L, 0.44, 0.05))                    # seat
@@ -11658,6 +11660,79 @@ def lm_library_in(m):
 ROSE_Z, ROSE_R = 13.4, 2.7          # the cathedral's rose window: centre height and radius (B1267)
 
 
+def cathedral_east(m):
+    """The altar end (B2121: a bare wall with a white box before it): a carved oak screen with painted panels in pointed
+    arches, three tall windows of lit glass over it, a laced cloth, standing candlesticks, flowers and a communion rail."""
+    Y, W = 26.9, "t_wood_floor"
+    D = "t_wood_old_floor"
+    m.box(D, (0, Y, 2.6), (8.4, 0.3, 4.2))                                    # the screen's back
+    m.box(W, (0, Y - 0.1, 0.72), (8.6, 0.34, 1.44))
+    m.box(W, (0, Y - 0.18, 4.78), (8.8, 0.4, 0.16))
+    m.box("g_gold", (0, Y - 0.385, 4.78), (8.8, 0.02, 0.05))
+    for k in range(6):                                                        # posts with turned finials
+        x = -4.15 + k * 1.66
+        m.box(W, (x, Y - 0.22, 3.05), (0.2, 0.18, 3.4))
+        m.cyl(W, (x, Y - 0.2, 4.86), 0.09, 0.5, sides=8, r1=0.02)
+        ball(m, "g_gold", x, Y - 0.2, 5.38, 0.06, sides=8)
+    for k in range(5):
+        x = -3.32 + k * 1.66
+        m.box("g_gold", (x, Y - 0.158, 2.66), (1.2, 0.02, 2.2))
+        f = ("t_blue", "t_red")[k % 2]
+        m.box(f, (x, Y - 0.172, 2.66), (1.06, 0.02, 2.06))
+        for zc, rr in ((2.1, 0.3), (3.05, 0.36)):                             # gilt roundels with a painted star on each panel
+            m.cyl("g_gold", (x, Y - 0.18, zc), rr, 0.012, sides=24, rot=RXq(90))
+            m.cyl(f, (x, Y - 0.188, zc), rr - 0.05, 0.012, sides=24, rot=RXq(90))
+            for q in range(4):
+                m.box("g_gold", (x, Y - 0.2, zc), (1.5 * (rr - 0.07), 0.01, 0.045), rot=(0, q * math.pi / 4, 0))
+        for j in range(8):                                                    # a pointed arch of cut wood over each
+            h = 3.84 + j * 0.1
+            hw = 0.73 - max(0.0, -0.73 + math.sqrt(max(0.0, 1.46 ** 2 - (1.24 * j / 7) ** 2)))
+            for sx in (-1, 1):
+                if hw > 0.03:
+                    m.box(W, (x + sx * (0.73 - hw / 2), Y - 0.2, h), (hw, 0.1, 0.101))
+    for x, top in ((-2.6, 11.9), (0.0, 12.9), (2.6, 11.9)):                   # lit glass in stone frames
+        n = int((top - 6.4) / 0.5)
+        m.box("g_black", (x, 27.13, 6.3 + n * 0.25), (1.66, 0.02, n * 0.5))
+        for i in range(n):
+            for c in range(3):
+                k = ("t_litglass_gold" if i % 4 == 0 else "t_litglass_red") if c != 1 else ("t_litglass_blue" if (i * 5 + int(x)) % 7 else "t_litglass_green")
+                m.box(k, (x - 0.52 + c * 0.52, 27.11, 6.55 + i * 0.5), (0.46, 0.02, 0.44))
+        for i, zc in enumerate((7.9, 9.8, 11.7) if x == 0.0 else (7.9, 10.4)):
+            m.cyl("t_litglass_gold", (x, 27.1, zc), 0.56, 0.02, sides=20, rot=RXq(90))
+            m.cyl(("t_litglass_red", "t_litglass_blue", "t_litglass_green")[i], (x, 27.085, zc), 0.45, 0.02, sides=20, rot=RXq(90))
+            m.cyl("t_litglass_pale", (x, 27.07, zc + 0.1), 0.13, 0.02, sides=12, rot=RXq(90))
+            m.box(("t_litglass_blue", "t_litglass_red", "t_litglass_gold")[i], (x, 27.07, zc - 0.17), (0.26, 0.012, 0.34))
+        for sx in (-1, 1):
+            m.box("t_plaster", (x + sx * 0.9, 27.06, 6.3 + n * 0.25), (0.16, 0.16, n * 0.5 + 0.1))
+            m.beam("t_plaster", (x + sx * 0.9, 27.06, 6.3 + n * 0.5), (x, 27.06, 7.5 + n * 0.5), 0.16)
+        m.box("t_plaster", (x, 27.04, 6.22), (2.1, 0.22, 0.16))
+        m.prism("t_litglass_blue", [(x - 0.8, 6.3 + n * 0.5), (x + 0.8, 6.3 + n * 0.5), (x, 7.4 + n * 0.5)], 'y', 27.1, 27.12)
+    m.box("t_weave_red", (0, 24.285, 1.45), (1.0, 0.012, 0.86))               # the altar's front cloth and lace edge
+    m.box("g_gold", (0, 24.28, 1.06), (1.0, 0.014, 0.05))
+    m.box("t_trim", (0, 25.0, 1.91), (4.3, 1.56, 0.03))
+    for k in range(21):
+        m.prism("t_trim", [(-2.1 + k * 0.2, 1.9), (-1.9 + k * 0.2, 1.9), (-2.0 + k * 0.2, 1.76)], 'y', 24.215, 24.225)
+    for sx in (-1, 1):
+        x = sx * 2.9                                                          # tall candlesticks beside it
+        m.cyl("g_gold", (x, 24.6, 0.9), 0.2, 0.06, sides=16)
+        m.cyl("g_gold", (x, 24.6, 0.96), 0.035, 1.25, sides=10)
+        ball(m, "g_gold", x, 24.6, 1.55, 0.07, sides=10)
+        m.cyl("g_gold", (x, 24.6, 2.2), 0.05, 0.05, sides=12, r1=0.12)
+        m.cyl("g_cream", (x, 24.6, 2.25), 0.04, 0.55, sides=10)
+        m.cyl("lamp_bulb", (x, 24.6, 2.8), 0.022, 0.09, sides=8, r1=0.004)
+        m.cyl("t_trim", (sx * 1.2, 25.3, 1.92), 0.09, 0.26, sides=12, r1=0.13)  # a vase of flowers at each end
+        for q in range(9):
+            a = q * 2.4
+            fx, fy, fz = sx * 1.2 + 0.17 * math.cos(a), 25.3 + 0.14 * math.sin(a), 2.36 + 0.06 * (q % 3)
+            m.beam("t_green", (sx * 1.2, 25.3, 2.1), (fx, fy, fz), 0.012)
+            ball(m, ("t_white", "t_plaster_rose", "t_red")[q % 3], fx, fy, fz, 0.06, sides=8)
+        nr = 8 if sx < 0 else 12                                              # short of the pulpit on the left
+        for k in range(nr):                                                   # the rail, open at the aisle
+            m.cyl(W, (sx * (1.55 + k * 0.4), 20.55, 0.05), 0.04, 0.68, sides=8, r1=0.03)
+        m.box(W, (sx * (1.55 + (nr - 1) * 0.2), 20.55, 0.76), ((nr - 1) * 0.4 + 0.3, 0.16, 0.07))
+        m.box(W, (sx * (1.55 + (nr - 1) * 0.2), 20.55, 0.03), ((nr - 1) * 0.4 + 0.3, 0.14, 0.06))
+
+
 def cathedral_glass(m):
     """B1267 (Unity stills: a checkerboard of flat colour squares and a dark rose half hidden by the vault): medieval
     glass drawn unlit so it reads as lit from outside. Each lancet has a deep blue field in lead cames, a ruby and gold
@@ -11783,8 +11858,9 @@ def lm_cathedral_in(m):
     for x in (-1.6, -0.8, 0.8, 1.6):
         m.cyl("t_white", (x, 25.0, 1.9), 0.05, 0.4, sides=6)
         m.cyl("lamp_bulb", (x, 25.0, 2.3), 0.03, 0.06, sides=6)
-    m.cyl("t_wood", (-5.5, 20.0, 0.0), 0.7, 1.6, sides=10)                # pulpit
-    m.cyl("t_wood", (-5.5, 20.0, 1.6), 0.9, 0.3, sides=10)
+    m.cyl("t_wood_floor", (-5.5, 20.0, 0.0), 0.7, 1.6, sides=10)          # pulpit
+    m.cyl("t_wood_old_floor", (-5.5, 20.0, 1.6), 0.9, 0.3, sides=10)
+    cathedral_east(m)
     for k in range(14):                                            # organ pipes in the north transept
         m.cyl("g_gold", (-18.6, 12.5 + k * 0.55, 0.0), 0.18, 3.0 + 2.5 * math.sin(math.pi * k / 13), sides=8)
     m.box("t_wood", (-17.5, 16.0, 0.6), (1.2, 3.0, 1.2))
@@ -12038,6 +12114,15 @@ def lm_police_in(m):
     m.box("t_canvas", (8.5, 2.83, 2.0), (2.8, 0.02, 1.6))
     for q in range(5):
         m.box(("t_green", "t_blue", "t_red")[q % 3], (7.5 + q * 0.5, 2.81, 1.7 + (q % 2) * 0.5), (0.4, 0.01, 0.04))
+    for x, yy, sg, w, sd in ((-3.4, 2.9, -1, 1.3, 9), (4.2, 2.9, -1, 1.3, 3), (-6.4, y0 + 0.02, 1, 1.6, 12), (5.9, y0 + 0.02, 1, 1.6, 6),
+                             (11.0, y0 + 0.02, 1, 1.6, 1)):                  # B2121: the long walls of the front hall were bare
+        painting(m, x, yy, 2.25, w, 0.95, axis='x', sgn=sg, seed=sd, frame="t_wood_old")
+    for k in range(3):                                                       # wanted and lost-horse notices by the squad room door
+        m.box("t_wood_old", (-8.5 + k * 0.5, 2.885, 2.0), (0.4, 0.03, 0.54))
+        m.box("g_cream", (-8.5 + k * 0.5, 2.865, 2.0), (0.34, 0.012, 0.48))
+        photo(m, (-8.5 + k * 0.5, 2.855, 2.06), 0.24, 0.01, 0.2, (0, 4, 11)[k])
+        for q in range(3):
+            m.box("t_iron", (-8.5 + k * 0.5, 2.856, 1.9 - q * 0.045), (0.24 - 0.07 * (q == 2), 0.006, 0.014))
     plant(m, 3.0, y0 + 0.8, 0.0, 1.1)
     plant(m, -3.0, y0 + 0.8, 0.0, 1.1)
     m.box("g_gold", (-13.0, 2.86, 2.4), (2.0, 0.04, 0.5))
@@ -13029,6 +13114,10 @@ class MallShop:
         """The shop's own floor, wall color and skirting (or a panelled lower wall)."""
         floor = {"t_wood": "t_wood_floor", "t_wood_old": "t_wood_old_floor"}.get(floor, floor)        # boards of a floor's width (B2115)
         self.box(floor, self.D / 2, 0, 0.022, self.D, 2 * self.H, 0.036)
+        for k in range(5):                                                                        # recessed lamps down both sides (B2121: one panel lit the room)
+            for v in (-1.9, 1.9):
+                self.cyl("t_trim", 2.4 + k * 3.6, v, 4.965, 0.15, 0.03, sides=16)
+                self.cyl("lamp_bulb", 2.4 + k * 3.6, v, 4.958, 0.105, 0.03, sides=16)
         for v in (-self.H + 0.012, self.H - 0.012):
             self.box(wall, self.D / 2, v, 2.5, self.D, 0.024, 4.95)
             self.box(dado or trim, self.D / 2, v * 0.994, 0.55 if dado else 0.1, self.D, 0.03, 1.05 if dado else 0.14)
@@ -13181,10 +13270,12 @@ def toy_train(S, u, v, z, r):
 
 
 def mall_toys(S):
-    S.room("t_plaster", "t_wall_butter", dado="t_blue")
+    S.room("t_wood", "t_wall_butter", dado="t_blue")
     bright = ("t_red", "t_blue", "t_green", "g_gold", "g_orange")
     for k, (u, v, r) in enumerate(((3.6, 1.2, 1.1), (6.6, -1.3, 1.2), (10.2, 1.1, 1.3), (13.4, -1.2, 1.1))):   # bright round rugs
-        S.cyl(bright[k], u, v, 0.03, r, 0.022, sides=28)
+        S.cyl(("t_weave_red", "t_weave_blue", "t_weave_green", "t_weave_red")[k], u, v, 0.03, r, 0.022, sides=36)
+        for r0, r1_, mt in ((r - 0.1, r - 0.02, "g_cream"), (r - 0.24, r - 0.18, "g_orange")):      # woven, with two bands (B2121)
+            annulus(S.m, mt, *S.at(u, v)[:2], r0, r1_, 0.05, 0.056, n=36)
     S.cyl("t_wood", 3.6, 1.2, 0.05, 0.85, 0.3, sides=24)                      # plush ponies on a round stand
     pony(S, 3.4, 1.45, 0.35, 0.9, "t_plaster_rose", "t_white")
     pony(S, 3.9, 0.9, 0.35, 0.6, "g_tan", "t_wood_old")
@@ -13612,7 +13703,7 @@ def sneaker(m, x, y, z, yaw, mat, stripe="t_white"):
 
 
 def mall_phones(S):
-    S.room("t_white", "t_white", trim="t_steel")
+    S.room("t_limestone", "t_white", trim="t_steel")
     for k, u in enumerate((4.0, 7.6, 11.2)):                                    # three long pale tables of phones on stands
         S.box("t_wood", u, 0, 0.92, 2.5, 1.05, 0.07)
         for e in (-1.05, 1.05):
