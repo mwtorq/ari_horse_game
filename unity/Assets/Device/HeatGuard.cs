@@ -59,27 +59,35 @@ namespace DeviceFit
         }
 
         /// <summary>The share of the usual picture size (each way) that is drawn at a step (see Step).</summary>
-        public static float SizeFor(int heat) => heat >= 3 ? 0.7f : heat == 2 ? 0.85f : 1f;
+        public static float SizeFor(int heat) => heat >= 4 ? 0.55f : heat >= 3 ? 0.7f : heat == 2 ? 0.85f : 1f;
 
         /// <summary>The share of the usual shadow distance at a step.</summary>
         public static float ShadowFor(int heat) => heat >= 3 ? 0.4f : heat == 2 ? 0.65f : 1f;
 
         /// <summary>The picture is drawn lighter: the player chose Cooler, or the device is warm or hotter. Far buildings turn into
         /// simple shapes sooner (Ranch.RanchMemory), edges are smoothed the cheap way, and the size and shadows below apply.</summary>
-        public static bool Lighter => Mode == 1 || Heat >= 1;
+        public static bool Lighter => Mode == 1 || Heat >= 1 || Strain > 0;      // a device too slow for its pictures gets Cooler too (B2036)
 
         /// <summary>The step for the picture: 0 full, 2 Cooler (chosen, or a warm or hot device), 3 a very hot device.</summary>
-        static int Step => Lighter ? Mathf.Max(2 + (Strain > 0 ? 1 : 0), Heat) : Strain > 0 ? 3 : 0;
+        static int Step => Strain >= 3 ? 4 : Lighter ? Mathf.Max(2 + (Strain > 0 ? 1 : 0), Heat) : 0;
 
         /// <summary>The game can't keep even 20 of its 30 pictures a second (B1974; user, Dec 30, 2026: "Can't realistically go
         /// down to 5f/sec", "Makes the game difficult to play"; Dec 31: "Android back down to 8f/sec and lagging"): 0 no, 1
-        /// after ten such seconds, 2 after ten more. Each step draws less still: the very hot device's picture size, one sample
-        /// a pixel for edges, nearer details on every model that has them (LOD bias 70%, then 50%), small things and real
-        /// buildings only so near (Squeeze, read by Ranch.RanchMemory), and at step 2 no shadows, which halves the drawing.
-        /// It steps back after five good minutes.</summary>
+        /// after ten such seconds under 24, 2 and then 3 after ten more each. Each step draws less still: the whole Cooler
+        /// setting (Lighter) and the very hot device's picture size, one sample a pixel for edges, nearer details on every model
+        /// that has them (LOD bias 70%, 50%, 35%), small things and real buildings only so near (Squeeze, read by
+        /// Ranch.RanchMemory), no shadows from step 2, and at step 3 a 55% picture. While any step is on the game stays at 30
+        /// and makes no tries at 60. It steps back after five good minutes, but not again once a step given back was needed
+        /// again (B2036).</summary>
         public static int Strain { get; private set; }
-        public static float Squeeze => Strain >= 2 ? 0.5f : Strain == 1 ? 0.7f : 1f;
-        const float TooSlow = 20f, GoodAgain = 27f;
+        public static float Squeeze => Strain >= 3 ? 0.4f : Strain == 2 ? 0.5f : Strain == 1 ? 0.7f : 1f;
+        const int MostStrain = 3;
+        // A step given back that had to be taken again is kept for the rest of the play (B2036; user, Jan 1, 2027: "Android
+        // 3736 is unplayable because frames/sec is unstable and keeps going low - 13 or less even when cool"): five good
+        // minutes, the full picture back, slow again, over and over, was the unsteady pace.
+        static bool relapsed;
+        static int gaveBackFrom;
+        const float TooSlow = 24f, GoodAgain = 28f;
 
         // ------------------------------------------------------------------ running
 
@@ -125,7 +133,7 @@ namespace DeviceFit
                 Settle(Mathf.Max(0, Reading));
                 FitPicture();
             }
-            int frames = FramesFor(Heat, Mode, lowPower, covered, Time.unscaledTime < steadyUntil);
+            int frames = FramesFor(Heat, Mode, lowPower, covered, Time.unscaledTime < steadyUntil || Strain > 0);      // no tries at 60 while too slow
             if (Application.targetFrameRate != frames)
             {
                 Application.targetFrameRate = frames;
@@ -184,17 +192,19 @@ namespace DeviceFit
             if (fps < TooSlow)
             {
                 calmWindows = 0;
-                if (++poorWindows < 1 || Strain >= 2) return;
+                if (++poorWindows < 1 || Strain >= MostStrain) return;
                 poorWindows = 0;
                 Strain++;
+                if (gaveBackFrom > 0 && Strain >= gaveBackFrom) relapsed = true;
                 nextLook = 0f;
                 Debug.Log($"[Heat] {fps:0} of 30 frames a second: drawing less, step {Strain}");
             }
             else
             {
                 poorWindows = 0;
-                if (fps < GoodAgain || Strain == 0 || ++calmWindows < 30) return;
+                if (fps < GoodAgain || Strain == 0 || relapsed || ++calmWindows < 30) return;
                 calmWindows = 0;
+                gaveBackFrom = Strain;
                 Strain--;
                 nextLook = 0f;
             }
@@ -213,16 +223,36 @@ namespace DeviceFit
                 urp.renderScale = Mathf.Clamp(urp.renderScale * size / sizeNow, 0.4f, 1f);
                 sizeNow = size;
             }
-            float lod = Strain >= 2 ? 0.5f : Strain == 1 ? 0.7f : 1f;
+            float lod = Strain >= 3 ? 0.35f : Strain == 2 ? 0.5f : Strain == 1 ? 0.7f : 1f;
             if (Mathf.Abs(lod - lodNow) > 0.001f)
             {
                 QualitySettings.lodBias = Mathf.Max(0.1f, QualitySettings.lodBias * lod / lodNow);
                 lodNow = lod;
             }
+            FitTrees(Strain >= 3 ? 0.55f : Strain == 2 ? 0.7f : 1f);
             if (Ranch.RanchMemory.Shed >= 2) return;
             if (shadowFull < 0f) shadowFull = urp.shadowDistance;
-            float shadow = Strain >= 2 ? 0f : shadowFull * ShadowFor(Step);
+            float shadow = Strain >= 2 ? 0f : shadowFull * ShadowFor(Mathf.Min(Step, 3));
             if (Mathf.Abs(urp.shadowDistance - shadow) > 0.1f) urp.shadowDistance = shadow;
+        }
+
+        // Trees on the land are drawn nearer at the second and third steps (B2042): to 70% and 55% of their distance.
+        // Each piece of land keeps the distance it had, and gets it back when the phone keeps up again.
+        readonly System.Collections.Generic.Dictionary<Terrain, float> treesFull = new System.Collections.Generic.Dictionary<Terrain, float>();
+        float treesNow = 1f;
+
+        void FitTrees(float share)
+        {
+            if (share >= 1f && treesNow >= 1f) return;
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null) continue;
+                if (!treesFull.TryGetValue(t, out float full)) { full = t.treeDistance; treesFull[t] = full; }
+                float want = full * share;
+                if (Mathf.Abs(t.treeDistance - want) > 0.5f) t.treeDistance = want;
+            }
+            treesNow = share;
+            if (share >= 1f) treesFull.Clear();
         }
 
         /// <summary>Puts the full picture back before the start-up fit of a freshly loaded world (Ranch.RanchBootstrap), which
@@ -237,6 +267,8 @@ namespace DeviceFit
             if (g.samplesFull > 0 && Ranch.RanchMemory.Shed < 2) urp.msaaSampleCount = g.samplesFull;
             if (g.lodNow < 1f) QualitySettings.lodBias /= g.lodNow;
             g.lodNow = 1f;
+            g.FitTrees(1f);
+            g.PutShadowMapBack(urp);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
         }
 
@@ -254,6 +286,7 @@ namespace DeviceFit
                 int samples = Strain > 0 ? 1 : light ? Mathf.Min(2, samplesFull) : samplesFull;
                 if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
             }
+            FitShadowMap(urp, light);
             var cam = Camera.main;
             if (cam == null) return;
             var data = cam.GetUniversalAdditionalCameraData();
@@ -261,6 +294,39 @@ namespace DeviceFit
             if (cam != edgeCam) { edgeCam = cam; edgesFull = data.antialiasing; }
             var edges = light && edgesFull != AntialiasingMode.None ? AntialiasingMode.FastApproximateAntialiasing : edgesFull;
             if (data.antialiasing != edges) data.antialiasing = edges;
+        }
+
+        // Lighter also makes the sun's shadows cheaper to draw (B2042): one cascade instead of two, a 1024 shadow map, hard
+        // edges (no soft-shadow filtering) and at most two lamps lighting any one thing. What the device had comes back.
+        int cascadesFull, mapFull, lampsFull; bool softFull, shadowSaved, mapLight;
+        static readonly System.Reflection.FieldInfo SoftField = typeof(UniversalRenderPipelineAsset).GetField("m_SoftShadowsSupported",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+        void FitShadowMap(UniversalRenderPipelineAsset urp, bool light)
+        {
+            if (Ranch.RanchMemory.Shed >= 2) return;
+            if (!shadowSaved)
+            {
+                cascadesFull = urp.shadowCascadeCount; mapFull = urp.mainLightShadowmapResolution; lampsFull = urp.maxAdditionalLightsCount;
+                softFull = SoftField != null && SoftField.GetValue(urp) is bool b && b;
+                shadowSaved = true; mapLight = false;
+            }
+            if (light == mapLight) return;
+            mapLight = light;
+            urp.shadowCascadeCount = light ? 1 : cascadesFull;
+            urp.mainLightShadowmapResolution = light ? Mathf.Min(1024, mapFull) : mapFull;
+            urp.maxAdditionalLightsCount = light ? Mathf.Min(2, lampsFull) : lampsFull;
+            if (SoftField != null) SoftField.SetValue(urp, light ? false : softFull);
+        }
+
+        void PutShadowMapBack(UniversalRenderPipelineAsset urp)
+        {
+            if (shadowSaved && mapLight && Ranch.RanchMemory.Shed < 2)
+            {
+                urp.shadowCascadeCount = cascadesFull; urp.mainLightShadowmapResolution = mapFull; urp.maxAdditionalLightsCount = lampsFull;
+                if (SoftField != null) SoftField.SetValue(urp, softFull);
+            }
+            shadowSaved = false; mapLight = false;
         }
 
         // What a picture is made of, for the Memory page: Unity's own counters.
@@ -311,7 +377,8 @@ namespace DeviceFit
             return $"{feels}{(Mode != 1 && Lighter ? ", on Cooler by itself" : "")}{(lowPower ? ", Low Power Mode" : "")}; {shownFps:0} of {Application.targetFrameRate} frames a second, " +
                    $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work() +
                    (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") +
-                   (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "");
+                   (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "") +
+                   (ScriptClock.Report.Length > 0 ? "\nBusiest scripts: " + ScriptClock.Report : "");
         }
     }
 }

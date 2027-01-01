@@ -80,7 +80,7 @@ namespace World
             for (int k = 0; k < lights.Length; k++)
             {
                 int i = k < order.Length ? order[k] : -1;
-                bool on = i >= 0 && dist[i] < lightReach && Mathf.Abs(Head(i)) >= GlowOnly;
+                bool on = i >= 0 && dist[i] < lightReach && Mathf.Abs(Head(i)) >= GlowOnly && (k < 3 || !DeviceFit.HeatGuard.Lighter);   // three real lights while the phone draws less (B2042)
                 if (lights[k].enabled != on) lights[k].enabled = on;
                 if (!on) continue;
                 float up = Mathf.Abs(Head(i));
@@ -170,6 +170,8 @@ namespace World
 
         void OnDestroy() => Clear();
 
+        float lastSortAt = -1f; Vector3 lastSortEye;
+
         void Sort(Vector3 eye)
         {
             int n = lamps.Length;
@@ -179,8 +181,19 @@ namespace World
                 dist = new float[n];
                 for (int i = 0; i < n; i++) order[i] = i;
             }
+            bool fresh = lastSortAt < 0f;
             for (int i = 0; i < n; i++) dist[i] = Vector3.Distance(eye, lamps[i]);
-            System.Array.Sort(order, (a, b) => dist[a].CompareTo(dist[b]));
+            if (fresh || Vector3.Distance(eye, lastSortEye) > 300f) { System.Array.Sort(order, (a, b) => dist[a].CompareTo(dist[b])); lastSortAt = 0f; lastSortEye = eye; return; }   // the first time and after a jump
+            lastSortEye = eye;
+            // The order is kept from last time and the viewer has moved only a little, so an insertion sort is nearly
+            // one pass over the lamps, with nothing to throw away (B2042; Array.Sort with a comparer ran over 2,000
+            // lamps every 0.4 s and made garbage each time).
+            for (int i = 1; i < n; i++)
+            {
+                int o = order[i]; float d = dist[o]; int j = i - 1;
+                while (j >= 0 && dist[order[j]] > d) { order[j + 1] = order[j]; j--; }
+                order[j + 1] = o;
+            }
         }
 
         void Build()

@@ -183,6 +183,8 @@ namespace Ranch.EditorTools
                 Fresh(scene);
                 try { CityLife.EditorTools.CityLifeBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1050-B1053
                 catch (Exception e) { Debug.LogWarning("[CityLife] shots failed: " + e); }
+                try { CityLife.EditorTools.CityLifeBuild.SidewalkShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B2039, B2041
+                catch (Exception e) { Debug.LogWarning("[CityLife] sidewalk shots failed: " + e); }
             }
             catch (HorseChapter.UiLook.EditorTools.HudShots.HudOverflowException) { throw; }   // HUD layout checks fail the build (B705, B709, B1232)
             catch (Exception e)

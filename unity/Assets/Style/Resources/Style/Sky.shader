@@ -186,8 +186,9 @@ Shader "Style/Sky"
                     float2 cell = floor(sp);
                     float pick = Hash(cell + 91.0);
                     float2 at = float2(Hash(cell + 3.0), Hash(cell + 57.0)) * 0.7 + 0.15;
-                    float star = 1.0 - smoothstep(0.03, 0.09 + 0.06 * pick, length(frac(sp) - at));
-                    star *= step(0.72, pick) * (1.0 - max(e1, e2));
+                    // build 3738: the stars were even fat dots; they are smaller now, more of them, and each has its own brightness
+                    float star = 1.0 - smoothstep(0.015, 0.045 + 0.05 * pick * pick, length(frac(sp) - at));
+                    star *= step(0.58, pick) * (0.3 + 0.7 * Hash(cell + 17.0)) * (1.0 - max(e1, e2));
                     sky += half3(0.85, 0.90, 1.0) * (star * night * 0.55);
                 }
                 return half4(sky, 1.0);

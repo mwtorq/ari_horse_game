@@ -50,7 +50,8 @@ namespace Rider
                 work = Lay(working.Item1, working.Item2, stage, you.y);
             }
             int rays = 0;
-            while (rays < RaysAFrame)
+            int budget = DeviceFit.HeatGuard.Lighter ? RaysAFrame / 3 : RaysAFrame;    // a warm or slow phone lays them more slowly (B2042)
+            while (rays < budget)
             {
                 if (!work.MoveNext()) { Finish(stage); work = null; break; }
                 rays += work.Current;

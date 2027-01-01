@@ -4164,3 +4164,21 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_drifts.py"), OUT], check=True)
 # Low scrub in place of forest trees on the desert's sand and red rock (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
+# Red slickrock spreading from the foot of the rock spires, the Stone Arch and the waterfall (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "red_aprons.py"), OUT], check=True)
+# Rough grass on the bare verge between the city's outer street and the bluffs (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_verge.py"), OUT], check=True)
+# The oasis: a damp bank, lush grass and a ragged edge on the sand instead of one ruled lawn (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oasis_ground.py"), OUT], check=True)
+# Ridge pasture: hedgerows and lone shade trees in the open green west of the vineyard (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_trees.py"), OUT], check=True)
+# Canyon camp: trodden dirt around the fire and tents, no lawn tufts on the slickrock (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "camp_ground.py"), OUT], check=True)
+# The old well: trodden dirt at the well and thin dry grass around it instead of a thick lawn (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "well_ground.py"), OUT], check=True)
+# Canyon country: stretches of bedded rock wall against the smooth red cliffs (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_walls.py"), OUT], check=True)
+# Ridge Vineyard: a post-and-wire fence with a gate around the vines (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vine_fence.py"), OUT], check=True)
+# Desert village: trodden earth around the houses, yard walls, a windpump and palms at the well (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_yards.py"), OUT], check=True)

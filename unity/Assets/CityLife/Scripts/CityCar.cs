@@ -201,19 +201,29 @@ namespace CityLife
             return last + dir * (d - Length);
         }
 
-        void Update()
+        int slot = -1;
+        float viewCheckAt;
+        bool farCar;
+        float lastGap = float.MaxValue;
+        CityCar lastBy;
+
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Cars, t0); } }      // B2042
+        void TimedUpdate()
         {
             float dt = Time.deltaTime;
             if (dt <= 0f || life == null || pts.Count < 2) return;
             float want = turning ? Mathf.Lerp(4.5f, cruise, Mathf.Clamp01(Vector3.Dot(Dir(from, to), Dir(to, next)))) : cruise;
             if (!turning)
             {
-                // The light at the crossing ahead: stop at the line on red, unless too close to stop (amber).
+                // The light at the crossing ahead: stop at the line on red, unless too close to stop (amber). The front
+                // stops just behind the painted stop line, clear of the crosswalk (B2056; the middle stopped there
+                // before, with the hood over the walkers' bars).
                 float left = Length - s;
+                float line = left - Mathf.Max(0f, halfLength - 0.2f);
                 bool green = life.Green(to, Dir(from, to));
-                if (green && left < 3f) committed = true;
-                if (!green && !committed && left > Speed * Speed / (2f * Hard) - 0.5f)
-                    want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, left - 0.3f)));
+                if (green && line < 1f) committed = true;
+                if (!green && !committed && line > Speed * Speed / (2f * Hard) - 0.5f)
+                    want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, line)));
                 // Slow ahead of a bend.
                 float bend = Vector3.Dot(Dir(from, to), Dir(to, next));
                 if (bend < 0.5f) want = Mathf.Min(want, Mathf.Sqrt(4.5f * 4.5f + 2f * Brake * Mathf.Max(0f, left)));
@@ -232,8 +242,21 @@ namespace CityLife
                 else if (toStop > -0.5f) want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, toStop)));
                 else stopAt = -1f;
             }
-            // Anyone in the way.
-            float gap = Ahead(out var by);
+            // Anyone in the way. A car more than 70 m from the camera looks on one frame in two (B2043: Android spent
+            // 34 ms a frame in scripts at the Bandshell) and counts down what it has driven in between.
+            if (slot < 0) slot = (GetInstanceID() & 0x7fffffff) % 2;
+            var eye = Camera.main;
+            if (Time.time >= viewCheckAt)
+            {
+                viewCheckAt = Time.time + 0.4f;
+                float d2 = eye != null ? CityLife.Flat(eye.transform.position - transform.position).sqrMagnitude : 0f;
+                farCar = eye != null && (d2 > 4900f || (d2 > 1600f && !CityLife.Seen(eye, transform.position + Vector3.up, 200f)));
+            }
+            bool far = ride == null && farCar;
+            float gap; CityCar by;
+            if (far && (Time.frameCount + slot) % 2 != 0) { gap = lastGap < float.MaxValue ? lastGap - Speed * dt : lastGap; by = lastBy; }
+            else gap = Ahead(out by);
+            lastGap = gap; lastBy = by;
             if (gap < float.MaxValue)
             {
                 want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, gap - 2.5f)));

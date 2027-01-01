@@ -1532,6 +1532,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 29, 10:04 PM (B1935):** "But you've been overestimating": the row of the minutes table is picked by the size of the change, not the subject, and while the cause is unknown only the fix row is quoted; the job is quoted again once the cause is found.
 - **Dec 29, 10:08 PM (B1935):** "Are you using this data to further tweak future estimates?": yes, by rule.
   Every finished job is one line in the estimates data, and each row of the minutes table is recomputed as the median of its jobs every time a line is added.
+- **Dec 31, 4:35 PM:** The 85% realism pass runs on Fable, but this pass may use at most 35% of the weekly Fable limit, then switches to Opus (user: "Resume Fable-based work on getting all elements up to 85% realism", "Do not allow Fable usage to exceed 35% for the week", "In this pass"; B2036).
+  The user can't read the meter for threads, so the thread budgets about 350 thread-minutes from past readings (thread's reading).
 
 ## 24. Decisions still open
 

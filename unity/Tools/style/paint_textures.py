@@ -67,10 +67,10 @@ JOBS = [
     ("Ranch/Art/Textures/stone_base_diff.jpg", 1, 130, 1.10, 1.10),
     ("Ranch/Art/Textures/hay_diff.jpg", 1, 130, 1.18, 1.10),
     ("World/Art/Textures/Town/town_siding_diff.jpg", 1, 130, 1.10, 1.10),
-    ("World/Art/Textures/Town/town_brick_diff.jpg", 1, 140, 1.20, 1.12),
+    ("World/Art/Textures/Town/town_brick_diff.jpg", 1, 140, 1.06, 1.08),   # B2054: 1.20 read toy orange
     ("World/Art/Textures/Town/town_cobble_diff.jpg", 1, 130, 1.10, 1.10),
     ("World/Art/Textures/Town/town_roof_slate_diff.jpg", 1, 140, 1.18, 1.12),
-    ("World/Art/Textures/Town/town_stone_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/town_stone_diff.jpg", 1, 130, 1.00, 1.08),
     ("World/Art/Textures/Town/town_plaster_diff.jpg", 1, 130, 1.06, 1.10),
     # B449 second pass: the surfaces that still looked photographic (worn barn and house, bark, city)
     ("Ranch/Art/Textures/barn_red_worn_diff.jpg", 1, 130, 1.25, 1.10),
@@ -141,6 +141,20 @@ OFF_WHITE = {"town_siding_diff.jpg", "paint_white_diff.jpg", "city_facade_tile.j
              "world_grass_diff.png", "terrain_grass_matte.png", "world_meadow_diff.png", "terrain_dry_matte.png"}
 OFF_WHITE_MEAN, OFF_WHITE_KNEE, OFF_WHITE_TOP = 208.0, 200.0, 236.0
 
+# Summer grass ground, set to the color of the grass tufts that grow on it. Builds 3729 and 3743 (style-lane,
+# style-hills): the ground drew pale mint (165,207,133) and the tufts (116,174,78), so a mint ribbon ran along every
+# lane edge and every field past the tufts' reach was mint beside dark green. The ground draws about 1.18 times its
+# picture, so the picture averages the tufts' color divided by that.
+TUFT_TONE = {"terrain_grass_matte.png": (102, 152, 68), "terrain_dry_matte.png": (104, 152, 68),
+             "world_grass_diff.png": (102, 152, 68), "world_meadow_diff.png": (104, 151, 66)}
+
+
+def to_tuft_tone(a, name):
+    """a: 0..1 floats, RGB. Scales each channel so the picture's average is the tuft tone; the painting is kept."""
+    if name not in TUFT_TONE:
+        return a
+    return np.clip(a * (np.array(TUFT_TONE[name], np.float32) / 255 / np.maximum(a.reshape(-1, 3).mean(0), 1e-4)), 0, 1)
+
 
 def finish(a, mean_before, alpha, dst):
     """Puts the average color back where the source had it (seasons and far-ground colors are tuned to it)."""
@@ -149,6 +163,7 @@ def finish(a, mean_before, alpha, dst):
     name = os.path.basename(dst)
     if name in OFF_WHITE and name not in FACADES:          # city fronts are lifted after this; see city_facades()
         a = keep_off_white(a * 255) / 255
+    a = to_tuft_tone(a, name)
     res = Image.fromarray((a * 255 + 0.5).astype(np.uint8), "RGB")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if alpha is not None:
@@ -268,7 +283,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         # city ground: an even painted surface, cracks and stains kept only as a hint
         w = np.asarray(rgb, np.float32)
         paint = np.median(w.reshape(-1, 3), axis=0)
-        rgb = Image.fromarray(np.clip(paint + (w - paint) * 0.45, 0, 255).astype(np.uint8), "RGB")
+        # B2054: the city paving keeps most of its slab joints and slab-to-slab shade (at 0.45 it read as one flat sheet)
+        rgb = Image.fromarray(np.clip(paint + (w - paint) * (0.8 if "city_pave" in name else 0.45), 0, 255).astype(np.uint8), "RGB")
     if "rock" in name:
         # Rocks as the reference games paint them: a few broad flat planes in soft pink-lilac stone colors with
         # crisp borders, light planes and shade planes, and only a hint of the photo's cracks.
@@ -286,6 +302,18 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         w = flat * 0.7 + smooth * 0.3
         crack = (g - mid) / 255.0
         w = w * (1.0 + np.clip(crack, -0.3, 0.2)[..., None] * 0.6)
+        rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
+    if "plaster" in name:
+        # B2054: plaster walls read as flat toy color: fine painted trowel grain (a few pixels, never tile-sized
+        # patches, which show as a checker from the air) and faint upright weather streaks. Tiles both ways.
+        rs = np.random.RandomState(54)
+        n = rgb.size[0]
+        def soft(cells_x, cells_y, blur):
+            im = Image.fromarray((rs.rand(cells_y, cells_x) * 255).astype(np.uint8), "L").resize((n, n), Image.BICUBIC)
+            return np.asarray(wrapped(im.convert("RGB"), 32, lambda q: q.filter(ImageFilter.GaussianBlur(blur))), np.float32)[..., 0] / 255.0 - 0.5
+        grain = soft(n // 3, n // 3, 1.2) * 0.7 + soft(n // 12, n // 12, 3) * 0.3
+        streak = soft(n // 10, 6, 2)
+        w = np.asarray(rgb, np.float32) * (1.0 + grain[..., None] * 0.10 - np.clip(streak, 0, 1)[..., None] * 0.05)
         rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
     out = wrapped(rgb, 16, clean)
     a = np.asarray(out, np.float32) / 255.0
@@ -320,8 +348,12 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
 # as RGBA with a low alpha. The terrain shader reads a ground texture's alpha as shine, and a JPG has none of its
 # own, which on a device left the fall and winter ground mirroring the sky to white.
 SEASON_GROUND = {
-    "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (170, 130, 58),
-    "world_meadow_fall": (166, 128, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon "world_forest_fall": (104, 84, 50),
+    # Build 3743 (style-fall-lane): the bare fall ground drew (208,194,102) beside grass tufts at (163,147,81), a pale
+    # lemon ribbon along both lane edges and on the far hills past the tufts. The ground is now the tufts' tone once
+    # lit (about 1.2 times the picture), and the world's mustard ground comes down with it.
+    "ranch_grass_fall": (142, 127, 70), "ranch_dry_fall": (145, 127, 73), "world_grass_fall": (150, 120, 58),
+    "world_meadow_fall": (146, 118, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon
+    "world_forest_fall": (104, 84, 50),
     "ranch_grass_winter": (188, 170, 116), "ranch_dry_winter": (190, 170, 118), "world_grass_winter": (192, 174, 120),
     "world_meadow_winter": (186, 170, 116), "world_forest_winter": (98, 82, 58),
 }
@@ -335,7 +367,7 @@ def litter(im, stem):
     from PIL import ImageDraw
     fall = stem.endswith("_fall")
     count = (520 if "forest" in stem else 240) if fall else (220 if "forest" in stem else 70)
-    tones = [(170, 72, 26), (204, 112, 30), (222, 162, 46), (236, 198, 86), (132, 52, 24)] if fall else \
+    tones = [(170, 72, 26), (198, 110, 30), (200, 146, 44), (204, 168, 70), (132, 52, 24)] if fall else \
             [(128, 92, 58), (150, 112, 70), (108, 76, 50)]
     rng = random.Random(sum(map(ord, stem)))
     w, h = im.size
@@ -412,7 +444,25 @@ def season_ground(assets, out_dir):
         rgb = rgb.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.UnsharpMask(radius=1.6, percent=120, threshold=1))
         a = np.asarray(wrapped(rgb, 48, lambda im: painted(im, 14, 0.30)), np.float32)
         mean = a.reshape(-1, 3).mean(0)
-        a = np.clip(mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean), 0, 255).astype(np.uint8)
+        a = mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean)
+        if stem.endswith("_fall"):
+            # Build 3743 (style-fall-forest, style-fall-lane, 78%): the fall ground was one olive tone from edge to edge.
+            # Now it has drifts: darker, browner ground where the grass has died back, patches that are still a
+            # tired green, and paler straw, each fading softly into the next (hard patches read as camouflage and showed the tile repeating). The small painted strokes stay on top.
+            seed = sum(map(ord, stem))
+            t_ = np.array(tone, np.float32)
+            # Small patches only (30 and more across the tile): five or eleven big drifts across it showed as a grid of
+            # the same blobs when the tile repeats over a field (checked tiled 3 x 3).
+            big, mid, fine = soft_noise(a.shape[0], 30, seed, 9), soft_noise(a.shape[0], 38, seed + 1, 7), soft_noise(a.shape[0], 72, seed + 2, 3)
+            edge = (fine - 0.5) * 0.14                                      # ragged borders, not airbrushed blobs
+            brown = np.clip((big + edge - 0.52) / 0.34, 0, 1)[..., None]
+            green = np.clip((mid + edge - 0.58) / 0.30, 0, 1)[..., None] * (1 - brown)
+            straw = np.clip((0.36 - mid - edge) / 0.30, 0, 1)[..., None] * (1 - brown)
+            forest = "forest" in stem
+            a = a + brown * (t_ * (0.74 if forest else 0.70) + np.array([10, -2, -6], np.float32) - t_) * 0.55 \
+                  + green * ((np.array([96, 104, 52], np.float32) if forest else t_ * np.array([0.9, 1.0, 0.86], np.float32)) - t_) * 0.42 \
+                  + straw * (t_ * 1.10 + np.array([8, 8, 14], np.float32) - t_) * 0.5
+        a = np.clip(a, 0, 255).astype(np.uint8)
         a = np.asarray(litter(Image.fromarray(a, "RGB"), stem), np.uint8)
         if stem.endswith("_winter"):
             a = snow(a, stem)

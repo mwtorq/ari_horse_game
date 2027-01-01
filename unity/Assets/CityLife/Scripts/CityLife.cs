@@ -50,6 +50,9 @@ namespace CityLife
         public const float StopBack = 11f;
         /// <summary>Light cycle at every crossing (s): east-west green, all red, north-south green, all red.</summary>
         public const float Cycle = 30f, GreenTime = 12f, RedTime = 3f;
+        /// <summary>The traffic signals (B2056) show amber for the last AmberTime of each green, and the walk heads show
+        /// the walking person for the first WalkTime of the green beside them (walkers start only while it shows).</summary>
+        public const float AmberTime = 3f, WalkTime = 5f;
         public const float CarNear = 70f, CarFar = 240f, CarGone = 275f;
         public const float WalkNear = 30f, WalkFar = 110f, WalkGone = 125f;
         public const float RideNear = 80f, RideFar = 200f, RideGone = 270f;
@@ -64,6 +67,8 @@ namespace CityLife
 
         List<int>[] carAdj, walkAdj;
         float[] nodeOffset;
+        Dictionary<Vector2Int, int> nodeAt;
+        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime");
         RanchPlayer player;
         Travelers.TravelerRoads travelers;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -123,6 +128,25 @@ namespace CityLife
             for (int e = 0; e < walkA.Length; e++) { walkAdj[walkA[e]].Add(e); walkAdj[walkB[e]].Add(e); }
             nodeOffset = new float[n];
             for (int i = 0; i < n; i++) nodeOffset[i] = Mathf.Repeat(nodes[i].x * 7.3f + nodes[i].y * 11.9f, Cycle);
+            nodeAt = new Dictionary<Vector2Int, int>();
+            for (int i = 0; i < n; i++) nodeAt[nodes[i]] = i;
+        }
+
+        /// <summary>Where this crossing is in its light cycle at time 0 (s); the traffic signals' lamps (B2056) carry it.</summary>
+        public float Phase(int node) { Map(); return nodeOffset[node]; }
+
+        /// <summary>True while people crossing from <paramref name="a"/> to <paramref name="b"/> may start (B2056): the walk
+        /// head beside them shows the walking person, in the first part of the green for traffic going their way. A
+        /// crossing away from any signalled corner is always open.</summary>
+        public bool WalkOn(Vector3 a, Vector3 b)
+        {
+            Map();
+            Vector3 m = (a + b) * 0.5f;
+            var g = new Vector2Int(Mathf.RoundToInt((m.x - center.x) / cell - 0.5f), Mathf.RoundToInt((m.z - center.y) / cell - 0.5f));
+            if (!nodeAt.TryGetValue(g, out int node) || carAdj[node].Count < 2) return true;
+            float t = Mathf.Repeat(Time.time + nodeOffset[node], Cycle);
+            if (Mathf.Abs(b.x - a.x) < Mathf.Abs(b.z - a.z)) t -= Cycle * 0.5f;
+            return t >= 0f && t < WalkTime - 0.5f;
         }
 
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -291,8 +315,11 @@ namespace CityLife
 
         // ------------------------------------------------------------------ the loop
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.CityTraffic, t0); } }      // B2042
+        void TimedUpdate()
         {
+            // The signals' lamps change with the same clock as the lights the cars obey (B2056).
+            Shader.SetGlobalFloat(SignalTimeId, Time.time);
             // Who cars must not drive into, every frame (a few dozen at most).
             Obstacles.Clear();
             if (!inCity && Time.time < tickAt) return;
@@ -336,9 +363,19 @@ namespace CityLife
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
             Tend<CityWalker>(walkers, walkerCap, Busy(hour, false) * WalkerShare, WalkGone, cam, me, SpawnWalker);
             TendRiders(cam, me, hour);
+            bool dark = hour >= 18.5f || hour < 6.5f;
+            if ((dark ? 1 : 0) != glowState)
+            {
+                glowState = dark ? 1 : 0;
+                foreach (var g in nightGlows) if (g != null) g.SetActive(dark);
+            }
         }
 
         bool lowMemory;
+
+        /// <summary>The pools of light under the bus shelters' roof lamps (B2045), on from 6:30 PM to 6:30 AM.</summary>
+        public GameObject[] nightGlows = new GameObject[0];
+        int glowState = -1;
 
         /// <summary>On a small device fewer people are on the sidewalks while a tour group rides with you (B1813), so the
         /// street is no heavier to draw: two walkers fewer for each tourist.</summary>

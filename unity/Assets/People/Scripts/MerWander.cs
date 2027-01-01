@@ -224,7 +224,8 @@ namespace People
         float nearCheckAt;
         bool farFromCamera;
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Merfolk, t0); } }      // B2042
+        void TimedUpdate()
         {
             // The distance test runs twice a second, not every frame (each merperson asked for the camera every frame,
             // wherever in the world the player was).

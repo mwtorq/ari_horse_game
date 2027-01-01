@@ -293,6 +293,28 @@ void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout h
 
 #endif
 
+// Drawn style: the line where two ground layers meet wanders (B1984). The control map is one value per 2.3 m, and a
+// clean line taken from it turns in blocks that read as stepped slabs of dirt in the grass. The place the map is read
+// at is moved by a smooth wobble of up to about 1.4 m (value noise 4 m and 2 m across, so the line bends and never flecks), the same in every pass.
+float2 StyleEdgeHash(float2 cell)
+{
+    cell -= 289.0 * floor(cell / 289.0);                // small numbers, so sin() stays exact on phones
+    float2 q = float2(dot(cell, float2(127.1, 311.7)), dot(cell, float2(269.5, 183.3)));
+    return frac(sin(q) * 43758.5453);
+}
+float2 StyleEdgeNoise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);      // the smoother fade: no creases in the line
+    float2 a = StyleEdgeHash(i), b = StyleEdgeHash(i + float2(1.0, 0.0));
+    float2 c = StyleEdgeHash(i + float2(0.0, 1.0)), d = StyleEdgeHash(i + float2(1.0, 1.0));
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y) - 0.5;
+}
+float2 StyleEdgeWander(float2 xz)     // in control-map cells
+{
+    return StyleEdgeNoise(xz * 0.23) * 0.9 + StyleEdgeNoise(xz * 0.55 + 17.3) * 0.3;
+}
+
 // Drawn style: clean, soft path edges. The ground layers meet along a smooth line taken from the filtered control
 // map alone, instead of the texture-driven height or density blend that left a ragged, flecked border.
 // Each weight goes through the same symmetric curve (s(w) + s(1 - w) = 1, so a two-layer edge needs no fix-up),
@@ -503,6 +525,7 @@ void SplatmapFragment(
     ComputeMasks(masks, hasMask, IN);
 
     float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1.0f) + 0.5f) * _Control_TexelSize.xy;
+    splatUV += StyleEdgeWander(IN.positionWS.xz) * _Control_TexelSize.xy;     // the layers' edges wander (B1984)
     half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);
 
     half alpha = dot(splatControl, 1.0h);
@@ -662,6 +685,18 @@ void SplatmapFragment(
     half earth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(1.45h, 1.28h, albedo.r / max(albedo.g, 0.02h))
         * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow);
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.90h, 0.89h, 0.74h), earth);
+    // Night (build 3738, style-lane-night, 74%): under the blue moon the lane came out near-black maroon beside bright
+    // teal grass, the wrong way around: dry dirt is the palest thing in a field by moonlight. At night earth is
+    // lifted and cooled to a pale gray-brown.
+    half moonlit = saturate((sun.color.b - sun.color.r) / max(sun.color.b, 0.001h) * 3.0h);
+    // Build 3743: the ranch lane is redder than "earth" allows (it stops at red 1.45 times green, where red rock
+    // begins), so it stayed near-black. At night every level stretch of red-brown ground counts, up to 2.1 times.
+    half redRatio = albedo.r / max(albedo.g, 0.02h);
+    half nightEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(2.1h, 1.8h, redRatio)
+        * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow) * smoothstep(0.80h, 0.95h, inputData.normalWS.y);
+    // Measured in build 3743: the lane drew (28,22,30) beside grass at (27,50,42). The lift takes it to about (59,57,75),
+    // paler than the grass and gray, not maroon.
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.1h, 2.6h, 2.5h), max(earth, nightEarth) * moonlit);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);

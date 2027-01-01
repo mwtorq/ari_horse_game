@@ -139,8 +139,15 @@ for _ in range(90):
     x, y, r = rng.randrange(1024), rng.randrange(1024), rng.randrange(40, 120)
     pd.ellipse((x - r, y - r, x + r, y + r), fill=rng.choice((40, 90, 170, 220)))
 lean = (np.asarray(patch.filter(ImageFilter.GaussianBlur(26)), np.float32) - 128) / 128.0
-t = np.clip(t + lean * 0.30, 0, 1)
-RAMP = np.array([(118, 44, 22), (166, 70, 24), (204, 112, 30), (220, 160, 44), (236, 198, 86)], np.float32)
+# Build 3743 (style-fall-forest, 78%): the crowns read as flat orange cutouts: every dab sat in the bright half of a
+# very saturated ramp. Now each clump is shaded as a round mass (dark underneath and inside, light on its upper
+# left), the patches lean harder toward rust or gold, and the ramp starts in a dark brown-maroon and ends in a
+# softer gold, so a crown has a shaded side and depth between its clumps.
+yy, xx = np.mgrid[0:g.shape[0], 0:g.shape[1]].astype(np.float32)
+ty, tx = (yy % 512) / 512.0, (xx % 512) / 512.0
+mass = np.clip(0.62 - 0.55 * (ty - 0.5) - 0.25 * (tx - 0.5), 0, 1)        # 1 upper left, 0 lower right of each clump
+t = np.clip(t * 0.62 + mass * 0.38 + lean * 0.42 - 0.04, 0, 1)
+RAMP = np.array([(70, 28, 20), (120, 46, 22), (172, 78, 28), (206, 128, 42), (224, 178, 82)], np.float32)
 pos = t * (len(RAMP) - 1)
 k = np.clip(pos.astype(int), 0, len(RAMP) - 2)
 f = (pos - k)[..., None]

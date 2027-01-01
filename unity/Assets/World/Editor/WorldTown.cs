@@ -111,8 +111,10 @@ namespace World.EditorTools
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "t_bark", new Spec(RanchTex + "tree02_bark_diff.jpg", RanchTex + "tree02_bark_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },   // the cross-country fences' logs (B1690)
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            { "t_wood_gray", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.0f, 0.97f, 0.92f), 0.02f) },   // sun-grayed barn boards (Ridge winery's upper story)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
             { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
             { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
             { "t_bronze", new Spec(null, null, C(0.36f, 0.25f, 0.14f), 0.55f, 0.85f) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
@@ -183,7 +185,7 @@ namespace World.EditorTools
             { "t_ashlar", new Spec(Tex + "town_ashlar_diff.png", null, Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
-            { "t_paint_oldred", new Spec(null, null, C(0.45f, 0.16f, 0.12f), 0.12f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
+            { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
             { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },
             { "t_green", new Spec(null, null, C(0.14f, 0.32f, 0.18f), 0.2f) },
             { "t_drum", new Spec(null, null, C(0.14f, 0.28f, 0.52f), 0.35f, 0.3f) },
@@ -234,7 +236,7 @@ namespace World.EditorTools
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
-            { "t_canvas_old", new Spec(null, null, C(0.78f, 0.73f, 0.62f), 0.05f) },                                              // weathered tent canvas (B1984)
+            { "t_canvas_old", new Spec(null, null, C(0.80f, 0.69f, 0.50f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
@@ -333,6 +335,8 @@ namespace World.EditorTools
             { "t_moss", new Spec(null, null, C(0.20f, 0.28f, 0.11f), 0.04f) },                    // moss at old headstones' feet (B1021)
             { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
+            { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
+            { "t_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.52f, 0.45f, 0.38f), 0.03f) },   // a wheel rut in the vineyard alleys
             { "t_vinecore", new Spec(null, null, C(0.15f, 0.29f, 0.10f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
@@ -381,7 +385,8 @@ namespace World.EditorTools
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.0f, 0.60f, 0.42f), 0.05f) },   // red sandstone (B679); lighter so models match the red ground (B1984)
             { "t_redrock_scan", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.32f, 0.76f, 0.52f), 0.05f) },   // the scanned sheets on the Stone Arch and waterfall: above 1, the scan is a dark picture (B1984)
-            { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },                                                  // the frozen lake (B750)
+            { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },
+            { "t_ice_clear", new Spec(null, null, C(0.36f, 0.55f, 0.70f), 0.92f) },                                            // windows of clear dark ice where the wind swept the lake bare (B1984)                                                  // the frozen lake (B750)
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
@@ -674,6 +679,7 @@ namespace World.EditorTools
             vines.leaf = Mat("t_vineleaf");
             vines.core = Mat("t_vinecore");
             vines.grape = Mat("t_vinegrape");
+            vines.fallen = Mat("t_vinefall");
             vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
 
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
@@ -900,7 +906,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
             }
-            if (key == "t_vineleaf" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -910,6 +916,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
+            if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
             if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
             {
                 m.SetFloat("_AlphaClip", 1f);
@@ -1018,9 +1025,65 @@ namespace World.EditorTools
                         lg.SetLODs(new[] { new LOD(0.04f, new Renderer[] { gr }) });
                         lg.RecalculateBounds();
                     }
+                    // The Ridge farm's rooms (phone frame rate, Dec 31, 2026): the furniture of the farm shop, bunkhouse
+                    // and house is in <model>_Inside (vineyard_art.py split_inside), 60,000 triangles that were drawn
+                    // from any distance. It is drawn only while the room is over 7% of the screen high (about 110 m,
+                    // half that on a phone), and casts no shadow: the rooms are lit by lamps that cast none.
+                    // A city landmark's furniture and exhibits (Android frame rate, Jan 1, 2027; build_landmarks.split_inside)
+                    // are in room pieces <model>_R<i>_<j>_Inside, so each piece still takes the lamps over it. One LOD group
+                    // for all of them, on the model, hides the whole inside at once while the building is under 35% of the
+                    // screen high (about 50 to 75 m for a downtown landmark), instead of piece by piece.
+                    bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm");
+                    var insides = new List<Renderer>();
+                    foreach (var ir in inst.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (!ir.name.EndsWith("_Inside")) continue;
+                        ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        if (landmark) { insides.Add(ir); continue; }
+                        var ilg = ir.gameObject.AddComponent<LODGroup>();
+                        ilg.fadeMode = LODFadeMode.None;
+                        ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
+                        ilg.RecalculateBounds();
+                    }
+                    // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,
+                    // a few draw calls instead of 16 room pieces with every material each. The shell shows down to 10% of
+                    // the screen high (about 200 m for a downtown landmark), then the far copy; the inside only over 35%.
+                    var far = landmark ? inst.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(fr => fr.name.EndsWith("_Far")) : null;
+                    if ((insides.Count > 0 || far != null) && inst.GetComponent<LODGroup>() == null)
+                    {
+                        var shell = inst.GetComponentsInChildren<MeshRenderer>(true)
+                            .Where(sr => (sr.name == model || sr.name.StartsWith(model + "_R")) && !sr.name.EndsWith("_Inside")).Cast<Renderer>().ToArray();   // only the room pieces: water, rides and cars stay drawn
+                        var lmg = inst.AddComponent<LODGroup>();
+                        lmg.fadeMode = LODFadeMode.None;
+                        if (far != null && shell.Length > 0)
+                        {
+                            far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            lmg.SetLODs(new[] { new LOD(0.35f, shell.Concat(insides).ToArray()), new LOD(0.10f, shell), new LOD(0.002f, new Renderer[] { far }) });
+                        }
+                        else lmg.SetLODs(new[] { new LOD(0.35f, insides.ToArray()) });
+                        lmg.RecalculateBounds();
+                    }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
                     if (model.StartsWith("VineRow") || model.StartsWith("Grave") || model == "Reeds")   // and the mere's reed beds (B1201)
+                    {
+                        // A vine row has a light stand-in (VineRowA_Far, about 150 triangles, no shadow) that takes over
+                        // once the row is under 15% of the screen high, about 115 m off: 70 full rows were 380,000
+                        // triangles drawn out to 870 m (Android frame rate, Dec 31, 2026).
+                        MeshRenderer farRow = null, nearRow = null;
+                        MeshRenderer alley = null;                       // the alley ground: drawn with the near row, casts no shadow
+                        foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                            if (vr.name.EndsWith("_Far")) farRow = vr; else if (vr.name.EndsWith("_Alley")) alley = vr; else nearRow = vr;
+                        if (alley != null) alley.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        if (model.StartsWith("VineRow") && farRow != null && nearRow != null && inst.GetComponent<LODGroup>() == null)
+                        {
+                            farRow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            var rlg = inst.AddComponent<LODGroup>();
+                            rlg.fadeMode = LODFadeMode.None;
+                            rlg.SetLODs(new[] { new LOD(0.15f, alley != null ? new Renderer[] { nearRow, alley } : new Renderer[] { nearRow }), new LOD(0.02f, new Renderer[] { farRow }) });
+                            rlg.RecalculateBounds();
+                        }
+                        else
                         foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             var vlg = vr.gameObject.AddComponent<LODGroup>();
@@ -1028,9 +1091,28 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
+                    }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
+                    if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
+                    // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
+                    // than a quarter of the screen high; past that its light stand-in (CanyonWall_Far) is drawn, and
+                    // nothing once it is under 1%.
+                    if (model == "CanyonWall")
+                    {
+                        var nearRs = new List<Renderer>();
+                        var farRs = new List<Renderer>();
+                        foreach (var wr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                            (wr.name.EndsWith("_Far") ? farRs : nearRs).Add(wr);
+                        if (nearRs.Count > 0 && farRs.Count > 0)
+                        {
+                            var wlg = inst.AddComponent<LODGroup>();
+                            wlg.fadeMode = LODFadeMode.None;
+                            wlg.SetLODs(new[] { new LOD(0.25f, nearRs.ToArray()), new LOD(0.01f, farRs.ToArray()) });
+                            wlg.RecalculateBounds();
+                        }
+                    }
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
@@ -1446,6 +1528,77 @@ namespace World.EditorTools
         }
 
         /// <summary>Draws the object only while it is taller than the given share of the screen.</summary>
+        /// <summary>
+        /// A street lamp is about 4,600 triangles, and 77 of them stand within 250 m of the Bandshell (Android frame rate,
+        /// B2042). Past about 65 m (under 6% of the screen high) a stand-in of 44 triangles takes over: a six-sided post
+        /// and a box for the lantern, in the lamp's own paint, with no shadow; under 1.2% nothing is drawn.
+        /// </summary>
+        static void LampStandIn(GameObject inst)
+        {
+            if (inst.GetComponent<LODGroup>() != null) return;
+            var near = inst.GetComponentsInChildren<MeshRenderer>(true);
+            if (near.Length == 0) return;
+            var box = near[0].bounds;
+            foreach (var r in near) box.Encapsulate(r.bounds);
+            Vector3 lo = inst.transform.InverseTransformPoint(box.min), hi = inst.transform.InverseTransformPoint(box.max);
+            Vector3 min = Vector3.Min(lo, hi), max = Vector3.Max(lo, hi);
+            float h = max.y - min.y;
+            if (h < 1f) return;
+            string path = Gen + "/Meshes/StreetLamp_Far.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null)
+            {
+                var v = new List<Vector3>(); var t = new List<int>();
+                Vector3 c = new Vector3((min.x + max.x) * 0.5f, 0f, (min.z + max.z) * 0.5f);
+                float post = 0.07f, topY = max.y - h * 0.16f;
+                for (int i = 0; i < 6; i++)
+                {
+                    float a0 = i * Mathf.PI / 3f, a1 = (i + 1) * Mathf.PI / 3f;
+                    Vector3 p0 = c + new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * post, p1 = c + new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * post;
+                    int k = v.Count;
+                    v.Add(p0 + Vector3.up * min.y); v.Add(p1 + Vector3.up * min.y); v.Add(p1 + Vector3.up * topY); v.Add(p0 + Vector3.up * topY);
+                    t.AddRange(new[] { k, k + 2, k + 1, k, k + 3, k + 2 });
+                }
+                // the lantern: a box over the top sixth, no wider than the lamp itself
+                float hx = Mathf.Min((max.x - min.x) * 0.5f, 0.3f), hz = Mathf.Min((max.z - min.z) * 0.5f, 0.3f);
+                Vector3 b0 = new Vector3(c.x - hx, topY, c.z - hz), b1 = new Vector3(c.x + hx, max.y, c.z + hz);
+                Vector3[] q = {
+                    new Vector3(b0.x, b0.y, b0.z), new Vector3(b1.x, b0.y, b0.z), new Vector3(b1.x, b0.y, b1.z), new Vector3(b0.x, b0.y, b1.z),
+                    new Vector3(b0.x, b1.y, b0.z), new Vector3(b1.x, b1.y, b0.z), new Vector3(b1.x, b1.y, b1.z), new Vector3(b0.x, b1.y, b1.z) };
+                int[][] faces = { new[] { 0, 1, 5, 4 }, new[] { 1, 2, 6, 5 }, new[] { 2, 3, 7, 6 }, new[] { 3, 0, 4, 7 }, new[] { 4, 5, 6, 7 }, new[] { 3, 2, 1, 0 } };
+                foreach (var f in faces)
+                {
+                    int k = v.Count;
+                    foreach (int i in f) v.Add(q[i]);
+                    t.AddRange(new[] { k, k + 2, k + 1, k, k + 3, k + 2 });
+                }
+                mesh = new Mesh { name = "StreetLamp_Far" };
+                mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+                mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                // Faces wound the wrong way round are flipped so every face looks out from the post.
+                var nrm = mesh.normals; var tri = mesh.triangles; bool flip = false;
+                for (int i = 0; i < tri.Length; i += 3)
+                {
+                    Vector3 mid = (v[tri[i]] + v[tri[i + 1]] + v[tri[i + 2]]) / 3f, n = Vector3.Cross(v[tri[i + 1]] - v[tri[i]], v[tri[i + 2]] - v[tri[i]]);
+                    Vector3 out_ = mid - new Vector3(c.x, mid.y < topY - 0.01f ? mid.y : (topY + max.y) * 0.5f, c.z);
+                    if (Vector3.Dot(n, out_) < 0f) { (tri[i + 1], tri[i + 2]) = (tri[i + 2], tri[i + 1]); flip = true; }
+                }
+                if (flip) { mesh.triangles = tri; mesh.RecalculateNormals(); }
+                if (!AssetDatabase.IsValidFolder(Gen + "/Meshes")) AssetDatabase.CreateFolder(Gen, "Meshes");
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+            var far = new GameObject("StreetLamp_Far");
+            far.transform.SetParent(inst.transform, false);
+            far.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var fr = far.AddComponent<MeshRenderer>();
+            fr.sharedMaterial = near[0].sharedMaterials.FirstOrDefault(m => m != null && !m.name.Contains("glass") && !m.name.Contains("bulb")) ?? near[0].sharedMaterial;
+            fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var lg = inst.AddComponent<LODGroup>();
+            lg.fadeMode = LODFadeMode.None;
+            lg.SetLODs(new[] { new LOD(0.06f, near.Cast<Renderer>().ToArray()), new LOD(0.012f, new Renderer[] { fr }) });
+            lg.RecalculateBounds();
+        }
+
         static void Cull(GameObject go, float share)
         {
             var lods = go.AddComponent<LODGroup>();
@@ -1893,6 +2046,26 @@ namespace World.EditorTools
                 var row = inst.AddComponent<BoxCollider>();
                 row.center = new Vector3(0f, 0.6f, 0f);
                 row.size = new Vector3(0.6f, 3.6f, 20f);
+                // The alley ground beside the row (mown strip, wheel ruts, fallen leaves; ridge_art.py `_Alley`): the ground
+                // dips up to 45 cm along a 20 m row, so every point is laid onto the ground where this row stands and keeps
+                // its few centimeters above it. Each row gets its own copy of the small mesh (about 600 triangles).
+                foreach (var af in inst.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!af.name.EndsWith("_Alley") || af.sharedMesh == null) continue;
+                    var laid = UnityEngine.Object.Instantiate(af.sharedMesh);
+                    laid.name = af.sharedMesh.name + " laid";
+                    var pts = laid.vertices;
+                    float zero = inst.transform.position.y;
+                    for (int i = 0; i < pts.Length; i++)
+                    {
+                        var w = af.transform.TransformPoint(pts[i]);
+                        w.y = WorldBuilder.GroundAt(w.x, w.z) + (w.y - zero);
+                        pts[i] = af.transform.InverseTransformPoint(w);
+                    }
+                    laid.vertices = pts;
+                    laid.RecalculateBounds();
+                    af.sharedMesh = laid;
+                }
                 return;
             }
             // Beds, planter boxes and pots: solid to above their plants, so no one steps up and walks through the flowers or
@@ -2050,6 +2223,7 @@ namespace World.EditorTools
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null || NotSolid(mf.transform) || Moves(mf.transform)) continue;
+                if (mf.name.EndsWith("_Far")) continue;                 // a landmark's far copy is only drawn: the shell is solid
                 // parked cars and the cinema's audience have boxes of their own, and nothing collides with fish or the zoo's birds
                 if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || mf.GetComponentInParent<CinemaCrowd>(true) != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)

@@ -175,7 +175,7 @@ namespace People
                 if (over) { EndChat(); return false; }
                 var to = partner.transform.position - transform.position; to.y = 0f;
                 if (to.sqrMagnitude > 0.01f)
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized, Vector3.up), 110f * Time.deltaTime);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized, Vector3.up), 110f * Dt);
                 SetSpeed(0f);
                 if (chatLead && Time.time > nextTurn)
                 {
@@ -220,9 +220,30 @@ namespace People
             if (p != null && p.partner == this) p.EndChat();
         }
 
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.People, t0); } }      // B2042
+        // Townsfolk farther than 40 m from the camera think on one picture in three, each on its own picture so the work
+        // is spread out, with the time since their last turn to think (B2042). Their animators, off screen, then stop
+        // altogether (the walk falls back to the scripted step, as it always did for a culled animator).
+        const float ThinkFar = 40f;
+        float Dt, skipped;
+        bool farCulled;
+
+        void TimedUpdate()
         {
             var cam = Camera.main;
+            bool far = cam != null && (cam.transform.position - transform.position).sqrMagnitude > ThinkFar * ThinkFar;
+            if (anim != null && far != farCulled)
+            {
+                farCulled = far;
+                anim.cullingMode = far ? AnimatorCullingMode.CullCompletely : AnimatorCullingMode.CullUpdateTransforms;
+            }
+            if (far && ((Time.frameCount + (seed & 0x7fffffff)) % 3) != 0) { skipped += Time.deltaTime; return; }
+            Dt = Time.deltaTime + skipped; skipped = 0f;
+            ThinkNow(cam);
+        }
+
+        void ThinkNow(Camera cam)
+        {
             if (Schedule(cam)) return;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
             Vary();
@@ -239,7 +260,7 @@ namespace People
             {
                 SetSpeed(0f);
                 Shift();
-                wait -= Time.deltaTime;
+                wait -= Dt;
                 if (wait > 0f) return;
                 turning = false;
                 if (PickTarget(out target)) walking = true;
@@ -270,16 +291,16 @@ namespace People
             bool go = facing > (turnFirst ? 0.95f : far ? 0.25f : 0.7f);
             if (go) turnFirst = false;
             float turnRate = moveSpeed > 0.2f ? 80f : 95f;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Dt);
             float speed = go ? walkSpeed : 0f;
             // Ease in and out with the animator's Idle-Walk blend, so the first and last steps don't skate.
-            moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Time.deltaTime);
+            moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Dt);
             // Step length comes from the walk clip itself when the animator gives it (root motion), so the body
             // moves exactly as far as the feet do, including through the idle/walk cross-fades (B574).
-            float step = RootStep(moveSpeed * Time.deltaTime);
+            float step = RootStep(moveSpeed * Dt);
             if (!go && moveSpeed <= 0f) step = 0f;
             var next = transform.position + transform.forward * step;
-            if (step > 0f && Blocked(transform.position, transform.forward, 0.5f))
+            if (step > 0f && BlockedAhead())
             {
                 // In a tight place (the barn aisle) the curve toward the target can point at a wall or a horse while
                 // the straight way is clear. Then turn on the spot and walk straight, instead of stopping, picking
@@ -296,7 +317,7 @@ namespace People
                 SetSpeed(0f);
                 return;
             }
-            if (Ground(next, out float y)) next.y = y;
+            if (GroundNear(next, out float y)) next.y = y;
             transform.position = next;
             SetSpeed(go ? walkSpeed : 0f);
         }
@@ -321,7 +342,7 @@ namespace People
         /// it, else the scripted step (animator culled off screen, or a clip without root motion).</summary>
         float RootStep(float scripted)
         {
-            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f)
+            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f || Dt > Time.deltaTime * 1.5f)
                 return rootSpeed > 0.3f && walkSpeed > 0f ? scripted * Mathf.Clamp(rootSpeed / walkSpeed, 0.6f, 1.2f) : scripted;
             // Sane bounds: never more than a brisk stride's worth, never runaway on a hitch frame.
             return Mathf.Min(rootForward, walkSpeed * 1.5f * Time.deltaTime);
@@ -493,8 +514,9 @@ namespace People
                 anim.SetInteger(IdleVarId, v);
                 nextIdle = Time.time + (v == 2 ? 4.4f / Mathf.Max(0.5f, anim.speed) : Random.Range(6f, 15f));   // the look-around clip is 4.5 s
             }
-            calm = Mathf.MoveTowards(calm, talking ? calmArms : 0f, Time.deltaTime * 1.5f);
-            if (anim.layerCount > 1) anim.SetLayerWeight(1, calm);
+            float was = calm;
+            calm = Mathf.MoveTowards(calm, talking ? calmArms : 0f, Dt * 1.5f);
+            if (calm != was && anim.layerCount > 1) anim.SetLayerWeight(1, calm);     // only when it changes (B2042)
         }
 
         /// <summary>Standing people don't hold one heading for minutes: now and then they shift round a little
@@ -515,7 +537,7 @@ namespace People
                 }
             }
             if (!turning) return;
-            float y = Mathf.MoveTowardsAngle(transform.eulerAngles.y, faceYaw, 45f * Time.deltaTime);
+            float y = Mathf.MoveTowardsAngle(transform.eulerAngles.y, faceYaw, 45f * Dt);
             transform.rotation = Quaternion.Euler(0f, y, 0f);
             if (Mathf.Abs(Mathf.DeltaAngle(y, faceYaw)) < 0.5f) turning = false;
         }
@@ -576,7 +598,7 @@ namespace People
             }
             SetSpeed(0f);
             if (!busyTalking && d > 0.3f)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to / d, Vector3.up), 110f * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to / d, Vector3.up), 110f * Dt);
             return true;
         }
 
@@ -659,7 +681,7 @@ namespace People
 
         void SetSpeed(float s)
         {
-            if (anim != null && anim.runtimeAnimatorController != null) anim.SetFloat(SpeedId, s, 0.15f, Time.deltaTime);
+            if (anim != null && anim.runtimeAnimatorController != null) anim.SetFloat(SpeedId, s, 0.15f, Dt);
         }
 
         bool PickTarget(out Vector3 p)
@@ -714,6 +736,20 @@ namespace People
 
         bool Mine(Collider c) => c != null && c.transform.IsChildOf(transform);
 
+        // The way ahead while walking, looked at five times a second rather than every picture (B2042): two physics queries
+        // a frame for every walking person was the heaviest part of a picture in a crowd. In a fifth of a second a walker
+        // moves about 25 cm, inside the half meter looked ahead.
+        float aheadAt;
+        bool aheadBlocked;
+
+        bool BlockedAhead()
+        {
+            if (Time.time < aheadAt) return aheadBlocked;
+            aheadAt = Time.time + 0.2f;
+            aheadBlocked = Blocked(transform.position, transform.forward, 0.5f);
+            return aheadBlocked;
+        }
+
         bool Blocked(Vector3 from, Vector3 dir, float dist)
         {
             int n = Physics.SphereCastNonAlloc(from + Vector3.up * 0.9f, 0.3f, dir, Hits, dist, ~0, QueryTriggerInteraction.Ignore);
@@ -744,6 +780,39 @@ namespace People
         /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step
         /// (0.45 m) above where they are, and never a horse, a person or a pet. Before, the highest thing under the
         /// spot won, so beside a horse, a trough or under a low beam the body jumped up and down as it walked.</summary>
+        // The floor is probed again only after a walker has moved 12 cm across it (B2042): a ray every picture for every
+        // walker in a crowd was a large part of the scripts' time, and over 12 cm a path rises at most a couple of
+        // centimeters except at a step, which the next probe finds.
+        Vector3 groundAt = new Vector3(float.NaN, 0f, 0f); float groundY; bool groundHit;
+
+        bool GroundNear(Vector3 at, out float y)
+        {
+            float dx = at.x - groundAt.x, dz = at.z - groundAt.z;
+            if (!(dx * dx + dz * dz < 0.12f * 0.12f))
+            {
+                groundHit = Ground(at, out groundY);
+                groundAt = at;
+            }
+            y = groundHit ? groundY : at.y;
+            return groundHit;
+        }
+
+        // Whether a collider belongs to something with an animator (a horse, a person, a pet), kept per collider so the
+        // floor probe doesn't climb the hierarchy on every hit (B2042).
+        static readonly System.Collections.Generic.Dictionary<int, bool> Living = new System.Collections.Generic.Dictionary<int, bool>();
+
+        static bool IsLiving(Collider c)
+        {
+            int id = c.GetInstanceID();
+            if (!Living.TryGetValue(id, out bool v))
+            {
+                if (Living.Count > 4096) Living.Clear();
+                v = c.GetComponentInParent<Animator>() != null;
+                Living[id] = v;
+            }
+            return v;
+        }
+
         bool Ground(Vector3 at, out float y)
         {
             y = at.y;
@@ -756,7 +825,7 @@ namespace People
                 float h = Hits[i].point.y;
                 if (h > any) any = h;
                 if (h > at.y + 0.45f) continue;
-                if (!(c is TerrainCollider) && c.GetComponentInParent<Animator>() != null) continue;
+                if (!(c is TerrainCollider) && IsLiving(c)) continue;
                 if (h > best) best = h;
             }
             if (float.IsNegativeInfinity(best)) best = any;

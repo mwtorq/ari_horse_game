@@ -116,6 +116,7 @@ namespace Jobs
             var box = go.AddComponent<BoxCollider>();      // you bump into a tied horse, not through it
             box.center = new Vector3(0f, 1.15f, 0.1f);
             box.size = new Vector3(0.75f, 1.6f, 2.3f);
+            WearHalter(go);
             return go;
         }
 
@@ -130,6 +131,21 @@ namespace Jobs
                 if (pony != null) made.Add(pony);
             }
             return made;
+        }
+
+        /// <summary>A tied or led horse wears a halter: the lead rope went to a bare head (build 3738). Shows the horse
+        /// model's own halter (Tack_Halter) when the display copy still has it; true when it is on.</summary>
+        public static bool WearHalter(GameObject horse)
+        {
+            if (horse == null) return false;
+            foreach (var r in horse.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name != "Tack_Halter") continue;
+                r.gameObject.SetActive(true);
+                r.enabled = true;
+                return true;
+            }
+            return false;
         }
 
         static GameObject MakePony(int k)

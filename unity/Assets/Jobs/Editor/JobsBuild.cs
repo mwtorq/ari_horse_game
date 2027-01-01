@@ -446,7 +446,7 @@ namespace Jobs.EditorTools
                     }
                     t.gameObject.SetActive(false);
                     // Townsfolk at ease too (editor renders show the bind pose otherwise): People.EditorTools.PeopleShots.
-                    using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
+                    using (NearPeople(look, 90f)) using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
                     // The horses tied at the plaza, the vet, the police station, Ida's and the Equestrian Center are made near the player in the game (Jobs.JobHorses).
                     GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : id == "farrier" ? Jobs.JobHorses.Make(7) : null;
@@ -457,7 +457,7 @@ namespace Jobs.EditorTools
                         Debug.Log($"[Jobs] still {id}: tied horse {horse.name} at {horse.transform.position}, size {hb.size}, in view {cam.WorldToViewportPoint(hb.center)}");
                     }
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
-                    try { using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
+                    try { using (NearPeople(look, 90f)) using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
                     finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); if (horse2 != null) UnityEngine.Object.DestroyImmediate(horse2); }
                     Memory("site " + id, false);
                 }
@@ -478,6 +478,30 @@ namespace Jobs.EditorTools
         /// fell). Logs it after a still, so the next run shows which one grows; with release, frees what the stills made and
         /// threw away (baked meshes, copied horses) before the next batch. Release is slow on the big scene, so only
         /// between batches.</summary>
+        /// <summary>For one still: sets aside the townsfolk farther than radius from the spot, until disposed. Posing people
+        /// for a still poses every active one in the city, 668 of them, and each pass left about 100 MB behind that no
+        /// release gave back (build 3738's log: 3.6 GB to 6.0 GB over the job stills). The far ones are specks or out of
+        /// view, so only those near the camera's subject are posed.</summary>
+        internal static IDisposable NearPeople(Vector3 at, float radius)
+        {
+            var off = new List<GameObject>();
+            foreach (var w in UnityEngine.Object.FindObjectsByType<People.PersonWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                Vector3 d = w.transform.position - at; d.y = 0f;
+                if (d.sqrMagnitude <= radius * radius) continue;
+                w.gameObject.SetActive(false);
+                off.Add(w.gameObject);
+            }
+            return new Back(off);
+        }
+
+        sealed class Back : IDisposable
+        {
+            readonly List<GameObject> off;
+            public Back(List<GameObject> o) { off = o; }
+            public void Dispose() { foreach (var g in off) if (g != null) g.SetActive(true); off.Clear(); }
+        }
+
         internal static void Memory(string after, bool release)
         {
             if (release)

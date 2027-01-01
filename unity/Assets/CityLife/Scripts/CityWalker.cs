@@ -263,11 +263,27 @@ namespace CityLife
             foreach (var r in looks) if (r != null) r.forceRenderingOff = near;
         }
 
-        void Update()
+        // Android spent 34 ms a frame in scripts at the Bandshell (B2043): a walker more than 45 m from the camera thinks
+        // on one frame in three (its own third, so they don't all land on the same frame) and keeps walking between.
+        const float FarThink = 45f;
+        float farCheckAt, skipped;
+        bool farAway;
+        int slot = -1;
+
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Walkers, t0); } }      // B2042
+        void TimedUpdate()
         {
             if (life == null) return;
             if (aboard) { gameObject.SetActive(false); return; }
-            NearCamera();
+            if (Time.time >= farCheckAt)
+            {
+                farCheckAt = Time.time + 0.5f + 0.1f * (slot < 0 ? 0 : slot);
+                var eye = Camera.main;
+                float d2 = eye != null ? CityLife.Flat(eye.transform.position - transform.position).sqrMagnitude : 0f;
+                // far, or out of view past 20 m (behind you or off to the side): nobody sees the difference
+                farAway = eye != null && (d2 > FarThink * FarThink || (d2 > 400f && !CityLife.Seen(eye, transform.position + Vector3.up, 200f)));
+            }
+            if (!farAway) NearCamera();
             if (leader != null && !detour)
             {
                 // With a parent: go home with them, and walk when they walk.
@@ -276,15 +292,27 @@ namespace CityLife
                 anim.SetFloat(SpeedId, leader.Stopped || blocked ? 0f : 1.15f, 0.15f, Time.deltaTime);
                 return;
             }
+            if (slot < 0) slot = (GetInstanceID() & 0x7fffffff) % 3;
+            if (farAway && (Time.frameCount + slot) % 3 != 0)
+            {
+                skipped += Time.deltaTime;
+                anim.SetFloat(SpeedId, Stopped ? 0f : 1.15f, 0.15f, Time.deltaTime);
+                return;
+            }
+            float dt = Time.deltaTime + skipped;
+            skipped = 0f;
             bool stop = false;
             if (waiting)
             {
-                // At the curb: go once no car is close (or after a long wait; the cars stop for walkers anyway).
-                waitedFor += Time.deltaTime;
+                // At the curb: go once the walk head shows the walking person (B2056) and no car is close (or after a
+                // long wait; the cars stop for walkers anyway).
+                waitedFor += dt;
                 if (Time.time >= waitUntil)
                 {
                     waitUntil = Time.time + 0.5f;
-                    if (!life.CarClose(a, b, 24f) || waitedFor > 12f) waiting = false;
+                    bool walk = life.WalkOn(a, b);
+                    if (walk && (!life.CarClose(a, b, 24f) || waitedFor > 12f)) waiting = false;
+                    else if (waitedFor > CityLife.Cycle * 1.5f) waiting = false;
                 }
                 stop = waiting;
             }
@@ -303,7 +331,7 @@ namespace CityLife
                 }
             }
             blocked = SomeoneAgainst();
-            blockedFor = blocked ? blockedFor + Time.deltaTime : 0f;
+            blockedFor = blocked ? blockedFor + dt : 0f;
             if (blocked && blockedFor > 4f && !detour && !cross && chatWith == null)
             {
                 // You stay put in the way: after a few seconds it turns back along the sidewalk rather than wait for ever.
@@ -326,20 +354,20 @@ namespace CityLife
             }
             // Nor into the camera behind the player: wait well short of it, where the camera doesn't see them.
             var view = Camera.main;
-            if (!stop && view != null)
+            if (!stop && view != null && !farAway)
             {
                 Vector3 v = CityLife.Flat(view.transform.position - transform.position);
                 float ahead = Vector3.Dot(v, f);
                 bool inWay = ahead > -0.2f && ahead < 2.2f && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.8f;
-                camWait = inWay ? camWait + Time.deltaTime : 0f;
+                camWait = inWay ? camWait + dt : 0f;
                 if (inWay && camWait < 5f) stop = true;      // a player who stands still: after 5 s they pass (unseen as they do)
             }
-            if (!stop) SteerAround();
+            if (!stop) SteerAround(dt);
             Stopped = stop;
             anim.SetFloat(SpeedId, stop ? 0f : 1.15f, 0.15f, Time.deltaTime);
         }
 
-        void SteerAround()
+        void SteerAround(float dt)
         {
             if (Time.time >= asideCheckAt)
             {
@@ -356,7 +384,7 @@ namespace CityLife
                 }
                 else if (Time.time >= asideUntil) asideWant = 0f;
             }
-            aside = Mathf.MoveTowards(aside, asideWant, 0.9f * Time.deltaTime);
+            aside = Mathf.MoveTowards(aside, asideWant, 0.9f * dt);
         }
 
         void OnAnimatorMove()

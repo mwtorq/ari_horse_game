@@ -189,6 +189,102 @@ def fix_clocks(ob):
             uvl[li].uv = (0.5 + a / (2 * r) * 0.92, 0.5 + d.z / (2 * r) * 0.92)
 
 
+def split_inside(ob, rooms, edge=0.15):
+    """Moves every face that lies wholly inside one of the model's halls (kept edge m clear of its walls, floor and
+    ceiling) to a copy named <model>_Inside (Android frame rate, Jan 1, 2027: a downtown landmark was one mesh, so all
+    its furniture and exhibits were drawn from the street). Unity draws the copy only while the building is large on
+    screen. Walls, floors, ceilings, windows and door frames stay in the shell. Returns the copy, or None."""
+    import bmesh
+    me = ob.data
+    if not rooms or not me.polygons:
+        return None
+    n = len(me.vertices)
+    co = [0.0] * (n * 3)
+    me.vertices.foreach_get("co", co)
+    inv = [False] * n
+    for i in range(n):
+        x, y, z = co[3 * i], co[3 * i + 1], co[3 * i + 2]
+        for x0, x1, y0, y1, z0, z1 in rooms:
+            if x0 + edge < x < x1 - edge and y0 + edge < y < y1 - edge and z0 + 0.03 < z < z1 - edge:
+                inv[i] = True
+                break
+    inside = [all(inv[v] for v in p.vertices) for p in me.polygons]
+    if not any(inside):
+        return None
+    cp = ob.copy()
+    cp.data = me.copy()
+    cp.name = cp.data.name = ob.name + "_Inside"
+    ob.users_collection[0].objects.link(cp)
+    for o, keep in ((ob, False), (cp, True)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f, i in zip(bm.faces, inside) if i != keep], context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
+    print("INSIDE", ob.name, len(cp.data.polygons), "faces moved,", len(ob.data.polygons), "left in the shell", flush=True)
+    return cp
+
+
+def make_far(ob, keep=0.5):
+    """A far copy of a landmark's shell, <model>_Far (Android frame rate, Jan 1, 2027): every separate piece smaller than
+    keep m every way (letters, trim, lamps, plaques, railings' balusters) is left out, and the rest is one object instead
+    of 16 room pieces, so a far landmark is a few draw calls and a fraction of the triangles. Returns the copy, or None."""
+    import bmesh
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    me = ob.data
+    n = len(me.vertices)
+    if n == 0 or not me.polygons:
+        return None
+    co = np.empty(n * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    e = np.empty(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", e)
+    e = e.reshape(-1, 2)
+    k, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
+    lo = np.full((k, 3), 1e9)
+    hi = np.full((k, 3), -1e9)
+    np.minimum.at(lo, lab, co)
+    np.maximum.at(hi, lab, co)
+    small = (hi - lo).max(1) < keep
+    # colored pieces stay whatever their size (banners, awnings, posters, signs): they read from far off, trim does not
+    names = [mt.name.split(".")[0] if mt else "" for mt in me.materials]
+    plain = ("t_trim", "t_white", "t_stone", "t_ashlar", "g_gold", "g_black", "t_iron", "t_steel", "lamp_", "t_plaster",
+             "t_wood", "c_concrete", "t_marble", "t_bronze", "t_pane", "t_winglass", "t_glass", "g_cream", "t_brick", "c_roof")
+    colored = np.zeros(k, dtype=bool)
+    for p in me.polygons:
+        nm = names[p.material_index] if p.material_index < len(names) else ""
+        if not nm.startswith(plain):
+            colored[lab[p.vertices[0]]] = True
+    small &= ~colored
+    if not small.any():
+        return None
+    cp = ob.copy()
+    cp.data = me.copy()
+    cp.name = cp.data.name = ob.name + "_Far"
+    ob.users_collection[0].objects.link(cp)
+    bm = bmesh.new()
+    bm.from_mesh(cp.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if small[lab[v.index]]], context='VERTS')
+    bm.to_mesh(cp.data)
+    bm.free()
+    used = sorted({p.material_index for p in cp.data.polygons})        # drop the slots no face uses any more
+    remap = {old: new for new, old in enumerate(used)}
+    mats = [cp.data.materials[i] for i in used]
+    new = [remap[p.material_index] for p in cp.data.polygons]
+    cp.data.materials.clear()
+    for mt in mats:
+        cp.data.materials.append(mt)
+    cp.data.polygons.foreach_set("material_index", new)              # after the slots change, or clear() resets them
+    print("FAR", ob.name, len(cp.data.polygons), "of", len(me.polygons), "faces,", len(mats), "materials", flush=True)
+    return cp
+
+
 def split_rooms(ob, lamps):
     """Cut a landmark into pieces of floor plan, so each piece is its own renderer in Unity. URP lights a renderer
     with only its nearest few lamps (two on a 3 GB iPad), so one big mesh shows only two of a hall's lamps; pieces
@@ -267,6 +363,8 @@ def sign(m, x, y, z, w, h, mat="t_sign"):
 # landmark with a room lists its lamps here; main() writes them into landmarks.json as "lamps" in Unity local
 # coordinates (x, y, z, intensity, range) for the world builder to light the hall.
 LAMPS = {}
+ROOMS = {}                 # the halls' inner boxes per model (x0, x1, y0, y1, floor, ceiling), for split_inside
+OPEN_INSIDE = {"LM_Carousel", "LmConservatory"}    # seen whole from outside (an open ride, plants through glass): never split
 GATES = {}                 # B2018: stall doors hung in the game (Ranch.RanchGate), per model: (hinge xyz, along xy, length, aisle xy)
 
 
@@ -649,6 +747,7 @@ def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", flo
         m.box("c_pave" if z0 < 0.3 else "t_stone", (cx + x, cy - d / 2 + T / 2, z0 + 0.01), (dw, T + 0.1, 0.02))
     LAMPS.setdefault(name, []).extend(lamps)
     LAMPS[name + ":floor"] = z0
+    ROOMS.setdefault(name, []).append((x0, x1, y0, y1, z0, zt))
     return x0, x1, y0, y1
 
 
@@ -19860,7 +19959,16 @@ def main():
         fix_balls(ob)
         check_doorways(ob, name)
         BUILT.append(name)
+        inside = None if name in OPEN_INSIDE else split_inside(ob, ROOMS.get(name))
+        far = make_far(ob) if name in ROOMS else None
         parts = split_rooms(ob, LAMPS.get(name))
+        if far is not None:
+            parts.append(far)
+        if inside is not None:                            # its own room pieces too, so each takes the lamps over it
+            for o in split_rooms(inside, LAMPS.get(name)):
+                if not o.name.endswith("_Inside"):
+                    o.name = o.data.name = o.name.replace("_Inside_R", "_R") + "_Inside"
+                parts.append(o)
         export(parts + list(res[3]() if len(res) > 3 else []), name)
         if name.startswith("Lm"):                         # the world thread's own models: only their hall lamps
             out[name] = {"m": name}
