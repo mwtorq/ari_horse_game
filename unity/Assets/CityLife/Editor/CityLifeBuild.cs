@@ -208,6 +208,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
+            Debug.Log($"[CityLife] curb ramps: {CurbRamps(cl, life.transform, world)}");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform)}");
@@ -2547,11 +2548,11 @@ namespace CityLife.EditorTools
                 {
                     Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
                     Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
-                    float from = RoadHalf + 0.3f, to = CityLife.Flat(pb - pa).magnitude - RoadHalf - 0.3f, v0 = (float)rnd.NextDouble();
+                    float from = 10.3f, to = CityLife.Flat(pb - pa).magnitude - 10.3f, v0 = (float)rnd.NextDouble();
                     if (to - from < 12f) continue;
                     int n = Mathf.CeilToInt((to - from) / step);
                     Vector3 At(float along, float outAt) { var p = pa + d * along + r * outAt; p.y = cl.walkY + 0.018f; return p; }          // over the curb stones, which stand 1 cm proud
-                    // It fades in over the corner square, which the sidewalk round the corner also covers.
+                    // It fades in past the corner's curb ramps, which it would lie across like a lid (B2172).
                     byte Show(float along) => (byte)(255f * Mathf.Clamp01(Mathf.Min(along - from, to - along) / wide));
                     for (int k = 0; k < n; k++)
                     {
@@ -2927,6 +2928,83 @@ namespace CityLife.EditorTools
             return count;
         }
 
+        /// <summary>The curb ramps at the crossings (B2172). The ramps are part of the city's ground blocks (_sidewalk_edge in
+        /// Tools/world/build_town_art.py); this finds the ones that are there (a landmark's own paving covers some), notes
+        /// them for the walkers' feet, lays a yellow raised-dot pad at the foot of each, one mesh for the city, and moves the
+        /// old street name posts off them.</summary>
+        static string CurbRamps(CityLife cl, Transform root, Transform world)
+        {
+            cl.ramps = new byte[cl.nodes.Length];
+            var posts = world.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
+                .Where(q => (q.name.StartsWith("StreetSign") || q.name.StartsWith("StreetBlade")) && cl.InCity(q.position)).ToList();
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            int found = 0, moved = 0, blocked = 0;
+            float rise = cl.walkY - cl.roadY;
+            for (int n = 0; n < cl.nodes.Length; n++)
+            {
+                Vector3 c = cl.NodePos(n);
+                for (int k = 0; k < 8; k++)
+                {
+                    float sx = (k & 1) != 0 ? 1f : -1f, sz = (k & 2) != 0 ? 1f : -1f;
+                    bool side = (k & 4) != 0;                                          // its slope runs along z, its width along x
+                    Vector3 At(float along, float inward, float up) => c + (side ? new Vector3(sx * along, 0f, sz * (7f + inward)) : new Vector3(sx * (7f + inward), 0f, sz * along)) + Vector3.up * (rise * inward / 1.5f + up);
+                    bool there = true;
+                    foreach (float inward in new[] { 0.3f, 1.2f })
+                    {
+                        Vector3 probe = At(9.3f, inward, 0f);
+                        there &= Physics.Raycast(probe + Vector3.up * 1.0f, Vector3.down, out RaycastHit hit, 1.4f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - probe.y) < 0.03f;
+                    }
+                    if (!there) continue;
+                    cl.ramps[n] |= (byte)(1 << k);
+                    found++;
+                    // The pad: 1 m wide, 61 cm deep, 10 cm in from the street, 4 mm over the slope.
+                    int i = v.Count;
+                    v.Add(At(8.8f, 0.1f, 0.004f)); v.Add(At(9.8f, 0.1f, 0.004f)); v.Add(At(9.8f, 0.71f, 0.004f)); v.Add(At(8.8f, 0.71f, 0.004f));
+                    uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(1f, 0f)); uv.Add(new Vector2(1f, 1f)); uv.Add(new Vector2(0f, 1f));
+                    bool up = Vector3.Cross(v[i + 1] - v[i], v[i + 2] - v[i]).y > 0f;
+                    t.AddRange(up ? new[] { i, i + 1, i + 2, i, i + 2, i + 3 } : new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+                    foreach (var post in posts)
+                    {
+                        if (CityLife.Ramp(post.position - c, out _, out _) != k) continue;
+                        Vector3 away = side ? new Vector3(sx, 0f, 0f) : new Vector3(0f, 0f, sz);
+                        post.position += away * (10.45f - Mathf.Abs(Vector3.Dot(post.position - c, away)));
+                        moved++;
+                    }
+                }
+            }
+            Physics.SyncTransforms();
+            // Nothing else may stand on one: whatever is solid over a ramp's middle is named in the log.
+            for (int n = 0; n < cl.nodes.Length; n++)
+                for (int k = 0; k < 8; k++)
+                {
+                    if ((cl.ramps[n] & (1 << k)) == 0) continue;
+                    float sx = (k & 1) != 0 ? 1f : -1f, sz = (k & 2) != 0 ? 1f : -1f;
+                    Vector3 mid = cl.NodePos(n) + ((k & 4) != 0 ? new Vector3(sx * 9.3f, 0f, sz * 7.75f) : new Vector3(sx * 7.75f, 0f, sz * 9.3f)) + Vector3.up * (rise + 0.6f);
+                    if (Clear(mid, new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity)) continue;
+                    blocked++;
+                    if (blocked <= 5) Debug.LogWarning($"[CityLife] curb ramps FAIL: something stands on the ramp at ({mid.x:0.0}, {mid.z:0.0})");
+                }
+            if (found == 0) return "none found; the city's ground blocks have no ramps (FAIL)";
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Curb_Pad.jpg");
+            if (lit == null || tex == null) return $"{found}, without pads (FAIL: Curb_Pad.jpg missing)";
+            var mesh = new Mesh { name = "City_CurbPads", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("CurbPads");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(lit) { name = "City_CurbPads" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetFloat("_Smoothness", 0.15f);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.layer = 2;
+            return $"{found} with raised-dot pads, {moved} street name posts moved off them, {blocked} with something on them";
+        }
+
         [Serializable] class SignalLens { public int kind; public float x, y, z; public int face; public float r; public float hood; }
         [Serializable] class SignalLenses { public SignalLens[] lenses; }
         [Serializable] class StreetNames { public int avenueFrom, streetFrom, columns = 2, rows = 16; public string[] avenues, streets; }
@@ -3002,9 +3080,9 @@ namespace CityLife.EditorTools
                     bool alongX = Mathf.Abs(u.x) > Mathf.Abs(u.z);
                     var rot = Quaternion.LookRotation(u, Vector3.up);
                     bool placed = false;
-                    foreach (float shift in new[] { 0f, 1.1f, -0.9f })
+                    foreach (float shift in new[] { 0f, 1.1f, 2.1f })                 // away from the crossing: the curb ramps are nearer to it (B2172)
                     {
-                        Vector3 p = c + u * ((far ? 10.6f : -10.9f) + shift) + rr * 8.5f;
+                        Vector3 p = c + u * (far ? 10.6f + shift : -10.9f - shift) + rr * 8.5f;
                         p.y = cl.walkY;
                         if (!Clear(p + Vector3.up * 1.3f, new Vector3(0.45f, 1.1f, 0.45f), rot)) continue;
                         if (cl.busStops.Any(b => (b - new Vector2(p.x, p.z)).sqrMagnitude < 36f)) continue;

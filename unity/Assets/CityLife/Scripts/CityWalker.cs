@@ -423,8 +423,8 @@ namespace CityLife
         {
             Vector3 p = a + CityLife.Flat(b - a).normalized * s;
             if (aside != 0f && !snap) { var f = CityLife.Flat(b - a).normalized; p += new Vector3(f.z, 0f, -f.x) * aside; }
-            p.y = cross ? life.roadY : life.walkY;
-            if (cross && (s < 0.6f || s > len - 0.6f)) p.y = life.walkY;   // up and down the curb
+            p.y = cross ? life.roadY : life.walkY - life.RampDip(p);       // down and up across a curb ramp (B2172)
+            if (cross && (s < 0.33f || s > len - 0.33f)) p.y = life.walkY;   // up and down the curb, which the round corner sets back
             if (detour) p.y = (boarding ? s < 0.6f : s > len - 0.6f) ? life.walkY : life.roadY;
             Vector3 dir = CityLife.Flat(b - a);
             var rot = dir.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(dir, Vector3.up) : transform.rotation;
