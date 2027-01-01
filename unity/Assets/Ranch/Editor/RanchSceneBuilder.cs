@@ -369,6 +369,13 @@ namespace Ranch.EditorTools
             // seen from above, where URP Lit left forests as dark patches on the grass.
             // So does the crown's solid core (_CFlat 1): in URP Lit its own shade drew it as black holes between the leaves.
             var leafShader = s.name == "leaf_cards" || s.name == "canopy_core" ? Shader.Find("Ranch/Leaf") : null;
+            // Grass and flower tufts take Ranch/Tuft (B1984): URP Lit's light, with the far land's light and dark clumps.
+            if (s.name == "ground_tufts")
+            {
+                var tuft = Shader.Find("Ranch/Tuft");
+                if (tuft != null && !ShaderUtil.ShaderHasError(tuft)) leafShader = tuft;
+                else Debug.LogError("[Ranch] Ranch/Tuft missing or broken: the grass keeps URP Lit's one even green");
+            }
             var m = new Material(leafShader != null ? leafShader : Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
             var c = s.color != null && s.color.Length >= 3 ? new Color(s.color[0], s.color[1], s.color[2]) : Color.white;
             m.SetColor("_BaseColor", c);

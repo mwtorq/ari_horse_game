@@ -1,0 +1,150 @@
+// Grass and flower tufts (B1984, build 3756: Hilltop Lookout and the view over the vines). In URP Lit every tuft drew in the
+// same green, so the lawn round the player was one even carpet, and a line showed where the last tuft gave way to the land
+// past it, which has light and dark clumps (WorldTuftLook in World/Resources/Ground/WorldTerrainFar.hlsl). Each tuft now
+// takes that same look at the place it stands, so the clumps run on from underfoot to the hills, and its blades are darker
+// at the foot, where they stand in each other's shade. All else is URP Lit's own light: shadows, lamps, sky and fog.
+// The look is read once per corner, not per pixel: tufts lie many deep over each other on a phone.
+Shader "Ranch/Tuft"
+{
+    Properties
+    {
+        // URP Lit's own properties, by its names: its passes below share them.
+        _WorkflowMode("WorkflowMode", Float) = 1.0
+        [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
+        [MainColor] _BaseColor("Color", Color) = (1,1,1,1)
+        _Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
+        _Smoothness("Smoothness", Range(0.0, 1.0)) = 0.0
+        _SmoothnessTextureChannel("Smoothness texture channel", Float) = 0
+        _Metallic("Metallic", Range(0.0, 1.0)) = 0.0
+        _MetallicGlossMap("Metallic", 2D) = "white" {}
+        _SpecColor("Specular", Color) = (0.2, 0.2, 0.2)
+        _SpecGlossMap("Specular", 2D) = "white" {}
+        [ToggleOff] _SpecularHighlights("Specular Highlights", Float) = 1.0
+        [ToggleOff] _EnvironmentReflections("Environment Reflections", Float) = 1.0
+        _BumpScale("Scale", Float) = 1.0
+        _BumpMap("Normal Map", 2D) = "bump" {}
+        _Parallax("Scale", Range(0.005, 0.08)) = 0.005
+        _ParallaxMap("Height Map", 2D) = "black" {}
+        _OcclusionStrength("Strength", Range(0.0, 1.0)) = 1.0
+        _OcclusionMap("Occlusion", 2D) = "white" {}
+        [HDR] _EmissionColor("Color", Color) = (0,0,0)
+        _EmissionMap("Emission", 2D) = "white" {}
+        _DetailMask("Detail Mask", 2D) = "white" {}
+        _DetailAlbedoMapScale("Scale", Range(0.0, 2.0)) = 1.0
+        _DetailAlbedoMap("Detail Albedo x2", 2D) = "linearGrey" {}
+        _DetailNormalMapScale("Scale", Range(0.0, 2.0)) = 1.0
+        [Normal] _DetailNormalMap("Normal Map", 2D) = "bump" {}
+        [HideInInspector] _ClearCoatMask("_ClearCoatMask", Float) = 0.0
+        [HideInInspector] _ClearCoatSmoothness("_ClearCoatSmoothness", Float) = 0.0
+        _Surface("__surface", Float) = 0.0
+        _Blend("__blend", Float) = 0.0
+        _Cull("__cull", Float) = 0.0
+        [ToggleUI] _AlphaClip("__clip", Float) = 1.0
+        [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
+        _QueueOffset("Queue offset", Float) = 0.0
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "TransparentCutout" "Queue" = "AlphaTest" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "True" }
+        LOD 300
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull [_Cull]
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex TuftVertex
+            #pragma fragment TuftFragment
+
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+
+            // The same switches as URP Lit's, less those for baked light, decals on grass and screen effects the game doesn't use.
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _LIGHT_LAYERS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+            #pragma multi_compile_instancing
+            #pragma instancing_options renderinglayer
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #define WORLD_FAR_GRAIN_ONLY 1
+            #define WORLD_TUFT_DEEP 1.0h
+            #include "Assets/World/Resources/Ground/WorldTerrainFar.hlsl"
+
+            half _TuftDrawn;            // 1 in the bright look (World.WorldFarGround)
+            static half3 tuftTone = half3(1.0h, 1.0h, 1.0h);
+
+            half4 TuftPBR(InputData inputData, SurfaceData surfaceData)
+            {
+                surfaceData.albedo *= tuftTone;
+                return UniversalFragmentPBR(inputData, surfaceData);
+            }
+            #define UniversalFragmentPBR TuftPBR
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+
+            struct TuftVaryings
+            {
+                Varyings lit;
+                half3 tone : COLOR0;
+            };
+
+            TuftVaryings TuftVertex(Attributes input)
+            {
+                TuftVaryings o;
+                o.lit = LitPassVertex(input);
+                UNITY_SETUP_INSTANCE_ID(input);
+                o.tone = half3(1.0h, 1.0h, 1.0h);
+                if (_WorldFarGrainOn > 0.5h)
+                {
+                    float3 p = TransformObjectToWorld(input.positionOS.xyz);
+                    half wide = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 231.0) + p.y * float2(0.0031, 0.0017), 2.0).g;
+                    half3 look = WorldTuftLook(p, wide, float2(0.5, 0.0), float2(0.0, 0.5));
+                    // Softer underfoot, the whole of it where the land past the tufts takes over. The bright look's land
+                    // has no clumps there, so its tufts have fainter ones that are gone by then.
+                    half past = half(WorldPastTufts(p));
+                    o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(lerp(0.7h, 1.0h, past), 0.45h * saturate(1.0h - past * 1.5h), _TuftDrawn));
+                }
+                return o;
+            }
+
+            void TuftFragment(
+                TuftVaryings i
+                , out half4 outColor : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+                )
+            {
+                // The picture holds two rows of tufts, each from foot to tip.
+                half up = half(frac(i.lit.uv.y * 2.0));
+                tuftTone = i.tone * lerp(0.72h, 1.06h, smoothstep(0.0h, 0.6h, up));
+                LitPassFragment(i.lit, outColor
+            #ifdef _WRITE_RENDERING_LAYERS
+                    , outRenderingLayers
+            #endif
+                    );
+            }
+            ENDHLSL
+        }
+
+        UsePass "Universal Render Pipeline/Lit/SHADOWCASTER"
+        UsePass "Universal Render Pipeline/Lit/DEPTHONLY"
+        UsePass "Universal Render Pipeline/Lit/DEPTHNORMALS"
+    }
+
+    Fallback "Universal Render Pipeline/Lit"
+}

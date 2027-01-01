@@ -12,7 +12,7 @@ namespace World
     public static class WorldFarGround
     {
         static readonly int Grain = Shader.PropertyToID("_WorldFarGrain"), On = Shader.PropertyToID("_WorldFarGrainOn"),
-            SkyNoHDR = Shader.PropertyToID("_SkyNoHDR");
+            SkyNoHDR = Shader.PropertyToID("_SkyNoHDR"), TuftDrawn = Shader.PropertyToID("_TuftDrawn");
         static Texture2D grain;
         static bool missing;
 
@@ -31,6 +31,7 @@ namespace World
             // The everyday sky (Ranch/PhotoSky.shader) rolls its brightest clouds off where colors past white are cut off.
             var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             Shader.SetGlobalFloat(SkyNoHDR, pipe != null && !pipe.supportsHDR ? 1f : 0f);
+            Shader.SetGlobalFloat(TuftDrawn, Style.StyleLook.On ? 1f : 0f);          // the grass tufts' clumps (Ranch/Tuft.shader)
             if (grain != null || missing) return;
             grain = Resources.Load<Texture2D>("Ground/far_grain");
             if (grain == null)
