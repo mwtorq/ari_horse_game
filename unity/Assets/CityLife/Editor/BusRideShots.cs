@@ -74,7 +74,8 @@ namespace CityLife.EditorTools
         /// <summary>The bus stands at the shelter <paramref name="stop"/>, as CityLifeBuild.Shots left it.</summary>
         public static void Take(CityLife life, Camera cam, string dir, CityCar bus, int stop)
         {
-            void Still(string name) { if (HudShots.Still(cam, Path.Combine(dir, "city-life-ride-" + name + ".png"))) Debug.Log("[CityLife] still ride " + name); }
+            void Still(string name) { var street = CityLifeBuild.StreetLight(cam); try { Take(name); } finally { street(); } }      // B2132
+            void Take(string name) { if (HudShots.Still(cam, Path.Combine(dir, "city-life-ride-" + name + ".png"))) Debug.Log("[CityLife] still ride " + name); }
             Vector3 busAt = bus.transform.position; Quaternion busRot = bus.transform.rotation;
             var pos = cam.transform.position; var rot = cam.transform.rotation; float fov = cam.fieldOfView;
             try
