@@ -6,14 +6,14 @@ namespace Rider
     /// <summary>
     /// Breath you can see in the winter cold (B439): every few seconds a small soft puff leaves the rider's mouth
     /// and the noses of the horses near the camera, grows, drifts and fades within about a second and a half.
-    /// One small mesh of camera-facing quads (112 at most, no particle system), drawn with the Style thread's
+    /// One small mesh of camera-facing quads (160 at most, no particle system), drawn with the Style thread's
     /// soft-spot shader (Resources/Style/SnowPrint), so it costs next to nothing on the 3 GB iPad.
     /// Puts itself on the player beside Seasons.
     /// </summary>
     [DefaultExecutionOrder(110)]   // after the horses and the rider have posed their heads this frame
     public class SeasonBreath : MonoBehaviour
     {
-        const int Sources = 8, PerPuff = 7, Puffs = 2, Quads = Sources * Puffs * PerPuff;
+        const int Sources = 8, PerPuff = 10, Puffs = 2, Quads = Sources * Puffs * PerPuff;
         const float Life = 1.5f, Near = 25f;
 
         Mesh mesh;
@@ -227,16 +227,22 @@ namespace Rider
                         float f = j / (PerPuff - 1f);                       // 0 at the nostril, 1 at the far end
                         float h1 = Hash(k * 31 + n * 7 + j), h2 = Hash(k * 17 + n * 5 + j * 3 + 11);
                         float nostril = isHorse ? (j % 2 == 0 ? -1f : 1f) * (1f - f) : 0f;   // two jets that join into one cloud
-                        float grow = Mathf.Lerp(0.6f, 1.7f, Mathf.Sqrt(Mathf.Clamp01(life)));
-                        // Build 3729: at 5 m the plume read only as a faint haze below the nose, so the spots are larger and denser
-                        // Build 3737: that read as one round white lump at the nose, so the plume is longer, slimmer and a little thinner
-                        float half = show ? Mathf.Lerp(0.06f, 0.16f, f) * grow * big * (0.85f + 0.3f * h1) : 0f;
+                        // Build 3743: still one pale round lump, because every spot was a round disc up to 27 cm across
+                        // and they sat on top of each other. Now each spot is a slim wisp drawn along the way the breath
+                        // is moving, a third the width, strung out over a longer path that curls and lifts as it drifts.
+                        float grow = Mathf.Lerp(0.7f, 1.5f, Mathf.Sqrt(Mathf.Clamp01(life)));
+                        float half = show ? Mathf.Lerp(0.022f, 0.075f, f) * grow * big * (0.8f + 0.4f * h1) : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
-                        float go2 = 0.72f * (1f - Mathf.Exp(-age * 2.2f));
-                        Vector3 w = mouth + side * (0.035f * nostril) + dir * (go2 * (0.12f + f))
-                            + Vector3.up * (0.1f * age * f + 0.05f * (h2 - 0.5f) * f) + right * (0.08f * (h1 - 0.5f) * f)
-                            - vel * (0.7f * age * f);   // the air it left hangs where it was
-                        float a = show ? Mathf.Min(255f, 225f * Mathf.Clamp01(life * 8f) * (1f - life) * Mathf.Lerp(1f, 0.65f, f)) : 0f;
+                        float go2 = 0.95f * (1f - Mathf.Exp(-age * 2.2f));
+                        Vector3 w = Along(f), ahead = Along(f + 0.06f) - w;
+                        Vector3 Along(float g)
+                        {
+                            float curl = Mathf.Sin(age * 2.6f + g * 4.2f + h1 * 6.28f) * 0.07f * g * (0.4f + age);
+                            return mouth + side * (0.035f * nostril + curl) + dir * (go2 * (0.08f + g))
+                                + Vector3.up * (0.16f * age * g * g + 0.04f * (h2 - 0.5f) * g) + right * (0.05f * (h1 - 0.5f) * g)
+                                - vel * (0.7f * age * g);   // the air it left hangs where it was
+                        }
+                        float a = show ? Mathf.Min(255f, 200f * Mathf.Clamp01(life * 8f) * (1f - life) * Mathf.Lerp(1f, 0.4f, f)) : 0f;
                         // lit from above: the upper spots bright, the lower ones a cooler gray, so the plume has a
                         // shaded underside and reads against snow as well as against a dark barn
                         bool under = j % 2 == 1 && j > 1;
@@ -246,7 +252,10 @@ namespace Rider
                         var c = under ? new Color32(124, 138, 166, (byte)(a * 0.9f))
                             : j < 2 ? new Color32(176, 186, 204, (byte)a) : new Color32(240, 244, 250, (byte)a);
                         if (under) w += Vector3.down * (half * 0.45f);
-                        Vector3 r = right * half, u = up * half;
+                        // the wisp's long axis: the breath's own direction as the camera sees it
+                        Vector3 axis = right * Vector3.Dot(ahead, right) + up * Vector3.Dot(ahead, up);
+                        axis = axis.sqrMagnitude > 1e-8f ? axis.normalized : right;
+                        Vector3 r = axis * (half * Mathf.Lerp(3.2f, 2.0f, f)), u = Vector3.Cross(eye.forward, axis) * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
                         verts[q * 4 + 2] = w + r + u; verts[q * 4 + 3] = w - r + u;
                         cols[q * 4] = c; cols[q * 4 + 1] = c; cols[q * 4 + 2] = c; cols[q * 4 + 3] = c;
