@@ -75,6 +75,22 @@ Shader "Style/Leaf"
             clip(n - inside);
         }
 
+        // A leaf card seen nearly edge on squeezes its whole picture into a few pixels: the crowns near the eye were
+        // streaked with long green blades (B1984, build 3756: the ridge lane, Hilltop Lookout, the fall forest). Such a
+        // card thins out in fine grain and is gone before it turns to a blade; the cards behind it face the eye and fill
+        // the crown. Only near the eye (a far card is a few pixels anyway) and never on the solid core.
+        // `fromEye` is the way from the camera to this point, passed on from the corners: the world position's own steps
+        // are too coarse 3 km out from the middle of the map to tell a card's slope from.
+        void EdgeOn(float3 fromEye, float4 positionCS)
+        {
+            float away = length(fromEye);
+            float3 face = cross(ddx(fromEye), ddy(fromEye));
+            float facing = abs(dot(face, fromEye)) / max(length(face) * away, 1e-12);
+            float keep = max(smoothstep(0.18, 0.42, facing), saturate(away / 25.0 - 2.0));
+            float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
+            clip(max(keep, step(0.5, _Flat)) - 0.98 * n - 0.01);
+        }
+
         half4 LeafSample(float2 uv)
         {
             half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
@@ -113,6 +129,7 @@ Shader "Style/Leaf"
                 half3 normalWS : TEXCOORD2;
                 half fogFactor : TEXCOORD3;
                 half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
+                float3 fromEye : TEXCOORD5;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -154,6 +171,7 @@ Shader "Style/Leaf"
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
@@ -168,6 +186,7 @@ Shader "Style/Leaf"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
+                EdgeOn(i.fromEye, i.positionCS);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
                 // `high` is 1 from well above the leaves, `seen` also when looking down at them; both are 0 from the ground.
@@ -340,6 +359,7 @@ Shader "Style/Leaf"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
+                float3 fromEye : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -350,6 +370,7 @@ Shader "Style/Leaf"
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return o;
             }
@@ -358,6 +379,7 @@ Shader "Style/Leaf"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
+                EdgeOn(i.fromEye, i.positionCS);
                 LeafSample(i.uv);
                 return i.positionCS.z;
             }
