@@ -64,6 +64,9 @@ namespace Jobs
         int at;
         float done;
         bool working;
+        /// <summary>The leg in hand picks up what it will hold (a flake of hay, a box, a crate): it shows under your hands
+        /// while you work, not only once the leg is done (the lift reached for nothing, build 3743).</summary>
+        bool lifting;
         string pending, hint;
         Func<float, float, Vector3> spot;       // (out, side) to the world
         float baseO, baseS, stopReach;
@@ -149,12 +152,13 @@ namespace Jobs
             {
                 if (riding && !g.beside && speed > 0.3f) { working = false; hint = "Whoa. Stand still for this."; return false; }
                 if (!working) { working = true; workT = 0f; if (riding && pl.Mount != null && !g.beside) pl.Mount.holdUntil = Time.time + (g.secs - done); }
+                if (!string.IsNullOrEmpty(g.hold) && (g.move == "low" && done > 0f || g.move == "give" && done > g.secs * 0.5f)) { Carry(g.hold); lifting = g.move == "low"; }
                 done += Time.deltaTime;
                 workT += Time.deltaTime;
                 if (done < g.secs) return false;
             }
             // The leg is done.
-            working = false; done = 0f;
+            working = false; done = 0f; lifting = false;
             if (g.hold != null) Carry(g.hold);
             Then(g.then, pl);
             at++;
@@ -847,6 +851,14 @@ namespace Jobs
             {
                 Vector3 mid = (handL.position + handR.position) * 0.5f;
                 if (move == "pour") prop.SetPositionAndRotation(TwoHands(propName) ? mid : handR.position, Quaternion.AngleAxis(Mathf.Clamp01(t * 0.8f) * 55f, R) * Quaternion.LookRotation(F, U));
+                else if (move == "give" || move == "counter" && TwoHands(propName)) prop.SetPositionAndRotation(TwoHands(propName) ? mid + F * 0.04f : handR.position - U * 0.03f, Quaternion.LookRotation(F, U));
+                else
+                {
+                    // A load you are lifting lies under your hands; one you set down to work waits beside you.
+                    Vector3 down = lifting ? new Vector3(mid.x, 0f, mid.z) : P + F * 0.75f + R * 0.45f;
+                    down.y = P.y + (propName == "bucket" ? 0.36f : propName == "fork" ? 0.02f : 0.14f);
+                    prop.SetPositionAndRotation(down, propName == "fork" ? Quaternion.LookRotation(U, F) : Quaternion.LookRotation(F, U));
+                }
                 var stream = prop.Find("PourStream");
                 if (stream != null)
                 {
@@ -861,19 +873,12 @@ namespace Jobs
                         stream.localScale = new Vector3(0.026f, len * 0.5f, 0.02f);
                     }
                 }
-                else if (move == "give" || move == "counter" && TwoHands(propName)) prop.SetPositionAndRotation(TwoHands(propName) ? mid + F * 0.04f : handR.position - U * 0.03f, Quaternion.LookRotation(F, U));
-                else
-                {
-                    Vector3 down = P + F * 0.75f + R * 0.45f;
-                    down.y = P.y + (propName == "bucket" ? 0.36f : propName == "fork" ? 0.02f : 0.14f);
-                    prop.SetPositionAndRotation(down, propName == "fork" ? Quaternion.LookRotation(U, F) : Quaternion.LookRotation(F, U));
-                }
             }
         }
 
         /// <summary>For the build's stills, where no game runs: stands a figure at a kind of work t seconds in (or, with no
         /// move, carrying a load) with the tool in its hands. Returns what it made, for the caller to remove.</summary>
-        public static List<GameObject> StillPose(Transform figure, string move, float t, float height, string tool, string carry)
+        public static List<GameObject> StillPose(Transform figure, string move, float t, float height, string tool, string carry, bool lift = false)
         {
             var made = new List<GameObject>();
             var go = new GameObject("JobTaskStill");
@@ -885,6 +890,7 @@ namespace Jobs
             jt.toolName = tool ?? (move != null ? ToolOf(move) : null) ?? "";
             if (jt.toolName.Length > 0) { jt.toolT = jt.MakeProp(jt.toolName); if (jt.toolT != null) made.Add(jt.toolT.gameObject); }
             jt.propName = carry ?? "";
+            jt.lifting = lift;
             if (jt.propName.Length > 0) { jt.prop = jt.MakeProp(jt.propName); if (jt.prop != null) made.Add(jt.prop.gameObject); }
             Vector3 P = figure.position, F = figure.forward, R = figure.right, U = Vector3.up;
             if (move != null) jt.Pose(move, t, height, P, F, R, U);

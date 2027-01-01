@@ -503,7 +503,7 @@ namespace World.EditorTools
                         float deep = c.y - WorldBuilder.GroundAt(q.x, q.z);
                         v.Add(q);
                         uv.Add(new Vector2(mid * Mathf.Clamp(deep / 0.4f, 0f, 1f) * (1f - 0.35f * o * o), flows ? 1f + along : 0f));
-                        uv2.Add(new Vector2(w * o, 0f));
+                        uv2.Add(new Vector2(w * o, w));        // y: half width, for how calm the water lies
                     }
                     if (i > 0)
                         for (int a1 = 0; a1 < Across - 1; a1++)
@@ -618,6 +618,7 @@ namespace World.EditorTools
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;
                 if (p.c >= 0) ApplySign(inst, p.c);
+                if (p.m == "Grandstand") AddStandCrowd(inst, p, file.props);     // B1984: people on the benches at polo and the rodeo
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "LookoutTower") GuardDeck(h);
                 if (p.m == "ClockTower") { GuardDeck(h, 20.25f, 3.6f, 2.8f); TowerDoors(h, holder); }     // B1912

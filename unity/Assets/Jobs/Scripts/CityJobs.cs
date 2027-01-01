@@ -200,8 +200,8 @@ namespace Jobs
                 blurb = "Work the fan shop at the City Stadium, selling sports gear.",
                 // At Marcus's two-tent fan stall (JobsBuild "stadium": tents at 12 out, 14 and 19.5 to the side), fans at its counters.
                 // You work behind the counters (toward the stadium wall); the fans come up to them from the street side.
-                steps = new[] { new Step("Open the shop shutters") { act = "Open the shutters", o = 12.6f, s = 14f, legs = new[] {
-                        L.At(11.7f, 14f).Do("high", 4f, "Rolling up the shutters", 1.7f).Look(12.9f, 14f) } },
+                steps = new[] { new Step("Set out the stall") { act = "Set out the caps", o = 12.6f, s = 14f, legs = new[] {      // the tent has no shutters to roll: the hands reached into the air (build 3743)
+                        L.At(11.7f, 14f).Do("counter", 4f, "Laying out the caps and scarves", 1f).Look(12.9f, 14f) } },
                     new Step("Sell a team jersey") { act = "Serve the fan", actor = "fan1", o = 14.6f, s = 14f, turn = 180f, legs = new[] {
                         L.At(11.7f, 14f).Say("Fold a jersey for the fan").Do("counter", 3f, "Folding the jersey", 1f).Look(12.9f, 14f).Hold("bag").Then("come"),
                         L.At(11.7f, 14f).Do("give", 2.6f, "Handing over the jersey", 1.05f).Look(12.9f, 14f).Hold("").Then("leave") } },
@@ -224,7 +224,7 @@ namespace Jobs
                     // On foot: you get off, take hold of the branch and drag it into the grass yourself.
                     new Step("Move the fallen branch off the bridle path") { act = "Grab the branch", actor = "branch", foot = true, o = 15f, s = -24f, turn = 0f, legs = new[] {
                         L.Here().Then("drag"), L.Here(0f, 5f).Say("Drag it off the path into the grass").Then("drop") } },
-                    new Step("Report back to Dale") { act = "Report in", o = 27f, s = 2f, legs = new[] { L.Here().Wait(2f, "Reporting to Dale") } } } },
+                    new Step("Report back to Dale") { act = "Report in", o = 0f, s = -40f, legs = new[] { L.Here().Wait(2f, "Reporting to Dale") } } } },
             new Job { id = "tour", title = "Tour guide", at = HorsePlaza, level = 4, pay = 75, xp = 6, riding = true, open = 10f, close = 20f, hours = 3f,
                 blurb = "Lead tourists around the city on horseback and teach them about its buildings.",
                 steps = new[] {
@@ -271,21 +271,21 @@ namespace Jobs
             new Job { id = "farrier", title = "Farrier", at = Farrier, level = 3, pay = 65, xp = 6, open = 8f, close = 18f, hours = 2f,
                 blurb = "Shoe city horses at Finn's Farrier: trim the hooves, shape the shoes at the anvil and nail them on.",
                 steps = new[] {
-                    new Step("Pick up the horse's front hoof", "Finn: \"Run your hand down the leg and lean on his shoulder. He'll give it to you.\"") { act = "Pick up the hoof", o = 2.3f, s = -4f, legs = new[] {
-                        L.At(1.3f, -4.2f).Do("low", 3.5f, "Lifting the hoof", 0.45f).Look(2.3f, -4.2f) } },
-                    new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -4f, legs = new[] {
-                        L.At(1.3f, -4.2f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.3f, -4.2f) } },
-                    new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -4f, legs = new[] {
-                        L.At(1.3f, -4.2f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.3f, -4.2f).With("rasp") } },
+                    new Step("Pick up the horse's front hoof", "Finn: \"Run your hand down the leg and lean on his shoulder. He'll give it to you.\"") { act = "Pick up the hoof", o = 2.3f, s = -5.3f, legs = new[] {
+                        L.At(1.45f, -4.75f).Do("low", 3.5f, "Lifting the hoof", 0.45f).Look(2.08f, -4.5f) } },
+                    new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -5.3f, legs = new[] {
+                        L.At(1.45f, -4.75f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.08f, -4.5f) } },
+                    new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -5.3f, legs = new[] {
+                        L.At(1.45f, -4.75f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.08f, -4.5f).With("rasp") } },
                     new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Take the hammer", o = 1.4f, s = -0.8f, legs = new[] {
                         L.At(2.0f, -0.8f).Do("hammer", 6f, "Hammering the shoe", 0.92f).Look(1.4f, -0.8f) } },
-                    new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -4f, legs = new[] {
-                        L.At(1.3f, -4.2f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.3f, -4.2f) } },
-                    new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Untie him", o = 2.3f, s = -4f, legs = new[] {
+                    new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -5.3f, legs = new[] {
+                        L.At(1.45f, -4.75f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.08f, -4.5f) } },
+                    new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Untie him", o = 2.3f, s = -5.3f, legs = new[] {
                         L.Here().Then("take"),
                         L.At(4.8f, -13f).Say("Walk him along the curb"),
                         L.At(4.8f, 2f).Say("Turn and walk him back"),
-                        L.At(2.4f, -1.6f).Say("Bring him back to the rail").Then("tie") } } } },
+                        L.At(2.4f, -3.4f).Say("Bring him back to the rail").Then("tie") } } } },
             // B1685 (user, Dec 26, 2026: "Yes, both, plus some associated buildings there"): the grape harvest at Ridge
             // Vineyard, fall only. The pickers stand at the first row of vines; the press is in the winery.
             new Job { id = "harvest", title = "Grape harvester", at = Vineyard, level = 1, pay = 45, xp = 5, open = 7f, close = 17f, hours = 2f,

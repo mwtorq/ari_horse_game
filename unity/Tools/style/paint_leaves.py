@@ -164,8 +164,10 @@ f = (pos - k)[..., None]
 rgb = RAMP[k] * (1 - f) + RAMP[k + 1] * f
 rgb[~solid] = RAMP[2]                      # clear pixels carry a leaf color, so cut-out edges show no dark fringe
 warm = Image.fromarray(np.dstack([rgb, g[..., 3:4]]).clip(0, 255).astype(np.uint8), "RGBA")
-warm.save(os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
-print("made ->", os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
+# Not saved for fall any more (B1984, build 3748's style-fall-forest): painted gold clumps the size of a cart wheel
+# stood among scarlet and green trees with real leaves. In fall the bright look shows the gold leaves of
+# Tools/seasons/make_season_trees.py (Seasons/world_leaf_autumn_atlas) as they are. The winter leaves below still
+# start from this picture.
 atlas("foliage_bloom_atlas.png", 40, blossoms=[(250, 250, 244), (246, 168, 196), (238, 120, 160)])
 
 # Winter: style copy of the seasons' leaf_winter_atlas (same name, so the style swaps it in by name): the autumn

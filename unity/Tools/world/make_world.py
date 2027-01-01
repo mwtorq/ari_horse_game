@@ -1424,6 +1424,8 @@ for name, c, r, fall in pads:
         continue
     if name in ("mission", "linecamp"):                                # worn bare yards (B1014, B1018), not mown lawns
         continue
+    if name in ("village_winter", "igloos"):                           # snow lies here: green under it read as turquoise ice (B2092)
+        continue
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
 # Town street grid (B520), used by the ground paint here and the buildings further down.
 MAIN_Z, SHOP_SET, LANE = 12.5, 6.5, 47.0              # shop centers 12.5 m off Main Street's center line
@@ -4192,3 +4194,5 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_yards.py"), OUT], check=True)
 # Open grassland: drifts of dry and lush tone, so a pasture seen from far is not one even green (B1984). Last of the ground paint.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "green_drifts.py"), OUT], check=True)
+# A darker floor under closed woods, after every other ground paint (B1984; proposed by the Ridge thread).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_shade.py"), OUT], check=True)

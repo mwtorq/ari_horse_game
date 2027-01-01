@@ -74,7 +74,7 @@ def hair_style(o, b, arm):
     UP, SIDE = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
     def sstep(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
     m = np.where(cls == 1)[0]
-    if mane in ("pulled", "roached", "brush") and len(m):
+    if mane in ("pulled", "roached", "brush", "foal") and len(m):
         names = sorted({dom[i] for i in m if "Hair" not in dom[i]})
         segs = []
         for nm in names:
@@ -93,7 +93,8 @@ def hair_style(o, b, arm):
                 _, k, u, q = best
                 sg[i] = k; hn[i] = q @ segs[k][3]; hs[i] = q @ SIDE
                 bk = (k, min(11, int(u * 12)))
-                if bk not in key or hn[i] > key[bk][0]: key[bk] = (hn[i], hs[i], i)
+                if (bk not in key or hn[i] > key[bk][0]) and not (mane == "foal" and "Hair" in dom[i] and bk in key and "Hair" not in dom[key[bk][2]]):
+                    key[bk] = (hn[i], hs[i], i)
                 key.setdefault(("v", i), bk)
             crest = [(P[v[2]].copy(), segs[sg[v[2]]][3], v[2]) for kk, v in key.items() if kk[0] != "v"]
             for i in m:
@@ -102,7 +103,7 @@ def hair_style(o, b, arm):
                 n2, s2 = top + (hn[i] - top) * keep, stop + (hs[i] - stop) * keep
                 P[i] = P[i] + (n2 - hn[i]) * segs[sg[i]][3] + (s2 - hs[i]) * SIDE
     t_ = np.where(cls == 2)[0]
-    if tail in ("banged", "thin") and len(t_):
+    if tail in ("banged", "thin", "foal") and len(t_):
         h1, h0 = P[t_, 2].max(), P[t_, 2].min(); span = max(1e-6, h1 - h0)
         if tail == "banged":
             cut = h1 - span * 0.5
@@ -114,12 +115,113 @@ def hair_style(o, b, arm):
             for i in t_: cx[bi[i]] += P[i, 0]; cy[bi[i]] += P[i, 1]; cn[bi[i]] += 1
             cn = np.maximum(cn, 1); cx /= cn; cy /= cn
             for i in t_:
-                f = 1.0 - 0.55 * sstep(((h1 - P[i, 2]) / span) / 0.3)
+                f = 1.0 - (0.35 if tail == "foal" else 0.55) * sstep(((h1 - P[i, 2]) / span) / 0.3)
                 P[i, 0] = cx[bi[i]] + (P[i, 0] - cx[bi[i]]) * f; P[i, 1] = cy[bi[i]] + (P[i, 1] - cy[bi[i]]) * f
     for v, p in zip(o.data.vertices, P): v.co = inv @ Vector(tuple(p))
     print("hair style", b.get("name"), mane, tail)
     if mane == "brush" and len(m) and segs:
         return brush(o, arm, crest, gname)
+    if mane == "foal" and len(m) and segs:
+        return foal_fuzz(o, arm, crest, gname, m, cls)
+
+
+def crest_line(crest):
+    """The crest points in order along the neck, smoothed, with their distance along it."""
+    pts = np.array([c[0] for c in crest]); ax = pts - pts.mean(0)
+    d = np.linalg.svd(ax, full_matrices=False)[2][0]
+    order = np.argsort(ax @ d); crest = [crest[i] for i in order]; pts = pts[order]
+    sm = pts.copy()
+    for i in range(1, len(pts) - 1): sm[i] = (pts[i - 1] + pts[i] + pts[i + 1]) / 3
+    cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(sm, axis=0), axis=1))])
+    return crest, sm, cum
+
+
+def foal_fuzz(o, arm, crest, gname, mane, cls):
+    """A young foal's mane (B1984): no long hair yet, only soft short tufts standing up along the crest, uneven and
+    leaning every way. The grown mane is taken off; the forelock is drawn in to a small tuft. Cards use the hair
+    picture's block of short tufts (roots at u 0.985, tips at u 0.815, v 0.65 to 0.95). Same maths as
+    BreedSetup.FoalFuzz."""
+    crest, sm, cum = crest_line(crest); L = cum[-1]
+    gone = set(int(i) for i in mane)
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+    N, SHEETS = 44, 5
+    H = 0.07 * L; W = 0.055 * L; SIDE = np.array([1.0, 0.0, 0.0])
+    # The tufts grow from the skin: the top of the coat under each step of the crest, with that skin's own weights.
+    # The hair's own crest sits above the skin, and short hair rooted there shows daylight under it.
+    coat = next(c for c in bpy.data.objects if c.type == 'MESH' and c.parent == o.parent and c.vertex_groups and c.data.materials and "coat" in c.data.materials[0].name)
+    cw = coat.matrix_world; cg = {g.index: g.name for g in coat.vertex_groups}; known = set(gname.values())
+    CP = np.array([cw @ v.co for v in coat.data.vertices])
+    STEPS = 60; skin, who = [], []
+    def line(t): return np.array([np.interp(t, cum, sm[:, k]) for k in range(3)])
+    def along(t):
+        a = line(min(L, t + 0.03 * L)) - line(max(0.0, t - 0.03 * L)); return a / max(1e-6, np.linalg.norm(a))
+    for q in range(STEPS + 1):
+        t = L * q / STEPS; b = line(t); a = along(t); nrm = crest[int(np.argmin(np.abs(cum - t)))][1]
+        D = CP - b; u, w = np.abs(D @ a), np.abs(D @ SIDE); up = D @ nrm
+        for r in (0.03, 0.05, 0.08):
+            ok = np.where((u < r * L) & (w < r * L) & (np.abs(up) < 0.2 * L))[0]
+            if len(ok): break
+        if not len(ok): skin.append(b); who.append(None); continue
+        k = ok[int(np.argmax(up[ok]))]
+        skin.append(b + nrm * up[k]); who.append(int(k))
+    skin = np.array(skin); smooth = skin.copy()
+    for _ in range(3): smooth[1:-1] = (smooth[:-2] + smooth[1:-1] + smooth[2:]) / 3
+    def weights(k):
+        gs = [(cg[g.group], g.weight) for g in coat.data.vertices[k].groups if cg.get(g.group) in known]
+        tot = sum(w for _, w in gs); return [(n, w / tot) for n, w in gs] if tot > 0 else []
+    rnd = Lcg(7)
+    verts, faces, uvs, groups = [], [], [], []
+    for j in range(N):
+        for sheet in range(SHEETS):
+            t = (j + rnd()) / N; f = t * STEPS; q = min(STEPS - 1, int(f))
+            b = smooth[q] + (smooth[q + 1] - smooth[q]) * (f - q)
+            k = who[min(STEPS, int(f + 0.5))]
+            if k is None: continue
+            nrm = crest[int(np.argmin(np.abs(cum - t * L)))][1]; a = along(t * L)
+            s = (sheet - (SHEETS - 1) * 0.5) / ((SHEETS - 1) * 0.5)
+            h = H * (0.5 + 0.5 * math.sin(math.pi * t)) * (0.65 + 0.7 * rnd())
+            root = b - nrm * (0.3 * h + 0.006 * L * abs(s)) + SIDE * s * 0.014 * L
+            tip = b + nrm * h * (1 - 0.25 * abs(s)) + SIDE * h * (0.55 * s + 0.5 * (rnd() - 0.5)) + a * h * 0.9 * (rnd() - 0.5)
+            w = a * W * 0.5 * (0.7 + 0.6 * rnd()) + SIDE * W * 0.3 * (rnd() - 0.5)
+            v0 = 0.65 + 0.23 * rnd(); i0 = len(verts)
+            verts += [root - w, root + w, tip + w * 1.15, tip - w * 1.15]; groups += [weights(k)] * 4
+            uvs += [(0.985, v0), (0.985, v0 + 0.07), (0.815, v0 + 0.07), (0.815, v0)]
+            faces += [(i0, i0 + 1, i0 + 2, i0 + 3)]
+    # The grown mane goes, and the forelock is drawn in toward the poll.
+    ends = (sm[0], sm[-1])
+    lock = [i for i in range(len(cls)) if cls[i] == 0]
+    if lock:
+        mw = o.matrix_world; inv = mw.inverted()
+        LP = {i: np.array(mw @ o.data.vertices[i].co) for i in lock}
+        mean = sum(LP.values()) / len(LP)
+        poll = min(ends, key=lambda e: np.linalg.norm(e - mean))
+        near = sorted(lock, key=lambda i: np.linalg.norm(LP[i] - poll))[:max(1, len(lock) // 10)]
+        at = sum(LP[i] for i in near) / len(near)
+        for i in lock: bm.verts[i].co = inv @ Vector(tuple(at + (LP[i] - at) * 0.4))
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context='VERTS')
+    bm.to_mesh(o.data); bm.free()
+    me = bpy.data.meshes.new("FoalFuzz"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()
+    uvl = me.uv_layers.new()
+    for poly in me.polygons:
+        for li in poly.loop_indices: uvl.data[li].uv = uvs[me.loops[li].vertex_index]
+    ob = bpy.data.objects.new("FoalFuzz", me); bpy.context.scene.collection.objects.link(ob)
+    ob.parent = arm; ob.matrix_parent_inverse = arm.matrix_world.inverted()
+    for vi, gs in enumerate(groups):
+        for nm, wt in gs:
+            g = ob.vertex_groups.get(nm) or ob.vertex_groups.new(name=nm); g.add([vi], wt, 'REPLACE')
+    md = ob.modifiers.new("arm", 'ARMATURE'); md.object = arm
+    ob.data.materials.append(o.material_slots[0].material)
+    print("foal fuzz", len(faces), "tufts,", len(gone), "mane points off,", len(lock), "forelock points")
+    return ob
+
+
+class Lcg:
+    """The same small random numbers as BreedSetup.FoalFuzz, so the preview and the game show the same tufts."""
+    def __init__(self, seed): self.x = seed
+    def __call__(self):
+        self.x = (self.x * 1103515245 + 12345) & 0x7FFFFFFF
+        return (self.x >> 8) % 10000 / 10000.0
 
 
 def brush(o, arm, crest, gname):
@@ -321,9 +423,12 @@ def place(spec_name, x):
     lift = 0.0
     roles = RIGS[model]["roles"]
     for e in b.get("edits", []):
-        for bone in find(arm, roles.get(e["bone"], e["bone"])):
+        hits = find(arm, roles.get(e["bone"], e["bone"]))
+        # One edit can match a whole chain (BN_Hair_0): only its top bone is scaled, as HorseBreed.Awake does.
+        tops = [n for n in hits if not any(q.name in hits for q in arm.pose.bones[n].parent_recursive)]
+        for bone in hits:
             if "pitch" in e: horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["pitch"]), 4, 'X'))
-            if "scale" in e: horse_space_edit(arm, bone, Matrix.Scale(e["scale"], 4))
+            if "scale" in e and bone in tops: horse_space_edit(arm, bone, Matrix.Scale(e["scale"], 4))
             if e.get("roll"): horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["roll"]), 4, 'Y'))
     # longer or shorter legs: scale from the elbow and stifle down, and raise the body to keep hooves on the ground
     ls = b.get("legLength", 1.0)

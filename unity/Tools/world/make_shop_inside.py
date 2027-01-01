@@ -12,11 +12,51 @@ import os
 import random
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, SPAN = 2048, 1024, 5.12
 PX, PZ = W / SPAN, H / SPAN                      # pixels per meter along and up
 Z0, Z1 = 0.4, 2.9                                # the window panel's foot and head in the model
+
+
+# The rows over the room (nobody sees that high through the glass) hold the street signs, so the signs cost no extra
+# draw call: eight name boards, two a row, and a row of eleven square hanging signs. build_town_art.shop_sign_uvs
+# lays them on the boards: keep SIGN_H, the order and the counts the same there.
+SIGN_H = 86
+BOARDS = (("GENERAL STORE", "AbrilFatface-Regular.ttf", (34, 62, 46), (236, 214, 160)), ("Books & Paper", "BerkshireSwash-Regular.ttf", (74, 34, 30), (240, 226, 196)),
+          ("CORNER MARKET", "GermaniaOne-Regular.ttf", (150, 42, 34), (246, 236, 212)), ("Gifts & Home", "Lobster-Regular.ttf", (34, 58, 92), (240, 226, 196)),
+          ("HARDWARE", "GermaniaOne-Regular.ttf", (42, 42, 44), (232, 178, 70)), ("FABRIC & THREAD", "MarcellusSC-Regular.ttf", (222, 210, 184), (70, 44, 34)),
+          ("PANTRY GOODS", "AbrilFatface-Regular.ttf", (96, 62, 36), (244, 226, 184)), ("Paper & Ink", "BerkshireSwash-Regular.ttf", (226, 220, 204), (36, 60, 84)))
+HANGING = ("BOOKS", "HATS", "GIFTS", "TEA", "TOOLS", "YARN", "SOAP", "JAM", "PENS", "TOYS", "MAPS")
+
+
+def signs(im):
+    d = ImageDraw.Draw(im)
+    fonts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "fonts")
+
+    def words(x0, y0, x1, y1, text, face, ink, tall):
+        size = tall
+        while True:
+            f = ImageFont.truetype(os.path.join(fonts, face), size)
+            l, t, r, b = d.textbbox((0, 0), text, font=f)
+            if r - l <= (x1 - x0) * 0.84 or size < 12:
+                break
+            size -= 1
+        d.text(((x0 + x1 - (r - l)) / 2 - l, (y0 + y1 - (b - t)) / 2 - t), text, font=f, fill=ink)
+
+    for k, (text, face, back, ink) in enumerate(BOARDS):
+        x0, y0 = (k % 2) * W // 2, (k // 2) * SIGN_H
+        x1, y1 = x0 + W // 2 - 1, y0 + SIGN_H - 1
+        d.rectangle([x0, y0, x1, y1], fill=back)
+        d.rectangle([x0 + 10, y0 + 8, x1 - 10, y1 - 8], outline=ink, width=2)
+        words(x0, y0, x1, y1, text, face, ink, 54)
+    for k, text in enumerate(HANGING):
+        back, ink = (BOARDS[k % 8][2], BOARDS[k % 8][3])
+        x0, y0 = k * W // 11, 4 * SIGN_H
+        x1, y1 = (k + 1) * W // 11 - 1, y0 + SIGN_H - 1
+        d.rectangle([x0, y0, x1, y1], fill=back)
+        d.rectangle([x0 + 8, y0 + 5, x1 - 8, y1 - 5], outline=ink, width=2)
+        words(x0, y0, x1, y1, text, "GermaniaOne-Regular.ttf", ink, 50)
 
 
 def main():
@@ -144,6 +184,7 @@ def main():
     grain = (grain + np.roll(grain, 1, 0) + np.roll(grain, 1, 1)) / 3.0
     a = np.clip(a + grain[..., None] * 0.018, 0, 1)
     im = Image.fromarray((a * 255 + 0.5).astype(np.uint8))
+    signs(im)
     out = os.path.join(root, "Assets/World/Art/Textures/Town/city_shop_inside.jpg")
     im.save(out, quality=88)
     print(out, im.size)

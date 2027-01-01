@@ -47,12 +47,11 @@ ROCK_TONE = (1.10, 0.98, 1.10)
 JOBS = [
     ("Ranch/Art/Textures/terrain_grass_matte.png", 1, 120, 0.85, 1.10),
     ("Ranch/Art/Textures/terrain_dry_matte.png", 1, 120, 0.85, 1.10),
-    ("Ranch/Art/Textures/terrain_path_matte.png", 1, 120, 1.25, 1.12),
+    # the two dirt pictures (terrain_path_matte, world_path_diff) are made by packed_dirt.py (B2094), not painted here
     ("World/Art/Textures/world_grass_diff.png", 1, 120, 0.85, 1.10),
     ("World/Art/Textures/world_meadow_diff.png", 1, 120, 0.85, 1.10),
     ("World/Art/Textures/world_forest_diff.png", 1, 120, 1.25, 1.10),
     ("World/Art/Textures/world_field_diff.png", 1, 120, 1.20, 1.10),
-    ("World/Art/Textures/world_path_diff.png", 1, 120, 1.25, 1.12),
     ("World/Art/Textures/world_sand_diff.png", 1, 120, 1.18, 1.10),
     ("World/Art/Textures/world_beach_diff.png", 1, 120, 1.18, 1.10),
     ("World/Art/Textures/world_rock_diff.png", 1, 130, 1.10, 1.10),
@@ -503,25 +502,37 @@ def season_ground(assets, out_dir):
 
 
 def tundra_snow(out_dir):
-    """The tundra's year-round snow (world_snow_diff): drawn drifts in the same two tones as the winter snow, so
-    the terrain shader knows it as snow (clearly bluer than red) and lights it white instead of sand-colored."""
+    """The tundra's year-round snow (world_snow_diff): one even, cool white with the fine grain of settled snow and
+    faint wind crust (B2092). It used to have hollows of a second, bluer tone; each was a yard or two wide and came back
+    with every 6 m tile, so from above the snowfields read as a grid of camouflage blobs. The broad drifts are
+    drawn by the terrain shader over tens of meters, which never repeats. Nothing in here is wider than a hand, and
+    the tone stays where the builds have shown it reads white and does not burn out (sRGB about 182, 187, 197)."""
     dst = os.path.join(out_dir, "world_snow_diff.png")
     if not os.path.exists(dst):
         return []
     old = Image.open(dst)
     alpha = old.getchannel("A") if old.mode == "RGBA" else None
     size = old.size[0]
-    drift = soft_noise(size, 7, 911, 44)
-    fine = soft_noise(size, 18, 912, 16)
-    # Soft, low drifts: crisp blue hollows repeated with each tile and read as a grid of blotches across the open
-    # tundra, so the hollows are paler, wider-edged and fewer, and the snow mostly carries the light tone.
-    light, shade = np.array([228, 237, 250], np.float32), np.array([214, 228, 249], np.float32)
-    t = np.clip(drift * 0.85 + fine * 0.15, 0, 1)
-    step = np.clip((t - 0.30) / 0.22, 0, 1)[..., None]
-    im = Image.fromarray(np.clip(shade + (light - shade) * step, 0, 255).astype(np.uint8), "RGB")
+    fy, fx = np.fft.fftfreq(size)[:, None] * size, np.fft.fftfreq(size)[None, :] * size        # waves per tile
+
+    def band(seed, low, high, stretch=1.0):
+        """Tileable noise, mean 0 and spread 1, of `low` to `high` waves across the tile; stretch > 1 draws it out along x."""
+        f = np.hypot(fx * stretch, fy)
+        gain = np.exp(-(f / high) ** 2) * (1 - np.exp(-(f / low) ** 4))
+        a = np.fft.ifft2(np.fft.fft2(np.random.default_rng(seed).standard_normal((size, size))) * gain).real
+        return a / a.std()
+
+    grain = band(921, 90, 300)                                      # crystals, 2 to 6 cm
+    crust = band(922, 26, 70, 1.8)                                  # wind crust, a hand wide, drawn out a little
+    lump = np.clip(0.55 * grain + 0.75 * crust, -2.4, 2.4)
+    spark = np.clip(band(923, 200, 420) - 2.5, 0, 1) * 9            # a few crystals that catch the sun
+    tone = np.array([182, 187, 197], np.float32)
+    lift = np.array([3.4, 3.1, 2.4], np.float32)                    # hollows go a little blue, crests a little warm
+    out = tone + lump[..., None] * lift + spark[..., None]
+    im = Image.fromarray(np.clip(np.round(out), 0, 255).astype(np.uint8), "RGB")
     if alpha is not None:
         im.putalpha(alpha)
-    im.save(dst)
+    im.save(dst, optimize=True)
     return [dst]
 
 

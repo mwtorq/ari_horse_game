@@ -636,7 +636,7 @@ BLOCK_FOLD = {"c_concrete": "c_pave", "t_cobble": "c_pave", "t_paint_yellow": No
 BLOCK_FAR = ("CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "CityCanalBlock", "CityCanalEnd")
 # The generic city buildings: the shop glass goes (the lit shop wall behind it shows), iron becomes black, and the
 # water tank's boards and the dark timber become the brown of the leather-painted signs.
-CITY_FOLD = {"t_pane": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
+CITY_FOLD = {"t_pane": None, "t_tankglass": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
              "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
 
 
@@ -3514,13 +3514,45 @@ SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark
 CENTER_LINE, LINE_END = 36.9, 31.1      # a street's center line: each cell's yellow strip, and where it stops short of the crossing
 
 
+def shop_sign_uvs(ob, seed):
+    """Lay the painted signs of city_shop_inside.jpg (make_shop_inside.signs: eight boards two a row, then eleven square
+    signs, each row 86 of 1024 pixels) on the sign boards of a city building. The shops' back wall keeps its planar UVs."""
+    me = ob.data
+    idx = [i for i, mm in enumerate(me.materials) if mm.name == "c_shopinside"]
+    uvl, h = me.uv_layers.active.data, 86 / 1024
+    for p in me.polygons:
+        if p.material_index not in idx or p.center.z < 2.3:
+            continue                                                    # 1.7 is the back wall, 2.55 a hanging sign, 3.12 a board
+        n, c = p.normal, p.center
+        u = Vector((0, 0, 1)).cross(n) if abs(n.z) < 0.95 else Vector((1, 0, 0))
+        v = n.cross(u)
+        co = [me.vertices[me.loops[l].vertex_index].co for l in p.loop_indices]
+        us, vs = [q.dot(u) for q in co], [q.dot(v) for q in co]
+        if c.z > 2.9:
+            k = (seed + int(round(c.x / BAY)) * 3 + int(round(c.y / BAY)) * 5) % 8
+            u0, du, top = (k % 2) / 2, 0.5, (k // 2) * h
+        else:
+            k = (seed + int(round(c.x / BAY))) % 11
+            u0, du, top = k / 11, 1 / 11, 4 * h
+        for l, a, b in zip(p.loop_indices, us, vs):
+            uvl[l].uv = (u0 + du * (a - min(us)) / max(1e-6, max(us) - min(us)), 1 - top - h * (1 - (b - min(vs)) / max(1e-6, max(vs) - min(vs))))
+
+
 def _shopfronts(m, w, d, bx, by, seed):
     """B1984 (build 3729, city street life 78%): the street floor was a concrete block with flat dark glass boxes on it.
     Now each shopfront is set back between piers under a header: a low stall riser, clear glass, a lit shop behind it
     (an unlit warm back wall with a stocked shelf), a sign panel on the header and, on the front, a framed glass door
     and blade signs on the piers. Boxes only, about 70 triangles a shopfront, for the phones' frame rate."""
     T = BAY + 0.4                                                       # the base course, -0.4 to 3.4 as before
-    m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w - 0.6, d - 0.6, T))  # the core behind the shop windows
+    # B2088, second pass: the shops have real depth. The core stands 1.1 m in, so a room 0.8 m deep runs behind the
+    # piers all the way around, with a wood floor and a ceiling; the picture of the stocked shop is its back wall, and
+    # window displays stand on the floor behind each pane
+    m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w - 2.2, d - 2.2, T))  # the core behind the shops
+    m.box("t_beam_dark", (0, 0, 0.52), (w - 0.6, d - 0.6, 0.06))       # the shops' floor, level with the stall risers
+    m.box("t_white", (0, 0, 2.9), (w - 0.6, d - 0.6, 0.06))            # and their ceiling (a material the model already has)
+    for sx_ in (-1, 1):                                                 # the back walls: one strip of shop a side
+        m.box("c_shopinside", (sx_ * (w / 2 - 1.09), 0, 1.7), (0.02, d - 2.18, 2.4))
+        m.box("c_shopinside", (0, sx_ * (d / 2 - 1.09), 1.7), (w - 2.18, 0.02, 2.4))
     ow = BAY * 1.5
     k0 = 0
     for side in ("-y", "y", "-x", "x"):
@@ -3538,25 +3570,59 @@ def _shopfronts(m, w, d, bx, by, seed):
                 m.box(mat, (a, sg * c, z), (sa, sc, h))
 
         cs = [-L / 2 + BAY + k * 2 * BAY for k in range(n)]
-        edges = [-L / 2 - 0.25] + [x for c in cs for x in (c - ow / 2, c + ow / 2)] + [L / 2 + 0.25]
-        for a, b in zip(edges[0::2], edges[1::2]):                      # piers, full height of the base
-            put("c_concrete", (a + b) / 2, face - 0.275, BAY / 2 - 0.2, b - a, 0.55, T)
-        put("c_concrete", 0, face - 0.275, 3.125, L + 0.5, 0.55, 0.55)   # the header over the shop windows
+        end = L / 2 + (-0.3 if along_y else 0.25)                       # the side walls stop behind the front's corner piers
+        edges = [-end] + [x for c in cs for x in (c - ow / 2, c + ow / 2)] + [end]
+        for a, b in zip(edges[0::2], edges[1::2]):                      # piers, up to the header (they ran through it,
+            put("c_concrete", (a + b) / 2, face - 0.275, 1.225, b - a, 0.55, 3.25)      # two faces in one plane)
+        put("c_concrete", 0, face - 0.275, 3.125, 2 * end, 0.55, 0.55)   # the header over the shop windows
         for i, c in enumerate(cs):
             k0 += 1
             paint = SHOP_PAINT[(seed + k0 * 7) % len(SHOP_PAINT)]
             put("c_concrete", c, face - 0.4, 0.075, ow, 0.3, 0.95)       # stall riser under the glass
-            put("t_pane", c, face - 0.25, 1.7, ow, 0.03, 2.3)           # the shop window
+            put("t_tankglass", c, face - 0.25, 1.7, ow, 0.03, 2.3)      # the shop window: nearly clear glass (t_pane laid a milky veil over the shop in sunlight)
             # B2088: the flat cream panel and one long colored slab read as a blank wall from the sidewalk. Now a
             # picture of a stocked, lit shop stands behind the glass (make_shop_inside.py, mapped by position, so
             # each window shows another part of it), and the glass has a storefront frame
-            put("c_shopinside", c, face - 0.56, 1.65, ow, 0.02, 2.5)
+            dz_, dv = 0.55, (seed + k0) % 4                             # the window display, one of four kinds
+            if dv == 0:                                                 # stacked crates and a sign on an easel
+                put(paint, c - 1.3, face - 0.85, dz_ + 0.25, 0.5, 0.45, 0.5)
+                put("t_beam_dark", c - 0.72, face - 0.8, dz_ + 0.2, 0.42, 0.4, 0.4)
+                put("t_white", c - 1.22, face - 0.85, dz_ + 0.66, 0.36, 0.34, 0.32)
+                for j in (-1, 1):
+                    put("t_beam_dark", c + 1.1 + j * 0.27, face - 0.8, dz_ + 0.65, 0.04, 0.04, 1.3)
+                put("t_white", c + 1.1, face - 0.77, dz_ + 0.95, 0.6, 0.03, 0.75)
+                put(paint, c + 1.1, face - 0.75, dz_ + 1.12, 0.46, 0.02, 0.16)
+            elif dv == 1:                                               # goods on three white pedestals
+                for j, (hh_, top_) in enumerate(((0.55, "t_red"), (0.85, "g_leather"), (0.4, "t_blue"))):
+                    a_ = c - 1.2 + j * 1.2
+                    put("t_white", a_, face - 0.8, dz_ + hh_ / 2, 0.42, 0.42, hh_)
+                    put(top_, a_, face - 0.8, dz_ + hh_ + 0.13, 0.26, 0.2, 0.26)
+                    put("t_white", a_ + 0.02, face - 0.69, dz_ + hh_ + 0.12, 0.14, 0.01, 0.1)
+            elif dv == 2:                                               # a long table set out with boxes, and a tall plant
+                put("t_beam_dark", c - 0.5, face - 0.82, dz_ + 0.62, 2.2, 0.5, 0.05)
+                for j in (-1, 1):
+                    put("t_beam_dark", c - 0.5 + j * 1.0, face - 0.82, dz_ + 0.3, 0.06, 0.44, 0.6)
+                for j, (top_, sz_) in enumerate(((paint, 0.3), ("t_white", 0.22), ("g_leather", 0.34), ("t_white", 0.18), (paint, 0.26))):
+                    put(top_, c - 1.38 + j * 0.44, face - 0.82, dz_ + 0.65 + sz_ / 2, sz_, sz_ * 0.9, sz_)
+                pa_ = (sg * (face - 0.82), c + 1.6) if along_y else (c + 1.6, sg * (face - 0.82))
+                m.cyl("g_leather", (pa_[0], pa_[1], dz_), 0.17, 0.36, sides=10, r1=0.21)
+                m.cyl("t_green", (pa_[0], pa_[1], dz_ + 0.36), 0.12, 1.1, sides=8, r1=0.3)
+            else:                                                       # two dress forms on stands, and a stack of boxes
+                for j in (-1, 1):
+                    fa_ = (sg * (face - 0.82), c + j * 0.75) if along_y else (c + j * 0.75, sg * (face - 0.82))
+                    m.cyl("g_black", (fa_[0], fa_[1], dz_), 0.16, 0.03, sides=10)
+                    m.cyl("g_black", (fa_[0], fa_[1], dz_), 0.02, 0.95, sides=6)
+                    m.cyl((paint, "g_leather")[j > 0], (fa_[0], fa_[1], dz_ + 0.9), 0.13, 0.32, sides=10, r1=0.17)
+                    m.cyl((paint, "g_leather")[j > 0], (fa_[0], fa_[1], dz_ + 1.22), 0.17, 0.3, sides=10, r1=0.19)
+                    m.cyl((paint, "g_leather")[j > 0], (fa_[0], fa_[1], dz_ + 1.52), 0.19, 0.1, sides=10, r1=0.07)
+                put("t_white", c - 1.8, face - 0.85, dz_ + 0.15, 0.4, 0.34, 0.3)
+                put(paint, c - 1.78, face - 0.85, dz_ + 0.4, 0.32, 0.28, 0.2)
             for j in (-1, 1):
                 put("g_black", c + j * ow / 6, face - 0.25, 1.7, 0.05, 0.06, 2.3)   # two mullions
             put("g_black", c, face - 0.25, 2.42, ow, 0.06, 0.05)                    # and a transom bar
             if not front:                                               # the front's awnings cover its header
                 put(paint, c, face + 0.02, 3.12, ow - 0.4, 0.04, 0.42)              # sign panel on the header
-                put("t_white", c, face + 0.045, 3.12, ow - 1.4, 0.01, 0.1)          # its lettering, read from afar
+                put("c_shopinside", c, face + 0.05, 3.12, ow - 0.5, 0.03, 0.34)     # the shop's name (shop_sign_uvs; it was a blank white bar)
             else:
                 dx = c + (ow / 2 - 0.7) * (1 if (seed + i) % 2 else -1)              # a glass door at one end
                 for j in (-0.52, 0.52):
@@ -3567,6 +3633,7 @@ def _shopfronts(m, w, d, bx, by, seed):
             for a, b in list(zip(edges[0::2], edges[1::2]))[1:-1]:      # blade signs on every other pier
                 if (seed + int(a)) % 2:
                     put(SHOP_PAINT[(seed + int(a * 3)) % len(SHOP_PAINT)], (a + b) / 2, face + 0.375, 2.55, 0.05, 0.75, 0.8)      # fixed to the pier (it hung 5 cm off it)
+                    put("c_shopinside", (a + b) / 2, face + 0.39, 2.55, 0.08, 0.64, 0.7)      # what the shop sells, on both sides
 
 
 def city_building(name, tiers, facade, crown=None):
@@ -3617,7 +3684,9 @@ def city_building(name, tiers, facade, crown=None):
                 m.beam("t_iron", (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 0.4), (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 3.0), 0.14)
         m.cyl("t_wood_old", (-w * 0.25, -d * 0.2, z + 3.0), 1.7, 2.8, sides=14)
         m.cyl("t_roof_slate", (-w * 0.25, -d * 0.2, z + 5.8), 1.85, 1.1, sides=14, r1=0.05)
-    return m.finish()
+    ob = m.finish()
+    shop_sign_uvs(ob, sum(map(ord, name)))
+    return ob
 
 
 CITY_MODELS = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(8, 4, 3)], "c_fac_concrete", None),
@@ -4817,10 +4886,48 @@ def c_fairtent():
         m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=16, r1=0.23)
         m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=16, r1=0.15)
     m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
-    m.cyl("t_hay", (2.1, -2.1, 1.045), 0.2, 0.16, sides=12, r1=0.26)
-    for k in range(7):
+    # (B1984: the basket was a 12-sided tub and the apples 6-sided balls, about 68%.) A round woven basket with a rolled
+    # rim, and round apples, a little squat, each with a dimple and a stalk; all smooth shaded.
+    bm_ = m.bm
+    # The wall is coils of straw, one on the next: seven rounded ridges up the outside, then the thicker rim coil.
+    prof = [(0.17, 0.0)]
+    for q in range(7):
+        r_ = 0.196 + 0.058 * (q / 6) ** 0.8
+        z_ = 0.006 + 0.023 * q
+        prof += [(r_ - 0.004, z_), (r_ + 0.004, z_ + 0.0115), (r_ - 0.003, z_ + 0.023)]
+    prof += [(0.262, 0.172), (0.258, 0.183), (0.245, 0.176), (0.234, 0.13)]
+    seg_, rows_ = 32, []
+    for r_, z_ in prof:
+        rows_.append([bm_.verts.new((2.1 + r_ * math.cos(2 * math.pi * q / seg_), -2.1 + r_ * math.sin(2 * math.pi * q / seg_), 1.045 + z_)) for q in range(seg_)])
+    fs_ = set()
+    for i_ in range(len(rows_) - 1):
+        for q in range(seg_):
+            fs_.add(bm_.faces.new((rows_[i_][q], rows_[i_][(q + 1) % seg_], rows_[i_ + 1][(q + 1) % seg_], rows_[i_ + 1][q])))
+    fs_.add(bm_.faces.new(list(reversed(rows_[0]))))
+    for f_ in fs_:
+        f_.smooth = True
+    m._tag(fs_, "t_hay")
+    m.cyl("t_hay", (2.1, -2.1, 1.045 + 0.1), 0.23, 0.02, sides=32)                # the straw the apples lie on
+    for k in range(8):
         a_ = 0.9 * k
-        _ball(m, "t_red" if k % 3 else "t_green", (2.1 + 0.12 * math.cos(a_), -2.1 + 0.12 * math.sin(a_), 1.22 + 0.02 * (k % 2)), 0.07, seg=6)
+        rr_ = 0.125 if k < 7 else 0.0
+        c_ = (2.1 + rr_ * math.cos(a_), -2.1 + rr_ * math.sin(a_), (1.205 if k < 7 else 1.27) + 0.012 * (k % 3))
+        ap_ = bmesh.ops.create_uvsphere(bm_, u_segments=18, v_segments=12, radius=0.062)
+        for v_ in ap_["verts"]:
+            h_ = v_.co.z / 0.062
+            rad_ = math.hypot(v_.co.x, v_.co.y) / 0.062
+            v_.co.z *= 0.9
+            v_.co.x *= 1 + 0.07 * h_; v_.co.y *= 1 + 0.07 * h_                    # broader at the shoulder than the base
+            if abs(h_) > 0.8:
+                v_.co.z -= math.copysign(0.014 * (1 - rad_) ** 2 * 2.2, h_)       # the dimples at stalk and blossom
+        tilt_ = Matrix.Rotation(0.35 * math.sin(k * 2.1), 4, 'X') @ Matrix.Rotation(0.3 * math.cos(k * 1.3), 4, 'Y')
+        bmesh.ops.transform(bm_, matrix=Matrix.Translation(c_) @ tilt_, verts=ap_["verts"])
+        af_ = {f for v in ap_["verts"] for f in v.link_faces}
+        for f_ in af_:
+            f_.smooth = True
+        m._tag(af_, "t_green" if k % 3 == 2 else "t_red")
+        top_ = Matrix.Translation(c_) @ tilt_ @ Vector((0, 0, 0.05))
+        m.cyl("t_wood_old", (top_.x, top_.y, top_.z), 0.003, 0.02, sides=5)
     for k, (x, y, z, mat_) in enumerate(((-2.2, 1.9, 0.25, "t_wood_old"), (-1.5, 1.95, 0.25, "t_wood"), (-1.9, 1.9, 0.75, "t_wood"), (2.0, 1.9, 0.25, "t_wood_old"))):
         m.box(mat_, (x, y, z), (0.62, 0.5, 0.5))                                  # crates stacked at the back
         m.box("t_iron", (x, y - 0.255, z), (0.64, 0.01, 0.05))
@@ -5143,7 +5250,33 @@ def c_railtrack():
     return m.finish()
 
 
-def _red_sheets(core, spots):
+def _hug(core, sheets, lift):
+    """Cuts off every part of a scanned rock sheet that hangs in the air, and draws the edge that is left in to the rock.
+    The sheets are square cuts of a scan: where one reached past the top or the end of a cliff its edge curled into the
+    air like a card, with daylight under it (B1984, build 3748: dark flaps against the sky over the canyon camp)."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([core.matrix_world @ v.co for v in core.data.vertices], [list(p.vertices) for p in core.data.polygons])
+    for o in sheets:
+        back = o.matrix_world.inverted()
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        off = {}
+        for v in bm.verts:
+            co = o.matrix_world @ v.co
+            near, normal, _, dist = tree.find_nearest(co)
+            off[v] = (dist if (co - near).dot(normal) > 0 else 0.0, near, co)
+        loose = [f for f in bm.faces if min(off[v][0] for v in f.verts) > lift]
+        bmesh.ops.delete(bm, geom=loose, context='FACES')
+        for v in bm.verts:
+            dist, near, co = off[v]
+            if dist > lift or (v.is_boundary and dist > 0.1):             # the cut edge goes into the rock
+                v.co = back @ (near + (co - near) * ((-0.05 if v.is_boundary else lift) / dist))
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+def _red_sheets(core, spots, lift=None):
     """Clads a red rock model with scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does: the scan carries
     its own UVs, so the red sandstone reads as real rock instead of a tiled picture on a lump (B1984).
     spots = [(loc, (rx, ry, rz) in degrees, (sx, sy, sz))]; rx about 45 stands a sheet upright facing -y, rz turns it."""
@@ -5171,6 +5304,9 @@ def _red_sheets(core, spots):
         o.name = "RedRock%d" % k
         sheets.append(o)
     bpy.data.objects.remove(src, do_unlink=True)
+    bpy.context.view_layer.update()
+    if lift is not None:
+        _hug(core, sheets, lift)
     # One object for all the sheets (Android frame rate, Jan 1, 2027, B2069): 19 to 29 sheets were a draw call each on
     # every hoodoo, arch and canyon wall. The core stays its own object, first, and the cladding's name still starts
     # with RedRock: WorldTown.cs makes a canyon wall solid from the child that is neither *_Far nor RedRock*.
@@ -5188,52 +5324,60 @@ def c_rockarch():
         a = math.pi * k / 32
         swell = 0.28 * math.sin(7.0 * a) + 0.18 * math.sin(13.0 * a + 1.0)
         rings.append(((-8.5 * math.cos(a), 0.4 * math.sin(3 * a), 10.4 * math.sin(a) - 0.8), 3.0 - 1.25 * math.sin(a) + swell))
-    m.lathe("t_redrock", rings, sides=20, jitter=0.1, tip=False)
+    m.lathe("t_redrock_bed", rings, sides=20, jitter=0.1, tip=False)
     for sx, seed in ((-9.6, 3), (9.4, 5)):
-        _blob(m, "t_redrock", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=4, rough=0.4, freq=1.6)
+        _blob(m, "t_redrock_bed", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=4, rough=0.4, freq=1.6)
         for k in range(4):                                                        # bedding ledges standing out of the leg
-            _blob(m, "t_redrock", (sx * (0.99 - 0.035 * k), 0.3, 1.6 + 1.5 * k), (3.05 - 0.33 * k, 2.85 - 0.3 * k, 0.6), seed * 11 + k, sub=3, rough=0.42, freq=1.9)
+            _blob(m, "t_redrock_bed", (sx * (0.99 - 0.035 * k), 0.3, 1.6 + 1.5 * k), (3.05 - 0.33 * k, 2.85 - 0.3 * k, 0.6), seed * 11 + k, sub=3, rough=0.42, freq=1.9)
         for k in range(5):                                                        # blocks that have come down
             a = rng.random() * math.tau
-            _blob(m, "t_redrock", (sx + 4.3 * math.cos(a), 3.6 * math.sin(a), -0.2), (0.6 + 0.7 * rng.random(), 0.5 + 0.5 * rng.random(), 0.4 + 0.3 * rng.random()),
+            _blob(m, "t_redrock_bed", (sx + 4.3 * math.cos(a), 3.6 * math.sin(a), -0.2), (0.6 + 0.7 * rng.random(), 0.5 + 0.5 * rng.random(), 0.4 + 0.3 * rng.random()),
                   seed * 17 + k, sub=2, rough=0.4, freq=2.3)
-    _blob(m, "t_redrock", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=4, rough=0.36, freq=1.8)
-    spots = []
-    for sx in (-9.6, 9.4):                                                        # scanned rock round each leg, two tiers
-        for tier, (z, rad, sc) in enumerate(((1.9, 2.9, 1.25), (5.2, 2.3, 1.0))):
-            lean = 0.0 if tier == 0 else (-1.3 if sx < 0 else 1.2)                # the legs lean in toward the span
-            for q in range(4):
-                a = math.radians(90 * q + 45 * tier)
-                spots.append(((sx - lean + rad * math.sin(a) * 0.75, -rad * math.cos(a) * 0.8, z), (42, 0, math.degrees(a)), (sc, 1.3, sc)))
-    for k in range(8):                                                            # and along the span, front and back, each turned to the curve
-        a = math.pi * (2.5 + 1.3 * k) / 14
+    _blob(m, "t_redrock_bed", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=4, rough=0.36, freq=1.8)
+    # Third pass (build 3748 read 82: square cuts of scan stood off it like cards, and bricks seemed to run up both legs):
+    # all of it is now rock in beds. Broken slabs lie along the back of the span and under it, out of line with each other.
+    for k in range(13):
+        a = math.pi * (1.6 + 0.9 * k) / 14
         x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
-        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
-        for side in (0, 180):
-            spots.append(((x, (-0.75 if side == 0 else 0.75), z + 0.35), (38, slope if side == 0 else -slope, side), (0.85, 1.0, 0.8)))
-    for k in range(6):                                                            # and under the span, facing down, so no bare lump shows from below
-        a = math.pi * (3.2 + 1.5 * k) / 14
-        x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
-        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
-        spots.append(((x * 0.9, 0.0, z - 1.5), (-52, slope, 0), (0.8, 0.9, 0.8)))
+        r = 3.0 - 1.25 * math.sin(a)
+        _blob(m, "t_redrock_bed", (x * 1.05 + rng.uniform(-0.2, 0.2), rng.uniform(-0.25, 0.25), z + r * 0.55), (1.5 + 0.5 * rng.random(), r * rng.uniform(0.82, 1.05), rng.uniform(0.55, 0.9)),
+              120 + k, sub=3, rough=0.34, freq=1.8)
+        _blob(m, "t_redrock_bed", (x * 0.97, rng.uniform(-0.3, 0.3), z - 0.1), (1.35, r * rng.uniform(0.95, 1.12), rng.uniform(0.6, 0.85)), 140 + k, sub=3, rough=0.32, freq=1.9)
+    for sx in (-9.6, 9.4):                                                        # the legs' beds, hard ones proud of soft ones
+        for k in range(6):
+            lean = (-0.33 if sx > 0 else 0.33) * k
+            _blob(m, "t_redrock_bed", (sx + lean + rng.uniform(-0.15, 0.15), 0.2 + rng.uniform(-0.2, 0.2), 1.0 + 1.05 * k), ((3.5 - 0.22 * k) * (1.05 if k % 2 == 0 else 0.9), (3.1 - 0.2 * k) * (1.05 if k % 2 == 0 else 0.9), 0.72),
+                  160 + k + int(sx), sub=4, rough=0.32, freq=1.8)
     for k in range(10):                                                           # slabs of bedrock breaking the sand round its feet, so it
         a = 0.63 * k + 0.3                                                        # stands on rock and not on a bare sand floor (B1984)
         sx = -9.6 if k % 2 == 0 else 9.4
         d = 4.2 + 1.9 * ((k * 0.618) % 1.0)
-        spots.append(((sx + d * math.cos(a), d * 0.8 * math.sin(a), 0.05), (10 + 6 * (k % 3), 0, 37.0 * k), (0.55 + 0.1 * (k % 3), 0.6, 0.5)))
-    return _red_sheets(m.finish(), spots)
-
+        # they stay under the sand where the road goes through
+        _blob(m, "t_redrock_bed", (sx + d * math.cos(a), d * 0.8 * math.sin(a), 0.2 if abs(sx + d * math.cos(a)) > 9.0 else -0.15), (1.3 + 0.35 * (k % 3), 1.0 + 0.2 * (k % 2), 0.34), 180 + k, sub=3, rough=0.36, freq=1.7)
+    ob = m.finish()
+    _box_uv(ob, 4.0)
+    return ob
 
 def c_hoodoo():
     """A red rock spire with a harder cap stone, 10 m tall. A slim turned core clad in scanned rock, tier on tier, so it
     is weathered stone with ledges and never a chess piece off a lathe (B1984, build 3729)."""
     m = Mesh("Hoodoo")
     # second pass (build 3738 read 80: a thin scaly post): a stouter shaft on a wide skirt of fallen rock, clad in bigger sheets
-    m.lathe("t_redrock", [((0, 0, -0.6), 3.0), ((0.1, 0, 1.6), 2.2), ((0.25, 0.1, 4.2), 1.45), ((0.3, 0.1, 6.6), 1.05),
-                          ((0.3, 0.1, 7.6), 1.15), ((0.35, 0.1, 8.1), 2.1), ((0.3, 0.1, 9.2), 2.15), ((0.3, 0.1, 9.9), 1.2)],
+    # third pass (build 3748 read 81: square flaps of scan stood off a smooth post, and its cap was a box): the shaft is
+    # its beds, hard ones that stand proud over soft ones worn back, each a little out of line, under a broad broken cap
+    import random as _r
+    rng = _r.Random(3762)
+    m.lathe("t_redrock_bed", [((0, 0, -0.6), 2.7), ((0.1, 0, 1.6), 1.75), ((0.25, 0.1, 4.2), 1.1), ((0.3, 0.1, 6.6), 0.8), ((0.3, 0.1, 9.0), 0.8)],
             sides=11, jitter=0.15, tip=True)
+    for k in range(11):
+        z = 0.5 + 0.68 * k
+        r = (2.75 - 0.27 * k if k < 5 else 1.55 - 0.085 * (k - 5)) * (1.06 if k % 2 == 0 else 0.84)
+        _blob(m, "t_redrock_bed", (0.03 * k + rng.uniform(-0.14, 0.14), 0.1 + rng.uniform(-0.14, 0.14), z), (r, r * rng.uniform(0.86, 1.0), rng.uniform(0.46, 0.6)),
+              30 + k, sub=3, rough=0.3, freq=1.9)
+    for x, y, z, r, h, seed in ((0.35, 0.1, 8.25, 1.75, 0.55, 51), (0.5, 0.2, 8.95, 2.15, 0.62, 52), (0.15, 0.0, 9.55, 1.6, 0.5, 53)):
+        _blob(m, "t_redrock_bed", (x, y, z), (r, r * 0.88, h), seed, sub=3, rough=0.34, freq=1.7)
     for q, (a_, d_, r_) in enumerate(((0.4, 3.0, 1.5), (1.7, 3.3, 1.2), (2.9, 2.9, 1.6), (4.1, 3.4, 1.1), (5.3, 3.1, 1.4), (0.0, 4.4, 0.7), (3.5, 4.5, 0.6))):
-        _blob(m, "t_redrock", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=3, rough=0.45, freq=1.7)
+        _blob(m, "t_redrock_bed", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=3, rough=0.45, freq=1.7)
     spots = []
     for tier, (z, rad, sc, cx) in enumerate(((0.9, 2.9, 0.9, 0.05), (2.7, 2.3, 0.78, 0.15), (4.4, 1.7, 0.62, 0.25), (6.0, 1.3, 0.52, 0.3),
                                              (7.3, 1.35, 0.5, 0.3), (8.7, 2.4, 0.7, 0.33))):
@@ -5244,13 +5388,19 @@ def c_hoodoo():
     for q in range(3):                                                            # fallen pieces at its foot
         a = 0.9 + 2.2 * q
         spots.append(((4.3 * math.cos(a), 4.0 * math.sin(a), 0.1), (30, 0, 70.0 * q), (0.4, 0.44, 0.4)))
-    return _red_sheets(m.finish(), spots)
+    ob = m.finish()
+    _box_uv(ob, 3.5)
+    # scanned rock on the lower shaft and the foot only: round the thin neck and the cap its square cuts stood off as flaps
+    return _red_sheets(ob, [p for p in spots if p[0][2] < 5.0], lift=0.45)
 
 
-def _box_uv(ob, size):
-    """Lays the picture across a whole object from its three sides, size meters to a repeat, in place of face by face."""
+def _box_uv(ob, size, only=None):
+    """Lays the picture across a whole object from its three sides, size meters to a repeat, in place of face by face.
+    only = the one material to do, for an object that has others (water, moss)."""
     uvl = ob.data.uv_layers.active.data
     for poly in ob.data.polygons:
+        if only and ob.data.materials[poly.material_index].name != only:
+            continue
         n = poly.normal
         ax = max(range(3), key=lambda a: abs(n[a]))
         for li in poly.loop_indices:
@@ -5331,11 +5481,18 @@ def c_canyonwall():
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
             _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+        # The beds turn back into the slope at both ends: seen from the side a wall ended in the smooth ball of its core
+        # (build 3748, overlook and canyon camp).
+        side = _r.Random(3761)
+        for sx in (-1, 1):
+            for k in range(6):
+                _blob(m, "t_redrock_bed", (sx * (11.9 - side.uniform(0, 0.8)), 4.1 + side.uniform(-0.5, 0.5), 0.9 + 2.1 * k + side.uniform(-0.15, 0.15)),
+                      (side.uniform(1.3, 1.8), 4.3, side.uniform(1.15, 1.4)), 500 + 40 * sx + k, sub=1 if far else 3, rough=0.3, freq=1.8)
         ob = m.finish()
         # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
         # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
         _box_uv(ob, 5.0)
-        out += [ob] if far else _red_sheets(ob, spots)
+        out += [ob] if far else _red_sheets(ob, spots, lift=0.8)
     return out
 
 
@@ -5354,19 +5511,19 @@ def c_waterfall():
     import random as _r
     rng = _r.Random(1984)
     m = Mesh("Waterfall")
-    _blob(m, "t_redrock", (0, 4.2, 5.5), (11.0, 4.6, 9.5), 21, sub=5, rough=0.3, freq=1.3)
-    _blob(m, "t_redrock", (-8.5, 1.5, 3.0), (5.0, 4.0, 6.0), 22, sub=4, rough=0.36, freq=1.5)
-    _blob(m, "t_redrock", (8.8, 1.2, 3.4), (5.2, 4.2, 6.6), 23, sub=4, rough=0.36, freq=1.5)
+    _blob(m, "t_redrock_bed", (0, 4.2, 5.5), (11.0, 4.6, 9.5), 21, sub=5, rough=0.3, freq=1.3)
+    _blob(m, "t_redrock_bed", (-8.5, 1.5, 3.0), (5.0, 4.0, 6.0), 22, sub=4, rough=0.36, freq=1.5)
+    _blob(m, "t_redrock_bed", (8.8, 1.2, 3.4), (5.2, 4.2, 6.6), 23, sub=4, rough=0.36, freq=1.5)
     for k in range(9):                                                            # bedded ledges across the face, each a slab
         z = 1.2 + 1.45 * k
         for sx in (-1, 1):
             x = sx * (3.2 + 3.6 * rng.random())
             face = 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2))      # the cliff's front at this spot
-            _blob(m, "t_redrock", (x, face + 0.75, z), (2.6 + 1.8 * rng.random(), 1.3, 0.55 + 0.3 * rng.random()),
+            _blob(m, "t_redrock_bed", (x, face + 0.75, z), (2.6 + 1.8 * rng.random(), 1.3, 0.55 + 0.3 * rng.random()),
                   40 + 2 * k + sx, sub=3, rough=0.3, freq=2.0)
     for k in range(7):                                                            # fallen blocks round the pool
         a = math.radians(200 + 23 * k)
-        _blob(m, "t_redrock", (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1),
+        _blob(m, "t_redrock_bed", (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1),
               (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random()), 60 + k, sub=2, rough=0.4, freq=2.2)
     for x, z, w in ((-2.2, 13.3, 1.5), (2.3, 13.1, 1.6), (-1.9, 9.4, 0.9), (2.0, 7.6, 1.0), (-2.3, 4.2, 1.1), (2.4, 2.4, 1.2)):
         _blob(m, "t_moss", (x, 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2)) + 0.25, z), (w, 0.5, 0.3), int(z * 7), sub=2, rough=0.4, freq=2.4)    # moss where the spray wets the rock
@@ -5414,14 +5571,16 @@ def c_waterfall():
         for k in range(4):
             x, top = sx * (15.5 + 5.2 * k), 10.2 - 2.7 * k
             y = 2.5 + 1.2 * k
-            _blob(m, "t_redrock", (x, y, top * 0.35), (5.2, 5.4 - 0.4 * k, top * 0.72), 300 + 10 * k + sx, sub=4, rough=0.3, freq=1.5)
+            _blob(m, "t_redrock_bed", (x, y, top * 0.35), (5.2, 5.4 - 0.4 * k, top * 0.72), 300 + 10 * k + sx, sub=4, rough=0.3, freq=1.5)
             spots.append(((x, y - 4.3 + 0.3 * k, top * 0.42), (42, 0, sx * (14 + 9 * k)), (1.9 - 0.2 * k, 1.5, max(0.8, top / 6.2))))
             spots.append(((x + sx * 2.0, y + 1.0, top * 0.98), (8, 0, sx * 25), (1.7, 1.4, 1.0)))
     for k in range(5):                                                            # and a broken back slope behind the lip
         x, y, top = -12.0 + 6.0 * k, 11.5 + 2.5 * (k % 2), 8.5 - 1.6 * abs(k - 2)
-        _blob(m, "t_redrock", (x, y, top * 0.3), (5.5, 5.0, top * 0.75), 340 + k, sub=4, rough=0.3, freq=1.5)
+        _blob(m, "t_redrock_bed", (x, y, top * 0.3), (5.5, 5.0, top * 0.75), 340 + k, sub=4, rough=0.3, freq=1.5)
         spots.append(((x, y + 3.6, top * 0.4), (40, 0, 180 + 12 * (k - 2)), (1.9, 1.5, max(0.8, top / 6.0))))
-    return _red_sheets(m.finish(), spots)
+    ob = m.finish()
+    _box_uv(ob, 5.0, "t_redrock_bed")                                             # laid face by face the picture read as fish scales on every boulder
+    return _red_sheets(ob, spots, lift=1.5)
 
 
 def c_igloo():
@@ -5649,12 +5808,20 @@ def c_palm():
             m.beam("t_dunegrass" if mat == "t_dunegrass" else "t_wood_old", pts[j], pts[j + 1], 0.05 - 0.03 * u, 0.035)
             if j == 0:
                 continue
-            for h in range(4):                                                    # four pairs of leaflets to a segment
-                p0 = pts[j] + (pts[j + 1] - pts[j]) * (h * 0.25)
-                ln = (0.75 - 0.5 * abs(u - 0.4)) * (1.0 if mat == "g_leaf" else 0.7)
+            # Leaflets are narrow blades that taper to a point, ten pairs to a segment. As four pairs of square-ended strips
+            # a frond read as a saw blade against the sky (build 3748, the desert village's street and air stills).
+            for h in range(10):
+                f = h / 10
+                p0 = pts[j] + (pts[j + 1] - pts[j]) * f
+                w = (j + f) / n                                                   # 0 at the trunk, 1 at the frond's tip
+                ln = (0.78 - 0.95 * (w - 0.42) ** 2 - 0.35 * max(0.0, w - 0.75)) * (1.0 if mat == "g_leaf" else 0.7) * (0.9 + 0.2 * ((h * 7 + j * 3) % 5) / 5)
                 for sgn in (-1, 1):
-                    tip = p0 + side * sgn * ln * 0.85 + Vector((dx, dy, 0)) * ln * 0.3 + Vector((0, 0, -ln * (0.45 if mat == "g_leaf" else 0.75)))
-                    m.beam(mat, p0, tip, 0.12, 0.012)
+                    tip = p0 + side * sgn * ln * (0.86 - 0.35 * w) + Vector((dx, dy, 0)) * ln * (0.25 + 0.5 * w) + Vector((0, 0, -ln * (0.42 if mat == "g_leaf" else 0.75)))
+                    along = pts[j + 1] - pts[j]
+                    along = along.normalized() * (0.046 if mat == "g_leaf" else 0.03)
+                    mid = p0 + (tip - p0) * 0.38 + Vector((0, 0, 0.07 * ln))      # bowed a little, so it hangs over its own weight
+                    m.poly(mat, [p0, mid + along, tip, mid - along])
+                    m.poly(mat, [p0, mid - along, tip, mid + along])
 
     for k in range(21):                                                           # the living crown, two tiers
         a = 2 * math.pi * k / 21 + 0.13 * (k % 3)
@@ -5836,7 +6003,7 @@ def export_country():
             made = made + [far_join(made, name, 0.2)]
         if name == "Sunflower":                                          # 228 clumps in the field (B2072)
             made = [made, sunflower_far(made)]
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones", "AdobeWall"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -6662,48 +6829,86 @@ def c_saddleshed():
 
 
 def c_adobewall():
-    """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a smooth, uneven line, plaster
-    left on the lower part in places, and the washed-down mud in a low mound along its foot."""
+    """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a rounded, uneven line, its faces
+    hollowed and streaked, plaster clinging to it in ragged islands, bare bricks where the face has fallen, and the
+    washed-down mud spreading from its foot. One skin of small faces, so nothing on it is a flat panel (B1984, build
+    3748: in the desert village's yards it read as sheets of cut plywood with square patches stuck on)."""
     import random as _r
+    from mathutils import noise
     rng = _r.Random(1015)
     m = Mesh("AdobeWall")
-    n_, L = 40, 8.0
+    L, NX = 8.0, 72
     ph = [rng.uniform(0, 6.3) for _ in range(3)]
     def top(x):
-        return 2.6 + 1.3 * math.sin(x * 0.55 + ph[0]) + 0.45 * math.sin(x * 1.7 + ph[1]) + 0.15 * math.sin(x * 4.3 + ph[2])
-    bm = m.bm                                                                     # one solid: a smooth worn top line
-    xs = [-L / 2 + L * k / n_ for k in range(n_ + 1)]
-    ring = []
-    for x in xs:
-        h = max(0.4, top(x))
-        th = 0.95 - 0.12 * min(1.0, h / 4.0)                                      # thinner toward the worn top
-        ring.append([bm.verts.new(v) for v in ((x, -th / 2, 0), (x, -th / 2, h - 0.12), (x, -th * 0.31, h),
-                                                (x, th * 0.31, h), (x, th / 2, h - 0.12), (x, th / 2, 0))])
-    fs = []
-    for a_, b_ in zip(ring, ring[1:]):
-        for j in range(5):
-            fs.append(bm.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1])))
-        fs.append(bm.faces.new((a_[5], b_[5], b_[0], a_[0])))
-    fs.append(bm.faces.new(list(reversed(ring[0]))))
-    fs.append(bm.faces.new(ring[-1]))
-    m._tag(fs, "t_plaster_ochre")
-    for x0, x1 in ((-3.6, -1.2), (0.6, 2.4)):                                    # plaster still on the lower wall
+        return 2.45 + 1.05 * math.sin(x * 0.55 + ph[0]) + 0.28 * math.sin(x * 1.7 + ph[1]) + 0.34 * noise.noise(Vector((x * 1.3, 4.0, 0))) + 0.16 * noise.noise(Vector((x * 3.7, 9.0, 0)))
+    def thick(h):
+        return 0.95 - 0.12 * min(1.0, h / 4.0)
+    def dent(x, z, s_):                                                          # how far the face is worn in there, 0 to about 0.16 m
+        return 0.09 * max(0.0, noise.noise(Vector((x * 0.9, z * 1.1, 20.0 * s_)))) + 0.05 * abs(noise.noise(Vector((x * 2.6, z * 1.2, 31.0 * s_)))) \
+            + 0.03 * noise.noise(Vector((x * 6.0, z * 6.0, 7.0 * s_)))
+    rings, NZ = [], 15
+    for k in range(NX + 1):
+        x = -L / 2 + L * k / NX
+        h = max(0.45, top(x))
+        half = thick(h) / 2
+        foot = 0.45 + 0.35 * noise.noise(Vector((x * 0.8, 50.0, 0)))              # how far the mud has spread
+        side = []
+        for q in range(NZ):                                                       # one face from the mud's edge to the crest
+            u = q / (NZ - 1)
+            if q < 4:                                                             # the apron, concave
+                t = q / 4
+                side.append((half + foot * (1 - t) ** 2 + 0.03, 0.55 * t * t * min(1.0, h / 1.2) - (0.12 if q == 0 else 0.0)))
+            else:
+                t = (q - 4) / (NZ - 5)
+                z = 0.55 * min(1.0, h / 1.2) + (h - 0.55 * min(1.0, h / 1.2)) * t
+                over = max(0.0, (z - (h - 0.42)) / 0.42)                          # the top 0.4 m turns over
+                side.append((half * math.sqrt(max(0.0, 1.0 - 0.94 * over * over)), z))
+        ring = []
         for s_ in (-1, 1):
-            m.box("t_plaster", ((x0 + x1) / 2, s_ * 0.48, 0.75), (x1 - x0, 0.03, rng.uniform(0.9, 1.4)))
-    for xc_, zc_, s_ in ((-2.2, 1.8, -1), (1.6, 1.5, 1), (3.0, 1.2, -1)):         # bare adobe bricks where the plaster fell
+            pts = [(x + 0.03 * noise.noise(Vector((x * 5, z * 5, s_))), s_ * max(0.06, y - (dent(x, z, s_) if z > 0.3 else 0.0)), z) for y, z in side]
+            ring += pts if s_ < 0 else pts[::-1]
+        rings.append([m.bm.verts.new(v) for v in ring])
+    def left(v):                                                                  # over 0 where the plaster still holds: out of the splash and the rain
+        n = noise.noise(Vector((v.x * 0.75, v.z * 0.9, 60.0 * (1 if v.y > 0 else -1)))) + 0.35 * noise.noise(Vector((v.x * 2.9, v.z * 2.9, 11.0)))
+        return min(n - 0.17, (v.z - 0.45) * 0.8, (max(0.45, top(v.x)) - 0.5 - v.z) * 0.8)
+    mud = []
+    for a_, b_ in zip(rings, rings[1:]):
+        n_ = len(a_)
+        for j_ in range(n_):
+            quad = [a_[j_], b_[j_], b_[(j_ + 1) % n_], a_[(j_ + 1) % n_]]
+            mud.append(m.bm.faces.new(quad))
+            if j_ >= n_ - 1:
+                continue
+            pts = []                                                              # the part of this face inside the plaster's edge, a thumb's width proud
+            for e in range(4):
+                p, q = quad[e].co, quad[(e + 1) % 4].co
+                lp, lq = left(p), left(q)
+                if lp > 0:
+                    pts.append(p.copy())
+                if (lp > 0) != (lq > 0):
+                    pts.append(p + (q - p) * (lp / (lp - lq)))
+            if len(pts) >= 3:
+                out = Vector((0, 0.018 if pts[0].y > 0 else -0.018, 0))
+                m.poly("t_plaster_ochre", [v + out for v in pts])
+    mud.append(m.bm.faces.new(list(reversed(rings[0]))))
+    mud.append(m.bm.faces.new(rings[-1]))
+    m._tag(mud, "t_earth")
+    for xc_, zc_, s_ in ((-2.2, 1.5, -1), (1.6, 1.3, 1), (3.0, 1.1, -1), (-0.6, 1.2, 1)):      # bare adobe bricks where the face has fallen
         for r_ in range(4):
             for c_ in range(4 - abs(r_ - 1)):
-                bx_ = xc_ + (c_ - 1.5 + 0.5 * (r_ % 2)) * 0.42
-                bz_ = zc_ + r_ * 0.2
-                if bz_ > top(bx_) - 0.35:
+                bx_ = xc_ + (c_ - 1.5 + 0.5 * (r_ % 2)) * 0.42 + rng.uniform(-0.02, 0.02)
+                bz_ = zc_ + r_ * 0.155
+                h = max(0.45, top(bx_))
+                if bz_ > h - 0.5:
                     continue
-                th_ = 0.95 - 0.12 * min(1.0, max(0.4, top(bx_)) / 4.0)
-                m.box("t_adobe", (bx_, s_ * (th_ / 2 + 0.005), bz_), (0.38, 0.03, 0.16))
-    _prism(m, "t_plaster_ochre", (0, 0, 0), L + 0.6, 2.2, 0.55)                  # washed-down mud along the foot
-    for k in range(8):
-        m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(1.0, 1.8), 0.1),
-              (rng.uniform(0.25, 0.55), rng.uniform(0.2, 0.4), rng.uniform(0.15, 0.3)), rot=(0, 0, rng.uniform(0, 3)))
-    return m.finish()
+                y_ = thick(h) / 2 - dent(bx_, bz_, s_)
+                m.box("t_earth", (bx_, s_ * (y_ - 0.05), bz_), (0.38, 0.15 + rng.uniform(0, 0.04), 0.125), rot=(0, 0, rng.uniform(-0.04, 0.04)))
+    for k in range(10):                                                           # clods come down from the top
+        _blob(m, "t_earth", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(0.9, 1.7), 0.03),
+              (rng.uniform(0.12, 0.3), rng.uniform(0.1, 0.22), rng.uniform(0.07, 0.15)), 70 + k, sub=2, rough=0.4, freq=2.0)
+    ob = m.finish()
+    _box_uv(ob, 3.0)
+    return ob
 
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
@@ -8877,7 +9082,7 @@ def main():
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
             cb = city_building(name, tiers, fac, crown)
-            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)    # a light copy for far streets (B2067)
+            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)], name)    # a light copy for far streets (B2067)
         return
     if TOWER_ONLY:
         clear()
@@ -9114,7 +9319,7 @@ def main():
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
         cb = city_building(name, tiers, fac, crown)
-        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)
+        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
     export_caves()

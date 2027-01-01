@@ -96,13 +96,32 @@ Shader "Style/Sky"
                 return x < 0.0 ? -a : a;
             }
 
-            float Cumulus(float az, float el, float cells, float baseEl, float size, float seed, out float height)
+            // Rounded lobes inside lobes, as the top of a cumulus has: 1 in the middle of a lobe, 0 in the creases.
+            float Billow(float2 p)
             {
+                float s = 0.0, a = 0.55;
+                for (int k = 0; k < 4; k++)
+                {
+                    s += a * abs(2.0 * Noise(p) - 1.0);
+                    p = float2(p.x * 2.13 + p.y * 0.31 + 5.2, p.y * 2.13 - p.x * 0.31 + 1.3);
+                    a *= 0.5;
+                }
+                return 1.0 - s / 1.03;
+            }
+
+            // Build 3748: the clouds were one flat white inside a saw-toothed outline, like paper cut-outs. The puffs now
+            // melt into each other, their outline and their inside follow the same lobes of noise, edges are wispy, and
+            // `lit` (0 to 1) is how much light a spot catches: bright on the upper, sunny side of each puff, gray-blue
+            // in the creases and underneath.
+            float Cumulus(float az, float el, float cells, float baseEl, float size, float seed, out float height, out float lit)
+            {
+                height = 0.0;
+                lit = 0.0;
+                if (el < baseEl - 0.10 * size || el > baseEl + 0.37 * size) return -1.0;       // most of the sky: no cloud to work out
                 float cw = 6.2831853 / cells;                       // a whole number of clouds: no seam behind you
                 float x = (az + 3.14159265) / cw + _Time.y * _Drift * (0.6 + seed * 0.05);
                 float ci = floor(x), fx = x - ci;
                 float best = -1.0;
-                height = 0.0;
                 for (int nb = -1; nb <= 1; nb++)
                 {
                     float c = ci + nb;
@@ -111,23 +130,33 @@ Shader "Style/Sky"
                     if (r2 < 1.0 - _Cover * 1.8) continue;         // some places stay clear
                     float cx = nb + 0.5 + (r0 - 0.5) * 0.5;
                     float foot = baseEl + (r1 - 0.5) * 0.10 * size;
-                    float px = (fx - cx) * cw, py = el - foot;
-                    if (py < 0.0) continue;                         // the flat bottom
-                    float d = -1.0;
-                    // Build 3730: five even round puffs on a ruler-straight base read as a cartoon cloud. Seven puffs
-                    // of uneven size, set at uneven heights, a ragged edge and a base that thins out instead of
-                    // stopping on a line, so the clouds read as soft cumulus.
+                    float u = (fx - cx) * cw / size, v = (el - foot) / size;
+                    if (v < -0.03 || v > 0.31 || abs(u) > 0.40) continue;
+                    // Each cloud has its own piece of the noise, which drifts along with it: no seam behind you.
+                    float2 at = float2(u + c * 3.7 + seed, v + seed);
+                    float bl = Billow(at * float2(9.0, 11.0));
+                    float2 warp = float2(Noise(at * 17.0), Noise(at * float2(15.0, 19.0) + 40.0)) - 0.5;
+                    u += warp.x * 0.05;
+                    v += warp.y * 0.026;
+                    float d = -1.0, light = 0.0;
                     for (int k = 0; k < 7; k++)
                     {
                         float rk = Hash2(c * 7.0 + k, seed + 9.0), rh = Hash2(c * 5.0 + k, seed + 17.0);
-                        float ox = (k - 3) * 0.052 * size * (0.8 + 0.4 * r0) + (rh - 0.5) * 0.03 * size;
-                        float rad = (0.08 - 0.014 * abs(k - 3.0) + 0.04 * rk) * size;
-                        float2 q = float2(px - ox, (py - rad * (0.35 + 0.45 * rh)) * 1.1);
-                        d = max(d, 1.0 - length(q) / rad);
+                        float ox = (k - 3) * 0.052 * (0.8 + 0.4 * r0) + (rh - 0.5) * 0.03;
+                        float rad = 0.08 - 0.014 * abs(k - 3.0) + 0.04 * rk;
+                        float2 q = float2(u - ox, (v - rad * (0.35 + 0.45 * rh)) * 1.1) / rad;
+                        float s = 1.0 - length(q), t = saturate(0.5 + (s - d) / 0.36);
+                        d += (s - d) * t + 0.18 * t * (1.0 - t);
+                        light += (clamp(q.y, -1.0, 1.0) * 0.75 - clamp(q.x, -1.0, 1.0) * 0.25 - light) * t;
                     }
-                    d += 0.07 * sin(px * 150.0 + c * 3.1) * sin(py * 170.0 + c * 1.7) + 0.04 * sin(px * 330.0 - py * 290.0 + c);
-                    d = min(d, py / (0.035 * size) - 0.05);
-                    if (d > best) { best = d; height = saturate(py / (0.11 * size)); }
+                    d += (bl - 0.58) * 0.85;
+                    d = min(d, (v + 0.022 * (bl - 0.5)) / 0.045);  // the base: nearly flat, never a ruled line
+                    if (d > best)
+                    {
+                        best = d;
+                        height = saturate(v / 0.16);
+                        lit = saturate(0.52 + 0.42 * light + (bl - 0.6) * 0.95);
+                    }
                 }
                 return best;
             }
@@ -151,15 +180,18 @@ Shader "Style/Sky"
                 // Drawn cumulus as in the reference games: white puffs on flat bases with a soft gray-lilac
                 // underside, a big row higher up and a smaller, paler row near the horizon.
                 float az = Compass(d.x, d.z), el = asin(clamp(d.y, -1.0, 1.0));
-                float h1, h2;
-                float c1 = Cumulus(az, el, 12.0, 0.19, 0.82, 0.0, h1);
-                float c2 = Cumulus(az, el, 19.0, 0.08, 0.48, 13.0, h2);
-                half e1 = smoothstep(0.0, 0.09, c1), e2 = smoothstep(0.0, 0.11, c2);
+                float h1, h2, l1, l2;
+                float c1 = Cumulus(az, el, 12.0, 0.19, 0.82, 0.0, h1, l1);
+                float c2 = Cumulus(az, el, 19.0, 0.08, 0.48, 13.0, h2, l2);
+                half e1 = smoothstep(0.0, 0.24, c1), e2 = smoothstep(0.0, 0.28, c2) * 0.95;
                 e1 *= 1.0 - _AuroraOut;                                   // the northern lights need a clear sky
                 e2 *= 1.0 - _AuroraOut;
                 half3 under = _CloudBase.rgb, top = _CloudTop.rgb;
-                half3 cloud1 = lerp(under, top, smoothstep(0.04, 0.42, h1) * 0.75 + smoothstep(0.0, 0.5, c1) * 0.25);   // denser middles catch more light
-                half3 cloud2 = lerp(lerp(under, _Horizon.rgb, 0.45), lerp(top, _Horizon.rgb, 0.25), smoothstep(0.04, 0.42, h2));
+                // Lit tops go a little over white: at plain white the picture's tone curve drew them a dull beige.
+                half t1 = saturate((smoothstep(0.0, 0.75, h1) * 0.55 + 0.45) * l1 * 1.12);
+                half t2 = saturate((smoothstep(0.0, 0.75, h2) * 0.55 + 0.45) * l2 * 1.12);
+                half3 cloud1 = lerp(under, top * half3(1.12, 1.14, 1.18), t1);
+                half3 cloud2 = lerp(lerp(under, top * half3(1.08, 1.10, 1.13), t2), _Horizon.rgb, 0.3);
                 half3 pink = half3(1.0, 0.80, 0.78);                      // clouds blush at sunset
                 cloud1 = lerp(cloud1, cloud1 * pink + half3(0.06, 0.02, 0.04), warm);
                 cloud2 = lerp(cloud2, cloud2 * pink + half3(0.06, 0.02, 0.04), warm);
@@ -169,13 +201,14 @@ Shader "Style/Sky"
                 // Below the horizon: the haze color, so no hard line shows behind far hills.
                 sky = lerp(_Horizon.rgb, sky, smoothstep(-0.06, 0.0, d.y));
 
-                sky = saturate(sky) * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;        // as Skybox/Cubemap does
+                sky = clamp(sky, 0.0, 1.25) * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;        // as Skybox/Cubemap does
 
                 // Night: when the light is the blue moon, small drawn stars come out in the clear sky
                 half night = saturate((_MainLightColor.b - _MainLightColor.r) / max(_MainLightColor.b, 1e-3) * 3.0);
                 // a deep blue night sky, lighter toward the horizon, with clouds as soft blue-gray shapes
                 half3 nightSky = lerp(half3(0.07, 0.11, 0.22), half3(0.025, 0.045, 0.12), smoothstep(0.0, 0.6, up));
-                nightSky = lerp(nightSky, half3(0.10, 0.13, 0.22), max(e1, e2 * 0.7));
+                nightSky = lerp(nightSky, lerp(half3(0.055, 0.075, 0.14), half3(0.12, 0.15, 0.24), t2), e2 * 0.7);
+                nightSky = lerp(nightSky, lerp(half3(0.055, 0.075, 0.14), half3(0.13, 0.16, 0.26), t1), e1);
                 // the northern lights' own haze, green and low in the north
                 float band = (d.y - 0.32) / 0.30;
                 nightSky += half3(0.008, 0.085, 0.045) * (_AuroraOut * smoothstep(-0.4, 1.0, d.z) * exp(-band * band));

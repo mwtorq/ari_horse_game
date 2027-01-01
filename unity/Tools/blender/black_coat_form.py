@@ -6,7 +6,7 @@ black horse in life is dark charcoal: lighter and a little cool along the top li
 deep and a little brown under the belly and inside the legs, jet on the lower legs.
 
 This repaints the black hair of each black coat picture in place (white markings, pink skin and hooves stay):
-the tone comes from how far each texel faces the sky and how high on the horse it is (bake_coat_up.py), times the
+the tone comes from how far each texel faces the sky and how high on the horse it is (bake_coat_shape.py), times the
 picture's own fine detail. The result does not depend on how dark the picture was before, so running it again
 changes almost nothing.
 
@@ -45,9 +45,10 @@ COATS = [
     (os.path.join(BREEDS, "horse_coat_akhalteke_black.jpg"), "paint", 1.0, NEUTRAL),
     (os.path.join(BREEDS, "horse_coat_tennesseewalkinghorse_black.jpg"), "paint", 1.0, NEUTRAL),
 ]
-# Tone (of 1) facing the ground, sideways, the sky. The game's tone curve deepens dark colors again (the old 0.095
-# showed as 12 of 255 in the shade), so these sit above a measured black coat's own darkness; a dark bay is 0.21.
-UNDER, SIDE, TOP = 0.120, 0.175, 0.255
+# Tone (of 1) facing the ground, sideways, the sky, before the hollows darken it. The game's tone curve deepens dark
+# colors again (the old 0.095 showed as 12 of 255 in the shade), so these sit above a measured black coat's own
+# darkness; a dark bay is 0.21.
+UNDER, SIDE, TOP = 0.125, 0.185, 0.270
 
 
 def step(x, lo, hi):
@@ -60,8 +61,8 @@ def form(path, model, depth, hue):
     n = im.size[0]
     a = np.asarray(im, np.float32) / 255.0
     v, lo = a.max(-1), a.min(-1)
-    up = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_up.png")).resize((n, n), Image.BILINEAR), np.float32) / 255.0
-    hg = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_height.png")).resize((n, n), Image.BILINEAR), np.float32) / 255.0
+    up = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_up.png")).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0
+    hg = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_height.png")).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0
     # Texels beside the coat's islands (the picture's padding, which the game blends in along every seam) take the
     # values of the coat next to them, so no dark line follows a seam.
     cov = (hg > 0).astype(np.float32)
@@ -71,8 +72,8 @@ def form(path, model, depth, hue):
         return np.where(cov > 0, x, np.where(den > 0.02, num / np.maximum(den, 0.02), none))
     up, hg = spread(up, 0.5), spread(hg, 0.5)
     # black hair: dark, and not the red-brown of a bay patch or the pink of bare skin (a pinto's shaded white hair
-    # goes down to about 0.45, black hair repainted here up to 0.27)
-    black = (1 - step(v, 0.30, 0.42)) * (1 - step(v - lo, 0.16, 0.30))
+    # goes down to about 0.45 and is left out; black hair repainted here stays under 0.38)
+    black = (1 - step(v, 0.42, 0.54)) * (1 - step(v - lo, 0.16, 0.30))
     # the picture's own fine detail (hair grain, creases), whatever its level
     # (half of it, from a lightly smoothed copy: at 10 to 25 of 255 the picture's compression noise is as big as its grain)
     fine = np.asarray(Image.fromarray(np.uint8(v * 255)).filter(ImageFilter.GaussianBlur(n / 800)), np.float32) / 255.0
@@ -80,7 +81,20 @@ def form(path, model, depth, hue):
     detail = np.clip(1 + 0.5 * (fine / np.maximum(soft, 0.03) - 1), 0.86, 1.12)
     tone = UNDER + (SIDE - UNDER) * step(up, 0.18, 0.52) + (TOP - SIDE) * step(up, 0.52, 0.92)
     tone *= 0.84 + 0.16 * step(hg, 0.04, 0.38)                      # lower legs stay jet
-    tone *= depth * detail
+    # Second pass (the first read at 75%: lighter, but still little shape). The horse's own shape is baked in
+    # (bake_coat_shape.py): the hollows under the belly, between the legs, behind the elbow and under the jaw go
+    # deep, and the muscles round, lighter on each bulge and darker in each crease, as a groomed black coat shows them.
+    def data(kind, none):
+        f = os.path.join(HERE, "data", model + "_coat_" + kind + ".png")
+        if not os.path.exists(f):
+            return np.full((n, n), none, np.float32)
+        return spread(np.asarray(Image.open(f).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0, none)
+    ao = np.clip(data("ao", 0.85) / 0.88, 0, 1)
+    tone *= 0.50 + 0.50 * ao ** 0.9
+    curve = data("curve", 0.65)
+    curve = np.asarray(Image.fromarray(np.uint8(curve * 255)).filter(ImageFilter.GaussianBlur(n / 300)), np.float32) / 255.0
+    tone *= np.clip(1 + 1.1 * (curve - 0.65), 0.72, 1.32)
+    tone = np.minimum(tone * depth * detail, 0.38)
     # cool where the coat faces the sky (black hair throws back the sky), a little brown underneath
     cool = step(up, 0.55, 0.95)[..., None]
     warm = (1 - step(up, 0.15, 0.50))[..., None]
