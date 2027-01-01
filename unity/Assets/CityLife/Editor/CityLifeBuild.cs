@@ -372,6 +372,7 @@ namespace CityLife.EditorTools
                     car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents, truck);
                 }
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
+                if (rs.Length > 0) Plates(go.transform, k);
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -452,6 +453,70 @@ namespace CityLife.EditorTools
             r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+        }
+
+        static Material plateMat;
+
+        /// <summary>License plates front and back (B2049), one of four invented plates from CityLife/Art/Car_Plates.png
+        /// (Tools/city/make_plates.py). Each is a 30 x 15 cm card set 5 mm off the body where the body's own surface is
+        /// at plate height in the middle of the bumper, so it never floats off the car or sinks into it.</summary>
+        static void Plates(Transform car, int k)
+        {
+            if (plateMat == null)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Car_Plates.png");
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                if (tex == null || lit == null) { Debug.LogWarning("[CityLife] car plates FAIL: Car_Plates.png missing"); return; }
+                plateMat = new Material(lit) { name = "City_CarPlates" };
+                plateMat.SetTexture("_BaseMap", tex);
+                plateMat.SetFloat("_Smoothness", 0.35f);
+            }
+            // The body's front and back at plate height, near the middle: from the mesh corners themselves.
+            float front = float.MinValue, back = float.MaxValue, yF = 0.5f, yB = 0.6f;
+            foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null || mf.name.StartsWith("Wheel") || mf.GetComponentInParent<Transform>().name.StartsWith("Wheel_")) continue;
+                if (!mf.sharedMesh.isReadable) continue;
+                var m = mf.transform.localToWorldMatrix;
+                foreach (var v0 in mf.sharedMesh.vertices)
+                {
+                    Vector3 v = car.InverseTransformPoint(m.MultiplyPoint3x4(v0));
+                    if (Mathf.Abs(v.x) > 0.25f || v.y < 0.35f || v.y > 0.75f) continue;
+                    if (v.z > front) { front = v.z; yF = v.y; }
+                    if (v.z < back) { back = v.z; yB = v.y; }
+                }
+            }
+            if (front == float.MinValue)
+            {
+                var all = car.GetComponentsInChildren<Renderer>(true);
+                var b = all[0].bounds;
+                foreach (var r0 in all) b.Encapsulate(r0.bounds);
+                front = b.max.z - car.position.z; back = b.min.z - car.position.z;     // the car stands unturned here
+            }
+            Rect cell = new Rect((k % 2) * 0.5f, ((k / 2) % 2) * 0.5f, 0.5f, 0.5f);
+            void Card(string name, float z, float y, bool atFront)
+            {
+                Vector3 r = new Vector3(0.15f, 0f, 0f), u = new Vector3(0f, 0.075f, 0f);
+                Vector3 c = new Vector3(0f, Mathf.Clamp(y, 0.4f, 0.7f), z + (atFront ? 0.005f : -0.005f));
+                if (atFront) r = -r;                                                   // read from in front of the car
+                var mesh = new Mesh { name = "City_" + name };
+                mesh.vertices = new[] { c - r - u, c + r - u, c + r + u, c - r + u };
+                mesh.uv = new[] { new Vector2(cell.xMin, cell.yMin), new Vector2(cell.xMax, cell.yMin), new Vector2(cell.xMax, cell.yMax), new Vector2(cell.xMin, cell.yMax) };
+                Vector3 nrm = atFront ? Vector3.forward : Vector3.back;
+                mesh.normals = new[] { nrm, nrm, nrm, nrm };
+                // front face toward the viewer (Cross(b - a, c - a) points at them)
+                bool toward = Vector3.Dot(Vector3.Cross(mesh.vertices[1] - mesh.vertices[0], mesh.vertices[2] - mesh.vertices[0]), nrm) > 0f;
+                mesh.triangles = toward ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };
+                mesh.RecalculateBounds();
+                var go = new GameObject(name);
+                go.transform.SetParent(car, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = plateMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Card("Plate_Front", front, yF, true);
+            Card("Plate_Back", back, yB, false);
         }
 
         /// <summary>The engine heard from the street: the drive loop (CC0, Sound/Vehicle), 3D, fading out by 40 m.</summary>
