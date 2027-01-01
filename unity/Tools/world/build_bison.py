@@ -351,7 +351,19 @@ def zones(p):
     c = c * (1 - k) + dark[None] * k
     mud = (1 - smooth(0.12, 0.26, z + 0.03 * np.sin(p[:, 0] * 31 + p[:, 1] * 23))) * (1 - hd)
     c = c * (1 - 0.45 * mud[:, None]) + np.array([0.36, 0.28, 0.19])[None] * 0.45 * mud[:, None]
+    if NOSE is not None:
+        near = np.sqrt((ax / 0.105) ** 2 + ((p[:, 1] - NOSE.y) / 0.115) ** 2 + ((z - NOSE.z) / 0.105) ** 2)
+        pad = np.clip((1.12 - near - 0.05 * np.sin(p[:, 0] * 140)) * 7, 0, 1)[:, None]      # bare black skin, its edge a little uneven
+        c = c * (1 - pad) + np.array([0.115, 0.10, 0.095])[None] * pad
+        for e_ in EYES:
+            d_ = np.sqrt((ax - abs(e_.x - float(HEAD0[0]))) ** 2 + (p[:, 1] - e_.y) ** 2 + (z - e_.z) ** 2)
+            lid = np.clip((0.046 - d_) / 0.018, 0, 1)[:, None]
+            c = c * (1 - 0.5 * lid)                          # the dark bare lids
+        wool = wool * (1 - pad[:, 0])
     return c, wool
+
+
+NOSE, EYES = None, []
 
 
 # The wool (B1984): soft tufts on cards, laid like shingles down the cape from the hump to the beard and the "pantaloons"
@@ -476,6 +488,58 @@ for q in range(7):
         for lp, uv in zip(cf_.loops, ((0.27, v0), (0.49, v0), (0.49, v1), (0.27, v1))):
             for uvl in uvls:
                 lp[uvl].uv = uv
+
+# The face (B1984): the horse's eye stayed shut behind its lid and the muzzle had no nose. A dark round eye stands in each
+# socket, and the muzzle ends in a bare black nose pad (painted, see zones) with two comma-shaped nostrils.
+from mathutils.bvhtree import BVHTree
+bm.normal_update()
+_skinf = [fc for fc in bm.faces if fc.material_index in (0, 1, 4)]
+_vi = {}
+_tree = BVHTree.FromPolygons([_vi.setdefault(vv, vv.co.copy()) for fc in _skinf for vv in fc.verts],
+                             [list(range(n0, n0 + len(fc.verts))) for n0, fc in zip(np.cumsum([0] + [len(fc.verts) for fc in _skinf]).tolist(), _skinf)])
+
+
+def button(at, out, along, r, tall, deep, seg=10, rings=5):
+    """A flattened ball on the skin: r wide, r * tall long toward `along`, standing r * deep out of it."""
+    out = out.normalized(); along = (along - out * along.dot(out)).normalized(); side = out.cross(along)
+    rows = []
+    for i in range(1, rings):
+        ph = math.pi * i / rings
+        rows.append([bm.verts.new(at + (side * math.cos(j / seg * math.tau) + along * math.sin(j / seg * math.tau) * tall) * r * math.sin(ph) + out * r * deep * math.cos(ph)) for j in range(seg)])
+    top, low = bm.verts.new(at + out * r * deep), bm.verts.new(at - out * r * deep)
+    made = []
+    for j in range(seg):
+        k = (j + 1) % seg
+        made.append(bm.faces.new((top, rows[0][j], rows[0][k])))
+        made.append(bm.faces.new((low, rows[-1][k], rows[-1][j])))
+        for i in range(len(rows) - 1):
+            made.append(bm.faces.new((rows[i][j], rows[i + 1][j], rows[i + 1][k], rows[i][k])))
+    for fc in made:
+        fc.material_index = 2
+
+
+_ec = np.array([vv.co[:] for vv in eye.vertices])
+face_dir = Vector((HEAD1 - HEAD0).tolist()).normalized()
+EYES, NOSE = [], None
+for sx in (-1, 1):
+    c_ = _ec[np.sign(_ec[:, 0] - cx) == sx].mean(0)
+    at, n_, _, _ = _tree.ray_cast(Vector((c_[0] + sx * 0.5, c_[1], c_[2])), Vector((-sx, 0, 0)))
+    n_ = n_ if n_.x * sx > 0 else -n_
+    n_ = (n_ + Vector((sx, -0.15, 0.1))).normalized()
+    button(at - n_ * 0.009, n_, face_dir, 0.025, 1.0, 0.8, seg=12, rings=7)
+    EYES.append(at.copy())
+_tip = max((vv.co.dot(face_dir) for vv in bm.verts if vv.link_faces and vv.link_faces[0].material_index in (0, 1, 4) and head_w(vv.co) > 0.8))
+_end_ = [vv.co for vv in bm.verts if vv.link_faces and vv.link_faces[0].material_index in (0, 1, 4) and head_w(vv.co) > 0.8 and vv.co.dot(face_dir) > _tip - 0.07]
+_front = min(q.y for q in _end_)
+NOSE = Vector((cx, _front, sum(q.z for q in _end_) / len(_end_)))
+print("eyes", [tuple(round(float(q), 3) for q in e_) for e_ in EYES], "nose", tuple(round(float(q), 3) for q in NOSE), "half width", round(max(abs(q.x - cx) for q in _end_), 3))
+for sx in (-1, 1):
+    at, n_, _, _ = _tree.ray_cast(Vector((cx + sx * 0.052, _front - 0.5, NOSE.z + 0.03)), Vector((0, 1, 0)))
+    if at is None:
+        print("no skin under the nostril", sx)
+        continue
+    n_ = n_ if n_.y < 0 else -n_
+    button(at - n_ * 0.001, n_, Vector((sx * 0.75, 0, 0.65)), 0.0155, 1.7, 0.3, seg=8)
 
 uv0 = bm.loops.layers.uv[0]
 _mid = Vector((float(HEAD0[0]), 0, 0))
