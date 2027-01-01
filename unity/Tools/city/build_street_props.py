@@ -174,14 +174,23 @@ rnd = random.Random(2038)
 bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.36)
 bmesh.ops.scale(bm, vec=(1, 1, 0.8), verts=bm.verts); bmesh.ops.translate(bm, vec=U(at, 0.74, 0), verts=bm.verts)
 add(bm, 'leaf')                                                          # the dark inside, so no gaps show through
-for k in range(130):                                                     # then small leafy tufts all over it
+CORE = (0.36, 0.36 * 0.8)                                               # the core's radius across and up
+for k in range(120):                                                     # then small leafy tufts all over it
     q = rnd.uniform(0, 2 * math.pi); e = math.asin(rnd.uniform(-0.25, 1.0))
     dx, dy, dz = math.cos(e) * math.cos(q), math.sin(e), math.cos(e) * math.sin(q)
     r = 0.37 + rnd.uniform(-0.02, 0.04)
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rnd.uniform(0.07, 0.11))
+    # every third tuft keeps the finer ball (they break the outline); the rest are plain 20-face lumps
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2 if k % 3 == 0 else 1, radius=rnd.uniform(0.07, 0.11))
     for v in bm.verts:
         v.co *= 1 + 0.5 * (rnd.random() - 0.5)
     bmesh.ops.translate(bm, vec=U(at + dx * r, max(0.56, 0.74 + dy * r * 0.8), dz * r), verts=bm.verts)
+    # The half of each tuft that lies inside the core is never seen: leave it out (B2081: the planter was 10,594
+    # faces, most of them buried).
+    mid = U(at, 0.74, 0)
+    def buried(f):
+        c = f.calc_center_median() - mid
+        return (c.x / CORE[0]) ** 2 + (c.y / CORE[0]) ** 2 + (c.z / CORE[1]) ** 2 < 0.94
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if buried(f)], context='FACES')
     add(bm, 'leaf2' if rnd.random() < 0.45 else 'leaf')
 
 # Bike rack: three bent steel hoops (an upside-down U) set in the paving, along x.
