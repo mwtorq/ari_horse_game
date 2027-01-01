@@ -51,7 +51,7 @@ namespace World.EditorTools
             [SeaBed] = (Art + "/Textures/world_seabed_diff.png", Art + "/Textures/world_seabed_nor.jpg", 8.0f),     // rippled sand under the sea (B1524)
             ["rock"] = (Art + "/Textures/world_rock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),
             ["snow"] = (Art + "/Textures/world_snow_diff.png", Art + "/Textures/world_snow_nor.jpg", 6.0f),
-            ["redrock"] = (Art + "/Textures/world_redrock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),   // Red Rock Canyon (B679)
+            ["redrock"] = (Art + "/Textures/world_redrock_diff.png", Art + "/Textures/world_redrock_nor.jpg", 16.0f),   // Red Rock Canyon (B679)
         };
 
         const string SeaBed = "seabed";

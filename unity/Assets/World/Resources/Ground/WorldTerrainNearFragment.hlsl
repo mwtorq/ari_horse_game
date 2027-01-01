@@ -30,10 +30,13 @@ void WorldSplatFragment(
     // counted as steep and wore a band of streaks, and the steep part as gentle (builds 3765 and 3766, world-new-quarry).
     // So wherever the ground slopes at all, the triangle's own slope decides, both for this and for which side. It is the
     // same over a whole triangle: a line across one left a row of dots, where neighboring pixels read far-apart spots.
+    // Measured on the tile (600 m), not in the world: 4 km out a world position has a quarter of a millimeter of rounding, which
+    // made a triangle right at the limit flicker between the two in blocks (world-new-falls).
     half3 lie = n;
     if (n.y < 0.84h)
     {
-        float3 facet = cross(ddy(p), ddx(p));
+        float3 q = float3(IN.uvMainAndLM.x * 600.0, p.y, IN.uvMainAndLM.y * 600.0);
+        float3 facet = cross(ddy(q), ddx(q));
         float size = length(facet);
         if (size > 1e-10) lie = half3(facet * ((facet.y < 0.0 ? -1.0 : 1.0) / size));
     }

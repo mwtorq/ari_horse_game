@@ -4194,6 +4194,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "well_ground.py"), OUT], check=True)
 # Canyon country: stretches of bedded rock wall against the smooth red cliffs (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_walls.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wall_gaps.py"), OUT], check=True)
 # Fallen rock under the canyon walls, around the rock spires and by the Stone Arch (B1984, build 3748).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_rocks.py"), OUT], check=True)
 # Bunch grass, yucca and small stones at the foot of the cliffs and in the shelter of fallen rock (B1984, build 3756).

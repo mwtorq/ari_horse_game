@@ -7064,6 +7064,39 @@ def c_railstation():
     for x in (-4, -2.2, 2.2, 4):
         m.box("t_glass", (x, 2.95, 2.1), (1.0, 0.1, 1.2))
         m.box("t_glass", (x, 3.23, 2.1), (1.0, 0.04, 1.2))
+    yb = Y0 + D / 2                                                               # the back and the ends were blank walls (B1984, build 3766): windows, corner boards, water table, freight door
+    for x in (-4.3, -1.9, 4.3):
+        for y_, z_, w_, h_, d_ in ((yb + 0.02, 2.35, 1.0, 1.35, 0.04), (yb + 0.045, 2.35 + 0.02, 0.05, 1.35, 0.05), (yb + 0.045, 2.45, 1.0, 0.05, 0.05)):
+            m.box("t_glass" if d_ == 0.04 else "t_trim", (x, y_, z_), (w_, d_, h_))
+        for dz in (-0.72, 0.72):
+            m.box("t_trim", (x, yb + 0.05, 2.35 + dz), (1.26, 0.1, 0.12))
+        for dx in (-0.56, 0.56):
+            m.box("t_trim", (x + dx, yb + 0.046, 2.35), (0.12, 0.09, 1.5))
+        m.box("t_trim", (x, yb + 0.09, 1.56), (1.36, 0.16, 0.06))
+    for sx in (-1, 1):
+        xe = sx * W / 2
+        for y in (Y0 - 1.3, Y0 + 1.3):
+            m.box("t_glass", (xe + sx * 0.02, y, 2.35), (0.04, 0.9, 1.35))
+            m.box("t_trim", (xe + sx * 0.045, y, 2.37), (0.05, 0.05, 1.35))
+            m.box("t_trim", (xe + sx * 0.045, y, 2.45), (0.05, 0.9, 0.05))
+            for dz in (-0.72, 0.72):
+                m.box("t_trim", (xe + sx * 0.05, y, 2.35 + dz), (0.1, 1.16, 0.12))
+            for dy in (-0.51, 0.51):
+                m.box("t_trim", (xe + sx * 0.046, y + dy, 2.35), (0.09, 0.12, 1.5))
+        m.box("t_trim", (xe + sx * 0.02, Y0, P + 0.1), (0.06, D + 0.1, 0.2))
+        for y in (Y0 - D / 2, yb):
+            m.box("t_trim", (xe, y, P + (H - P) / 2), (0.18, 0.18, H - P - 0.01))
+    m.box("t_trim", (0, yb + 0.02, P + 0.1), (W - 0.2, 0.06, 0.2))
+    m.box("t_trim", (0, yb + 0.02, H - 0.12), (W - 0.2, 0.06, 0.2))
+    m.box("t_wood_old", (1.4, yb + 0.06, P + 1.2), (1.9, 0.06, 2.3))              # the freight door hangs on a rail
+    for k in range(9):
+        m.box("t_wood_old", (1.4 - 0.84 + 0.21 * k, yb + 0.095, P + 1.2), (0.2, 0.02, 2.28))
+    for z in (P + 0.35, P + 2.1):
+        m.box("t_wood_old", (1.4, yb + 0.115, z), (1.86, 0.03, 0.16))
+    m.beam("t_wood_old", (0.6, yb + 0.113, P + 0.44), (2.2, yb + 0.113, P + 2.02), 0.03, 0.15)
+    m.box("t_iron", (2.0, yb + 0.1, P + 2.5), (3.4, 0.05, 0.07))
+    for x in (0.8, 2.0):
+        m.box("t_iron", (x, yb + 0.14, P + 2.38), (0.07, 0.03, 0.34))
     for x in (-5.5, -1.85, 1.85, 5.5):                                            # canopy posts over the platform: chamfered, with curved brackets (B1984)
         m.box("t_trim", (x, 1.6, P + 1.55), (0.16, 0.16, 3.1))
         m.box("t_trim", (x, 1.6, P + 0.16), (0.24, 0.24, 0.32))

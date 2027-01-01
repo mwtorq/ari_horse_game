@@ -221,7 +221,7 @@ namespace World
                 return -1;
             }
             int grass = Find("grass"), meadow = Find("meadow"), field = Find("field"), forest = Find("forest"),
-                path = Find("path"), sand = Find("sand"), beach = Find("beach"), rock = Find("rock"), snow = Find("snow");
+                path = Find("path"), sand = Find("sand"), beach = Find("beach"), rock = Find("rock"), snow = Find("snow"), redrock = Find("redrock");
             if (grass < 0 && meadow < 0 && field < 0) yield break;  // desert, snow, sea floor: nothing grows
 
             var protos = new DetailPrototype[prototypes.Length];
@@ -335,6 +335,12 @@ namespace World
                     // basin). On ground more than a quarter sand the grass thins, and past 55% none grows: the desert
                     // floor is bare between its brush. Beaches are their own layer and keep their dune grass.
                     green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, sand) - 0.25f) / 0.3f);
+                    // Red rock grows no lawn, and on a cliff a tuft stands out sideways as a flat green plate (B1984, build 3766,
+                    // Hidden Falls): past a third red rock it thins, and where rock shows none holds on steeper than 42 degrees.
+                    float stone = Weight(a, ri, ci, redrock);
+                    green *= 1f - Mathf.Clamp01((stone - 0.3f) / 0.3f);
+                    if (green > 0f && stone + Weight(a, ri, ci, rock) + Weight(a, ri, ci, path) > 0.05f)
+                        green *= 1f - Mathf.Clamp01((td.GetSteepness((c + 0.5f) / n, (r + 0.5f) / n) - 32f) / 10f);
                     // Needles and dead leaves keep grass down: single tufts stood bright on the dark forest's floor (B1984,
                     // build 3765). Past 45% forest floor it thins, and past 70% only the ferns set out there grow.
                     green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, forest) - 0.45f) / 0.25f);
