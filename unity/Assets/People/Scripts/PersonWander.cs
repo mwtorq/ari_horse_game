@@ -222,24 +222,52 @@ namespace People
 
         void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.People, t0); } }      // B2042
         // Townsfolk farther than 40 m from the camera think on one picture in three, each on its own picture so the work
-        // is spread out, with the time since their last turn to think (B2042). Their animators, off screen, then stop
-        // altogether (the walk falls back to the scripted step, as it always did for a culled animator).
+        // is spread out, with the time since their last turn to think (B2042). Between turns a walker keeps walking the
+        // way it was heading, a step a picture as before, so it never moves in jumps. Off screen their animators stop
+        // altogether (the walk then uses the scripted step, as it always did for a culled animator); an animator that
+        // something else set to always animate (a performer on stage) is left as it is.
         const float ThinkFar = 40f;
         float Dt, skipped;
-        bool farCulled;
+        bool farNow, farCulled, coasting;
+        AnimatorCullingMode nearMode = AnimatorCullingMode.CullUpdateTransforms;
 
         void TimedUpdate()
         {
             var cam = Camera.main;
-            bool far = cam != null && (cam.transform.position - transform.position).sqrMagnitude > ThinkFar * ThinkFar;
-            if (anim != null && far != farCulled)
+            farNow = cam != null && (cam.transform.position - transform.position).sqrMagnitude > ThinkFar * ThinkFar;
+            if (anim != null && farNow != farCulled)
             {
-                farCulled = far;
-                anim.cullingMode = far ? AnimatorCullingMode.CullCompletely : AnimatorCullingMode.CullUpdateTransforms;
+                farCulled = farNow;
+                if (farNow)
+                {
+                    nearMode = anim.cullingMode;
+                    if (nearMode != AnimatorCullingMode.AlwaysAnimate) anim.cullingMode = AnimatorCullingMode.CullCompletely;
+                }
+                else if (anim.cullingMode == AnimatorCullingMode.CullCompletely) anim.cullingMode = nearMode;
             }
-            if (far && ((Time.frameCount + (seed & 0x7fffffff)) % 3) != 0) { skipped += Time.deltaTime; return; }
+            if (farNow && ((Time.frameCount + (seed & 0xffff)) % 3) != 0)
+            {
+                skipped += Time.deltaTime;
+                if (coasting) Coast();
+                return;
+            }
             Dt = Time.deltaTime + skipped; skipped = 0f;
+            coasting = false;
             ThinkNow(cam);
+        }
+
+        /// <summary>A far walker's step on a picture between its turns to think: on along the way it faces at the speed
+        /// it had, over the ground, until something is in the way or it is nearly there.</summary>
+        void Coast()
+        {
+            var to = target - transform.position; to.y = 0f;
+            if (to.sqrMagnitude < 0.3f * 0.3f) { coasting = false; return; }
+            float step = RootStep(moveSpeed * Time.deltaTime);
+            if (step <= 0f) return;
+            if (BlockedAhead()) { coasting = false; return; }
+            var next = transform.position + transform.forward * step;
+            if (GroundNear(next, out float y)) next.y = y;
+            transform.position = next;
         }
 
         void ThinkNow(Camera cam)
@@ -297,7 +325,7 @@ namespace People
             moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Dt);
             // Step length comes from the walk clip itself when the animator gives it (root motion), so the body
             // moves exactly as far as the feet do, including through the idle/walk cross-fades (B574).
-            float step = RootStep(moveSpeed * Dt);
+            float step = RootStep(moveSpeed * Time.deltaTime);      // a picture's worth: the pictures between turns to think have had theirs (Coast)
             if (!go && moveSpeed <= 0f) step = 0f;
             var next = transform.position + transform.forward * step;
             if (step > 0f && BlockedAhead())
@@ -308,6 +336,7 @@ namespace People
                 if (!turnFirst && facing < 0.95f && !Blocked(transform.position, dir, Mathf.Min(dist, 0.5f)))
                 {
                     turnFirst = true; moveSpeed = 0f;
+                    aheadAt = 0f;                 // look again once turned: the way ahead will be another one
                     SetSpeed(0f);
                     return;
                 }
@@ -319,6 +348,7 @@ namespace People
             }
             if (GroundNear(next, out float y)) next.y = y;
             transform.position = next;
+            coasting = go && step > 0f;
             SetSpeed(go ? walkSpeed : 0f);
         }
 
@@ -342,7 +372,7 @@ namespace People
         /// it, else the scripted step (animator culled off screen, or a clip without root motion).</summary>
         float RootStep(float scripted)
         {
-            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f || Dt > Time.deltaTime * 1.5f)
+            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f)
                 return rootSpeed > 0.3f && walkSpeed > 0f ? scripted * Mathf.Clamp(rootSpeed / walkSpeed, 0.6f, 1.2f) : scripted;
             // Sane bounds: never more than a brisk stride's worth, never runaway on a hitch frame.
             return Mathf.Min(rootForward, walkSpeed * 1.5f * Time.deltaTime);
@@ -777,18 +807,16 @@ namespace People
             return true;
         }
 
-        /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step
-        /// (0.45 m) above where they are, and never a horse, a person or a pet. Before, the highest thing under the
-        /// spot won, so beside a horse, a trough or under a low beam the body jumped up and down as it walked.</summary>
-        // The floor is probed again only after a walker has moved 12 cm across it (B2042): a ray every picture for every
-        // walker in a crowd was a large part of the scripts' time, and over 12 cm a path rises at most a couple of
+        // The floor is probed again only after a walker has moved on across it (B2042): 4 cm for someone within 40 m,
+        // which at a walk is every picture or two, and 12 cm for someone farther off. A ray every picture for every
+        // walker in a crowd was a large part of the scripts' time; over 12 cm a path rises at most a couple of
         // centimeters except at a step, which the next probe finds.
         Vector3 groundAt = new Vector3(float.NaN, 0f, 0f); float groundY; bool groundHit;
 
         bool GroundNear(Vector3 at, out float y)
         {
-            float dx = at.x - groundAt.x, dz = at.z - groundAt.z;
-            if (!(dx * dx + dz * dz < 0.12f * 0.12f))
+            float dx = at.x - groundAt.x, dz = at.z - groundAt.z, grid = farNow ? 0.12f : 0.04f;
+            if (!(dx * dx + dz * dz < grid * grid))
             {
                 groundHit = Ground(at, out groundY);
                 groundAt = at;
@@ -813,6 +841,9 @@ namespace People
             return v;
         }
 
+        /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step
+        /// (0.45 m) above where they are, and never a horse, a person or a pet. Before, the highest thing under the
+        /// spot won, so beside a horse, a trough or under a low beam the body jumped up and down as it walked.</summary>
         bool Ground(Vector3 at, out float y)
         {
             y = at.y;
