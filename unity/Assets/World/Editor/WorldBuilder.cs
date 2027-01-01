@@ -1133,7 +1133,7 @@ namespace World.EditorTools
             foreach (var pl in meta.placeList ?? new Place[0])
             {
                 if (pl.name == "marsh") m.SetVector("_MarshA", new Vector4(pl.x, pl.z, 300f, 0));
-                if (pl.name == "heron") m.SetVector("_MarshB", new Vector4(pl.x, pl.z, 250f, 0));
+                if (pl.name == "heron") m.SetVector("_MarshB", new Vector4(pl.x, pl.z, 430f, 0));
             }
             AssetDatabase.CreateAsset(m, Gen + "/Materials/WorldWater.mat");
 
