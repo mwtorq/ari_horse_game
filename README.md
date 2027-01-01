@@ -181,6 +181,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Every horse has its own name, breed, coat, sex and talents.
 - There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
   - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
+  - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
@@ -884,6 +885,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
   - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.
+  - Crowns from above keep their leaves, their shaded sides and their own greens, so a wood looks like many trees and not a smooth carpet.
+  - Pine woods from above show sunlit yellow-green boughs over deep green shade in both looks, instead of near black.
 - The sky has soft, uneven cumulus clouds with ragged edges and bases that thin out, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
   - In winter the broadleaf trees are thin and gray-brown, holding only a few dead leaves, instead of full orange fall crowns standing in snow.
   - Pine boughs keep their ragged edges and darker undersides, so a pine reads as layered branches, not flat painted cards.
