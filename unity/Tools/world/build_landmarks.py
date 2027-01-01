@@ -11647,9 +11647,9 @@ def lm_library_in(m):
     m.box("g_black", (0.15, y1 - 0.09, Z + 6.0), (0.32, 0.02, 0.04))
     # B2032: the QUIET PLEASE banner hung from one rod right in line with the PUBLIC LIBRARY board seen from the door; it
     # is a small sign standing on the circulation desk now
-    m.box("t_wood_old", (1.6, -4.75, Z + 1.045), (0.7, 0.16, 0.03))
-    m.box("t_blue", (1.6, -4.75, Z + 1.18), (0.66, 0.03, 0.24))
-    text(m, "QUIET PLEASE", 1.6, -4.77, Z + 1.18, 0.08, "t_white", depth=0.006)
+    m.box("t_wood_old", (1.6, -4.75, Z + 1.125), (1.0, 0.16, 0.03))          # on the desk top, 1.11 m up (it stood inside it, B2115)
+    m.box("t_blue", (1.6, -4.75, Z + 1.29), (0.66, 0.03, 0.24))
+    text(m, "QUIET PLEASE", 1.6, -4.77, Z + 1.29, 0.08, "t_white", depth=0.006)
     # second pass: a coffered ceiling with gilt bosses over the reading room (the Unity ceiling was flat)
     coffers(m, x0 + 0.5, x1 - 0.5, y0 + 0.5, y1 - 0.5, Z + 10.4, step=3.8, depth=0.5, boss="g_gold")
     return 41, 32, 17.8

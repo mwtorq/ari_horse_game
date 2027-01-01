@@ -3087,7 +3087,7 @@
    "back": "t_blue",
    "hgt": 0.2,
    "turned": false,
-   "blocked": true,
+   "blocked": false,
    "contrast": 8.04
   },
   {
