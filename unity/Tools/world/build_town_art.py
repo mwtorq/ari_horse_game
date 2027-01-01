@@ -3713,9 +3713,9 @@ def city_block(pool=None):
         # where the lamps and trees stand, so the sidewalk reads as a city sidewalk. Eight boxes.
         for sg in (-1, 1):
             m.box("c_concrete", (0, sg * 29.85, 0.105), (60.0, 0.3, 0.21))
-            m.box("c_concrete", (sg * 29.85, 0, 0.105), (59.4, 0.3, 0.21))
+            m.box("c_concrete", (sg * 29.85, 0, 0.105), (0.3, 59.4, 0.21))
             m.box("t_cobble", (0, sg * 29.1, 0.101), (59.4, 1.2, 0.202))
-            m.box("t_cobble", (sg * 29.1, 0, 0.101), (57.0, 1.2, 0.202))
+            m.box("t_cobble", (sg * 29.1, 0, 0.101), (1.2, 57.0, 0.202))
     else:
         for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 30.0, -0.2, 0.2)):
             x0, x1, y0, y1 = pool

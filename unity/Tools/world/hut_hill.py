@@ -27,7 +27,12 @@ h = q[win] / 65535.0 * HSCALE + FLOOR
 old = h.copy()
 ci, cj = int(round((HUT[1] + HALF) / D)) - i0, int(round((HUT[0] + HALF) / D)) - j0
 if h[ci, cj] < 150:
-    print("hut hill: already a spur, the yard at %.1f m" % h[ci, cj])
+    left = [p for p in data["props"] if math.hypot(p["x"] - HUT[0], p["z"] - HUT[1]) < 30 and p["y"] > h[ci, cj] + 60]
+    for p in left:                                                # props.json came back from before the hill was lowered
+        p["y"] = round(p["y"] - 192.822 + float(h[ci, cj]), 3)
+    if left:
+        json.dump(data, open(at("props.json"), "w", encoding="utf-8"))
+    print("hut hill: already a spur, the yard at %.1f m; %d things set down on it" % (h[ci, cj], len(left)))
     sys.exit(0)
 Z, X = np.mgrid[i0:i0 + K, j0:j0 + K]
 X, Z = X * D - HALF, Z * D - HALF

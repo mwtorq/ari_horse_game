@@ -48,9 +48,9 @@ def save_normal(name, h, depth):
 
 def paint():
     rng = np.random.default_rng(2096)
-    g = 0.93 + 0.012 * noise(5, rng) + 0.012 * noise(14, rng) + 0.016 * noise(60, rng) + 0.018 * noise(150, rng)
+    g = 0.93 + 0.005 * noise(5, rng) + 0.005 * noise(14, rng) + 0.008 * noise(60, rng) + 0.012 * noise(150, rng)      # any stronger and a white wall reads as stucco
     scuff = np.clip(noise(26, rng) - 1.9, 0, 1) * np.clip(noise(7, rng), 0, 1)           # a few rubbed spots
-    save_gray("town_paint_diff.jpg", g - 0.10 * scuff)
+    save_gray("town_paint_diff.jpg", g - 0.05 * scuff)
 
 
 def leather():

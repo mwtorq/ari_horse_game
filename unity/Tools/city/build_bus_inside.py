@@ -6,6 +6,8 @@ Writes unity/Assets/CityLife/Art/Bus_Inside.fbx, Bus_Inside_col.jpg (color with 
 CityLife/Data/bus_seats.json (where people sit and stand). All sizes are in the bus's own space as Unity has it (CityLifeBuild.BuildBuses):
 x to the curb, y up from the road, z to the nose, in meters. The numbers below follow that shell: windows from 1.775 to 2.825 m,
 posts every 1.4 m, doors at z 4.9 and -0.4. Run bus_signs.py first.
+B2108: rounder poles and seat edges, a molded panel on each seat's back, scuffs and dirt, and a seat cloth whose pattern is laid flat on the cloth;
+the seats and poles get twice the texture detail of the ceiling and walls.
 """
 import json
 import math
@@ -13,13 +15,14 @@ import os
 import sys
 import bpy
 import bmesh
+import numpy as np
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from bus_signs import CARDS                                             # noqa: E402
 
-OUT = os.path.normpath(HERE + '/../../Assets/CityLife')
+OUT = os.environ.get('BUS_OUT') or os.path.normpath(HERE + '/../../Assets/CityLife')
 SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
 SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 96
 GAIN = 1.6                                                              # the camera's exposure indoors
@@ -38,7 +41,7 @@ made = []
 
 # ------------------------------------------------------------------ materials (only for the bake)
 
-def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False, ribs=False):
+def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False, ribs=False, worn=0.0, low=False):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -63,33 +66,75 @@ def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False, ri
         r.color_ramp.elements[0].color = (*color, 1); r.color_ramp.elements[1].color = (*(c * 1.9 for c in color), 1)
         nt.links.new(at.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], wv.inputs['Vector'])
         nt.links.new(wv.outputs['Fac'], r.inputs['Fac']); nt.links.new(r.outputs['Color'], b.inputs['Base Color'])
-    if cloth:                                                           # blue seat plush with small woven diamonds
-        ck = nt.nodes.new('ShaderNodeTexVoronoi'); ck.inputs['Scale'].default_value = 26; ck.inputs['Randomness'].default_value = 0.0; ck.distance = 'MANHATTAN'
-        r = nt.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; r.color_ramp.interpolation = 'CONSTANT'
-        e[0].position, e[0].color = 0.0, (0.55, 0.33, 0.08, 1)
-        e[1].position, e[1].color = 0.17, (0.05, 0.10, 0.24, 1)
-        x = r.color_ramp.elements.new(0.36); x.color = (0.10, 0.19, 0.38, 1)
-        x = r.color_ramp.elements.new(0.46); x.color = (0.05, 0.10, 0.24, 1)
-        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 220
-        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 0.5
-        nt.links.new(at.outputs['Object'], ck.inputs['Vector']); nt.links.new(ck.outputs['Distance'], r.inputs['Fac'])
-        nt.links.new(at.outputs['Object'], n.inputs['Vector'])
-        nt.links.new(r.outputs['Color'], mx.inputs['A']); nt.links.new(n.outputs['Fac'], mx.inputs['B'])
-        nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    if cloth:                                                           # blue seat plush: small woven diamonds, gold and pale blue by turns
+        # The pattern lies flat on the cloth: along the seat's width, and up the back or along the cushion (height plus depth).
+        # Cut through the cloth in three dimensions it came out as rows of yellow smears (B2108).
+        sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(at.outputs['Object'], sp.inputs[0])
+        def mth(op, x, y=0.0):
+            q = nt.nodes.new('ShaderNodeMath'); q.operation = op
+            for k, val in enumerate((x, y)):
+                if isinstance(val, (int, float)): q.inputs[k].default_value = val
+                else: nt.links.new(val, q.inputs[k])
+            return q.outputs[0]
+        cell = 0.055
+        u, v = mth('DIVIDE', sp.outputs[0], cell), mth('DIVIDE', mth('ADD', sp.outputs[1], sp.outputs[2]), cell)
+        row = mth('FLOOR', v)
+        u = mth('ADD', u, mth('MULTIPLY', row, 0.5))                    # each row half a step along
+        d = mth('ADD', mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', u), 0.5)), mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', v), 0.5)))
+        gold = mth('GREATER_THAN', mth('FLOORED_MODULO', row, 3.0), 1.5)
+        def mix(f, A, B, how='MIX'):
+            q = nt.nodes.new('ShaderNodeMix'); q.data_type = 'RGBA'; q.blend_type = how
+            for key, val in (('Factor', f), ('A', A), ('B', B)):
+                sock = q.inputs[key] if key == 'Factor' else q.inputs[6 if key == 'A' else 7]
+                if isinstance(val, (int, float, tuple)): sock.default_value = val
+                else: nt.links.new(val, sock)
+            return q.outputs[2]
+        mark = mix(gold, (0.13, 0.23, 0.42, 1), (0.42, 0.27, 0.09, 1))
+        c = mix(mth('LESS_THAN', d, 0.2), (0.045, 0.088, 0.21, 1), mark)
+        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 190; nt.links.new(at.outputs['Object'], n.inputs['Vector'])
+        c = mix(0.45, c, n.outputs['Fac'], 'MULTIPLY')
+        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 5; n.inputs['Detail'].default_value = 5; nt.links.new(at.outputs['Object'], n.inputs['Vector'])
+        rb = nt.nodes.new('ShaderNodeValToRGB'); rb.color_ramp.elements[0].position = 0.36; rb.color_ramp.elements[1].position = 0.62     # sat on for years
+        rb.color_ramp.elements[0].color = (0.74, 0.73, 0.71, 1); nt.links.new(n.outputs['Fac'], rb.inputs['Fac'])
+        nt.links.new(mix(1.0, c, rb.outputs['Color'], 'MULTIPLY'), b.inputs['Base Color'])
+    if worn:                                                            # uneven grime, long pale scuffs, and dirt kicked up from the floor
+        src = b.inputs['Base Color'].links[0].from_socket if b.inputs['Base Color'].is_linked else None
+        def noise(scale, detail, stretch, lo, hi, c0, c1):
+            mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch; nt.links.new(at.outputs['Object'], mp.inputs['Vector'])
+            n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail
+            nt.links.new(mp.outputs['Vector'], n.inputs['Vector'])
+            q = nt.nodes.new('ShaderNodeValToRGB'); q.color_ramp.elements[0].position, q.color_ramp.elements[1].position = lo, hi
+            q.color_ramp.elements[0].color, q.color_ramp.elements[1].color = (c0, c0 * 0.99, c0 * 0.97, 1), (c1, c1, c1, 1)
+            nt.links.new(n.outputs['Fac'], q.inputs['Fac']); return q.outputs['Color']
+        layers = [noise(4.5, 7, (1, 1, 1), 0.36, 0.62, 1 - worn, 1.0), noise(60, 3, (1, 1, 1), 0.3, 0.7, 1 - worn * 0.5, 1.0),
+                  noise(3.0, 2, (4, 4, 46), 0.66, 0.74, 1.0, 1 + worn * 2.5)]
+        if low:
+            sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(at.outputs['Object'], sp.inputs[0])
+            mr = nt.nodes.new('ShaderNodeMapRange'); nt.links.new(sp.outputs[2], mr.inputs['Value'])
+            for key, val in (('From Min', FLOOR), ('From Max', FLOOR + 0.42), ('To Min', 0.74), ('To Max', 1.0)): mr.inputs[key].default_value = val
+            layers.append(mr.outputs['Result'])
+        for q in layers:
+            x = nt.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs['Factor'].default_value = 1.0; x.clamp_result = False
+            if src is None: x.inputs[6].default_value = (*color, 1)
+            else: nt.links.new(src, x.inputs[6])
+            nt.links.new(q, x.inputs[7]); src = x.outputs[2]
+        nt.links.new(src, b.inputs['Base Color'])
     return m
 
 
 M = {
-    'floor': mat('floor', (0.078, 0.085, 0.10), 0.75, speck=(85, (0.21, 0.22, 0.24))),
-    'ribs': mat('ribs', (0.07, 0.075, 0.085), 0.8, ribs=True),
+    'floor': mat('floor', (0.078, 0.085, 0.10), 0.75, speck=(85, (0.21, 0.22, 0.24)), worn=0.1),
+    'ribs': mat('ribs', (0.07, 0.075, 0.085), 0.8, ribs=True, worn=0.1),
     'step': mat('step', (0.72, 0.47, 0.03), 0.7),
-    'wall': mat('wall', (0.42, 0.42, 0.40), 0.6, speck=(110, (0.36, 0.37, 0.37))),
+    'wall': mat('wall', (0.42, 0.42, 0.40), 0.6, speck=(110, (0.36, 0.37, 0.37)), worn=0.06, low=True),
     'trim': mat('trim', (0.60, 0.59, 0.55), 0.55),
     'dark': mat('dark', (0.022, 0.023, 0.026), 0.6),
     'dash': mat('dash', (0.045, 0.046, 0.05), 0.7),
     'steel': mat('steel', (0.50, 0.51, 0.52), 0.38),
-    'pole': mat('pole', (0.78, 0.50, 0.035), 0.42),
-    'shell': mat('shell', (0.17, 0.18, 0.20), 0.5),
+    'pole': mat('pole', (0.74, 0.46, 0.035), 0.42, worn=0.08),
+    'shell': mat('shell', (0.17, 0.18, 0.20), 0.5, worn=0.09),
+    'panel': mat('panel', (0.135, 0.142, 0.157), 0.6, worn=0.10),
+    'bolt': mat('bolt', (0.42, 0.42, 0.42), 0.4),
     'cloth': mat('cloth', (0.05, 0.1, 0.24), 0.95, cloth=True),
     'light': mat('light', (1, 1, 1), 0.5, glow=7.0),
     'red': mat('red', (0.5, 0.03, 0.02), 0.5),
@@ -123,7 +168,7 @@ def box(m, c, s, bevel=0.0, turn=None, seg=2):
     return o
 
 
-def tube(m, path, r=0.017, sides=10):
+def tube(m, path, r=0.017, sides=14):
     """A pipe along points in the bus's space."""
     pts = [U(*p) for p in path]
     bm = bmesh.new(); rings = []
@@ -141,7 +186,7 @@ def tube(m, path, r=0.017, sides=10):
     return o
 
 
-def bend(points, r=0.05, n=4):
+def bend(points, r=0.05, n=5):
     """The path with its corners rounded."""
     out = [Vector(points[0])]
     for a, b, c in zip(points, points[1:], points[2:]):
@@ -160,19 +205,21 @@ def frame(m, x, y0, y1, z0, z1, w=0.03, deep=0.03):
     for z in (z0 + w / 2, z1 - w / 2): box(m, (x, ym, z), (deep, y1 - y0 - 2 * w, w))
 
 
-def slab(m, c, s, r=0.06, round_=0.012, turn=None):
-    """A thin upright board, its corners rounded in outline by r and its edges by round_."""
+def slab(m, c, s, r=0.06, round_=0.012, turn=None, step=15, front=(90, 50, 22, 0), back=True):
+    """A thin upright board, its corners rounded in outline by r and its edges by round_. front: the steps of its rounded
+    edge, in degrees; back: False leaves out the side nobody sees."""
     w, h, d = s[0] / 2, s[1] / 2, s[2] / 2
     out = []
     for cx, cy, q0 in ((w - r, h - r, 0), (-w + r, h - r, 90), (-w + r, -h + r, 180), (w - r, -h + r, 270)):
-        out += [(cx + r * math.cos(math.radians(q0 + 18 * k)), cy + r * math.sin(math.radians(q0 + 18 * k))) for k in range(6)]
+        out += [(cx + r * math.cos(math.radians(q0 + step * k)), cy + r * math.sin(math.radians(q0 + step * k))) for k in range(90 // step + 1)]
     bm = bmesh.new()
     rings = []
-    for z, k in ((-d, round_), (-d + round_ * 0.3, round_ * 0.3), (-d + round_, 0), (d - round_, 0), (d - round_ * 0.3, round_ * 0.3), (d, round_)):
+    for z, k in [(sg * (d - round_ * (1 - math.sin(q))), round_ * (1 - math.cos(q))) for sg, qs in ((-1, front), (1, front[::-1] if back else front[-1:])) for q in map(math.radians, qs)]:
         rings.append([bm.verts.new(U(x * (1 - k / w), y * (1 - k / h), z)) for x, y in out])
     for A, B in zip(rings, rings[1:]):
         for k in range(len(A)): bm.faces.new((A[k], A[(k + 1) % len(A)], B[(k + 1) % len(A)], B[k]))
-    bm.faces.new(rings[0]); bm.faces.new(rings[-1])
+    bm.faces.new(rings[0])
+    if back: bm.faces.new(rings[-1])
     if turn: bmesh.ops.rotate(bm, matrix=Matrix.Rotation(math.radians(turn), 3, 'X'), verts=bm.verts)
     bmesh.ops.translate(bm, vec=U(*c), verts=bm.verts)
     o = add(bm, m, 'slab')
@@ -309,9 +356,11 @@ people = []
 def seat(x, z, aisle):
     """One seat facing the nose: a gray shell, a plush cushion and back."""
     box('shell', (x, FLOOR + 0.375, z), (0.43, 0.05, 0.43), 0.02)
-    box('cloth', (x, FLOOR + 0.425, z + 0.01), (0.405, 0.075, 0.41), 0.032, seg=3)
+    box('cloth', (x, FLOOR + 0.425, z + 0.01), (0.405, 0.075, 0.41), 0.032, seg=4)
     for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.014, turn=-9),
-              slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9)):
+              slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9),
+              slab('panel', (x, FLOOR + 0.69, z - 0.2815), (0.33, 0.50, 0.007), 0.05, 0.003, turn=-9, front=(90, 0), back=False),          # the molded panel on its back (B2108)
+              *(slab('bolt', (x + bx, FLOOR + 0.69 + by * 0.988, z - 0.2855 - by * 0.156), (0.016, 0.016, 0.004), 0.0079, 0.0015, turn=-9, step=45, front=(0,), back=False) for bx in (-0.14, 0.14) for by in (-0.225, 0.225))):
         for v in o.data.vertices:                                       # molded: the sides wrap forward a little (B2044)
             k = (v.co.x + x) / 0.22
             v.co.y -= 0.035 * k * k
@@ -372,6 +421,21 @@ while bus.data.uv_layers: bus.data.uv_layers.remove(bus.data.uv_layers[0])
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=2.0 / SIZE, area_weight=0.0, correct_aspect=True)
 bpy.ops.object.mode_set(mode='OBJECT')
+# More of the picture for what sits near the eye, less for the ceiling, the walls and what is under the seats (B2108).
+share = dict(cloth=1.9, panel=1.5, shell=1.35, pole=1.5, trim=0.75, wall=0.9, floor=1.0, dark=0.7, steel=0.8, light=0.35)
+want = np.array([share.get(m.name.split('.')[0], 1.0) for m in bus.data.materials])
+co = np.empty(len(bus.data.loops) * 2, np.float32); bus.data.uv_layers[0].data.foreach_get('uv', co); co = co.reshape(-1, 2)
+which = np.empty(len(bus.data.polygons), np.int32); bus.data.polygons.foreach_get('material_index', which)
+count = np.empty(len(bus.data.polygons), np.int32); bus.data.polygons.foreach_get('loop_total', count)
+co *= want[np.repeat(which, count)][:, None]
+bus.data.uv_layers[0].data.foreach_set('uv', co.ravel())
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=5.0 / SIZE, shape_method='AABB')
+bpy.ops.object.mode_set(mode='OBJECT')
+bus.data.uv_layers[0].data.foreach_get('uv', co.ravel()); print('UV', co.min(0), co.max(0))
+tally = {}
+for q in bus.data.polygons: tally[q.material_index] = tally.get(q.material_index, 0) + len(q.vertices) - 2
+print('BY', {bus.data.materials[k].name: n for k, n in tally.items()})
 print('RESULT', len(bus.data.vertices), 'vertices', sum(len(p.vertices) - 2 for p in bus.data.polygons), 'triangles', len(people), 'seats')
 
 w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True      # daylight through the windows: bright above, street gray below
@@ -385,7 +449,6 @@ nt.links.new(ramp.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Backg
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 6; sc.cycles.sample_clamp_indirect = 4
 sc.view_settings.view_transform = 'Standard'
-import numpy as np                                                     # noqa: E402
 from PIL import Image, ImageFilter                                     # noqa: E402
 bpy.ops.object.select_all(action='DESELECT'); bus.select_set(True); bpy.context.view_layer.objects.active = bus
 nodes = [m.node_tree.nodes.new('ShaderNodeTexImage') for m in bus.data.materials]

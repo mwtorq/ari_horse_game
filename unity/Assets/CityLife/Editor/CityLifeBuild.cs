@@ -200,6 +200,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
+            Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform)}");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             ParkedCars(cl, life.transform, world);
@@ -472,6 +473,7 @@ namespace CityLife.EditorTools
         {
             brakeCars = 0; turnCars = 0;
             poolMesh = null; poolMat = null;
+            Mesh carShade = null, truckShade = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
             {
@@ -525,6 +527,8 @@ namespace CityLife.EditorTools
                 if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 if (rs.Length > 0) Plates(go.transform, k);
+                // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
+                UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -741,6 +745,7 @@ namespace CityLife.EditorTools
         static CityCar[] BuildBuses(Transform root)
         {
             var list = new List<CityCar>();
+            var busShade = ShadeMesh("CityBus_UnderShade", 0, 1.5f, 6.5f);
             string[] paints = { "t_blue", "t_red", "t_green" };
             Color[] fallback = { new Color(0.16f, 0.3f, 0.6f), new Color(0.62f, 0.12f, 0.1f), new Color(0.15f, 0.42f, 0.24f) };
             for (int k = 0; k < BusPool; k++)
@@ -826,6 +831,7 @@ namespace CityLife.EditorTools
                     car.turnRight = BusGlowLamps(go.transform, "TurnRight", true, 1, 0.61f);
                 }
                 car.engine = Engine(go);
+                UnderShade(go.transform, busShade, 0.04f);
                 if (car.engine != null) { car.engine.maxDistance = 55f; }
                 car.body = bodyGo.GetComponent<MeshRenderer>();
                 var slots = car.body.sharedMaterials;
@@ -1197,6 +1203,7 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var model = ShelterModel(holder);
             model.SetActive(false);
+            propFeet.Clear();                                       // for SidewalkWear: the shelters first, the furniture after them
             var rnd = new System.Random(1059);
             var stops = new List<Vector2>(); var dirs = new List<Vector2>();
             for (int s = 0; s < cl.segA.Length; s++)
@@ -1215,6 +1222,7 @@ namespace CityLife.EditorTools
                 var go = UnityEngine.Object.Instantiate(model, holder);
                 go.name = "BusShelter_" + stops.Count;
                 go.transform.SetPositionAndRotation(c, rot);
+                propFeet.Add(("Shelter", c, rot));
                 go.SetActive(true);
                 Vector3 curb = c - r * 2.4f;
                 stops.Add(new Vector2(curb.x, curb.z));
@@ -1706,6 +1714,129 @@ namespace CityLife.EditorTools
             return count;
         }
 
+        /// <summary>Wear on the sidewalks and the soft shade where furniture meets them (B2103): gum, drips, spills, grime along
+        /// the curb and a paler trodden line on a 5 m strip of every sidewalk, and a dark patch under each hydrant, can, box,
+        /// bench, planter, rack, cafe table and chair, which met the paving with no shade at all in a street's shadow. Drawn
+        /// by World/StreetWear, which only darkens or lightens what is under it, from Art/Sidewalk_Wear.png
+        /// (Tools/city/make_sidewalk_wear.py). One mesh per 222 m square, so the squares behind the camera are not drawn.</summary>
+        static string SidewalkWear(CityLife cl, Transform root)
+        {
+            const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";         // its import settings are in CityArtImportRules
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            var shader = Shader.Find("World/StreetWear");
+            if (tex == null || shader == null) { Debug.LogWarning("[CityLife] sidewalk wear FAIL: Sidewalk_Wear.png or World/StreetWear missing"); return "none"; }
+            var mat = new Material(shader) { name = "City_SidewalkWear" };
+            mat.SetTexture("_BaseMap", tex);
+            wearMat = mat;
+
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<Color32> c, List<int> t)>();
+            // Four corners in order round the quad, either way: it is turned to face up.
+            void Quad(Vector3[] p, Vector2[] uv, byte[] show)
+            {
+                Vector3 m = (p[0] + p[2]) * 0.5f;
+                var key = new Vector2Int(Mathf.FloorToInt((m.x - cl.center.x) / 222f), Mathf.FloorToInt((m.z - cl.center.y) / 222f));
+                if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<Color32>(), new List<int>());
+                int at = k.v.Count;
+                for (int q = 0; q < 4; q++) { k.v.Add(p[q]); k.uv.Add(uv[q]); k.c.Add(new Color32(122, 128, 135, show[q])); }     // street dirt is a little warm
+                bool up = Vector3.Cross(p[1] - p[0], p[2] - p[0]).y > 0f;
+                k.t.AddRange(up ? new[] { at, at + 1, at + 2, at, at + 2, at + 3 } : new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            var hits = new RaycastHit[32];
+            bool Paved(Vector3 p)
+            {
+                p.y = cl.walkY + 1.5f;
+                int got = Physics.RaycastNonAlloc(p, Vector3.down, hits, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                for (int q = 0; q < got; q++) if (Mathf.Abs(hits[q].point.y - cl.walkY) < 0.08f) return true;
+                return false;
+            }
+
+            const float curb = RoadHalf + 0.04f, wide = 5f, step = 5f;
+            var rnd = new System.Random(2103);
+            int pieces = 0, bare = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    float from = RoadHalf + 0.3f, to = CityLife.Flat(pb - pa).magnitude - RoadHalf - 0.3f, v0 = (float)rnd.NextDouble();
+                    if (to - from < 12f) continue;
+                    int n = Mathf.CeilToInt((to - from) / step);
+                    Vector3 At(float along, float outAt) { var p = pa + d * along + r * outAt; p.y = cl.walkY + 0.018f; return p; }          // over the curb stones, which stand 1 cm proud
+                    // It fades in over the corner square, which the sidewalk round the corner also covers.
+                    byte Show(float along) => (byte)(255f * Mathf.Clamp01(Mathf.Min(along - from, to - along) / wide));
+                    for (int k = 0; k < n; k++)
+                    {
+                        float a = Mathf.Lerp(from, to, k / (float)n), b = Mathf.Lerp(from, to, (k + 1) / (float)n), m = (a + b) * 0.5f;
+                        if (!Paved(At(m, curb + 0.6f)) || !Paved(At(m, curb + 3.2f))) { bare++; continue; }
+                        float va = v0 + a / 16f, vb = v0 + b / 16f;
+                        Quad(new[] { At(a, curb), At(a, curb + wide), At(b, curb + wide), At(b, curb) },
+                             new[] { new Vector2(0.001f, va), new Vector2(0.495f, va), new Vector2(0.495f, vb), new Vector2(0.001f, vb) },
+                             new[] { Show(a), Show(a), Show(b), Show(b) });
+                        pieces++;
+                    }
+                }
+
+            // The shade at a thing's foot: which patch (0 solid, 1 on legs at its two ends, 2 a round foot), its middle in
+            // the thing's own space, and half its width and depth.
+            int feet = 0;
+            void Foot(Vector3 at, Quaternion rot, int cell, float cx, float cz, float hx, float hz)
+            {
+                Vector3 P(float x, float z) { var p = at + rot * new Vector3(cx + x, 0f, cz + z); p.y = cl.walkY + 0.0195f; return p; }
+                float y0 = cell * 0.25f + 0.002f, y1 = y0 + 0.246f;
+                Quad(new[] { P(-hx, -hz), P(hx, -hz), P(hx, hz), P(-hx, hz) },
+                     new[] { new Vector2(0.505f, y0), new Vector2(0.999f, y0), new Vector2(0.999f, y1), new Vector2(0.505f, y1) },
+                     new byte[] { 255, 255, 255, 255 });
+                feet++;
+            }
+            foreach (var (kind, at, rot) in propFeet)
+            {
+                if (Mathf.Abs(at.y - cl.walkY) > 0.05f) continue;
+                switch (kind)
+                {
+                    case "Prop_Hydrant": Foot(at, rot, 0, 0f, 0f, 0.33f, 0.33f); break;
+                    case "Prop_Bin": Foot(at, rot, 0, 0f, 0f, 0.56f, 0.56f); break;
+                    case "Prop_Mailbox": Foot(at, rot, 0, 0f, 0f, 0.5f, 0.5f); break;
+                    case "Prop_News": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.4f); break;
+                    case "Prop_Bench": Foot(at, rot, 1, 0f, 0.02f, 1.02f, 0.5f); break;
+                    case "Prop_Planter": Foot(at, rot, 0, 0f, 0f, 0.86f, 0.86f); break;
+                    case "Prop_Table": Foot(at, rot, 2, 0f, 0f, 0.62f, 0.62f); break;
+                    case "Prop_Chair": Foot(at, rot, 1, 0f, 0f, 0.27f, 0.32f); break;
+                    case "Prop_Board": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.34f); break;
+                    case "Shelter":                                 // the back glass, the bench, the posts and the sign pole (ShelterSolids)
+                        Foot(at, rot, 0, 0f, -0.71f, 2.3f, 0.34f);
+                        Foot(at, rot, 1, 0f, -0.45f, 1.55f, 0.42f);
+                        foreach (float px in new[] { -1.95f, 1.95f }) { Foot(at, rot, 2, px, 0.65f, 0.24f, 0.24f); Foot(at, rot, 2, px, -0.71f, 0.24f, 0.24f); }
+                        Foot(at, rot, 2, 2.5f, 1f, 0.24f, 0.24f);
+                        break;
+                    case "Prop_Rack":
+                        foreach (float hx in new[] { -0.8f, 0f, 0.8f })
+                            foreach (float foot in new[] { -0.3f, 0.3f }) Foot(at, rot, 2, hx + foot, 0f, 0.2f, 0.2f);
+                        break;
+                }
+            }
+
+            var holder = new GameObject("Sidewalk wear").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            int tris = 0;
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = $"City_SidewalkWear_{kv.Key.x}_{kv.Key.y}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetColors(kv.Value.c); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                tris += kv.Value.t.Count / 3;
+                var go = new GameObject(mesh.name);
+                go.transform.SetParent(holder, false);
+                go.layer = 2;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            return $"{pieces} pieces of sidewalk ({bare} left out, no paving there), shade under {feet} feet, {chunks.Count} meshes, {tris} triangles";
+        }
+
         /// <summary>The grime strips' texture, tiling along v: a wheel path (u 0 to 0.25: a faint dark band, soft both
         /// sides), a gutter band (0.25 to 0.5: darkest at the curb side, with blotches of dirt and wet-looking streaks) and
         /// a cast-iron drain grate with its frame (0.5 to 1, once along v, a clear dark border a tenth of the cell wide
@@ -1831,6 +1962,8 @@ namespace CityLife.EditorTools
 
         static MeshFilter[] streetParts;
         static Material streetMat;
+        static Material wearMat;
+        static readonly List<(string kind, Vector3 at, Quaternion rot)> propFeet = new List<(string, Vector3, Quaternion)>();   // for SidewalkWear
 
         /// <summary>One piece of street furniture from Street_Props.fbx, standing at c, solid.</summary>
         static Transform PlaceProp(string kind, float radius, float height, Vector3 c, Quaternion rot, Transform holder, string name)
@@ -1840,6 +1973,7 @@ namespace CityLife.EditorTools
             var at = new GameObject(name).transform;
             at.SetParent(holder, false);
             at.SetPositionAndRotation(c, rot);
+            propFeet.Add((kind, c, rot));
             var go = UnityEngine.Object.Instantiate(part.gameObject, at);
             go.name = "Model";
             go.transform.localPosition = Vector3.zero;
@@ -2707,6 +2841,34 @@ namespace CityLife.EditorTools
 
         // ------------------------------------------------------------------ walkers
 
+        /// <summary>A flat patch of soft shade from Sidewalk_Wear.png (cell 0 solid, 1 on legs, 2 round), hx by hz half size.</summary>
+        static Mesh ShadeMesh(string name, int cell, float hx, float hz)
+        {
+            float y0 = cell * 0.25f + 0.002f, y1 = y0 + 0.246f;
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(new[] { new Vector3(-hx, 0f, -hz), new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), new Vector3(hx, 0f, -hz) });
+            mesh.SetUVs(0, new[] { new Vector2(0.505f, y0), new Vector2(0.505f, y1), new Vector2(0.999f, y1), new Vector2(0.999f, y0) });
+            var c = new Color32(122, 128, 135, 255);
+            mesh.SetColors(new[] { c, c, c, c });
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>The patch under something that moves, a little above the ground it stands on.</summary>
+        static void UnderShade(Transform who, Mesh mesh, float up)
+        {
+            if (wearMat == null) return;
+            var go = new GameObject("UnderShade") { layer = 2 };
+            go.transform.SetParent(who, false);
+            go.transform.localPosition = new Vector3(0f, up, 0f);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = wearMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
         static CityWalker[] BuildWalkers(Transform root)
         {
             People.EditorTools.PeopleBuilder.EnsureBuilt();
@@ -2714,6 +2876,7 @@ namespace CityLife.EditorTools
             var bodies = Bodies.Select(b => AssetDatabase.LoadAssetAtPath<GameObject>($"{dir}/Background_{b}.prefab")).Where(p => p != null).ToList();
             if (bodies.Count == 0) { Debug.LogWarning("[CityLife] no background bodies"); return new CityWalker[0]; }
             var list = new List<CityWalker>();
+            Mesh underfoot = null;
             var seen = new Dictionary<GameObject, int>();
             var rnd = new System.Random(1051);
             for (int k = 0; k < WalkerPool; k++)
@@ -2751,6 +2914,8 @@ namespace CityLife.EditorTools
                 CityCarryBuild.Give(go, prefab.name, child, rnd);   // a bag, briefcase or coffee (B1168)
                 go.SetActive(false);
                 list.Add(w);
+                // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.
+                UnderShade(go.transform, underfoot ??= ShadeMesh("City_Underfoot", 2, 0.42f, 0.42f), 0.02f);
             }
             Debug.Log($"[CityLife] {list.Count} walkers built from {bodies.Count} bodies");
             return list.ToArray();
