@@ -2302,6 +2302,7 @@ Use those only for testing a branch.
   - You sit down in a window seat near the back, with the whole bus ahead of you, and Outside view shows the ride from behind the bus instead (B1672).
   - The seats have molded backs with a screwed-on panel, woven blue cloth with small gold and pale blue diamonds, and round yellow grab bars, all a little worn (B2108).
     - The grab bars and the corners of the seats are smoothly rounded, even the ones right in front of you in the window seat (B2149).
+    - The seat cloth's woven diamonds are sharp up close, and the poles and grab handles are shaded smoothly all the way round (B2202).
   - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
   - At night the inside is lit by its warm ceiling lights alone.
