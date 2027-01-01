@@ -556,6 +556,47 @@ class Raw:
                 self.uv.append([(u0, d0 / vscale), (u1, d0 / vscale), (u1, d1 / vscale), (u0, d1 / vscale)])
                 self.mi.append(idx)
 
+    def trunk(self, mat, at, height, radius, sides, seed, vscale=1.4):
+        """A tree's trunk (B1984): the old one was a smooth cone, twice as wide at the grass as at head height, and stood
+        on the lawn like a traffic cone. This one is nearly straight, swells only over the last half meter, and runs out
+        into uneven root ridges that go under the grass. `at` gives the middle at a share of the height."""
+        r_ = random.Random(seed)
+        idx = self.mat(mat)
+        lobes = 3 if sides < 9 else 5
+        p1, p2, p3 = (r_.uniform(0, math.tau) for _ in range(3))
+        zs = [-0.25, 0.0, 0.14, 0.34, 0.7, 1.4] if sides >= 9 else [-0.25, 0.05, 0.4, 1.3]
+        ts = [(z + 0.25) / (height * 0.9 + 0.25) for z in zs]
+        ts += [k / 8 for k in range(1, 9) if k / 8 > ts[-1] + 0.05]
+
+        def rad(t, a):
+            z = height * 0.9 * t - 0.25 * (1 - t)
+            stem = radius * (1 - 0.86 * t) * (0.8 + 0.2 * min(1, t * 3))
+            ridge = 0.62 * math.cos(lobes * a + p1) + 0.38 * math.cos((lobes - 2) * a + p2)
+            flare = radius * 0.5 * math.exp(-max(z + 0.05, 0) / 0.3)
+            return max(0.035, stem * (1 + 0.07 * ridge * math.exp(-max(z, 0) / 2.5) + 0.03 * math.sin(a + p3 + z * 0.9)) + flare * (1 + 0.85 * ridge))
+
+        rings, dist = [], 0.0
+        for k, t in enumerate(ts):
+            c = at(t)
+            if k:
+                dist += (c - at(ts[k - 1])).length
+            b = len(self.v)
+            for i in range(sides + 1):
+                a = i % sides / sides * math.tau
+                r, e = rad(t, a), 0.05
+                out, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+                up = (rad(min(1, t + 0.004), a) - rad(max(0, t - 0.004), a)) / (height * 0.9 * (min(1, t + 0.004) - max(0, t - 0.004)))
+                n = (out - side * ((rad(t, a + e) - rad(t, a - e)) / (2 * e * r)) - Vector((0, 0, 1)) * up).normalized()
+                self.v.append(tuple(c + out * r))
+                self.n.append(tuple(n))
+            rings.append((b, dist))
+        for (b0, d0), (b1, d1) in zip(rings[:-1], rings[1:]):
+            for i in range(sides):
+                self.f.append((b0 + i, b0 + i + 1, b1 + i + 1, b1 + i))
+                u0, u1 = i / sides * 2, (i + 1) / sides * 2
+                self.uv.append([(u0, d0 / vscale), (u1, d0 / vscale), (u1, d1 / vscale), (u0, d1 / vscale)])
+                self.mi.append(idx)
+
     def blob(self, mat, center, radius, squash=1.0, seed=0):
         """Lumpy low-poly ball: the shaded core that keeps sky from showing through the leaf cards."""
         idx = self.mat(mat)
@@ -691,7 +732,12 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         sway = Vector((math.sin(t * 2.1 + seed) * 0.2, math.cos(t * 1.7 + seed) * 0.16, 0)) * trunk_r * 2.4 * t
         tp.append(Vector((top.x * t * t, top.y * t * t, (height * 0.9) * t - 0.25 * (1 - t))) + sway)
         tr.append(max(0.035, trunk_r * (1.75 - 0.75 * min(1, t * 5)) * (1 - 0.86 * t)))
-    raw.tube("bark", tp, tr, sides)
+
+    def middle(t):
+        i = min(7, int(t * 8))
+        return tp[i].lerp(tp[i + 1], t * 8 - i)
+
+    raw.trunk("bark", middle, height, trunk_r, max(7, sides + 4 if sides > 5 else 7), seed + 900)
 
     def on_trunk(z):
         t = max(0.0, min(1.0, z / (height * 0.9)))
