@@ -248,8 +248,8 @@ namespace World.EditorTools
             { "c_wrack", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.80f, 0.52f, 0.85f), 0.22f) },         // kelp the tide left on Driftwood Cove's sand, drying (B1984); lies still
             { "m_kelpstem", new Spec(null, null, C(0.30f, 0.27f, 0.10f), 0.3f) },
             // the Sunken Ship (B1536, Tools/world/build_wreck.py)
-            { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
-            { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.74f, 0.71f, 0.68f)) },
+            { "w_wood", new Spec(Tex + "wreck_planks_diff.jpg", Tex + "wreck_planks_nor.jpg", Color.white) },
+            { "w_dark", new Spec(Tex + "wreck_planks_diff.jpg", Tex + "wreck_planks_nor.jpg", C(0.74f, 0.71f, 0.68f)) },
             { "w_weed", new Spec(Tex + "wreck_weed_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "w_carved", new Spec(Tex + "wreck_wood_diff.jpg", null, C(1f, 0.88f, 0.62f), 0.2f) },
             { "w_canvas", new Spec(Tex + "wreck_canvas_diff.jpg", null, Color.white, 0.03f) },
