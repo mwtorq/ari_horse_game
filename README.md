@@ -425,6 +425,7 @@ Each sport has a venue out in the countryside, with a host:
   - Westgate Mall's shops have recessed ceiling lights, the phone store has a stone floor, and the toy store has woven rugs on a wood floor.
   - The police station's front hall has framed pictures and lost-horse notices on its walls.
   - Carpet runners in the city's halls have woven medallions in a second color with gilt edges.
+  - The department store's shoe and hat salons have framed prints and brass wall lamps, and the aquarium has a polished concrete floor.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.

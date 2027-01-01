@@ -322,7 +322,7 @@ namespace World.EditorTools
             { "t_pooltile", new Spec(Tex + "town_pooltile_diff.jpg", null, Color.white, 0.55f) },  // B1809: the City Pool's small blue tiles
             { "t_poolwater", new Spec(null, null, new Color(0.42f, 0.72f, 0.78f, 0.2f), 0.8f) },  // shallow clear water
             { "t_tankcase", new Spec(null, null, C(0.075f, 0.13f, 0.2f), 0.22f) },  // the dark blue casing round the tanks
-            { "t_aquafloor", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.4f, 0.52f, 0.62f), 0.45f) },  // polished blue-gray floor
+            { "t_aquafloor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, C(0.33f, 0.42f, 0.47f), 0.45f) },  // B2128: polished blue-gray concrete in 2 m bays (the sidewalk slabs read as black boards)
             { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.56f, 0.47f, 0.42f), 0.1f) },  // live rock, a little rosy
             { "t_reefsand", new Spec(Tex + "town_reefsand_diff.jpg", null, Color.white, 0.08f) },
             { "t_bone", new Spec(null, null, C(0.88f, 0.83f, 0.72f), 0.25f) },  // whale bone
