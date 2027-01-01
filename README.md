@@ -185,6 +185,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
   - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
   - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
+  - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
@@ -254,6 +255,7 @@ Each sport has a venue out in the countryside, with a host:
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
   - Skin, sand and coral keep their own colors up close under the sea, and everything farther off fades into the blue.
+  - The sand of the sea floor lies in current ripples that wander, fork and fade into smooth patches.
   - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
   - Belts of reeds stand along their shores over dark mud and sedge.
   - Red-tipped glasswort, violet sea lavender and low cordgrass grow in drifts on the Saltmarsh's open ground.
@@ -450,6 +452,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
   - Offices, stores and the hospital are lit by white ceiling panels, and the older halls by warm bulbs.
   - The Sports Center's arena has sound panels and oak boards on its upper walls.
+  - Furniture in the city's halls casts a soft shade on the floor, and desks, pews and wall panels have a continuous oak grain.
+  - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.

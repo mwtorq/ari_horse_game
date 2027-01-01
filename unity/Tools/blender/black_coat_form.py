@@ -49,7 +49,9 @@ COATS = [
 # colors again (the old 0.095 showed as 12 of 255 in the shade), so these sit above a measured black coat's own
 # darkness; a dark bay is 0.21. Third pass (the second read at 80%): checked beside a gray horse, set so the gray shows
 # as it does in build 3713's still, the flanks were still a cut-out, so the top line and muscles are lighter.
-UNDER, SIDE, TOP = 0.130, 0.205, 0.360
+# Fourth pass (build 3765, the city rider up close): the lighter top line read as gray plastic, as it was soft light
+# painted on with no hair in it. The coat is darker and its muscles calmer, and the light is broken up by hair().
+UNDER, SIDE, TOP = 0.115, 0.180, 0.275
 
 
 def step(x, lo, hi):
@@ -57,10 +59,35 @@ def step(x, lo, hi):
     return t * t * (3 - 2 * t)
 
 
+def hair(n):
+    """Fine strokes along the lie of the coat (about 1 around 0.8 to 1.25): nose to tail over the body, down the legs and
+    face, each lock a little off its neighbor. The same strokes every run, so a picture that has them can lose them again."""
+    rng = np.random.default_rng(3765)
+
+    def smooth(x, sy, sx):
+        for axis, s in ((0, sy), (1, sx)):
+            f = np.fft.fft(x, axis=axis)
+            w = np.exp(-2 * (np.pi * np.fft.fftfreq(n) * s) ** 2)
+            x = np.real(np.fft.ifft(f * (w[:, None] if axis == 0 else w[None, :]), axis=axis))
+        return x / x.std()
+    wave = smooth(rng.normal(size=(n, n)), n / 24, n / 24) * n / 150   # locks: how far a stroke wanders sideways
+    y, x = np.mgrid[0:n, 0:n]
+    fine, lock = smooth(rng.normal(size=(n, n)), 0.55, n / 110), smooth(rng.normal(size=(n, n)), n / 400, n / 45)
+    along = (0.7 * fine + 0.45 * lock)
+    flow = along[(y + wave).astype(int) % n, x]                        # strokes that run across the picture
+    down = along.T[y, (x + wave).astype(int) % n]                      # and down it
+    face = ((x > n * 0.68) & (y < n * 0.31)) | ((x > n * 0.845) & (y >= n * 0.31))
+    f = np.asarray(Image.fromarray(np.uint8(face * 255)).filter(ImageFilter.GaussianBlur(n / 120)), np.float32) / 255.0
+    return np.clip(1 + 0.13 * (flow * (1 - f) + down * f), 0.68, 1.42).astype(np.float32)
+
+
 def form(path, model, depth, hue):
     im = Image.open(path).convert("RGB")
     n = im.size[0]
-    a = np.asarray(im, np.float32) / 255.0
+    a = was = np.asarray(im, np.float32) / 255.0
+    strokes = hair(n)
+    if im.info.get("comment") == b"hair":
+        a = a / strokes[..., None]
     v, lo = a.max(-1), a.min(-1)
     up = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_up.png")).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0
     hg = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_height.png")).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0
@@ -94,7 +121,7 @@ def form(path, model, depth, hue):
     tone *= 0.50 + 0.50 * ao ** 0.9
     curve = data("curve", 0.65)
     curve = np.asarray(Image.fromarray(np.uint8(curve * 255)).filter(ImageFilter.GaussianBlur(n / 300)), np.float32) / 255.0
-    tone *= np.clip(1 + 2.4 * (curve - 0.65), 0.60, 1.50)
+    tone *= np.clip(1 + 1.7 * (curve - 0.65), 0.66, 1.26)
     tone = np.minimum(tone * depth * detail, 0.42)
     # cool where the coat faces the sky (black hair throws back the sky), a little brown underneath
     cool = step(up, 0.55, 0.95)[..., None]
@@ -102,8 +129,8 @@ def form(path, model, depth, hue):
     tint = np.array(hue, np.float32) * (1 + cool * np.array([-0.03, 0.0, 0.05], np.float32) + warm * np.array([0.06, 0.0, -0.06], np.float32))
     new = tone[..., None] * tint
     k = black[..., None]
-    out = a * (1 - k) + new * k
-    Image.fromarray(np.uint8(np.clip(out, 0, 1) * 255 + 0.5)).save(path, quality=90)
+    out = (was * (1 - k) + new * k * strokes[..., None])
+    Image.fromarray(np.uint8(np.clip(out, 0, 1) * 255 + 0.5)).save(path, quality=92, comment=b"hair")
     m = (black > 0.9) & (cov > 0)
     print("RESULT black coat %-46s hair %3.0f%%  tone %.0f to %.0f (middle %.0f)" % (
         os.path.basename(path), 100 * m.mean(), *(255 * np.percentile(out.max(-1)[m], [5, 95])), 255 * np.median(out.max(-1)[m])))
