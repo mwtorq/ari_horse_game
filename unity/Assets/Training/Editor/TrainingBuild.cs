@@ -236,6 +236,17 @@ namespace Training.EditorTools
             return go;
         }
 
+        /// <summary>The country's stack of hay bales (B1984: the ranch's own was five plain boxes), solid where its bales are.</summary>
+        static void Hay(Vector3 at, float yaw, Transform parent)
+        {
+            var go = Town("HayStack", at, yaw, parent, 1f, false, false);
+            if (go == null) return;
+            go.transform.localScale = Vector3.one * 0.85f;
+            var box = go.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0.53f, 0f);
+            box.size = new Vector3(3.9f, 1.06f, 1.04f);
+        }
+
         /// <summary>A line of rails or boards from a to b (world x, z), each piece on the ground under its middle.
         /// Pieces run along their local X and are seg meters long; a gap is left between two distances from a.</summary>
         static void Line(Transform parent, string model, float seg, Vector2 a, Vector2 b, float gapFrom = -1f, float gapTo = -1f)
@@ -319,7 +330,7 @@ namespace Training.EditorTools
 
             // The track hand stands outside the gap, with a water trough and hay beside the rail.
             RanchPiece("WaterTrough", At(t, -outerA - 2.2f, 6.5f), yaw + 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
-            RanchPiece("HayStack", At(t, -outerA - 2.6f, 10.5f), yaw + 20f, t, Vector3.zero, Vector3.zero);
+            Hay(At(t, -outerA - 2.9f, 11.2f), yaw + 84f, t);
             var person = Person(t, handPrefab, hand, At(t, -outerA - 3.2f, 4f), yaw - 90f);
 
             var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();
@@ -375,8 +386,7 @@ namespace Training.EditorTools
             // Yard: shed, water, hay, and the trainer where the two gates meet.
             Town("HomesteadShed", At(t, 0f, 27f), 180f, t, 1f, true);
             RanchPiece("WaterTrough", At(t, -3.6f, 20.5f), 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
-            RanchPiece("HayStack", At(t, 4.2f, 21f), 30f, t, Vector3.zero, Vector3.zero);
-            RanchPiece("HayStack", At(t, 5.6f, 22.6f), 75f, t, Vector3.zero, Vector3.zero);
+            Hay(At(t, 4.9f, 21.8f), 40f, t);
             var june = Person(t, "Background_Female_Adult_08", "June", At(t, 1.2f, 6f), 180f);
 
             var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();

@@ -1048,6 +1048,80 @@ def tall_wall(m, axis, at, a0, a1, z0, z1, sgn, piers=(), frames=(), mat="t_trim
             put(u1 - w - 0.045, u1 - w, za + w + 0.045, zb - w - 0.045, d)
 
 
+def organ_case(m, axis, at, c, z, w, h, sgn):
+    """A church pipe organ against a wall (B2177): a paneled oak case with three towers of tin pipes and two flats between
+    them, each pipe with its foot and mouth, under carved crowns. axis = the wall's run, at = its face, c = the middle."""
+    O, P = "t_wood_old_floor", "t_wood_floor"
+    at3 = lambda u, v, zz: (c + u, at + sgn * v, zz) if axis == 'x' else (at + sgn * v, c + u, zz)
+    def bx(mt, u, v, zz, su, sv, sz):
+        m.box(mt, at3(u, v, zz), (su, sv, sz) if axis == 'x' else (sv, su, sz))
+    bx("t_beam_dark", 0, 0.05, z + h * 0.37, w - 0.1, 0.08, h * 0.74)                # the dark inside behind the pipes
+    bx("t_beam_dark", 0, 0.05, z + h * 0.8, w * 0.2, 0.08, h * 0.12)
+    bx(O, 0, 0.36, z + 0.6, w, 0.7, 1.2)
+    n = max(3, int(w / 0.85))
+    for k in range(n):
+        bx(P, -w / 2 + w * (k + 0.5) / n, 0.72, z + 0.62, w / n - 0.2, 0.04, 0.78)
+    bx(O, 0, 0.4, z + 1.25, w + 0.12, 0.84, 0.1)
+    tw = w * 0.2
+    def pipe(u, v, r, ln):
+        m.cyl("t_steel", at3(u, v, z + 1.3), r * 0.35, 0.28, sides=10, r1=r, cap=False)
+        m.cyl("t_steel", at3(u, v, z + 1.58), r, ln - 0.28, sides=10)
+        bx("g_black", u, v + r * 0.97, z + 1.66, r * 1.0, 0.012, r * 0.5)
+        bx("t_steel", u, v + r * 1.02, z + 1.6, r * 1.1, 0.016, 0.03)
+    tower = [(-w / 2 + tw / 2, h * 0.74), (0.0, h * 0.86), (w / 2 - tw / 2, h * 0.74)]
+    for u0, top in tower:
+        for q in range(5):
+            a = math.pi * (q + 0.5) / 5
+            pipe(u0 - math.cos(a) * tw * 0.36, 0.3 + math.sin(a) * 0.3, tw * 0.105, top - 1.3 - 0.35 + 0.28 * math.sin(a))
+        for e in (-1, 1):
+            bx(O, u0 + e * tw / 2, 0.3, z + 1.3 + (top - 1.3) / 2, 0.08, 0.5, top - 1.3)
+        for k, (g, hh) in enumerate(((0.06, 0.12), (0.16, 0.08), (0.26, 0.1))):
+            bx(O, u0, 0.34, z + top + 0.1 * k + hh / 2, tw + g, 0.62 + g, hh)
+        bx("t_goldleaf", u0, 0.34 + 0.42, z + top + 0.14, tw + 0.16, 0.02, 0.03)
+        ball(m, "t_goldleaf", *at3(u0, 0.34, z + top + 0.42), 0.11, sides=12)
+    for (ua, ta), (ub, tb) in zip(tower, tower[1:]):
+        a, b_ = ua + tw / 2 + 0.06, ub - tw / 2 - 0.06
+        k_ = max(5, int((b_ - a) / 0.14))
+        for q in range(k_):
+            f = (q + 0.5) / k_
+            pipe(a + (b_ - a) * f, 0.28, (b_ - a) / k_ * 0.42, h * (0.34 + 0.16 * abs(2 * f - 1) ** 1.4))
+        bx(O, (a + b_) / 2, 0.3, z + h * 0.68, b_ - a + 0.1, 0.4, 0.16)
+        bx(P, (a + b_) / 2, 0.44, z + h * 0.63, b_ - a + 0.1, 0.06, 0.1)
+
+
+def organ_gallery(m, x1, y, z, d):
+    """An oak singers' gallery across a church's west end on turned posts, with a paneled front (B2177)."""
+    O, P = "t_wood_old_floor", "t_wood_floor"
+    m.box(O, (0, y + d / 2, z - 0.12), (2 * x1, d, 0.24))
+    m.box(P, (0, y + d / 2 + 0.03, z - 0.3), (2 * x1, d - 0.1, 0.12))
+    m.box(O, (0, y + d, z + 0.5), (2 * x1, 0.08, 1.0))
+    n = int(2 * x1 / 1.1)
+    for k in range(n):
+        u = -x1 + 2 * x1 * (k + 0.5) / n
+        m.box(P, (u, y + d + 0.05, z + 0.52), (2 * x1 / n - 0.22, 0.03, 0.68))
+    for zz, t, dep in ((z + 1.04, 0.09, 0.2), (z + 0.03, 0.14, 0.16), (z - 0.3, 0.1, 0.14)):
+        m.box(O, (0, y + d + 0.02, zz), (2 * x1, dep, t))
+    for s in (-1, 1):
+        for px in (x1 * 0.5, x1 - 0.35):
+            m.box(O, (s * px, y + d - 0.2, 0.25), (0.42, 0.42, 0.5))
+            m.cyl(O, (s * px, y + d - 0.2, 0.5), 0.15, z - 1.2, sides=14, r1=0.12)
+            m.box(O, (s * px, y + d - 0.2, z - 0.5), (0.44, 0.44, 0.34))
+
+
+def beer_tap(m, x, y, z, sy):
+    """A brass beer font on a bar (B2177): a round foot, a column, a cross pipe with three spouts and wooden handles; the
+    spouts point along sy."""
+    G = "t_goldleaf"
+    m.cyl(G, (x, y, z), 0.075, 0.025, sides=16)
+    m.cyl(G, (x, y, z + 0.025), 0.03, 0.3, sides=12)
+    m.cyl(G, (x - 0.17, y, z + 0.33), 0.032, 0.34, sides=12, rot=RY(90))
+    for q in (-0.13, 0.0, 0.13):
+        m.beam(G, (x + q, y, z + 0.33), (x + q, y + sy * 0.09, z + 0.32), 0.022)
+        m.beam(G, (x + q, y + sy * 0.09, z + 0.325), (x + q, y + sy * 0.1, z + 0.26), 0.018)
+        m.cyl("t_wood_old", (x + q, y + sy * 0.03, z + 0.35), 0.011, 0.14, sides=10, r1=0.019)
+    m.box("t_steel", (x, y + sy * 0.1, z + 0.006), (0.42, 0.14, 0.012))
+
+
 def bronze_horse(m, x, y, z, h, yaw=0.0, mat="t_bronze"):
     """A cast bronze horse for a plinth (B2169): Horse Plaza's scanned statue (Poly Haven, CC0) at a smaller size, h tall."""
     p = os.path.join(HERE, "..", "..", "Assets", "World", "Art", "Models", "Town", "LM_HorsePlaza.fbx")
@@ -4709,7 +4783,11 @@ def tv_tower(m):
             y_ = fy * 4.25 + fy * 0.08
             m.cyl("g_gold", (lx, y_, 4.05), 0.34, 0.03, sides=16, rot=RXq(90 * fy))
             m.cyl("t_white", (lx, y_ + fy * 0.02, 4.05), 0.28, 0.02, sides=16, rot=RXq(90 * fy))
-            m.box("g_black", (lx + 0.08, y_ + fy * 0.04, 4.1), (0.2, 0.01, 0.025), rot=(0, math.radians(-35), 0))
+            for q in range(9):                                     # B2177: marks for the floors round the dial, and a hub
+                a_ = math.radians(-100 + q * 25)
+                m.box("g_black", (lx + math.sin(a_) * 0.235, y_ + fy * 0.035, 4.05 + math.cos(a_) * 0.235), (0.014, 0.01, 0.055 if q % 2 == 0 else 0.03), rot=(0, a_, 0))
+            m.box("t_red", (lx + 0.08, y_ + fy * 0.04, 4.1), (0.2, 0.01, 0.022), rot=(0, math.radians(-35), 0))
+            m.cyl("g_gold", (lx, y_ + fy * 0.03, 4.05), 0.035, 0.03, sides=12, rot=RXq(90 * fy))
     # the shaft: a dark oak skirting, a brass rail at hand height and a moulded band over the lift heads
     m.cyl("t_wood", (0, 0, 1.0), 4.34, 0.16, sides=20)
     m.cyl("t_trim", (0, 0, 4.5), 4.36, 0.14, sides=20)
@@ -10954,13 +11032,29 @@ def lm_station_in(m):
     sheet(m, "t_station", 4.9, y1 - 0.1, 2.75, 3.4, 3.4 * 446 / 984, (1056 / 2048, 474 / 1536, 2040 / 2048, 920 / 1536), sgn=-1, frame="t_beam_dark", rim=0.08)
     sheet(m, "t_station", 0.0, y0 + 0.06, 7.75, 15.6, 15.6 * 600 / 2048, (0, 936 / 1536, 1, 1), sgn=1, frame="t_beam_dark", rim=0.2)
     m.box("t_iron", (0, 0, 9.5), (0.08, 0.08, 2.0))                      # hanging four-faced clock
-    m.box("g_gold", (0, 0, 8.2), (1.4, 1.4, 0.8))
-    for ax_ in (0, 90):
-        for s in (-1, 1):
-            if ax_ == 0:
-                m.cyl("t_white", (0, s * 0.72, 8.2), 0.5, 0.04, sides=20, rot=RXq(90))
-            else:
-                m.cyl("t_white", (s * 0.72, 0, 8.2), 0.5, 0.04, sides=20, rot=RY(90))
+    m.box("t_bronze", (0, 0, 8.2), (1.2, 1.2, 1.2))                       # B2177: four real dials on a bronze case (they were blank white discs)
+    for zz, w_ in ((8.84, 1.36), (7.56, 1.36), (8.96, 0.9), (7.46, 0.7)):
+        m.box("g_gold", (0, 0, zz), (w_, w_, 0.1))
+    for c_, ax_ in (((0, -0.62, 8.2), '-y'), ((0, 0.62, 8.2), 'y'), ((-0.62, 0, 8.2), '-x'), ((0.62, 0, 8.2), 'x')):
+        clock(m, "LmStation", c_, ax_, 0.46)
+    # B2177: the front wall beside the big painting: stone piers, tall windows over the side doors and travel posters
+    for px in (-21.0, -18.6, -8.6, 8.6, 18.6, 21.0):
+        z0_ = 1.6 if abs(px) != 18.6 else 4.4
+        m.box("t_trim", (px, y0 + 0.17, (z0_ + 10.0) / 2), (0.55, 0.3, 10.0 - z0_))
+        m.box("t_trim", (px, y0 + 0.21, 9.85), (0.75, 0.44, 0.3))
+        m.box("t_trim", (px, y0 + 0.2, z0_ + 0.12), (0.7, 0.4, 0.24))
+    for wx in (-13.6, 13.6):
+        m.box("t_iron", (wx, y0 + 0.07, 7.1), (3.0, 0.04, 3.8))
+        m.box("lamp_glass", (wx, y0 + 0.09, 7.1), (2.7, 0.03, 3.5))
+        m.cyl("t_iron", (wx, y0 + 0.05, 9.0), 1.5, 0.04, sides=24, rot=RX(-90))
+        m.cyl("lamp_glass", (wx, y0 + 0.07, 9.0), 1.35, 0.04, sides=24, rot=RX(-90))
+        m.box("t_trim", (wx, y0 + 0.14, 5.1), (3.4, 0.28, 0.16))
+        for q in range(3):
+            m.box("t_iron", (wx - 0.9 + q * 0.9, y0 + 0.115, 7.5), (0.05, 0.03, 4.7))
+        for zz in (6.3, 7.7, 9.0):
+            m.box("t_iron", (wx, y0 + 0.115, zz), (2.7, 0.03, 0.05))
+    for k, px in enumerate((-19.8, -17.0, -15.4)):
+        poster(m, px, y0 + 0.02, 2.9, "travel", k, h=1.7, axis='x', sgn=1, frame="t_beam_dark")
     for by in (-4.4, -1.6):                                       # double oak benches with tall backs (B1696)
         for sx in (-1, 1):
             for k in range(2):
@@ -12154,9 +12248,19 @@ def lm_cathedral_in(m):
     m.cyl("t_wood_floor", (-5.5, 20.0, 0.0), 0.7, 1.6, sides=10)          # pulpit
     m.cyl("t_wood_old_floor", (-5.5, 20.0, 1.6), 0.9, 0.3, sides=10)
     cathedral_east(m)
-    for k in range(14):                                            # organ pipes in the north transept
-        m.cyl("g_gold", (-18.6, 12.5 + k * 0.55, 0.0), 0.18, 3.0 + 2.5 * math.sin(math.pi * k / 13), sides=8)
-    m.box("t_wood", (-17.5, 16.0, 0.6), (1.2, 3.0, 1.2))
+    organ_case(m, 'y', -19.14, 16.0, 0.0, 7.4, 8.2, 1)              # B2177: the organs are real cases of pipes (it was a row of gold tubes)
+    m.box("t_wood_old_floor", (-17.6, 16.0, 0.5), (0.8, 1.9, 1.0))   # its console: two rows of keys under a music desk
+    m.box("t_wood_floor", (-17.75, 16.0, 1.2), (0.5, 1.9, 0.4))
+    for q in range(2):
+        m.box("g_cream", (-17.3 - q * 0.16, 16.0, 1.01 + q * 0.07), (0.15, 1.3, 0.025))
+        for k in range(20):
+            if k % 7 not in (2, 6):
+                m.box("g_black", (-17.33 - q * 0.16, 15.4 + k * 0.063, 1.03 + q * 0.07), (0.09, 0.022, 0.02))
+    m.box("g_cream", (-17.49, 16.0, 1.5), (0.02, 0.5, 0.3), rot=(0, math.radians(-15), 0))
+    organ_gallery(m, 8.9, -12.98, 6.75, 2.2)                         # and a second organ in two halves beside the rose window,
+    m.box("t_wood_old_floor", (0, -14.05, 6.63), (7.9, 2.1, 0.24))   # on the west towers' inner faces (they stand in to y -13)
+    for s in (-1, 1):
+        organ_case(m, 'x', -12.9, s * 6.55, 6.75, 4.3, 6.9, 1)
     for k in range(12):                                            # candle stand in the south transept
         m.cyl("t_white", (16.0 + (k % 6) * 0.3, 14.0 + (k // 6) * 0.3, 1.0), 0.03, 0.2, sides=6)
     m.box("t_iron", (16.75, 14.15, 0.5), (2.0, 0.8, 1.0))
@@ -17642,8 +17746,23 @@ def lm_university_in(m):
     m.box("t_wood", (14.0, y1 - 1.6, 0.25), (8.0, 2.4, 0.5))               # the dais with a lectern
     m.box("t_wood", (14.0, y1 - 1.8, 1.1), (0.8, 0.6, 1.2))
     for k in range(6):                                              # portraits of past deans
-        painting(m, -26.0 + k * 8.0, y1, 4.5, 1.6, 2.2, axis='x', sgn=-1, seed=500 + k * 3)
-        m.box("g_gold", (-26.0 + k * 8.0, y1 - 0.06, 3.15), (0.5, 0.02, 0.12))
+        px = (-29.75, -21.25, -12.75, -4.25, 4.25, 14.0)[k]         # B2177: one to a bay, between the piers
+        painting(m, px, y1, 4.5, 1.6, 2.2, axis='x', sgn=-1, seed=500 + k * 3)
+        m.box("g_gold", (px, y1 - 0.06, 3.15), (0.5, 0.02, 0.12))
+    for bx in [-25.5 + 8.5 * q for q in range(7)]:                  # stone piers up to each roof truss, and a band under the windows
+        for at_, sg in ((y1, -1), (y0, 1)):
+            zb = 2.72 if sg < 0 or abs(bx) != 25.5 else 3.5
+            if sg > 0 and bx == 0.0:
+                zb = 4.3
+            m.box("t_trim", (bx, at_ + sg * 0.14, (zb + 10.25) / 2), (0.44, 0.28, 10.25 - zb))
+            for e in (-1, 1):
+                m.cyl("t_trim", (bx + e * 0.24, at_ + sg * 0.12, zb + 0.3), 0.07, 9.7 - zb, sides=10)
+            m.box("t_trim", (bx, at_ + sg * 0.18, zb + 0.16), (0.72, 0.36, 0.32))
+            m.box("t_trim", (bx, at_ + sg * 0.18, 10.1), (0.72, 0.36, 0.3))
+    for q in range(8):
+        ua, ub = -34.0 + 8.5 * q + 0.3, -25.5 + 8.5 * q - 0.3
+        if q != 5:                                                  # not across the crest over the dais
+            m.box("t_trim", ((ua + ub) / 2, y1 - 0.06, 6.75), (ub - ua, 0.12, 0.2))
     # realism pass: wood panelling, banners of the colleges, candle chandeliers, a crest, a globe, arm chairs
     for yy_, rail in ((y1 - 0.06, True), (y0 + 0.06, False)):              # B1452: broken at the doorways
         for ua, ub in spans(x0 + 0.1, x1 - 0.1, wall_doors('x', yy_)):
@@ -17653,7 +17772,7 @@ def lm_university_in(m):
                 m.box("g_gold", ((ua + ub) / 2, y1 - 0.11, 2.62), (ub - ua, 0.04, 0.06))
     # a great hall, not a wooden box: plaster above the panelling, stone flags, tall windows, hammer beams
     m.box("t_flagstone", ((x0 + x1) / 2, (y0 + y1) / 2, 0.013), (x1 - x0, y1 - y0, 0.026))      # B1710: worn stone flags
-    for k, tx in enumerate((-18.0, -10.0, 10.0, 18.0)):                    # and four tapestries on iron rods along the front wall
+    for k, tx in enumerate((-21.25, -12.75, 12.75, 21.25)):                    # and four tapestries on iron rods along the front wall
         sheet(m, "t_halls", tx, y0 + 0.02, 5.6, 2.5, 2.5 * 900 / 512, (k / 4, 696 / 1600, (k + 1) / 4, 1596 / 1600), sgn=1, frame="t_wood_old", rim=0.03)
         rod(m, "t_iron", (tx - 1.5, y0 + 0.12, 7.88), (tx + 1.5, y0 + 0.12, 7.88), 0.03, 0.03, sides=10)
         for e in (-1, 1):
@@ -17667,7 +17786,7 @@ def lm_university_in(m):
         for q in (-1.0, 0.0, 1.0):
             m.box("t_plaster", (xe + sx * 0.09, 44 + q * 1.0, 8.6), (0.1, 0.12, 6.4))
         m.box("t_plaster", (xe + sx * 0.09, 44, 8.2), (0.1, 4.0, 0.12))
-    for wx in (-30, -22, -14, -6, 2, 22, 30):                                   # tall windows over the portraits
+    for wx in (-29.75, -21.25, -12.75, -4.25, 4.25, 21.25, 29.75):                                   # tall windows over the portraits
         m.box("lamp_glass", (wx, y1 - 0.05, 9.0), (1.6, 0.06, 3.6))
         m.cyl("lamp_glass", (wx, y1 - 0.02, 10.8), 0.8, 0.06, sides=20, rot=RXq(90))
         m.box("t_plaster", (wx, y1 - 0.09, 9.2), (0.1, 0.1, 4.0))
@@ -19260,8 +19379,8 @@ def park_pavilion_in(m):
     m.box("t_wood", (-2.6, ey_ - 0.02, F_ + 1.15), (0.78, 0.035, 0.93))
     m.box("g_black", (-2.6, ey_ - 0.045, F_ + 1.15), (0.68, 0.02, 0.83))
     text(m, "TODAY", -2.6, ey_ - 0.06, F_ + 1.4, 0.2, "t_white", depth=0.004)   # letters are never under 0.2 (B1426)
-    for q in range(3):                                                    # chalked lines of the day's specials
-        m.box("t_white", (-2.6 + (0.03 if q % 2 else -0.02), ey_ - 0.058, F_ + 1.12 - q * 0.13), (0.5 - q * 0.08, 0.006, 0.025))
+    for q, word in enumerate(("PIE 3", "SOUP 4")):                       # B2177: the day's specials in words (they were dashes)
+        text(m, word, -2.6, ey_ - 0.06, F_ + 1.13 - q * 0.25, 0.2, "t_white", depth=0.004)
     m.box("t_wood", (-2.6, ey_ - 0.06, F_ + 0.69), (0.74, 0.08, 0.03))   # the chalk ledge
     # third pass: beadboard grooves in the white wainscot on the side walls, and soft shade under the counter
     for sx, xw in ((-1, x0 + 0.03), (1, x1 - 0.03)):
@@ -19484,7 +19603,11 @@ def old_town_in(m):
     m.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))
     m.box("t_wood_old", (3.0, y1 - 1.25, F + 1.13), (7.2, 0.9, 0.06))
     for k in range(5):
-        m.cyl("g_gold", (0.6 + k * 1.2, y1 - 1.35, F + 1.16), 0.04, 0.4, sides=6)
+        if k in (1, 3):
+            beer_tap(m, 0.6 + k * 1.2, y1 - 1.3, F + 1.16, 1)
+        else:                                                      # a glass on its coaster between the taps
+            m.cyl("g_leather", (0.6 + k * 1.2, y1 - 1.45, F + 1.16), 0.055, 0.006, sides=14)
+            m.cyl("t_pane", (0.6 + k * 1.2, y1 - 1.45, F + 1.167), 0.034, 0.13, sides=12, r1=0.043)
         sx_, sy_ = 0.6 + k * 1.2, y1 - 2.0                         # B1271: bar stools on three legs (were stumps)
         m.cyl("t_wood", (sx_, sy_, F + 0.72), 0.19, 0.06, sides=14)
         for q in range(3):
@@ -19505,11 +19628,11 @@ def old_town_in(m):
             bm_ = rb.choice(("t_green", "t_green", "g_tan", "g_tan", "t_pane", "t_red", "g_black"))
             r_, bh = rb.uniform(0.035, 0.05), rb.uniform(0.22, 0.32)
             px = 3.0 + u + r_
-            m.cyl(bm_, (px, y1 - 0.3, zz), r_, bh * 0.66, sides=6)
-            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.66), r_, bh * 0.14, sides=6, r1=r_ * 0.35)
-            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.8), r_ * 0.35, bh * 0.2, sides=6)
+            m.cyl(bm_, (px, y1 - 0.3, zz), r_, bh * 0.66, sides=10)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.66), r_, bh * 0.14, sides=10, r1=r_ * 0.35)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.8), r_ * 0.35, bh * 0.2, sides=10)
             if rb.random() < 0.5:
-                m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.4, 0.004, bh * 0.25))   # a label
+                m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.3, 0.004, bh * 0.25))   # a label
             u += 2 * r_ + rb.uniform(0.02, 0.06)
     # B1285: a real fireplace (it was a stone box with a black panel and an orange cone): a coursed stone
     # surround round the opening with a sooty firebox, a raised stone hearth, an iron grate with burning

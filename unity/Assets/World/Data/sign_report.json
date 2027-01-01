@@ -1462,6 +1462,26 @@
   },
   {
    "model": "LM_ParkPavilion",
+   "text": "PIE 3",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.2
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "SOUP 4",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.2
+  },
+  {
+   "model": "LM_ParkPavilion",
    "text": "TODAY",
    "ink": "t_white",
    "back": "g_black",
