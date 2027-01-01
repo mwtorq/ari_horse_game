@@ -271,6 +271,7 @@ Each sport has a venue out in the countryside, with a host:
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
   - The three lanes from your ranch have soft grassy edges and a strip of worn grass down the middle between the wheel tracks (B2162).
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
+  - The air under its boughs is damp and gray-green, so each row of trunks fades behind the one before.
   - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
     - Both show on the world map, and you can travel to them like any other place.
@@ -2597,6 +2598,7 @@ Use those only for testing a branch.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
+  - They rise to broad summits with saddles, shoulders and ribs between them.
   - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock elsewhere, with grass on the gentle ground up to where the rock turns steep.
   - Leafy trees keep off the cliffs, and pines grow in the snow, here and across the snow country.
   - Their rock lies in long level layers with a sunny and a shaded side, like real cliffs, snow and rock meet along clean lines, and pines far away keep their pointed shape.
