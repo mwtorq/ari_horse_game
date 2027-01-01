@@ -369,6 +369,7 @@ namespace Style
             skyColor.has = false;
             sky = null;
 
+            WinterCrowns(false);
             foreach (var kv in mats)
             {
                 if (kv.Key == null) continue;
@@ -869,6 +870,7 @@ namespace Style
                 if (map.name.Contains("winter")) { turned = 2; break; }
                 if (map.name.Contains("autumn")) { turned = 1; break; }
             }
+            WinterCrowns(turned == 2);
             if (turned == coresTurned) return;
             coresTurned = turned;
             foreach (var kv in mats)
@@ -877,22 +879,44 @@ namespace Style
                 Color gain = CoreGainFor(kv.Key.name, kv.Value.shader != null);
                 kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? WinterCore : turned == 1 ? FallCore : Color.white));
             }
-            // Winter (build 3730, style-winter-forest, 65%): the seasons' dry winter leaves came out under the style's
-            // light as full orange fall crowns standing in snow. In winter the broadleaf crowns go thin and a dull
-            // gray-brown, the few dead leaves an oak keeps, so the trees read as winter trees; back with the season.
+        }
+
+        // Winter (build 3730, style-winter-forest, 65%): the seasons' dry winter leaves came out under the style's
+        // light as full orange fall crowns standing in snow. In winter the broadleaf crowns go thin and a dull
+        // gray-brown, the few dead leaves an oak keeps, so the trees read as winter trees.
+        // The seasons own these materials' color and set it again whenever the season is applied, so nothing is stored
+        // as "the" color: in winter a crown is dulled once from whatever the seasons last set (checked on every scan, in
+        // case they set it again), and when winter ends only a color that is still ours is put back.
+        static readonly Dictionary<Material, (Color before, Color ours)> winterCrowns = new Dictionary<Material, (Color, Color)>();
+
+        static void WinterCrowns(bool winter)
+        {
             foreach (var kv in mats)
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseColor)) continue;
                 if (!m.name.StartsWith("leaf_cards") && !m.name.StartsWith("leaf_autumn")) continue;
-                if (!kv.Value.tinted) { kv.Value.color = m.GetColor(BaseColor); kv.Value.tinted = true; }
-                m.SetColor(BaseColor, turned == 2 ? kv.Value.color * WinterLeaf : kv.Value.color);
-                m.SetFloat(Cutoff, Mathf.Min(0.9f, kv.Value.cutoff * (turned == 2 ? WinterLeafCutoff : LeafCutoffGain)));
+                Color now = m.GetColor(BaseColor);
+                bool had = winterCrowns.TryGetValue(m, out var w);
+                if (winter)
+                {
+                    if (had && now == w.ours) continue;
+                    Color ours = now * WinterLeaf;
+                    winterCrowns[m] = (now, ours);
+                    m.SetColor(BaseColor, ours);
+                    m.SetFloat(Cutoff, Mathf.Min(0.9f, kv.Value.cutoff * WinterLeafCutoff));
+                }
+                else if (had)
+                {
+                    if (now == w.ours) m.SetColor(BaseColor, w.before);
+                    m.SetFloat(Cutoff, kv.Value.cutoff * LeafCutoffGain);
+                    winterCrowns.Remove(m);
+                }
             }
         }
 
-        static readonly Color WinterLeaf = new Color(0.56f, 0.52f, 0.50f, 1f);   // dry orange-brown -> dull gray-brown
-        const float WinterLeafCutoff = 1.55f;                                    // thinner crowns: sky shows through
+        static readonly Color WinterLeaf = new Color(0.94f, 0.94f, 0.94f, 1f);   // build 3737: the painted winter atlas itself was orange and dense; it is now gray-brown and thin, so only a light dimming is left here //   // dry orange-brown -> dull gray-brown
+        const float WinterLeafCutoff = 1.0f;                                    // thinner crowns: sky shows through
 
         static readonly Color FallCore = new Color(1.8f, 0.52f, 0.45f, 1f);     // green core -> warm orange-brown
         static readonly Color WinterCore = new Color(1.15f, 0.5f, 0.38f, 1f);   // green core -> dark dull brown, behind thin winter crowns

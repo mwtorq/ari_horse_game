@@ -113,7 +113,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -205,14 +205,15 @@ def sofa(m, x, y, z, rot=0.0, w=2.0, mat="t_green"):
                           rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X'))
 
 
-def rug(m, cx, cy, w, l, z, field="t_weave_red"):
+def rug(m, cx, cy, w, l, z, field="t_rug_rust"):
     """A woven rug or runner instead of one flat red slab (B1984, build 3711): a brass-yellow edge, a dark band, a
     cream line, the field, and a row of diamond medallions down the middle with small ones between. Thin layers
     2 mm apart so none flicker.
     Build 3729: the flat red, blue and gold read toy-like, so the field and band are the woven carpet (t_weave_*) and the
-    edge and medallion hearts a muted tan."""
+    edge and medallion hearts a muted tan.
+    Build 3737: still bright red and blue in the hotel lobby, so the weave takes the faded rust and blue (t_rug_*)."""
     m.box("g_tan", (cx, cy, z), (w, l, 0.012))
-    m.box("t_weave_blue", (cx, cy, z + 0.002), (w - 0.1, l - 0.1, 0.012))
+    m.box("t_rug_blue", (cx, cy, z + 0.002), (w - 0.1, l - 0.1, 0.012))
     m.box("g_cream", (cx, cy, z + 0.004), (w - 0.34, l - 0.34, 0.012))
     m.box(field, (cx, cy, z + 0.006), (w - 0.4, l - 0.4, 0.012))
     m.box("g_tan", (cx, cy, z + 0.0065), (w - 0.62, l - 0.62, 0.012))     # a thin inner line round the field
@@ -225,7 +226,7 @@ def rug(m, cx, cy, w, l, z, field="t_weave_red"):
     for i in range(n):
         t = -span / 2 + 0.5 + (i + 0.5) * step
         x, y = (cx, cy + t) if long_y else (cx + t, cy)
-        m.box("t_weave_blue", (x, y, z + 0.008), (big, big, 0.012), rot=(0, 0, math.pi / 4))
+        m.box("t_rug_blue", (x, y, z + 0.008), (big, big, 0.012), rot=(0, 0, math.pi / 4))
         m.box("g_cream", (x, y, z + 0.010), (big * 0.72, big * 0.72, 0.012), rot=(0, 0, math.pi / 4))
         m.box(field, (x, y, z + 0.012), (big * 0.5, big * 0.5, 0.012), rot=(0, 0, math.pi / 4))
         m.box("g_tan", (x, y, z + 0.014), (big * 0.16, big * 0.16, 0.012), rot=(0, 0, math.pi / 4))
@@ -1369,6 +1370,32 @@ def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             else:
                 S.rail(g, c.x - 0.7, c.y + dy, c.x + 0.7, c.y + dy, fl + 1.65, FABRICS, (["shirt"], ["coat", "shirt"])[(i + k) % 2])
         cols.append((c.x, c.y, fl + 0.85, 1.5, 0.9, 1.7))
+    # Build 3729 (world-shop-inside-nora, 83%): the town layout dresses only 4 m of each side wall, so in the 20 m deep
+    # city store most of both walls stood bare. Rails of coats, shirts and jeans run along the rest of them, under a
+    # shelf of shoe boxes, with a tall mirror between the runs.
+    x_in = hw - WT
+    for sgn in (-1, 1):
+        x = sgn * (x_in - 0.35)
+        runs = [(a, b) for a, b in ((-hd + 3.2, -3.0), (2.2, hd - 4.4)) if b - a > 1.5]
+        for ri, (a, b) in enumerate(runs):
+            mid = (a + b) / 2
+            for hi, (u, v) in enumerate(((a, mid - 0.6), (mid + 0.6, b))):
+                kind = (ri + hi + (sgn > 0)) % 3
+                if kind == 2:
+                    S.rail(g, x, u, x, v, fl + 1.2, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+                else:
+                    S.rail(g, x, u, x, v, fl + (1.75, 1.6)[kind], FABRICS, (["coat", "shirt"], ["shirt"])[kind])
+                m.box("t_wood", (sgn * (x_in - 0.17), (u + v) / 2, fl + 2.1), (0.34, v - u, 0.03))        # shelf over the rail
+                k = 0
+                yb = u + 0.25
+                while yb < v - 0.2:                                                                       # shoe boxes on it
+                    hb = (0.11, 0.22, 0.11, 0.33)[k % 4]
+                    m.box(("g_cream", "g_tan", "t_white", "g_leather")[(k + ri) % 4], (sgn * (x_in - 0.18), yb, fl + 2.115 + hb / 2), (0.3, 0.19, hb))
+                    yb += 0.21 + (0.16 if k % 5 == 4 else 0.0)
+                    k += 1
+            m.box("t_wood_old", (sgn * (x_in - 0.03), mid, fl + 1.1), (0.05, 0.86, 1.9))                    # mirror frame
+            m.box("t_steel", (sgn * (x_in - 0.06), mid, fl + 1.1), (0.012, 0.74, 1.78))                     # the glass
+            cols.append((x, mid, fl + 1.0, 0.6, b - a, 2.0))
 
 
 shop_goods.THEMES["clothing"] = _city_clothing

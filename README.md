@@ -232,6 +232,7 @@ Each sport has a venue out in the countryside, with a host:
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
+  - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
@@ -642,6 +643,12 @@ Each sport has a venue out in the countryside, with a host:
   - Behind the bunkhouse hang the pickers' shirts on a wash line beside a stack of split firewood, and weeds grow along the farm buildings' walls.
   - A galvanized water tank stands on a timber frame beside the equipment barn, the vintner's house has a fenced kitchen garden with raised beds of greens and staked tomatoes, and the farm shop has flower barrels at its arbor and a pyramid of show barrels at its side.
   - Straw bales are stacked in steps in the barn's left bay, with two pulled down and loose straw on the floor.
+  - A hay wagon with a part load of straw bales is parked beside the barn.
+  - The farm's stone well stands in front of the farm shop under a shingled roof, with a windlass, rope and bucket.
+  - A hitching rail with a plank water trough stands beside it for visitors' horses, and a red hen house with a wire run stands beside the vintner's house.
+  - The farm's old basket press stands on a round stone plinth in the middle of the yard, under its timber frame, with three planted half barrels around it.
+  - In front of the bunkhouse the pickers have a fire ring of field stones with an iron grill, split wood to hand and two plank benches you can sit on.
+  - Curtains, rugs, quilts and the chapel's aisle runner are faded farmhouse cloth in rust, dusty blue and sage, and the bunkhouse lamps have dark enamel shades.
   - The barn's inside walls show their dark nailer girts and studs, and the farm shop's half-barrel planters spill leafy plants with small open flowers over the rim.
   - Creepers climb the gable ends of the farm shop, the bunkhouse and the barn and the house wall beside the chimney, and trail over the stone front of the cellar; they turn with the seasons like the vines.
   - Leafy bushes grow along the back and end walls of the farm buildings.
@@ -649,6 +656,7 @@ Each sport has a venue out in the countryside, with a host:
   - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
   - Long grass grows against the headstones and the Standing Stones, which are wedged with packing stones; one grave has a jar of flowers, and the churchyard cross is a wheel cross on worn steps.
   - The headstones have worn, rounded edges, the old round-topped ones lean back where the ground has settled, and clipped bushes grow along the churchyard fence.
+  - A roofed lych gate on four oak posts stands in the churchyard fence toward the lane, high enough to ride through, with a low stone wall each side.
   - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
   - Inside the winery the barrels carry bungs, taps and chalk tallies, with a racking table, buckets, a coiled hose and a ladder in the aisle; the farm shop has wood-paneled walls, curtains, a price board, a bottle rack, baskets of fruit and herbs hung from a beam.
   - Grass and dock weeds grow at the foot of the farm walls, and the kitchen garden's tomato plants are bushy on their stakes.
@@ -683,6 +691,7 @@ Each sport has a venue out in the countryside, with a host:
   - Reach the lookout after 6 PM and the game tells you whether to expect them tonight and about when, or how many nights to wait.
 - every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
+  - The oasis palms are date palms with feathered fronds of narrow leaflets in two tiers, leaf scars up the trunk, a skirt of dead fronds under the crown and bunches of dates.
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
 - **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a weathered galvanized steel farm windpump with a railed platform over a round stock tank on a concrete apron, and a house where you can pay to stay the night
@@ -2020,6 +2029,7 @@ Use those only for testing a branch.
   - You can drive the truck there by road.
   - The city stores' ceilings are a light warm white, as in a well-lit store, with the hung tile grid showing in the working stores and the clothing store.
   - Gus's candy racks hold each product in its own open cardboard tray, with packs a little uneven and a few already sold.
+  - Nora's Clothing has rails of coats, shirts and jeans along the full length of both side walls, under shelves of shoe boxes, with tall mirrors between them.
   - The other city buildings have real shopfronts at street level: shop windows set back between piers over a low base, a lit shop inside with stocked shelves, sign panels over the side windows, and framed glass doors and hanging blade signs along the front under the awnings.
   - City sidewalks have a granite curb and a band of brick pavers along it, instead of one wide bare slab.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.

@@ -47,8 +47,22 @@ want = np.maximum(want, 0.6 * box(3395.7, 393.4, 5.8, 5.4, 1.0))                
 for cx, cz, rx, rz in ((3413.5, 330, 9, 8), (3396, 362, 9, 6), (3398, 301, 8, 6), (3420, 357, 6, 5), (3404, 345, 5, 6), (3405, 315, 5, 6)):     # smaller: build 3729 showed one wide bare patch
     rr = np.hypot((X - cx) / rx, (Z - cz) / rz) / (0.78 + 0.45 * noise)
     want = np.maximum(want, 0.86 * np.clip((1.0 - rr) * 4.0, 0, 1))
+# Build 3737: grass grew through the floors inside the tasting room, bunkhouse, winery, cellar and barn, because setting
+# the yard had turned the ground under them to lawn. Every building's footprint is bare.
+# The paint is in 2.3 m cells and the grass reads it blended, so each box is the footprint plus a cell all round.
+for cx, cz, w, d in ((3398, 310.25, 11, 12.5), (3423, 300, 8.6, 12), (3425.35, 330, 19.7, 11), (3428, 358, 14, 5.5), (3396, 356, 14, 8), (3396, 384, 9.6, 12)):
+    want = np.maximum(want, box(cx, cz, w + 2 * D, d + 2 * D, 2.0))
 cur = splat[i0:i1, j0:j1].astype(np.float64) / 255
 yard = box(3477.5, 300.0, 44.0, 102.0, 3.0) <= 0                # not in the vineyard block, whose soil stays mottled
+# Build 3737: the yard and the lanes through it were one flat pale sheet. Damp, darker earth now lies through the bare
+# ground in soft patches (the forest layer is the world's dark earth). Any dark earth an earlier run put there is first
+# folded back into the dirt, so the paint below starts from the same ground every time.
+FOREST = 4
+plot = (box(3405.0, 335.0, 50.0, 90.0, 0.5) > 0) & yard
+fold = np.where(plot & (cur[..., PATH] + cur[..., FOREST] >= 0.6), cur[..., FOREST], 0)
+cur[..., PATH] += fold
+cur[..., FOREST] -= fold
+before = splat[i0:i1, j0:j1].copy()
 # Build 3729: dirt painted by earlier, bigger versions of this tool stayed (it only ever added), so the yard round the
 # farm buildings is now SET to what is wanted there, except on the roads, which keep their own paint.
 roads = np.zeros(X.shape, bool)
@@ -72,8 +86,16 @@ rest = 1 - cur[..., PATH]
 k = np.where(rest > 1e-6, (rest - add) / np.maximum(rest, 1e-6), 0)
 new = cur * k[..., None]
 new[..., PATH] = cur[..., PATH] + add
+fine = np.random.default_rng(3737).random(X.shape)
+for _ in range(3):
+    fine = (fine + np.roll(fine, 1, 0) + np.roll(fine, -1, 0) + np.roll(fine, 1, 1) + np.roll(fine, -1, 1)) / 5
+fine = np.clip((fine - fine.min()) / (fine.max() - fine.min()), 0, 1)
+damp = np.where(plot & (new[..., PATH] >= 0.6), 0.36 * np.clip(1.6 * noise + 1.4 * fine - 1.25, 0, 1), 0) * new[..., PATH]
+damp = np.minimum(damp, np.clip(1.6 * new[..., PATH] - 1.02, 0, 1))      # never so much that grass could come up through it
+new[..., PATH] -= damp                        # stays bare: WorldGrass counts dirt 1.6 and dark earth 0.6
+new[..., FOREST] += damp
 splat[i0:i1, j0:j1] = np.round(new / np.maximum(new.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8)
-changed = int((add > 0.02).sum()) + cut_n
+changed = int((np.abs(splat[i0:i1, j0:j1].astype(int) - before.astype(int)).max(-1) > 5).sum())
 
 # The vineyard block (B1984, build 3710: "stark pale stripes between the vine rows"): dark tilled earth under the vines
 # in place of pale path dirt. The forest layer is the world's dark earth (leaf litter); no trees come from the paint.

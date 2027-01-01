@@ -107,14 +107,26 @@ namespace Jobs.EditorTools
                         {
                             Vector3 ahead = at + j.at.Out * 0.8f;
                             ahead.y = JobHorses.Ground(ahead);
-                            if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.58f, outYaw + 90f));      // the near hand rests on its face (build 3729: it hung in the air short of it)
+                            if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.58f, outYaw + 50f));      // turned so the camera sees its horn and face, not its end (build 3737)      // the near hand rests on its face (build 3729: it hung in the air short of it)
                             else if (sh.name == "pour-bucket") {
                                 // Long across your front, its near wall under your hands and its end clear of your legs from the
                                 // camera's side (build 3713: turned the other way it ran back under you and the pail went through its rim).
                                 // The trough is 2.0 x 0.62 m with its rim 0.62 m up; the tipped pail spans 0.45-0.8 m ahead at 0.63-0.86 m.
-                                Vector3 tr = at + j.at.Out * 0.84f - side * 0.55f;
+                                Vector3 tr = at + j.at.Out * 0.74f - side * 0.55f;      // 0.84 left the tipped pail just short of the water (build 3729)
                                 tr.y = JobHorses.Ground(tr);
                                 kit.Add(JobsBuild.Town("WaterTrough", tr, outYaw, null));
+                            }
+                            else if (sh.name == "counter" && JobsModels.Has("HayBale") && JobsModels.Has("Crate"))
+                            {
+                                // Something under the hands (build 3729: they hovered over bare pavement): a crate of goods on two
+                                // stacked bales, its rim just under the hands' 1.0 m.
+                                var bench = new GameObject("JobTaskStillBench");
+                                bench.transform.SetPositionAndRotation(at + j.at.Out * 0.62f, Quaternion.Euler(0f, outYaw + 90f, 0f));
+                                bench.transform.position = new Vector3(bench.transform.position.x, JobHorses.Ground(bench.transform.position), bench.transform.position.z);
+                                kit.Add(bench);
+                                JobsModels.Place("HayBale", bench.transform, new Vector3(0f, 0.18f, 0f), Quaternion.identity);
+                                JobsModels.Place("HayBale", bench.transform, new Vector3(0.02f, 0.54f, 0f), Quaternion.Euler(0f, 4f, 0f));
+                                JobsModels.Place("Crate", bench.transform, new Vector3(0f, 0.72f + 0.13f, 0f), Quaternion.Euler(0f, 90f, 0f));
                             }
                             else if (sh.name.StartsWith("fork") && JobsModels.Has("HayBale"))
                             {
@@ -146,8 +158,8 @@ namespace Jobs.EditorTools
                         made.AddRange(bits);
                         bool lowKit = sh.name.StartsWith("fork") || sh.name == "pour-bucket";
                         Vector3 mid = at + Vector3.up * (lowKit ? 0.82f : 0.95f) + j.at.Out * (lowKit ? 0.45f : 0.25f);      // the hay and trough sit low and ahead
-                        cam.fieldOfView = withHorse ? 52f : 46f;
-                        cam.transform.position = withHorse ? at + side * 2.8f - j.at.Out * 0.15f + Vector3.up * 1.4f
+                        cam.fieldOfView = withHorse ? 60f : 46f;
+                        cam.transform.position = withHorse ? at + side * 2.3f - j.at.Out * 0.15f + Vector3.up * 1.4f      // 2.8 m put something dark on the sidewalk in the foreground (build 3729)
                                                            : at + side * 2.3f + j.at.Out * 0.85f + Vector3.up * 1.35f;
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, $"jobs-task-{sh.name}.png"));
@@ -176,6 +188,7 @@ namespace Jobs.EditorTools
                 Debug.Log($"[Jobs] task stills: {taken} of {shots.Length}, figure at {at}");
                 // Does anything solid stand where the led horse's body (facing -side) or your body would be? The ground and the
                 // curb are below both shapes; the figure itself and anything already made for the stills are left out.
+                MeshRenderer[] stuff = null;
                 bool Blocked(Vector3 horseAt, Vector3 youAt)
                 {
                     bool Solid(Collider c) => c != null && !c.isTrigger && !c.transform.IsChildOf(fig) && (player == null || !c.transform.IsChildOf(player.transform));
@@ -183,6 +196,20 @@ namespace Jobs.EditorTools
                         if (Solid(c)) return true;
                     foreach (var c in Physics.OverlapCapsule(youAt + Vector3.up * 0.42f, youAt + Vector3.up * 1.5f, 0.27f, ~0, QueryTriggerInteraction.Ignore))
                         if (Solid(c)) return true;
+                    // Things with no collider count too (build 3737: the horse stood over a crate that has none): any model
+                    // that rises from the sidewalk inside either body's box. Paving and whole buildings are too wide to be props.
+                    var hb = new Bounds(horseAt + Vector3.up * 0.95f, Vector3.zero);
+                    hb.Encapsulate(horseAt + side * 1.3f + j.at.Out * 0.45f + Vector3.up * 0.3f);
+                    hb.Encapsulate(horseAt - side * 1.3f - j.at.Out * 0.45f + Vector3.up * 1.7f);
+                    var yb = new Bounds(youAt + Vector3.up * 0.95f, new Vector3(0.6f, 1.3f, 0.6f));
+                    stuff ??= UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+                    foreach (var r in stuff)
+                    {
+                        if (r == null || !r.enabled || r.transform.IsChildOf(fig)) continue;
+                        var b = r.bounds;
+                        if (b.size.x > 8f || b.size.z > 8f || b.max.y < horseAt.y + 0.25f) continue;
+                        if (b.Intersects(hb) || b.Intersects(yb)) return true;
+                    }
                     return false;
                 }
                 void Stand(Vector3 where, Vector3 facing)

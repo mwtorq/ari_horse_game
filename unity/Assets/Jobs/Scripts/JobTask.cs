@@ -725,7 +725,7 @@ namespace Jobs
                     bend = move == "nail" ? 56f : 18f;
                     float u = (t % 0.75f) / 0.75f;
                     float up = u < 0.6f ? Mathf.SmoothStep(0f, 1f, u / 0.6f) : 1f - (u - 0.6f) / 0.4f;      // raise, then strike
-                    l = at_ - R * 0.14f + F * 0.05f - U * 0.04f;      // the near hand down on the anvil's face, holding the shoe
+                    l = at_ - R * 0.14f + F * 0.05f - U * 0.13f;      // the near hand down on the anvil's face, holding the shoe (0.04 left it a hand's width above, build 3737)
                     r = at_ + R * 0.1f + U * (0.1f + up * (move == "nail" ? 0.22f : 0.36f)) - F * (up * 0.08f);
                     break;
                 }
@@ -740,8 +740,9 @@ namespace Jobs
                     break;
                 case "pour":
                     bend = 26f;
-                    l = at_ - R * 0.17f - U * (Mathf.Clamp01(t * 0.8f) * 0.1f);
-                    r = at_ + R * 0.17f + U * (Mathf.Clamp01(t * 0.8f) * 0.12f);
+                    // Reached out over what you fill: at 0.45 m the tipped pail's mouth stayed short of the trough (build 3737).
+                    l = at_ + F * 0.2f - R * 0.17f - U * (Mathf.Clamp01(t * 0.8f) * 0.1f);
+                    r = at_ + F * 0.2f + R * 0.17f + U * (Mathf.Clamp01(t * 0.8f) * 0.12f);
                     break;
                 case "scoop":
                 {

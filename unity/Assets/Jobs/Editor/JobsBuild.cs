@@ -68,7 +68,7 @@ namespace Jobs.EditorTools
                     ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("RoadSignHorse", 8.5f, 10.5f, 0f), ("HitchRail", 8f, 23f, 0f),
                     ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f),
                     ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f),
-                    ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f) },
+                    ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f), ("FanRail", 13.2f, 23.8f, 0f) },      // the rail stands past the stall's end, clear of the bench and can at o 9
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f, grounds = Rect.MinMaxRect(3644f, 3544f, 3774f, 3674f),
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
@@ -122,6 +122,10 @@ namespace Jobs.EditorTools
                         else if (k.model == "Anvil")
                         {
                             if (JobsActors.Anvil(t, At(t, k.o, k.s), site.face + k.turn) != null) props++;
+                        }
+                        else if (k.model == "FanRail")
+                        {
+                            if (JobsBanners.Rail(t, At(t, k.o, k.s), site.face + k.turn) != null) props++;
                         }
                         else if (k.model == "FanGear")
                         {

@@ -126,6 +126,7 @@ namespace World.EditorTools
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
+            { "t_fallwater", new Spec(null, null, C(0.66f, 0.82f, 0.86f), 0.55f) },                                             // falling water between the white ropes of the waterfall (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
             // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
@@ -176,9 +177,13 @@ namespace World.EditorTools
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.78f, 0.13f, 0.12f), 0.05f) },     // B1460: runner fields
             { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.30f, 0.60f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.40f, 0.22f), 0.05f) },
+            { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
+            { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
+            { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
             { "t_ashlar", new Spec(Tex + "town_ashlar_diff.png", null, Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
+            { "t_paint_oldred", new Spec(null, null, C(0.45f, 0.16f, 0.12f), 0.12f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
             { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },
             { "t_green", new Spec(null, null, C(0.14f, 0.32f, 0.18f), 0.2f) },
             { "t_drum", new Spec(null, null, C(0.14f, 0.28f, 0.52f), 0.35f, 0.3f) },
@@ -229,6 +234,7 @@ namespace World.EditorTools
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
+            { "t_canvas_old", new Spec(null, null, C(0.78f, 0.73f, 0.62f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
@@ -333,8 +339,8 @@ namespace World.EditorTools
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
-            { "b_bison", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.30f, 0.25f, 0.23f), 0.04f) },   // B1984: the bay coat came out red or black; the buckskin one darkened is chocolate with dark legs   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.21f, 0.17f, 0.15f), 0.02f) },  // its shaggy front fur
+            { "b_bison", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.30f, 0.25f, 0.23f), 0.0f) },   // B1984: the bay coat came out red or black; the buckskin one darkened is chocolate with dark legs   // the Bison Ranch herd (B1117)
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.21f, 0.17f, 0.15f), 0.0f) },  // its shaggy front fur
             // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
             { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
             { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
@@ -373,7 +379,8 @@ namespace World.EditorTools
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.0f, 0.60f, 0.42f), 0.05f) },   // red sandstone (B679); lighter so models match the red ground (B1984)
-            { "t_ice", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.88f) },                                                  // the frozen lake (B750)
+            { "t_redrock_scan", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.32f, 0.76f, 0.52f), 0.05f) },   // the scanned sheets on the Stone Arch and waterfall: above 1, the scan is a dark picture (B1984)
+            { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },                                                  // the frozen lake (B750)
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
@@ -798,6 +805,7 @@ namespace World.EditorTools
                 fish.lowSpots = low.ToArray();
                 AddSeaCityLife(parent, fish.center);
                 AddSeaCityCritters(parent, fish.center);
+                AddSeaCityGrowth(parent, fish.center);
             }
             // The Dark Forest has its own sounds (B676): ravens, a woodpecker and creaking trunks by day, an owl at night.
             if (file.gloom != null)
@@ -874,7 +882,8 @@ namespace World.EditorTools
             if (n != null)
             {
                 m.SetTexture("_BumpMap", n);
-                m.SetFloat("_BumpScale", 1f);
+                // A bison's coat is coarse wool, not a groomed horse's: deeper relief so it does not read as plastic (B1984).
+                m.SetFloat("_BumpScale", key == "b_bison" || key == "b_bisonshag" ? 1.9f : 1f);
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
@@ -1667,6 +1676,45 @@ namespace World.EditorTools
             sc.turtles = turtles.ToArray(); sc.turtleRadius = tr.ToArray(); sc.turtleHeight = th.ToArray();
             sc.crabs = crabs.ToArray(); sc.seahorses = horses.ToArray();
             Debug.Log($"[World] sea city critters: {turtles.Count} turtles, {crabs.Count} crabs, {stars} sea stars, {horses.Count} seahorses");
+        }
+
+        /// <summary>Kelp and coral growing around Kelp Stables and the theater (B1984, realism to 85%: both stood alone on
+        /// bare sand). Copies of the city's own Kelp and Coral models on the sea floor in a loose ring behind and beside
+        /// each, the side toward the plaza left open for the way in. Like the city's other kelp and coral they have no
+        /// colliders and are not drawn once the murk has swallowed them.</summary>
+        static void AddSeaCityGrowth(Transform parent, Vector3 center)
+        {
+            var kelp = PrefabFor("Kelp"); var coral = PrefabFor("Coral");
+            if (kelp == null || coral == null) { Debug.LogWarning("[World] Kelp or Coral model missing: no growth at Kelp Stables and the theater"); return; }
+            var holder = new GameObject("MerCity Growth");
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = center;
+            var rnd = new System.Random(1984);
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            int n = 0;
+            foreach (float deg in new[] { 45f, 225f })                                         // make_world.MER_SPOTS: the theater, Kelp Stables
+            {
+                var mid = new Vector3(80f * Mathf.Cos(deg * Mathf.Deg2Rad), 0f, 80f * Mathf.Sin(deg * Mathf.Deg2Rad));
+                for (int k = 0; k < 12; k++)
+                {
+                    // around the far side: from 70 degrees off the line back to the plaza, all the way round
+                    float a = (deg + 180f + 70f + 220f * (k + R(0.1f, 0.9f)) / 12f) * Mathf.Deg2Rad;
+                    float far = R(15f, 24f);
+                    var at = mid + new Vector3(far * Mathf.Cos(a), 0f, far * Mathf.Sin(a));
+                    at.y = WorldBuilder.GroundAt(center.x + at.x, center.z + at.z) - center.y - 0.05f;
+                    bool tall = k % 3 != 1;
+                    var g = UnityEngine.Object.Instantiate(tall ? kelp : coral, holder.transform);
+                    g.name = tall ? "Kelp" : "Coral";
+                    foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                    g.transform.localPosition = at;
+                    g.transform.localRotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
+                    g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
+                    var mr = g.GetComponentInChildren<MeshRenderer>(true);
+                    if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, tall ? 0.04f : 0.028f);
+                    n++;
+                }
+            }
+            Debug.Log($"[World] sea city growth: {n} kelp and coral at Kelp Stables and the theater");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
