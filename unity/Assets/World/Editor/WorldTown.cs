@@ -1156,7 +1156,14 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire") WholeFar(inst, model);        // a light far copy (B2069)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower") WholeFar(inst, model);   // a light far copy (B2069, B2072)
+                    // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
+                    // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
+                    // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
+                    // fence (2.4 m) under 0.6%, a log (4.8 m) under 1% and a tuft (1.1 m) under 0.4%, which is past about
+                    // 230, 240, 290 and 170 m on a phone. No fade: the pieces are under half a pixel thick by then.
+                    float cullAt = SmallCull(model);
+                    if (cullAt > 0f && inst.GetComponent<LODGroup>() == null) Cull(inst, cullAt);
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
@@ -1669,7 +1676,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire";
+            bool fire = model == "Campfire", flower = model == "Sunflower";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -1678,7 +1685,9 @@ namespace World.EditorTools
             }
             var lg = inst.AddComponent<LODGroup>();
             lg.fadeMode = LODFadeMode.None;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : 0.002f, farSet.ToArray()) });
+            // A clump of sunflowers (2.4 m, 228 in the field): the full clump over 3% of the screen high, about 50 m on a phone, then 800 triangles.
+            if (flower) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.03f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 
@@ -1696,6 +1705,10 @@ namespace World.EditorTools
         /// <summary>How small on screen the full shell is still drawn before the far copy takes over: 10% of the screen high, and 25% for
         /// the generic city buildings (about 70 m for a four-story one, 120 m for a ten-story one), which stand by the hundred.</summary>
         static float ShellShare(string model) => TallFar.Contains(model) ? 0.30f : CityGround(model) ? 0.50f : model.StartsWith("City") ? 0.25f : RidgeFar.Contains(model) ? 0.07f : 0.10f;
+
+        /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
+        static float SmallCull(string model) =>
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : 0f;
 
         static void Cull(GameObject go, float share)
         {
