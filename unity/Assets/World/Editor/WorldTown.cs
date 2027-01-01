@@ -2568,7 +2568,9 @@ namespace World.EditorTools
 
         /// <summary>
         /// Dirt lanes from the ranch drive to the world road heads at the ranch tile's edge: blends the ranch terrain's
-        /// own path layer in along each lane (soft, slightly ragged edges) and clears the grass tufts on it.
+        /// own path layer in along each lane (soft, slightly ragged edges, worn grass down the middle between the wheels)
+        /// and thins the grass tufts toward it. The tufts used to stop at one value, cell by cell, which cut the lane's
+        /// edge into square steps (B2162); now fewer and fewer stand toward the dirt, by chance in each cell.
         /// </summary>
         static void PaintLanes(Terrain ranch, Lane[] lanes)
         {
@@ -2612,16 +2614,27 @@ namespace World.EditorTools
             var a = td.GetAlphamaps(0, 0, ar, ar);
             int L = a.GetLength(2);
             var w = new float[ar, ar];
+            var middle = new float[ar, ar];
             for (int r = 0; r < ar; r++)
             {
                 for (int c = 0; c < ar; c++)
                 {
                     if (dist[r, c] > reach) continue;
                     float wx = origin.x + (c + 0.5f) * cell, wz = origin.z + (r + 0.5f) * cell;
-                    float ragged = (Mathf.PerlinNoise(wx * 0.31f + 40f, wz * 0.31f + 40f) - 0.5f) * 1.5f
+                    float ragged = (Mathf.PerlinNoise(wx * 0.31f + 40f, wz * 0.31f + 40f) - 0.5f) * 1.2f
                                  + (Mathf.PerlinNoise(wx * 1.3f, wz * 1.3f) - 0.5f) * 0.5f;
                     float lane = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.2f, 3.7f, dist[r, c] + ragged));
                     if (lane <= 0f) continue;
+                    // Grass that the wheels and hooves miss: a broken strip along the middle, in stretches 5 to 15 m long.
+                    float strip = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.85f, dist[r, c] + ragged * 0.3f));
+                    strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.46f, Mathf.PerlinNoise(wx * 0.13f + 7f, wz * 0.13f + 90f)));
+                    // Where the lanes meet at the ranch drive, everything turns and the dirt is bare.
+                    float meet = float.MaxValue;
+                    foreach (var lp in lanes)
+                        if (lp.flat != null && lp.flat.Length > 1) meet = Mathf.Min(meet, new Vector2(wx - lp.flat[0], wz - lp.flat[1]).magnitude);
+                    strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 10f, meet));
+                    middle[r, c] = strip;
+                    lane *= 1f - 0.72f * strip;
                     w[r, c] = lane;
                     float target = Mathf.Max(a[r, c, path], lane * 0.96f);
                     float others = 0f;
@@ -2634,6 +2647,7 @@ namespace World.EditorTools
 
             int dr = td.detailResolution, cleared = 0;
             int dl = td.detailPrototypes != null ? td.detailPrototypes.Length : 0;
+            var chance = new System.Random(7);
             for (int layer = 0; layer < dl; layer++)
             {
                 var d = td.GetDetailLayer(0, 0, dr, dr, layer);
@@ -2642,14 +2656,27 @@ namespace World.EditorTools
                     int ra = Mathf.Min(ar - 1, r * ar / dr);
                     for (int c = 0; c < dr; c++)
                     {
-                        if (d[r, c] == 0) continue;
-                        if (w[ra, Mathf.Min(ar - 1, c * ar / dr)] > 0.3f) { d[r, c] = 0; cleared++; }
+                        int ca = Mathf.Min(ar - 1, c * ar / dr);
+                        float lane = w[ra, ca];
+                        if (lane <= 0f) continue;
+                        // Short lawn thins over the whole edge; long grass and flowers keep to the shoulder. The middle
+                        // strip stands full or not at all: a tuft alone on the dirt lies there like a green star.
+                        int left;
+                        if (dist[ra, ca] < 1.3f) left = layer == 0 && middle[ra, ca] > 0.5f ? Mathf.Max(d[r, c], 3) : 0;
+                        else
+                        {
+                            float keep = layer == 0 ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.5f, lane))
+                                                    : 1f - Mathf.InverseLerp(0f, 0.35f, lane);
+                            left = keep > 0f ? Mathf.FloorToInt(d[r, c] * keep + (float)chance.NextDouble()) : 0;
+                        }
+                        if (left < d[r, c]) cleared += d[r, c] - left;
+                        d[r, c] = left;
                     }
                 }
                 td.SetDetailLayer(0, 0, layer, d);
             }
             EditorUtility.SetDirty(td);
-            Debug.Log($"[World] painted {lanes.Length} lanes across the ranch tile ({cleared} grass cells cleared)");
+            Debug.Log($"[World] painted {lanes.Length} lanes across the ranch tile ({cleared} grass tufts cleared)");
         }
     }
 }
