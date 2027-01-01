@@ -1522,6 +1522,7 @@ namespace CityLife.EditorTools
 
         [Serializable] class SignalLens { public int kind; public float x, y, z; public int face; public float r; }
         [Serializable] class SignalLenses { public SignalLens[] lenses; }
+        [Serializable] class StreetNames { public int avenueFrom, streetFrom, columns = 2, rows = 16; public string[] avenues, streets; }
 
         /// <summary>Traffic signals at the crossings (B2056): for every street that comes into a crossing of two or more,
         /// a galvanized pole on the far right corner (the near right one where the street does not go on), its mast arm
@@ -1551,6 +1552,19 @@ namespace CityLife.EditorTools
             mat.enableInstancing = true;
             var lampMat = new Material(lampShader) { name = "City_Signal_Lamps" };
             if (icons != null) lampMat.SetTexture("_Icons", icons);
+            // Street name blades on the mast arms, naming the street the drivers are about to cross (B2056).
+            var nameSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Street_Names.png");
+            var nameText = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/CityLife/Data/street_names.json");
+            var names = nameText != null ? JsonUtility.FromJson<StreetNames>(nameText.text) : null;
+            Material bladeMat = null;
+            if (nameSheet != null && names != null && names.avenues != null && names.streets != null)
+            {
+                bladeMat = new Material(lit) { name = "City_Street_Names" };
+                bladeMat.SetTexture("_BaseMap", nameSheet);
+                bladeMat.SetFloat("_Smoothness", 0.35f);
+            }
+            else Debug.LogWarning("[CityLife] street name blades FAIL: Street_Names.png or street_names.json missing");
+            int blades = 0, unnamed = 0;
             var holder = new GameObject("Traffic signals").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -1571,6 +1585,7 @@ namespace CityLife.EditorTools
                 group.SetParent(holder, false);
                 group.SetPositionAndRotation(c, Quaternion.identity);
                 var v = new List<Vector3>(); var uv = new List<Vector2>(); var cyc = new List<Vector2>(); var t = new List<int>();
+                var bv = new List<Vector3>(); var bn = new List<Vector3>(); var buv = new List<Vector2>(); var bt = new List<int>();
                 var near = new List<Renderer>(); var farOff = new List<Renderer>();
                 var outs = streets.Select(s => CityLife.Flat(cl.NodePos(cl.Other(s, node)) - c).normalized).ToList();
                 foreach (var o in outs)
@@ -1589,6 +1604,14 @@ namespace CityLife.EditorTools
                         var (r0, r1) = Signal(group, pole, poleFar, mat, p, rot, "TrafficSignal_" + made + (far ? "" : "_near"));
                         near.Add(r0); farOff.Add(r1);
                         AddLamps(lenses, cl.Phase(node), alongX, rot, p - c, v, uv, cyc, t);
+                        if (bladeMat != null)
+                        {
+                            // the cross street: an avenue (north-south) by the crossing's column, a street (east-west) by its row
+                            int cellAt = alongX ? cl.nodes[node].x - names.avenueFrom : cl.nodes[node].y - names.streetFrom;
+                            int count = alongX ? names.avenues.Length : names.streets.Length;
+                            if (cellAt >= 0 && cellAt < count) { AddBlade(alongX ? cellAt : names.avenues.Length + cellAt, names, rot, p - c, bv, bn, buv, bt); blades++; }
+                            else unnamed++;
+                        }
                         Physics.SyncTransforms();
                         placed = true;
                         break;
@@ -1609,6 +1632,19 @@ namespace CityLife.EditorTools
                 lr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 lr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 near.Add(lr); farOff.Add(lr);
+                if (bv.Count > 0)
+                {
+                    var bm = new Mesh { name = "City_Street_Names_" + node };
+                    bm.SetVertices(bv); bm.SetNormals(bn); bm.SetUVs(0, buv); bm.SetTriangles(bt, 0);
+                    bm.RecalculateBounds();
+                    var bg = new GameObject("StreetNames");
+                    bg.transform.SetParent(group, false);
+                    bg.AddComponent<MeshFilter>().sharedMesh = bm;
+                    var br = bg.AddComponent<MeshRenderer>();
+                    br.sharedMaterial = bladeMat;
+                    br.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                    near.Add(br); farOff.Add(br);
+                }
                 // The full poles to about 45 m, the simpler ones from there, all gone past about 120 m (B1974 rule:
                 // nothing in the city draws without a distance limit). A LOD's screen height is measured against the
                 // group's size, a whole crossing here.
@@ -1624,6 +1660,7 @@ namespace CityLife.EditorTools
             }
             if (missed > 0) Debug.Log($"[CityLife] traffic signals: {missed} corners had no clear paving for a pole");
             if (kept > 0) Debug.Log($"[CityLife] traffic signals: {kept} crossings keep the world's own traffic lights");
+            Debug.Log($"[CityLife] street name blades: {blades} on the mast arms" + (unnamed > 0 ? $", {unnamed} crossings past the named grid left without" : ""));
             Debug.Log($"[CityLife] traffic signals: {crossings} crossings, each one LOD group (its poles batched, one lamp mesh; simpler poles past about 45 m), hidden past about {cullAt:0} m at a 60 degree view; lamps are emissive only, no lights");
             return made;
         }
@@ -1648,6 +1685,35 @@ namespace CityLife.EditorTools
             var body = at.gameObject.AddComponent<CapsuleCollider>();
             body.radius = 0.17f; body.height = 6.6f; body.center = new Vector3(0f, 3.3f, 0f);
             return (r0, r1);
+        }
+
+        /// <summary>A street name blade under one pole's mast arm, between the pole and the head: 1.52 x 0.38 m, named on both
+        /// faces (cell <paramref name="cell"/> of Street_Names.png), with a thin green edge.</summary>
+        static void AddBlade(int cell, StreetNames names, Quaternion rot, Vector3 off, List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t)
+        {
+            const float cx = -3.4f, cy = 5.6f, hw = 0.76f, hh = 0.19f, ht = 0.012f;
+            int col = cell % names.columns, row = cell / names.columns;
+            float u0 = (col + 0.004f) / names.columns, u1 = (col + 0.996f) / names.columns;
+            float v1 = 1f - (row + 0.01f) / names.rows, v0 = 1f - (row + 0.99f) / names.rows;
+            var edge = new Vector2(u0 + 0.004f, v1 - 0.01f);                  // the green just inside the cell's corner
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+            {
+                int at = v.Count;
+                foreach (var q in new[] { a, b, c, d }) v.Add(off + rot * q);
+                for (int k = 0; k < 4; k++) n.Add(rot * normal);
+                uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud);
+                t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            Vector3 P(float x, float y, float z) => new Vector3(cx + x, cy + y, z);
+            // the face toward the drivers (-z) reads left to right along +x; the back one along -x
+            Quad(P(-hw, -hh, -ht), P(-hw, hh, -ht), P(hw, hh, -ht), P(hw, -hh, -ht), Vector3.back,
+                new Vector2(u0, v0), new Vector2(u0, v1), new Vector2(u1, v1), new Vector2(u1, v0));
+            Quad(P(hw, -hh, ht), P(hw, hh, ht), P(-hw, hh, ht), P(-hw, -hh, ht), Vector3.forward,
+                new Vector2(u0, v0), new Vector2(u0, v1), new Vector2(u1, v1), new Vector2(u1, v0));
+            Quad(P(-hw, hh, -ht), P(-hw, hh, ht), P(hw, hh, ht), P(hw, hh, -ht), Vector3.up, edge, edge, edge, edge);
+            Quad(P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, -hh, ht), P(-hw, -hh, ht), Vector3.down, edge, edge, edge, edge);
+            Quad(P(-hw, -hh, -ht), P(-hw, -hh, ht), P(-hw, hh, ht), P(-hw, hh, -ht), Vector3.left, edge, edge, edge, edge);
+            Quad(P(hw, -hh, -ht), P(hw, hh, -ht), P(hw, hh, ht), P(hw, -hh, ht), Vector3.right, edge, edge, edge, edge);
         }
 
         /// <summary>The lamps of one pole, added to its crossing's lamp mesh: a disc for each signal lamp and a square for
