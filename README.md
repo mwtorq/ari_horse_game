@@ -834,6 +834,7 @@ Each sport has a venue out in the countryside, with a host:
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
   - Inside, the log cabins have a braided rag rug, pelts stretched on hoops, laced snowshoes, a bed with a wool blanket, curtains and a coat on a peg.
+  - Outside, they have lapped shingle roofs on rafters, boarded gables, plank shutters and a plank porch on log posts.
   - Mountain Hut stands on a craggy rock spur, with a lane up to it that a horse can climb (B1984).
   - Far hills keep their rock and turf grain all the way out, river bluffs are broken rock and grass, and the sky fades into the haze at the horizon (B1984).
   - The yards of Winter Village and the igloo camp lie under clean, even white snow, with no green lawn showing through (B2092).
@@ -1277,6 +1278,7 @@ Use those only for testing a branch.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
+  - Homesteads and the six big farms have yards: worn paths from the porch to the lane and the barn, shrubs along the walls, shade trees at the back and a clothesline behind about half of them.
     - The run-in sheds have the same lighter copy for far views.
   - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
     - The blade signs on those buildings are fixed to their piers and the fire escape landings reach the wall; both hung a few centimeters off it (B2068).
