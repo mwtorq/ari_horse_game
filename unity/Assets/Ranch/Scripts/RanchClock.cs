@@ -35,8 +35,9 @@ namespace Ranch
         static readonly Color HomeSky = new Color(0.30f, 0.25f, 0.19f), HomeSide = new Color(0.27f, 0.22f, 0.165f), HomeGround = new Color(0.19f, 0.155f, 0.12f);
         /// <summary>Daylight in a room of the house (B2151): it comes in at the windows, lands on the floor and is thrown back up at
         /// pale walls and a white ceiling. Without it the ceiling took the dim green of the grass outside and was the darkest
-        /// thing in every room.</summary>
-        static readonly Color RoomSky = new Color(0.56f, 0.54f, 0.49f), RoomSide = new Color(0.60f, 0.58f, 0.53f), RoomGround = new Color(0.58f, 0.55f, 0.49f);
+        /// thing in every room. Build 3765: a white ceiling still drew (113,105,87), brown-gray, so there is twice the light now
+        /// (these are screen values) and less yellow in it, as daylight has.</summary>
+        static readonly Color RoomSky = new Color(0.74f, 0.73f, 0.69f), RoomSide = new Color(0.83f, 0.82f, 0.78f), RoomGround = new Color(0.85f, 0.83f, 0.78f);
         /// <summary>The neighbor's house the camera is in, if any (set by FarmHouse): lit like your own.</summary>
         public static FarmHouse Visiting;
         float visit;

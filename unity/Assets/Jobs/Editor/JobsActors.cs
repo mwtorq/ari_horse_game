@@ -489,6 +489,24 @@ namespace Jobs.EditorTools
             }
             if (tall > 0.01f) cat.transform.localScale *= 0.2f / tall;
             Debug.Log($"[Jobs] kitten: posed mesh {tall:F2} m tall at scale 0.62, now scale {cat.transform.localScale.x:F4}");
+            // Her paws on the ground (build 3765: she hovered a hand's width over the sidewalk, as the model's origin is not
+            // at its paws). Measured the same way as her height, at her new size.
+            float low = float.MaxValue;
+            foreach (var smr in cat.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = new Mesh();
+                smr.BakeMesh(m, true);
+                var rot = smr.transform.rotation;
+                float sy = Mathf.Abs(smr.transform.lossyScale.y);
+                foreach (var v in m.vertices) low = Mathf.Min(low, smr.transform.position.y + (rot * v).y * sy);
+                UnityEngine.Object.DestroyImmediate(m);
+            }
+            if (low < float.MaxValue)
+            {
+                float lift = low - holder.transform.position.y;
+                if (Mathf.Abs(lift) < 0.5f) cat.transform.position -= Vector3.up * lift;
+                Debug.Log($"[Jobs] kitten: paws were {lift:F3} m off the ground");
+            }
             return holder;
         }
 
@@ -563,7 +581,7 @@ namespace Jobs.EditorTools
             {
                 ("park-child-mother", "ranger", new[] { 1, 2 }, 9f, 7f, 2.4f),
                 ("park-cyclist", "ranger", new[] { 3 }, 6f, 5f, 2f),
-                ("park-picnic", "ranger", new[] { 4 }, 6f, 3f, 2.4f),
+                ("park-picnic", "ranger", new[] { 4 }, 3.6f, 1.8f, 1.5f),      // closer and lower: from 6 m up they were small on a big lawn (build 3765)
                 ("park-branch", "ranger", new[] { 5 }, 4.5f, 2.5f, 2f),
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
                 ("vet-kitten", "vetassist", new[] { 2 }, 1.3f, -1.1f, 0.75f),      // low and close from the shop side: from the street the trough hid her (build 3757)
