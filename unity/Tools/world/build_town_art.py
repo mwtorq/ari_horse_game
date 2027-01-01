@@ -309,6 +309,9 @@ ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
+ROUND = False
+
+
 class Mesh:
     """Collects boxes, cylinders and polygons with material slots, then writes planar per-face UVs."""
 
@@ -344,7 +347,9 @@ class Mesh:
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
         self._tag({f for v in r["verts"] for f in v.link_faces}, m)
 
-    def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None, smooth=False):
+    def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None, smooth=None):
+        if smooth is None:
+            smooth = ROUND and sides >= 10        # B2169: landmarks shade every round post, cup and plinth round
         r = bmesh.ops.create_cone(self.bm, cap_ends=cap, cap_tris=False, segments=sides, radius1=r0,
                                   radius2=r0 if r1 is None else r1, depth=h)
         M = Matrix.Translation(Vector(c) + Vector((0, 0, h / 2)))
