@@ -258,6 +258,8 @@ namespace DeviceFit
                 lodNow = lod;
             }
             FitTrees(Strain >= 3 ? 0.55f : Strain == 2 ? 0.7f : 1f);
+            // Ground cover is drawn to 70% of its distance on Cooler and to half from the second draw-less step (B2042).
+            World.WorldGrass.SetShare(Strain >= 2 ? 0.5f : Lighter ? 0.7f : 1f);
             if (Ranch.RanchMemory.Shed >= 2) return;
             if (shadowFull < 0f) shadowFull = urp.shadowDistance;
             float shadow = Strain >= 2 ? 0f : shadowFull * ShadowFor(Mathf.Min(Step, 3));
@@ -303,6 +305,7 @@ namespace DeviceFit
             if (g.lodNow < 1f) QualitySettings.lodBias /= g.lodNow;
             g.lodNow = 1f;
             g.FitTrees(1f);
+            World.WorldGrass.SetShare(1f);
             g.PutShadowMapBack(urp);
             g.FitGlow(false);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;

@@ -1118,6 +1118,7 @@ Use those only for testing a branch.
   - An iPhone or iPad has no such setting to ask and does not need one.
   - Plain lines written to the device's log no longer have their list of calls worked out, which cost more than the line itself.
   - On Cooler the soft glow around bright things is left out, which saves a dozen passes over the picture.
+  - On Cooler grass and wildflowers are drawn to 70% of their usual distance, and to half from the second draw-less step.
   - A device that had to draw less remembers its step for the next time the game starts, instead of spending the first minute of every play finding it again; five good minutes still give a step back, and tapping Frames on the Memory page tries the full picture again.
   - Under 24 pictures a second while trying for 60, the game goes to an even 30 and the first draw-less step after ten seconds instead of thirty, and under 15 it takes two steps at once.
   - The Heat line splits the drawing time into the world and the buttons, and gives Unity's own account of a picture: the main thread's work, the drawing thread's, the wait for the screen, and the graphics chip's time where the device reports it; the details line counts the memory cleanups.

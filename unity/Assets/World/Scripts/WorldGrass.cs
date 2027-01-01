@@ -27,6 +27,21 @@ namespace World
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
         readonly List<Terrain> grown = new List<Terrain>();
+
+        /// <summary>How far the cover is drawn, as a share of drawDistance: 1 normally, less while the device draws a lighter
+        /// picture (DeviceFit.HeatGuard, B2042). Grass near the camera is most of its cost on the graphics chip, but every
+        /// tuft out to the draw distance is still sent to it.</summary>
+        public static float Share { get; private set; } = 1f;
+
+        public static void SetShare(float share)
+        {
+            share = Mathf.Clamp(share, 0.3f, 1f);
+            if (Mathf.Abs(share - Share) < 0.001f) return;
+            Share = share;
+            foreach (var g in FindObjectsByType<WorldGrass>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var t in g.grown)
+                    if (t != null && t.terrainData != null && t.detailObjectDistance > 0f) t.detailObjectDistance = g.drawDistance * Share;
+        }
         Terrain[] tiles;
 
         // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
@@ -187,7 +202,7 @@ namespace World
                 bloomBuf = new int[Band, n];
             }
             int[,] lawn = lawnBuf, tall = tallBuf, bloom = bloomBuf;
-            t.detailObjectDistance = drawDistance;
+            t.detailObjectDistance = drawDistance * Share;
             t.detailObjectDensity = density;
             Vector3 corner = t.transform.position, size = td.size;
             var rowPlates = new List<float>();                // the x centers of those that cross the row being filled
