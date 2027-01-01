@@ -6519,6 +6519,16 @@ def arena_inside(m, name, ax, ay, z):
         if k != 27:
             m.box("lamp_glass", (ax + math.cos(a) * 29.4, ay + math.sin(a) * 29.4, z + 9.6), (0.06, 3.6, 1.6), rot=(0, 0, a))
             m.box("t_white", (ax + math.cos(a) * 29.36, ay + math.sin(a) * 29.36, z + 8.7), (0.12, 5.2, 0.15), rot=(0, 0, a))
+        # B2183: sound panels as arenas have them: stuffed cloth in oak frames over the lower windows, oak boards up under the roof
+        ca, sa = math.cos(a), math.sin(a)
+        put = lambda mt, r, u, zz, w_, h_, t_: m.box(mt, (ax + ca * r - sa * u, ay + sa * r + ca * u, z + zz), (t_, w_, h_), rot=(0, 0, a))
+        if k not in (26, 27, 28):
+            for u, w_ in (((-1.66, 1.2), (1.66, 1.2)) if k % 2 == 0 else ((-1.66, 1.2), (0.0, 1.7), (1.66, 1.2))):
+                put("t_wood_old_floor", 29.41, u, 6.9, w_ + 0.1, 2.9, 0.06)
+                put("t_linen", 29.37, u, 6.9, w_, 2.8, 0.07)
+        put("t_wood_old_floor", 29.42, 0.0, 12.0, 4.7, 2.3, 0.05)
+        for q in range(9):
+            put("t_wood_floor", 29.38, -2.08 + q * 0.52, 12.0, 0.4, 2.2, 0.06)
     LAMPS.setdefault(name, []).extend([(ax - 8, ay + 1, 10.0), (ax + 8, ay + 1, 10.0), (ax, ay - 25.0, 3.6)])
     LAMPS[name + ":floor"] = z
 
