@@ -673,7 +673,7 @@ void SplatmapFragment(
     // round, so past the last tufts a meadow turned a step lighter along a straight line: 1.3 times by day and 2.3
     // times at sunset (build 3748, style-hills and style-lane-sunset). By moonlight the two already match.
     half grassTop = max(albedo.r, albedo.g);
-    half grassy = smoothstep(0.70h, 0.80h, albedo.g / max(albedo.r, 0.02h)) * smoothstep(0.38h, 0.28h, albedo.b / max(grassTop, 0.02h))
+    half grassy = smoothstep(0.57h, 0.635h, albedo.g / max(albedo.r, 0.02h)) * smoothstep(0.38h, 0.28h, albedo.b / max(grassTop, 0.02h))
         * (1.0h - cliff) * (1.0h - snow);
     half moonLight = saturate((sun.color.b - sun.color.r) / max(sun.color.b, 0.001h) * 3.0h);
     light *= lerp(1.0h, lerp(0.50h, 0.82h, smoothstep(0.0h, 0.85h, ndl)), grassy * (1.0h - moonLight));
