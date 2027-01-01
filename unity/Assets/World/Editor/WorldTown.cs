@@ -2793,8 +2793,20 @@ namespace World.EditorTools
                 else
                 {
                     var box = mf.gameObject.AddComponent<BoxCollider>();
-                    box.center = mf.sharedMesh.bounds.center;
-                    box.size = mf.sharedMesh.bounds.size;
+                    Bounds solid = mf.sharedMesh.bounds;
+                    // A plain city building is solid where its walls are (B2262). Round the whole model the box took in the fire
+                    // escape up on the wall and stood up to 1.4 m out over the sidewalk, where people ran into nothing and the
+                    // walkers had no room. "_Block" is the building's walls and roof alone.
+                    var walls = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(w => w.name == mf.name + "_Block" && w.sharedMesh != null);
+                    if (walls != null)
+                    {
+                        Bounds b = walls.sharedMesh.bounds;
+                        solid = new Bounds(mf.transform.InverseTransformPoint(walls.transform.TransformPoint(b.center)), Vector3.zero);
+                        for (int c = 0; c < 8; c++)
+                            solid.Encapsulate(mf.transform.InverseTransformPoint(walls.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c & 4) / 2 - 1)))));
+                    }
+                    box.center = solid.center;
+                    box.size = solid.size;
                 }
             }
         }
