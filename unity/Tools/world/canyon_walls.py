@@ -78,11 +78,12 @@ def off(x, z, q):
     return math.hypot(x - q[0] - t * (q[2] - q[0]), z - q[1] - t * (q[3] - q[1]))
 
 
-def place(views, box, most, open_spots, seed, tight=False, cap=2.4):
+def place(views, box, most, open_spots, seed, tight=False, cap=2.4, within=1e9):
     """Walls against the steepest red cliffs in the box, nearest the views first, clear of every road, stream, thing
     placed and of the walls that stand already. A wall keeps a circle as wide as its own length clear around it. In
     a narrow gorge that leaves no room, so with tight the room kept is the wall's own outline plus 6 m, and only
-    cliffs that face one of the views are taken. cap is the largest scale (2.4 is a wall 36 m tall and 67 m long)."""
+    cliffs that face one of the views are taken. cap is the largest scale (2.4 is a wall 36 m tall and 67 m long).
+    within is how far from the nearest view a wall may stand."""
     X0, X1, Z0, Z1 = box
     j0, j1, i0, i1 = int((X0 + HALF) / D), int((X1 + HALF) / D), int((Z0 + HALF) / D), int((Z1 + HALF) / D)
     sub = h[i0:i1, j0:j1]
@@ -101,7 +102,9 @@ def place(views, box, most, open_spots, seed, tight=False, cap=2.4):
     cand = []
     for i, j in zip(I.tolist(), J.tolist()):
         x, z = -HALF + (j0 + j) * D, -HALF + (i0 + i) * D
-        cand.append((min(math.hypot(x - vx, z - vz) for vx, vz in views) - 40.0 * slope[i, j], x, z, i, j))
+        far = min(math.hypot(x - vx, z - vz) for vx, vz in views)
+        if far < within:
+            cand.append((far - 40.0 * slope[i, j], x, z, i, j))
     cand.sort()
     rng = np.random.default_rng(seed)
     stand = [p for p in data["props"] if p["m"] == "CanyonWall"]
@@ -180,8 +183,15 @@ if fall and not any(math.hypot(p["x"] - fall[0]["x"], p["z"] - fall[0]["z"]) < 1
     fill = place(shore[:1] + pool[:1], (fx - 70.0, fx + 70.0, fz - 70.0, fz + 70.0), 5, shore + pool, 3752, tight=True, cap=1.1)   # short walls in the gaps the long ones left
     data["props"] += fill
     gorge += fill
+# Every cliff in sight of the overlook, the canyon view and the canyon camp (B1984, build 3748: the first 90 walls
+# stood as separate patches of bedded rock on long smooth cliffs). This fills each cliff within 450 m of those three
+# views with as many walls as fit, so a second run finds no room and adds none.
+fill = place(((870.0, -3370.0), (250.0, -2900.0), (514.5, -3556.0)), (50.0, 1250.0, -3950.0, -2750.0), 400,
+             ((870.0, -3370.0), (514.5, -3556.0), (250.0, -2900.0), (505.0, -3541.0)), 3753, within=450.0)
+data["props"] += fill
+gorge += fill
 if added or more or gorge:
     json.dump(data, open(path, "w", encoding="utf-8"))
     new = added + more + gorge
-    print("canyon walls: %d stretches of rock wall placed (%d by the Stone Arch, %d at the Hidden Falls; cliffs %d to %d m tall)"
-          % (len(new), len(more), len(gorge), round(15 * min(w["s"][0] for w in new)), round(15 * max(w["s"][0] for w in new))))
+    print("canyon walls: %d stretches of rock wall placed (%d by the Stone Arch, %d at the Hidden Falls, %d filling the canyon views; cliffs %d to %d m tall)"
+          % (len(new), len(more), len(gorge) - len(fill), len(fill), round(15 * min(w["s"][0] for w in new)), round(15 * max(w["s"][0] for w in new))))

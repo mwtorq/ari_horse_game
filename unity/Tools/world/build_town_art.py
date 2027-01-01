@@ -5257,7 +5257,17 @@ def c_canyonwall():
     for far in (False, True):
         rng = _r.Random(3747)
         m = Mesh("CanyonWall_Far" if far else "CanyonWall")
-        _blob(m, "t_redrock_bed", (0, 3.4, 6.0), (13.5, 4.2, 9.6), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        # The core ends below the top bed (build 3748: seen from the overlook above it, a wall's top was one smooth
+        # faceted dome), and the wall's top is capped with three more courses of slabs that step down into the slope.
+        _blob(m, "t_redrock_bed", (0, 3.4, 5.0), (13.5, 4.2, 8.3), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        top = _r.Random(3760)                                                     # its own dice: the face keeps its layout
+        for row in range(3):
+            x = -13.0 + top.uniform(0, 2.5)
+            while x < 12.0:
+                w = min(top.uniform(4.5, 8.0), (13.2 - x) / 1.06)
+                _blob(m, "t_redrock_bed", (x + w / 2, 2.6 + 2.3 * row + top.uniform(-0.4, 0.4), 13.3 - 0.75 * row + top.uniform(-0.25, 0.25)),
+                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 3, rough=0.34, freq=1.8)
+                x += w * top.uniform(0.86, 1.0)
         spots = []
         for k in range(7):                                                        # the beds, bottom to top
             z = 0.9 + 2.1 * k
@@ -5277,6 +5287,16 @@ def c_canyonwall():
             r = rng.uniform(0.6, 1.5)
             _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
         ob = m.finish()
+        # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
+        # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
+        uvl = ob.data.uv_layers.active.data
+        for poly in ob.data.polygons:
+            n = poly.normal
+            ax = max(range(3), key=lambda a: abs(n[a]))
+            for li in poly.loop_indices:
+                co = ob.data.vertices[ob.data.loops[li].vertex_index].co
+                uvl[li].uv = ((co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y))
+                uvl[li].uv = (uvl[li].uv[0] / 5.0, uvl[li].uv[1] / 5.0)
         out += [ob] if far else _red_sheets(ob, spots)
     return out
 
