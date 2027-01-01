@@ -187,6 +187,10 @@ for i, (name, model) in KINDS.items():
             aim = pine_aim * near_b[near_b[..., 3] > 110][:, :3].mean(0) / near_e[near_e[..., 3] > 110][:, :3].mean(0)
         elif pine and look == "everyday":
             pine_aim = aim
+        elif look == "spring":                                               # as dark against its spring leaves as the everyday far tree is against its own
+            mean = lambda f: (lambda q: q[q[..., 3] > 110][:, :3].mean(0))(np.asarray(Image.open(f).convert("RGBA"), np.float32))
+            day = sheets["everyday"][y:y + T, x:x + T]
+            aim = mean(leaves(i)) * day[(day[..., 3] > 110) & ~low][:, :3].mean() / mean(LOOKS["everyday"][1](i)).mean()
         elif look == "bright":                                               # near and far leaves go through the same shader here, so the same color
             sheet = np.asarray(Image.open(leaves(i)).convert("RGBA"), np.float32)
             aim = sheet[sheet[..., 3] > 110][:, :3].mean(0)
