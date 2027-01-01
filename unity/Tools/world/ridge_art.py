@@ -331,6 +331,18 @@ def chapel(G):
     for dX, dZ, r_, h_ in ((10.9, 9.0, 0.8, 1.7), (11.0, 12.6, 0.7, 1.4), (10.8, 16.2, 0.85, 1.8), (10.9, 19.4, 0.7, 1.5),
                            (-10.6, 8.0, 0.75, 1.5), (-10.9, 13.0, 0.8, 1.9), (3.0, 7.7, 0.6, 1.1), (-3.5, 7.7, 0.6, 1.0)):
         _bush(m, cards, -dZ, dX, r_, h_, rng, cols, n=int(75 * r_ * h_))                   # (B1984) clipped bushes by the churchyard fence
+    # (build 3738, churchyard 80) worn flagstones sunk in the grass from the lych gate to the door steps
+    prng = random.Random(3738)
+    px_ = -16.6
+    while px_ < 1.2:
+        t_ = (px_ + 16.6) / 17.8
+        py_ = -12.9 + 1.1 * t_ * t_ + prng.uniform(-0.2, 0.2)
+        w_, d_ = prng.uniform(0.38, 0.85), prng.uniform(0.55, 1.1)
+        _worn(m, "t_flagstone", (px_, py_, 0.012), (w_, d_, 0.05), prng, 0.012, 0.01)
+        cols.append((px_, py_, 0.012, w_, d_, 0.05))
+        if prng.random() < 0.45:
+            _tuft(m, px_ + w_ * 0.5 + 0.05, py_ + prng.uniform(-0.3, 0.3), prng, 0.16)
+        px_ += w_ + prng.uniform(0.1, 0.22)
     for sx in (-1, 1):                                                                    # (build 3738) a tall clipped yew each side of the tower door
         _bush(m, cards, sx * 3.7, ty0 - 0.4, 0.85, 3.3, rng, cols, n=150)
         m.cyl("t_bark", (sx * 3.7, ty0 - 0.4, -0.1), 0.09, 0.7, sides=7)
@@ -411,6 +423,17 @@ def winery(G):
     for k in range(-5, 6):                                                                # battens on the front
         m.box("t_wood_old", (k * 1.0, y0 + 0.08, (SH + EH) / 2), (0.08, 0.05, EH - SH))
     m.box("t_glass", (0, y0 + 0.08, EH + 1.4), (1.1, 0.1, 1.1))                             # hay-loft window
+    # (build 3738: the upper story read as one flat dark brown) pale bargeboards up the rakes, a belt board at the eave
+    # line, corner boards, and a framed four-pane loft window
+    for sx in (-1, 1):
+        m.beam("t_trim", (sx * (W / 2 - 0.1), y0 + 0.02, EH - 0.02), (0, y0 + 0.02, EH + RISE * 0.97 - 0.06), 0.17)
+        m.box("t_trim", (sx * (W / 2 - 0.36), y0 + 0.06, (SH + EH) / 2), (0.16, 0.07, EH - SH))
+        m.box("t_trim", (sx * 0.64, y0 + 0.03, EH + 1.4), (0.12, 0.08, 1.4))
+    m.box("t_trim", (0, y0 + 0.05, EH + 0.02), (W - 0.6, 0.07, 0.18))
+    for dz in (-0.64, 0.64):
+        m.box("t_trim", (0, y0 + 0.03, EH + 1.4 + dz), (1.4, 0.08, 0.12))
+    m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (0.05, 0.06, 1.16)); m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (1.16, 0.06, 0.05))
+    m.box("t_trim", (0, y0 + 0.0, EH + 0.72), (1.6, 0.16, 0.06))
     m.box("t_timber", (0, y0 + 0.05, EH + 1.4), (1.3, 0.06, 1.3))
     _roof(m, "t_roof_brown", 0, 0, W, L, EH, RISE, over=0.6)
     m.box("t_ceiling", (0, 0, EH + 0.04), (W - 0.5, L - 0.5, 0.08))
