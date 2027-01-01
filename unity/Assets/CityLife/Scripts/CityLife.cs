@@ -47,6 +47,8 @@ namespace CityLife
         /// <summary>Cars keep this far right of the street's center line; riders a little nearer the curb, between the
         /// moving cars (mirrors at 3.43 m) and the parked ones (from 4.74 m, B2065; riders were at 4.5 m before).</summary>
         public const float LaneOff = 2.4f, RideOff = 4.1f;
+        /// <summary>A bus at its stop: its right side 28 cm off the curb, which is 7 m from the street's middle (B2181).</summary>
+        public const float BusOff = 5.45f;
         /// <summary>Cars stop this far back from a crossing's center (behind the walkers' crossing).</summary>
         public const float StopBack = 11f;
         /// <summary>Light cycle at every crossing (s): east-west green, all red, north-south green, all red.</summary>
@@ -612,8 +614,8 @@ namespace CityLife
         /// two step off and walk away along the sidewalk.</summary>
         public void BusStopped(CityCar bus)
         {
-            Vector3 front = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, 4.9f));
-            Vector3 rear = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, -0.4f));
+            Vector3 front = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.45f, 0f, 4.9f));
+            Vector3 rear = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.45f, 0f, -0.4f));
             Vector3 mid = Vector3.Lerp(front, rear, 0.5f);
             int on = 0, wantOn = rng.Next(3);
             foreach (var w in walkers)

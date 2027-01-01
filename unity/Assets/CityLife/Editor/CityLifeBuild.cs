@@ -1212,6 +1212,20 @@ namespace CityLife.EditorTools
         /// crosswalk), on about four sides in five, with a gap left here and there. None within 12.5 m of a bus stop,
         /// 4.6 m (15 ft) of a fire hydrant, at the jobs' hitch rails, by one of the world's own parked cars, where there
         /// is no sidewalk beside the lane (the city's outer edge), or where anything solid or anyone stands.</summary>
+        /// <summary>Whether a spot beside traffic heading <paramref name="d"/> lies where a bus draws in to a stop on that
+        /// side: from <paramref name="back"/> m before the stop to <paramref name="ahead"/> m past it (B2181).</summary>
+        static bool InBusBay(CityLife cl, Vector2 at, Vector3 d, float back, float ahead)
+        {
+            for (int i = 0; i < cl.busStops.Length; i++)
+            {
+                Vector2 dir = cl.busStopDir[i], v = at - cl.busStops[i];
+                if (Vector2.Dot(dir, new Vector2(d.x, d.z)) < 0.9f) continue;
+                float along = Vector2.Dot(v, dir);
+                if (along > -back && along < ahead && Mathf.Abs(Vector2.Dot(v, new Vector2(dir.y, -dir.x))) < 5f) return true;
+            }
+            return false;
+        }
+
         static void ParkedCars(CityLife cl, Transform root, Transform world)
         {
             var low = new[] { "Car", "Truck", "Sedan", "Hatch", "Van", "Wagon" }.ToDictionary(n => n, n => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Art/Models/Vehicles/" + n + "Low.fbx"));
@@ -1260,7 +1274,7 @@ namespace CityLife.EditorTools
                         c.y = cl.roadY;
                         t += pitch + 0.9f + (float)rnd.NextDouble() * 0.8f;
                         var c2 = new Vector2(c.x, c.z);
-                        if (cl.busStops.Any(b => (b - c2).sqrMagnitude < 12.5f * 12.5f) || hydrants.Any(h => (h - c2).sqrMagnitude < (4.6f + halfLen) * (4.6f + halfLen)) ||
+                        if (InBusBay(cl, c2, d, 20.5f, 14.5f) || hydrants.Any(h => (h - c2).sqrMagnitude < (4.6f + halfLen) * (4.6f + halfLen)) ||
                             Rails.Any(q => (q - c2).sqrMagnitude < 8.5f * 8.5f) || worldCars.Any(w => (w - c2).sqrMagnitude < 6.5f * 6.5f)) { ruled++; continue; }
                         // Asphalt under it and a sidewalk beside it.
                         if (!GroundAt(c, cl.roadY) || !GroundAt(c + r * (RoadHalf + 0.8f - ParkOff), cl.walkY)) { noWalk++; continue; }
@@ -2051,6 +2065,8 @@ namespace CityLife.EditorTools
                     var rot = Quaternion.LookRotation(d, Vector3.up);
                     if (!Clear(c + Vector3.up * 1.6f, new Vector3(1.0f, 1.5f, 1.0f), rot)) continue;
                     if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 49f)) continue;
+                    // No branches over the curb where a bus draws in (B2181). Traffic on this side runs along d or against it.
+                    if (InBusBay(cl, new Vector2(c.x, c.z), d * side, 15f, 7f)) continue;
                     var tree = new GameObject("TreeStreet").transform;
                     tree.SetParent(holder, false);
                     tree.SetPositionAndRotation(c, rot);
@@ -4352,21 +4368,35 @@ namespace CityLife.EditorTools
                         Bake(p2.GetComponent<Animator>(), 0.6f, baked, hidden, "Listen");
                     }
                 }
-                // Two people stepping up to the front door of the first bus in the still (B1059).
                 CityCar shotBus = cl.cars.Take(ci).FirstOrDefault(c => c != null && c.bus && c.gameObject.activeSelf);
-                if (shotBus != null)
+                // The bus drawn up at the curb of the stop nearest the crossing, with two people stepping up to its front
+                // door (B1059, B2181; they used to walk out to it in the road).
+                int busStop = -1;
+                void AtTheStop()
                 {
-                    Vector3 door = shotBus.transform.TransformPoint(new Vector3(shotBus.halfWidth + 0.4f, 0f, 4.9f));
+                    if (shotBus == null || cl.busStops.Length == 0) return;
+                    float bd = float.MaxValue;
+                    for (int i = 0; i < cl.busStops.Length; i++)
+                    {
+                        float dd = (cl.busStops[i] - new Vector2(c0.x, c0.z)).sqrMagnitude;
+                        if (dd < bd) { bd = dd; busStop = i; }
+                    }
+                    Vector3 sd = new Vector3(cl.busStopDir[busStop].x, 0f, cl.busStopDir[busStop].y), sr = new Vector3(sd.z, 0f, -sd.x);
+                    Vector3 stop = new Vector3(cl.busStops[busStop].x, cl.roadY, cl.busStops[busStop].y);      // 7.2 m from the street's middle
+                    shotBus.transform.SetPositionAndRotation(stop - sr * (7.2f - CityLife.BusOff) - sd * 3f, Quaternion.LookRotation(sd, Vector3.up));
+                    Vector3 door = shotBus.transform.TransformPoint(new Vector3(shotBus.halfWidth + 0.45f, 0f, 4.9f));
                     Vector3 side = shotBus.transform.right, fwd = shotBus.transform.forward;
                     for (int k = 0; k < 2 && wi < cl.walkers.Length; k++)
                     {
                         var w = cl.walkers[wi++];
                         if (w == null) continue;
                         w.gameObject.SetActive(true);
-                        Vector3 at = door + side * (1.2f + 1.6f * k) - fwd * (0.5f * k);
-                        at.y = k == 0 ? cl.roadY : cl.walkY;
+                        Vector3 at = door + side * (0.35f + 0.5f * k) - fwd * (0.1f + 0.95f * k);
+                        at.y = cl.walkY;
                         w.transform.SetPositionAndRotation(at, Quaternion.LookRotation(CityLife.Flat(door - at), Vector3.up));
                         Bake(w.GetComponent<Animator>(), 0.2f + 0.4f * k, baked, hidden);
+                        var carried = w.GetComponent<CityCarry>();
+                        if (carried != null) carried.Place();
                     }
                 }
                 // Bags, cases and cups follow the posed hands (B1168).
@@ -4434,30 +4464,25 @@ namespace CityLife.EditorTools
                         Render(render, cam, dir, "city-life-carry-" + kind + ".png");
                         break;
                     }
+                AtTheStop();
                 if (shotBus != null)
                 {
                     Vector3 bp = shotBus.transform.position, side = shotBus.transform.right, fwd = shotBus.transform.forward;
                     cam.fieldOfView = 50f;
-                    cam.transform.position = bp + side * 10f + fwd * 9f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
-                    cam.transform.LookAt(bp + fwd * 1.5f + Vector3.up * 1.6f);
+                    cam.transform.position = bp + side * 3.0f + fwd * 14f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);      // from the sidewalk ahead
+                    cam.transform.LookAt(bp + fwd * 4f + side * 0.6f + Vector3.up * 1.5f);
                     Render(render, cam, dir, names[3]);
                 }
                 // The bus shelter nearest the crossing, with the bus drawn up beside it.
-                if (shotBus != null && cl.busStops.Length > 0)
+                if (shotBus != null && busStop >= 0)
                 {
-                    int bi = 0; float bd = float.MaxValue;
-                    for (int i = 0; i < cl.busStops.Length; i++)
-                    {
-                        float dd = (cl.busStops[i] - new Vector2(c0.x, c0.z)).sqrMagnitude;
-                        if (dd < bd) { bd = dd; bi = i; }
-                    }
+                    int bi = busStop;
                     Vector3 d = new Vector3(cl.busStopDir[bi].x, 0f, cl.busStopDir[bi].y), r = new Vector3(d.z, 0f, -d.x);
                     Vector3 curb = new Vector3(cl.busStops[bi].x, cl.roadY, cl.busStops[bi].y);
-                    shotBus.transform.SetPositionAndRotation(curb - r * 4.8f - d * 3f, Quaternion.LookRotation(d, Vector3.up));
                     cam.fieldOfView = 50f;
-                    // From the edge of the street, ahead of the bus: a wall on the sidewalk hid the shelter from the old spot (B1986).
-                    cam.transform.position = curb - r * 1.2f + d * 9f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
-                    cam.transform.LookAt(curb + r * 1.6f - d * 1f + Vector3.up * 1.3f);
+                    // From the street, ahead of the bus: a wall on the sidewalk hid the shelter from the old spot (B1986).
+                    cam.transform.position = curb - r * 4.4f + d * 11.5f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
+                    cam.transform.LookAt(curb + r * 0.4f + d * 0.5f + Vector3.up * 1.4f);
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
                     BusStreetCrowd(cl, curb, d, baked, hidden);
