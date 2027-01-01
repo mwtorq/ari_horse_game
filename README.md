@@ -672,6 +672,11 @@ Each sport has a venue out in the countryside, with a host:
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
+- **lit city towers at night**: after dark the city's apartment houses and office towers have lights on behind some of their windows (B2116)
+  - You look into the rooms, which have a back wall, furniture, curtains or a blind, and change as you pass.
+  - Homes glow warm, and offices are whiter and lit floor by floor.
+  - The windows go dark one by one toward midnight, and only a few stay lit in the small hours.
+  - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are lighter all round than open country.
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank

@@ -23,6 +23,10 @@ namespace Ranch
         /// <summary>Light from the night sky itself on the land, black for none: the northern lights over Aurora Lookout
         /// (set by World.WorldAurora, B1689).</summary>
         public static Color SkyGlow = Color.black;
+        /// <summary>0 in open country, 1 on a street full of lamps after dark (set by World.WorldLamps, B2116): the light of lamps,
+        /// shop windows and lit rooms thrown back by pavement and walls.</summary>
+        public static float StreetGlow;
+        static readonly Color StreetSky = new Color(0.215f, 0.205f, 0.235f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
         static readonly Color HomeSky = new Color(0.30f, 0.25f, 0.19f), HomeSide = new Color(0.27f, 0.22f, 0.165f), HomeGround = new Color(0.19f, 0.155f, 0.12f);
         /// <summary>The fill light inside a hall, day and night: lamplight bounced off pale floors and walls.</summary>
         public static readonly Color HallSky = new Color(0.69f, 0.61f, 0.47f), HallSide = new Color(0.58f, 0.51f, 0.41f),
@@ -236,6 +240,13 @@ namespace Ranch
                 float open = (1f - inside) * (1f - day01);
                 RenderSettings.ambientSkyColor += SkyGlow * open;
                 RenderSettings.ambientEquatorColor += SkyGlow * (0.6f * open);
+            }
+            if (StreetGlow > 0f)
+            {
+                float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, StreetSky, street);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, StreetSide, street);
+                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, StreetGround, street);
             }
             if (Lamplit > 0f)
             {
