@@ -267,6 +267,8 @@ namespace World.EditorTools
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             { "t_palmleaf", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
+            { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
+            { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
             { "t_reed", new Spec(null, null, C(0.30f, 0.42f, 0.17f), 0.08f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
             { "t_willow", new Spec(null, null, C(0.37f, 0.46f, 0.23f), 0.10f) },     // a river bank willow's leaves, gray-green
             // shop interiors (B172)
@@ -1839,7 +1841,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : 0f;   // the river's banks and the oasis grove (B1984)
 
         static void Cull(GameObject go, float share)
         {

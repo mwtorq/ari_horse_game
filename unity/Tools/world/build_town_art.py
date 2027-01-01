@@ -7504,7 +7504,89 @@ def c_reedbelt():
     return out
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow)]
+def c_picnictable():
+    """A long trestle table in weathered boards with a bench down each side (B1984: Picnic Meadow had no table). The benches
+    are objects of their own, named as benches, so each gets its own collider and the Sit button."""
+    import random
+    rnd = random.Random(700)
+    m = Mesh("PicnicTable")
+    for k in range(5):                                                            # the top: five boards, ends not quite in line
+        m.box("t_wood_old", (rnd.uniform(-0.015, 0.015), -0.31 + 0.155 * k, 0.735), (1.9, 0.145, 0.036), rot=(0, 0, rnd.uniform(-0.004, 0.004)))
+    for x in (-0.66, 0.66):
+        m.box("t_timber", (x, 0, 0.69), (0.08, 0.72, 0.055))                      # a cleat under the boards
+        for sy in (-1, 1):                                                        # crossed legs
+            m.beam("t_timber", (x + 0.035 * sy, -0.3 * sy, 0.0), (x + 0.035 * sy, 0.3 * sy, 0.68), 0.07, 0.07)
+    m.beam("t_timber", (-0.66, 0, 0.34), (0.66, 0, 0.34), 0.06, 0.08)             # the stretcher where the legs cross
+    out = [m.finish()]
+    for name, sy in (("PicnicBenchA", -1), ("PicnicBenchB", 1)):
+        b = Mesh(name)
+        for k in range(2):
+            b.box("t_wood_old", (rnd.uniform(-0.01, 0.01), sy * (0.66 + 0.145 * k), 0.435), (1.8, 0.135, 0.036))
+        for x in (-0.62, 0.62):
+            b.box("t_timber", (x, sy * 0.732, 0.39), (0.07, 0.27, 0.05))
+            for q in (-1, 1):
+                b.beam("t_timber", (x, sy * 0.732 + q * 0.12, 0.0), (x, sy * 0.732 + q * 0.07, 0.38), 0.055, 0.055)
+        b.beam("t_timber", (-0.62, sy * 0.732, 0.18), (0.62, sy * 0.732, 0.18), 0.045, 0.05)
+        out.append(b.finish())
+    return out
+
+
+def c_picnicspread():
+    """A picnic laid out on the grass: a checked blanket lying in soft folds, a wicker basket
+    with its lid open, a loaf, plates, apples, a jug and two cups (B1984)."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(935)
+    m = Mesh("PicnicSpread")
+    nx, ny, w, h = 24, 20, 2.1, 1.75
+
+    def at(i, j):
+        x, y = -w / 2 + w * i / nx, -h / 2 + h * j / ny
+        e = min(1.0, min(w / 2 - abs(x), h / 2 - abs(y)) / 0.22)                  # the cloth lies down to the ground at its edges
+        z = 0.01 + e * (0.026 + 0.022 * noise.noise(Vector((x * 2.3, y * 2.3, 4.0))) + 0.012 * noise.noise(Vector((x * 6.0, y * 6.0, 9.0))))
+        return Vector((x + 0.02 * noise.noise(Vector((y * 3, 1.0, 0))), y + 0.02 * noise.noise(Vector((x * 3, 7.0, 0))), max(0.008, z)))
+
+    grid = [[m.bm.verts.new(at(i, j)) for j in range(ny + 1)] for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny):
+            a, b = i % 2, j % 2
+            m._tag([m.bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))], "t_red" if a and b else "t_canvas" if not a and not b else "t_gingham")
+    for i in range(nx):                                                           # the edge, turned down into the grass
+        for j, o in ((0, -1), (ny, 1)):
+            p, q = grid[i][j].co, grid[i + 1][j].co
+            m.poly("t_red", [p, q, Vector((q.x, q.y + 0.01 * o, -0.02)), Vector((p.x, p.y + 0.01 * o, -0.02))][::o])
+    for j in range(ny):
+        for i, o in ((0, -1), (nx, 1)):
+            p, q = grid[i][j].co, grid[i][j + 1].co
+            m.poly("t_red", [p, q, Vector((q.x + 0.01 * o, q.y, -0.02)), Vector((p.x + 0.01 * o, p.y, -0.02))][::-o])
+    bx, by, bz = -0.55, 0.38, 0.05                                                # the basket: rings of cane round upright stakes
+    for k in range(9):
+        r = 1.0 + 0.012 * k + (0.012 if k % 2 else 0)
+        for a in range(20):
+            p0, p1 = (Vector((bx + 0.25 * r * math.cos(t), by + 0.17 * r * math.sin(t), bz + 0.012 + 0.022 * k)) for t in (math.tau * a / 20, math.tau * (a + 1) / 20))
+            m.beam("g_tan" if (a + k) % 2 else "t_rope", p0, p1, 0.016, 0.021)
+    m.cyl("g_tan", (bx, by, bz), 0.165, 0.02, sides=16)
+    for k in range(9):                                                            # the lid, leaning open on the back rim
+        m.beam("g_tan" if k % 2 else "t_rope", (bx - 0.24 + 0.06 * k, by + 0.19, bz + 0.2), (bx - 0.24 + 0.06 * k, by + 0.3, bz + 0.46), 0.056, 0.016)
+    for k in range(12):                                                           # the handle
+        a0, a1 = math.pi * k / 12, math.pi * (k + 1) / 12
+        m.beam("t_rope", (bx + 0.27 * math.cos(a0), by, bz + 0.2 + 0.2 * math.sin(a0)), (bx + 0.27 * math.cos(a1), by, bz + 0.2 + 0.2 * math.sin(a1)), 0.018, 0.026)
+    _blob(m, "t_canvas", (bx + 0.05, by - 0.02, bz + 0.2), (0.17, 0.11, 0.05), 11, sub=3, rough=0.3, freq=3.0)      # a napkin over what is left in it
+    _blob(m, "t_crust", (0.1, 0.42, 0.11), (0.17, 0.075, 0.062), 5, sub=3, rough=0.07, freq=2.0)                    # a loaf on a board
+    m.box("t_wood", (0.1, 0.42, 0.055), (0.46, 0.24, 0.02), rot=(0, 0, 0.2))
+    for x, y in ((-0.35, -0.42), (0.45, -0.38), (0.62, 0.3)):                      # plates
+        m.cyl("t_white", (x, y, 0.045), 0.085, 0.012, sides=20, r1=0.125)
+    for k, (x, y) in enumerate(((-0.02, -0.05), (0.08, -0.11), (0.03, 0.05), (0.46, -0.37))):                        # apples
+        _blob(m, "t_red" if k % 3 else "t_green", (x, y, 0.085 if k < 3 else 0.1), (0.04, 0.04, 0.036), 20 + k, sub=2, rough=0.06, freq=3.0)
+    m.cyl("g_clay", (0.32, 0.12, 0.04), 0.06, 0.12, sides=14, r1=0.075)            # a stone jug
+    m.cyl("g_clay", (0.32, 0.12, 0.16), 0.075, 0.07, sides=14, r1=0.035)
+    m.cyl("g_clay", (0.32, 0.12, 0.23), 0.035, 0.05, sides=12, r1=0.042)
+    for x, y in ((0.5, 0.02), (-0.15, -0.5)):
+        m.cyl("t_white", (x, y, 0.04), 0.032, 0.085, sides=12, r1=0.038)
+    return m.finish(recalc=False)
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -9482,7 +9564,7 @@ def main():
         for name, fn in SEABED_MODELS:
             clear()
             ob = fn()
-            export([ob, sunflower_far(ob)] if name == "Sunflower" else [ob], name, smooth=False)
+            export([ob, sunflower_far(ob)] if name == "Sunflower" else ob if isinstance(ob, list) else [ob], name, smooth=False)
         return
     if SIGNS_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])

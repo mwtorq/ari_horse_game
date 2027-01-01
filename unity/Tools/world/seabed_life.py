@@ -98,6 +98,23 @@ ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere",
         ("cattlecamp", "CampTent", -4, -21, 30, 1.0, 0.0), ("cattlecamp", "HayStack", 36, -22, 20, 0.7, 0.0), ("cattlecamp", "WindPump", 46, -26, 0, 1.0, 0.0),
         ("hawkridge", "CampTent", 17, -13, 200, 1.0, 0.0), ("hawkridge", "Cairn", -19, 9, 0, 0.8, 0.0),
         ("wildflats", "CampTent", 42, 53, 200, 1.0, 0.08), ("wildflats", "HayStack", 37, 52, 60, 0.6, 0.0), ("wildflats", "Barrel", 23, 43, 0, 1.0, 0.0)]
+# Picnic Meadow had benches and no table, and no one's picnic on the grass (B1984, build 3756).
+for m_ in ("PicnicTable", "PicnicSpread", "XcFlags"):
+    like.setdefault(m_, (1 if m_ == "PicnicTable" else 0, -1))
+ADD += [("picnic", "PicnicTable", 15.0, -2.6, 25, 1.0, 0.0), ("picnic", "PicnicTable", 6.5, -11.5, 340, 1.0, 0.0), ("picnic", "PicnicTable", -5.0, 7.0, 80, 1.0, 0.0),
+        ("picnic", "PicnicSpread", 19.5, -6.5, 200, 1.0, 0.0), ("picnic", "PicnicSpread", 11.0, 13.0, 75, 1.0, 0.0)]
+# The Endurance Trail's start (B1984): the sign and the trough stood in the middle of the trail itself. They stand beside
+# it now, with a vet's tent, hay, a second bench and a barrel, and flags either side of the trail where a ride sets out.
+START = (-3500.0, 760.0)
+P.setdefault("endurance", list(START))
+for p in props:
+    for model, x0, z0, x1, z1 in (("FarmSign", -10, -12, 9.5, -10), ("WaterTrough", -16, -20, -9, -32)):
+        if p["m"] == model and math.hypot(p["x"] - START[0] - x0, p["z"] - START[1] - z0) < 0.6:
+            p["x"], p["z"] = round(START[0] + x1, 3), round(START[1] + z1, 3)
+            p["y"] = round(ground(p["x"], p["z"]), 3)
+ADD += [("endurance", "FairTent", 17.5, -24.0, 270, 1.0, 0.0), ("endurance", "XcFlags", 1.0, -17.0, 0, 1.0, 0.0), ("endurance", "HayStack", -3.5, -34.0, 25, 0.6, 0.0),
+        ("endurance", "Bench", 11.5, -16.0, 90, 1.0, 0.0), ("endurance", "Barrel", 11.0, -19.5, 0, 1.0, 0.0), ("endurance", "CampTent", -11.0, -40.0, 20, 1.0, 0.0),
+        ("endurance", "LogPile", -6.0, -21.5, 80, 0.4, 0.0), ("endurance", "BeachRock", 23.0, -13.0, 40, 0.9, 0.22), ("endurance", "BeachRock", 25.4, -15.9, 190, 0.5, 0.22)]
 for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
     for _ in range(count):
         a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1)
