@@ -265,6 +265,12 @@ namespace World.EditorTools
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_rope_laid", new Spec(Tex + "rope_diff.jpg", Tex + "rope_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // three strands twisted (Tools/world/make_rope.py, B1984)
+            { "t_rag_rug", new Spec(Tex + "rag_rug_diff.jpg", Tex + "rag_rug_nor.jpg", C(1f, 1f, 1f), 0.04f) },   // the log cabins' braided rug (Tools/world/make_cloth_goods.py, B1984)
+            { "t_fur_brown", new Spec(Tex + "fur_diff.jpg", Tex + "fur_nor.jpg", C(0.50f, 0.32f, 0.19f), 0.12f) },   // pelts, same tool
+            { "t_fur_tan", new Spec(Tex + "fur_diff.jpg", Tex + "fur_nor.jpg", C(0.86f, 0.62f, 0.38f), 0.12f) },
+            { "t_fur_gray", new Spec(Tex + "fur_diff.jpg", Tex + "fur_nor.jpg", C(0.56f, 0.53f, 0.50f), 0.12f) },
+            { "t_weave_dark", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.13f, 0.12f, 0.13f), 0.05f) },   // dark wool
+            { "t_oilcloth", new Spec(null, null, C(0.72f, 0.50f, 0.07f), 0.42f) },   // the keeper's oilskins
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
             { "t_adobe", new Spec(null, null, C(0.56f, 0.39f, 0.26f), 0.08f) },              // bare adobe brick at the Old Mission (B1014)

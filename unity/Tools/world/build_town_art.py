@@ -339,6 +339,7 @@ class Mesh:
 
     def __init__(self, name):
         self.name, self.bm, self.mats = name, bmesh.new(), []
+        self.front = set()                                         # faces that must look toward -y, however loose: painted words
         self.own_uv = {}                                           # face -> {vert: uv}, for ropes
 
     def slot(self, m):
@@ -430,6 +431,7 @@ class Mesh:
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Rotation(math.radians(90), 4, 'X'), verts=new_v)
         self._tag({f for f in self.bm.faces if f not in old}, m)
         bpy.data.objects.remove(ob)
+        self.front |= set(self.bm.faces) - old                     # loose letters: recalc turned them to the wall, where no one sees them
         bpy.data.curves.remove(cu)
         bpy.data.meshes.remove(me)
 
@@ -575,6 +577,9 @@ class Mesh:
                 print("FACES turned %d, sheets given a back %d" % self.face_out())
         else:
             bm.normal_update()
+        for f in self.front:
+            if f.is_valid and f.normal.y > 0:
+                f.normal_flip()
         uv = bm.loops.layers.uv.new("UVMap")
         for f in bm.faces:
             n = f.normal
@@ -644,7 +649,93 @@ def soften(ob, angle=38.0, recalc=False):
     return ob
 
 
+# Models made of loose sheets (scanned rock, thin boards, cloth): _show_fronts() turns what faces away at export.
+SHEETS = {"RockArch", "Hoodoo", "AdobeWall", "Waterfall", "CanyonWall", "RuinTower", "Windmill", "XcFlags", "RoadSignHorse", "RoadSignStop", "RoadSignSpeed",
+          "RoadSignParking", "RoadSignYield", "FairTent", "WindPump", "LaundryLine"}
+SHOWN_BOTH = ("leaf", "needle", "grass", "fern", "palm", "willow", "petal", "vine", "ivy", "water", "glass", "weeds", "fall")      # their materials draw both sides already
+
+
+def _show_fronts(ob, others=()):
+    """The game draws only the front of a face (B1984). FaceOut.cs turns closed solids outward at import, but it can't judge an
+    open sheet. Here the model is looked at from all around: a piece seen mostly from behind is turned over, and a face
+    still seen from behind after that gets a back of its own. others are the model's parts that can stand in front of it."""
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    skip = [any(t in m.name for t in SHOWN_BOTH) for m in ob.data.materials]
+    pts = [v.co for v in bm.verts]
+    lo, hi = Vector([min(p[i] for p in pts) for i in range(3)]), Vector([max(p[i] for p in pts) for i in range(3)])
+    c, R = (lo + hi) / 2, (hi - lo).length / 2 + 0.5
+    to = ob.matrix_world.inverted()
+    V, F = [], []
+    for o in others:
+        n0 = len(V)
+        V += [to @ o.matrix_world @ v.co for v in o.data.vertices]
+        F += [[n0 + i for i in q.vertices] for q in o.data.polygons]
+    wall = BVHTree.FromPolygons(V, F) if F else None
+
+    def look(az, n):
+        bm.faces.ensure_lookup_table()
+        bm.faces.index_update()
+        bm.normal_update()
+        T = BVHTree.FromBMesh(bm)
+        front, back = [0] * len(bm.faces), [0] * len(bm.faces)
+        for a in range(az):
+            for el in (-12, 3, 20, 45, 75):
+                a_, e_ = math.tau * (a + 0.13) / az, math.radians(el)
+                d = -Vector((math.cos(a_) * math.cos(e_), math.sin(a_) * math.cos(e_), math.sin(e_)))
+                s = d.orthogonal().normalized()
+                u = d.cross(s)
+                for i in range(n):
+                    for j in range(n):
+                        eye = c - d * R * 2 + s * ((i + 0.5) / n * 2 - 1) * R + u * ((j + 0.5) / n * 2 - 1) * R
+                        hit = T.ray_cast(eye, d)
+                        if hit[0] is not None and not (wall and wall.ray_cast(eye, d, hit[3])[0]):
+                            k = bm.faces[hit[2]].normal.dot(d)
+                            if k > 0.02:
+                                back[hit[2]] += 1
+                            elif k < -0.02:
+                                front[hit[2]] += 1
+        return front, back
+
+    front, back = look(18, 90)
+    seen, turned, backed = set(), 0, 0
+    for f0 in bm.faces:
+        if f0 in seen:
+            continue
+        seen.add(f0)
+        group = [f0]
+        for f in group:
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in seen and len(e.link_faces) == 2:
+                        seen.add(g)
+                        group.append(g)
+        if sum(back[f.index] for f in group) > sum(front[f.index] for f in group):
+            for f in group:
+                f.normal_flip()
+            turned += len(group)
+    back = [a + b for a, b in zip(look(18, 90)[1], look(23, 128)[1])]
+    uv = bm.loops.layers.uv.active
+    for f in [f for f in bm.faces if back[f.index] and not (f.material_index < len(skip) and skip[f.material_index])]:
+        vs = [bm.verts.new(l.vert.co - f.normal * 0.004) for l in f.loops][::-1]
+        g = bm.faces.new(vs)
+        g.material_index, g.smooth = f.material_index, False
+        if uv:
+            for l, m in zip(g.loops, list(f.loops)[::-1]):
+                l[uv].uv = m[uv].uv
+        backed += 1
+    bm.to_mesh(ob.data)
+    bm.free()
+    print("FRONTS %s: %d faces turned over, %d given a back" % (ob.name, turned, backed))
+
+
 def export(obs, name, smooth=False):
+    if name in SHEETS and not SEATS_ONLY:
+        alone = [o for o in obs if o.type == 'MESH' and ("_Far" in o.name or "_Close" in o.name)]
+        for o in [o for o in obs if o.type == 'MESH']:
+            if not all(any(t in (m.name if m else "") for t in SHOWN_BOTH) for m in o.data.materials):
+                _show_fronts(o, [] if o in alone else [q for q in obs if q.type == 'MESH' and q is not o and q not in alone])
     if _SEAT_LOG:
         SEATS[name] = SEATS.get(name, []) + list(_SEAT_LOG)
         _SEAT_LOG.clear()
@@ -5118,7 +5209,7 @@ def c_lighthouse():
     for a_ in (0, 60, 120):                                                       # joists across it
         r_ = math.radians(a_)
         m.beam("t_timber", (-3.05 * math.cos(r_), -3.05 * math.sin(r_), 4.45), (3.05 * math.cos(r_), 3.05 * math.sin(r_), 4.45), 0.16, 0.18)
-    _ring_wall(m, "t_plaster", (0, 0), 3.085, 0.02, F + 1.03, 4.54, gap=(DOOR, 1.5))   # lime-washed plaster on the stone
+    _round_lining(m, "t_plaster", (0, 0), 3.055, 3.09, F + 1.03, 4.54, gap=(DOOR, 0.275))   # lime-washed plaster on the stone
     bx, by, bt = 2.36, -1.36, math.radians(60)                                    # a bench against the wall
     m.box("t_wood", (bx, by, F + 0.45), (1.2, 0.38, 0.05), rot=(0, 0, bt))
     for d_ in (-0.45, 0.45):
@@ -5134,15 +5225,21 @@ def c_lighthouse():
         px_, py_ = wx_ + d_ * math.cos(wr_), wy_ + d_ * math.sin(wr_)
         ix_, iy_ = px_ - 0.07 * math.cos(wr_ - math.pi / 2), py_ - 0.07 * math.sin(wr_ - math.pi / 2)
         m.cyl("t_iron", (ix_, iy_, F + 1.83), 0.012, 0.06, sides=6)
-        if j < 2:                                                                 # a long coat: shoulders, body flaring to the hem, two sleeves
-            m.box("t_paint_yellow", (ix_, iy_, F + 1.72), (0.46, 0.1, 0.12), rot=(0, 0, wr_))
-            m.box("t_paint_yellow", (ix_, iy_, F + 1.2), (0.4, 0.09, 0.95), rot=(0, 0, wr_))
-            m.box("t_paint_yellow", (ix_, iy_, F + 0.82), (0.5, 0.11, 0.3), rot=(0, 0, wr_))
-            for sd_ in (-0.27, 0.27):
-                m.box("t_paint_yellow", (ix_ + sd_ * math.cos(wr_), iy_ + sd_ * math.sin(wr_), F + 1.35), (0.1, 0.09, 0.7), rot=(0, 0, wr_))
-        else:
-            m.cyl("t_paint_yellow", (ix_, iy_, F + 1.66), 0.17, 0.03, sides=14)
-            m.cyl("t_paint_yellow", (ix_, iy_, F + 1.69), 0.1, 0.1, sides=14, r1=0.07)
+        if j < 2:                                                                 # a long oilskin coat, hanging in folds (build 3765: boards)
+            kx_, ky_ = px_ - 0.115 * math.cos(wr_ - math.pi / 2), py_ - 0.115 * math.sin(wr_ - math.pi / 2)
+            _hung_coat(m, "t_oilcloth", (kx_, ky_, F + 1.79), wr_ + math.pi, long=1.02 + 0.06 * j, wide=0.42, seed=j)
+        else:                                                                     # the sou'wester: a round crown on a brim that droops at the back
+            hx_, hy_ = px_ - 0.16 * math.cos(wr_ - math.pi / 2), py_ - 0.16 * math.sin(wr_ - math.pi / 2)
+            crown = []
+            for rr_, hh_ in ((0.20, -0.045), (0.19, -0.03), (0.105, 0.0), (0.098, 0.05), (0.075, 0.09), (0.035, 0.11)):
+                crown.append([m.bm.verts.new((hx_ + rr_ * math.cos(a), hy_ + rr_ * math.sin(a), F + 1.72 + hh_ - (0.03 * max(0.0, math.cos(a - wr_)) if rr_ > 0.15 else 0))) for a in [math.tau * k / 20 for k in range(20)]])
+            fs_ = {m.bm.faces.new(crown[-1]), m.bm.faces.new(list(reversed(crown[0])))}
+            for a_, b_ in zip(crown, crown[1:]):
+                for k in range(20):
+                    f_ = m.bm.faces.new((a_[k], a_[(k + 1) % 20], b_[(k + 1) % 20], b_[k]))
+                    f_.smooth = True
+                    fs_.add(f_)
+            m._tag(fs_, "t_oilcloth")
     wx_, wy_, wr_ = on_wall(140)                                                  # a shelf of lamp oil, wicks and a spare lantern
     for z_ in (F + 1.45, F + 1.95):
         m.box("t_wood_old", (wx_ - 0.13 * math.cos(wr_ - math.pi / 2), wy_ - 0.13 * math.sin(wr_ - math.pi / 2), z_), (1.3, 0.26, 0.035), rot=(0, 0, wr_))
@@ -5157,8 +5254,15 @@ def c_lighthouse():
         if mat_ == "t_galv":
             m.cyl("t_galv", (cx_, cy_, z_ + h_), r_, 0.05, sides=10, r1=0.02)       # an oil can's cone and spout
     wx_, wy_, wr_ = on_wall(222)                                                  # a coil of heaving line on the wall
-    for k in range(5):
-        m.cyl("t_rope", (wx_ + 0.6 * math.cos(wr_) - (0.04 + 0.012 * k) * math.cos(wr_ - math.pi / 2), wy_ + 0.6 * math.sin(wr_) - (0.04 + 0.012 * k) * math.sin(wr_ - math.pi / 2), F + 1.45), 0.2 - 0.008 * k, 0.03, sides=14, rot=Matrix.Rotation(wr_, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    ox_, oy_ = wx_ + 0.6 * math.cos(wr_), wy_ + 0.6 * math.sin(wr_)
+    nx_, ny_ = -math.cos(wr_ - math.pi / 2), -math.sin(wr_ - math.pi / 2)            # into the room
+    line = []
+    for i in range(6 * 18 + 1):                                                   # its laps hang long from the peg, none quite on the last
+        a, lap = math.tau * i / 18, i / 18
+        rx2, rz2 = 0.15 + 0.010 * math.sin(lap * 2.3), 0.235 + 0.014 * math.sin(lap * 3.1)
+        line.append((ox_ + math.cos(wr_) * rx2 * math.sin(a) + nx_ * (0.03 + 0.016 * (lap % 3)), oy_ + math.sin(wr_) * rx2 * math.sin(a) + ny_ * (0.03 + 0.016 * (lap % 3)), F + 1.45 + rz2 * math.cos(a)))
+    m.rope(line, 0.010, sides=6)
+    m.cyl("t_wood", (ox_, oy_, F + 1.655), 0.014, 0.13, sides=8, rot=Matrix.Rotation(wr_, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X'))
     m.box("t_iron", (0, 2.95, F + 2.2), (0.04, 0.25, 0.04))                       # a lamp on a wall bracket
     m.cyl("lamp_bulb", (0, 2.8, F + 2.08), 0.07, 0.2, sides=10)
     m.cyl("t_iron", (0, 2.8, F + 2.28), 0.08, 0.05, sides=10, r1=0.03)
@@ -5182,16 +5286,8 @@ def c_lighthouse():
         m.beam("t_iron", (p0[0], p0[1], z0_ + 0.9), (p1[0], p1[1], z1_ + 0.9), 0.04)
     for a_, z_ in tread:
         m.cyl("t_iron", (1.78 * math.cos(a_), 0.4 + 1.78 * math.sin(a_), z_), 0.02, 0.9, sides=6)
-    for course in range(3):                                                       # a stone dado round the room, laid in three courses of blocks (B1984)
-        nb = 40
-        for k in range(nb):
-            a = math.tau * (k + 0.5 * (course % 2)) / nb
-            dd = math.atan2(math.sin(a - DOOR), math.cos(a - DOOR))
-            if abs(dd) * 3.06 < 0.75 + 0.3:
-                continue
-            m.box("t_stone", (3.06 * math.cos(a), 3.06 * math.sin(a), F + 0.16 + 0.317 * course),
-                  (0.08 + 0.02 * ((k * 7 + course * 3) % 3), math.tau * 3.1 / nb - 0.012, 0.305), rot=(0, 0, a))
-    _ring_wall(m, "t_wood", (0, 0), 3.03, 0.05, F + 0.95, F + 1.03, gap=(DOOR, 1.5))
+    _round_lining(m, "t_stone", (0, 0), 3.0, 3.1, F, F + 0.96, gap=(DOOR, 0.275))      # a rubble dado around the room in one piece (B1984)
+    _round_lining(m, "t_wood", (0, 0), 2.97, 3.08, F + 0.95, F + 1.03, gap=(DOOR, 0.275))
     m.box("t_wood", (-3.04, -0.4, F + 1.75), (0.04, 1.1, 0.8))                    # a sea chart in a frame
     m.box("g_cream", (-3.01, -0.4, F + 1.75), (0.02, 0.96, 0.66))
     coast = ((-0.44, 0.10), (-0.30, 0.16), (-0.18, 0.08), (-0.06, 0.12), (0.08, 0.02), (0.20, 0.06), (0.32, -0.08), (0.44, -0.04))
@@ -5203,9 +5299,22 @@ def c_lighthouse():
         r_ = 0.07 if a_ % 90 == 0 else 0.04
         dy, dz = r_ * math.cos(math.radians(a_)), r_ * math.sin(math.radians(a_))
         m.beam("t_red", (-2.996, -0.12 - dy, F + 1.55 - dz), (-2.996, -0.12 + dy, F + 1.55 + dz), 0.007)
-    m.cyl("t_wood", (3.0, -0.9, F + 1.6), 0.2, 0.05, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))   # barometer
-    m.cyl("g_gold", (2.96, -0.9, F + 1.6), 0.16, 0.02, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    m.box("t_canvas", (-2.6, -1.9, F + 1.5), (0.06, 0.5, 1.0), rot=(0, 0, math.radians(-30)))   # oilskin coat on a peg
+    bx_, by_, br_ = on_wall(-15, 3.04)                                             # the barometer: a turned oak back, brass bezel, white dial and blue steel hands
+    n_ = Vector((-math.cos(br_ - math.pi / 2), -math.sin(br_ - math.pi / 2), 0))  # out of the wall, into the room
+    r_ax = Vector((-n_.y, n_.x, 0))
+    dial = lambda x, z, d: Vector((bx_, by_, F + 1.6)) + r_ax * x + Vector((0, 0, z)) + n_ * d
+    turn_ = Vector((0, 0, 1)).rotation_difference(n_).to_matrix().to_4x4()
+    m.cyl("t_wood", dial(0, 0, 0), 0.19, 0.035, sides=24, rot=turn_, r1=0.175)
+    m.cyl("g_cream", dial(0, 0, 0.034), 0.135, 0.006, sides=24, rot=turn_)
+    _tube(m, "g_gold", [dial(0.142 * math.cos(a), 0.142 * math.sin(a), 0.042) for a in [math.tau * k / 24 for k in range(24)]], 0.013, sides=8, closed=True)
+    for k in range(31):
+        a = math.radians(-60 + 10 * k)
+        m.beam("t_iron", dial(0.108 * math.cos(a), 0.108 * math.sin(a), 0.041), dial((0.124 if k % 5 else 0.129) * math.cos(a), (0.124 if k % 5 else 0.129) * math.sin(a), 0.041), 0.0025 if k % 5 else 0.005)
+    for a, l_, w_, mat_ in ((2.0, 0.10, 0.006, "c_dark"), (1.1, 0.085, 0.004, "g_gold")):
+        m.beam(mat_, dial(-0.03 * math.cos(a), -0.03 * math.sin(a), 0.045), dial(l_ * math.cos(a), l_ * math.sin(a), 0.045), w_)
+    m.cyl("g_gold", dial(0, 0, 0.040), 0.011, 0.012, sides=10, rot=turn_)
+    wx_, wy_, wr_ = on_wall(216, 2.90)                                             # the keeper's wool coat on a peg by the door
+    _hung_coat(m, "t_weave_dark", (wx_, wy_, F + 1.86), wr_ + math.pi, long=1.0, wide=0.48, seed=5)
     m.box("t_wood", (-2.0, 1.4, F + 0.75), (1.2, 0.6, 0.05), rot=(0, 0, math.radians(-35)))   # desk against the wall
     for sx in (-1, 1):
         m.box("t_wood", (-2.0 + sx * 0.45, 1.4 + sx * 0.32, F + 0.37), (0.06, 0.06, 0.74))
@@ -5213,9 +5322,15 @@ def c_lighthouse():
     m.cyl("lamp_bulb", (-1.7, 1.15, F + 0.84), 0.06, 0.15, sides=8)               # a lit lantern on it
     m.cyl("t_iron", (-1.7, 1.15, F + 0.78), 0.08, 0.04, sides=8)
     for k, (x, y) in enumerate(((2.2, 1.6), (2.45, 1.15), (1.95, 1.95))):         # oil cans
-        m.cyl("t_red" if k == 1 else "t_galv", (x, y, F), 0.18, 0.5 - 0.08 * k, sides=12)
-    m.cyl("t_rope", (-1.35, -2.1, F), 0.38, 0.22, sides=14, r1=0.32)                # a coil of rope
-    m.cyl("t_wood_old", (-2.3, -1.1, F), 0.3, 0.55, sides=10)                     # a barrel
+        h_, mat_ = 0.5 - 0.08 * k, "t_red" if k == 1 else "t_galv"
+        m.cyl(mat_, (x, y, F), 0.17, h_, sides=24, smooth=True)
+        for z_ in (0.012, h_ * 0.5, h_ - 0.012):                                  # rolled seams
+            _tube(m, mat_, [(x + 0.171 * math.cos(a), y + 0.171 * math.sin(a), F + z_) for a in [math.tau * i / 24 for i in range(24)]], 0.006, sides=5, closed=True)
+        m.cyl(mat_, (x, y, F + h_), 0.165, 0.06, sides=24, r1=0.05, smooth=True)   # a coned top, a screw cap and a carrying handle
+        m.cyl("g_gold", (x, y, F + h_ + 0.055), 0.035, 0.035, sides=14, smooth=True)
+        _tube(m, "t_iron", [(x + 0.12 * math.cos(a), y, F + h_ + 0.02 + 0.13 * math.sin(a)) for a in [math.pi * i / 10 for i in range(11)]], 0.006, sides=6)
+    _rope_coil(m, (-1.35, -2.1, F + 0.02), 0.20, 0.36, r=0.018, layers=4, turns=4)  # a coil of rope
+    _cask(m, (-2.25, -1.1, F), 0.29, 0.72)                                        # a barrel
     # the keeper's cottage, a walk-in room: walls with a door gap, floor, stove, table, bunk
     CX, CY, W, D, H = 8.1, 1.0, 7.0, 5.4, 3.4
     m.box("t_stone", (CX, CY, -0.15), (W + 0.3, D + 0.3, 0.45))                   # its floor slab, 0.075 above the ground
@@ -5236,15 +5351,135 @@ def c_lighthouse():
         m.box("t_glass", (x, CY - D / 2 + 0.02, 2.0), (1.0, 0.06, 0.9))
         m.box("t_glass", (x, CY - D / 2 + 0.22, 2.0), (1.0, 0.04, 0.9))
     m.box("t_brick", (CX + 2.1, CY + 1.6, 5.2), (0.7, 0.7, 2.2))                  # chimney
-    m.box("t_iron", (CX + 2.1, CY + 1.9, 0.5), (0.8, 0.6, 0.85))                  # the stove under it
-    m.cyl("t_iron", (CX + 2.1, CY + 2.1, 0.92), 0.08, H - 0.95, sides=8)          # its pipe
-    m.box("t_wood", (CX - 1.3, CY + 0.3, 0.84), (1.2, 0.8, 0.05))                 # table
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            m.box("t_wood", (CX - 1.3 + sx * 0.5, CY + 0.3 + sy * 0.32, 0.47), (0.06, 0.06, 0.74))
-    m.box("t_wood", (CX - 2.5, CY + 2.0, 0.35), (1.9, 0.9, 0.5))                  # bunk with a blue blanket
-    m.box("t_blue", (CX - 2.4, CY + 2.0, 0.64), (1.6, 0.92, 0.08))
-    m.box("t_white", (CX - 3.25, CY + 2.0, 0.66), (0.35, 0.6, 0.1))
+    # inside (B1984: bare white walls, a box for a stove and a slab for a bed)
+    from mathutils import noise
+    x0, x1, y0, y1, FL = CX - W / 2 + 0.2, CX + W / 2 - 0.2, CY - D / 2 + 0.2, CY + D / 2 - 0.2, 0.105
+    for a_, b_ in ((x0, CX - 0.72), (CX + 0.72, x1)):                             # baseboard, a tongue-and-groove dado and its cap rail
+        m.box("t_wood", ((a_ + b_) / 2, y0 + 0.012, FL + 0.5), (b_ - a_, 0.024, 1.0))
+        m.box("t_trim", ((a_ + b_) / 2, y0 + 0.025, FL + 1.02), (b_ - a_, 0.05, 0.05))
+        m.box("t_trim", ((a_ + b_) / 2, y0 + 0.022, FL + 0.07), (b_ - a_, 0.044, 0.14))
+    for c_, sz_ in (((CX, y1 - 0.012), (x1 - x0, 0.024)), ((x0 + 0.012, CY), (0.024, y1 - y0)), ((x1 - 0.012, CY), (0.024, y1 - y0))):
+        m.box("t_wood", (*c_, FL + 0.5), (*sz_, 1.0))
+        m.box("t_trim", (*c_, FL + 1.02), (sz_[0] + (0.026 if sz_[0] < 0.1 else 0), sz_[1] + (0.026 if sz_[1] < 0.1 else 0), 0.05))
+        m.box("t_trim", (*c_, FL + 0.07), (sz_[0] + (0.02 if sz_[0] < 0.1 else 0), sz_[1] + (0.02 if sz_[1] < 0.1 else 0), 0.14))
+    for x in (CX - 2.2, CX, CX + 2.2):                                            # ceiling joists
+        m.box("t_timber", (x, CY, H - 0.13), (0.14, y1 - y0, 0.16))
+    for x in (CX - 1.9, CX + 1.9):                                                # each window: casing, sill, bars, and curtains on a rod
+        for sx in (-1, 1):
+            m.box("t_trim", (x + sx * 0.55, y0 + 0.03, 2.0), (0.10, 0.07, 1.1))
+        m.box("t_trim", (x, y0 + 0.03, 2.5), (1.24, 0.08, 0.11))
+        m.box("t_trim", (x, y0 + 0.07, 1.51), (1.3, 0.16, 0.05))
+        m.box("t_trim", (x, y0 + 0.05, 2.0), (0.03, 0.03, 0.9))
+        m.box("t_trim", (x, y0 + 0.05, 2.0), (1.0, 0.03, 0.04))
+        m.cyl("t_iron", (x - 0.74, y0 + 0.14, 2.60), 0.010, 1.48, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        for sx in (-1, 1):
+            def drape(u, v, sx=sx, x=x):
+                w_ = 0.34 - 0.10 * math.exp(-((v - 0.62) / 0.16) ** 2) + 0.03 * v
+                return (x + sx * (0.74 - w_ * u), y0 + 0.14 + (0.014 + 0.012 * v) * math.sin(u * 31 + sx + 1.4 * noise.noise(Vector((u * 3, v * 1.5, x + sx)))), 2.62 - 1.14 * v)
+            _cloth(m, ["t_linen"], drape, 22, 7, thick=0.004)
+    # a cast-iron range on claw feet: lids on its top, oven and fire doors with nickel handles, a kettle, a pipe with its collar
+    sx_, sy_ = CX + 2.1, CY + 1.95
+    m.box("t_brick", (sx_, sy_ - 0.05, FL + 0.02), (1.25, 1.05, 0.05))
+    m.box("t_iron", (sx_, sy_, FL + 0.50), (0.86, 0.56, 0.58))
+    m.box("t_iron", (sx_, sy_, FL + 0.81), (0.96, 0.66, 0.04))
+    m.box("t_iron", (sx_, sy_ + 0.30, FL + 1.02), (0.96, 0.05, 0.40))              # the back with its warming shelf
+    m.box("t_iron", (sx_, sy_ + 0.20, FL + 1.20), (0.96, 0.24, 0.025))
+    for ax in (-1, 1):
+        for ay in (-1, 1):
+            m.cyl("t_iron", (sx_ + ax * 0.36, sy_ + ay * 0.22, FL + 0.03), 0.045, 0.19, sides=10, r1=0.03)
+        for ay in (-0.13, 0.12):
+            m.cyl("t_iron", (sx_ + ax * 0.22, sy_ + ay, FL + 0.828), 0.105, 0.010, sides=18)
+            m.cyl("t_galv", (sx_ + ax * 0.22 + 0.06, sy_ + ay, FL + 0.838), 0.012, 0.004, sides=8)
+    for dx_, w_, h_ in ((-0.17, 0.42, 0.36), (0.26, 0.26, 0.20)):                 # doors on the front
+        m.box("t_iron", (sx_ + dx_, sy_ - 0.29, FL + 0.56), (w_, 0.025, h_))
+        m.beam("t_galv", (sx_ + dx_ - w_ * 0.3, sy_ - 0.33, FL + 0.56 + h_ * 0.38), (sx_ + dx_ + w_ * 0.3, sy_ - 0.33, FL + 0.56 + h_ * 0.38), 0.018)
+        for k in (-1, 1):
+            m.beam("t_galv", (sx_ + dx_ + k * w_ * 0.27, sy_ - 0.30, FL + 0.56 + h_ * 0.38), (sx_ + dx_ + k * w_ * 0.27, sy_ - 0.335, FL + 0.56 + h_ * 0.38), 0.012)
+    m.cyl("t_iron", (sx_, sy_ + 0.20, FL + 1.21), 0.085, H - FL - 1.24, sides=20, smooth=True)
+    for z_ in (FL + 1.215, 2.3, H - 0.075):
+        m.cyl("t_iron", (sx_, sy_ + 0.20, z_), 0.105, 0.03, sides=20, smooth=True)
+    m.cyl("t_iron", (sx_ - 0.22, sy_ + 0.02, FL + 0.84), 0.10, 0.11, sides=18, r1=0.075, smooth=True)          # the kettle: body, lid, spout, bail
+    m.cyl("t_iron", (sx_ - 0.22, sy_ + 0.02, FL + 0.95), 0.05, 0.015, sides=14, r1=0.02)
+    _tube(m, "t_iron", [(sx_ - 0.30, sy_ + 0.02, FL + 0.87), (sx_ - 0.36, sy_ + 0.02, FL + 0.91), (sx_ - 0.385, sy_ + 0.02, FL + 0.96)], (0.018, 0.013, 0.010), sides=8)
+    _tube(m, "t_iron", [(sx_ - 0.22 + 0.085 * math.cos(a), sy_ + 0.02, FL + 0.93 + 0.11 * math.sin(a)) for a in [math.pi * i / 10 for i in range(11)]], 0.005, sides=6)
+    # the table in its cloth, two chairs, a supper laid, an oil lamp
+    tx, ty, tz = CX - 0.9, CY + 0.25, FL + 0.74
+    m.box("t_wood", (tx, ty, tz), (1.2, 0.74, 0.04))
+    for ax in (-1, 1):
+        for ay in (-1, 1):
+            m.cyl("t_wood", (tx + ax * 0.50, ty + ay * 0.32, FL), 0.024, 0.72, sides=10, r1=0.036, smooth=True)
+        m.box("t_wood", (tx + ax * 0.50, ty, tz - 0.07), (0.03, 0.60, 0.10))
+    for ay in (-1, 1):
+        m.box("t_wood", (tx, ty + ay * 0.32, tz - 0.07), (1.0, 0.03, 0.10))
+    def cover(u, v):                                                              # the cloth lies flat and hangs over the table's two long sides
+        t_ = (v - 0.5) * 1.34
+        over = max(0.0, abs(t_) - 0.41)
+        y = ty + math.copysign(min(abs(t_), 0.41) + 0.012 * (over > 0) + 0.014 * (over / 0.26) * (1 + math.sin(u * 27 + 2 * noise.noise(Vector((u * 3, 1.0, v))))), t_)
+        return (tx - 0.56 + 1.12 * u, y, tz + 0.026 - over)
+    _cloth(m, ["t_linen", "t_blue", "t_linen", "t_linen", "t_linen", "t_linen", "t_linen", "t_blue", "t_linen"], cover, 3, 18, thick=0.004)
+    for cx_, cy_, fy in ((tx - 0.05, ty - 0.66, 1), (tx + 0.1, ty + 0.66, -1)):    # ladder-back chairs, facing the table
+        for ax in (-1, 1):
+            _tube(m, "t_wood", [(cx_ + ax * 0.19, cy_ - fy * 0.18, FL), (cx_ + ax * 0.19, cy_ - fy * 0.18, FL + 0.46), (cx_ + ax * 0.185, cy_ - fy * 0.24, FL + 1.0)], 0.018, sides=8)
+            m.cyl("t_wood", (cx_ + ax * 0.20, cy_ + fy * 0.18, FL), 0.018, 0.45, sides=8, smooth=True)
+            m.beam("t_wood", (cx_ + ax * 0.195, cy_ - fy * 0.18, FL + 0.2), (cx_ + ax * 0.195, cy_ + fy * 0.18, FL + 0.2), 0.02)
+        for k in range(3):
+            m.box("t_wood", (cx_, cy_ - fy * (0.195 + 0.022 * k), FL + 0.60 + 0.15 * k), (0.36, 0.014, 0.07))
+        m.beam("t_wood", (cx_ - 0.19, cy_ + fy * 0.18, FL + 0.24), (cx_ + 0.19, cy_ + fy * 0.18, FL + 0.24), 0.02)
+        _cushion(m, "t_hay", (cx_, cy_, FL + 0.45), (0.43, 0.41, 0.05), nu=16, nv=6)     # a rush seat
+        seat_at(cx_, cy_, FL + 0.475, 0.0, fy, 0.43, 0.41, 0.475)
+    for dx_, dy_ in ((-0.1, -0.2), (0.12, 0.2)):
+        m.cyl("g_cream", (tx + dx_, ty + dy_, tz + 0.028), 0.075, 0.016, sides=20, r1=0.115, smooth=True)
+        m.cyl("t_blue", (tx + dx_ + 0.2, ty + dy_, tz + 0.028), 0.032, 0.08, sides=14, r1=0.037, smooth=True)
+    m.cyl("g_gold", (tx - 0.36, ty + 0.02, tz + 0.028), 0.07, 0.03, sides=18, r1=0.03, smooth=True)                 # the lamp: foot, font, burner, chimney
+    m.cyl("g_gold", (tx - 0.36, ty + 0.02, tz + 0.058), 0.06, 0.07, sides=18, r1=0.045, smooth=True)
+    m.cyl("lamp_bulb", (tx - 0.36, ty + 0.02, tz + 0.13), 0.018, 0.05, sides=10, r1=0.004)
+    m.cyl("t_pane", (tx - 0.36, ty + 0.02, tz + 0.128), 0.032, 0.20, sides=16, r1=0.022, smooth=True)
+    # a bed with an iron head and foot, its quilt and pillow
+    bx0, bx1, by_ = CX - 3.12, CX - 1.22, CY + 1.95
+    for x, h_ in ((bx0, 1.05), (bx1, 0.80)):
+        for ay in (-1, 1):
+            m.cyl("t_iron", (x, by_ + ay * 0.42, FL), 0.016, h_, sides=10, smooth=True)
+            m.cyl("g_gold", (x, by_ + ay * 0.42, FL + h_), 0.024, 0.04, sides=12, r1=0.010, smooth=True)
+        m.cyl("t_iron", (x, by_ - 0.42, FL + h_ - 0.04), 0.011, 0.84, sides=8, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+        for k in range(1, 6):
+            m.cyl("t_iron", (x, by_ - 0.42 + 0.14 * k, FL + 0.34), 0.007, h_ - 0.38, sides=6)
+    for ay in (-1, 1):
+        m.box("t_iron", ((bx0 + bx1) / 2, by_ + ay * 0.42, FL + 0.32), (bx1 - bx0, 0.02, 0.05))
+    _cushion(m, "t_linen", ((bx0 + bx1) / 2, by_, FL + 0.44), (1.90, 0.90, 0.24), nu=20)
+    def quilt(u, v):
+        fall = max(0.0, v - 0.72) / 0.28
+        y = by_ + 0.44 - 0.91 * min(1.0, v / 0.72) - 0.03 * min(1, fall * 4)
+        x = bx1 - 0.05 - 1.32 * u
+        z = FL + 0.575 + 0.008 * math.sin(x * 21) * math.sin(y * 21) - 0.07 * max(0.0, abs(y - by_) - 0.32) / 0.13 * (fall == 0) - (0.07 + 0.27 * fall) * (fall > 0)
+        return (x, y - 0.02 * math.sin(x * 15 + 2 * noise.noise(Vector((x * 2, 7.0, 0)))) * fall, z)
+    _cloth(m, ["t_blue", "t_linen", "t_weave_blue", "t_linen", "t_blue", "t_linen", "t_weave_blue", "t_linen", "t_blue"], quilt, 2, 14, thick=0.016)
+    _cushion(m, "t_linen", (bx0 + 0.26, by_, FL + 0.62), (0.40, 0.70, 0.16), rot=Matrix.Rotation(math.radians(8), 4, 'Y'))
+    _rag_rug(m, (CX + 0.9, CY - 0.55, FL + 0.002), 1.05, 0.72, rings=12)
+    # on the walls: shelves of crockery and books, a seascape in a frame, the keeper's cap and slicker by the door
+    for k in range(2):
+        z_ = FL + 1.42 + 0.34 * k
+        m.box("t_wood", (x1 - 0.11, CY - 0.35, z_), (0.22, 1.5, 0.028))
+        for ay in (-0.6, 0.6):
+            m.box("t_iron", (x1 - 0.10, CY - 0.35 + ay, z_ - 0.07), (0.18, 0.02, 0.11))
+        for i in range(6 if k == 0 else 11):
+            y_ = CY - 0.95 + 0.20 * i
+            if k == 0:
+                m.cyl(("g_cream", "t_blue", "g_cream", "t_galv", "g_cream", "t_rust")[i], (x1 - 0.12, y_, z_ + 0.014), 0.055, 0.10 + 0.04 * (i % 2), sides=16, r1=0.06 if i % 2 else 0.045, smooth=True)
+            else:
+                y_ = CY - 1.0 + 0.044 * i
+                m.box(("t_red", "t_blue", "g_leather", "t_weave_green", "g_tan")[i % 5], (x1 - 0.11, y_, z_ + 0.014 + (0.10 + 0.015 * (i % 3))), (0.14, 0.036, 0.20 + 0.03 * (i % 3)), rot=(math.radians(0 if i < 10 else -12), 0, 0))
+    fx, fz = CX - 0.1, FL + 1.66
+    for ax, az, w_, h_ in ((0, 0.25, 0.78, 0.05), (0, -0.25, 0.78, 0.05), (-0.365, 0, 0.05, 0.5), (0.365, 0, 0.05, 0.5)):
+        m.box("g_gold", (fx + ax, y1 - 0.02, fz + az), (w_, 0.035, h_))
+    m.box("t_pane", (fx, y1 - 0.008, fz + 0.09), (0.70, 0.012, 0.28))              # sky over sea, a schooner on it
+    m.box("t_weave_blue", (fx, y1 - 0.010, fz - 0.14), (0.70, 0.014, 0.19))
+    m.box("t_wood_old", (fx + 0.05, y1 - 0.020, fz - 0.05), (0.18, 0.004, 0.03))
+    for ax, h_ in ((-0.02, 0.15), (0.06, 0.19), (0.12, 0.12)):
+        m.box("t_linen", (fx + ax, y1 - 0.020, fz - 0.03 + h_ / 2), (0.055, 0.004, h_))
+    m.box("t_wood_old", (x0 + 0.02, CY - 1.2, FL + 1.75), (0.03, 0.9, 0.09))
+    for k, ay in enumerate((-0.28, 0.28)):
+        m.cyl("t_iron", (x0 + 0.02, CY - 1.2 + ay, FL + 1.76), 0.008, 0.10, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        _hung_coat(m, ("t_weave_dark", "g_leather")[k], (x0 + 0.115, CY - 1.2 + ay, FL + 1.75), math.radians(90), long=1.0 - 0.2 * k, wide=0.44, seed=6 + k)
     return m.finish()
 
 
@@ -5383,6 +5618,242 @@ def c_sawmill():
     return m.finish()
 
 
+def _tube(m, mat, pts, r, sides=6, flat=1.0, closed=False):
+    """A round (or flattened) rod bent along pts: hoops, bezels, sleeves. r is one radius or one for each point."""
+    pts = [Vector(p) for p in pts]
+    n = len(pts)
+    rr = list(r) if hasattr(r, "__len__") else [r] * n
+    up, rows = None, []
+    for i, p in enumerate(pts):
+        d = (pts[(i + 1) % n if closed else min(i + 1, n - 1)] - pts[(i - 1) % n if closed else max(i - 1, 0)]).normalized()
+        up = (up - d * up.dot(d)) if up is not None else d.orthogonal()
+        up.normalize()
+        side = d.cross(up)
+        rows.append([m.bm.verts.new(p + up * math.cos(math.tau * k / sides) * rr[i] * flat + side * math.sin(math.tau * k / sides) * rr[i]) for k in range(sides)])
+    fs = set()
+    if closed:                                                    # the last ring may be turned against the first: join it at the nearest corner
+        turn = min(range(sides), key=lambda q: (rows[0][q].co - rows[-1][0].co).length)
+        rows.append([rows[0][(k + turn) % sides] for k in range(sides)])
+    sc, along = UVS.get(mat, 1.0), [0.0]
+    for i in range(1, len(rows)):
+        along.append(along[-1] + (pts[i % n] - pts[i - 1]).length / sc)
+    girth = math.tau * max(rr) / sc
+    for i, (a, b) in enumerate(zip(rows, rows[1:])):
+        for k in range(sides):
+            q = (k + 1) % sides
+            f = m.bm.faces.new((a[k], a[q], b[q], b[k]))
+            f.smooth = True
+            m.own_uv[f] = {a[k]: (along[i], girth * k / sides), a[q]: (along[i], girth * (k + 1) / sides), b[q]: (along[i + 1], girth * (k + 1) / sides), b[k]: (along[i + 1], girth * k / sides)}
+            fs.add(f)
+    if not closed:
+        fs |= {m.bm.faces.new(list(reversed(rows[0]))), m.bm.faces.new(rows[-1])}
+    m._tag(fs, mat)
+
+
+def _rag_rug(m, c, rx, ry, rings=12, seg=40):
+    """An oval braided rug on the floor: one round braid beside the next (make_cloth_goods.py), B1984."""
+    row = (ry / rings)
+    core = rx - ry                                                # an oval braid starts as a straight one in the middle
+    def at(r, a, z):
+        return (c[0] + (core if math.cos(a) > 0 else -core) * min(1.0, abs(math.cos(a)) * 3) + r * math.cos(a), c[1] + r * math.sin(a), c[2] + z)
+    lines = [[m.bm.verts.new(at(0.5 * k * row, math.tau * (i + 0.5) / seg, 0.014 if k % 2 else 0.008)) for i in range(seg)] for k in range(2 * rings + 1)]
+    low = [m.bm.verts.new(at(ry, math.tau * (i + 0.5) / seg, 0.0)) for i in range(seg)]
+    fs = set()
+    for k in range(rings):
+        reps = max(1, round((math.tau * (k + 0.5) * row + 4 * core) / (24.4 * row)))
+        for h in (0, 1):
+            a, b = lines[2 * k + h], lines[2 * k + h + 1]
+            va, vb = 1 - (k + 0.5 * h) / rings, 1 - (k + 0.5 * h + 0.5) / rings
+            for i in range(seg):
+                j = (i + 1) % seg
+                if k == 0 and h == 0 and (a[i].co - a[j].co).length < 1e-6 and core < 1e-6:
+                    continue
+                f = m.bm.faces.new((a[i], b[i], b[j], a[j]))
+                f.smooth = True
+                u0, u1 = reps * i / seg, reps * (i + 1) / seg
+                m.own_uv[f] = {a[i]: (u0, va), b[i]: (u0, vb), b[j]: (u1, vb), a[j]: (u1, va)}
+                fs.add(f)
+    for i in range(seg):
+        j = (i + 1) % seg
+        f = m.bm.faces.new((lines[-1][i], low[i], low[j], lines[-1][j]))
+        m.own_uv[f] = {lines[-1][i]: (reps * i / seg, 0.01), low[i]: (reps * i / seg, 0), low[j]: (reps * (i + 1) / seg, 0), lines[-1][j]: (reps * (i + 1) / seg, 0.01)}
+        fs.add(f)
+    m._tag(fs, "t_rag_rug")
+
+
+def _pelt(m, mat, at, w, h, seed=0, seg=36, rings=3, thick=0.012):
+    """A small animal's skin: a body, four short legs and the stub of a tail, fur side out. at(x, y, lift) gives the
+    point x across, y up the skin and lift off it."""
+    import random
+    rng = random.Random(seed)
+    def edge(a):
+        r = 1.0 / math.sqrt((math.cos(a) / (0.40 * w)) ** 2 + (math.sin(a) / (0.44 * h)) ** 2)
+        for leg, far, wide in ((0.72, 0.30, 0.17), (math.pi - 0.72, 0.30, 0.17), (-0.80, 0.34, 0.19), (math.pi + 0.80, 0.34, 0.19), (-math.pi / 2, 0.22, 0.11), (math.pi / 2, 0.16, 0.22)):
+            d = math.atan2(math.sin(a - leg), math.cos(a - leg))
+            r *= 1 + far * math.exp(-(d / wide) ** 2)
+        return r
+    ang = [math.tau * (i + 0.5) / seg for i in range(seg)]
+    rad = [edge(a) * rng.uniform(0.975, 1.03) for a in ang]
+    xy = lambda i, t: (rad[i] * t * math.cos(ang[i]), rad[i] * t * math.sin(ang[i]))
+    grid, pos = [], {}
+    def vert(x, y, lift):
+        v = m.bm.verts.new(at(x, y, lift))
+        pos[v] = (x * 2.2 + seed * 0.37, y * 2.2)
+        return v
+    mid = vert(0, 0, thick * 1.6)
+    for k in range(1, rings + 1):
+        t = (k / rings) ** 0.8
+        grid.append([vert(*xy(i, t), thick * (1.6 if k < rings - 1 else 1.3 if k < rings else 0.55)) for i in range(seg)])
+    back = [vert(*xy(i, 0.985), 0.0) for i in range(seg)]
+    hub = vert(0, 0, 0.0)
+    fs = set()
+    def face(*vs):
+        f = m.bm.faces.new(vs)
+        f.smooth = True
+        m.own_uv[f] = {v: pos[v] for v in vs}
+        fs.add(f)
+    for i in range(seg):
+        j = (i + 1) % seg
+        face(mid, grid[0][i], grid[0][j])
+        for a, b in zip(grid, grid[1:] + [back]):
+            face(a[i], b[i], b[j], a[j])
+        face(hub, back[j], back[i])
+    m._tag(fs, mat)
+
+
+def _cushion(m, mat, c, size, rot=None, slump=0.0, nu=14, nv=8):
+    """A stuffed pillow or sack: thick in the middle, pinched along its seam, with pulled-out corners."""
+    R = rot if rot is not None else Matrix.Identity(4)
+    from mathutils import noise
+    rows = []
+    for j in range(1, nv):
+        b = math.pi * (j / nv - 0.5)
+        ring = []
+        for i in range(nu):
+            a = math.tau * i / nu
+            e = lambda q, p: math.copysign(abs(q) ** p, q)
+            x, y, z = e(math.cos(b), 0.55) * e(math.cos(a), 0.5), e(math.cos(b), 0.55) * e(math.sin(a), 0.5), e(math.sin(b), 1.25)
+            z *= 1 - 0.45 * (x * x * y * y)
+            d = 1 + 0.06 * noise.noise(Vector((x * 2.1, y * 2.1, z * 2.1 + size[0] * 31)))
+            z -= slump * (1 - z) * 0.2 * (x * x)
+            ring.append(m.bm.verts.new((Matrix.Translation(Vector(c)) @ R) @ Vector((x * size[0] / 2 * d, y * size[1] / 2 * d, z * size[2] / 2 * d))))
+        rows.append(ring)
+    lo = m.bm.verts.new((Matrix.Translation(Vector(c)) @ R) @ Vector((0, 0, -size[2] / 2)))
+    hi = m.bm.verts.new((Matrix.Translation(Vector(c)) @ R) @ Vector((0, 0, size[2] / 2)))
+    fs = set()
+    for i in range(nu):
+        j = (i + 1) % nu
+        fs |= {m.bm.faces.new((lo, rows[0][j], rows[0][i])), m.bm.faces.new((hi, rows[-1][i], rows[-1][j]))}
+        for a, b in zip(rows, rows[1:]):
+            fs.add(m.bm.faces.new((a[i], a[j], b[j], b[i])))
+    for f in fs:
+        f.smooth = True
+    m._tag(fs, mat)
+
+
+def _hung_coat(m, mat, peg, yaw, long=1.05, wide=0.44, seed=0):
+    """A coat hanging from a peg by its collar: shoulders fall away from it, the body drops in folds that open toward the
+    hem, and the sleeves hang at its sides. peg is the point on the peg; yaw turns its back to the wall (+y)."""
+    from mathutils import noise
+    M = Matrix.Translation(Vector(peg)) @ Matrix.Rotation(yaw, 4, 'Z')
+    n = 28
+    sect = ((0.00, 0.060, 0.045, 0), (-0.05, 0.075, 0.055, 0), (-0.075, 0.13, 0.060, 0), (-0.12, wide * 0.43, 0.066, 0.02), (-0.22, wide * 0.44, 0.072, 0.07),
+            (-0.42, wide * 0.43, 0.072, 0.13), (-0.66, wide * 0.46, 0.078, 0.20), (-0.86, wide * 0.50, 0.086, 0.27), (-1.0, wide * 0.53, 0.094, 0.32))
+    rows = []
+    for z, rx, ry, fold in sect:
+        ring = []
+        for i in range(n):
+            a = math.tau * i / n
+            w = math.sin(a * 7 + seed * 1.7 + 1.5 * noise.noise(Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, z * 0.9 + seed * 5.1))))
+            k = 1 + fold * w
+            e = math.copysign(abs(math.sin(a)) ** 0.75, math.sin(a))
+            ring.append(m.bm.verts.new(M @ Vector((rx * math.cos(a) * (1 + fold * 0.15 * w), ry * e * k - 0.012 * (1 + z), z * long + 0.012 * math.cos(a * 2 + seed) * (z < -0.9)))))
+        rows.append(ring)
+    fs = {m.bm.faces.new(rows[0]), m.bm.faces.new(list(reversed(rows[-1])))}
+    for a, b in zip(rows, rows[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            f = m.bm.faces.new((a[i], b[i], b[j], a[j]))
+            f.smooth = True
+            k = rows.index(a)
+            m.own_uv[f] = {v: (1.2 * (i + d) / n, -sect[k + e][0] * long) for v, d, e in ((a[i], 0, 0), (b[i], 0, 1), (b[j], 1, 1), (a[j], 1, 0))}
+            fs.add(f)
+    m._tag(fs, mat)
+    for s in (-1, 1):                                                                 # sleeves, a little bent at the elbow
+        x0 = s * wide * 0.37
+        pts = [(x0, 0, -0.10 * long), (x0 + s * 0.055, -0.005, -0.20 * long), (x0 + s * 0.085, -0.016, -0.38 * long), (x0 + s * 0.082, -0.036, -0.55 * long), (x0 + s * 0.07, -0.05, -0.64 * long)]
+        _tube(m, mat, [M @ Vector(p) for p in pts], (0.050, 0.062, 0.058, 0.055, 0.060), sides=10, flat=0.85)
+    p = [M @ Vector((0.018 * math.sin(k * 1.3 + seed), -(0.066 + 0.010 * k) - 0.004, (-0.13 - 0.17 * k) * long)) for k in range(5)]
+    for q in p:                                                                       # buttons down the front
+        m.cyl("t_iron", q, 0.011, 0.012, sides=8, rot=Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    _tube(m, mat, [M @ Vector((0.075 * math.cos(a), 0.058 * math.sin(a), -0.035 + 0.008 * math.sin(a))) for a in [math.tau * k / 12 for k in range(12)]], 0.017, sides=6, closed=True)   # the collar, turned down
+
+
+def _round_lining(m, mat, c, r0, r1, z0, z1, gap=None, seg=72):
+    """A round room's lining in one smooth piece, its picture running on around it: from r0 (the face you see) out to r1.
+    gap = (angle, half width in radians) leaves the doorway."""
+    a0, a1 = (gap[0] + gap[1], gap[0] + math.tau - gap[1]) if gap else (0.0, math.tau)
+    sc = UVS.get(mat, 1.0)
+    turns = max(1, round(math.tau * r0 / sc)) if gap is None else math.tau * r0 / sc
+    col = []
+    for i in range(seg + 1):
+        a = a0 + (a1 - a0) * i / seg
+        u = -turns * a / math.tau
+        ring = [(r0, z0, z0 / sc), (r0, z1, z1 / sc), (r1, z1, (z1 + r1 - r0) / sc), (r1, z0, (z0 - r1 + r0) / sc)]
+        col.append(([m.bm.verts.new((c[0] + r * math.cos(a), c[1] + r * math.sin(a), z)) for r, z, _ in ring], [(u, v) for _, _, v in ring]))
+    fs = set()
+    for (a, ua), (b, ub) in zip(col, col[1:]):
+        for k in range(4):
+            q = (k + 1) % 4
+            if k == 2:
+                continue                                          # the back lies against the wall
+            f = m.bm.faces.new((a[k], a[q], b[q], b[k]))
+            f.smooth = k == 0
+            m.own_uv[f] = {a[k]: ua[k], a[q]: ua[q], b[q]: ub[q], b[k]: ub[k]}
+            fs.add(f)
+    if gap:
+        for (v, uv_), flip in ((col[0], False), (col[-1], True)):
+            f = m.bm.faces.new(v if flip else v[::-1])
+            m.own_uv[f] = {v[0]: uv_[0], v[1]: uv_[1], v[2]: (uv_[1][0] + (r1 - r0) / sc, uv_[1][1]), v[3]: (uv_[0][0] + (r1 - r0) / sc, uv_[0][1])}
+            fs.add(f)
+        for (a, ua), (b, ub) in zip(col, col[1:]):                 # closed behind, so its faces turn the right way
+            f = m.bm.faces.new((a[2], a[3], b[3], b[2]))
+            fs.add(f)
+    m._tag(fs, mat)
+
+
+def _cask(m, c, r, h, mat="t_wood_old", sides=24):
+    """A standing barrel: staves that swell to the middle, a head set down inside the chime, four iron hoops."""
+    sc = UVS.get(mat, 1.0)
+    prof = [(0.84, 0.0), (0.90, 0.10), (0.97, 0.28), (1.0, 0.5), (0.97, 0.72), (0.90, 0.90), (0.84, 1.0), (0.77, 1.0), (0.77, 0.955)]
+    rows = [[m.bm.verts.new((c[0] + r * k * math.cos(math.tau * i / sides), c[1] + r * k * math.sin(math.tau * i / sides), c[2] + h * z)) for i in range(sides)] for k, z in prof]
+    fs = {m.bm.faces.new(rows[0][::-1]), m.bm.faces.new(rows[-1])}
+    for n, (a, b) in enumerate(zip(rows, rows[1:])):
+        for i in range(sides):
+            j = (i + 1) % sides
+            f = m.bm.faces.new((a[i], a[j], b[j], b[i]))
+            f.smooth = n < 6
+            u0, u1, v0, v1 = h * prof[n][1] / sc, h * prof[n + 1][1] / sc + (0.03 if n > 5 else 0), math.tau * r * i / sides / sc, math.tau * r * (i + 1) / sides / sc
+            m.own_uv[f] = {a[i]: (u0, v0), a[j]: (u0, v1), b[j]: (u1, v1), b[i]: (u1, v0)}
+            fs.add(f)
+    m._tag(fs, mat)
+    for z, k in ((0.03, 0.875), (0.25, 0.975), (0.70, 0.985), (0.92, 0.905)):
+        m.cyl("t_iron", (c[0], c[1], c[2] + h * z), r * k + 0.006, 0.045 * h / 0.6, sides=sides, r1=r * (k + (0.03 if z < 0.5 else -0.03)) + 0.006, cap=False, smooth=True)
+
+
+def _rope_coil(m, c, r_in, r_out, r=0.016, layers=3, turns=5):
+    """Rope coiled down on the floor, lap beside lap and layer on layer."""
+    pts = []
+    for L in range(layers):
+        n = turns * 18
+        for i in range(n):
+            t = i / n
+            rr = r_in + (r_out - r_in) * (t if L % 2 == 0 else 1 - t) - 0.15 * r * L
+            a = math.tau * (turns * (t + L)) + 0.4
+            pts.append((c[0] + rr * math.cos(a), c[1] + rr * math.sin(a), c[2] + r + 1.75 * r * L + 0.15 * r * math.sin(3 * a)))
+    m.rope(pts, r, sides=6)
+
+
 def c_mountainhut():
     """A log cabin for the hills and the range: round logs notched at the corners with their ends showing, on a stone
     footing, a slate roof, a stone chimney, shuttered windows, and a porch under its own shed roof up three steps.
@@ -5498,9 +5969,18 @@ def c_mountainhut():
     for sx in (-1, 1):                                                            # the bunk's corner posts
         for sy in (-1, 1):
             m.box("t_wood_old", (-2.4 + sx * 1.0, 2.1 + sy * 0.45, F + 0.48), (0.1, 0.1, 0.96))
-    for k in range(2):                                                            # snowshoes on the wall by the door
-        m.cyl("t_wood_old", (-1.3 - 0.45 * k, -2.47, F + 1.5), 0.2, 0.03, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
-        m.box("t_rope", (-1.3 - 0.45 * k, -2.48, F + 1.5), (0.26, 0.01, 0.42))
+    for k in range(2):                                                            # snowshoes on the wall by the door: bent ash frames laced with rawhide
+        sx_, sz_ = -1.3 - 0.45 * k, F + 1.5
+        shoe = [(sx_ + 0.145 * math.sin(a) * (1.0 if math.cos(a) > 0 else 1.0 - 0.75 * math.cos(a) ** 2), -2.475, sz_ + (0.30 if math.cos(a) > 0 else 0.46) * math.cos(a)) for a in [math.tau * i / 22 for i in range(22)]]
+        _tube(m, "t_wood", shoe, 0.012, sides=6, closed=True)
+        _tube(m, "t_wood", [(sx_, -2.475, sz_ - 0.45), (sx_, -2.475, sz_ - 0.66)], 0.012, sides=6)          # its tail
+        for z_, w_ in ((0.14, 0.126), (-0.13, 0.126)):
+            m.beam("t_wood", (sx_ - w_, -2.475, sz_ + z_), (sx_ + w_, -2.475, sz_ + z_), 0.018)
+        for d_ in range(-3, 4):
+            for t_ in (-1, 1):
+                x0_, x1_ = d_ * 0.036, d_ * 0.036 + t_ * 0.07
+                m.beam("t_rope", (sx_ + max(-0.13, min(0.13, x0_)), -2.475, sz_ - 0.13), (sx_ + max(-0.13, min(0.13, x1_)), -2.475, sz_ + 0.14), 0.005)
+        m.cyl("t_iron", (sx_, -2.5, sz_ + 0.27), 0.008, 0.06, sides=6, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
     # fireplace under the chimney, in the back right corner: a stone breast with a dark firebox, logs and embers
     m.box("t_stone", (3.0, 2.25, (F + 3.84) / 2), (1.5, 0.8, 3.84 - F))
     m.box("c_dark", (3.0, 1.84, F + 0.45), (0.8, 0.04, 0.7))
@@ -5514,10 +5994,17 @@ def c_mountainhut():
     m.cyl("t_rust", (3.35, 1.8, F + 1.15), 0.05, 0.14, sides=8)
     # bunk along the back wall, left: frame, straw tick, wool blanket, a fur at its foot
     m.box("t_wood", (-2.4, 2.1, F + 0.25), (2.1, 1.0, 0.5))
-    m.box("t_hay", (-2.4, 2.1, F + 0.55), (2.0, 0.92, 0.12))
-    m.box("t_red", (-2.15, 2.08, F + 0.63), (1.5, 0.96, 0.05))
-    m.box("t_white", (-3.15, 2.1, F + 0.67), (0.4, 0.7, 0.1))                     # pillow
-    m.box("g_leather", (-1.75, 1.95, F + 0.67), (0.8, 1.1, 0.03), rot=(0, 0, math.radians(8)))   # a pelt thrown over it
+    _cushion(m, "t_canvas", (-2.4, 2.1, F + 0.57), (2.06, 0.98, 0.20), nu=20)        # a straw tick in its canvas cover
+    from mathutils import noise
+    def spread(u, v):                                                             # the wool blanket: over the tick, tucked at the wall, hanging down the open side
+        x = -1.50 - 1.33 * u
+        fall = max(0.0, v - 0.70) / 0.30
+        y = 2.56 - 1.0 * min(1.0, v / 0.70) - 0.035 * min(1, fall * 4)
+        z = F + 0.685 + 0.018 * noise.noise(Vector((x * 4, y * 5, 1.0))) - 0.08 * max(0.0, abs(y - 2.1) - 0.36) / 0.14 * (fall == 0) - (0.08 + 0.30 * fall) * (fall > 0)
+        return (x, y - 0.018 * math.sin(x * 17 + 2 * noise.noise(Vector((x * 2, 3.0, 0)))) * fall, z + 0.012 * math.sin(x * 5) * fall)
+    _cloth(m, ["t_weave_red", "t_weave_dark", "t_weave_red", "g_cream", "t_weave_red", "t_weave_red", "t_weave_red", "t_weave_red", "t_weave_red", "t_weave_red"], spread, 2, 14, thick=0.014)
+    _cushion(m, "t_linen", (-3.13, 2.1, F + 0.74), (0.42, 0.74, 0.17), rot=Matrix.Rotation(math.radians(6), 4, 'Y'))      # pillow
+    _pelt(m, "t_fur_brown", lambda x, y, h: (-2.15 + x, 2.08 + y, F + 0.70 + 0.5 * h - 0.05 * max(0.0, abs(y) - 0.3) / 0.15), 0.92, 0.98, seed=4)          # a pelt thrown over it
     # table and two stools, left of the door
     m.box("t_wood", (-2.3, -0.9, F + 0.74), (1.3, 0.8, 0.06))
     for sx in (-1, 1):
@@ -5537,26 +6024,50 @@ def c_mountainhut():
     for k in range(5):
         m.cyl(("t_rust", "t_glass", "t_iron", "t_pane", "t_rust")[k], (-3.5, 0.0 + 0.3 * k, F + 1.52), 0.06, 0.16 + 0.03 * (k % 2), sides=8)
     m.box("t_wood", (-3.5, 0.6, F + 1.05), (0.3, 1.6, 0.04))
-    m.box("g_cream", (-3.5, 0.3, F + 1.17), (0.22, 0.5, 0.2))                     # a sack of flour
-    m.box("t_canvas", (-3.45, -1.9, F + 1.2), (0.08, 0.55, 1.0))                   # a coat on a peg
-    m.box("t_timber", (-3.47, -1.9, F + 1.75), (0.08, 0.08, 0.08))
+    _cushion(m, "g_cream", (-3.5, 0.25, F + 1.19), (0.20, 0.30, 0.25))              # a sack of flour, its neck tied
+    m.cyl("g_cream", (-3.5, 0.25, F + 1.29), 0.035, 0.09, sides=10, r1=0.05)
+    m.rope([(-3.5 + 0.038 * math.cos(a), 0.25 + 0.038 * math.sin(a), F + 1.315) for a in [math.tau * k / 10 for k in range(11)]], 0.005, sides=5)
+    for k, (y_, r_, h_) in enumerate(((0.58, 0.06, 0.13), (0.76, 0.07, 0.11), (1.02, 0.055, 0.17), (1.2, 0.055, 0.17))):   # crocks and jars beside it
+        m.cyl("t_pane" if k > 1 else "g_cream", (-3.5, y_, F + 1.07), r_, h_, sides=14)
+        m.cyl("t_wood", (-3.5, y_, F + 1.07 + h_), r_ * 0.9, 0.02, sides=14)
+    _hung_coat(m, "t_weave_dark", (-3.42, -1.9, F + 1.74), math.radians(90), long=1.0, wide=0.5, seed=2)                   # a wool coat on a peg
+    m.cyl("t_timber", (-3.53, -1.9, F + 1.75), 0.015, 0.16, sides=8, rot=rx_)
     # the trapper's wall, right side: stretched pelts on hoops, and steel traps on nails
     for k, (y, h) in enumerate(((-1.6, 1.9), (-0.7, 2.0), (0.2, 1.85))):
-        m.cyl("t_wood_old", (3.47, y, F + h - 0.45), 0.36, 0.03, sides=12, rot=ry_ @ Matrix.Rotation(math.radians(90), 4, 'Y'))
-        m.box("g_leather" if k != 1 else "g_tan", (3.45, y, F + h - 0.45), (0.03, 0.5, 0.62))
-    for y in (-1.15, -0.25):
-        m.cyl("t_iron", (3.48, y, F + 0.95), 0.12, 0.02, sides=10, rot=ry_ @ Matrix.Rotation(math.radians(90), 4, 'Y'))
-        m.box("t_iron", (3.48, y, F + 1.15), (0.02, 0.02, 0.3))                   # its chain
+        zc_ = F + h - 0.45
+        rim = [(3.475, y + 0.37 * math.cos(a), zc_ + 0.46 * math.sin(a)) for a in [math.tau * i / 24 for i in range(24)]]
+        _tube(m, "t_wood", rim, 0.013, sides=6, closed=True)                      # a willow hoop
+        _pelt(m, ("t_fur_brown", "t_fur_tan", "t_fur_gray")[k], lambda a, b, lift, y=y, zc_=zc_: (3.475 - lift, y + a, zc_ + b), 0.60, 0.74, seed=k)
+        for i in range(0, 24, 2):                                                 # laced to it
+            a = math.tau * (i + 0.5) / 24
+            m.beam("t_rope", (3.472, y + 0.36 * math.cos(a), zc_ + 0.45 * math.sin(a)), (3.472, y + 0.24 * math.cos(a), zc_ + 0.31 * math.sin(a)), 0.005)
+        m.cyl("t_iron", (3.45, y, zc_ + 0.47), 0.007, 0.07, sides=6, rot=rx_)
+    for y in (-1.15, -0.25):                                                      # steel traps: two jaws shut, a spring each side, on a chain
+        for s_ in (-1, 1):
+            _tube(m, "t_iron", [(3.47 + 0.008 * s_, y + 0.11 * math.cos(a), F + 0.93 + 0.11 * math.sin(a) * (1 if s_ > 0 else 0.92)) for a in [math.pi * i / 8 for i in range(9)]], 0.006, sides=5)
+            _tube(m, "t_iron", [(3.47, y + s_ * 0.10, F + 0.94), (3.47, y + s_ * 0.17, F + 0.96), (3.47, y + s_ * 0.24, F + 0.93), (3.47, y + s_ * 0.17, F + 0.915), (3.47, y + s_ * 0.10, F + 0.925)], 0.008, sides=5, flat=0.6)
+        m.beam("t_iron", (3.47, y - 0.11, F + 0.93), (3.47, y + 0.11, F + 0.93), 0.014)
+        for i in range(9):                                                        # the links
+            a = 0 if i % 2 else 1
+            m.box("t_iron", (3.475, y, F + 1.05 + 0.028 * i), (0.006 + 0.008 * a, 0.014 - 0.008 * a, 0.034))
+        m.cyl("t_iron", (3.45, y, F + 1.30), 0.007, 0.07, sides=6, rot=rx_)
     # a chest under the trapper's wall and a rag rug in the middle
     m.box("t_wood_old", (3.25, 0.55, F + 0.25), (0.6, 0.7, 0.5))
     m.box("t_iron", (3.25, 0.55, F + 0.51), (0.62, 0.06, 0.02))
-    rug_ = ("t_weave_red", "g_tan", "t_weave_blue", "t_canvas", "t_weave_green", "g_tan", "t_weave_red", "t_canvas", "t_weave_blue", "g_tan", "t_weave_red")
-    for k, mat_ in enumerate(rug_):                                               # a braided rag rug: narrow woven braids, not painted rings
-        m.cyl(mat_, (0.4, 0.3, F + 0.002 * k), 0.98 - 0.085 * k, 0.012, sides=28)
-    for wx in (-2.4, 2.4):                                                        # curtains on a rod at each window
-        m.cyl("t_iron", (wx - 0.75, -2.45, 3.3), 0.012, 1.5, sides=6, rot=rx_)
+    _rag_rug(m, (0.4, 0.3, F + 0.002), 1.3, 0.92)                                  # a braided rag rug, oval, each braid a round of its own
+    for wx in (-2.4, 2.4):                                                        # curtains on a rod at each window, gathered in folds
+        m.cyl("t_iron", (wx - 0.78, -2.45, 3.3), 0.011, 1.56, sides=10, rot=rx_)
         for sx in (-1, 1):
-            m.box("t_canvas", (wx + sx * 0.6, -2.46, 2.75), (0.32, 0.03, 1.1))
+            def hang_(u, v, sx=sx, wx=wx):
+                w_ = 0.36 - 0.10 * math.exp(-((v - 0.62) / 0.16) ** 2) + 0.03 * v    # pulled in a little by its tie
+                fold = (0.014 + 0.012 * v) * math.sin(u * 31 + sx + 1.4 * noise.noise(Vector((u * 3, v * 1.5, wx + sx))))
+                return (wx + sx * (0.78 - w_ * u), -2.455 + fold, 3.325 - 1.12 * v)
+            _cloth(m, ["t_linen"], hang_, 22, 7, thick=0.004)
+            tie = [(wx + sx * (0.78 - 0.13 + 0.15 * math.cos(a)), -2.455 + 0.034 * math.sin(a), 3.325 - 1.12 * 0.62) for a in [math.tau * k / 12 for k in range(13)]]
+            m.rope(tie, 0.006, sides=5)
+    m.box("t_timber", (0, -2.585, DT + 0.15), (2 * DX + 0.62, 0.12, 0.28))          # the door's casing inside, over the chinking's raw edge
+    for sx in (-1, 1):
+        m.box("t_timber", (sx * (DX + 0.11), -2.60, (F + DT) / 2), (0.20, 0.10, DT - F))
     m.box("t_wood_old", (1.8, 2.15, F + 0.3), (0.62, 0.6, 0.6))                  # wood box by the fire, full of split logs
     for k in range(4):
         m.cyl("t_wood_old", (1.55, 1.95 + 0.13 * k, F + 0.62), 0.06, 0.5, sides=6, rot=rx_)
@@ -5586,8 +6097,10 @@ def _cloth(m, mats, at, cols, rows, thick=0.006):
     def nrm(i, j):
         a, b = P[min(nx, i + 1)][j] - P[max(0, i - 1)][j], P[i][min(rows, j + 1)] - P[i][max(0, j - 1)]
         return a.cross(b).normalized()
+    both = []
     for side in (1, -1):
         g = [[m.bm.verts.new(P[i][j] + nrm(i, j) * thick * 0.5 * side) for j in range(rows + 1)] for i in range(nx + 1)]
+        both.append(g)
         for k, mat in enumerate(mats):
             fs = set()
             for i in range(k * cols, (k + 1) * cols):
@@ -5597,6 +6110,11 @@ def _cloth(m, mats, at, cols, rows, thick=0.006):
                     f.smooth = True
                     fs.add(f)
             m._tag(fs, mat)
+    # its hem all around joins the two sides: as two loose sheets both were turned the same way, and from one side there was no cloth
+    f0, f1 = both
+    rim = [(i, 0) for i in range(nx)] + [(nx, j) for j in range(rows)] + [(i, rows) for i in range(nx, 0, -1)] + [(0, j) for j in range(rows, 0, -1)]
+    for (i, j), (a, b) in zip(rim, rim[1:] + rim[:1]):
+        m._tag({m.bm.faces.new((f0[a][b], f0[i][j], f1[i][j], f1[a][b]))}, mats[min(len(mats) - 1, min(i, a) // cols)])
 
 
 def c_fairtent():
@@ -6121,8 +6639,16 @@ def c_rockarch():
     for k in range(33):
         a = math.pi * k / 32
         swell = 0.28 * math.sin(7.0 * a) + 0.18 * math.sin(13.0 * a + 1.0)
-        rings.append(((-8.5 * math.cos(a), 0.4 * math.sin(3 * a), 10.4 * math.sin(a) - 0.8), 3.0 - 1.25 * math.sin(a) + swell))
-    m.lathe("t_redrock_bed", rings, sides=20, jitter=0.1, tip=False)
+        rings.append(((-8.5 * math.cos(a), 0.4 * math.sin(3 * a), 10.4 * math.sin(a) - 0.8), 3.0 - 1.5 * math.sin(a) + swell))
+    # a tube that follows the curve: on level rings the crown folded through itself and half its faces looked inward
+    old = set(m.bm.verts)
+    _tube(m, "t_redrock_bed", [c for c, _ in rings], [r for _, r in rings], sides=20)
+    m.own_uv.clear()                                                              # laid out as one rock below
+    from mathutils import noise
+    for v in m.bm.verts:
+        if v not in old:
+            p = v.co.copy()
+            v.co += Vector((0.5 * noise.noise(p * 0.55), 0.5 * noise.noise(p * 0.55 + Vector((9, 0, 0))), 0.35 * noise.noise(p * 0.55 + Vector((0, 9, 0)))))
     for sx, seed in ((-9.6, 3), (9.4, 5)):
         _blob(m, "t_redrock_bed", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=4, rough=0.4, freq=1.6)
         for k in range(4):                                                        # bedding ledges standing out of the leg
