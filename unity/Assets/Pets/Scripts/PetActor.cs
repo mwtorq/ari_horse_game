@@ -211,6 +211,8 @@ namespace Pets
         }
 
         void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Pets, t0); } }      // B2042
+        float bendCheckAt, bend;
+
         void TimedUpdate()
         {
             if (motion == null || motion.Moves == null) return;
@@ -249,12 +251,19 @@ namespace Pets
                 // than press into it, still heading on toward the point (B2015; user: "Fix it all in new pr").
                 Vector3 body = transform.position + Vector3.up * Height * 0.55f;
                 float r = Mathf.Clamp(Height * 0.3f, 0.08f, 0.2f);
-                if (flat > 0.3f && People.BodyAhead.Touching(body, way, r, transform, r + 0.05f))
+                // Looked at five times a second, not every picture (B2042); the bend chosen holds in between.
+                if (Time.time >= bendCheckAt)
                 {
-                    Vector3 rightWay = Quaternion.Euler(0f, 55f, 0f) * way, leftWay = Quaternion.Euler(0f, -55f, 0f) * way;
-                    if (!People.BodyAhead.Touching(body, rightWay, r, transform, r + 0.05f)) way = rightWay;
-                    else if (!People.BodyAhead.Touching(body, leftWay, r, transform, r + 0.05f)) way = leftWay;
+                    bendCheckAt = Time.time + 0.2f;
+                    bend = 0f;
+                    if (flat > 0.3f && People.BodyAhead.Touching(body, way, r, transform, r + 0.05f))
+                    {
+                        Vector3 rightWay = Quaternion.Euler(0f, 55f, 0f) * way, leftWay = Quaternion.Euler(0f, -55f, 0f) * way;
+                        if (!People.BodyAhead.Touching(body, rightWay, r, transform, r + 0.05f)) bend = 55f;
+                        else if (!People.BodyAhead.Touching(body, leftWay, r, transform, r + 0.05f)) bend = -55f;
+                    }
                 }
+                if (bend != 0f && flat > 0.3f) way = Quaternion.Euler(0f, bend, 0f) * way;
                 var p = transform.position + way * step;
                 p.y = Mathf.Lerp(transform.position.y, path[next].y, step / flat);
                 transform.position = p;

@@ -297,7 +297,7 @@ namespace People
                 SetSpeed(0f);
                 return;
             }
-            if (Ground(next, out float y)) next.y = y;
+            if (GroundNear(next, out float y)) next.y = y;
             transform.position = next;
             SetSpeed(go ? walkSpeed : 0f);
         }
@@ -494,8 +494,9 @@ namespace People
                 anim.SetInteger(IdleVarId, v);
                 nextIdle = Time.time + (v == 2 ? 4.4f / Mathf.Max(0.5f, anim.speed) : Random.Range(6f, 15f));   // the look-around clip is 4.5 s
             }
+            float was = calm;
             calm = Mathf.MoveTowards(calm, talking ? calmArms : 0f, Time.deltaTime * 1.5f);
-            if (anim.layerCount > 1) anim.SetLayerWeight(1, calm);
+            if (calm != was && anim.layerCount > 1) anim.SetLayerWeight(1, calm);     // only when it changes (B2042)
         }
 
         /// <summary>Standing people don't hold one heading for minutes: now and then they shift round a little
@@ -759,6 +760,39 @@ namespace People
         /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step
         /// (0.45 m) above where they are, and never a horse, a person or a pet. Before, the highest thing under the
         /// spot won, so beside a horse, a trough or under a low beam the body jumped up and down as it walked.</summary>
+        // The floor is probed again only after a walker has moved 12 cm across it (B2042): a ray every picture for every
+        // walker in a crowd was a large part of the scripts' time, and over 12 cm a path rises at most a couple of
+        // centimeters except at a step, which the next probe finds.
+        Vector3 groundAt = new Vector3(float.NaN, 0f, 0f); float groundY; bool groundHit;
+
+        bool GroundNear(Vector3 at, out float y)
+        {
+            float dx = at.x - groundAt.x, dz = at.z - groundAt.z;
+            if (!(dx * dx + dz * dz < 0.12f * 0.12f))
+            {
+                groundHit = Ground(at, out groundY);
+                groundAt = at;
+            }
+            y = groundHit ? groundY : at.y;
+            return groundHit;
+        }
+
+        // Whether a collider belongs to something with an animator (a horse, a person, a pet), kept per collider so the
+        // floor probe doesn't climb the hierarchy on every hit (B2042).
+        static readonly System.Collections.Generic.Dictionary<int, bool> Living = new System.Collections.Generic.Dictionary<int, bool>();
+
+        static bool IsLiving(Collider c)
+        {
+            int id = c.GetInstanceID();
+            if (!Living.TryGetValue(id, out bool v))
+            {
+                if (Living.Count > 4096) Living.Clear();
+                v = c.GetComponentInParent<Animator>() != null;
+                Living[id] = v;
+            }
+            return v;
+        }
+
         bool Ground(Vector3 at, out float y)
         {
             y = at.y;
@@ -771,7 +805,7 @@ namespace People
                 float h = Hits[i].point.y;
                 if (h > any) any = h;
                 if (h > at.y + 0.45f) continue;
-                if (!(c is TerrainCollider) && c.GetComponentInParent<Animator>() != null) continue;
+                if (!(c is TerrainCollider) && IsLiving(c)) continue;
                 if (h > best) best = h;
             }
             if (float.IsNegativeInfinity(best)) best = any;
