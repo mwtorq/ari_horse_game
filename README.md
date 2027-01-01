@@ -688,6 +688,7 @@ Each sport has a venue out in the countryside, with a host:
   - Sunflower Fields is a planted field: drilled rows fill it, every head faces the lane you ride in by, and two riding alleys cross it over dark worked soil.
   - The sunflowers are drawn as the plant grows: a round stem that bends over at the neck, heart-shaped leaves folded along the midrib, a seed disc in a green cup, and pointed petals that curl a little.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
+  - The fair stalls there and at the shows are real canvas: the walls hang in folds, the roof sags a little, and the edge is cut in round scallops.
   - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
   - The Endurance Trail's start has a striped tent, flags beside the trail, hay, firewood and a bench, and its sign and water trough stand beside the trail.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
@@ -1806,6 +1807,7 @@ Use those only for testing a branch.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
   - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
   - Close to each buoy rope rise three coral heads, big rocks with staghorn, table and brain coral, sponges, sea fans and patches of colored coral growing all over them.
+  - The table corals are thin, dished plates with ragged rims, and little branches stand up all over them.
   - The reef rocks wear a living skin of pink crust, olive algae and pale stone, with lumpy bush corals, brain corals, sea fans and tufts of weed growing close together on them.
   - Between the reefs lie long drifts of sea grass, heads of branching coral, and pebbles, shells and broken coral, and the kelp stands in groves with open water between them.
   - Once you have found the sea city, one of the merfolk visits each reef.
