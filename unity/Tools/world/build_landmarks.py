@@ -2793,10 +2793,10 @@ def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", 
             u = -L / 2 + 0.4 + (k + 0.5) * (L - 0.8) / n
             px, py = (x, y + u) if axis == 'y' else (x + u, y)
             s = min(W * 0.36, 0.7)
-            m.box(motif_mat or border, (px, py, z + 0.058), (s, s, 0.004), rot=(0, 0, math.pi / 4))
-            if inner_line:                                                # B1294: a gilt outline round each lozenge
-                m.box(line, (px, py, z + 0.056), (s + 0.08, s + 0.08, 0.004), rot=(0, 0, math.pi / 4))
-            m.box(line, (px, py, z + 0.064), (s * 0.45, s * 0.45, 0.004), rot=(0, 0, math.pi / 4))
+            # B2123: a woven lozenge in a second color with a gilt edge (it was a plank of border wood with a gold tile on it)
+            other = {"t_weave_red": "t_weave_blue", "t_weave_blue": "t_weave_red", "t_weave_green": "t_weave_red"}.get(field, motif_mat or border)
+            for mt, sz, dz in ((line, s + 0.05, 0.056), (other, s, 0.059), (line, s * 0.5, 0.062), (field, s * 0.5 - 0.05, 0.065)):
+                m.box(mt, (px, py, z + dz), (sz, sz, 0.004), rot=(0, 0, math.pi / 4))
     for e in (-1, 1):                                                     # fringes
         for q in range(int(W / 0.04)):                                    # B1483: close-set tan tufts, not sparse white dashes
             v = -W / 2 + 0.02 + q * 0.04
@@ -5511,13 +5511,13 @@ def parking_garage(m):
     for k in range(lv + 1):                                               # open decks with parapets
         z = k * 3.2
         if k == 0:
-            m.box("c_concrete", (0, 0, z + 0.15), (w, d, 0.3))
+            m.box("t_concrete_floor", (0, 0, z + 0.15), (w, d, 0.3))
         else:                                                             # a hole over the ramp coming up
             hx = LANES[(k - 1) % 2]
-            m.box("c_concrete", (0, (-d / 2 - 3.0) / 2, z + 0.15), (w, d / 2 - 3.0, 0.3))
-            m.box("c_concrete", (0, (d / 2 + 9.9) / 2, z + 0.15), (w, d / 2 - 9.9, 0.3))
-            m.box("c_concrete", ((-w / 2 + hx - 4.0) / 2, 3.45, z + 0.15), (hx - 4.0 + w / 2, 12.9, 0.3))
-            m.box("c_concrete", ((w / 2 + hx + 4.0) / 2, 3.45, z + 0.15), (w / 2 - hx - 4.0, 12.9, 0.3))
+            m.box("t_concrete_floor", (0, (-d / 2 - 3.0) / 2, z + 0.15), (w, d / 2 - 3.0, 0.3))
+            m.box("t_concrete_floor", (0, (d / 2 + 9.9) / 2, z + 0.15), (w, d / 2 - 9.9, 0.3))
+            m.box("t_concrete_floor", ((-w / 2 + hx - 4.0) / 2, 3.45, z + 0.15), (hx - 4.0 + w / 2, 12.9, 0.3))
+            m.box("t_concrete_floor", ((w / 2 + hx + 4.0) / 2, 3.45, z + 0.15), (w / 2 - hx - 4.0, 12.9, 0.3))
             for sx in (-1, 1):
                 m.box("t_iron", (hx + sx * 4.0, 3.45, z + 1.3), (0.06, 12.9, 0.06))
                 for q in range(5):
@@ -5564,6 +5564,11 @@ def parking_garage(m):
     hall(m, "LM_ParkingGarage", 7.0, 7.0, 0.3, 2.9, [(0.0, 1.6, 2.3)], outer="c_concrete", inner="t_wall_gray",
          floor="c_pave", ceil="c_concrete", T=0.3, cx=w / 2 - 5, cy=d / 2 - 5, top=0.3, base="c_concrete",
          lamps=[(w / 2 - 5, d / 2 - 5, 2.4), (0, -12, 2.5), (-15, -12, 2.5), (15, -12, 2.5), (-15, 14, 2.5), (5, 14, 2.5)])
+    cx_, cy_ = w / 2 - 5, d / 2 - 5
+    for mt, zc, hz, o in (("t_white", 1.19, 1.6, 0.012), ("t_blue", 1.84, 0.4, 0.02), ("g_black", 0.37, 0.14, 0.024)):    # B2123: painted like the columns (it was bare block)
+        for sx in (-1, 1):
+            m.box(mt, (cx_ + sx * 2.25, cy_ - 3.5 - o / 2, zc), (2.5 + o, o, hz))
+            m.box(mt, (cx_ + sx * (3.5 + o / 2), cy_, zc), (o, 7.0, hz))
     lifts(m, w / 2 - 5, d / 2 - 1.8, 0.3, n=1, face=-1, frame="t_iron")
     m.box("t_blue", (w / 2 - 7.9, d / 2 - 6.0, 1.1), (0.5, 0.6, 1.6))       # pay machine
     m.box("g_black", (w / 2 - 7.62, d / 2 - 6.0, 1.4), (0.03, 0.4, 0.3))
@@ -6091,6 +6096,14 @@ def arena_inside(m, name, ax, ay, z):
             arena_locker(m, ax + sd * (2.0 + k * 1.0), ay + 26.6, z, ("t_blue", "t_red")[sd > 0], k)
         slab_bench(m, ax + sd * 7.0, LY + 2.6, z, 8.0)
         locker_wall(m, ax, LY + 0.15, z, sd)
+        col = ("t_blue", "t_red")[sd > 0]                                     # B2123: the room's own floor, and its bare end walls painted
+        for ya, yb, xe in ((21.15, 25.0, 15.85), (25.0, 26.1, 14.0), (26.1, 27.1, 12.0)):
+            m.box("t_concrete_floor", (ax + sd * xe / 2, ay + (ya + yb) / 2, z + 0.012), (xe, yb - ya, 0.024))
+        for xw, sg, ya, yb in ((ax + sd * 0.15, sd, 21.15, 28.2), (ax + sd * 15.85, -sd, 21.15, 23.5)):
+            yc_, L_ = ay + (ya + yb) / 2, yb - ya
+            m.box(col, (xw + sg * 0.02, yc_, z + 0.65), (0.04, L_, 1.3))
+            m.box("t_white", (xw + sg * 0.035, yc_, z + 1.34), (0.07, L_, 0.08))
+            m.box("t_wood_old", (xw + sg * 0.035, yc_, z + 0.08), (0.07, L_, 0.16))
     # realism pass: score digits, banners of past wins, rows of high lights, team benches, ball racks, a trophy
     # case in the lobby and the team's horse-head logo in the centre circle
     for r in range(3):
@@ -18089,8 +18102,8 @@ def city_hall_in(m):
     for k in range(3):
         m.box("t_wood_old", (-2.4 + k * 2.4, y1 - 0.06, F + 2.35), (1.9, 0.05, 0.46))   # B1656: named (they hung blank)
         text(m, ("PERMITS", "LICENSES", "RECORDS")[k], -2.4 + k * 2.4, y1 - 0.095, F + 2.35, 0.24, "g_gold", depth=0.02)
-    stair(m, -3.5, y1 - 8.0, F, F + 2.4, w=2.0, axis='x', sgn=-1, mat="t_plaster", rail="g_gold")
-    stair(m, 3.5, y1 - 8.0, F, F + 2.4, w=2.0, axis='x', sgn=1, mat="t_plaster", rail="g_gold")
+    stair(m, -2.97, y1 - 8.0, F, F + 2.4, w=2.0, axis='x', sgn=-1, mat="t_plaster", rail="g_gold")
+    stair(m, 2.97, y1 - 8.0, F, F + 2.4, w=2.0, axis='x', sgn=1, mat="t_plaster", rail="g_gold")   # B2123: the top step and rails came out through the side rooms' walls
     for sx in (-1, 1):
         m.box("t_plaster", (sx * 6.5 - sx * 0.6, y1 - 8.0, F + 1.2), (1.4, 2.0, 2.4))
         plant(m, sx * 4.3, y0 + 0.8, F, 1.2)                           # B1452: clear of the doors at x +-2
@@ -18203,6 +18216,19 @@ def city_hall_in(m):
             m.box("t_trim", (cxm + e * 4.9, y1 - 0.06, F + 2.0 + dz), (2.2, 0.05, 0.06))
         for dx in (-1.1, 1.1):
             m.box("t_trim", (cxm + e * 4.9 + dx, y1 - 0.06, F + 3.3), (0.06, 0.05, 2.66))
+    for k, y in enumerate((-2.35, 2.35)):                                 # B2123: the lobby-side wall was one bare sheet of plaster
+        wf = -(RX + 0.125)
+        for dz in (0.0, 2.6):
+            m.box("t_trim", (wf - 0.02, y, F + 2.0 + dz), (0.05, 3.4, 0.06))
+        for dy in (-1.7, 1.7):
+            m.box("t_trim", (wf - 0.02, y + dy, F + 3.3), (0.05, 0.06, 2.66))
+        painting(m, wf, y, F + 3.3, 2.0, 1.3, axis='y', sgn=-1, seed=(6, 1)[k])
+    for y in (-4.4, 0.0, 4.4):
+        m.box("g_gold", (-(RX + 0.145), y, F + 2.7), (0.04, 0.16, 0.3))
+        m.beam("g_gold", (-(RX + 0.145), y, F + 2.7), (-(RX + 0.395), y, F + 2.85), 0.03)
+        m.cyl("lamp_bulb", (-(RX + 0.395), y, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
+        if y == 0.0:                                                     # the outer two would wash across the doorways
+            glow(m, -(RX + 0.135), y, F + 3.1, 1.2, axis='x', sgn=-1)
     for py in (-4.5, 2.0):
         pendant(m, cxm, py, F + HH, drop=2.4, shade="g_gold")
         m.cyl("lamp_bulb", (cxm, py, F + HH - 2.68), 0.3, 0.03, sides=14)
