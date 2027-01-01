@@ -197,6 +197,7 @@ namespace CityLife.EditorTools
             int cleared = ClearRails(world);
             if (cleared > 0) Debug.Log($"[CityLife] {cleared} parked cars moved off the curb at the job hitch rails");
             Debug.Log($"[CityLife] Main Street downtown: {MainStreet(cl, world)}");
+            Debug.Log($"[CityLife] small parks: {CityLawnParks.Build(life.transform, world, data.props.Where(p => p.m == "CityLawnBlock").Select(p => new Vector3(p.x, p.y, p.z)))}");
 
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
@@ -2419,6 +2420,12 @@ namespace CityLife.EditorTools
                     if (people.Any(q => Mathf.Abs(q.x - c.x) < Half + 1.5f && Mathf.Abs(q.z - c.z) < Half + 1.5f)) { peopled++; continue; }
                     spots.Add(c); yaws.Add(yaw);
                 }
+            }
+            foreach (var c in CityLawnParks.Gardens)                             // and the brick square in each small park (B2241)
+            {
+                float yaw = rnd.Next(4) * 90f;
+                if (people.Any(q => Mathf.Abs(q.x - c.x) < Half + 1.5f && Mathf.Abs(q.z - c.z) < Half + 1.5f) || !Clear(c + Vector3.up * 1.2f, new Vector3(Half + 0.3f, 0.75f, Half + 0.3f), Quaternion.identity)) { peopled++; continue; }
+                spots.Add(c); yaws.Add(yaw);
             }
 
             // ---- the pool

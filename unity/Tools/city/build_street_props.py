@@ -38,7 +38,7 @@ M = {k: mat(k, c, r) for k, (c, r) in {
     'blue': ((0.03, 0.08, 0.26), 0.4), 'white': ((0.8, 0.8, 0.78), 0.5), 'steel': ((0.36, 0.37, 0.38), 0.4), 'yellow': ((0.72, 0.5, 0.04), 0.45),
     'paper': ((0.7, 0.68, 0.62), 0.8), 'glass': ((0.05, 0.06, 0.07), 0.1),
     'wood': ((0.2, 0.11, 0.055), 0.7), 'iron': ((0.025, 0.028, 0.026), 0.55), 'concrete': ((0.19, 0.18, 0.165), 0.95),
-    'marble': ((0.62, 0.61, 0.57), 0.35), 'bistro': ((0.03, 0.12, 0.075), 0.45), 'wood2': ((0.36, 0.2, 0.09), 0.6),
+    'marble': ((0.62, 0.61, 0.57), 0.35), 'bistro': ((0.03, 0.12, 0.075), 0.45), 'wood2': ((0.33, 0.175, 0.078), 0.6),
     'pot': ((0.42, 0.16, 0.08), 0.8), 'china': ((0.82, 0.81, 0.78), 0.25), 'coffee': ((0.09, 0.045, 0.02), 0.3),
     'slate': ((0.035, 0.04, 0.04), 0.85), 'chalk': ((0.8, 0.8, 0.76), 0.9), 'chalk2': ((0.85, 0.62, 0.25), 0.9), 'boardwood': ((0.3, 0.17, 0.08), 0.65),
     'soil': ((0.05, 0.035, 0.025), 1.0), 'leaf': ((0.03, 0.075, 0.025), 0.7), 'leaf2': ((0.05, 0.1, 0.03), 0.7)}.items()}
@@ -331,7 +331,7 @@ at = SPOT['Table']
 turned('marble', [(0.722, 0), (0.722, 0.315), (0.746, 0.33), (0.75, 0.322), (0.75, 0)], sides=28)
 turned('bistro', [(0.712, 0.31), (0.712, 0.338), (0.738, 0.338), (0.738, 0.33)], sides=28)                    # the band round the top
 turned('bistro', [(0.0, 0.0), (0.0, 0.2), (0.012, 0.2), (0.03, 0.17), (0.045, 0.06), (0.07, 0.034), (0.66, 0.026),
-                  (0.69, 0.05), (0.712, 0.11), (0.722, 0.11)], sides=16)                                      # foot, pedestal, collar
+                  (0.69, 0.05), (0.712, 0.11), (0.722, 0.11)], sides=24)                                      # foot, pedestal, collar
 box('steel', (0.1, 0.795, -0.06), (0.11, 0.09, 0.035), 0.004)                                                 # napkin holder
 box('paper', (0.1, 0.805, -0.06), (0.1, 0.1, 0.018))
 turned('pot', [(0.75, 0), (0.75, 0.03), (0.82, 0.042), (0.82, 0.034), (0.815, 0)], (-0.09, 0, 0.05), sides=16)
@@ -390,31 +390,62 @@ for sz in (-1, 1):
             v.co = U(at + x, y, z)
 box('boardwood', (0, 0.99, 0), (0.5, 0.025, 0.06), 0.004)                  # the hinge rail on top
 
-# Bistro chair (reworked B2076): a round wooden seat on four splayed painted legs, and a real back: two uprights to
-# 84 cm with a curved wooden top rail and a thin iron rail under it.
+# Bistro chair (B2076, reworked B2242): steel tube bent the way bentwood cafe chairs are. The two back legs run up past the
+# seat and over in one hoop, a smaller hoop stands inside it, a ring ties the legs, and the round seat is
+# six wooden slats in a steel band. Same seat height, width and back height as before, so its colliders and sit point still fit.
 at = SPOT['Chair']
-turned('wood2', [(0.43, 0), (0.43, 0.2), (0.438, 0.212), (0.46, 0.212), (0.46, 0)], sides=24)
-turned('bistro', [(0.405, 0.185), (0.405, 0.205), (0.43, 0.205), (0.43, 0.185)], sides=24)                    # the seat's iron ring
+
+
+def smooth(pts, n):
+    """A flowing line through the points, n steps between each two."""
+    P = [Vector(p) for p in pts]; out = []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for k in range(n):
+            t = k / n
+            out.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+    return out + [P[-1]]
+
+
+def tube(m, pts, r, sides=8, ring=False):
+    """A round tube along the points (this prop's own x, y, z); r is one size or one for each point. ring joins its ends."""
+    n = len(pts); bm = bmesh.new(); rows = []; side = None
+    for i, p in enumerate(pts):
+        d = (pts[(i + 1) % n] - pts[i - 1]) if ring else (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)])
+        d.normalize()
+        if side is None: side = d.cross(Vector((0.31, 0.17, 0.93)) if abs(d.z) < 0.8 else Vector((0.95, 0.1, 0.2)))
+        side = (side - d * side.dot(d)).normalized(); up = d.cross(side); q = r[i] if isinstance(r, (list, tuple)) else r
+        rows.append([bm.verts.new(U(at + v.x, v.y, v.z)) for v in (p + (side * math.cos(2 * math.pi * k / sides) + up * math.sin(2 * math.pi * k / sides)) * q for k in range(sides))])
+    for i in range(n if ring else n - 1):
+        A, B = rows[i], rows[(i + 1) % n]
+        for k in range(sides): bm.faces.new((A[k], A[(k + 1) % sides], B[(k + 1) % sides], B[k])).smooth = True
+    if not ring: bm.faces.new(rows[0]); bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    add(bm, m)
+
+
+for k in range(6):                                                                                            # six wooden slats, their ends cut to the round
+    z0 = -0.198 + k * 0.0664; z1 = z0 + 0.0590; R = 0.199
+    edge = [(math.sqrt(max(R * R - z * z, 0.0016)), z) for z in (z0 + (z1 - z0) * j / 3 for j in range(4))]
+    line = edge + [(-x, z) for x, z in reversed(edge)]; dip = [0.0025 * (1 - min(1, abs(z0 + 0.03) / 0.17))] * len(line)
+    mid = (z0 + z1) / 2; bm = bmesh.new()
+    low = [bm.verts.new(U(at + x, 0.440, z)) for x, z in line]; rim = [bm.verts.new(U(at + x, 0.4565 - d, z)) for (x, z), d in zip(line, dip)]
+    top = [bm.verts.new(U(at + x * 0.985, 0.4605 - d, mid + (z - mid) * 0.86)) for (x, z), d in zip(line, dip)]; n = len(line)
+    for A, B in ((low, rim), (rim, top)):
+        for i in range(n): bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))
+    bm.faces.new(top); bm.faces.new(low[::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(bm, 'wood2')
+turned('bistro', [(0.410, 0.196), (0.408, 0.203), (0.412, 0.210), (0.452, 0.211), (0.458, 0.207), (0.457, 0.201), (0.436, 0.199), (0.410, 0.196)], sides=28)      # the steel band they sit in
+for sx in (-1, 1): box('bistro', (sx * 0.085, 0.434, 0), (0.024, 0.012, 0.372))                                # the two bars under them
+back = [(0.178, 0.0, 0.205), (0.166, 0.20, 0.172), (0.160, 0.42, 0.150), (0.172, 0.58, 0.172), (0.168, 0.72, 0.194), (0.108, 0.815, 0.208), (0.0, 0.838, 0.213)]
+tube('bistro', smooth(back + [(-x, y, z) for x, y, z in back[-2::-1]], 3), 0.0115)
+inner = [(0.098, 0.445, 0.172), (0.108, 0.56, 0.178), (0.098, 0.68, 0.192), (0.0, 0.752, 0.203)]
+tube('bistro', smooth(inner + [(-x, y, z) for x, y, z in inner[-2::-1]], 3), 0.008, 6)
 for sx in (-1, 1):
-    for sz in (-1, 1):
-        o = box('bistro', (sx * 0.15, 0.215, sz * 0.15), (0.025, 0.43, 0.025), 0.005)
-        for v in o.data.vertices:
-            k = (0.43 - v.co.z) / 0.43; v.co.x -= sx * 0.03 * k * -1; v.co.y -= sz * 0.03 * k * -1
-BACK_R = 0.2
-for k in range(9):                                                               # the curved top rail, wood
-    q = math.pi * (0.2 + 0.6 * k / 8)
-    o = box('wood2', (BACK_R * math.cos(q), 0.8, BACK_R * math.sin(q)), (0.056, 0.085, 0.022))
-    for v in o.data.vertices:
-        p0 = v.co - U(at + BACK_R * math.cos(q), 0.8, BACK_R * math.sin(q))
-        v.co = U(at + BACK_R * math.cos(q), 0.8, BACK_R * math.sin(q)) + Matrix.Rotation(q - math.pi / 2, 3, 'Z') @ p0
-for k in range(9):                                                               # the thin rail under it, iron
-    q = math.pi * (0.2 + 0.6 * k / 8)
-    o = box('bistro', (BACK_R * math.cos(q), 0.63, BACK_R * math.sin(q)), (0.054, 0.02, 0.014))
-    for v in o.data.vertices:
-        p0 = v.co - U(at + BACK_R * math.cos(q), 0.63, BACK_R * math.sin(q))
-        v.co = U(at + BACK_R * math.cos(q), 0.63, BACK_R * math.sin(q)) + Matrix.Rotation(q - math.pi / 2, 3, 'Z') @ p0
-for q in (math.pi * 0.2, math.pi * 0.8):
-    box('bistro', (BACK_R * math.cos(q), 0.635, BACK_R * math.sin(q)), (0.022, 0.41, 0.022), 0.004)          # the uprights
+    leg = smooth([(sx * 0.172, 0.0, -0.178), (sx * 0.150, 0.20, -0.152), (sx * 0.136, 0.415, -0.136)], 3)
+    tube('bistro', leg, [0.009 + 0.004 * i / (len(leg) - 1) for i in range(len(leg))])
+    for lx, lz in ((0.172, -0.178), (0.178, 0.205)):                                                          # rubber feet
+        turned('rubber' if 'rubber' in M else 'bistro', [(0.0, 0), (0.0, 0.016), (0.02, 0.0145), (0.022, 0)], (sx * lx, 0, lz), sides=8)
+tube('bistro', [Vector((0.207 * math.cos(2 * math.pi * k / 24), 0.235, 0.017 + 0.207 * math.sin(2 * math.pi * k / 24))) for k in range(24)], 0.0075, 6, True)
 
 # ------------------------------------------------------------------ one mesh, the bake, then one object each
 bpy.context.view_layer.update()
@@ -465,7 +496,7 @@ light = np.clip(light / max(np.percentile(light[on], 85), 1e-6), 0, 1.1)
 for k in ('red', 'green', 'blue', 'yellow'): weather(k, 'paint')
 for k in ('bistro', 'iron'): weather(k, 'light')
 for k in ('steel', 'cap', 'dark'): weather(k, 'metal')
-for k in ('wood', 'boardwood'): weather(k, 'wood')
+for k in ('wood', 'wood2', 'boardwood'): weather(k, 'wood')
 weather('marble', 'stone')
 col = bake(SIZE, 4, {'COLOR'})
 a = spread(col[..., :3], col[..., 3] > 0.5, 6) * (0.42 + 0.58 * light)[..., None]

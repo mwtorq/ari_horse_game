@@ -2069,6 +2069,7 @@ namespace World.EditorTools
             var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
                 .Where(l => l.clearFlat != null && l.clearFlat.Length >= 2).ToDictionary(l => l.m, l => l.clearFlat);
             sets["LookoutTower"] = new[] { 8f, 8f };              // none inside a lookout tower or its stairs (B1705)
+            sets["CityLawnBlock"] = new[] { 27f, 27f };           // the small parks' trees are planted to their walks (B2241, CityLawnParks.Trees)
             var lots = JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props.Where(p => sets.ContainsKey(p.m)).ToArray();
             var o = new List<float>(trees.Length);
             var grates = Grates();
@@ -2096,9 +2097,9 @@ namespace World.EditorTools
             if (!File.Exists(lmJson) || !File.Exists(json)) return o;
             var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
                 .Where(l => l.treesFlat != null && l.treesFlat.Length >= 5).ToDictionary(l => l.m, l => l.treesFlat);
-            if (sets.Count == 0) return o;
             foreach (var p in JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props)
             {
+                if (p.m == "CityLawnBlock") o.AddRange(CityLife.EditorTools.CityLawnParks.Trees(p.x, p.z));      // B2241
                 if (!sets.TryGetValue(p.m, out var t)) continue;
                 var turn = Quaternion.Euler(0f, p.r, 0f);
                 for (int i = 0; i + 4 < t.Length; i += 5)
