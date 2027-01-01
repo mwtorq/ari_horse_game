@@ -334,7 +334,7 @@ namespace Jobs.EditorTools
                         cam.transform.position = me - ls * 2.1f + lo * 0.5f + Vector3.up * 1.6f;
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, "jobs-task-lead-horse.png"));
-                        Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}, clear {clear}");
+                        Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}, clear {clear}, halter {JobHorses.WearHalter(horse)}");
                         UnityEngine.Object.DestroyImmediate(horse);
                     }
                     else Debug.LogWarning("[Jobs] lead still skipped: no horse");
