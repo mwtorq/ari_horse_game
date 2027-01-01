@@ -109,7 +109,7 @@ namespace DeviceFit
 
         float nextLook, coolerSince = -1f, coolFor = FirstCool;
         float steadyUntil, hold = FirstHold;
-        float windowTime;
+        float windowTime, paceFrom;
         int windowFrames, slowWindows, goodWindows, poorWindows, calmWindows;
         int coveredFrames;
         float sizeNow = 1f, shadowFull = -1f, lodNow = 1f;
@@ -136,7 +136,7 @@ namespace DeviceFit
                 nextLook = Time.unscaledTime + LookEvery;
                 Read();
                 Settle(Mathf.Max(0, Reading));
-                FitPicture();
+                if (!FirstLook.Switched) FitPicture();      // the other look is being drawn behind the loading card (B2042)
             }
             int frames = FramesFor(Heat, Mode, lowPower, covered, Time.unscaledTime < steadyUntil || Strain > 0);      // no tries at 60 while too slow
             if (Application.targetFrameRate != frames)
@@ -170,6 +170,9 @@ namespace DeviceFit
         // or a loading card must not hide a whole slow spell (build 3728 sat at 8 a second with Strain never switched on).
         void CountFrames(float dt, bool covered)
         {
+            // The loading card and the first seconds after it: the place is still coming in, which is not the device's pace (B2042).
+            if (Ranch.LoadCard.Up) paceFrom = Time.unscaledTime + 8f;
+            if (Time.unscaledTime < paceFrom) { windowTime = 0f; windowFrames = 0; coveredFrames = 0; return; }
             if (dt <= 0f || dt > 0.4f) return;       // a stall (a place loading, a cleanup) is not a pace; the steadiest slow phone seen drew 5 a second
             windowTime += dt; windowFrames++;
             if (covered) coveredFrames++;
@@ -244,7 +247,7 @@ namespace DeviceFit
         {
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null) return;
-            FitEdges(urp);
+            FitEdges(urp, Lighter);
             float size = SizeFor(Step);
             if (Mathf.Abs(size - sizeNow) > 0.001f)
             {
@@ -351,9 +354,21 @@ namespace DeviceFit
         Camera edgeCam;
         AntialiasingMode edgesFull;
 
-        void FitEdges(UniversalRenderPipelineAsset urp)
+        // Full and Cooler need different programs on the graphics chip for nearly everything in view (samples a pixel, kind of
+        // shadow), so going over from one to the other in play stood the game still while they were built. FirstLook draws
+        // the one not in use once behind the loading card (B2042). A device kept on Cooler never goes back to full, so it has none.
+        internal static bool HasOtherLook => instance != null && Mode != 1 && Strain == 0 && !Ranch.RanchMemory.Tiny && Ranch.RanchMemory.Shed < 2;
+
+        internal static void DrawOtherLook()
         {
-            bool light = Lighter;
+            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (instance != null && urp != null) instance.FitEdges(urp, !Lighter);
+        }
+
+        internal static void DrawOwnLook() { if (instance != null) instance.FitPicture(); }
+
+        void FitEdges(UniversalRenderPipelineAsset urp, bool light)
+        {
             if (Ranch.RanchMemory.Shed < 2)
             {
                 if (samplesFull == 0) samplesFull = Mathf.Max(1, urp.msaaSampleCount);
@@ -480,6 +495,8 @@ namespace DeviceFit
                    $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work() +
                    (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") + AndroidPace.Report +
                    (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "") +
+                   (FirstLook.Report.Length > 0 ? "\nDrawn ahead: " + FirstLook.Report : "") +
+                   (FrameParts.Stalls.Length > 0 ? "\nDrawing stalls in play: " + FrameParts.Stalls : "") +
                    (ScriptClock.Report.Length > 0 ? "\nBusiest scripts: " + ScriptClock.Report : "");
         }
     }

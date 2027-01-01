@@ -27,14 +27,14 @@ CAST = {
                    hair=('long01', [0.62, 0.36, 0.16]), top=('skalldyrssuppe_tube_top_funky_colors', [0.12, 0.42, 0.42]),
                    tail=([0.1, 0.42, 0.44], [0.05, 0.2, 0.32], [0.55, 0.72, 0.62]), fin=[0.2, 0.5, 0.55]),
     'Nereus': dict(sex='m', age=0.6, weight=0.5, muscle=0.7, height=0.6, race=(0, 0.4, 0.6), skin='middleage_african_male',
-                   hair=('culturalibre_hair_05', [0.05, 0.045, 0.04]), top=None,
+                   hair=('culturalibre_hair_05', [0.15, 0.12, 0.1]), top=None,
                    tail=([0.12, 0.26, 0.3], [0.06, 0.12, 0.22], [0.45, 0.55, 0.5]), fin=[0.16, 0.3, 0.42]),
     'Coralyn': dict(sex='f', age=0.38, weight=0.4, muscle=0.5, height=0.55, race=(0.5, 0.5, 0), skin='young_asian_female',
-                    hair=('culturalibre_hair_01', [0.08, 0.06, 0.05]), top=('skalldyrssuppe_tube_top_funky_colors', [0.75, 0.36, 0.3]),
+                    hair=('culturalibre_hair_01', [0.16, 0.12, 0.1]), top=('skalldyrssuppe_tube_top_funky_colors', [0.75, 0.36, 0.3]),
                     tail=([0.78, 0.38, 0.3], [0.55, 0.16, 0.24], [0.92, 0.74, 0.6]), fin=[0.9, 0.5, 0.45]),
     # More merpeople (B1574). Their skins and hair are ones the townsfolk already use, so they add no such textures.
     'Thalassa': dict(sex='f', age=0.42, weight=0.45, muscle=0.55, height=0.6, race=(0, 0, 1), skin='young_african_female',
-                     hair=('long01', [0.05, 0.04, 0.035]), top=('skalldyrssuppe_tube_top_funky_colors', [0.62, 0.48, 0.2]),
+                     hair=('long01', [0.14, 0.11, 0.095]), top=('skalldyrssuppe_tube_top_funky_colors', [0.62, 0.48, 0.2]),
                      tail=([0.36, 0.22, 0.5], [0.16, 0.1, 0.34], [0.66, 0.56, 0.74]), fin=[0.5, 0.34, 0.66]),
     'Delphine': dict(sex='f', age=0.72, weight=0.52, muscle=0.45, height=0.5, race=(0, 1, 0), skin='middleage_caucasian_female',
                      hair=('elvs_unkempt_french_braid', [0.66, 0.64, 0.6]), top=('skalldyrssuppe_tube_top_funky_colors', [0.34, 0.38, 0.46]),
@@ -46,7 +46,7 @@ CAST = {
                    hair=('short04', [0.4, 0.27, 0.16]), top=None,
                    tail=([0.1, 0.24, 0.48], [0.05, 0.1, 0.28], [0.5, 0.6, 0.72]), fin=[0.18, 0.34, 0.6]),
     'Caspian': dict(sex='m', age=0.4, weight=0.42, muscle=0.62, height=0.56, race=(0, 0, 1), skin='young_african_male',
-                    hair=('short01', [0.05, 0.045, 0.04]), top=None,
+                    hair=('short01', [0.13, 0.11, 0.1]), top=None,
                     tail=([0.52, 0.36, 0.14], [0.3, 0.16, 0.08], [0.78, 0.66, 0.42]), fin=[0.66, 0.46, 0.2]),
 }
 # Second looks on the same bodies (B1574): name: (body, hair colour, tail and fin of, top of). Only the three PALETTES add
@@ -58,14 +58,14 @@ PALETTES = {
 }
 LOOKS = {
     'Nerissa': ('Marina', [0.2, 0.12, 0.07], 'Rose', 'Coralyn'),
-    'Isla': ('Marina', [0.06, 0.05, 0.045], 'Caspian', 'Ondine'),
+    'Isla': ('Marina', [0.16, 0.13, 0.11], 'Caspian', 'Ondine'),
     'Naia': ('Coralyn', [0.26, 0.13, 0.07], 'Triton', 'Delphine'),
     'Galene': ('Thalassa', [0.16, 0.09, 0.05], 'Marina', 'Marina'),
     'Lorelei': ('Delphine', [0.42, 0.17, 0.08], 'Thalassa', 'Thalassa'),
     'Melia': ('Ondine', [0.7, 0.52, 0.28], 'Sky', 'Delphine'),
     'Proteus': ('Nereus', [0.5, 0.49, 0.47], 'Ondine', None),
     'Finn': ('Nereus', [0.18, 0.1, 0.06], 'Copper', None),
-    'Glaucus': ('Triton', [0.08, 0.065, 0.055], 'Nereus', None),
+    'Glaucus': ('Triton', [0.17, 0.135, 0.11], 'Nereus', None),
     'Morgan': ('Caspian', [0.3, 0.28, 0.26], 'Delphine', None),
 }
 TEX = os.path.join(PEOPLE, 'Art', 'Textures'); MODELS = os.path.join(PEOPLE, 'Art', 'Models')
@@ -256,6 +256,17 @@ def tail_fins(back, z_cut, length):
     # B2050: each pelvic fin is a fan of rays from a short root on the flank, cupped a little, with the membrane
     # dipping between the ray tips (they were flat five-cornered paddles).
     N, L = 16, 0.2
+    down = sorted(back, key=lambda r: -r[0])
+
+    def flank(pz):
+        """Middle, half width and half depth of the tail at a height: the fin's inner edge follows the tail as it narrows
+        (it ran straight down from the root and stood 2 to 3 cm off the tail)."""
+        for p_, q_ in zip(down, down[1:]):
+            if p_[0] >= pz >= q_[0]:
+                t = (p_[0] - pz) / max(p_[0] - q_[0], 1e-6)
+                return [p_[i] + (q_[i] - p_[i]) * t for i in (1, 3, 4)] + [p_[2] - p_[4] + (q_[2] - q_[4] - p_[2] + p_[4]) * t]
+        e_ = down[0] if pz > down[0][0] else down[-1]
+        return [e_[1], e_[3], e_[4], e_[2] - e_[4]]
     for side in (-1, 1):
         rings = []
         for rr in (0.0, 0.34, 0.68, 1.0):               # from the root out to the trailing edge
@@ -268,9 +279,11 @@ def tail_fins(back, z_cut, length):
                 reach = L * (0.5 + 0.5 * math.sin(math.pi * s ** 0.85)) * (0.88 + 0.3 * s)
                 if rr == 1.0 and k % 2 == 1: reach *= 0.935         # the membrane between two rays
                 d = rr * reach
-                px = x + side * (a * 0.92 + d * math.cos(th))
-                py = yc - 0.02 - 0.28 * d + 0.035 * math.sin(math.pi * s) * rr ** 1.5      # swept a little forward, cupped
                 pz = z + 0.035 - 0.07 * s + d * math.sin(th)
+                fx, fa, fy, fb = flank(pz)
+                py = fy - 0.02 - 0.28 * d + 0.035 * math.sin(math.pi * s) * rr ** 1.5      # swept a little forward, cupped
+                # out from the tail's own side at this depth (it is narrower in front of its widest line)
+                px = fx + side * (fa * 0.9 * math.sqrt(max(0.15, 1 - ((py - fy) / max(fb, 0.02)) ** 2)) + d * math.cos(th))
                 v = bm.verts.new((px, py, pz))
                 phi = (s - 0.5) * 0.84; rho = 0.15 + 0.95 * rr      # the fin texture's rays fan out from (0.5, -0.15)
                 ring.append((v, (0.5 + side * rho * math.sin(phi), max(0.01, -0.15 + rho * math.cos(phi)))))
@@ -438,6 +451,25 @@ def rig_tail(arm, body, z_cut, z_end, fluke_drop, cx, cy):
     return names, levels
 
 
+def soft_elbows(arm, body):
+    """B2050: the whole bend of the elbow fell within 2 cm of skin, so a floating forearm stuck out of the upper arm as
+    out of a sleeve. The bend now runs over 11 cm, halfway at the joint."""
+    mw = body.matrix_world
+    for s_ in ('l', 'r'):
+        up, lo = body.vertex_groups[f'upperarm_{s_}'], body.vertex_groups[f'lowerarm_{s_}']
+        a, e, h = (pc.bone_head_world(arm, n) for n in (f'upperarm_{s_}', f'lowerarm_{s_}', f'hand_{s_}'))
+        ax = ((h - e).normalized() + (e - a).normalized()).normalized()
+        for v in body.data.vertices:
+            d = mw @ v.co - e
+            t = d.dot(ax)
+            if abs(t) > 0.085 or (d - ax * t).length > 0.09: continue
+            w = {g.group: g.weight for g in v.groups}
+            both = w.get(up.index, 0.0) + w.get(lo.index, 0.0)
+            if both < 0.5: continue
+            k = min(1.0, max(0.0, (t + 0.055) / 0.11)); k = k * k * (3 - 2 * k)
+            up.add([v.index], both * (1 - k), 'REPLACE'); lo.add([v.index], both * k, 'REPLACE')
+
+
 def weight_by_height(o, names, levels, z_top, z_cut):
     """Linear blend between tail bones by height; the overlap above the cut stays on the pelvis."""
     for n in ['pelvis'] + names:
@@ -566,7 +598,7 @@ def make_mer_actions(arm, tail, F):
     return acts
 
 
-def clear_under(body, top, rim=0.04, gap=0.008):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
+def clear_under(body, top, rim=0.04, gap=0.008, above=None):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
     """Take away the skin a top covers, and tuck what is left near its rim `gap` metres below it. The tube top has no
     delete list of its own, and both meshes are thinned separately, so the skin came through it in patches (B1574)."""
     from mathutils.bvhtree import BVHTree
@@ -579,6 +611,7 @@ def clear_under(body, top, rim=0.04, gap=0.008):      # B2050: 4 cm of skin stay
     under, bare = {}, []
     for v in bm.verts:
         arm = sum(w for g, w in v[dl].items() if g in arms) > 0.5       # the inside of an arm faces the top, but is not under it
+        if above is not None and (body.matrix_world @ v.co).z < above: arm = True      # the scalp only: hair hanging down the back leaves the back alone
         hit = None if arm else tree.ray_cast(v.co - v.normal * 0.03 / k, v.normal, 0.07 / k)[0]
         if hit is None: bare.append(v.co.copy())
         else: under[v] = hit
@@ -653,6 +686,7 @@ for name, c in CAST.items():
     span = 0.3 if F else 0.36; drop = 0.3 if F else 0.34
     fluke = build_fluke(z_end + 0.03, tcx, tcy - 0.005, span, drop)
     tail_names, levels = rig_tail(arm, body, z_cut, z_end, drop, tcx, tcy)
+    soft_elbows(arm, body)
     weight_by_height(tail, tail_names, levels, z_top, z_cut)
     weight_by_height(fluke, tail_names, levels, z_top, z_cut)
     weight_by_height(fins, tail_names, levels, z_top, z_cut)
@@ -722,6 +756,9 @@ for name, c in CAST.items():
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
     if c['top']: clear_under(body, objs[c['top'][0]])
+    # B2050: seen at a low angle, as when a merperson swims at you, the gaps between locks showed pale flecks of scalp on
+    # the crown (build 3748). The scalp 3 cm and more behind the hairline goes, so a gap shows hair behind it.
+    clear_under(body, objs[c['hair'][0]], rim=0.03, gap=0.0, above=pc.bone_head_world(arm, 'head').z + 0.06)
     print('RESULT hip scales', hip_scales(body, tail, 977 + sum(ord(ch) for ch in name)))
     # the brows lie close enough to the lids to be pulled down with them, so they only follow the smile
     on = pc.add_face_shapes([body, lashes], face_world, face) + pc.add_face_shapes([brows], face_world, {'Face_Smile': face['Face_Smile']})

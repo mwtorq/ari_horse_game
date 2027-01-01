@@ -107,12 +107,25 @@ def textures():
     save("dive_aqua_diff", mix((0.16, 0.62, 0.70), (0.66, 0.95, 0.95), np.clip(f * 0.8 + g * 0.25, 0, 1)))
     # red coral skin: fine pores
     save("dive_redcoral_diff", mix((0.52, 0.03, 0.03), (0.90, 0.20, 0.13), np.clip(f * 0.6 + g * 0.4, 0, 1)))
-    # reef coral skin: rows of small cups, pale at the rims
-    au, av = u * 26, v * 26
-    cu, cv = (au + 0.5 * (np.floor(av) % 2)) % 1 - 0.5, av % 1 - 0.5
-    cup = np.clip(np.hypot(cu, cv) * 2.1, 0, 1) ** 2
-    save("dive_reef_diff", mix((0.56, 0.51, 0.45), (0.97, 0.93, 0.86), np.clip(cup * 0.75 + f * 0.35, 0, 1)))
-    save("dive_reef_nor", normal_of(cup + g * 0.2, 2.2))
+    # Reef coral skin: small cups, pale at the rims, scattered and of uneven size (B1984: even rows of equal cups read as
+    # a printed dot pattern on the sea city's coral, build 3748). One cup a cell, moved off its middle; the nearest wins.
+    N = 24
+    r = np.random.default_rng(1984)
+    jx, jy, size = r.uniform(-0.34, 0.34, (N, N)), r.uniform(-0.34, 0.34, (N, N)), r.uniform(0.62, 1.15, (N, N))
+    gone = r.random((N, N)) < 0.08                              # a bare patch here and there
+    au, av = u * N, v * N
+    iu, iv = np.floor(au).astype(int), np.floor(av).astype(int)
+    near = np.full_like(u, 9.0)
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            a, b = (iv + oy) % N, (iu + ox) % N
+            d = np.hypot(au - (iu + ox + 0.5 + jx[a, b]), av - (iv + oy + 0.5 + jy[a, b])) / size[a, b]
+            near = np.minimum(near, np.where(gone[a, b], 9.0, d))
+    hole = np.clip(1 - near / 0.34, 0, 1) ** 0.7                # the dark middle of a cup
+    rim = np.exp(-((near - 0.42) / 0.12) ** 2)                  # and its raised lip
+    tone = np.clip(0.52 + 0.28 * rim - 0.42 * hole + (f - 0.5) * 0.5 + (g - 0.5) * 0.28, 0, 1)
+    save("dive_reef_diff", mix((0.52, 0.46, 0.41), (0.97, 0.93, 0.86), tone).astype(np.float32))
+    save("dive_reef_nor", normal_of(rim * 0.45 - hole * 0.5 + g * 0.5, 2.2))
     # brain coral: long winding grooves between pale ridges
     # (white noise with all but one band of wavelengths taken out: that leaves winding ridges of one width)
     fx, fy = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n)

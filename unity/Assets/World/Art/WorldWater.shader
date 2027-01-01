@@ -59,7 +59,7 @@ Shader "World/Water"
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
                 float freshDepth : TEXCOORD2;
-                float2 flow : TEXCOORD3;             // meters down a brook (0 on still water) and across it (B1686)
+                float3 flow : TEXCOORD3;             // meters down a brook (0 on still water), across it (B1686), and its half width (B1984)
             };
 
             Varyings vert(Attributes input)
@@ -70,7 +70,7 @@ Shader "World/Water"
                 o.positionWS = p.positionWS;
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.freshDepth = input.uv.x;
-                o.flow = float2(input.uv.y, input.uv2.x);
+                o.flow = float3(input.uv.y, input.uv2.x, input.uv2.y);
                 return o;
             }
 
@@ -114,7 +114,10 @@ Shader "World/Water"
                 // (B1984: 0.86 up close, was 0.6; at 0.6 every ripple facet mirrored its own bit of sky or bank, and a pond
                 // read as wet gravel with white flecks)
                 // A brook runs over stones, so close by it keeps a little more ripple than a pond (B1984, second pass).
-                half calm = step(0.5, _Fresh) * (0.86h - 0.16h * step(0.5, i.flow.x) + 0.1h * saturate(dist / 150.0));
+                // A wide, deep reach slides along as smooth as a pond: with a brook's ripple on it, every facet mirrored its own
+                // scrap of blue sky and the river at the Old Stone Bridge was all flecks (build 3748, B1984).
+                half wide = saturate((i.flow.z - 3.5) / 2.5);
+                half calm = step(0.5, _Fresh) * (0.86h - 0.16h * step(0.5, i.flow.x) * (1.0h - wide) + 0.1h * saturate(dist / 150.0));
                 // Sea water a hand deep, as over the Saltmarsh, lies nearly still: with the open sea's swell on it the sky
                 // came out as big pale swirls like oil (build 3738, B1984). The shallower, the calmer.
                 // (second try: the marsh's near water is 2 m deep on the depth map, so calming only under 1.6 m left the swirls)
@@ -171,7 +174,7 @@ Shader "World/Water"
                 float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.11);
                 half s1 = Ripple(fl - float2(0.0, _Time.y * 0.12)).x, s2 = Ripple(fl * float2(1.7, 1.9) + float2(0.37, -_Time.y * 0.29)).y;
                 half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
-                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.14h);      // fourth pass: the streaks are a hint of current, not white dashes
+                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * lerp(0.14h, 0.05h, wide));      // fourth pass: the streaks are a hint of current, not white dashes
                 alpha = max(alpha, streak * 0.35h);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);

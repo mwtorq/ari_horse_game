@@ -73,6 +73,8 @@ for key, rel in SRC.items():
             snow = SNOW * (0.93 + 0.07 * np.clip(relief, 0, 1.6) / 1.6)   # little relief shading: fields stay bright
             snow = snow * (1 - 0.06 * (1 - m)) - np.array([0.03, 0.015, -0.01]) * (1 - np.clip(relief, 0, 1))
             out = out * (1 - m) + snow * m
+        if s == 'fall' and key != 'world_field':
+            continue             # written by make_fall_ground.py now, with real leaves (B1984)
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
         im.putalpha(13)          # URP Terrain Lit takes smoothness from the diffuse alpha: keep it matte
         im.save(os.path.join(OUT, f'{key}_{s}.png'))

@@ -232,9 +232,13 @@ Each sport has a venue out in the countryside, with a host:
 - Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
   - A merperson's tail is full over the hips, draws in and runs out in a slim stalk with a relaxed curve, and carries a low fin down its back and a small fin on each flank.
   - The two flank fins are fans of fine rays with a scalloped edge that hang down and out from the tail like a fish's pelvic fins, and all the fins let the water's light through.
+  - Each flank fin grows along the tail and follows it as it narrows.
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
   - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
+  - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
+  - No pale skin shows through the crown of their hair, and they float with a calm, slight smile.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
+  - The skin bends softly over the whole elbow, with no hard fold.
   - Their skin is matte under water, with the fine pores and creases of real skin, and their eyes keep their color instead of mirroring the bright surface above.
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
@@ -634,7 +638,8 @@ Each sport has a venue out in the countryside, with a host:
   - The rodeo's grandstands are covered wooden bleachers, with a tin roof on posts and rafters, a board-and-batten back wall, aisle stairs with a handrail at both ends and a capped front rail.
   - Its judge's booth stands on a lap-sided base with a store door, with counters and open windows on three sides, steps up to a landing, a tin gable roof and a pair of loudspeaker horns.
   - The run-in sheds at the Bison Ranch and the homesteads have white corner boards, a few patched boards, kick boards, a hay rack, straw bedding and tied bales inside, and a gutter that runs into a rain barrel.
-  - On the polo field a crowd stands along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
+  - On the polo field a few people stand along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
+  - By day people sit on the benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
   - The polo ponies wait saddled and bridled between chukkers.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
@@ -644,11 +649,13 @@ Each sport has a venue out in the countryside, with a host:
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
+  - Leafy evergreen shrubs grow along its house walls, and ten shade trees stand on and around the green.
   - Behind its houses hang two lines of washing and stand two outhouses, and a rain barrel stands at the tea room.
   - The bison have heavier hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
   - Reeds and cattails stand in clumps along Pine Brook's banks at the Old Stone Bridge, with stones at the waterline.
+  - Where a river runs wide, as it does at the bridge, its surface slides by nearly smooth, and only the narrow brooks are rippled.
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   - castle ruins on a foothill: a ring of broken stone walls, mossy and grown with ivy and grass, around a grassy court, with an arched gateway you can ride through, a pointed window, arrow slits, and two shattered round towers with the foot of a stair inside
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
@@ -885,8 +892,10 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
   - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.
-- The sky has soft, uneven cumulus clouds with ragged edges and bases that thin out, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
-  - In winter the broadleaf trees are thin and gray-brown, holding only a few dead leaves, instead of full orange fall crowns standing in snow.
+- The sky has shaded cumulus clouds with lit tops, gray-blue undersides and wispy edges, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
+  - At night the farmhouse windows glow with warm lamplight.
+  - In winter the broadleaf trees are bare gray-brown twigs with a little snow and a few dead leaves on them, instead of full orange fall crowns standing in snow.
+  - Fallen leaves lie on the snow of the winter forest, and the lane is frozen dirt dusted with snow.
   - Pine boughs keep their ragged edges and darker undersides, so a pine reads as layered branches, not flat painted cards.
   - Bare paths and town streets are dry brown soil, not salmon pink by day or purple under the moon.
 - Tree trunks have drawn bark, and the ranch house walls and roof are cleaner painted surfaces.
@@ -936,6 +945,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Painted houses, doors and shutters are a softer, weathered blue, red or green instead of bright toy colors.
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
+  - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
 - The sea city is full of sea life: schools of painted reef fish, each school one kind, swim over the Coral Garden, around the plaza's giant clam, between the domes and over the coral and kelp fields.
@@ -1056,6 +1066,7 @@ Use those only for testing a branch.
   - New profiles made while signed in start in the cloud.
   - The game saves to the cloud every few minutes of play and when the app is put away, and it loads the newest save when it opens.
   - A profile played on two devices at once asks which save to go on with, or keeps both.
+  - **Use latest** on that page takes the copy played the longest in one tap, and a profile's date moves only when it is played, not when a device opens it.
   - Without internet the game goes on from the device's own save and catches up later.
   - A profile can be taken off one device or deleted everywhere, and the cloud account can be deleted in the game.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
@@ -1125,6 +1136,9 @@ Use those only for testing a branch.
   - Townsfolk look at the way ahead five times a second instead of every picture.
   - Townsfolk farther than 40 m away think on one picture in three, and stop animating while out of view.
   - A building's walls are made solid on a spare processor core before the building appears, instead of holding the game up each time one came into view (B2042).
+  - Before the loading card goes, the game draws the view all the way around behind it, in both the full and the Cooler look, so the graphics chip has met everything there before you can move (B2042).
+  - The loading card waits for the places near you and for an even pace, at most 12 seconds after the ranch first appears and 6 after a trip (B2042).
+  - The Memory page counts any drawing stall of a tenth of a second or more left in play, and says how long ago the last one was (B2042).
   - After a trip by map, the walls of everything around the place you land are made on all cores together, so the black screen is shorter.
   - Benches, lamp posts and other small things load in the background as they come into view, and when many places come into view together they are switched on a few each picture.
   - The sound system finds new horses, gates and doors by their kind, instead of looking at every script in the world every two seconds.
@@ -1309,11 +1323,14 @@ Use those only for testing a branch.
   - The breath is brighter than the snow behind it and leaves a horse's nostril as a thin jet before it spreads into the cloud.
   - A horse at a canter or gallop blows a cloud with every stride, bigger when it works hard, streaming back past its head, and it keeps breathing fast for a while after you pull up.
   - Each breath widens from the nose into a soft cone of vapor that thins as it drifts, never a thin feather or a string of beads.
+  - The cloud is torn into billows that rise slowly, as vapor is.
   - Every broadleaf tree in the world is green in spring and summer, and the trees that once stood orange all year turn gold with the rest in fall.
   - The solid middle of a tree's crown turns brown under fall leaves and gray-brown behind winter's thin ones, so no summer green shows through.
   - The rundown ranch's tall weeds turn tawny in fall and dormant tan in winter with the grass around them.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
   - In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
+  - The gold trees carry real leaves in gold, amber and copper in both graphics styles.
+  - Single fallen leaves of oak, maple and beech lie on the fall ground: layers deep on the forest floor, and a few blown across the straw-colored meadows.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - The tundra keeps its snow all year.
@@ -1444,6 +1461,7 @@ Use those only for testing a branch.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
   - A newborn's tail is a short brush that grows out as the foal does.
+  - A young foal of any breed has soft, short tufts standing up along its neck instead of a grown horse's mane, and its breed's own mane comes in when it is nearly grown.
   - A newborn is narrow through the chest, short in the muzzle and neck, and has a soft matte coat without a grown horse's sheen; all of it grows out with the foal.
   - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.
@@ -2269,6 +2287,7 @@ Use those only for testing a branch.
   - Street trees in grates, flower planters and crosswalks line it.
   - Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and trash cans; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
   - Behind the street-floor windows of the plain city buildings you look into a shop with real depth: window displays (crates and a sign on an easel, goods on pedestals, a table of boxes with a plant, dress forms) stand on a wood floor behind clear glass in a storefront frame, in front of stocked shelves, a counter and pendant lamps (B2088).
+    - Each of those shops has its name painted on a board over the window, or a hanging sign that says what it sells (B2088).
   - The Grand Hotel stands by a fountain at its end, eight stories of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
   - Its lobby has a pale stone floor, dark oak paneling with a brass rail, cushioned sofas on red rugs with gold borders and a red runner to a paneled reception desk with brass lamps.
   - Its lobby has a reception desk with two clerks and a key board behind it, brown leather Chesterfield sofas and armchairs with brass nailheads and buttoned backs on rugs, columns, potted palms, six two-tier brass chandeliers with open rims and a lit drop under each, and a brass luggage cart.
@@ -2281,6 +2300,7 @@ Use those only for testing a branch.
   - Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   - Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
+  - Trees too far off for real shadows still throw one: a soft patch in the shape of the crown and trunk lies on the ground, pointing away from the sun (B2093).
   - Between the full trees near you and those cards stands a light tree model, so a tree on the next hill keeps its round crown (B1843).
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
   - From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.

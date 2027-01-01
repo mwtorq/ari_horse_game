@@ -15,12 +15,14 @@ namespace Ranch
     {
         static LoadCard one;
         static string what = "", step = "";
-        static float progress = -1f, until, settleUntil;
+        static float progress = -1f, until, settleFor, settleUntil;
+        static bool finishing;      // Done was called; the card waits for the frames to run evenly and the first look round
+        static int even;
         static Texture2D dot;
         static GUIStyle title, line, small;
 
         /// <summary>True while the card is on the screen.</summary>
-        public static bool Up => Time.unscaledTime < until;
+        public static bool Up => finishing || Time.unscaledTime < until;
 
         /// <summary>Shows the card. text: what the game is doing ("Traveling to Wild Oaks..."); detail: the step it is
         /// on, or null; part: 0 to 1 when the progress is known, below 0 when it is not; hold: seconds it stays up
@@ -37,26 +39,39 @@ namespace Ranch
             step = detail ?? "";
             progress = part;
             until = Mathf.Max(until, Time.unscaledTime + hold);
-            settleUntil = 0f;
+            finishing = false;
+            DeviceFit.FirstLook.Stop();
             RanchHud.Cover();
         }
 
-        /// <summary>The work is done: the card goes after <paramref name="after"/> seconds, or when the frames run
-        /// smoothly again, at most <paramref name="most"/> seconds from now.</summary>
+        /// <summary>The work is done: the card goes after <paramref name="after"/> seconds, once the frames run evenly and
+        /// the view has been drawn all the way round (DeviceFit.FirstLook, B2042), and at most <paramref name="most"/>
+        /// seconds after the first frame of the place. (That first frame alone can take seconds, and the card used to be
+        /// gone right after it.)</summary>
         public static void Done(float after = 0.6f, float most = 6f)
         {
             if (!Up) return;
             until = Time.unscaledTime + after;
-            settleUntil = Time.unscaledTime + most;
+            settleFor = most; settleUntil = -1f; even = 0;
+            finishing = true;
             progress = 1f;
+            DeviceFit.FirstLook.Want();
         }
 
         void Update()
         {
             if (!Up) return;
             RanchHud.Cover();
-            // Still settling in (models and ground arriving): stay up a little longer.
-            if (Time.unscaledTime < settleUntil && Time.unscaledDeltaTime > 0.12f) until = Mathf.Max(until, Time.unscaledTime + 0.4f);
+            if (!finishing) return;
+            // Still settling in (models and ground arriving, the view drawn ahead): stay up a little longer.
+            if (settleUntil < 0f) { settleUntil = Time.unscaledTime + settleFor; return; }
+            DeviceFit.FirstLook.Step();
+            if (DeviceFit.FirstLook.Busy) step = "Getting the view ready";
+            even = Time.unscaledDeltaTime > 0.12f ? 0 : even + 1;
+            bool ready = Time.unscaledTime >= until && even >= 3 && !DeviceFit.FirstLook.Busy;
+            if (!ready && Time.unscaledTime < settleUntil) return;
+            finishing = false; until = 0f;
+            DeviceFit.FirstLook.Stop();
         }
 
         void OnGUI()

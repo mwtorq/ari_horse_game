@@ -224,7 +224,7 @@ namespace Jobs
                     // On foot: you get off, take hold of the branch and drag it into the grass yourself.
                     new Step("Move the fallen branch off the bridle path") { act = "Grab the branch", actor = "branch", foot = true, o = 15f, s = -24f, turn = 0f, legs = new[] {
                         L.Here().Then("drag"), L.Here(0f, 5f).Say("Drag it off the path into the grass").Then("drop") } },
-                    new Step("Report back to Dale") { act = "Report in", o = 27f, s = 2f, legs = new[] { L.Here().Wait(2f, "Reporting to Dale") } } } },
+                    new Step("Report back to Dale") { act = "Report in", o = 0f, s = -40f, legs = new[] { L.Here().Wait(2f, "Reporting to Dale") } } } },
             new Job { id = "tour", title = "Tour guide", at = HorsePlaza, level = 4, pay = 75, xp = 6, riding = true, open = 10f, close = 20f, hours = 3f,
                 blurb = "Lead tourists around the city on horseback and teach them about its buildings.",
                 steps = new[] {
