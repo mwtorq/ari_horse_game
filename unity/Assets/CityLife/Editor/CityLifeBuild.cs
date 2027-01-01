@@ -1004,7 +1004,7 @@ namespace CityLife.EditorTools
                     {
                         var w = new GameObject((wx < 0 ? "Wheel_F" : "Wheel_R") + (sd < 0 ? "L" : "R")).transform;
                         w.SetParent(go.transform, false);
-                        w.localPosition = new Vector3(sd * 1.12f, 0.52f, -wx);
+                        w.localPosition = new Vector3(sd * (modeled != null ? 1.05f : 1.12f), 0.52f, -wx);      // inside the modeled body's wheel wells (B2184)
                         wheels.Add(w);
                         if (modeled != null) { BusWheel(w); continue; }
                         var tire = new Boxes();
