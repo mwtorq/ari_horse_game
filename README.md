@@ -546,6 +546,9 @@ Each sport has a venue out in the countryside, with a host:
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's field is real turf, mowed in light and dark stripes.
+  - The City Stadium's stands are concrete steps with rows of blue, red and white folding seats, aisles with handrails, a rail along the front and painted advertising boards around the field (B2097).
+  - You can sit on the team benches under their shelters beside the field (B2097).
+  - Painted walls, cushions, booths and leather sofas in the city's rooms have a fine grain, fountains have ripples, and the plain rugs are woven with a border (B2096, B2098).
   - Floodlight racks stand on the roof edge all around the City Stadium and light the field at night, and floodlight masts light the City Arena's ring.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised curb at its edge, and its front wall and vending machines are clear glass.
