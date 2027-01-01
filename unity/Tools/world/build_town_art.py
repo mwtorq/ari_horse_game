@@ -4750,6 +4750,40 @@ def c_hoodoo():
     return _red_sheets(m.finish(), spots)
 
 
+def c_canyonwall():
+    """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
+    in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
+    its foot (B1984, build 3743: the cliffs were ramps with the rock picture stretched down them). It faces -y and its
+    back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off."""
+    import random as _r
+    out = []
+    for far in (False, True):
+        rng = _r.Random(3747)
+        m = Mesh("CanyonWall_Far" if far else "CanyonWall")
+        _blob(m, "t_redrock", (0, 3.4, 6.0), (13.5, 4.2, 9.6), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        spots = []
+        for k in range(7):                                                        # the beds, bottom to top
+            z = 0.9 + 2.1 * k
+            proud = 1.5 if k % 2 == 0 else 0.5
+            x = -13.0 + rng.uniform(0, 2.0)
+            while x < 12.0:
+                w = rng.uniform(4.5, 8.5)
+                y = -proud - rng.uniform(0, 0.9) + 0.18 * k
+                _blob(m, "t_redrock", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
+                      sub=1 if far else 3, rough=0.32, freq=1.8)
+                if not far and rng.random() < 0.62:
+                    sc = rng.uniform(1.0, 1.5)
+                    spots.append(((x + w / 2, y - 0.55, z + 0.2), (43 + rng.uniform(-5, 5), 0, rng.uniform(-9, 9)), (sc * 1.25, 1.3, sc * 0.8)))
+                x += w * rng.uniform(0.86, 1.0)
+        for k in range(7):                                                        # blocks fallen from the face
+            x = rng.uniform(-12, 12)
+            r = rng.uniform(0.6, 1.5)
+            _blob(m, "t_redrock", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+        ob = m.finish()
+        out += [ob] if far else _red_sheets(ob, spots)
+    return out
+
+
 def c_cairn():
     """A waymark of stacked stones, 1.6 m."""
     m = Mesh("Cairn")
@@ -5181,7 +5215,7 @@ COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("Des
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
                   # more for the mesa, tundra and desert (B750)
-                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
+                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
                   ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("StoneWell", c_stonewell),
                   ("WagonWreck", c_wagonwreck)]
 
@@ -5193,7 +5227,7 @@ def export_country():
             continue
         clear()
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
