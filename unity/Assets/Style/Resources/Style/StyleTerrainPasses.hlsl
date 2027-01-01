@@ -10,10 +10,8 @@ half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by St
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "StyleUnder.hlsl"
 #include "Assets/World/Resources/Ground/WorldGroundWander.hlsl"
-#ifdef TERRAIN_SPLAT_BASEPASS
 #define WORLD_FAR_GRAIN_ONLY 1                            // only the grain itself; this file has its own light
 #include "Assets/World/Resources/Ground/WorldTerrainFar.hlsl"
-#endif
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 
@@ -625,6 +623,17 @@ void SplatmapFragment(
     half3 grained = albedo;
     WorldFarGrain(inputData, grained);
     farGrain = dot(grained, half3(0.3h, 0.59h, 0.11h)) / max(dot(albedo, half3(0.3h, 0.59h, 0.11h)), 0.001h);
+#else
+    // From the last grass tuft to that far ground a lawn was smooth felt: it shows the same clumps of light and dark.
+    half pastTufts = _WorldFarGrainOn * WorldGrassCover(albedo) * smoothstep(0.55h, 0.75h, inputData.normalWS.y) * WorldPastTufts(inputData.positionWS);
+    float2 stepX = ddx(inputData.positionWS.xz), stepY = ddy(inputData.positionWS.xz);
+    UNITY_BRANCH
+    if (pastTufts > 0.01h)
+    {
+        half broad = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, inputData.positionWS.xz * (1.0 / 231.0)
+            + inputData.positionWS.y * float2(0.0031, 0.0017), stepX / 231.0, stepY / 231.0).g;
+        farGrain = lerp(1.0h, dot(WorldTuftLook(inputData.positionWS, broad, stepX, stepY), half3(0.3h, 0.59h, 0.11h)), pastTufts);
+    }
 #endif
     Light sun = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
     half ndl = dot(inputData.normalWS, sun.direction);

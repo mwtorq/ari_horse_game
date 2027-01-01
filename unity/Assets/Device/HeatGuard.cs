@@ -121,6 +121,10 @@ namespace DeviceFit
             var go = new GameObject("Heat guard");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<HeatGuard>();
+            // The physics step, 50 times a second as Unity comes, ran up to twice for every picture at 30 a second (2.4 ms of each
+            // on a phone, B2042). Nothing in the game is thrown or falls by it: people, horses and cars are moved by their own
+            // scripts, and only what the walls and the ground are is looked up. Once a picture is enough.
+            Time.fixedDeltaTime = 1f / 30f;
             try { Strain = Mathf.Clamp(PlayerPrefs.GetInt(StrainKey, 0), 0, MostStrain); } catch (Exception) { }
             if (Strain > 0) Debug.Log($"[Heat] this device needed step {Strain} last time: starting there");
         }
@@ -497,7 +501,10 @@ namespace DeviceFit
                    (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "") +
                    (FirstLook.Report.Length > 0 ? "\nDrawn ahead: " + FirstLook.Report : "") +
                    (FrameParts.Stalls.Length > 0 ? "\nDrawing stalls in play: " + FrameParts.Stalls : "") +
-                   (ScriptClock.Report.Length > 0 ? "\nBusiest scripts: " + ScriptClock.Report : "");
+                   (FrameParts.Holds.Length > 0 ? "\nHeld up since the start: " + FrameParts.Holds : "") +
+                   (ScriptClock.Holds.Length > 0 ? "\nScripts that held it up: " + ScriptClock.Holds : "") +
+                   (ScriptClock.Report.Length > 0 ? "\nBusiest scripts: " + ScriptClock.Report : "") +
+                   (ScriptClock.Use.Length > 0 ? "\nMemory used up by scripts, KB a picture: " + ScriptClock.Use : "");
         }
     }
 }
