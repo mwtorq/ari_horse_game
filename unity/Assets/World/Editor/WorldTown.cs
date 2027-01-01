@@ -1005,7 +1005,17 @@ namespace World.EditorTools
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 if ((key.StartsWith("m_reef") || key == "m_brain") && t != null) m.SetTexture("_EmissionMap", t);   // polyps and ridges keep their shade
                 if ((key == "t_stained" || key == "c_shopinside") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
-                if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
+                if (key.StartsWith("g_flame") && t != null)
+                {
+                    // the glow follows the painted flame and is black outside it, and the card takes no shine from the fire's
+                    // own light: the card's square showed round the flames (B2111, Tools/world/flame_glow.py)
+                    var flameGlow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "flame_card_glow.png");
+                    m.SetTexture("_EmissionMap", flameGlow != null ? flameGlow : t);
+                    m.SetFloat("_SpecularHighlights", 0f);
+                    m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                    m.SetFloat("_EnvironmentReflections", 0f);
+                    m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                }
                 if (key == "g_embers")
                 {
                     var emberGlow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "embers_glow.png");      // only the cracks glow
