@@ -104,6 +104,7 @@ namespace World.EditorTools
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
             ShapeCourse(splat);                                    // the Cross Country Course's ditches, pond and track (B1690)
+            SnowYards(splat);                                      // no green lawns under the snow of Winter Village and the igloos (B2092)
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
@@ -151,6 +152,8 @@ namespace World.EditorTools
             catch (Exception e) { Debug.LogError("[World] bluffs FAIL, the city's edge stays plain ground: " + e); }
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
+            try { WorldStreetWear.Build(holder, Gen); }                 // wheel tracks on the towns' dirt streets (B2099)
+            catch (Exception e) { Debug.LogError("[World] street wear FAIL, the streets stay even dirt: " + e); }
             try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
             catch (Exception e) { Debug.LogError("[World] vista FAIL, the tower's far view is left out: " + e); }
             AssetDatabase.SaveAssets();
@@ -407,6 +410,45 @@ namespace World.EditorTools
                 Debug.Log($"[World] rim: {snowCells} ground cells of snow and {redCells} of red rock on the mountains");
             }
             Debug.Log($"[World] rim: mountains up to {top:F0} m over {rise.Count} height samples round the edge, {rivers.Count} river points kept open");
+        }
+
+        /// <summary>Snow lies on the yards of Winter Village and the igloo camp (B2092). The world data mows a ring of green
+        /// yards around every village, these two as well, so a quarter of the ground there was green meadow mixed into
+        /// the snow, and the two together read as turquoise ice. The green there becomes snow, all but the trace the open
+        /// tundra has too; streets and bare earth stay as they are.</summary>
+        static void SnowYards(byte[] splat)
+        {
+            int L = meta.layers.Length, S = meta.tiles * meta.splatRes;
+            int white = Array.IndexOf(meta.layers, "snow");
+            var green = new[] { "grass", "meadow", "forest" }.Select(n => Array.IndexOf(meta.layers, n)).Where(k => k >= 0).ToArray();
+            float cell = 2f * meta.half / S;
+            const float reach = 72f;
+            int turned = 0, places = 0;
+            foreach (var place in meta.placeList ?? new Place[0])
+            {
+                if (white < 0 || place.name != "village_winter" && place.name != "igloos") continue;
+                places++;
+                int c0 = Mathf.Max(0, Mathf.FloorToInt((place.x - reach + meta.half) / cell)), c1 = Mathf.Min(S - 1, Mathf.CeilToInt((place.x + reach + meta.half) / cell));
+                int r0 = Mathf.Max(0, Mathf.FloorToInt((place.z - reach + meta.half) / cell)), r1 = Mathf.Min(S - 1, Mathf.CeilToInt((place.z + reach + meta.half) / cell));
+                for (int r = r0; r <= r1; r++)
+                    for (int c = c0; c <= c1; c++)
+                    {
+                        int g = (r * S + c) * L, lawn = 0;
+                        foreach (int k in green) lawn += splat[g + k];
+                        if (lawn <= 7 || splat[g + white] == 0) continue;
+                        int moved = 0;
+                        foreach (int k in green)
+                        {
+                            int stays = splat[g + k] * 7 / lawn;
+                            moved += splat[g + k] - stays;
+                            splat[g + k] = (byte)stays;
+                        }
+                        splat[g + white] = (byte)Mathf.Min(255, splat[g + white] + moved);
+                        turned++;
+                    }
+            }
+            if (places == 2 && turned > 0) Debug.Log($"[World] snow yards: {turned} ground cells of lawn turned to snow at {places} places");
+            else Debug.LogWarning($"[World] snow yards FAIL: {places} of 2 places found, {turned} cells turned");
         }
 
         /// <summary>The trees that suit the ground near the world's edge (B1553): none on slopes too steep to hold one, only
@@ -899,6 +941,59 @@ namespace World.EditorTools
             ["TreeC"] = ("TreeFarA", new Vector3(0.86f, 0.82f, 0.86f)),
         };
 
+        /// <summary>What throws a tree's shade past the shadow distance (World/TreeShade): the crown's radius, the height
+        /// of its middle, and half its height, in meters, measured on each model.</summary>
+        static readonly Dictionary<string, Vector3> ShadeShape = new Dictionary<string, Vector3>
+        {
+            ["TreeA"] = new Vector3(4.7f, 7.3f, 3.6f),
+            ["TreeB"] = new Vector3(5.4f, 8.2f, 4.4f),
+            ["TreeC"] = new Vector3(4.4f, 5.9f, 3.2f),
+            ["TreeFarA"] = new Vector3(4.9f, 7.3f, 3.6f),
+            ["TreeFarB"] = new Vector3(5.2f, 6.2f, 3.1f),
+            ["PineA"] = new Vector3(3.1f, 9.2f, 7.4f),
+            ["PineB"] = new Vector3(2.6f, 7.7f, 6.1f),
+            ["AutumnA"] = new Vector3(4.9f, 7.3f, 3.6f),
+        };
+
+        static Mesh shadeMesh;
+        static Material shadeMat;
+
+        /// <summary>The flat patch of shade a tree lays on the ground where real shadows have stopped (B1984). One mesh
+        /// and one material for every kind, so they draw together. Null when the shader did not compile.</summary>
+        static Renderer ShadeOf(string kind, Transform root, string name)
+        {
+            if (!ShadeShape.TryGetValue(kind, out var shape)) return null;
+            if (shadeMat == null)
+            {
+                var sh = Shader.Find("World/TreeShade");
+                if (sh == null || ShaderUtil.ShaderHasError(sh)) { Debug.LogError("[World] World/TreeShade missing or broken: far trees get no shade"); return null; }
+                shadeMat = new Material(sh) { name = "tree_shade", enableInstancing = true, renderQueue = (int)RenderQueue.AlphaTest - 1 };
+                AssetDatabase.CreateAsset(shadeMat, Gen + "/Materials/TreeShade.mat");
+                // Small, inside the crown's footprint, so a tree's size (and with it its LOD distances) stays what it was;
+                // the shader lays the corners out.
+                shadeMesh = new Mesh
+                {
+                    name = "TreeShade",
+                    vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, 0.5f) },
+                    uv = new[] { new Vector2(0f, -1f), new Vector2(0f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) },
+                    triangles = new[] { 0, 1, 2, 2, 1, 3 },
+                };
+                shadeMesh.RecalculateBounds();
+                AssetDatabase.CreateAsset(shadeMesh, Gen + "/Materials/TreeShade.asset");
+            }
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.localScale = shape;
+            go.AddComponent<MeshFilter>().sharedMesh = shadeMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = shadeMat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return r;
+        }
+
         /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
@@ -929,10 +1024,12 @@ namespace World.EditorTools
             foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             var lod = root.AddComponent<LODGroup>();
             lod.fadeMode = LODFadeMode.None;
-            var flat = new LOD(0.0006f, far.GetComponentsInChildren<Renderer>());
+            // Each LOD carries its own patch of shade; the near ones draw nothing until the real shadow has faded.
+            Renderer[] With(GameObject g, string shade) => g.GetComponentsInChildren<Renderer>().Append(ShadeOf(kind, root.transform, shade)).Where(r => r != null).ToArray();
+            var flat = new LOD(0.0006f, With(far, "Shade1"));
             lod.SetLODs(mid != null
-                ? new[] { new LOD(0.10f, near.GetComponentsInChildren<Renderer>()), new LOD(0.045f, mid.GetComponentsInChildren<Renderer>()), flat }
-                : new[] { new LOD(pine ? 0.10f : 0.045f, near.GetComponentsInChildren<Renderer>()), flat });   // TreeFarA, TreeFarB and AutumnA are light already
+                ? new[] { new LOD(0.10f, With(near, "Shade0")), new LOD(0.045f, With(mid, "ShadeMid")), flat }
+                : new[] { new LOD(pine ? 0.10f : 0.045f, With(near, "Shade0")), flat });   // TreeFarA, TreeFarB and AutumnA are light already
             lod.RecalculateBounds();
             var cap = root.AddComponent<CapsuleCollider>();
             cap.direction = 1;
@@ -1517,6 +1614,8 @@ namespace World.EditorTools
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
+                    // from beside the tower at Hilltop Lookout, at its deck height, north to the farm and the vines (B1984)
+                    ("world-ridge-lookout", new Vector2(3416.0f, -398.0f), new Vector2(3424.0f, 330.0f), 8.0f),
                     ("world-ridge-chapel", new Vector2(3302.0f, 724.0f), new Vector2(3346.0f, 750.0f), 2.0f),
                     ("world-ridge-churchyard", new Vector2(3338.6f, 760.3f), new Vector2(3356.0f, 763.0f), 1.7f),
                     ("world-ridge-chapel-inside", new Vector2(3342.6f, 742.5f), new Vector2(3356.0f, 742.0f), 1.9f),

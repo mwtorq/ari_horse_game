@@ -82,7 +82,7 @@ namespace Saves
             if (Player == null) return;
             Loading = false;
             Profiles.Frozen = false;
-            Ranch.LoadCard.Done(0.8f, 6f);                 // the card stays while the first frames of the ranch settle
+            Ranch.LoadCard.Done(0.8f, 12f);                // the card stays while the first frames of the ranch settle and the view is drawn ahead (B2042)
             RestoreSpot();
             spotAt = Time.unscaledTime + 4f;
             menu.SceneReady(titleOnLoad, welcome, openingOnLoad);

@@ -529,6 +529,11 @@ void SplatmapFragment(
     half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);
 
     half alpha = dot(splatControl, 1.0h);
+#ifdef TERRAIN_SPLAT_ADDPASS
+    // The second pass (layers five to eight) covers all the ground but holds little of it. It read all its layers before
+    // dropping the empty pixels; this is SplatmapMix's own test, made before them (B2042). The soft edges below keep the sum.
+    clip(alpha <= 0.005h ? -1.0h : 1.0h);
+#endif
     // Drawn style: soft, clean edges from the control map in every pass, in place of the height blend.
     StyleSoftSplat(splatControl, alpha);
 
@@ -664,8 +669,19 @@ void SplatmapFragment(
     half drift = half(sin(sp.x * 0.045 + sin(sp.y * 0.031) * 1.7) * sin(sp.y * 0.052 + sin(sp.x * 0.027) * 1.3)
         + 0.5 * sin((sp.x + sp.y) * 0.11 + sin(sp.x * 0.07) * 0.8));
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.88h, 0.93h, 1.0h), tundra * smoothstep(0.15h, 0.85h, drift));
+    // Grass ground is lit like the tufts that stand on it. The tufts take the sun plainly and the ground took it wrapped
+    // round, so past the last tufts a meadow turned a step lighter along a straight line: 1.3 times by day and 2.3
+    // times at sunset (build 3748, style-hills and style-lane-sunset). By moonlight the two already match.
+    half grassTop = max(albedo.r, albedo.g);
+    half grassy = smoothstep(0.57h, 0.635h, albedo.g / max(albedo.r, 0.02h)) * smoothstep(0.38h, 0.28h, albedo.b / max(grassTop, 0.02h))
+        * (1.0h - cliff) * (1.0h - snow);
+    half moonLight = saturate((sun.color.b - sun.color.r) / max(sun.color.b, 0.001h) * 3.0h);
+    light *= lerp(1.0h, lerp(0.50h, 0.82h, smoothstep(0.0h, 0.85h, ndl)), grassy * (1.0h - moonLight));
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);
+    // The sea floor glowed mint, (85,203,180) in build 3748's style-sea-city beside columns at (86,135,145): sand under
+    // this much water gets about half that light and keeps more of its own gray.
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.84h, 0.52h, 0.64h), _StyleUnder * step(inputData.positionWS.y, -1.5) * (1.0h - cliff));
     // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
     // canyons are painted. Only on red ground (red well over green) and only where the slope is steep.
     half redrock = smoothstep(1.45h, 1.75h, albedo.r / max(albedo.g, 0.02h)) * smoothstep(0.82h, 0.55h, inputData.normalWS.y);
@@ -696,7 +712,10 @@ void SplatmapFragment(
         * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow) * smoothstep(0.80h, 0.95h, inputData.normalWS.y);
     // Measured in build 3743: the lane drew (28,22,30) beside grass at (27,50,42). The lift takes it to about (59,57,75),
     // paler than the grass and gray, not maroon.
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.9h, 2.25h, 1.9h), max(earth, nightEarth) * moonlit);
+    // Where the lane fades into grass the mix is barely redder than it is green, and the lift drew a yellow-green rim
+    // along the verge (build 3748): only ground that is clearly earth gets it.
+    half clearEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h - 0.5h);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.9h, 2.25h, 1.9h), max(earth, nightEarth) * clearEarth * moonlit);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);

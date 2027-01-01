@@ -546,6 +546,9 @@ Each sport has a venue out in the countryside, with a host:
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's field is real turf, mowed in light and dark stripes.
+  - The City Stadium's stands are concrete steps with rows of blue, red and white folding seats, aisles with handrails, a rail along the front and painted advertising boards around the field (B2097).
+  - You can sit on the team benches under their shelters beside the field (B2097).
+  - Painted walls, cushions, booths and leather sofas in the city's rooms have a fine grain, fountains have ripples, and the plain rugs are woven with a border (B2096, B2098).
   - Floodlight racks stand on the roof edge all around the City Stadium and light the field at night, and floodlight masts light the City Arena's ring.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised curb at its edge, and its front wall and vending machines are clear glass.
@@ -727,6 +730,7 @@ Each sport has a venue out in the countryside, with a host:
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - The yards of Winter Village and the igloo camp lie under clean, even white snow, with no green lawn showing through (B2092).
   - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
   - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
   - Snow and rain stop and the clouds clear before they come out.
@@ -746,6 +750,11 @@ Each sport has a venue out in the countryside, with a host:
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a pond fringed with reeds and cattails under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank, a salt lick and a trodden ring of bare ground edged with rough grass and stones) to a **Line Camp** cowhands' log cabin under shade trees with a roofed porch and a corral trodden to bare dirt, a canvas-topped chuck wagon, bedrolls and a coffee pot on a tripod by the fire, and a tin-roofed saddle lean-to with bridles on pegs, with an outhouse, washing on a clothesline, a chopping block and split firewood, a washstand, blankets airing on a rail and worn footpaths between them, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, an escarpment faced with an unbroken band of layered red sandstone ledges over bare red rock banks, with rock piles against the ledges, great fallen sandstone boulders half sunk in the turf below it, yuccas and dry grass in the red scree at its foot and dry red earth with yuccas and bunch grass fading into the range where the grass meets the desert
 
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and packages behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
+  - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
+  - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
+  - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
+  - Footprints lead through the snow between the houses of Winter Village (B2099).
+  - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
   - They are solid: nobody walks through the flowers or stands on a pot (B1896, B1897).
@@ -887,8 +896,10 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
   - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.
-- The sky has soft, uneven cumulus clouds with ragged edges and bases that thin out, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
-  - In winter the broadleaf trees are thin and gray-brown, holding only a few dead leaves, instead of full orange fall crowns standing in snow.
+- The sky has shaded cumulus clouds with lit tops, gray-blue undersides and wispy edges, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
+  - At night the farmhouse windows glow with warm lamplight.
+  - In winter the broadleaf trees are bare gray-brown twigs with a little snow and a few dead leaves on them, instead of full orange fall crowns standing in snow.
+  - Fallen leaves lie on the snow of the winter forest, and the lane is frozen dirt dusted with snow.
   - Pine boughs keep their ragged edges and darker undersides, so a pine reads as layered branches, not flat painted cards.
   - Bare paths and town streets are dry brown soil, not salmon pink by day or purple under the moon.
 - Tree trunks have drawn bark, and the ranch house walls and roof are cleaner painted surfaces.
@@ -1059,6 +1070,7 @@ Use those only for testing a branch.
   - New profiles made while signed in start in the cloud.
   - The game saves to the cloud every few minutes of play and when the app is put away, and it loads the newest save when it opens.
   - A profile played on two devices at once asks which save to go on with, or keeps both.
+  - **Use latest** on that page takes the copy played the longest in one tap, and a profile's date moves only when it is played, not when a device opens it.
   - Without internet the game goes on from the device's own save and catches up later.
   - A profile can be taken off one device or deleted everywhere, and the cloud account can be deleted in the game.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
@@ -1128,6 +1140,9 @@ Use those only for testing a branch.
   - Townsfolk look at the way ahead five times a second instead of every picture.
   - Townsfolk farther than 40 m away think on one picture in three, and stop animating while out of view.
   - A building's walls are made solid on a spare processor core before the building appears, instead of holding the game up each time one came into view (B2042).
+  - Before the loading card goes, the game draws the view all the way around behind it, in both the full and the Cooler look, so the graphics chip has met everything there before you can move (B2042).
+  - The loading card waits for the places near you and for an even pace, at most 12 seconds after the ranch first appears and 6 after a trip (B2042).
+  - The Memory page counts any drawing stall of a tenth of a second or more left in play, and says how long ago the last one was (B2042).
   - After a trip by map, the walls of everything around the place you land are made on all cores together, so the black screen is shorter.
   - Benches, lamp posts and other small things load in the background as they come into view, and when many places come into view together they are switched on a few each picture.
   - The sound system finds new horses, gates and doors by their kind, instead of looking at every script in the world every two seconds.
@@ -1142,6 +1157,9 @@ Use those only for testing a branch.
   - Plain lines written to the device's log no longer have their list of calls worked out, which cost more than the line itself.
   - On Cooler the soft glow around bright things is left out, which saves a dozen passes over the picture.
   - On Cooler grass and wildflowers are drawn to 70% of their usual distance, and to half from the second draw-less step.
+  - On Cooler the ground's full paint stops at 110 m instead of 220, where the plainer far ground takes over, and hills cast no shadow; buildings, trees, people and horses still do.
+  - Leaves work out their sky light and crown color once for each leaf card's corners instead of for every pixel, since leaf cards lie many deep over each other.
+  - In the bright look the ground's second layer of paint skips the places where it has nothing to draw before reading its textures.
   - A device that had to draw less remembers its step for the next time the game starts, instead of spending the first minute of every play finding it again; five good minutes still give a step back, and tapping Frames on the Memory page tries the full picture again.
   - Under 24 pictures a second while trying for 60, the game goes to an even 30 and the first draw-less step after ten seconds instead of thirty, and under 15 it takes two steps at once.
   - The Heat line splits the drawing time into the world and the buttons, and gives Unity's own account of a picture: the main thread's work, the drawing thread's, the wait for the screen, and the graphics chip's time where the device reports it; the details line counts the memory cleanups.
@@ -1293,6 +1311,8 @@ Use those only for testing a branch.
   - Championship Grand Finals still come every three game weeks.
   - The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
   - and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
+  - The sky is blue on the sun's side too: the wide white glare that filled a quarter of it is rolled off around the sun, and the sun and the clouds keep their light.
+  - Country lanes and paths are a darker, firmer dirt instead of pale sand.
   - Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
   - The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
@@ -1307,11 +1327,14 @@ Use those only for testing a branch.
   - The breath is brighter than the snow behind it and leaves a horse's nostril as a thin jet before it spreads into the cloud.
   - A horse at a canter or gallop blows a cloud with every stride, bigger when it works hard, streaming back past its head, and it keeps breathing fast for a while after you pull up.
   - Each breath widens from the nose into a soft cone of vapor that thins as it drifts, never a thin feather or a string of beads.
+  - The cloud is torn into billows that rise slowly, as vapor is.
   - Every broadleaf tree in the world is green in spring and summer, and the trees that once stood orange all year turn gold with the rest in fall.
   - The solid middle of a tree's crown turns brown under fall leaves and gray-brown behind winter's thin ones, so no summer green shows through.
   - The rundown ranch's tall weeds turn tawny in fall and dormant tan in winter with the grass around them.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
   - In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
+  - The gold trees carry real leaves in gold, amber and copper in both graphics styles.
+  - Single fallen leaves of oak, maple and beech lie on the fall ground: layers deep on the forest floor, and a few blown across the straw-colored meadows.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - The tundra keeps its snow all year.
@@ -1442,6 +1465,7 @@ Use those only for testing a branch.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
   - A newborn's tail is a short brush that grows out as the foal does.
+  - A young foal of any breed has soft, short tufts standing up along its neck instead of a grown horse's mane, and its breed's own mane comes in when it is nearly grown.
   - A newborn is narrow through the chest, short in the muzzle and neck, and has a soft matte coat without a grown horse's sheen; all of it grows out with the foal.
   - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.
@@ -1882,7 +1906,7 @@ Use those only for testing a branch.
     - In the saddle your horse has to stand while you unload, talk or hand something over.
   - As park ranger you find a lost girl on the park loop, and she walks beside your horse until you reunite her with her mother.
   - You also ride beside a cyclist pedaling a green city bike until he slows down, check on a family's picnic, and get off to drag a fallen branch off the bridle path yourself.
-  - At the stadium you roll up the shutters, fold a jersey or pack a signed ball while the fan steps up to the counter and walks off with it, carry a box over to restock, and count the cash register.
+  - At the stadium you set out the caps and scarves, fold a jersey or pack a signed ball while the fan steps up to the counter and walks off with it, carry a box over to restock, and count the cash register.
   - The stable hand forks out a stall into the wheelbarrow, carries hay, grain and water to the two tied horses, brushes one and leads the other around the yard.
   - Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
     - You walk the mare along the curb on a lead, kneel to bandage the pony, feed the kitten by hand, carry warm water to soak a hoof and listen to the mare's heart.
@@ -2081,6 +2105,8 @@ Use those only for testing a branch.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
+  - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).
+  - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
@@ -2266,7 +2292,8 @@ Use those only for testing a branch.
   - Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
   - Street trees in grates, flower planters and crosswalks line it.
   - Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and trash cans; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
-  - Behind the street-floor windows of the plain city buildings you see a stocked, lit shop (shelves of goods, a counter, display tables, pendant lamps), and the glass has a storefront frame (B2088).
+  - Behind the street-floor windows of the plain city buildings you look into a shop with real depth: window displays (crates and a sign on an easel, goods on pedestals, a table of boxes with a plant, dress forms) stand on a wood floor behind clear glass in a storefront frame, in front of stocked shelves, a counter and pendant lamps (B2088).
+    - Each of those shops has its name painted on a board over the window, or a hanging sign that says what it sells (B2088).
   - The Grand Hotel stands by a fountain at its end, eight stories of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
   - Its lobby has a pale stone floor, dark oak paneling with a brass rail, cushioned sofas on red rugs with gold borders and a red runner to a paneled reception desk with brass lamps.
   - Its lobby has a reception desk with two clerks and a key board behind it, brown leather Chesterfield sofas and armchairs with brass nailheads and buttoned backs on rugs, columns, potted palms, six two-tier brass chandeliers with open rims and a lit drop under each, and a brass luggage cart.
@@ -2279,6 +2306,7 @@ Use those only for testing a branch.
   - Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   - Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
+  - Trees too far off for real shadows still throw one: a soft patch in the shape of the crown and trunk lies on the ground, pointing away from the sun (B2093).
   - Between the full trees near you and those cards stands a light tree model, so a tree on the next hill keeps its round crown (B1843).
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
   - From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.

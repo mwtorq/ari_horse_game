@@ -57,6 +57,7 @@ namespace Rider
             // darker than the snow behind it (build 3708). Vapor in daylight is brighter than what is behind it.
             mat.SetColor("_Color", new Color(1.3f, 1.3f, 1.34f, 1f));
             mat.SetFloat("_Soft", 1f);     // soft to the middle: at 0.7 each spot was a disc with an edge, and a plume read as a string of beads
+            mat.SetFloat("_Wisp", 0.55f);  // torn into billows: with only soft spots the cone was an even haze (third pass, B1984)
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -202,8 +203,9 @@ namespace Rider
                         Vector3 fwd = h.body.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
                         side = Vector3.Cross(Vector3.up, fwd);
                         isHorse = h.horse;
+                        // The plume starts inside the nostril, where the muzzle hides its root: begun 4 cm out it hung loose in the air (build 3748).
                         // a horse's nose is about half a meter down and forward of the poll; the rider's mouth a hand below the head bone
-                        mouth = h.horse ? (h.tip != null ? h.tip.position + fwd * 0.04f : h.bone.position + fwd * 0.2f + Vector3.down * 0.2f) : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
+                        mouth = h.horse ? (h.tip != null ? h.tip.position - fwd * 0.02f : h.bone.position + fwd * 0.2f + Vector3.down * 0.2f) : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
                         dir = h.horse ? (fwd * 0.85f + Vector3.down * 0.22f).normalized : (fwd + Vector3.down * 0.15f).normalized;
                         // the latest breath (n = 0) and the one before it (n = 1), so one can still fade while the next starts
                         float every = Every(h);
@@ -236,19 +238,20 @@ namespace Rider
                         // Second pass on that still: it was still a string of small beads. A breath is a cloud that widens
                         // as it leaves the nose, so there are 16 soft spots, growing from 7 cm across at the nostrils to
                         // 35 cm at the far end, scattered wider the farther out they are, each fainter, so they melt
-                        // into one cone of vapor (checked in a preview drawn over the build 3748 still).
-                        float half = show ? Mathf.Lerp(0.035f, 0.17f, Mathf.Pow(f, 0.8f)) * grow * big * (0.8f + 0.4f * h1) : 0f;
+                        // into one cone of vapor (checked in a preview drawn over the build 3748 still). Third pass: torn into
+                        // billows by the shader (_Wisp), dense just off the nose and thinning to nothing at the far end.
+                        float half = show ? Mathf.Lerp(0.042f, 0.15f, Mathf.Pow(f, 0.8f)) * grow * big * (0.8f + 0.4f * h1) : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.95f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = Along(f), ahead = Along(f + 0.06f) - w;
                         Vector3 Along(float g)
                         {
                             float curl = Mathf.Sin(age * 2.6f + g * 4.2f + h1 * 6.28f) * 0.07f * g * (0.4f + age);
-                            return mouth + side * (0.035f * nostril + curl) + dir * (go2 * (0.08f + g))
+                            return mouth + side * (0.035f * nostril + curl) + dir * (go2 * (0.03f + g))
                                 + Vector3.up * (0.16f * age * g * g + 0.16f * (h2 - 0.5f) * g) + right * (0.16f * (h1 - 0.5f) * g)
                                 - vel * (0.7f * age * g);   // the air it left hangs where it was
                         }
-                        float a = show ? Mathf.Min(255f, 105f * Mathf.Clamp01(life * 8f) * Mathf.Pow(1f - life, 0.8f) * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(f * 5f)) * Mathf.Lerp(1f, 0.5f, f)) : 0f;
+                        float a = show ? Mathf.Min(255f, 190f * Mathf.Clamp01(life * 8f) * Mathf.Pow(1f - life, 0.8f) * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(f * 5f)) * Mathf.Lerp(1f, 0.28f, f)) : 0f;
                         // lit from above: the upper spots bright, the lower ones a cooler gray, so the plume has a
                         // shaded underside and reads against snow as well as against a dark barn
                         bool under = j % 2 == 1 && j > 1;

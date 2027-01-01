@@ -72,12 +72,15 @@ def blossom(rgb, solid, share, seed, scale_petal=220, scale_bough=5):
 # Fall colors (linear 0..1 at the mean leaf's brightness, so shade stays shade).
 SCARLET = [[0.66, 0.14, 0.07], [0.54, 0.09, 0.06], [0.74, 0.26, 0.07], [0.46, 0.11, 0.09]]
 GOLD = [[0.86, 0.6, 0.12], [0.78, 0.46, 0.1], [0.9, 0.7, 0.2]]
-LATE = [[0.55, 0.62, 0.16], [0.8, 0.66, 0.14], [0.42, 0.55, 0.18]]
+LATE = [[0.46, 0.50, 0.19], [0.68, 0.55, 0.19], [0.36, 0.46, 0.20]]      # was an acid yellow-green in the sun (161,157,20 in build 3748)
 EMBER = [[0.85, 0.36, 0.08], [0.74, 0.22, 0.08], [0.88, 0.5, 0.12]]
+# The gold trees' leaves (most of a fall wood), from clear gold through amber to a few coppery sprays. They used to be
+# build_world_art.autumn_atlas's three flat hues, whose borders ran straight through leaves (B1984).
+AMBER = [[0.80, 0.58, 0.17], [0.62, 0.25, 0.08], [0.78, 0.47, 0.12], [0.84, 0.62, 0.20], [0.70, 0.33, 0.09], [0.80, 0.52, 0.13]]
 
 leaf = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/foliage_leaf_atlas.png')).convert('RGBA'), np.float32) / 255
 solid = leaf[..., 3] > 0.5
-for name, cols, keep, seed in (('leaf_fall_red_atlas', SCARLET, 0.0, 41), ('leaf_fall_late_atlas', LATE, 0.45, 42)):
+for name, cols, keep, seed in (('leaf_fall_red_atlas', SCARLET, 0.0, 41), ('leaf_fall_late_atlas', LATE, 0.45, 42), ('world_leaf_autumn_atlas', AMBER, 0.0, 43)):
     a = leaf.copy()
     a[..., :3] = recolor(a[..., :3], solid, cols, 6, seed, keep)
     Image.fromarray((bleed(a, solid) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, name + '.png'))
@@ -90,13 +93,16 @@ print('leaf_blossom_atlas share', round(share, 2))
 
 # Far trees: the world's impostor atlas, a copy per season. Kinds (build_world_art.KINDS): 0 TreeA, 1 TreeB,
 # 2 TreeC, 3 TreeFarA, 4 TreeFarB (broadleaf), 5 PineA, 6 PineB (stay as they are), 7 AutumnA (the world's own
-# autumn tree: green like the rest outside fall since B1984, orange and gold in fall, winter brown). The fall and
-# winter copies in the repository still hold AutumnA's tile as it was baked orange; a rerun repaints it from green.
+# autumn tree: green like the rest outside fall since B1984, orange and gold in fall, winter brown). The winter
+# copy in the repository still holds AutumnA's tile as it was baked orange; a rerun repaints it from green.
 imp = np.asarray(Image.open(os.path.join(A, 'World/Art/Textures/world_impostor_atlas.png')).convert('RGBA'), np.float32) / 255
 T = imp.shape[0] // 4
-AUTUMN = [[0.86, 0.42, 0.10], [0.85, 0.66, 0.16], [0.62, 0.20, 0.08]]      # build_world_art.autumn_atlas's three hues
-FALL = {0: SCARLET, 1: GOLD, 2: LATE, 3: EMBER, 4: GOLD, 7: AUTUMN}
+# The far pictures wear the near leaves' colors (B1984: far late trees were half neon yellow, half blue-green, and the
+# world's own autumn tree was a dull brown beside gold neighbors). Late trees turn in many small sprays (FALL_MIX).
+FALL = {0: SCARLET, 1: AMBER, 2: LATE, 3: EMBER, 4: AMBER, 7: AMBER}
 FALL_KEEP = {2: 0.45}
+FALL_MIX = {2: 22}
+OLD_GREEN = np.array([1.35, 1.02, 0.62])    # leaves still green in fall are a tired olive, not spring's blue-green
 SPRING_BLOSSOM = {1, 4}                     # the same kinds Seasons gives the blossom leaves (TreeB, TreeFarB)
 
 
@@ -123,7 +129,7 @@ for season in ('spring', 'fall', 'winter'):
                 continue
             rgb = t[..., :3].copy()
             if season == 'fall' and i in FALL:
-                new = recolor(rgb, lf, FALL[i], 5, 60 + i, FALL_KEEP.get(i, 0.0))
+                new = recolor(rgb * OLD_GREEN if i in FALL_KEEP else rgb, lf, FALL[i], FALL_MIX.get(i, 9 if FALL[i] is AMBER else 5), 60 + i, FALL_KEEP.get(i, 0.0))
             elif season == 'spring':
                 new = np.clip(rgb * np.array([1.04, 1.1, 0.9]), 0, 1)
                 if i in SPRING_BLOSSOM:
@@ -138,6 +144,11 @@ for season in ('spring', 'fall', 'winter'):
                 t[..., 3] = np.where(gone, 0, t[..., 3])
             else:
                 continue
+            if season == 'fall':
+                # the crown's solid middle, baked near black, takes the near trees' brown one (Rider.Seasons.Look.FallCore)
+                dim = np.clip((0.17 - (rgb * LW).sum(-1)) / 0.10, 0, 1) * sol * ~lf
+                dim[int(T * 0.68):] *= ys.start >= 2 * T          # a side picture's trunk stays as it is
+                rgb = rgb * (1 - dim[..., None]) + np.array([0.30, 0.19, 0.08]) * (0.75 + 1.6 * (rgb * LW).sum(-1, keepdims=True)) * dim[..., None]
             t[..., :3] = np.where(lf[..., None], new, rgb)
             # clear pixels near this tree take its new mean color (mips)
             s2 = t[..., 3] > 0.5

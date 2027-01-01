@@ -73,6 +73,8 @@ for key, rel in SRC.items():
             snow = SNOW * (0.93 + 0.07 * np.clip(relief, 0, 1.6) / 1.6)   # little relief shading: fields stay bright
             snow = snow * (1 - 0.06 * (1 - m)) - np.array([0.03, 0.015, -0.01]) * (1 - np.clip(relief, 0, 1))
             out = out * (1 - m) + snow * m
+        if s == 'fall' and key != 'world_field':
+            continue             # written by make_fall_ground.py now, with real leaves (B1984)
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
         im.putalpha(13)          # URP Terrain Lit takes smoothness from the diffuse alpha: keep it matte
         im.save(os.path.join(OUT, f'{key}_{s}.png'))
@@ -81,11 +83,13 @@ for key, rel in SRC.items():
 # the edges, so the snowy grass beside a path doesn't end in a hard white line. Winter only (no fall copy).
 a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/terrain_path_matte.png')).convert('RGB'), np.float32) / 255
 n = a.shape[0]
-cov = tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3
 # B1984: the patches were smooth white blobs with a hard rim (build 3708). A wider fade, a ragged fine edge, and
 # snow that never quite covers the dirt: trodden slush, not paint.
-cov = cov + (tiling_noise(n, 90, 404) - 0.5) * 0.14
-m = (np.clip((cov - 0.45) / 0.36, 0, 1) ** 1.3 * 0.88)[..., None]
+# Build 3748: the patches came back in rows with every tile, like stepping stones up the lane. The snow is now a fine
+# dusting in the hollows, the same all over, with only a hint of broader drifts.
+cov = tiling_noise(n, 44, 401) * 0.42 + tiling_noise(n, 110, 404) * 0.46 + tiling_noise(n, 9, 402) * 0.12
+cov = (cov - cov.mean()) / cov.std() * 0.15 + 0.50
+m = (np.clip((cov - 0.45) / 0.36, 0, 1) ** 1.3 * 0.64)[..., None]
 grain = tiling_noise(n, 160, 403)[..., None]                       # crusty grain, so the patches don't read as flat stone
 lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
 dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
@@ -94,6 +98,7 @@ old = SNOW * (0.9 + 0.06 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) /
 # the snow patches tan too, so Seasons sets it to white in winter and the tint is baked into the dirt here instead.
 RANCH_PATH_REMAP = np.array([0.56, 0.46, 0.36])
 dirt = dirt * RANCH_PATH_REMAP / 0.86
+dirt = dirt * 0.62 + dirt.mean(-1, keepdims=True) * 0.38 * np.array([1.06, 1.0, 0.93])   # frozen dirt is grayer than dry dirt
 im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
 im.putalpha(13)
 im.save(os.path.join(OUT, 'ranch_path_winter.png'))

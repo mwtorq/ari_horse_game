@@ -357,6 +357,23 @@ namespace Jobs.EditorTools
                     }
                     Physics.SyncTransforms();
                     int sites = 0;
+                    var things = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+                    // True when something without a collider (a horse's head and neck, a prop) stands between the lens and
+                    // what it looks at. Whole buildings and paving are left to the colliders; the thing worked on is not in the way.
+                    bool InTheWay(Vector3 from, Vector3 to)
+                    {
+                        Vector3 d = to - from;
+                        float len = d.magnitude;
+                        var ray = new Ray(from, d / len);
+                        foreach (var r in things)
+                        {
+                            if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(fig)) continue;
+                            var b = r.bounds;
+                            if (b.size.x > 8f || b.size.z > 8f || b.size.y > 4f || b.SqrDistance(to) < 0.5f) continue;
+                            if (b.IntersectRay(ray, out float hit) && hit < len - 0.6f) return true;
+                        }
+                        return false;
+                    }
                     foreach (string id in new[] { "stablehand", "farrier", "vetassist", "steward", "harvest", "delivery" })
                     {
                         var job = CityJobs.Find(id);
@@ -378,23 +395,28 @@ namespace Jobs.EditorTools
                                 if (fwd.sqrMagnitude < 0.04f) fwd = -job.at.Out;
                                 fwd.Normalize();
                                 Stand(where, fwd);
-                                var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, null);
+                                // What the work picks up shows in your hands (a box, a crate, a flake of hay), as it does in the game.
+                                bool picks = !string.IsNullOrEmpty(g.hold) && (g.move == "low" || g.move == "give");
+                                var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : null, picks && g.move == "low");
                                 made.AddRange(bits);
                                 Vector3 right = Vector3.Cross(Vector3.up, fwd);
                                 Vector3 mid = where + fwd * 0.5f + Vector3.up * 0.95f;
-                                // From the side that sees you: not through a wall, a horse or a counter.
-                                Vector3 eye = mid + right * 3.1f - fwd * 0.6f + Vector3.up * 0.6f;
-                                Vector3 other = mid - right * 3.1f - fwd * 0.6f + Vector3.up * 0.6f;
-                                bool blockedA = Physics.Linecast(eye, mid), blockedB = Physics.Linecast(other, mid);
-                                if (blockedA && !blockedB) eye = other;
-                                else if (blockedA && blockedB) eye = mid - fwd * 2.3f + right * 0.8f + Vector3.up * 1.1f;     // boxed in on both sides: from behind you
+                                // From a side that sees you: not through a wall, a horse or a counter, nor past a horse's head or a
+                                // barrel right in front of the lens (build 3743: neither has a collider there, and both filled the frame).
+                                var eyes = new[] { mid + right * 3.1f - fwd * 0.6f + Vector3.up * 0.6f, mid - right * 3.1f - fwd * 0.6f + Vector3.up * 0.6f,
+                                    mid + right * 2.4f + fwd * 1.2f + Vector3.up * 0.6f, mid - right * 2.4f + fwd * 1.2f + Vector3.up * 0.6f,
+                                    mid - fwd * 2.3f + right * 0.8f + Vector3.up * 1.1f };
+                                Vector3 eye = eyes[4];
+                                bool blockedA = true, blockedB = true;
+                                foreach (var e in eyes) if (!Physics.Linecast(e, mid)) { eye = e; blockedA = false; break; }
+                                foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid)) { eye = e; blockedB = false; break; }
                                 lampGo.transform.position = mid + (eye - mid).normalized * 1.6f + Vector3.up * 2.2f;
                                 cam.fieldOfView = 50f;
                                 cam.transform.position = eye;
                                 cam.transform.LookAt(mid);
                                 render(cam, Path.Combine(dir, $"jobs-site-{id}-{k + 1}.png"));
                                 sites++;
-                                Debug.Log($"[Jobs] site still {id} {k + 1} ({g.move}): you at {where}, looking at {look}, view blocked {blockedA}/{blockedB}");
+                                Debug.Log($"[Jobs] site still {id} {k + 1} ({g.move}): you at {where}, looking at {look}, view blocked by colliders {blockedA}, by props {blockedB}");
                                 foreach (var b in bits) if (b != null) UnityEngine.Object.DestroyImmediate(b);
                             }
                             catch (Exception e) { Debug.LogWarning($"[Jobs] site still {id} {k + 1} skipped: {e.Message}"); }

@@ -6,8 +6,8 @@ themselves), and the picture of a pine from above was one dark blot. A pine fore
 wholly of these pictures, so it read as a near-black slab with a few green pines (the full models) standing in it.
 
 This repaints the pine tiles of world_impostor_atlas.png in place:
-  - side views keep their shape and their own light and dark, mapped onto the needles' greens, lighter toward the sun
-    side and the tip;
+  - side views keep their outline and are drawn again inside it: tiers of boughs that droop outward, each lit on
+    top and dark underneath, lighter toward the sun side and the tip;
   - views from above are drawn again: rings of boughs around the leader, the low outer boughs dark, the high inner
     ones lighter, a lit side and a shaded side, and open gaps between the outer boughs, so the ground shows between
     the trees of a forest.
@@ -15,7 +15,7 @@ This repaints the pine tiles of world_impostor_atlas.png in place:
 build_world_art.py runs it after rendering. By hand, from unity/:
     python3 -I Tools/world/paint_far_pines.py Assets/World/Art/Textures/world_impostor_atlas.png
 Then the bright look's copy: python3 -I Tools/style/paint_far_trees.py Assets/World/Art/Textures Assets/Style/Resources/Style/Tex --far-only
-Running it twice changes the side views very little and the top views not at all.
+Only the outlines are read from the tiles, so running it twice changes nothing.
 The spring, fall and winter copies (Assets/Rider/Resources/Seasons/world_impostor_<season>_atlas.png, made by
 Tools/seasons/make_season_trees.py) hold the same four pine tiles unchanged: rerun that script, or copy the tiles across.
 """
@@ -41,23 +41,41 @@ def ramp(t):
     return RAMP[i] * (1 - f) + RAMP[i + 1] * f
 
 
-def side(tile):
-    """The rendered side view, its own light and dark kept by rank and mapped onto the needle greens."""
+def side(tile, seed):
+    """The side view drawn again inside the rendered outline: tiers of boughs that droop outward, each lit on top
+    and dark underneath, streaked with needles, lighter toward the sun side and the tip. Only the outline is read
+    from the tile, so running it again gives the same picture."""
     a = np.asarray(tile, np.float32)
-    rgb, al = a[..., :3], a[..., 3]
-    lum = np.asarray(Image.fromarray(np.uint8(rgb @ np.array([0.299, 0.587, 0.114], np.float32))).filter(ImageFilter.GaussianBlur(1.2)), np.float32)
+    al = a[..., 3]
     m = al > 128
     if not m.any():
         return tile
-    order = np.argsort(lum[m], kind="stable")
-    rank = np.empty(order.size, np.float32)
-    rank[order] = np.linspace(0, 1, order.size, dtype=np.float32)
-    t = np.zeros(lum.shape, np.float32)
-    t[m] = rank
     n = a.shape[0]
-    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
-    # sun from the upper left, as the leafy pictures have it; the thin top of a pine catches more sky than its skirts
-    t = 0.10 + 0.62 * t + 0.16 * (0.62 - xx) + 0.16 * (0.75 - yy)
+    wide = m.sum(1)
+    rows = np.nonzero(wide > 0)[0]
+    y0 = rows.min()
+    y1 = np.nonzero(wide > 0.35 * wide.max())[0].max()            # below this only the trunk is left
+    cols = np.nonzero(m[y0:y1 + 1].any(0))[0]
+    cx, half = 0.5 * (cols.min() + cols.max()), max(0.5 * (cols.max() - cols.min()), 1.0)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    r = np.abs(xx - cx) / half
+    rng = np.random.default_rng(seed)
+
+    def noise(sx, sy):
+        g = rng.normal(0, 1, (n, n)).astype(np.float32)
+        g = np.asarray(Image.fromarray(np.uint8(np.clip(g * 50 + 128, 0, 255))).resize((max(2, int(n / sx)), max(2, int(n / sy))), Image.BILINEAR).resize((n, n), Image.BICUBIC), np.float32)
+        return (g - g.mean()) / max(g.std(), 1e-3)
+
+    tiers = 12
+    f = np.clip((yy - 0.12 * (y1 - y0) * r ** 1.8 - y0) / max(y1 - y0, 1), 0, 1)
+    # Each tier's edge wanders, and the boughs of the two sides do not line up: even stacked rings read as a toy tree.
+    u = tiers * f ** 0.9 + 0.45 * noise(50, 140) + 0.25 * np.tanh((xx - cx) / (0.15 * half))
+    ph = u - np.floor(u)
+    t = 0.78 - 0.58 * ph ** 0.8                                     # lit top of the bough, deep shade under it
+    t += 0.09 * noise(18, 30)                                       # one bough fuller, the next thinner
+    t += 0.06 * noise(9, 2.2)                                       # needles: short streaks along the boughs
+    t += 0.10 * (cx - xx) / half + 0.08 * (1 - f)                   # sun from the upper left; the tip catches the sky
+    t = np.where(yy > y1, 0.10, t)                                  # the trunk in the crown's shade
     out = ramp(t)
     out[~m] = FILL
     return Image.fromarray(np.dstack([out, al[..., None]]).astype(np.uint8), "RGBA")
@@ -126,7 +144,7 @@ def paint(path):
     for k, i in enumerate(PINES):
         c, r_ = i % COLS, i // COLS
         box = (c * n, r_ * n, (c + 1) * n, (r_ + 1) * n)
-        atlas.paste(side(atlas.crop(box)), box)
+        atlas.paste(side(atlas.crop(box), 71 + k), box)
         atlas.paste(top(n, 31 + k), (c * n, (ROWS + r_) * n))
     atlas.save(path)
     print("far pines painted ->", path)

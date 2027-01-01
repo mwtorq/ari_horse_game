@@ -109,7 +109,7 @@ namespace DeviceFit
 
         float nextLook, coolerSince = -1f, coolFor = FirstCool;
         float steadyUntil, hold = FirstHold;
-        float windowTime;
+        float windowTime, paceFrom;
         int windowFrames, slowWindows, goodWindows, poorWindows, calmWindows;
         int coveredFrames;
         float sizeNow = 1f, shadowFull = -1f, lodNow = 1f;
@@ -136,7 +136,7 @@ namespace DeviceFit
                 nextLook = Time.unscaledTime + LookEvery;
                 Read();
                 Settle(Mathf.Max(0, Reading));
-                FitPicture();
+                if (!FirstLook.Switched) FitPicture();      // the other look is being drawn behind the loading card (B2042)
             }
             int frames = FramesFor(Heat, Mode, lowPower, covered, Time.unscaledTime < steadyUntil || Strain > 0);      // no tries at 60 while too slow
             if (Application.targetFrameRate != frames)
@@ -170,6 +170,9 @@ namespace DeviceFit
         // or a loading card must not hide a whole slow spell (build 3728 sat at 8 a second with Strain never switched on).
         void CountFrames(float dt, bool covered)
         {
+            // The loading card and the first seconds after it: the place is still coming in, which is not the device's pace (B2042).
+            if (Ranch.LoadCard.Up) paceFrom = Time.unscaledTime + 8f;
+            if (Time.unscaledTime < paceFrom) { windowTime = 0f; windowFrames = 0; coveredFrames = 0; return; }
             if (dt <= 0f || dt > 0.4f) return;       // a stall (a place loading, a cleanup) is not a pace; the steadiest slow phone seen drew 5 a second
             windowTime += dt; windowFrames++;
             if (covered) coveredFrames++;
@@ -244,7 +247,7 @@ namespace DeviceFit
         {
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null) return;
-            FitEdges(urp);
+            FitEdges(urp, Lighter);
             float size = SizeFor(Step);
             if (Mathf.Abs(size - sizeNow) > 0.001f)
             {
@@ -258,6 +261,7 @@ namespace DeviceFit
                 lodNow = lod;
             }
             FitTrees(Strain >= 3 ? 0.55f : Strain == 2 ? 0.7f : 1f);
+            FitGround(Strain > 0 ? 2 : Lighter ? 1 : 0);
             // Ground cover is drawn to 70% of its distance on Cooler and to half from the second draw-less step (B2042).
             World.WorldGrass.SetShare(Strain >= 2 ? 0.5f : Lighter ? 0.7f : 1f);
             if (Ranch.RanchMemory.Shed >= 2) return;
@@ -290,6 +294,39 @@ namespace DeviceFit
                 foreach (var t in gone) treeShare.Remove(t);
             }
         }
+        // The ground is painted from up to eight layers, four to a pass, so most of the land near you is drawn two or three
+        // times over, and once more for its shadow (B2042). On Cooler the layers stop at 110 m (220 before) and the plain far
+        // ground takes over there, and the land casts no shadow (hills, not trees or buildings). From the first draw-less step
+        // the layers stop where a 3 GB device's do (Ranch.RanchBootstrap.FarGround) and hills have fewer corners. 3 GB
+        // devices have all this from the start, and a memory squeeze sets its own, so both are left alone.
+        struct Ground { public float layers, error; public ShadowCastingMode shadow; }
+        readonly System.Collections.Generic.Dictionary<Terrain, Ground> groundFull = new System.Collections.Generic.Dictionary<Terrain, Ground>();
+
+        void FitGround(int step)
+        {
+            if (Ranch.RanchMemory.Tiny) return;
+            if (Ranch.RanchMemory.Shed >= 2) { groundFull.Clear(); return; }
+            if (step == 0)
+            {
+                foreach (var kv in groundFull)
+                    if (kv.Key != null) { kv.Key.basemapDistance = kv.Value.layers; kv.Key.heightmapPixelError = kv.Value.error; kv.Key.shadowCastingMode = kv.Value.shadow; }
+                groundFull.Clear();
+                return;
+            }
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null) continue;
+                if (!groundFull.TryGetValue(t, out var full))
+                    groundFull[t] = full = new Ground { layers = t.basemapDistance, error = t.heightmapPixelError, shadow = t.shadowCastingMode };
+                float far = Ranch.RanchBootstrap.FarGround(t);
+                float layers = Mathf.Min(full.layers, step >= 2 ? far : Mathf.Max(110f, far));
+                float error = step >= 2 ? Mathf.Max(full.error, 10f) : full.error;
+                if (Mathf.Abs(t.basemapDistance - layers) > 0.1f) t.basemapDistance = layers;
+                if (Mathf.Abs(t.heightmapPixelError - error) > 0.1f) t.heightmapPixelError = error;
+                if (t.shadowCastingMode != ShadowCastingMode.Off) t.shadowCastingMode = ShadowCastingMode.Off;
+            }
+        }
+
         readonly System.Collections.Generic.List<Terrain> gone = new System.Collections.Generic.List<Terrain>();
 
         /// <summary>Puts the full picture back before the start-up fit of a freshly loaded world (Ranch.RanchBootstrap), which
@@ -306,6 +343,7 @@ namespace DeviceFit
             g.lodNow = 1f;
             g.FitTrees(1f);
             World.WorldGrass.SetShare(1f);
+            g.FitGround(0);
             g.PutShadowMapBack(urp);
             g.FitGlow(false);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
@@ -316,9 +354,21 @@ namespace DeviceFit
         Camera edgeCam;
         AntialiasingMode edgesFull;
 
-        void FitEdges(UniversalRenderPipelineAsset urp)
+        // Full and Cooler need different programs on the graphics chip for nearly everything in view (samples a pixel, kind of
+        // shadow), so going over from one to the other in play stood the game still while they were built. FirstLook draws
+        // the one not in use once behind the loading card (B2042). A device kept on Cooler never goes back to full, so it has none.
+        internal static bool HasOtherLook => instance != null && Mode != 1 && Strain == 0 && !Ranch.RanchMemory.Tiny && Ranch.RanchMemory.Shed < 2;
+
+        internal static void DrawOtherLook()
         {
-            bool light = Lighter;
+            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (instance != null && urp != null) instance.FitEdges(urp, !Lighter);
+        }
+
+        internal static void DrawOwnLook() { if (instance != null) instance.FitPicture(); }
+
+        void FitEdges(UniversalRenderPipelineAsset urp, bool light)
+        {
             if (Ranch.RanchMemory.Shed < 2)
             {
                 if (samplesFull == 0) samplesFull = Mathf.Max(1, urp.msaaSampleCount);
@@ -445,6 +495,8 @@ namespace DeviceFit
                    $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work() +
                    (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") + AndroidPace.Report +
                    (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "") +
+                   (FirstLook.Report.Length > 0 ? "\nDrawn ahead: " + FirstLook.Report : "") +
+                   (FrameParts.Stalls.Length > 0 ? "\nDrawing stalls in play: " + FrameParts.Stalls : "") +
                    (ScriptClock.Report.Length > 0 ? "\nBusiest scripts: " + ScriptClock.Report : "");
         }
     }

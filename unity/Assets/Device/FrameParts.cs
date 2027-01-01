@@ -101,9 +101,23 @@ namespace DeviceFit
             };
         }
 
+        // Every time the drawing stood still for a tenth of a second or more in play since the game started, so the page tells
+        // whether the first minute still has them (B2042).
+        static int stalls;
+        static double stallMs;
+        static float lastStall;
+
+        /// <summary>For the Memory page: how many drawing stalls there were in play, how long in all, and how long ago the last was.</summary>
+        public static string Stalls => stalls == 0 ? "" :
+            $"{stalls}, {stallMs / 1000.0:0.0} s in all, the last {Mathf.Max(0f, Time.unscaledTime - lastStall):0} s ago";
+
         static void Mark(int index)
         {
             long now = Stopwatch.GetTimestamp();
+            if (current >= 0 && current == finishAt && (now - last) * 10 > Stopwatch.Frequency && !Ranch.LoadCard.Up)
+            {
+                stalls++; stallMs += (now - last) * 1000.0 / Stopwatch.Frequency; lastStall = Time.unscaledTime;
+            }
             if (current >= 0) { ticks[current] += now - last; if (now - last > worst[current]) worst[current] = now - last; }
             // Where the game rests to keep to its pace: between the steps, or in the step that reads the clock.
             if (current == 0 || current == restAt) restTicks += now - last;
