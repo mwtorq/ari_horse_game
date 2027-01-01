@@ -8,6 +8,8 @@ x to the curb, y up from the road, z to the nose, in meters. The numbers below f
 posts every 1.4 m, doors at z 4.9 and -0.4. Run bus_signs.py first.
 B2108: rounder poles and seat edges, a molded panel on each seat's back, scuffs and dirt, and a seat cloth whose pattern is laid flat on the cloth;
 the seats and poles get twice the texture detail of the ceiling and walls.
+B2202: all seats share one seat's part of the picture, which gives their cloth five times the detail, and the light on poles and handles
+is taken at their corners, so it runs smoothly round them. Each side of a pole had its own patch of light, so a round pole looked square.
 B2149: round grab handles and smoother seat corners, which are right in front of you in the window seat.
 """
 import json
@@ -38,6 +40,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's; the FBX import turns them back
 made = []
+tubes = []
+seats = []                                                              # (kind, first and last of its shapes in made)
 
 
 # ------------------------------------------------------------------ materials (only for the bake)
@@ -171,7 +175,12 @@ def box(m, c, s, bevel=0.0, turn=None, seg=2):
 
 def tube(m, path, r=0.017, sides=14):
     """A pipe along points in the bus's space."""
-    pts = [U(*p) for p in path]
+    pts = [U(*path[0])]
+    for p, q in zip(path, path[1:]):                                    # a ring every 40 cm or less, and one just inside each end, for the light
+        p, q = U(*p), U(*q); far = (q - p).length; n = max(1, math.ceil(far / 0.4))
+        at = [k / n for k in range(1, n + 1)]
+        if far > 0.2: at = sorted(set(at + [0.035 / far, 1 - 0.035 / far]))
+        pts += [p.lerp(q, k) for k in at]
     bm = bmesh.new(); rings = []
     up = None
     for i, p in enumerate(pts):
@@ -182,7 +191,7 @@ def tube(m, path, r=0.017, sides=14):
     for A, B in zip(rings, rings[1:]):
         for k in range(sides): bm.faces.new((A[k], A[(k + 1) % sides], B[(k + 1) % sides], B[k]))
     bm.faces.new(rings[0]); bm.faces.new(rings[-1])
-    o = add(bm, m, 'tube')
+    o = add(bm, m, 'tube'); tubes.append(o)
     for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
     return o
 
@@ -356,6 +365,7 @@ people = []
 
 def seat(x, z, aisle):
     """One seat facing the nose: a gray shell, a plush cushion and back."""
+    first = len(made)
     box('shell', (x, FLOOR + 0.375, z), (0.43, 0.05, 0.43), 0.02)
     box('cloth', (x, FLOOR + 0.425, z + 0.01), (0.405, 0.075, 0.41), 0.032, seg=4)
     for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.0165, turn=-9, step=10),
@@ -365,6 +375,7 @@ def seat(x, z, aisle):
         for v in o.data.vertices:                                       # molded: the sides wrap forward a little (B2044)
             k = (v.co.x + x) / 0.22
             v.co.y -= 0.035 * k * k
+    seats.append((0, first, len(made)))
     if aisle:
         s = aisle
         tube('pole', bend([(x + s * 0.19, FLOOR + 0.96, z - 0.29), (x + s * 0.19, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 1.0, z - 0.29)], 0.055, 8), 0.0145, 14)
@@ -406,6 +417,18 @@ for sd in (-1, 1):
 
 # ------------------------------------------------------------------ one mesh, one texture
 
+# Every seat is the same shapes, so each face knows its seat and its number in it, to share the first one's place in the picture.
+for o in made:
+    for name, v in (('seat', 0), ('face', 0), ('round', 1 if o in tubes else 0)):
+        at = o.data.attributes.new(name, 'INT', 'FACE'); at.data.foreach_set('value', np.full(len(o.data.polygons), v, np.int32))
+for k, (_, a, b) in enumerate(seats):
+    n = 0
+    for o in made[a:b]:
+        c = len(o.data.polygons)
+        o.data.attributes['seat'].data.foreach_set('value', np.full(c, k + 1, np.int32))
+        o.data.attributes['face'].data.foreach_set('value', np.arange(n, n + c, dtype=np.int32)); n += c
+    assert n == (EACH if k else n), 'the seats differ'
+    EACH = n
 for o in bpy.data.objects: o.select_set(o in made)
 bpy.context.view_layer.objects.active = made[0]
 bpy.ops.object.join()
@@ -423,17 +446,33 @@ bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=2.0 / SIZE, area_weight=0.0, correct_aspect=True)
 bpy.ops.object.mode_set(mode='OBJECT')
 # More of the picture for what sits near the eye, less for the ceiling, the walls and what is under the seats (B2108).
-share = dict(cloth=1.9, panel=1.5, shell=1.35, pole=1.5, trim=0.75, wall=0.9, floor=1.0, dark=0.7, steel=0.8, light=0.35)
+share = dict(cloth=2.6, panel=2.2, shell=1.35, pole=1.5, trim=0.75, wall=0.9, floor=1.0, dark=0.7, steel=0.8, light=0.35)
 want = np.array([share.get(m.name.split('.')[0], 1.0) for m in bus.data.materials])
 co = np.empty(len(bus.data.loops) * 2, np.float32); bus.data.uv_layers[0].data.foreach_get('uv', co); co = co.reshape(-1, 2)
 which = np.empty(len(bus.data.polygons), np.int32); bus.data.polygons.foreach_get('material_index', which)
 count = np.empty(len(bus.data.polygons), np.int32); bus.data.polygons.foreach_get('loop_total', count)
-co *= want[np.repeat(which, count)][:, None]
+seat, face = np.empty(len(which), np.int32), np.empty(len(which), np.int32)
+bus.data.attributes['seat'].data.foreach_get('value', seat); bus.data.attributes['face'].data.foreach_get('value', face)
+co *= (want[which] * np.where(seat > 0, 1.9, 1.0))[np.repeat(np.arange(len(which)), count)][:, None]
 bus.data.uv_layers[0].data.foreach_set('uv', co.ravel())
+bus.data.polygons.foreach_set('hide', seat > 1)                         # the first seat stands for all of them
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=5.0 / SIZE, shape_method='AABB')
-bpy.ops.object.mode_set(mode='OBJECT')
-bus.data.uv_layers[0].data.foreach_get('uv', co.ravel()); print('UV', co.min(0), co.max(0))
+bpy.ops.mesh.reveal(); bpy.ops.object.mode_set(mode='OBJECT')
+co = np.empty(len(bus.data.loops) * 2, np.float32); bus.data.uv_layers[0].data.foreach_get('uv', co); co = co.reshape(-1, 2)
+start = np.empty(len(which), np.int32); bus.data.polygons.foreach_get('loop_start', start)
+loops = lambda f: np.concatenate([np.arange(start[q], start[q] + count[q]) for q in f])
+member = {k: np.flatnonzero(seat == k)[np.argsort(face[seat == k])] for k in range(1, len(seats) + 1)}
+SPOT = co[loops(member[1])].copy()
+
+
+def stand_in(k):
+    """Seat k alone has the seats' place in the picture (the others' faces lie outside it); 0: all of them share it."""
+    for q, f in member.items(): co[loops(f)] = SPOT if k in (0, q) else SPOT - 3
+    bus.data.uv_layers[0].data.foreach_set('uv', co.ravel())
+
+
+stand_in(1); print('UV', co[loops(np.flatnonzero(seat <= 1))].min(0), co[loops(np.flatnonzero(seat <= 1))].max(0))
 tally = {}
 for q in bus.data.polygons: tally[q.material_index] = tally.get(q.material_index, 0) + len(q.vertices) - 2
 print('BY', {bus.data.materials[k].name: n for k, n in tally.items()})
@@ -478,12 +517,32 @@ def spread(a, on, times, soft=False):
     return a
 
 
-# The light on its own, smoothed, then the colors at full size on top.
-lum = bake(SIZE // 2, SAMPLES, {'DIRECT', 'INDIRECT'})
-light = spread(spread(lum[..., :3], lum[..., 3] > 0.5, 3, soft=True), lum[..., 3] > 0.5, 6)
+# The light on its own, smoothed, then the colors at full size on top. The seats get the mean of six of them, on both sides
+# of the bus, by the window and the aisle.
+picked = [q for q in (5, 6, 11, 12, 25, 26)]
+lum = 0
+for q in picked:
+    stand_in(q); lum = lum + bake(SIZE // 2, max(8, SAMPLES // 3), {'DIRECT', 'INDIRECT'}) / len(picked)
+light = spread(spread(lum[..., :3], lum[..., 3] > 0.5, 10, soft=True), lum[..., 3] > 0.5, 6)
 light = np.stack([np.asarray(Image.fromarray(light[..., k]).resize((SIZE, SIZE), Image.BILINEAR)) for k in range(3)], -1)
+stand_in(5)
 col = bake(SIZE, 8, {'COLOR'})
 emit = bake(SIZE, 1, {'EMIT'})
+# Poles, handles and straps: the light at each corner of the mesh, blended between them, so it has no seams.
+ring = bus.data.color_attributes.new('ring', 'FLOAT_COLOR', 'POINT'); bus.data.color_attributes.active_color = ring
+sc.cycles.samples = SAMPLES * 2
+bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
+mask = bus.data.color_attributes.new('mask', 'FLOAT_COLOR', 'CORNER')
+is_round = np.empty(len(which), np.int32); bus.data.attributes['round'].data.foreach_get('value', is_round)
+mask.data.foreach_set('color', np.repeat(np.repeat(is_round, count).astype(np.float32), 4))
+def show(name):
+    for m in bus.data.materials:
+        t = m.node_tree; em, vc = t.nodes.new('ShaderNodeEmission'), t.nodes.new('ShaderNodeVertexColor'); vc.layer_name = name
+        t.links.new(vc.outputs['Color'], em.inputs['Color']); t.links.new(em.outputs[0], next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL').inputs['Surface'])
+show('ring'); rings = spread(*(lambda q: (q[..., :3], q[..., 3] > 0.5))(bake(SIZE, 1, {'EMIT'})), 6)
+show('mask'); on = bake(SIZE, 1, {'EMIT'}); on = spread(on[..., :3], on[..., 3] > 0.5, 6)[..., :1]
+light = light * (1 - on) + rings * on
+stand_in(0)
 a = spread(col[..., :3], col[..., 3] > 0.5, 6) * light * GAIN + spread(emit[..., :3], emit[..., 3] > 0.5, 6)
 a = a / (1 + a * 0.18)
 a = np.where(a < 0.0031308, a * 12.92, 1.055 * np.clip(a, 1e-6, None) ** (1 / 2.4) - 0.055)
@@ -493,6 +552,7 @@ Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT + '/Ar
 # ------------------------------------------------------------------ files
 
 inside, cards = bpy.data.materials.new('Bus_Inside'), bpy.data.materials.new('Bus_Signs')
+for name in ('ring', 'mask', 'seat', 'face', 'round'): bus.data.attributes.remove(bus.data.attributes[name])
 bus.data.materials.clear(); bus.data.materials.append(inside)
 for p in bus.data.polygons: p.material_index = 0
 bpy.ops.object.select_all(action='DESELECT')
