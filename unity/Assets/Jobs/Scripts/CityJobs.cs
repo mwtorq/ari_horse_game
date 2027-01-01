@@ -200,19 +200,19 @@ namespace Jobs
                 blurb = "Work the fan shop at the City Stadium, selling sports gear.",
                 // At Marcus's two-tent fan stall (JobsBuild "stadium": tents at 12 out, 14 and 19.5 to the side), fans at its counters.
                 // You work behind the counters (toward the stadium wall); the fans come up to them from the street side.
-                steps = new[] { new Step("Set out the stall") { act = "Set out the caps", o = 12.6f, s = 14f, legs = new[] {      // the tent has no shutters to roll: the hands reached into the air (build 3743)
-                        L.At(11.7f, 14f).Do("counter", 4f, "Laying out the caps and scarves", 1f).Look(12.9f, 14f) } },
+                steps = new[] { new Step("Set out the stall") { act = "Set out the caps", o = 12.6f, s = 14f, legs = new[] {      // within arm's reach of the counter (o 12.25): from o 11.7 your hands reached into the air short of it (build 3757). The tent has no shutters to roll: the hands reached into the air (build 3743)
+                        L.At(12.25f, 14f).Do("counter", 4f, "Laying out the caps and scarves", 1f).Look(12.9f, 14f) } },
                     new Step("Sell a team jersey") { act = "Serve the fan", actor = "fan1", o = 14.6f, s = 14f, turn = 180f, legs = new[] {
-                        L.At(11.7f, 14f).Say("Fold a jersey for the fan").Do("counter", 3f, "Folding the jersey", 1f).Look(12.9f, 14f).Hold("bag").Then("come"),
-                        L.At(11.7f, 14f).Do("give", 2.6f, "Handing over the jersey", 1.05f).Look(12.9f, 14f).Hold("").Then("leave") } },
+                        L.At(12.25f, 14f).Say("Fold a jersey for the fan").Do("counter", 3f, "Folding the jersey", 1f).Look(12.9f, 14f).Hold("bag").Then("come"),
+                        L.At(12.25f, 14f).Do("give", 2.6f, "Handing over the jersey", 1.05f).Look(12.9f, 14f).Hold("").Then("leave") } },
                     new Step("Restock the caps and scarves") { act = "Fetch the box", o = 12.6f, s = 19.5f, legs = new[] {
                         L.At(12.2f, 16.5f).Do("low", 2f, "Lifting the box", 0.5f).Look(12.6f, 15.4f).Hold("crate"),
-                        L.At(11.7f, 19.5f).Say("Carry it to the second counter").Do("counter", 4f, "Stacking caps and scarves", 1f).Look(12.9f, 19.5f).Hold("") } },
+                        L.At(12.25f, 19.5f).Say("Carry it to the second counter").Do("counter", 4f, "Stacking caps and scarves", 1f).Look(12.9f, 19.5f).Hold("") } },
                     new Step("Sell a signed ball") { act = "Serve the fan", actor = "fan2", o = 14.6f, s = 19.5f, turn = 180f, legs = new[] {
-                        L.At(11.7f, 19.5f).Say("Take the signed ball from its box").Do("counter", 3f, "Packing the ball", 1f).Look(12.9f, 19.5f).Hold("bag").Then("come"),
-                        L.At(11.7f, 19.5f).Do("give", 2.6f, "Handing over the ball", 1.05f).Look(12.9f, 19.5f).Hold("").Then("leave") } },
+                        L.At(12.25f, 19.5f).Say("Take the signed ball from its box").Do("counter", 3f, "Packing the ball", 1f).Look(12.9f, 19.5f).Hold("bag").Then("come"),
+                        L.At(12.25f, 19.5f).Do("give", 2.6f, "Handing over the ball", 1.05f).Look(12.9f, 19.5f).Hold("").Then("leave") } },
                     new Step("Count the cash register with Marcus") { act = "Open the register", o = 12.6f, s = 12f, legs = new[] {
-                        L.At(11.6f, 12.8f).Do("counter", 5f, "Counting the cash register", 1f).Look(12.9f, 13.4f) } } } },
+                        L.At(12.25f, 12.8f).Do("counter", 5f, "Counting the cash register", 1f).Look(12.9f, 13.4f) } } } },
             new Job { id = "ranger", title = "Park ranger", at = Park, level = 4, pay = 60, xp = 6, riding = true, open = 7f, close = 19f, hours = 2f, spread = 1f,
                 blurb = "Ride around Central Park making sure everyone is safe.",
                 // Real people and things on the park loop (B1413; user: "--but there was no one to tell these things").
@@ -272,15 +272,15 @@ namespace Jobs
                 blurb = "Shoe city horses at Finn's Farrier: trim the hooves, shape the shoes at the anvil and nail them on.",
                 steps = new[] {
                     new Step("Pick up the horse's front hoof", "Finn: \"Run your hand down the leg and lean on his shoulder. He'll give it to you.\"") { act = "Pick up the hoof", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("low", 3.5f, "Lifting the hoof", 0.45f).Look(2.08f, -4.5f) } },
+                        L.At(1.45f, -4.75f).Do("low", 3.5f, "Lifting the hoof", 0.45f).Look(2.08f, -4.5f).Hoof() } },
                     new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.08f, -4.5f) } },
+                        L.At(1.45f, -4.75f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.08f, -4.5f).Hoof() } },
                     new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.08f, -4.5f).With("rasp") } },
+                        L.At(1.45f, -4.75f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.08f, -4.5f).With("rasp").Hoof() } },
                     new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Take the hammer", o = 1.4f, s = -0.8f, legs = new[] {
                         L.At(2.0f, -0.8f).Do("hammer", 6f, "Hammering the shoe", 0.92f).Look(1.4f, -0.8f) } },
                     new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -5.3f, legs = new[] {
-                        L.At(1.45f, -4.75f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.08f, -4.5f) } },
+                        L.At(1.45f, -4.75f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.08f, -4.5f).Hoof() } },
                     new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Untie him", o = 2.3f, s = -5.3f, legs = new[] {
                         L.Here().Then("take"),
                         L.At(4.8f, -13f).Say("Walk him along the curb"),
@@ -298,8 +298,10 @@ namespace Jobs
                         L.Here(0f, 1.3f).Do("high", 5f, "Cutting grapes", 1.25f).Look(-43f, -10.7f) } },
                     new Step("Fill your crate down the row with Ben", "Ben: \"That's a full one. Bend your knees when you lift it.\"") { act = "Fill the crate", actor = "picker2", o = -40.9f, s = -28f, turn = 180f, legs = new[] {
                         L.Here(0f, 1.3f).Do("high", 5f, "Filling the crate", 1.2f).Look(-43f, -26.7f) } },
-                    new Step("Load the crate on the grape cart", "One more crate on the cart. The bees come along for the ride.") { act = "Load the crate", o = 6.2f, s = -6.5f, legs = new[] {
-                        L.Here().Do("give", 2.5f, "Lifting the crate onto the cart", 1f).Hold("") } },
+                    new Step("Load the crate on the grape cart", "One more crate on the cart. The bees come along for the ride.") { act = "Load the crate", o = 3.0f, s = -7.4f, legs = new[] {
+                        // At the open back of the cart's bed (the GrapeCart at o 4.5, s -6.5, turned 300, its shafts toward +o):
+                        // at o 6.2 you stood between the shafts (build 3757), and its sides have the wheels.
+                        L.At(3.0f, -7.4f).Do("give", 2.5f, "Lifting the crate onto the cart", 1f).Look(3.72f, -6.95f).Hold("") } },
                     new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -3.1f, s = -1.9f, indoors = true, legs = new[] {
                         L.Here().Do("counter", 5f, "Picking out leaves and stems", 0.95f) } },
                     new Step("Tip the grapes into the press", "Sweet dark juice runs into the tub.") { act = "Tip them in", o = -3.9f, s = 1.6f, indoors = true, legs = new[] {
