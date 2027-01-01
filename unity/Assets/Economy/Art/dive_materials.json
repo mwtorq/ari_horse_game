@@ -170,8 +170,8 @@
    "base": "Economy/Art/Textures/dive_reef_diff.jpg",
    "normal": "Economy/Art/Textures/dive_reef_nor.jpg",
    "color": [
+    0.74,
     0.56,
-    0.47,
     0.5
    ],
    "smoothness": 0.12,
