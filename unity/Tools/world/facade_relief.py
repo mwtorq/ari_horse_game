@@ -197,8 +197,20 @@ def curtain():
     return col, None, H, gloss, glass
 
 
+def coated():
+    """The same wall with the coated glass of the plain glass towers (B2191, WorldTown "c_fac_mirror"): the mask makes the panes
+    nearly metal, so the sky and its clouds show in them, and the picture is the coat's pale blue, a little lighter or
+    darker where a blind hangs or a room is deep. The panes of "glass" mirrored 4% of the sky and stood dark navy."""
+    col, nor, H, gloss, glass = curtain()
+    gray = col.mean(axis=2, keepdims=True)
+    gray = gray / gray[glass].mean()
+    shade = 1 + 0.42 * np.tanh(0.8 * (gray - 1))
+    col = np.where(glass[..., None], np.array([132, 156, 170], np.float32) * shade, col)
+    return col, nor, H, gloss, glass
+
+
 # the average color of the pictures these replace: the city's far copies and drawn look are set to it
-MEAN = {"brick": (142.1, 106.4, 85.5), "concrete": (101.3, 103.6, 96.8), "tile": (83.6, 82.2, 76.5), "glass": (55.8, 75.9, 95.9)}
+MEAN = {"brick": (142.1, 106.4, 85.5), "concrete": (101.3, 103.6, 96.8), "tile": (83.6, 82.2, 76.5), "glass": (55.8, 75.9, 95.9), "mirror": (134, 157, 171)}
 
 # and the color of the wall itself (B2187): the cast panels and the glazed brick were olive, now gray-white stone and buff
 WALL = {"concrete": (163, 157, 145), "tile": (166, 142, 112)}
@@ -222,7 +234,7 @@ def save(out, name, col, nor, H, gloss, glass):
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     Image.fromarray(np.clip((n * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)).resize((1024, 1024), Image.BOX).save(os.path.join(out, f"city_facade_{name}_nor.jpg"), quality=92)
     a = np.clip(gloss * 255, 0, 255).astype(np.uint8)
-    metal = np.where((gloss > 0.5) & ~glass, 120, 0).astype(np.uint8)
+    metal = np.where(glass, 215 if name == "mirror" else 0, np.where(gloss > 0.5, 120, 0)).astype(np.uint8)
     Image.merge("RGBA", [Image.fromarray(metal)] + [Image.new("L", (S, S), 0)] * 2 + [Image.fromarray(a)]).resize((512, 512), Image.BOX).save(os.path.join(out, f"city_facade_{name}_mask.png"), optimize=True)
 
 
@@ -233,3 +245,4 @@ if __name__ == "__main__":
     if not only or "concrete" in only: save(out, "concrete", *wall(src, "concrete", "concrete_wall_004", 2, (1, 1, 1), 1.1, 0.62, 0.5, (58, 60, 64), 2, "office", 2))
     if not only or "tile" in only: save(out, "tile", *wall(src, "tile", "rectangular_facade_tiles", 4, (1.0, 0.97, 0.9), 1.15, 0.5, 0.6, (66, 60, 54), 1, "home", 3))
     if not only or "glass" in only: save(out, "glass", *curtain())
+    if not only or "mirror" in only: save(out, "mirror", *coated())

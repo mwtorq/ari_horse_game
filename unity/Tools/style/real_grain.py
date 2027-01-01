@@ -76,6 +76,7 @@ LIST = {
     "city_facade_concrete.jpg": ((158, 153, 142), 0.9, 1),
     "city_facade_tile.jpg": ((156, 138, 113), 0.9, 1),
     "city_facade_glass.jpg": ((74, 106, 134), 0.9, 1),
+    "city_facade_mirror.jpg": ((140, 168, 188), 0.9, 1),
     "town_plaster_diff.jpg": ((186, 177, 163), 1, 1),
     "town_siding_diff.jpg": ((199, 198, 193), 1, 1),
 }
