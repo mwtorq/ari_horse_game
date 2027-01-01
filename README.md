@@ -1647,6 +1647,7 @@ Use those only for testing a branch.
   - Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
+  - The rails round the tracks and rings run with the slope of the ground and meet on their posts.
   - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
   - Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
