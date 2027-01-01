@@ -719,6 +719,39 @@ def bough(a, b, lift, n=5):
     return [a.lerp(mid, t).lerp(mid.lerp(b, t), t) for t in [k / (n - 1) for k in range(n)]]
 
 
+def branches(raw, seed, tubes, puffs, on_trunk, crown_c, crown_h, near):
+    """The smaller branches that carry each leaf mass (B1984, build 3765): in winter the crowns showed a bare pole with
+    a few stubs and a ball of loose twigs round it. Every mass now hangs on a branch from the limb or leader nearest to
+    it, and that branch forks toward the crown's outline. The light trees get their limbs here as well. Draws its own
+    random numbers, so the leaves stay where they were."""
+    r_ = random.Random(seed + 7000)
+    wood = [(p, r0 * (1 - 0.82 * k / (len(pts) - 1)) + 0.02) for pts, r0 in tubes for k, p in enumerate(pts)]
+    if not near:
+        for pts, r0 in tubes:
+            a, m, b = pts[0], pts[len(pts) // 2], pts[-1]
+            raw.tube("bark", [a, m, b], [max(0.05, r0), max(0.04, r0 * 0.6), 0.025], 3)
+    low = crown_c.z - crown_h * 0.5
+    wood += [on_trunk(low + crown_h * f / 10) for f in range(1, 10)]
+    ends = {(round(pts[-1].x, 3), round(pts[-1].y, 3), round(pts[-1].z, 3)) for pts, _ in tubes}
+    for c, r in puffs:
+        if (round(c.x, 3), round(c.y, 3), round(c.z, 3)) not in ends:
+            q, qr = min(wood, key=lambda w: (w[0] - c).length + max(0.0, w[0].z - c.z) * 2)
+            at = q + (c - q) * 0.97
+            side = Vector((r_.uniform(-1, 1), r_.uniform(-1, 1), r_.uniform(-0.6, 0.2))) * (c - q).length * 0.12
+            raw.tube("bark", [q, q.lerp(at, 0.5) + side, at], [min(0.09, qr * 0.6), min(0.06, qr * 0.42), 0.022], 4 if near else 3)
+        out = c - crown_c
+        out = out.normalized() if out.length > 0.3 else Vector((0, 0, 1))
+        for k in range(4 if near else 1):
+            d = (rand_dir(r_) * 0.95 + out + Vector((0, 0, 0.35))).normalized()
+            q = min((w[0] for w in wood), key=lambda w: (w - c).length).lerp(c, r_.uniform(0.35, 1.0))
+            tip = c + Vector((d.x, d.y, d.z * 0.9)) * r * r_.uniform(0.85, 1.05)
+            bend = rand_dir(r_) * (tip - q).length * 0.1
+            if near:
+                raw.tube("bark", [q, q.lerp(tip, 0.5) + bend, tip], [0.034, 0.022, 0.007], 3)
+            else:
+                raw.tube("bark", [q, tip], [0.04, 0.012], 3)
+
+
 def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True, core=0.6):
     """Broadleaf tree built the way one grows: a trunk and leader, limbs leaving the trunk at different heights
     and compass directions, and a flattened leaf mass (plus smaller side masses) at the end of each limb.
@@ -734,6 +767,9 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         t = k / 8
         sway = Vector((math.sin(t * 2.1 + seed) * 0.2, math.cos(t * 1.7 + seed) * 0.16, 0)) * trunk_r * 2.4 * t
         tp.append(Vector((top.x * t * t, top.y * t * t, (height * 0.9) * t - 0.25 * (1 - t))) + sway)
+        if k > 3:                                             # inside the crown the leader leans away from each limb it gives off
+            turn = k * 2.399963 + seed
+            tp[-1] += Vector((math.cos(turn), math.sin(turn), 0)) * crown_r * 0.045 * min(1.0, (k - 3) / 2)
         tr.append(max(0.035, trunk_r * (1.75 - 0.75 * min(1, t * 5)) * (1 - 0.86 * t)))
 
     def middle(t):
@@ -806,6 +842,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         for pts, r0 in tubes:
             n = len(pts)
             raw.tube("bark", pts, [r0 * (1 - 0.82 * k / (n - 1)) + 0.02 for k in range(n)], max(5, sides - 3))
+    branches(raw, seed, tubes, puffs, on_trunk, crown_c, crown_h, limbs)
     # Rounder, fuller leaf masses (B447): each mass is nearly a ball, a little larger, and leafed almost all the
     # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
     puffs = [(c, r * 1.12) for c, r in puffs]

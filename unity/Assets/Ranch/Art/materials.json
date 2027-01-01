@@ -113,10 +113,11 @@
     0.64,
     0.68
    ],
-   "smoothness": 0.2,
+   "smoothness": 0.08,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
+   "tile": 0.55,
    "instancing": false
   },
   {
@@ -138,16 +139,16 @@
   },
   {
    "name": "foundation",
-   "base": "Textures/stone_base_diff.jpg",
-   "normal": "",
+   "base": "Assets/World/Art/Textures/Town/town_stone_diff.jpg",
+   "normal": "Assets/World/Art/Textures/Town/town_stone_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.75,
-    0.73,
-    0.7
+    0.92,
+    0.9,
+    0.87
    ],
-   "smoothness": 0.25,
+   "smoothness": 0.1,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -730,6 +731,7 @@
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
+   "tile": 0.55,
    "instancing": false
   },
   {

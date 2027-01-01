@@ -256,6 +256,14 @@ namespace Breeds.EditorTools
         {
             if (coat == null || coat.GetBlendShapeIndex("BreedWide") < 0) return;
             var into = smr.transform.worldToLocalMatrix * hide.transform.localToWorldMatrix;
+            // Both are bound to the same bones, so a bone they share gives the turn, wherever the two renderers stand.
+            for (int i = 0; i < smr.bones.Length; i++)
+            {
+                int k = smr.bones[i] == null ? -1 : System.Array.IndexOf(hide.bones, smr.bones[i]);
+                if (k < 0) continue;
+                into = smr.sharedMesh.bindposes[i].inverse * coat.bindposes[k];
+                break;
+            }
             var at = coat.vertices;
             for (int i = 0; i < at.Length; i++) at[i] = into.MultiplyPoint3x4(at[i]);
             var names = new[] { "BreedWide", "BreedDeep", "BreedNeck", "BreedLegs", FoalShape.Name };
@@ -293,6 +301,74 @@ namespace Breeds.EditorTools
             }
         }
 
+        [System.Serializable] class StrapFile { public float[] min, max, sample, from, to, w; public string[] bones; public int[] b; }
+
+        /// <summary>
+        /// The belly straps of the Paint model's Western saddle, fitted to the coat (B1984, build 3765: the front one sank into
+        /// the coat behind the elbow, most of all with the one or two bones a point that small phones and the stills use).
+        /// Made in Blender by Tools/blender/fit_western_straps.py: a new rest place and new weights for each strap point.
+        /// </summary>
+        static void FitStraps(SkinnedMeshRenderer smr, Vector3[] verts, BoneWeight[] weights)
+        {
+            const string data = "Assets/Ranch/Data/western_straps.json";
+            if (!File.Exists(Path.GetFullPath(data))) { Debug.LogWarning("[Breeds] no " + data); return; }
+            var file = JsonUtility.FromJson<StrapFile>(File.ReadAllText(Path.GetFullPath(data)));
+            Vector3 At(float[] a, int i) => new Vector3(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]);
+            Vector3 lo = verts[0], hi = verts[0];
+            foreach (var p in verts) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+            Vector3 mid = (lo + hi) / 2f, size = hi - lo, fMid = (At(file.min, 0) + At(file.max, 0)) / 2f, fSize = At(file.max, 0) - At(file.min, 0);
+            float scale = size.magnitude / fSize.magnitude, best = float.MaxValue;
+            System.Func<Vector3, Vector3> map = null;
+            // Blender's axes to the imported mesh's, whichever turn lays the file's sample of saddle points on the saddle.
+            foreach (var ax in new[] { new[] { 0, 1, 2 }, new[] { 0, 2, 1 }, new[] { 1, 0, 2 }, new[] { 1, 2, 0 }, new[] { 2, 0, 1 }, new[] { 2, 1, 0 } })
+                for (int bits = 0; bits < 8; bits++)
+                {
+                    int a0 = ax[0], a1 = ax[1], a2 = ax[2];
+                    var sg = new Vector3((bits & 1) != 0 ? -1f : 1f, (bits & 2) != 0 ? -1f : 1f, (bits & 4) != 0 ? -1f : 1f);
+                    bool even = (a0 == 0 && a1 == 1) || (a0 == 1 && a1 == 2) || (a0 == 2 && a1 == 0);
+                    if ((even ? 1f : -1f) * sg.x * sg.y * sg.z > 0f) continue;       // Unity's axes are mirrored: never the left strap on the right
+                    System.Func<Vector3, Vector3> f = p => { var d = p - fMid; return mid + new Vector3(sg.x * d[a0], sg.y * d[a1], sg.z * d[a2]) * scale; };
+                    float err = 0f;
+                    int count = file.sample.Length / 3;
+                    for (int i = 0; i < count; i++)
+                    {
+                        var q = f(At(file.sample, i));
+                        float near = float.MaxValue;
+                        foreach (var p in verts) near = Mathf.Min(near, (p - q).sqrMagnitude);
+                        err += Mathf.Sqrt(near);
+                    }
+                    err /= count * size.magnitude;
+                    if (err < best) { best = err; map = f; }
+                }
+            if (best > 0.001f) { Debug.LogWarning($"[Breeds] western straps: {smr.name} is another saddle (off by {best:0.0000} of its size)"); return; }
+            var bone = file.bones.Select(n => System.Array.FindIndex(smr.bones, t => t != null && t.name == n)).ToArray();
+            for (int i = 0; i < bone.Length; i++)
+                if (bone[i] < 0) { Debug.LogWarning("[Breeds] western straps: the saddle has no bone " + file.bones[i]); return; }
+            int points = file.from.Length / 3, done = 0;
+            var from = new Vector3[points];
+            for (int i = 0; i < points; i++) from[i] = map(At(file.from, i));
+            float same = size.magnitude * 1e-4f;
+            for (int v = 0; v < verts.Length; v++)
+            {
+                int at = -1;
+                float near = same * same;
+                for (int i = 0; i < points; i++)
+                {
+                    float d = (from[i] - verts[v]).sqrMagnitude;
+                    if (d < near) { near = d; at = i; }
+                }
+                if (at < 0) continue;
+                verts[v] = map(At(file.to, at));
+                weights[v] = new BoneWeight
+                {
+                    boneIndex0 = bone[file.b[at * 4]], weight0 = file.w[at * 4], boneIndex1 = bone[file.b[at * 4 + 1]], weight1 = file.w[at * 4 + 1],
+                    boneIndex2 = bone[file.b[at * 4 + 2]], weight2 = file.w[at * 4 + 2], boneIndex3 = bone[file.b[at * 4 + 3]], weight3 = file.w[at * 4 + 3],
+                };
+                done++;
+            }
+            Debug.Log($"[Breeds] western straps fitted to the coat: {done} points of {smr.name} ({points} in the file, off by {best:0.00000} of its size)");
+        }
+
         /// <summary>A copy of the skinned mesh with the four breed blend shapes, made once per model mesh.</summary>
         static Mesh BreedMesh(SkinnedMeshRenderer smr, BreedCatalog.Rig rig, Transform tilt, SkinnedMeshRenderer hide = null)
         {
@@ -310,6 +386,12 @@ namespace Breeds.EditorTools
             var bones = smr.bones;
             int n = verts.Length;
             if (weights.Length != n || bind.Length != bones.Length) return null;
+            if (rig.model == "PaintHorse" && n > 4000 && smr.sharedMaterial != null && smr.sharedMaterial.name.StartsWith("horse_tack"))
+            {
+                FitStraps(smr, verts, weights);
+                mesh.vertices = verts;
+                mesh.boneWeights = weights;
+            }
 
             // Bone segments in mesh space: from the bone to its first skinned child (or on along its parent's line).
             var head = new Vector3[bones.Length];
