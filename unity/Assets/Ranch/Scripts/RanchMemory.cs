@@ -467,7 +467,7 @@ namespace Ranch
                 RanchWallBake.Fresh();
                 things = null;          // a freshly loaded scene: its places, people and horses are found again
                 lateThings.Clear(); thingsLate = false;
-                thingsNow = true;
+                thingsNow = true; Arriving = true;
                 horses = null;
             }
             if (player == null)
@@ -707,6 +707,8 @@ namespace Ranch
         static readonly System.Collections.Generic.List<RanchPlaceStream> nowPlaces = new System.Collections.Generic.List<RanchPlaceStream>();
         static readonly System.Collections.Generic.List<Thing> nowThings = new System.Collections.Generic.List<Thing>();
         bool thingsNow = true;          // load near places at once (start of play, after a jump), not in the background
+        /// <summary>Places near you are still on their way in (the loading card waits a moment for them, B2042).</summary>
+        public static bool Arriving { get; private set; } = true;
         bool thingsLate;                // places were put off for time at the last look (B2042)
         System.Collections.Generic.List<Thing> lateThings = new System.Collections.Generic.List<Thing>(), lateNext = new System.Collections.Generic.List<Thing>();
         float loadedLogAt;
@@ -906,6 +908,7 @@ namespace Ranch
             }
             // Look again soon, to put the meshes on as they arrive; and at the next picture, for the places put off for time.
             if (pending) thingsAt = Time.unscaledTime + 0.25f;
+            Arriving = pending || thingsLate;
             if (!thingsLate && off != thingsOff) { thingsOff = off; Debug.Log($"[Ranch] places switched off: {off} of {things.Length}"); }
         }
 
