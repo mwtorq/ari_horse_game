@@ -48,9 +48,22 @@ for x, z, rad in spots:
     I, J = np.mgrid[i0:i1, j0:j1]
     inside = np.hypot(-HALF + (J + 0.5) * D - x, -HALF + (I + 0.5) * D - z) < reach
     move[i0:i1, j0:j1][inside] = 0
+# Cliffs stay red (B1984, build 3748): sand does not lie on a rock face, and the cliffs between the bedded canyon walls
+# stood pale cream beside the walls' orange. No drift is laid on ground steeper than 1 in 2, and the sand already on
+# such ground in red rock country goes back to red rock.
+hraw = zlib.decompress(open(os.path.join(OUT, "height.bin"), "rb").read())
+N = int(round((len(hraw) / 2) ** 0.5))
+height = -60.0 + (np.cumsum(np.frombuffer(hraw, "<u2").reshape(N, N).astype(np.int64), axis=1) & 0xFFFF) / 65535.0 * 700.0
+gz, gx = np.gradient(height, 2 * HALF / (N - 1))
+steep = np.hypot(gx, gz)[:S, :S] > 0.5
+steep = steep | np.roll(steep, 1, 0) | np.roll(steep, -1, 0) | np.roll(steep, 1, 1) | np.roll(steep, -1, 1)   # and the cell beside it
+move[steep] = 0
+sand = splat[..., SAND].astype(np.int32)
+back = np.where(steep & (red >= 100) & (red + sand >= 200), sand, 0)
 changed = int((move > 5).sum())
-if changed:
-    splat[..., RED] = (red - move).astype(np.uint8)
-    splat[..., SAND] = (splat[..., SAND].astype(np.int32) + move).astype(np.uint8)
+cliffs = int((back > 5).sum())
+if changed or cliffs:
+    splat[..., RED] = (red - move + back).astype(np.uint8)
+    splat[..., SAND] = (sand + move - back).astype(np.uint8)
     open(os.path.join(OUT, "splat.bin"), "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-print("desert drifts: %d cells painted" % changed)
+print("desert drifts: %d cells painted, %d cliff cells back to red rock" % (changed, cliffs))

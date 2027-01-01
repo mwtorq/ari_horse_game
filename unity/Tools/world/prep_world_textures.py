@@ -11,6 +11,7 @@ from PIL import Image, PngImagePlugin
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from flatten_ground_tiles import flatten, STRENGTH
+from snow_marks import soften_marks
 
 PH, RANCH, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 TEX = os.path.join(OUT, "Textures")
@@ -56,10 +57,14 @@ for key, (diff, nor, target, smooth, contrast) in SPEC.items():
         lin = np.clip(tgt * detail * hue, 0, 1)
         im = lin_to_srgb(lin)
     im = flatten(im, STRENGTH.get(key, 1.0))              # no broad light and dark in a tile: it showed as a grid from the air (B1984)
+    if key == "snow":
+        im = soften_marks(im)                             # no dark twig marks on the snowfields (B1984)
     a = np.full(im.shape[:2] + (1,), smooth, np.float32)
     out = np.concatenate([im, a], -1)
     flat = PngImagePlugin.PngInfo()
     flat.add_text("flat", "1")
+    if key == "snow":
+        flat.add_text("marks", "1")
     Image.fromarray(np.uint8(np.round(np.clip(out, 0, 1) * 255)), "RGBA").save(os.path.join(TEX, f"world_{key}_diff.png"), pnginfo=flat)
     if nor is not None:
         shutil.copy(os.path.join(PH, nor + "_nor_gl_1k.jpg"), os.path.join(TEX, f"world_{key}_nor.jpg"))

@@ -69,7 +69,22 @@ if len(cross) == 1:
         if new:
             trees = np.concatenate([trees, np.array(new, "<f4")])
             planted = len(new)
-changed = int(big.sum() + fall.sum() + canyon.sum()) + planted
+# The open sand desert (B1984, build 3748, the desert village from the air): its scrub, and the clumps planted around
+# the village, were bright green lollipop trees 2 to 4 m high on bare sand. Three in ten become small dark conifers
+# 2 to 4 m high, and the rest low brush 1.1 to 2.1 m high. Runs after the planting, so new clumps are cut down too.
+i = np.clip(((trees[:, 1] + HALF) / D).astype(int), 0, S - 1)
+j = np.clip(((trees[:, 0] + HALF) / D).astype(int), 0, S - 1)
+d1 = np.abs(np.sin(trees[:, 0] * 12.9898 + trees[:, 1] * 78.233) * 43758.5453) % 1.0
+d2 = np.abs(np.sin(trees[:, 0] * 39.3468 + trees[:, 1] * 11.135) * 24634.6345) % 1.0
+d3 = np.abs(np.sin(trees[:, 0] * 7.1234 + trees[:, 1] * 93.9898) * 31758.1453) % 1.0
+sandy = (splat[i, j, SAND].astype(int) + splat[i, j, RED] >= 153) & (trees[:, 2] < 5) & (trees[:, 3] >= 0.165)
+dark = sandy & (d2 < 0.3)
+trees[dark, 2] = np.where(d3[dark] < 0.5, 5, 6)
+trees[dark, 3] = np.where(d3[dark] < 0.5, 0.11 + 0.08 * d1[dark], 0.15 + 0.10 * d1[dark])
+low = sandy & ~dark
+trees[low, 2] = np.where(d3[low] < 0.5, 1, 2)
+trees[low, 3] = 0.08 + 0.07 * d1[low]
+changed = int(big.sum() + fall.sum() + canyon.sum() + sandy.sum()) + planted
 if changed:
     open(os.path.join(OUT, "trees.bin"), "wb").write(zlib.compress(trees.astype("<f4").tobytes(), 9))
-print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green, %d junipers and %d low brush in red rock country, %d bushes planted around the desert village" % (int(big.sum()), int(fall.sum()), int(juniper.sum()), int(brush.sum()), planted))
+print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green, %d junipers and %d low brush in red rock country, %d bushes planted around the desert village, %d cut down to brush and small conifers on the open sand" % (int(big.sum()), int(fall.sum()), int(juniper.sum()), int(brush.sum()), planted, int(sandy.sum())))

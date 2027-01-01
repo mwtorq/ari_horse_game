@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 31, 2026 (through PR 1473): in active development.
+Status as of December 31, 2026 (through PR 1476): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -873,6 +873,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
   - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
+  - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
 - The sky has soft, uneven cumulus clouds with ragged edges and bases that thin out, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
   - In winter the broadleaf trees are thin and gray-brown, holding only a few dead leaves, instead of full orange fall crowns standing in snow.
   - Pine boughs keep their ragged edges and darker undersides, so a pine reads as layered branches, not flat painted cards.
@@ -2085,7 +2086,7 @@ Use those only for testing a branch.
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
   - From the deck, pastures read as a dull olive in drier and lusher patches rather than one bright green, and far roofs, streets and paved blocks are weathered in patches rather than one flat color.
-  - Far city buildings have dark glass windows that catch the sky at a slant, each pane a little different, pale floor lines and walls darker toward the street (B2040).
+  - Far city buildings have dark glass windows that catch the sky at a slant, each pane a little different, pale floor lines and walls darker toward the street (B2073).
   - Their roofs have air conditioners, vents and water tanks here and there (B2041).
   - Take the elevator in its ticket hall to an open deck 212 meters up, walk all the way around behind a wall of clear glass 3 meters tall that nobody can jump over, and take the elevator down again.
   - From up there the whole world lies in front of you, in the colors of the season: the woods, roads, towns, mountains, the desert, the snow country and the sea.

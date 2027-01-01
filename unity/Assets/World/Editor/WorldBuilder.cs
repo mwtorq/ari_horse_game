@@ -606,8 +606,9 @@ namespace World.EditorTools
             var areas = new List<Vector4>();
             foreach (var pl in meta.placeList ?? new Place[0])
             {
-                if (pl.name == "huntclub") areas.Add(new Vector4(pl.x - 56f, pl.z - 123f, pl.x + 56f, pl.z + 123f));
+                if (pl.name == "huntclub") areas.Add(new Vector4(pl.x - 60f, pl.z - 129f, pl.x + 60f, pl.z + 152f));   // the run-off behind both goals and the ground up to the clubhouse rail are mowed too (build 3748: wildflowers in front of the goal)
                 if (pl.name == "willowmere") areas.Add(new Vector4(pl.x - 46f, pl.z - 9f, pl.x + 46f, pl.z + 58f));
+                if (pl.name == "cattlecamp") areas.Add(new Vector4(pl.x - 32f, pl.z - 26f, pl.x + 40f, pl.z + 14f));   // trampled camp ground: no tall grass or flowers between the tents, the fire and the pen (build 3748)
             }
             return areas.ToArray();
         }
@@ -841,7 +842,14 @@ namespace World.EditorTools
                 case "pine_core":
                     return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
                 case "impostor":
-                    return Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true);
+                {
+                    // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a
+                    // ridge stayed a near-black slab beside lifted near trees). Their normals point straight up, so the
+                    // whole card would take the full lift where a near tree lifts only its up-facing leaves: 0.45 of it.
+                    var imp = Leafy(Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true));
+                    if (imp != null && imp.HasProperty("_LiftScale")) imp.SetFloat("_LiftScale", 0.45f);
+                    return imp;
+                }
             }
             Debug.LogWarning("[World] no material for " + key);
             return null;
@@ -1455,20 +1463,20 @@ namespace World.EditorTools
                     ("world-seabed-air", new Vector2(-1700.0f, 0.0f), new Vector2(-2600.0f, 700.0f), 200.0f),
                     ("world-seabed-flats", new Vector2(-2954.0f, 488.0f), new Vector2(-2978.0f, 466.0f), 2.2f),   // nearer: the wind pump, troughs, well and tent filled a tenth of the picture
                     ("world-seabed-endurance", new Vector2(-3603.0f, 626.0f), new Vector2(-3587.0f, 645.0f), 1.8f),
-                    ("world-seabed-willowmere", new Vector2(-2000.0f, 752.0f), new Vector2(-2000.0f, 800.0f), 2.2f),   // from where the lane meets the green, not 100 m down the lane
+                    ("world-seabed-willowmere", new Vector2(-1998.0f, 780.0f), new Vector2(-1974.0f, 804.0f), 1.9f),   // on the green, looking across it at two houses and the tea room 22 to 38 m off (build 3748: four small houses far down a lane)
                     ("world-seabed-willowmere-faye", new Vector2(-2010.0f, 792.0f), new Vector2(-2036.0f, 797.0f), 1.7f),
                     ("world-seabed-willowmere-lottie", new Vector2(-1990.0f, 793.0f), new Vector2(-1964.0f, 798.0f), 1.7f),
                     ("world-seabed-willowmere-mere", new Vector2(-2008.0f, 834.0f), new Vector2(-1998.0f, 856.0f), 1.6f),
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-990.0f, 264.0f), new Vector2(-1005.0f, 212.0f), 3.0f),   // at the arena rail: the barrels on the dirt, the stands and tents behind
                     ("world-seabed-polo-stand", new Vector2(-2532.0f, -182.0f), new Vector2(-2566.0f, -200.0f), 1.8f),   // B1984: the stand, tents and benches
-                    ("world-seabed-polo", new Vector2(-2486.0f, -60.0f), new Vector2(-2516.0f, -180.0f), 3.5f),   // from behind the north goal: the goal, the chalk lines, the stand and a scoreboard
-                    ("world-seabed-polo-ponies", new Vector2(-2492.0f, -42.0f), new Vector2(-2540.0f, -90.0f), 2.6f),   // the pony line at the clubhouse rail, with the north goal
+                    ("world-seabed-polo", new Vector2(-2496.0f, -64.0f), new Vector2(-2512.0f, -200.0f), 2.2f),   // 13 m behind the north goal, looking down the field through it (build 3748: the goal was a speck in a lawn)
+                    ("world-seabed-polo-ponies", new Vector2(-2521.5f, -62.5f), new Vector2(-2529.0f, -71.0f), 1.7f),   // 9 m from the two ponies at the rail behind the north goal (build 3748: 45 m off, they were specks)
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
                     // Orchard Brook at its map place, up and down stream (B1686)
                     ("world-brook-orchard", new Vector2(2809.0f, -1131.0f), new Vector2(2795.0f, -1158.0f), 2.2f),
                     ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
-                    ("world-seabed-cattle", new Vector2(-4152.0f, -168.0f), new Vector2(-4112.0f, -164.0f), 2.2f),   // in the camp: the tents around the fire, the pen and wind pump behind
+                    ("world-seabed-cattle", new Vector2(-4132.0f, -158.0f), new Vector2(-4108.0f, -164.0f), 1.8f),   // 12 m from the fire (build 3748: the camp was 30 m off across a meadow)
                     ("world-seabed-bison", new Vector2(-2592.0f, 4078.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),   // 18 m on: it stood under a tree, with a leaf across the lens (build 3743)
                     ("world-seabed-bison-close", new Vector2(-2589.6f, 4147.9f), new Vector2(-2593.1f, 4150.2f), 1.3f),
                     ("world-seabed-bison-close-2", new Vector2(-2596.6f, 4152.6f), new Vector2(-2593.1f, 4150.2f), 1.3f),   // B1984: near enough to judge the coat, cape and horns
