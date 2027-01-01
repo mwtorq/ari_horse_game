@@ -2114,6 +2114,7 @@ Use those only for testing a branch.
   - Flower pots, planters, a hay corral and parked pickups fill out the middles.
   - A worn lane runs around the middle with a trodden walk to every front door, shade trees grow between the houses, and each has a lane in from the road and a name board.
   - Every shop has its own room and stock, homes have fenced back yards with gardens, and pickups park by the stores.
+  - The homes in every village and hamlet have windows on all four sides, upstairs and down, and white gutters along both eaves with downspouts at the corners that run onto splash blocks at the back and onto the porch roof at the front.
   - Each shows on the map once found.
 - **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler and bookshop on one side; vet clinic, grocery, bakery, café and diner on the other.
   - The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
