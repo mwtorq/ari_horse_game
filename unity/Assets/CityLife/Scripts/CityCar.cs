@@ -360,7 +360,9 @@ namespace CityLife
             float yawRate = snap || lastFwd == Vector3.zero ? 0f : Vector3.SignedAngle(lastFwd, fwd, Vector3.up) * Mathf.Deg2Rad / dt;
             lastFwd = fwd;
             float wantSteer = Speed > 0.5f ? Mathf.Atan(wheelbase * yawRate / Speed) * Mathf.Rad2Deg : steer;
-            steer = Mathf.Lerp(steer, Mathf.Clamp(wantSteer, -32f, 32f), 1f - Mathf.Exp(-8f * dt));
+            // a bus's wheels sit at the body's edge: past about 22 degrees the tire would stand out of its arch (B2086)
+            float maxSteer = bus ? 22f : 32f;
+            steer = Mathf.Lerp(steer, Mathf.Clamp(wantSteer, -maxSteer, maxSteer), 1f - Mathf.Exp(-8f * dt));
             transform.SetPositionAndRotation(p, rot);
             spin = Mathf.Repeat(spin + Speed * dt / Mathf.Max(0.1f, wheelRadius) * Mathf.Rad2Deg, 360f);
             for (int i = 0; i < wheels.Length; i++)

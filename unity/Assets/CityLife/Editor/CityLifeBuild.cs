@@ -1329,7 +1329,7 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var rnd = new System.Random(2041);
-            int racks = 0, cafes = 0;
+            int racks = 0, cafes = 0, boards = 0;
             void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
             for (int s = 0; s < cl.segA.Length; s++)
                 for (int side = -1; side <= 1; side += 2)
@@ -1363,6 +1363,7 @@ namespace CityLife.EditorTools
                         if (!Physics.Raycast(from, r, out RaycastHit wall, 12f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                         if (wall.collider.bounds.size.y < 4f || Mathf.Abs(wall.normal.y) > 0.3f) continue;       // a building, not a tree or a sign
                         Vector3 outward = CityLife.Flat(wall.normal).normalized;
+                        int put = 0; Vector3 lastTable = default;
                         for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
                         {
                             Vector3 c = wall.point + outward * 1.3f + Vector3.Cross(Vector3.up, outward) * ((k - (m - 1) * 0.5f) * 2.2f);
@@ -1383,10 +1384,29 @@ namespace CityLife.EditorTools
                                 Box(chair, new Vector3(0f, 0.22f, 0f), new Vector3(0.4f, 0.44f, 0.4f));
                                 Box(chair, new Vector3(0f, 0.66f, 0.19f), new Vector3(0.38f, 0.42f, 0.05f));       // its back, to 84 cm (B2076)
                             }
-                            cafes++;
+                            cafes++; put++; lastTable = c;
+                        }
+                        // The cafe's chalk menu board (B2085), past the last chair and nearer the wall, its two faces up
+                        // and down the sidewalk.
+                        if (put > 0)
+                        {
+                            Vector3 along = Vector3.Cross(Vector3.up, outward);
+                            Vector3 bp = lastTable + along * 1.5f - outward * 0.45f;
+                            var brot = Quaternion.LookRotation(along, Vector3.up);
+                            if (Clear(bp + Vector3.up * 0.55f, new Vector3(0.32f, 0.45f, 0.26f), brot) && !people.Any(q => CityLife.Flat(q - bp).sqrMagnitude < 2f))
+                            {
+                                var board = PlaceProp("Prop_Board", 0.2f, 1f, bp, brot, holder, "CafeBoard_" + boards);
+                                if (board != null)
+                                {
+                                    UnityEngine.Object.DestroyImmediate(board.GetComponent<CapsuleCollider>());
+                                    Box(board, new Vector3(0f, 0.5f, 0f), new Vector3(0.56f, 1f, 0.42f));
+                                    boards++;
+                                }
+                            }
                         }
                     }
                 }
+            Debug.Log($"[CityLife] cafes: {cafes} tables, {boards} menu boards");
             return racks + cafes;
         }
 
@@ -2520,6 +2540,15 @@ namespace CityLife.EditorTools
                 var winDay = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Windows_Day.jpg");
                 busGlassDay = winDay != null ? Make("CityBus_Glass", lit, winDay, new Color(0.9f, 0.9f, 0.9f), 0.85f)
                                              : Make("CityBus_Glass", lit, win, new Color(0.4f, 0.43f, 0.48f), 0.9f);
+                if (winDay != null)
+                {
+                    // The glass keeps its picture (sky mirrored in it, the inside faint behind) on the bus's shaded side
+                    // too: in build 3748 the windows away from the sun were flat black (B2086). Half of it glows by itself.
+                    busGlassDay.SetTexture("_EmissionMap", winDay);
+                    busGlassDay.SetColor("_EmissionColor", new Color(0.5f, 0.5f, 0.5f));
+                    busGlassDay.EnableKeyword("_EMISSION");
+                    busGlassDay.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                }
                 busGlassLit = Make("CityBus_GlassLit", unlit, win, new Color(0.9f, 0.84f, 0.72f), 0f);
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
@@ -2881,7 +2910,8 @@ namespace CityLife.EditorTools
                 var views = new (string file, Vector3 at, Vector3 look)[]
                 {
                     ("city-life-signal.png", p - u * 34f - rr * 6.1f + Vector3.up * 1.3f, p + Vector3.up * 4.2f - rr * 3f),
-                    ("city-life-signal-corner.png", p - u * 1.8f - rr * 16.2f + Vector3.up * 1.6f, p + Vector3.up * 2.6f - rr * 0.4f),
+                    // from the sidewalk across the street, at an angle to the heads (build 3748 looked at them edge-on)
+                    ("city-life-signal-corner.png", p - u * 9f - rr * 12f + Vector3.up * 1.6f, p + Vector3.up * 3.2f - rr * 2f),
                     // the two heads a driver at the stop line looks at, near enough for the full pole and its hoods (B2074)
                     ("city-life-signal-head.png", p - u * 15f - rr * 4.4f + Vector3.up * 1.5f, p + Vector3.up * 4.4f - rr * 3.6f),
                 };

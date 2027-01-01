@@ -1,9 +1,9 @@
 """Sidewalk furniture for the city streets (B1986): a fire hydrant, a trash can, a mailbox, a newspaper box, a parking meter,
-a park bench and a concrete planter with a shrub (B2039), a bike rack, a bistro table and chair (B2041, B2076).
+a park bench and a concrete planter with a shrub (B2039), a bike rack, a bistro table and chair (B2041, B2076) and a cafe's chalk menu board (B2085).
 
     python3 -I unity/Tools/city/build_street_props.py [texture size] [samples]        (Blender's bpy module; under a minute)
 
-Writes unity/Assets/CityLife/Art/Street_Props.fbx (objects Prop_Hydrant, Prop_Bin, Prop_Mailbox, Prop_News, Prop_Meter, Prop_Bench, Prop_Planter, Prop_Rack, Prop_Table, Prop_Chair, each
+Writes unity/Assets/CityLife/Art/Street_Props.fbx (objects Prop_Hydrant, Prop_Bin, Prop_Mailbox, Prop_News, Prop_Meter, Prop_Bench, Prop_Planter, Prop_Rack, Prop_Table, Prop_Chair, Prop_Board, each
 standing on y = 0 at its own middle, its front toward -z) and Street_Props_col.jpg (color with soft shade baked in).
 """
 import math
@@ -22,7 +22,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
 made = []
-SPOT = {'Hydrant': 0.0, 'Bin': 3.0, 'Mailbox': 6.0, 'News': 9.0, 'Meter': 12.0, 'Bench': 16.0, 'Planter': 20.0, 'Rack': 24.0, 'Table': 28.0, 'Chair': 31.0}   # where each is made, along x
+SPOT = {'Hydrant': 0.0, 'Bin': 3.0, 'Mailbox': 6.0, 'News': 9.0, 'Meter': 12.0, 'Bench': 16.0, 'Planter': 20.0, 'Rack': 24.0, 'Table': 28.0, 'Chair': 31.0, 'Board': 34.0}   # where each is made, along x
 at = 0.0
 
 
@@ -38,8 +38,9 @@ M = {k: mat(k, c, r) for k, (c, r) in {
     'blue': ((0.03, 0.08, 0.26), 0.4), 'white': ((0.8, 0.8, 0.78), 0.5), 'steel': ((0.36, 0.37, 0.38), 0.4), 'yellow': ((0.72, 0.5, 0.04), 0.45),
     'paper': ((0.7, 0.68, 0.62), 0.8), 'glass': ((0.05, 0.06, 0.07), 0.1),
     'wood': ((0.2, 0.11, 0.055), 0.7), 'iron': ((0.025, 0.028, 0.026), 0.55), 'concrete': ((0.19, 0.18, 0.165), 0.95),
-    'marble': ((0.62, 0.61, 0.57), 0.35), 'bistro': ((0.022, 0.085, 0.055), 0.45), 'wood2': ((0.36, 0.2, 0.09), 0.6),
-    'pot': ((0.42, 0.16, 0.08), 0.8),
+    'marble': ((0.62, 0.61, 0.57), 0.35), 'bistro': ((0.03, 0.12, 0.075), 0.45), 'wood2': ((0.36, 0.2, 0.09), 0.6),
+    'pot': ((0.42, 0.16, 0.08), 0.8), 'china': ((0.82, 0.81, 0.78), 0.25), 'coffee': ((0.09, 0.045, 0.02), 0.3),
+    'slate': ((0.035, 0.04, 0.04), 0.85), 'chalk': ((0.8, 0.8, 0.76), 0.9), 'chalk2': ((0.85, 0.62, 0.25), 0.9), 'boardwood': ((0.3, 0.17, 0.08), 0.65),
     'soil': ((0.05, 0.035, 0.025), 1.0), 'leaf': ((0.03, 0.075, 0.025), 0.7), 'leaf2': ((0.05, 0.1, 0.03), 0.7)}.items()}
 
 
@@ -223,6 +224,36 @@ turned('pot', [(0.75, 0), (0.75, 0.03), (0.82, 0.042), (0.82, 0.034), (0.815, 0)
 for (dx, dy, dz, rr, lm) in ((0, 0.86, 0, 0.05, 'leaf'), (0.025, 0.885, 0.01, 0.038, 'leaf2'), (-0.02, 0.88, -0.015, 0.036, 'leaf2')):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rr)
     bmesh.ops.translate(bm, vec=U(at - 0.09 + dx, dy, 0.05 + dz), verts=bm.verts); add(bm, lm)
+
+# two cups on their saucers, one before each chair (B2085)
+for (cx, cz) in ((0.2, 0.06), (-0.2, -0.05)):
+    turned('china', [(0.75, 0), (0.75, 0.062), (0.757, 0.07), (0.76, 0.066), (0.758, 0)], (cx, 0, cz), sides=12)       # saucer
+    turned('china', [(0.757, 0.024), (0.758, 0.03), (0.81, 0.04), (0.81, 0.034), (0.766, 0.026)], (cx, 0, cz), sides=12)
+    turned('coffee', [(0.8, 0), (0.8, 0.035)], (cx, 0, cz), sides=12)
+    box('china', (cx + (0.05 if cx > 0 else -0.05), 0.785, cz), (0.022, 0.03, 0.008), 0.003)                            # the handle
+
+# Menu board (B2085): an A-frame of two wooden-framed slates, chalk lines and a drawn cup on each face.
+at = SPOT['Board']
+for sz in (-1, 1):
+    parts = []
+    parts.append(box('boardwood', (0, 0.5, 0), (0.56, 1.0, 0.03), 0.006))
+    parts.append(box('slate', (0, 0.52, -0.016 * 1), (0.47, 0.84, 0.004)))
+    parts.append(box('chalk2', (0, 0.86, -0.019), (0.3, 0.05, 0.002)))                                                 # the heading
+    for k, (w, dx) in enumerate(((0.34, -0.02), (0.26, -0.06), (0.3, -0.04), (0.2, -0.09), (0.28, -0.05))):
+        parts.append(box('chalk', (dx, 0.75 - k * 0.075, -0.019), (w, 0.016, 0.002)))
+        parts.append(box('chalk', (0.19, 0.75 - k * 0.075, -0.019), (0.05, 0.016, 0.002)))                              # the prices
+    # a chalk cup: sides, base, handle, and two wisps of steam
+    for (dx, dy, w, h) in ((-0.06, 0.26, 0.012, 0.1), (0.06, 0.26, 0.012, 0.1), (0, 0.215, 0.13, 0.012), (0.085, 0.27, 0.04, 0.012),
+                           (0.1, 0.25, 0.012, 0.05), (0.085, 0.23, 0.04, 0.012), (-0.02, 0.35, 0.01, 0.045), (0.025, 0.36, 0.01, 0.045)):
+        parts.append(box('chalk', (dx, dy, -0.019), (w, h, 0.002)))
+    for o in parts:                                                       # lean this leaf back and stand it off the middle
+        for v in o.data.vertices:
+            p0 = v.co - U(at, 0, 0)
+            x, y, z = -p0.x, p0.z, -p0.y                                  # back to Unity's axes
+            z = z + y * 0.19 - 0.19                                       # top at the middle, foot 19 cm out in front
+            if sz > 0: x, z = -x, -z                                      # the other leaf, turned round
+            v.co = U(at + x, y, z)
+box('boardwood', (0, 0.99, 0), (0.5, 0.025, 0.06), 0.004)                  # the hinge rail on top
 
 # Bistro chair (reworked B2076): a round wooden seat on four splayed painted legs, and a real back: two uprights to
 # 84 cm with a curved wooden top rail and a thin iron rail under it.
