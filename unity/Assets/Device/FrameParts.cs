@@ -34,8 +34,8 @@ namespace DeviceFit
         static long frameStart, restTicks;
         static int restAt = -1;
         static long worldTicks, worldStart;
-        static double chipMs;
-        static int chipFrames;
+        static double chipMs, mainMs, drawMs, waitMs, lastMainMs;
+        static int chipFrames, timedFrames;
         static readonly FrameTiming[] timing = new FrameTiming[1];
 
         /// <summary>The slowest steps of the last few seconds of play, measured while no page covered the world; else of the
@@ -112,9 +112,10 @@ namespace DeviceFit
             {
                 frames++;
                 // Android is told how long the game worked on the picture just finished (AndroidPace, B2042).
-                if (frameStart != 0) AndroidPace.Frame((now - frameStart - restTicks) / (double)Stopwatch.Frequency);
-                frameStart = now; restTicks = 0;
                 Chip();
+                if (lastMainMs > 0.0) AndroidPace.Frame(lastMainMs / 1000.0);
+                else if (frameStart != 0) AndroidPace.Frame((now - frameStart - restTicks) / (double)Stopwatch.Frequency);
+                frameStart = now; restTicks = 0;
                 if ((now - windowStart) / (double)Stopwatch.Frequency >= WindowSeconds) Roll(now);
             }
             current = index;
@@ -125,11 +126,19 @@ namespace DeviceFit
         {
             try
             {
+                lastMainMs = 0.0;
                 FrameTimingManager.CaptureFrameTimings();
-                if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0.0)
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 0) return;
+                if (timing[0].gpuFrameTime > 0.0) { chipMs += timing[0].gpuFrameTime; chipFrames++; }
+                // Unity's own account of a recent picture: the main thread's work, the drawing thread's, and the wait for
+                // the screen and for the game's pace.
+                if (timing[0].cpuMainThreadFrameTime > 0.0)
                 {
-                    chipMs += timing[0].gpuFrameTime;
-                    chipFrames++;
+                    lastMainMs = System.Math.Max(timing[0].cpuMainThreadFrameTime, timing[0].cpuRenderThreadFrameTime);      // the busier of the two, for AndroidPace
+                    mainMs += timing[0].cpuMainThreadFrameTime;
+                    drawMs += timing[0].cpuRenderThreadFrameTime;
+                    waitMs += timing[0].cpuMainThreadPresentWaitTime;
+                    timedFrames++;
                 }
             }
             catch (System.Exception) { }
@@ -153,6 +162,9 @@ namespace DeviceFit
             }
             if (world >= 0.5 && finish >= world)
                 words.Append("; of the drawing: the world ").Append(world.ToString("0.#")).Append(", buttons and waiting ").Append((finish - world).ToString("0.#"));
+            if (timedFrames > 0)
+                words.Append("; main thread ").Append((mainMs / timedFrames).ToString("0.#")).Append(", drawing thread ").Append((drawMs / timedFrames).ToString("0.#"))
+                     .Append(", waiting ").Append((waitMs / timedFrames).ToString("0.#"));
             if (chipFrames > 0) words.Append("; graphics chip ").Append((chipMs / chipFrames).ToString("0.#"));
             // A steady pace and a pace broken by stalls read the same as an average (B2042: "unstable and keeps going low").
             // So the longest single run of any step is named too when it was 50 ms or more, and how often memory was swept.
@@ -172,6 +184,7 @@ namespace DeviceFit
             for (int i = 0; i < ticks.Length; i++) { ticks[i] = 0; worst[i] = 0; }
             frames = 0; windowStart = now; hidden = false;
             worldTicks = 0; chipMs = 0.0; chipFrames = 0;
+            mainMs = 0.0; drawMs = 0.0; waitMs = 0.0; timedFrames = 0;
         }
     }
 }
