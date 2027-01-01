@@ -29,10 +29,12 @@ SEAS, BRIGHT = os.path.join(A, "Rider/Resources/Seasons"), os.path.join(A, "Styl
 W, R = os.path.join(A, "World/Art/Textures"), os.path.join(A, "Ranch/Art/Textures")
 # name: spring picture, meters across a tile, leaves per square meter, average tone classic, average tone bright
 TONE = {
-    "ranch_grass_fall": (os.path.join(R, "terrain_grass_matte.png"), 3.0, 7, (137, 113, 63), (139, 122, 66)),
-    "ranch_dry_fall": (os.path.join(R, "terrain_dry_matte.png"), 3.0, 5, (140, 113, 65), None),
-    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 18, (136, 116, 68), (134, 115, 74)),
-    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (135, 112, 66), (131, 112, 72)),
+    # Everyday grass: green up 4% (B2163), because the blades drew 169,150,77 and the ground past them 168,142,76
+    # (build 3756, season-overlook-fall), so the pasture turned a browner tan along the line where the blades stop.
+    "ranch_grass_fall": (os.path.join(R, "terrain_grass_matte.png"), 3.0, 7, (137, 118, 63), (139, 122, 66)),
+    "ranch_dry_fall": (os.path.join(R, "terrain_dry_matte.png"), 3.0, 5, (140, 118, 65), None),
+    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 18, (136, 121, 68), (134, 115, 74)),
+    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (135, 117, 66), (131, 112, 72)),
     "world_forest_fall": (os.path.join(W, "world_forest_diff.png"), 4.0, 230, (104, 72, 41), (122, 88, 48)),
     # The ranch's dirt lane (B1984, build 3756): a few leaves blown over the photo dirt. The game multiplies the lane's
     # everyday picture by a tan (RanchSceneBuilder, B789) but not a season's, so TAN is baked in here, as in winter's.

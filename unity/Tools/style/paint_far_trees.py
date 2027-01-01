@@ -1,4 +1,5 @@
-"""Style copies of the pine bough atlas and the far-tree picture atlas (B449): pine boughs are drawn from scratch
+"""The far trees' part is RETIRED: Tools/world/bake_far_trees.py makes them from the tree models now (B2160).
+Style copies of the pine bough atlas and the far-tree picture atlas (B449): pine boughs are drawn from scratch
 as saw-edged twigs in three blue-greens; the far trees (flat pictures of the classic trees) are repainted in the
 drawn style's clear leaf greens with a light side and a shaded side, so tree lines far away match the painted
 trees up close. Same size, layout, names and cut-out shapes as the originals.

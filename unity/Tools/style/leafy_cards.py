@@ -1,8 +1,9 @@
 """The bright look's summer leaf cards (B1984): real leaves, as its fall crowns already had.
 
 Each card was a painted green puff, so a tree up close was a head of lettuce (build 3756, style-streets-gull and
-style-yard). Now each cell holds the everyday look's own leaf sprays, several deep: shaded sprays turned at the back, a
-lit one in front, so a crown is as full as before. The average color stays what it was, so the light needs no change.
+style-yard). Now each cell holds the everyday look's own leaf sprays: one open spray in front, and a small shaded one behind
+its middle. (Three full sprays behind made every card a round disc, and the crown a head of lettuce again, B2160.)
+The average color stays what it was, so the light needs no change. Run Tools/world/bake_far_trees.py after this.
 Run from unity/:  python3 -I Tools/style/leafy_cards.py
 """
 import numpy as np
@@ -34,8 +35,7 @@ sheet = np.zeros((2 * S, 2 * S, 4))
 for c in range(4):
     out = np.zeros((S, S, 4))
     for k, turn, scale, shade, tint in (
-            (c + 1, 23 + 40 * c, 0.84, 0.46, (0.90, 1.0, 1.05)), (c + 2, 157 + 31 * c, 0.90, 0.60, (0.94, 1.0, 1.02)),
-            (c + 3, 75 + 53 * c, 0.94, 0.80, (1.0, 1.0, 1.0)), (c, 0, 1.0, 1.06, (1.02, 1.0, 0.98))):
+            (c + 1, 23 + 40 * c, 0.58, 0.55, (0.92, 1.0, 1.04)), (c, 0, 1.0, 1.0, (1.0, 1.0, 1.0))):
         top = spray(k, turn, scale, shade, tint)
         t = top[..., 3:] / 255
         out[..., :3] = top[..., :3] * t + out[..., :3] * (1 - t)

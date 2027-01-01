@@ -9,6 +9,7 @@ namespace Style
     /// of ipad"): one mesh of 48 prints and one of 28 puffs, reused in a ring; a print fades in 9 seconds, a puff in
     /// under a second, and nothing is kept after that. Only walkers near the camera leave tracks.
     /// Runs in winter while the drawn style shows its snow (SnowInClassic lets the classic look join once it has snow).</summary>
+    [DefaultExecutionOrder(110)]        // after RanchHoofIK (100), so the snow lies round the hooves as they are drawn
     public class SnowTracks : MonoBehaviour
     {
         /// <summary>Set true by the seasons code once the classic look also shows snow in winter.</summary>
@@ -23,7 +24,22 @@ namespace Style
             public Ranch.RanchHorse horse;      // null for a person on foot
             public Vector3 last;
             public int step;
+            public Terrain snow;                // the snowy land it stands on, or null
+            public List<Hoof> hooves;
         }
+
+        class Hoof { public Transform t; public float sole; }
+
+        // The snow around a standing hoof: a shaded hollow under it and a low heap in front of it, so the hoof stands in
+        // the snow and not on top of it (B1984). One small mesh for the hooves nearest the camera.
+        const int Feet = 48, Parts = 4;
+        const float FeetReach = 28f;
+        Mesh feetMesh;
+        GameObject feetGo;
+        readonly Vector3[] feetVerts = new Vector3[Feet * Parts * 4];
+        readonly Color32[] feetCols = new Color32[Feet * Parts * 4];
+        static readonly Color32 Hollow = new Color32(148, 170, 214, 190), Heap = new Color32(255, 255, 255, 255);
+        static readonly RaycastHit[] hits = new RaycastHit[16];
 
         readonly List<Walker> walkers = new List<Walker>();
         float nextLook, nextSeason;
@@ -57,6 +73,7 @@ namespace Style
             if (shader == null || !shader.isSupported) { enabled = false; return; }
             printMesh = Build(Prints, printVerts, printCols, out printGo, "Snow prints", shader, new Color(0.56f, 0.67f, 0.88f, 0.85f), 0.45f);
             puffMesh = Build(Puffs, puffVerts, puffCols, out puffGo2, "Snow puffs", shader, new Color(0.97f, 0.98f, 1f, 0.8f), 0.9f);
+            feetMesh = Build(Feet * Parts, feetVerts, feetCols, out feetGo, "Snow around the hooves", shader, new Color(0.96f, 0.97f, 1f, 0.95f), 0.7f);
             for (int i = 0; i < Prints; i++) printBorn[i] = -100f;
             for (int i = 0; i < Puffs; i++) puffBorn[i] = -100f;
         }
@@ -112,6 +129,116 @@ namespace Style
             if (puffsLive && cam != null) DrawPuffs(now, cam.transform);
         }
 
+        void LateUpdate()
+        {
+            if (feetMesh == null) return;
+            var cam = Camera.main;
+            int n = winter && cam != null ? SettleFeet(walkers, cam.transform.position, feetVerts, feetCols) : 0;
+            if (feetGo.activeSelf != n > 0) feetGo.SetActive(n > 0);
+            if (n == 0) return;
+            feetMesh.vertices = feetVerts;
+            feetMesh.colors32 = feetCols;
+        }
+
+        /// <summary>Lays the snow round every hoof that is down, for the horses near the eye. Returns how many hooves.</summary>
+        static int SettleFeet(List<Walker> walkers, Vector3 eye, Vector3[] verts, Color32[] cols)
+        {
+            int n = 0;
+            foreach (var w in walkers)
+            {
+                if (w.horse == null || w.t == null || w.snow == null || w.hooves == null) continue;
+                if ((w.t.position - eye).sqrMagnitude > FeetReach * FeetReach || w.horse.Jumping || w.horse.lying > 0.1f) continue;
+                float size = w.t.lossyScale.y;
+                foreach (var f in w.hooves)
+                {
+                    if (n >= Feet || f.t == null) break;
+                    Vector3 g = f.t.position;
+                    float land = w.snow.SampleHeight(g) + w.snow.transform.position.y, up = g.y - f.sole * size - land;
+                    if (up > 0.05f || up < -0.12f) continue;            // in its stride, or standing on something else
+                    g.y = land;
+                    Vector3 to = eye - g;
+                    to.y = 0f;
+                    to = to.sqrMagnitude > 1e-4f ? to.normalized : Vector3.forward;
+                    Vector3 side = new Vector3(to.z, 0f, -to.x);
+                    int q = n * Parts;
+                    Quad(verts, cols, q, g + Vector3.up * 0.012f, side * (0.13f * size), to * (0.13f * size), Hollow);
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        // Three heaps that differ a little in size from hoof to hoof, sunk so only their tops show.
+                        float vary = 0.8f + 0.4f * Mathf.Repeat(g.x * 7.3f + g.z * 5.1f + k * 0.37f, 1f);
+                        Vector3 c = g + to * ((0.085f - 0.02f * Mathf.Abs(k)) * size) + side * (0.062f * k * size) + Vector3.up * (0.004f * size);
+                        Quad(verts, cols, q + 2 + k, c, side * (0.062f * size * vary), Vector3.up * (0.04f * size * vary), Heap);
+                    }
+                    n++;
+                }
+            }
+            for (int i = n * Parts * 4; i < verts.Length; i++) verts[i] = Vector3.zero;
+            return n;
+        }
+
+        static void Quad(Vector3[] verts, Color32[] cols, int i, Vector3 c, Vector3 r, Vector3 u, Color32 col)
+        {
+            i *= 4;
+            verts[i] = c - r - u; verts[i + 1] = c + r - u; verts[i + 2] = c + r + u; verts[i + 3] = c - r + u;
+            cols[i] = cols[i + 1] = cols[i + 2] = cols[i + 3] = col;
+        }
+
+        static List<Hoof> HoovesOf(Transform root)
+        {
+            var found = new List<Hoof>();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.parent == null || t.parent.parent == null || !Ranch.RanchHoofIK.IsHoof(t, out _, out float sole)) continue;
+                found.Add(new Hoof { t = t, sole = sole });
+            }
+            return found.Count == 4 ? found : null;
+        }
+
+        /// <summary>The first thing under a point that is not a person or an animal.</summary>
+        static Terrain Land(Vector3 at, out Vector3 point, out Vector3 normal)
+        {
+            point = at;
+            normal = Vector3.up;
+            int n = Physics.RaycastNonAlloc(at + Vector3.up * 2f, Vector3.down, hits, 5f, ~0, QueryTriggerInteraction.Ignore), best = -1;
+            for (int i = 0; i < n; i++)
+                if ((best < 0 || hits[i].distance < hits[best].distance) && !Ranch.RanchHorse.Alive(hits[i].collider)) best = i;
+            if (best < 0) return null;
+            point = hits[best].point;
+            normal = hits[best].normal;
+            return hits[best].collider.GetComponent<Terrain>();
+        }
+
+        static void Stand(Walker w)
+        {
+            if (w.horse == null) return;
+            if (w.hooves == null) w.hooves = HoovesOf(w.t);
+            var land = Land(w.t.position, out Vector3 p, out _);
+            w.snow = land != null && Snowy(land, p) ? land : null;
+        }
+
+        /// <summary>Editor stills, which run no frames: the snow round the hooves of these horses for one camera. Destroy the
+        /// result after the picture.</summary>
+        public static GameObject PoseForStill(IEnumerable<Ranch.RanchHorse> horses, Vector3 eye)
+        {
+            var shader = Resources.Load<Shader>("Style/SnowPrint");
+            if (shader == null) return null;
+            var made = new GameObject("Snow around the hooves (still)");
+            var maker = made.AddComponent<SnowTracks>();
+            var all = new List<Walker>();
+            foreach (var h in horses)
+            {
+                if (h == null || (h.transform.position - eye).sqrMagnitude > FeetReach * FeetReach) continue;
+                var w = new Walker { t = h.transform, horse = h };
+                Stand(w);
+                all.Add(w);
+            }
+            int n = SettleFeet(all, eye, maker.feetVerts, maker.feetCols);
+            maker.Build(Feet * Parts, maker.feetVerts, maker.feetCols, out var go, "Snow around the hooves", shader, new Color(0.96f, 0.97f, 1f, 0.95f), 0.7f);
+            go.SetActive(n > 0);
+            Debug.Log($"[Style] snow round the hooves: {n} hooves of {all.Count} horses");
+            return made;
+        }
+
         /// <summary>Who can leave tracks right now: the horses near the camera, and the player when on foot.</summary>
         void Look(Vector3 eye)
         {
@@ -127,6 +254,7 @@ namespace Style
             foreach (var h in FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None)) Add(h.transform, h);
             if (player == null) player = FindFirstObjectByType<Ranch.RanchPlayer>();
             if (player != null && !player.Riding) Add(player.transform, null);
+            foreach (var w in walkers) Stand(w);
         }
 
         void Walk(Walker w)
@@ -154,14 +282,14 @@ namespace Style
                 at = p + right * ((w.step & 1) == 0 ? -0.11f : 0.11f);
                 wide = 0.15f; long_ = 0.31f;
             }
-            if (!Physics.Raycast(at + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 5f, ~0, QueryTriggerInteraction.Ignore)) return;
-            var terrain = hit.collider != null ? hit.collider.GetComponent<Terrain>() : null;
-            if (terrain == null || !Snowy(terrain, hit.point)) return;
-            Print(hit.point, hit.normal, fwd, right, wide, long_);
+            // Past the horse's own body: it stood between the ray and the ground, so most of its steps left no print.
+            var terrain = Land(at, out Vector3 point, out Vector3 normal);
+            if (terrain == null || !Snowy(terrain, point)) return;
+            Print(point, normal, fwd, right, wide, long_);
             float speed = w.horse != null ? w.horse.Speed : dist / Mathf.Max(Time.deltaTime, 0.001f);
             int puffs = w.horse != null ? (speed > 5f ? 3 : 2) : 1;
             for (int i = 0; i < puffs; i++)
-                Puff(hit.point + Vector3.up * 0.05f, -fwd * Random.Range(0.3f, 1.1f) + right * Random.Range(-0.5f, 0.5f) + Vector3.up * Random.Range(0.7f, 1.5f),
+                Puff(point + Vector3.up * 0.05f, -fwd * Random.Range(0.3f, 1.1f) + right * Random.Range(-0.5f, 0.5f) + Vector3.up * Random.Range(0.7f, 1.5f),
                      w.horse != null ? Random.Range(0.22f, 0.4f) : Random.Range(0.14f, 0.24f));
         }
 

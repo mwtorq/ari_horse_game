@@ -206,12 +206,12 @@ class Build:
             for bz in (0.9, ez - 1.0):
                 self.box("t_iron", (dx, wy - 0.02, bz), (0.12, 0.05, 0.03))
             self.box("t_stone", (dx, wy + 0.42, -0.02), (0.34, 0.5, 0.1))
-        if mat == "t_corr":
+        if mat.startswith("t_corr"):
             n = int((W + 2 * gable) // 0.62)
             for s in (-1, 1):
                 for k in range(n + 1):
                     x = -(W / 2 + gable) + 0.05 + k * (W + 2 * gable - 0.1) / n
-                    self.box("t_corr", (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
+                    self.box(mat, (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
                 for k in range(2):
                     u = self.rng.uniform(0.15, 0.85)
                     x = -(W / 2 + gable) + 0.05 + (self.rng.randrange(n) + 0.5) * (W + 2 * gable - 0.1) / n
@@ -601,6 +601,27 @@ def leaf_cards(G, name, spots, rng):
         cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
         for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
             uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return ob
+
+
+def turf_cards(G, name, spots, rng):
+    """Lawn tufts on a model: two crossed cards each, from the top row of ground_tuft_atlas.png (the lawn's own
+    picture). The material is a weeds_dry one, so Rider.Seasons gives it the season's grass. spots: (x, y, ground z)."""
+    m = G["Mesh"](name)
+    li, cells = m.slot("weeds_dry_turf"), []
+    for x, y, z in spots:
+        w, h, a = rng.uniform(0.55, 0.85), rng.uniform(0.15, 0.27), rng.uniform(0, math.pi)
+        cell = rng.choice((0, 0, 1, 1, 3))
+        for t in (a, a + math.pi / 2):
+            c, s_ = math.cos(t) * w / 2, math.sin(t) * w / 2
+            f = m.bm.faces.new([m.bm.verts.new(v) for v in ((x - c, y - s_, z - 0.07), (x + c, y + s_, z - 0.07), (x + c, y + s_, z + h), (x - c, y - s_, z + h))])
+            f.material_index = li
+            cells.append(cell)
+    ob = m.finish(recalc=False)
+    uvl = ob.data.uv_layers[0].data
+    for p, cell in zip(ob.data.polygons, cells):
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = ((cell + 0.01 + a * 0.98) / 4, 0.5 + b * 0.495)
     return ob
 
 
@@ -1004,8 +1025,11 @@ def cellar(G):
     grid = [[m.bm.verts.new((x, y, -0.5 if (abs(x) < FW and y < fy0 + 0.3) else
                              hill(x, y) + (lump.uniform(-0.05, 0.05) if 0 < i < len(gx) - 1 and j > 5 else 0.0) - (0.35 if j in (0, len(gy) - 1) else 0)))
              for i, x in enumerate(gx)] for j, y in enumerate(gy)]
-    m._tag([m.bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i])) for j in range(len(gy) - 1) for i in range(len(gx) - 1)
-            if not (abs(gx[i]) < FW and abs(gx[i + 1]) < FW and gy[j] < fy0 + 0.4)], "t_lawn_dark")
+    turf = [m.bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i])) for j in range(len(gy) - 1) for i in range(len(gx) - 1)
+            if not (abs(gx[i]) < FW and abs(gx[i + 1]) < FW and gy[j] < fy0 + 0.4)]
+    for f_ in turf:
+        f_.smooth = True
+    m._tag(turf, "Garden_Lawn_turf")
     B.chimney(0, 2.0, CR + 0.7, s=0.5, z0=SP + R - 0.1)                                  # the cellar's vent
     # barrels on timber cradles down both sides
     for s in (-1, 1):
@@ -1056,7 +1080,14 @@ def cellar(G):
     for x_ in (-4.4, 4.4):
         shrub(B, spots, x_, fy0 - 0.6, 0.5, 0.7)
     obs, cols = B.done()
-    return obs + [vo, leaf_cards(G, "CellarCreeper", spots, B.rng)], cols
+    # the hill wears the lawn's own grass (B2165): it stood smooth, dark and bare between the tufts of the yard
+    tufts, tr = [], random.Random(2164)
+    while len(tufts) < 2800:
+        x_, y_ = tr.uniform(-HW + 0.1, HW - 0.1), tr.uniform(fy0 - 2.9, 12.7)
+        if (abs(x_) < FW + 0.35 and y_ < fy1 + 0.35) or math.hypot(x_, y_ - 2.0) < 0.45 or hill(x_, y_) < -0.15:      # the stone front and the vent stay clear
+            continue
+        tufts.append((x_, y_, hill(x_, y_)))
+    return obs + [vo, leaf_cards(G, "CellarCreeper", spots, B.rng), turf_cards(G, "CellarTurf_Inside", tufts, tr)], cols
 
 
 def wheel(m, c, r, w, rim, lugs=0, axis=0):
@@ -1454,13 +1485,13 @@ def bunkhouse(G):
         wall("y", s * (hw - T / 2), -hd + T, hd - T, s, [(0, 0.9, 1.1, 2.2, "window")])
         for y in (-hd, hd):
             B.box("t_trim", (s * (hw + 0.01), y, EH / 2 + 0.1), (0.13, 0.13, EH - 0.1))
-    B.roof_x("t_corr", "t_siding_sage", W, D, EH, 1.9, wall_t=T, t=0.06)
+    B.roof_x("t_corr_old", "t_siding_sage", W, D, EH, 1.9, wall_t=T, t=0.06)
     ceil = EH - 0.02
     B.box("t_siding", (0, 0, ceil + 0.04), (W - 2 * T, D - 2 * T, 0.08))
     for x in (-4, -1.4, 1.4, 4):
         B.box("t_timber", (x, 0, ceil - 0.08), (0.16, D - 2 * T, 0.16))
     B.box("t_wood", (0.67, -hd + T + 0.62, F + 1.05), (0.05, 1.2, 2.1))
-    B.porch(-hw + 0.1, hw - 0.1, -hd, 2.0, F - 0.005, 2.55, "t_corr", [-5.7, -3.4, -1.1, 1.1, 3.4, 5.7], rail_gaps=(0.0,))
+    B.porch(-hw + 0.1, hw - 0.1, -hd, 2.0, F - 0.005, 2.55, "t_corr_old", [-5.7, -3.4, -1.1, 1.1, 3.4, 5.7], rail_gaps=(0.0,))
     B.bench(-5.2, -hd - 0.3, -1.6, -hd - 0.3, F, 0, -1, back=False)
     B.bench(2.2, -hd - 0.3, 4.6, -hd - 0.3, F, 0, -1, back=False)
     B.barrel((5.3, -hd - 0.45, F)); B.col((5.3, -hd - 0.45, F + 0.46), (0.7, 0.7, 0.92))

@@ -281,6 +281,8 @@ Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat
 
 `Assets/Ranch/Art/Textures/straw_bed_diff.jpg` and `straw_bed_nor.jpg` are drawn by `Tools/blender/straw_bed.py` (original work, no source picture).
 
+`Assets/Ranch/Art/Textures/tack_saddle_diff.jpg` (the grain of `br_leather_diff.jpg`, recolored) and `tack_seam_diff.png` (drawn) are made by `Tools/blender/build_tack.py`.
+
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering, and the live lines on the poster, use the game font Signika (SIL OFL, see "Game font" below).
 
 ## City jobs: hand tools (B1810)
@@ -421,6 +423,8 @@ Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close
 The city sidewalk pictures (`Assets/World/Art/Textures/Town/city_pave_diff.jpg` and `city_pave_nor.jpg`, and the bright style's copy) are made by `Tools/city/pave_joints.py` from Poly Haven's [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) and [concrete_floor_02](https://polyhaven.com/a/concrete_floor_02) (CC0 1.0, no attribution required; the downloads are not in this repository).
 
 The city curb pictures (`Assets/World/Art/Textures/Town/city_curb_diff.jpg` and `city_curb_nor.jpg`, and the bright style's copy) are made by `Tools/city/make_curb.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
+
+The city's lot gardens (`Assets/CityLife/Art/Pocket_Gardens.fbx`, `Garden_Leaf.png` and `Garden_Hedge.jpg`, with their fall and winter copies `garden_*` in `Assets/Rider/Resources/Seasons`) are made by `Tools/city/build_pocket_gardens.py`; the flowers, grass and hedge are drawn by the script, with no outside pictures.
 
 The painted siding on town houses (`Assets/World/Art/Textures/Town/town_siding_diff.jpg` and `town_siding_nor.jpg`, and the bright style's copy) is made by `Tools/world/siding_grain.py` from Poly Haven's [weathered_plank_siding](https://polyhaven.com/a/weathered_plank_siding) (CC0 1.0, no attribution required; the download is not in this repository).
 

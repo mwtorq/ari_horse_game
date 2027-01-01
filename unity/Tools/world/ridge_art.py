@@ -103,6 +103,22 @@ def _bush(m, cards, x, y, r, h, rng, cols=None, n=46, z0=0.0):
         cols.append((x, y, h / 2, r * 1.3, r * 1.3, h))
 
 
+def leaf_light(ob, mat="t_vineleaf", middle=1.38):
+    """A vine row's leaves take the light of the hedge they make up, not each card its own: lit along the top, in shade
+    low on the sides. With flat cards every spray caught the light differently, and from a hill the vineyard was one
+    field of green confetti with no rows in it (B1984, build 3756, world-ridge-vineyard-over). Run it after soften()."""
+    me = ob.data
+    slots = [i for i, mm in enumerate(me.materials) if mm.name == mat]
+    own = [(0.0, 0.0, 0.0)] * len(me.loops)                                                # zero: keep the face's own
+    for p in me.polygons:
+        if p.material_index not in slots:
+            continue
+        for j in p.loop_indices:
+            v = me.vertices[me.loops[j].vertex_index].co
+            own[j] = tuple(Vector((max(-1.0, min(1.0, v.x / 0.22)) * 0.8, 0.0, (v.z - middle) * 2.0 + 0.1)).normalized())
+    me.normals_split_custom_set(own)
+
+
 def _cards_uv(ob, cards, mat="t_vineleaf"):
     """Give each leaf card its spray of the 2 x 2 atlas, in the order the cards were made."""
     me = ob.data
@@ -1186,9 +1202,10 @@ def vine_fence(G):
         m.box("t_wood_old", (rng.uniform(-0.02, 0.02), py, 0.4), (0.11, 0.1, 1.85), rot=(rng.uniform(-0.03, 0.03), rng.uniform(-0.04, 0.04), rng.uniform(0, 0.5)))
         _tuft(m, rng.uniform(-0.1, 0.1), py + rng.uniform(-0.15, 0.15), rng, rng.uniform(0.18, 0.3))
     m.beam("t_wood_old", (0, -3.0, 1.2), (0, 3.0, 1.2), 0.08, 0.05)                        # top rail
-    for zw in (0.35, 0.65, 0.95):
-        m.box("t_iron", (0.03, 0, zw), (0.012, 6.0, 0.012))
-    return m.finish()
+    wires = G["Mesh"]("VineFence_Inside")                                                  # on their own, drawn only within about 25 m:
+    for zw in (0.35, 0.65, 0.95):                                                          # farther off a wire is thinner than a pixel and broke up into rows of black dots
+        wires.box("t_iron", (0.03, 0, zw), (0.012, 6.0, 0.012))
+    return [m.finish(), wires.finish()]
 
 
 def vine_gate(G):
@@ -1301,6 +1318,11 @@ def export_ridge(G):
         elif name.startswith(("VineRow", "GrapeBunch")):
             for o_ in (ob if isinstance(ob, list) else [ob]):
                 soften(o_, angle=70.0)
+                if name.startswith("VineRow") and not o_.name.endswith("_Alley"):
+                    leaf_light(o_)
+        for o_ in (ob if isinstance(ob, list) else [ob]):
+            if o_.name.startswith("CellarTurf"):                                # grass takes the light from above, as the lawn's own tufts do
+                o_.data.normals_split_custom_set([(0.0, 0.0, 1.0)] * len(o_.data.loops))
         if name in FAR_RIDGE:                                               # a light copy of the shell for far views (B2069)
             obs = ob if isinstance(ob, list) else [ob]
             ob = obs + [G["far_copy"](next(o_ for o_ in obs if o_.name == name), keep=0.6, fold=RIDGE_FOLD, thin=0.15, tall=2.0,

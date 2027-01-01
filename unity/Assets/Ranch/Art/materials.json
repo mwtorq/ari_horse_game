@@ -347,9 +347,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    1.25,
-    1.0,
-    0.8
+    1.05,
+    0.97,
+    0.88
    ],
    "smoothness": 0.24,
    "metallic": 0.0,
@@ -1601,14 +1601,31 @@
   },
   {
    "name": "tack_english_leather",
-   "base": "Textures/br_leather_diff.jpg",
+   "base": "Textures/tack_saddle_diff.jpg",
    "normal": "Textures/br_leather_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.8,
-    0.52,
-    0.34
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_english_seam",
+   "base": "Textures/tack_seam_diff.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
    ],
    "smoothness": 0.3,
    "metallic": 0.0,

@@ -14,6 +14,8 @@ namespace CityLife
     /// your truck: the place is tested first and stays empty if anything is there.
     /// Devices with 3 GB or less, and any device while the heat guard runs the lighter setting, use half the pool and
     /// every other place.
+    /// The small gardens on the empty building lots (B2155, CityLifeBuild.LotGardens) are moved by a second copy of this
+    /// script, with a longer reach.
     /// </summary>
     public class CityParking : MonoBehaviour
     {
@@ -27,6 +29,8 @@ namespace CityLife
         public Vector3[] halves = new Vector3[0];
         [Tooltip("The LOD groups' size and the screen height where they stop drawing: gives how far a car shows.")]
         public float lodSize = 5.2f, lodEnd = 0.08f;
+        [Tooltip("Something big (a garden): how far its edge is from its middle. It arrives only where none of it is in view.")]
+        public float radius;
 
         /// <summary>A place keeps its car until you are this much past the distance it was given at.</summary>
         const float Keep = 14f;
@@ -114,9 +118,10 @@ namespace CityLife
                 float d2 = dx * dx + dz * dz;
                 if (d2 > reach * reach) continue;
                 // Only where you can't see it arrive: past where cars are drawn, or out of the camera's view.
-                bool hidden = d2 > shown * shown || cam == null || !CityLife.Seen(cam, p + Vector3.up * 0.8f, shown + 10f);
+                bool hidden = d2 > shown * shown || cam == null
+                              || (radius > 0f ? Vector3.Dot(cam.transform.forward, p - me) < -radius : !CityLife.Seen(cam, p + Vector3.up * 0.8f, shown + 10f));
                 if (!fresh && !hidden) continue;
-                if (!fresh && d2 < 12f * 12f) continue;                  // never right beside you, even behind your back
+                if (!fresh && d2 < (12f + radius) * (12f + radius)) continue;                  // never right beside you, even behind your back
                 int k = Pick(i);
                 if (k < 0) break;
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);
@@ -170,9 +175,13 @@ namespace CityLife
         {
             Ready();
             ClearAll();
-            for (int i = 0; i < spots.Length; i++)
+            var order = new int[spots.Length];
+            var far = new float[spots.Length];
+            for (int i = 0; i < spots.Length; i++) { order[i] = i; far[i] = CityLife.Flat(spots[i] - me).sqrMagnitude; }
+            System.Array.Sort(far, order);
+            foreach (int i in order)
             {
-                if (CityLife.Flat(spots[i] - me).sqrMagnitude > reach * reach) continue;
+                if (CityLife.Flat(spots[i] - me).sqrMagnitude > reach * reach) break;
                 int k = Pick(i);
                 if (k < 0) break;
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);

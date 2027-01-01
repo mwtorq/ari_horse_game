@@ -1,0 +1,2 @@
+## backlog: Open
+| B2163 | Fall pasture past the grass blades keeps their color, everyday look | built, not yet seen in Unity | Coordinator → Ridge Vineyard thread | 2027-01-01 | Part of B1984: `season-overlook-fall` read 77 and `season-horse-fall` 80 in build 3756 (run 53144731484). The ground past the last blades was a browner tan than the blades; the four fall grass pictures and their frost copies now match them. The neon crowns and black holes in those stills were fixed by B2129, B2131, B2148 and B2152. |

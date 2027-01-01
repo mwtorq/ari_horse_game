@@ -18,7 +18,7 @@ namespace CityLife.EditorTools
             mi.importCameras = false; mi.importLights = false; mi.importBlendShapes = false; mi.importAnimation = false;
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;       // BusInsideBuild gives it its materials
-            mi.importTangents = ModelImporterTangents.None;                      // drawn unlit
+            mi.importTangents = assetPath.EndsWith("/Pocket_Gardens.fbx") ? ModelImporterTangents.CalculateMikk : ModelImporterTangents.None;      // the rest need no relief
             mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx");      // CityLifeBuild and CityCarryBuild join their parts
         }
 
@@ -31,9 +31,10 @@ namespace CityLife.EditorTools
             ti.anisoLevel = 4;
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
-            if (assetPath.EndsWith("/Curb_Leaf.png"))
+            if (assetPath.EndsWith("/Garden_Hedge.jpg")) ti.wrapMode = TextureWrapMode.Repeat;      // B2155
+            if (assetPath.EndsWith("/Curb_Leaf.png") || assetPath.EndsWith("/Garden_Leaf.png"))
             {
-                // Boxwood sprigs (B2120): cut out on their alpha, and as full in the distance as up close.
+                // Boxwood sprigs (B2120) and garden flowers (B2155): cut out on their alpha, and as full in the distance as up close.
                 ti.alphaIsTransparency = true;
                 ti.mipMapsPreserveCoverage = true;
                 ti.alphaTestReferenceValue = 0.4f;

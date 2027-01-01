@@ -358,6 +358,7 @@ namespace Jobs.EditorTools
                     Physics.SyncTransforms();
                     int sites = 0;
                     var things = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+                    var lent = new Dictionary<Renderer, MeshCollider>();
                     // True when something without a collider (a horse's head and neck, a prop) stands between the lens and
                     // what it looks at. Whole buildings and paving are left to the colliders; the thing worked on is not in the way.
                     bool InTheWay(Vector3 from, Vector3 to)
@@ -369,10 +370,35 @@ namespace Jobs.EditorTools
                         {
                             if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(fig)) continue;
                             var b = r.bounds;
-                            if (b.size.x > 8f || b.size.z > 8f || b.size.y > 4f || b.SqrDistance(to) < 0.5f) continue;
+                            if (b.size.x > 8f || b.size.z > 8f || b.size.y > 4f)
+                            {
+                                // A big model (the fair tent, a shed) is one box to the colliders, so its own counter, goods and
+                                // posts were never tested: build 3757's steward still looked through the apple basket. Test its mesh.
+                                if (b.SqrDistance(to) > 36f || r is SkinnedMeshRenderer) continue;
+                                var mc = Lent(r);
+                                if (mc != null && mc.Raycast(ray, out RaycastHit mh, len - 0.6f)) return true;
+                                continue;
+                            }
+                            if (b.SqrDistance(to) < 0.5f) continue;
                             if (b.IntersectRay(ray, out float hit) && hit < len - 0.6f) return true;
                         }
                         return false;
+                    }
+                    MeshCollider Lent(Renderer r)
+                    {
+                        if (lent.TryGetValue(r, out var have)) return have;
+                        MeshCollider mc = null;
+                        var mf = r.GetComponent<MeshFilter>();
+                        if (mf != null && mf.sharedMesh != null)
+                        {
+                            var go = new GameObject("still test mesh") { layer = 2, hideFlags = HideFlags.DontSave };
+                            go.transform.SetParent(r.transform, false);
+                            mc = go.AddComponent<MeshCollider>();
+                            mc.sharedMesh = mf.sharedMesh;
+                            Physics.SyncTransforms();
+                        }
+                        lent[r] = mc;
+                        return mc;
                     }
                     foreach (string id in new[] { "stablehand", "farrier", "vetassist", "steward", "harvest", "delivery" })
                     {
@@ -399,6 +425,14 @@ namespace Jobs.EditorTools
                                 bool picks = !string.IsNullOrEmpty(g.hold) && (g.move == "low" || g.move == "give");
                                 var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : null, picks && g.move == "low");
                                 made.AddRange(bits);
+                                // Hoof work: the horse holds up the front hoof nearest you, as in the game (HoofHeld).
+                                GameObject hoofHorse = null;
+                                if (g.hoof)
+                                {
+                                    float hd = 81f;
+                                    foreach (var hh in horses) { float d = (hh.transform.position - where).sqrMagnitude; if (d < hd) { hd = d; hoofHorse = hh; } }
+                                    Debug.Log($"[Jobs] site still {id} {k + 1}: hoof held {HoofHeld.PoseNow(hoofHorse, where)}");
+                                }
                                 Vector3 right = Vector3.Cross(Vector3.up, fwd);
                                 // Aimed nearly level from eye height: from high up a wide lens splays uprights at the edges (build 3757:
                                 // the street tree at Finn's leaned like a broken pole).
@@ -422,10 +456,12 @@ namespace Jobs.EditorTools
                                 sites++;
                                 Debug.Log($"[Jobs] site still {id} {k + 1} ({g.move}): you at {where}, looking at {look}, view blocked by colliders {blockedA}, by props {blockedB}");
                                 foreach (var b in bits) if (b != null) UnityEngine.Object.DestroyImmediate(b);
+                                if (hoofHorse != null) { var hAnim = hoofHorse.GetComponentInChildren<Animator>(); if (hAnim != null) hAnim.Update(0f); }   // the leg back down for the next still
                             }
                             catch (Exception e) { Debug.LogWarning($"[Jobs] site still {id} {k + 1} skipped: {e.Message}"); }
                         }
                     }
+                    foreach (var mc in lent.Values) if (mc != null) UnityEngine.Object.DestroyImmediate(mc.gameObject);
                     Debug.Log($"[Jobs] site stills: {sites}, horses {horses.Count}");
                 }
                 finally { foreach (var h in horses) if (h != null) UnityEngine.Object.DestroyImmediate(h); }
