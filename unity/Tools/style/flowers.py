@@ -4,17 +4,22 @@ The blossoms were plain discs and the bushes painted green puffs. Here a blossom
 petals, each darker at its foot, with veins, a cup shade and a stamen center), tilted at random, on the real leaf sprays;
 the tufts are the everyday look's own fine blades in the bright look's color.
 Run from unity/ after leafy_cards.py:  python3 -I Tools/style/flowers.py
+Only the everyday look's wildflowers (B2185; they were flat pink and white blobs, in spring,
+summer, fall and the first frost):  ... flowers.py --everyday
 """
 import math
 import random
+import sys
 
 import numpy as np
 from PIL import Image
 
 CLASSIC, BRIGHT = "Assets/Ranch/Art/Textures/", "Assets/Style/Resources/Style/Tex/"
+SEASON = "Assets/Rider/Resources/Seasons/"
 R = random.Random(41)
 ROSE, PINK, WHITE, GOLD, DAISY, PURPLE = ((196, 74, 104), 5, .44), ((226, 150, 168), 5, .44), ((240, 234, 226), 5, .44), \
     ((232, 186, 52), 7, .32), ((243, 240, 232), 14, .15), ((146, 108, 178), 6, .36)
+ASTER, SEED, DRY = ((134, 104, 172), 13, .16), ((98, 66, 38), 15, .22), ((128, 108, 84), 15, .22)
 
 
 def flower(kind, size, squash=None):
@@ -41,7 +46,7 @@ def flower(kind, size, squash=None):
         alpha[on] = 1
     eye = r < (.26 if petals > 9 else .15)
     dots = .82 + .25 * ((np.sin(u * 60) * np.sin(v * 60)) > .1)
-    color[eye] = (np.array([214, 164, 44.]) * (dots * (1.05 - r * .9))[..., None])[eye]
+    color[eye] = ((base * .62 if petals == 15 else np.array([214, 164, 44.])) * (dots * (1.05 - r * .9))[..., None])[eye]
     alpha[eye] = 1
     im = Image.fromarray(np.dstack([np.clip(color, 0, 255), alpha * 255]).astype(np.uint8), "RGBa").convert("RGBA")
     flat = np.dstack([color * alpha[..., None], alpha * 255]).reshape(size, 4, size, 4, 4).mean((1, 3))
@@ -95,6 +100,41 @@ def bushes(leaves, path):
     save(sheet, path)
 
 
+def plant(cell, pick, count, sizes, low, stem_color=(112, 142, 66.)):
+    """Blossoms on stems in one tuft cell."""
+    H, W = cell.shape[:2]
+    for _ in range(count):
+        size = R.randint(*sizes)
+        x, y = R.uniform(size, W - size), R.uniform(size * .7, H * low)
+        lean, n = R.uniform(-9, 9), int(H - y)
+        for k in range(n):                                               # its stem, down into the grass
+            t = k / n
+            sx = int(x + lean * t * t)
+            if 0 <= sx < W - 1:
+                stem = cell[int(y) + k, sx:sx + (2 if k > n * .25 else 1)]
+                stem[:, :3] = np.array(stem_color) * (1 - .2 * t)
+                stem[:, 3] = 255
+        lay(cell, flower(R.choice(pick), size, R.uniform(.38, .8)), x, y)
+
+
+def everyday(path, kinds, stem=(.86, .95, .9)):
+    """A season's four flower tufts (bottom row): the top row's own blades in the color the tuft had, with real blossoms.
+    The top row, which the lawns use and the ground is matched to, stays as it is."""
+    sheet = np.asarray(Image.open(path).convert("RGBA"), float).copy()
+    H, W = sheet.shape[0] // 2, sheet.shape[1] // 4
+
+    def blade(cell):                                                     # the blades' color, read below the blossoms
+        low = cell[H * 6 // 10:]
+        return low[low[..., 3] > 128][:, :3].mean(0)
+    for c, (pick, count) in enumerate(kinds):
+        lawn = blade(sheet[H:, c * W:c * W + W])
+        cell = sheet[:H, (c + 1) % 4 * W:(c + 1) % 4 * W + W][:, ::-1].copy()
+        cell[..., :3] *= lawn / blade(cell)
+        plant(cell, pick, count, (17, 26), .5, lawn * stem)
+        sheet[H:, c * W:c * W + W] = cell
+    save(sheet, path)
+
+
 def tufts(path, mean):
     """Top row: four grass tufts, one with daisies; bottom row: daisies and white, pink and purple, gold, mixed."""
     src = np.asarray(Image.open(CLASSIC + "ground_tuft_atlas.png").convert("RGBA"), float)
@@ -114,22 +154,18 @@ def tufts(path, mean):
     kinds = {1: ((DAISY,), 5), 4: ((DAISY, WHITE), 9), 5: ((PINK, PURPLE), 9), 6: ((GOLD,), 9), 7: ((DAISY, ROSE, GOLD), 9)}
     for c, (pick, count) in kinds.items():
         cell = sheet[c // 4 * H:c // 4 * H + H, c % 4 * W:c % 4 * W + W]
-        for _ in range(count):
-            size = R.randint(13, 19) if c == 1 else R.randint(17, 26)
-            x, y = R.uniform(size, W - size), R.uniform(size * .7, H * (.5 if c > 1 else .42))
-            lean, n = R.uniform(-9, 9), int(H - y)
-            for k in range(n):                                           # its stem, down into the grass
-                t = k / n
-                sx = int(x + lean * t * t)
-                if 0 <= sx < W - 1:
-                    stem = cell[int(y) + k, sx:sx + (2 if k > n * .25 else 1)]
-                    stem[:, :3] = np.array([112, 142, 66.]) * (1 - .2 * t)
-                    stem[:, 3] = 255
-            lay(cell, flower(R.choice(pick), size, R.uniform(.38, .8)), x, y)
+        plant(cell, pick, count, (13, 19) if c == 1 else (17, 26), .5 if c > 1 else .42)
     save(sheet, path)
     print("tufts were", old.size, "now", sheet.shape[:2][::-1])
 
 
+if "--everyday" in sys.argv:
+    everyday(CLASSIC + "ground_tuft_atlas.png",
+             (((PINK, PINK, WHITE), 8), ((DAISY, WHITE), 9), ((GOLD, GOLD, DAISY), 9), ((PURPLE, ROSE, DAISY), 8)))
+    everyday(SEASON + "ground_tuft_fall_atlas.png",                      # asters, late daisies and seed heads
+             (((ASTER, ASTER, SEED), 8), ((DAISY, SEED, SEED), 7), ((SEED,), 7), ((ASTER, DAISY, SEED), 8)), (.8, .8, .8))
+    everyday(SEASON + "ground_tuft_frost_atlas.png", (((DRY,), 6), ((DRY,), 5), ((DRY,), 7), ((DRY,), 5)), (.8, .8, .8))
+    sys.exit()
 bushes(CLASSIC + "foliage_leaf_atlas.png", CLASSIC + "foliage_bloom_atlas.png")
 bushes(BRIGHT + "foliage_leaf_atlas.png", BRIGHT + "foliage_bloom_atlas.png")
 tufts(BRIGHT + "ground_tuft_atlas.png", (136., 152., 76.))
