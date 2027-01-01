@@ -229,6 +229,7 @@ Each sport has a venue out in the countryside, with a host:
 - Somewhere in the northwest a cave runs from the forest toward the sea.
 - At the back of it lies a hidden city on the sea floor that no map or overview gives away.
 - Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
+  - A merperson's tail is full over the hips, draws in and runs out in a slim stalk with a relaxed curve, and carries a low fin down its back and a small fin on each flank.
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
