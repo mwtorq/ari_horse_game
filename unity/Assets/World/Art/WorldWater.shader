@@ -113,7 +113,8 @@ Shader "World/Water"
                 half calm = step(0.5, _Fresh) * (0.86h - 0.16h * step(0.5, i.flow.x) + 0.1h * saturate(dist / 150.0));
                 // Sea water a hand deep, as over the Saltmarsh, lies nearly still: with the open sea's swell on it the sky
                 // came out as big pale swirls like oil (build 3738, B1984). The shallower, the calmer.
-                calm = max(calm, (1.0h - step(0.5, _Fresh)) * 0.82h * (1.0h - saturate(depth / 1.6)));
+                // (second try: the marsh's near water is 2 m deep on the depth map, so calming only under 1.6 m left the swirls)
+                calm = max(calm, (1.0h - step(0.5, _Fresh)) * 0.85h * (1.0h - saturate((depth - 1.5) / 4.5)));
                 float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
