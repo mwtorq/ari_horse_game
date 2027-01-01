@@ -355,7 +355,7 @@ namespace World.EditorTools
             // Build 3748 (world-ridge-vineyard-over, both looks): the vine block drew as one near-black slab, under half as
             // light as the lawn beside it (41, 59, 30 against 120, 146, 71). Leaves and the hedge inside are 1.4 times
             // lighter, the sunlit yellow-green of vine leaves; World.VineSeasons takes it back out of its spring tint.
-            { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.26f, 1.33f, 1.10f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
+            { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.14f, 1.14f, 0.86f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_shrubleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.95f, 1.05f, 0.85f), 0.1f) },          // the evergreen shrubs by Willowmere's houses (B1984): the same leaf sheet, a darker green that stays all year
             { "t_shrubcore", new Spec(null, null, C(0.13f, 0.22f, 0.09f), 0.05f) },                  // the dark inside them
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
@@ -1184,7 +1184,7 @@ namespace World.EditorTools
                         if (landmark) { insides.Add(ir); continue; }
                         var ilg = ir.gameObject.AddComponent<LODGroup>();
                         ilg.fadeMode = LODFadeMode.None;
-                        ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
+                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") ? 0.22f : 0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
                     }
                     // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,

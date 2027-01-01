@@ -206,12 +206,12 @@ class Build:
             for bz in (0.9, ez - 1.0):
                 self.box("t_iron", (dx, wy - 0.02, bz), (0.12, 0.05, 0.03))
             self.box("t_stone", (dx, wy + 0.42, -0.02), (0.34, 0.5, 0.1))
-        if mat == "t_corr":
+        if mat.startswith("t_corr"):
             n = int((W + 2 * gable) // 0.62)
             for s in (-1, 1):
                 for k in range(n + 1):
                     x = -(W / 2 + gable) + 0.05 + k * (W + 2 * gable - 0.1) / n
-                    self.box("t_corr", (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
+                    self.box(mat, (x, cy + s * (hd + over) / 2, eave + rise / 2 - over * math.tan(a) / 2 + t / 2 / math.cos(a) + 0.035 / math.cos(a)), (0.035, L - 0.02, 0.05), rot=(-s * a, 0, 0))
                 for k in range(2):
                     u = self.rng.uniform(0.15, 0.85)
                     x = -(W / 2 + gable) + 0.05 + (self.rng.randrange(n) + 0.5) * (W + 2 * gable - 0.1) / n
@@ -1454,13 +1454,13 @@ def bunkhouse(G):
         wall("y", s * (hw - T / 2), -hd + T, hd - T, s, [(0, 0.9, 1.1, 2.2, "window")])
         for y in (-hd, hd):
             B.box("t_trim", (s * (hw + 0.01), y, EH / 2 + 0.1), (0.13, 0.13, EH - 0.1))
-    B.roof_x("t_corr", "t_siding_sage", W, D, EH, 1.9, wall_t=T, t=0.06)
+    B.roof_x("t_corr_old", "t_siding_sage", W, D, EH, 1.9, wall_t=T, t=0.06)
     ceil = EH - 0.02
     B.box("t_siding", (0, 0, ceil + 0.04), (W - 2 * T, D - 2 * T, 0.08))
     for x in (-4, -1.4, 1.4, 4):
         B.box("t_timber", (x, 0, ceil - 0.08), (0.16, D - 2 * T, 0.16))
     B.box("t_wood", (0.67, -hd + T + 0.62, F + 1.05), (0.05, 1.2, 2.1))
-    B.porch(-hw + 0.1, hw - 0.1, -hd, 2.0, F - 0.005, 2.55, "t_corr", [-5.7, -3.4, -1.1, 1.1, 3.4, 5.7], rail_gaps=(0.0,))
+    B.porch(-hw + 0.1, hw - 0.1, -hd, 2.0, F - 0.005, 2.55, "t_corr_old", [-5.7, -3.4, -1.1, 1.1, 3.4, 5.7], rail_gaps=(0.0,))
     B.bench(-5.2, -hd - 0.3, -1.6, -hd - 0.3, F, 0, -1, back=False)
     B.bench(2.2, -hd - 0.3, 4.6, -hd - 0.3, F, 0, -1, back=False)
     B.barrel((5.3, -hd - 0.45, F)); B.col((5.3, -hd - 0.45, F + 0.46), (0.7, 0.7, 0.92))
