@@ -22,7 +22,39 @@ big = desert & (trees[:, 3] > 0.39)            # build 3738: at 0.30 to 0.55 the
 trees[big, 3] = 0.20 + 0.18 * dice[big]
 fall = desert & (trees[:, 2] == 7)                                        # no autumn colors on desert scrub
 trees[fall, 2] = np.where(dice[fall] < 0.5, 1, 2)
-changed = int(big.sum() + fall.sum())
+# Build 3738, from the air: the desert village was six houses and a street on empty sand. Clumps of low scrub now
+# dot the ground round it, 25 to 150 m out, clear of the street, the lanes and everything that stands there.
+import json, math
+data = json.load(open(os.path.join(OUT, "props.json"), encoding="utf-8"))
+cross = [p for p in data["props"] if p["m"] == "DesertStreetX"]
+planted = 0
+if len(cross) == 1:
+    cx, cz = cross[0]["x"], cross[0]["z"]
+    ring = np.hypot(trees[:, 0] - cx, trees[:, 1] - cz)
+    if int(((ring > 25) & (ring < 150) & (trees[:, 3] < 0.4)).sum()) < 60:            # planted already: leave it
+        rng = np.random.default_rng(3741)
+        near = [(p["x"], p["z"]) for p in data["props"] if math.hypot(p["x"] - cx, p["z"] - cz) < 170]
+        segs = []
+        for rd in data.get("roads", []):
+            f = rd.get("flat", []) if isinstance(rd, dict) else rd
+            segs += [q for q in zip(f[0::2], f[1::2], f[2::2], f[3::2]) if math.hypot(q[0] - cx, q[1] - cz) < 400 or math.hypot(q[2] - cx, q[3] - cz) < 400]
+        new = []
+        for _ in range(40):                                                            # clumps of two to six bushes
+            a_, d_ = rng.uniform(0, math.tau), rng.uniform(28, 150)
+            for _ in range(int(rng.integers(2, 7))):
+                x, z = cx + d_ * math.cos(a_) + rng.normal(0, 3.5), cz + d_ * math.sin(a_) + rng.normal(0, 3.5)
+                if any(math.hypot(x - px, z - pz) < 9.0 for px, pz in near):
+                    continue
+                def off(q):
+                    t = max(0.0, min(1.0, ((x - q[0]) * (q[2] - q[0]) + (z - q[1]) * (q[3] - q[1])) / max((q[2] - q[0]) ** 2 + (q[3] - q[1]) ** 2, 1e-6)))
+                    return math.hypot(x - q[0] - t * (q[2] - q[0]), z - q[1] - t * (q[3] - q[1]))
+                if any(off(q) < 7.0 for q in segs):
+                    continue
+                new.append((x, z, float(rng.integers(1, 3)), rng.uniform(0.16, 0.3), rng.uniform(0, 360)))
+        if new:
+            trees = np.concatenate([trees, np.array(new, "<f4")])
+            planted = len(new)
+changed = int(big.sum() + fall.sum()) + planted
 if changed:
     open(os.path.join(OUT, "trees.bin"), "wb").write(zlib.compress(trees.astype("<f4").tobytes(), 9))
-print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green" % (int(big.sum()), int(fall.sum())))
+print("desert scrub: %d trees cut down to bushes, %d autumn trees turned green, %d bushes planted round the desert village" % (int(big.sum()), int(fall.sum()), planted))

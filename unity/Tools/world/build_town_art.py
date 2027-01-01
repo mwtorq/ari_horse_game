@@ -4731,20 +4731,22 @@ def c_hoodoo():
     """A red rock spire with a harder cap stone, 10 m tall. A slim turned core clad in scanned rock, tier on tier, so it
     is weathered stone with ledges and never a chess piece off a lathe (B1984, build 3729)."""
     m = Mesh("Hoodoo")
-    m.lathe("t_redrock", [((0, 0, -0.6), 1.9), ((0.1, 0, 1.6), 1.4), ((0.25, 0.1, 4.2), 0.9), ((0.3, 0.1, 6.6), 0.65),
-                          ((0.3, 0.1, 7.6), 0.75), ((0.35, 0.1, 8.1), 1.5), ((0.3, 0.1, 9.2), 1.55), ((0.3, 0.1, 9.9), 0.9)],
+    # second pass (build 3738 read 80: a thin scaly post): a stouter shaft on a wide skirt of fallen rock, clad in bigger sheets
+    m.lathe("t_redrock", [((0, 0, -0.6), 3.0), ((0.1, 0, 1.6), 2.2), ((0.25, 0.1, 4.2), 1.45), ((0.3, 0.1, 6.6), 1.05),
+                          ((0.3, 0.1, 7.6), 1.15), ((0.35, 0.1, 8.1), 2.1), ((0.3, 0.1, 9.2), 2.15), ((0.3, 0.1, 9.9), 1.2)],
             sides=11, jitter=0.15, tip=True)
-    _blob(m, "t_redrock", (1.9, -0.8, 0.3), (1.4, 1.1, 0.8), 4, sub=3, rough=0.45, freq=1.7)
+    for q, (a_, d_, r_) in enumerate(((0.4, 3.0, 1.5), (1.7, 3.3, 1.2), (2.9, 2.9, 1.6), (4.1, 3.4, 1.1), (5.3, 3.1, 1.4), (0.0, 4.4, 0.7), (3.5, 4.5, 0.6))):
+        _blob(m, "t_redrock", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=3, rough=0.45, freq=1.7)
     spots = []
-    for tier, (z, rad, sc, cx) in enumerate(((0.9, 1.9, 0.62, 0.05), (2.7, 1.5, 0.52, 0.15), (4.4, 1.1, 0.42, 0.25), (6.0, 0.85, 0.36, 0.3),
-                                             (7.3, 0.9, 0.34, 0.3), (8.7, 1.75, 0.5, 0.33))):
+    for tier, (z, rad, sc, cx) in enumerate(((0.9, 2.9, 0.9, 0.05), (2.7, 2.3, 0.78, 0.15), (4.4, 1.7, 0.62, 0.25), (6.0, 1.3, 0.52, 0.3),
+                                             (7.3, 1.35, 0.5, 0.3), (8.7, 2.4, 0.7, 0.33))):
         n = 5 if tier in (0, 5) else 4
         for q in range(n):
             a = math.radians(360.0 * q / n + 37 * tier)
             spots.append(((cx + rad * math.sin(a) * 0.72, 0.05 - rad * math.cos(a) * 0.72, z), (42 + 3 * ((q + tier) % 3), 0, math.degrees(a)), (sc, sc * 1.1, sc * (0.8 if tier == 5 else 1.0))))
     for q in range(3):                                                            # fallen pieces at its foot
         a = 0.9 + 2.2 * q
-        spots.append(((2.9 * math.cos(a), 2.6 * math.sin(a), 0.1), (30, 0, 70.0 * q), (0.3, 0.34, 0.3)))
+        spots.append(((4.3 * math.cos(a), 4.0 * math.sin(a), 0.1), (30, 0, 70.0 * q), (0.4, 0.44, 0.4)))
     return _red_sheets(m.finish(), spots)
 
 
@@ -4941,6 +4943,16 @@ def c_frozenlake():
     m = Mesh("FrozenLake")
     m.cyl("t_ice", (0, 0, 0), 100.0, 0.06, sides=64)
     rng = __import__("random").Random(750)
+    for k in range(26):                                                           # windows of clear dark ice the wind swept bare
+        a = rng.uniform(0, math.tau)
+        d = 90.0 * math.sqrt((k + 0.5) / 26.0)
+        ln = rng.uniform(7.0, 19.0)
+        _blob(m, "t_ice_clear", (d * math.cos(a), d * math.sin(a), 0.048), (ln, ln * rng.uniform(0.35, 0.7), 0.02), 820 + k, sub=3, rough=0.4, freq=1.3)
+    for k in range(4):                                                            # fishing holes cut in the ice, each in a ring of chipped ice
+        a = 0.7 + 1.55 * k
+        c = (34.0 * math.cos(a), 34.0 * math.sin(a), 0.058)
+        m.cyl("t_white", c, 0.62, 0.02, sides=14)
+        m.cyl("c_dark", (c[0], c[1], 0.066), 0.36, 0.014, sides=14)
     for k in range(70):                                                           # drifts of snow, long in the wind's line
         a = rng.uniform(0, math.tau)
         d = 96.0 * math.sqrt((k + 0.5) / 70.0)
@@ -7890,6 +7902,20 @@ def camp_tent():
     for k in (0, 1):                                                              # a pair of boots
         m.box("t_leather", (-L / 2 - 0.25, -0.5 - 0.14 * k, 0.13), (0.11, 0.1, 0.26), rot=(0, 0.1 * k, 0))
         m.box("t_leather", (-L / 2 - 0.33, -0.5 - 0.14 * k, 0.045), (0.26, 0.1, 0.09))
+    # second pass (build 3738: "flat gray sheets"): the camper's gear in front of the door, so each tent is lived in
+    rz_ = Matrix.Rotation(math.radians(90), 4, 'Y')
+    m.cyl("t_wood_old", (-L / 2 - 1.55, -0.95, 0.17), 0.17, 0.95, sides=10, rot=Matrix.Rotation(0.5, 4, 'Z') @ rz_)       # a log to sit on
+    m.box("t_red", (-L / 2 - 1.1, -0.72, 0.35), (0.5, 0.42, 0.03), rot=(0, 0, 0.5))                                       # a saddle blanket folded on it
+    m.box("t_wood", (-L / 2 - 0.95, 0.95, 0.16), (0.5, 0.38, 0.32), rot=(0, 0, -0.3))                                     # a grub box
+    for k in range(3):
+        m.box("t_wood_old", (-L / 2 - 0.95, 0.95, 0.06 + 0.11 * k), (0.52, 0.4, 0.015), rot=(0, 0, -0.3))
+    m.cyl("t_iron", (-L / 2 - 0.9, 0.9, 0.32), 0.1, 0.13, sides=10)                                                       # a coffee pot on the box
+    m.beam("t_iron", (-L / 2 - 0.8, 0.9, 0.42), (-L / 2 - 0.7, 0.9, 0.36), 0.02)
+    m.cyl("t_galv", (-L / 2 - 1.12, 1.02, 0.32), 0.04, 0.07, sides=8)                                                     # a tin cup
+    for k in range(5):                                                                                                    # a coiled rope on the ground
+        m.cyl("t_rope", (-L / 2 - 1.75, 0.35, 0.0 + 0.025 * k), 0.2 - 0.008 * k, 0.025, sides=12)
+    m.beam("t_leather", (-L / 2 - 0.12, 0.0, H - 0.1), (-L / 2 - 0.16, 0.12, H - 0.42), 0.02)                             # a canteen hung on the door pole
+    m.cyl("t_canvas_old", (-L / 2 - 0.17, 0.13, H - 0.55), 0.1, 0.05, sides=10, rot=rz_)
     ob = m.finish()
     ob.data.transform(Matrix.Rotation(math.radians(90), 4, 'Z'))                  # the door to -y, as every placement expects: side-on, the tents read as flat sheets (build 3738)
     return ob
