@@ -742,6 +742,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the classic look, ponds and brooks lie calm and mirror the sky and their banks, with a dark green middle instead of a gravel-like sparkle.
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - Fern River's banks are grown over with beds of reeds and cattails, mossy stones and willow bushes, with open shore between them and at every crossing.
+  - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
 - The canyon country's cliffs are bedded rock walls.
 - The Ridge vines stand inside a post-and-wire fence with a gate.

@@ -712,6 +712,15 @@ namespace World.EditorTools
             g.streetEdges = StreetEdges();
             g.mowedAreas = MowedAreas();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
+            // Bank sedge (B1984) is the long grass again, up to twice as tall: it turns with the seasons like the rest.
+            int tallAt = Array.FindIndex(g.prototypes, q => q.name == "GrassTall");
+            if (tallAt >= 0)
+            {
+                g.sedge = g.prototypes.Length;
+                g.prototypes = g.prototypes.Append(g.prototypes[tallAt]).ToArray();
+                g.sizes = g.sizes.Append(new Vector4(1.0f, 1.7f, 1.05f, 2.2f)).ToArray();
+                g.banks = WorldTown.RiverMiddles();
+            }
             return g;
         }
 

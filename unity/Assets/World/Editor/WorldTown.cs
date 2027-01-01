@@ -522,6 +522,25 @@ namespace World.EditorTools
             return Mathf.Sign(reach) * 0.999f;
         }
 
+        /// <summary>The middle of every river, brook and pond about every 5 m (x, water height, z, half width), for the sedge
+        /// that WorldGrass grows along their banks (B1984).</summary>
+        internal static Vector4[] RiverMiddles()
+        {
+            string json = Path.GetFullPath(Data + "/props.json");
+            var all = new List<Vector4>();
+            if (!File.Exists(json)) return all.ToArray();
+            foreach (var r in JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).rivers ?? new Lane[0])
+                for (int k = 0, last = -1; r.flat != null && k + 3 < r.flat.Length; k += 4)
+                {
+                    var q = new Vector4(r.flat[k], r.flat[k + 1], r.flat[k + 2], r.flat[k + 3]);
+                    bool end = k + 7 >= r.flat.Length;
+                    if (last >= 0 && !end && new Vector2(q.x - all[last].x, q.z - all[last].z).magnitude < 5f) continue;
+                    last = all.Count;
+                    all.Add(q);
+                }
+            return all.ToArray();
+        }
+
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
         // every few meters from make_world.py), and the same points handed to WorldSea for wading.
         static void BuildRivers(Lane[] rivers, Transform parent, WorldSea sea)
