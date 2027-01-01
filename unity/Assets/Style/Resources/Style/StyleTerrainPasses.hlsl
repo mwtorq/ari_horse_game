@@ -571,6 +571,11 @@ void SplatmapFragment(
 
     InputData inputData;
     InitializeInputData(IN, normalTS, inputData);
+    // Everything below asks which way the ground faces. In build 3766 the near ground had no slope at all in this look, so
+    // meadows past the last tuft were one flat green: where the slope is missing or plainly wrong, the triangle's own is used.
+    float3 face = cross(ddy(inputData.positionWS), ddx(inputData.positionWS));
+    face *= (face.y < 0.0 ? -1.0 : 1.0) / max(length(face), 1e-9);
+    if (dot(inputData.normalWS, half3(face)) < 0.4h) inputData.normalWS = half3(face);
     SetupTerrainDebugTextureData(inputData, IN.uvMainAndLM.xy);
 
 #if defined(_DBUFFER)

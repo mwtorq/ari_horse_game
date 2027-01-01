@@ -186,6 +186,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
   - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
   - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
+  - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
+  - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
@@ -271,6 +273,7 @@ Each sport has a venue out in the countryside, with a host:
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
   - The three lanes from your ranch have soft grassy edges and a strip of worn grass down the middle between the wheel tracks (B2162).
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
+  - The air under its boughs is damp and gray-green, so each row of trunks fades behind the one before.
   - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
     - Both show on the world map, and you can travel to them like any other place.
@@ -392,7 +395,9 @@ Each sport has a venue out in the countryside, with a host:
   - Carousel Plaza has a cobbled ring with rays of pale stone, trees around its edge and a striped ticket booth with a peaked tent roof.
   - The Bandshell's back has a stage door, windows and a concert poster, and the Science Center's shows the planets in order along a blue band.
   - The grass of the city parks stops at the curb, clear of the road.
+  - Each of the city's small parks has brick walks from its four sides to a garden with clipped hedges and flowers in the middle, benches beside the walks and shade trees on its lawns (B2241).
   - Every street around a small park, Central Park and the canal is paved across its full width, with a curb and a sidewalk along the lawn.
+    - Cars, buses and riders use these streets too, with parked cars, crosswalks and traffic signals, and people walk around the parks and along the canal's quays (B2245).
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
   - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
   - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a cart of trunks.
@@ -457,6 +462,9 @@ Each sport has a venue out in the countryside, with a host:
   - Furniture in the city's halls casts a soft shade on the floor, and desks, pews and wall panels have a continuous oak grain.
   - Each Riverside Apartments lobby has two places to sit, a standing lamp and a beamed ceiling, and the Science Center has sound panels on its walls.
   - The Fire Station has brick walls over white tile, and the Convention Center has felt sound panels around its hall.
+  - The ice rink hut has board walls under oak joists, the Crown Hotel's elevator doors carry bronze sunbursts, and the Hospital's beds have curtains that draw around them.
+  - Cafe tables in the city stand on iron feet, with a napkin holder on each.
+  - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
@@ -498,6 +506,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   - Its pews face the altar, with paneled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
   - Its walls inside are cut sandstone in courses with thin mortar joints, in a warm honey tone, instead of flat plaster.
+  - The cut sandstone of the cathedral, the Canal Bridge and the city's other stone halls shows the real stone's bedding, pits and worn corners (B2247).
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's T. rex stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
@@ -590,6 +599,8 @@ Each sport has a venue out in the countryside, with a host:
     - The Ice Rink is one sheet of ice with its painted lines and blue-topped boards, under an arched roof on white trusses hung with lights, beside a stand of benches and a wooden skate hut with green shutters.
     - The Bus Terminal is a brick and stone hall with a clock and its name on the roof line, covered bays, marked lanes, and a grass edge with trees and lamps.
     - The Canal Bridge is a dressed stone arch with parapets and lamps on its piers, over a canal with stone banks, iron railings, canal paths and painted canal boats.
+    - The two street bridges beside it are cut stone on three low arches, with paneled parapets, sidewalks and a yellow center line, and the road runs level across them (B2243).
+    - Street trees stand along the canal's outer quays, which have a strip of cut granite by the water and an iron railing with ball-topped posts.
   - Liberty Tower, Harbor Point, One Downtown and the Crown Hotel meet the street with stone piers, tall framed windows and a canopy carrying the name in lit letters.
   - The Crown Hotel and One Downtown rise in stone piers with a framed window in every bay of every floor.
   - The Crown Hotel has a drive-up porch on columns, with a red carpet between brass rope posts.
@@ -671,6 +682,7 @@ Each sport has a venue out in the countryside, with a host:
   - The catalog board in the sale hall is a framed board on posts with today's lot sheets on both faces, so it no longer shows a blank black back from inside (B1994).
   - The hall's benches have their lower rails joined to the legs, and the hand rails up the stands climb with the steps on a post at every row, so nothing floats (B1995, B1996).
   - The same slatted benches in the city's parks, forecourts and halls (33 landmarks) have the lower rail too, so no bar floats under any of them (B2010).
+  - The park benches in every town and beside the city playground have curved cast iron ends with scrolled arms and rounded wood slats (B2225).
   - The market sells from 8 AM to 8 PM (B1997).
     - At 8 PM the horses in the sale ring, the try-out arena, the round pen, the wash rack and at the hitching rails are put away, and the ones in the stalls and paddocks stay for the night.
     - Price cards and the Buy button show only while it is open.
@@ -680,6 +692,8 @@ Each sport has a venue out in the countryside, with a host:
 - the **sea** to the northwest, about 2 square miles: a gulf of the open ocean that runs off the map's west edge, with the hidden underwater city deep below it.
   - Its shores have the Point Lookout lighthouse on a cape (walk up the steps into its tower room with a stone dado, a sea chart, a barometer, a bench to sit on, the keeper's desk and the railed stair to the lamp, or into the keeper's cottage beside it),
   - The keeper’s oilskins and sou’wester hang on a peg rail in the lighthouse’s tower room, with a shelf of lamp oil and a coil of heaving line on the wall (B1984).
+  - The keeper's cottage beside it has an iron range, a laid table with two chairs to sit on, an iron bed and shelves.
+  - The tower is chipped, rain-streaked painted brick with a railed gallery and a glazed lantern room that holds its lens.
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Driftwood Cove's sand holds what the last high tide left, broken lines of drying kelp, shells and pebbles, with beach grass thick where the sand meets the lawn.
   - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
@@ -742,7 +756,9 @@ Each sport has a venue out in the countryside, with a host:
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
+  - The covered bridge has upright red boards faded by the sun, a timber truss with an arch inside, a plank deck, lapped shingles and white-trimmed portals.
 - **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run, and Pine Brook, which runs on across the old sea bed to the sea) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
+  - Each brook rises in a thicket of willows and trees.
   - In the classic look, ponds and brooks lie calm and mirror the sky and their banks, with a dark green middle instead of a gravel-like sparkle.
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - Their water is the olive green of the bed close by and takes on the color of the sky farther off.
@@ -753,6 +769,7 @@ Each sport has a venue out in the countryside, with a host:
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
+  - Twisted junipers and real sagebrush grow in the red rock country and the desert.
   - Every tree has its own build, low and broad to tall and narrow, and its own shade of green, so a far hillside reads as a real wood.
   - Eastfield Orchard stands in clear rows on its hillside, with apples in the leaves and under the trees, picking crates and ladders in summer and fall.
 - **the east ridge** between Timber Pond and the Hilltop Lookout, on a lane over the ridge from the end of the east road to the logging camp: **Hillside Chapel**, a white clapboard country chapel with a bell tower and slate spire that you can walk into, with leaded-glass windows, wood paneling, pews, an altar and hanging lamps, and a churchyard of old headstones inside a white picket fence;
@@ -761,6 +778,7 @@ Each sport has a venue out in the countryside, with a host:
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
   - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
+  - In the bright style the rows are lit like the trees, green on top and softly shaded below (B2249).
   - Seen from a hill the vines stand in clear rows, sunny along their tops and shaded between (B2158).
   - The hill over the wine cellar wears the same grass as the lawn around it and changes with the seasons (B2165).
   - The old grape cart by the winery has spoked wheels with iron tires, and its crates are heaped with small grapes and vine leaves (B2156).
@@ -786,6 +804,8 @@ Each sport has a venue out in the countryside, with a host:
   - A tall clipped yew stands each side of the chapel door.
   - Worn flagstones sunk in the grass lead from the lych gate to the chapel steps.
   - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
+  - The bunks have soft mattresses, pillows and quilts, the vintner's armchairs and sofa are stuffed, and real paintings and rows of books line the house.
+  - The tasting room's shelves hold shaped bottles and labeled jars beside an old cash register, a leaf wreath and flour sacks.
   - Inside the winery the barrels carry bungs, taps and chalk tallies, with a racking table, buckets, a coiled hose and a ladder in the aisle; the farm shop has wood-paneled walls, curtains, a price board, a bottle rack, baskets of fruit and herbs hung from a beam.
   - Grass and dock weeds grow at the foot of the farm walls, and the kitchen garden's tomato plants are bushy on their stakes.
   - The farm buildings have gutters and downspouts; the barn's back has battens, a cross-braced sliding hay door and louvered vents, and the tin roofs have standing seams with a few rusty sheets.
@@ -801,6 +821,8 @@ Each sport has a venue out in the countryside, with a host:
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
   - The stone arch and the hidden waterfall’s cliff are built in bedded ledges with fallen blocks at their feet, and the fall has side strands, white streaks, spray and moss at its wet lip (B1984).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
+  - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
+  - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
   - The County Fair’s stalls have guy ropes, a scalloped valance, bunting, a cloth-skirted counter with jars, pies and apples, and crates and a barrel behind (B1984).
   - The wagon wrecks have spoked wheels with iron tires, loose and missing boards, rags of canvas on the hoops and a split barrel (B1984).
   - The desert village’s street has water troughs, hitching rails, barrels, a parked chuck wagon, hay and a stone well beside it, and its packed earth no longer shows its grain in rows (B1984).
@@ -809,13 +831,18 @@ Each sport has a venue out in the countryside, with a host:
     - Their walls are hand-troweled mud plaster, with overlapping trowel swaths, hairline cracks, small pits and bits of straw, instead of smooth flat plaster.
   - The lighthouse room’s stone dado is laid in three courses of blocks and its iron stair has ribbed treads on brackets, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
   - The Gem Mine’s spoil heaps are rough, lobed mounds of broken rock, and Ridge Vineyard’s yard is bare worn dirt, its vines stand in dark tilled earth, and drifts of meadow and dry grass run through its lawns (B1984).
+  - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
+  - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
   - The Trapper’s Cabin and Mountain Hut have a braided rag rug woven in narrow bands (B1984).
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - Inside, the log cabins have a braided rag rug, pelts stretched on hoops, laced snowshoes, a bed with a wool blanket, curtains and a coat on a peg.
+  - Outside, they have lapped shingle roofs on rafters, boarded gables, plank shutters and a plank porch on log posts.
   - Mountain Hut stands on a craggy rock spur, with a lane up to it that a horse can climb (B1984).
   - Far hills keep their rock and turf grain all the way out, river bluffs are broken rock and grass, and the sky fades into the haze at the horizon (B1984).
   - The yards of Winter Village and the igloo camp lie under clean, even white snow, with no green lawn showing through (B2092).
+  - Pines that stand on snow carry snow along their boughs, near and far.
   - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
   - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
   - Snow and rain stop and the clouds clear before they come out.
@@ -836,9 +863,12 @@ Each sport has a venue out in the countryside, with a host:
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a pond fringed with reeds and cattails under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank, a salt lick and a trodden ring of bare ground edged with rough grass and stones) to a **Line Camp** cowhands' log cabin under shade trees with a roofed porch and a corral trodden to bare dirt, a canvas-topped chuck wagon, bedrolls and a coffee pot on a tripod by the fire, and a tin-roofed saddle lean-to with bridles on pegs, with an outhouse, washing on a clothesline, a chopping block and split firewood, a washstand, blankets airing on a rail and worn footpaths between them, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, an escarpment faced with an unbroken band of layered red sandstone ledges over bare red rock banks, with rock piles against the ledges, great fallen sandstone boulders half sunk in the turf below it, yuccas and dry grass in the red scree at its foot and dry red earth with yuccas and bunch grass fading into the range where the grass meets the desert
 
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and packages behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
+  - Juniper Junction's depot has a plank platform with a baggage wagon and milk cans, and its railroad runs on broken stone.
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
+  - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250).
   - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
+  - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
   - Footprints lead through the snow between the houses of Winter Village (B2099).
   - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
@@ -892,7 +922,7 @@ Each sport has a venue out in the countryside, with a host:
   - They stand and walk with straight backs.
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
-  - City walkers hold their coffee in front of them with their fingers around the cup, and carry bags and briefcases by the handles.
+  - City walkers hold their coffee in front of them with their fingers and thumb around the cup, and carry bags and briefcases by the handles.
   - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
@@ -904,6 +934,7 @@ Each sport has a venue out in the countryside, with a host:
 - Out in the country, people dress for the place (B1687).
   - The Mountain Hut has a hut keeper in a canvas vest and work boots.
   - Campers in jackets, flannel and denim shirts and boots stand by the campfires and wood piles at the Mountain Hut, Trapper's Cabin, the Ranger Station, Line Camp and the other camps.
+  - The Line Camp's fire has canvas and wool bedrolls, a slatted crate, a coffee pot and a dutch oven beside it.
   - Hard hats are only worn at the logging camp and in the city, and the build checks it.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
@@ -1250,6 +1281,9 @@ Use those only for testing a branch.
   - A glance at the menu or the map no longer keeps it from switching on.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
+  - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
+  - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.
+  - Homesteads and the six big farms have yards: worn paths from the porch to the lane and the barn, shrubs along the walls, shade trees at the back and a clothesline behind about half of them.
     - The run-in sheds have the same lighter copy for far views.
   - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
     - The blade signs on those buildings are fixed to their piers and the fire escape landings reach the wall; both hung a few centimeters off it (B2068).
@@ -1523,6 +1557,7 @@ Use those only for testing a branch.
   - On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   - Their manes and forelocks bounce with each step and swing out in turns.
   - Manes and tails take the light as soft hair, not as a mass of bright-edged strands, and coats have a soft sheen rather than a polished shine.
+  - The mane and tail fall in locks with darker gaps between them, and a soft band of light runs across the strands.
   - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
@@ -1599,6 +1634,7 @@ Use those only for testing a branch.
   - Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
+  - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
   - Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
   - Each lesson adds a little less than the one before, up to 100.
@@ -2145,6 +2181,7 @@ Use those only for testing a branch.
   - On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Cross-country round** at the Cross Country Course with Robin: 12 numbered fences over about 1,050 yards of open meadow, then the finish arch, within 4 minutes.
   - The fences are solid country ones: rolled and stacked logs, a palisade, a table, cordwood, a coop, a brush box, an oxer, a hay feeder, a little log cabin, flower boxes and rails over two dug ditches.
+  - Its brush fences are log boxes packed with birch twigs between two flag posts.
   - One fence is a log at the edge of a pond, and the way on runs through the water.
   - Red and white flags mark each fence, red on your right, with its number beside it.
   - Every round leaves out two of the 14 fences and numbers the rest afresh, so the course is not the same twice running.
@@ -2226,11 +2263,13 @@ Use those only for testing a branch.
 - **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars, yellow cabs and pickups (the parked-car models in all their paints), up to 32 walkers on the sidewalks and one or two riders on horseback.
   - Every car in traffic has a driver with both hands on the wheel, and the yellow cabs carry a roof sign and "CITY CAB" on their doors (B2141).
   - Sedans, hatchbacks, minivans and wagons share the streets, the curbs and the City Parking Garage with the SUVs, pickups and cabs, 13 paints among them (B2170).
+  - The city's shopping street has working signals, worn crosswalks, clipped planters, mailboxes and newspaper boxes like every other downtown street (B2238).
   - Street corners are rounded, with a curb ramp and a yellow raised-dot pad at each crosswalk, and the worn yellow center lines end at the stop lines (B2172).
   - Behind a 5.5 m sidewalk with a stone edge, the city's blocks are paved in herringbone brick up to the buildings (B2173).
   - Dirt and damp gather along the foot of the city buildings' walls, so they sit in the paving (B2174).
   - The shop windows of the city buildings show real displays: kitchen goods, suitcases and books, clothes on stands, and things for the home (B2175).
   - Behind the displays stands a stocked shop with cans, bottles, books, fruit and a cash register on wooden shelves, which used to be a flat drawing (B2176).
+  - Each window has a shop of its own, selling food and books, clothes or things for the home, with a name over it that fits what it sells (B2230).
   - Striped canvas awnings with a scalloped hanging edge shade the city shops, in green, red, navy or burgundy (B2179).
   - Each city shop has a painted door with glass, a kick plate and a pull handle (B2180).
   - After dark each car's own headlamps and tail lamps light up (B2170).
@@ -2269,6 +2308,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
+  - About one sidewalk square in eleven was poured at another time and is a shade paler or darker than its neighbors (B2253).
   - The curbs are concrete too, with a rounded, worn lip and a joint every two meters (B2154).
   - Empty building lots between the city's buildings are small gardens: lawn beds with clipped hedges, flowers and a stone flower bowl, or raised flower beds along a walk, each with street trees and benches you can sit on (B2155).
     - City blocks that stood empty are small parks of four such gardens (B2207).
@@ -2278,22 +2318,31 @@ Use those only for testing a branch.
     - The gardens change with the season: rust, gold and burgundy flowers over tawny grass in fall, then dry stalks, a snowy lawn and snow along the hedge tops in winter (B2157).
     - From a tower or down a long street, the gardens and the street trees stay in view to the far end of the city, in the colors of the season (B2194).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
-  - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
+  - Red and white flowers grow around the shrub in each planter and change with the seasons (B2233).
+  - Steel bike racks stand at the curb where there is room for the bicycles locked to them (B2226).
+  - The racks are mottled gray galvanized steel (B2234).
+  - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
+  - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
+  - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
   - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
+  - Each street tree's crown is one full egg shape of leaves, as a young linden's is (B2229).
   - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
   - The backs and open sides of the Main Street stores, which the bus drives past, have a stone base, steel windows with blinds and grilles, service and delivery doors under lamps, vents, gas meters and downpipes (B2122).
   - The shrubs beside the benches are clipped boxwoods of real leafy sprigs in weathered concrete tubs (B2120).
-    - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs have a round wooden seat and a curved wooden back rail on green iron legs (B2076).
+    - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs are bent steel tube with a hooped back and a round seat of wooden slats (B2076, B2242).
     - Two cups on saucers stand on each table, and a chalk menu board on an A-frame stands beside each cafe's tables (B2085).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
+    - The glass catches the sky in slanting bands and has thick green edges, rows of white dots and a little street dirt (B2235).
+    - Posters show on both sides of the end walls, and the stop sign hangs beside its pole (B2235).
   - After dark the shops in the city's buildings are lit inside, their signs glow, and warm light from the windows falls on the sidewalk (B2161).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).
+    - The lamp really lights the bench and the people waiting under it at night (B2223).
   - The shelters are solid: you walk around their glass, posts, bench and stop sign, and they stand only out in the open on the sidewalk, never under a building's roof (B2034).
   - You can sit on each shelter's bench, in any of its three places, facing the street while you wait (B2064).
   - Each shelter has a modeled frame: round steel posts on bolted base plates, an arched roof of tinted panels on ribs, a slatted wood bench on steel brackets, and a stop sign with a bus on it by the curb (B1990).
@@ -2305,7 +2354,8 @@ Use those only for testing a branch.
     - People wait at the curb until the walking person shows, and cars stop with their front at a painted stop line behind the crosswalk, where they used to stop over it.
     - A green name blade on each mast arm names the street drivers are about to cross: the avenues count up eastward from 1st Ave (2nd, 3rd and 4th Ave cross Main St, as the signs there say), and the east-west streets have names such as Market St, Union St and Oak St.
     - Two of the poles at each crossing carry a street light on a curved arm, which lights the crossing after dark (B2210).
-    - The Main Street crossings keep their own traffic lights.
+    - The shopping street's crossings have them too (B2238).
+    - The poles are weathered galvanized steel, and a sign over each push button shows a walking person, an arrow and what the button is for (B2239).
     - Each lamp has a cutaway hood, deep over the top and cut back at the sides, and the lit lamp lights the inside of its hood, so a signal reads as red, amber or green from the sidewalk as well as from the lane (B2074).
   - Parked cars and pickups line the city's curbs, facing the way traffic goes on their side, with a gap here and there (B2065).
     - They stand along the curbs all the way down the street and can be seen from the towers, each in its own shape and color (B2195).
@@ -2416,6 +2466,7 @@ Use those only for testing a branch.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
   - Both are laid out along streets like the small towns: the winter village's homes face one snowy street, with the store and a campfire common halfway.
   - In the desert village a packed dirt main street runs on from the road, with a cross street halfway and lamps at the intersection.
+  - Its streets are one sheet of earth that thins out over the sand, edged with single field stones and worn by wheels and hooves.
   - Its homes are earthen, with rounded corners, flat roofs, round roof beams that poke through the walls, painted shutters and a pole shade over the porch, and some have a second story with a roof terrace and a ladder.
     - The streets are packed earth a shade darker than the sand, with ragged edges, two broken wheel ruts, hoof-worn patches and wandering, broken rows of edging stones, and the cross street ends at the last lots.
     - Its six homes and Diego's Trading Post stand on lots along the main street, each facing it, with a hitching rail at the store and barrels on the open lot.
@@ -2434,7 +2485,7 @@ Use those only for testing a branch.
   - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
   - Their brick is laid in small, straight courses with a row of header bricks every sixth course, so it still looks like brick from the sidewalk (B2197).
   - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.
-  - City sidewalks have a granite curb and a band of brick pavers along it, instead of one wide bare slab.
+  - City sidewalks have a pale curb and a strip of small cut granite blocks along it, where the lamps and trees stand, instead of one wide bare slab (B2237).
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
@@ -2595,6 +2646,7 @@ Use those only for testing a branch.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
+  - They rise to broad summits with saddles, shoulders and ribs between them.
   - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock elsewhere, with grass on the gentle ground up to where the rock turns steep.
   - Leafy trees keep off the cliffs, and pines grow in the snow, here and across the snow country.
   - Their rock lies in long level layers with a sunny and a shaded side, like real cliffs, snow and rock meet along clean lines, and pines far away keep their pointed shape.

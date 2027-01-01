@@ -456,6 +456,9 @@ namespace Jobs.EditorTools
                                 // the shelf hid all but your back as you bent for the box).
                                 Vector3 head = where + Vector3.up * 1.45f, knees = where + Vector3.up * 0.45f;
                                 foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid) && !InTheWay(e, head) && !InTheWay(e, knees)) { eye = e; blockedB = false; break; }
+                                // Then from higher, looking down over a counter or shelf (build 3766: every eye at the stadium stall
+                                // looked through the jars, so it fell back to one that hid you to the shoulders).
+                                if (blockedB) foreach (var e0 in eyes) { var e = e0 + Vector3.up * 1.1f; if (!Physics.Linecast(e, mid) && !InTheWay(e, mid) && !InTheWay(e, head) && !InTheWay(e, knees)) { eye = e; blockedB = false; break; } }
                                 if (blockedB) foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid)) { eye = e; blockedB = false; break; }
                                 lampGo.transform.position = mid + (eye - mid).normalized * 1.6f + Vector3.up * 2.2f;
                                 cam.fieldOfView = 46f;

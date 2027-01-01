@@ -4221,6 +4221,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_shade.py"), OUT], check=True)
 # Needles, ferns and fallen trunks on the floor of the dark forest (B1984, build 3756).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark_floor.py"), OUT], check=True)
+# Willows and a few trees around every spring (B1984, build 3765).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "spring_thickets.py"), OUT], check=True)
 # Drifts of sagebrush around the desert places (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sage_flats.py"), OUT], check=True)
 # The slope over each cave's mouth closed again: the sky showed through the last of its openings (B1984, build 3765).
@@ -4228,6 +4230,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_thresholds.py"), OUT], check=True)
 # No even wash of grass paint in the desert and on the sea's shore, which drew the sand olive (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dry_sand.py"), OUT], check=True)
+# Worn paths, shrubs, a clothesline and shade trees at the country homesteads (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "homestead_yards.py"), OUT], check=True)
 # No yellow rim of dry grass beside dirt lanes and yards (B1984, build 3756). Last of all the ground paint.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane_edges.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "quarry_edge.py"), OUT], check=True)

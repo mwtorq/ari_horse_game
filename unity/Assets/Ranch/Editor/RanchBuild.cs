@@ -23,6 +23,14 @@ namespace Ranch.EditorTools
         {
             string output = Arg("-customBuildPath") ?? "../build/iOS/AHorseChapter";
             string scene = PrepareScene();
+            if (Arg("-ranchStillsOnly") == "yes")
+            {
+                // a run for its stills: packing the project after hundreds of them ran out of memory (build 3766), and nothing uses it
+                Directory.CreateDirectory(output);
+                File.WriteAllText(Path.Combine(output, "stills-only.txt"), "This run was asked for stills only, so no Xcode project was made.\n");
+                Debug.Log("[Ranch] stills only: no Xcode project made");
+                return;
+            }
             ConfigurePlayer();
             var options = new BuildPlayerOptions
             {

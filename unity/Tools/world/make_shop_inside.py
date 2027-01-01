@@ -10,7 +10,7 @@ rows this script draws: after changing a sign here, run that one too.
 
 Run from unity/:  python3 -I Tools/world/make_shop_inside.py
                   python3 -I Tools/world/make_shop_inside.py --signs=clothes     (or home: after render_shop_inside.py --shop=clothes)
-Writes Assets/World/Art/Textures/Town/city_shop_inside.jpg (2048 x 1024; the rows for 0.4 m to 2.9 m hold the room).
+Run Tools/city/join_shops.py after it. Writes Tools/city/shop_rooms/city_shop_inside.jpg (2048 x 1024; the rows for 0.4 m to 2.9 m hold the room).
 """
 import os
 import random
@@ -81,7 +81,7 @@ def signs(im, shop=None):
 def main():
     shop = next((a[8:] for a in sys.argv if a.startswith("--signs=")), None)
     if shop:                                                           # only the sign rows of one of the other two shops
-        path = "Assets/World/Art/Textures/Town/city_shop_%s.jpg" % shop
+        path = "Tools/city/shop_rooms/city_shop_%s.jpg" % shop
         im = Image.open(path).convert("RGB")
         signs(im, shop)
         im.save(path, quality=90)
@@ -211,7 +211,7 @@ def main():
     a = np.clip(a + grain[..., None] * 0.018, 0, 1)
     im = Image.fromarray((a * 255 + 0.5).astype(np.uint8))
     signs(im)
-    out = os.path.join(root, "Assets/World/Art/Textures/Town/city_shop_inside.jpg")
+    out = os.path.join(root, "Tools/city/shop_rooms/city_shop_inside.jpg")
     im.save(out, quality=88)
     print(out, im.size)
 

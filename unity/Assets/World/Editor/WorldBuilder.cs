@@ -110,7 +110,7 @@ namespace World.EditorTools
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
             trees = WorldOrchard.Clear(trees);                     // no wild trees between the orchard's rows (B2220)
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
-            var protos = meta.protos.Append(SageKind).Select(MakeTreePrefab).ToArray();
+            var protos = meta.protos.Append(SageKind).Append(JuniperKind).Append("PineASnow").Append("PineBSnow").Select(MakeTreePrefab).ToArray();
 
             var terrainMat = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
             // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
@@ -127,6 +127,7 @@ namespace World.EditorTools
             trees = Enumerable.Range(0, trees.Length / 5).Where(k => !WorldAurora.InGlade(trees[k * 5], trees[k * 5 + 1]))
                 .SelectMany(k => new ArraySegment<float>(trees, k * 5, 5)).ToArray();       // open snow round Aurora Lookout (B1689)
             var byTile = BucketTrees(trees);
+            FindSnowPines(splat);
             int made = 0, placed = 0;
             for (int tz = 0; tz < T; tz++)
             {
@@ -155,6 +156,8 @@ namespace World.EditorTools
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
             try { WorldOrchard.Build(holder, trees, Data, Art, Gen, WorldTown.OldWood); }      // apples, crates and ladders (B2220)
             catch (Exception e) { Debug.LogError("[World] orchard FAIL, its trees bear no apples: " + e); }
+            try { BuildMist(holder, trees); }                          // damp air under the Dark Forest's pines (B2228)
+            catch (Exception e) { Debug.LogError("[World] forest mist FAIL, the air stays clear under the pines: " + e); }
             try { WorldStreetWear.Build(holder, Gen); }                 // wheel tracks on the towns' dirt streets (B2099)
             catch (Exception e) { Debug.LogError("[World] street wear FAIL, the streets stay even dirt: " + e); }
             try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
@@ -261,12 +264,15 @@ namespace World.EditorTools
         }
 
         // ------------------------------------------------------------------ the world's rim
-        /// <summary>Raises a wall of steep rocky mountains along the last 85 to 135 m of land on every side, so the world ends
+        /// <summary>Raises a wall of steep rocky mountains along the last 55 to 135 m of land on every side, so the world ends
         /// at mountains instead of bare ground against the sky (user, Dec 25: "Edge of game world.  Some sort of
         /// warning needed."; B1553). The foot wanders in and out and the ridge goes up and down. It fades out at the
         /// open sea, leaves a gap where a river runs in, and skips the city, which has its own mountains.</summary>
         /// <summary>How many meters RaiseRim lifted each height sample it touched (key r * N + c). EdgeTrees reads it.</summary>
         static readonly Dictionary<int, float> rimLift = new Dictionary<int, float>();
+
+        /// <summary>Noise folded at its middle: sharp crests with hollows between, 0 to 1.</summary>
+        static float Ridge(float x, float y) => 1f - Mathf.Abs(2f * Mathf.Clamp01(Mathf.PerlinNoise(x, y)) - 1f);
 
         static void RaiseRim(byte[] splat)
         {
@@ -296,7 +302,8 @@ namespace World.EditorTools
                     if (!rowEdge && c == band) c = N - band;        // the middle of the row is far from the edge
                     float edge = Mathf.Min(Mathf.Min(r, N - 1 - r), Mathf.Min(c, N - 1 - c)) * d;
                     float x = -meta.half + c * d, z = -meta.half + r * d;
-                    float foot = 85f + 50f * Mathf.PerlinNoise(x * 0.012f + 311.3f, z * 0.012f + 97.7f);
+                    float rib = Ridge(x * 0.021f + 201.3f, z * 0.021f + 13.9f) - 0.5f;      // spurs run out at the foot, gullies cut in
+                    float foot = 72f + 46f * Mathf.PerlinNoise(x * 0.012f + 311.3f, z * 0.012f + 97.7f) + 34f * rib;
                     if (edge >= foot) continue;
                     float keep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 14f, H(r, c) - meta.seaLevel));
                     float city = Mathf.Max(2400f - x, 2350f - z);   // meters outside the city's corner
@@ -310,9 +317,13 @@ namespace World.EditorTools
                     if (keep <= 0f) continue;
                     float t = 1f - edge / foot;
                     float up = t * t * (3f - 2f * t);
-                    float tall = 85f + 60f * Mathf.PerlinNoise(x * 0.006f + 41.9f, z * 0.006f + 233.1f);
-                    float crag = (Mathf.PerlinNoise(x * 0.045f + 17.7f, z * 0.045f + 5.3f) - 0.5f) * 34f
-                               + (Mathf.PerlinNoise(x * 0.13f + 71.1f, z * 0.13f + 29.9f) - 0.5f) * 16f;
+                    // Broad summits and saddles with shoulders on them, ribs and gullies down the faces, and only a little
+                    // roughness at the crest (B1984, build 3765: every 20 m of the skyline was a needle of the same size).
+                    float big = Ridge(x * 0.0042f + 41.9f, z * 0.0042f + 233.1f), shoulder = Ridge(x * 0.0125f + 17.7f, z * 0.0125f + 5.3f);
+                    float tall = 52f + 70f * Mathf.Pow(big, 1.3f) + 30f * shoulder * (0.45f + 0.55f * big);
+                    float crag = rib * 27f * (0.14f + Mathf.Clamp01(1.15f - t))
+                               + (Mathf.PerlinNoise(x * 0.055f + 71.1f, z * 0.055f + 29.9f) - 0.5f) * 11f
+                               + (Mathf.PerlinNoise(x * 0.13f + 7.1f, z * 0.13f + 129.9f) - 0.5f) * 4f;
                     // ledges, more in some places than others: they break up the long smooth faces, where the rock's
                     // texture stretched into streaks
                     float step = 11f + 5f * Mathf.PerlinNoise(x * 0.01f + 3.7f, z * 0.01f + 88.8f);
@@ -814,7 +825,7 @@ namespace World.EditorTools
 
             // Trees: prototypes for the kinds that grow here, instances in tile-normalized coordinates.
             int brush = meta.protos.Length;                             // the prefab after world.json's own kinds
-            int KindOf(int k) => IsBrush((int)treeData[k + 2], treeData[k + 3]) ? brush : (int)treeData[k + 2];
+            int KindOf(int k) => IsBrush((int)treeData[k + 2], treeData[k + 3]) ? brush : IsJuniper(splat, k) ? brush + 1 : snowPines.Contains(k) ? brush + (meta.protos[(int)treeData[k + 2]] == "PineA" ? 2 : 3) : (int)treeData[k + 2];
             var kinds = trees.Select(KindOf).Distinct().OrderBy(k => k).ToList();
             td.treePrototypes = kinds.Select(k => new TreePrototype { prefab = protos[k], bendFactor = 0f }).ToArray();
             var inst = new TreeInstance[trees.Count];
@@ -822,7 +833,9 @@ namespace World.EditorTools
             {
                 int k = trees[i];
                 int kind = KindOf(k);
-                float s = kind == brush ? treeData[k + 3] * 8.5f : treeData[k + 3];     // 0.09 to 0.16 of a tree: a bush 0.7 to 1.3 m tall
+                float s = kind == brush ? treeData[k + 3] * 8.5f                        // 0.09 to 0.16 of a tree: a bush 0.7 to 1.3 m tall
+                    : kind == brush + 1 ? treeData[k + 3] * (meta.protos[(int)treeData[k + 2]] == "PineA" ? 4.5f : 3.6f)      // as tall as the small pine was, 3 to 6 m
+                    : treeData[k + 3];
                 // Every tree has its own build, low and broad to tall and narrow (B2221: a far hillside was rows of one round
                 // ball). The same on every build (from the tree's position, not an unseeded random), so stills and camera
                 // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`.
@@ -947,8 +960,22 @@ namespace World.EditorTools
                     return RanchMat(key);
                 case "needle_cards":
                     return Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
+                case "needle_cards_snow":                            // snow along the boughs (Tools/world/snow_pines.py, B1984)
+                    return Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
+                case "needle_cards_snowfar":
+                {
+                    // the two pines' far pictures only: columns 2 and 3, rows 2 to 4 of the far trees' atlas
+                    var sf = Leafy(Cutout("needle_cards_snowfar", Art + "/Textures/world_impostor_snow_atlas.png", 0.45f, Color.white, true));
+                    if (sf == null) return null;
+                    sf.SetTextureScale("_BaseMap", new Vector2(2f, 4f / 3f));
+                    sf.SetTextureOffset("_BaseMap", new Vector2(-0.5f, 0f));
+                    if (sf.HasProperty("_LiftScale")) sf.SetFloat("_LiftScale", 0.45f);
+                    return sf;
+                }
                 case "needle_cards_sage":
                     return Leafy(Cutout("needle_cards_sage", Art + "/Textures/world_sage_atlas.png", 0.4f, Color.white, true));
+                case "needle_cards_juniper":
+                    return Leafy(Cutout("needle_cards_juniper", Art + "/Textures/world_juniper_atlas.png", 0.4f, Color.white, true));
                 case "pine_core":
                     return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
                 case "impostor":
@@ -1053,21 +1080,60 @@ namespace World.EditorTools
         internal const string SageKind = "Sagebrush";
         internal static bool IsBrush(int kind, float scale) => scale < 0.2f && kind >= 0 && kind < meta.protos.Length && !meta.protos[kind].StartsWith("Pine");
 
-        static GameObject MakeSagebrush()
+        /// <summary>A small pine on sand or red rock is laid as a juniper (B1984, build 3765: spruces at a quarter of their
+        /// size stood in the canyons like Christmas trees; Tools/world/build_juniper.py).</summary>
+        internal const string JuniperKind = "Juniper";
+        internal static bool IsJuniper(byte[] splat, int k)
         {
-            var root = new GameObject(SageKind);
-            var near = Model($"{Art}/Models/Sagebrush.fbx", false);
+            int kind = (int)treeData[k + 2];
+            if (treeData[k + 3] >= 0.4f || kind < 0 || kind >= meta.protos.Length || !meta.protos[kind].StartsWith("Pine")) return false;
+            int L = meta.layers.Length, S = meta.tiles * meta.splatRes, sand = Array.IndexOf(meta.layers, "sand"), red = Array.IndexOf(meta.layers, "redrock");
+            if (sand < 0 || red < 0) return false;
+            int c = Mathf.Clamp((int)((treeData[k] + meta.half) / (2f * meta.half) * S), 0, S - 1), r = Mathf.Clamp((int)((treeData[k + 1] + meta.half) / (2f * meta.half) * S), 0, S - 1);
+            int g = (r * S + c) * L;
+            return splat[g + sand] + splat[g + red] > 140;
+        }
+
+        /// <summary>The pines that stand on snow (the indexes of their rows in treeData): they carry snow themselves (B1984, build
+        /// 3765: bare green pines around the igloos and the Winter Village).</summary>
+        internal static readonly HashSet<int> snowPines = new HashSet<int>();
+        static void FindSnowPines(byte[] splat)
+        {
+            snowPines.Clear();
+            int L = meta.layers.Length, S = meta.tiles * meta.splatRes, white = Array.IndexOf(meta.layers, "snow");
+            if (white < 0) return;
+            for (int k = 0; k + 4 < treeData.Length; k += 5)
+            {
+                int kind = (int)treeData[k + 2];
+                if (kind < 0 || kind >= meta.protos.Length || !meta.protos[kind].StartsWith("Pine")) continue;
+                int c = Mathf.Clamp((int)((treeData[k] + meta.half) / (2f * meta.half) * S), 0, S - 1), r = Mathf.Clamp((int)((treeData[k + 1] + meta.half) / (2f * meta.half) * S), 0, S - 1);
+                if (splat[(r * S + c) * L + white] > 110) snowPines.Add(k);
+            }
+            Debug.Log($"[World] {snowPines.Count} pines stand on snow and carry some");
+        }
+
+        static GameObject MakeDesertPlant(string kind, float nearTo, float farTo)
+        {
+            var root = new GameObject(kind);
+            var near = Model($"{Art}/Models/{kind}.fbx", false);
             near.name = "LOD0";
             near.transform.SetParent(root.transform, false);
-            var far = Model($"{Art}/Models/Sagebrush_Far.fbx", false);
+            var far = Model($"{Art}/Models/{kind}_Far.fbx", false);
             far.name = "Far";                                       // not "LOD1": WorldLookout takes the far trees' picture from that one
             far.transform.SetParent(root.transform, false);
             foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             var lod = root.AddComponent<LODGroup>();
             lod.fadeMode = LODFadeMode.None;
-            lod.SetLODs(new[] { new LOD(0.035f, near.GetComponentsInChildren<Renderer>()), new LOD(0.0025f, far.GetComponentsInChildren<Renderer>()) });
+            lod.SetLODs(new[] { new LOD(nearTo, near.GetComponentsInChildren<Renderer>()), new LOD(farTo, far.GetComponentsInChildren<Renderer>()) });
             lod.RecalculateBounds();
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{SageKind}.prefab");
+            if (kind == JuniperKind)                                // its trunk stops you; brush does not
+            {
+                var trunk = root.AddComponent<CapsuleCollider>();
+                trunk.radius = 0.24f;
+                trunk.height = 1.8f;
+                trunk.center = new Vector3(0f, 0.7f, 0f);
+            }
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{kind}.prefab");
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
         }
@@ -1075,11 +1141,15 @@ namespace World.EditorTools
         /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
-            if (kind == SageKind) return MakeSagebrush();
+            if (kind == SageKind) return MakeDesertPlant(SageKind, 0.035f, 0.0025f);
+            if (kind == JuniperKind) return MakeDesertPlant(JuniperKind, 0.06f, 0.004f);
+            bool snowy = kind.EndsWith("Snow");
+            string prefabName = kind;
+            if (snowy) kind = kind.Substring(0, kind.Length - 4);        // the same pine, other pictures
             bool autumn = kind == "AutumnA";
             bool pine = kind.StartsWith("Pine");
             string meshPath = pine ? $"{Art}/Models/{kind}.fbx" : $"{RanchArt}/Models/{(autumn ? "TreeFarA" : kind)}.fbx";
-            var root = new GameObject(kind);
+            var root = new GameObject(prefabName);
             // The world's own orange tree is a green tree outside fall now, like the rest (B1984: one tree in ten stood
             // orange in a spring wood). It keeps its shape and turns gold with the others in fall (Rider.Seasons);
             // MatFor's autumn materials are no longer used.
@@ -1101,6 +1171,9 @@ namespace World.EditorTools
             far.name = "LOD1";
             far.transform.SetParent(root.transform, false);
             foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            if (snowy)
+                foreach (var r in root.GetComponentsInChildren<Renderer>())
+                    r.sharedMaterials = r.sharedMaterials.Select(m => m == null ? m : m.name == "needle_cards" ? MatFor("needle_cards_snow", false) : m.name == "impostor" ? MatFor("needle_cards_snowfar", false) : m).ToArray();
             var lod = root.AddComponent<LODGroup>();
             lod.fadeMode = LODFadeMode.None;
             // Each LOD carries its own patch of shade; the near ones draw nothing until the real shadow has faded.
@@ -1115,9 +1188,47 @@ namespace World.EditorTools
             cap.radius = pine ? 0.4f : 0.5f;
             cap.height = 6f;
             cap.center = new Vector3(0f, 3f, 0f);
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{kind}.prefab");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Gen}/Prefabs/{prefabName}.prefab");
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        // ------------------------------------------------------------------ air under the pines
+        /// <summary>How thick the pines stand, in 60 m squares, for World.ForestMist: none under 70 to the hectare, all of it
+        /// from 150 (the Dark Forest has 200, the logging camp 100).</summary>
+        static void BuildMist(Transform holder, float[] trees)
+        {
+            int n = Mathf.RoundToInt(2f * meta.half / 60f);
+            var count = new float[n * n];
+            int pines = 0;
+            for (int i = 0; i + 4 < trees.Length; i += 5)
+            {
+                int kind = (int)trees[i + 2];
+                if (kind < 0 || kind >= meta.protos.Length || !meta.protos[kind].StartsWith("Pine")) continue;
+                int c = Mathf.FloorToInt((trees[i] + meta.half) / 60f), r = Mathf.FloorToInt((trees[i + 1] + meta.half) / 60f);
+                if (c < 0 || r < 0 || c >= n || r >= n) continue;
+                count[r * n + c]++;
+                pines++;
+            }
+            var thick = new byte[n * n];
+            int woods = 0;
+            for (int r = 1; r < n - 1; r++)
+                for (int c = 1; c < n - 1; c++)
+                {
+                    int k = r * n + c;
+                    float near = count[k] * 0.4f + (count[k - 1] + count[k + 1] + count[k - n] + count[k + n]) * 0.15f;      // trees in 60 x 60 m
+                    thick[k] = (byte)Mathf.RoundToInt(255f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(70f, 150f, near / 0.36f)));
+                    if (thick[k] > 127) woods++;
+                }
+            var go = new GameObject("ForestMist");
+            go.transform.SetParent(holder, false);
+            var mist = go.AddComponent<ForestMist>();
+            mist.half = meta.half;
+            mist.across = n;
+            mist.thick = thick;
+            EditorUtility.SetDirty(mist);
+            Debug.Log($"[World] forest mist: {pines} pines, {woods * 0.36f:F0} hectares of thick wood");
+            if (woods == 0) Debug.LogError("[World] forest mist FAIL: no thick wood found");
         }
 
         // ------------------------------------------------------------------ sea + edges
@@ -1374,6 +1485,7 @@ namespace World.EditorTools
                     ("world-shop-inside", new Vector2(465f, 38.6f), new Vector2(465f, 46.5f), 1.75f),
                     ("world-campfire", new Vector2(3270.0f, 1444.4f), new Vector2(3268f, 1442f), 1.3f),     // round stones and flames (B1101)
                     ("world-canal-street", new Vector2(3117f, 3262f), new Vector2(3060f, 3276f), 7.5f),     // the city canal (B1061)
+                    ("world-canal-bridge", new Vector2(3040f, 3256f), new Vector2(3043.5f, 3290f), 1.7f),       // along the street over the canal: the road runs level onto the bridge (B2243)
                     ("world-canal-quay", new Vector2(2990f, 3292f), new Vector2(3060f, 3276f), 1.7f),
                     ("world-canal-steps", new Vector2(3056f, 3298f), new Vector2(3063f, 3288f), 1.7f),       // the railed steps (B1530)
                     ("world-canal-tree", new Vector2(3006f, 3264.5f), new Vector2(2984f, 3274f), 1.6f),        // where the tree stood in the water
@@ -1796,6 +1908,7 @@ namespace World.EditorTools
                     // the lighthouse's tower room and the Juniper Junction depot's waiting room, walk-in now (B1438)
                     ("world-lighthouse", new Vector2(-3317.8f, 3316.1f), new Vector2(-3320.0f, 3300.0f), 2.0f),
                     ("world-lighthouse-inside", new Vector2(-3319.5f, 3302.6f), new Vector2(-3318.7f, 3298.1f), 1005.50f),
+                    ("world-lighthouse-cottage", new Vector2(-3331.2f, 3301.0f), new Vector2(-3325.8f, 3302.3f), 1004.50f),   // the keeper's cottage, furnished (B1984)
                     ("world-depot-inside", new Vector2(318.0f, -2372.8f), new Vector2(317.3f, -2368.2f), 1029.90f),
                 }.Concat(WorldTown.LodgingViews()).ToArray();
                 int done = 0;

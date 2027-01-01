@@ -2,7 +2,7 @@
 daubs as wide as a foot, which up close read as a patchwork and not as ground. This makes it again from the world's own
 dirt photo: the weeds are replaced with bare dirt from elsewhere in the picture (they came back with every tile as rows
 of dots), the white chips are toned down, and what is left is small grit and pebbles on even earth. The average color
-is the one the terrain shader and the builds were tuned to. Run from unity/:
+is set from what the builds draw (B2250). Run from unity/:
 python3 -I Tools/style/packed_dirt.py Assets/World/Art/Textures/world_path_diff.png Assets/Style/Resources/Style/Tex
 It writes world_path_diff.png and terrain_path_matte.png, the same dirt in the game, so the ranch and the world meet with no seam.
 
@@ -16,8 +16,8 @@ import numpy as np
 from PIL import Image, PngImagePlugin
 from scipy.ndimage import binary_dilation, binary_opening, gaussian_filter, label
 
-TONE = np.array([168.0, 127.0, 103.0])       # mean color of the picture it replaces
-SPREAD = 15.0                                # how far its light and dark grains stand from that
+TONE = np.array([161.0, 127.0, 107.0])       # with (168,127,103) yards drew flat orange in build 3765: (187,153,107) on screen (B2250)
+SPREAD = 23.0                                # how far its light and dark grains stand from that
 
 
 def weeds(a):
@@ -122,9 +122,9 @@ def main(src, out_dir):
     fine = gaussian_filter(a, (0.7, 0.7, 0), mode="wrap")                  # a little softer than the photo
     d = fine - fine.mean((0, 1))
     lum = d.mean(-1, keepdims=True)
-    d = lum + (d - lum) * 0.75
+    d = lum + (d - lum) * 0.6
     d *= SPREAD / d.mean(-1).std()
-    d = np.where(d > 0, 30 * np.tanh(d / 30), 42 * np.tanh(d / 42))        # white chips and black holes held in
+    d = np.where(d > 0, 34 * np.tanh(d / 34), 56 * np.tanh(d / 56))        # white chips and black holes held in
     out = np.clip(TONE + d - d.mean((0, 1)), 0, 255)
     for name in ("world_path_diff.png", "terrain_path_matte.png"):
         dst = os.path.join(out_dir, name)

@@ -119,8 +119,12 @@ back = back + bare
 changed = int((move > 5).sum())
 cliffs = int((back - bare > 5).sum())
 tops = int((bare > 5).sum())
-if changed or cliffs or tops:
-    splat[..., RED] = (red - move + back).astype(np.uint8)
-    splat[..., SAND] = (sand + move - back).astype(np.uint8)
+bald = np.argwhere(splat.sum(-1, dtype=np.int32) < 60)            # left with no ground at all by that wrap once: drawn black
+if changed or cliffs or tops or len(bald):
+    splat[..., RED] = np.clip(red - move + back, 0, 255).astype(np.uint8)       # some cells add up to 256, which wraps to none
+    splat[..., SAND] = np.clip(sand + move - back, 0, 255).astype(np.uint8)
+    for i, j in bald:
+        a = splat[max(0, i - 2):i + 3, max(0, j - 2):j + 3].reshape(-1, splat.shape[2])
+        splat[i, j] = a[a.sum(-1, dtype=np.int32) > 200][0]
     open(os.path.join(OUT, "splat.bin"), "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-print("desert drifts: %d cells painted, %d cliff cells back to red rock, %d cells of mesa top swept bare" % (changed, cliffs, tops))
+print("desert drifts: %d cells painted, %d cliff cells back to red rock, %d cells of mesa top swept bare, %d bald cells mended" % (changed, cliffs, tops, len(bald)))

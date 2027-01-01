@@ -46,12 +46,14 @@ def street():
     patch = noise(rng, H, W, 90, 22)
     crumb = noise(rng, H, W, 9, 5)
     fray = noise(rng, H, W, 22, 9)
+    drift = noise(rng, H, 1, 260, 0)                                      # where a driver steered a little to one side: long, easy bends
+    faint = np.clip(0.72 + 0.34 * noise(rng, H, 1, 150, 0), 0.15, 1.1)    # whole stretches scuffed out
     # Wheel tracks: one well-worn pair a car's width apart, and a fainter pair where others pulled to the side.
-    for off, deep, w, a1, a2 in ((0.0, 0.20, 0.15, 0.13, 0.05), (1.15, 0.085, 0.14, 0.17, 0.08), (-0.95, 0.07, 0.13, 0.15, 0.06)):
-        mid = off + a1 * np.sin(t + off * 2) + a2 * np.sin(3 * t + off)
+    for off, deep, w, a1, a2 in ((0.0, 0.155, 0.17, 0.10, 0.015), (1.15, 0.075, 0.16, 0.16, 0.02), (-0.95, 0.06, 0.15, 0.13, 0.015)):
+        mid = off + a1 * np.sin(t + off * 2) + a2 * np.sin(3 * t + off) + 0.03 * drift[:, 0]
         for side in (-0.78, 0.78):
-            d = (v[None, :] - (mid + side)[:, None] + 0.035 * fray + 0.02 * crumb) / w           # crumbling edges
-            worn = np.clip(0.62 + 0.30 * patch + 0.16 * crumb, 0.12, 1.15)                       # deep here, nearly gone there
+            d = (v[None, :] - (mid + side)[:, None] + 0.010 * fray + 0.016 * crumb) / w           # crumbling edges; the track itself runs on smoothly (B1984: it wriggled like a crack)
+            worn = faint * np.clip(0.66 + 0.26 * patch + 0.16 * crumb, 0.12, 1.15)                       # deep here, nearly gone there
             out -= deep * worn * np.exp(-np.abs(d) ** 2.6)
             out += deep * 0.34 * worn * np.exp(-((np.abs(d) - 1.6) / 0.45) ** 2)                 # earth pushed up beside the track
         if off == 0.0:
@@ -138,6 +140,23 @@ def streets():
             for (u0, v0), (u1, v1) in (((-44, 5.5), (-29, 19)), ((-33, -6), (-56, -24)), ((14, 19.5), (38, 30)), ((28, 6), (46, 24)), ((-40, -5), (-44, -34)), ((7.6, -6), (7.4, -36))):
                 lines.append({"from": at(u0, v0), "to": at(u1, v1), "snow": True})
         out.append({"town": key, "lines": lines})
+    # The desert village's streets are earth laid on the sand (the DesertStreet pieces): their lines carry the height of its top.
+    lines, by = [], {}
+    for p in props:
+        if p["m"] in ("DesertStreet", "DesertStreetX"):
+            by.setdefault(round(p["r"] % 180), []).append(p)
+    main = max(by.values(), key=len)
+    for ps in by.values():
+        r = math.radians(ps[0]["r"])
+        ax = (math.cos(r), -math.sin(r))                                  # the piece's own x on the map
+        mx, mz = sum(p["x"] for p in main) / len(main), sum(p["z"] for p in main) / len(main)
+        us = sorted((p["x"] - mx) * ax[0] + (p["z"] - mz) * ax[1] for p in ps)
+        cx, cz = ps[0]["x"] - ((ps[0]["x"] - mx) * ax[0] + (ps[0]["z"] - mz) * ax[1]) * ax[0], ps[0]["z"] - ((ps[0]["x"] - mx) * ax[0] + (ps[0]["z"] - mz) * ax[1]) * ax[1]
+        runs = [us] if ps is main else [[u for u in us if u < 0], [u for u in us if u > 0]]
+        for run in runs:
+            a, b = run[0] - 5.0, run[-1] + 5.0
+            lines.append({"from": [round(cx + a * ax[0], 2), round(cz + a * ax[1], 2)], "to": [round(cx + b * ax[0], 2), round(cz + b * ax[1], 2)], "snow": False, "y": round(ps[0]["y"] + 0.045, 3)})
+    out.append({"town": "village_desert", "lines": lines})
     return out
 
 

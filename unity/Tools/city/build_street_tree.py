@@ -52,8 +52,8 @@ def spray(raw, r, pts, mid, start, every):
     n = max(2, int(length * (1 - start) / every))
     for k in range(n + 1):
         p = along(pts, start + (1 - start) * k / n)
-        p = p + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.6, 0.8))) * 0.16
-        if p.z > CLEAR and math.hypot(p.x, p.y) < REACH + 0.1:
+        p = p + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.8, 0.8))) * 0.2
+        if p.z > CLEAR and math.hypot(p.x, p.y) < reach(p.z) * r.uniform(0.94, 1.1):
             LEAVES.append((p, (p - mid).normalized() if (p - mid).length > 0.05 else Vector((0, 0, 1)), mid))
 
 
@@ -99,6 +99,14 @@ def grate():
                              mesh_smooth_type="FACE", path_mode="STRIP", embed_textures=False, add_leaf_bones=False)
 
 
+def reach(z):
+    """How far the crown reaches at height z: an egg, widest a third of the way up, as a young linden's is."""
+    t = (z - 2.35) / (HEIGHT - 2.35)
+    if t <= 0 or z > HEIGHT + 0.15:
+        return 0.0
+    return max(0.5 if t > 0.5 else 0.0, REACH * math.sin(math.pi * min(t, 1) ** 0.72) ** 0.62)
+
+
 def main():
     r = random.Random(2130)
     clear()
@@ -112,31 +120,36 @@ def main():
     raw.tube("bark", tp, tr, 9)
     at = lambda z: along(tp, (z + 0.25) / (HEIGHT - 0.7))      # noqa: E731
     az = 0.6
-    limbs = 11
+    limbs = 16
     for i in range(limbs):
         f = i / (limbs - 1)
-        z = 2.15 + 3.0 * f ** 0.9 + r.uniform(-0.08, 0.08)
-        az += 2.399963 + r.uniform(-0.3, 0.3)
+        z = 2.2 + 3.0 * f + r.uniform(-0.08, 0.08)
+        az += 2.399963 + r.uniform(-0.25, 0.25)
         out = Vector((math.cos(az), math.sin(az), 0))
-        length = (2.85 - 1.3 * f) * r.uniform(0.88, 1.08)
-        limb = grow(raw, r, at(z), out * 1.0 + Vector((0, 0, 0.5 + 0.4 * f)), length, 0.75, 0.05 * (1 - 0.45 * f), 5, 5)
-        mid = along(limb, 0.7)
-        twigs = 6 if f < 0.7 else 5
+        length = 1.28 * reach(z + 0.9) * r.uniform(0.88, 1.06) + 0.1
+        limb = grow(raw, r, at(z), out + Vector((0, 0, 0.45 + 0.5 * f)), length, 0.6, 0.046 * (1 - 0.45 * f), 5, 4)
+        mid = along(limb, 0.65)
+        twigs = 5
         for j in range(twigs):
-            t = 0.28 + 0.66 * j / (twigs - 1)
+            t = 0.3 + 0.62 * j / (twigs - 1)
             side = out.cross(Vector((0, 0, 1))) * (1 if j % 2 else -1)
-            head = side * r.uniform(0.7, 1.0) + out * r.uniform(0.25, 0.6) + Vector((0, 0, r.uniform(-0.05, 0.6)))
-            tw = grow(raw, r, along(limb, t), head, r.uniform(0.55, 0.95) * (1.1 - 0.35 * t), 0.35, 0.016, 3, 3)
-            spray(raw, r, tw, mid, 0.2, 0.085)
-        spray(raw, r, limb, mid, 0.62, 0.1)
+            head = side * r.uniform(0.7, 1.0) + out * r.uniform(0.2, 0.6) + Vector((0, 0, r.uniform(-0.35, 0.6)))
+            long = r.uniform(0.6, 0.95) * (1.1 - 0.3 * t)
+            root, tip = along(limb, t), along(limb, t) + head.normalized() * long
+            if tip.z < CLEAR or math.hypot(tip.x, tip.y) > reach(tip.z) + 0.1:     # no bare stick past the leaves
+                long *= 0.55
+            tw = grow(raw, r, root, head, long, 0.3, 0.014, 3, 2)
+            spray(raw, r, tw, mid, 0.1, 0.1)
+        spray(raw, r, limb, mid, 0.45, 0.1)
     for j in range(7):                                                           # the top, round the leader
         az += 2.399963
         root = at(4.9 + 1.2 * j / 6)
-        tw = grow(raw, r, root, Vector((math.cos(az), math.sin(az), 0.9)), r.uniform(0.7, 1.0), 0.5, 0.018, 3, 3)
-        spray(raw, r, tw, at(5.6), 0.2, 0.1)
+        tw = grow(raw, r, root, Vector((math.cos(az), math.sin(az), 1.1 + 0.2 * j)), r.uniform(0.6, 0.85), 0.4, 0.018, 3, 3)
+        spray(raw, r, tw, at(5.6), 0.2, 0.12)
     spray(raw, r, tp[-2:], at(5.6), 0.0, 0.1)
     for p, out, mid in LEAVES:
-        leaf_card(raw, "leaf_cards", r, p, out, HEART, r.uniform(0.5, 0.78), (0, 1, 2, 3), tilt=0.9, mass_c=mid)
+        # lit as one rounded crown with soft boughs in it: lit bough by bough it read as a pile of sponges (B2229)
+        leaf_card(raw, "leaf_cards", r, p, out, HEART, r.uniform(0.48, 0.74), (0, 1, 2, 3), tilt=0.75, mass_c=HEART.lerp(mid, 0.45))
     print("leaf cards", len(LEAVES))
     export_raw(raw)
     grate()

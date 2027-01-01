@@ -35,6 +35,7 @@ namespace CameraView
                 case "TreeHero": low = 1.6f; high = 14.0f; r = 7.1f; return;
                 case "TreeFarA": case "AutumnA": low = 1.6f; high = 15.0f; r = 7.6f; return;
                 case "TreeFarB": low = 1.3f; high = 12.3f; r = 8.0f; return;
+                case "Juniper": low = 0.7f; high = 4.3f; r = 2.2f; return;
                 case "PineA": low = 3.1f; high = 19.6f; r = 3.6f; cone = true; return;
                 case "PineB": low = 2.4f; high = 15.6f; r = 3.2f; cone = true; return;
             }

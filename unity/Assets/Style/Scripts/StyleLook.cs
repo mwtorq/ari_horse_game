@@ -91,6 +91,11 @@ namespace Style
         // Leaf cards get the style's own leaf shader (Resources/Style/Leaf.shader): light wraps round the crown and
         // shade stays green. A lower cut-out keeps more of each leaf cluster, so crowns read fuller.
         static readonly string[] LeafWords = { "leaf_cards", "leaf_autumn", "bloom_cards", "needle_cards", "impostor" };   // far trees too: lit by side, one of a far tree's two crossed cards went dark (B1553)
+        // The Ridge's vines and creepers and Willowmere's shrubs: leaf cards too, on town models. Shaded as town paint (Style/Toon)
+        // a vine row was split into near-black and pale patches like camouflage (build 3765, world-ridge-vineyard-over-style).
+        // Their cut-out stays as it is: World.VineSeasons sets it, and puts it back when anything else moves it.
+        static bool IsTownLeaf(string n) => n.StartsWith("Town_t_vineleaf") || n.StartsWith("Town_t_shrubleaf");
+        const float TownLeafPuff = 0.02f;       // small cards close together: the trees' 14 cm would pull a row apart
         const float LeafCutoffGain = 0.72f;
         const float CorePull = -0.22f;
         static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
@@ -104,7 +109,7 @@ namespace Style
         static bool toonLooked;
         static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
         static readonly int ToonBandSoft = Shader.PropertyToID("_BandSoft");
-        static readonly int ToonNatural = Shader.PropertyToID("_Natural"), ToonEdgeToMask = Shader.PropertyToID("_EdgeToMask");
+        static readonly int ToonNatural = Shader.PropertyToID("_Natural"), ToonEdgeToMask = Shader.PropertyToID("_EdgeToMask"), ToonStrand = Shader.PropertyToID("_Strand");
         static readonly int ToonMoonGray = Shader.PropertyToID("_MoonGray");
         const float SceneryRim = 0.12f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
 
@@ -192,11 +197,20 @@ namespace Style
             m.SetFloat(ToonMoonGray, HorseMoonGray);
             if (n.Contains("hair") || n.Contains("mane") || n.Contains("tail"))
             {
+                // Light that runs along the strands, and soft strand edges wherever the device smooths edges (B1984).
+                m.SetFloat(ToonStrand, 1f);
+                m.SetFloat(ToonEdgeToMask, m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
                 m.SetFloat(ToonRim, 0f);
                 m.SetFloat(ToonSheen, 0f);
                 m.SetFloat(ToonBandSoft, 0.5f);
             }
-            else if (n.Contains("coat")) m.SetFloat(ToonSheen, HorseCoatSheen);
+            else if (n.Contains("coat"))
+            {
+                m.SetFloat(ToonSheen, HorseCoatSheen);
+                // Real falloff, the muscles' full relief and a matte highlight on every device (B1984), as a PC and the
+                // people already had: the drawn highlight lay on a dark coat in gray patches with hard edges.
+                m.SetFloat(ToonNatural, 1f);
+            }
         }
         const float HorseCoatSheen = 0.35f;
         // How much of the blue night light a horse takes (B1493): enough left to read as night, not a lavender glow.
@@ -773,7 +787,7 @@ namespace Style
                     // and it is old stone under water, not glaze: the shell columns' 0.62 shine drew lilac sheets of sky (B1984)
                     if (keep.hasSmooth && SeaStone(m.name) != null) m.SetFloat(Smoothness, Mathf.Min(keep.smooth, 0.18f));
                 }
-                if (IsLeaf(m.name) && m.HasProperty(Cutoff))
+                if ((IsLeaf(m.name) || IsTownLeaf(m.name)) && m.HasProperty(Cutoff))
                 {
                     if (!leafLooked) { leafShader = Resources.Load<Shader>("Style/Leaf"); leafLooked = true; }
                     if (leafShader != null && leafShader.isSupported)
@@ -783,7 +797,8 @@ namespace Style
                         keep.cutoff = m.GetFloat(Cutoff);
                         m.shader = leafShader;
                         m.renderQueue = keep.queue;
-                        m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
+                        m.SetFloat(Cutoff, IsTownLeaf(m.name) ? keep.cutoff : keep.cutoff * LeafCutoffGain);
+                        if (IsTownLeaf(m.name)) m.SetFloat(LeafPuff, TownLeafPuff);
                         if (m.name.StartsWith("needle_cards"))
                         {
                             // Build 3730 (style-pines, 72%): with the full light wrap and the lower cut-out each pine
@@ -796,7 +811,23 @@ namespace Style
                         }
                     }
                 }
-                if (m.name.StartsWith("Town_m_kelpleaf") || m.name.StartsWith("Town_m_reef")) { }     // their textures already hold the plant's own color
+                // the dark middle of a vine row, like a crown's core: one even tone of leaf shade
+                if (m.name.StartsWith("Town_t_vinecore") && m.HasProperty(Cutoff))
+                {
+                    if (!leafLooked) { leafShader = Resources.Load<Shader>("Style/Leaf"); leafLooked = true; }
+                    if (leafShader != null && leafShader.isSupported)
+                    {
+                        keep.shader = m.shader;
+                        keep.queue = m.renderQueue;
+                        keep.cutoff = m.GetFloat(Cutoff);
+                        m.shader = leafShader;
+                        m.renderQueue = keep.queue;
+                        m.SetFloat(LeafFlat, 1f);
+                        m.SetFloat(LeafPuff, 0f);
+                    }
+                }
+                if (keep.shader != null && m.name.StartsWith("Town_")) { }        // leaves keep the color World.VineSeasons gives them
+                else if (m.name.StartsWith("Town_m_kelpleaf") || m.name.StartsWith("Town_m_reef")) { }     // their textures already hold the plant's own color
                 else if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(BaseColor))
                 {
                     // Kelp as it grows: olive and golden brown, not grass green, so the sea city's forests read as
@@ -982,9 +1013,9 @@ namespace Style
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseMap)) continue;
-                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn")) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !IsTownLeaf(kv.Value.Name(m))) continue;
                 var map = m.GetTexture(BaseMap);
-                bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red"));      // gold and scarlet; late-green trees stay cool
+                bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red") || map.name.Contains("vine_leaf_fall"));      // gold and scarlet; late-green trees stay cool
                 bool bare = map != null && map.name.Contains("winter");
                 m.SetColor(LeafShade, warm ? LeafShadeFall : bare ? LeafShadeWinter : LeafShadeGreen);
             }

@@ -23,10 +23,10 @@ from mathutils import Matrix, Vector
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(HERE + '/../../Assets/CityLife/Art')
+OUT = os.environ.get('SIGNAL_OUT') or os.path.normpath(HERE + '/../../Assets/CityLife/Art')     # SIGNAL_OUT=dir writes a trial copy
 DATA = os.path.normpath(HERE + '/../../Assets/CityLife/Data')
-SIZE = int(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 1024
-SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else 64
+SIZE = int(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 2048
+SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else 48
 PREVIEW = '--preview' in sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -48,6 +48,52 @@ M = {k: mat(k, *v) for k, v in {
     'slot': ((0.008, 0.008, 0.009), 0.8),
     'yellow': ((0.78, 0.56, 0.02), 0.4), 'concrete': ((0.2, 0.19, 0.175), 0.95), 'button': ((0.62, 0.48, 0.04), 0.45),
     'steel': ((0.5, 0.5, 0.5), 0.35), 'white': ((0.78, 0.78, 0.76), 0.5)}.items()}
+
+
+def weather(name, dark, pale, cells=0.0, streaks=0.0, dust=0.0, foot=0.0):
+    """Years outdoors on a plain color (B2239): the crystal pattern of galvanized steel, runs of dirt down the sides, dust on
+    what faces up, and grime and scuffs on the lowest meter."""
+    nt = M[name].node_tree; b = nt.nodes['Principled BSDF']; base = tuple(b.inputs['Base Color'].default_value)[:3]
+    N = lambda t, **k: [setattr(n, a, v) for n in [nt.nodes.new('ShaderNode' + t)] for a, v in k.items()] and nt.nodes[-1] or nt.nodes[-1]
+    L = nt.links.new; co = N('TexCoord'); sep = N('SeparateXYZ'); L(co.outputs['Object'], sep.inputs[0])
+
+    def noise(scale, detail=4, rough=0.6):
+        mp = N('Mapping'); mp.inputs['Scale'].default_value = scale; L(co.outputs['Object'], mp.inputs[0])
+        n = N('TexNoise'); n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough
+        L(mp.outputs[0], n.inputs[0]); return n.outputs[0]
+
+    def ramp(x, a, b, lo=0.0, hi=1.0):
+        m = N('MapRange'); m.inputs['From Min'].default_value = a; m.inputs['From Max'].default_value = b
+        m.inputs['To Min'].default_value = lo; m.inputs['To Max'].default_value = hi; L(x, m.inputs[0]); return m.outputs[0]
+
+    def times(x, y):
+        m = N('Math', operation='MULTIPLY'); L(x, m.inputs[0]); L(y, m.inputs[1]) if not isinstance(y, float) else setattr(m.inputs[1], 'default_value', y); return m.outputs[0]
+
+    col = N('RGB').outputs[0]; col.default_value = (*base, 1)
+
+    def over(c, f):
+        nonlocal col
+        m = N('MixRGB'); m.inputs[2].default_value = (*c, 1); L(col, m.inputs[1]); L(f, m.inputs[0]); col = m.outputs[0]
+    over(pale, ramp(noise((3, 3, 2.2)), 0.42, 0.68, 0, 0.55))                      # broad pale and dull patches
+    if cells:
+        v = N('TexVoronoi'); v.inputs['Scale'].default_value = 42; L(co.outputs['Object'], v.inputs['Vector'])
+        g = N('SeparateColor'); L(v.outputs['Color'], g.inputs[0])
+        over(pale, ramp(g.outputs[0], 0.55, 1.0, 0, cells)); over(dark, ramp(g.outputs[1], 0.55, 1.0, 0, cells * 0.8))
+    if streaks: over(dark, times(ramp(noise((46, 46, 0.9), 3), 0.52, 0.72, 0, streaks), ramp(noise((5, 5, 1.1), 2), 0.35, 0.6)))
+    if dust:
+        ge = N('NewGeometry'); up = N('SeparateXYZ'); L(ge.outputs['Normal'], up.inputs[0])
+        over((0.2, 0.19, 0.17), times(ramp(up.outputs[2], 0.1, 0.95, 0.12, dust), ramp(noise((14, 14, 14)), 0.3, 0.65)))
+    if foot:
+        over((0.11, 0.095, 0.075), times(ramp(sep.outputs[2], 0.95, 0.12, 0, foot), ramp(noise((17, 17, 9), 6, 0.7), 0.40, 0.60)))
+        over((0.2, 0.085, 0.03), times(ramp(sep.outputs[2], 0.24, 0.10, 0, 0.75), ramp(noise((30, 30, 12), 5, 0.7), 0.52, 0.62)))     # rust where it meets its plate
+    L(col, b.inputs['Base Color'])
+
+
+weather('galv', (0.22, 0.22, 0.215), (0.52, 0.53, 0.53), cells=0.5, streaks=0.5, foot=0.8)
+weather('galv2', (0.17, 0.17, 0.165), (0.45, 0.46, 0.46), cells=0.45, streaks=0.3, dust=0.3, foot=0.8)
+weather('black', (0.015, 0.015, 0.016), (0.052, 0.052, 0.054), streaks=0.4, dust=0.75)
+weather('button', (0.25, 0.17, 0.02), (0.72, 0.56, 0.08), streaks=0.5)
+weather('white', (0.42, 0.40, 0.36), (0.82, 0.82, 0.8), streaks=0.3)
 
 
 def add(bm, m, smooth=True):
@@ -196,18 +242,62 @@ head(PX, PTOP, 0, 0, False)
 walk_head((-0.27, 2.35, 0.0), 1, 3)      # faces -x: for people crossing along x
 walk_head((0.09, 2.35, -0.27), 0, 4)     # faces -z: for people crossing along z
 box('galv2', (0, 2.35, 0), (0.25, 0.08, 0.25), 0.01)
-# push buttons, one for each crosswalk
+# Push buttons, one for each crosswalk, under a sign that says what they are for (B2239), made on the front and turned for the side.
+FONT = os.path.normpath(HERE + '/../../Assets/Fonts/Resources/GameFont/Signika-Bold.ttf')
+
+
+def words(m, text, y, height, z):
+    cu = bpy.data.curves.new('t', 'FONT'); cu.body = text; cu.size = 1; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.resolution_u = 1
+    cu.font = bpy.data.fonts.load(FONT, check_existing=True)
+    o = bpy.data.objects.new('t', cu); sc.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); k = height / 0.7
+    bpy.data.objects.remove(o)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.dissolve_limit(bm, angle_limit=0.4, verts=bm.verts, edges=bm.edges); bmesh.ops.triangulate(bm, faces=bm.faces)
+    for v in bm.verts: v.co = U(-v.co.x * k if FLIP else v.co.x * k, y + v.co.y * k, z)
+    return flat(bm, m)
+
+
+def flat(bm, m):
+    o = add(bm, m, False)
+    for p in o.data.polygons:
+        if p.normal.y < 0: p.flip()                                              # toward the walker
+    return o
+
+
+def patch(m, pts, z):
+    bm = bmesh.new(); bm.faces.new([bm.verts.new(U(x, y, z)) for x, y in pts]); return flat(bm, m)
+
+
+FLIP, SIDE = False, -90
 for facing in (0, 1):
-    if facing == 0:
-        box('button', (0.0, 1.06, -0.14), (0.1, 0.17, 0.06), 0.012)
-        turned('black', [(-0.17, 0.022), (-0.18, 0.022), (-0.18, 0)], (0.0, 1.04, 0), 'z', 14)
-        box('white', (0.0, 1.32, -0.115), (0.2, 0.28, 0.006), 0.002)
-        box('black', (0.0, 1.32, -0.1185), (0.12, 0.08, 0.002))
-    else:
-        box('button', (-0.14, 1.06, 0.0), (0.06, 0.17, 0.1), 0.012)
-        turned('black', [(-0.17, 0.022), (-0.18, 0.022), (-0.18, 0)], (0, 1.04, 0.0), 'x', 14)
-        box('white', (-0.115, 1.32, 0.0), (0.006, 0.28, 0.2), 0.002)
-        box('black', (-0.1185, 1.32, 0.0), (0.002, 0.08, 0.12))
+    n0 = len(made)
+    box('button', (0.0, 1.06, -0.143), (0.105, 0.19, 0.056), 0.014, 2)
+    turned('steel', [(-0.168, 0.036), (-0.176, 0.034), (-0.176, 0.026), (-0.184, 0.024), (-0.187, 0)], (0.0, 1.04, 0), 'z', 16)
+    patch('black', [(-0.022, 1.108), (0.006, 1.108), (0.006, 1.099), (0.026, 1.114), (0.006, 1.129), (0.006, 1.120), (-0.022, 1.120)], -0.1735)
+    for y in (1.005, 1.145): turned('steel', [(-0.168, 0.007), (-0.174, 0.006), (-0.174, 0)], (0.036, y, 0), 'z', 6)
+    box('white', (0.0, 1.36, -0.131), (0.228, 0.33, 0.004), 0.0015)
+    box('galv2', (0.0, 1.36, -0.127), (0.03, 0.30, 0.006))                       # the strap it is bolted to
+    e, z = 0.005, -0.1355
+    for x0, x1, y0, y1 in ((-0.106, 0.106, 1.515, 1.515 - e), (-0.106, 0.106, 1.205, 1.205 + e), (-0.106, -0.106 + e, 1.205, 1.515), (0.106 - e, 0.106, 1.205, 1.515)):
+        patch('black', [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z)
+    # a person walking, and the arrow to the street
+    body = lambda *q: patch('black', [(x - 0.035, y) for x, y in q], z)
+    body(*[(0.002 + 0.0125 * math.cos(a), 1.490 + 0.0125 * math.sin(a)) for a in (math.pi * 2 * k / 9 for k in range(9))])
+    body((-0.012, 1.474), (0.012, 1.474), (0.010, 1.434), (-0.010, 1.434))
+    body((-0.010, 1.436), (0.002, 1.436), (-0.014, 1.404), (-0.030, 1.378), (-0.040, 1.383), (-0.025, 1.408))
+    body((0.000, 1.436), (0.010, 1.436), (0.020, 1.408), (0.034, 1.382), (0.024, 1.377), (0.009, 1.404))
+    body((0.010, 1.473), (0.012, 1.462), (0.032, 1.447), (0.027, 1.440), (0.006, 1.455))
+    body((-0.012, 1.473), (-0.008, 1.458), (-0.022, 1.440), (-0.029, 1.445), (-0.020, 1.462))
+    patch('black', [(0.020, 1.432), (0.056, 1.432), (0.056, 1.418), (0.088, 1.440), (0.056, 1.462), (0.056, 1.448), (0.020, 1.448)], z)
+    words('black', 'PUSH BUTTON', 1.340, 0.022, z); words('black', 'TO CROSS', 1.305, 0.022, z)
+    words('black', 'WAIT FOR', 1.262, 0.016, z); words('black', 'WALK SIGNAL', 1.234, 0.016, z)
+    for y in (1.496, 1.222): turned('steel', [(-0.1335, 0.006), (-0.137, 0.005), (-0.137, 0)], (0.0 if y < 1.3 else 0.03, y - (0.008 if y < 1.3 else 0), 0), 'z', 6)
+    if facing:                                                                  # the same again toward -x
+        for o in made[n0:]:
+            for v in o.data.vertices: v.co = Matrix.Rotation(math.radians(SIDE), 3, 'Z') @ v.co
+            o.data.update()
+    for y in (1.43, 1.27): turned('galv2', [(y - 0.011, 0.1308), (y + 0.011, 0.1308)], sides=14) if not facing else None      # steel bands round the pole
 
 # ------------------------------------------------------------------ the street light some poles carry: a shaft on top, a curved arm and a flat LED head
 plain = len(made)
@@ -294,7 +384,7 @@ for o, keep in ((kit, 0), (lamp, 1)):
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] != keep], context='FACES'); bm.to_mesh(o.data); bm.free()
 # the far version: the same pole collapsed to about a fifth of its triangles, keeping its UVs (so the same baked color)
 far = kit.copy(); far.data = kit.data.copy(); far.name = 'Signal_Pole_LOD1'; sc.collection.objects.link(far)
-dec = far.modifiers.new('d', 'DECIMATE'); dec.ratio = 0.2; dec.use_collapse_triangulate = True
+dec = far.modifiers.new('d', 'DECIMATE'); dec.ratio = 640 / sum(len(p.vertices) - 2 for p in kit.data.polygons); dec.use_collapse_triangulate = True
 bpy.ops.object.select_all(action='DESELECT'); far.select_set(True); bpy.context.view_layer.objects.active = far
 bpy.ops.object.modifier_apply(modifier='d')
 tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
