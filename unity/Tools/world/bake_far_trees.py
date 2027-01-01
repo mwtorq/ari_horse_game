@@ -1,13 +1,13 @@
-"""Far pictures of the leafy trees, taken from the tree models as they are now (B2160).
+"""Far pictures of the trees, taken from the tree models as they are now (B2160).
 
 Trees past the near distance are crossed cards with a picture on them. The pictures were a year of repaints away from the
 models: leaves a meter long, lumpy crowns, and a bright copy painted over by hand, so a tree changed shape as you rode up
-to it. This renders each leafy kind again with the leaves it wears up close in each look and season, and keeps the average
+to it. This renders each kind again with the leaves it wears up close in each look and season, and keeps the average
 color each far picture had, because those were set against stills of the game (the game lights a picture a second time).
   World/Art/Textures, Style/Resources/Style/Tex          world_impostor_atlas.png (everyday and bright)
   Rider/Resources/Seasons                                world_impostor_fall_atlas.png, world_impostor_spring_atlas.png
   World/Art/Models                                       Imp_<kind>.fbx: the crossed cards, fitted to the new pictures
-Pine tiles, and the unused views from above, stay as they are. Winter is drawn from the new outlines by
+The unused views from above stay as they are. Winter's leafy trees are drawn from the new outlines by
 Tools/seasons/bare_trees.py far, which comes after this.
 Run from unity/ whenever a tree model or a leaf sheet changes:  python3.11 -I Tools/world/bake_far_trees.py [kind ...]
 """
@@ -22,8 +22,9 @@ from PIL import Image, PngImagePlugin
 from scipy import ndimage
 
 RANCH, WORLD, SEASONS, BRIGHT = "Assets/Ranch/Art/", "Assets/World/Art/", "Assets/Rider/Resources/Seasons/", "Assets/Style/Resources/Style/Tex/"
-# atlas tile: kind, model. 5 and 6 are the pines.
-KINDS = {0: ("TreeA", "TreeA"), 1: ("TreeB", "TreeB"), 2: ("TreeC", "TreeC"), 3: ("TreeFarA", "TreeFarA"), 4: ("TreeFarB", "TreeFarB"), 7: ("AutumnA", "TreeFarA")}
+# atlas tile: kind, model
+PINES = (5, 6)
+KINDS = {5: ("PineA", "PineA"), 6: ("PineB", "PineB"), 0: ("TreeA", "TreeA"), 1: ("TreeB", "TreeB"), 2: ("TreeC", "TreeC"), 3: ("TreeFarA", "TreeFarA"), 4: ("TreeFarB", "TreeFarB"), 7: ("AutumnA", "TreeFarA")}
 GREEN, BROWN = (0.016, 0.034, 0.010), (0.05, 0.022, 0.008)
 # look: atlas, leaf sheet of each kind (as Rider.Seasons gives them out), color of the crown's solid middle (dark: it is the shade between leaves)
 RED, LATE, GOLD, BLOOM, LIME = (SEASONS + n + "_atlas.png" for n in ("leaf_fall_red", "leaf_fall_late", "world_leaf_autumn", "leaf_blossom", "leaf_spring"))
@@ -32,7 +33,9 @@ LOOKS = {
     "bright": (BRIGHT + "world_impostor_atlas.png", lambda i: BRIGHT + "foliage_leaf_atlas.png", GREEN),
     "fall": (SEASONS + "world_impostor_fall_atlas.png", lambda i: RED if i in (0, 3) else LATE if i == 2 else GOLD, BROWN),
     "spring": (SEASONS + "world_impostor_spring_atlas.png", lambda i: BLOOM if i in (1, 4) else LIME, GREEN),
+    "winter": (SEASONS + "world_impostor_winter_atlas.png", None, GREEN),            # only the pines; bare_trees.py draws the rest
 }
+NEEDLES = WORLD + "Textures/world_needle_atlas.png", BRIGHT + "world_needle_atlas.png"
 T = 512
 only = sys.argv[1:]
 
@@ -137,7 +140,7 @@ for i, (name, model) in KINDS.items():
     if only and name not in only:
         continue
     sc = stage()
-    bpy.ops.import_scene.fbx(filepath=os.path.abspath(RANCH + "Models/" + model + ".fbx"))
+    bpy.ops.import_scene.fbx(filepath=os.path.abspath((WORLD if i in PINES else RANCH) + "Models/" + model + ".fbx"))
     obs = [o for o in bpy.context.selected_objects if o.type == 'MESH']
     pts = np.array([(o.matrix_world @ v.co)[:] for o in obs for v in o.data.vertices])
     top = pts[:, 2].max()
@@ -152,6 +155,12 @@ for i, (name, model) in KINDS.items():
     cam.rotation_euler = (math.radians(90), 0, 0)
     mats = {m.name.split(".")[0]: m for o in obs for m in o.data.materials}
     for look, (path, leaves, core) in LOOKS.items():
+        pine = i in PINES
+        if pine:
+            core = GREEN
+            leaves = lambda _, sheet=NEEDLES[look == "bright"]: sheet
+        elif leaves is None:
+            continue
         got = {}
         for mark, samples in ((None, 32), ("flat", 24), ("bark", 4)):
             for n, m in mats.items():
@@ -170,13 +179,21 @@ for i, (name, model) in KINDS.items():
         solid, was = pic[..., 3] > 110, tile[..., 3] > 110
         low = np.arange(T)[:, None] > T * 0.70
         aim = tile[was & ~low][:, :3].mean(0)
+        if pine and look == "bright":                                        # the everyday far pines set how dark a far pine is against its needles
+            (near_e, near_b) = (np.asarray(Image.open(n).convert("RGBA"), np.float32) for n in NEEDLES)
+            aim = pine_aim * near_b[near_b[..., 3] > 110][:, :3].mean(0) / near_e[near_e[..., 3] > 110][:, :3].mean(0)
+        elif pine and look == "everyday":
+            pine_aim = aim
+        elif look == "bright":                                               # near and far leaves go through the same shader here, so the same color
+            sheet = np.asarray(Image.open(leaves(i)).convert("RGBA"), np.float32)
+            aim = sheet[sheet[..., 3] > 110][:, :3].mean(0)
         leaf = solid & ~bark
         rgb = pic[..., :3].copy()
         # light the crown as one round mass, as the game does up close, with only a hint of each leaf card's own slant
         lum = np.array([.3, .59, .11], np.float32)
         shade = np.where(solid, (lit[..., :3] @ lum + 6) / (rgb @ lum + 6), 0)
         mass = ndimage.gaussian_filter(shade, 8) / np.maximum(ndimage.gaussian_filter(solid.astype(np.float32), 8), .02)
-        shade = mass * np.clip(shade / np.maximum(mass, .05), .2, 3) ** 0.4
+        shade = mass * np.clip(shade / np.maximum(mass, .05), .2, 3) ** (0.85 if pine else 0.4)          # a pine is its boughs, one dark under the next
         rgb *= (shade / shade[leaf].mean())[..., None]
         for _ in range(3):
             rgb[leaf] = np.clip(rgb[leaf] * (aim / rgb[leaf].mean(0)), 0, 250)
