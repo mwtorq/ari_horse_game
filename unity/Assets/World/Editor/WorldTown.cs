@@ -127,6 +127,9 @@ namespace World.EditorTools
             { "t_stallboard_new", new Spec(RanchTex + "fence_worn_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.64f, 0.51f, 0.38f), 0.06f) },   // a newer board, still tan
             { "t_roof_rust", new Spec(RanchTex + "roof_rust_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.2f, 0.12f) },   // mostly rust, so hardly a mirror: at 0.45 metal it read near black under the sky
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
+            // Old farm sheet that has lost its shine (Ridge Vineyard's tractor shed, build 3748 farm-over: the new sheet's
+            // mirror of the sky drew the whole roof white, 201 of 255, beside a yard at 180).
+            { "t_corr_old", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", C(0.74f, 0.75f, 0.74f), 0.16f, 0.25f) },
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
