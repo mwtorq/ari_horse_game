@@ -17,10 +17,10 @@ FROM = ("Assets/World/Art/Textures/", "Assets/Ranch/Art/Textures/", "Assets/Ride
         "Assets/CityLife/Art/")
 # name: (average color, strength of the grain, how much of each grain's own tint stays)
 LIST = {
-    "terrain_dry_matte.png": ((103, 151, 68), 0.8, 0.6),
-    "terrain_grass_matte.png": ((103, 151, 68), 0.8, 0.6),
-    "world_grass_diff.png": ((102, 152, 68), 0.8, 0.6),
-    "world_meadow_diff.png": ((104, 150, 66), 0.8, 0.6),
+    "terrain_dry_matte.png": ((108, 142, 63), 0.8, 0.6),
+    "terrain_grass_matte.png": ((108, 142, 63), 0.8, 0.6),
+    "world_grass_diff.png": ((107, 143, 63), 0.8, 0.6),
+    "world_meadow_diff.png": ((109, 141, 62), 0.8, 0.6),
     "ranch_dry_summer.png": ((111, 133, 54), 0.8, 0.6),
     "ranch_grass_summer.png": ((111, 133, 54), 0.8, 0.6),
     "world_grass_summer.png": ((111, 133, 54), 0.8, 0.6),
