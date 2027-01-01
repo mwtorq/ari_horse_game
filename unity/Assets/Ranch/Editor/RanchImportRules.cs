@@ -57,6 +57,15 @@ namespace Ranch.EditorTools
                 ti.alphaTestReferenceValue = 0.35f;
                 ti.anisoLevel = 2;
             }
+            if (file == "horse_hair_cut")
+            {
+                // Manes and tails (B1984): without this the smaller copies lose strands, so a horse a few steps away had a
+                // thin, speckled tail. The value is the material's own alpha cutoff.
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.alphaIsTransparency = true;
+                ti.mipMapsPreserveCoverage = true;
+                ti.alphaTestReferenceValue = 0.4f;
+            }
             if (file.EndsWith("_src"))
             {
                 // Untouched source photos kept for Tools/blender/derive_art.py; not used by any material.

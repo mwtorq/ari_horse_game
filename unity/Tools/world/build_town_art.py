@@ -38,6 +38,7 @@ PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # shop_goods.py sits next to this script
 import solid_furniture  # noqa: E402
+from leaves_up import SHEETS as LEAF_SHEETS, leaves_up  # noqa: E402
 MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
@@ -597,6 +598,9 @@ class Mesh:
                 print("FACES turned %d, sheets given a back %d" % self.face_out())
         else:
             bm.normal_update()
+        loose = [f for f in bm.faces if self.mats[f.material_index] in LEAF_SHEETS]
+        if loose:
+            print("LEAVES turned face up", leaves_up(bm, loose))
         for f in self.front:
             if f.is_valid and f.normal.y > 0:
                 f.normal_flip()
@@ -7072,6 +7076,39 @@ def c_railstation():
     for x in (-4, -2.2, 2.2, 4):
         m.box("t_glass", (x, 2.95, 2.1), (1.0, 0.1, 1.2))
         m.box("t_glass", (x, 3.23, 2.1), (1.0, 0.04, 1.2))
+    yb = Y0 + D / 2                                                               # the back and the ends were blank walls (B1984, build 3766): windows, corner boards, water table, freight door
+    for x in (-4.3, -1.9, 4.3):
+        for y_, z_, w_, h_, d_ in ((yb + 0.02, 2.35, 1.0, 1.35, 0.04), (yb + 0.045, 2.35 + 0.02, 0.05, 1.35, 0.05), (yb + 0.045, 2.45, 1.0, 0.05, 0.05)):
+            m.box("t_glass" if d_ == 0.04 else "t_trim", (x, y_, z_), (w_, d_, h_))
+        for dz in (-0.72, 0.72):
+            m.box("t_trim", (x, yb + 0.05, 2.35 + dz), (1.26, 0.1, 0.12))
+        for dx in (-0.56, 0.56):
+            m.box("t_trim", (x + dx, yb + 0.046, 2.35), (0.12, 0.09, 1.5))
+        m.box("t_trim", (x, yb + 0.09, 1.56), (1.36, 0.16, 0.06))
+    for sx in (-1, 1):
+        xe = sx * W / 2
+        for y in (Y0 - 1.3, Y0 + 1.3):
+            m.box("t_glass", (xe + sx * 0.02, y, 2.35), (0.04, 0.9, 1.35))
+            m.box("t_trim", (xe + sx * 0.045, y, 2.37), (0.05, 0.05, 1.35))
+            m.box("t_trim", (xe + sx * 0.045, y, 2.45), (0.05, 0.9, 0.05))
+            for dz in (-0.72, 0.72):
+                m.box("t_trim", (xe + sx * 0.05, y, 2.35 + dz), (0.1, 1.16, 0.12))
+            for dy in (-0.51, 0.51):
+                m.box("t_trim", (xe + sx * 0.046, y + dy, 2.35), (0.09, 0.12, 1.5))
+        m.box("t_trim", (xe + sx * 0.02, Y0, P + 0.1), (0.06, D + 0.1, 0.2))
+        for y in (Y0 - D / 2, yb):
+            m.box("t_trim", (xe, y, P + (H - P) / 2), (0.18, 0.18, H - P - 0.01))
+    m.box("t_trim", (0, yb + 0.02, P + 0.1), (W - 0.2, 0.06, 0.2))
+    m.box("t_trim", (0, yb + 0.02, H - 0.12), (W - 0.2, 0.06, 0.2))
+    m.box("t_wood_old", (1.4, yb + 0.06, P + 1.2), (1.9, 0.06, 2.3))              # the freight door hangs on a rail
+    for k in range(9):
+        m.box("t_wood_old", (1.4 - 0.84 + 0.21 * k, yb + 0.095, P + 1.2), (0.2, 0.02, 2.28))
+    for z in (P + 0.35, P + 2.1):
+        m.box("t_wood_old", (1.4, yb + 0.115, z), (1.86, 0.03, 0.16))
+    m.beam("t_wood_old", (0.6, yb + 0.113, P + 0.44), (2.2, yb + 0.113, P + 2.02), 0.03, 0.15)
+    m.box("t_iron", (2.0, yb + 0.1, P + 2.5), (3.4, 0.05, 0.07))
+    for x in (0.8, 2.0):
+        m.box("t_iron", (x, yb + 0.14, P + 2.38), (0.07, 0.03, 0.34))
     for x in (-5.5, -1.85, 1.85, 5.5):                                            # canopy posts over the platform: chamfered, with curved brackets (B1984)
         m.box("t_trim", (x, 1.6, P + 1.55), (0.16, 0.16, 3.1))
         m.box("t_trim", (x, 1.6, P + 0.16), (0.24, 0.24, 0.32))
@@ -9639,7 +9676,7 @@ def _sunflower_rows(name, far):
                     e0 = V(st - out * ln * 0.05 + w * sg * 0.62 + Vector((0, 0, 0.03)))
                     e1 = V(st + out * ln * 0.33 + w * sg + Vector((0, 0, 0.035 - ln * 0.08 * dr)))
                     e2 = V(st + out * ln * 0.68 + w * sg * 0.66 + Vector((0, 0, 0.015 - ln * 0.33 * dr)))
-                    fs = [m.bm.faces.new(q_[::sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]
+                    fs = [m.bm.faces.new(q_[::-sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]      # faces up: wound the other way the leaves were lit from below, near black (build 3766)
                     for f in fs:
                         f.smooth = True
                     m._tag(fs, "t_sunleaf")
@@ -9932,7 +9969,7 @@ def c_reedbelt():
             for q in range(per):
                 px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.15)
                 dry = tone > 0.66 or q % 4 == 3
-                _reed_blade(m, "t_dunegrass" if dry else "g_leaf", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
+                _reed_blade(m, "t_dunegrass" if dry else "t_reed", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
                             rnd.uniform(0.02, 0.032) * wide, rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.15, 0.95), rnd.uniform(-0.8, 0.8), segs=segs)
         for k in range(heads):
             _cattail(m, rnd.uniform(-1.8, 1.8), rnd.uniform(-0.5, 0.5), rnd.uniform(1.3, 1.9), rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12))
@@ -10253,20 +10290,52 @@ def c_bramble():
     return m.finish(recalc=False)
 
 
+def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05):
+    """One grass blade as a single bent sheet, narrowing to a point; its material is drawn from both sides."""
+    f, p, ang, rows = Vector((math.cos(face), math.sin(face), 0)), Vector((x, y, z)), lean, []
+    for k in range(segs):
+        t = k / segs
+        sd = face + math.pi / 2 + twist * t
+        s_ = Vector((math.cos(sd), math.sin(sd), 0)) * (w * (1 - 0.75 * t * t) / 2)
+        rows.append((m.bm.verts.new(p - s_), m.bm.verts.new(p + s_)))
+        p = p + (f * math.sin(ang) + Vector((0, 0, math.cos(ang)))) * (ln / segs)
+        ang += droop * (0.25 + 1.5 * t) / segs
+    tip = m.bm.verts.new(p)
+    m._tag({m.bm.faces.new((a_[0], a_[1], b_[1], b_[0])) for a_, b_ in zip(rows, rows[1:])} | {m.bm.faces.new((rows[-1][0], rows[-1][1], tip))}, mat)
+
+
+def _sky_lit(ob, up=1.0):
+    """Turns a plant's normals toward the sky, so thin blades take the light of the ground they stand on: lit by their own
+    faces, half of them drew as black dashes (B1984, build 3766, Westport Harbor)."""
+    me, out = ob.data, []
+    for poly in me.polygons:
+        n = poly.normal if poly.normal.z >= 0 else -poly.normal
+        for _ in poly.loop_indices:
+            v = Vector((n.x * 0.45, n.y * 0.45, n.z * 0.45 + up)).normalized()
+            out.append((v.x, v.y, v.z))
+    me.normals_split_custom_set(out)
+    return ob
+
+
 def c_marram():
-    """A clump of marram on a beach, about 2 m across: six tufts of thin arching blades leaning with the sea wind, gray
-    green with last year's straw between, and small runners around them (B1984; laid by shore_life.py)."""
+    """A clump of marram on a beach, about 2 m across: tufts of thin arching blades leaning with the sea wind, gray green with
+    last year's straw between, and small runners around them (B1984; laid by shore_life.py), with a light copy of fewer,
+    broader blades for farther off."""
     import random
-    rnd = random.Random(3766)
-    m = Mesh("MarramClump")
-    tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.55), rnd.gauss(0, 0.42), rnd.uniform(0.55, 0.95)) for _ in range(5)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), 0.38) for _ in range(5)]
-    for tx, ty, big in tufts:
-        for k in range(int(6 + 14 * big)):
-            a = rnd.uniform(0, 2 * math.pi)
-            r = 0.13 * big * math.sqrt(rnd.random())
-            _reed_blade(m, "t_bunchgrass" if rnd.random() < 0.3 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0), rnd.uniform(0.009, 0.015),
-                        a * 0.6 + rnd.uniform(-0.8, 0.8), 0.12 + 1.6 * r, rnd.uniform(0.5, 1.5), rnd.uniform(-0.5, 0.5), segs=2)
-    return m.finish()
+    out = []
+    for name, full in (("MarramClump", True), ("MarramClump_Far", False)):
+        rnd = random.Random(3766)
+        m = Mesh(name)
+        tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.5), rnd.gauss(0, 0.4), rnd.uniform(0.6, 0.95)) for _ in range(6)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), rnd.uniform(0.32, 0.5)) for _ in range(6)]
+        for tx, ty, big in tufts:
+            for k in range(int(10 + 30 * big) if full else int(3 + 5 * big)):
+                a = rnd.uniform(0, 2 * math.pi)
+                r = 0.16 * big * math.sqrt(rnd.random())
+                lean = 0.10 + 1.9 * r
+                _flat_blade(m, "t_bunchgrass" if rnd.random() < 0.34 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0),
+                            rnd.uniform(0.011, 0.019) if full else rnd.uniform(0.05, 0.075), a * 0.75 + rnd.uniform(-0.8, 0.8), lean, rnd.uniform(0.6, 1.7), rnd.uniform(-0.7, 0.7), segs=3 if full else 2)
+        out.append(_sky_lit(m.finish(recalc=False)))
+    return out
 
 
 def _sprig(m, mats, a, b, r0, r1):
@@ -10326,11 +10395,11 @@ def c_saltpatch():
                     root = Vector((fx, fy, hi * 0.6))
                     if full:
                         _sprig(m, ["t_reed"], root, tw, 0.002, 0.002)
-                        for q in (0.68, 1.0):
-                            c = root.lerp(tw, q)
-                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.012)), c + Vector((0, 0, 0.012)), 0.017, 0.010)
+                        for q in (0.5, 0.68, 0.85, 1.0):                        # many small florets: two big ones a twig read as white squares (build 3766)
+                            c = root.lerp(tw, q) + Vector((rnd.gauss(0, 0.008), rnd.gauss(0, 0.008), 0))
+                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.009)), c + Vector((0, 0, 0.009)), 0.0085, 0.004)
                     elif k < 2:
-                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.03, 0.02)
+                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.016, 0.01)
         for _ in range(12):                                                       # cordgrass
             cx, cy = spot(1.5)
             for k in range(9):

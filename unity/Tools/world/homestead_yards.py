@@ -66,6 +66,12 @@ def to_lane(x, z):
     return float(d[k]), tuple(q[k])
 
 
+def spot(p, x, z):
+    """A point in a model's own space (x right, z out of its front), in the world."""
+    a = math.radians(p["r"])
+    return p["x"] + x * math.cos(a) + z * math.sin(a), p["z"] - x * math.sin(a) + z * math.cos(a)
+
+
 houses = [p for p in props if re.fullmatch(r"House\d|ranch:House", p["m"])]
 sheds = [p for p in props if p["m"] in ("HomesteadShed", "ranch:Barn")]
 # in the house's own space (x right, z out of the front door): the foot of its steps, its corners, where people turn to the back,
@@ -87,9 +93,6 @@ for n_, h in enumerate(houses):
     if splat[i - 4:i + 5, j - 4:j + 5, [GRASS, MEADOW, PATH]].sum(-1).mean() < 130:            # snow, sand or woodland floor: not a lawn
         continue
     yards += 1
-    def spot(p, x, z):
-        a = math.radians(p["r"])
-        return p["x"] + x * math.cos(a) + z * math.sin(a), p["z"] - x * math.sin(a) + z * math.cos(a)
     rng = random.Random(int(h["x"] * 7 + h["z"] * 13))
     porch = spot(h, *K["porch"])
     # the nearest point of a road or lane, and the worn lines that join things up
@@ -173,9 +176,45 @@ for n_, h in enumerate(houses):
             trees.append((x, z, rng.choice((0, 1, 2, 2)), rng.uniform(0.6, 1.0), rng.uniform(0, 360)))
             put.append((x, z, 5.0))
             got += 1
+# the homes along the small towns' streets: shrubs at their walls and, behind some, a clothesline
+BIG = re.compile(r"(House|Shop_|WinterHouse|DesertHouse)")
+TIGHT = {"FlowerPot": 0.3, "Mailbox": 0.3, "PicketFence": 1.1, "GardenBed": 1.3, "GardenBedRoots": 1.3, "GardenBedGreens": 1.3, "StreetLamp": 0.5, "Barrel": 0.5, "FenceRail": 1.3}
+towns = [q for q in json.load(open(at("world.json"), encoding="utf-8"))["placeList"] if q["name"].startswith("town")]
+homes = 0
+for h in houses:
+    if h["m"] == "ranch:House" or not any(math.hypot(q["x"] - h["x"], q["z"] - h["z"]) < 110 for q in towns):
+        continue
+    if any(p["m"].startswith("YardShrub") and math.hypot(p["x"] - h["x"], p["z"] - h["z"]) < 7.5 for p in props + new):
+        continue
+    homes += 1
+    rng = random.Random(int(h["x"] * 11 + h["z"] * 17))
+    near = [p for p in props if math.hypot(p["x"] - h["x"], p["z"] - h["z"]) < 40 and p is not h]
+    put = []
+    def clear(x, z, r):
+        return (all(math.hypot(p["x"] - x, p["z"] - z) > r + (7.6 if BIG.match(p["m"]) else TIGHT.get(p["m"], 2.4)) for p in near)
+                and all(math.hypot(a - x, b - z) > r + 1.0 for a, b in stands) and all(math.hypot(a - x, b - z) > r + c for a, b, c in put)
+                and splat[int((z + HALF) / D), int((x + HALF) / D), PATH] < 225)
+    for lx, lz in HOME["beds"]:
+        if rng.random() < 0.3:
+            continue
+        x, z = spot(h, lx + rng.uniform(-0.1, 0.1), lz + rng.uniform(-0.25, 0.25))
+        if clear(x, z, 0.5):
+            k = round(rng.uniform(0.72, 1.02), 3)
+            new.append({"m": rng.choice(("YardShrubA", "YardShrubB", "YardShrubB")), "x": round(x, 3), "y": round(ground(x, z) - 0.03, 3), "z": round(z, 3),
+                        "r": round(rng.uniform(0, 360), 1), "s": [k, k, k], "col": 1, "c": -1})
+            put.append((x, z, 0.5))
+    if homes % 3 == 0:
+        for lx, lz in ((-2.0, -9.5), (2.5, -9.5), (0.0, -11.5), (-3.0, -13.5), (3.0, -13.5)):
+            x, z = spot(h, lx, lz)
+            ys = [ground(*spot(h, lx + q, lz)) for q in (-2.5, 0, 2.5)]
+            if clear(x, z, 2.7) and max(ys) - min(ys) < 0.25:
+                new.append({"m": "Clothesline", "x": round(x, 3), "y": round(min(ys), 3), "z": round(z, 3), "r": round(h["r"], 1), "s": [1.0, 1.0, 1.0], "col": 1, "c": -1})
+                break
+print("town homes planted: %d" % homes)
 if new:
     props += new
     json.dump(data, open(at("props.json"), "w", encoding="utf-8"))
+if trees:
     open(at("trees.bin"), "wb").write(zlib.compress(np.concatenate([T, np.array(trees, np.float32)]).astype("<f4").tobytes(), 9))
 if cells:
     assert splat.astype(int).sum(-1).min() > 60
