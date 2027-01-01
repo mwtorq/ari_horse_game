@@ -70,11 +70,12 @@ namespace Jobs.EditorTools
                     ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f),
                     ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f), ("FanRail", 13.2f, 23.8f, 0f) },      // the rail stands past the stall's end, clear of the bench and can at o 9
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
+            // The ranger's post on the open west lawn (B1984): at o 27-34 it stood in the Bandshell's audience rows.
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f, grounds = Rect.MinMaxRect(3644f, 3544f, 3774f, 3674f),
-                kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
-                    ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f),
-                    ("HomesteadShed", 23f, 11f, 0f), ("RoadSignHorse", 29.5f, -2.5f, 0f), ("LogPile", 24f, 18f, 90f), ("XcLog", 34f, -10f, 0f), ("Barrel", 26.5f, 7.2f, 0f) },
-                coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
+                kit = new[] { ("HitchRail", 3f, -37f, 0f), ("WaterTrough", 3f, -33.5f, 0f), ("Bench", 2f, -46f, 180f),
+                    ("TrashCan", 2f, -48.5f, 0f), ("HayStack", 5f, -30.5f, 0f), ("R:H_wooden_crate_01", 4.2f, -40.5f, 0f),
+                    ("HomesteadShed", -4f, -31f, 0f), ("RoadSignHorse", 2.5f, -44.5f, 0f), ("LogPile", -3f, -24f, 90f), ("XcLog", 7f, -52f, 0f), ("Barrel", -0.5f, -34.8f, 0f) },
+                coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 1f, -40f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
                     ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f),
@@ -423,7 +424,7 @@ namespace Jobs.EditorTools
                 {
                     string id = t.name.Replace("Job_", "");
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
-                    if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 42f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
+                    if (id == "park") { eye = t.TransformPoint(new Vector3(-48f, 0f, 15f)); look = t.TransformPoint(new Vector3(-46f, 1.2f, 3f)); }
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     if (id == "equestrian") { eye = t.TransformPoint(new Vector3(20f, 0f, 14f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 6f)); }    // along the yard, inside the ring's fence
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.

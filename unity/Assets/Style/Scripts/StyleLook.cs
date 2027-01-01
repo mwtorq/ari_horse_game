@@ -396,6 +396,8 @@ namespace Style
                 if (!kv.Value.keyword) kv.Key.DisableKeyword("_EMISSION");
             }
             glows.Clear();
+            foreach (var kv in panes) PaneAlpha(kv.Key, kv.Value);
+            panes.Clear();
             glowNow = -1f;
             coresTurned = 0;
             foreach (var kv in seas)
@@ -519,6 +521,7 @@ namespace Style
             { "Town_t_winglass", 0.9f },       // landmark windows (B1599)
             { "Town_t_pane", 1.6f },           // see-through shop windows (alpha 0.22 dims the glow)
             { "glass", 0.55f },                // ranch buildings' windows (Ranch/Art/materials.json)
+            { "window_glass", 0.9f },          // the walk-in farmhouses' see-through panes: see PaneNight
             { "Town_lamp_glass", 1.6f },       // street lamp heads
             { "Town_lamp_bulb", 1.8f },        // bulbs: street lamps, cave lanterns, shop pendants, theater marquee
         };
@@ -527,6 +530,11 @@ namespace Style
         static readonly Dictionary<Material, (Color emission, bool keyword, float gain)> glows =
             new Dictionary<Material, (Color, bool, float)>();
         static float glowNow = -1f;
+        // The farmhouses' panes show the lit rooms behind them, and lamplight on blue and sage walls came through as
+        // cold white and pale green (build 3748, style-yard-night). From outside at night the glass itself holds
+        // more of the lamplight, so the windows read warm; by day, and from indoors, it is as clear as it was.
+        static readonly Dictionary<Material, float> panes = new Dictionary<Material, float>();
+        const float PaneNight = 0.55f;
 
         /// <summary>Notes a window or lamp material (by its exact name) so SetGlow can light it.</summary>
         static void Glow(Material m)
@@ -535,7 +543,16 @@ namespace Style
             bool had = m.IsKeywordEnabled("_EMISSION");
             glows[m] = (m.GetColor(EmissionColor), had, gain);
             if (!had) { m.SetColor(EmissionColor, Color.black); m.EnableKeyword("_EMISSION"); }
+            if (m.name == "window_glass" && m.HasProperty(BaseColor)) panes[m] = m.GetColor(BaseColor).a;
             glowNow = -1f;                                   // lit to the hour on the next Step
+        }
+
+        static void PaneAlpha(Material m, float a)
+        {
+            if (m == null) return;
+            var c = m.GetColor(BaseColor);
+            c.a = a;
+            m.SetColor(BaseColor, c);
         }
 
         /// <summary>0 by day, 1 at night. Writes the materials only when the value has moved (a few times a game hour).</summary>
@@ -545,6 +562,7 @@ namespace Style
             glowNow = g;
             foreach (var kv in glows)
                 if (kv.Key != null) kv.Key.SetColor(EmissionColor, kv.Value.emission + GlowWarm * (g * kv.Value.gain));
+            foreach (var kv in panes) PaneAlpha(kv.Key, Mathf.Lerp(kv.Value, Mathf.Max(kv.Value, PaneNight), g));
         }
 
         // ------------------------------------------------------------------ color
@@ -901,8 +919,9 @@ namespace Style
 
         // Fall (build 3748, style-fall-forest, 80%): the leaf shader's cool green underside tint turned the shaded half
         // of a gold or red crown olive green, so a fall crown read as orange paint over green blobs. A crown that
-        // carries the autumn leaves takes a warm shade; green and winter crowns keep the shader's own.
-        static readonly Color LeafShadeGreen = new Color(0.74f, 0.92f, 0.84f, 1f), LeafShadeFall = new Color(0.90f, 0.76f, 0.70f, 1f);
+        // carries the autumn leaves takes a warm shade, a bare winter one a plain gray one; green crowns keep the shader's own.
+        static readonly Color LeafShadeGreen = new Color(0.74f, 0.92f, 0.84f, 1f), LeafShadeFall = new Color(0.90f, 0.76f, 0.70f, 1f),
+            LeafShadeWinter = new Color(0.82f, 0.84f, 0.88f, 1f);      // bare twigs: the green shade drew them teal (build 3748, style-winter-forest)
 
         static void FallShade()
         {
@@ -913,7 +932,8 @@ namespace Style
                 if (!m.name.StartsWith("leaf_cards") && !m.name.StartsWith("leaf_autumn")) continue;
                 var map = m.GetTexture(BaseMap);
                 bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red"));      // gold and scarlet; late-green trees stay cool
-                m.SetColor(LeafShade, warm ? LeafShadeFall : LeafShadeGreen);
+                bool bare = map != null && map.name.Contains("winter");
+                m.SetColor(LeafShade, warm ? LeafShadeFall : bare ? LeafShadeWinter : LeafShadeGreen);
             }
         }
 

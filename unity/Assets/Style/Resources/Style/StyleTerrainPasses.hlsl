@@ -701,7 +701,10 @@ void SplatmapFragment(
         * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow) * smoothstep(0.80h, 0.95h, inputData.normalWS.y);
     // Measured in build 3743: the lane drew (28,22,30) beside grass at (27,50,42). The lift takes it to about (59,57,75),
     // paler than the grass and gray, not maroon.
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.9h, 2.25h, 1.9h), max(earth, nightEarth) * moonlit);
+    // Where the lane fades into grass the mix is barely redder than it is green, and the lift drew a yellow-green rim
+    // along the verge (build 3748): only ground that is clearly earth gets it.
+    half clearEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h - 0.5h);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.9h, 2.25h, 1.9h), max(earth, nightEarth) * clearEarth * moonlit);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);

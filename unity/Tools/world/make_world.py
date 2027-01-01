@@ -1424,6 +1424,8 @@ for name, c, r, fall in pads:
         continue
     if name in ("mission", "linecamp"):                                # worn bare yards (B1014, B1018), not mown lawns
         continue
+    if name in ("village_winter", "igloos"):                           # snow lies here: green under it read as turquoise ice (B2092)
+        continue
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
 # Town street grid (B520), used by the ground paint here and the buildings further down.
 MAIN_Z, SHOP_SET, LANE = 12.5, 6.5, 47.0              # shop centers 12.5 m off Main Street's center line
