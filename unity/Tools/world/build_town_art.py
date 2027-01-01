@@ -9631,7 +9631,7 @@ def _sunflower_rows(name, far):
                     e0 = V(st - out * ln * 0.05 + w * sg * 0.62 + Vector((0, 0, 0.03)))
                     e1 = V(st + out * ln * 0.33 + w * sg + Vector((0, 0, 0.035 - ln * 0.08 * dr)))
                     e2 = V(st + out * ln * 0.68 + w * sg * 0.66 + Vector((0, 0, 0.015 - ln * 0.33 * dr)))
-                    fs = [m.bm.faces.new(q_[::sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]
+                    fs = [m.bm.faces.new(q_[::-sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]      # faces up: wound the other way the leaves were lit from below, near black (build 3766)
                     for f in fs:
                         f.smooth = True
                     m._tag(fs, "t_sunleaf")
@@ -10318,11 +10318,11 @@ def c_saltpatch():
                     root = Vector((fx, fy, hi * 0.6))
                     if full:
                         _sprig(m, ["t_reed"], root, tw, 0.002, 0.002)
-                        for q in (0.68, 1.0):
-                            c = root.lerp(tw, q)
-                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.012)), c + Vector((0, 0, 0.012)), 0.017, 0.010)
+                        for q in (0.5, 0.68, 0.85, 1.0):                        # many small florets: two big ones a twig read as white squares (build 3766)
+                            c = root.lerp(tw, q) + Vector((rnd.gauss(0, 0.008), rnd.gauss(0, 0.008), 0))
+                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.009)), c + Vector((0, 0, 0.009)), 0.0085, 0.004)
                     elif k < 2:
-                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.03, 0.02)
+                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.016, 0.01)
         for _ in range(12):                                                       # cordgrass
             cx, cy = spot(1.5)
             for k in range(9):

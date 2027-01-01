@@ -247,23 +247,9 @@ def build_fluke(z_root, cx, cy, span, drop, back):
 
 
 def tail_fins(back, z_cut, length):
-    """B1984: a low dorsal fin down the back of the tail and a pair of pelvic fins at the "knees", thin two-sided
-    sheets in the fluke's own fin texture. `back` is build_tail.back."""
+    """B1984: a pair of pelvic fins at the "knees", thin two-sided sheets in the fluke's own fin texture. `back` is
+    build_tail.back. (A low dorsal fin down the back of the tail is gone: seen edge-on it was a pale slit, build 3766.)"""
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
-    rows = [r for r in back if 0.16 <= (z_cut - r[0]) / length <= 0.8]
-    if len(rows) >= 3:
-        base, crest = [], []
-        for z, x, y, a, _ in rows:
-            t = ((z_cut - z) / length - 0.16) / 0.64
-            h = 0.040 * math.sin(math.pi * t ** 0.7) ** 1.3 + 0.003 * math.sin(t * 40)
-            base.append(bm.verts.new((x, y - 0.006, z))); crest.append(bm.verts.new((x, y + h, z - 0.03 * t)))
-        for k in range(len(rows) - 1):
-            f = bm.faces.new((base[k], base[k + 1], crest[k + 1], crest[k]))
-            a0, a1 = (-0.3 + 0.6 * q / (len(rows) - 1) for q in (k, k + 1))          # its rays stand up off the back; only the
-            # fin picture's dark inner half, or from behind the fin is a pale slit down the tail (B2050, build 3765)
-            for lp, (ph, rho) in zip(f.loops, ((a0, 0.22), (a1, 0.22), (a1, 0.62), (a0, 0.62))):
-                u, v = 0.5 + rho * math.sin(ph), min(0.99, 1.15 - rho * math.cos(ph))
-                lp[uv].uv = (u, v)
     knee = min(back, key=lambda r: abs((z_cut - r[0]) / length - 0.42))
     z, x, y, a, yc = knee
     # B2050: each pelvic fin is a fan of rays from a short root on the flank, cupped a little, with the membrane
@@ -308,7 +294,7 @@ def tail_fins(back, z_cut, length):
                 for lp in f.loops:
                     lp[uv].uv = next(q[1] for q in quad if q[0] is lp.vert)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
-    print('RESULT fins: dorsal rows', len(rows), 'faces', len(bm.faces))
+    print('RESULT fins: faces', len(bm.faces))
     me = bpy.data.meshes.new('Fins'); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new('Fins', me); bpy.context.scene.collection.objects.link(o)
     for p in me.polygons: p.use_smooth = True

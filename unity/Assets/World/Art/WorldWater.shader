@@ -142,8 +142,10 @@ Shader "World/Water"
                 // 3765's stills), so every river, pond and marsh mirrored a near-black sky and read as navy asphalt (B1984).
                 // The haze color is the color of the sky low down and follows the hour and the weather: water mirrors at
                 // least that, a little bluer higher up. The open sea takes less of it and keeps its darker horizon.
-                half3 haze = unity_FogColor.rgb * lerp(half3(1.0h, 1.0h, 1.0h), half3(0.35h, 0.60h, 0.95h), saturate(R.y));
-                refl = max(refl, haze * lerp(0.38h, 0.60h, max(step(0.5h, _Fresh), marsh)));
+                // (build 3766: at 0.6 of it rivers still read navy, about a third of the sky over them; fitted on its stills, fresh water
+                // takes 2.3 times the haze, held under the brightness of a white cloud.)
+                half3 haze = unity_FogColor.rgb * lerp(half3(1.0h, 1.0h, 1.0h), half3(0.40h, 0.62h, 0.95h), saturate(R.y));
+                refl = max(refl, min(haze * lerp(lerp(0.38h, 1.2h, marsh), 2.3h, step(0.5h, _Fresh)), half3(0.62h, 0.70h, 0.78h)));
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
                 half fresh = step(0.5, _Fresh);
@@ -158,9 +160,9 @@ Shader "World/Water"
                 half bank = fresh * saturate(1.0h - reflect(-V, float3(0, 1, 0)).y * 8.0h);
                 // From far off a pond is a bright sliver of sky, not a dark disc (the oasis pond, B1984): the bank band fades with distance.
                 bank *= saturate(1.25h - dist / 110.0h);
-                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
+                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.18h);
                 // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
-                fres = max(fres, brook * 0.16h);
+                fres = max(fres, brook * 0.18h);
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), lerp(350.0h, 220.0h, brook)) * _Glint;
 
