@@ -7041,6 +7041,16 @@ def mer_plaza():
     m.cyl("m_mosaic", (0, 0, -0.3), 15.0, 0.42, sides=48)
     m.cyl("m_shell", (0, 0, -0.3), 15.6, 0.34, sides=48)
     m.cyl("m_stone", (0, 0, 0.1), 2.6, 0.7, sides=20, r1=2.2)
+    # B1984: the mosaic is laid out in bands: pale shell rings at 5, 10 and 14.4 m, twelve spokes between the inner two
+    # and twenty-four short ones in the outer field, a finger proud of the tiles.
+    for r0, r1, mat in ((4.9, 5.2, "m_shell"), (9.7, 10.0, "m_shell"), (14.25, 14.6, "m_stone")):
+        _ring(m, mat, (0, 0, 0), r0, r1, 0.10, 0.135, segs=48)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        m.box("m_shell", (7.45 * math.cos(a), 7.45 * math.sin(a), 0.1175), (4.5, 0.16, 0.035), rot=(0, 0, a))
+    for k in range(24):
+        a = 2 * math.pi * (k + 0.5) / 24
+        m.box("m_stone", (12.1 * math.cos(a), 12.1 * math.sin(a), 0.1175), (4.2, 0.12, 0.035), rot=(0, 0, a))
     giant_clam(m, 1.55)
     bm = m.bm
     r = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=0.62)
