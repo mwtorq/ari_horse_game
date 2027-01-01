@@ -1130,6 +1130,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
+                    if (model == "Hoodoo" || model == "Campfire") WholeFar(inst, model);        // a light far copy (B2069)
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
@@ -1621,6 +1622,32 @@ namespace World.EditorTools
             "HomesteadShed", "DesertHouse1", "DesertHouse2", "WinterHouse1", "WinterHouse2",
             // the generic city buildings (B2067): about 1,100 of them, 14 to 17 draw calls each; the far copy is 8 to 10
             "CityLow1", "CityLow2", "CityLow3", "CityMid1", "CityMid2", "CityMid3", "CityTower1", "CityTower2", "CityTower3" };
+
+        /// <summary>
+        /// A prop of several objects with a light copy, &lt;model&gt;_Far (Android frame rate, Jan 1, 2027, B2069;
+        /// build_town_art.py far_join and campfire_far). Every other renderer is drawn while the prop is big on screen, then
+        /// only the copy. A hoodoo (rock core and scanned cladding, 25,800 triangles) switches under 12% of the screen high,
+        /// about 70 m, to 5,100 triangles. A campfire (33 draw calls: five flame tongues of three layers, six smoke puffs,
+        /// eight sparks) switches under 5%, about 30 m, to its ring at a third of the triangles with two of the moving
+        /// tongues and two puffs (11 draw calls), and is not drawn under 0.4%.
+        /// </summary>
+        static void WholeFar(GameObject inst, string model)
+        {
+            var all = inst.GetComponentsInChildren<MeshRenderer>(true);
+            var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
+            if (far == null || inst.GetComponent<LODGroup>() != null) return;
+            bool fire = model == "Campfire";
+            var farSet = new List<Renderer> { far };
+            if (fire)
+            {
+                farSet.AddRange(all.Where(r => r.name == "Flame0" || r.name == "Flame2" || r.name == "Smoke0" || r.name == "Smoke3"));
+                far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var lg = inst.AddComponent<LODGroup>();
+            lg.fadeMode = LODFadeMode.None;
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : 0.002f, farSet.ToArray()) });
+            lg.RecalculateBounds();
+        }
 
         /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%
         /// (a generic city building has no inside: the first step only has to be above ShellShare).</summary>
