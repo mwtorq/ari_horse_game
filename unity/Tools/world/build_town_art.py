@@ -630,11 +630,18 @@ FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_w
             "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
 
 
-def far_copy(ob, keep=0.4, fold=FAR_FOLD):
+# The generic city buildings: the shop glass goes (the lit shop wall behind it shows), iron becomes black, and the
+# water tank's boards and the dark timber become the brown of the leather-painted signs.
+CITY_FOLD = {"t_pane": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
+             "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
+
+
+def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0):
     """<model>_Far, the light copy drawn from afar (as build_landmarks.make_far): pieces smaller than keep m every way are
     left out (latches, hooks, small trim), and small-part materials are folded into the nearest big one (see-through
     panes and iron into the dark window glass, timber and old boards into wood, concrete and white paint into the
-    trim), so a far house is a few draw calls. Returns the copy."""
+    trim), so a far house is a few draw calls. thin also leaves out pieces under thin m in two directions (rails, bars,
+    shelves, lettering); a material folded to None is left out. Returns the copy."""
     import numpy as np
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -651,19 +658,25 @@ def far_copy(ob, keep=0.4, fold=FAR_FOLD):
     hi = np.full((k, 3), -1e9)
     np.minimum.at(lo, lab, co)
     np.maximum.at(hi, lab, co)
-    small = (hi - lo).max(1) < keep
+    ext = np.sort(hi - lo, axis=1)
+    small = (ext[:, 2] < keep) | (ext[:, 1] < thin)
     cp = ob.copy()
     cp.data = me.copy()
     cp.name = cp.data.name = ob.name + "_Far"
     ob.users_collection[0].objects.link(cp)
+    names = [mt.name.split(".")[0] if mt else "" for mt in cp.data.materials]
+    gone = {i for i, nm in enumerate(names) if nm in fold and fold[nm] is None}
     bm = bmesh.new()
     bm.from_mesh(cp.data)
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if small[lab[v.index]]], context='VERTS')
+    doomed = [v for v in bm.verts if small[lab[v.index]]]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in gone], context='FACES_ONLY')
+    bmesh.ops.delete(bm, geom=doomed, context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(cp.data)
     bm.free()
+    fold = {k_: v_ for k_, v_ in fold.items() if v_ is not None}
     mats = cp.data.materials
-    names = [mt.name.split(".")[0] if mt else "" for mt in mats]
     for src, dst in fold.items():
         if src in names and src != dst:
             if dst not in names:
@@ -8556,7 +8569,8 @@ def main():
         export([city_block()], "CityBlock")
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
-            export([city_building(name, tiers, fac, crown)], name)
+            cb = city_building(name, tiers, fac, crown)
+            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35)], name)    # a light copy for far streets (B2067)
         return
     if TOWER_ONLY:
         clear()
@@ -8790,7 +8804,8 @@ def main():
         export([fn()], name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
-        export([city_building(name, tiers, fac, crown)], name)
+        cb = city_building(name, tiers, fac, crown)
+        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
     export_caves()

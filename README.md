@@ -1065,6 +1065,7 @@ Use those only for testing a branch.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
     - The run-in sheds have the same lighter copy for far views.
+  - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
   - City walkers more than 45 m from the camera, and cars more than 70 m away, check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk and city traffic take the most milliseconds a picture.
