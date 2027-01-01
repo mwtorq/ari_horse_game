@@ -24,6 +24,19 @@ namespace World.EditorTools
                 sheet.textureCompression = TextureImporterCompression.CompressedHQ;
                 return;
             }
+            if (assetPath.StartsWith("Assets/World/Resources/Ground/"))
+            {
+                // B1984: the grain of the land far off: numbers, not colors, in all four channels.
+                var grain = (TextureImporter)assetImporter;
+                grain.sRGBTexture = false;
+                grain.alphaSource = TextureImporterAlphaSource.FromInput;
+                grain.alphaIsTransparency = false;
+                grain.mipmapEnabled = true;
+                grain.wrapMode = TextureWrapMode.Repeat;
+                grain.anisoLevel = 4;
+                grain.maxTextureSize = 512;
+                return;
+            }
             if (assetPath.StartsWith(ExhibitRoot))
             {
                 // B1717: the exhibit's panels carry small words, so they keep their full size on every device. Only the

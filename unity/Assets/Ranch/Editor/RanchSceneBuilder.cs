@@ -729,7 +729,7 @@ namespace Ranch.EditorTools
             go.name = "Terrain";
             go.transform.position = new Vector3(-t.size / 2f, 0f, -t.size / 2f);
             terrain = go.GetComponent<Terrain>();
-            var tm = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
+            var tm = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
             // Sky fill light on the ground (B789). On phones URP works the sky's fill light out per vertex, and the
             // terrain shader's normal-mapped path passes none on (its "SH" is zero) unless the terrain's per-pixel
             // normal is on. A material made in code has that switch's value but not its keyword, so the ranch ground
