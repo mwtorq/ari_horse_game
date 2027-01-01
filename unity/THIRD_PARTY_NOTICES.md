@@ -197,6 +197,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | Recording | Recordist | Used as |
 |---|---|---|
 | [FX - Smartphone Ringtone (xylophone)](https://freesound.org/s/517368/) | TILIADESIGN | `Opening/Phone/ring` |
+| [FurElise.wav](https://freesound.org/s/687226/) (Beethoven, Für Elise, played on piano) | makethemusica | `Piano/piano_fur_elise` (whole piece, loudness-normalized, mono) |
+| [Debussy Arabesque no 1 clip 2](https://freesound.org/s/328202/) (played on a digital piano) | errinerung | `Piano/piano_arabesque` (whole clip, loudness-normalized, mono) |
 | [Phone Vibrating](https://freesound.org/s/730939/) | SoundBiterSFX | `Opening/Phone/vibrate` |
 | [Message Received Chime](https://freesound.org/s/879791/) | Qvantor | `Opening/Phone/message` |
 | [Message Receive](https://freesound.org/s/760369/) | Froey_ | `Opening/Phone/tap` |
@@ -211,14 +213,14 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Owl Hoot](https://freesound.org/s/465697/) | Breviceps | `Ambient/DarkForest/spot_night_01` |
 | [young trees creaking in the wind](https://freesound.org/s/624737/) | Garuda1982 | `Ambient/DarkForest/spot_night_02`-`03`, `spot_day_08` (two 4 s creaks) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
-| [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
+| [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` (cut to the whinny with a 0.2 s fade, Dec 31, 2026) |
 | [pouring water into the bucket.wav](https://freesound.org/s/275370/) | rsn267 | `Action/Water/pour_01` (2.6 s) |
 | [Water Pouring Out of Bucket](https://freesound.org/s/508178/) | Breviceps | `Action/Water/pour_02` (2.4 s); the gush of water in `Action/Pump/stroke` |
 | [Water_Drink.wav](https://freesound.org/s/56270/) | Q.K. | `Horse/Eat/drink` (slowed to 0.8x and looped) |
 | [Horse Clip Clopping Downhill (stereo)](https://freesound.org/s/182504/) | swiftoid | `Hoof/Stone/walk` |
 | [clatter of hooves.wav](https://freesound.org/s/204961/) | skitchscharff | `Hoof/Stone/gallop` |
 | [Footsteps Dirt 01](https://freesound.org/s/264469/) | aglinder | `Foot/Dirt/walk` |
-| [horse's whinny](https://freesound.org/s/347036/) | Kubuzz | `Horse/Voice/whinny` |
+| [horse's whinny](https://freesound.org/s/347036/) | Kubuzz | `Horse/Voice/whinny` (cut to the whinny, its tail of event background ended with a 0.2 s fade, Dec 31, 2026) |
 | [Horse Snort.wav](https://freesound.org/s/397236/) | black_trillium | `Horse/Voice/blow` |
 | [Horse breathing.mp3](https://freesound.org/s/619069/) | mrrap4food | `Horse/Blowing/breath_01`-`04` (four single hard breaths, from 0:10.3 to 0:13.8) and `Horse/Blowing/snort_01`-`05` (five fluttering blows through the nose, from 0:05.6 to 0:18.5); B1428, replacing the B1003 clips |
 | [Footsteps - Wood Deck, Sneakers.WAV](https://freesound.org/s/399309/) | PMarcy | `Foot/Wood/walk`, `Hoof/Wood/walk (layer)` |

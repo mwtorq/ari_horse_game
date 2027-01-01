@@ -301,8 +301,22 @@ def rasp():
     # The blade: flat, a little thinner at the edges, the far end rounded off.
     rings = []
     for z, w in ((0.058, 0.3), (0.075, 0.75), (0.1, 1.0), (0.37, 1.0), (0.395, 0.85), (0.408, 0.5), (0.412, 0.2)):
-        rings.append([Vector((0.0175 * w * cx, 0.0032 * cy, z)) for cx, cy in ((-1, -0.5), (-0.8, -1), (0.8, -1), (1, -0.5), (1, 0.5), (0.8, 1), (-0.8, 1), (-1, 0.5))])
+        rings.append([Vector((0.0215 * w * cx, 0.0032 * cy, z)) for cx, cy in ((-1, -0.5), (-0.8, -1), (0.8, -1), (1, -0.5), (1, 0.5), (0.8, 1), (-0.8, 1), (-1, 0.5))])
     m.loft(rings, "steel")
+    # (second pass, B1984: a plain bar read as a kitchen file.) A farrier's rasp is 43 mm wide and cut on both faces: the
+    # rasp half in coarse raised teeth, the file half in fine slanting ridges. Rasp teeth on the front (-y), the far half
+    # of each face cut the other way.
+    hw = 0.0215 * 0.94
+    for face in (-1, 1):
+        for k in range(26):
+            z = 0.108 + k * 0.0098
+            coarse = (k < 13) == (face < 0)
+            if coarse:      # two staggered rows of raised teeth
+                for col in range(5):
+                    x = -hw + (col + 0.5 + 0.5 * (k % 2)) * (2 * hw / 5.5)
+                    m.box(Vector((x, face * 0.0036, z)), (0.0042, 0.0012, 0.0034), "steel", rot=Matrix.Rotation(face * 0.5, 4, 'X'))
+            else:           # a fine ridge right across, slanted
+                m.box(Vector((0, face * 0.0034, z)), (2 * hw, 0.0007, 0.0016), "steel", rot=Matrix.Rotation(0.35, 4, 'Y'))
     return m.done()
 
 

@@ -91,6 +91,7 @@ namespace Style
         const float CorePull = -0.22f;
         static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
         static readonly int LeafFlat = Shader.PropertyToID("_Flat"), LeafPuff = Shader.PropertyToID("_Puff");
+        static readonly int LeafWrap = Shader.PropertyToID("_Wrap"), LeafShade = Shader.PropertyToID("_ShadeTint"), LeafShadowSoft = Shader.PropertyToID("_ShadowSoft");
         static Shader leafShader;
         // Opaque scenery, horses and people take the style's own surface shader (Resources/Style/Toon.shader, B449):
         // banded light, cool tinted shade, a rim of light and one drawn highlight. Glass, lamps and other glowing
@@ -368,6 +369,7 @@ namespace Style
             skyColor.has = false;
             sky = null;
 
+            WinterCrowns(false);
             foreach (var kv in mats)
             {
                 if (kv.Key == null) continue;
@@ -700,6 +702,8 @@ namespace Style
                     // The sea city's drawn masonry has its own block layout, so the photo stone's normal map (cracks and
                     // grit in other places) would draw a dirty pattern over the clean blocks: switched off there.
                     if (keep.hasBump && SeaStone(m.name) != null) m.SetFloat(BumpScale, 0f);
+                    // and it is old stone under water, not glaze: the shell columns' 0.62 shine drew lilac sheets of sky (B1984)
+                    if (keep.hasSmooth && SeaStone(m.name) != null) m.SetFloat(Smoothness, Mathf.Min(keep.smooth, 0.18f));
                 }
                 if (IsLeaf(m.name) && m.HasProperty(Cutoff))
                 {
@@ -712,6 +716,16 @@ namespace Style
                         m.shader = leafShader;
                         m.renderQueue = keep.queue;
                         m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
+                        if (m.name.StartsWith("needle_cards"))
+                        {
+                            // Build 3730 (style-pines, 72%): with the full light wrap and the lower cut-out each pine
+                            // spray read as one flat painted card. Pines keep their own ragged cut-out and a darker,
+                            // cooler underside, so the boughs show depth.
+                            m.SetFloat(Cutoff, keep.cutoff);
+                            m.SetFloat(LeafWrap, 0.28f);
+                            m.SetColor(LeafShade, new Color(0.58f, 0.74f, 0.70f, 1f));
+                            m.SetFloat(LeafShadowSoft, 0.85f);
+                        }
                     }
                 }
                 if (m.name.StartsWith("Town_m_kelpleaf") || m.name.StartsWith("Town_m_reef")) { }     // their textures already hold the plant's own color
@@ -856,6 +870,7 @@ namespace Style
                 if (map.name.Contains("winter")) { turned = 2; break; }
                 if (map.name.Contains("autumn")) { turned = 1; break; }
             }
+            WinterCrowns(turned == 2);
             if (turned == coresTurned) return;
             coresTurned = turned;
             foreach (var kv in mats)
@@ -866,8 +881,45 @@ namespace Style
             }
         }
 
+        // Winter (build 3730, style-winter-forest, 65%): the seasons' dry winter leaves came out under the style's
+        // light as full orange fall crowns standing in snow. In winter the broadleaf crowns go thin and a dull
+        // gray-brown, the few dead leaves an oak keeps, so the trees read as winter trees.
+        // The seasons own these materials' color and set it again whenever the season is applied, so nothing is stored
+        // as "the" color: in winter a crown is dulled once from whatever the seasons last set (checked on every scan, in
+        // case they set it again), and when winter ends only a color that is still ours is put back.
+        static readonly Dictionary<Material, (Color before, Color ours)> winterCrowns = new Dictionary<Material, (Color, Color)>();
+
+        static void WinterCrowns(bool winter)
+        {
+            foreach (var kv in mats)
+            {
+                var m = kv.Key;
+                if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseColor)) continue;
+                if (!m.name.StartsWith("leaf_cards") && !m.name.StartsWith("leaf_autumn")) continue;
+                Color now = m.GetColor(BaseColor);
+                bool had = winterCrowns.TryGetValue(m, out var w);
+                if (winter)
+                {
+                    if (had && now == w.ours) continue;
+                    Color ours = now * WinterLeaf;
+                    winterCrowns[m] = (now, ours);
+                    m.SetColor(BaseColor, ours);
+                    m.SetFloat(Cutoff, Mathf.Min(0.9f, kv.Value.cutoff * WinterLeafCutoff));
+                }
+                else if (had)
+                {
+                    if (now == w.ours) m.SetColor(BaseColor, w.before);
+                    m.SetFloat(Cutoff, kv.Value.cutoff * LeafCutoffGain);
+                    winterCrowns.Remove(m);
+                }
+            }
+        }
+
+        static readonly Color WinterLeaf = new Color(0.94f, 0.94f, 0.94f, 1f);   // build 3737: the painted winter atlas itself was orange and dense; it is now gray-brown and thin, so only a light dimming is left here //   // dry orange-brown -> dull gray-brown
+        const float WinterLeafCutoff = 1.0f;                                    // thinner crowns: sky shows through
+
         static readonly Color FallCore = new Color(1.8f, 0.52f, 0.45f, 1f);     // green core -> warm orange-brown
-        static readonly Color WinterCore = new Color(1.7f, 0.62f, 0.42f, 1f);   // green core -> dry brown
+        static readonly Color WinterCore = new Color(1.15f, 0.5f, 0.38f, 1f);   // green core -> dark dull brown, behind thin winter crowns
         static int coresTurned;
 
         /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%

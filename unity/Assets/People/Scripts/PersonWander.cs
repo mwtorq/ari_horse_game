@@ -681,7 +681,7 @@ namespace People
                 if (!Ground(q, out float y)) continue;
                 if (Mathf.Abs(y - home.y) > 1.2f) continue;   // no wandering up banks or down into ditches
                 q.y = y;
-                if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
+                if (Blocked(transform.position, d.normalized, d.magnitude) || !Room(q)) continue;
                 p = q;
                 return true;
             }
@@ -704,7 +704,7 @@ namespace People
                 if (d.magnitude < 1f) continue;
                 if (!Ground(q, out float y) || Mathf.Abs(y - home.y) > 0.6f) continue;
                 q.y = y;
-                if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
+                if (Blocked(transform.position, d.normalized, d.magnitude) || !Room(q)) continue;
                 p = q;
                 return true;
             }
@@ -723,7 +723,22 @@ namespace People
                 if (Mine(c) || c is TerrainCollider) continue;
                 return true;
             }
+            // A solid already touching the front of the body (Danny at the barn's back wall, B2015): see BodyAhead.
+            if (People.BodyAhead.Touching(from + Vector3.up * 0.9f, dir, 0.28f, transform, Mathf.Min(dist, 0.3f))) return true;
             return false;
+        }
+
+        static readonly Collider[] Near = new Collider[16];
+
+        /// <summary>Room for a body at a spot: nothing solid where the person would stand (a wall, the pump, a tank).
+        /// Before, a stroll could end with the spot half inside a wall, so the person walked up to it and pressed
+        /// into it.</summary>
+        bool Room(Vector3 at)
+        {
+            int m = Physics.OverlapCapsuleNonAlloc(at + Vector3.up * 0.5f, at + Vector3.up * 1.6f, 0.3f, Near, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < m; i++)
+                if (!Mine(Near[i]) && !(Near[i] is TerrainCollider)) return false;
+            return true;
         }
 
         /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step

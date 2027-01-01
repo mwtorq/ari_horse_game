@@ -72,9 +72,11 @@ namespace DeviceFit
         static int Step => Lighter ? Mathf.Max(2 + (Strain > 0 ? 1 : 0), Heat) : Strain > 0 ? 3 : 0;
 
         /// <summary>The game can't keep even 20 of its 30 pictures a second (B1974; user, Dec 30, 2026: "Can't realistically go
-        /// down to 5f/sec", "Makes the game difficult to play"): 0 no, 1 after twenty such seconds, 2 if it goes on. Each step
-        /// draws less still: the very hot device's picture size and shadows, and small things and real buildings only so near
-        /// (Squeeze, read by Ranch.RanchMemory). It steps back after five good minutes.</summary>
+        /// down to 5f/sec", "Makes the game difficult to play"; Dec 31: "Android back down to 8f/sec and lagging"): 0 no, 1
+        /// after ten such seconds, 2 after ten more. Each step draws less still: the very hot device's picture size, one sample
+        /// a pixel for edges, nearer details on every model that has them (LOD bias 70%, then 50%), small things and real
+        /// buildings only so near (Squeeze, read by Ranch.RanchMemory), and at step 2 no shadows, which halves the drawing.
+        /// It steps back after five good minutes.</summary>
         public static int Strain { get; private set; }
         public static float Squeeze => Strain >= 2 ? 0.5f : Strain == 1 ? 0.7f : 1f;
         const float TooSlow = 20f, GoodAgain = 27f;
@@ -98,8 +100,8 @@ namespace DeviceFit
         float steadyUntil, hold = FirstHold;
         float windowTime;
         int windowFrames, slowWindows, goodWindows, poorWindows, calmWindows;
-        bool windowCovered;
-        float sizeNow = 1f, shadowFull = -1f;
+        int coveredFrames;
+        float sizeNow = 1f, shadowFull = -1f, lodNow = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
@@ -112,11 +114,10 @@ namespace DeviceFit
 
         void Update()
         {
-            CountFrames(Time.unscaledDeltaTime);
-            DeviceFit.ScreenBudget.Refit();      // a window made bigger or smaller (B1798)
             bool covered = Ranch.RanchHud.PageCovers || Ranch.RanchMap.IsOpen;
             FrameParts.Covered(covered);
-            if (covered) windowCovered = true;
+            CountFrames(Time.unscaledDeltaTime, covered);
+            DeviceFit.ScreenBudget.Refit();      // a window made bigger or smaller (B1798)
             if (Time.unscaledTime >= nextLook)
             {
                 nextLook = Time.unscaledTime + LookEvery;
@@ -152,15 +153,17 @@ namespace DeviceFit
         }
 
         // Ten seconds at a time. A loading hitch (a frame over a quarter of a second) does not count.
-        void CountFrames(float dt)
+        // At 30 a second a window counts toward Strain unless a page covered most of it: a single glance at the menu
+        // or a loading card must not hide a whole slow spell (build 3728 sat at 8 a second with Strain never switched on).
+        void CountFrames(float dt, bool covered)
         {
             if (dt <= 0f || dt > 1f) return;
             windowTime += dt; windowFrames++;
+            if (covered) coveredFrames++;
             if (windowTime < 10f) return;
             shownFps = windowFrames / windowTime;
-            windowTime = 0f; windowFrames = 0;
-            bool open = !windowCovered;
-            windowCovered = false;
+            bool open = coveredFrames * 2 < windowFrames;
+            windowTime = 0f; windowFrames = 0; coveredFrames = 0;
             if (Application.targetFrameRate != 60)
             {
                 if (open) Strained(shownFps);
@@ -181,7 +184,7 @@ namespace DeviceFit
             if (fps < TooSlow)
             {
                 calmWindows = 0;
-                if (++poorWindows < 2 || Strain >= 2) return;
+                if (++poorWindows < 1 || Strain >= 2) return;
                 poorWindows = 0;
                 Strain++;
                 nextLook = 0f;
@@ -210,9 +213,15 @@ namespace DeviceFit
                 urp.renderScale = Mathf.Clamp(urp.renderScale * size / sizeNow, 0.4f, 1f);
                 sizeNow = size;
             }
+            float lod = Strain >= 2 ? 0.5f : Strain == 1 ? 0.7f : 1f;
+            if (Mathf.Abs(lod - lodNow) > 0.001f)
+            {
+                QualitySettings.lodBias = Mathf.Max(0.1f, QualitySettings.lodBias * lod / lodNow);
+                lodNow = lod;
+            }
             if (Ranch.RanchMemory.Shed >= 2) return;
             if (shadowFull < 0f) shadowFull = urp.shadowDistance;
-            float shadow = shadowFull * ShadowFor(Step);
+            float shadow = Strain >= 2 ? 0f : shadowFull * ShadowFor(Step);
             if (Mathf.Abs(urp.shadowDistance - shadow) > 0.1f) urp.shadowDistance = shadow;
         }
 
@@ -226,6 +235,8 @@ namespace DeviceFit
             if (g.sizeNow < 1f) urp.renderScale = Mathf.Clamp(urp.renderScale / g.sizeNow, 0.4f, 1f);
             if (g.shadowFull >= 0f && Ranch.RanchMemory.Shed < 2) urp.shadowDistance = g.shadowFull;
             if (g.samplesFull > 0 && Ranch.RanchMemory.Shed < 2) urp.msaaSampleCount = g.samplesFull;
+            if (g.lodNow < 1f) QualitySettings.lodBias /= g.lodNow;
+            g.lodNow = 1f;
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
         }
 
@@ -240,7 +251,7 @@ namespace DeviceFit
             if (Ranch.RanchMemory.Shed < 2)
             {
                 if (samplesFull == 0) samplesFull = Mathf.Max(1, urp.msaaSampleCount);
-                int samples = light ? Mathf.Min(2, samplesFull) : samplesFull;
+                int samples = Strain > 0 ? 1 : light ? Mathf.Min(2, samplesFull) : samplesFull;
                 if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
             }
             var cam = Camera.main;

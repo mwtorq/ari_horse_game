@@ -972,6 +972,126 @@
   },
   {
    "model": "LM_HorseMarket",
+   "text": "LOT 1",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 10",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 11",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 12",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 2",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 3",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 4",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 5",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 6",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 7",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 8",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "LOT 9",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
    "text": "ON SHOW NOW",
    "ink": "t_white",
    "back": "g_black",
@@ -1119,6 +1239,26 @@
    "turned": false,
    "blocked": false,
    "contrast": 6.39
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "TODAY\u2019S LOTS",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "TODAY\u2019S LOTS",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
   },
   {
    "model": "LM_HorseMarket",

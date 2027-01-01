@@ -17,17 +17,26 @@ half3 StyleKnee(half3 c)
     return c * (k / m);
 }
 
+half StyleNet(float2 q, float t)
+{
+    q += 0.6 * float2(sin(q.y * 1.2 + t * 0.9), cos(q.x * 1.1 - t * 0.8));
+    q += 0.6 * float2(sin(q.y * 1.2 + 1.9 - t * 0.7), cos(q.x * 1.1 + 2.3 + t * 0.6));
+    half a = abs(sin(q.x * 1.4) + sin(q.y * 1.4));
+    half l = saturate(1.0h - a);
+    return l * l * l;
+}
+
+// B1984 (realism to 85%): the net was one layer of meter-wide white loops, which read as painted road lines on
+// the sea floor. Sunlight through waves makes a fine, soft web: two layers of different size cross each other,
+// about half as bright.
 half StyleCaustic(float3 positionWS, half3 normalWS)
 {
     if (_StyleUnder < 0.01h) return 0.0h;
     float t = _Time.y;
-    float2 q = positionWS.xz * 0.42 + float2(t * 0.11, t * 0.07);
-    q += 0.8 * float2(sin(q.y * 1.2 + t * 0.9), cos(q.x * 1.1 - t * 0.8));
-    q += 0.8 * float2(sin(q.y * 1.2 + 1.9 - t * 0.7), cos(q.x * 1.1 + 2.3 + t * 0.6));
-    half a = abs(sin(q.x * 1.4) + sin(q.y * 1.4));
-    half lines = pow(saturate(1.0h - a * 0.9h), 4.0h);
+    half lines = StyleNet(positionWS.xz * 0.9 + float2(t * 0.11, t * 0.07), t) * 0.6h
+        + StyleNet(-positionWS.zx * 1.7 + float2(t * 0.09, -t * 0.13), t) * 0.4h;
     half up = saturate(normalWS.y * 0.6h + 0.5h);                   // tops catch the most, walls and kelp about half
-    return _StyleUnder * lines * up;
+    return _StyleUnder * lines * up * 0.55h;
 }
 
 // Sand ripples on the sea floor: soft parallel ridges that bend with the current, lighter on their crests.

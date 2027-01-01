@@ -200,7 +200,11 @@ namespace Ranch
         // the pieces within reach are loaded and switched on, and pieces left behind are switched off and their
         // data let go. The reach is what the camera can see (it draws to 1500 m), or less on a 3 GB device.
         const float SeeReach = 1650f;
-        const float PlaceNear = 300f;   // fast travel: places this near the arrival point come on before the search (B1251)
+        // Fast travel: places this near the arrival point come on before the search (B1251). It was 300 m, which in the city
+        // is hundreds of buildings loaded and their walls built in one frame, on a black screen for 10 seconds or more on an
+        // Android phone (user, Dec 31, 2026: "Still took 10+ secs of black screen to teleport to horse market"). The search
+        // for open ground looks only near the place; the rest follows in the background under the loading card (B1974).
+        const float PlaceNear = 150f;
         static RanchMemory instance;
         RanchTileData[] streamed;
         RanchTileData loading;
@@ -631,7 +635,8 @@ namespace Ranch
         Thing[] things;
         Body[] bodies;
         float thingsAt;
-        const float NowReach = 400f;    // after a jump, places this near load at once; farther ones follow in the background
+        const float NowReach = 150f;    // after a jump, places this near load at once; farther ones follow in the background (was 400 m, B1974)
+        const float LoadNear = 120f;    // places this near always load at once, so you never walk into a wall that isn't there yet
         bool thingsNow = true;          // load near places at once (start of play, after a jump), not in the background
         int thingsOff = -1, horseRoster = -1, placesLoaded = -1;
         RanchHorse[] horses;
@@ -714,7 +719,7 @@ namespace Ranch
                 // Its meshes come in with it and go out with it (B801): a place out of reach holds no mesh memory.
                 if (on && !ps.Loaded)
                 {
-                    if (d < (Tiny ? 120f : 200f) || (now && d < at)) ps.LoadNow();
+                    if (d < LoadNear || (now && d < at)) ps.LoadNow();
                     else if (Freeing || freeSoon) pending = true;          // the area left behind goes first
                     else if (loadsLeft-- <= 0) pending = true;             // a few at a time, so their loading never piles up
                     else { ps.Begin(); if (!ps.Poll()) pending = true; }

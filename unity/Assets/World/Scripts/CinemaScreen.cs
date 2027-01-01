@@ -25,6 +25,9 @@ namespace World
         public string film = "film_a";
         /// <summary>Which of the cinema's screens this is: 0 or 1. The two never show the same film.</summary>
         public int seat;
+        /// <summary>The board over this screen's door: its texture holds one row a film, in Films order.</summary>
+        public Material title;
+        string shownTitle;
 
         /// <summary>The six films (B1982, user, Dec 30, 2026: "Create 4 more 1-2 min silly movies, and randomly rotate
         /// which 2 of the 6 total show at the Majestic Cinema at any given time").</summary>
@@ -61,6 +64,17 @@ namespace World
                 if (text == null || art == null) lost += (lost.Length > 0 ? ", " : "") + f;
             }
             return lost;
+        }
+
+        /// <summary>Shows this screen's film on the board over its door (user, Dec 31, 2026: "Doesn't reflect
+        /// randomized movies showing").</summary>
+        public void ShowTitle()
+        {
+            if (title == null) return;
+            shownTitle = film;
+            int row = Mathf.Max(0, Array.IndexOf(Films, film));
+            title.SetTextureScale("_BaseMap", new Vector2(1f, 1f / Films.Length));
+            title.SetTextureOffset("_BaseMap", new Vector2(0f, 1f - (row + 1f) / Films.Length));
         }
 
         static Color GlowOf(string film)
@@ -153,6 +167,11 @@ namespace World
             if (away <= Near && !near) near = Load();
             else if (away > Near + 4f && near) Unload();
             if (near && inside && !wasInside) Restart();                       // you never miss the title
+            if (!held && Application.isPlaying && title != null)                // the board names the next film even from across the lobby
+            {
+                string next = Pick(seat);
+                if (next != shownTitle) { string was = film; film = next; ShowTitle(); film = was; }
+            }
         }
 
         void Restart()
@@ -176,6 +195,7 @@ namespace World
                     if (mesh != null) { Destroy(mesh); mesh = null; }
                     tune = null;
                 }
+                ShowTitle();
                 held = true;
                 showing++;
             }

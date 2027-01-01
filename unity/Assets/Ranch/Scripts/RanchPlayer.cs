@@ -329,7 +329,10 @@ namespace Ranch
                 // the sea bed (B1524), without it as deep as one breath goes (B1666). Over the hidden sea city
                 // the water stays too murky to go deep until the city has been found through its cave (B151).
                 if (wasUnderSea) diveDepth = Mathf.Max(0f, surface - SwimChest - transform.position.y);      // up out of the sea city
-                float bed = surface > 0.3f ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap), deepest = bed;
+                // Inland water has no known floor to dive to, except a swimming pool, whose floor is known to the centimeter
+                // (user, Dec 31, 2026: "Add down/up buttons in pool, like in the sea, to swim to bottom of pool"; B2024).
+                bool pool = surface > 0.3f && global::World.WorldPool.At(transform.position, out _, out _) != null;
+                float bed = surface > 0.3f && !pool ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap), deepest = bed;
                 // Over the sea city you need no gear, as in it: once you had swum up past its top, one breath was all you
                 // had, and only Up was left (user, Dec 27, on a PC: "can't swim down when higher up in the sea").
                 if (!hasScuba && deepest > FreeDive && !global::World.WorldSea.InMerCity(transform.position))
@@ -403,6 +406,7 @@ namespace Ranch
             // anything that is not the ground and falls away more than 0.4 m on every side (a can, drum, stool,
             // crate, table), you are set back where you last stood on the floor.
             if (!swim && !underSea) KeepOffPerches();
+            ThroughPoolLid();
             // Safety net: falling below the land puts you back on the last good ground.
             if (!Swimming && transform.position.y < safeSpot.y - 40f)          // a diver on the sea bed is not falling (B1524)
             {
@@ -910,6 +914,50 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>True when the spot at <paramref name="at"/> is a ledge along a wall: within 35 cm one way the ground drops at
+        /// least 20 cm, and the other way a wall rises at the waist within 20 cm of the body, so a ledge under about 80 cm wide (a doorstep is wider). <paramref name="off"/> is the way down, away from the wall.</summary>
+        bool Ledge(Vector3 at, float top, out Vector3 off)
+        {
+            off = Vector3.zero;
+            for (int i = 0; i < PerchRing.Length; i++)
+            {
+                Vector3 way = PerchRing[i];
+                way.y = 0f;
+                if (way.sqrMagnitude < 1e-4f) continue;
+                way.Normalize();
+                Vector3 drop = at + way * 0.35f + Vector3.up * 0.3f;
+                if (Physics.Raycast(drop, Vector3.down, out RaycastHit side, 0.5f, ~0, QueryTriggerInteraction.Ignore)
+                    && !side.collider.transform.IsChildOf(transform)) continue;
+                Vector3 waist = new Vector3(at.x, top + 0.9f, at.z);
+                if (Physics.Raycast(waist, -way, out RaycastHit wall, body.radius + 0.2f, ~0, QueryTriggerInteraction.Ignore)
+                    && !wall.collider.transform.IsChildOf(transform) && Mathf.Abs(wall.normal.y) < 0.4f)
+                {
+                    off = way;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        Collider poolLid;
+
+        /// <summary>Nothing at a pool's surface holds you up (user, Dec 31, 2026, on a phone: "person walking on water"; B2023).
+        /// The build's own check finds no solid there, so whatever a phone has at the surface is let through while you are over
+        /// the water, and named in the log so it can be fixed where it comes from. Off the water, it is solid again.</summary>
+        void ThroughPoolLid()
+        {
+            if (body == null || !body.enabled) return;
+            bool over = global::World.WorldPool.At(transform.position, out float top, out float depth) != null;
+            if (poolLid != null && !over) { Physics.IgnoreCollision(body, poolLid, false); poolLid = null; }
+            if (!over || transform.position.y < top - 0.3f) return;
+            if (!Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 0.7f, ~0, QueryTriggerInteraction.Ignore)) return;
+            if (hit.collider == poolLid || hit.collider.transform.IsChildOf(transform) || hit.point.y < top - depth + 0.4f) return;
+            if (poolLid != null) Physics.IgnoreCollision(body, poolLid, false);
+            poolLid = hit.collider;
+            Physics.IgnoreCollision(body, poolLid, true);
+            Debug.LogWarning($"[Pool] something solid at the water's surface: {poolLid.name} ({poolLid.GetType().Name}) at {hit.point}; let through (B2023)");
+        }
+
         void KeepOffPerches()
         {
             if (Time.time < perchAt || body == null || !body.enabled || !body.isGrounded) return;
@@ -924,14 +972,20 @@ namespace Ranch
             float top = under.point.y;
             // A fence board, a rail or the rim of a pot: too narrow to stand on, however long it is. You step down off it on
             // the side you face (user, Dec 28, 2026: "Person floating on dressage fence", "Able to float on flowerpot"; B1880, B1897).
-            if (Narrow(under.point, 0.35f, 0.2f, null))
+            // A ledge along a wall, like the lip at the foot of the ranch house: one side drops away and the other is the wall,
+            // so the floor indoors made it look like a wide platform (user, Dec 31, 2026: "able to jump up on the edge of the
+            // wall"; B2008). You step down off it, away from the wall.
+            bool ledge = Ledge(under.point, top, out Vector3 offWall);
+            if (ledge || Narrow(under.point, 0.35f, 0.2f, null))
             {
                 Vector3 ahead = transform.forward;
                 ahead.y = 0f;
                 ahead.Normalize();
+                if (ledge) ahead = offWall;
                 for (int i = 0; i < 4; i++)
                 {
-                    Vector3 way = i == 0 ? ahead : i == 1 ? -ahead : i == 2 ? transform.right : -transform.right;
+                    Vector3 way = ledge ? (i == 0 ? offWall : i == 1 ? Quaternion.Euler(0f, 35f, 0f) * offWall : i == 2 ? Quaternion.Euler(0f, -35f, 0f) * offWall : offWall * 1.6f)
+                                        : i == 0 ? ahead : i == 1 ? -ahead : i == 2 ? transform.right : -transform.right;
                     Vector3 at = under.point + way * (body.radius + 0.25f);
                     if (!Physics.Raycast(at + Vector3.up * 0.6f, Vector3.down, out RaycastHit g, 3f, ~0, QueryTriggerInteraction.Ignore) || g.point.y > top - 0.15f) continue;
                     Vector3 stand = g.point + Vector3.up * 0.05f;

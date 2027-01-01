@@ -341,6 +341,7 @@ namespace Pets
             if (!Ground(p, 2.2f, 4f, out var g, out _)) return false;
             p.y = g;
             if (RanchWater.SurfaceDepth(p) > m.pet.Height * 0.4f) return false;
+            if (World.WorldSlide.On(p)) return false;                       // never on a water slide (B2021)
             m.at = At.Ground;
             m.y = g; m.up = 0f; m.air = false; m.speed = 0f; m.stuck = 0f; m.still = 0f; m.goal = p; m.spot = null; m.seek = 0f;
             m.yaw = yaw ?? Leader.eulerAngles.y;
@@ -467,7 +468,7 @@ namespace Pets
             at.y = body.position.y;
             if (!Ground(at, 1f, 1.8f, out float g, out _) || g - body.position.y > 0.6f) return false;
             at.y = g;
-            if (RanchWater.SurfaceDepth(at) > m.pet.Height * 0.4f) return false;
+            if (RanchWater.SurfaceDepth(at) > m.pet.Height * 0.4f || World.WorldSlide.On(at)) return false;
             float r = Mathf.Max(0.18f, half * 0.7f);
             if (player.InHorse(at, r)) return false;        // its physics body is only a post at its middle
             int n = Physics.OverlapCapsuleNonAlloc(at + Vector3.up * (r + 0.15f), at + Vector3.up * Mathf.Max(r + 0.15f, 0.95f), r, near, ~0, QueryTriggerInteraction.Ignore);
@@ -687,6 +688,16 @@ namespace Pets
                 held = free.magnitude < step.magnitude * 0.3f;
                 step = free;
             }
+            // Nor through you: you are part of the pack, so the casts above leave you out (B2035; user: "Other person too",
+            // after people walked through you). On foot it stops short of your body rather than step into it; a horse you
+            // ride is kept clear below with the other horses.
+            if (!m.air && !player.Riding && step.sqrMagnitude > 1e-8f)
+            {
+                Vector3 you = player.transform.position, now = p - you, then = p + step - you;
+                now.y = then.y = 0f;
+                float room = 0.32f + half * 0.6f;
+                if (then.magnitude < room && then.sqrMagnitude < now.sqrMagnitude) { step = Vector3.zero; held = true; }
+            }
             var next = p + step;
             next.y = m.y;
             // Nor through a horse, whose physics body is only a post at its middle (B1911): out from its trunk, legs and neck, head
@@ -705,6 +716,8 @@ namespace Pets
             bool ok = Ground(next, m.air ? 0.1f : 0.75f, 2.5f, out float g, out var normal);
             if (ok && !m.air && g - m.y > 0.45f) ok = false;                                   // too high to step up on
             if (ok && RanchWater.SurfaceDepth(new Vector3(next.x, g, next.z)) > m.pet.Height * 0.55f) ok = false;        // it waits on the bank
+            // Nor onto a water slide's flume, rim or platform (B2021; user: "Dogs randomly on edge of slide"): it waits at the foot.
+            if (ok && World.WorldSlide.On(new Vector3(next.x, g, next.z))) ok = false;
             if (!ok && !m.air)
             {
                 m.stuck += dt; m.speed = Mathf.MoveTowards(m.speed, 0f, 20f * dt);

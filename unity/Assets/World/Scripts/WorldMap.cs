@@ -444,7 +444,7 @@ namespace World
                     bool clear = true;
                     foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
                         if (!(c is TerrainCollider)) { clear = false; break; }
-                    if (!clear || !OpenAround(hit.point)) continue;
+                    if (!clear || Crowded(hit.point) || !OpenAround(hit.point)) continue;
                     spot = hit.point + Vector3.up * 0.3f;
                     return true;
                 }
@@ -465,6 +465,7 @@ namespace World
             // nothing in the way from knee height up (the sphere clears the paving it stands on)
             foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
                 if (!(c is TerrainCollider)) return false;
+            if (Crowded(hit.point)) return false;                              // on someone (B2030)
             return OpenAround(hit.point);                                      // inside a fountain basin, a pen, a nook
         }
 
@@ -614,6 +615,7 @@ namespace World
         bool TryArrival(int i, Place pl, out Vector3 spot, out float yaw)
         {
             bool ok;
+            NoteBodies(pl.x, pl.z);
             try { ok = ArrivalSpot(pl, out spot, out yaw); }
             catch (Exception e)
             {
@@ -627,7 +629,37 @@ namespace World
                 try { ok = HomeSpot(out spot, out yaw); }
                 catch (Exception e) { Debug.LogWarning("[World] travel home: " + e); ok = false; }
             }
+            bodies.Clear();
             return ok;
+        }
+
+        // Who stands near the place (user, Dec 31, 2026: "Through person after landing on him when teleporting to library",
+        // B2030). People, horses and pets have no solid body the ground search can feel, so they are found by their
+        // animators and a spot this near one is not taken. Yours and your horse's don't count.
+        static readonly System.Collections.Generic.List<Vector3> bodies = new System.Collections.Generic.List<Vector3>();
+        const float BodyRoom = 2.5f, BodyNear = 260f;
+
+        static void NoteBodies(float x, float z)
+        {
+            bodies.Clear();
+            var me = Ranch.RanchPlayer.Now;
+            Transform mine = me != null ? me.transform : null, horse = me != null && me.Mount != null ? me.Mount.transform : null;
+            foreach (var a in FindObjectsByType<Animator>(FindObjectsSortMode.None))
+            {
+                if (a == null || !a.isActiveAndEnabled) continue;
+                var t = a.transform;
+                if (mine != null && (t == mine || t.IsChildOf(mine))) continue;
+                if (horse != null && (t == horse || t.IsChildOf(horse))) continue;
+                Vector3 p = t.position;
+                if (Mathf.Abs(p.x - x) < BodyNear && Mathf.Abs(p.z - z) < BodyNear) bodies.Add(p);
+            }
+        }
+
+        static bool Crowded(Vector3 p)
+        {
+            foreach (var b in bodies)
+                if (Mathf.Abs(b.y - p.y) < 2.5f && (b.x - p.x) * (b.x - p.x) + (b.z - p.z) * (b.z - p.z) < BodyRoom * BodyRoom) return true;
+            return false;
         }
 
         /// <summary>The last way to arrive: the nearest dry, not too steep ground within 200 m, with no test of what

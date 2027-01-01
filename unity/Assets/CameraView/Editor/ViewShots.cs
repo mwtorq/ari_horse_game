@@ -1167,6 +1167,26 @@ namespace CameraView.EditorTools
                     float across = Mathf.Atan2(last.x, last.z) * Mathf.Rad2Deg;
                     Still("pool", bath, across, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 2.4f, swimming = true, surface = true }, true, 0.2f);
                     Still("pool-tread", bath, across, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true, surface = true }, true, 0.12f);
+                    // Closed for the season (B2025): the cover over the water, and you standing on it.
+                    if (global::Ranch.EditorTools.ShotFilter.Any("view-foot-pool-closed"))
+                    {
+                        var covers = new List<GameObject>();
+                        try
+                        {
+                            World.WorldPool.ShowClosed = true;
+                            foreach (var p in UnityEngine.Object.FindObjectsByType<World.WorldPool>(FindObjectsSortMode.None)) { var c = p.Refresh(); if (c != null) covers.Add(c); }
+                            Physics.SyncTransforms();
+                            Vector3 onCover = new Vector3(bath.x, RanchWater.Surface(bath) + 0.05f, bath.z);
+                            Still("pool-closed", onCover, across, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing(), true);
+                        }
+                        finally
+                        {
+                            World.WorldPool.ShowClosed = false;
+                            foreach (var p in UnityEngine.Object.FindObjectsByType<World.WorldPool>(FindObjectsSortMode.None)) p.Refresh();
+                            World.WorldPool.ShowClosed = null;
+                            foreach (var c in covers) if (c != null) UnityEngine.Object.DestroyImmediate(c);
+                        }
+                    }
                 }
                 // Swimming: the nearest water deep enough round the yard.
                 Vector3 swimAt = Vector3.zero; bool water = false;
@@ -1246,6 +1266,30 @@ namespace CameraView.EditorTools
                             Still("climb" + k, new Vector3(swimAt.x, top - 1.1f + k * 0.4f, swimAt.z) + ahead * WalkFigure.LadderStand, toBarn + 180f, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { climbing = true, ladder = dock.position }, true);
                     }
                     finally { UnityEngine.Object.DestroyImmediate(dock.gameObject); UnityEngine.Object.DestroyImmediate(wood); }
+                }
+                // At a grand piano's bench, the hands on the keys (B2026).
+                if (global::Ranch.EditorTools.ShotFilter.Any("view-foot-piano"))
+                {
+                    var bench = World.SeatSpot.All.Where(sp => sp != null && RanchPlayer.IsPianoBench(sp)).OrderBy(sp => (sp.transform.position - yard).sqrMagnitude).FirstOrDefault();
+                    if (bench == null) Debug.LogWarning("[View] on foot: no piano bench found for the piano still");
+                    else
+                    {
+                        Vector3 f0 = bench.transform.forward; f0.y = 0f; f0.Normalize();
+                        Vector3 stand = bench.transform.position - f0 * 0.9f; Ground(ref stand, 0f);
+                        player.transform.SetPositionAndRotation(stand, Quaternion.LookRotation(f0, Vector3.up));
+                        Physics.SyncTransforms();
+                        if (player.SitForStill())
+                        {
+                            player.SeatNow(out Vector3 hips, out float floor, out float yaw);
+                            player.StandForStill();
+                            if (capsule != null) capsule.enabled = false;
+                            Vector3 face = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                            RanchPlayer.KeyHands(new Vector3(hips.x, floor, hips.z), face, hips.y - floor, 0.4f, out Vector3 hl, out Vector3 hr);
+                            Still("piano", new Vector3(hips.x, floor, hips.z), yaw, $"MH_{who}_Sit", 0.1f,
+                                new WalkFigure.Doing { sitting = true, seat = hips, floor = floor, holdL = true, holdR = true, handL = hl, handR = hr }, true);
+                        }
+                        else Debug.LogWarning("[View] on foot: could not sit at the piano bench for its still");
+                    }
                 }
                 // Sitting on a bench, on the sofa and at the table.
                 foreach (var (still, kind) in new[] { ("sit", "bench"), ("sit-sofa", "H_sofa"), ("sit-chair", "H_painted_wooden_chair") })

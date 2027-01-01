@@ -23,6 +23,57 @@ namespace World
         void OnEnable() { all.Add(this); }
         void OnDisable() { all.Remove(this); }
 
+        /// <summary>Pools open in spring and summer and are covered in fall and winter (user, Dec 31, 2026: "Pool should also
+        /// open/close seasonally", "Open spring"; B2025). The gate shuts with the notice in Economy.ShopHours.</summary>
+        public static bool Closed => ShowClosed ?? (Application.isPlaying && global::Rider.Seasons.Now >= global::Rider.Seasons.Season.Fall);
+
+        /// <summary>For the build's stills: shows every pool open (false) or closed (true) whatever the season; null to follow it.</summary>
+        public static bool? ShowClosed;
+
+        GameObject cover;
+        float coverAt;
+
+        void Update()
+        {
+            if (!Application.isPlaying || Time.unscaledTime < coverAt) return;
+            coverAt = Time.unscaledTime + 2f;
+            Refresh();
+        }
+
+        /// <summary>Puts the cover on or takes it off, and the water away or back, for the season now. Returns the cover, if any.</summary>
+        public GameObject Refresh()
+        {
+            bool shut = Closed;
+            if (shut && cover == null) cover = MakeCover();
+            if (cover != null && cover.activeSelf != shut) cover.SetActive(shut);
+            // The water and its lane ropes are put away under the cover.
+            var parent = transform.parent;
+            if (parent != null)
+                foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name.StartsWith("PoolWater", System.StringComparison.Ordinal) && r.enabled == shut) r.enabled = !shut;
+            return cover;
+        }
+
+        /// <summary>A taut blue cover over the water, which you can walk on, in the pool's own blue trim.</summary>
+        GameObject MakeCover()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Pool cover";
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3((plan.x + plan.z) * 0.5f, surface + 0.03f, (plan.y + plan.w) * 0.5f);
+            go.transform.localScale = new Vector3(plan.z - plan.x + 0.3f, 0.04f, plan.w - plan.y + 0.3f);
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (transform.parent != null)
+                foreach (var r in transform.parent.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    foreach (var m in r.sharedMaterials)
+                        if (m != null && m.name.Contains("t_blue")) { mr.sharedMaterial = m; break; }
+                    if (mr.sharedMaterial != null && mr.sharedMaterial.name.Contains("t_blue")) break;
+                }
+            return go;
+        }
+
         bool Over(Vector3 local) => local.x >= plan.x && local.x <= plan.z && local.z >= plan.y && local.z <= plan.w;
 
         float DepthAt(float x) => Mathf.Lerp(bed.y, bed.w, Mathf.InverseLerp(bed.x, bed.z, x));
@@ -32,7 +83,7 @@ namespace World
         {
             foreach (var p in all)
             {
-                if (p == null) continue;
+                if (p == null || Closed) continue;
                 Vector3 local = p.transform.InverseTransformPoint(spot);
                 if (!p.Over(local)) continue;
                 depth = p.DepthAt(local.x);

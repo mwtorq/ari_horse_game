@@ -436,6 +436,9 @@ namespace Ranch
             }
 
             // While one is open, a small line under the coins says so.
+            // Hidden while the three-dot list is open (user, Dec 31, 2026: "Hide championship announcement when ellipses menu
+            // is shown", B2005): it moved up onto the coins, gems and clock, which then scattered off it.
+            if (RanchHud.MenuOpen) return;
             var e = Current();
             if (e.Open(Today, Hour) && BestPlace(e) != 0)
             {

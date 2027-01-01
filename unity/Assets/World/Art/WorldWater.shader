@@ -87,8 +87,12 @@ Shader "World/Water"
                 // A brook (B1984, third pass) is drawn as the ponds are, which read as water: its few decimeters count as a
                 // pond's meter or two, so it gets the same body color, cover and sky. Drawn thin and see-through it read
                 // as a dirt road. Its very edge still thins out to nothing.
-                float edge = saturate(depth * 6.0);
-                depth = lerp(depth, depth * 5.0, step(0.5, i.flow.x) * step(0.5, _Fresh));
+                // A brook's edge is a narrow band of wet, dark earth and stones under a film of water, not a pale fade (B1984).
+                float edge = saturate(depth * lerp(6.0, 16.0, step(0.5, i.flow.x) * step(0.5, _Fresh)));
+                // and the waterline wanders: a ruler-straight edge on a brook gave it away as a strip (B1984)
+                half wob = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.21).x - 0.5h;
+                edge = saturate(edge + wob * 1.6h * step(0.5, i.flow.x) * step(0.5, _Fresh) * (1.0h - edge) * 2.0h);
+                depth = lerp(depth, depth * 3.0, step(0.5, i.flow.x) * step(0.5, _Fresh));      // B1984: x5 read navy; x3 keeps it green-dark
 
                 float t = _Time.y * _Speed;
                 float2 xz = i.positionWS.xz * _Tiling;
@@ -113,6 +117,9 @@ Shader "World/Water"
                 half ndv = saturate(dot(N, V));
                 half fres = 0.03h + 0.97h * pow(1.0h - ndv, 5.0h);
                 float3 R = reflect(-V, N);
+                // A ripple tipped toward the camera throws its ray below the horizon, where the sky has nothing to show: those
+                // facets came out as black blobs on the bright shallows of the Saltmarsh (B1984). Such a ray shows sky too.
+                R.y = abs(R.y);
                 half3 refl = GlossyEnvironmentReflection(R, 0.08h, 1.0h);
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
@@ -125,6 +132,8 @@ Shader "World/Water"
                 // the sky, so it mirrors a dark green band instead of a pale sky.
                 // The band is placed by the flat surface's own reflected ray, so it is one soft band and not speckled by the ripples.
                 half bank = fresh * saturate(1.0h - reflect(-V, float3(0, 1, 0)).y * 8.0h);
+                // From far off a pond is a bright sliver of sky, not a dark disc (the oasis pond, B1984): the bank band fades with distance.
+                bank *= saturate(1.25h - dist / 110.0h);
                 refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
                 // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
                 fres = max(fres, brook * 0.16h);
@@ -134,10 +143,13 @@ Shader "World/Water"
                 half3 col = lerp(body, refl, fres) + glint;
                 // soft shore: a pale wet band where the water is a few centimeters deep
                 half shore = 1.0h - saturate(depth / 0.5);
-                col = lerp(col, half3(0.86h, 0.88h, 0.84h) * lightIn, shore * lerp(0.35h, 0.08h, brook));
+                col = lerp(col, lerp(half3(0.86h, 0.88h, 0.84h), half3(0.16h, 0.14h, 0.10h), brook) * lightIn, shore * lerp(0.35h, 0.55h, brook));
                 half alpha = saturate(lerp(0.45h, 0.62h, brook) + depth / 3.0h);
                 alpha = max(alpha, fres);
                 alpha *= edge;
+                // A river ends where it meets the sea: its strip ran on under the sea's surface in the Saltmarsh and showed
+                // as a second, darker sheet with a straight edge (B1984). It fades out as it comes down to sea level.
+                alpha *= lerp(1.0h, saturate((i.positionWS.y - 0.05) / 0.4), step(0.5, _Fresh));
                 // Running water (B1686): pale streaks drawn out along a brook, carried down it at walking pace, in two
                 // layers of different speeds so they never repeat in step.
                 half runs = step(0.5, i.flow.x) * step(0.5, _Fresh) * saturate(1.0h - dist / 90.0h);

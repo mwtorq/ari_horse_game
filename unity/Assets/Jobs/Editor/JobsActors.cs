@@ -623,6 +623,7 @@ namespace Jobs.EditorTools
                     foreach (var a in shown) a.gameObject.SetActive(false);
                     if (horse != null) UnityEngine.Object.DestroyImmediate(horse);
                     if (pony != null) UnityEngine.Object.DestroyImmediate(pony);
+                    JobsBuild.Memory("actor still " + sh.name, false);
                 }
             }
             ToolsStill(dir, render, cam);
@@ -650,10 +651,18 @@ namespace Jobs.EditorTools
                     if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
                     made.Add(go);
                     bool fork = i == 0, small = i > 0 && i < 5;
-                    Vector3 at = fork ? j.at.At(2.25f, 3.5f) : small ? j.at.At(1.95f, 3.5f + (i - 1) * 0.4f) : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
+                    Vector3 at = fork ? j.at.At(2.08f, 3.5f) : small ? j.at.At(1.75f, 3.5f + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
                     float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
-                    go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
+                    if (lay[i].name == "bandage")
+                    {
+                        // Stood on its end with the loose end curling away over the pavement. Lying down, the end hung under
+                        // the ground (build 3729); set on the hay it could not be seen at all (build 3737).
+                        at.y = JobHorses.Ground(at) + 0.0375f;
+                        go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 90f));
+                    }
+                    else
+                        go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
                     mid += at;
                     if (small) { smallMid += at; smalls++; }
                 }
@@ -665,12 +674,15 @@ namespace Jobs.EditorTools
                 var lamp = lampGo.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(1f, 0.96f, 0.88f);
-                lamp.intensity = 4.5f;
+                lamp.intensity = 5.5f;
                 lamp.range = 10f;
-                lamp.shadows = LightShadows.None;
-                lampGo.transform.position = mid + j.at.Out * 1.6f + Vector3.up * 3.2f;      // high and soft: the first lamp bleached the wood and hay
-                Vector3 eye = mid + j.at.Out * 1.9f;
-                eye.y = JobHorses.Ground(mid) + 1.25f;
+                lamp.shadows = LightShadows.Soft;      // each tool sits in its own shadow: without one they looked pasted on (build 3729)
+                lamp.shadowStrength = 0.7f;
+                lampGo.transform.position = mid + j.at.Out * 1.2f + Vector3.Cross(Vector3.up, j.at.Out) * 1.1f + Vector3.up * 3.0f;      // high, a little to one side
+                float keepFov = cam.fieldOfView;
+                cam.fieldOfView = 44f;                 // the tools fill the frame; at the game's wide view they were a few pixels each
+                Vector3 eye = mid + j.at.Out * 1.75f;
+                eye.y = JobHorses.Ground(mid) + 1.15f;
                 cam.transform.position = eye;
                 cam.transform.LookAt(mid);
                 Debug.Log($"[Jobs] tools still: {made.Count - 1} of {lay.Length} models, eye {eye}, at {mid}");
@@ -685,6 +697,7 @@ namespace Jobs.EditorTools
                     Debug.Log($"[Jobs] tools still, small tools: {smalls} models, eye {eye}, at {smallMid}");
                     render(cam, Path.Combine(dir, "jobs-actors-tools-small.png"));
                 }
+                cam.fieldOfView = keepFov;
             }
             catch (Exception e) { Debug.LogWarning("[Jobs] tools still: " + e.Message); }
             finally { foreach (var go in made) UnityEngine.Object.DestroyImmediate(go); }

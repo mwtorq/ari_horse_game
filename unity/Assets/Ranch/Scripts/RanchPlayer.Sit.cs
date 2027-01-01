@@ -136,12 +136,15 @@ namespace Ranch
                 front = front.sqrMagnitude > 1e-4f ? front.normalized : -fwd;
                 // A stool or a bench with no back: sit facing whichever way you came up to it.
                 Vector3 toward = new Vector3(feet.x - p.x, 0f, feet.z - p.z);
-                if (!bestSpotSeat.back && Vector3.Dot(front, toward) < 0f) front = -front;
+                // A piano's bench (B2026): always facing the keys, whichever way you came up to it.
+                seatPiano = IsPianoBench(bestSpotSeat);
+                if (!bestSpotSeat.back && !seatPiano && Vector3.Dot(front, toward) < 0f) front = -front;
                 seatFace = front;
                 seatSpot = new Vector3(p.x, seatFloor, p.z) - front * 0.03f;
                 return true;
             }
             seatFound = best;
+            seatPiano = false;
             if (best == null) return false;
             seatFloor = bestB.min.y;
             // The seat itself: feel down onto it from above, on its own colliders; else the usual seat height.
@@ -192,12 +195,39 @@ namespace Ranch
             // that has room, unless you turn it yourself.
             swingTo = SeatView(seatSpot + Vector3.up * (seatTop + 0.68f), yaw);
             swingBehind = true;
+            playing = seatPiano;
+            if (playing && Application.isPlaying) GameSound.PianoMusic.Play(seatSpot + seatFace * 0.9f + Vector3.up * 0.8f);
+        }
+
+        bool seatPiano, playing;
+
+        /// <summary>The bench of a grand piano, as Tools/world/build_landmarks.py grand_piano() lists it in seats.json:
+        /// 78 cm wide, 36 cm deep, 50.5 cm high, with no back.</summary>
+        public static bool IsPianoBench(global::World.SeatSpot s) =>
+            !s.back && Mathf.Abs(s.width - 0.78f) < 0.02f && Mathf.Abs(s.depth - 0.36f) < 0.02f && Mathf.Abs(s.height - 0.505f) < 0.02f;
+
+        /// <summary>At the piano, both hands on the keys, moving along them a little as the music goes.</summary>
+        void HandsOnKeys()
+        {
+            if (!playing) return;
+            KeyHands(seatSpot, seatFace, seatTop, Time.time, out Vector3 l, out Vector3 r);
+            HoldAt(l, r);
+        }
+
+        /// <summary>Where the hands rest on a piano's keys from a bench at spot, facing face, its top seatTop over the floor.</summary>
+        public static void KeyHands(Vector3 spot, Vector3 face, float seatTop, float t, out Vector3 left, out Vector3 right)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, face).normalized;
+            Vector3 keys = spot + face * 0.4f + Vector3.up * (seatTop + 0.3f);
+            left = keys - side * (0.2f + 0.06f * Mathf.Sin(t * 1.7f)) + Vector3.up * 0.02f * Mathf.Abs(Mathf.Sin(t * 6.1f));
+            right = keys + side * (0.18f + 0.07f * Mathf.Sin(t * 1.3f + 1f)) + Vector3.up * 0.02f * Mathf.Abs(Mathf.Sin(t * 7.3f + 2f));
         }
 
         public void StandUp()
         {
             if (!sitting) return;
             sitting = false;
+            if (playing) { playing = false; GameSound.PianoMusic.Stop(); }
             // Back where you stood, facing the way you sat, so you don't stand up inside the chair. If something else
             // moved you meanwhile (travel on the map, a bed, a cutscene), you stay where it put you.
             Vector3 gap = transform.position - seatSpot;
@@ -213,6 +243,7 @@ namespace Ranch
         {
             Vector3 gap = transform.position - seatSpot;
             if (gap.sqrMagnitude > 1f) { StandUp(); return; }
+            HandsOnKeys();
             if (Mathf.Abs(move.y) > 0.6f) StandUp();
         }
 

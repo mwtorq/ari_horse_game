@@ -1365,6 +1365,30 @@ def _frames(job):
         draw(film, sheet, i / fps, w).save(os.path.join(out, f"f{i:05d}.jpg"), quality=90)
 
 
+# The two lines of each film's name, in Films order (World.CinemaScreen.Films), for the board over its hall's door.
+TITLES = (("BISCUIT AND THE", "RUNAWAY CARROT"), ("PICKLE GOES", "TO THE MOON"), ("WAFFLES JUMPS", "EVERYTHING"),
+          ("NUGGET'S VERY", "LONG NAP"), ("DETECTIVE PEPPER", "AND THE MISSING HAY"), ("MABEL LEARNS", "TO DANCE"))
+
+
+def titles():
+    """The boards over the screen doors (user, Dec 31, 2026: "Doesn't reflect randomized movies showing"): one row a
+    film, cream Limelight capitals on black, six rows of 6:1; CinemaScreen shows its film's row."""
+    W, R = 1536, 256
+    im = Image.new("RGB", (W, R * len(TITLES)), (8, 8, 8))
+    d = ImageDraw.Draw(im)
+    path = os.path.join(HERE, "art", "fonts", "Limelight-Regular.ttf")
+    for k, lines in enumerate(TITLES):
+        size = 96
+        while True:
+            f = ImageFont.truetype(path, size)
+            if max(d.textlength(t, font=f) for t in lines) <= W * 0.92 or size < 40:
+                break
+            size -= 4
+        for q, t in enumerate(lines):
+            d.text((W / 2, k * R + R * (0.3 + 0.42 * q)), t, font=f, fill=(226, 214, 186), anchor="mm")
+    im.save(os.path.join(OUT, "..", "..", "Art", "Textures", "Town", "town_filmtitles_diff.jpg"), quality=95)
+
+
 def posters(shots):
     """The two posters by the hall doors, side by side: Art/Textures/Town/town_filmposter_diff.jpg. The halls show a
     different pair of the six films from time to time (B1982), so each poster is a playbill of three of them."""
@@ -1416,6 +1440,7 @@ def main():
                                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-c:a", "aac", "-shortest", os.path.join(prev, name + ".mp4")], check=True)
     if len(shots) == 6:
         posters(shots)
+        titles()
     if "--stills" in sys.argv:                                                  # a few moments of each film, to look at
         out = sys.argv[sys.argv.index("--stills") + 1]
         for (film, im, t), name in zip(shots, only or ["film_" + c for c in "abcdef"]):

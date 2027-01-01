@@ -471,6 +471,15 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 29, 2:28 PM:** wild herds on the map are marked by "just the horseshoes", with no label (B1922).
 - **Dec 30, 9:37 PM (B1982):** the Majestic Cinema has six silly horse movies of 1 to 2 minutes each and shows a random two of them at any given time ("Create 4 more 1-2 min silly movies, and randomly rotate which 2 of the 6 total show at the Majestic Cinema at any given time", "Silly horse movies");
   our pick: a new pair every ten minutes by the real clock, never swapped while you are in a hall.
+- **Dec 31, 2:21 PM:** The Equestrian Center's stables get real box stalls in the same style as the City Horse Market's: solid wood lower half, framed barred top, hinged doors with latches, straw, buckets and hay nets (user: "So like the horse market stables?", after "What kind of stalls are these supposed to be?";
+  B2014).
+- **Dec 31, 2:52 PM:** Everyone who moves on their own stops short of walls and solid things: townsfolk, hired hands, farm people, merfolk and loose or wild horses (user: "Apply to everyone?", after Danny walked into the barn wall; B2015).
+  City walkers and pets are included too, steering around walls instead of freezing (user, 3:04 PM: "Fix it all in new pr").
+- **Dec 31, 3:46 PM:** The City Pool is open in spring and summer and closed in fall and winter, under a cover, and its gate says it is closed for the season (user: "Pool should also open/close seasonally", "Open spring"; B2025).
+- **Dec 31, 3:46 PM:** The City Pool gets the sea's Down and Up buttons so you can swim to the bottom (user; B2024).
+- **Dec 31, 3:49 PM:** Sitting at the bandshell piano plays real piano music, from free classical piano recordings (user: "You can sit at piano and play proper piano music"; recordings are the thread's reading; B2026).
+- **Dec 31, 3:42 PM:** Every city stable (Equestrian Center, City Arena, City Horse Market) shares one box-stall design, and its stall doors open like the ranch barn's so you can walk in (user: "And the stalls don't open", "Same in horse market stables", "Stables at city arena also not right", "Should be the same";
+  B2018).
 
 ## 6. Ranch, barn and house
 
@@ -739,6 +748,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 30, 4:52 PM:** Stay the night, Camp here, Sleep and the elevator buttons sit right above the buttons the right-hand column shows, with no empty rows under them, and still never on Dressage or Let go (B1967; replaces the fixed rows of B1109).
 - **Dec 30, 6:23 PM (B1973):** while the Bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it.
 - **Dec 30, 9:26 PM (B1981):** the game never shows a plain black screen while it loads or travels; the screen says what it is doing ("Cannot show a black screen - must say what you're doing").
+- **Dec 31, 1:59 PM:** "able to jump up on the edge of the wall": no one can stand on a narrow ledge along a wall; a jump that lands there steps you back down, away from the wall (B2008).
+- **Dec 31, 1:58 PM (B2005):** "Hide championship announcement when ellipses menu is shown": the championship line under the coins is hidden while the three-dot list is open.
 
 ## 9. Horse care and needs
 
@@ -860,6 +871,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:16 PM:** a colt becomes a stallion and a filly becomes a mare 4 game days after you get it ("4 days should be the duration after acquired"); this also applies to the colts and fillies already in players' barns, counted from the day they were acquired (B1894).
 - **Dec 29, 2:20 PM:** farms around the world have named horses of random breeds in their barn stalls (B1917).
 - **Dec 29, 2:21 PM:** a Negotiate button at farms buys their horses or sells yours: you type a price, and the farmer accepts, counters or rejects it "based on game economics" (B1918).
+- **Dec 31, 11:28 AM (B1997):** "The horse should leave the sale arena at 8pm too": the City Horse Market sells from 8 AM to 8 PM;
+  after hours the horses in its sale ring, arena, round pen, wash rack and hitching rails are put away, the ones in stalls and paddocks stay, and no price card or Buy button shows.
 
 ## 11. Shows, championships and prizes
 
@@ -1251,6 +1264,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:17 PM:** "Seasons should last 12 game days each": a year is 48 game days.
   This replaces 28 days a season (B1895, B438).
 - **Dec 29, 3:02 PM:** "Wake up time becomes 6am instead of 6:30am" (B1932).
+- **Dec 31, 1:54 PM:** "it is a leaf": falling leaves never come near the camera; they drift down only beyond the player, so none shows as a glowing disk beside the head (B2009).
 
 ## 17. Sound
 
@@ -1269,6 +1283,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1428):** "horse breathing noises are strange - unnatural": horse breaths use real, dark recordings at a natural level, soft at light work and silent once the horse has cooled.
 - **Dec 25, 12:41 PM (B1470):** owls and coyotes stay at night at the ranch ("We should have owls and coyotes at night!"); only sounds like human talking go ("Just not human talking").
 - **Dec 29, 10:00 PM:** the voices heard at night at the ranch are "fine" as they are, so that item is closed with no change (B1470).
+- **Dec 31, 11:27 AM (B1999):** "Tone down the noise of gates opening and closing": gate creaks and latches are quieter, heard over 12 m, and only one gate sound starts in any 0.9 s.
 
 ## 18. Camera
 
@@ -1309,6 +1324,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
 - **Dec 30, 9:00 PM (B1974):** "Can't realistically go down to 5f/sec."
   A device that can't keep 20 of its 30 frames a second for twenty seconds draws less by itself, in two steps, and steps back after five good minutes.
+- **Dec 31, 1:57 PM (B1974):** "Android back down to 8f/sec and lagging."
+  The draw-less steps come after 10 seconds each instead of 20, also cut model detail and edge smoothing, and the second turns shadows off.
+- **Dec 31, 2:00 PM (B2004):** "Still took 10+ secs of black screen to teleport to horse market."
+  A map trip waits only for the buildings within 150 m of the arrival; the rest load after you land.
 
 ## 20. Profiles, saves and accounts
 
