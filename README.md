@@ -923,6 +923,10 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
 - The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
   - Inside every dome, strings of small pearls loop under the cornice, kelp garlands hang beside the windows and a branching coral stands in a stone urn each side of the door (B1984).
+  - The garlands are strands of real kelp shape, with long ruffled blades that curl off a swaying stem.
+  - The shell bed has a ribbed scallop headboard, a filled mattress, two soft pillows and a woven blanket that hangs over its sides in folds.
+  - Stools and the tea house's floor seats have puffed cushions, cloth hangs in folds from a rail in the weaver's room, and a border of leaf-shaped tiles runs around the middle of each floor.
+  - The weaver keeps yarn in baskets of coiled rope.
 - Soft shafts of sunlight slant down through the water and drift as you swim.
 - Looking up, the sea's surface glows with rippling light and a soft sun spot.
 - Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.

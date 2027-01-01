@@ -51,7 +51,7 @@ UVS = {"t_lake_ice": 200.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
-       "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0}
+       "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
 # ------------------------------------------------------------------ textures
@@ -7440,6 +7440,9 @@ MER_ROOMS = ["Home", "Pearl", "Library", "Tea", "Shrine", "Loom"]
 
 def _mer_room(m, kind, cols):
     """Furniture of one dome room (B528). Door at -y; the way from the door to the middle stays clear for a horse."""
+    import random
+    import mer_room_art as soft
+    rnd = random.Random("mer room " + kind)
     F = MER_FLOOR
     RX = Matrix.Rotation(math.radians(90), 4, 'X')
     def hit(x, y, z0, sx, sy, h):
@@ -7453,7 +7456,7 @@ def _mer_room(m, kind, cols):
     def stool(x, y, mat="m_shell"):
         m.cyl("m_stone", (x, y, F), 0.2, 0.3, sides=10, r1=0.13)
         m.cyl(mat, (x, y, F + 0.3), 0.15, 0.14, sides=14, r1=0.27)                           # a cupped shell seat
-        m.cyl("m_kelp", (x, y, F + 0.42), 0.24, 0.04, sides=14)
+        soft.cushion(m, "m_silk", (x, y, F + 0.405), (0.50, 0.50, 0.085), square=False, sag=0.12, nu=18, nv=6)
         seat_at(x, y, F + 0.44, 0.0, -1.0, 0.4, 0.4, 0.44, back=False)
         hit(x, y, F, 0.45, 0.45, 0.45)
     def bench(x, y, length, along_x=True, mat="m_shell"):
@@ -7475,8 +7478,7 @@ def _mer_room(m, kind, cols):
         for e in (-1, 1):
             m.box("m_shell", (*off(e * (w / 2 - 0.04), 0), F + h / 2), size(0.08, d, h))
         m.box("m_stone", (*off(0, -face * (d / 2 - 0.03)), F + h / 2), size(w, 0.06, h))
-        m.cyl("m_shell", (*off(0, 0), F + h), w / 2, 0.3, sides=14, r1=0.05,                  # scallop crest on top
-              rot=(RX if along_x else Matrix.Rotation(math.radians(90), 4, 'Y')) @ Matrix.Scale(0.6, 4, (0, 1, 0) if along_x else (1, 0, 0)) @ Matrix.Translation((0, 0, -0.15)))
+        soft.scallop(m, "m_shell", (*off(0, -face * 0.14), F + h - 0.02), (0, face, 0) if along_x else (face, 0, 0), w * 0.42, 0.14, squash=0.62)   # scallop crest on top
         for j in range(4):
             z = F + 0.12 + j * (h - 0.25) / 3
             m.box("m_shell", (*off(0, 0), z), size(w - 0.1, d - 0.04, 0.05))
@@ -7515,22 +7517,25 @@ def _mer_room(m, kind, cols):
     m.cyl("m_mosaic", (0, 0.2, F), 1.7, 0.015, sides=28)
     m.cyl("m_shell", (0, 0.2, F), 1.2, 0.022, sides=28)
     m.cyl("m_mosaic", (0, 0.2, F), 0.7, 0.03, sides=28)
+    soft.inlay(m, ("m_mosaic",), (0, 0.2), 0.76, 1.14, 32, F + 0.024)                     # a border of leaf-shaped tiles
     for sx in (-1, 1):
         for k in range(3):
             a = math.radians(270 + sx * (26 + 5 * k))
-            m.beam("m_kelp", (4.25 * math.cos(a), 4.25 * math.sin(a), F + 3.05), (4.2 * math.cos(a), 4.2 * math.sin(a), F + 1.5 + 0.3 * k), 0.16, 0.02)
+            soft.strand(m, (4.27 * math.cos(a), 4.27 * math.sin(a), F + 3.08), (-math.cos(a), -math.sin(a), 0), 1.55 - 0.3 * k, rnd, blades=12 - 2 * k, size=1.15)
     if kind == "Home":
         bx, by = 2.3, 1.7                                                                    # shell bed with a scallop headboard
         m.box("m_stone", (bx, by, F + 0.16), (1.3, 2.15, 0.32))
         m.box("m_shell", (bx, by, F + 0.36), (1.4, 2.25, 0.1))
-        m.box("m_kelp", (bx, by - 0.25, F + 0.47), (1.3, 1.6, 0.12))
-        m.box("m_shell", (bx, by + 0.75, F + 0.5), (0.9, 0.4, 0.14))
-        m.cyl("m_shell", (bx, by + 1.12, F + 0.4), 0.8, 0.12, sides=18, rot=RX @ Matrix.Translation((0, 0, -0.06)))
+        soft.cushion(m, "m_silk_pale", (bx, by, F + 0.40), (1.34, 2.16, 0.20), nu=36, nv=8)        # a filled mattress
+        soft.blanket(m, "m_silk", (bx, by + 0.36, F + 0.60), 0.755, 1.54, 0.25, rnd)
+        soft.cushion(m, "m_silk_pale", (bx, by + 0.38, F + 0.575), (1.46, 0.24, 0.10), nu=28, nv=6)   # the sheet turned down over its edge
+        for sx in (-1, 1):
+            soft.cushion(m, "m_silk_pale", (bx + sx * 0.325, by + 0.76, F + 0.58), (0.62, 0.42, 0.17), turn=sx * 0.07, sag=0.2)
+        soft.scallop(m, "m_shell", (bx, by + 1.17, F + 0.34), (0, -1, 0), 0.92, 0.09, ribs=13)
         hit(bx, by, F, 1.4, 2.25, 0.6)
         table(-2.2, 1.4, 0.65)
         m.cyl("m_coral", (-2.2, 1.4, F + 0.72), 0.1, 0.22, sides=10, r1=0.14)                 # a vase of sea grass
-        for k in range(4):
-            m.beam("m_kelp", (-2.2, 1.4, F + 0.9), (-2.2 + 0.12 * (k - 1.5), 1.4 + 0.05 * (k % 2), F + 1.35), 0.05, 0.015)
+        soft.grass(m, "m_kelpleaf", (-2.2, 1.4, F + 0.88), rnd, n=18, h=0.5, spread=0.09)
         stool(-3.1, 1.7)
         stool(-1.5, 0.7)
         shelves(0, 3.8, 1.9, face=-1)
@@ -7556,8 +7561,7 @@ def _mer_room(m, kind, cols):
             m.cyl("m_stone", (x, 0.3, F), 0.4, 0.55, sides=14, r1=0.3)
             m.cyl("m_shell", (x, 0.3, F + 0.55), 0.25, 0.22, sides=18, r1=0.55)
             _ball(m, "m_glow", (x, 0.3, F + 0.86), 0.16)
-            m.cyl("m_shell", (x + sx * 0.3, 0.3, F + 0.9), 0.55, 0.1, sides=18,
-                  rot=Matrix.Rotation(math.radians(sx * 62), 4, 'Y') @ Matrix.Translation((0, 0, -0.05)))
+            soft.scallop(m, "m_shell", (x + sx * 0.44, 0.3, F + 0.68), (-sx, 0, 0), 0.58, 0.09, ribs=9)
             hit(x, 0.3, F, 1.0, 1.0, 1.0)
         shelves(-1.15, 3.85, 1.9, face=-1)
         shelves(1.15, 3.85, 1.9, face=-1)
@@ -7584,8 +7588,7 @@ def _mer_room(m, kind, cols):
                 a = math.radians(120 * k + 40)
                 m.cyl("m_shell", (x + 0.35 * math.cos(a), y + 0.35 * math.sin(a), F + 0.42), 0.035, 0.06, sides=8, r1=0.05)
                 cx, cy = x + 0.95 * math.cos(a), y + 0.95 * math.sin(a)
-                m.cyl("m_kelp", (cx, cy, F), 0.3, 0.1, sides=14, r1=0.33)
-                m.cyl("m_kelp", (cx, cy, F + 0.1), 0.33, 0.07, sides=14, r1=0.24)
+                soft.cushion(m, ("m_silk", "m_silk_pale")[k % 2], (cx, cy, F), (0.68, 0.68, 0.19), square=False, sag=0.14)
         m.lathe("m_stone", [(Vector((-2.6, 3.0, F)), 0.3), (Vector((-2.6, 3.0, F + 0.4)), 0.5),
                             (Vector((-2.6, 3.0, F + 0.9)), 0.38), (Vector((-2.6, 3.0, F + 1.15)), 0.2)], sides=14, tip=False)
         m.cyl("m_shell", (-2.6, 3.0, F + 1.15), 0.2, 0.08, sides=14, r1=0.26)
@@ -7615,22 +7618,28 @@ def _mer_room(m, kind, cols):
             m.box("m_stone", (sx * 1.25, 3.4, F + 0.05), (0.3, 0.5, 0.1))
         m.cyl("m_shell", (0, 3.4, F + 2.25), 0.08, 2.8, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -1.4)))
         m.cyl("m_shell", (0, 3.4, F + 0.5), 0.07, 2.8, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -1.4)))
-        m.box("m_kelp", (0, 3.42, F + 0.95), (2.2, 0.035, 0.9))                               # woven cloth below, warp threads above
+        m.box("m_silk", (0, 3.42, F + 0.95), (2.2, 0.035, 0.9))                               # woven cloth below, warp threads above
         m.box("m_mosaic", (0, 3.41, F + 1.38), (2.2, 0.04, 0.08))
         for k in range(15):
             x = -1.05 + k * 0.15
-            m.beam("m_kelp" if k % 2 else "m_shell", (x, 3.42, F + 1.4), (x, 3.42, F + 2.25), 0.02)
+            m.beam("m_silk" if k % 2 else "m_silk_pale", (x, 3.42, F + 1.4), (x, 3.42, F + 2.25), 0.014)
         hit(0, 3.4, F, 2.8, 0.5, 2.4)
         stool(0, 2.6)
         for x, y in ((-2.9, 1.2), (2.9, 1.6), (-2.5, 2.6)):                                 # baskets of kelp thread
-            m.cyl("m_stone", (x, y, F), 0.34, 0.45, sides=14, r1=0.44)
+            coil = [(Vector((x, y, F + 0.45 * i / 28)), 0.34 + 0.10 * (i / 28) ** 0.8 + (0.014 if i % 4 in (1, 2) else -0.004)) for i in range(29)]
+            m.lathe("t_rope", coil + [(Vector((x, y, F + 0.44)), 0.40), (Vector((x, y, F + 0.40)), 0.39)], sides=20, jitter=0.006, tip=False)   # coiled rope
             for k in range(4):
-                _ball(m, "m_kelp" if k % 2 else "m_mosaic", (x + 0.16 * math.cos(k * 1.7), y + 0.16 * math.sin(k * 1.7), F + 0.47), 0.15, seg=8)
+                _ball(m, ("m_silk", "m_silk_rose", "m_silk_pale", "m_silk")[k], (x + 0.16 * math.cos(k * 1.7), y + 0.16 * math.sin(k * 1.7), F + 0.47), 0.15, seg=8)
             hit(x, y, F, 0.85, 0.85, 0.6)
         bench(2.5, 0.0, 1.5, along_x=False)
         for k in range(3):                                                                 # finished cloth over a rail on the wall
             a = math.radians(145 + 9 * k)
-            m.box(("m_kelp", "m_mosaic", "m_coral")[k], (4.05 * math.cos(a), 4.05 * math.sin(a), F + 1.5), (0.5, 0.06, 1.1), rot=(0, 0, a + math.pi / 2))
+            o, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            _bar(m, "m_shell", [o * 4.1 + t * u + Vector((0, 0, 1)) * (F + 1.48) for u in (-0.33, -0.15, 0.15, 0.33)], 0.03, 8)
+            for u in (-0.3, 0.3):
+                m.beam("m_shell", o * 4.1 + t * u + Vector((0, 0, 1)) * (F + 1.48), o * 4.36 + t * u + Vector((0, 0, 1)) * (F + 1.48), 0.035)
+            soft.hanging(m, ("m_silk", "m_silk_pale", "m_silk_rose")[k], (4.1 * math.cos(a), 4.1 * math.sin(a), F + 1.5), (-math.sin(a), math.cos(a), 0), 0.5, 1.02 - 0.1 * k, rnd,
+                         (-math.cos(a), -math.sin(a), 0), back=0.12)
         pearl_lamp(-3.5, -0.3)
 
 
@@ -7664,6 +7673,9 @@ def mer_dome(kind="Home"):
     _mer_room(m, kind, cols)
     # lived-in touches every dome shares (B1984): strings of small pearls looped under the cornice, kelp garlands
     # hanging beside the windows, and a coral in a stone urn each side of the door
+    import random
+    import mer_room_art as soft
+    rnd = random.Random("mer dome " + kind)
     for k in range(16):
         a0, a1 = math.radians(22.5 * k), math.radians(22.5 * (k + 1))
         if min(abs(a0 - math.radians(270)), abs(a1 - math.radians(270))) < 0.2:
@@ -7677,13 +7689,7 @@ def mer_dome(kind="Home"):
         if abs(a - math.radians(270)) < 0.6:
             continue
         x, y = 4.2 * math.cos(a), 4.2 * math.sin(a)
-        for j in range(3):                                                                    # three strands of kelp, each a little longer
-            d = (j - 1) * 0.09
-            sx, sy = x - d * math.sin(a), y + d * math.cos(a)
-            m.beam("m_kelpstem", (sx, sy, 3.25), (sx - 0.05 * math.cos(a), sy - 0.05 * math.sin(a), 2.45 - 0.2 * (j % 2)), 0.02)
-            for q in range(4):
-                z = 3.05 - 0.2 * q - 0.05 * j
-                m.box("m_kelpleaf", (sx - 0.05 * math.cos(a), sy - 0.05 * math.sin(a), z), (0.16, 0.012, 0.07), rot=(0.5 if q % 2 else -0.5, 0, a + math.pi / 2))
+        soft.garland(m, (4.33 * math.cos(a), 4.33 * math.sin(a), 3.27), (-math.cos(a), -math.sin(a), 0), rnd, (0.75, 1.05, 0.85))   # three strands of kelp
     for sgn, mats in ((-1, ("t_coral_pink", "t_coral_red")), (1, ("t_coral_purple", "t_coral_yellow"))):
         a = math.radians(270 + sgn * 27)
         ux, uy = 3.75 * math.cos(a), 3.75 * math.sin(a)
