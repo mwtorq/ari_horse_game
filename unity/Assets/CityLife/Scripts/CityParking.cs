@@ -33,6 +33,10 @@ namespace CityLife
         public float radius;
         [Tooltip("The places are inside a building (shop window displays, B2175): nothing can stand in them, so they are not tested.")]
         public bool indoors;
+        [Tooltip("The sort of each place and of each of the pool, when a place may take only its own sort (a shop window's display, B2193). Empty: any.")]
+        public int[] placeSorts = new int[0], poolSorts = new int[0];
+        [Tooltip("A place whose own sort is all out takes another (a parked car): better than an empty place.")]
+        public bool anySort;
 
         /// <summary>A place keeps its car until you are this much past the distance it was given at.</summary>
         const float Keep = 14f;
@@ -99,6 +103,7 @@ namespace CityLife
             bool light = lowMemory || DeviceFit.HeatGuard.Lighter;
             cap = light ? (cars.Length + 1) / 2 : cars.Length;
             step = light ? 2 : 1;
+            TellFar();
             for (int k = 0; k < cars.Length; k++)
             {
                 int at = placeOf[k];
@@ -125,7 +130,7 @@ namespace CityLife
                 if (!fresh && !hidden) continue;
                 if (!fresh && d2 < (12f + radius) * (12f + radius)) continue;                  // never right beside you, even behind your back
                 int k = Pick(i);
-                if (k < 0) break;
+                if (k < 0) { if (placeSorts.Length > 0) continue; break; }
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);
                 // Nothing standing there now: you, a horse, a cart, a truck you left at the curb.
                 if (!indoors && Physics.CheckBox(p + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
@@ -133,6 +138,19 @@ namespace CityLife
                 free--;
                 any = true;
             }
+        }
+
+        [Tooltip("The places are also drawn from far off (gardens B2194, parked cars B2195), from where the real ones stop.")]
+        public bool farCopies;
+        static readonly int LodBiasId = Shader.PropertyToID("_CityLodBias"), EveryOtherId = Shader.PropertyToID("_CityEveryOther");
+
+        /// <summary>Tells the far copies (CityLife/FarGreen, CityLife/FarCars) how far the real ones are drawn just now, and
+        /// whether only every other place gets one.</summary>
+        void TellFar()
+        {
+            if (!farCopies) return;
+            Shader.SetGlobalFloat(LodBiasId, Mathf.Max(0.1f, QualitySettings.lodBias));
+            Shader.SetGlobalFloat(EveryOtherId, step > 1 ? 1f : 0f);
         }
 
         bool NearAny(Vector3 me, float reach)
@@ -146,11 +164,19 @@ namespace CityLife
         /// you turn round), else the next free one.</summary>
         int Pick(int place)
         {
+            int k = Pick(place, true);
+            return k < 0 && anySort ? Pick(place, false) : k;
+        }
+
+        int Pick(int place, bool own)
+        {
             int first = (int)(((uint)place * 2654435761u) % (uint)cap);
             for (int n = 0; n < cap; n++)
             {
                 int k = (first + n) % cap;
-                if (placeOf[k] < 0 && cars[k] != null) return k;
+                if (placeOf[k] >= 0 || cars[k] == null) continue;
+                if (own && place < placeSorts.Length && k < poolSorts.Length && placeSorts[place] != poolSorts[k]) continue;
+                return k;
             }
             return -1;
         }
@@ -177,6 +203,7 @@ namespace CityLife
         {
             Ready();
             ClearAll();
+            TellFar();
             var order = new int[spots.Length];
             var far = new float[spots.Length];
             for (int i = 0; i < spots.Length; i++) { order[i] = i; far[i] = CityLife.Flat(spots[i] - me).sqrMagnitude; }
@@ -185,7 +212,7 @@ namespace CityLife
             {
                 if (CityLife.Flat(spots[i] - me).sqrMagnitude > reach * reach) break;
                 int k = Pick(i);
-                if (k < 0) break;
+                if (k < 0) { if (placeSorts.Length > 0) continue; break; }
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);
                 if (!indoors && Physics.CheckBox(spots[i] + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                 Put(k, i, rot);

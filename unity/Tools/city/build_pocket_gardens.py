@@ -1,10 +1,11 @@
-"""Two small city gardens for the building lots that stand empty (B2155).
+"""Two small city gardens for the building lots that stand empty (B2155), and a planted strip for the paving round a landmark (B2207).
 
     python3 -I unity/Tools/city/build_pocket_gardens.py        (Blender's bpy module; a few seconds)
 
 A lot is 24 m square. Garden_A: four lawn beds with stone edges and clipped hedges round a small round place with a flower bowl.
 Garden_B: two long stone beds of shrubs and flowers with a walk between them. Both leave the lot's two middle lines open, where the
-doors of the buildings beside it are. Writes Pocket_Gardens.fbx, Garden_Leaf.png (boxwood from Curb_Leaf.png, three flowers and a grass
+doors of the buildings beside it are. Garden_C: two short stone beds, each with a tree, a low hedge at the back and flowers in front, and a
+bench between them; 9.2 m along the street and 2.1 m deep, its front toward +z. Writes Pocket_Gardens.fbx, Garden_Leaf.png (boxwood from Curb_Leaf.png, three flowers and a grass
 tuft) and Garden_Hedge.jpg into Assets/CityLife/Art, the sheet's fall and winter copies into Assets/Rider/Resources/Seasons (B2157), and the tree, bench and solid places to Assets/CityLife/Data/pocket_gardens.json.
 Each part is an object of its own (Garden_A_Stone, _Lawn, _Hedge, _Soil, _Leaves, and _Far ones): the models import without materials.
 """
@@ -301,7 +302,25 @@ def garden_b(tag, near):
         places['B'] = {'trees': [-5.3, -6.2, 5.3, 6.2, -5.3, 6.2, 5.3, -6.2], 'benches': [-3.15, -6.2, 270.0, 3.15, 6.2, 90.0, -3.15, 6.2, 270.0, 3.15, -6.2, 90.0], 'hedges': [v for h in beds for v in h], 'bowl': 0.0}
 
 
-garden_a('', True); garden_a('_Far', False); garden_b('', True); garden_b('_Far', False)
+def garden_c(tag, near):
+    S, H_, E, L_ = Part('Garden_C' + tag + '_Stone', 2.0), Part('Garden_C' + tag + '_Hedge', 1.0), Part('Garden_C' + tag + '_Soil', 1.5), Part('Garden_C' + tag + '_Leaves')
+    X, L, D, T, W = 2.8, 3.6, 2.1, 0.45, 0.2; solids = []; b = 0.03 if near else 0
+    for sx in (-1, 1):
+        cx = sx * X; x0, x1 = cx - L / 2, cx + L / 2
+        for k in (-1, 1): S.box((cx, T / 2 - 0.02, k * (D / 2 - W / 2)), (L, T + 0.04, W), b); S.box((cx + k * (L / 2 - W / 2), T / 2 - 0.02, 0), (W, T + 0.04, D - 2 * W), b)
+        E.quad([(x0 + W, T - 0.07, -D / 2 + W), (x0 + W, T - 0.07, D / 2 - W), (x1 - W, T - 0.07, D / 2 - W), (x1 - W, T - 0.07, -D / 2 + W)])
+        back = -D / 2 + W + 0.28; hedge_run(H_, L_, (x0 + W + 0.1, back), (x1 - W - 0.1, back), T - 0.09, 0.46, 0.46, near)
+        n = 58 if near else 12; sp = []; drift = [4, 5, 6] if sx > 0 else [6, 5, 4]
+        for i in range(n):
+            x = x0 + W + 0.16 + (L - 2 * W - 0.32) * (i + rnd.random()) / n; z = rnd.uniform(back + 0.42, D / 2 - W - 0.14)
+            if (x - cx) ** 2 + (z - 0.25) ** 2 < 0.05: continue                                       # the tree's foot
+            sp.append((x, z, drift[int(3 * (i + rnd.uniform(-4, 4)) / n) % 3]))
+        flowers(L_, sp, near, T - 0.07); solids.append([cx, 0.0, L, D, T]); solids.append([cx, round(back, 2), L - 0.6, 0.46, 0.82])
+    for p in (S, H_, E, L_): p.done()
+    if near: places['C'] = {'trees': [-X, 0.25, X, 0.25], 'benches': [0.0, -0.15, 0.0], 'hedges': [v for h in solids for v in h], 'bowl': 0.0}
+
+
+garden_a('', True); garden_a('_Far', False); garden_b('', True); garden_b('_Far', False); garden_c('', True); garden_c('_Far', False)
 json.dump(places, open(DATA + '/pocket_gardens.json', 'w'), indent=1)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.wm.save_as_mainfile(filepath=os.environ.get('GARDEN_BLEND', '/tmp/pocket_gardens.blend'))

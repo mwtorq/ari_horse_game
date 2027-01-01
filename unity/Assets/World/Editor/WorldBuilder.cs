@@ -1577,6 +1577,7 @@ namespace World.EditorTools
                     ("world-new-lighthouse", new Vector2(-3243.0f, 3262.0f), new Vector2(-3320.0f, 3300.0f), 2.0f),   // from the beach below it: a tree hid the tower from the old spot (B1984)
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
                     ("world-new-marsh", new Vector2(-1496.0f, 2940.0f), new Vector2(-1532.0f, 2908.0f), 2.0f),
+                    ("world-new-marsh-shore", new Vector2(-1481.5f, 3070.2f), new Vector2(-1487.4f, 3030.7f), 2.0f),   // glasswort and sea lavender, then the reeds and the water (B1984)
                     ("world-new-ruins", new Vector2(738.0f, 3340.0f), new Vector2(705.0f, 3390.0f), 2.5f),
                     ("world-new-ruins-court", new Vector2(705.0f, 3380.0f), new Vector2(709.0f, 3413.0f), 1.7f),    // the gateway from the court (B1551)
                     ("world-new-ruins-tower", new Vector2(700.0f, 3389.0f), new Vector2(722.0f, 3408.0f), 1.7f),
@@ -1639,7 +1640,7 @@ namespace World.EditorTools
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
                     ("world-new-sagebrush", new Vector2(-800.0f, -2750.0f), new Vector2(-800.0f, -2825.0f), 3.0f),
                     ("world-new-windmills", new Vector2(-1930.0f, -1443.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
-                    ("world-new-cove", new Vector2(-2900.0f, 1330.0f), new Vector2(-2900.0f, 1444.0f), 2.5f),
+                    ("world-new-cove", new Vector2(-2914.0f, 1408.0f), new Vector2(-2894.0f, 1452.0f), 2.4f),
                     ("world-new-southwest-air", new Vector2(-1500.0f, -2300.0f), new Vector2(-600.0f, -3200.0f), 160.0f),
                     ("world-new-north-air", new Vector2(500.0f, 2200.0f), new Vector2(700.0f, 3000.0f), 140.0f),
                     ("world-new-bridge", new Vector2(1983.0f, -1669.0f), new Vector2(2015.0f, -1720.0f), 2.5f),
@@ -1793,7 +1794,7 @@ namespace World.EditorTools
                     }
                     // below the surface, the same underwater light the game switches to at run time
                     var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
-                    if (seaLook != null) seaLook.Apply(cam, true);
+                    if (seaLook != null) { seaLook.Apply(cam, true); global::Style.SeaRays.Show(cam, 30f, true); }
                     int keepLimit = QualitySettings.globalTextureMipmapLimit;
                     if (v.name.EndsWith("-lowmem")) QualitySettings.globalTextureMipmapLimit = 3;   // B1453: as RanchMemory sheds
                     // B1464: skinning doesn't run in the batch-mode editor, so people near the camera stood in the bind
@@ -1839,7 +1840,7 @@ namespace World.EditorTools
                         RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe;
                     }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
-                    if (seaLook != null) seaLook.Apply(cam, false);
+                    if (seaLook != null) { global::Style.SeaRays.Show(cam, 0f, false); global::Style.SeaRays.Drop(); seaLook.Apply(cam, false); }
                     foreach (var t in near) WorldGrass.Clear(t);
                 }
             }

@@ -18,7 +18,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
 TEX = os.path.join(argv[0], "..", "..", "Economy", "Art", "Textures")
-LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
+LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_tip": ("dive_reef", (1.0, 0.86, 0.80)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
         "m_reefrock": ("dive_reefrock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10)),
         "m_seagrass": ("dive_weed", (0.75, 0.82, 0.55))}
 
@@ -67,8 +67,10 @@ def join(objs, name):
     return objs[0]
 
 
-def antlers(bm, r, at, starts, length, rad, depth, spread):
-    """A colony of branching coral: arms that bend up toward the light, fork, and end in round tips."""
+def antlers(bm, r, at, starts, length, rad, depth, spread, tips=None):
+    """A colony of branching coral: arms that bend up toward the light, fork, and end in round tips. The growing ends of a living
+    branch coral are pale: with `tips` they are built there, for a material of their own (B1984, build 3765: one even
+    brown from root to end read as charred sticks)."""
     def limb(p, d, L, q, left):
         s = d.orthogonal().normalized()
         t = d.cross(s)
@@ -78,7 +80,7 @@ def antlers(bm, r, at, starts, length, rad, depth, spread):
         for i in range(rows):                             # B1984: knuckles and waists, so an arm is grown, not a length of pipe
             e = i / (rows - 1)
             c = p + d * L * e + bend * e * e + (s * r.uniform(-1, 1) + t * r.uniform(-1, 1)) * q * (0.22 if 0 < i < rows - 1 else 0)
-            w = q * (1 - 0.25 * e) * (1.0 if left or i < rows - 1 else 0.86) * (1.16 if i == 0 and left == depth else r.uniform(0.86, 1.14) if 0 < i < rows - 1 else 1.0)
+            w = q * (1 - 0.30 * e) * (1.0 if left or i < rows - 1 else 0.86) * (1.16 if i == 0 and left == depth else r.uniform(0.86, 1.14) if 0 < i < rows - 1 else 1.0)
             P.append([c + (s * math.cos(j / m * math.tau) + t * math.sin(j / m * math.tau)) * w * r.uniform(0.9, 1.1) for j in range(m)])
             UV.append([(j / m, (left * 0.7 + e * L) * 3.0) for j in range(m)])
         end = p + d * L + bend
@@ -93,7 +95,16 @@ def antlers(bm, r, at, starts, length, rad, depth, spread):
         if not left:                                      # a round tip: one more ring drawn in, then the point
             P.append([(c - end) * 0.72 + end + on * q * 0.42 for c in P[-1]])
             UV.append([(u, v + 0.1) for u, v in UV[-1]])
-        grid(bm, P, UV, wrap=True, tip=end + on * q * (0.55 if left else 0.66))
+        if not left and tips is not None:
+            grid(bm, P[:-1], UV[:-1], wrap=True)
+            at_ = 0.38                                    # the pale end starts a little way down the last arm
+            ring = [b_.lerp(c_, 1 - at_) for b_, c_ in zip(P[-3], P[-2])]
+            mid_ = sum(ring, Vector()) / len(ring)
+            ring = [mid_ + (c_ - mid_) * 1.05 for c_ in ring]      # a hair outside the arm it caps
+            cap = [end + (c_ - end) * 1.05 for c_ in P[-2]]
+            grid(tips, [ring, cap, P[-1]], [UV[-3], UV[-2], UV[-1]], wrap=True, tip=end + on * q * 0.72)
+        else:
+            grid(bm, P, UV, wrap=True, tip=end + on * q * (0.55 if left else 0.66))
         if left:
             for _ in range(r.choice((2, 2, 3))):
                 v = Vector((d.x + r.uniform(-0.9, 0.9), d.y + r.uniform(-0.9, 0.9), d.z + r.uniform(0.0, 0.6))).normalized()
@@ -196,9 +207,9 @@ def foot():
 def coral():
     """A coral head 2 m across: rose antlers over a rock, a lower ochre colony, and three boulder corals."""
     r = random.Random(17)
-    rose, ochre, brain = bmesh.new(), bmesh.new(), bmesh.new()
-    antlers(rose, r, (-0.12, 0.05, 0.22), 6, 0.46, 0.066, 3, 0.66)
-    antlers(ochre, r, (0.55, -0.42, 0.10), 5, 0.26, 0.050, 2, 0.95)
+    rose, ochre, brain, tips = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    antlers(rose, r, (-0.12, 0.05, 0.20), 7, 0.36, 0.050, 3, 0.95, tips)
+    antlers(ochre, r, (0.55, -0.42, 0.10), 6, 0.24, 0.042, 2, 1.05, tips)
     for k, (x, y, z, q) in enumerate(((0.72, 0.36, 0.10, 0.36), (-0.74, -0.34, 0.06, 0.30), (-0.30, -0.72, 0.02, 0.21))):
         dome(brain, (x, y, z), q, k * 3.1)
     rock = foot()
@@ -211,10 +222,12 @@ def coral():
         knobby(where, (x, y, on(x, y) - 0.02), q, 31 + k)
     for x, y, q in ((0.30, -0.52, 0.24), (-0.05, -0.74, 0.2), (-0.72, 0.28, 0.24), (0.12, 0.66, 0.22), (0.86, -0.02, 0.2), (-0.34, -0.36, 0.2)):
         tuft(weed, r, (x, y, on(x, y) - 0.02), q)
-    return join([rock, obj(rose, "m_reef_rose"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
+    return join([rock, obj(rose, "m_reef_rose"), obj(tips, "m_reef_tip"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
 
-def kelp():
-    """A stand of giant kelp 7 to 12 m tall: four stems with a ruffled blade at every joint, leaning together."""
+def kelp(far=False):
+    """A stand of giant kelp 7 to 12 m tall: four stems with a ruffled blade at every joint, leaning together.
+    With far, its light copy Kelp_Far: the same stems and blades in far fewer points, for a stand some way off."""
+    RINGS, ROUND, STEPS, ACROSS = (8, 3, 3, (-1, 1)) if far else (18, 4, 7, (-1, 0, 1))
     r = random.Random(3)
     leaves, stems = bmesh.new(), bmesh.new()
     for q in range(4):
@@ -223,12 +236,15 @@ def kelp():
 
         def at(z):
             t = z / H
-            return Vector((x0 + 0.9 * t * t + 0.28 * math.sin(z * 0.7 + ph) * t, y0 + 0.35 * t * t + 0.28 * math.cos(z * 0.6 + ph) * t, z - 0.3))
+            # B1984: the stems rise from one holdfast and part on the way up, with a lazy bend all along; they stood like four poles
+            part = 0.30 + 0.70 * min(1.0, z / 2.6) ** 0.7
+            bend = 0.07 + 0.25 * t
+            return Vector((x0 * part + 0.9 * t * t + bend * math.sin(z * 0.9 + ph), y0 * part + 0.35 * t * t + bend * math.cos(z * 0.75 + ph), z - 0.3))
         P = []
-        for k in range(12):
-            c, w = at(H * k / 11), 0.034 * (1 - 0.6 * k / 11)
-            P.append([c + Vector((math.cos(j / 4 * math.tau) * w, math.sin(j / 4 * math.tau) * w, 0)) for j in range(4)])
-        grid(stems, P, [[(j / 4, k) for j in range(4)] for k in range(12)], wrap=True, tip=at(H) + Vector((0, 0, 0.05)))
+        for k in range(RINGS + 1):
+            c, w = at(H * k / RINGS), 0.030 * (1 - 0.6 * k / RINGS)
+            P.append([c + Vector((math.cos(j / ROUND * math.tau) * w, math.sin(j / ROUND * math.tau) * w, 0)) for j in range(ROUND)])
+        grid(stems, P, [[(j / ROUND, k) for j in range(ROUND)] for k in range(RINGS + 1)], wrap=True, tip=at(H) + Vector((0, 0, 0.05)))
         z, k = 0.8, 0
         while z < H:
             t = z / H
@@ -240,20 +256,35 @@ def kelp():
             L, W, tw, base = r.uniform(1.5, 2.3) * (1.05 - 0.4 * t), r.uniform(0.09, 0.135), r.uniform(-1.3, 1.3), at(z)
             rise, sweep = r.uniform(0.3, 0.62) + 0.35 * max(0, 0.3 - t), r.uniform(-0.25, 0.25)
             P, UV = [], []
-            for i in range(5):
-                e = i / 4
-                c = base + out * (0.10 + L * (0.86 * e - 0.26 * e * e)) + side * sweep * L * e * e + Vector((0.42, 0.14, 0)) * L * e * e + Vector((0, 0, L * (rise * e - (rise * 0.75 + 0.10) * e * e)))
-                w = W * (math.sin(math.pi * min(1, e * 0.86 + 0.1)) ** 0.5 + 0.03)
-                d = side * math.cos(tw * e) + Vector((0, 0, math.sin(tw * e)))
-                P.append([c + d * w * j + Vector((0, 0, (0.022 * math.sin(e * 15 + j * 2.1 + k) + 0.015) * abs(j))) for j in (-1, 0, 1)])
-                UV.append([(j / 2 + 0.5, e) for j in (-1, 0, 1)])
+            droop, wave, roll = r.uniform(0.10, 0.34), r.uniform(0.05, 0.10), r.uniform(0, 6.3)
+            for i in range(STEPS + 1):
+                e = i / STEPS
+                c = base + out * (0.10 + L * (0.84 * e - 0.30 * e * e)) + side * (sweep * L * e * e + wave * L * math.sin(5.2 * e + roll) * e) + Vector((0.46, 0.15, 0)) * L * e * e
+                c += Vector((0, 0, L * (rise * e - (rise * 0.72 + 0.06) * e * e - droop * e ** 4 + 0.6 * wave * math.sin(6.5 * e + roll * 1.7) * e)))
+                w = W * (math.sin(math.pi * min(1, e * 0.90 + 0.07)) ** 0.62 * (1 - 0.25 * e) + 0.02)
+                turn = tw * e + 0.5 * math.sin(4.0 * e + roll)                 # the strap rolls as it streams, so its faces catch the light in turn
+                d = side * math.cos(turn) + Vector((0, 0, math.sin(turn)))
+                P.append([c + d * w * j + Vector((0, 0, (0.026 * math.sin(e * 24 + j * 2.1 + k) * (1 - 0.5 * e) + 0.012) * abs(j))) for j in ACROSS])
+                UV.append([(j / 2 + 0.5, e) for j in ACROSS])
             grid(leaves, P, UV)
             # the bladder that floats it: a drop as long as a finger
             P = [[base + out * x + (side * math.cos(j / 3 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 3 * math.tau)) * w for j in range(3)] for x, w in ((0.0, 0.012), (0.07, 0.036))]
-            grid(stems, P, [[(j / 3, q2) for j in range(3)] for q2 in (0, 1)], wrap=True, tip=base + out * 0.15)
+            if not far:
+                grid(stems, P, [[(j / 3, q2) for j in range(3)] for q2 in (0, 1)], wrap=True, tip=base + out * 0.15)
             z += r.uniform(0.27, 0.40) * (1.25 - 0.45 * t)
             k += 1
-    return join([obj(leaves, "m_kelpleaf", closed=False), obj(stems, "m_kelpstem")], "Kelp")
+    # the holdfast: a knot of tough little roots gripping the bottom, which every kelp stands on
+    for q in range(0 if far else 26):
+        a, reach, h = q * 2.4 + r.uniform(-0.3, 0.3), r.uniform(0.20, 0.50), r.uniform(0.10, 0.34)
+        o, s_ = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        P = []
+        for i in range(5):
+            e = i / 4
+            c = o * (0.05 + reach * e ** 1.2) + s_ * (0.05 * math.sin(5 * e + q)) + Vector((0, 0, h * (1 - e) ** 1.4 + 0.05 * math.sin(math.pi * e) - 0.05 * e))
+            w = 0.026 * (1 - 0.45 * e)
+            P.append([c + s_ * math.cos(j / 3 * math.tau) * w + Vector((0, 0, math.sin(j / 3 * math.tau) * w)) for j in range(3)])
+        grid(stems, P, [[(j / 3, i) for j in range(3)] for i in range(5)], wrap=True, tip=P[-1][0])
+    return join([obj(leaves, "m_kelpleaf", closed=False), obj(stems, "m_kelpstem")], "Kelp_Far" if far else "Kelp")
 
 
 def meadow():
@@ -309,9 +340,57 @@ def litter():
     return join([obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False), obj(bits, "m_shell")], "SeaLitter")
 
 
-def export(o):
+def wrack():
+    """What a high tide leaves along a beach, a strip 4 m long and about a meter wide: dried kelp straps in heaps, their
+    stems, shells, pebbles and bits of stick (B1984: Driftwood Cove's clean, bare sand). It lies flat, along x."""
+    r = random.Random(87)
+    strap, stem, stone, shell = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    heaps = [(-1.6, 0.05, 0.30), (-0.75, -0.08, 0.5), (0.3, 0.06, 0.38), (1.15, -0.02, 0.55), (1.75, 0.08, 0.26)]
+    def over(x, y):                                         # how deep the heap lies there
+        return sum(0.085 * q * math.exp(-((x - a) / (0.9 * q)) ** 2 - ((y - b) / (0.45 * q)) ** 2) for a, b, q in heaps)
+    for k in range(92):
+        a, b, q = heaps[r.choices(range(5), [h[2] for h in heaps])[0]] if k % 5 else (r.uniform(-2, 2), 0.0, 0.5)
+        x, y = a + r.gauss(0, 0.62 * q), b + r.gauss(0, 0.34 * q)
+        yaw, L, w = r.gauss(0, 0.75) + (math.pi if k % 2 else 0), r.uniform(0.25, 0.8), r.uniform(0.014, 0.034)
+        bend, lift, P, UV = r.uniform(-1.6, 1.6), r.uniform(0.006, 0.03), [], []
+        for i in range(6):
+            t = i / 5
+            on = Vector((math.cos(yaw), math.sin(yaw), 0))
+            c = Vector((x, y, over(x, y) * r.uniform(0.75, 1.1) + lift * math.sin(math.pi * t) + 0.004))
+            roll = Vector((-on.y, on.x, 0.5 * math.sin(7 * t + k)))
+            g = w * math.sin(math.pi * min(1, 0.12 + 0.88 * t)) ** 0.6 + 0.003
+            P.append([c - roll * g, c + roll * g])
+            UV.append([(0.25, t), (0.75, t)])
+            x, y, yaw = x + on.x * L / 5, y + on.y * L / 5, yaw + bend / 5
+        up = (P[1][0] - P[0][0]).cross(P[0][1] - P[0][0]).z
+        grid(strap, P if up < 0 else [row[::-1] for row in P], UV)
+    for k in range(13):                                     # stems, and sticks off the driftwood
+        yaw, L, q = r.gauss(0, 0.6), r.uniform(0.25, 0.7), r.uniform(0.006, 0.013)
+        on = Vector((math.cos(yaw), math.sin(yaw), 0))
+        s, c = Vector((-on.y, on.x, 0)), Vector((r.uniform(-1.9, 1.9), r.gauss(0, 0.2), 0))
+        c.z = over(c.x, c.y) + q * 0.8
+        P = [[c + on * L * (t - 0.5) + s * 0.05 * math.sin(3 * t + k) + (s * math.cos(j / 5 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 5 * math.tau)) * q * g for j in range(5)] for t, g in ((0, 0.9), (0.5, 1.0), (0.96, 0.7))]
+        grid(stem, P, [[(j / 5, t * 3) for j in range(5)] for t in (0, 0.5, 1)], wrap=True, tip=c + on * L * 0.52)
+    for k in range(40):
+        at = Vector((r.uniform(-2, 2), r.gauss(-0.05, 0.34), 0))
+        yaw = r.uniform(0, math.tau)
+        on = Vector((math.cos(yaw), math.sin(yaw), 0))
+        s = Vector((-on.y, on.x, 0))
+        if k % 5 < 3:
+            q, g = r.uniform(0.012, 0.034), r.uniform(0.6, 0.95)
+            P = [[at + Vector((0, 0, q * 0.3 * z)) + (on * math.cos(j / 6 * math.tau) + s * math.sin(j / 6 * math.tau) * g) * q * v for j in range(6)] for z, v in ((-1, 1.0), (0.6, 0.95), (1.5, 0.55))]
+            grid(stone, P, [[(j / 6, i * 0.3) for j in range(6)] for i in range(3)], wrap=True, tip=at + Vector((0, 0, q * 0.52)))
+        else:
+            q = r.uniform(0.018, 0.038)
+            P = [[at + (on * math.cos(j / 8 * math.pi) + s * math.sin(j / 8 * math.pi) * 1.15) * q * t + Vector((0, 0, q * 0.42 * (1 - t * t) + 0.003 * (j % 2) * t)) for j in range(9)] for t in (0.08, 0.55, 1.0)]
+            grid(shell, P, [[(j / 8, t) for j in range(9)] for t in (0.08, 0.55, 1.0)])
+    return join([obj(strap, "c_wrack", closed=False), obj(stem, "c_wrack"), obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False)], "SeaWrack")
+
+
+def export(o, *more):
     bpy.ops.object.select_all(action='DESELECT')
-    o.select_set(True)
+    for q in (o, *more):
+        q.select_set(True)
     bpy.context.view_layer.objects.active = o
     bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, o.name + ".fbx"), use_selection=True, apply_scale_options='FBX_SCALE_ALL',
                              bake_space_transform=True, object_types={'MESH'}, mesh_smooth_type='FACE', path_mode='STRIP',
@@ -356,11 +435,13 @@ def preview(c, k):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-C, K, M, L = coral(), kelp(), meadow(), litter()
+C, K, F, M, L, W = coral(), kelp(), kelp(far=True), meadow(), litter(), wrack()
 export(C)
-export(K)
+export(K, F)
 export(M)
 export(L)
+export(W)
 if PREVIEW:
+    F.hide_render = True
     M.location = (0.6, -1.5, 0)
     preview(C, K)

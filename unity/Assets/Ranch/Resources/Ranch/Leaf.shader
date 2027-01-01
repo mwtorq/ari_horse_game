@@ -22,7 +22,7 @@ Shader "Ranch/Leaf"
         _CFlat ("Even leaf shade (1 for the solid crown core)", Range(0, 1)) = 0
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
         // style swaps its shader in (the style lifts far less). _LiftScale is shared on purpose.
-        _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.3
+        _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 0.8
         _LiftScale ("Share of the lift this material takes (far-tree cards take less)", Range(0, 1)) = 1
     }
     SubShader
@@ -88,7 +88,8 @@ Shader "Ranch/Leaf"
             float away = length(fromEye);
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             float facing = abs(dot(face, fromEye)) / max(length(face) * away, 1e-12);
-            float keep = max(smoothstep(0.18, 0.42, facing), saturate(away / 25.0 - 2.0));
+            float least = lerp(0.34, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
+            float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
             float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
             clip(max(keep, step(0.5, _CFlat)) - 0.98 * n - 0.01);
         }
@@ -199,7 +200,7 @@ Shader "Ranch/Leaf"
                     // as hard-edged black holes. It is drawn as leaves in light shade: leaf-sized dabs inside leaf masses.
                     // Its color was picked near black for the old light, so it is lifted to about 0.6 of the leaves' own.
                     half dab = 0.45h * Dabs(i.positionWS * 4.5) + 0.55h * Dabs(i.positionWS * 13.0);
-                    albedo *= dab < 0.40h ? 1.3h : dab < 0.50h ? 2.4h : dab < 0.60h ? 3.4h : 4.6h;
+                    albedo *= dab < 0.40h ? 1.3h : dab < 0.50h ? 2.4h : dab < 0.60h ? 3.2h : 3.8h;
                 }
                 // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
                 // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
@@ -232,9 +233,19 @@ Shader "Ranch/Leaf"
                 half high = saturate((_WorldSpaceCameraPos.y - i.positionWS.y - 6.0) / 40.0);
                 half seen = max(saturate(V.y * 1.6h - 0.1h), high);
                 // from 0.3: the crowns' sides too, so a wood's edge is no dark rim on the grass
-                half fromAbove = seen * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat * 0.5h) * _LiftScale;
+                half fromAbove = seen * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat) * _LiftScale;
                 lit *= 1.0h + _CTopLift * fromAbove * lerp(0.6h, 1.0h, shade);
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.04h, 1.0h, 0.86h), fromAbove);
+                // Looked down on, a gap between the leaves is the dark inside of the crown: the core shone through there as
+                // mint and bright yellow splashes (build 3765, season-overlook-summer and -fall).
+                lit *= 1.0h - 0.5h * seen * _CFlat;
+
+                // Leaves in full sun (build 3765): with the whole brightness range in the picture they came out neon, lime in
+                // summer and pure orange in fall. A real leaf has a waxy gray shine in the sun and never gets that light:
+                // the brighter it is the more it is held back, and a tenth of its color goes to a warm gray. Shade barely changes.
+                half bright = dot(lit, half3(0.2126h, 0.7152h, 0.0722h));
+                half sunny = saturate(bright * 4.0h);
+                lit = lerp(lit, bright * half3(1.05h, 1.0h, 0.7h), 0.1h * sunny) / (1.0h + 0.8h * bright);
 
                 // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
                 // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the

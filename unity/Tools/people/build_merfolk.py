@@ -255,12 +255,13 @@ def tail_fins(back, z_cut, length):
         base, crest = [], []
         for z, x, y, a, _ in rows:
             t = ((z_cut - z) / length - 0.16) / 0.64
-            h = 0.052 * math.sin(math.pi * t ** 0.7) ** 1.3 + 0.004 * math.sin(t * 40)
+            h = 0.040 * math.sin(math.pi * t ** 0.7) ** 1.3 + 0.003 * math.sin(t * 40)
             base.append(bm.verts.new((x, y - 0.006, z))); crest.append(bm.verts.new((x, y + h, z - 0.03 * t)))
         for k in range(len(rows) - 1):
             f = bm.faces.new((base[k], base[k + 1], crest[k + 1], crest[k]))
-            a0, a1 = (-0.3 + 0.6 * q / (len(rows) - 1) for q in (k, k + 1))          # its rays stand up off the back
-            for lp, (ph, rho) in zip(f.loops, ((a0, 0.3), (a1, 0.3), (a1, 1.08), (a0, 1.08))):
+            a0, a1 = (-0.3 + 0.6 * q / (len(rows) - 1) for q in (k, k + 1))          # its rays stand up off the back; only the
+            # fin picture's dark inner half, or from behind the fin is a pale slit down the tail (B2050, build 3765)
+            for lp, (ph, rho) in zip(f.loops, ((a0, 0.22), (a1, 0.22), (a1, 0.62), (a0, 0.62))):
                 u, v = 0.5 + rho * math.sin(ph), min(0.99, 1.15 - rho * math.cos(ph))
                 lp[uv].uv = (u, v)
     knee = min(back, key=lambda r: abs((z_cut - r[0]) / length - 0.42))
@@ -794,7 +795,7 @@ for name, c in CAST.items():
     skin_spec = {'base': skin_col, 'normal': skin_nor, 'smoothness': 0.26}
     # B2050: the dark skins came out orange on bare-chested merfolk; a cool tint takes the red out and deepens them
     # (people_unity.json holds the same color for Nereus, Caspian and Thalassa)
-    if 'african' in c['skin']: skin_spec['color'] = [0.61, 0.70, 0.84, 1]      # build 3748: 0.70, 0.76, 0.88 still read as an orange tan in daylight
+    if 'african' in c['skin']: skin_spec['color'] = [0.76, 0.80, 0.86, 1]      # cooler than 0.70, 0.76, 0.88, which read as an orange tan in daylight, and light enough to see in the sea
     setm(body, f'M_{name}_Skin', skin_spec)
     ey = pc.mhmat_textures(MHDATA, 'eyes/materials/brown.mhmat')
     setm(eyes, 'M_NPC_Eyes', {'base': tex_out(ey['diffuseTexture'], 'NPC_Eyes', 512), 'smoothness': 0.85})

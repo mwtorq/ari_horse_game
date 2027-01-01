@@ -27,6 +27,7 @@ namespace Ranch.EditorTools
             public string name, @base, normal, metallicGloss, occlusion, cull;
             public float[] color;
             public float smoothness, metallic, alphaClip, normalScale;
+            public float tile;      // repeats of the picture for each repeat drawn into the model; 0 leaves it at 1
             public bool instancing;
         }
         [Serializable] class TerrainLayerSpec { public string key, @base, normal; public float tile; }
@@ -361,7 +362,7 @@ namespace Ranch.EditorTools
 
         // ------------------------------------------------------------------ materials + prefabs
         static Texture2D Tex(string rel) =>
-            string.IsNullOrEmpty(rel) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/" + rel);
+            string.IsNullOrEmpty(rel) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(rel.StartsWith("Assets/") ? rel : Art + "/" + rel);
 
         static Material CreateMaterial(MaterialSpec s)
         {
@@ -398,6 +399,11 @@ namespace Ranch.EditorTools
             {
                 m.SetTexture("_MetallicGlossMap", ms);
                 m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            }
+            if (s.tile > 0f)
+            {
+                m.SetTextureScale("_BaseMap", new Vector2(s.tile, s.tile));
+                m.SetTextureScale("_BumpMap", new Vector2(s.tile, s.tile));
             }
             m.SetFloat("_Metallic", s.metallic);
             m.SetFloat("_Smoothness", s.smoothness);
@@ -697,7 +703,7 @@ namespace Ranch.EditorTools
                     // checks 51548320665 and 51590931957; the seasons thread saw the same in the yard): the blue sky fill
                     // lifts blue most. Scaled per channel back to the dry tan of before (0.56/0.46/0.36 came out a little
                     // red and damp-looking in check 51598404627, so blue and green are up a touch).
-                    tl[i].diffuseRemapMax = new Vector4(0.58f, 0.49f, 0.41f, 1f);
+                    tl[i].diffuseRemapMax = new Vector4(0.55f, 0.52f, 0.50f, 1f);      // less orange (build 3765, season-yard-summer)
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");

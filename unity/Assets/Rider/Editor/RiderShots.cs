@@ -160,6 +160,7 @@ namespace Rider.EditorTools
             }
             if (near != null)
             {
+                Debug.Log($"[Rider] season horse still: {near.name}, {QualitySettings.skinWeights} a point");
                 Vector3 hp = near.transform.position, side = near.transform.right;
                 Vector3 head = hp + near.transform.forward * 1.1f + Vector3.up * 1.6f;
                 Array.Resize(ref views, views.Length + 1);

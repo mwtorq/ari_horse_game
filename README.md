@@ -168,6 +168,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
+  - In winter the leafy trees stand bare, with limbs and branches that carry fine twigs, near and far.
   - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
 
 **The ranch, from rundown to restored**
@@ -252,8 +253,10 @@ Each sport has a venue out in the countryside, with a host:
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
+  - Skin, sand and coral keep their own colors up close under the sea, and everything farther off fades into the blue.
   - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
   - Belts of reeds stand along their shores over dark mud and sedge.
+  - Red-tipped glasswort, violet sea lavender and low cordgrass grow in drifts on the Saltmarsh's open ground.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
@@ -264,6 +267,7 @@ Each sport has a venue out in the countryside, with a host:
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
   - The three lanes from your ranch have soft grassy edges and a strip of worn grass down the middle between the wheel tracks (B2162).
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
+  - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
     - Both show on the world map, and you can travel to them like any other place.
 - Forests and a darker pine forest lie between them.
@@ -671,6 +675,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its shores have the Point Lookout lighthouse on a cape (walk up the steps into its tower room with a stone dado, a sea chart, a barometer, a bench to sit on, the keeper's desk and the railed stair to the lamp, or into the keeper's cottage beside it),
   - The keeper’s oilskins and sou’wester hang on a peg rail in the lighthouse’s tower room, with a shelf of lamp oil and a coil of heaving line on the wall (B1984).
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
+  - Driftwood Cove's sand holds what the last high tide left, broken lines of drying kelp, shells and pebbles, with beach grass thick where the sand meets the lawn.
+  - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
   - Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
   - The Mossy Cave is in the hills above the east shore.
 - the **old sea bed**, the wide prairie the smaller sea left between the ranch and the west, crossed by a prairie road from the beach lane to the west coast road, with a lane to Driftwood Cove and a shallow ford over the river (Prairie Ford)
@@ -918,6 +924,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - The city's streets are busy.
 - Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 - City walkers in office and everyday clothes go around the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
+  - People of all ages can be seen walking in the far streets too, down the length of an avenue and from the top of a tower, with fewer of them late at night (B2196).
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
@@ -966,6 +973,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
+  - Grass ends in loose, uneven blades beside paths and yards.
+  - In the ranch yard the grass starts right at the dirt, first as single tufts and then as full lawn.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
@@ -1010,6 +1019,14 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.
 - With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins.
 - The sea city's columns are carved like real stone: a molded round base, a fluted shaft that narrows toward the top, and a flared capital.
+  - They have stood under the sea for ages: green and brown algae climb them from the foot, with mauve crusts, clumps of barnacles, sea grass around the base and kelp hanging from the capitals, and the arches, lamp posts and the Kelp Stables' columns match.
+  - The dome houses sit under a carved cornice, with barnacles low on their walls, sea grass around the footing and kelp hanging under the eaves.
+  - The Shell Theater's great shell and the three towers are crusted and mossy in the same way, and each tower's door posts hold up a stone lintel with a shell on it.
+  - The plaza's giant clam has a crusted, mossy shell with a closed hinge at the back, and sea grass grows around its stone foot and along the edge of the paving.
+  - The boulders on the sea floor wear olive algae, mauve and rust crusts and a dusting of sand, with small corals and tufts of weed standing on top.
+  - Sunlight through the waves draws a soft net of bright lines that drifts over the sand, the rocks, the domes and everyone swimming there, in the everyday look as well as the bright one.
+  - Faint shafts of daylight slant down through the water in the everyday look, and go out at night.
+  - Giant kelp rises from a knot of roots on the sea floor, its stems bend lazily, and its long leaves roll and droop as they stream.
 - Boulders and smaller stones, from real scanned rocks, lie in a broken ring around its plaza and out across the sea floor, clear of the way in from the cave and the paths to the dome doors.
 - Its arches are smooth curved bands with a keystone.
 - In the middle of its plaza an open giant clam, with deep folds, a wavy lip and a soft rose mantle, holds a glowing pearl.
@@ -1393,6 +1410,8 @@ Use those only for testing a branch.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
+  - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
+  - Soft shade lies on the floor under every piece of furniture.
   - The house doors swing away from you, and an open door is solid, so nobody walks through it (B1970).
   - The kitchen table stands lengthwise in the middle of the kitchen, clear of the side door and the hall door, with room to walk around it (B1970).
   - An open house door keeps you far enough off that a backpack never goes into it (B1970).
@@ -1441,6 +1460,7 @@ Use those only for testing a branch.
   - The cloud is torn into billows that rise slowly, as vapor is.
   - Every broadleaf tree in the world is green in spring and summer, and the trees that once stood orange all year turn gold with the rest in fall.
   - Fall woods run from scarlet over rust to gold, with some trees still green.
+  - Leaves in full sun keep a natural green, gold or rust instead of glowing.
   - The solid middle of a tree's crown turns brown under fall leaves and gray-brown behind winter's thin ones, so no summer green shows through.
   - The rundown ranch's tall weeds turn tawny in fall and dormant tan in winter with the grass around them.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
@@ -1452,6 +1472,7 @@ Use those only for testing a branch.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - Horses stand in the snow instead of on top of it: each hoof has broken through into a shaded hole, with the snow it pushed out lying around it in an uneven collar.
+  - That pushed-up snow is low, white and grainy like the snow around it, pale blue on its shaded side.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
   - Buy seeds or half-grown starter plants at the garden center, plant, and water once a day.
@@ -1574,6 +1595,8 @@ Use those only for testing a branch.
   - The foal is born after 4 game days in the mare's own stall, by daylight.
   - You are told two game hours before, so you can go to the stall and watch.
   - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
+  - A lying horse of any breed rests its folded legs and its belly in the straw, which is darker where its body and legs keep the light off it.
+  - Horses and foals standing in a stall have soft shade under their hooves where they meet the straw.
   - If you sleep through it, the foal is standing beside its mother in the morning.
   - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
@@ -1760,6 +1783,8 @@ Use those only for testing a branch.
   - The English saddle is worn brown leather, a little darker and lighter where it is handled, with waxed stitching around the flaps, the skirts, the knee rolls and the seat.
   - Its seat sweeps up into a thin curved cantle, and two stuffed panels show under it with a gap along the horse's spine.
   - Saddles and bridles take the shape of the horse under them, so a wide Quarter Horse or draft horse no longer shows through the Western saddle's leg pieces.
+  - The Western saddle's belly straps lie on the coat and move with it as the horse walks, turns or grazes.
+  - The edge of the saddle pad stands just clear of the coat all the way around.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
@@ -2195,6 +2220,7 @@ Use those only for testing a branch.
   - After dark each car's own headlamps and tail lamps light up (B2170).
   - Cars, pickups and cabs show their true paint in the shade, with road dust along the lower doors and behind the wheels.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).
+  - Each plate sits flat on the car's own bumper, whatever the model (B2198).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers in everyday and office clothes go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
@@ -2203,6 +2229,9 @@ Use those only for testing a branch.
     - Cars, taxis and buses turn into your street more often than out of it, so traffic passes you (B2168).
   - Nobody walks through you or your horse: a walker stops short of you, whatever they are doing, and if you stay in the way they turn back after a few seconds (B2035).
   - Many carry something in their hand: office workers a leather briefcase or a takeaway coffee, shoppers a kraft or white paper bag with twisted paper handles.
+  - People walk down the open middle of the sidewalk, past the trees and benches, and keep right, so those coming the other way pass at arm's length (B2198).
+  - They slow down behind someone slower, step round anyone standing still, and wait for the light side by side at the curb, never inside each other (B2198).
+  - Whoever stops for a bus waits at the curb beside the shelter (B2198).
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
@@ -2224,7 +2253,10 @@ Use those only for testing a branch.
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
   - The curbs are concrete too, with a rounded, worn lip and a joint every two meters (B2154).
   - Empty building lots between the city's buildings are small gardens: lawn beds with clipped hedges, flowers and a stone flower bowl, or raised flower beds along a walk, each with street trees and benches you can sit on (B2155).
+    - City blocks that stood empty are small parks of four such gardens (B2207).
+    - City landmarks that stand alone on their block have raised stone flower beds with trees along the sidewalk, and a bench between each pair (B2207).
     - The gardens change with the season: rust, gold and burgundy flowers over tawny grass in fall, then dry stalks, a snowy lawn and snow along the hedge tops in winter (B2157).
+    - From a tower or down a long street, the gardens and the street trees stay in view to the far end of the city, in the colors of the season (B2194).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
@@ -2255,6 +2287,7 @@ Use those only for testing a branch.
     - The Main Street crossings keep their own traffic lights.
     - Each lamp has a cutaway hood, deep over the top and cut back at the sides, and the lit lamp lights the inside of its hood, so a signal reads as red, amber or green from the sidewalk as well as from the lane (B2074).
   - Parked cars and pickups line the city's curbs, facing the way traffic goes on their side, with a gap here and there (B2065).
+    - They stand along the curbs all the way down the street and can be seen from the towers, each in its own shape and color (B2195).
   - None stands within 6 m of a crosswalk, at a bus stop, by a fire hydrant or at a hitch rail, and each is solid, so you walk and ride around it.
   - They are there when a street comes into view and never appear or vanish while you watch.
   - City riders keep a little nearer the middle of their lane, clear of the parked cars.
@@ -2269,6 +2302,9 @@ Use those only for testing a branch.
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
   - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).
+  - The cracks and tar seams in the streets are thin, broken and worn gray by tires, and the gum on the sidewalks is small and faint (B2200).
+  - City street trees and clipped planters are a dull, dusty summer green, and keep their own fall gold, blossom and snow (B2200).
+  - The playground's paint is chipped in clusters, from pinheads up, with rust only in the biggest chips (B2200).
   - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
@@ -2284,6 +2320,7 @@ Use those only for testing a branch.
   - You sit down in a window seat near the back, with the whole bus ahead of you, and Outside view shows the ride from behind the bus instead (B1672).
   - The seats have molded backs with a screwed-on panel, woven blue cloth with small gold and pale blue diamonds, and round yellow grab bars, all a little worn (B2108).
     - The grab bars and the corners of the seats are smoothly rounded, even the ones right in front of you in the window seat (B2149).
+    - The seat cloth's woven diamonds are sharp up close, and the poles and grab handles are shaded smoothly all the way around (B2202).
   - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
   - At night the inside is lit by its warm ceiling lights alone.
@@ -2334,6 +2371,7 @@ Use those only for testing a branch.
 - **Wild Oaks**, an American country town close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.
   - Its name shows on the map, on the road signs that point to it, and in what shopkeepers, travelers and tasks say.
   - The shops (storefronts with false fronts, big name boards each in its own lettering and paint, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
+  - Inside, each home has plastered walls in its own soft color, some with wood paneling below, and a white ceiling between dark beams.
   - Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences around their back yards, vegetable beds and shade trees.
   - Two more shops stand on Main Street, past Mark’s and Ray’s on the way to the show grounds (B1920, B1921).
     - Ethan’s Farrier Shop, in barn red, sells what Finn’s Farrier in the city sells: horseshoes, nails and hoof care, with tools on the wall boards and anvils on the floor.
@@ -2367,6 +2405,14 @@ Use those only for testing a branch.
   - Gus's candy racks hold each product in its own open cardboard tray, with packs a little uneven and a few already sold.
   - Nora's Clothing has rails of coats, shirts and jeans along the full length of both side walls, under shelves of shoe boxes, with tall mirrors between them.
   - The other city buildings have real shopfronts at street level: shop windows set back between piers over a low base, a lit shop inside with stocked shelves, sign panels over the side windows, and framed glass doors and hanging blade signs along the front under the awnings.
+  - Their shop floors are cut stone, and the walls above have stone window sills and heads, corner stones, a belt over the second floor and brackets under the cornice that stand out and throw real shadows; the glass towers have metal fins.
+  - Their flat roofs are seamed tar roofing behind stone parapets, with a stair house, a machine house and its duct, air conditioners, vents, a roof hatch and an aerial, and the brick ones carry wooden water tanks with hoops and a ladder.
+  - The iron fire escapes have open bars you can see through, railings, stairs with treads and a drop ladder.
+  - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
+  - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
+  - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
+  - Their brick is laid in small, straight courses with a row of header bricks every sixth course, so it still looks like brick from the sidewalk (B2197).
+  - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.
   - City sidewalks have a granite curb and a band of brick pavers along it, instead of one wide bare slab.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
@@ -2506,6 +2552,7 @@ Use those only for testing a branch.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
     - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.
+    - Her planks are crusted with barnacles, stony growth and turf weed.
     - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
     - Collect coins and gems that go straight into your purse from treasure chests and loose piles.
     - Salvage boards (for repairs), ship's brass, old china and silk to sell in town.

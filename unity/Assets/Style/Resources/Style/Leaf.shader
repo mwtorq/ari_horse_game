@@ -86,7 +86,8 @@ Shader "Style/Leaf"
             float away = length(fromEye);
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             float facing = abs(dot(face, fromEye)) / max(length(face) * away, 1e-12);
-            float keep = max(smoothstep(0.18, 0.42, facing), saturate(away / 25.0 - 2.0));
+            float least = lerp(0.34, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
+            float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
             float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
             clip(max(keep, step(0.5, _Flat)) - 0.98 * n - 0.01);
         }

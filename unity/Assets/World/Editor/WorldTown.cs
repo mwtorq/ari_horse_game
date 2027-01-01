@@ -70,7 +70,7 @@ namespace World.EditorTools
             { "t_siding_yellow", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.92f, 0.82f, 0.52f), 0.1f) },
             { "t_siding_gray", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.56f, 0.60f, 0.64f), 0.1f) },
             { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
-            { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
+            { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.57f, 0.19f, 0.15f), 0.1f) },   // barn red; darker, it went near black in the shade with its boards lost (B1984, build 3765)
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
@@ -108,7 +108,7 @@ namespace World.EditorTools
             { "t_glowwash", new Spec(null, null, new Color(1f, 0.92f, 0.77f, 0.03f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
-            { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
+            { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.72f, 0.62f, 0.53f)) },   // aged brown timber; at 0.45 the lookout tower and every shed post were near black (B1984, build 3765)
             { "t_roof_clay", new Spec(Tex + "town_roof_clay_diff.jpg", Tex + "town_roof_clay_nor.jpg", Color.white, 0.1f) },
             { "t_roof_slate", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.64f, 0.70f), 0.14f) },
             { "t_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", Color.white) },
@@ -134,8 +134,8 @@ namespace World.EditorTools
             { "t_snow_pack", new Spec("Assets/World/Art/Textures/world_snow_diff.png", "Assets/World/Art/Textures/world_snow_nor.jpg", C(0.94f, 0.96f, 1.0f), 0.12f) },   // cut snow, with the same grain as the snow on the ground (B1984)
             { "t_snow_shade", new Spec("Assets/World/Art/Textures/world_snow_diff.png", "Assets/World/Art/Textures/world_snow_nor.jpg", C(0.34f, 0.40f, 0.50f), 0.12f) },  // the inside of an igloo's tunnel, blue with shade
             // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
-            { "t_stallboard", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.92f, 0.90f, 0.86f), 0.08f) },
-            { "t_stallframe", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.55f, 0.45f, 0.36f), 0.06f) },   // sawn, weathered brown posts and rails
+            { "t_stallboard", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(1.55f, 1.49f, 1.38f), 0.08f) },   // the scan is very dark: lifted to weathered gray, or the stalls stand as black boxes (B1984, build 3765)
+            { "t_stallframe", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(1.15f, 0.98f, 0.82f), 0.06f) },   // sawn, weathered brown posts and rails
             { "t_stallboard_new", new Spec(RanchTex + "fence_worn_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.64f, 0.51f, 0.38f), 0.06f) },   // a newer board, still tan
             { "t_roof_rust", new Spec(RanchTex + "roof_rust_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.2f, 0.12f) },   // mostly rust, so hardly a mirror: at 0.45 metal it read near black under the sky
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
@@ -212,7 +212,8 @@ namespace World.EditorTools
             { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.145f, 0.265f, 0.50f), 0.16f) },
             { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.155f, 0.34f, 0.195f), 0.16f) },
             { "t_drum", new Spec(null, null, C(0.14f, 0.28f, 0.52f), 0.35f, 0.3f) },
-            { "t_sail", new Spec(null, null, C(0.86f, 0.83f, 0.74f), 0.05f) },
+            { "t_sail", new Spec(Tex + "sail_cloth_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },           // old sailcloth (Tools/world/make_mill_wall.py, B1984)
+            { "t_millwall", new Spec(Tex + "mill_wall_diff.jpg", Tex + "mill_wall_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // whitewash over fieldstone, once around a windmill (B1984)
             { "fort_wall", new Spec(Tex + "modular_fort_01_wall_diff.jpg", Tex + "modular_fort_01_wall_nor.jpg", Color.white) },
             { "fort_trim", new Spec(Tex + "modular_fort_01_trim_diff.jpg", Tex + "modular_fort_01_trim_nor.jpg", Color.white) },
             { "fort_plaster", new Spec(Tex + "modular_fort_01_plaster_diff.jpg", Tex + "modular_fort_01_plaster_nor.jpg", Color.white) },
@@ -226,6 +227,9 @@ namespace World.EditorTools
             // the hidden mer-city
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
             { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // B1984: 0.62 gave the pale stone a wet plastic shine
+            { "m_column", new Spec(Tex + "mer_column_diff.jpg", Tex + "mer_column_nor.jpg", C(0.96f, 0.95f, 0.90f), 0.16f) },      // B1984: columns the sea has grown over (Tools/world/mer_growth.py)
+            { "m_growth", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.96f, 0.94f, 0.89f), 0.16f) },      // the same on broad round walls
+            { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
@@ -235,7 +239,8 @@ namespace World.EditorTools
             { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
             // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
             // swallows red, so the corals give some of their own color back
-            { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.40f, 0.36f), 0.12f, 0f, 0.38f) },
+            { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.97f, 0.47f, 0.42f), 0.12f, 0f, 0.46f) },
+            { "m_reef_tip", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1.1f, 0.82f, 0.74f), 0.12f, 0f, 0.4f) },       // the pale growing ends of the branch corals (B1984)
             { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.62f, 0.30f), 0.12f, 0f, 0.24f) },
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
@@ -244,10 +249,11 @@ namespace World.EditorTools
             { "m_silk", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.34f, 0.56f, 0.52f), 0.1f) },             // B1984: the sea city's woven cloth (Tools/world/mer_room_art.py): blankets and cushions
             { "m_silk_pale", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.93f, 0.91f, 0.84f), 0.1f) },       // pillows, sheets
             { "m_silk_rose", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.74f, 0.42f, 0.38f), 0.1f) },
+            { "c_wrack", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.80f, 0.52f, 0.85f), 0.22f) },         // kelp the tide left on Driftwood Cove's sand, drying (B1984); lies still
             { "m_kelpstem", new Spec(null, null, C(0.30f, 0.27f, 0.10f), 0.3f) },
             // the Sunken Ship (B1536, Tools/world/build_wreck.py)
-            { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
-            { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.74f, 0.71f, 0.68f)) },
+            { "w_wood", new Spec(Tex + "wreck_planks_diff.jpg", Tex + "wreck_planks_nor.jpg", Color.white) },
+            { "w_dark", new Spec(Tex + "wreck_planks_diff.jpg", Tex + "wreck_planks_nor.jpg", C(0.74f, 0.71f, 0.68f)) },
             { "w_weed", new Spec(Tex + "wreck_weed_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "w_carved", new Spec(Tex + "wreck_wood_diff.jpg", null, C(1f, 0.88f, 0.62f), 0.2f) },
             { "w_canvas", new Spec(Tex + "wreck_canvas_diff.jpg", null, Color.white, 0.03f) },
@@ -274,7 +280,11 @@ namespace World.EditorTools
             { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
+            { "c_driftwood", new Spec(Tex + "driftwood_diff.jpg", Tex + "driftwood_nor.jpg", C(0.94f, 0.92f, 0.88f), 0.06f) },   // B1984: the beaches' logs, sea-worn gray (build_driftwood.py)
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
+            { "t_glasswort", new Spec(null, null, C(0.36f, 0.45f, 0.22f), 0.22f) },   // the Saltmarsh's fleshy glasswort, its red tips and sea lavender (B1984)
+            { "t_glasswort_red", new Spec(null, null, C(0.62f, 0.30f, 0.22f), 0.22f) },
+            { "t_sealavender", new Spec(null, null, C(0.70f, 0.62f, 0.74f), 0.05f) },
             { "t_fern", new Spec(null, null, C(0.20f, 0.33f, 0.12f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
             { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
             { "t_datepalm", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
@@ -426,14 +436,14 @@ namespace World.EditorTools
             { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.34f, 0.26f, 0.19f), 0.05f) },   // the zebra's tail
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
-            { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
-            { "cave_wall", new Spec(Tex + "cave_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.72f, 0.66f, 0.6f), 0.08f) },
+            { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.82f, 0.69f), 0.05f) },
+            { "cave_wall", new Spec(Tex + "cave_rock_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.84f, 0.80f, 0.75f), 0.08f) },
             { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
             { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
             { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
-            { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.80f, 0.72f, 0.62f), 0.05f) },   // the cave mouths' gray bedded rock (B1984)
+            { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.78f, 0.79f, 0.80f), 0.05f) },   // the cave mouths' gray bedded rock, as gray as the hillside around it (B1984)
             { "t_redrock", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.96f, 0.96f), 0.05f) },   // red sandstone in level beds (Tools/world/make_red_sandstone.py, B1984): a picture that repeats; rock_face_01 is a scan's sheet of pieces and drew stripes
             { "t_redrock_bed", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(1f, 1f, 1f), 0.05f) },
             { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },
@@ -445,20 +455,25 @@ namespace World.EditorTools
             // glass, frame and wall apart in city_facade_*_mask.png (set up in Mat()).
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", Tex + "city_facade_brick_nor.jpg", Color.white, 1f) },
             { "c_shopinside", new Spec(Tex + "city_shop_inside.jpg", null, Color.white, 0.1f, 0f, 0.3f) },   // the lit shop behind the plain city buildings' windows (B2088); the glow follows the picture
+            { "c_shopclothes", new Spec(Tex + "city_shop_clothes.jpg", null, Color.white, 0.1f, 0f, 0.3f) },   // B2193: and two more shops, one to a building (CityShop)
+            { "c_shophome", new Spec(Tex + "city_shop_home.jpg", null, Color.white, 0.1f, 0f, 0.3f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", Tex + "city_facade_concrete_nor.jpg", Color.white, 1f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", Tex + "city_facade_tile_nor.jpg", Color.white, 1f) },
             { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", Tex + "city_facade_glass_nor.jpg", Color.white, 1f, 0.1f) },
+            { "c_fac_brown", new Spec(Tex + "city_facade_brown.jpg", Tex + "city_facade_brick_nor.jpg", Color.white, 1f) },   // B2192: c_fac_brick on the tall brick buildings
+            { "c_fac_mirror", new Spec(Tex + "city_facade_mirror.jpg", Tex + "city_facade_mirror_nor.jpg", Color.white, 1f, 0.1f) },   // B2191: c_fac_glass on the plain glass towers, whose coated panes mirror the sky
             { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
             { "c_patch", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.52f, 0.52f, 0.55f), 0.16f) },   // patched asphalt (B521)
             { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
             { "c_curb", new Spec(Tex + "city_curb_diff.jpg", Tex + "city_curb_nor.jpg", Color.white, 0.08f) },   // B2154: c_concrete on the city's ground blocks
             { "c_court", new Spec(Tex + "city_court_diff.jpg", Tex + "city_court_nor.jpg", Color.white, 0.1f) },   // B2173: the brick paving inside the blocks, behind the sidewalk
+            { "c_stone", new Spec(Tex + "city_stone_diff.jpg", Tex + "city_stone_nor.jpg", Color.white, 0.12f) },   // B2187: c_concrete on the city's plain buildings
             { "c_awning", new Spec(Tex + "city_awning_diff.jpg", null, Color.white, 0.04f) },   // B2179: the city shops' canvas awnings
             { "c_line", new Spec(Tex + "city_line_diff.jpg", null, Color.white, 0.1f) },   // B2172: the streets' yellow center lines, worn (t_paint_yellow on the city's ground blocks)
             { "c_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.08f) },
             { "c_plinth", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.48f, 0.46f), 0.08f) },   // B1093
-            { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
+            { "c_roof", new Spec(Tex + "city_roof_diff.jpg", Tex + "city_roof_nor.jpg", Color.white, 0.08f) },   // B2188: rolled tar roofing with seams
         };
 
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
@@ -750,11 +765,12 @@ namespace World.EditorTools
                 wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
-                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
+                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside"), Mat("c_shopclothes"), Mat("c_shophome") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
                 // The city's painted windows (B2116): the sizes are those build_town_art.py facade_textures draws.
-                wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass") };
-                wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f) };
-                wl.facadeBays = new[] { new Vector4(4f, 4f, 0f, 0f), new Vector4(4f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f), new Vector4(8f, 4f, 1f, 0f) };
+                wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass"), Mat("c_fac_mirror"), Mat("c_fac_brown") };
+                wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.42f, 0.56f, 0.185f, 1f) };
+                wl.facadeBays = new[] { new Vector4(4f, 4f, 0f, 0f), new Vector4(4f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f), new Vector4(8f, 4f, 1f, 0f), new Vector4(8f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f) };
+                wl.facadeDim = new[] { 1f, 1f, 1f, 1f, 0.24f, 1f };          // the coated glass is pale so that it mirrors; with no sky in it after dark it is as dark as the other glass
                 wl.facadeNight = AssetDatabase.LoadAssetAtPath<Shader>("Assets/World/Art/Night/CityNight.shader");
                 if (wl.facadeNight == null) Debug.LogWarning("[World] city night windows FAIL: no CityNight shader");
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
@@ -1011,13 +1027,14 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
+            if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
             if (key == "c_line") m.SetTextureScale("_BaseMap", new Vector2(0.25f, 0.25f)); // 4 m of worn paint; the markings are laid out at 1 m
             m.SetFloat("_Metallic", s.metal);
             bool wall = key.StartsWith("c_fac_");
             if (key == "pg_goods" || key == "t_lake_ice" || wall)
             {
-                string maskPath = Tex + (wall ? "city_facade_" + key.Substring(6) + "_mask.png" : key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
+                string maskPath = Tex + (key == "c_fac_brown" ? "city_facade_brick_mask.png" : wall ? "city_facade_" + key.Substring(6) + "_mask.png" : key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
                 var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
                 if (mask != null)
                 {
@@ -1132,7 +1149,7 @@ namespace World.EditorTools
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 if ((key.StartsWith("m_reef") || key == "m_brain") && t != null) m.SetTexture("_EmissionMap", t);   // polyps and ridges keep their shade
-                if ((key == "t_stained" || key == "c_shopinside") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
+                if ((key == "t_stained" || key.StartsWith("c_shop")) && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
                 if (key.StartsWith("g_flame") && t != null)
                 {
                     // the glow follows the painted flame and is black outside it, and the card takes no shine from the fire's
@@ -1186,6 +1203,10 @@ namespace World.EditorTools
                         {
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
                             if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
+                            if (key == "c_shopinside" && CityStone(model)) key = CityShop(model);
+                            if (key == "c_fac_glass" && CityStone(model)) key = "c_fac_mirror";
+                            if (key == "c_fac_brick" && model == "CityMid2") key = "c_fac_brown";
+                            if (key == "c_concrete" && CityStone(model)) key = "c_stone";   // B2187: cut stone on the city's shop floors and trim
                             if (key == "c_concrete" && (CityGround(model) || model == "CityBlockPool")) key = "c_curb";   // B2154: the curb, not the shops' wall concrete
                             if (key == "t_paint_yellow" && (CityGround(model) || model == "CityBlockPool")) key = "c_line";
                             shared[i] = (key.StartsWith("c_fac_") && OneHall.Contains(model) ? HallWall(key) : Mat(key)) ?? shared[i];
@@ -1259,7 +1280,16 @@ namespace World.EditorTools
                             // A Ridge building's creepers and arbor leaves (one draw call each, turned by the seasons) stay beside its far copy.
                             var farSet = new List<Renderer> { far };
                             if (RidgeFar.Contains(model)) farSet.AddRange(shell.Where(sr => sr.name.EndsWith("Creeper") || sr.name == "ArborLeaves"));
-                            lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, farSet.ToArray()) });
+                            // A plain city building has two more copies (B2190). The middle one has all its shops and trim without the roof
+                            // equipment and the fire escape's bars, and takes over when the building fills under 60% of the screen's height. The
+                            // outline is its walls and roof in 120 to 250 triangles, for under 10% (200 m off and more): some 300 of the city's
+                            // 1,100 buildings are in view from a street.
+                            Renderer Copy(string end) => CityStone(model) ? inst.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(hr => hr.name == model + end) : null;
+                            Renderer half = Copy("_Mid"), outline = Copy("_Block");
+                            if (outline != null) outline.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            if (half != null && outline != null)
+                                lmg.SetLODs(new[] { new LOD(0.60f, shell), new LOD(ShellShare(model), new[] { half }), new LOD(0.10f, farSet.ToArray()), new LOD(0.002f, new[] { outline }) });
+                            else lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, farSet.ToArray()) });
                         }
                         else lmg.SetLODs(new[] { new LOD(InsideShare(model), insides.ToArray()) });
                         lmg.RecalculateBounds();
@@ -1295,7 +1325,8 @@ namespace World.EditorTools
                     }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
-                    if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
+                    if (model == "Coral") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, 0.028f);
+                    if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
                     // than a quarter of the screen high; past that its light stand-in (CanyonWall_Far) is drawn, and
@@ -1329,7 +1360,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -1541,8 +1572,8 @@ namespace World.EditorTools
                 var lamp = t.gameObject.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(1f, 0.8f, 0.56f);
-                lamp.intensity = 2.4f;
-                lamp.range = 15f;
+                lamp.intensity = 3.6f;                 // 2.4 to B1984: the rock between two lanterns sank into black
+                lamp.range = 18f;
                 lamp.shadows = LightShadows.None;
                 // cave sound (B524): dripping water close by, outside sounds muffled, and a stony echo
                 var zone = GameSound.AmbientZone.Create("Cave", t.position, 9f, 3f, 20, t);
@@ -1855,7 +1886,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -1866,8 +1897,9 @@ namespace World.EditorTools
             lg.fadeMode = LODFadeMode.None;
             // Four rows of sunflowers (4.5 m across, about 340 in the field, B1984): the full plants over 22% of the screen high, about 12 m on a phone, then 34 triangles a plant.
             // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
-            if (flower || reeds) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : 0.002f, farSet.ToArray()) });
+            // A patch of salt plants (3 m, ankle to knee high, B1984): every sprig over 9% of the screen high, about 28 m, then the light copy, nothing under 2.5%.
+            if (flower || reeds || salt) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 
@@ -1877,6 +1909,13 @@ namespace World.EditorTools
 
         /// <summary>The city's flat ground blocks, 74 m across: their curb, cobble band and center line show to half the screen wide, about 130 m.</summary>
         static bool CityGround(string model) => model == "CityBlock" || model == "CityRoadSide" || model.StartsWith("CityLawn") || model.StartsWith("CityCanal");
+
+        /// <summary>The city's plain buildings, whose shop floor and trim are cut stone (B2187, Tools/city/make_city_stone.py).</summary>
+        static bool CityStone(string model) => model.StartsWith("CityLow") || model.StartsWith("CityMid") || model.StartsWith("CityTower");
+
+        /// <summary>The shop behind a plain city building's windows (B2193): pantry, clothes or home, so neighbors differ. One to a building, so it costs no draw call.</summary>
+        public static string CityShop(string model) =>
+            model == "CityLow2" || model == "CityMid1" || model == "CityTower2" ? "c_shopclothes" : model == "CityLow3" || model == "CityMid3" || model == "CityTower1" ? "c_shophome" : "c_shopinside";
 
         /// <summary>The tall towers (B2071): 10% of the screen high is over a kilometer off for a 150 m tower, so its 200 to 350 draw
         /// calls were drawn from all over the city. Their far copies take over under 30% of the screen high, about 500 m (half that on a phone).</summary>
@@ -1890,6 +1929,20 @@ namespace World.EditorTools
         static float SmallCull(string model) =>
             model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "MarramClump" ? 0.008f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
             model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+
+        /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
+        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it.</summary>
+        static void KelpFar(GameObject inst)
+        {
+            if (inst.GetComponentInChildren<LODGroup>(true) != null) return;
+            var all = inst.GetComponentsInChildren<Renderer>(true);
+            var far = all.Where(r => r.name.EndsWith("_Far")).ToArray();
+            if (far.Length == 0) { Cull(inst, 0.04f); return; }
+            var lods = inst.AddComponent<LODGroup>();
+            lods.fadeMode = LODFadeMode.None;
+            lods.SetLODs(new[] { new LOD(0.30f, all.Except(far).ToArray()), new LOD(0.04f, far) });
+            lods.RecalculateBounds();
+        }
 
         static void Cull(GameObject go, float share)
         {
@@ -2161,7 +2214,8 @@ namespace World.EditorTools
                     g.transform.localRotation = Quaternion.Euler(0f, tall ? Stream(turn) : turn, 0f);
                     g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
                     var mr = g.GetComponentInChildren<MeshRenderer>(true);
-                    if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, tall ? 0.04f : 0.028f);
+                    if (tall) KelpFar(g);
+                    else if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, 0.028f);
                     n++;
                 }
             }
@@ -2619,7 +2673,7 @@ namespace World.EditorTools
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null || NotSolid(mf.transform) || Moves(mf.transform)) continue;
-                if (mf.name.EndsWith("_Far")) continue;                 // a landmark's far copy is only drawn: the shell is solid
+                if (mf.name.EndsWith("_Far") || mf.name.EndsWith("_Mid") || mf.name.EndsWith("_Block")) continue;                 // a landmark's far copy is only drawn: the shell is solid
                 // parked cars and the cinema's audience have boxes of their own, and nothing collides with fish or the zoo's birds
                 if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || mf.GetComponentInParent<CinemaCrowd>(true) != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)
@@ -2704,7 +2758,6 @@ namespace World.EditorTools
             var a = td.GetAlphamaps(0, 0, ar, ar);
             int L = a.GetLength(2);
             var w = new float[ar, ar];
-            var middle = new float[ar, ar];
             for (int r = 0; r < ar; r++)
             {
                 for (int c = 0; c < ar; c++)
@@ -2723,7 +2776,6 @@ namespace World.EditorTools
                     foreach (var lp in lanes)
                         if (lp.flat != null && lp.flat.Length > 1) meet = Mathf.Min(meet, new Vector2(wx - lp.flat[0], wz - lp.flat[1]).magnitude);
                     strip *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 10f, meet));
-                    middle[r, c] = strip;
                     lane *= 1f - 0.72f * strip;
                     w[r, c] = lane;
                     float target = Mathf.Max(a[r, c, path], lane * 0.96f);
@@ -2750,9 +2802,9 @@ namespace World.EditorTools
                         float lane = w[ra, ca];
                         if (lane <= 0f) continue;
                         // Short lawn thins over the whole edge; long grass and flowers keep to the shoulder. The middle
-                        // strip stands full or not at all: a tuft alone on the dirt lies there like a green star.
+                        // strip is worn grass in the ground itself: tufts on it stood there like rugs (build 3765).
                         int left;
-                        if (dist[ra, ca] < 1.3f) left = layer == 0 && middle[ra, ca] > 0.5f ? Mathf.Max(d[r, c], 3) : 0;
+                        if (dist[ra, ca] < 1.3f) left = 0;
                         else
                         {
                             float keep = layer == 0 ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.5f, lane))

@@ -42,11 +42,11 @@ def strip():
     out = -0.055 * np.clip(broad, -0.6, 2) - 0.042 * np.clip(mid, 0, 2.5) + 0.010 * fine
     out += 0.035 * np.exp(-((x - 0.75) / 0.45) ** 2)[None, :]                    # where people walk
     out -= 0.075 * np.exp(-((x - 0.26) / 0.22) ** 2)[None, :] * (0.8 + 0.3 * np.clip(mid, -1, 1))          # grime along the curb
-    for _ in range(260):                                                        # gum, trodden flat and gone black
+    for _ in range(190):                                                        # gum, trodden flat and gone black
         near = rng.random() < 0.65
         gx = abs(rng.normal(0.9, 0.7)) if near else rng.uniform(0.1, 4.9)
-        r = rng.uniform(0.013, 0.027)
-        blot(out, gx, rng.uniform(0, ALONG), r, r * rng.uniform(0.8, 1.2), -rng.uniform(0.10, 0.27), 0.8)
+        r = 0.008 + 0.016 * rng.random() ** 2
+        blot(out, gx, rng.uniform(0, ALONG), r, r * rng.uniform(0.8, 1.2), -0.04 - 0.13 * rng.random() ** 2, 0.7)
     for _ in range(14):                                                         # spills, with a darker rim, and a run of drips
         sx, sy, r = rng.uniform(0.5, 4.5), rng.uniform(0, ALONG), rng.uniform(0.09, 0.26)
         blot(out, sx, sy, r, r * rng.uniform(0.8, 1.5), -0.11, 0.6)

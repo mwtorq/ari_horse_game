@@ -87,7 +87,7 @@ namespace CityLife.EditorTools
             bool NodeOk(Vector2Int n)
             {
                 if (!nodeClear.TryGetValue(n, out bool ok))
-                    nodeClear[n] = ok = Clear(NodeWorld(n) + Vector3.up * 1.35f, new Vector3(5.5f, 0.85f, 5.5f), Quaternion.identity);
+                    nodeClear[n] = ok = !Roofed(NodeWorld(n)) && Clear(NodeWorld(n) + Vector3.up * 1.35f, new Vector3(5.5f, 0.85f, 5.5f), Quaternion.identity);
                 return ok;
             }
             int Node(Vector2Int n)
@@ -110,7 +110,7 @@ namespace CityLife.EditorTools
                     if (!blocks.Contains(b1) || !blocks.Contains(b2) || Joined(b1, b2)) continue;
                     Vector3 pa = NodeWorld(n), pb = NodeWorld(o);
                     var rot = Quaternion.LookRotation(pb - pa);
-                    if (!NodeOk(n) || !NodeOk(o) || !Clear((pa + pb) * 0.5f + Vector3.up * 1.35f, new Vector3(5.5f, 0.85f, Cell * 0.5f - 7f), rot)) { blockedStreets++; continue; }
+                    if (!NodeOk(n) || !NodeOk(o) || Roofed(pa, pb) || !Clear((pa + pb) * 0.5f + Vector3.up * 1.35f, new Vector3(5.5f, 0.85f, Cell * 0.5f - 7f), rot)) { blockedStreets++; continue; }
                     segs.Add((Node(n), Node(o)));
                 }
             }
@@ -138,7 +138,7 @@ namespace CityLife.EditorTools
                 {
                     var p = bc + new Vector2(sx, sz) * ins;
                     var w = new Vector3(p.x, walkY, p.y);
-                    if (Clear(w + Vector3.up * 1.05f, new Vector3(0.34f, 0.65f, 0.34f), Quaternion.identity))
+                    if (!Roofed(w) && Clear(w + Vector3.up * 1.05f, new Vector3(0.34f, 0.65f, 0.34f), Quaternion.identity))
                     {
                         k = corners.Count;
                         corners.Add(p);
@@ -162,7 +162,7 @@ namespace CityLife.EditorTools
                         if (c0 < 0 || c1 < 0) continue;
                         var mid = axis == 0 ? new Vector3(bc.x, walkY + 1.1f, bc.y + sd * SideIn) : new Vector3(bc.x + sd * SideIn, walkY + 1.1f, bc.y);
                         var half = axis == 0 ? new Vector3(SideIn - 1.4f, 0.65f, 0.38f) : new Vector3(0.38f, 0.65f, SideIn - 1.4f);
-                        if (!Clear(mid, half, Quaternion.identity)) continue;
+                        if (Roofed(new Vector3(corners[c0].x, walkY, corners[c0].y), new Vector3(corners[c1].x, walkY, corners[c1].y)) || !Clear(mid, half, Quaternion.identity)) continue;
                         walks.Add((c0, c1, false));
                     }
                 }
@@ -216,6 +216,9 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
+            Debug.Log($"[CityLife] open sidewalks: {OpenSidewalks(cl)}");
+            Debug.Log($"[CityLife] people far off: {FarWalkers(cl, life.transform)}");
+            Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
 
@@ -236,6 +239,35 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({blockedStreets} streets blocked by buildings or joined blocks), " +
                       $"{cl.corners.Length} sidewalk corners, {walks.Count(w => !w.cross)} sidewalk sides, {walks.Count(w => w.cross)} street crossings; " +
                       $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones, {shelters} bus shelters, {kids} children and parents at the park, library and museum; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
+        }
+
+        /// <summary>Which sides of the blocks people can walk down the middle of (B2198): the 2 m between the trees and benches
+        /// and the shops' tables clear from corner to corner, on the paving all the way. Elsewhere they keep to the strip
+        /// by the curb, as everyone did before.</summary>
+        static string OpenSidewalks(CityLife cl)
+        {
+            cl.walkWide = new bool[cl.walkA.Length];
+            int sides = 0, wide = 0, taken = 0;
+            for (int e = 0; e < cl.walkA.Length; e++)
+            {
+                if (cl.walkCross[e]) continue;
+                sides++;
+                cl.walkWide[e] = true;                                      // so that SidewalkLine gives the middle lines
+                cl.SidewalkLine(cl.walkA[e], cl.walkB[e], out Vector3 a, out Vector3 b);
+                cl.SidewalkLine(cl.walkB[e], cl.walkA[e], out Vector3 b2, out Vector3 a2);
+                float len = CityLife.Flat(b - a).magnitude;
+                Vector3 d = CityLife.Flat(b - a).normalized, mid = (a + b + a2 + b2) * 0.25f;
+                bool ok = len > 20f && Clear(new Vector3(mid.x, cl.walkY + 1.05f, mid.z), new Vector3(0.85f, 0.75f, len * 0.5f), Quaternion.LookRotation(d, Vector3.up));
+                if (!ok) taken++;
+                int steps = Mathf.CeilToInt(len / 5f);
+                bool Paved(Vector3 p) => Physics.Raycast(new Vector3(p.x, cl.walkY + 1f, p.z), Vector3.down, out RaycastHit hit, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - cl.walkY) < 0.06f;
+                for (int k = 0; ok && k <= steps; k++)
+                    ok = Paved(Vector3.Lerp(a, b, k / (float)steps)) && Paved(Vector3.Lerp(a2, b2, k / (float)steps));
+                cl.walkWide[e] = ok;
+                if (ok) wide++;
+            }
+            string line = $"{wide} of {sides} sidewalk sides have their middle free for walkers, {taken} have something standing there";
+            return wide * 3 < sides ? line + " (FAIL: most should be free)" : line;
         }
 
         /// <summary>Half the asphalt's width: the paving edge is 30 m from a block's center, the street's center 37 m.</summary>
@@ -305,6 +337,25 @@ namespace CityLife.EditorTools
         /// <summary>Nothing solid in the box: no building, wall, post or prop. People standing about don't count
         /// (they step aside), nor the ground, triggers or anything on the Ignore Raycast layer.</summary>
         static bool Clear(Vector3 c, Vector3 half, Quaternion rot) => ClearIgnoringPeople(c, half, rot);
+
+        /// <summary>Under a building's roof (B2198): open floor inside a hall passes <see cref="Clear"/>, so a crossing with its
+        /// traffic signals stood in the arena's cafe. Anything overhead at least 8 m each way counts; an awning or a mast
+        /// arm does not. With a second point, every 6 m of the way there is tried.</summary>
+        static bool Roofed(Vector3 a, Vector3? to = null)
+        {
+            Vector3 b = to ?? a;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / 6f));
+            bool was = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;
+            try
+            {
+                for (int k = 0; k <= steps; k++)
+                    foreach (var h in Physics.RaycastAll(Vector3.Lerp(a, b, k / (float)steps) + Vector3.up * 0.6f, Vector3.up, 90f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                        if (!(h.collider is TerrainCollider) && h.collider.bounds.size.x > 8f && h.collider.bounds.size.z > 8f) return true;
+                return false;
+            }
+            finally { Physics.queriesHitBackfaces = was; }
+        }
 
         static readonly Collider[] Hits = new Collider[64];
 
@@ -542,7 +593,7 @@ namespace CityLife.EditorTools
                 if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 CleanWheels(go.transform);
-                if (rs.Length > 0) Plates(go.transform, k);
+                if (rs.Length > 0) Plates(go.transform, rs, k);
                 if (AtTheWheel(go.transform, k, model, hauls)) driven++;
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
                 UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
@@ -858,7 +909,7 @@ namespace CityLife.EditorTools
         /// <summary>License plates front and back (B2049), one of four invented plates from CityLife/Art/Car_Plates.png
         /// (Tools/city/make_plates.py). Each is a 30 x 15 cm card set 5 mm off the body where the body's own surface is
         /// at plate height in the middle of the bumper, so it never floats off the car or sinks into it.</summary>
-        static void Plates(Transform car, int k)
+        static void Plates(Transform car, Renderer[] body, int k)
         {
             if (plateMat == null)
             {
@@ -869,33 +920,14 @@ namespace CityLife.EditorTools
                 plateMat.SetTexture("_BaseMap", tex);
                 plateMat.SetFloat("_Smoothness", 0.35f);
             }
-            // The body's front and back at plate height, near the middle: from the mesh corners themselves.
-            float front = float.MinValue, back = float.MaxValue, yF = 0.5f, yB = 0.6f;
-            foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (mf.sharedMesh == null || mf.name.StartsWith("Wheel") || mf.GetComponentInParent<Transform>().name.StartsWith("Wheel_")) continue;
-                if (!mf.sharedMesh.isReadable) continue;
-                var m = mf.transform.localToWorldMatrix;
-                foreach (var v0 in mf.sharedMesh.vertices)
-                {
-                    Vector3 v = car.InverseTransformPoint(m.MultiplyPoint3x4(v0));
-                    if (Mathf.Abs(v.x) > 0.25f || v.y < 0.35f || v.y > 0.75f) continue;
-                    if (v.z > front) { front = v.z; yF = v.y; }
-                    if (v.z < back) { back = v.z; yB = v.y; }
-                }
-            }
-            if (front == float.MinValue)
-            {
-                var all = car.GetComponentsInChildren<Renderer>(true);
-                var b = all[0].bounds;
-                foreach (var r0 in all) b.Encapsulate(r0.bounds);
-                front = b.max.z - car.position.z; back = b.min.z - car.position.z;     // the car stands unturned here
-            }
+            if (!Bumper(car, body, true, out float front, out float yF) | !Bumper(car, body, false, out float back, out float yB))
+                Debug.LogWarning($"[CityLife] car plates FAIL: no flat place for a plate on {car.name}");
+            if (float.IsNaN(front) && float.IsNaN(back)) return;
             Rect cell = new Rect((k % 2) * 0.5f, ((k / 2) % 2) * 0.5f, 0.5f, 0.5f);
             void Card(string name, float z, float y, bool atFront)
             {
                 Vector3 r = new Vector3(0.15f, 0f, 0f), u = new Vector3(0f, 0.075f, 0f);
-                Vector3 c = new Vector3(0f, Mathf.Clamp(y, 0.4f, 0.7f), z + (atFront ? 0.005f : -0.005f));
+                Vector3 c = new Vector3(0f, y, z + (atFront ? 0.005f : -0.005f));
                 if (atFront) r = -r;                                                   // read from in front of the car
                 var mesh = new Mesh { name = "City_" + name };
                 mesh.vertices = new[] { c - r - u, c + r - u, c + r + u, c - r + u };
@@ -913,8 +945,61 @@ namespace CityLife.EditorTools
                 mr.sharedMaterial = plateMat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            Card("Plate_Front", front, yF, true);
-            Card("Plate_Back", back, yB, false);
+            if (!float.IsNaN(front)) Card("Plate_Front", front, yF, true);
+            if (!float.IsNaN(back)) Card("Plate_Back", back, yB, false);
+        }
+
+        /// <summary>Where the body's own surface is behind a plate (B2198): looked for through its triangles at nine points of
+        /// the plate and five heights, taking the flattest. The SUV has no mesh corner near the middle of its bumper, so its
+        /// plate went by the size of everything on the car, the headlights' light on the road included, and hung in the air
+        /// some meters ahead of it.</summary>
+        static bool Bumper(Transform car, Renderer[] body, bool ahead, out float z, out float y)
+        {
+            z = float.NaN; y = 0.55f;
+            var heights = new[] { 0.55f, 0.5f, 0.6f, 0.45f, 0.65f };
+            var at = new float[heights.Length * 9];
+            float sign = ahead ? 1f : -1f;
+            for (int i = 0; i < at.Length; i++) at[i] = float.MinValue;
+            foreach (var r in body)
+            {
+                var mf = r != null ? r.GetComponent<MeshFilter>() : null;
+                if (mf == null || mf.sharedMesh == null || mf.GetComponentsInParent<Transform>(true).Any(q => q.name.StartsWith("Wheel"))) continue;
+                Matrix4x4 m = car.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                using var data = MeshUtility.AcquireReadOnlyMeshData(mf.sharedMesh);           // reads models that are not readable too
+                using var raw = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp);
+                data[0].GetVertices(raw);
+                var v = new Vector3[raw.Length];
+                for (int i = 0; i < v.Length; i++) { v[i] = m.MultiplyPoint3x4(raw[i]); v[i].z *= sign; }
+                for (int sub = 0; sub < data[0].subMeshCount; sub++)
+                {
+                    using var tri = new Unity.Collections.NativeArray<int>(data[0].GetSubMesh(sub).indexCount, Unity.Collections.Allocator.Temp);
+                    data[0].GetIndices(tri, sub);
+                    for (int i = 0; i + 2 < tri.Length; i += 3)
+                    {
+                        Vector3 a = v[tri[i]], b = v[tri[i + 1]], c = v[tri[i + 2]];
+                        if (Mathf.Max(a.x, Mathf.Max(b.x, c.x)) < -0.15f || Mathf.Min(a.x, Mathf.Min(b.x, c.x)) > 0.15f) continue;
+                        if (Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < 0.37f || Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > 0.73f) continue;
+                        float area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+                        if (Mathf.Abs(area) < 1e-9f) continue;
+                        for (int q = 0; q < at.Length; q++)
+                        {
+                            float px = (q % 3 - 1) * 0.14f, py = heights[q / 9] + (q / 3 % 3 - 1) * 0.065f;
+                            float wb = ((px - a.x) * (c.y - a.y) - (c.x - a.x) * (py - a.y)) / area, wc = ((b.x - a.x) * (py - a.y) - (px - a.x) * (b.y - a.y)) / area;
+                            if (wb < -1e-4f || wc < -1e-4f || wb + wc > 1.0001f) continue;
+                            at[q] = Mathf.Max(at[q], a.z + (b.z - a.z) * wb + (c.z - a.z) * wc);
+                        }
+                    }
+                }
+            }
+            float best = float.MaxValue;
+            for (int h = 0; h < heights.Length; h++)
+            {
+                float lo = float.MaxValue, hi = float.MinValue;
+                for (int q = h * 9; q < h * 9 + 9; q++) { lo = Mathf.Min(lo, at[q]); hi = Mathf.Max(hi, at[q]); }
+                if (lo < 0.5f || hi - lo >= best) continue;                               // open there, or a flatter place found already
+                best = hi - lo; z = hi * sign; y = heights[h];
+            }
+            return best < 0.25f;
         }
 
         /// <summary>The engine heard from the street: the drive loop (CC0, Sound/Vehicle), 3D, fading out by 40 m.</summary>
@@ -1317,7 +1402,7 @@ namespace CityLife.EditorTools
                 if (!boxed) { UnityEngine.Object.DestroyImmediate(car); continue; }
                 Vector3 mid = box.center - car.transform.position;
                 CleanWheels(near.transform);
-                Plates(near.transform, k + 3);
+                Plates(near.transform, near.GetComponentsInChildren<Renderer>(true), k + 3);
                 var nearR = near.GetComponentsInChildren<Renderer>(true).ToList();
                 var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
                 var far = UnityEngine.Object.Instantiate(low[model.Substring(3).Split('_')[0]], car.transform);
@@ -1350,13 +1435,14 @@ namespace CityLife.EditorTools
                 under.layer = 2;
                 nearR.Add(ur); farR.Add(ur);
                 // Full model to about 15 m, the light copy to about 45 m (at a 60 degree view and LOD bias 1; 45 m asked
-                // by the performance thread), then nothing. A LOD's screen height is measured against the group's size.
+                // by the performance thread), then the cards of FarCars. A LOD's screen height is measured against the group's size.
                 var lods = car.AddComponent<LODGroup>();
                 lods.fadeMode = LODFadeMode.None;
                 lods.SetLODs(new[] { new LOD(0.28f, nearR.ToArray()), new LOD(0.08f, farR.ToArray()) });
                 lods.RecalculateBounds();
+                lods.localReferencePoint = new Vector3(0f, 0.75f, 0f);              // FarCars measures from the same point
                 float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
-                lods.SetLODs(new[] { new LOD(lods.size / (15f * view), nearR.ToArray()), new LOD(lods.size / (45f * view), farR.ToArray()) });
+                lods.SetLODs(new[] { new LOD(lods.size / (15f * view), nearR.ToArray()), new LOD(lods.size / (ParkedTo * view), farR.ToArray()) });
                 lodSize = Mathf.Max(lodSize, lods.size);
                 var solid = car.AddComponent<BoxCollider>();
                 solid.center = new Vector3(mid.x, box.size.y * 0.5f + 0.05f, mid.z);
@@ -1367,7 +1453,10 @@ namespace CityLife.EditorTools
             }
             parking.cars = cars.ToArray();
             parking.halves = halves.ToArray();
-            if (lodSize > 0f) { parking.lodSize = lodSize; parking.lodEnd = lodSize / (45f * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
+            parking.anySort = true;
+            parking.farCopies = true;
+            FarCars(cl, root, parking);
+            if (lodSize > 0f) { parking.lodSize = lodSize; parking.lodEnd = lodSize / (ParkedTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
             Debug.Log($"[CityLife] parked cars: {spots.Count} places along {sides} curbs ({ruled} ruled out by bus stops, hydrants, hitch rails or the world's own parked cars, " +
                       $"{noWalk} with no sidewalk beside them, {blocked} with something standing there), a pool of {cars.Count} cars and pickups " +
                       $"(full model to about 15 m, light copy to about 45 m, no shadows past the full model, one script for all)");
@@ -1378,6 +1467,99 @@ namespace CityLife.EditorTools
         /// <summary>The city jobs' hitch rails (Ida's Horse Feed, Vera's Vet Clinic, the Police Station), asked for by
         /// the jobs thread: no parked car within 4.5 m, so a tied horse is never hidden behind one.</summary>
         static readonly Vector2[] Rails = { new Vector2(3303.0f, 3245.6f), new Vector2(3278.0f, 3232.4f), new Vector2(3226.0f, 3393.0f), new Vector2(3220.0f, 3393.0f) };
+
+        /// <summary>How far a parked car is drawn for real (m, at a 60 degree view and LOD bias 1; asked by the performance thread).</summary>
+        const float ParkedTo = 45f;
+
+        [Serializable] class FarCarPaints { public string[] names; public float[] colors; }
+
+        /// <summary>
+        /// The parked cars from there on, all the way down the street (B2195): past 45 m every curb in the city was empty. Each
+        /// place is one card of 2 triangles with a picture of its own car from the side you see it from (the sheet and its paint
+        /// colors: Tools/city/bake_far_cars.py), which CityLife/FarCars folds away while the real one is shown. Each place has a
+        /// car of its own here, one of the pool's, shared out so that as few as possible of the same kind stand near one another.
+        /// </summary>
+        static void FarCars(CityLife cl, Transform root, CityParking parking)
+        {
+            const string sheet = "Assets/CityLife/Art/Far_Cars.png", paintFile = "Assets/CityLife/Data/far_cars.json";
+            var kinds = new[] { "Car", "Truck", "Sedan", "Hatch", "Van", "Wagon" };               // the rows of the sheet
+            // ---- which car stands where: "Sedan_navy" and so on, as the pool has them
+            var looks = new List<string>(); var have = new List<int>(); var poolSorts = new int[parking.cars.Length];
+            for (int k = 0; k < parking.cars.Length; k++)
+            {
+                string look = parking.cars[k].name; look = look.Substring(look.IndexOf("_Veh") + 4);
+                int id = looks.IndexOf(look);
+                if (id < 0) { id = looks.Count; looks.Add(look); have.Add(0); }
+                have[id]++; poolSorts[k] = id;
+            }
+            var spots = parking.spots;
+            var sorts = new int[spots.Length];
+            var rnd = new System.Random(2195);
+            var near = new float[looks.Count];
+            for (int i = 0; i < spots.Length; i++)
+            {
+                for (int q = 0; q < near.Length; q++) near[q] = (float)rnd.NextDouble() * 0.6f;
+                for (int j = 0; j < i; j++) if (CityLife.Flat(spots[j] - spots[i]).sqrMagnitude < 75f * 75f) near[sorts[j]] += 1f / have[sorts[j]];
+                int best = 0;
+                for (int q = 1; q < near.Length; q++) if (near[q] < near[best]) best = q;
+                sorts[i] = best;
+            }
+            parking.placeSorts = sorts; parking.poolSorts = poolSorts;
+
+            var shader = Shader.Find("CityLife/FarCars");
+            var importer = AssetImporter.GetAtPath(sheet) as TextureImporter;
+            if (importer != null && (importer.maxTextureSize != 2048 || importer.wrapMode != TextureWrapMode.Clamp || importer.alphaIsTransparency))
+            {
+                importer.maxTextureSize = 2048; importer.wrapMode = TextureWrapMode.Clamp; importer.alphaIsTransparency = false; importer.mipmapEnabled = true;
+                importer.SaveAndReimport();
+            }
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet);
+            if (shader == null || !shader.isSupported || picture == null || !File.Exists(paintFile)) { Debug.LogWarning("[CityLife] far cars FAIL: the shader, the sheet or far_cars.json is missing"); return; }
+            var paints = JsonUtility.FromJson<FarCarPaints>(File.ReadAllText(paintFile));
+            var mat = new Material(shader) { name = "City_FarCars" };
+            mat.SetTexture("_BaseMap", picture);
+            mat.SetFloat("_RealTo", ParkedTo);
+            var chunks = new Dictionary<Vector2Int, FarPatch>();
+            int unpainted = 0;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                string look = looks[sorts[i]];
+                int kind = Array.IndexOf(kinds, look.Split('_')[0]), paint = Array.IndexOf(paints.names, look);
+                if (kind < 0 || paint < 0) { unpainted++; continue; }
+                var key = new Vector2Int(Mathf.FloorToInt((spots[i].x - cl.center.x) / 444f), Mathf.FloorToInt((spots[i].z - cl.center.y) / 444f));
+                if (!chunks.TryGetValue(key, out var c)) chunks[key] = c = new FarPatch();
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    c.v.Add(spots[i] + Vector3.up * 0.75f);
+                    c.uv.Add(new Vector2(k % 2, k / 2));
+                    c.pivot.Add(new Vector4(parking.yaws[i] * Mathf.Deg2Rad, kind, i % 2, 0f));                 // i % 2: a place that only strong devices fill
+                    c.card.Add(new Vector4(paints.colors[paint * 3], paints.colors[paint * 3 + 1], paints.colors[paint * 3 + 2], 0f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+            }
+            if (unpainted > 0) Debug.LogWarning($"[CityLife] far cars FAIL: {unpainted} places have a car that the sheet lacks");
+            var holder = new GameObject("Parked cars far off").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var c = kv.Value;
+                var mesh = new Mesh { name = "City_FarCars_" + kv.Key.x + "_" + kv.Key.y };
+                if (c.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(c.v); mesh.SetUVs(0, c.uv); mesh.SetUVs(1, c.pivot); mesh.SetUVs(2, c.card); mesh.SetTriangles(c.t, 0);
+                mesh.RecalculateBounds();
+                var b = mesh.bounds; b.Expand(new Vector3(8f, 6f, 8f)); mesh.bounds = b;       // the cards open out from the cars' middles
+                var go = new GameObject("FarCars_" + kv.Key.x + "_" + kv.Key.y) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            Debug.Log($"[CityLife] parked cars far off: {spots.Length - unpainted} cards in {chunks.Count} meshes, {looks.Count} different cars");
+        }
 
         static bool IsParked(Transform t) => new[] { "VehCar", "VehTruck", "VehSedan", "VehHatch", "VehVan", "VehWagon" }.Any(n => t.name.Contains(n));
 
@@ -1515,7 +1697,7 @@ namespace CityLife.EditorTools
         static string WindowDisplays(CityLife cl, Transform root, Prop[] props)
         {
             const string art = "Assets/CityLife/Art/";
-            const int Pool = 15;
+            const int Pool = 18;
             const float Bay = 3.4f, Floor = 0.55f, Shown = 34f;                  // the shops' floor over the building's foot (_shopfronts)
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Window_Displays.fbx");
             var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Window_Displays_col.jpg");
@@ -1524,7 +1706,10 @@ namespace CityLife.EditorTools
             if (kinds.Length == 0 || col == null || lit == null) { Debug.LogWarning("[CityLife] shop window displays FAIL: Window_Displays files missing"); return "none"; }
 
             var hits = new RaycastHit[32];
-            var spots = new List<Vector3>(); var yaws = new List<float>();
+            var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
+            // What a shop has in its windows follows what it sells (B2193, WorldTown.CityShop): 1 clothes, 2 things for the home, 0 the rest.
+            int Sells(string shop) => shop == "c_shopclothes" ? 1 : shop == "c_shophome" ? 2 : 0;
+            int Shows(string kind) => kind.Contains("Clothes") ? 1 : kind.EndsWith("Home") ? 2 : 0;
             foreach (var p in props)
             {
                 if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
@@ -1550,7 +1735,7 @@ namespace CityLife.EditorTools
                             if (Mathf.Abs(up) < 0.08f) paved = true; else if (up > 1.2f) blocked = true;
                         }
                         if (!paved || blocked) continue;
-                        spots.Add(at); yaws.Add(yaw);
+                        spots.Add(at); yaws.Add(yaw); sorts.Add(Sells(global::World.EditorTools.WorldTown.CityShop(p.m)));
                     }
                 }
             }
@@ -1567,11 +1752,13 @@ namespace CityLife.EditorTools
             var holder = new GameObject("Shop window displays").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
-            var pool = new List<GameObject>();
+            var pool = new List<GameObject>(); var poolSorts = new List<int>();
             float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
             for (int k = 0; k < Pool; k++)
             {
-                var kind = kinds[k % kinds.Length];
+                var mine = kinds.Where(f => Shows(f.name) == k % 3).ToArray();       // a third of the pool for each sort of shop
+                if (mine.Length == 0) { Debug.LogWarning("[CityLife] shop window displays FAIL: none of sort " + k % 3); continue; }
+                var kind = mine[k / 3 % mine.Length];
                 var at = new GameObject("WindowDisplay_" + k).transform;
                 at.SetParent(holder, false);
                 var go = UnityEngine.Object.Instantiate(kind.gameObject, at);
@@ -1588,6 +1775,7 @@ namespace CityLife.EditorTools
                 size = Mathf.Max(size, lods.size);
                 at.gameObject.SetActive(false);
                 pool.Add(at.gameObject);
+                poolSorts.Add(k % 3);
             }
             var mover = holder.gameObject.AddComponent<CityParking>();
             mover.life = cl;
@@ -1596,6 +1784,7 @@ namespace CityLife.EditorTools
             mover.cars = pool.ToArray();
             mover.halves = Enumerable.Repeat(new Vector3(1.4f, 0.7f, 0.33f), pool.Count).ToArray();
             mover.indoors = true;
+            mover.placeSorts = sorts.ToArray(); mover.poolSorts = poolSorts.ToArray();
             mover.lodSize = size; mover.lodEnd = size / (Shown * view);
             return $"{spots.Count} windows, {kinds.Length} displays, a pool of {pool.Count}";
         }
@@ -2026,6 +2215,7 @@ namespace CityLife.EditorTools
         /// knows their crowns (CameraView.Canopy) and they are gone past about 300 m.</summary>
         static int StreetTrees(CityLife cl, Transform root)
         {
+            Material streetLeaf = null;
             string path = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             if (lit == null || AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) { Debug.LogWarning("[CityLife] street trees FAIL: no TreeStreet model"); return 0; }
@@ -2101,6 +2291,18 @@ namespace CityLife.EditorTools
                     model.transform.localRotation = Quaternion.Euler(0f, (float)turn * 360f, 0f) * model.transform.localRotation;
                     model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, (float)size);
                     var seen = model.GetComponentsInChildren<Renderer>();
+                    foreach (var leafy in seen)
+                    {
+                        var own = leafy.sharedMaterials;
+                        for (int q = 0; q < own.Length; q++)
+                        {
+                            if (own[q] == null || own[q].name != "leaf_cards") continue;
+                            // The seasons and both looks know it by the start of its name.
+                            if (streetLeaf == null) { streetLeaf = new Material(own[q]) { name = "leaf_cards_street" }; streetLeaf.SetColor("_BaseColor", own[q].GetColor("_BaseColor") * Rider.Seasons.StreetLeafTint); }
+                            own[q] = streetLeaf;
+                        }
+                        leafy.sharedMaterials = own;
+                    }
                     var lod = tree.gameObject.AddComponent<LODGroup>();
                     lod.fadeMode = LODFadeMode.None;
                     lod.SetLODs(new[] { new LOD(0.02f, seen) });
@@ -2115,7 +2317,7 @@ namespace CityLife.EditorTools
         }
 
         [Serializable] class GardenPlan { public float[] trees, benches, hedges; public float bowl; }
-        [Serializable] class GardenPlans { public GardenPlan A, B; }
+        [Serializable] class GardenPlans { public GardenPlan A, B, C; }
 
         /// <summary>
         /// Small gardens on the city's empty building lots (B2155). A city block has four lots of 24 m, and many blocks leave
@@ -2130,7 +2332,7 @@ namespace CityLife.EditorTools
         {
             const string art = "Assets/CityLife/Art/", dataFile = "Assets/CityLife/Data/pocket_gardens.json", town = "Assets/World/Art/Textures/Town/";
             const float Lot = 15f, Half = 11.2f;
-            const int Pool = 14;
+            const int Pool = 20;                                                // no more than 19 lots lie within reach anywhere in the city
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Pocket_Gardens.fbx");
             string treePath = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
@@ -2151,10 +2353,16 @@ namespace CityLife.EditorTools
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var spots = new List<Vector3>(); var yaws = new List<float>();
             var rnd = new System.Random(2155);
-            int taken = 0, peopled = 0;
+            int taken = 0, peopled = 0, parks = 0;
             foreach (var p in props)
             {
-                if (p.m != "CityBlock" || !built.TryGetValue(Grid(cl.center, p.x, p.z), out int houses) || houses <= 0) continue;
+                if (p.m != "CityBlock") continue;
+                bool any = built.TryGetValue(Grid(cl.center, p.x, p.z), out int houses);
+                if (any && houses <= 0) continue;
+                // A block with nothing at all on it gets four gardens, a small park (B2207), but not where a hall, a stadium or
+                // a fairground that spans several blocks reaches in.
+                if (!any && props.Any(q => q.m != null && q.m != "StreetLamp" && !q.m.StartsWith("City") && Mathf.Abs(q.x - p.x) < 45f && Mathf.Abs(q.z - p.z) < 45f)) continue;
+                if (!any) parks++;
                 for (int k = 0; k < 4; k++)
                 {
                     float yaw = rnd.Next(4) * 90f;
@@ -2203,13 +2411,12 @@ namespace CityLife.EditorTools
             int feet = propFeet.Count;
             var pool = new List<GameObject>();
             float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
-            for (int k = 0; k < Pool; k++)
+            // One of the pool: a garden's parts, hedges, benches and trees. nearTo, farTo: how far the full and the light model show (m).
+            GameObject Make(string name, string kind, GardenPlan plan, Transform under, float nearTo, float farTo, float treeSize)
             {
-                bool lawn = k % 2 == 0;
-                string kind = lawn ? "Garden_A" : "Garden_B";
-                var plan = lawn ? plans.A : plans.B;
-                var at = new GameObject("CityGarden_" + k).transform;
-                at.SetParent(holder, false);
+                bool lawn = kind == "Garden_A";
+                var at = new GameObject(name).transform;
+                at.SetParent(under, false);
                 at.localPosition = Vector3.zero;
                 var near = new List<Renderer>(); var far = new List<Renderer>();
                 foreach (var f in parts)
@@ -2227,13 +2434,14 @@ namespace CityLife.EditorTools
                     (light ? far : near).Add(mr);
                     if (light && lawn && (part == "Stone" || part == "Lawn")) go.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;      // the beds can be walked on
                 }
-                if (near.Count == 0 || far.Count == 0) { Debug.LogWarning("[CityLife] lot gardens FAIL: no " + kind + " in Pocket_Gardens.fbx"); UnityEngine.Object.DestroyImmediate(at.gameObject); continue; }
+                if (near.Count == 0 || far.Count == 0) { Debug.LogWarning("[CityLife] lot gardens FAIL: no " + kind + " in Pocket_Gardens.fbx"); UnityEngine.Object.DestroyImmediate(at.gameObject); return null; }
                 // The full model to about 32 m, the light copy to about 90 m, then nothing (at a 60 degree view and LOD bias 1).
                 var lods = at.gameObject.AddComponent<LODGroup>();
                 lods.fadeMode = LODFadeMode.None;
                 lods.SetLODs(new[] { new LOD(0.5f, near.ToArray()), new LOD(0.1f, far.ToArray()) });
                 lods.RecalculateBounds();
-                lods.SetLODs(new[] { new LOD(Mathf.Min(0.95f, lods.size / (32f * view)), near.ToArray()), new LOD(lods.size / (90f * view), far.ToArray()) });
+                lods.localReferencePoint = new Vector3(0f, 0.5f, 0f);              // FarGreen measures from the same point
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.95f, lods.size / (nearTo * view)), near.ToArray()), new LOD(lods.size / (farTo * view), far.ToArray()) });
                 size = Mathf.Max(size, lods.size);
                 for (int h = 0; h + 4 < plan.hedges.Length; h += 5)              // x, z, across, along, top
                 {
@@ -2261,26 +2469,354 @@ namespace CityLife.EditorTools
                     crown.transform.SetParent(tree, false);
                     crown.transform.localPosition = Vector3.zero;
                     crown.transform.localRotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * crown.transform.localRotation;
-                    crown.transform.localScale *= Mathf.Lerp(0.88f, 1.08f, (float)rnd.NextDouble());
+                    crown.transform.localScale *= treeSize * Mathf.Lerp(0.88f, 1.08f, (float)rnd.NextDouble());
                     var tl = tree.gameObject.AddComponent<LODGroup>();
                     tl.fadeMode = LODFadeMode.None;
                     tl.SetLODs(new[] { new LOD(0.05f, crown.GetComponentsInChildren<Renderer>()) });
                     tl.RecalculateBounds();
-                    tl.SetLODs(new[] { new LOD(tl.size / (90f * view), crown.GetComponentsInChildren<Renderer>()) });
+                    tl.localReferencePoint = new Vector3(0f, 3.6f, 0f);
+                    tl.SetLODs(new[] { new LOD(tl.size / (farTo * view), crown.GetComponentsInChildren<Renderer>()) });
                     var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
                     trunk.center = new Vector3(0f, 1.5f, 0f); trunk.height = 3f; trunk.radius = 0.18f;
                 }
                 at.gameObject.SetActive(false);
-                pool.Add(at.gameObject);
+                return at.gameObject;
             }
+            for (int k = 0; k < Pool; k++)
+            {
+                var one = Make("CityGarden_" + k, k % 2 == 0 ? "Garden_A" : "Garden_B", k % 2 == 0 ? plans.A : plans.B, holder, 32f, GardenTo, 1f);
+                if (one != null) pool.Add(one);
+            }
+            string strips = PlazaBeds(cl, root, props, people, (k, under) => Make("CityPlazaBed_" + k, "Garden_C", plans.C, under, 24f, PlazaTo, 0.8f));
             propFeet.RemoveRange(feet, propFeet.Count - feet);                   // the pool's benches have no place of their own
             mover.spots = spots.ToArray();
             mover.yaws = yaws.ToArray();
             mover.cars = pool.ToArray();
             mover.halves = Enumerable.Repeat(new Vector3(Half, 0.7f, Half), pool.Count).ToArray();
             mover.radius = 16f;
-            if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (90f * view); }
-            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand), a pool of {pool.Count}";
+            mover.farCopies = true;
+            // Which of the two gardens a lot gets is settled here, so the far copy (FarGreen) shows the same one.
+            mover.placeSorts = Enumerable.Range(0, spots.Count).Select(i => i / 2 % 2).ToArray();
+            mover.poolSorts = pool.Select(g => int.Parse(g.name.Substring("CityGarden_".Length)) % 2).ToArray();
+            if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (GardenTo * view); }
+            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand, {parks} blocks that stood empty), a pool of {pool.Count}; planted beds round the landmarks: {strips}";
+        }
+
+        /// <summary>
+        /// Planted beds on the paving round the city's landmarks (B2207): a hall or tower alone on its block stood on bare brick, the
+        /// emptiest ground in build 3765's stills. Up to two on each side, along the outer edge of the brick: two stone beds
+        /// with a tree, a low hedge and flowers, and a bench between them that faces the street. The middle of each side stays open for
+        /// the way in, and 1.1 m behind the beds for walking along the wall. None goes where anything stands (steps, porches,
+        /// people), under a roof, or before the doors that cars and engines use.
+        /// </summary>
+        static string PlazaBeds(CityLife cl, Transform root, Prop[] props, Vector3[] people, Func<int, Transform, GameObject> make)
+        {
+            const float Out = 23.1f, Along = 12.2f, Long = 4.6f, Deep = 1.05f;      // from the block's middle; half a bed's length and depth
+            const int Pool = 16;                                                // no more than 16 lie within reach anywhere in the city
+            var drives = new[] { "Garage", "Fire", "BusDepot", "Police", "Hospital", "Gate", "TVTower" };
+            var blocks = props.Where(p => p.m == "CityBlock").ToArray();
+            var spots = new List<Vector3>(); var yaws = new List<float>();
+            int halls = 0, taken = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !(p.m.StartsWith("LM_") || p.m.StartsWith("Lm")) || drives.Any(w => p.m.Contains(w))) continue;
+                if (!blocks.Any(b => Mathf.Abs(b.x - p.x) < 1f && Mathf.Abs(b.z - p.z) < 1f)) continue;       // in the middle of a block of its own
+                halls++;
+                for (int k = 0; k < 8; k++)
+                {
+                    float yaw = k / 2 * 90f;
+                    var rot = Quaternion.Euler(0f, yaw, 0f);
+                    Vector3 front = rot * Vector3.forward;
+                    var c = new Vector3(p.x, cl.walkY, p.z) + front * Out + rot * Vector3.right * (k % 2 == 0 ? -Along : Along);
+                    bool open = Clear(c - front * 0.6f + Vector3.up * 1f, new Vector3(Long + 0.1f, 0.75f, Deep + 0.55f), rot)
+                                && Clear(c + Vector3.up * 3.9f, new Vector3(Long, 1.1f, 1.3f), rot) && !Roofed(c)            // the crowns
+                                && Physics.Raycast(c + Vector3.up, Vector3.down, out RaycastHit floor, 1.3f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(floor.point.y - cl.walkY) < 0.06f
+                                && !people.Any(q => { var o = Quaternion.Inverse(rot) * (q - c); return Mathf.Abs(o.x) < Long + 0.8f && Mathf.Abs(o.z) < Deep + 0.8f; });
+                    if (!open) { taken++; continue; }
+                    spots.Add(c); yaws.Add(yaw);
+                }
+            }
+            var holder = new GameObject("City plaza beds").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var pool = new List<GameObject>();
+            for (int k = 0; k < Pool; k++) { var one = make(k, holder); if (one != null) pool.Add(one); }
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = spots.ToArray();
+            mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(Long, 0.7f, Deep), pool.Count).ToArray();
+            mover.radius = 6f;
+            float size = pool.Count > 0 ? pool.Max(g => g.GetComponent<LODGroup>().size) : 0f;
+            if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (PlazaTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
+            return $"{spots.Count} round {halls} landmarks ({taken} places taken), a pool of {pool.Count}" + (spots.Count < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
+        }
+
+        /// <summary>How far the lot gardens, the street trees and the landmarks' planted beds are drawn for real (m, at a 60 degree view and LOD bias 1).</summary>
+        const float GardenTo = 90f, StreetTreeTo = 120f, PlazaTo = 60f;
+
+        /// <summary>
+        /// The same gardens and street trees from there on, to the far end of the city (B2194): past 90 m the lots were bare brick
+        /// and past 300 m the streets had no tree at all. Each garden is a picture of its beds on the ground, four strips for its
+        /// sides and a card for each tree, 18 triangles; each street tree is one card, where the full tree of 1,544 triangles
+        /// used to be drawn to 300 m. One mesh for each 444 m of the city, one material (CityLife/FarGreen), which folds a garden or
+        /// a tree away while the real one is shown. Pictures, one for each season: Tools/city/bake_far_gardens.py.
+        /// </summary>
+        static string FarGreen(CityLife cl, Transform root)
+        {
+            const string dataFile = "Assets/CityLife/Data/pocket_gardens.json", sheet = "Assets/Rider/Resources/Seasons/city_far_green_summer_atlas.png";
+            const float Side = 24f, Tall = 3f, Tree = 7.6f, Cell = 0.5f, Strip = 0.0625f;       // meters and shares of the picture (bake_far_gardens.py)
+            var shader = Shader.Find("CityLife/FarGreen");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet);
+            var lots = root.Find("Lot gardens"); var trees = root.Find("City street trees");
+            var mover = lots != null ? lots.GetComponent<CityParking>() : null;
+            if (shader == null || !shader.isSupported || picture == null || mover == null || trees == null || !File.Exists(dataFile)) { Debug.LogWarning("[CityLife] far gardens FAIL: the shader, the picture or the gardens are missing"); return "none"; }
+            var plans = JsonUtility.FromJson<GardenPlans>(File.ReadAllText(dataFile));
+            var mat = new Material(shader) { name = "Garden_Far" };
+            mat.SetTexture("_BaseMap", picture);
+            mat.SetVector("_RealTo", new Vector4(GardenTo, StreetTreeTo, PlazaTo, 0f));
+
+            var chunks = new Dictionary<Vector2Int, FarPatch>();
+            FarPatch At(Vector3 p)
+            {
+                var key = new Vector2Int(Mathf.FloorToInt((p.x - cl.center.x) / 444f), Mathf.FloorToInt((p.z - cl.center.y) / 444f));
+                if (!chunks.TryGetValue(key, out var c)) chunks[key] = c = new FarPatch();
+                return c;
+            }
+            var rnd = new System.Random(2194);
+            // sort: 0 a garden, 1 a garden that only strong devices get, 2 a street tree, 3 a landmark's planted bed, 4 one that only strong devices get
+            void Card(FarPatch c, Vector3 foot, float scale, int sort)
+            {
+                float tone = Mathf.Lerp(0.88f, 1.1f, (float)rnd.NextDouble());
+                bool flip = rnd.Next(2) == 0;
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    float x = k % 2, y = k / 2;
+                    c.v.Add(foot); c.n.Add(Vector3.up);
+                    c.uv.Add(new Vector2((flip ? 1f - x : x) * Cell, 1f - Cell + y * Cell));
+                    c.pivot.Add(new Vector4(foot.x, foot.y + 3.6f, foot.z, sort));
+                    c.card.Add(new Vector4((x - 0.5f) * Tree * scale, y * Tree * scale, tone, 1f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+            }
+            void Sheet(FarPatch c, Vector3 mid, Vector3 a, Vector3 up, Vector3 n, Rect uv, Vector3 pivot, int sort)       // a: to the picture's right edge, up: to its top
+            {
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    float x = k % 2, y = k / 2;
+                    c.v.Add(mid + a * (x * 2f - 1f) + up * (y * 2f - 1f)); c.n.Add(n);
+                    c.uv.Add(new Vector2(uv.x + x * uv.width, uv.y + y * uv.height));
+                    c.pivot.Add(new Vector4(pivot.x, pivot.y, pivot.z, sort));
+                    c.card.Add(new Vector4(0f, 0f, 1f, 0f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+            }
+            for (int i = 0; i < mover.spots.Length; i++)
+            {
+                bool lawn = mover.placeSorts[i] == 0;
+                int sort = i % 2;
+                Vector3 p = mover.spots[i], pivot = p + Vector3.up * 0.5f;
+                var rot = Quaternion.Euler(0f, mover.yaws[i], 0f);
+                Vector3 X = rot * Vector3.right, Z = rot * Vector3.forward;
+                var c = At(p);
+                // From above: the picture's right is -x and its top is -z.
+                Sheet(c, p + Vector3.up * (lawn ? 0.16f : 0.36f), -X * Side * 0.5f, -Z * Side * 0.5f, Vector3.up, lawn ? new Rect(Cell, Cell, Cell, Cell) : new Rect(Cell, 0f, Cell, Cell), pivot, sort);
+                // The sides, where the hedges and the beds' stone edges stand.
+                float ends = lawn ? 10.4f : 10.6f, sides = lawn ? 10.4f : 6.4f;
+                var view = new Rect(0f, Cell - Strip * (lawn ? 1f : 2f), Cell, Strip);
+                var flank = lawn ? view : new Rect(0f, Cell - Strip * 3f, Cell, Strip);
+                Vector3 half = Vector3.up * Tall * 0.5f;
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    Sheet(c, p + half + Z * (e * ends), -X * Side * 0.5f, half, (Z * e + Vector3.up).normalized, view, pivot, sort);
+                    Sheet(c, p + half + X * (e * sides), Z * Side * 0.5f, half, (X * e + Vector3.up).normalized, flank, pivot, sort);
+                }
+                var at = (lawn ? plans.A : plans.B).trees;
+                for (int t = 0; t + 1 < at.Length; t += 2) Card(c, p + rot * new Vector3(at[t], lawn ? 0.1f : 0.3f, at[t + 1]), 0.98f, sort);
+            }
+            // The landmarks' planted beds (B2207), from the same pictures: a length of the other garden's stone beds.
+            var beds = root.Find("City plaza beds");
+            var bedded = beds != null ? beds.GetComponent<CityParking>() : null;
+            for (int i = 0; bedded != null && i < bedded.spots.Length; i++)
+            {
+                int sort = 3 + i % 2;
+                Vector3 p = bedded.spots[i], pivot = p + Vector3.up * 0.5f;
+                var rot = Quaternion.Euler(0f, bedded.yaws[i], 0f);
+                Vector3 X = rot * Vector3.right, Z = rot * Vector3.forward, half = Vector3.up * Tall * 0.5f;
+                var c = At(p);
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    Vector3 mid = p + X * (e * 2.8f);
+                    Sheet(c, mid + Vector3.up * 0.4f, Z * 1.05f, -X * 1.8f, Vector3.up, new Rect(0.6055f, 0.3f, 0.0438f, 0.075f), pivot, sort);
+                    var wall = new Rect(0.05f, Cell - Strip * 3f, 0.075f, Strip);
+                    var end = new Rect(0.05f, Cell - Strip * 3f, 0.0438f, Strip);
+                    for (int f = -1; f <= 1; f += 2)
+                    {
+                        Sheet(c, mid + half + Z * (f * 1.05f), -X * 1.8f, half, (Z * f + Vector3.up).normalized, wall, pivot, sort);
+                        Sheet(c, mid + half + X * (f * 1.8f), Z * 1.05f, half, (X * f + Vector3.up).normalized, end, pivot, sort);
+                    }
+                    Card(c, mid + Z * 0.25f + Vector3.up * 0.3f, 0.78f, sort);
+                }
+            }
+            // The real street trees stop where these begin.
+            float wide = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
+            int lined = 0;
+            foreach (Transform tree in trees)
+            {
+                var lod = tree.GetComponent<LODGroup>();
+                var crown = tree.Find("Model");
+                if (lod == null || crown == null) continue;
+                lod.localReferencePoint = new Vector3(0f, 3.6f, 0f);
+                var levels = lod.GetLODs();
+                levels[levels.Length - 1].screenRelativeTransitionHeight = lod.size / (StreetTreeTo * wide);
+                lod.SetLODs(levels);
+                Card(At(tree.position), tree.position, 0.96f, 2);
+                lined++;
+            }
+
+            var holder = new GameObject("City green far off").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            int tris = 0;
+            foreach (var kv in chunks)
+            {
+                var c = kv.Value;
+                var mesh = new Mesh { name = "City_FarGreen_" + kv.Key.x + "_" + kv.Key.y };
+                if (c.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(c.v); mesh.SetNormals(c.n); mesh.SetUVs(0, c.uv); mesh.SetUVs(1, c.pivot); mesh.SetUVs(2, c.card); mesh.SetTriangles(c.t, 0);
+                mesh.RecalculateBounds();
+                var b = mesh.bounds; b.Expand(new Vector3(8f, 18f, 8f)); mesh.bounds = b;       // the cards open out from the trees' feet
+                var go = new GameObject("FarGreen_" + kv.Key.x + "_" + kv.Key.y) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                tris += c.t.Count / 3;
+            }
+            return $"{mover.spots.Length} gardens, {(bedded != null ? bedded.spots.Length : 0)} planted beds and {lined} street trees in {chunks.Count} meshes, {tris} triangles";
+        }
+
+        /// <summary>
+        /// People in the far streets (B2196): the 32 walkers stay within 110 m of you, so from a tower or down a long street the
+        /// city was deserted. From about 100 m on, every sidewalk has people on it: cards of 2 triangles with the crowd's own
+        /// bodies in eight steps of a walk (Tools/city/bake_far_walkers.py), which CityLife/FarWalkers walks round their block,
+        /// or up and down where a block's sidewalk is not open all the way round. Nothing of this runs on the processor, and nobody
+        /// can be met there: the real walkers take over as you come near. About one in six is a child.
+        /// </summary>
+        static string FarWalkers(CityLife cl, Transform root)
+        {
+            const string sheet = "Assets/CityLife/Art/Far_Walkers.png";
+            const int Rows = 25;                                                // bodies on the sheet: the first 25 different ones of Bodies
+            var importer = AssetImporter.GetAtPath(sheet) as TextureImporter;
+            if (importer != null && (importer.wrapMode != TextureWrapMode.Clamp || importer.alphaIsTransparency || importer.textureCompression != TextureImporterCompression.CompressedHQ))
+            {
+                importer.wrapMode = TextureWrapMode.Clamp; importer.alphaIsTransparency = false; importer.mipmapEnabled = true;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;             // a person is 25 x 40 pixels here
+                importer.SaveAndReimport();
+            }
+            var shader = Shader.Find("CityLife/FarWalkers");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet);
+            if (shader == null || !shader.isSupported || picture == null) { Debug.LogWarning("[CityLife] far walkers FAIL: the shader or the sheet is missing"); return "none"; }
+            var mat = new Material(shader) { name = "City_FarWalkers" };
+            mat.SetTexture("_BaseMap", picture);
+            mat.SetVector("_Shown", new Vector4(94f, 106f, 440f, 520f));
+            var bodies = Bodies.Distinct().Take(Rows).ToArray();
+            var kids = Enumerable.Range(0, bodies.Length).Where(b => bodies[b].Contains("_Child_")).ToArray();
+            var grown = Enumerable.Range(0, bodies.Length).Except(kids).ToArray();
+
+            // ---- the sidewalks: a block with all four sides open is one loop
+            var sides = new Dictionary<Vector2Int, List<int>>();
+            for (int e = 0; e < cl.walkA.Length; e++)
+            {
+                if (cl.walkCross[e]) continue;
+                Vector3 m = Vector3.Lerp(cl.CornerPos(cl.walkA[e]), cl.CornerPos(cl.walkB[e]), 0.5f);
+                var key = Grid(cl.center, m.x, m.z);
+                if (!sides.TryGetValue(key, out var list)) sides[key] = list = new List<int>();
+                list.Add(e);
+            }
+            var rnd = new System.Random(2196);
+            var chunks = new Dictionary<Vector2Int, FarPatch>();
+            int made = 0, loops = 0;
+            // track: a loop's middle and half width (w = 0), or a stretch's start and its way to the end
+            void Person(Vector4 track, float half, float length)
+            {
+                var key = new Vector2Int(Mathf.FloorToInt((track.x - cl.center.x) / 444f), Mathf.FloorToInt((track.y - cl.center.y) / 444f));
+                if (!chunks.TryGetValue(key, out var c)) chunks[key] = c = new FarPatch();
+                bool kid = kids.Length > 0 && rnd.NextDouble() < 0.17;
+                int body = kid ? kids[rnd.Next(kids.Length)] : grown[rnd.Next(grown.Length)];
+                float speed = Mathf.Lerp(1.05f, 1.45f, (float)rnd.NextDouble()) * (rnd.Next(2) == 0 ? -1f : 1f), start = (float)rnd.NextDouble() * length;
+                float beside = Mathf.Lerp(-0.45f, 0.45f, (float)rnd.NextDouble()), rank = (float)rnd.NextDouble();
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    c.v.Add(half > 0f ? new Vector3(track.x, cl.walkY, track.y) : new Vector3(track.x + track.z * 0.5f, cl.walkY, track.y + track.w * 0.5f));
+                    c.uv.Add(new Vector2(k % 2, k / 2));
+                    c.pivot.Add(half > 0f ? new Vector4(half, 0f, 0f, 1f) : new Vector4(track.z, track.w, length, 0f));
+                    c.card.Add(new Vector4(speed, start, beside, body + rank * 0.98f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+                made++;
+            }
+            foreach (var kv in sides)
+            {
+                var ends = kv.Value.SelectMany(e => new[] { cl.CornerPos(cl.walkA[e]), cl.CornerPos(cl.walkB[e]) }).ToArray();
+                if (kv.Value.Count == 4)
+                {
+                    float x0 = ends.Min(q => q.x), x1 = ends.Max(q => q.x), z0 = ends.Min(q => q.z), z1 = ends.Max(q => q.z);
+                    float half = Mathf.Min(x1 - x0, z1 - z0) * 0.5f;
+                    if (half > 20f && Mathf.Abs((x1 - x0) - (z1 - z0)) < 1.5f)
+                    {
+                        loops++;
+                        int n = 7 + rnd.Next(6);
+                        bool wide = kv.Value.All(e => cl.walkWide[e]);
+                        for (int q = 0; q < n; q++)
+                        {
+                            float line = wide ? Cell * 0.5f - (q % 2 == 0 ? CityLife.WalkOuter : CityLife.WalkInner) : half;      // the real walkers' lines (B2198)
+                            Person(new Vector4((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, 0f, 0f), line, line * 8f);
+                        }
+                        continue;
+                    }
+                }
+                foreach (int e in kv.Value)
+                {
+                    cl.SidewalkLine(cl.walkA[e], cl.walkB[e], out Vector3 a, out Vector3 b0);
+                    Vector3 ab = CityLife.Flat(b0 - a);
+                    int n = 1 + rnd.Next(2);
+                    for (int q = 0; q < n; q++) Person(new Vector4(a.x, a.z, ab.x, ab.z), 0f, ab.magnitude);
+                }
+            }
+            var holder = new GameObject("City people far off").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var c = kv.Value;
+                var mesh = new Mesh { name = "City_FarWalkers_" + kv.Key.x + "_" + kv.Key.y };
+                mesh.SetVertices(c.v); mesh.SetUVs(0, c.uv); mesh.SetUVs(1, c.pivot); mesh.SetUVs(2, c.card); mesh.SetTriangles(c.t, 0);
+                mesh.RecalculateBounds();
+                var b = mesh.bounds; b.Expand(new Vector3(64f, 6f, 64f)); mesh.bounds = b;     // they walk round their block
+                var go = new GameObject("FarWalkers_" + kv.Key.x + "_" + kv.Key.y) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            return $"{made} people on {sides.Count} blocks ({loops} walked all the way round) in {chunks.Count} meshes, {bodies.Length} bodies, {kids.Length} of them children";
+        }
+
+        class FarPatch
+        {
+            public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
+            public readonly List<Vector2> uv = new List<Vector2>();
+            public readonly List<Vector4> pivot = new List<Vector4>(), card = new List<Vector4>();
+            public readonly List<int> t = new List<int>();
         }
 
         /// <summary>For the stills: the parked cars and the lot gardens round a point (nothing moves them in the editor).</summary>
@@ -3076,6 +3612,15 @@ namespace CityLife.EditorTools
             return count;
         }
 
+        /// <summary>The longer side of everything drawn or solid under t, seen from above.</summary>
+        static float Footprint(Transform t)
+        {
+            Bounds b = default; bool any = false;
+            foreach (var c in t.GetComponentsInChildren<Collider>()) { if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
+            foreach (var r in t.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+            return any ? Mathf.Max(b.size.x, b.size.z) : 1e6f;
+        }
+
         /// <summary>The curb ramps at the crossings (B2172). The ramps are part of the city's ground blocks (_sidewalk_edge in
         /// Tools/world/build_town_art.py); this finds the ones that are there (a landmark's own paving covers some), notes
         /// them for the walkers' feet, lays a yellow raised-dot pad at the foot of each, one mesh for the city, and moves the
@@ -3129,8 +3674,28 @@ namespace CityLife.EditorTools
                     float sx = (k & 1) != 0 ? 1f : -1f, sz = (k & 2) != 0 ? 1f : -1f;
                     Vector3 mid = cl.NodePos(n) + ((k & 4) != 0 ? new Vector3(sx * 9.3f, 0f, sz * 7.75f) : new Vector3(sx * 7.75f, 0f, sz * 9.3f)) + Vector3.up * (rise + 0.6f);
                     if (Clear(mid, new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity)) continue;
+                    // A small thing (a post, a sign, a bin) steps off it, away from the crossing (B2198).
+                    Vector3 off = (k & 4) != 0 ? new Vector3(sx, 0f, 0f) : new Vector3(0f, 0f, sz);
+                    string what = "";
+                    foreach (var h in Physics.OverlapBox(mid, new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                    {
+                        if (h is TerrainCollider || h.GetComponentInParent<Animator>() != null) continue;
+                        what += (what == "" ? "" : ", ") + h.transform.root.name + "/" + h.name;
+                        Transform thing = h.transform;
+                        while (thing.parent != null && Footprint(thing.parent) < 2f) thing = thing.parent;
+                        if (Footprint(thing) >= 2f) continue;
+                        Vector3 was = thing.position;
+                        for (int step = 1; step <= 8; step++)
+                        {
+                            thing.position = was + off * (0.35f * step);
+                            Physics.SyncTransforms();
+                            if (Clear(mid, new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity)) { moved++; break; }
+                            if (step == 8) { thing.position = was; Physics.SyncTransforms(); }
+                        }
+                    }
+                    if (Clear(mid, new Vector3(0.45f, 0.45f, 0.45f), Quaternion.identity)) { Debug.Log($"[CityLife] curb ramps: {what} moved off the ramp at ({mid.x:0.0}, {mid.z:0.0})"); continue; }
                     blocked++;
-                    if (blocked <= 5) Debug.LogWarning($"[CityLife] curb ramps FAIL: something stands on the ramp at ({mid.x:0.0}, {mid.z:0.0})");
+                    if (blocked <= 5) Debug.LogWarning($"[CityLife] curb ramps FAIL: {what} stands on the ramp at ({mid.x:0.0}, {mid.z:0.0})");
                 }
             if (found == 0) return "none found; the city's ground blocks have no ramps (FAIL)";
             var lit = Shader.Find("Universal Render Pipeline/Lit");
@@ -3232,7 +3797,7 @@ namespace CityLife.EditorTools
                     {
                         Vector3 p = c + u * (far ? 10.6f + shift : -10.9f - shift) + rr * 8.5f;
                         p.y = cl.walkY;
-                        if (!Clear(p + Vector3.up * 1.3f, new Vector3(0.45f, 1.1f, 0.45f), rot)) continue;
+                        if (Roofed(p) || !Clear(p + Vector3.up * 1.3f, new Vector3(0.45f, 1.1f, 0.45f), rot)) continue;
                         if (cl.busStops.Any(b => (b - new Vector2(p.x, p.z)).sqrMagnitude < 36f)) continue;
                         var (r0, r1) = Signal(group, pole, poleFar, mat, p, rot, "TrafficSignal_" + made + (far ? "" : "_near"));
                         near.Add(r0); farOff.Add(r1);
@@ -4348,7 +4913,7 @@ namespace CityLife.EditorTools
                     if ((cl.CornerPos(a) - c0).sqrMagnitude < (cl.CornerPos(b) - c0).sqrMagnitude) { int x = a; a = b; b = x; }
                     if (!fwd) { int x = a; a = b; b = x; t = 1f - t; }
                     w.gameObject.SetActive(true);
-                    w.Pose(cl, a, b, t);
+                    PoseApart(cl, w, a, b, t);
                     Bake(w.GetComponent<Animator>(), (float)rnd.NextDouble(), baked, hidden);
                 }
                 // Two people stopped on the sidewalk for a chat, one talking and one listening.
@@ -4486,6 +5051,7 @@ namespace CityLife.EditorTools
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
                     BusStreetCrowd(cl, curb, d, baked, hidden);
+                    PoseCast(curb, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);
                 }
                 // Children at play on the lawn north of the Central Park Pavilion, with and without them (B1416).
@@ -4498,6 +5064,7 @@ namespace CityLife.EditorTools
                     cam.transform.position = at + new Vector3(-9.5f, 2.2f, 8f);
                     cam.transform.LookAt(at + Vector3.up * 0.8f);
                     kids.SetActive(false);
+                    PoseCast(at, baked, hidden);          // the park cafe's people, who stood with their arms held out (build 3765)
                     Render(render, cam, dir, names[6]);
                     kids.SetActive(true);
                     var play = kids.GetComponentInChildren<CityPlay>(true);
@@ -4552,6 +5119,18 @@ namespace CityLife.EditorTools
                 .Select(o => curb + r * o.Item1 + d * o.Item2).ToArray(), baked, hidden, "bus ride");
         }
 
+        /// <summary>Stands a walker for a still a little farther along if someone is already there, as they keep apart in the
+        /// game (B2198): two picked the same spot by chance and were drawn inside each other.</summary>
+        static void PoseApart(CityLife cl, CityWalker w, int a, int b, float t)
+        {
+            float len = Mathf.Max(5f, CityLife.Flat(cl.CornerPos(b) - cl.CornerPos(a)).magnitude);
+            for (int k = 0; k < 15; k++)
+            {
+                w.Pose(cl, a, b, Mathf.Clamp(t + (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 1.5f / len, 0.02f, 0.98f));
+                if (!cl.walkers.Any(o => o != null && o != w && o.gameObject.activeSelf && CityLife.Flat(o.transform.position - w.transform.position).sqrMagnitude < 1.5f * 1.5f)) return;
+            }
+        }
+
         /// <summary>Walkers for a still, one on the sidewalk nearest each spot and a child beside every third.</summary>
         static void StillCrowd(CityLife cl, Vector3 mid, Vector3[] spots, List<GameObject> baked, List<SkinnedMeshRenderer> hidden, string what)
         {
@@ -4589,7 +5168,7 @@ namespace CityLife.EditorTools
                     var w = grown.Dequeue();
                     Free(w);
                     bool back = k % 3 == 1;
-                    w.Pose(cl, back ? cl.walkB[edge] : cl.walkA[edge], back ? cl.walkA[edge] : cl.walkB[edge], back ? 1f - along : along);
+                    PoseApart(cl, w, back ? cl.walkB[edge] : cl.walkA[edge], back ? cl.walkA[edge] : cl.walkB[edge], back ? 1f - along : along);
                     Bake(w.GetComponent<Animator>(), (k * 0.37f) % 1f, baked, hidden);
                     placed++;
                     if (k % 3 != 0 || kids.Count == 0) continue;

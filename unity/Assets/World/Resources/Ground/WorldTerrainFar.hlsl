@@ -41,6 +41,10 @@ half WorldPastTufts(float3 p)
 // `dx` and `dy` are the ground's steps per pixel, handed in so this can sit behind a branch.
 half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
 {
+    // Seen from a rider's height a far field is so foreshortened that the picture blurred to one flat color (build 3765,
+    // style-fall-lane): its steps stop at 5 m, so clumps of that size and up still show.
+    dx *= min(1.0, 5.0 / max(length(dx), 0.001));
+    dy *= min(1.0, 5.0 / max(length(dy), 0.001));
     half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0) + p.y * float2(0.0057, 0.0083), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
     half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g * 2.0h - 1.0h;
     half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.45h, -0.42h, 0.42h);
@@ -82,14 +86,32 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
 }
 
 #ifndef WORLD_FAR_GRAIN_ONLY                // the bright look (StyleTerrainPasses.hlsl) takes the grain and lights it itself
+#define WORLD_FAR_NORMAL 1
+#include "WorldGroundNormal.hlsl"
+// Set by WorldFarFragment (WorldGroundVertex.hlsl): what WorldGroundNormal needs, which this stage is not handed.
+static half3 worldCorner = half3(0.0h, 1.0h, 0.0h), worldCornerSH = half3(0.0h, 0.0h, 0.0h);
+static float2 worldTileUV = float2(0.0, 0.0);
+
+void WorldFarNormal(inout InputData inputData)
+{
+#ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
+    inputData.normalWS = NormalizeNormalPerPixel(TransformObjectToWorldNormal(WorldGroundNormal(worldTileUV, worldCorner)));
+    #if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON) && !defined(PROBE_VOLUMES_L1) && !defined(PROBE_VOLUMES_L2) && !defined(_SCREEN_SPACE_IRRADIANCE)
+    inputData.bakedGI = SampleSHPixel(worldCornerSH, inputData.normalWS);
+    #endif
+#endif
+}
+
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
+    WorldFarNormal(inputData);
     WorldFarGrain(inputData, albedo);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
 }
 
 half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 {
+    WorldFarNormal(inputData);
     WorldFarGrain(inputData, surfaceData.albedo);
     return UniversalFragmentPBR(inputData, surfaceData);
 }

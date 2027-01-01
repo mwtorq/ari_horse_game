@@ -39,6 +39,8 @@ namespace CityLife
         [Tooltip("Sidewalk pieces between corners: along a block side, or across a street.")]
         public int[] walkA = new int[0], walkB = new int[0];
         public bool[] walkCross = new bool[0];
+        [Tooltip("Sidewalk pieces whose open middle is clear of furniture from end to end: walkers use it (B2198).")]
+        public bool[] walkWide = new bool[0];
 
         public CityCar[] cars = new CityCar[0];
         public CityWalker[] walkers = new CityWalker[0];
@@ -74,7 +76,7 @@ namespace CityLife
         List<int>[] carAdj, walkAdj;
         float[] nodeOffset;
         Dictionary<Vector2Int, int> nodeAt;
-        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime");
+        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime"), FarCrowdId = Shader.PropertyToID("_CityFarCrowd");
         RanchPlayer player;
         Travelers.TravelerRoads travelers;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -193,6 +195,57 @@ namespace CityLife
             if (!nodeAt.TryGetValue(at, out int n) || n >= ramps.Length) return 0f;
             int ramp = Ramp(p - NodePos(n), out float inward, out float full);
             return ramp < 0 || (ramps[n] & (1 << ramp)) == 0 ? 0f : (walkY - roadY) * (1f - inward / 1.5f) * full;
+        }
+
+        /// <summary>People walk this far from the street's middle (B2198), past the trees and benches: toward the curb with the
+        /// street on their right, toward the shops with the shops on their right.</summary>
+        public const float WalkOuter = 10.9f, WalkInner = 11.8f;
+
+        /// <summary>The crossing of the street grid nearest to p, whether or not cars use it.</summary>
+        Vector3 Grid(Vector3 p) => new Vector3(center.x + (Mathf.Round((p.x - center.x) / cell - 0.5f) + 0.5f) * cell, walkY, center.y + (Mathf.Round((p.z - center.y) / cell - 0.5f) + 0.5f) * cell);
+
+        /// <summary>The line down the sidewalk from corner c0 to c1 for someone walking that way, keeping right (B2198).</summary>
+        public void SidewalkLine(int c0, int c1, out Vector3 a, out Vector3 b)
+        {
+            Map();
+            a = CornerPos(c0); b = CornerPos(c1);
+            Vector3 d = Flat(b - a).normalized;
+            Vector2 into = cornerIn[c0] + cornerIn[c1];
+            bool shops = into.x * d.z - into.y * d.x > 0f;                  // the block is on the right
+            bool wide = false;
+            foreach (int e in walkAdj[c0]) if (!walkCross[e] && OtherCorner(e, c0) == c1) { wide = e < walkWide.Length && walkWide[e]; break; }
+            if (wide)
+            {
+                float off = shops ? WalkInner : WalkOuter;
+                Vector3 g0 = Grid(a), g1 = Grid(b);
+                a = g0 + new Vector3(a.x > g0.x ? off : -off, 0f, a.z > g0.z ? off : -off);
+                b = g1 + new Vector3(b.x > g1.x ? off : -off, 0f, b.z > g1.z ? off : -off);
+                return;
+            }
+            float inset = shops ? 0.95f : -0.15f;                           // the old line by the curb, two abreast
+            a += new Vector3(cornerIn[c0].x, 0f, cornerIn[c0].y) * inset;
+            b += new Vector3(cornerIn[c1].x, 0f, cornerIn[c1].y) * inset;
+        }
+
+        /// <summary>Straight over the crosswalk from corner c0 to c1, <paramref name="across"/> m from the middle of the street
+        /// beside it and starting <paramref name="back"/> m from the middle of the street it crosses (the curb is at 7 m).</summary>
+        public bool CrossingLine(int c0, int c1, float across, float back, out Vector3 a, out Vector3 b)
+        {
+            a = CornerPos(c0); b = CornerPos(c1);
+            Vector3 g = Grid(a), u = a - g, d = b - a;
+            if ((Grid(b) - g).sqrMagnitude > 1f || Mathf.Abs(u.x) < 5f || Mathf.Abs(u.z) < 5f) return false;
+            bool alongX = Mathf.Abs(d.x) > Mathf.Abs(d.z);
+            float way = Mathf.Sign(alongX ? d.x : d.z), side = Mathf.Sign(alongX ? u.z : u.x) * across;
+            a = g + (alongX ? new Vector3(-way * back, 0f, side) : new Vector3(side, 0f, -way * back));
+            b = g + (alongX ? new Vector3(way * 7.7f, 0f, side) : new Vector3(side, 0f, way * 7.7f));
+            return true;
+        }
+
+        /// <summary>Between the curbs of the street someone crosses in the direction <paramref name="way"/>.</summary>
+        public bool OnRoad(Vector3 p, Vector3 way)
+        {
+            Vector3 u = p - Grid(p);
+            return Mathf.Abs(Mathf.Abs(way.x) > Mathf.Abs(way.z) ? u.x : u.z) < 7.28f;
         }
 
         public Vector3 CornerPos(int c) => new Vector3(corners[c].x, walkY, corners[c].y);
@@ -435,6 +488,8 @@ namespace CityLife
             float hour = Hour;
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
             Tend<CityWalker>(walkers, walkerCap, Busy(hour, false) * WalkerShare, WalkGone, cam, me, SpawnWalker);
+            // The people in the far streets (B2196, CityLife/FarWalkers): as many of them out as the hour has here. 1 is nobody, 2 everybody.
+            Shader.SetGlobalFloat(FarCrowdId, 1f + Mathf.Clamp01(Busy(hour, false)));
             TendRiders(cam, me, hour);
             bool dark = hour >= 18.5f || hour < 6.5f;
             if ((dark ? 1 : 0) != glowState)
@@ -623,7 +678,11 @@ namespace CityLife
                 if (on >= wantOn) break;
                 if (w == null || !w.gameObject.activeSelf || w.OnBusTrip) continue;
                 if (Flat(w.transform.position - mid).magnitude > (w.WaitingForBus ? 11f : 8f)) continue;
-                w.Board(on % 2 == 0 ? front : rear);
+                // Not through the shelter: someone with a solid between them and the door lets this one go (B2198).
+                Vector3 door = on % 2 == 0 ? front : rear;
+                Vector3 chest = w.transform.position + Vector3.up * 1.1f, doorway = new Vector3(door.x, chest.y, door.z);
+                if (Physics.Linecast(chest, doorway + Flat(chest - doorway).normalized * 0.4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                w.Board(door);
                 on++;
             }
             // Off the bus: onto the nearest stretch of sidewalk beside it.
@@ -648,10 +707,13 @@ namespace CityLife
                 var w = walkers[k];
                 if (w == null || w.gameObject.activeSelf || w.child) continue;
                 w.gameObject.SetActive(true);
-                bool ahead = rng.Next(2) == 0;
-                float t = Mathf.Clamp01(bestT + (ahead ? 1f : -1f) * (1.5f + n) / Mathf.Max(1f, pieceLen));
-                if (ahead) w.Alight(n % 2 == 0 ? rear : front, walkA[best], walkB[best], t);
-                else w.Alight(n % 2 == 0 ? rear : front, walkB[best], walkA[best], 1f - t);
+                // From the back door away behind the shelter, from the front door away ahead of it, never through it (B2198).
+                bool atFront = n % 2 == 1;
+                bool withPiece = Vector3.Dot(Flat(CornerPos(walkB[best]) - CornerPos(walkA[best])), bus.transform.forward) > 0f;
+                bool ahead = atFront == withPiece;
+                float t = Mathf.Clamp01(bestT + (ahead ? 1f : -1f) * (atFront ? 10.3f : 5f) / Mathf.Max(1f, pieceLen));
+                if (ahead) w.Alight(atFront ? front : rear, walkA[best], walkB[best], t);
+                else w.Alight(atFront ? front : rear, walkB[best], walkA[best], 1f - t);
                 n++;
             }
         }

@@ -35,7 +35,7 @@ def bough(seed):
                 return
             w1 = max(1.35 * UP, w * (1 - 0.11 * (1 if depth == 0 else 1.6)))
             k = (int(nx // G), int(ny // G))
-            if depth > 1 and near.get(k, 0) >= 2:
+            if depth > 1 and near.get(k, 0) >= 1:
                 break
             near[k] = near.get(k, 0) + 1
             lines.append((x, y, nx, ny, w, w1, tuple(int(v) for v in color)))
@@ -59,7 +59,7 @@ def bough(seed):
             d.ellipse((px - r * 0.9, py - r * 0.95, px + r * 0.35, py + r * 0.1), fill=tuple(int(v * 1.22) for v in color) + (255,))   # the lit upper side
     for x, y, nx, ny, w, w1, color in lines:                          # snow on what lies nearly flat
         flat = abs(nx - x) / (math.hypot(nx - x, ny - y) + 1e-6)
-        if flat > 0.72 and rng.random() < 0.55:
+        if flat > 0.72 and rng.random() < 0.3:
             a, b = rng.uniform(0, 0.35), rng.uniform(0.6, 1.0)
             k = max(2, int((b - a) * math.hypot(nx - x, ny - y) / (1.5 * UP)))
             for i in range(k + 1):
@@ -85,6 +85,15 @@ solid = sheet[..., 3] > 110
 clear = sheet[..., 3] < 90
 near = ndimage.distance_transform_edt(clear, return_distances=False, return_indices=True)
 sheet[clear, :3] = sheet[near[0][clear], near[1][clear], :3]
+# A faint veil between the twigs, under the leaf shaders' cut-off (0.38), so nothing of it shows close up. In the picture's
+# smaller copies it lifts the thin twigs over the cut-off: without it a crown lost its branches some 60 m away and only the
+# trunk was left (build 3765). Keep VEIL under 0.34, and keep "preserve coverage" off for this picture (RiderImportRules).
+VEIL = 0.31
+for y in (0, SIZE):
+    for x in (0, SIZE):
+        a = sheet[y:y + SIZE, x:x + SIZE, 3] / 255                # a view: the veil goes straight into the sheet
+        by, wide = ndimage.gaussian_filter(a, 9), ndimage.gaussian_filter(a, 22)
+        sheet[y:y + SIZE, x:x + SIZE, 3] = 255 * np.maximum(a, VEIL * np.clip(by / 0.07, 0, 1) ** 0.6 * np.clip(wide / 0.04, 0, 1))
 im = Image.fromarray(np.clip(sheet + 0.5, 0, 255).astype(np.uint8), "RGBA")
 for p in OUT:
     im.save(p, optimize=True)

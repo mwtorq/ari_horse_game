@@ -27,6 +27,7 @@ namespace World
         public Material[] facades;          // the city's wall pictures (B2116): rooms lit behind some of their windows after dark
         public Vector4[] facadeWindows;     // each one's window width and height (of a bay), gap above it, and number of bars
         public Vector4[] facadeBays;        // bays and floors in the picture; z = 1 for offices
+        public float[] facadeDim;           // how much of each picture's brightness is left at night (B2191; none = all of it)
         public Shader facadeNight;          // World/CityNight
         Shader[] signLit; Color[] signTint; Shader unlit;
 
@@ -195,7 +196,9 @@ namespace World
         }
 
         static WorldLamps facadesOf;        // who has the city's walls on the night shader now
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         Shader[] facadeDay;
+        Color[] facadeColor;                // and their own colors by day
         static readonly int CityNightId = Shader.PropertyToID("_CityNight"), CityAwakeId = Shader.PropertyToID("_CityAwake");
 
         /// <summary>After dark the city's walls take World/CityNight, which lights rooms behind some of the windows in their
@@ -212,14 +215,19 @@ namespace World
             if (on == (facadesOf != null)) return;
             if (!on) { DayFacades(); return; }
             facadeDay = new Shader[facades.Length];
+            facadeColor = new Color[facades.Length];
             for (int i = 0; i < facades.Length; i++)
             {
                 var m = facades[i];
                 if (m == null) continue;
                 facadeDay[i] = m.shader;
+                facadeColor[i] = m.GetColor(BaseColorId);
                 int queue = m.renderQueue;
                 m.shader = facadeNight;
                 m.renderQueue = queue;
+                float dim = facadeDim != null && i < facadeDim.Length ? facadeDim[i] : 1f;
+                Color c = facadeColor[i];
+                if (dim < 1f) m.SetColor(BaseColorId, new Color(c.r * dim, c.g * dim, c.b * dim, c.a));
                 if (facadeWindows != null && i < facadeWindows.Length) m.SetVector("_Window", facadeWindows[i]);
                 if (facadeBays != null && i < facadeBays.Length) { m.SetVector("_Bays", facadeBays[i]); m.SetFloat("_Office", facadeBays[i].z); }
             }
@@ -247,6 +255,7 @@ namespace World
                 if (m == null || w.facadeDay[i] == null) continue;
                 int queue = m.renderQueue;
                 m.shader = w.facadeDay[i];
+                if (w.facadeColor != null && i < w.facadeColor.Length) m.SetColor(BaseColorId, w.facadeColor[i]);
                 m.renderQueue = queue;
             }
             w.windowsAt = -1f;

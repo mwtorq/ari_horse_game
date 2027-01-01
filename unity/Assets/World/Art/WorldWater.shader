@@ -118,7 +118,7 @@ Shader "World/Water"
                 // A wide, deep reach slides along as smooth as a pond: with a brook's ripple on it, every facet mirrored its own
                 // scrap of blue sky and the river at the Old Stone Bridge was all flecks (build 3748, B1984).
                 half wide = saturate((i.flow.z - 3.5) / 2.5);
-                half calm = step(0.5, _Fresh) * (0.86h - 0.16h * step(0.5, i.flow.x) * (1.0h - wide) + 0.1h * saturate(dist / 150.0));
+                half calm = step(0.5, _Fresh) * (0.86h - 0.12h * step(0.5, i.flow.x) * (1.0h - wide) + 0.1h * saturate(dist / 150.0));
                 // Sea water a hand deep, as over the Saltmarsh, lies nearly still: with the open sea's swell on it the sky
                 // came out as big pale swirls like oil (build 3738, B1984). The shallower, the calmer.
                 // (second try: the marsh's near water is 2 m deep on the depth map, so calming only under 1.6 m left the swirls)
@@ -138,6 +138,12 @@ Shader "World/Water"
                 // facets came out as black blobs on the bright shallows of the Saltmarsh (B1984). Such a ray shows sky too.
                 R.y = abs(R.y);
                 half3 refl = GlossyEnvironmentReflection(R, 0.08h, 1.0h);
+                // The scene's own reflection picture came out at about a tenth of the sky's real brightness (measured on build
+                // 3765's stills), so every river, pond and marsh mirrored a near-black sky and read as navy asphalt (B1984).
+                // The haze color is the color of the sky low down and follows the hour and the weather: water mirrors at
+                // least that, a little bluer higher up. The open sea takes less of it and keeps its darker horizon.
+                half3 haze = unity_FogColor.rgb * lerp(half3(1.0h, 1.0h, 1.0h), half3(0.35h, 0.60h, 0.95h), saturate(R.y));
+                refl = max(refl, haze * lerp(0.38h, 0.60h, max(step(0.5h, _Fresh), marsh)));
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
                 half fresh = step(0.5, _Fresh);

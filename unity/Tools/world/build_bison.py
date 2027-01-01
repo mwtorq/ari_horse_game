@@ -166,7 +166,7 @@ def big_head(v, wh, we, side):
         q = (we > 0.3) & (side == sx)
         if q.any():
             root = v[q][v[q][:, 1] > np.percentile(v[q][:, 1], 85)].mean(0)
-            v[q] = root + (v[q] - root) * (1 - 0.84 * np.clip(we[q], 0, 1))[:, None]
+            v[q] = root + (v[q] - root) * (1 - 0.95 * np.clip(we[q] * 1.6, 0, 1))[:, None]
     k = (smooth(0.15, 0.85, wh) * smooth(0.95, 0.5, v[:, 2]))[:, None]
     grown = poll + (v - poll) * np.array([1.42, 1.34, 1.22])
     return v * (1 - k) + grown * k
@@ -194,6 +194,18 @@ for me in (coat, eye):
     we_ = bone_w(nm_, ("Ear",)) if me is coat else np.zeros(len(co))
     new = big_head(new, wh_, we_, np.sign(new[:, 0] - HEAD0[0]))
     if me is coat:
+        # The horse grazes with its hind feet well under it, and squeezed to a bison's short legs that read as a crouch
+        # (B1984, build 3765): each shank swings back under its own hock until it stands nearly upright.
+        for sd in ("_L_", "_R_"):
+            shank = bone_w(nm_, tuple("BN" + sd + k for k in ("HorseLink", "Foot", "Toe_2")))
+            leg = shank > 0.5
+            hock = leg & (new[:, 2] > np.percentile(new[leg, 2], 88))
+            low = leg & (new[:, 2] < np.percentile(new[leg, 2], 40))
+            top, sole = float(np.median(new[hock, 2])), float(np.median(new[low, 2]))
+            swing = float(np.median(new[hock, 1]) - 0.05 - np.median(new[low, 1]))
+            new[:, 1] += shank * max(0.0, swing) * 0.8 * np.clip((top - new[:, 2]) / (top - sole), 0, 1.05)
+            print("hind shank", sd, "swings back", round(swing * 0.8, 3))
+    if me is coat:
         HEADPTS = new[reshape.head]
         HEADAT = KDTree(len(new))
         for _i, _p in enumerate(new):
@@ -211,9 +223,17 @@ wsrc = bpy.data.objects.new("WeightSrc", coat.copy())
 bpy.context.scene.collection.objects.link(wsrc)
 for g in _src.vertex_groups:
     wsrc.vertex_groups.new(name=g.name)
+# The small ears ride with the head: on the horse's own ear bones they swung out as two long spikes (B1984, build 3765).
+_ears = {g.index for g in _src.vertex_groups if "_Ear_" in g.name}
+_skull = wsrc.vertex_groups["BN_Head_00_016_015"]
 for vv in _src.data.vertices:
+    _on = sum(ge.weight for ge in vv.groups if ge.group in _ears)
     for ge in vv.groups:
+        if ge.group in _ears:
+            continue
         wsrc.vertex_groups[ge.group].add([vv.index], ge.weight, "REPLACE")
+    if _on > 0:
+        _skull.add([vv.index], _on, "ADD")
 _t = bpy.data.objects.new("CoatTmp", coat)                    # thin the horse's skin first (the hair cards stay whole)
 bpy.context.scene.collection.objects.link(_t)
 bpy.context.view_layer.objects.active = _t
@@ -435,7 +455,7 @@ half = max(0.15, float(np.percentile([abs(q.x - cx) for q in _side], 92)))
 print("horn roots", round(half, 3), len(_side))
 for sx in (-1, 1):
     b0 = (cx + sx * (half - 0.05), -0.99, 0.55)
-    cone(b0, (b0[0] + sx * 0.15, -1.04, 0.86), 0.058, seg=10, bend=(sx * 0.2, 0, -0.1), steps=8)
+    cone(b0, (b0[0] + sx * 0.11, -1.0, 0.75), 0.052, seg=10, bend=(sx * 0.17, 0, -0.07), steps=8)      # short: at a foot long they read as a bull's
 # A short tail: a thin rope down the rump with a dark tuft on its end.
 rump = max((vv.co for vv in bm.verts if -vv.co.y < -0.55 and vv.co.z > 0.9), key=lambda p: p.y).copy()
 _n0 = len(bm.faces)
