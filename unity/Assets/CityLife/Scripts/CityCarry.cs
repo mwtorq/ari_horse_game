@@ -49,7 +49,10 @@ namespace CityLife
             Vector3 f = transform.forward; f.y = 0f;
             f = f.sqrMagnitude < 1e-4f ? Vector3.forward : f.normalized;
             var facing = Quaternion.LookRotation(f, Vector3.up);
-            if (middle == null || index == null || little == null)
+            // Past 40 m the grip and the bent arm are smaller than a pixel (B2043): just keep the thing at the hand.
+            var eye = Application.isPlaying ? Camera.main : null;
+            bool far = eye != null && (eye.transform.position - transform.position).sqrMagnitude > 1600f;
+            if (far || middle == null || index == null || little == null)
             {
                 item.SetPositionAndRotation(hand.position + Vector3.down * 0.08f, facing);
                 return;

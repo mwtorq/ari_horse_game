@@ -201,6 +201,10 @@ namespace CityLife
             return last + dir * (d - Length);
         }
 
+        int slot = -1;
+        float lastGap = float.MaxValue;
+        CityCar lastBy;
+
         void Update()
         {
             float dt = Time.deltaTime;
@@ -232,8 +236,15 @@ namespace CityLife
                 else if (toStop > -0.5f) want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, toStop)));
                 else stopAt = -1f;
             }
-            // Anyone in the way.
-            float gap = Ahead(out var by);
+            // Anyone in the way. A car more than 70 m from the camera looks on one frame in two (B2043: Android spent
+            // 34 ms a frame in scripts at the Bandshell) and counts down what it has driven in between.
+            if (slot < 0) slot = (GetInstanceID() & 0x7fffffff) % 2;
+            var eye = Camera.main;
+            bool far = ride == null && eye != null && CityLife.Flat(eye.transform.position - transform.position).sqrMagnitude > 4900f;
+            float gap; CityCar by;
+            if (far && (Time.frameCount + slot) % 2 != 0) { gap = lastGap < float.MaxValue ? lastGap - Speed * dt : lastGap; by = lastBy; }
+            else gap = Ahead(out by);
+            lastGap = gap; lastBy = by;
             if (gap < float.MaxValue)
             {
                 want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, gap - 2.5f)));
