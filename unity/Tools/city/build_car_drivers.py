@@ -232,7 +232,7 @@ def taxi(body):
     return [roof, doors]
 
 
-def heights(body, wheels, size=512):
+def heights(body, wheels, size=512, arch_x=0.74):
     """How high above the road and how far along the car each point of the body picture lies, and if it lies inside a
     wheel arch, where the bare paint showed through the spokes."""
     me = body.data
@@ -246,7 +246,7 @@ def heights(body, wheels, size=512):
         p = np.array([(uv[l].uv.x * size, (1 - uv[l].uv.y) * size) for l in t.loops])
         w = np.array([(lambda c: (c.z, -c.y))(body.matrix_world @ me.vertices[v].co) for v in t.vertices])
         mid = sum((body.matrix_world @ me.vertices[v].co for v in t.vertices), Vector()) / 3
-        inside = abs(mid.x) < 0.74 and mid.z < 0.78 and min(abs(-mid.y - y) for y in wheels) < 0.44
+        inside = abs(mid.x) < arch_x and mid.z < 0.78 and min(abs(-mid.y - y) for y in wheels) < 0.44
         lo, hi = np.floor(p.min(0)).astype(int) - 1, np.ceil(p.max(0)).astype(int) + 1
         lo, hi = np.maximum(lo, 0), np.minimum(hi, size)
         if (hi <= lo).any():
@@ -289,4 +289,5 @@ def main():
                              bake_space_transform=True, mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
 
 
-main()
+if __name__ == "__main__":
+    main()

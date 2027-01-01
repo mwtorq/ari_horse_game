@@ -28,6 +28,8 @@ The zoo's penguins, flamingos and macaws (`ZooBirds.fbx`) are original work gene
 
 `Assets/World/Art/Textures/Vehicles/Car_Body_*.png` and `Truck_Body_*.png` (the parked cars and pickups in town and the city, `Tools/world/repaint_vehicles.py`) are repainted copies of the body textures of the same "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); changed: paint color. `Assets/World/Art/Models/Vehicles/CarLow.fbx` and `TruckLow.fbx` (`Tools/world/build_vehicle_lods.py`) are lighter copies of the same models, shown at a distance in the City Parking Garage (B1533).
 
+`Assets/World/Art/Models/Vehicles/Sedan*`, `Hatch*`, `Van*` and `Wagon*` and `Assets/World/Art/Textures/Vehicles/Sedan_*`, `Hatch_*`, `Van_*` and `Wagon_*` (`Tools/city/build_city_cars.py`) are the sedan, hatchback, minivan and wagon of the same "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); changed: repainted with road dust, scaled 3 to 6% larger, wheels split out to turn, textures resized, and lighter copies made for a distance.
+
 Changes made: only the SUV kept, repainted sage green, textures resized, wheels split out to turn, by `Tools/opening/build_car.py`. The original download is not committed.
 
 ## People (riders, townsfolk, background people)
