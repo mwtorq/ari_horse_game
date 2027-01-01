@@ -1996,6 +1996,7 @@ Use those only for testing a branch.
   - City riders keep a little nearer the middle of their lane, clear of the parked cars.
   - City cars light their red brake lamps when they slow down and while they wait at a light or in a line of traffic, and put them out as they pull away (B2058).
   - City cars blink their amber turn signals, front and back on the side they turn to, for the last 35 m before a turn at a crossing and through it (B2060).
+  - City buses light their brake lamps and blink their turn signals too, and a bus signals right as it pulls in to its stop and while it stands there (B2083).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).

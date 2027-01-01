@@ -407,6 +407,67 @@ namespace CityLife.EditorTools
             return go;
         }
 
+        [Serializable] class LampSpots { public float[] red, amber; }
+
+        /// <summary>Brake lamps (side 0) or one side's turn signals for the city bus (B2083). Its model has no lamp atlas,
+        /// so these are small plates just off the model's own red and amber lamps (Tools/city/build_bus_outside.py),
+        /// drawn by the cars' CityLife/BrakeGlow look with the color of one spot inside a red or an amber lens of the
+        /// cars' atlas (Data/lamp_spots.json, Tools/city/make_lamp_kinds.py). Off until CityCar switches them on.</summary>
+        static GameObject BusGlowLamps(Transform bus, string name, bool amber, int side, float beat)
+        {
+            const string atlasPath = "Assets/Opening/Art/Textures/Car_Optics_col.jpg", spotsPath = "Assets/CityLife/Data/lamp_spots.json";
+            var shader = Shader.Find("CityLife/BrakeGlow");
+            var kinds = AssetDatabase.LoadAssetAtPath<Texture2D>(LampKindsPath);
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath);
+            if (shader == null || !shader.isSupported || kinds == null || tex == null || !File.Exists(spotsPath))
+            { Debug.LogWarning("[CityLife] bus lamps FAIL: the BrakeGlow shader, " + LampKindsPath + ", " + atlasPath + " or " + spotsPath + " is missing"); return null; }
+            var spots = JsonUtility.FromJson<LampSpots>(File.ReadAllText(spotsPath));
+            float[] spot = amber ? spots.amber : spots.red;
+            if (spot == null || spot.Length < 2) { Debug.LogWarning("[CityLife] bus lamps FAIL: no spot in " + spotsPath); return null; }
+            if (!brakeLook.TryGetValue((tex, amber), out Material glow))
+            {
+                glow = new Material(shader) { name = amber ? "CityCar_TurnLamp" : "CityCar_BrakeLamp" };
+                glow.SetTexture("_BaseMap", tex);
+                glow.SetTexture("_Kinds", kinds);
+                glow.SetFloat("_Amber", amber ? 1f : 0f);
+                brakeLook[(tex, amber)] = glow;
+            }
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var beats = new List<Vector2>(); var tri = new List<int>();
+            // a plate facing back (z below 0) or ahead, 7 mm off the lamp it lights
+            void Plate(float x, float y, float z, float w, float h)
+            {
+                int at = v.Count;
+                float hw = w * 0.5f, hh = h * 0.5f;
+                v.Add(new Vector3(x - hw, y - hh, z)); v.Add(new Vector3(x - hw, y + hh, z)); v.Add(new Vector3(x + hw, y + hh, z)); v.Add(new Vector3(x + hw, y - hh, z));
+                for (int q = 0; q < 4; q++) { uv.Add(new Vector2(spot[0], spot[1])); beats.Add(new Vector2(beat, 0f)); }
+                if (z < 0f) tri.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+                else tri.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            if (!amber)
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    Plate(sd * 0.99f, 1.27f, -6.024f, 0.13f, 0.27f);                  // the red lamp at each corner
+                    Plate(sd * 0.85f, 2.96f, -6.014f, 0.2f, 0.05f);                   // the high red bars
+                }
+            else
+            {
+                Plate(side * 0.99f, 1.6f, -6.024f, 0.13f, 0.18f);                     // the amber lamp at the back
+                Plate(side * 0.955f, 0.99f, 6.029f, 0.085f, 0.15f);                   // and beside the headlamp
+            }
+            var mesh = new Mesh { name = "CityBus_" + name };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, beats); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject(name);
+            go.transform.SetParent(bus, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = glow;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            go.SetActive(false);
+            return go;
+        }
+
         static CityCar[] BuildCars(Transform root)
         {
             brakeCars = 0; turnCars = 0;
@@ -757,6 +818,13 @@ namespace CityLife.EditorTools
                 bc.center = new Vector3(0f, 1.7f, 0f);
                 bc.size = new Vector3(2.5f, 3.2f, 12.3f);
                 car.lamps = Lamps(go.transform, new Vector3(0f, 0f, 0f), new Vector3(1.25f, 1.6f, 6.05f), true);
+                if (modeled != null)
+                {
+                    // Brake lamps and turn signals on the modeled bus (B2083): it braked and turned with dark lamps.
+                    car.brakes = BusGlowLamps(go.transform, "BrakeLamps", false, 0, 0f);
+                    car.turnLeft = BusGlowLamps(go.transform, "TurnLeft", true, -1, 0.61f);
+                    car.turnRight = BusGlowLamps(go.transform, "TurnRight", true, 1, 0.61f);
+                }
                 car.engine = Engine(go);
                 if (car.engine != null) { car.engine.maxDistance = 55f; }
                 car.body = bodyGo.GetComponent<MeshRenderer>();
@@ -771,7 +839,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} buses built");
+            Debug.Log($"[CityLife] {list.Count} buses built, {list.Count(c => c.brakes != null)} with brake lamps, {list.Count(c => c.turnLeft != null && c.turnRight != null)} with turn signals");
             return list.ToArray();
         }
 

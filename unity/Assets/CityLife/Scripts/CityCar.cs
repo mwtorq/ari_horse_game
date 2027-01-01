@@ -289,6 +289,8 @@ namespace CityLife
                     Vector3 d1 = Dir(from, to), d2 = Dir(to, next);
                     if (Mathf.Abs(Vector3.Dot(d1, d2)) < 0.5f) side = Vector3.Cross(d1, d2).y > 0f ? 1 : -1;
                 }
+                // A bus signals right as it pulls in to its stop and while it stands there (B2083).
+                if (side == 0 && bus && !turning && stopAt >= 0f && stopAt - s < 25f) side = 1;
                 if (turnRight.activeSelf != side > 0) turnRight.SetActive(side > 0);
                 if (turnLeft.activeSelf != side < 0) turnLeft.SetActive(side < 0);
             }
