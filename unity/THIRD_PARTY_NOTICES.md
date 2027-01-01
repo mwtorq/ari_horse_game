@@ -101,6 +101,7 @@ No attribution is required. It is recorded here for provenance.
 | wood_planks | world buildings (timber) | [polyhaven.com/a/wood_planks](https://polyhaven.com/a/wood_planks) |
 | cobblestone_floor_01 | world town streets | [polyhaven.com/a/cobblestone_floor_01](https://polyhaven.com/a/cobblestone_floor_01) |
 | rough_wood | posts, beams and sheds: `town_timber_diff.jpg` and `town_timber_nor.jpg`, graded by `Tools/world/make_timber.py` | [polyhaven.com/a/rough_wood](https://polyhaven.com/a/rough_wood) |
+| rust_coarse_01 and rusty_metal_04 | rust and chipped drum paint: `town_rust_diff.jpg`, `town_drum_diff.jpg`, by `Tools/world/make_metals.py` | [polyhaven.com/a/rust_coarse_01](https://polyhaven.com/a/rust_coarse_01), [polyhaven.com/a/rusty_metal_04](https://polyhaven.com/a/rusty_metal_04) |
 | modular_fort_01 (model) | world town wall pieces | [polyhaven.com/a/modular_fort_01](https://polyhaven.com/a/modular_fort_01) |
 | horse_statue_01 (model) | world town square statue | [polyhaven.com/a/horse_statue_01](https://polyhaven.com/a/horse_statue_01) |
 | street_lamp_01 (model) | world town street lamps | [polyhaven.com/a/street_lamp_01](https://polyhaven.com/a/street_lamp_01) |
