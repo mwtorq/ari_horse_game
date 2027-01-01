@@ -6207,6 +6207,18 @@ def c_pologoal():
     return m.finish()
 
 
+def c_pololines():
+    """The polo field's chalk: back lines, the center line with its T, and the 30, 40 and 60 yard lines from each end,
+    for a field 98 m wide with its goals 240 m apart (B1984: the field was an unmarked lawn). Lies 3 cm over flat ground."""
+    m = Mesh("PoloLines")
+    for y in (0.0, 120.0, -120.0, 92.6, -92.6, 83.4, -83.4, 65.1, -65.1):
+        m.box("t_white", (0, y, 0.03), (98.0, 0.22, 0.02))
+    m.box("t_white", (0, 0, 0.03), (0.22, 6.0, 0.02))
+    for sx in (-49.0, 49.0):
+        m.box("t_white", (sx, 0, 0.03), (0.22, 240.2, 0.02))
+    return m.finish()
+
+
 def c_reeds():
     """A bed of reeds and cattails for a pond's edge, about 1.6 m across: thirty tall narrow blades, 1.1-2.0 m,
     leaning out every way, and six cattails with brown velvet heads (Willowmere's mere, B1201)."""
@@ -6235,7 +6247,7 @@ def c_reeds():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("Reeds", c_reeds)]
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("Reeds", c_reeds)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

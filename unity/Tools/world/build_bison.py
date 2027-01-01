@@ -109,7 +109,7 @@ def reshape(v):
     z = z - 0.06 * front * (1 - smooth(0.8, 1.0, z))
     # Slim hindquarters, a lower rump.
     rear = smooth(-0.1, -0.6, f) * body
-    x = x * (1 - 0.16 * rear)
+    x = x * (1 - 0.07 * rear)                                # fuller than the horse's: a bison's quarters are slim only beside its front (B1984)
     z = z - 0.07 * rear * smooth(0.9, 1.2, z)
     # Shorter, stockier legs: squeeze everything below the belly line, and lower the body and head to match.
     L, k = 0.8, 0.72
@@ -129,6 +129,11 @@ def reshape(v):
             near = q & (np.hypot(x - mx, f - mf) < 0.22)
             x = np.where(near, x + (x - mx) * 0.4 * lw, x)
             f = np.where(near, f + (f - mf) * 0.3 * lw, f)
+            if qf < 0:                                       # hind legs: a heavy thigh and gaskin above the hock, not a horse's lean one
+                tw = smooth(0.2, 0.42, z) * (1 - smooth(0.62, 0.82, z))
+                wide_ = q & (np.hypot(x - mx, f - mf) < 0.4)
+                x = np.where(wide_, x + (x - mx) * 0.32 * tw, x)
+                f = np.where(wide_, f + (f - mf) * 0.38 * tw, f)
     reshape.head = hw > 0.6
     return np.stack([x, -f, z], 1)
 
