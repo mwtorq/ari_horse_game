@@ -389,6 +389,9 @@ namespace World.EditorTools
             { "t_redrock_scan", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.32f, 0.76f, 0.52f), 0.05f) },   // the scanned sheets on the Stone Arch and waterfall: above 1, the scan is a dark picture (B1984)
             { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },
             { "t_ice_clear", new Spec(null, null, C(0.36f, 0.55f, 0.70f), 0.92f) },                                            // windows of clear dark ice where the wind swept the lake bare (B1984)                                                  // the frozen lake (B750)
+            // The Frozen Lake's ice (B1984): one picture of the whole lake, 200 m across (Tools/world/make_lake_ice.py),
+            // with its shine from lake_ice_mask.png (set up in Mat()): clear ice like glass, snow matte.
+            { "t_lake_ice", new Spec(Tex + "lake_ice_diff.jpg", null, Color.white, 1f) },
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
@@ -897,16 +900,34 @@ namespace World.EditorTools
             }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
-            if (key == "pg_goods")
+            if (key == "pg_goods" || key == "t_lake_ice")
             {
-                var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "goods_atlas_mask.png");
+                string maskPath = Tex + (key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
+                var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
                 if (mask != null)
                 {
                     m.SetTexture("_MetallicGlossMap", mask);         // R metal, A smoothness (linear)
                     m.SetFloat("_SmoothnessTextureChannel", 0f);
                     m.EnableKeyword("_METALLICSPECGLOSSMAP");
                 }
-                else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
+                else
+                {
+                    Debug.LogWarning("[World] mask missing: " + maskPath);
+                    if (key == "t_lake_ice") m.SetFloat("_Smoothness", 0.45f);   // without its mask the whole lake would shine like glass
+                }
+            }
+            if (key == "t_lake_ice")
+            {
+                // Fine frost grain over the lake's picture, 5 m to a tile (URP Lit's detail map, doubled over the base
+                // color; its gray is neutral): the picture alone is 10 cm to a pixel, a blur under the feet (B1984).
+                var grain = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "lake_ice_grain.jpg");
+                if (grain != null)
+                {
+                    m.SetTexture("_DetailAlbedoMap", grain);
+                    m.SetTextureScale("_DetailAlbedoMap", new Vector2(40f, 40f));
+                    m.EnableKeyword("_DETAIL_MULX2");
+                }
+                else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
             if (key == "t_vineleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
             {

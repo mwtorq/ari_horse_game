@@ -44,7 +44,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_lake_ice": 200.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_rut": 2.2, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -5362,45 +5362,94 @@ def c_icehut():
     return m.finish()
 
 
+LAKE_HUTS = ((40.0, -10.0), (12.0, 35.0), (-25.0, -20.0), (-48.0, 18.0))      # make_world.py's ice huts in the lake model's own x and y; make_lake_ice.py draws the trails to them
+
+
 def c_frozenlake():
-    """The ice of the frozen lake: a round sheet 100 m in radius, with wind-packed snow lying on it in drifts, long
-    pressure cracks across it and a ridge of snow blown up along its shore, so it is a lake under ice and not one blank
-    white disc (B1984, build 3729). Nothing stands more than 4 cm over the sheet: its collider is one box."""
+    """The ice of the frozen lake, 100 m in radius. Its top is one flat sheet that carries a picture of the whole lake
+    (t_lake_ice, drawn by make_lake_ice.py, 200 m across): wind-packed snow in long drifts, frosted ice, windows of
+    clear dark ice with their cracks, and the trails trodden out to the fishing huts. A picture has soft, feathered
+    edges at any distance, where cut shapes showed ruler lines up close (B1984, build 3743: the lake read as a blank
+    white sheet with one pale straight-edged panel in front). On the sheet lie what should stay crisp under the feet:
+    hairline cracks in the clear ice, small wind ripples of snow, a fishing hole by each hut and a bank of snow along
+    the shore. Nothing stands more than 4 cm over the sheet: its collider is one box."""
     m = Mesh("FrozenLake")
-    m.cyl("t_ice", (0, 0, 0), 100.0, 0.06, sides=64)
+    R, TOP = 100.0, 0.06
+    m.cyl("t_snow", (0, 0, 0), R, TOP, sides=64, cap=False)                       # the sheet's edge, under the shore's snow
+    for k in range(64):                                                           # the top: its UVs are x and y over 200 m (UVS), so the picture lies once across it
+        a0, a1 = math.tau * k / 64, math.tau * (k + 1) / 64
+        m.poly("t_lake_ice", [(0, 0, TOP), (R * math.cos(a0), R * math.sin(a0), TOP), (R * math.cos(a1), R * math.sin(a1), TOP)])
     rng = __import__("random").Random(750)
-    for k in range(26):                                                           # windows of clear dark ice the wind swept bare
-        a = rng.uniform(0, math.tau)
-        d = 90.0 * math.sqrt((k + 0.5) / 26.0)
-        ln = rng.uniform(7.0, 19.0)
-        _blob(m, "t_ice_clear", (d * math.cos(a), d * math.sin(a), 0.048), (ln, ln * rng.uniform(0.35, 0.7), 0.02), 820 + k, sub=3, rough=0.4, freq=1.3)
-    for k in range(4):                                                            # fishing holes cut in the ice, each in a ring of chipped ice
-        a = 0.7 + 1.55 * k
-        c = (34.0 * math.cos(a), 34.0 * math.sin(a), 0.058)
-        m.cyl("t_white", c, 0.62, 0.02, sides=14)
-        m.cyl("c_dark", (c[0], c[1], 0.066), 0.36, 0.014, sides=14)
-    for k in range(70):                                                           # drifts of snow, long in the wind's line
-        a = rng.uniform(0, math.tau)
-        d = 96.0 * math.sqrt((k + 0.5) / 70.0)
-        ln = rng.uniform(5.0, 16.0)
-        _blob(m, "t_snow", (d * math.cos(a), d * math.sin(a), 0.055), (ln, ln * rng.uniform(0.18, 0.4), 0.035), 750 + k, sub=2, rough=0.35, freq=1.6)
-    for k in range(9):                                                            # pressure cracks: a few long, kinked lines with side cracks
-        a = rng.uniform(0, math.tau)
-        p = Vector((rng.uniform(-60, 60), rng.uniform(-60, 60), 0.064))
-        for j in range(rng.randint(4, 7)):
+    wind = 0.44                                                                   # the wind's line across the lake, as in make_lake_ice.py
+
+    # Read the picture, to lay cracks on its clear ice and ripples on its bare ice.
+    import numpy as np
+    path = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "World", "Art", "Textures", "Town", "lake_ice_diff.jpg"))
+    px = None
+    if os.path.exists(path):
+        img = bpy.data.images.load(path)
+        w, h = img.size
+        px = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        px = px.reshape(h, w, 4)
+        bpy.data.images.remove(img)
+    else:
+        print("FrozenLake: no picture at %s (run make_lake_ice.py first); no cracks or ripples laid" % path)
+
+    def tone(x, y):
+        """How light the picture is at a spot: under 0.4 is clear ice, over 0.9 snow."""
+        if px is None:
+            return 1.0
+        c = px[int((y / 200.0) % 1.0 * h) % h, int((x / 200.0) % 1.0 * w) % w]
+        return float(c[0] + c[1] + c[2]) / 3.0
+
+    def lens(mat, c, ln, wd, yaw, crown, k=10, tail=0.0):
+        """A low mound lying on the ice, long in one line: a fan of k triangles with its rim on the sheet."""
+        ca, sa = math.cos(yaw), math.sin(yaw)
+        top = m.bm.verts.new((c[0], c[1], TOP + crown))
+        rim = []
+        for q in range(k):
+            t = math.tau * q / k
+            x, y = ln * math.cos(t), wd * math.sin(t) * (1 - tail * 0.5 * (1 - math.cos(t)))
+            rim.append(m.bm.verts.new((c[0] + x * ca - y * sa, c[1] + x * sa + y * ca, TOP + 0.003)))
+        m._tag([m.bm.faces.new((top, rim[q], rim[(q + 1) % k])) for q in range(k)], mat)
+
+    done = 0
+    for k in range(3000):                                                         # hairline cracks in the clear ice, crisp under the feet
+        x, y = rng.uniform(-90, 90), rng.uniform(-90, 90)
+        if math.hypot(x, y) > 88 or tone(x, y) > 0.38:
+            continue
+        p, a = Vector((x, y, TOP + 0.008)), rng.uniform(0, math.tau)
+        for q in range(rng.randint(2, 3)):
             a += rng.uniform(-0.5, 0.5)
-            q = p + Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(7.0, 16.0)
-            if q.length > 97:
+            e = p + Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(1.4, 4.0)
+            if tone(e.x, e.y) > 0.5:
                 break
-            m.beam("t_white", p, q, 0.09, 0.008)
-            if j % 2:
-                b_ = a + rng.choice((-1, 1)) * rng.uniform(0.6, 1.1)
-                m.beam("t_white", q, q + Vector((math.cos(b_), math.sin(b_), 0)) * rng.uniform(2.0, 5.0), 0.05, 0.008)
-            p = q
-    for k in range(48):                                                           # snow blown up along the shore
-        a = math.tau * k / 48
-        _blob(m, "t_snow", (98.0 * math.cos(a), 98.0 * math.sin(a), 0.05), (rng.uniform(5.5, 8.5), rng.uniform(1.6, 3.0), 0.04), 900 + k, sub=2, rough=0.3, freq=1.4)
-    return m.finish()
+            m.beam("t_white", p, e, 0.035, 0.012)
+            p = e
+        done += 1
+        if done == 90:
+            break
+    done = 0
+    for k in range(4000):                                                         # small wind ripples of snow on the bare ice, tails down the wind
+        x, y = rng.uniform(-92, 92), rng.uniform(-92, 92)
+        if math.hypot(x, y) > 90 or not 0.5 < tone(x, y) < 0.86:
+            continue
+        ln = rng.uniform(0.4, 1.5)                                                # small, and many-sided: a big one showed its straight sides up close
+        lens("t_snow", (x, y), ln, ln * rng.uniform(0.22, 0.38), wind + rng.uniform(-0.12, 0.12), 0.012 + 0.012 * ln, k=16, tail=0.8)
+        done += 1
+        if done == 150:
+            break
+    for hx, hy in LAKE_HUTS:                                                      # a fishing hole 2.6 m from each hut, toward the middle, in a ring of chipped ice
+        d = math.hypot(hx, hy)
+        c = (hx - 2.6 * hx / d, hy - 2.6 * hy / d, TOP + 0.002)
+        m.cyl("t_white", c, 0.62, 0.016, sides=14)
+        m.cyl("c_dark", (c[0], c[1], TOP + 0.01), 0.36, 0.014, sides=14)
+    for k in range(48):                                                           # snow blown up along the shore, lying along it
+        a = math.tau * k / 48 + rng.uniform(-0.03, 0.03)
+        d = rng.uniform(95.5, 98.5)
+        lens("t_snow", (d * math.cos(a), d * math.sin(a)), rng.uniform(5.0, 8.0), rng.uniform(1.4, 2.6), a + math.pi / 2 + rng.uniform(-0.15, 0.15), 0.036, k=22)
+    return m.finish(recalc=False)                                                 # every face is wound to face up or out already
 
 
 def c_palm():
