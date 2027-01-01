@@ -567,6 +567,9 @@ namespace World.EditorTools
                 mr.sharedMaterial = water;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
+                // Water mirrors the sky only (B1984). A river runs for a mile, so its box takes in the ranch house, whose own
+                // dark indoor reflection picture was then used along the whole river, and it read as a black strip.
+                mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 // Ponds and lakes freeze in winter (B759); brooks and rivers keep running. A pond's ribbon is short and
                 // wide; the oasis and the canyon pools in the warm south-west and south stay open.
                 float maxW = 0f;
@@ -1250,7 +1253,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower") WholeFar(inst, model);   // a light far copy (B2069, B2072)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt") WholeFar(inst, model);   // a light far copy (B2069, B2072)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -1770,7 +1773,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -1780,8 +1783,9 @@ namespace World.EditorTools
             var lg = inst.AddComponent<LODGroup>();
             lg.fadeMode = LODFadeMode.None;
             // A clump of sunflowers (2.4 m, 228 in the field): the full clump over 3% of the screen high, about 50 m on a phone, then 800 triangles.
-            if (flower) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.03f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : 0.002f, farSet.ToArray()) });
+            // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
+            if (flower || reeds) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.03f : reeds ? 0.07f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 

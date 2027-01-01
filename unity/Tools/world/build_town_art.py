@@ -7356,7 +7356,31 @@ def c_reeds():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds)]
+def c_reedbelt():
+    """A stretch of reed bed for a marsh shore (B1984: the marshes' pools were cut out of plain lawn): about 4.4 m along the
+    waterline and 1.8 m deep, green blades in tufts with dry straw among them and a few cattails, and a light copy for
+    farther off. Laid along the shore by reed_shores.py."""
+    import random
+    out = []
+    for name, tufts_n, per, segs, wide, heads in (("ReedBelt", 20, 11, 2, 1.3, 7), ("ReedBelt_Far", 20, 4, 1, 3.6, 0)):
+        rnd = random.Random(1984)
+        m = Mesh(name)
+        for k in range(tufts_n):
+            tx, ty = 2.0 * (2 * (k + rnd.random()) / tufts_n - 1), 0.72 * rnd.uniform(-1, 1) * (1 - 0.35 * abs(2 * k / tufts_n - 1))
+            tall = rnd.uniform(0.78, 1.12)
+            tone = rnd.random()
+            for q in range(per):
+                px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.15)
+                dry = tone > 0.66 or q % 4 == 3
+                _reed_blade(m, "t_dunegrass" if dry else "g_leaf", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
+                            rnd.uniform(0.02, 0.032) * wide, rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.15, 0.95), rnd.uniform(-0.8, 0.8), segs=segs)
+        for k in range(heads):
+            _cattail(m, rnd.uniform(-1.8, 1.8), rnd.uniform(-0.5, 0.5), rnd.uniform(1.3, 1.9), rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12))
+        out.append(m.finish())
+    return out
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

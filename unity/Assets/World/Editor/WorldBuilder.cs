@@ -1103,6 +1103,7 @@ namespace World.EditorTools
             mr.sharedMaterial = m;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.Off;      // the sea mirrors the sky, never a room's reflection picture (B1984)
         }
 
         static void BuildEdges(Transform holder)
@@ -1544,7 +1545,7 @@ namespace World.EditorTools
                     ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
                     ("world-new-lighthouse", new Vector2(-3150.0f, 3330.0f), new Vector2(-3320.0f, 3300.0f), 3.0f),
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
-                    ("world-new-marsh", new Vector2(-1390.0f, 3000.0f), new Vector2(-1530.0f, 2880.0f), 2.5f),
+                    ("world-new-marsh", new Vector2(-1496.0f, 2940.0f), new Vector2(-1532.0f, 2908.0f), 2.0f),
                     ("world-new-ruins", new Vector2(738.0f, 3340.0f), new Vector2(705.0f, 3390.0f), 2.5f),
                     ("world-new-ruins-court", new Vector2(705.0f, 3380.0f), new Vector2(709.0f, 3413.0f), 1.7f),    // the gateway from the court (B1551)
                     ("world-new-ruins-tower", new Vector2(700.0f, 3389.0f), new Vector2(722.0f, 3408.0f), 1.7f),
@@ -1562,7 +1563,7 @@ namespace World.EditorTools
                     ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)
                     ("world-new-well", new Vector2(-2255.3f, -2565.9f), new Vector2(-2262.0f, -2572.0f), 1.7f),   // 9 m off, not 30: the well was a speck (build 3738)
                     // the west between the sea and the desert (B1010-B1019)
-                    ("world-west-westport", new Vector2(-3809.0f, 1345.6f), new Vector2(-3826.1f, 1370.3f), 1.7f),
+                    ("world-west-westport", new Vector2(-3814.3f, 1338.0f), new Vector2(-3827.9f, 1374.7f), 1.9f),
                     ("world-west-harbor", new Vector2(-3897.0f, 1527.0f), new Vector2(-3893.0f, 1570.0f), 2.0f),
                     ("world-west-ranch", new Vector2(-3393.1f, -1360.7f), new Vector2(-3415.4f, -1445.1f), 7.0f),
                     ("world-west-ranch-yard", new Vector2(-3421.4f, -1408.0f), new Vector2(-3398.2f, -1436.6f), 1.8f),
@@ -1606,7 +1607,7 @@ namespace World.EditorTools
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
                     ("world-new-sagebrush", new Vector2(-800.0f, -2750.0f), new Vector2(-800.0f, -2825.0f), 3.0f),
-                    ("world-new-windmills", new Vector2(-1860.0f, -1480.0f), new Vector2(-1900.0f, -1420.0f), 3.0f),
+                    ("world-new-windmills", new Vector2(-1888.0f, -1458.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
                     ("world-new-cove", new Vector2(-2900.0f, 1330.0f), new Vector2(-2900.0f, 1444.0f), 2.5f),
                     ("world-new-southwest-air", new Vector2(-1500.0f, -2300.0f), new Vector2(-600.0f, -3200.0f), 160.0f),
                     ("world-new-north-air", new Vector2(500.0f, 2200.0f), new Vector2(700.0f, 3000.0f), 140.0f),
