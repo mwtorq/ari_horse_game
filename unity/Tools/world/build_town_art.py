@@ -277,11 +277,32 @@ def road_sign(kind, name, width, post_h=2.1):
     aspect = (y1 - y0) / (x1 - x0)
     W, H = width, width * aspect
     m = Mesh(name)
-    m.box("t_iron", (0, 0.03, (post_h + H) / 2), (0.05, 0.05, post_h + H))
+    # Bare galvanized steel from behind, as real signs are, with a punched square post and bolts through the panel
+    # (B1984, build 3765: the post and the whole back were flat black).
+    top = post_h + H - 0.04
+    m.box("t_galv", (0, 0.032, top / 2 - 0.15), (0.05, 0.05, top + 0.3))
+    m.box("t_galv", (0, 0.032, 0.08), (0.062, 0.062, 0.5))                       # the sleeve it is driven into
+    for k in range(int(top / 0.1)):
+        for y, turn in ((0.0575, -90), (0.0065, 90)):
+            if y > 0.01 or 0.1 * k < post_h - 0.1:                               # in front the panel covers the upper holes
+                m.cyl("t_iron", (0, y - math.copysign(0.0008, turn), 0.36 + 0.1 * k), 0.0062, 0.0012, sides=8, rot=Matrix.Rotation(math.radians(turn), 4, 'X')) if 0.36 + 0.1 * k < top else None
+    def fillet(pts, r):
+        """The panel's corners cut round."""
+        out = []
+        for k, p_ in enumerate(pts):
+            p_, a_, c_ = Vector(p_), Vector(pts[k - 1]), Vector(pts[(k + 1) % len(pts)])
+            r_ = min(r, 0.4 * (a_ - p_).length, 0.4 * (c_ - p_).length)
+            a_, c_ = p_ + (a_ - p_).normalized() * r_, p_ + (c_ - p_).normalized() * r_
+            out += [tuple(a_ * (1 - t) ** 2 + p_ * 2 * t * (1 - t) + c_ * t * t) for t in (0, 0.25, 0.5, 0.75, 1)]
+        return out
     for sh in _rs_shape(kind):
-        pts = [(-W / 2 + u * W, post_h + v * H) for u, v in sh]
-        m.prism("t_iron", pts, 'y', -0.002, 0.004)
+        pts = fillet([(-W / 2 + u * W, post_h + v * H) for u, v in sh], 0.022 if kind == "stop" else 0.04)
+        m.prism("t_galv", pts, 'y', -0.002, 0.004)
         m.poly("t_roadsign", [(x, -0.006, z) for x, z in pts][::-1])
+        z0, z1 = min(q[1] for q in pts), max(q[1] for q in pts)
+        for z in ((z0 + 0.14 * (z1 - z0), z1 - 0.1 * (z1 - z0)) if z1 - z0 > 0.3 else ((z0 + z1) / 2,)):
+            m.cyl("t_galv", (0, -0.0055, z), 0.011, 0.005, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))       # bolt head in front
+            m.cyl("t_galv", (0, 0.056, z), 0.012, 0.009, sides=6, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))         # its nut behind the post
     ob = m.finish()
     set_uv_rect(ob, "t_roadsign", x0 / RS_W, 1 - y1 / RS_H, x1 / RS_W, 1 - y0 / RS_H, 0, 2)
     return ob
@@ -10219,10 +10240,10 @@ def street_blade(name="StreetBlade", z=2.62, post=False):
     it stands on a galvanized post. The text runs along x (Unity -x), so turn the blade parallel to its street."""
     m = Mesh(name)
     if post:
-        m.cyl("t_iron", (0, 0, 0), 0.035, 2.95, sides=10)
-        m.box("t_iron", (0, 0, 2.93), (0.06, 0.06, 0.06))
+        m.cyl("t_galv", (0, 0, 0), 0.035, 2.95, sides=16, smooth=True)
+        m.cyl("t_galv", (0, 0, 2.93), 0.041, 0.05, sides=16, r1=0.036, smooth=True)          # the cap that holds the blade
     t = 0.02
-    m.box("t_iron", (0, 0, z), (0.97, t, 0.26))
+    m.box("t_galv", (0, 0, z), (0.97, t, 0.26))
     for y in (-t / 2 - 0.003, t / 2 + 0.003):
         q = [(0.465, y, z - 0.115), (-0.465, y, z - 0.115), (-0.465, y, z + 0.115), (0.465, y, z + 0.115)]
         m.poly("t_sign", q if y > 0 else q[::-1])
