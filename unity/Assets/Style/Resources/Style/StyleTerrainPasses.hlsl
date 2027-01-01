@@ -694,7 +694,9 @@ void SplatmapFragment(
     half redRatio = albedo.r / max(albedo.g, 0.02h);
     half nightEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(2.1h, 1.8h, redRatio)
         * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow) * smoothstep(0.80h, 0.95h, inputData.normalWS.y);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.55h, 1.75h, 2.05h), max(earth, nightEarth) * moonlit);
+    // Measured in build 3743: the lane drew (28,22,30) beside grass at (27,50,42). The lift takes it to about (59,57,75),
+    // paler than the grass and gray, not maroon.
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.1h, 2.6h, 2.5h), max(earth, nightEarth) * moonlit);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
