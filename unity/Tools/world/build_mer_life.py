@@ -1,4 +1,4 @@
-"""The sea city's coral heads and kelp (B1569): Models/Town/Coral.fbx, Kelp.fbx and SeaMeadow.fbx.
+"""The sea city's coral heads and kelp (B1569): Models/Town/Coral.fbx, Kelp.fbx, SeaMeadow.fbx and SeaLitter.fbx.
 
 Run (pip bpy works):  python3 -I build_mer_life.py -- <world_art_dir> [--preview out.png]
 
@@ -235,16 +235,22 @@ def kelp():
             a = k * 2.4 + q + r.uniform(-0.5, 0.5)
             out = Vector((math.cos(a), math.sin(a), 0))
             side = Vector((-out.y, out.x, 0))
-            L, W, tw, base = r.uniform(1.2, 1.8) * (1.05 - 0.4 * t), r.uniform(0.14, 0.20), r.uniform(-1.0, 1.0), at(z)
+            # B1984: giant kelp's blades are long straps, each on a gas bladder, streaming with the current; these were
+            # broad flat leaves, like a houseplant's
+            L, W, tw, base = r.uniform(1.5, 2.3) * (1.05 - 0.4 * t), r.uniform(0.09, 0.135), r.uniform(-1.3, 1.3), at(z)
+            rise, sweep = r.uniform(0.3, 0.62) + 0.35 * max(0, 0.3 - t), r.uniform(-0.25, 0.25)
             P, UV = [], []
             for i in range(5):
                 e = i / 4
-                c = base + out * L * e * 0.86 + Vector((0.16 * e * e, 0, L * (0.50 * e - 0.70 * e * e)))
-                w = W * (math.sin(math.pi * min(1, e * 0.88 + 0.09)) ** 0.65 + 0.03)
+                c = base + out * (0.10 + L * (0.86 * e - 0.26 * e * e)) + side * sweep * L * e * e + Vector((0.42, 0.14, 0)) * L * e * e + Vector((0, 0, L * (rise * e - (rise * 0.75 + 0.10) * e * e)))
+                w = W * (math.sin(math.pi * min(1, e * 0.86 + 0.1)) ** 0.5 + 0.03)
                 d = side * math.cos(tw * e) + Vector((0, 0, math.sin(tw * e)))
-                P.append([c + d * w * j + Vector((0, 0, 0.035 * math.sin(e * 17 + j * 2 + k) * abs(j))) for j in (-1, 0, 1)])
+                P.append([c + d * w * j + Vector((0, 0, (0.022 * math.sin(e * 15 + j * 2.1 + k) + 0.015) * abs(j))) for j in (-1, 0, 1)])
                 UV.append([(j / 2 + 0.5, e) for j in (-1, 0, 1)])
             grid(leaves, P, UV)
+            # the bladder that floats it: a drop as long as a finger
+            P = [[base + out * x + (side * math.cos(j / 3 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 3 * math.tau)) * w for j in range(3)] for x, w in ((0.0, 0.012), (0.07, 0.036))]
+            grid(stems, P, [[(j / 3, q2) for j in range(3)] for q2 in (0, 1)], wrap=True, tip=base + out * 0.15)
             z += r.uniform(0.27, 0.40) * (1.25 - 0.45 * t)
             k += 1
     return join([obj(leaves, "m_kelpleaf", closed=False), obj(stems, "m_kelpstem")], "Kelp")
@@ -255,25 +261,52 @@ def meadow():
     (B1984: wide bare sand between the sea city's buildings)."""
     r = random.Random(85)
     grass, bits = bmesh.new(), bmesh.new()
-    for k in range(150):
-        a, d = r.uniform(0, math.tau), 1.9 * r.random() ** 0.62
-        H, w = r.uniform(0.28, 0.62) * (1.15 - 0.3 * d), r.uniform(0.012, 0.02)
-        yaw, lean = r.uniform(0, math.tau), Vector((0.55 + r.uniform(-0.3, 0.3), 0.2 + r.uniform(-0.3, 0.3), 0))
-        side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
-        P, UV = [], []
-        for i in range(4):
-            t = i / 3
-            c = Vector((math.cos(a) * d, math.sin(a) * d, -0.12 * (1 - t))) + lean * H * 0.75 * t * t + Vector((0, 0, H * (t - 0.14 * t * t)))
-            P.append([c - side * (1 - 0.8 * t * t), c + side * (1 - 0.8 * t * t)])
-            UV.append([(0.3, t), (0.7, t)])
-        grid(grass, P, UV)
-    for k in range(11):                                     # broken branches, half in the sand
+    for k in range(54):                                     # shoots in tufts, as the real plant sends them up
+        a, d = r.uniform(0, math.tau), 1.75 * r.random() ** 0.58
+        mid, tall = Vector((math.cos(a) * d, math.sin(a) * d, 0)), r.uniform(0.34, 0.66) * (1.15 - 0.28 * d)
+        for j in range(5):
+            yaw, H, w = r.uniform(0, math.tau), tall * r.uniform(0.65, 1.1), r.uniform(0.016, 0.026)
+            lean = Vector((0.55 + r.uniform(-0.35, 0.35), 0.2 + r.uniform(-0.35, 0.35), 0))
+            side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
+            at = mid + Vector((r.uniform(-0.09, 0.09), r.uniform(-0.09, 0.09), 0))
+            P, UV = [], []
+            for t in (0, 0.5, 1.0):
+                c = at + Vector((0, 0, -0.12 * (1 - t))) + lean * H * 0.75 * t * t + Vector((0, 0, H * (t - 0.14 * t * t)))
+                P.append([c - side * (1 - 0.8 * t * t), c + side * (1 - 0.8 * t * t)])
+                UV.append([(0.3, t), (0.7, t)])
+            grid(grass, P, UV)
+    for k in range(8):                                      # broken branches, bleached, half in the sand
         a, d, yaw = r.uniform(0, math.tau), 1.8 * r.random() ** 0.5, r.uniform(0, math.tau)
         q, L, on = r.uniform(0.016, 0.034), r.uniform(0.10, 0.26), Vector((math.cos(yaw), math.sin(yaw), 0))
         s, c0 = Vector((-on.y, on.x, 0)), Vector((math.cos(a) * d, math.sin(a) * d, q * 0.35))
         P = [[c0 + on * L * (x - 0.5) + (s * math.cos(j / 5 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 5 * math.tau)) * q * g for j in range(5)] for x, g in ((0, 0.5), (0.5, 1.0), (0.94, 0.8))]
         grid(bits, P, [[(j / 5, x * L * 3) for j in range(5)] for x in (0, 0.5, 0.94)], wrap=True, tip=c0 + on * L * 0.54)
-    return join([obj(grass, "m_seagrass", closed=False), obj(bits, "m_reef_ochre")], "SeaMeadow")
+    return join([obj(grass, "m_seagrass", closed=False), obj(bits, "m_shell")], "SeaMeadow")
+
+
+def litter():
+    """What the current leaves on open sand, in a patch 4 m across: pebbles, ribbed shells and broken coral (B1984)."""
+    r = random.Random(86)
+    stone, shell, bits = bmesh.new(), bmesh.new(), bmesh.new()
+    for k in range(46):
+        a, d, yaw = r.uniform(0, math.tau), 2.0 * r.random() ** 0.55, r.uniform(0, math.tau)
+        at, on = Vector((math.cos(a) * d, math.sin(a) * d, 0)), Vector((math.cos(yaw), math.sin(yaw), 0))
+        s = Vector((-on.y, on.x, 0))
+        if k % 2 == 0:                                      # a pebble, a third of it in the sand
+            q = r.uniform(0.03, 0.06) * (2.4 if k % 14 == 0 else 1)
+            g = r.uniform(0.55, 0.9)
+            P = [[at + Vector((0, 0, q * 0.3 * z)) + (on * math.cos(j / 6 * math.tau) + s * math.sin(j / 6 * math.tau) * g) * q * w * r.uniform(0.9, 1.1) for j in range(6)] for z, w in ((-1, 1.0), (0.6, 0.95), (1.5, 0.55))]
+            grid(stone, P, [[(j / 6, i * 0.3) for j in range(6)] for i in range(3)], wrap=True, tip=at + Vector((0, 0, q * 0.52)))
+        elif k % 4 == 1:                                    # half a clam shell, ribs fanning from the hinge
+            q = r.uniform(0.045, 0.08)
+            P = [[at + (on * math.cos(j / 8 * math.pi) + s * math.sin(j / 8 * math.pi) * 1.15) * q * t + Vector((0, 0, q * 0.42 * (1 - t * t) + 0.004 * (j % 2) * t)) for j in range(9)] for t in (0.08, 0.55, 1.0)]
+            grid(shell, P, [[(j / 8, t) for j in range(9)] for t in (0.08, 0.55, 1.0)])
+        else:                                               # a broken branch
+            q, L = r.uniform(0.014, 0.028), r.uniform(0.09, 0.22)
+            c0 = at + Vector((0, 0, q * 0.4))
+            P = [[c0 + on * L * (x - 0.5) + (s * math.cos(j / 5 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 5 * math.tau)) * q * g for j in range(5)] for x, g in ((0, 0.5), (0.5, 1.0), (0.94, 0.8))]
+            grid(bits, P, [[(j / 5, x * L * 3) for j in range(5)] for x in (0, 0.5, 0.94)], wrap=True, tip=c0 + on * L * 0.54)
+    return join([obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False), obj(bits, "m_shell")], "SeaLitter")
 
 
 def export(o):
@@ -323,10 +356,11 @@ def preview(c, k):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-C, K, M = coral(), kelp(), meadow()
+C, K, M, L = coral(), kelp(), meadow(), litter()
 export(C)
 export(K)
 export(M)
+export(L)
 if PREVIEW:
     M.location = (0.6, -1.5, 0)
     preview(C, K)

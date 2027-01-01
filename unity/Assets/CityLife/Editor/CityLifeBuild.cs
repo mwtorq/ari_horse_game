@@ -24,11 +24,17 @@ namespace CityLife.EditorTools
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
         static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
         static readonly string[] TruckPaints = { "white", "forest", "red", "gray", "navy", "tan" };
-        // City clothes first: office workers, then everyday city outfits, with a child after every three grown-ups
-        // (B1416), so the first 22 (3 GB devices) hold as many children for their size as all 32.
-        static readonly string[] Bodies = { "Business_Female_01", "Business_Male_01", "Business_Female_02", "Female_Child_02",
-            "Business_Male_02", "Business_Female_03", "Business_Male_03", "Male_Child_02", "Female_Adult_02", "Male_Adult_17",
-            "Female_Adult_15", "Female_Child_01", "Male_Adult_09", "Female_Adult_17", "Business_Male_04", "Male_Child_01" };
+        // 24 different grown-ups, five of them in office suits, with a child after every three (B1416), so the first 22 (3 GB
+        // devices) hold as many children for their size as all 32. Before B2159 it was 12 grown-ups, seven in office suits, each
+        // there twice. The standing crowd (CastPlacer.Spread) already draws on all of these bodies, so none is added just for this.
+        static readonly string[] Bodies = { "Female_Adult_05", "Male_Adult_08", "Female_Adult_01", "Female_Child_02",
+            "Business_Male_02", "Female_Adult_17", "Male_Adult_10", "Male_Child_02", "Business_Female_02", "Male_Adult_17",
+            "Female_Adult_14", "Female_Child_01", "Male_Adult_02", "Female_Adult_02", "Male_Adult_16", "Male_Child_01",
+            "Business_Female_03", "Male_Adult_14", "Female_Adult_03", "Female_Child_02", "Male_Adult_13", "Female_Adult_09",
+            "Male_Adult_01", "Male_Child_02", "Business_Male_01", "Female_Adult_13", "Male_Adult_04", "Female_Child_01",
+            "Female_Adult_07", "Male_Adult_03", "Business_Female_01", "Male_Child_01" };
+        // One of each carried thing for certain, early in the pool; the rest is by chance.
+        static readonly Dictionary<int, string> Carries = new Dictionary<int, string> { { 0, "bag_kraft" }, { 2, "cup" }, { 4, "brief" } };
 
         [Serializable] class Prop { public string m; public float x, y, z; }
         [Serializable] class Landmark { public string name, model; public float x, z; public int blocks; }
@@ -3624,7 +3630,7 @@ namespace CityLife.EditorTools
                 foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
-                CityCarryBuild.Give(go, prefab.name, child, rnd);   // a bag, briefcase or coffee (B1168)
+                CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
                 go.SetActive(false);
                 list.Add(w);
                 // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.

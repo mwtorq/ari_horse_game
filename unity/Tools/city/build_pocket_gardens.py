@@ -5,7 +5,7 @@
 A lot is 24 m square. Garden_A: four lawn beds with stone edges and clipped hedges round a small round place with a flower bowl.
 Garden_B: two long stone beds of shrubs and flowers with a walk between them. Both leave the lot's two middle lines open, where the
 doors of the buildings beside it are. Writes Pocket_Gardens.fbx, Garden_Leaf.png (boxwood from Curb_Leaf.png, three flowers and a grass
-tuft) and Garden_Hedge.jpg into Assets/CityLife/Art, and the tree, bench and solid places to Assets/CityLife/Data/pocket_gardens.json.
+tuft) and Garden_Hedge.jpg into Assets/CityLife/Art, the sheet's fall and winter copies into Assets/Rider/Resources/Seasons (B2157), and the tree, bench and solid places to Assets/CityLife/Data/pocket_gardens.json.
 Each part is an object of its own (Garden_A_Stone, _Lawn, _Hedge, _Soil, _Leaves, and _Far ones): the models import without materials.
 """
 import json
@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.environ.get('GARDEN_OUT') or os.path.normpath(HERE + '/../../Assets/CityLife/Art')
 DATA = os.environ.get('GARDEN_OUT') or os.path.normpath(HERE + '/../../Assets/CityLife/Data')
+SEASON = os.environ.get('GARDEN_OUT') or os.path.normpath(HERE + '/../../Assets/Rider/Resources/Seasons')
 SRC = os.path.normpath(HERE + '/../../Assets/CityLife/Art')
 U = lambda p: Vector((-p[0], -p[2], p[1]))                              # Unity's axes to Blender's
 
@@ -50,12 +51,12 @@ def flower(pr, N, petals, dark, leaf):
     return im
 
 
-def tuft(pr, N):
+def tuft(pr, N, color=(96, 118, 44)):
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for k in range(120):
         a = pr.gauss(0, 0.42); L = N * pr.uniform(0.35, 0.92); x0 = N / 2 + pr.uniform(-0.28, 0.28) * N; bend = a * 1.1; s = pr.uniform(0.62, 1.12)
         mid = (x0 + math.sin(a * 0.5) * L * 0.5, N - math.cos(a * 0.5) * L * 0.5); tip = (mid[0] + math.sin(bend) * L * 0.5, mid[1] - math.cos(bend) * L * 0.5); w = N * 0.010
-        d.polygon([(x0 - w, N), (x0 + w, N), (mid[0] + w * .8, mid[1]), tip, (mid[0] - w * .8, mid[1])], fill=(int(96 * s), int(118 * s), int(44 * s), 255))
+        d.polygon([(x0 - w, N), (x0 + w, N), (mid[0] + w * .8, mid[1]), tip, (mid[0] - w * .8, mid[1])], fill=tuple(int(c * s) for c in color) + (255,))
     return im
 
 
@@ -73,11 +74,36 @@ def solid_edges(im):
 
 pr = random.Random(2155)
 box_leaf = Image.open(SRC + '/Curb_Leaf.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)
-atlas = Image.new('RGBA', (2048, 1024), (0, 0, 0, 0)); atlas.paste(box_leaf, (0, 0))
-cells = [flower(pr, 1024, (196, 44, 52), (120, 24, 22), (84, 116, 48)), flower(pr, 1024, (232, 226, 214), (206, 170, 60), (78, 108, 50)),
-         flower(pr, 1024, (128, 88, 172), (226, 196, 96), (82, 104, 62)), tuft(pr, 1024)]
-for k, c in enumerate(cells): atlas.paste(solid_edges(c).resize((512, 512), Image.LANCZOS), (1024 + 512 * (k % 2), 512 * (k // 2)))
-atlas.save(ART + '/Garden_Leaf.png')
+
+
+def sheet(box_, cells):
+    a = Image.new('RGBA', (2048, 1024), (0, 0, 0, 0)); a.paste(box_, (0, 0))
+    for k, c in enumerate(cells): a.paste(solid_edges(c).resize((512, 512), Image.LANCZOS), (1024 + 512 * (k % 2), 512 * (k // 2)))
+    return a
+
+
+def snowy(im, seed, share):
+    """Snow caught on the leaves: on their upper sides, in clumps. share: how much of them, one number or one for each picture row."""
+    a = np.asarray(im, np.float32).copy(); h, w = a.shape[:2]; r_ = np.random.default_rng(seed); n = np.zeros((h, w), np.float32)
+    for cells_, k in ((10, 0.5), (28, 0.3), (80, 0.2)): n += k * np.asarray(Image.fromarray(np.tile((r_.random((cells_, cells_)) * 255).astype(np.uint8), (3, 3))).resize((3 * w, 3 * h), Image.BICUBIC).crop((w, h, 2 * w, 2 * h)), np.float32) / 255      # repeats
+    lum = a[..., :3].mean(-1); top = np.clip((lum - np.roll(lum, -9, 0)) / 40 + 0.5, 0, 1); m = np.clip((n * 0.75 + top * 0.25 - (1 - np.asarray(share, np.float32))) * 9, 0, 1)[..., None]
+    a[..., :3] = a[..., :3] * (1 - m) + np.array([226, 231, 239], np.float32) * (0.90 + 0.10 * np.clip(lum / 90, 0, 1))[..., None] * m
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
+sheet(box_leaf, [flower(pr, 1024, (196, 44, 52), (120, 24, 22), (84, 116, 48)), flower(pr, 1024, (232, 226, 214), (206, 170, 60), (78, 108, 50)),
+                 flower(pr, 1024, (128, 88, 172), (226, 196, 96), (82, 104, 62)), tuft(pr, 1024)]).save(ART + '/Garden_Leaf.png')
+# the seasons' copies, read by Rider.Seasons: fall's mums over yellowing leaves, and winter's dry stalks with snow on the hedges
+fw = random.Random(2157)
+sheet(box_leaf, [flower(fw, 1024, (190, 88, 34), (110, 50, 22), (104, 108, 46)), flower(fw, 1024, (216, 164, 56), (140, 92, 30), (100, 106, 48)),
+                 flower(fw, 1024, (126, 40, 54), (190, 140, 70), (98, 98, 50)), tuft(fw, 1024, (140, 120, 66))]).resize((1024, 512), Image.LANCZOS).save(SEASON + '/garden_leaf_fall_atlas.png')
+stalks = []
+for k in range(3):
+    f = flower(fw, 1024, (112, 84, 54), (70, 52, 36), (124, 102, 66)); n = np.random.default_rng(k).random((40, 40)); keep = np.asarray(Image.fromarray((n * 255).astype(np.uint8)).resize((1024, 1024), Image.BICUBIC)) > 118
+    a = np.asarray(f).copy(); a[..., 3] = np.where(keep, a[..., 3], 0); stalks.append(snowy(Image.fromarray(a, 'RGBA'), 30 + k, 0.46))
+# the sheet's lower two sprigs stand on top of the hedges, its upper two on their sides
+row = np.where(np.arange(1024) < 512, 0.34, 0.66)[:, None]
+sheet(snowy(box_leaf, 7, row), stalks + [snowy(tuft(fw, 1024, (148, 128, 84)), 40, 0.5)]).resize((1024, 512), Image.LANCZOS).save(SEASON + '/garden_leaf_winter_atlas.png')
 # cell rectangles in picture coordinates (u, v from the foot): boxwood 0-3, red 4, white 5, violet 6, grass 7
 CELL = [(0.25 * (k % 2), 0.5 * (k // 2)) for k in range(4)] + [(0.5, 0.5), (0.75, 0.5), (0.5, 0.0), (0.75, 0.0)]
 
@@ -91,6 +117,9 @@ for layer, (count, dim) in enumerate(((150, 0.42), (170, 0.66), (190, 0.88))):
         for ox in (0, -H):
             for oy in (0, -H): hedge.paste(rgb, (x + ox, y + oy), s.getchannel('A'))
 hedge.save(ART + '/Garden_Hedge.jpg', quality=90)
+# most snow where the picture crosses a hedge's top (0.6 m and more from its foot), little on the sides
+v_ = 1 - (np.arange(H) + 0.5) / H; v_ = np.where(v_ < 0.06, v_ + 1, v_); up_ = np.clip((v_ - 0.56) / 0.10, 0, 1)
+snowy(hedge.convert('RGBA'), 9, (0.34 + 0.40 * up_)[:, None]).convert('RGB').save(SEASON + '/garden_hedge_winter.jpg', quality=90)
 
 # ------------------------------------------------------------------ shapes
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -146,6 +175,7 @@ def hedge_run(H_, L_, a, b, y0, w, h, near):
         rows.append([a + d * (n * i / k) + r * (x + wob()) + Vector((0, y0 + y + (wob() if y > 0 else 0), 0)) for x, y in prof])
     run = [0.0]
     for p, q in zip(prof, prof[1:]): run.append(run[-1] + math.dist(p, q))
+    run = [min(v, run[-1] - v) for v in run]                             # both sides read up from the foot, so winter's snow lies on top
     for i in range(k):
         for j in range(len(prof) - 1):
             H_.quad([rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]], [(n * i / k, run[j]), (n * (i + 1) / k, run[j]), (n * (i + 1) / k, run[j + 1]), (n * i / k, run[j + 1])])
@@ -158,7 +188,7 @@ def hedge_run(H_, L_, a, b, y0, w, h, near):
         elif q < h + w: p, out = a + d * t + r * (q - h - w / 2) * 0.9 + Vector((0, y0 + h - 0.11, 0)), Vector((0, 1, 0))
         else: p, out = a + d * t + r * (w / 2 - 0.05) + Vector((0, y0 + max(0.02, q - h - w - 0.06), 0)), r
         up = (out * 0.75 + Vector((rnd.uniform(-.6, .6), rnd.uniform(0.1, 0.9), rnd.uniform(-.6, .6)))).normalized(); s = rnd.uniform(0.15, 0.22)
-        card(L_, p, up, s, s, rnd.randrange(4), rnd.uniform(0, 6.28), (out + Vector((0, 0.45, 0))).normalized())
+        card(L_, p, up, s, s, rnd.randrange(2) + (0 if out.y > 0.5 else 2), rnd.uniform(0, 6.28), (out + Vector((0, 0.45, 0))).normalized())
 
 
 def flowers(L_, spots, near, y0):
