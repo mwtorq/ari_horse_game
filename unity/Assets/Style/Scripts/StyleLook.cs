@@ -333,6 +333,7 @@ namespace Style
         public static void Apply()
         {
             if (On) return;
+            World.WorldLamps.DayFacades();      // the city's walls as they are by day (B2116)
             On = true;
             firstPass = true;
             MakeVolume();
@@ -345,6 +346,7 @@ namespace Style
         public static void Restore()
         {
             if (!On) return;
+            World.WorldLamps.DayFacades();
             On = false;
 
             if (sun != null)

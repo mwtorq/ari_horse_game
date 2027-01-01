@@ -2541,6 +2541,7 @@ namespace World.EditorTools
                     lamps.Clear();
                     Render(cam, $"{dir}/world-night-{v.name}-before.png", 1280, 720);
                     lamps.Show(p, cam.transform.rotation, 1f);
+                    global::Ranch.RanchClock.StreetGlow = lamps.Street();
                     global::Ranch.RanchClock.Lamplit = home != null ? home.Lamplight(p) : 0f;
                     apply.Invoke(clock, null);
                     lamps.SetWindows(1f);                         // and the windows lit from inside (B759)

@@ -194,6 +194,7 @@ namespace CityLife.EditorTools
             cl.nightGlows = life.GetComponentsInChildren<Transform>(true).Where(t => t.name == "NightGlow").Select(t => t.gameObject).ToArray();
             Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length / 2} shelters lit at night (a pool of light out to the curb and lit back glass each)");
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
+            Debug.Log($"[CityLife] street lamps between the corners: {MidBlockLamps(cl, life.transform)}");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -1276,6 +1277,58 @@ namespace CityLife.EditorTools
                     if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
                 }
             return made;
+        }
+
+        /// <summary>A street lamp halfway along the downtown blocks (B2116). The world's own lamps stand on two corners of each block,
+        /// so the middle of every block was black at night. One for each stretch of street within 620 m of the middle of
+        /// downtown, on alternating sides, added to the lamps World.WorldLamps lights after dark.</summary>
+        static int MidBlockLamps(CityLife cl, Transform root)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Generated/Prefabs/Town_StreetLamp.prefab");
+            var lamps = UnityEngine.Object.FindFirstObjectByType<global::World.WorldLamps>(FindObjectsInactive.Include);
+            if (prefab == null || lamps == null || lamps.lamps == null || cl.segA.Length == 0) { Debug.LogWarning("[CityLife] street lamps FAIL: no Town_StreetLamp prefab or no WorldLamps"); return 0; }
+            var holder = new GameObject("City street lamps").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            Vector3 middle = Vector3.zero;
+            for (int s = 0; s < cl.segA.Length; s++) middle += (cl.NodePos(cl.segA[s]) + cl.NodePos(cl.segB[s])) * (0.5f / cl.segA.Length);
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var at = new List<Vector3>();
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 mid = Vector3.Lerp(pa, pb, 0.5f), d = CityLife.Flat(pb - pa).normalized;
+                if (CityLife.Flat(mid - middle).sqrMagnitude > 620f * 620f || CityLife.Flat(pb - pa).magnitude < 50f) continue;
+                int first = s % 2 == 0 ? 1 : -1;
+                bool done = false;
+                for (int k = 0; k < 10 && !done; k++)                      // the middle first, then a little either way, then across the street
+                {
+                    Vector3 r = new Vector3(d.z, 0f, -d.x) * (k < 5 ? first : -first);
+                    Vector3 c = mid + d * (new[] { 0f, 2.5f, -2.5f, 5f, -5f }[k % 5]) + r * 7.9f;
+                    c.y = cl.walkY;
+                    if (!Clear(c + Vector3.up * 1.9f, new Vector3(0.45f, 1.7f, 0.45f), Quaternion.identity)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 36f)) continue;
+                    if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 1.5f)) continue;
+                    var lamp = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    lamp.name = "StreetLamp_Mid_" + at.Count;
+                    lamp.transform.SetParent(holder, false);
+                    lamp.transform.SetPositionAndRotation(c, Quaternion.LookRotation(r, Vector3.up) * prefab.transform.localRotation);
+                    if (lamp.GetComponentInChildren<Collider>() == null)
+                    {
+                        var post = lamp.AddComponent<CapsuleCollider>();
+                        post.center = new Vector3(0f, 1.7f, 0f); post.height = 3.4f; post.radius = 0.12f;
+                    }
+                    at.Add(c);
+                    done = true;
+                }
+            }
+            if (at.Count == 0) return 0;
+            int had = lamps.lamps.Length;
+            lamps.lamps = lamps.lamps.Concat(at).ToArray();
+            if (lamps.heads != null && lamps.heads.Length == had) lamps.heads = lamps.heads.Concat(at.Select(_ => 0f)).ToArray();
+            EditorUtility.SetDirty(lamps);
+            Physics.SyncTransforms();
+            return at.Count;
         }
 
         /// <summary>Park benches along the city sidewalks (B2039), each with a concrete planter and a clipped shrub beside
@@ -2604,6 +2657,8 @@ namespace CityLife.EditorTools
                 if (bus.lamps != null) bus.lamps.SetActive(true);
                 lampsType?.GetMethod("Show")?.Invoke(lamps, new object[] { cam.transform.position, cam.transform.rotation, 1f, true });
                 lampsType?.GetMethod("SetWindows")?.Invoke(lamps, new object[] { 1f });
+                if (lampsType?.GetMethod("Street")?.Invoke(lamps, null) is float street) Ranch.RanchClock.StreetGlow = street;
+                apply.Invoke(clock, null);                      // again, with the light of the lamps on the street (B2116)
                 var glows = UnityEngine.Object.FindFirstObjectByType<CityLife>()?.nightGlows ?? new GameObject[0];
                 foreach (var g in glows) if (g != null) g.SetActive(true);
                 Render(render, cam, dir, "city-life-shelter-night.png");

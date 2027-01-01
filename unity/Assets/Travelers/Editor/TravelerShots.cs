@@ -153,6 +153,7 @@ namespace Travelers.EditorTools
                 cp.y = TravelerHorse.Ground(cp, fire.y) + 1.6f;
                 cam.transform.position = cp;
                 cam.transform.LookAt(fire + along * 0.9f + Vector3.up * 0.5f);
+                foreach (var fl in camp.GetComponentsInChildren<World.CampfireFlames>()) fl.PoseFor(cam, 12.3f);
                 render(cam, Path.Combine(dir, "traveler-camp.png"));
             }
             catch (Exception e) { Debug.LogWarning("[Travelers] camp still failed: " + e); }

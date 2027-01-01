@@ -240,6 +240,7 @@ namespace Ranch.EditorTools
                 Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.156f, 0.012f, 0.187f), packStrap);
             th.bedroll = roll;
             th.flatBlanket = packCloth;
+            CampGear(th, lit);
             // Saddlebags: a pouch each side behind the rider's leg, flap over the top, joined over the back.
             var bags = new GameObject("Traveler_Saddlebags");
             bags.transform.SetParent(parent, true);
@@ -285,6 +286,44 @@ namespace Ranch.EditorTools
             th.bags = bags;
             roll.SetActive(false);
             bags.SetActive(false);
+        }
+
+        static Material campLook, campCloth, campEarth;
+
+        /// <summary>The evening camp's blanket, pot, mug, firewood and the ground under its fire (B2111).</summary>
+        static void CampGear(Travelers.TravelerHorse th, Shader lit)
+        {
+            const string art = "Assets/Travelers/Art/";
+            Material Look(string name, string picture, float smooth)
+            {
+                var m = new Material(lit) { name = name };
+                m.SetFloat("_Smoothness", smooth);
+                var t = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(art + picture);
+                if (t != null) m.SetTexture("_BaseMap", t);
+                else Debug.LogWarning("[Travelers] camp gear FAIL: no " + picture);
+                return m;
+            }
+            if (campLook == null)
+            {
+                campLook = Look("Traveler_CampGear", "Camp_Gear_col.jpg", 0.3f);
+                campCloth = Look("Traveler_CampBlanket", "Camp_Blanket.png", 0.05f);
+                campEarth = Look("Traveler_CampGround", "Camp_Ground.png", 0f);
+                campEarth.SetFloat("_Surface", 1f);
+                campEarth.SetFloat("_Blend", 0f);
+                campEarth.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                campEarth.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                campEarth.SetFloat("_ZWrite", 0f);
+                campEarth.SetFloat("_SpecularHighlights", 0f);
+                campEarth.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                campEarth.SetOverrideTag("RenderType", "Transparent");
+                campEarth.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                campEarth.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 60;      // under the flames and smoke
+            }
+            th.campGear = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(art + "Camp_Gear.fbx");
+            if (th.campGear == null) Debug.LogWarning("[Travelers] camp gear FAIL: no Camp_Gear.fbx, the flat pad is used");
+            th.campGearLook = campLook;
+            th.campBlanket = campCloth;
+            th.campGround = campEarth;
         }
 
         static void SetWorldScale(Transform t, Vector3 size)

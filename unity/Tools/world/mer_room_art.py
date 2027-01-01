@@ -241,6 +241,96 @@ def inlay(m, mats, at, r0, r1, n, z, h=0.006):
         _faces(m, mats[k % len(mats)], [(top[i], top[(i + 1) % c], mid) for i in range(c)] + [(low[i], low[(i + 1) % c], top[(i + 1) % c], top[i]) for i in range(c)])
 
 
+
+def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0.45, cup=0.5):
+    """A great scallop standing in an arc of radius r from angle a0 to a1 (radians): ribs that fan out from its foot, a
+    scalloped rim highest in the middle (height) and low at its ends, leaning out by flare at the top, with the rim
+    itself bent a little back over (cup). mats = (crest of a rib, groove between ribs, rim)."""
+    nu, nv = ribs * 8, 12
+    def H(u):
+        return low + (height - low) * math.sin(math.pi * u) ** 0.75 - 0.055 * height * (0.5 - 0.5 * math.cos(2 * math.pi * ribs * u)) ** 2
+    out, inn = [], []
+    for j in range(nv + 1):
+        v = j / nv
+        a, b = [], []
+        for i in range(nu + 1):
+            u = i / nu
+            mid = (a0 + a1) / 2
+            spread = 0.80 + 0.20 * v ** 0.8                                    # the ribs gather toward the foot
+            ang = mid + (a1 - a0) * (u - 0.5) * spread
+            rib = 0.5 + 0.5 * math.cos(2 * math.pi * ribs * u)               # 1 on the edge between two lobes, 0 on a crest
+            rr = r + flare * (v - cup * v ** 4) + (0.5 - rib) * 0.17 * (0.35 + 0.65 * v) + 0.018 * math.sin(2 * math.pi * 7 * v)
+            z = z0 + H(u) * v
+            a.append(m.bm.verts.new((rr * math.cos(ang), rr * math.sin(ang), z)))
+            q = rr - thick * (1 - 0.55 * v)
+            b.append(m.bm.verts.new((q * math.cos(ang), q * math.sin(ang), z)))
+        out.append(a)
+        inn.append(b)
+    F = {k: [] for k in range(3)}
+    for j in range(nv):
+        for i in range(nu):
+            k = 1 if (i % 8) in (0, 7) else 0
+            k = 2 if j == nv - 1 else k
+            F[k].append((out[j][i], out[j][i + 1], out[j + 1][i + 1], out[j + 1][i]))
+            F[k].append((inn[j][i + 1], inn[j][i], inn[j + 1][i], inn[j + 1][i + 1]))
+    for i in range(nu):
+        F[2].append((out[nv][i], out[nv][i + 1], inn[nv][i + 1], inn[nv][i]))
+        F[2].append((out[0][i + 1], out[0][i], inn[0][i], inn[0][i + 1]))
+    for j in range(nv):
+        F[2].append((out[j][0], out[j + 1][0], inn[j + 1][0], inn[j][0]))
+        F[2].append((inn[j][nu], inn[j + 1][nu], out[j + 1][nu], out[j][nu]))
+    for k, q in F.items():
+        _faces(m, mats[k], q)
+    def rim(u):                                                              # the middle of the rim at u, for lamps
+        ang = (a0 + a1) / 2 + (a1 - a0) * (u - 0.5)
+        rr = r + flare * (1 - cup) - thick * 0.25
+        return Vector((rr * math.cos(ang), rr * math.sin(ang), z0 + H(u)))
+    return rim
+
+
+def wing(m, ang, side, r0, r1, z0, z1, thick=0.34):
+    """A low curved end wall for a flight of round tiers: it stands along the radius at ang, on its side (+1 or -1)
+    of it, rises in one sweep from z0 at r0 to z1 at r1, and carries a rounded shell coping that ends in a scroll."""
+    o, t = Vector((math.cos(ang), math.sin(ang), 0)), Vector((-math.sin(ang), math.cos(ang), 0)) * side
+    n = 14
+    top = lambda q: z0 + (z1 - z0) * (q ** 1.15)
+    near = [[m.bm.verts.new(o * (r0 + (r1 - r0) * i / n) + t * w + UP * z) for w, z in ((0, -0.3), (thick, -0.3), (thick, top(i / n)), (0, top(i / n)))] for i in range(n + 1)]
+    F = [(a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]) for a, b in zip(near, near[1:]) for k in range(4)]
+    _faces(m, "m_stone", F + [tuple(near[0])[::-1], tuple(near[-1])])
+    path = [o * (r0 + (r1 - r0) * i / n) + t * thick / 2 + UP * (top(i / n) + 0.02) for i in range(n + 1)]
+    curl = []
+    for i in range(1, 15):                                                   # the scroll at the foot of the coping
+        a = 2 * math.pi * 1.25 * i / 14
+        rr = 0.24 * (1 - 0.72 * i / 14)
+        curl.append(path[0] + UP * (-0.24) + (-o) * rr * math.sin(a) + UP * rr * math.cos(a))
+    return curl[::-1] + path
+
+
+
+def wedge(m, mat, r0, r1, a0, a1, z0, z1, nose=0.0, n=4):
+    """A piece of a winding stair: the part of a ring from r0 to r1 and a0 to a1 (radians), from z0 up to z1. With a
+    nose its edges are rounded over by that much."""
+    def ring(z, inset):
+        out = []
+        for r, side in ((r0 + inset, 1), (r1 - inset, -1)):
+            for i in range(n + 1):
+                k = i / n if side > 0 else 1 - i / n
+                a = a0 + inset / r1 + (a1 - a0 - 2 * inset / r1) * k
+                out.append(m.bm.verts.new((r * math.cos(a), r * math.sin(a), z)))
+        return out
+    if nose:
+        h = (z1 - z0) / 2
+        prof = [(z0, nose), (z0 + 0.3 * h, 0.3 * nose), (z0 + h, 0.0), (z1 - 0.3 * h, 0.3 * nose), (z1, nose)]
+    else:
+        prof = [(z0, 0.0), (z1, 0.0)]
+    R = [ring(z, i) for z, i in prof]
+    c = len(R[0])
+    F = [(a[i], a[(i + 1) % c], b[(i + 1) % c], b[i]) for a, b in zip(R, R[1:]) for i in range(c)]
+    for r in (R[0], R[-1]):                                                  # top and foot in quads across the ring
+        F += [(r[i], r[i + 1], r[c - 2 - i], r[c - 1 - i]) for i in range(n)]
+    _faces(m, mat, F)
+
+
 def texture(folder, n=512, threads=64):
     """Hand-woven cloth: threads over and under each other, each a little thicker, paler or darker than the next, with a
     few thick slubs. Near white, so a material's tint dyes it."""

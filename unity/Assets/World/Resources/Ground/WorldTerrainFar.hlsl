@@ -31,7 +31,8 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     half steep = smoothstep(0.93h, 0.72h, n.y);
     half bare = (1.0h - turf) * lerp(0.35h, 1.0h, steep);       // level sand and snow keep a faint grain, slopes of rock the whole of it
     half light = 1.0h + (g.r * 2.0h - 1.0h) * bare + (g.g * 2.0h - 1.0h) * turf * 0.8h;
-    light *= 1.0h + (wide.r * 2.0h - 1.0h) * bare * 0.7h + (wide.g * 2.0h - 1.0h) * turf * 0.5h;
+    // Broad light and dark: broken patches on slopes of rock, soft ones on level ground, where WorldTerrainNear.hlsl lays the same.
+    light *= 1.0h + (wide.r * 2.0h - 1.0h) * (1.0h - turf) * steep * 0.7h + (wide.g * 2.0h - 1.0h) * lerp(0.4h * (1.0h - steep), 0.4h, turf);
     albedo *= clamp(light, 0.4h, 1.7h);
 
     half2 dTop = (top.ba * 2.0h - 1.0h) * w.y, dX = (sideX.ba * 2.0h - 1.0h) * w.x, dZ = (sideZ.ba * 2.0h - 1.0h) * w.z;
@@ -40,6 +41,7 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     inputData.normalWS = NormalizeNormalPerPixel(n + (bump + half3(swell.x, 0.0h, swell.y)) * bare);
 }
 
+#ifndef WORLD_FAR_GRAIN_ONLY                // the bright look (StyleTerrainPasses.hlsl) takes the grain and lights it itself
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
     WorldFarGrain(inputData, albedo);
@@ -53,5 +55,6 @@ half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 }
 
 #define UniversalFragmentPBR WorldFarGroundPBR
+#endif
 
 #endif
