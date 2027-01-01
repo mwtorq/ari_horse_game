@@ -6854,6 +6854,12 @@ def mer_theater():
         h = 3.2 + 2.0 * math.sin(math.pi * (k + 0.5) / 7)
         x, y = 4.0 * math.cos(a), 4.0 * math.sin(a)
         m.box("m_shell" if k % 2 else "m_mosaic", (x, y, 0.5 + h / 2), (1.8, 0.22, h), rot=(0, 0, a + math.pi / 2))
+        # B1984: each shell of the fan is ribbed like a scallop, five ribs a finger proud on both faces, on a low footing
+        tx_, ty_ = -math.sin(a), math.cos(a)
+        for j in range(-2, 3):
+            m.box("m_stone" if k % 2 else "m_shell", (x + tx_ * 0.36 * j, y + ty_ * 0.36 * j, 0.5 + (h - 0.12 * abs(j)) / 2),
+                  (0.08, 0.31, h - 0.12 * abs(j)), rot=(0, 0, a + math.pi / 2))
+        m.box("m_stone", (x, y, 0.58), (1.95, 0.4, 0.16), rot=(0, 0, a + math.pi / 2))
         _ball(m, "m_glow", (x * 1.02, y * 1.02, 0.6 + h), 0.2)
     for sx in (-1, 1):
         m.cyl("m_stone", (sx * 2.6, -1.0, 0.5), 0.3, 0.9, sides=12, r1=0.2)                   # pearl lamps on the stage
