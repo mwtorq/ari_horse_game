@@ -106,7 +106,9 @@ def reshape(v):
     ahead = np.clip(f - 0.55, 0, None)
     f = np.where(f > 0.55, 0.55 + ahead * 0.62, f)
     # Hump: high over the shoulders, tapering back along the spine and forward over the neck.
-    hump = 0.27 * np.exp(-((f - 0.36) / 0.42) ** 2) * smooth(0.8, 1.15, z)
+    # It falls away steeply toward the neck and in a long slope to the loins: as one even bell it read as a haystack on a
+    # horse's back (B1984, seen in place at the ranch).
+    hump = 0.235 * np.exp(-((f - 0.34) / np.where(f > 0.34, 0.38, 0.66)) ** 2) * smooth(0.8, 1.15, z)
     z = z + hump
     # Deep, wide front: chest and shoulders broaden and drop a little; the belly hangs lower at the front.
     front = smooth(-0.25, 0.35, f) * body
@@ -114,8 +116,11 @@ def reshape(v):
     z = z - 0.06 * front * (1 - smooth(0.8, 1.0, z))
     # Slim hindquarters, a lower rump.
     rear = smooth(-0.1, -0.6, f) * body
-    x = x * (1 - 0.07 * rear)                                # fuller than the horse's: a bison's quarters are slim only beside its front (B1984)
-    z = z - 0.07 * rear * smooth(0.9, 1.2, z)
+    x = x * (1 + 0.06 * rear)                                # fuller than the horse's: a bison's quarters are slim only beside its front (B1984)
+    z = z - 0.035 * rear * smooth(0.9, 1.2, z)
+    # A deep barrel: the belly hangs level from the chest to the flank, not tucked up like a horse's.
+    z = z - 0.085 * np.exp(-((f + 0.2) / 0.36) ** 2) * body * (1 - smooth(0.78, 1.05, z))
+    x = x * (1 + 0.10 * np.exp(-((f + 0.15) / 0.4) ** 2) * body)
     # Shorter, stockier legs: squeeze everything below the belly line, and lower the body and head to match.
     L, k = 0.8, 0.72
     headw = np.maximum(hw, smooth(0.75, 0.95, f))
@@ -161,7 +166,7 @@ def big_head(v, wh, we, side):
         q = (we > 0.3) & (side == sx)
         if q.any():
             root = v[q][v[q][:, 1] > np.percentile(v[q][:, 1], 85)].mean(0)
-            v[q] = root + (v[q] - root) * (1 - 0.62 * np.clip(we[q], 0, 1))[:, None]
+            v[q] = root + (v[q] - root) * (1 - 0.84 * np.clip(we[q], 0, 1))[:, None]
     k = (smooth(0.15, 0.85, wh) * smooth(0.95, 0.5, v[:, 2]))[:, None]
     grown = poll + (v - poll) * np.array([1.42, 1.34, 1.22])
     return v * (1 - k) + grown * k
@@ -243,7 +248,7 @@ chin = Vector(((HEAD0 + HEAD1) / 2).tolist())
 
 def cape_w(p):
     fwd = -p.y
-    return float(smooth(-0.1, 0.25, fwd) * smooth(0.3, 0.55, p.z))
+    return float(smooth(-0.42, 0.24, fwd) * smooth(0.3, 0.55, p.z))
 
 
 moves = []
@@ -311,7 +316,7 @@ for _sx in (-1, 1):
 # legs, short plain brown hair behind, as on a bison in summer. Painted by the body's own points into its own UVs.
 def zones(p):
     fwd, z, ax = -p[:, 1], p[:, 2], p[:, 0]
-    wool = smooth(-0.12, 0.22, fwd) * smooth(0.28, 0.5, z)
+    wool = smooth(-0.40, 0.22, fwd) * smooth(0.28, 0.5, z)
     base = np.array([0.41, 0.285, 0.19])
     cape = np.array([0.53, 0.375, 0.245])
     dark = np.array([0.25, 0.17, 0.118])
@@ -363,7 +368,7 @@ for fc in spots:
     if w < 0.4 or crowded(c, 0.036 if beard or chaps else 0.04 if mop else 0.05 if hem else 0.085):
         continue                                             # on the open flank the painted wool does the work
     placed.append(c)
-    ln = (0.24 if beard else 0.27 if chaps else 0.15 if mop else 0.2) * float(rng.uniform(0.8, 1.2)) * (0.6 + 0.4 * w)
+    ln = (0.24 if beard else 0.27 if chaps else 0.15 if mop else 0.2) * float(rng.uniform(0.8, 1.2)) * (0.3 + 0.7 * w)
     fall = Vector((0.0, 0.45 if not beard else 0.1, -1.0))     # down, and back along the body
     if n.z > 0.5:
         fall = Vector(((0.9 if c.x >= 0 else -0.9), 0.55, -0.3))    # on top of the hump it parts to each side
@@ -375,6 +380,9 @@ for fc in spots:
     lift = (0.012 if beard or chaps else 0.005) * (1 + float(rng.random()))
     p0 = c - n * 0.014 - d * 0.03
     p1 = c + d * ln * 0.45 + n * lift
+    mid_ = SKIN.find(p1)                                       # the middle lies on the body too, or a lock on the hump's crown stands off it like a feather
+    if mid_[2] < 0.07:
+        p1 = Vector(mid_[0]) + SKINN[mid_[1]] * (0.004 + lift)
     near = SKIN.find(c + d * ln)                               # the tip lies on the body where there is body under it
     p2 = c + d * ln + n * lift * 0.6
     if near[2] < 0.12:
