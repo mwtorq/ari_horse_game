@@ -22,7 +22,7 @@ exec(compile(_src, "build_town_art.py", "exec"), _ns)
 _ns["ROUND"] = True            # B2169: posts, stools, cups and plinths with ten sides or more are shaded round
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
+_ns["UVS"].update({"t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 _ns["UVS"].update({"c_concrete_worn": 4.0})        # weathered concrete on landmarks, at the plain concrete's scale
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
@@ -13024,14 +13024,14 @@ def fire_inside(m, x0, x1, y0, y1):
         m.cyl("g_gold", (hx + 0.13 * math.cos(math.radians(a)), hy - 0.13 * math.sin(math.radians(a)), 0.52), 0.075, 0.12, sides=12,
               rot=Matrix.Rotation(math.radians(-a), 4, 'Z') @ RY(90))
     for k, y in enumerate((-3.4, 1.6, 6.6)):                                # prints of the old company high on the side walls
-        painting(m, x0, y, 4.9, 1.9, 1.35, axis='y', sgn=1, seed=950 + k)
+        painting(m, x0, (-4.0, 0.6, 4.6)[k], 4.9, 1.9, 1.35, axis='y', sgn=1, seed=950 + k)
         painting(m, x1, y - 1.2, 4.9, 1.9, 1.35, axis='y', sgn=-1, seed=954 + k)
 
 
 @landmark("LmFire", "Fire Station")
 def lm_fire_in(m):
     bays = [(-9.0, 6.5, 5.2), (0.0, 6.5, 5.2), (9.0, 6.5, 5.2)]
-    x0, x1, y0, y1 = hall(m, "LmFire", 30, 20, 0.0, 9.5, bays, outer="t_brick", inner="t_wall_butter", floor="t_concrete_floor",
+    x0, x1, y0, y1 = hall(m, "LmFire", 30, 20, 0.0, 9.5, bays, outer="t_brick", inner="t_brick_worn", floor="t_concrete_floor",
                           ceil="t_ceiling", T=0.5, cy=3.0, top=0.5, door_frame="t_ashlar",
                           lamps=[(-6, 1.0, 7.5), (6, 1.0, 7.5), (0, 10.0, 3.0)])
     fire_inside(m, x0, x1, y0, y1)                                         # B1627
@@ -13083,7 +13083,7 @@ def lm_fire_in(m):
         m.box("t_white", (2.0, y1 - 0.09, 2.0 - q * 0.22), (1.4, 0.01, 0.05))
     m.box("t_wood", (8.5, 9.0, 0.08), (1.1, 0.8, 0.16))                      # station dog's bed
     m.box("t_red", (8.5, 9.0, 0.17), (0.9, 0.6, 0.05))
-    sofa(m, 2.0, 11.5, 0.0, rot=0.0, w=2.0, mat="t_blue")
+    sofa(m, 2.0, 11.5, 0.0, rot=0.0, w=2.0, mat="g_leather")
     # second pass: steel beams across the apparatus floor with joists between, painted bay lines and a trench drain
     # down each bay, wheel chocks, a hose drying rack on the back wall and caged work lamps on the side walls
     for k in range(5):
@@ -13099,7 +13099,7 @@ def lm_fire_in(m):
         for q in range(16):
             m.box("t_iron", (x, -5.4 + q * 0.5, 0.017), (0.28, 0.04, 0.005))
         for sx in (-1, 1):
-            m.box("g_gold", (x + sx * 1.0, 3.6, 0.1), (0.25, 0.35, 0.2), rot=(math.radians(20), 0, 0))
+            m.prism("t_paint_yellow", [(3.42, 0.006), (3.78, 0.006), (3.72, 0.06), (3.5, 0.2), (3.46, 0.2)], 'x', x + sx * 1.0 - 0.13, x + sx * 1.0 + 0.13)      # B2217: a rubber wedge (it was a tilted gold block)
     for k in range(6):                                                    # hose drying rack
         m.beam("t_iron", (-13.5 + k * 0.5, y1 - 0.25, 4.5), (-13.5 + k * 0.5, y1 - 0.25, 8.5), 0.03)
         m.box("t_red", (-13.5 + k * 0.5, y1 - 0.32, 6.2), (0.12, 0.04, 3.4))
@@ -15698,7 +15698,7 @@ def expo_stand(m, bx, by, n, tint):
 @landmark("LmConvention", "Convention Center")
 def lm_convention_in(m):
     doors = [(0.0, 4.0, 3.4), (-10.0, 2.4, 3.0), (10.0, 2.4, 3.0)]
-    x0, x1, y0, y1 = hall(m, "LmConvention", 56, 46, 0.0, 11.6, doors, outer="c_fac_glass", inner="t_wall_butter",
+    x0, x1, y0, y1 = hall(m, "LmConvention", 56, 46, 0.0, 11.6, doors, outer="c_fac_glass", inner="t_wall_gray",
                           floor="t_concrete_floor", ceil="t_ceiling", T=0.4, top=0.4,
                           lamps=[(-12, -6, 9.0), (12, -6, 9.0), (0, 12, 9.0)])
     for k in range(7):                                             # sawtooth roof lights
@@ -15815,7 +15815,20 @@ def lm_convention_in(m):
     for k in range(6):                                                             # acoustic panels high on the side walls
         py = y0 + 6.0 + k * 6.6
         for xe, sx in ((x0, 1), (x1, -1)):
-            m.box("t_wall_gray", (xe + sx * 0.08, py, 7.0), (0.1, 4.0, 2.4))
+            m.box("t_steel", (xe + sx * 0.07, py, 7.4), (0.08, 5.2, 3.0))
+            for q in range(4):
+                m.box(("t_porch_slate", "t_wall_night", "t_porch_slate", "t_wall_sage")[(q + k) % 4], (xe + sx * 0.125, py - 1.9 + q * 1.267, 7.4), (0.05, 1.235, 2.9))
+    # B2217: the end wall each side of the stage was bare from the floor to the trusses: the slate lower wall goes on round the
+    # room, with felt panels over it
+    for s_ in (-1, 1):
+        a_, b_ = 9.3, x1 - 0.1
+        m.box("t_porch_slate", (s_ * (a_ + b_) / 2, y1 - 0.06, 1.4), (b_ - a_, 0.06, 2.8))
+        m.box("t_trim", (s_ * (a_ + b_) / 2, y1 - 0.08, 2.84), (b_ - a_, 0.1, 0.1))
+        for g in range(3):
+            u = a_ + 3.2 + g * 5.9
+            m.box("t_steel", (s_ * u, y1 - 0.05, 6.3), (5.2, 0.08, 5.0))
+            for q in range(4):
+                m.box(("t_porch_slate", "t_wall_night", "t_porch_slate", "t_wall_sage")[(q + g) % 4], (s_ * (u - 1.9 + q * 1.267), y1 - 0.105, 6.3), (1.235, 0.05, 4.9))
     return 56, 56, 14.2
 
 

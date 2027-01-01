@@ -455,6 +455,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Sports Center's arena has sound panels and oak boards on its upper walls.
   - Furniture in the city's halls casts a soft shade on the floor, and desks, pews and wall panels have a continuous oak grain.
   - Each Riverside Apartments lobby has two places to sit, a standing lamp and a beamed ceiling, and the Science Center has sound panels on its walls.
+  - The Fire Station has brick walls over white tile, and the Convention Center has felt sound panels round its hall.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
