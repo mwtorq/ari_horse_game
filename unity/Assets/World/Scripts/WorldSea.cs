@@ -257,6 +257,7 @@ namespace World
                 RenderSettings.ambientEquatorColor = savedEq;
                 RenderSettings.ambientGroundColor = savedGround;
                 if (sun != null) { sun.color = savedSun; sun.intensity = savedSunIntensity; }
+                SeaLight.Off();
             }
         }
 
@@ -275,7 +276,7 @@ namespace World
             if (sun != null)
             {
                 sun.color = Color.Lerp(new Color(0.62f, 0.92f, 0.95f), new Color(0.35f, 0.70f, 0.85f), k);
-                sun.intensity = savedSunIntensity * Mathf.Lerp(0.75f, 0.6f, k);
+                sun.intensity = savedSunIntensity * Mathf.Lerp(0.75f, 0.6f, k) * SeaLight.Wear(sun, depth, Application.isPlaying ? Time.time : 7f);      // the net of light the waves throw (B1984)
             }
         }
     }
