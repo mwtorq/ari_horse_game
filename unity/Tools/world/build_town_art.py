@@ -3393,7 +3393,7 @@ def cave_system(k):
                        for (cx_, cy_, a_, b_, _t, _d) in POOLS):
                     under.append(f)
             if under:
-                bmesh.ops.subdivide_edges(bm, edges=list({e for f in under for e in f.edges}), cuts=3, use_grid_fill=True)
+                bmesh.ops.subdivide_edges(bm, edges=list({e for f in under for e in f.edges}), cuts=4, use_grid_fill=True)
                 for v in bm.verts:
                     if any(f.material_index == 0 for f in v.link_faces):
                         v.co.z -= dip(v.co.x, v.co.y)
@@ -3404,6 +3404,25 @@ def cave_system(k):
                     f.normal_flip()
             # triangles from here, not left to the game's importer: the pools' wet rims are fitted to this very floor (B1924)
             bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='FIXED')
+            # How near the floor each point of the wall is (black at the floor, white from about 0.6 m up, more here and less there): World/CaveRock banks
+            # the floor's gravel up against the rock there, where a ruled line ran along the passage (B1984).
+            tone = bm.loops.layers.color.new("Foot")
+            foot = {v for f in bm.faces if f.material_index == 0 for v in f.verts}
+            fz_ = {}
+            for v in foot:
+                fz_.setdefault((round(v.co.x / 1.5), round(v.co.y / 1.5)), []).append(v.co)
+            for f in bm.faces:
+                for l in f.loops:
+                    far_ = 1.0
+                    if f.material_index == 1 and l.vert not in foot:
+                        c_ = l.vert.co
+                        high_ = 0.6 + 0.5 * noise.noise(Vector((c_.x * 0.45, c_.y * 0.45, 9.0)))
+                        kx, ky = round(c_.x / 1.5), round(c_.y / 1.5)
+                        for p_ in (q_ for ix in (-1, 0, 1) for iy in (-1, 0, 1) for q_ in fz_.get((kx + ix, ky + iy), ())):
+                            far_ = min(far_, (p_ - c_).length / high_)
+                    elif f.material_index == 1:
+                        far_ = 0.0
+                    l[tone] = (far_, far_, far_, 1.0)
             me = bpy.data.meshes.new("CaveRock%d" % len(obs))
             bm.to_mesh(me)
             bm.free()
@@ -3424,6 +3443,42 @@ def cave_system(k):
         q = Vector((x, y, fl + hgt))
         return fl + hgt * (1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75))
 
+    DRIP = "cave_wall" if MINE_ else "cave_drip"
+
+    def drip(rings, sides, tip, flute=0.1):
+        """Dripstone through rings [(center, radius)], bottom up or top down: ribbed down its length as the water ran, its
+        picture wrapped around it and running with the ribs (B1984, build 3766: the walls' level rock beds drew rings
+        around every column)."""
+        bm, up = t.bm, rings[-1][0].z > rings[0][0].z
+        ph, n1 = rs.uniform(0, 6.283), rs.choice((3, 4, 5))
+        big = max(r_ for _c, r_ in rings)
+        turns, u0 = max(1, round(6.283 * big * 0.6 / 0.8)), rs.uniform(0, 1)
+        loops, along, last = [], 0.0, None
+        for ri, (c_, r_) in enumerate(rings):
+            along += 0.0 if last is None else (c_ - last).length
+            last = c_
+            if tip and ri == len(rings) - 1:
+                loops.append(([bm.verts.new(c_)] * sides, along))
+                continue
+            row = []
+            for i in range(sides):
+                a_ = 6.2832 * i / sides
+                k_ = 1 + flute * math.sin(n1 * a_ + ph + 0.5 * along) + 0.6 * flute * math.sin((2 * n1 + 1) * a_ + 2 * ph - 0.4 * along) + rs.uniform(-0.03, 0.03)
+                row.append(bm.verts.new((c_.x + r_ * k_ * math.cos(a_), c_.y + r_ * k_ * math.sin(a_), c_.z)))
+            loops.append((row, along))
+        faces = []
+        for (a_, va), (b_, vb) in zip(loops, loops[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                uv_ = [(a_[i], (i, va)), (a_[j], (i + 1, va)), (b_[j], (i + 1, vb)), (b_[i], (i, vb))]
+                if b_[0] is b_[1]:
+                    uv_ = uv_[:2] + [(b_[0], (i + 0.5, vb))]
+                f = bm.faces.new([q_[0] for q_ in (uv_ if up else uv_[::-1])])
+                f.smooth = True
+                t.own_uv[f] = {q_[0]: (u0 + turns * q_[1][0] / sides, u0 + q_[1][1] / 2.0 * (1 if up else -1)) for q_ in uv_}
+                faces.append(f)
+        t._tag(faces, DRIP)
+
     def spire(m_, base, r, h_, down=False, lump=0.16, n=5, sides=9):
         """A dripstone spire: a broad foot, a slim uneven body that wanders a little, a blunt tip. (As a plain cone of
         nine flat sides it read as a paper hat: B1984, build 3765.) rnd is drawn from as often as it always was, so all
@@ -3431,16 +3486,16 @@ def cave_system(k):
         for _ in range((n + 1) * 3):
             rnd.uniform(0, 1)
         sgn = -1 if down else 1
-        m_n, sd = max(7, n + 2), 11 if r > 0.16 else 8
+        m_n, sd = max(7, n + 2), 14 if r > 0.16 else 9
         cx, cy, wob = 0.0, 0.0, rs.uniform(0, 6.283)
         rings = []
         for i in range(m_n + 1):
             f = i / m_n
-            cx += (0.09 * math.cos(wob + 5 * f) + rs.uniform(-0.05, 0.05)) * r
-            cy += (0.09 * math.sin(wob + 4 * f) + rs.uniform(-0.05, 0.05)) * r
-            rr = r * (0.62 * (1 - f) ** 0.8 + 0.5 * (1 - f) ** 5) * (1 + 0.1 * math.sin(wob + 17 * f) + rs.uniform(-lump, lump) * 0.5) + 0.02
+            cx += (0.05 * math.cos(wob + 5 * f) + rs.uniform(-0.03, 0.03)) * r
+            cy += (0.05 * math.sin(wob + 4 * f) + rs.uniform(-0.03, 0.03)) * r
+            rr = r * (0.62 * (1 - f) ** 0.62 + 0.5 * (1 - f) ** 5) * (1 + 0.1 * math.sin(wob + 17 * f) + rs.uniform(-lump, lump) * 0.5) + 0.02
             rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
-        t.lathe(m_, rings, sides=sd, jitter=0.07, flip=down, tip=True)
+        drip(rings, sd, tip=True)
 
     from mathutils.bvhtree import BVHTree
     skins = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices for p in o.data.polygons]) for o in obs]
@@ -3513,7 +3568,7 @@ def cave_system(k):
         """A broken stone: uneven, about h high over the floor, its lower third in the gravel."""
         n0 = len(t.bm.verts)
         a = rs.uniform(0, 6.283)
-        _blob(t, "cave_wall", (0, 0, 0), (r, r * rs.uniform(0.62, 0.9), h * 0.75), rs.uniform(0, 90), sub=sub, rough=0.62, freq=1.5)
+        _blob(t, "cave_wall", (0, 0, 0), (r, r * rs.uniform(0.62, 0.9), h * 0.75), rs.uniform(0, 90), sub=sub, rough=0.46, freq=1.5)
         t.bm.verts.ensure_lookup_table()
         ca, sa = math.cos(a), math.sin(a)
         for v in t.bm.verts[n0:]:
@@ -3588,13 +3643,20 @@ def cave_system(k):
                         hh = top * 1.22 + 0.4 - (fz - 0.3)
                         waist = rnd.uniform(0.42, 0.6)
                         rings, cx, cy = [], 0.0, 0.0
-                        for q in range(9):
-                            f = q / 8
-                            cx += rnd.uniform(-0.05, 0.05) * r
-                            cy += rnd.uniform(-0.05, 0.05) * r
-                            rr = r * (0.5 + 1.6 * abs(f - waist) ** 1.4 + (0.9 * (1 - f / 0.12) if f < 0.12 else 0.0))
-                            rings.append((Vector((px + cx, py + cy, fz - 0.3 + hh * f)), rr * (1 + rnd.uniform(-0.12, 0.12))))
-                        t.lathe("cave_wall", rings, sides=10, jitter=0.1, tip=False)
+                        for q in range(27):                       # drawn as often as it always was: all placed after it stays put
+                            rnd.uniform(0, 1)
+                        # slim at the waist, spreading smoothly into the floor and the roof, with a few soft swellings
+                        wob, lean = rs.uniform(0, 6.283), rs.uniform(-0.5, 0.5)
+                        nq = max(14, int(hh / 0.28))
+                        for q in range(nq + 1):
+                            f = q / nq
+                            up_, dn_ = hh * f, hh * (1 - f)
+                            cx = r * (lean * (f - 0.4) + 0.22 * math.sin(wob + 4.2 * f))
+                            cy = r * (-0.6 * lean * (f - 0.4) + 0.22 * math.cos(wob + 3.4 * f))
+                            rr = r * (0.56 + 0.5 * abs(f - waist) ** 1.3 + 0.95 * math.exp(-up_ / 0.42) + 0.3 * math.exp(-up_ / 1.3)
+                                      + 1.0 * math.exp(-dn_ / 0.55) + 0.05 * math.sin(wob + 13 * f) + 0.04 * math.sin(2 * wob + 29 * f))
+                            rings.append((Vector((px + cx, py + cy, fz - 0.3 + hh * f)), rr))
+                        drip(rings, 18, tip=False, flute=0.085)
                         taken.append((px, py, r + 0.6))
                         n_col += 1
                 if rnd.random() < (0.42 if wide else 0.14):               # fallen blocks at the foot of the wall
@@ -3683,7 +3745,7 @@ def cave_system(k):
         for ob in obs:
             if ob.type == 'MESH':
                 for i_, m_ in enumerate(ob.data.materials):
-                    to = {"cave_wall": "quarry_wall", "rock_face": "quarry_wall", "cave_floor": "quarry_floor"}.get(m_.name if m_ else "")
+                    to = {"cave_wall": "quarry_wall", "cave_drip": "quarry_wall", "rock_face": "quarry_wall", "cave_floor": "quarry_floor"}.get(m_.name if m_ else "")
                     if to:
                         ob.data.materials[i_] = bpy.data.materials.get(to) or bpy.data.materials.new(to)
                 if any(m_ and m_.name == "quarry_top" for m_ in ob.data.materials):
@@ -4015,7 +4077,15 @@ def cave_layout_step():
 def _pool_e(dx, dy, a, b, turn):
     """Distance from a pool's middle as a share of its outline (1 = on the outline; an ellipse a by b turned by `turn`)."""
     c, s_ = math.cos(turn), math.sin(turn)
-    return math.hypot((dx * c + dy * s_) / a, (-dx * s_ + dy * c) / b)
+    u, v = (dx * c + dy * s_) / a, (-dx * s_ + dy * c) / b
+    return math.hypot(u, v) / _pool_lobes(math.atan2(v, u), a, turn)
+
+
+def _pool_lobes(ang, a, turn):
+    """How far a pool's shore reaches at an angle, as a share of its ellipse, never over 1 (B1984, build 3766: a clean oval
+    on the floor read as a dark disc laid on it)."""
+    q = a * 37.0 + turn * 5.0
+    return 0.84 + 0.07 * math.sin(2 * ang + q) + 0.055 * math.sin(3 * ang + 2.3 * q) + 0.035 * math.sin(5 * ang + 4.1 * q)
 
 
 def cave_pools(k, L):
@@ -4090,6 +4160,7 @@ def cave_pool_mesh(pools, rocks):
         uvl = bm.loops.layers.uv.new("UVMap")
         c, s_ = math.cos(turn), math.sin(turn)
         def at(e, ang):
+            e = e * _pool_lobes(ang, a, turn)
             u, v = a * e * math.cos(ang), b * e * math.sin(ang)
             return cx + u * c - v * s_, cy + u * s_ + v * c
         z0 = floor(cx, cy, 0.0)
@@ -4103,7 +4174,7 @@ def cave_pool_mesh(pools, rocks):
         level = min(rim) - 0.025                                    # the water stands just under the lowest point of the brim
         if level - z0 < 0.08:
             continue
-        SEG = 28
+        SEG = 44
         def grid(es, zfun, uvfun, keep):
             rows = []
             for e in es:
@@ -4125,7 +4196,7 @@ def cave_pool_mesh(pools, rocks):
             return rows
         # wet rock first: from inside the waterline out to where it dries, with an uneven edge
         def wet(e, ang, g):
-            edge = 1.55 + 0.4 * noise.noise(Vector((cx + 3 * math.cos(ang), cy + 3 * math.sin(ang), 1.0)))
+            edge = 1.3 + 0.25 * noise.noise(Vector((cx + 3 * math.cos(ang), cy + 3 * math.sin(ang), 1.0)))
             t_ = max(0.0, min(1.0, (e - 1.0) / max(0.1, edge - 1.0)))
             return (0.0, 1.0 - t_ * t_ * (3 - 2 * t_))
         grid([0.45 + 0.13 * q for q in range(14)], lambda g: g + 0.018, wet, lambda gs: max(gs) > level - 0.01)
