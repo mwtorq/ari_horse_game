@@ -136,7 +136,7 @@ def build_tail(body, z_top, z_cut, length, F):
             a, ccx, ya, yb = slice_extent(body, z)
             b = (yb - ya) / 2; cc = (ya + yb) / 2
             # the top edge tucks just under the skin so the open rim never shows; below it the scales sit on top
-            off = -0.006 if k == 0 else (0.004 if k == 1 else 0.008)
+            off = -0.012 if k == 0 else (0.008 if k == 1 else 0.011)      # B2050: deeper under and further out, so the rim is one clean line without slits
             a += off; b += off
         else:                                # below the cut
             off = 0.006                      # taper from the hips to a slim peduncle
