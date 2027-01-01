@@ -44,8 +44,9 @@ namespace CityLife
         public CityWalker[] walkers = new CityWalker[0];
 
         // ------------------------------------------------------------------ rules
-        /// <summary>Cars keep this far right of the street's center line; riders a little nearer the curb.</summary>
-        public const float LaneOff = 2.4f, RideOff = 4.5f;
+        /// <summary>Cars keep this far right of the street's center line; riders a little nearer the curb, between the
+        /// moving cars (mirrors at 3.43 m) and the parked ones (from 4.74 m, B2065; riders were at 4.5 m before).</summary>
+        public const float LaneOff = 2.4f, RideOff = 4.1f;
         /// <summary>Cars stop this far back from a crossing's center (behind the walkers' crossing).</summary>
         public const float StopBack = 11f;
         /// <summary>Light cycle at every crossing (s): east-west green, all red, north-south green, all red.</summary>
