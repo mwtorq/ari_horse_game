@@ -36,6 +36,10 @@ namespace Backlog
         /// pass, Dec 31, 2026, from a Blender preview of the rig). Its length for its height.</summary>
         public const float NewbornLength = 0.88f;
         int lengthAxis = -1;
+        /// <summary>A foal younger than this much (1 at birth, 0 grown) has a foal's tufts for a mane; after that its
+        /// breed's own mane comes in.</summary>
+        public const float FuzzyUntil = 0.35f;
+        HorseBreed look;
 
         float young = 1f;
         readonly List<Transform> bones = new List<Transform>();
@@ -67,6 +71,7 @@ namespace Backlog
             var cat = hb != null ? BreedCatalog.Find(hb.breed) : null;
             var rig = cat != null ? BreedCatalog.RigFor(cat.model) : null;
             if (hb == null || animator == null || rig == null) return;
+            look = hb;
             model = animator.transform;
             tilt = hb.axis != null ? hb.axis : transform;
             modelRest = model.localPosition;
@@ -146,6 +151,7 @@ namespace Backlog
         {
             float legs = Mathf.Lerp(1f, NewbornLegs, young);
             Vector3 up = tilt.TransformVector(Vector3.up * (legs - 1f) * legHeight);
+            if (look != null) look.WearFoalHair(young > FuzzyUntil);
             model.localPosition = modelRest + (model.parent != null ? model.parent.InverseTransformVector(up) : up);
             if (coats != null)
             {
