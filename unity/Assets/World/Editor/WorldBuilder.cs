@@ -259,8 +259,12 @@ namespace World.EditorTools
         /// at mountains instead of bare ground against the sky (user, Dec 25: "Edge of game world.  Some sort of
         /// warning needed."; B1553). The foot wanders in and out and the ridge goes up and down. It fades out at the
         /// open sea, leaves a gap where a river runs in, and skips the city, which has its own mountains.</summary>
+        /// <summary>How many meters RaiseRim lifted each height sample it touched (key r * N + c). EdgeTrees reads it.</summary>
+        static readonly Dictionary<int, float> rimLift = new Dictionary<int, float>();
+
         static void RaiseRim(byte[] splat)
         {
+            rimLift.Clear();
             float d = meta.tile / (meta.heightRes - 1);
             int band = Mathf.CeilToInt(140f / d);
             // river points near the edge, to keep their beds open
@@ -314,6 +318,7 @@ namespace World.EditorTools
                     int i = r * N + c;
                     hq[i] = (ushort)Mathf.Clamp(hq[i] + Mathf.RoundToInt(add / meta.heightScale * 65535f), 0, 65535);
                     rise[i] = t * keep;
+                    rimLift[i] = add;
                 }
             }
 
@@ -423,6 +428,13 @@ namespace World.EditorTools
                 float chance = Mathf.Repeat(Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.55f, 1f);    // the same on every build
                 if (meta.half - Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < 160f)
                 {
+                    // No tree stands on the mountains themselves (B1984, build 3748): trees on their ledges and peaks
+                    // hung in the air over the ridges from afar, where the far ground is drawn with fewer points and
+                    // its peaks sit lower, and a full-size tree on a peak gave away how small the mountains are.
+                    // A tree stays only where the edge lifted the ground under it less than 5 m: the mountains' foot.
+                    float dd = meta.tile / (meta.heightRes - 1);
+                    int hc = Mathf.Clamp(Mathf.RoundToInt((x + meta.half) / dd), 0, N - 1), hr = Mathf.Clamp(Mathf.RoundToInt((z + meta.half) / dd), 0, N - 1);
+                    if (rimLift.TryGetValue(hr * N + hc, out float lifted) && lifted > 5f) { gone++; continue; }
                     float gx = (GroundAt(x + 3f, z) - GroundAt(x - 3f, z)) / 6f, gz = (GroundAt(x, z + 3f) - GroundAt(x, z - 3f)) / 6f;
                     float steep = Mathf.Sqrt(gx * gx + gz * gz);            // 0.7 is 35 degrees, 1 is 45
                     float keep = Mathf.InverseLerp(1f, 0.6f, steep);
