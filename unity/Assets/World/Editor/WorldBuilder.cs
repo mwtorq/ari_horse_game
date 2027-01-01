@@ -51,7 +51,7 @@ namespace World.EditorTools
             [SeaBed] = (Art + "/Textures/world_seabed_diff.png", Art + "/Textures/world_seabed_nor.jpg", 8.0f),     // rippled sand under the sea (B1524)
             ["rock"] = (Art + "/Textures/world_rock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),
             ["snow"] = (Art + "/Textures/world_snow_diff.png", Art + "/Textures/world_snow_nor.jpg", 6.0f),
-            ["redrock"] = (Art + "/Textures/world_redrock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),   // Red Rock Canyon (B679)
+            ["redrock"] = (Art + "/Textures/world_redrock_diff.png", Art + "/Textures/world_redrock_nor.jpg", 16.0f),   // Red Rock Canyon (B679)
         };
 
         const string SeaBed = "seabed";
@@ -976,8 +976,8 @@ namespace World.EditorTools
                     return Leafy(Cutout("needle_cards_sage", Art + "/Textures/world_sage_atlas.png", 0.4f, Color.white, true));
                 case "needle_cards_juniper":
                     return Leafy(Cutout("needle_cards_juniper", Art + "/Textures/world_juniper_atlas.png", 0.4f, Color.white, true));
-                case "pine_core":
-                    return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
+                case "pine_core":          // as green as the needles in shade: gray, it showed as black holes in the dark forest (B1984, build 3766)
+                    return Cutout("pine_core", null, 0f, new Color(0.05f, 0.125f, 0.062f), false);
                 case "impostor":
                 {
                     // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a
@@ -1802,7 +1802,7 @@ namespace World.EditorTools
                     ("world-new-north-air", new Vector2(500.0f, 2200.0f), new Vector2(700.0f, 3000.0f), 140.0f),
                     ("world-new-bridge", new Vector2(1983.0f, -1669.0f), new Vector2(2015.0f, -1720.0f), 2.5f),
                     ("world-new-river", new Vector2(757.0f, -2074.0f), new Vector2(717.0f, -2119.0f), 6.0f),
-                    ("world-new-fairground", new Vector2(1292.0f, -365.0f), new Vector2(1250.0f, -430.0f), 4.0f),
+                    ("world-new-fairground", new Vector2(1294.0f, -409.0f), new Vector2(1256.0f, -386.0f), 2.2f),
                     ("world-new-orchard", new Vector2(2703.75f, -474.0f), new Vector2(2702.5f, -520.0f), 2.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
@@ -2942,6 +2942,7 @@ namespace World.EditorTools
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
+            global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // B2261
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
             var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
             for (int pass = 0; pass < 2; pass++)
@@ -2957,6 +2958,7 @@ namespace World.EditorTools
                 }
             }
             street();
+            global::Ranch.EditorTools.ShotDepth.Release();
             var rt = global::Ranch.EditorTools.ShotMemory.Develop(canvas);
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
