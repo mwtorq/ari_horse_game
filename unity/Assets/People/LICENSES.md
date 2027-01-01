@@ -57,7 +57,6 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 | young_caucasian_female | makehuman_system | makehuman_system_assets | CC0 |
 | young_caucasian_male | makehuman_system | makehuman_system_assets | CC0 |
 | bob01 | makehuman_system | makehuman_system_assets | CC0 |
-| culturalibre_hair_05 | culturalibre | hair01 | CC0 |
 | culturalibre_heroine_boots_1 | culturalibre | shoes01 | CC0 |
 | elvs_reverse_french_braid_bun | Elvaerwyn | hair01 | CC0 |
 | male_elegantsuit01 | makehuman_system | makehuman_system_assets | CC0 |

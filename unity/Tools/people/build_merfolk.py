@@ -27,7 +27,7 @@ CAST = {
                    hair=('long01', [0.62, 0.36, 0.16]), top=('skalldyrssuppe_tube_top_funky_colors', [0.12, 0.42, 0.42]),
                    tail=([0.1, 0.42, 0.44], [0.05, 0.2, 0.32], [0.55, 0.72, 0.62]), fin=[0.2, 0.5, 0.55]),
     'Nereus': dict(sex='m', age=0.6, weight=0.5, muscle=0.7, height=0.6, race=(0, 0.4, 0.6), skin='middleage_african_male',
-                   hair=('culturalibre_hair_05', [0.15, 0.12, 0.1]), top=None,
+                   hair=('culturalibre_hair_01', [0.15, 0.12, 0.1]), top=None,
                    tail=([0.12, 0.26, 0.3], [0.06, 0.12, 0.22], [0.45, 0.55, 0.5]), fin=[0.16, 0.3, 0.42]),
     'Coralyn': dict(sex='f', age=0.38, weight=0.4, muscle=0.5, height=0.55, race=(0.5, 0.5, 0), skin='young_asian_female',
                     hair=('culturalibre_hair_01', [0.16, 0.12, 0.1]), top=('skalldyrssuppe_tube_top_funky_colors', [0.75, 0.36, 0.3]),
@@ -255,7 +255,7 @@ def tail_fins(back, z_cut, length):
         base, crest = [], []
         for z, x, y, a, _ in rows:
             t = ((z_cut - z) / length - 0.16) / 0.64
-            h = 0.075 * math.sin(math.pi * t ** 0.7) ** 1.3 + 0.004 * math.sin(t * 40)
+            h = 0.052 * math.sin(math.pi * t ** 0.7) ** 1.3 + 0.004 * math.sin(t * 40)
             base.append(bm.verts.new((x, y - 0.006, z))); crest.append(bm.verts.new((x, y + h, z - 0.03 * t)))
         for k in range(len(rows) - 1):
             f = bm.faces.new((base[k], base[k + 1], crest[k + 1], crest[k]))
@@ -571,7 +571,13 @@ def relaxed_hands(axes, amount, sway, ph):
     return r
 
 
-def make_mer_actions(arm, tail, F):
+# How each body rests: lean of the back (degrees), how near the left and right upper arm hang, and the bend of the left and right
+# elbow (lower numbers lift the hand). Eight people who float alike, arm for arm, look like one doll in eight colors.
+LOOSE = {'Marina': (3, 18, 16, -4, 6), 'Nereus': (-3, 15, 18, 6, -12), 'Coralyn': (-4, 17, 19, 4, -30), 'Caspian': (4, 17, 14, -18, 8),
+         'Delphine': (2, 19, 17, -34, 4), 'Ondine': (-3, 16, 18, 2, -8), 'Thalassa': (4, 19, 16, -22, 2), 'Triton': (-4, 14, 17, 8, -24)}
+
+
+def make_mer_actions(arm, tail, F, loose=(3, 18, 16, -4, 6)):
     axes = finger_axes(arm)
     sweep = 19 if F else 26                  # how far the swimming arms close: the hands pass 2 to 5 cm outside the hips
     arm.animation_data_create()
@@ -583,11 +589,15 @@ def make_mer_actions(arm, tail, F):
         # B2050: both arms hung straight and moved as one, like a doll's. The elbows now bend so the forearms float forward,
         # and the right arm sculls a beat behind the left; the head turns a little as the body sways.
         pr = ph + 1.4
-        r = {'upperarm_l': (Y, 14 + 4 * math.sin(ph)), 'upperarm_r': (Y, -14 - 4 * math.sin(pr)),   # B2050: 22 put the fingers into the fuller hips   # +Y swings a left arm inward (down to the side)
-             'lowerarm_l': (X, -40 + 9 * math.sin(ph + 1)), 'lowerarm_r': (X, -36 + 9 * math.sin(pr + 1)),
-             'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(pr + 2)),
+        # the upper arms hang close to the ribs with the elbows a little forward, and the forearms turn in, so the hands rest in
+        # front of the hips instead of reaching out at whoever looks; each body leans its own way (`loose`)
+        lean, near, far, fl, fr_ = loose
+        r = {'upperarm_l': [(Y, near + 3 * math.sin(ph)), (X, -8)], 'upperarm_r': [(Y, -far - 3 * math.sin(pr)), (X, -4)],
+             'lowerarm_l': [(X, fl + 7 * math.sin(ph + 1)), (Z, -12)], 'lowerarm_r': [(X, fr_ + 7 * math.sin(pr + 1)), (Z, 10)],
+             'hand_l': [(Y, 8 * math.sin(ph + 2)), (X, 12)], 'hand_r': [(Y, -8 * math.sin(pr + 2)), (X, 10)],
+             'spine_01': (Y, lean), 'neck_01': (Y, -0.7 * lean),
              'spine_02': (X, -1.5 * math.sin(ph)), 'head': [(X, 2 * math.sin(ph + 0.5)), (Z, 5 * math.sin(ph - 0.9))],
-             'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 0.85, 3, ph)}
+             'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 1.5, 3, ph)}
         for k, n in enumerate(tail):
             r[n] = (X, (6 + 3 * k) * math.sin(ph - 0.7 * (k + 1)))
         pose(arm, r); key_all(arm, fr)
@@ -815,7 +825,7 @@ for name, c in CAST.items():
     fc = f'Mer_{name}_Fin_col.png'
     mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)), root=bot_c,
            path_nor=os.path.join(TEX, 'Mer_Fin_nor.png') if name == 'Marina' else None)
-    setm(fluke, f'M_{name}_Fin', {'base': fc, 'normal': 'Mer_Fin_nor.png', 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.9], 'doubleSided': True, 'smoothness': 0.5})   # B2050: fins let the water's light through
+    setm(fluke, f'M_{name}_Fin', {'base': fc, 'normal': 'Mer_Fin_nor.png', 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.9], 'doubleSided': True, 'smoothness': 0.25})   # B2050: fins let the water's light through
     fins.data.materials.clear(); fins.data.materials.append(bpy.data.materials[f'M_{name}_Fin'])
     smooth_back(body, z_top)
     pc.limit_tris(body, 14000)
@@ -830,7 +840,7 @@ for name, c in CAST.items():
     # the brows lie close enough to the lids to be pulled down with them, so they only follow the smile
     on = pc.add_face_shapes([body, lashes], face_world, face) + pc.add_face_shapes([brows], face_world, {'Face_Smile': face['Face_Smile']})
     print(f'RESULT face shapes on {on} meshes')
-    make_mer_actions(arm, tail_names, F)
+    make_mer_actions(arm, tail_names, F, LOOSE[name])
     meshes = [body, eyes, cornea, brows, lashes, tail, fluke, fins] + list(objs.values())
     fbx = os.path.join(MODELS, f'Mer_{name}.fbx')
     tris = pc.export_fbx(fbx, [arm] + meshes)
