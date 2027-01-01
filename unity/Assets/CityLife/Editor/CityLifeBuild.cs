@@ -3763,6 +3763,11 @@ namespace CityLife.EditorTools
             }
             else Debug.LogWarning("[CityLife] street name blades FAIL: Street_Names.png or street_names.json missing");
             int blades = 0, unnamed = 0;
+            // Street lights on two poles of each crossing, at opposite corners (B2210), lit after dark with the world's street lamps.
+            var lampPart = model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Signal_Light");
+            var worldLamps = UnityEngine.Object.FindFirstObjectByType<global::World.WorldLamps>(FindObjectsInactive.Include);
+            if (lampPart == null || worldLamps == null || worldLamps.lamps == null) Debug.LogWarning("[CityLife] crossing lights FAIL: no Signal_Light in Traffic_Signal.fbx or no WorldLamps");
+            var bulbs = new List<Vector3>();
             var holder = new GameObject("Traffic signals").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -3801,6 +3806,20 @@ namespace CityLife.EditorTools
                         if (cl.busStops.Any(b => (b - new Vector2(p.x, p.z)).sqrMagnitude < 36f)) continue;
                         var (r0, r1) = Signal(group, pole, poleFar, mat, p, rot, "TrafficSignal_" + made + (far ? "" : "_near"));
                         near.Add(r0); farOff.Add(r1);
+                        if (alongX && lampPart != null)
+                        {
+                            var lamp = UnityEngine.Object.Instantiate(lampPart.gameObject, r0.transform.parent);
+                            lamp.name = "StreetLight";
+                            lamp.transform.localPosition = Vector3.zero;
+                            var mr = lamp.GetComponent<MeshRenderer>();
+                            mr.sharedMaterial = mat;
+                            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            near.Add(mr); farOff.Add(mr);
+                            Vector3 under = p + rot * new Vector3(-3f, 0f, 0f);
+                            under.y = cl.roadY;
+                            bulbs.Add(under);
+                        }
                         AddLamps(lenses, cl.Phase(node), alongX, rot, p - c, v, uv, cyc, t);
                         if (bladeMat != null)
                         {
@@ -3857,6 +3876,16 @@ namespace CityLife.EditorTools
                 cullAt = lod.size / (h1 * k);
                 crossings++;
             }
+            if (bulbs.Count > 0 && worldLamps != null && worldLamps.lamps != null)
+            {
+                int had = worldLamps.lamps.Length;
+                var heads = worldLamps.heads != null && worldLamps.heads.Length == had ? worldLamps.heads : new float[had];
+                worldLamps.lamps = worldLamps.lamps.Concat(bulbs).ToArray();
+                worldLamps.heads = heads.Concat(bulbs.Select(_ => cl.walkY - cl.roadY + 8.6f)).ToArray();
+                worldLamps.maxGlows = Mathf.Max(worldLamps.maxGlows, 56);              // more lamps for the same reach
+                EditorUtility.SetDirty(worldLamps);
+            }
+            Debug.Log($"[CityLife] crossing lights: {bulbs.Count} street lights on the signal poles");
             if (missed > 0) Debug.Log($"[CityLife] traffic signals: {missed} corners had no clear paving for a pole");
             if (kept > 0) Debug.Log($"[CityLife] traffic signals: {kept} crossings keep the world's own traffic lights");
             Debug.Log($"[CityLife] street name blades: {blades} on the mast arms" + (unnamed > 0 ? $", {unnamed} crossings past the named grid left without" : ""));
@@ -4230,9 +4259,10 @@ namespace CityLife.EditorTools
 
         /// <summary>The same shelter view at 10:30 PM: street lamps, the lit bus windows and lamps, the backlit poster
         /// (the day clock posed as WorldBuilder.NightShots does, then put back).</summary>
-        static void NightStill(Action<Camera, string> render, Camera cam, string dir, CityCar bus)
+        static void NightStill(Action<Camera, string> render, Camera cam, string dir, CityCar bus, Vector3 crossing, Vector3 along)
         {
-            if (!Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, "city-life-shelter-night.png"))) return;
+            if (!Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, "city-life-shelter-night.png")) && !Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, "city-life-crossing-night.png"))) return;
+            Vector3 wasAt = cam.transform.position; Quaternion wasTurned = cam.transform.rotation; float wasView = cam.fieldOfView;
             var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
             var sun = clock != null ? clock.GetComponent<Light>() : null;
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
@@ -4268,11 +4298,18 @@ namespace CityLife.EditorTools
                 var glows = UnityEngine.Object.FindFirstObjectByType<CityLife>()?.nightGlows ?? new GameObject[0];
                 foreach (var g in glows) if (g != null) g.SetActive(true);
                 Render(render, cam, dir, "city-life-shelter-night.png");
+                // A crossing under the street lights on its signal poles (B2210), from the street leading to it.
+                cam.fieldOfView = 55f;
+                cam.transform.position = crossing - along * 34f + new Vector3(along.z, 0f, -along.x) * 2f + Vector3.up * 1.8f;
+                cam.transform.LookAt(crossing + along * 20f + Vector3.up * 2.6f);
+                lampsType?.GetMethod("Show")?.Invoke(lamps, new object[] { cam.transform.position, cam.transform.rotation, 1f, true });
+                Render(render, cam, dir, "city-life-crossing-night.png");
                 foreach (var g in glows) if (g != null) g.SetActive(false);
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] night still: " + e.Message); }
             finally
             {
+                cam.transform.SetPositionAndRotation(wasAt, wasTurned); cam.fieldOfView = wasView;
                 lampsType?.GetMethod("Clear")?.Invoke(lamps, null);
                 if (mats != null) bus.body.sharedMaterials = mats;
                 if (bus.lamps != null) bus.lamps.SetActive(lampsOn);
@@ -5049,7 +5086,7 @@ namespace CityLife.EditorTools
                     cam.transform.position = curb - r * 4.4f + d * 11.5f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
                     cam.transform.LookAt(curb + r * 0.4f + d * 0.5f + Vector3.up * 1.4f);
                     Render(render, cam, dir, names[4]);
-                    NightStill(render, cam, dir, shotBus);
+                    NightStill(render, cam, dir, shotBus, c0, streets.Count > 0 ? CityLife.Flat(cl.NodePos(cl.Other(streets[0], node)) - cl.NodePos(node)).normalized : d);
                     BusStreetCrowd(cl, curb, d, baked, hidden);
                     PoseCast(curb, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);

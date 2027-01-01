@@ -6,7 +6,7 @@ facing the two crosswalks at that corner, and push buttons.
 
 Writes unity/Assets/CityLife/Art/Traffic_Signal.fbx (Signal_Pole, standing on y = 0 at the pole's foot, the heads
 facing -z and the arm reaching toward -x, and Signal_Pole_LOD1, the same pole in about a fifth of the triangles for
-farther off), Traffic_Signal_col.jpg (color with soft shade baked in) and
+farther off, and Signal_Light, the street light that two poles of each crossing carry, B2210), Traffic_Signal_col.jpg (color with soft shade baked in) and
 unity/Assets/CityLife/Data/signal_lenses.json: where each lamp's face is, in the model's own space (Unity axes), which
 lamp it is (0 red, 1 amber, 2 green, 3 walk head for crossing along x, 4 walk head for crossing along z) and which way
 it faces (0 toward -z, 1 toward -x). The lamps themselves are drawn in Unity (CityLife/Signal shader), lit in step
@@ -209,7 +209,24 @@ for facing in (0, 1):
         box('white', (-0.115, 1.32, 0.0), (0.006, 0.28, 0.2), 0.002)
         box('black', (-0.1185, 1.32, 0.0), (0.002, 0.08, 0.12))
 
+# ------------------------------------------------------------------ the street light some poles carry: a shaft on top, a curved arm and a flat LED head
+plain = len(made)
+turned('galv', [(6.6, 0.1), (6.66, 0.1), (6.68, 0.078), (7.55, 0.07)], sides=8)
+path = [Vector((0, 7.55, 0))] + [Vector((-2.35 * (1 - math.cos(q)), 7.55 + 1.1 * math.sin(q), 0)) for q in (math.pi / 2 * k / 6 for k in range(1, 7))] + [Vector((-2.62, 8.655, 0))]
+bm = bmesh.new(); rings = []
+for i, q in enumerate(path):
+    d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized(); side = Vector((-d.y, d.x, 0)); r = 0.07 - 0.036 * i / (len(path) - 1)
+    rings.append([bm.verts.new(U(*(q + side * r * math.cos(a) + Vector((0, 0, 1)) * r * math.sin(a)))) for a in (2 * math.pi * k / 7 for k in range(7))])
+for A, B in zip(rings, rings[1:]):
+    for k in range(7): bm.faces.new((A[k], A[(k + 1) % 7], B[(k + 1) % 7], B[k]))
+add(bm, 'galv')
+box('galv2', (-2.68, 8.65, 0), (0.24, 0.1, 0.13), 0.02)
+box('galv2', (-2.98, 8.665, 0), (0.56, 0.075, 0.3), 0.03)
+box('white', (-3.0, 8.625, 0), (0.42, 0.012, 0.22))                                    # the lamp glass underneath
+
 # ------------------------------------------------------------------ one mesh and the bake
+for i, o in enumerate(made):
+    a = o.data.attributes.new('light', 'INT', 'FACE'); a.data.foreach_set('value', [1 if i >= plain else 0] * len(o.data.polygons))
 bpy.context.view_layer.update()
 bpy.ops.object.select_all(action='DESELECT')
 for o in made: o.select_set(True)
@@ -270,14 +287,19 @@ print('RESULT', kit.name, len(kit.data.polygons), 'faces', [round(v, 2) for v in
 bpy.data.objects.remove(ground)
 os.makedirs('/tmp/sig', exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath='/tmp/sig/signal.blend')
+# the street light is a part of its own, in the same picture
+lamp = kit.copy(); lamp.data = kit.data.copy(); lamp.name = 'Signal_Light'; sc.collection.objects.link(lamp)
+for o, keep in ((kit, 0), (lamp, 1)):
+    bm = bmesh.new(); bm.from_mesh(o.data); lay = bm.faces.layers.int['light']
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] != keep], context='FACES'); bm.to_mesh(o.data); bm.free()
 # the far version: the same pole collapsed to about a fifth of its triangles, keeping its UVs (so the same baked color)
 far = kit.copy(); far.data = kit.data.copy(); far.name = 'Signal_Pole_LOD1'; sc.collection.objects.link(far)
 dec = far.modifiers.new('d', 'DECIMATE'); dec.ratio = 0.2; dec.use_collapse_triangulate = True
 bpy.ops.object.select_all(action='DESELECT'); far.select_set(True); bpy.context.view_layer.objects.active = far
 bpy.ops.object.modifier_apply(modifier='d')
 tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
-print('RESULT triangles', tris(kit), 'near,', tris(far), 'far')
-bpy.ops.object.select_all(action='DESELECT'); kit.select_set(True); far.select_set(True)
+print('RESULT triangles', tris(kit), 'near,', tris(far), 'far,', tris(lamp), 'street light')
+bpy.ops.object.select_all(action='DESELECT'); kit.select_set(True); far.select_set(True); lamp.select_set(True)
 bpy.ops.export_scene.fbx(filepath=OUT + '/Traffic_Signal.fbx', use_selection=True, axis_forward='-Z', axis_up='Y', bake_space_transform=True,
                          object_types={'MESH'}, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)
 with open(DATA + '/signal_lenses.json', 'w') as f:
