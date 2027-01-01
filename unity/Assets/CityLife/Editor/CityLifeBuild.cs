@@ -1809,7 +1809,7 @@ namespace CityLife.EditorTools
             return count;
         }
 
-        [Serializable] class SignalLens { public int kind; public float x, y, z; public int face; public float r; }
+        [Serializable] class SignalLens { public int kind; public float x, y, z; public int face; public float r; public float hood; }
         [Serializable] class SignalLenses { public SignalLens[] lenses; }
         [Serializable] class StreetNames { public int avenueFrom, streetFrom, columns = 2, rows = 16; public string[] avenues, streets; }
 
@@ -2041,6 +2041,28 @@ namespace CityLife.EditorTools
                     {
                         int a = at + 1 + k, b = at + 1 + (k + 1) % seg;
                         t.AddRange(new[] { at, a, b, at, b, a });                  // both windings
+                    }
+                    // The lit lamp's light on the inside of its hood (B2074): a strip just inside the visor, from the
+                    // lens out to the visor's cut-back edge, so a head seen from the sidewalk still reads as lit. Its
+                    // uv is longer than 1 (1.5 at the lens, 2.5 at the edge), which the shader takes as "the hood".
+                    if (l.hood > 0.01f)
+                    {
+                        const int arc = 12;
+                        int h0 = v.Count;
+                        for (int k = 0; k <= arc; k++)
+                        {
+                            float qd = -35f + 250f * k / arc, q = qd * Mathf.Deg2Rad;
+                            float reach = l.hood * (1f - 0.8f * Mathf.Pow(Mathf.Abs(qd - 90f) / 125f, 1.2f));
+                            var e = new Vector2(Mathf.Cos(q), Mathf.Sin(q));
+                            Vector3 rim = c + (side * e.x + Vector3.up * e.y) * 0.141f;
+                            v.Add(off + rot * (rim + n * 0.008f)); uv.Add(e * 1.5f); cyc.Add(code);
+                            v.Add(off + rot * (rim + n * (0.004f + reach * 0.96f))); uv.Add(e * 2.5f); cyc.Add(code);
+                        }
+                        for (int k = 0; k < arc; k++)
+                        {
+                            int a = h0 + k * 2, b = a + 1, c2 = a + 2, d = a + 3;
+                            t.AddRange(new[] { a, d, b, a, c2, d });                   // facing in, toward the lamp's axis
+                        }
                     }
                 }
                 else
@@ -2740,6 +2762,8 @@ namespace CityLife.EditorTools
                 {
                     ("city-life-signal.png", p - u * 34f - rr * 6.1f + Vector3.up * 1.3f, p + Vector3.up * 4.2f - rr * 3f),
                     ("city-life-signal-corner.png", p - u * 1.8f - rr * 16.2f + Vector3.up * 1.6f, p + Vector3.up * 2.6f - rr * 0.4f),
+                    // the two heads a driver at the stop line looks at, near enough for the full pole and its hoods (B2074)
+                    ("city-life-signal-head.png", p - u * 15f - rr * 4.4f + Vector3.up * 1.5f, p + Vector3.up * 4.4f - rr * 3.6f),
                 };
                 foreach (var (file, at, look) in views)
                 {
