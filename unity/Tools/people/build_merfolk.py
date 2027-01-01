@@ -127,6 +127,7 @@ def build_tail(body, z_top, z_cut, length, F):
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new('UVMap')
     grid = []
+    build_tail.back = []                 # (z, x, y of the back line, half width) down the free tail, for the fins
     z_end = z_cut - length
     for k in range(rings + 1):
         t = k / rings
@@ -140,28 +141,36 @@ def build_tail(body, z_top, z_cut, length, F):
         else:                                # below the cut
             off = 0.006                      # taper from the hips to a slim peduncle
             s = (z_cut - z) / length       # 0 at the cut, 1 at the fluke root
-            shape = 1 - 0.78 * (s ** 1.15)     # width falls off
-            bulge = 1 + 0.08 * math.sin(math.pi * min(s / 0.35, 1.0))  # fuller over the "thighs"
+            # B1984 (merfolk pass): the tail was a straight cone. It now keeps its fullness over the "thighs", draws in
+            # at the "knees" and runs out in a slim stalk, as a seal's or dolphin's body does.
+            ease = s * s * (3 - 2 * s)
+            shape = 1 - 0.80 * (0.35 * s + 0.65 * ease)
+            bulge = 1 + 0.10 * math.sin(math.pi * min(s / 0.4, 1.0)) - 0.05 * math.exp(-((s - 0.52) / 0.09) ** 2)
             a = (a0 + 0.006) * shape * bulge * (0.96 if F else 1.0)
-            b = (b0 + 0.006) * (1 - 0.68 * s ** 1.1) * bulge
+            b = (b0 + 0.006) * (1 - 0.70 * (0.4 * s + 0.6 * ease)) * bulge
             close = 1 - 0.92 * max(0.0, (s - 0.86) / 0.14) ** 1.3      # closes softly inside the root of the fluke
             a *= close; b *= close
             ccx = cx
-            cc = cy + 0.05 * math.sin(math.pi * s) * 0.6     # a gentle forward curve, as in a relaxed tail
+            cc = cy - 0.075 * math.sin(math.pi * min(s / 0.75, 1.0)) + 0.06 * max(0.0, (s - 0.55) / 0.45) ** 1.5   # a relaxed S: knees forward, the stalk trailing back
+        if z < z_cut: build_tail.back.append((z, ccx, cc + b, a, cc))
         ring = []
         for i in range(ring_n):
             th = 2 * math.pi * i / ring_n
             # th = 0 at the back (+y in Blender is the back of a -Y facing character)
-            p = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), z))
+            zz = z
+            if z >= z_cut:                   # B1984: the waistline is not a level belt: it dips in front and behind and rides up over the hips
+                up = (z - z_cut) / max(z_top - z_cut, 1e-6)
+                zz = z + up * (0.045 * math.sin(th) ** 2 - 0.01 * max(0.0, -math.cos(th)) ** 2)      # (no deeper in front: the body ends 2 cm under the tail's top)
+            p = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), zz))
             if z >= z_top - 0.04:
                 # over the hips (above the hip joints, where the body is one piece) the tail follows the real body shape (shrink-wrapped), not an ellipse
                 d = Vector((math.sin(th), math.cos(th), 0)).normalized()
-                hit, nrm, _, _ = bvh.ray_cast(Vector((ccx, cc, z)) + d * 0.6, -d, 0.8)
+                hit, nrm, _, _ = bvh.ray_cast(Vector((ccx, cc, zz)) + d * 0.6, -d, 0.8)
                 if hit is not None:
                     p = hit + d * off
                     # never inside the measured ellipse by much (keeps the wrap from following small dents)
-                    e = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), z))
-                    if k > 0 and (p - Vector((ccx, cc, z))).length < (e - Vector((ccx, cc, z))).length - 0.012:
+                    e = Vector((ccx + a * math.sin(th), cc + b * math.cos(th), zz))
+                    if k > 0 and (p - Vector((ccx, cc, zz))).length < (e - Vector((ccx, cc, zz))).length - 0.012:
                         p = e
             ring.append(bm.verts.new(p))
         grid.append(ring)
@@ -212,6 +221,38 @@ def build_fluke(z_root, cx, cy, span, drop, w=0.042):
                     lp[uv].uv = (0.5 + (lp.vert.co.x - cx) / (2 * span), min(1.0, 1 + (lp.vert.co.z - z_root) / drop))
     me = bpy.data.meshes.new('Fluke'); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new('Fluke', me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def tail_fins(back, z_cut, length):
+    """B1984: a low dorsal fin down the back of the tail and a pair of pelvic fins at the "knees", thin two-sided
+    sheets in the fluke's own fin texture. `back` is build_tail.back."""
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
+    rows = [r for r in back if 0.16 <= (z_cut - r[0]) / length <= 0.8]
+    if len(rows) >= 3:
+        base, crest = [], []
+        for z, x, y, a, _ in rows:
+            t = ((z_cut - z) / length - 0.16) / 0.64
+            h = 0.075 * math.sin(math.pi * t ** 0.7) ** 1.3 + 0.004 * math.sin(t * 40)
+            base.append(bm.verts.new((x, y - 0.006, z))); crest.append(bm.verts.new((x, y + h, z - 0.03 * t)))
+        for k in range(len(rows) - 1):
+            f = bm.faces.new((base[k], base[k + 1], crest[k + 1], crest[k]))
+            for lp, (u, v) in zip(f.loops, ((0.5, 1.0), (0.5, 1.0), (0.5 + 0.1 * (k + 1) / len(rows), 0.35), (0.5 + 0.1 * k / len(rows), 0.35))):
+                lp[uv].uv = (u, v)
+    knee = min(back, key=lambda r: abs((z_cut - r[0]) / length - 0.42))
+    z, x, y, a, yc = knee
+    for side in (-1, 1):
+        L, H = 0.17, 0.12
+        outline = [(0, 0.0, 0.03), (0.35, 0.06, -0.01), (1.0, 0.10, -0.55), (0.7, 0.07, -1.0), (0.2, 0.02, -0.6)]
+        vs = [bm.verts.new((x + side * (a * 0.93 + u * L), yc - 0.02 - fwd, z + w * H)) for u, fwd, w in outline]      # on the flanks, swept a little forward
+        f = bm.faces.new(vs)
+        for lp, (u, fwd, w) in zip(f.loops, outline):
+            lp[uv].uv = (0.5 + side * 0.4 * u, 1.0 + 0.7 * w)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    print('RESULT fins: dorsal rows', len(rows), 'faces', len(bm.faces))
+    me = bpy.data.meshes.new('Fins'); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('Fins', me); bpy.context.scene.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = True
     return o
 
 
@@ -462,6 +503,7 @@ for name, c in CAST.items():
     z_top = z_hip + 0.05
     length = max(0.75, min(1.05, z_cut - 0.12))   # tube to about shin height; the fluke hangs below it
     tail, z_end, (tcx, tcy) = build_tail(body, z_top, z_cut, length, F)
+    fins = tail_fins(build_tail.back, z_cut, length)
     mw = body.matrix_world
     pc.delete_verts(body, hide)
     # legs off with one clean horizontal cut, just inside the tail's top edge (hands and arms are left alone)
@@ -481,6 +523,8 @@ for name, c in CAST.items():
     tail_names, levels = rig_tail(arm, body, z_cut, z_end, drop, tcx, tcy)
     weight_by_height(tail, tail_names, levels, z_top, z_cut)
     weight_by_height(fluke, tail_names, levels, z_top, z_cut)
+    weight_by_height(fins, tail_names, levels, z_top, z_cut)
+    fins.name = f'{name}_Fins'
     # the fluke follows the last bone only
     for v in fluke.data.vertices:
         for n in ['pelvis'] + tail_names[:-1]: fluke.vertex_groups[n].remove([v.index])
@@ -489,7 +533,7 @@ for name, c in CAST.items():
 
     eyes = brows = lashes = None
     for o in bpy.data.objects:
-        if o.type != 'MESH' or o in (body, tail, fluke) or o in objs.values(): continue
+        if o.type != 'MESH' or o in (body, tail, fluke, fins) or o in objs.values(): continue
         n = o.name.lower()
         if 'eyebrow' in n: o.name = f'{name}_Eyebrows'; brows = o
         elif 'eyelash' in n: o.name = f'{name}_Eyelashes'; lashes = o
@@ -501,7 +545,11 @@ for name, c in CAST.items():
         m = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
         o.data.materials.clear(); o.data.materials.append(m); mats[mname] = spec
     sk = pc.mhmat_textures(MHDATA, pc.asset_rel(MHDATA, c['skin'], 'mhmat'))
-    setm(body, f'M_{name}_Skin', {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 1024), 'smoothness': 0.45})
+    skin_spec = {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 1024), 'smoothness': 0.45}
+    # B2050: the dark skins came out orange on bare-chested merfolk; a cool tint takes the red out and deepens them
+    # (people_unity.json holds the same color for Nereus, Caspian and Thalassa)
+    if 'african' in c['skin']: skin_spec['color'] = [0.70, 0.76, 0.88, 1]
+    setm(body, f'M_{name}_Skin', skin_spec)
     ey = pc.mhmat_textures(MHDATA, 'eyes/materials/brown.mhmat')
     setm(eyes, 'M_NPC_Eyes', {'base': tex_out(ey['diffuseTexture'], 'NPC_Eyes', 512), 'smoothness': 0.85})
     setm(cornea, 'M_NPC_Cornea', {'base': None, 'color': [1, 1, 1, 0.06], 'transparent': True, 'smoothness': 0.96})
@@ -527,10 +575,11 @@ for name, c in CAST.items():
     # every tail has the same scale relief: one normal map for all but the first three
     sc, sn = f'Mer_{name}_Scales_col.jpg', f'Mer_{name if name in FIRST else "Marina"}_Scales_nor.png'
     mt.scales(os.path.join(TEX, sc), os.path.join(TEX, sn), top_c, bot_c, belly_c, seed=len(name))
-    setm(tail, f'M_{name}_Tail', {'base': sc, 'normal': sn, 'smoothness': 0.62})
+    setm(tail, f'M_{name}_Tail', {'base': sc, 'normal': sn, 'smoothness': 0.5})   # B2050: 0.62 shone like wet plastic
     fc = f'Mer_{name}_Fin_col.png'
     mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)))
-    setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': False, 'doubleSided': True, 'smoothness': 0.55})
+    setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.78], 'doubleSided': True, 'smoothness': 0.55})   # B2050: fins let the water's light through
+    fins.data.materials.clear(); fins.data.materials.append(bpy.data.materials[f'M_{name}_Fin'])
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
     if c['top']: clear_under(body, objs[c['top'][0]])
@@ -538,7 +587,7 @@ for name, c in CAST.items():
     on = pc.add_face_shapes([body, lashes], face_world, face) + pc.add_face_shapes([brows], face_world, {'Face_Smile': face['Face_Smile']})
     print(f'RESULT face shapes on {on} meshes')
     make_mer_actions(arm, tail_names, F)
-    meshes = [body, eyes, cornea, brows, lashes, tail, fluke] + list(objs.values())
+    meshes = [body, eyes, cornea, brows, lashes, tail, fluke, fins] + list(objs.values())
     fbx = os.path.join(MODELS, f'Mer_{name}.fbx')
     tris = pc.export_fbx(fbx, [arm] + meshes)
     done[name] = {'role': 'merfolk', 'place': 'underwater', 'sex': 'female' if F else 'male', 'model': f'Mer_{name}', 'materials': mats}
