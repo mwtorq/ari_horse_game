@@ -393,7 +393,7 @@ namespace Jobs
         static readonly Dictionary<string, string> Files = new Dictionary<string, string>
         {
             { "fork", "Pitchfork" }, { "brush", "BodyBrush" }, { "hammer", "Hammer" }, { "rasp", "Rasp" }, { "bandage", "Bandage" },
-            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "bag", "LunchBag" }, { "crate", "Crate" },
+            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "wad", "HayWad" }, { "bag", "LunchBag" }, { "crate", "Crate" },
         };
 
         /// <summary>What each part of a tool is made of, by its material's name in the model (jt_wood, jt_steel...): a matte
@@ -457,11 +457,14 @@ namespace Jobs
         /// toss. Without it the toss swung an empty fork (build 3738).</summary>
         static void ForkLoad(Transform fork)
         {
-            var hay = Model("hay");
+            // A loose forkful (HayWad: no twine, stalks standing out); the tied flake only if that model is missing.
+            var hay = Model("wad");
+            bool loose = hay != null;
+            if (hay == null) hay = Model("hay");
             if (hay == null) return;
             hay.name = "ForkHay";
             hay.transform.SetParent(fork, false);
-            hay.transform.localScale = Vector3.one * 0.55f;
+            hay.transform.localScale = Vector3.one * (loose ? 0.8f : 0.55f);
             hay.SetActive(false);
         }
 
