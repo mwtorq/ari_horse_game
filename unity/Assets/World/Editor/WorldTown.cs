@@ -136,7 +136,7 @@ namespace World.EditorTools
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.21f, 0.47f, 0.55f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
-            { "t_fallwater", new Spec(null, null, C(0.66f, 0.82f, 0.86f), 0.55f) },                                             // falling water between the white ropes of the waterfall (B1984)
+            { "t_fallwater", new Spec(Tex + "falls_mask.png", null, C(0.93f, 0.96f, 0.97f)) },                                     // the hidden waterfall's sheet, mist and foam: the World/FallWater shader (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
             // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
@@ -251,7 +251,7 @@ namespace World.EditorTools
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_canvas_old", new Spec(null, null, C(0.80f, 0.69f, 0.50f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
-            { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
+            { "t_beachrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.66f, 0.64f, 0.60f), 0.08f) },   // B1984: a picture that repeats, where rock_face_01 drew stripes
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
             // Standing Stones, headstones and the altar stone (B1023): Poly Haven rock_boulder_dry, CC0
             { "t_rune", new Spec(null, null, C(0.36f, 0.33f, 0.29f), 0.08f, 0f, 0.02f) },             // the Standing Stones' old carvings; World.StoneMagic makes them glow (B1692)
@@ -400,10 +400,9 @@ namespace World.EditorTools
             { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
             { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
-            { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
-            { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.0f, 0.60f, 0.42f), 0.05f) },   // red sandstone (B679); lighter so models match the red ground (B1984)
-            { "t_redrock_scan", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.32f, 0.76f, 0.52f), 0.05f) },   // the scanned sheets on the Stone Arch and waterfall: above 1, the scan is a dark picture (B1984)
-            { "t_redrock_bed", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.24f, 0.73f, 0.50f), 0.05f) },   // the beds of a canyon wall: nearly as light as the sheets on them (build 3748: dark pancakes under orange sheets)
+            { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.80f, 0.72f, 0.62f), 0.05f) },   // the cave mouths' gray bedded rock (B1984)
+            { "t_redrock", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.96f, 0.96f), 0.05f) },   // red sandstone in level beds (Tools/world/make_red_sandstone.py, B1984): a picture that repeats; rock_face_01 is a scan's sheet of pieces and drew stripes
+            { "t_redrock_bed", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(1f, 1f, 1f), 0.05f) },
             { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },
             { "t_ice_clear", new Spec(null, null, C(0.36f, 0.55f, 0.70f), 0.92f) },                                            // windows of clear dark ice where the wind swept the lake bare (B1984)                                                  // the frozen lake (B750)
             // The Frozen Lake's ice (B1984): one picture of the whole lake, 200 m across (Tools/world/make_lake_ice.py),
@@ -903,7 +902,7 @@ namespace World.EditorTools
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
-            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : "Universal Render Pipeline/Lit";
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater" : "Universal Render Pipeline/Lit";
             var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
