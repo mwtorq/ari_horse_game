@@ -266,11 +266,11 @@ namespace World
         public static void WaterLight(float k, Light sun)
         {
             // Enough red in the light for skin, sand and coral to keep their own colors close by, as they do to eyes used to
-            // the dark (again after build 3766, where fair skin still came out gray; B1984, build 3765: merfolk were pale green and the whole sea city one teal). The haze still turns everything blue with distance.
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.42f, 0.66f, 0.71f), new Color(0.47f, 0.62f, 0.69f), k);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.32f, 0.50f, 0.54f), new Color(0.38f, 0.51f, 0.58f), k);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.18f, 0.30f, 0.32f), new Color(0.23f, 0.32f, 0.37f), k);
-            if (sun != null) sun.color = Color.Lerp(new Color(0.78f, 0.94f, 0.95f), new Color(0.67f, 0.80f, 0.87f), k);
+            // the dark (B1984, build 3765: merfolk were pale green and the whole sea city one teal). The haze still turns everything blue with distance.
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.42f, 0.66f, 0.71f), new Color(0.38f, 0.60f, 0.68f), k);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.32f, 0.50f, 0.54f), new Color(0.30f, 0.49f, 0.57f), k);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.18f, 0.30f, 0.32f), new Color(0.18f, 0.31f, 0.37f), k);
+            if (sun != null) sun.color = Color.Lerp(new Color(0.78f, 0.94f, 0.95f), new Color(0.58f, 0.80f, 0.88f), k);
         }
 
         void Tune(float depth)
