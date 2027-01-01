@@ -63,7 +63,8 @@ def main():
     # B2078: the soot blotches came around every 0.8 m as dark smudges in a grid and the dirt speckle hid the courses,
     # so the brick keeps only faint soot, lighter streaks and little speckle, with calmer bricks and crisper joints
     weather(t + "town_brick_diff.jpg", t + "town_brick_worn_diff.jpg", 1092, 0.10, 0.26, 0.03, (0.55, 0.5, 0.45), calm=0.45, crisp=0.5)
-    weather(t + "town_plaster_diff.jpg", t + "town_plaster_worn_diff.jpg", 1093, 0.15, 0.34, 0.08, (0.62, 0.58, 0.52))
+    # B2122: on the backs of the stores the plaster's dark streaks came around every 3 m and read as a hanging curtain
+    weather(t + "town_plaster_diff.jpg", t + "town_plaster_worn_diff.jpg", 1093, 0.06, 0.13, 0.05, (0.62, 0.58, 0.52))
     weather(t + "city_concrete_diff.jpg", t + "city_concrete_worn_diff.jpg", 1094, 0.18, 0.34, 0.10, (0.58, 0.56, 0.54))
 
 
