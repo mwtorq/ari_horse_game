@@ -141,7 +141,7 @@ namespace Ranch.EditorTools
                 lamp.transform.localPosition = new Vector3(along, 2.55f, data.depth + 0.5f);
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.color = new Color(1f, 0.86f, 0.66f);
+                light.color = new Color(1f, 0.90f, 0.76f);          // warm, but a chestnut's back under it is no longer orange (build 3766)
                 light.intensity = 4f;
                 light.range = 9f;
                 light.shadows = LightShadows.None;

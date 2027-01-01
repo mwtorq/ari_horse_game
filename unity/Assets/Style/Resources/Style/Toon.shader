@@ -237,11 +237,16 @@ Shader "Style/Toon"
 
             #if defined(_ADDITIONAL_LIGHTS)
                 uint lightCount = GetAdditionalLightsCount();
+                half3 lamps = 0.0h;
                 LIGHT_LOOP_BEGIN(lightCount)
                     Light lamp = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
-                    half lampBand = smoothstep(-0.05h, 0.35h, dot(N, lamp.direction));
-                    light += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * lampBand);
+                    half toward = dot(N, lamp.direction);
+                    half lampBand = lerp(smoothstep(-0.05h, 0.35h, toward), saturate((toward + 0.25h) * 0.8h), _Natural);
+                    lamps += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * lampBand);
                 LIGHT_LOOP_END
+                // A horse under a barn lamp (B1984, build 3766): the light rounds the body, and close to the lamp it levels
+                // off, where it used to burn one bright orange spot into the back.
+                light += lamps / (1.0h + 0.4h * _Natural * max(lamps.r, max(lamps.g, lamps.b)));
             #endif
                 light += i.fogAndVertexLight.yzw;
                 light += sun.color * (StyleCaustic(i.positionWS, N) * cast * 1.3h);

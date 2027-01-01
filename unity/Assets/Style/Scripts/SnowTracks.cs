@@ -259,6 +259,15 @@ namespace Style
             return hits[best].collider.GetComponent<Terrain>();
         }
 
+        /// <summary>Is there snow on the ground under this point, in the look that is drawn now?</summary>
+        public static bool OnSnow(Vector3 at)
+        {
+            // (Editor stills have no clock: the ground's own picture says it there.)
+            if (Application.isPlaying && (Rider.Seasons.Now != Rider.Seasons.Season.Winter || !(StyleLook.On || SnowInClassic))) return false;
+            var land = Land(at, out Vector3 p, out _);
+            return land != null && Snowy(land, p);
+        }
+
         static void Stand(Walker w)
         {
             if (w.horse == null) return;
