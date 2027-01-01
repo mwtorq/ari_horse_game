@@ -407,3 +407,5 @@ They bring `com.unity.nuget.newtonsoft-json` (Json.NET by James Newton-King, MIT
 By Kenney Vleugels ([kenney.nl](https://www.kenney.nl/assets/rpg-audio); copy at [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects)).
 No attribution is required; recorded here for provenance.
 Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close` and `latch`, `Action/Door/open` and `close`, `Action/Bucket/set`, `Tack/Saddle/creak`, `mount` and `dismount`, `Tack/Bit/jingle`, and the handle creak in `Action/Pump/stroke`.
+
+The sand in the city playground's sandbox (`Assets/CityLife/Art/Play_Tile_Sand.jpg`) is made by `Tools/city/make_play_tiles.py` from Poly Haven's [playground_sand](https://polyhaven.com/a/playground_sand) (CC0 1.0, no attribution required; the download is not in this repository). The other `Play_Tile_*` pictures are original, drawn by the same script.
