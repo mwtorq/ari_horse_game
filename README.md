@@ -395,6 +395,7 @@ Each sport has a venue out in the countryside, with a host:
   - The grass of the city parks stops at the curb, clear of the road.
   - Each of the city's small parks has brick walks from its four sides to a garden with clipped hedges and flowers in the middle, benches beside the walks and shade trees on its lawns (B2241).
   - Every street around a small park, Central Park and the canal is paved across its full width, with a curb and a sidewalk along the lawn.
+    - Cars, buses and riders use these streets too, with parked cars, crosswalks and traffic signals, and people walk round the parks and along the canal's quays (B2245).
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
   - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
   - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a cart of trunks.
@@ -592,6 +593,8 @@ Each sport has a venue out in the countryside, with a host:
     - The Ice Rink is one sheet of ice with its painted lines and blue-topped boards, under an arched roof on white trusses hung with lights, beside a stand of benches and a wooden skate hut with green shutters.
     - The Bus Terminal is a brick and stone hall with a clock and its name on the roof line, covered bays, marked lanes, and a grass edge with trees and lamps.
     - The Canal Bridge is a dressed stone arch with parapets and lamps on its piers, over a canal with stone banks, iron railings, canal paths and painted canal boats.
+    - The two street bridges beside it are cut stone on three low arches, with paneled parapets, sidewalks and a yellow center line, and the road runs level across them (B2243).
+    - Street trees stand along the canal's outer quays, which have a strip of cut granite by the water and an iron railing with ball-topped posts.
   - Liberty Tower, Harbor Point, One Downtown and the Crown Hotel meet the street with stone piers, tall framed windows and a canopy carrying the name in lit letters.
   - The Crown Hotel and One Downtown rise in stone piers with a framed window in every bay of every floor.
   - The Crown Hotel has a drive-up porch on columns, with a red carpet between brass rope posts.
@@ -848,6 +851,7 @@ Each sport has a venue out in the countryside, with a host:
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
   - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
+  - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
   - Footprints lead through the snow between the houses of Winter Village (B2099).
   - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
@@ -2439,6 +2443,7 @@ Use those only for testing a branch.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
   - Both are laid out along streets like the small towns: the winter village's homes face one snowy street, with the store and a campfire common halfway.
   - In the desert village a packed dirt main street runs on from the road, with a cross street halfway and lamps at the intersection.
+  - Its streets are one sheet of earth that thins out over the sand, edged with single field stones and worn by wheels and hooves.
   - Its homes are earthen, with rounded corners, flat roofs, round roof beams that poke through the walls, painted shutters and a pole shade over the porch, and some have a second story with a roof terrace and a ladder.
     - The streets are packed earth a shade darker than the sand, with ragged edges, two broken wheel ruts, hoof-worn patches and wandering, broken rows of edging stones, and the cross street ends at the last lots.
     - Its six homes and Diego's Trading Post stand on lots along the main street, each facing it, with a hitching rail at the store and barrels on the open lot.
