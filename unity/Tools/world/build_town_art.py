@@ -5243,6 +5243,47 @@ def c_hoodoo():
     return _red_sheets(m.finish(), spots)
 
 
+def _box_uv(ob, size):
+    """Lays the picture across a whole object from its three sides, size meters to a repeat, in place of face by face."""
+    uvl = ob.data.uv_layers.active.data
+    for poly in ob.data.polygons:
+        n = poly.normal
+        ax = max(range(3), key=lambda a: abs(n[a]))
+        for li in poly.loop_indices:
+            co = ob.data.vertices[ob.data.loops[li].vertex_index].co
+            u, v = (co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y)
+            uvl[li].uv = (u / size, v / size)
+
+
+def c_redboulders():
+    """Blocks fallen from a red cliff: one the size of a table and five smaller ones around it, half sunk in the
+    ground (B1984, build 3748: the ground under the canyon walls, the rock spires and the Stone Arch was swept bare)."""
+    import random as _r
+    rng = _r.Random(3761)
+    m = Mesh("RedBoulders")
+    _blob(m, "t_redrock_bed", (0, 0, 0.32), (1.05, 0.8, 0.62), 41, sub=3, rough=0.42, freq=1.5)
+    for k in range(5):
+        a = rng.uniform(0, 6.283)
+        d = rng.uniform(1.2, 2.6)
+        r = rng.uniform(0.28, 0.62)
+        _blob(m, "t_redrock_bed", (d * math.cos(a), d * math.sin(a), r * 0.3), (r, r * rng.uniform(0.65, 0.95), r * rng.uniform(0.5, 0.75)),
+              50 + k, sub=2, rough=0.46, freq=1.7)
+    ob = m.finish()
+    _box_uv(ob, 3.0)
+    return ob
+
+
+def c_redslab():
+    """One long block that came off a red cliff in a piece and lies tipped in the ground, with two chips beside it."""
+    m = Mesh("RedSlab")
+    _blob(m, "t_redrock_bed", (0, 0, 0.42), (1.7, 0.95, 0.7), 73, sub=3, rough=0.38, freq=1.3)
+    _blob(m, "t_redrock_bed", (1.9, 0.7, 0.14), (0.5, 0.38, 0.3), 74, sub=2, rough=0.45, freq=1.8)
+    _blob(m, "t_redrock_bed", (-1.5, -1.0, 0.1), (0.36, 0.3, 0.24), 75, sub=2, rough=0.45, freq=1.8)
+    ob = m.finish()
+    _box_uv(ob, 3.0)
+    return ob
+
+
 def c_canyonwall():
     """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
     in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
@@ -5289,14 +5330,7 @@ def c_canyonwall():
         ob = m.finish()
         # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
         # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
-        uvl = ob.data.uv_layers.active.data
-        for poly in ob.data.polygons:
-            n = poly.normal
-            ax = max(range(3), key=lambda a: abs(n[a]))
-            for li in poly.loop_indices:
-                co = ob.data.vertices[ob.data.loops[li].vertex_index].co
-                uvl[li].uv = ((co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y))
-                uvl[li].uv = (uvl[li].uv[0] / 5.0, uvl[li].uv[1] / 5.0)
+        _box_uv(ob, 5.0)
         out += [ob] if far else _red_sheets(ob, spots)
     return out
 
@@ -5781,7 +5815,7 @@ COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("Des
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
                   # more for the mesa, tundra and desert (B750)
-                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
+                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
                   ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("StoneWell", c_stonewell),
                   ("WagonWreck", c_wagonwreck)]
 
@@ -5797,7 +5831,7 @@ def export_country():
             made = made + [far_join(made, name, 0.2)]
         if name == "Sunflower":                                          # 228 clumps in the field (B2072)
             made = [made, sunflower_far(made)]
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
