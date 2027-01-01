@@ -392,6 +392,7 @@ namespace CityLife.EditorTools
         static CityCar[] BuildCars(Transform root)
         {
             brakeCars = 0;
+            poolMesh = null; poolMat = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
             {
@@ -505,8 +506,48 @@ namespace CityLife.EditorTools
                 Quad(root, headMat, new Vector3(c.x + side * (e.x - 0.3f), hy, c.z + e.z + 0.03f), 180f, new Vector2(0.24f, 0.12f));
                 Quad(root, tailMat, new Vector3(c.x + side * (e.x - 0.22f), ty, c.z - e.z - 0.03f), 0f, new Vector2(0.18f, 0.1f));
             }
+            // The headlights' light on the road ahead (B2059): on with the lamps, from dusk to dawn.
+            var pool = PoolMesh();
+            if (pool != null)
+            {
+                var pg = new GameObject("HeadlightPool");
+                pg.transform.SetParent(root, false);
+                pg.transform.localPosition = new Vector3(c.x, 0.04f, c.z + e.z + 0.1f);
+                pg.AddComponent<MeshFilter>().sharedMesh = pool;
+                var pr = pg.AddComponent<MeshRenderer>();
+                pr.sharedMaterial = poolMat;
+                pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                pr.receiveShadows = false;
+                pr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            }
             root.gameObject.SetActive(false);
             return root.gameObject;
+        }
+
+        static Mesh poolMesh;
+        static Material poolMat;
+
+        /// <summary>The patch of headlight on the road (B2059): 15 m long ahead of the bumper, 2 m wide at the bumper and
+        /// 6.8 m at its far end, flat, drawn by CityLife/LightPool. One mesh for every car.</summary>
+        static Mesh PoolMesh()
+        {
+            if (poolMesh != null && poolMat != null) return poolMesh;
+            var shader = Shader.Find("CityLife/LightPool");
+            if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] headlight pools FAIL: the CityLife/LightPool shader did not compile"); return null; }
+            poolMat = new Material(shader) { name = "CityCar_HeadlightPool" };
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            const int rows = 6;
+            for (int k = 0; k <= rows; k++)
+            {
+                float f = k / (float)rows, hw = Mathf.Lerp(1.0f, 3.4f, f);
+                v.Add(new Vector3(-hw, 0f, 15f * f)); uv.Add(new Vector2(-1f, f));
+                v.Add(new Vector3(hw, 0f, 15f * f)); uv.Add(new Vector2(1f, f));
+                if (k > 0) { int a = 2 * (k - 1); t.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 }); }
+            }
+            poolMesh = new Mesh { name = "CityCar_HeadlightPool" };
+            poolMesh.SetVertices(v); poolMesh.SetUVs(0, uv); poolMesh.SetTriangles(t, 0);
+            poolMesh.RecalculateNormals(); poolMesh.RecalculateBounds();
+            return poolMesh;
         }
 
         static void Quad(Transform parent, Material mat, Vector3 at, float yaw, Vector2 size)
