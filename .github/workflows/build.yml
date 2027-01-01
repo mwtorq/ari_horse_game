@@ -427,6 +427,11 @@ jobs:
       - name: Start the memory log
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
 
+      # Every script's Update, LateUpdate and OnGUI gets a clock in this build's copy of the sources, so the Memory page can
+      # name the script that is slow, uses up memory or holds the game up (B2042). Nothing of it is committed.
+      - name: Put a clock around every script (B2042)
+        run: python3 -I unity/Tools/ci/script_clocks.py unity
+
       # Exports take 20-30 min; past 70 the step has hung or is swapping, so stop it before the 75-minute job limit
       # and print the memory log (B1120). [shots: all] renders about 1,100 stills, so it gets 110 (B1123).
       - name: Generate scene and export Xcode project
@@ -986,6 +991,11 @@ jobs:
 
       - name: Start the memory log
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
+
+      # Every script's Update, LateUpdate and OnGUI gets a clock in this build's copy of the sources, so the Memory page can
+      # name the script that is slow, uses up memory or holds the game up (B2042). Nothing of it is committed.
+      - name: Put a clock around every script (B2042)
+        run: python3 -I unity/Tools/ci/script_clocks.py unity
 
       # No stills here: the iOS export renders them, and the scene is the same one.
       # Warm APK builds take about 32 min; cold ones (no saved Library) took 37-49 min, and the cold one in

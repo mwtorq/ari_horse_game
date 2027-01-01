@@ -4,7 +4,7 @@ scales(path_col, path_nor, top, bottom, belly, w, h): a tail-wrapping scale text
 meet at the back), v runs from the waist (top of the image) to the fluke. Scales get smaller toward the fluke because
 the tail narrows while the texture keeps the same scale count around; colour fades top -> bottom and is lighter
 on the belly (u around 0.5 is the front).
-fin(path_col, colour, w, h): translucent-looking fin with radiating rays (alpha in the PNG).
+fin(path_col, colour, w, h): see-through fin with branching rays and a scaled root (alpha in the PNG).
 """
 import numpy as np
 from PIL import Image
@@ -64,19 +64,57 @@ def scales(path_col, path_nor, top, bottom, belly, w=512, h=1024, across=34, row
     Image.fromarray(((n * 0.5 + 0.5) * 255).astype(np.uint8), 'RGB').save(path_nor)
 
 
-def fin(path_col, colour, w=1024, h=1024, rays=34):
-    """Fin texture in planar UV space: u across the fluke, v from the tail joint (0) to the trailing edge (1)."""
+def fin(path_col, colour, w=1024, h=1024, rays=24, root=None, path_nor=None, seed=5):
+    """Fin texture (B2050). The rays fan out from (0.5, -0.15): the angle is the ray, the radius runs from the tail joint
+    (0.15) to the trailing edge (1.1). Each ray splits in two and again in four on its way out, as a fish's do, with a thin
+    see-through membrane between. The root keeps the tail's color and small scales and fades into the fin; the edge is
+    frayed between the ray tips. path_nor also writes the relief of the rays and scales."""
+    rng = np.random.default_rng(seed)
     v, u = np.mgrid[0:h, 0:w].astype(np.float32)
-    u = u / w - 0.5; v /= h
-    ang = np.arctan2(u, v + 0.15)
-    ray = 0.5 + 0.5 * np.cos(ang * rays)
-    ray = ray ** 6
-    c = np.array(colour, np.float32)
-    rgb = c * (0.75 + 0.35 * ray[..., None]) * (1.05 - 0.35 * v[..., None])
-    rgb = rgb + 0.12 * v[..., None]                    # paler, thinner toward the trailing edge
-    alpha = np.clip(0.95 - 0.5 * v + 0.25 * ray, 0.35, 1.0)
-    out = np.dstack([np.clip(rgb, 0, 1), alpha])
-    Image.fromarray((out * 255).astype(np.uint8), 'RGBA').save(path_col)
+    u = (u + 0.5) / w - 0.5; v = (v + 0.5) / h
+    rho = np.hypot(u, v + 0.15); phi = np.arctan2(u, v + 0.15)
+    half = 0.42
+    g = (phi / half * 0.5 + 0.5) * rays                       # 0..rays across the fan
+    wob = 0.05 * np.sin(rho * 9 + np.floor(g) * 1.7)
+    def lines(n, width, sharp=2.0):
+        """n rays a unit; width in meters-like texture units, so a ray thins but never widens toward the edge."""
+        q = (g + wob) * n
+        d = np.abs(q - np.round(q)) / n * (2 * half / rays) * rho
+        return np.exp(-(d / width) ** sharp)
+    one = lines(1, 0.0042)
+    two = lines(2, 0.0034) * _smooth(rho, 0.42, 0.62)
+    four = lines(4, 0.0026) * _smooth(rho, 0.72, 0.92)
+    ray = np.maximum(np.maximum(one * (1 - 0.35 * _smooth(rho, 0.6, 1.0)), two), four)
+    joints = 1 - 0.16 * (np.sin(rho * 190) > 0.55)            # the little joints along each ray
+    # scales running on from the tail over the fin's root, smaller and fainter until only rays are left
+    gy = (rho - 0.1) * 26
+    row = np.floor(gy); fy = gy - row
+    gx = phi / half * 7 + 0.5 * (row % 2); fx = gx - np.floor(gx) - 0.5
+    sc = np.clip(1 - np.sqrt((fx / 0.6) ** 2 + (fy / 1.05) ** 2), 0, 1)
+    edge = _smooth(np.sqrt((fx / 0.6) ** 2 + (fy / 1.05) ** 2), 0.7, 1.0)
+    on = 1 - _smooth(rho + 0.05 * np.cos(phi * 9) + 0.05 * (1 - one), 0.3, 0.52)
+    c = np.array(colour, np.float32); r0 = np.array(root if root is not None else colour, np.float32)
+    out = _smooth(rho, 0.2, 0.62)[..., None]
+    base = r0 * (1 - out) + c * out
+    mott = 0.06 * np.sin(phi * 23 + 5 * rho) * np.sin(rho * 17 + 2)
+    far = _smooth(rho, 0.75, 1.08)[..., None]
+    mem = base * (0.96 + mott[..., None]) + 0.10 * far         # the membrane pales where it thins
+    rgb = mem * (1 - 0.42 * (ray * joints * (1 - on))[..., None])      # rays are darker and solid
+    rgb = rgb * (1 - on[..., None]) + (base * (0.74 + 0.42 * sc[..., None]) * (1 - 0.28 * edge[..., None])) * on[..., None]
+    alpha = 0.97 - 0.52 * _smooth(rho, 0.32, 0.95)
+    alpha = np.maximum(alpha, (0.96 - 0.16 * far[..., 0]) * ray)
+    alpha = np.maximum(alpha, 0.99 * on)
+    # frayed edge: the membrane stops a little short of the ray tips, unevenly
+    short = 1.085 - 0.035 * np.abs(np.sin((g + wob) * np.pi * 2)) - 0.02 * rng.random(rays + 3)[np.clip(np.floor(g), 0, rays + 2).astype(int)]
+    alpha = alpha * np.maximum(1 - _smooth(rho, short - 0.03, short), ray * (1 - _smooth(rho, 1.07, 1.1)))
+    # the root fades in over the end of the tail, scale by scale, so no cuff shows where the fin begins
+    alpha = alpha * _smooth(rho + 0.03 * sc, 0.155, 0.25)
+    Image.fromarray((np.dstack([np.clip(rgb, 0, 1), np.clip(alpha, 0, 1)]) * 255).astype(np.uint8), 'RGBA').save(path_col)
+    if path_nor:
+        hh = 0.9 * ray * (1 - on) * (1 - 0.4 * far[..., 0]) + (0.9 * sc - 0.45 * edge) * on
+        dx = np.roll(hh, -1, 1) - np.roll(hh, 1, 1); dy = np.roll(hh, -1, 0) - np.roll(hh, 1, 0)
+        n = np.dstack([-dx * 1.3, dy * 1.3, np.ones_like(dx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
+        Image.fromarray(((n * 0.5 + 0.5) * 255).astype(np.uint8), 'RGB').resize((512, 512), Image.LANCZOS).save(path_nor)
 
 
 def _edge_lines(me, size):

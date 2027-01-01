@@ -748,7 +748,8 @@ def seafan():
         P, UV = [], []
         for i in range(3):
             t = i / 2
-            c = Vector((x + math.sin(a) * length * t, 0.02 * math.sin((x + z) * 9), z + math.cos(a) * length * t))
+            px, pz = x + math.sin(a) * length * t, z + math.cos(a) * length * t
+            c = Vector((px, 0.02 * math.sin((px + pz) * 9), pz))      # the same bend for every branch at a fork: each had its own, and the fan came apart at its joints
             q = rad * (1 - 0.35 * t)
             s = Vector((math.cos(a), 0, -math.sin(a)))
             P.append([c + (s * math.cos(j / 3 * math.tau) + Vector((0, 1, 0)) * math.sin(j / 3 * math.tau) * 0.7) * q for j in range(3)])

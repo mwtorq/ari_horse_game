@@ -136,7 +136,7 @@ namespace World.EditorTools
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.21f, 0.47f, 0.55f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
-            { "t_fallwater", new Spec(null, null, C(0.66f, 0.82f, 0.86f), 0.55f) },                                             // falling water between the white ropes of the waterfall (B1984)
+            { "t_fallwater", new Spec(Tex + "falls_mask.png", null, C(0.93f, 0.96f, 0.97f)) },                                     // the hidden waterfall's sheet, mist and foam: the World/FallWater shader (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
             // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
@@ -255,7 +255,7 @@ namespace World.EditorTools
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_canvas_old", new Spec(null, null, C(0.80f, 0.69f, 0.50f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
-            { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
+            { "t_beachrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.66f, 0.64f, 0.60f), 0.08f) },   // B1984: a picture that repeats, where rock_face_01 drew stripes
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
             // Standing Stones, headstones and the altar stone (B1023): Poly Haven rock_boulder_dry, CC0
             { "t_rune", new Spec(null, null, C(0.36f, 0.33f, 0.29f), 0.08f, 0f, 0.02f) },             // the Standing Stones' old carvings; World.StoneMagic makes them glow (B1692)
@@ -365,9 +365,8 @@ namespace World.EditorTools
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
-            { "b_bison", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.30f, 0.25f, 0.23f), 0.0f) },   // B1984: the bay coat came out red or black; the buckskin one darkened is chocolate with dark legs   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.21f, 0.17f, 0.15f), 0.0f) },  // its shaggy front fur
-            { "b_bisonmud", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.17f, 0.145f, 0.125f), 0.0f) },    // dried mud up its lower legs (B1984)
+            { "b_bison", new Spec(Tex + "town_bison_diff.jpg", Tex + "town_bison_nor.jpg", Color.white, 0.0f) },   // the Bison Ranch herd (B1117): its own painted fur, tan wool in front, near-black head and legs (B1984, Tools/world/bison_fur.py)
+            { "b_bisonfur", new Spec(Tex + "bisonfur_atlas.png", null, Color.white, 0.0f) },   // the woolly tufts of its cape
             // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
             { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
             { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
@@ -394,7 +393,7 @@ namespace World.EditorTools
             { "b_macaw_blue", new Spec(null, null, C(0.07f, 0.25f, 0.62f), 0.14f) },
             { "b_macaw_gold", new Spec(null, null, C(0.95f, 0.66f, 0.10f), 0.12f) },
             { "b_horn", new Spec(null, null, C(0.085f, 0.078f, 0.07f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.34f, 0.26f, 0.19f), 0.05f) },   // hair cards hanging off its front
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.34f, 0.26f, 0.19f), 0.05f) },   // the zebra's tail
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -404,10 +403,9 @@ namespace World.EditorTools
             { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
             { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
-            { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
-            { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.0f, 0.60f, 0.42f), 0.05f) },   // red sandstone (B679); lighter so models match the red ground (B1984)
-            { "t_redrock_scan", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.32f, 0.76f, 0.52f), 0.05f) },   // the scanned sheets on the Stone Arch and waterfall: above 1, the scan is a dark picture (B1984)
-            { "t_redrock_bed", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.24f, 0.73f, 0.50f), 0.05f) },   // the beds of a canyon wall: nearly as light as the sheets on them (build 3748: dark pancakes under orange sheets)
+            { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.80f, 0.72f, 0.62f), 0.05f) },   // the cave mouths' gray bedded rock (B1984)
+            { "t_redrock", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.96f, 0.96f), 0.05f) },   // red sandstone in level beds (Tools/world/make_red_sandstone.py, B1984): a picture that repeats; rock_face_01 is a scan's sheet of pieces and drew stripes
+            { "t_redrock_bed", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(1f, 1f, 1f), 0.05f) },
             { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },
             { "t_ice_clear", new Spec(null, null, C(0.36f, 0.55f, 0.70f), 0.92f) },                                            // windows of clear dark ice where the wind swept the lake bare (B1984)                                                  // the frozen lake (B750)
             // The Frozen Lake's ice (B1984): one picture of the whole lake, 200 m across (Tools/world/make_lake_ice.py),
@@ -453,6 +451,22 @@ namespace World.EditorTools
         static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
         [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
+
+        /// <summary>How far across a river's strip (-1 to 1, 0 in the middle) the water is still at least `deep` meters deep,
+        /// going from its middle toward `reach` meters to one side (B1984).</summary>
+        static float BankAt(Vector3 c, Vector3 side, float reach, float deep)
+        {
+            float Depth(float t) { var q = c + side * (reach * t); return c.y - WorldBuilder.GroundAt(q.x, q.z); }
+            const int Steps = 24;
+            for (int k = 1; k <= Steps; k++)
+            {
+                if (Depth(k / (float)Steps) >= deep) continue;
+                float lo = (k - 1) / (float)Steps, hi = k / (float)Steps;
+                for (int b = 0; b < 6; b++) { float m = (lo + hi) * 0.5f; if (Depth(m) >= deep) lo = m; else hi = m; }
+                return Mathf.Sign(reach) * hi;
+            }
+            return Mathf.Sign(reach) * 0.999f;
+        }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
         // every few meters from make_world.py), and the same points handed to WorldSea for wading.
@@ -510,10 +524,16 @@ namespace World.EditorTools
                     // them (B1686): the strip runs on into the banks, and with a plain bank-middle-bank depth its
                     // straight cut edges showed on the grass.
                     float mid = Mathf.Clamp(0.35f + 0.08f * f[i * 4 + 3], 0.6f, 1.6f);
+                    // The nine points stand where the bank is (B1984): one on each waterline, one at 0.2 m and one at 0.4 m
+                    // deep. Evenly spread they were 2 m apart on a river, so the water still had half its color where
+                    // the bank cut it off, in one hard straight line.
                     const int Across = 9;
+                    float l0 = BankAt(c, side, -w, 0f), l2 = Mathf.Max(l0, BankAt(c, side, -w, 0.2f)), l4 = Mathf.Max(l2, BankAt(c, side, -w, 0.4f));
+                    float r0 = BankAt(c, side, w, 0f), r2 = Mathf.Min(r0, BankAt(c, side, w, 0.2f)), r4 = Mathf.Min(r2, BankAt(c, side, w, 0.4f));
+                    var spread = new[] { -1f, l0, l2, l4, (l4 + r4) * 0.5f, r4, r2, r0, 1f };
                     for (int a1 = 0; a1 < Across; a1++)
                     {
-                        float o = a1 * 2f / (Across - 1) - 1f;
+                        float o = flows ? spread[a1] : a1 * 2f / (Across - 1) - 1f;      // a pond keeps its broad soft shallows
                         var q = c + side * (w * o);
                         float deep = c.y - WorldBuilder.GroundAt(q.x, q.z);
                         v.Add(q);
@@ -547,6 +567,9 @@ namespace World.EditorTools
                 mr.sharedMaterial = water;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
+                // Water mirrors the sky only (B1984). A river runs for a mile, so its box takes in the ranch house, whose own
+                // dark indoor reflection picture was then used along the whole river, and it read as a black strip.
+                mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 // Ponds and lakes freeze in winter (B759); brooks and rivers keep running. A pond's ribbon is short and
                 // wide; the oasis and the canyon pools in the warm south-west and south stay open.
                 float maxW = 0f;
@@ -932,7 +955,7 @@ namespace World.EditorTools
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
-            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : "Universal Render Pipeline/Lit";
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater" : "Universal Render Pipeline/Lit";
             var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
@@ -943,7 +966,7 @@ namespace World.EditorTools
             {
                 m.SetTexture("_BumpMap", n);
                 // A bison's coat is coarse wool, not a groomed horse's: deeper relief so it does not read as plastic (B1984).
-                m.SetFloat("_BumpScale", key == "b_bison" || key == "b_bisonshag" ? 1.9f : key == "b_bisonmud" ? 2.6f : 1f);
+                m.SetFloat("_BumpScale", key == "b_bison" ? 1.5f : 1f);
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
@@ -979,7 +1002,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1230,7 +1253,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower") WholeFar(inst, model);   // a light far copy (B2069, B2072)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt") WholeFar(inst, model);   // a light far copy (B2069, B2072)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -1750,7 +1773,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -1760,8 +1783,9 @@ namespace World.EditorTools
             var lg = inst.AddComponent<LODGroup>();
             lg.fadeMode = LODFadeMode.None;
             // A clump of sunflowers (2.4 m, 228 in the field): the full clump over 3% of the screen high, about 50 m on a phone, then 800 triangles.
-            if (flower) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.03f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : 0.002f, farSet.ToArray()) });
+            // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
+            if (flower || reeds) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.03f : reeds ? 0.07f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 

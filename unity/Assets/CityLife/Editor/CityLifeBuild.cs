@@ -217,6 +217,7 @@ namespace CityLife.EditorTools
             cl.cars = pool.ToArray();
             int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
+            CafeGuests(cl, life.transform);
             int kids = PlayKids(world);
             int moved = OffTheStreets(cl);
             BusRideShots.Check(cl);
@@ -1391,7 +1392,8 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var rnd = new System.Random(2041);
-            int racks = 0, cafes = 0, boards = 0, bikes = 0;
+            int racks = 0, cafes = 0, boards = 0, bikes = 0, shades = 0;
+            var hues = new System.Random(2130);                                // its own draws, as the bicycles'
             var ride = new System.Random(2120);                                // its own draws, so racks and cafes stay where they were
             void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
             for (int s = 0; s < cl.segA.Length; s++)
@@ -1442,6 +1444,10 @@ namespace CityLife.EditorTools
                         if (wall.collider.bounds.size.y < 4f || Mathf.Abs(wall.normal.y) > 0.3f) continue;       // a building, not a tree or a sign
                         Vector3 outward = CityLife.Flat(wall.normal).normalized;
                         int put = 0; Vector3 lastTable = default;
+                        // A store with its own canvas awning over the walk has no room for an umbrella under it (B2130).
+                        bool awning = false;
+                        for (var w = wall.collider.transform; w != null && !awning; w = w.parent) awning = w.name.StartsWith("Shop_");
+                        int hue = hues.Next(UmbrellaHues.Length);
                         for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
                         {
                             Vector3 c = wall.point + outward * 1.3f + Vector3.Cross(Vector3.up, outward) * ((k - (m - 1) * 0.5f) * 2.2f);
@@ -1452,6 +1458,7 @@ namespace CityLife.EditorTools
                             var table = PlaceProp("Prop_Table", 0.36f, 0.75f, c, rot, holder, "CafeTable_" + cafes);
                             if (table == null) continue;
                             Vector3 across = Vector3.Cross(Vector3.up, outward);
+                            if (!awning && Clear(c + Vector3.up * 2.35f, new Vector3(1.0f, 0.28f, 1.0f), rot) && Umbrella(table, hue)) shades++;
                             for (int ch = -1; ch <= 1; ch += 2)
                             {
                                 // Each chair beside the table, facing it, its back away from it.
@@ -1461,6 +1468,13 @@ namespace CityLife.EditorTools
                                 UnityEngine.Object.DestroyImmediate(chair.GetComponent<CapsuleCollider>());
                                 Box(chair, new Vector3(0f, 0.22f, 0f), new Vector3(0.4f, 0.44f, 0.4f));
                                 Box(chair, new Vector3(0f, 0.66f, 0.19f), new Vector3(0.38f, 0.42f, 0.05f));       // its back, to 84 cm (B2076)
+                                // Its exact place to sit, facing the table, which a guest can take (B2130, CityCafe).
+                                var place = new GameObject("SeatSpot").transform;
+                                place.SetParent(chair, false);
+                                place.localPosition = new Vector3(0f, 0.46f, 0f);
+                                place.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                                var spot = place.gameObject.AddComponent<global::World.SeatSpot>();
+                                spot.width = 0.42f; spot.depth = 0.4f; spot.height = 0.46f; spot.back = true; spot.model = chair;
                             }
                             cafes++; put++; lastTable = c;
                         }
@@ -1484,8 +1498,125 @@ namespace CityLife.EditorTools
                         }
                     }
                 }
-            Debug.Log($"[CityLife] cafes: {cafes} tables, {boards} menu boards; bike racks: {racks}, with {bikes} bicycles");
+            Debug.Log($"[CityLife] cafes: {cafes} tables, {shades} under umbrellas, {boards} menu boards; bike racks: {racks}, with {bikes} bicycles");
             return racks + cafes;
+        }
+
+        // Plain canvas colors, as cafes have them: natural, bottle green, brick, navy.
+        static readonly Color[] UmbrellaHues = { new Color(0.93f, 0.88f, 0.77f), new Color(0.20f, 0.38f, 0.28f), new Color(0.62f, 0.25f, 0.19f), new Color(0.22f, 0.30f, 0.43f) };
+        static MeshFilter[] umbrellaParts;
+        static Material umbrellaFrame;
+        static Material[] umbrellaCanvas;
+
+        /// <summary>A canvas umbrella on a pole through the cafe table (B2130, Tools/city/build_cafe_umbrella.py): the full
+        /// one to about 30 m, a plain one past that, gone past about 75 m. Only its pole is solid.</summary>
+        static bool Umbrella(Transform table, int hue)
+        {
+            if (umbrellaParts == null)
+            {
+                const string art = "Assets/CityLife/Art/";
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Cafe_Umbrella.fbx");
+                var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Cafe_Umbrella_col.jpg");
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                umbrellaParts = model != null && col != null && lit != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+                if (umbrellaParts.Length < 2) { umbrellaParts = new MeshFilter[0]; Debug.LogWarning("[CityLife] cafe umbrellas FAIL: Cafe_Umbrella files missing"); }
+                else
+                {
+                    Material Make(string name, Color c, float smooth)
+                    {
+                        var m = new Material(lit) { name = name };
+                        m.SetTexture("_BaseMap", col);
+                        m.SetColor("_BaseColor", c);
+                        m.SetFloat("_Smoothness", smooth);
+                        return m;
+                    }
+                    umbrellaFrame = Make("Umbrella_Frame", Color.white, 0.3f);
+                    umbrellaCanvas = UmbrellaHues.Select((c, i) => Make("Umbrella_Canvas_" + i, c, 0.08f)).ToArray();
+                }
+            }
+            if (umbrellaParts.Length == 0) return false;
+            var at = new GameObject("CafeUmbrella").transform;
+            at.SetParent(table, false);
+            at.localRotation = Quaternion.Euler(0f, 22.5f, 0f);                                  // a straight side to the wall, not a corner
+            Renderer Part(string name, bool shadow)
+            {
+                var part = umbrellaParts.FirstOrDefault(f => f != null && f.name == name);
+                if (part == null) return null;
+                var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+                go.name = name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                // The models come in without materials. The frame is the part with the pole, 2.6 m tall; the canvas is 2.1 m
+                // across and nowhere taller than that, so the order the file lists them in does not matter.
+                var mesh = part.sharedMesh;
+                float Long(int k) { Vector3 z = mesh.GetSubMesh(k).bounds.size; return Mathf.Max(z.x, z.y, z.z); }
+                int frame = 0;
+                for (int k = 1; k < mesh.subMeshCount; k++) if (Long(k) > Long(frame)) frame = k;
+                mr.sharedMaterials = Enumerable.Range(0, mesh.subMeshCount).Select(k => k == frame && mesh.subMeshCount > 1 ? umbrellaFrame : umbrellaCanvas[hue]).ToArray();
+                mr.shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            var near = Part("Umbrella", true); var far = Part("Umbrella_Far", false);
+            if (near == null || far == null) { Debug.LogWarning("[CityLife] cafe umbrellas FAIL: a part is missing in Cafe_Umbrella.fbx"); UnityEngine.Object.DestroyImmediate(at.gameObject); return false; }
+            var group = at.gameObject.AddComponent<LODGroup>();
+            group.fadeMode = LODFadeMode.None;
+            group.SetLODs(new[] { new LOD(0.08f, new[] { near }), new LOD(0.031f, new[] { far }) });
+            group.RecalculateBounds();
+            var pole = at.gameObject.AddComponent<CapsuleCollider>();
+            pole.radius = 0.025f; pole.height = 2.6f; pole.center = new Vector3(0f, 1.3f, 0f);
+            return true;
+        }
+
+        // Who sits at the cafes, used from the front (half of them on 3 GB devices).
+        static readonly string[] GuestBodies = { "Female_Adult_02", "Business_Male_02", "Business_Female_03", "Male_Adult_17", "Female_Adult_17", "Business_Female_01" };
+
+        /// <summary>The guests at the cafe tables (B2130): a pool of six, and the chairs they may take: both at some
+        /// tables, one at others, and about a third of the tables empty.</summary>
+        static void CafeGuests(CityLife cl, Transform root)
+        {
+            var holder = new GameObject("CafeGuests").transform;
+            holder.SetParent(root, false);
+            var cafe = holder.gameObject.AddComponent<CityCafe>();
+            cafe.life = cl;
+            var chairs = new List<global::World.SeatSpot>();
+            foreach (var spot in root.GetComponentsInChildren<global::World.SeatSpot>(true))
+            {
+                var chair = spot.transform.parent;
+                if (chair == null || !chair.name.StartsWith("CafeChair_")) continue;
+                var bits = chair.name.Split('_');
+                if (bits.Length < 3 || !int.TryParse(bits[1], out int table)) continue;
+                int kind = (table * 7 + 1) % 5;                                       // 0 and 1: both chairs, 2: one, 3: the other, 4: nobody
+                if (kind <= 1 || (kind == 2 && bits[2] == "a") || (kind == 3 && bits[2] == "b")) chairs.Add(spot);
+            }
+            cafe.chairs = chairs.ToArray();
+            var guests = new List<Animator>();
+            foreach (string body in GuestBodies)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{body}.prefab");
+                if (prefab == null) { Debug.LogWarning("[CityLife] cafe guests: no " + body); continue; }
+                var p = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder);
+                PrefabUtility.UnpackPrefabInstance(p, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                p.name = "CafeGuest_" + (guests.Count + 1) + "_" + body;
+                foreach (var mb in p.GetComponents<MonoBehaviour>())
+                {
+                    if (mb == null) continue;
+                    string n = mb.GetType().FullName;
+                    if (n == "People.PersonWander" || n == "People.PersonInfo" || n == "People.MerWander") UnityEngine.Object.DestroyImmediate(mb);
+                }
+                foreach (var c in p.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                foreach (var t in p.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
+                People.EditorTools.CastPlacer.Outfit(p, "v" + (1 + guests.Count % 2));        // not the clothes the same walker has
+                var tint = p.AddComponent<People.PersonTint>();
+                tint.hair = (guests.Count * 2 % 5) / 2f - 1f;
+                var an = p.GetComponent<Animator>();
+                an.applyRootMotion = false;
+                an.cullingMode = AnimatorCullingMode.AlwaysAnimate;                            // CityCafe stops it while nobody can see it
+                p.SetActive(false);
+                guests.Add(an);
+            }
+            cafe.guests = guests.ToArray();
+            if (guests.Count == 0 || chairs.Count == 0) Debug.LogWarning($"[CityLife] cafe guests FAIL: {guests.Count} guests, {chairs.Count} chairs");
+            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {chairs.Count} chairs");
         }
 
         /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
@@ -3303,7 +3434,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null) return;
-            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 1.5f, 3.1f) };
+            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 1.9f, 3.9f) };
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
             var all = cl.GetComponentsInChildren<Transform>(true);
             Vector3 mid = new Vector3(cl.center.x, cl.walkY, cl.center.y);
@@ -3313,13 +3444,31 @@ namespace CityLife.EditorTools
                 {
                     string path = Path.Combine(dir, file);
                     if (!Ranch.EditorTools.ShotFilter.Want(path)) continue;
-                    var it = all.Where(t => t.name.StartsWith(prefix)).OrderBy(t => (t.position - mid).sqrMagnitude).FirstOrDefault();
+                    bool tables = prefix == "CafeTable_";
+                    // The cafe still shows a table with its umbrella where there is one, and guests in the chairs (B2130).
+                    var it = all.Where(t => t.name.StartsWith(prefix)).OrderBy(t => (t.position - mid).sqrMagnitude + (tables && t.Find("CafeUmbrella") == null ? 1e7f : 0f)).FirstOrDefault();
                     if (it == null) { Debug.LogWarning($"[CityLife] {file}: nothing named {prefix}* to show"); continue; }
                     Vector3 f = CityLife.Flat(it.forward).normalized, r = new Vector3(f.z, 0f, -f.x);
                     cam.transform.position = it.position + f * back + r * side + Vector3.up * 1.6f;
-                    cam.transform.rotation = Quaternion.LookRotation(it.position + Vector3.up * 0.5f - cam.transform.position, Vector3.up);
+                    cam.transform.rotation = Quaternion.LookRotation(it.position + Vector3.up * (tables ? 1.05f : 0.5f) - cam.transform.position, Vector3.up);
                     cam.fieldOfView = 55f;
-                    render(cam, path);
+                    var guests = tables ? cl.GetComponentInChildren<CityCafe>(true) : null;
+                    var baked = new List<GameObject>(); var hidden = new List<SkinnedMeshRenderer>();
+                    try
+                    {
+                        if (guests != null)
+                        {
+                            guests.FillAround(it.position);
+                            foreach (var g in guests.guests) if (g != null && g.gameObject.activeSelf) BakeSkins(g, baked, hidden);
+                        }
+                        render(cam, path);
+                    }
+                    finally
+                    {
+                        foreach (var b in baked) { UnityEngine.Object.DestroyImmediate(b.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(b); }
+                        foreach (var h in hidden) if (h != null) h.enabled = true;
+                        if (guests != null) guests.ClearAll();
+                    }
                 }
             }
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
@@ -3356,6 +3505,23 @@ namespace CityLife.EditorTools
                 }
             }
             finally { if (parking != null) parking.ClearAll(); cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
+        }
+
+        /// <summary>The day's fill light of the city streets (B2132) for one picture: the game's clock sets it, and no clock runs
+        /// for the stills. Only over the scene's own daylight, so not at night, in a hall or in the bright look, which light
+        /// themselves. Call the result when the picture is taken.</summary>
+        public static Action StreetLight(Camera cam)
+        {
+            Color sky = RenderSettings.ambientSkyColor, side = RenderSettings.ambientEquatorColor, ground = RenderSettings.ambientGroundColor;
+            var cl = cam != null ? UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include) : null;
+            float k = cl != null && cl.nodes.Length > 0 ? cl.DayFill(cam.transform.position) : 0f;
+            bool day = RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight && !global::Style.StyleLook.On
+                       && Mathf.Abs(sky.r - 0.52f) + Mathf.Abs(sky.g - 0.60f) + Mathf.Abs(sky.b - 0.74f) < 0.02f;      // RanchSceneBuilder's day
+            if (k <= 0f || !day) return () => { };
+            RenderSettings.ambientSkyColor = sky * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySky, k);
+            RenderSettings.ambientEquatorColor = side * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySide, k);
+            RenderSettings.ambientGroundColor = ground * Color.Lerp(Color.white, Ranch.RanchClock.StreetDayGround, k);
+            return () => { RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = side; RenderSettings.ambientGroundColor = ground; };
         }
 
         public static void Shots(string dir, Action<Camera, string> render)
