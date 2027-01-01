@@ -167,6 +167,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
+  - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
