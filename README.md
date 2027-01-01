@@ -2165,6 +2165,7 @@ Use those only for testing a branch.
   - Street corners are rounded, with a curb ramp and a yellow raised-dot pad at each crosswalk, and the worn yellow center lines end at the stop lines (B2172).
   - Behind a 5.5 m sidewalk with a stone edge, the city's blocks are paved in herringbone brick up to the buildings (B2173).
   - Dirt and damp gather along the foot of the city buildings' walls, so they sit in the paving (B2174).
+  - The shop windows of the city buildings show real displays: kitchen goods, suitcases and books, clothes on stands, and things for the home (B2175).
   - After dark each car's own headlamps and tail lamps light up (B2170).
   - Cars, pickups and cabs show their true paint in the shade, with road dust along the lower doors and behind the wheels.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).
