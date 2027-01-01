@@ -715,6 +715,7 @@ Each sport has a venue out in the countryside, with a host:
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a tufted tail.
+  - Up close they have dark open eyes, a bare black nose pad and nostrils.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
   - Leafy evergreen shrubs grow along its house walls, and ten shade trees stand on and around the green.
   - Behind its houses hang two lines of washing and stand two outhouses, and a rain barrel stands at the tea room.
@@ -1598,6 +1599,7 @@ Use those only for testing a branch.
   - Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
+  - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
   - Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
   - Each lesson adds a little less than the one before, up to 100.

@@ -82,7 +82,7 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
             }
-            if (file == "street_wear")
+            if (file == "street_wear" || file == "track_wear")
             {
                 // Wheel tracks on the dirt streets (B2099): a multiplier, not a color, read at a slant from the saddle.
                 ti.sRGBTexture = false;

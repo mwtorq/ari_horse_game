@@ -261,12 +261,15 @@ namespace World.EditorTools
         }
 
         // ------------------------------------------------------------------ the world's rim
-        /// <summary>Raises a wall of steep rocky mountains along the last 85 to 135 m of land on every side, so the world ends
+        /// <summary>Raises a wall of steep rocky mountains along the last 55 to 135 m of land on every side, so the world ends
         /// at mountains instead of bare ground against the sky (user, Dec 25: "Edge of game world.  Some sort of
         /// warning needed."; B1553). The foot wanders in and out and the ridge goes up and down. It fades out at the
         /// open sea, leaves a gap where a river runs in, and skips the city, which has its own mountains.</summary>
         /// <summary>How many meters RaiseRim lifted each height sample it touched (key r * N + c). EdgeTrees reads it.</summary>
         static readonly Dictionary<int, float> rimLift = new Dictionary<int, float>();
+
+        /// <summary>Noise folded at its middle: sharp crests with hollows between, 0 to 1.</summary>
+        static float Ridge(float x, float y) => 1f - Mathf.Abs(2f * Mathf.Clamp01(Mathf.PerlinNoise(x, y)) - 1f);
 
         static void RaiseRim(byte[] splat)
         {
@@ -296,7 +299,8 @@ namespace World.EditorTools
                     if (!rowEdge && c == band) c = N - band;        // the middle of the row is far from the edge
                     float edge = Mathf.Min(Mathf.Min(r, N - 1 - r), Mathf.Min(c, N - 1 - c)) * d;
                     float x = -meta.half + c * d, z = -meta.half + r * d;
-                    float foot = 85f + 50f * Mathf.PerlinNoise(x * 0.012f + 311.3f, z * 0.012f + 97.7f);
+                    float rib = Ridge(x * 0.021f + 201.3f, z * 0.021f + 13.9f) - 0.5f;      // spurs run out at the foot, gullies cut in
+                    float foot = 72f + 46f * Mathf.PerlinNoise(x * 0.012f + 311.3f, z * 0.012f + 97.7f) + 34f * rib;
                     if (edge >= foot) continue;
                     float keep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 14f, H(r, c) - meta.seaLevel));
                     float city = Mathf.Max(2400f - x, 2350f - z);   // meters outside the city's corner
@@ -310,9 +314,13 @@ namespace World.EditorTools
                     if (keep <= 0f) continue;
                     float t = 1f - edge / foot;
                     float up = t * t * (3f - 2f * t);
-                    float tall = 85f + 60f * Mathf.PerlinNoise(x * 0.006f + 41.9f, z * 0.006f + 233.1f);
-                    float crag = (Mathf.PerlinNoise(x * 0.045f + 17.7f, z * 0.045f + 5.3f) - 0.5f) * 34f
-                               + (Mathf.PerlinNoise(x * 0.13f + 71.1f, z * 0.13f + 29.9f) - 0.5f) * 16f;
+                    // Broad summits and saddles with shoulders on them, ribs and gullies down the faces, and only a little
+                    // roughness at the crest (B1984, build 3765: every 20 m of the skyline was a needle of the same size).
+                    float big = Ridge(x * 0.0042f + 41.9f, z * 0.0042f + 233.1f), shoulder = Ridge(x * 0.0125f + 17.7f, z * 0.0125f + 5.3f);
+                    float tall = 52f + 70f * Mathf.Pow(big, 1.3f) + 30f * shoulder * (0.45f + 0.55f * big);
+                    float crag = rib * 27f * (0.14f + Mathf.Clamp01(1.15f - t))
+                               + (Mathf.PerlinNoise(x * 0.055f + 71.1f, z * 0.055f + 29.9f) - 0.5f) * 11f
+                               + (Mathf.PerlinNoise(x * 0.13f + 7.1f, z * 0.13f + 129.9f) - 0.5f) * 4f;
                     // ledges, more in some places than others: they break up the long smooth faces, where the rock's
                     // texture stretched into streaks
                     float step = 11f + 5f * Mathf.PerlinNoise(x * 0.01f + 3.7f, z * 0.01f + 88.8f);

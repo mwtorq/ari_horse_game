@@ -16,6 +16,7 @@ import os
 import sys
 
 import bpy
+import bmesh                                         # part of bpy: only found after it
 import numpy as np
 from mathutils import Vector
 from PIL import Image, PngImagePlugin
@@ -143,6 +144,19 @@ for i, (name, model) in KINDS.items():
     sc = stage()
     bpy.ops.import_scene.fbx(filepath=os.path.abspath((WORLD if i in PINES else RANCH) + "Models/" + model + ".fbx"))
     obs = [o for o in bpy.context.selected_objects if o.type == 'MESH']
+    if i not in PINES:
+        # A leaf card seen nearly edge on is a long green blade sticking out of the crown. The game thins such cards out up
+        # close (Ranch/Leaf EdgeOn); the far picture leaves them out the same way (B2221).
+        for o in obs:
+            turn = o.matrix_world.to_3x3().inverted().transposed()
+            leafy = [k for k, m in enumerate(o.data.materials) if not m.name.startswith("bark") and "core" not in m.name]
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            gone = [f for f in bm.faces if f.material_index in leafy and abs((turn @ f.normal).normalized().y) < 0.32]
+            bmesh.ops.delete(bm, geom=gone, context='FACES')
+            bm.to_mesh(o.data)
+            bm.free()
+            print("edge-on leaf cards left out:", len(gone), "of", len(o.data.polygons) + len(gone), flush=True)
     pts = np.array([(o.matrix_world @ v.co)[:] for o in obs for v in o.data.vertices])
     top = pts[:, 2].max()
     s = max(2 * np.abs(pts[:, 0]).max(), top) * 1.02                     # the card stands on the ground and holds the whole crown

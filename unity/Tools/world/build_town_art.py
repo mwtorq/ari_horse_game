@@ -278,11 +278,32 @@ def road_sign(kind, name, width, post_h=2.1):
     aspect = (y1 - y0) / (x1 - x0)
     W, H = width, width * aspect
     m = Mesh(name)
-    m.box("t_iron", (0, 0.03, (post_h + H) / 2), (0.05, 0.05, post_h + H))
+    # Bare galvanized steel from behind, as real signs are, with a punched square post and bolts through the panel
+    # (B1984, build 3765: the post and the whole back were flat black).
+    top = post_h + H - 0.04
+    m.box("t_galv", (0, 0.032, top / 2 - 0.15), (0.05, 0.05, top + 0.3))
+    m.box("t_galv", (0, 0.032, 0.08), (0.062, 0.062, 0.5))                       # the sleeve it is driven into
+    for k in range(int(top / 0.1)):
+        for y, turn in ((0.0575, -90), (0.0065, 90)):
+            if y > 0.01 or 0.1 * k < post_h - 0.1:                               # in front the panel covers the upper holes
+                m.cyl("t_iron", (0, y - math.copysign(0.0008, turn), 0.36 + 0.1 * k), 0.0062, 0.0012, sides=8, rot=Matrix.Rotation(math.radians(turn), 4, 'X')) if 0.36 + 0.1 * k < top else None
+    def fillet(pts, r):
+        """The panel's corners cut round."""
+        out = []
+        for k, p_ in enumerate(pts):
+            p_, a_, c_ = Vector(p_), Vector(pts[k - 1]), Vector(pts[(k + 1) % len(pts)])
+            r_ = min(r, 0.4 * (a_ - p_).length, 0.4 * (c_ - p_).length)
+            a_, c_ = p_ + (a_ - p_).normalized() * r_, p_ + (c_ - p_).normalized() * r_
+            out += [tuple(a_ * (1 - t) ** 2 + p_ * 2 * t * (1 - t) + c_ * t * t) for t in (0, 0.25, 0.5, 0.75, 1)]
+        return out
     for sh in _rs_shape(kind):
-        pts = [(-W / 2 + u * W, post_h + v * H) for u, v in sh]
-        m.prism("t_iron", pts, 'y', -0.002, 0.004)
+        pts = fillet([(-W / 2 + u * W, post_h + v * H) for u, v in sh], 0.022 if kind == "stop" else 0.04)
+        m.prism("t_galv", pts, 'y', -0.002, 0.004)
         m.poly("t_roadsign", [(x, -0.006, z) for x, z in pts][::-1])
+        z0, z1 = min(q[1] for q in pts), max(q[1] for q in pts)
+        for z in ((z0 + 0.14 * (z1 - z0), z1 - 0.1 * (z1 - z0)) if z1 - z0 > 0.3 else ((z0 + z1) / 2,)):
+            m.cyl("t_galv", (0, -0.0055, z), 0.011, 0.005, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))       # bolt head in front
+            m.cyl("t_galv", (0, 0.056, z), 0.012, 0.009, sides=6, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))         # its nut behind the post
     ob = m.finish()
     set_uv_rect(ob, "t_roadsign", x0 / RS_W, 1 - y1 / RS_H, x1 / RS_W, 1 - y0 / RS_H, 0, 2)
     return ob
@@ -318,6 +339,7 @@ class Mesh:
 
     def __init__(self, name):
         self.name, self.bm, self.mats = name, bmesh.new(), []
+        self.own_uv = {}                                           # face -> {vert: uv}, for ropes
 
     def slot(self, m):
         if m not in self.mats:
@@ -338,7 +360,9 @@ class Mesh:
         self._tag({f for v in vs for f in v.link_faces}, m)
 
     def beam(self, m, a, b, w, t=None):
-        """Square-section beam from a to b."""
+        """Square-section beam from a to b. A rope thick enough to see is laid round instead (B1984)."""
+        if m == "t_rope" and t is None and w >= 0.018:
+            return self.rope([a, b], w * 0.55)
         a, b = Vector(a), Vector(b)
         d = b - a
         L = d.length
@@ -347,6 +371,29 @@ class Mesh:
         M = Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((w, t or w, L, 1))
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
         self._tag({f for v in r["verts"] for f in v.link_faces}, m)
+
+    def rope(self, pts, r, sides=8, ends=True):
+        """Laid rope of radius r along pts, round and smooth, its three strands twisting along it (make_rope.py)."""
+        pts = [Vector(p) for p in pts]
+        up, rows, at = None, [], 0.0
+        for i, p in enumerate(pts):
+            d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            up = (up - d * up.dot(d)) if up is not None else d.orthogonal()
+            up.normalize()
+            side = d.cross(up)
+            at += (p - pts[i - 1]).length if i else 0.0
+            rows.append(([self.bm.verts.new(p + (up * math.cos(6.28319 * k / sides) + side * math.sin(6.28319 * k / sides)) * r) for k in range(sides)], at / (6.28319 * r)))
+        fs = set()
+        for (a, va), (b, vb) in zip(rows, rows[1:]):
+            for k in range(sides):
+                q = (k + 1) % sides
+                f = self.bm.faces.new((a[k], a[q], b[q], b[k]))
+                f.smooth = True
+                self.own_uv[f] = {a[k]: (k / sides, va), a[q]: ((k + 1) / sides, va), b[q]: ((k + 1) / sides, vb), b[k]: (k / sides, vb)}
+                fs.add(f)
+        if ends:
+            fs |= {self.bm.faces.new(list(reversed(rows[0][0]))), self.bm.faces.new(rows[-1][0])}
+        self._tag(fs, "t_rope_laid")
 
     def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None, smooth=None):
         if smooth is None:
@@ -538,7 +585,11 @@ class Mesh:
             u.normalize()
             v = n.cross(u).normalized()
             s = UVS.get(self.mats[f.material_index], 1.0)
+            own = self.own_uv.get(f)
             for l in f.loops:
+                if own:
+                    l[uv].uv = own[l.vert]
+                    continue
                 p = l.vert.co
                 l[uv].uv = (p.dot(u) / s, p.dot(v) / s)
         me = bpy.data.meshes.new(self.name)
@@ -661,7 +712,7 @@ def split_room(ob, box, edge=0.03):
 
 
 FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
-            "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
+            "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_rope_laid": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
 
 
 # The city's ground blocks (B2071): 515 blocks of five materials each. Far off the curb and the cobble band take the
@@ -2133,6 +2184,56 @@ def track_rail():
     m.box("t_white", (-1.5, 0, 0.5), (0.1, 0.1, 1.2))
     m.box("t_white", (0, 0.07, 1.02), (3.02, 0.12, 0.09), rot=(0, 0, 0))
     m.box("t_white", (0, 0.07, 0.55), (3.02, 0.03, 0.12))
+    return m.finish()
+
+
+def track_gate():
+    """The training track's way in (B2224): a pipe gate standing open on its post. The post is at x 0 and the gate runs
+    along +x, so the builder turns it out of the way. The track's own rails used to end in the air at the gap."""
+    m = Mesh("TrackGate")
+    m.box("t_white", (0, 0, 0.53), (0.15, 0.15, 1.5))
+    m.cyl("t_white", (0, 0, 1.28), 0.115, 0.05, sides=4, r1=0.02, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
+    a, b, lo, hi = 0.13, 3.35, 0.24, 1.14
+    for z in (lo, 0.5, 0.78, hi):
+        m.beam("t_steel", (a, 0, z), (b, 0, z), 0.042)
+    for x in (a, (a + b) / 2, b):
+        m.beam("t_steel", (x, 0, lo), (x, 0, hi), 0.042)
+    m.beam("t_steel", (a, 0.03, lo), ((a + b) / 2, 0.03, hi), 0.024)
+    for z in (0.36, 1.0):                                                       # hinges
+        m.cyl("t_iron", (0.1, 0, z - 0.06), 0.028, 0.12, sides=8)
+    m.beam("t_iron", (b, 0, 0.3), (b, 0, -0.06), 0.03)                          # the drop rod it rests on
+    m.box("t_iron", (b, -0.03, 0.96), (0.05, 0.03, 0.14))
+    return m.finish()
+
+
+def track_pole():
+    """A furlong pole on the infield: striped, with a ball on top (B2224)."""
+    m = Mesh("TrackPole")
+    m.cyl("t_white", (0, 0, -0.3), 0.06, 3.0, sides=12, smooth=True)
+    for z in (0.55, 1.25, 1.95):
+        m.cyl("t_red", (0, 0, z), 0.0635, 0.35, sides=12, smooth=True)
+    m.lathe("t_red", [((0, 0, 2.68 + 0.115 * (1 - math.cos(a))), 0.115 * math.sin(a) + 0.002) for a in (0.15, 0.8, 1.57, 2.3, 3.1)], sides=12)
+    return m.finish()
+
+
+def track_drag():
+    """The chain harrow that leaves the furrows, left by the gate: a steel bar with a mat of links behind it (B2224)."""
+    m = Mesh("TrackDrag")
+    m.beam("t_wood_old", (-0.95, -0.62, 0.07), (0.95, -0.62, 0.07), 0.13)
+    for x in (-0.8, 0.8):
+        m.beam("t_iron", (x, -0.66, 0.11), (0, -1.5, 0.05), 0.02)
+    m.cyl("t_iron", (0, -1.53, 0.03), 0.05, 0.03, sides=10)
+    nx, ny, w, d = 14, 9, 1.72, 1.06
+    for i in range(nx):
+        for k in range(ny):
+            x, y = -w / 2 + w * i / (nx - 1), -0.5 + d * k / (ny - 1)
+            z = 0.022 + 0.012 * math.sin(i * 1.7 + k * 2.3)
+            if i < nx - 1 and (i + k) % 2 == 0:
+                m.beam("t_iron", (x, y, z), (x + w / (nx - 1), y + (d / (ny - 1) if k < ny - 1 else -d / (ny - 1)), z + 0.006), 0.014)
+            elif i < nx - 1:
+                m.beam("t_iron", (x, y + (d / (ny - 1) if k < ny - 1 else 0), z + 0.006), (x + w / (nx - 1), y, z), 0.014)
+            if (i + k) % 3 == 0:
+                m.beam("t_iron", (x, y, z + 0.01), (x, y + 0.01, -0.03), 0.012)
     return m.finish()
 
 
@@ -6758,7 +6859,7 @@ def c_stonewell():
     m.box("t_wood_old", (0, 0, 3.5), (2.8, 0.12, 0.08))                           # ridge board
     m.cyl("t_wood_old", (-1.05, 0, 2.05), 0.085, 2.1, sides=10, rot=ry)           # the windlass drum
     for k in range(9):                                                            # rope wound on it
-        m.cyl("t_rope", (-0.25 + 0.05 * k, 0, 2.05), 0.105, 0.045, sides=10, rot=ry)
+        m.rope([(-0.25 + 0.05 * (k + q / 12), 0.1 * math.cos(q * math.pi / 6), 2.05 + 0.1 * math.sin(q * math.pi / 6)) for q in range(13)], 0.022, ends=k in (0, 8))
     m.beam("t_iron", (1.2, 0, 2.05), (1.42, 0, 2.05), 0.035)                      # the crank
     m.beam("t_iron", (1.42, 0, 2.05), (1.42, 0.3, 1.86), 0.035)
     m.beam("t_wood", (1.42, 0.3, 1.86), (1.62, 0.3, 1.86), 0.05)
@@ -9632,7 +9733,8 @@ def pier():
         y = 1.2 - i * (L + 0.6) / 7
         for x in (-half + 0.05, half - 0.05):
             tall = 1.45 if i in (0, 7) or i % 2 == 0 else 0.25
-            m.cyl("t_timber", (x, y, -4.5), 0.13, 4.5 + top + tall, sides=9, r1=0.115)
+            m.cyl("t_timber", (x, y, -4.5), 0.13, 4.5 + top + tall - 0.02, sides=20, r1=0.122, smooth=True)     # round piles, their tops worn round (build 3765: nine-sided)
+            m.cyl("t_timber", (x, y, top + tall - 0.02), 0.122, 0.025, sides=20, r1=0.095, smooth=True)
         m.box("t_timber", (0, y, top - 0.36), (2 * half + 0.2, 0.12, 0.18))
     # landward ramp: 6.5 m long, from the deck down into the sand
     for i in range(24):
@@ -9645,15 +9747,12 @@ def pier():
     for x in (-half + 0.05, half - 0.05):
         ys = [1.2 - i * (L + 0.6) / 7 for i in range(8) if i in (0, 7) or i % 2 == 0]
         for hz, sag in ((1.12, 0.14), (0.62, 0.12)):
+            line = []
             for a, b in zip(ys, ys[1:]):
-                k = 6
-                for j in range(k):
-                    t0, t1 = j / k, (j + 1) / k
-                    z0 = top + hz - sag * 4 * t0 * (1 - t0)
-                    z1 = top + hz - sag * 4 * t1 * (1 - t1)
-                    m.beam("t_rope", (x, a + (b - a) * t0, z0), (x, a + (b - a) * t1, z1), 0.045)
-            for y in ys:                                                         # the rope's turn round each post
-                m.cyl("t_rope", (x, y, top + hz - 0.045), 0.145, 0.09, sides=9)
+                line += [(x, a + (b - a) * j / 8, top + hz - sag * 4 * (j / 8) * (1 - j / 8)) for j in range(8)]
+            m.rope(line + [(x, ys[-1], top + hz)], 0.024, sides=10)
+            for y in ys:                                                         # two turns around each post, one on the other
+                m.rope([(x + 0.147 * math.cos(q * math.pi / 6), y + 0.147 * math.sin(q * math.pi / 6), top + hz - 0.026 + 0.05 * q / 24) for q in range(25)], 0.024, sides=6)
     m.box("t_timber", (0, -L + 0.02, top - 0.1), (2 * half + 0.1, 0.1, 0.24))    # a stout beam along the diving edge
     return m.finish()
 
@@ -10224,10 +10323,10 @@ def street_blade(name="StreetBlade", z=2.62, post=False):
     it stands on a galvanized post. The text runs along x (Unity -x), so turn the blade parallel to its street."""
     m = Mesh(name)
     if post:
-        m.cyl("t_iron", (0, 0, 0), 0.035, 2.95, sides=10)
-        m.box("t_iron", (0, 0, 2.93), (0.06, 0.06, 0.06))
+        m.cyl("t_galv", (0, 0, 0), 0.035, 2.95, sides=16, smooth=True)
+        m.cyl("t_galv", (0, 0, 2.93), 0.041, 0.05, sides=16, r1=0.036, smooth=True)          # the cap that holds the blade
     t = 0.02
-    m.box("t_iron", (0, 0, z), (0.97, t, 0.26))
+    m.box("t_galv", (0, 0, z), (0.97, t, 0.26))
     for y in (-t / 2 - 0.003, t / 2 + 0.003):
         q = [(0.465, y, z - 0.115), (-0.465, y, z - 0.115), (-0.465, y, z + 0.115), (0.465, y, z + 0.115)]
         m.poly("t_sign", q if y > 0 else q[::-1])
@@ -10986,7 +11085,7 @@ def main():
                 os.remove(pth)
 
     builders = [("ClockTower", clock_tower), ("PlazaCobble", plaza), ("Silo", silo), ("FenceRail", fence_rail),
-                ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),
+                ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("TrackGate", track_gate), ("TrackPole", track_pole), ("TrackDrag", track_drag), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
                 ("Signpost", signpost), ("HomesteadShed", lambda: (lambda o: [o, far_copy(o)])(homestead_shed())), ("SignBoard", sign_board),
