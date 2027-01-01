@@ -7784,32 +7784,52 @@ def mer_spire():
 
 def mer_stable():
     """Kelp Stables (B529): four open stalls under a shell vault, kelp in the troughs. Open at the front (-y)."""
+    import random
+    import mer_room_art as soft
+    rnd = random.Random("mer stable")
     m = Mesh("MerStable")
     m.box("m_mosaic", (0, 0.3, 0.07), (13.4, 6.0, 0.14))
     m.box("m_stone", (0, 3.1, 1.85), (13.4, 0.45, 3.7))                                       # back wall
     for x in (-6.6, -3.3, 0.0, 3.3, 6.6):
-        m.box("m_shell" if x % 6.6 else "m_stone", (x, 1.0, 0.85), (0.28, 3.8, 1.5))          # stall partitions
+        m.prism("m_stone", [(2.9, 0.1), (2.9, 1.48), (0.4, 1.46), (-0.3, 1.38), (-0.72, 1.18), (-0.88, 0.95), (-0.88, 0.1)], 'x', x - 0.12, x + 0.12)   # stall partitions, each with a rounded coping and a post
+        _bar(m, "m_shell", [(x, 2.9, 1.52), (x, 0.4, 1.50), (x, -0.3, 1.42), (x, -0.72, 1.24), (x, -0.9, 0.98)], 0.17, 8)
+        m.cyl("m_shell", (x, -0.95, 0.1), 0.17, 1.0, sides=14, r1=0.14)
+        _ball(m, "m_shell", (x, -0.95, 1.18), 0.19)
         m.cyl("m_shell", (x, -2.4, 0.1), 0.26, 3.5, sides=14)                                # front columns
         m.cyl("m_shell", (x, -2.4, 3.55), 0.36, 0.25, sides=14, r1=0.26)
         m.cyl("m_stone", (x, -2.4, 0.14), 0.42, 0.16, sides=14)                               # B1984: each column on a base of two drums,
         m.cyl("m_shell", (x, -2.4, 0.30), 0.34, 0.12, sides=14, r1=0.27)                      # with a band under its capital
         m.cyl("m_mosaic", (x, -2.4, 3.36), 0.285, 0.08, sides=14)
     m.box("m_stone", (0, 0.3, 0.03), (14.0, 6.6, 0.06))                                       # a stone plinth a step wider than the floor
-    m.box("m_stone", (0, -2.4, 3.9), (13.9, 0.5, 0.2))                                        # the lintel the vault springs from
+    m.box("m_stone", (0, -2.4, 3.9), (13.6, 0.5, 0.2))                                        # the lintel the vault springs from
     for x in (-4.95, -1.65, 1.65, 4.95):                                                      # troughs of kelp, one per stall
         m.box("m_stone", (x, 2.45, 0.4), (1.8, 0.6, 0.55))
         m.box("m_kelp", (x, 2.45, 0.66), (1.6, 0.42, 0.06))
         for k in range(5):
-            m.beam("m_kelp", (x - 0.6 + k * 0.3, 2.45, 0.66), (x - 0.55 + k * 0.3 + 0.1 * (k % 2), 2.4, 1.15 + 0.1 * (k % 3)), 0.06, 0.02)
+            soft.grass(m, "m_kelpleaf", (x - 0.6 + k * 0.3, 2.45, 0.66), rnd, n=7, h=0.55, spread=0.08)
         _ball(m, "m_glow", (x, 2.9, 2.4), 0.14)
     # the shell vault: wedge-cut stones from the column line over to the top of the back wall
-    n = 9
+    n = 20
     for k in range(n):
         a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
-        ring = [(0.35 - 2.9 * math.cos(a0), 3.6 + 1.5 * math.sin(a0)), (0.35 - 3.25 * math.cos(a0), 3.6 + 1.75 * math.sin(a0)),
-                (0.35 - 3.25 * math.cos(a1), 3.6 + 1.75 * math.sin(a1)), (0.35 - 2.9 * math.cos(a1), 3.6 + 1.5 * math.sin(a1))]
-        m.prism("m_shell" if k % 2 else "m_mosaic", ring, 'x', -6.9, 6.9)
-    return m.finish()
+        P = lambda r, h, a: (0.35 - r * math.cos(a), 3.6 + h * math.sin(a))
+        m.prism("m_shell", [P(2.9, 1.5, a0), P(3.2, 1.71, a0), P(3.2, 1.71, a1), P(2.9, 1.5, a1)], 'x', -6.9, 6.9)
+        m.poly("m_scale", [(6.94, *P(3.25, 1.76, a0)), (6.94, *P(3.25, 1.76, a1)), (-6.94, *P(3.25, 1.76, a1)), (-6.94, *P(3.25, 1.76, a0))])   # roof of scale tiles
+    for x in (-6.9, -3.3, 0.0, 3.3, 6.9):                                                     # a rounded rib over each row of columns
+        _bar(m, "m_shell", [(x, 0.35 - 3.27 * math.cos(math.pi * k / 20), 3.6 + 1.78 * math.sin(math.pi * k / 20)) for k in range(21)], 0.11, 8)
+    for sx in (-1, 1):
+        soft.scallop(m, "m_shell", (sx * 6.62, 0.35, 3.62), (sx, 0, 0), 2.95, 0.20, ribs=15, squash=0.50)         # a scallop fills each end of the vault
+    soft.scallop(m, "m_shell", (0, -2.66, 4.0), (0, -1, 0), 1.05, 0.14, ribs=11)                # and one stands over the middle
+    for x in (-5.9, -4.0, -2.6, -0.7, 0.7, 2.6, 4.0, 5.9):                                    # kelp hung from the lintel
+        soft.strand(m, (x, -2.66, 3.82), (0, -1, 0), 0.55 + 0.25 * rnd.random(), rnd, blades=6)
+    ob = m.finish()
+    uv, slot = ob.data.uv_layers.active.data, [q.name.split(".")[0] for q in ob.data.materials].index("m_scale")
+    for f in ob.data.polygons:                                                                # the tiles run on over the whole roof
+        if f.material_index == slot:
+            for li, vi in zip(f.loop_indices, f.vertices):
+                c = ob.data.vertices[vi].co
+                uv[li].uv = (c.x / 3.0, math.atan2((c.z - 3.6) / 1.76, -(c.y - 0.35) / 3.25) * 2.6 / 3.0 * (1 if c.y < 0.35 else 1))
+    return ob
 
 
 def mer_theater():
@@ -7829,18 +7849,15 @@ def mer_theater():
         for i in range(n_):
             a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
             seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
-    for k in range(7):                                                                         # the shell fan behind the stage
-        a = math.radians(205 + 21.7 * k)
-        h = 3.2 + 2.0 * math.sin(math.pi * (k + 0.5) / 7)
-        x, y = 4.0 * math.cos(a), 4.0 * math.sin(a)
-        m.box("m_shell" if k % 2 else "m_mosaic", (x, y, 0.5 + h / 2), (1.8, 0.22, h), rot=(0, 0, a + math.pi / 2))
-        # B1984: each shell of the fan is ribbed like a scallop, five ribs a finger proud on both faces, on a low footing
-        tx_, ty_ = -math.sin(a), math.cos(a)
-        for j in range(-2, 3):
-            m.box("m_stone" if k % 2 else "m_shell", (x + tx_ * 0.36 * j, y + ty_ * 0.36 * j, 0.5 + (h - 0.12 * abs(j)) / 2),
-                  (0.08, 0.31, h - 0.12 * abs(j)), rot=(0, 0, a + math.pi / 2))
-        m.box("m_stone", (x, y, 0.58), (1.95, 0.4, 0.16), rot=(0, 0, a + math.pi / 2))
-        _ball(m, "m_glow", (x * 1.02, y * 1.02, 0.6 + h), 0.2)
+    import mer_room_art as soft
+    rim = soft.shell_wall(m, ("m_shell", "m_mosaic", "m_shell"), 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7)   # one great scallop behind the stage
+    for k in range(7):                                                                         # pearls along its rim
+        p = rim((k + 0.5) / 7)
+        m.cyl("m_shell", (p.x, p.y, p.z - 0.12), 0.07, 0.16, sides=10, r1=0.15)
+        _ball(m, "m_glow", (p.x, p.y, p.z + 0.17), 0.17)
+    for sgn in (-1, 1):                                                                        # an end wall with a scroll closes the tiers on each side
+        a = half[0] + sgn * half[1]
+        _bar(m, "m_shell", soft.wing(m, a, -sgn, 5.75, 11.25, 0.62, 2.05), 0.13, 8)
     for sx in (-1, 1):
         m.cyl("m_stone", (sx * 2.6, -1.0, 0.5), 0.3, 0.9, sides=12, r1=0.2)                   # pearl lamps on the stage
         _ball(m, "m_glow", (sx * 2.6, -1.0, 1.55), 0.22)
