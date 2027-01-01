@@ -4943,6 +4943,16 @@ def c_frozenlake():
     m = Mesh("FrozenLake")
     m.cyl("t_ice", (0, 0, 0), 100.0, 0.06, sides=64)
     rng = __import__("random").Random(750)
+    for k in range(26):                                                           # windows of clear dark ice the wind swept bare
+        a = rng.uniform(0, math.tau)
+        d = 90.0 * math.sqrt((k + 0.5) / 26.0)
+        ln = rng.uniform(7.0, 19.0)
+        _blob(m, "t_ice_clear", (d * math.cos(a), d * math.sin(a), 0.048), (ln, ln * rng.uniform(0.35, 0.7), 0.02), 820 + k, sub=3, rough=0.4, freq=1.3)
+    for k in range(4):                                                            # fishing holes cut in the ice, each in a ring of chipped ice
+        a = 0.7 + 1.55 * k
+        c = (34.0 * math.cos(a), 34.0 * math.sin(a), 0.058)
+        m.cyl("t_white", c, 0.62, 0.02, sides=14)
+        m.cyl("c_dark", (c[0], c[1], 0.066), 0.36, 0.014, sides=14)
     for k in range(70):                                                           # drifts of snow, long in the wind's line
         a = rng.uniform(0, math.tau)
         d = 96.0 * math.sqrt((k + 0.5) / 70.0)
