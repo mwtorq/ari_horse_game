@@ -166,6 +166,12 @@ namespace Jobs
                 if (r.gameObject.name != "Tack_Halter") continue;
                 r.gameObject.SetActive(true);
                 r.enabled = true;
+                // Dark worn leather, not the model's bright red rope, which read as thin red lines on the head (build 3757).
+                var block = new MaterialPropertyBlock();
+                r.GetPropertyBlock(block);
+                block.SetColor("_BaseColor", new Color(0.22f, 0.13f, 0.07f));
+                block.SetColor("_Color", new Color(0.22f, 0.13f, 0.07f));
+                r.SetPropertyBlock(block);
                 return true;
             }
             return false;

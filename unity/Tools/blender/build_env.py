@@ -684,14 +684,18 @@ def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias
     raw.quad(mat, pts, normals, atlas_uv(r_.choice(tiles), 2, 2))
 
 
-def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None):
+def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None, hide=0.0):
     """Leaf cards over a set of (center, radius) masses. squash flattens each mass; open_under leaves the
-    underside of each mass bare below that fraction of its radius, so limbs and shade show from below."""
+    underside of each mass bare below that fraction of its radius, so limbs and shade show from below. hide (m)
+    keeps the solid cores out of sight (B1984): none in a mass smaller than that, the rest drawn in toward the crown's
+    middle, and no mass with only a handful of leaves. They showed in the outline as smooth balls."""
     total = sum(r * r for _, r in puffs)
     for i, (c, r) in enumerate(puffs):
         if core:
-            raw.blob("canopy_core", c, r * core, 0.9 * squash, seed=r_.randrange(1 << 30))
-        want = max(6, int(cards * r * r / total))
+            blob_seed = r_.randrange(1 << 30)
+            if r >= hide:
+                raw.blob("canopy_core", c.lerp(crown_c, 0.3) if hide else c, r * core, 0.9 * squash, seed=blob_seed)
+        want = max(30 if hide else 6, int(cards * r * r / total))
         made = tries = 0
         while made < want and tries < want * 12:
             tries += 1
@@ -808,7 +812,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
     puffs = [(c, r * 1.12) for c, r in puffs]
     canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=core, squash=0.93,
-           open_under=0.86)
+           open_under=0.86, hide=crown_r * 0.34 if limbs else 0.0)
     export_raw(raw)
 
 

@@ -91,9 +91,9 @@
   {
    "model": "H_dining_table",
    "size": [
-    2.256,
-    1.39,
-    0.877
+    2.167,
+    1.278,
+    0.796
    ]
   },
   {
@@ -270,6 +270,70 @@
     0.347,
     0.254,
     0.201
+   ]
+  },
+  {
+   "model": "H_tea_set_01",
+   "size": [
+    0.918,
+    0.484,
+    0.165
+   ]
+  },
+  {
+   "model": "H_mantel_clock_01",
+   "size": [
+    0.342,
+    0.126,
+    0.16
+   ]
+  },
+  {
+   "model": "H_brass_candleholders",
+   "size": [
+    0.261,
+    0.098,
+    0.401
+   ]
+  },
+  {
+   "model": "H_horse_statue_01",
+   "size": [
+    0.164,
+    0.108,
+    0.22
+   ]
+  },
+  {
+   "model": "H_fruit_bowl",
+   "size": [
+    0.313,
+    0.31,
+    0.167
+   ]
+  },
+  {
+   "model": "H_painting_a",
+   "size": [
+    0.752,
+    0.033,
+    0.5
+   ]
+  },
+  {
+   "model": "H_painting_b",
+   "size": [
+    0.752,
+    0.033,
+    0.5
+   ]
+  },
+  {
+   "model": "H_book_encyclopedia_set_01",
+   "size": [
+    0.553,
+    0.164,
+    0.237
    ]
   }
  ]

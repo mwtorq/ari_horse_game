@@ -2076,6 +2076,7 @@ namespace CityLife.EditorTools
         /// and four up), one mesh per 222 m square like the sidewalks' wear.</summary>
         static string RoadWear(CityLife cl, Transform root)
         {
+            FreshWear("Assets/CityLife/Art/Street_Cracks.png");
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Street_Cracks.png");
             var shader = Shader.Find("World/StreetWear");
             if (tex == null || shader == null) { Debug.LogWarning("[CityLife] road wear FAIL: Street_Cracks.png or World/StreetWear missing"); return "none"; }
@@ -2156,6 +2157,14 @@ namespace CityLife.EditorTools
             return $"{pieces} cracks, seams, patches and stains in {chunks.Count} squares";
         }
 
+        /// <summary>Imports a wear picture again if it was last imported under older rules (B2154). In build 3757 the sidewalk's did
+        /// not repeat along the street, so one gum spot in its last row ran down every curb as a black line.</summary>
+        static void FreshWear(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.wrapModeV != TextureWrapMode.Repeat || ti.sRGBTexture))
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        }
+
         /// <summary>Wear on the sidewalks and the soft shade where furniture meets them (B2103): gum, drips, spills, grime along
         /// the curb and a paler trodden line on a 5 m strip of every sidewalk, and a dark patch under each hydrant, can, box,
         /// bench, planter, rack, cafe table and chair, which met the paving with no shade at all in a street's shadow. Drawn
@@ -2164,6 +2173,7 @@ namespace CityLife.EditorTools
         static string SidewalkWear(CityLife cl, Transform root)
         {
             const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";         // its import settings are in CityArtImportRules
+            FreshWear(path);
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             var shader = Shader.Find("World/StreetWear");
             if (tex == null || shader == null) { Debug.LogWarning("[CityLife] sidewalk wear FAIL: Sidewalk_Wear.png or World/StreetWear missing"); return "none"; }

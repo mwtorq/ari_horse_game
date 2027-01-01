@@ -238,6 +238,7 @@ Each sport has a venue out in the countryside, with a host:
   - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
   - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
+  - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
   - No pale skin shows through the crown of their hair, and they float with a calm, slight smile.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
   - The skin bends softly over the whole elbow, with no hard fold.
@@ -711,6 +712,8 @@ Each sport has a venue out in the countryside, with a host:
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
+  - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
+  - The old grape cart by the winery has spoked wheels with iron tires, and its crates are heaped with small grapes and vine leaves (B2156).
   - The winery has rafter tails under its eaves, a hoist beam over the loft window, an old grapevine trained up its sunny wall, barrels and a planted stone trough at its side, and the rows have weathered posts and a drip line.
   - Behind the bunkhouse hang the pickers' shirts on a wash line beside a stack of split firewood, and weeds grow along the farm buildings' walls.
   - A galvanized water tank stands on a timber frame beside the equipment barn, the vintner's house has a fenced kitchen garden with raised beds of greens and staked tomatoes, and the farm shop has flower barrels at its arbor and a pyramid of show barrels at its side.
@@ -935,6 +938,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Fall crowns are the softer golds, rusts and olive greens of real leaves instead of neon yellow and lime (B2131).
   - In the default look, grass past the last tuft shows its clumps, dark and light, instead of turning to smooth felt along a line (B2131).
   - Leafy trees have domed crowns with a few boughs standing out, instead of a flat-topped box of leaves over a wide skirt (B2148).
+  - Their leaves are about 12 cm long and grow in pairs along real twigs, in every season and both looks except the winter branches (B2152).
   - Tree trunks stand nearly straight and run out into uneven root ridges at the grass, instead of widening like a cone (B2146).
   - In the default look, dirt and grass meet along a ragged, clear edge with patches of each in the other, instead of fading through a see-through green (B2146).
   - The tufts around you take those same clumps of light and dark green, and their blades are darker at the foot, so a lawn is no longer one even carpet that ends at a line (B2142).
@@ -1008,6 +1012,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Painted houses, doors and shutters are a softer, weathered blue, red or green instead of bright toy colors.
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
+  - Its rocks have ledges and a living skin of pink crust and olive algae, with knobby corals and tufts of weed between the branches (B1984).
+  - Meadows of sea grass, all leaning with one current and with broken coral lying in them, grow around the rocks, coral and kelp between the sea city's buildings (B1984).
   - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
@@ -1359,6 +1365,10 @@ Use those only for testing a branch.
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
   - The oil lamp on the table has a milk-glass chimney (B1927).
   - Furnished and lived in, with room to move easily through its doors and halls.
+  - A checked cloth covers the kitchen table and hangs in folds all around, with a tea set and a wooden bowl of apples on it (B2151).
+  - Linen curtains hang open on iron rods at the windows, and old iron coat hooks line the boards by the front door and in the mudroom (B2151).
+  - The living room has a brown leather sofa, a wall clock you can read, a horse figurine and candles on the mantel, books on the shelves and a painting of a horse by the barn (B2151).
+  - Its walls are clean painted plaster, and by day the light from the windows reaches the walls and ceiling in every room, in the neighbors' farmhouses too (B2151).
 - **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
   - The clock stands still while any menu is open, from the three-dot list and the map to a shop or the Pets page, and your horses get no hungrier or thirstier meanwhile (B1761, B1762, B1835).
   - From 6 PM on, sleep in your bed to skip to morning.
@@ -2153,6 +2163,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
+  - The curbs are concrete too, with a rounded, worn lip and a joint every two meters (B2154).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).

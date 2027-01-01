@@ -33,6 +33,13 @@ namespace Ranch
         public static readonly Color StreetDaySky = new Color(1.38f, 1.38f, 1.34f), StreetDaySide = new Color(1.45f, 1.42f, 1.36f), StreetDayGround = new Color(1.46f, 1.42f, 1.36f);
         static readonly Color StreetSky = new Color(0.215f, 0.205f, 0.235f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
         static readonly Color HomeSky = new Color(0.30f, 0.25f, 0.19f), HomeSide = new Color(0.27f, 0.22f, 0.165f), HomeGround = new Color(0.19f, 0.155f, 0.12f);
+        /// <summary>Daylight in a room of the house (B2151): it comes in at the windows, lands on the floor and is thrown back up at
+        /// pale walls and a white ceiling. Without it the ceiling took the dim green of the grass outside and was the darkest
+        /// thing in every room.</summary>
+        static readonly Color RoomSky = new Color(0.56f, 0.54f, 0.49f), RoomSide = new Color(0.60f, 0.58f, 0.53f), RoomGround = new Color(0.58f, 0.55f, 0.49f);
+        /// <summary>The neighbor's house the camera is in, if any (set by FarmHouse): lit like your own.</summary>
+        public static FarmHouse Visiting;
+        float visit;
         /// <summary>The fill light inside a hall, day and night: lamplight bounced off pale floors and walls.</summary>
         public static readonly Color HallSky = new Color(0.69f, 0.61f, 0.47f), HallSide = new Color(0.58f, 0.51f, 0.41f),
             HallGround = new Color(0.42f, 0.37f, 0.32f);
@@ -142,6 +149,7 @@ namespace Ranch
         {
             if (!Held) hour += Time.deltaTime / SecondsPerHour;
             if (hour >= 24f) { hour -= 24f; day++; }
+            visit = Mathf.MoveTowards(visit, Visiting != null ? 1f : 0f, Time.deltaTime * 1.5f);
             Apply();
             if (Time.unscaledTime > saveAt)
             {
@@ -235,7 +243,7 @@ namespace Ranch
 
             Color night = new Color(0.05f, 0.07f, 0.13f);
             Color warm = new Color(1f, 0.78f, 0.6f);
-            float inside = Mathf.Clamp01(Indoor);
+            float inside = Mathf.Clamp01(Mathf.Max(Indoor, visit));
             float amb = Mathf.Lerp(1f, 0.78f, inside);
             RenderSettings.ambientSkyColor = Tint(Color.Lerp(night * 1.6f, Color.Lerp(baseSky, baseSky * warm, lowSun * 0.5f), day01), inside, amb);
             RenderSettings.ambientEquatorColor = Tint(Color.Lerp(night, Color.Lerp(baseEquator, baseEquator * warm, lowSun * 0.6f), day01), inside, amb);
@@ -261,11 +269,13 @@ namespace Ranch
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, StreetSide, street);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, StreetGround, street);
             }
-            if (Lamplit > 0f)
+            if (inside > 0f) RoomLight(inside * day01, Color.Lerp(Color.white, warm, lowSun * 0.5f));
+            float lamplit = Mathf.Max(Lamplit, visit);
+            if (lamplit > 0f)
             {
                 // Lamplight bounced off the walls: without it the house was near black after dark but for a pool under each
                 // lamp, and whoever stood in the doorway was a green-black shape.
-                float home = Mathf.Clamp01(Lamplit) * (1f - day01);
+                float home = Mathf.Clamp01(lamplit) * (1f - day01);
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, HomeSky, home);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, HomeSide, home);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HomeGround, home);
@@ -300,6 +310,14 @@ namespace Ranch
             Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
             GUI.color = Color.white;
             Ranch.RanchHud.Label(r, text, labelStyle);
+        }
+
+        /// <summary>Turns the fill light into that of a room by day, by this much. Public for the CI stills, which run no clock.</summary>
+        public static void RoomLight(float amount, Color tint)
+        {
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RoomSky * tint, amount);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RoomSide * tint, amount);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, RoomGround * tint, amount);
         }
 
         static Color Tint(Color c, float inside, float amount) =>
