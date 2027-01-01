@@ -27,9 +27,22 @@ def periodic_noise(n, fx, fy, rng):
     return out / max(out.max(), 1e-6)
 
 
-def weather(src, dst, seed, blot, streak, speck, tint):
+def blur(im, sigma):
+    """A Gaussian blur that wraps at the edges, so the result still tiles."""
+    n = im.shape[0]
+    k = np.fft.fftfreq(n)
+    filt = np.exp(-2 * (np.pi * sigma) ** 2 * (k[:, None] ** 2 + k[None, :] ** 2))
+    return np.stack([np.real(np.fft.ifft2(np.fft.fft2(im[..., c]) * filt)) for c in range(im.shape[2])], axis=-1).astype(np.float32)
+
+
+def weather(src, dst, seed, blot, streak, speck, tint, calm=0.0, crisp=0.0):
+    """calm: how much of the brick-to-brick color swing to take out (B2078: at a distance the bright and dark
+    bricks read as orange speckle). crisp: how much to sharpen the joints, so the courses still read."""
     im = np.asarray(Image.open(src).convert("RGB"), dtype=np.float32) / 255.0
     n = im.shape[0]
+    if calm or crisp:
+        fine, brick, wide = blur(im, 2.0), blur(im, 7.0), blur(im, 48.0)
+        im = np.clip(im - calm * (brick - wide) + crisp * (im - fine), 0, 1)
     rng = np.random.default_rng(seed)
     b = periodic_noise(n, 3.0, 3.0, rng)                             # soft soot blotches
     b = np.clip((b - 0.45) / 0.55, 0, 1) ** 1.5
@@ -47,7 +60,9 @@ def weather(src, dst, seed, blot, streak, speck, tint):
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     t = os.path.join(root, TEX)
-    weather(t + "town_brick_diff.jpg", t + "town_brick_worn_diff.jpg", 1092, 0.36, 0.42, 0.14, (0.55, 0.5, 0.45))
+    # B2078: the soot blotches came around every 0.8 m as dark smudges in a grid and the dirt speckle hid the courses,
+    # so the brick keeps only faint soot, lighter streaks and little speckle, with calmer bricks and crisper joints
+    weather(t + "town_brick_diff.jpg", t + "town_brick_worn_diff.jpg", 1092, 0.10, 0.26, 0.03, (0.55, 0.5, 0.45), calm=0.45, crisp=0.5)
     weather(t + "town_plaster_diff.jpg", t + "town_plaster_worn_diff.jpg", 1093, 0.15, 0.34, 0.08, (0.62, 0.58, 0.52))
     weather(t + "city_concrete_diff.jpg", t + "city_concrete_worn_diff.jpg", 1094, 0.18, 0.34, 0.10, (0.58, 0.56, 0.54))
 

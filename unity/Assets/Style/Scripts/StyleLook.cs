@@ -220,7 +220,11 @@ namespace Style
         static Color CoreGainFor(string material, bool leafShaded)
         {
             Color gain = leafShaded ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f);
-            return material.StartsWith("canopy_core") ? gain * new Color(0.46f, 0.55f, 0.5f, 1f) : gain;
+            if (!material.StartsWith("canopy_core")) return gain;
+            gain *= new Color(0.46f, 0.55f, 0.5f, 1f);
+            // An autumn tree's own core was lightened for the classic look (WorldBuilder.MatFor, 0.30, 0.13, 0.03 to
+            // 0.50, 0.29, 0.06): this style keeps the color it had.
+            return material.Contains("autumn") ? gain * new Color(0.60f, 0.45f, 0.5f, 1f) : gain;
         }
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
         static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
@@ -872,6 +876,7 @@ namespace Style
                 if (map.name.Contains("autumn")) { turned = 1; break; }
             }
             WinterCrowns(turned == 2);
+            FallShade();
             if (turned == coresTurned) return;
             coresTurned = turned;
             foreach (var kv in mats)
@@ -891,6 +896,24 @@ namespace Style
         // as "the" color: in winter a crown is dulled once from whatever the seasons last set (checked on every scan, in
         // case they set it again), and when winter ends only a color that is still ours is put back.
         static readonly Dictionary<Material, (Color before, Color ours)> winterCrowns = new Dictionary<Material, (Color, Color)>();
+
+        // Fall (build 3748, style-fall-forest, 80%): the leaf shader's cool green underside tint turned the shaded half
+        // of a gold or red crown olive green, so a fall crown read as orange paint over green blobs. A crown that
+        // carries the autumn leaves takes a warm shade; green and winter crowns keep the shader's own.
+        static readonly Color LeafShadeGreen = new Color(0.74f, 0.92f, 0.84f, 1f), LeafShadeFall = new Color(0.90f, 0.76f, 0.70f, 1f);
+
+        static void FallShade()
+        {
+            foreach (var kv in mats)
+            {
+                var m = kv.Key;
+                if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseMap)) continue;
+                if (!m.name.StartsWith("leaf_cards") && !m.name.StartsWith("leaf_autumn")) continue;
+                var map = m.GetTexture(BaseMap);
+                bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red"));      // gold and scarlet; late-green trees stay cool
+                m.SetColor(LeafShade, warm ? LeafShadeFall : LeafShadeGreen);
+            }
+        }
 
         static void WinterCrowns(bool winter)
         {
