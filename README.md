@@ -736,6 +736,8 @@ Each sport has a venue out in the countryside, with a host:
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - Mountain Hut stands on a craggy rock spur, with a lane up to it that a horse can climb (B1984).
+  - Far hills keep their rock and turf grain all the way out, river bluffs are broken rock and grass, and the sky fades into the haze at the horizon (B1984).
   - The yards of Winter Village and the igloo camp lie under clean, even white snow, with no green lawn showing through (B2092).
   - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
   - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
@@ -812,6 +814,7 @@ Each sport has a venue out in the countryside, with a host:
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
   - City walkers hold their coffee in front of them with their fingers around the cup, and carry bags and briefcases by the handles.
+  - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the people on the town square are counted too when look-alikes are spread apart, so no two of the same body stand near each other (B992);
@@ -931,6 +934,10 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
 - The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
   - Inside every dome, strings of small pearls loop under the cornice, kelp garlands hang beside the windows and a branching coral stands in a stone urn each side of the door (B1984).
+  - The garlands are strands of real kelp shape, with long ruffled blades that curl off a swaying stem.
+  - The shell bed has a ribbed scallop headboard, a filled mattress, two soft pillows and a woven blanket that hangs over its sides in folds.
+  - Stools and the tea house's floor seats have puffed cushions, cloth hangs in folds from a rail in the weaver's room, and a border of leaf-shaped tiles runs around the middle of each floor.
+  - The weaver keeps yarn in baskets of coiled rope.
 - Soft shafts of sunlight slant down through the water and drift as you swim.
 - Looking up, the sea's surface glows with rippling light and a soft sun spot.
 - Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.
@@ -2040,6 +2047,7 @@ Use those only for testing a branch.
   - skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   - They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
   - They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones),
+  - Their rolled wool blankets have a woven face and are drawn in where the two straps hold them.
   - The bags hang out on the horse's flank where the whole bag shows, with a darker stitched gusset and a brass buckle on each strap, and the bedroll sags a little under its straps.
   - The bedroll spans the horse's back, the bags hang from straps that run up the flank to just under its ends, and each buckle is an open brass frame with the strap showing through (B2053).
   - Each bag hangs from two short straps that run up the flank to the bedroll, so it reads as hung from behind the saddle, not stuck to the horse's side.
@@ -2073,6 +2081,7 @@ Use those only for testing a branch.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - The playground has a green steel swing set of bent tube with linked chains and rubber belt seats, a slide with a ladder, blue side panels and a molded yellow chute, a red seesaw with saddle seats, handles and tire bumpers, and a timber sandbox, on a wood-chip surface.
+  - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
   - A margin of trodden earth runs around the pad where feet have worn the grass away, and a trash can stands beside it (B1986).
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
@@ -2109,6 +2118,8 @@ Use those only for testing a branch.
   - City cars blink their amber turn signals, front and back on the side they turn to, for the last 35 m before a turn at a crossing and through it (B2060).
   - City buses light their brake lamps and blink their turn signals too, and a bus signals right as it pulls in to its stop and while it stands there (B2083).
     - By day a bus's windows keep the sky's reflection and a faint view of the seats and riders inside on its shaded side too (B2086).
+    - The side windows show clear glass all the way along, with seams between the body panels and road dirt low on the sides and behind the wheels (B2108).
+    - Buses and cars have soft shade under them on the road (B2108).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
@@ -2127,6 +2138,7 @@ Use those only for testing a branch.
   - A bus comes up the street to your stop and waits for you to tap Get on the bus.
   - It drives there along the real streets, in traffic and at red lights, and the top of the screen names the next stop.
   - You sit down in a window seat near the back, with the whole bus ahead of you, and Outside view shows the ride from behind the bus instead (B1672).
+  - The seats have molded backs with a screwed-on panel, woven blue cloth with small gold and pale blue diamonds, and round yellow grab bars, all a little worn (B2108).
   - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
   - At night the inside is lit by its warm ceiling lights alone.

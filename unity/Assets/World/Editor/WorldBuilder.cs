@@ -111,7 +111,7 @@ namespace World.EditorTools
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
-            var terrainMat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
+            var terrainMat = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
             // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
             // terrain's normal map, and needs this switch for it. A material made in code leaves it off, and the
             // ground then gets no sky fill light on phones: slopes in shade went near black (ranch thread's lead).
