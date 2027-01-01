@@ -1133,6 +1133,8 @@ Use those only for testing a branch.
   - Her eyes rest a little lowered when she is calm, so she no longer stares.
   - When she cries her skin flushes a little, the tears pool wet along her lower lids, and the streaks down her cheeks are light and catch the lamp.
   - Each tear wanders a little as it runs and its wet trail is thicker in places, the way a real tear follows the skin.
+  - Mom's two farm photos show the ranch's own grass, even though you are far away in the apartment when she takes them.
+  - The farm's name on the "Hello" card is never split in the middle of a word: the words shrink to fit a long name.
   - The table lamp lights the room the way a real one does: a warm pool by the couch, a soft glow thrown up on the ceiling and walls, and gentle light bounced into the rest of the room.
   - The room keeps this evening light whatever the time of day in the game outside.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).

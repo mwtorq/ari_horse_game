@@ -717,7 +717,12 @@ namespace Opening
                     sun.intensity = sunInt * (repaired ? 1.05f : 0.8f);
                 }
                 yield return null;     // let the swapped look settle for a frame
+                // The memory stream stops drawing ground far from the player, and the player is in the apartment:
+                // switch the land around the ranch back on just for the picture, or the photo shows the sea
+                // under it, white with the sky in it (B2051). Rendering is immediate, so it goes back the same frame.
+                var woken = WakeLand(pos, 400f);
                 var rt = Snap(pos, rot);
+                Sleep(woken);
                 look?.Dispose();
                 if (rt != null)
                 {
@@ -726,6 +731,33 @@ namespace Opening
                 }
             }
             if (sun != null) { sun.color = sunColor; sun.intensity = sunInt; }
+        }
+
+        /// <summary>Land pieces switched on for a farm photo: (terrain, whether its whole piece was off).</summary>
+        static List<(Terrain t, bool piece)> WakeLand(Vector3 at, float reach)
+        {
+            var woken = new List<(Terrain, bool)>();
+            foreach (var t in FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 o = t.transform.position, size = t.terrainData.size;
+                float dx = Mathf.Max(0f, Mathf.Max(o.x - at.x, at.x - (o.x + size.x)));
+                float dz = Mathf.Max(0f, Mathf.Max(o.z - at.z, at.z - (o.z + size.z)));
+                if (dx * dx + dz * dz > reach * reach) continue;
+                if (!t.gameObject.activeSelf) { t.gameObject.SetActive(true); woken.Add((t, true)); }
+                else if (!t.enabled) { t.enabled = true; woken.Add((t, false)); }
+            }
+            if (woken.Count > 0) Debug.Log($"[Opening] farm photo: {woken.Count} land piece(s) drawn for the picture");
+            return woken;
+        }
+
+        static void Sleep(List<(Terrain t, bool piece)> woken)
+        {
+            foreach (var (t, piece) in woken)
+            {
+                if (t == null) continue;
+                if (piece) t.gameObject.SetActive(false); else t.enabled = false;
+            }
         }
 
         /// <summary>Where Mom stood for the farm photos: out in the yard on the player's side, the barn and the
@@ -1303,7 +1335,11 @@ namespace Opening
             if (card.Length > 0 && cardAlpha > 0.01f)
             {
                 GUI.color = new Color(1f, 1f, 1f, cardAlpha);
-                Shadowed(new Rect(W * 0.1f, H * 0.3f, W * 0.8f, H * 0.4f), card, big);
+                var cardRect = new Rect(W * 0.1f, H * 0.3f, W * 0.8f, H * 0.4f);
+                int bigSize = big.fontSize;
+                FitWords(big, card, cardRect);
+                Shadowed(cardRect, card, big);
+                big.fontSize = bigSize;
                 GUI.color = Color.white;
             }
 
@@ -1532,6 +1568,21 @@ namespace Opening
             GUI.color = c;
             GUI.DrawTexture(r, dot);
             GUI.color = was;
+        }
+
+        /// <summary>Shrinks the style's font until every word fits the width whole and the wrapped text fits the
+        /// height, so a long farm name never breaks in the middle ("Timberwild / e.", B2052).</summary>
+        static void FitWords(GUIStyle style, string text, Rect r)
+        {
+            string[] words = text.Split(' ');
+            for (int guard = 0; guard < 40 && style.fontSize > 12; guard++)
+            {
+                bool fits = true;
+                foreach (var w in words)
+                    if (w.Length > 0 && style.CalcSize(new GUIContent(w)).x > r.width * 0.96f) { fits = false; break; }
+                if (fits && style.CalcHeight(new GUIContent(text), r.width) <= r.height) return;
+                style.fontSize = Mathf.Max(12, (int)(style.fontSize * 0.92f));
+            }
         }
 
         static void Shadowed(Rect r, string text, GUIStyle style)
