@@ -1418,7 +1418,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -1944,7 +1944,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -1956,8 +1956,9 @@ namespace World.EditorTools
             // Four rows of sunflowers (4.5 m across, about 340 in the field, B1984): the full plants over 22% of the screen high, about 12 m on a phone, then 34 triangles a plant.
             // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
             // A patch of salt plants (3 m, ankle to knee high, B1984): every sprig over 9% of the screen high, about 28 m, then the light copy, nothing under 2.5%.
-            if (flower || reeds || salt) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : 0.002f, farSet.ToArray()) });
+            // A clump of marram (2 m, B1984): every blade over 11% of the screen high, about 18 m, then the light copy, nothing under 0.9%.
+            if (flower || reeds || salt || marram) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 
@@ -1987,7 +1988,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "MarramClump" ? 0.008f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
             model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
