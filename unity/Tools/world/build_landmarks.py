@@ -18216,6 +18216,19 @@ def city_hall_in(m):
             m.box("t_trim", (cxm + e * 4.9, y1 - 0.06, F + 2.0 + dz), (2.2, 0.05, 0.06))
         for dx in (-1.1, 1.1):
             m.box("t_trim", (cxm + e * 4.9 + dx, y1 - 0.06, F + 3.3), (0.06, 0.05, 2.66))
+    for k, y in enumerate((-2.35, 2.35)):                                 # B2123: the lobby-side wall was one bare sheet of plaster
+        wf = -(RX + 0.125)
+        for dz in (0.0, 2.6):
+            m.box("t_trim", (wf - 0.02, y, F + 2.0 + dz), (0.05, 3.4, 0.06))
+        for dy in (-1.7, 1.7):
+            m.box("t_trim", (wf - 0.02, y + dy, F + 3.3), (0.05, 0.06, 2.66))
+        painting(m, wf, y, F + 3.3, 2.0, 1.3, axis='y', sgn=-1, seed=(6, 1)[k])
+    for y in (-4.4, 0.0, 4.4):
+        m.box("g_gold", (-(RX + 0.145), y, F + 2.7), (0.04, 0.16, 0.3))
+        m.beam("g_gold", (-(RX + 0.145), y, F + 2.7), (-(RX + 0.395), y, F + 2.85), 0.03)
+        m.cyl("lamp_bulb", (-(RX + 0.395), y, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
+        if y == 0.0:                                                     # the outer two would wash across the doorways
+            glow(m, -(RX + 0.135), y, F + 3.1, 1.2, axis='x', sgn=-1)
     for py in (-4.5, 2.0):
         pendant(m, cxm, py, F + HH, drop=2.4, shade="g_gold")
         m.cyl("lamp_bulb", (cxm, py, F + HH - 2.68), 0.3, 0.03, sides=14)
