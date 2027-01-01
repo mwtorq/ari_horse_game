@@ -200,19 +200,19 @@ namespace Jobs
                 blurb = "Work the fan shop at the City Stadium, selling sports gear.",
                 // At Marcus's two-tent fan stall (JobsBuild "stadium": tents at 12 out, 14 and 19.5 to the side), fans at its counters.
                 // You work behind the counters (toward the stadium wall); the fans come up to them from the street side.
-                steps = new[] { new Step("Set out the stall") { act = "Set out the caps", o = 12.6f, s = 14f, legs = new[] {      // the tent has no shutters to roll: the hands reached into the air (build 3743)
-                        L.At(11.7f, 14f).Do("counter", 4f, "Laying out the caps and scarves", 1f).Look(12.9f, 14f) } },
+                steps = new[] { new Step("Set out the stall") { act = "Set out the caps", o = 12.6f, s = 14f, legs = new[] {      // within arm's reach of the counter (o 12.25): from o 11.7 your hands reached into the air short of it (build 3757). The tent has no shutters to roll: the hands reached into the air (build 3743)
+                        L.At(12.25f, 14f).Do("counter", 4f, "Laying out the caps and scarves", 1f).Look(12.9f, 14f) } },
                     new Step("Sell a team jersey") { act = "Serve the fan", actor = "fan1", o = 14.6f, s = 14f, turn = 180f, legs = new[] {
-                        L.At(11.7f, 14f).Say("Fold a jersey for the fan").Do("counter", 3f, "Folding the jersey", 1f).Look(12.9f, 14f).Hold("bag").Then("come"),
-                        L.At(11.7f, 14f).Do("give", 2.6f, "Handing over the jersey", 1.05f).Look(12.9f, 14f).Hold("").Then("leave") } },
+                        L.At(12.25f, 14f).Say("Fold a jersey for the fan").Do("counter", 3f, "Folding the jersey", 1f).Look(12.9f, 14f).Hold("bag").Then("come"),
+                        L.At(12.25f, 14f).Do("give", 2.6f, "Handing over the jersey", 1.05f).Look(12.9f, 14f).Hold("").Then("leave") } },
                     new Step("Restock the caps and scarves") { act = "Fetch the box", o = 12.6f, s = 19.5f, legs = new[] {
                         L.At(12.2f, 16.5f).Do("low", 2f, "Lifting the box", 0.5f).Look(12.6f, 15.4f).Hold("crate"),
-                        L.At(11.7f, 19.5f).Say("Carry it to the second counter").Do("counter", 4f, "Stacking caps and scarves", 1f).Look(12.9f, 19.5f).Hold("") } },
+                        L.At(12.25f, 19.5f).Say("Carry it to the second counter").Do("counter", 4f, "Stacking caps and scarves", 1f).Look(12.9f, 19.5f).Hold("") } },
                     new Step("Sell a signed ball") { act = "Serve the fan", actor = "fan2", o = 14.6f, s = 19.5f, turn = 180f, legs = new[] {
-                        L.At(11.7f, 19.5f).Say("Take the signed ball from its box").Do("counter", 3f, "Packing the ball", 1f).Look(12.9f, 19.5f).Hold("bag").Then("come"),
-                        L.At(11.7f, 19.5f).Do("give", 2.6f, "Handing over the ball", 1.05f).Look(12.9f, 19.5f).Hold("").Then("leave") } },
+                        L.At(12.25f, 19.5f).Say("Take the signed ball from its box").Do("counter", 3f, "Packing the ball", 1f).Look(12.9f, 19.5f).Hold("bag").Then("come"),
+                        L.At(12.25f, 19.5f).Do("give", 2.6f, "Handing over the ball", 1.05f).Look(12.9f, 19.5f).Hold("").Then("leave") } },
                     new Step("Count the cash register with Marcus") { act = "Open the register", o = 12.6f, s = 12f, legs = new[] {
-                        L.At(11.6f, 12.8f).Do("counter", 5f, "Counting the cash register", 1f).Look(12.9f, 13.4f) } } } },
+                        L.At(12.25f, 12.8f).Do("counter", 5f, "Counting the cash register", 1f).Look(12.9f, 13.4f) } } } },
             new Job { id = "ranger", title = "Park ranger", at = Park, level = 4, pay = 60, xp = 6, riding = true, open = 7f, close = 19f, hours = 2f, spread = 1f,
                 blurb = "Ride around Central Park making sure everyone is safe.",
                 // Real people and things on the park loop (B1413; user: "--but there was no one to tell these things").
