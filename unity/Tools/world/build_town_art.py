@@ -317,6 +317,7 @@ class Mesh:
 
     def __init__(self, name):
         self.name, self.bm, self.mats = name, bmesh.new(), []
+        self.own_uv = {}                                           # face -> {vert: uv}, for ropes
 
     def slot(self, m):
         if m not in self.mats:
@@ -337,7 +338,9 @@ class Mesh:
         self._tag({f for v in vs for f in v.link_faces}, m)
 
     def beam(self, m, a, b, w, t=None):
-        """Square-section beam from a to b."""
+        """Square-section beam from a to b. A rope thick enough to see is laid round instead (B1984)."""
+        if m == "t_rope" and t is None and w >= 0.018:
+            return self.rope([a, b], w * 0.55)
         a, b = Vector(a), Vector(b)
         d = b - a
         L = d.length
@@ -346,6 +349,29 @@ class Mesh:
         M = Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((w, t or w, L, 1))
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
         self._tag({f for v in r["verts"] for f in v.link_faces}, m)
+
+    def rope(self, pts, r, sides=8, ends=True):
+        """Laid rope of radius r along pts, round and smooth, its three strands twisting along it (make_rope.py)."""
+        pts = [Vector(p) for p in pts]
+        up, rows, at = None, [], 0.0
+        for i, p in enumerate(pts):
+            d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            up = (up - d * up.dot(d)) if up is not None else d.orthogonal()
+            up.normalize()
+            side = d.cross(up)
+            at += (p - pts[i - 1]).length if i else 0.0
+            rows.append(([self.bm.verts.new(p + (up * math.cos(6.28319 * k / sides) + side * math.sin(6.28319 * k / sides)) * r) for k in range(sides)], at / (6.28319 * r)))
+        fs = set()
+        for (a, va), (b, vb) in zip(rows, rows[1:]):
+            for k in range(sides):
+                q = (k + 1) % sides
+                f = self.bm.faces.new((a[k], a[q], b[q], b[k]))
+                f.smooth = True
+                self.own_uv[f] = {a[k]: (k / sides, va), a[q]: ((k + 1) / sides, va), b[q]: ((k + 1) / sides, vb), b[k]: (k / sides, vb)}
+                fs.add(f)
+        if ends:
+            fs |= {self.bm.faces.new(list(reversed(rows[0][0]))), self.bm.faces.new(rows[-1][0])}
+        self._tag(fs, "t_rope_laid")
 
     def cyl(self, m, c, r0, h, sides=12, r1=None, cap=True, rot=None, smooth=None):
         if smooth is None:
@@ -537,7 +563,11 @@ class Mesh:
             u.normalize()
             v = n.cross(u).normalized()
             s = UVS.get(self.mats[f.material_index], 1.0)
+            own = self.own_uv.get(f)
             for l in f.loops:
+                if own:
+                    l[uv].uv = own[l.vert]
+                    continue
                 p = l.vert.co
                 l[uv].uv = (p.dot(u) / s, p.dot(v) / s)
         me = bpy.data.meshes.new(self.name)
@@ -660,7 +690,7 @@ def split_room(ob, box, edge=0.03):
 
 
 FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
-            "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
+            "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_rope_laid": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
 
 
 # The city's ground blocks (B2071): 515 blocks of five materials each. Far off the curb and the cobble band take the
@@ -6757,7 +6787,7 @@ def c_stonewell():
     m.box("t_wood_old", (0, 0, 3.5), (2.8, 0.12, 0.08))                           # ridge board
     m.cyl("t_wood_old", (-1.05, 0, 2.05), 0.085, 2.1, sides=10, rot=ry)           # the windlass drum
     for k in range(9):                                                            # rope wound on it
-        m.cyl("t_rope", (-0.25 + 0.05 * k, 0, 2.05), 0.105, 0.045, sides=10, rot=ry)
+        m.rope([(-0.25 + 0.05 * (k + q / 12), 0.1 * math.cos(q * math.pi / 6), 2.05 + 0.1 * math.sin(q * math.pi / 6)) for q in range(13)], 0.022, ends=k in (0, 8))
     m.beam("t_iron", (1.2, 0, 2.05), (1.42, 0, 2.05), 0.035)                      # the crank
     m.beam("t_iron", (1.42, 0, 2.05), (1.42, 0.3, 1.86), 0.035)
     m.beam("t_wood", (1.42, 0.3, 1.86), (1.62, 0.3, 1.86), 0.05)
@@ -9631,7 +9661,8 @@ def pier():
         y = 1.2 - i * (L + 0.6) / 7
         for x in (-half + 0.05, half - 0.05):
             tall = 1.45 if i in (0, 7) or i % 2 == 0 else 0.25
-            m.cyl("t_timber", (x, y, -4.5), 0.13, 4.5 + top + tall, sides=9, r1=0.115)
+            m.cyl("t_timber", (x, y, -4.5), 0.13, 4.5 + top + tall - 0.02, sides=20, r1=0.122, smooth=True)     # round piles, their tops worn round (build 3765: nine-sided)
+            m.cyl("t_timber", (x, y, top + tall - 0.02), 0.122, 0.025, sides=20, r1=0.095, smooth=True)
         m.box("t_timber", (0, y, top - 0.36), (2 * half + 0.2, 0.12, 0.18))
     # landward ramp: 6.5 m long, from the deck down into the sand
     for i in range(24):
@@ -9644,15 +9675,12 @@ def pier():
     for x in (-half + 0.05, half - 0.05):
         ys = [1.2 - i * (L + 0.6) / 7 for i in range(8) if i in (0, 7) or i % 2 == 0]
         for hz, sag in ((1.12, 0.14), (0.62, 0.12)):
+            line = []
             for a, b in zip(ys, ys[1:]):
-                k = 6
-                for j in range(k):
-                    t0, t1 = j / k, (j + 1) / k
-                    z0 = top + hz - sag * 4 * t0 * (1 - t0)
-                    z1 = top + hz - sag * 4 * t1 * (1 - t1)
-                    m.beam("t_rope", (x, a + (b - a) * t0, z0), (x, a + (b - a) * t1, z1), 0.045)
-            for y in ys:                                                         # the rope's turn round each post
-                m.cyl("t_rope", (x, y, top + hz - 0.045), 0.145, 0.09, sides=9)
+                line += [(x, a + (b - a) * j / 8, top + hz - sag * 4 * (j / 8) * (1 - j / 8)) for j in range(8)]
+            m.rope(line + [(x, ys[-1], top + hz)], 0.024, sides=10)
+            for y in ys:                                                         # two turns around each post, one on the other
+                m.rope([(x + 0.147 * math.cos(q * math.pi / 6), y + 0.147 * math.sin(q * math.pi / 6), top + hz - 0.026 + 0.05 * q / 24) for q in range(25)], 0.024, sides=6)
     m.box("t_timber", (0, -L + 0.02, top - 0.1), (2 * half + 0.1, 0.1, 0.24))    # a stout beam along the diving edge
     return m.finish()
 
