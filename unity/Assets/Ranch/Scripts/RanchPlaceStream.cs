@@ -8,6 +8,7 @@ namespace Ranch
     /// (Ranch.EditorTools.RanchMemoryBuild) moves the meshes out of the scene and leaves this list of which mesh
     /// goes back on which part; RanchMemory asks it to load or let go by distance, as it does for the land.
     /// Colliders stay in the scene, so the ground and walls stay solid while the meshes are away.
+    /// Walls that are meshes themselves come in with the place; their shapes are built off the main thread (RanchWallBake).
     /// </summary>
     public class RanchPlaceStream : MonoBehaviour
     {
@@ -29,28 +30,43 @@ namespace Ranch
         [System.NonSerialized] RanchPlaceMeshes held;
         [System.NonSerialized] ResourceRequest request;
         [System.NonSerialized] public bool missing;
+        // Loaded, and waiting for its walls' collision shapes, which are built on another thread (RanchWallBake, B2042).
+        [System.NonSerialized] RanchPlaceMeshes waiting;
+        [System.NonSerialized] int[] waitFor;
 
         /// <summary>How many places have their meshes loaded now (for the memory log).</summary>
         public static int LoadedCount { get; private set; }
 
         public bool Loaded => held != null;
-        public bool Loading => request != null;
+        public bool Loading => request != null || waiting != null;
 
         /// <summary>Starts loading in the background; <see cref="Poll"/> puts the meshes on once they are in.</summary>
         public void Begin()
         {
-            if (held != null || request != null || missing) return;
+            if (held != null || request != null || waiting != null || missing) return;
             request = Resources.LoadAsync<RanchPlaceMeshes>(resource);
         }
 
-        /// <summary>True once the meshes are on.</summary>
+        /// <summary>True once the meshes are on. A place with walls waits for their shapes first: those are built away
+        /// from the main thread, so giving the walls their meshes no longer holds the game up (B2042).</summary>
         public bool Poll()
         {
             if (held != null) return true;
-            if (request == null || !request.isDone) return false;
-            var r = request;
-            request = null;
-            Attach(r.asset as RanchPlaceMeshes);
+            if (waiting == null)
+            {
+                if (request == null || !request.isDone) return false;
+                var set = request.asset as RanchPlaceMeshes;
+                request = null;
+                waitFor = set != null && walls != null && walls.Length > 0
+                    ? RanchWallBake.Begin(walls, set.meshes, slots, filters != null ? filters.Length : 0) : null;
+                if (waitFor == null) { Attach(set); return held != null; }
+                waiting = set;
+                return false;
+            }
+            if (!RanchWallBake.Ready(waitFor)) return false;
+            var ready = waiting;
+            waiting = null; waitFor = null;
+            Attach(ready);
             return held != null;
         }
 
@@ -58,9 +74,65 @@ namespace Ranch
         public void LoadNow()
         {
             if (held != null || missing) return;
+            var set = Take();
+            if (set != null && walls != null && walls.Length > 0)
+            {
+                nowWalls.Clear(); nowMeshes.Clear();
+                WallsOf(set, nowWalls, nowMeshes);
+                RanchWallBake.Now(nowWalls, nowMeshes);
+            }
+            Attach(set);
+        }
+
+        static readonly System.Collections.Generic.List<MeshCollider> nowWalls = new System.Collections.Generic.List<MeshCollider>();
+        static readonly System.Collections.Generic.List<Mesh> nowMeshes = new System.Collections.Generic.List<Mesh>();
+        static readonly System.Collections.Generic.List<RanchPlaceMeshes> nowSets = new System.Collections.Generic.List<RanchPlaceMeshes>();
+
+        /// <summary>Loads several places at once (start of play, after a jump; B2042): their files are read one after the
+        /// other in the background while the first are taken, and all their walls' shapes are built together on every
+        /// core, instead of one place after the other on the main thread.</summary>
+        public static void LoadNow(System.Collections.Generic.List<RanchPlaceStream> places)
+        {
+            if (places == null || places.Count == 0) return;
+            if (places.Count == 1) { if (places[0] != null) places[0].LoadNow(); return; }
+            if (Application.isPlaying) foreach (var p in places) if (p != null) p.Begin();
+            nowSets.Clear(); nowWalls.Clear(); nowMeshes.Clear();
+            foreach (var p in places)
+            {
+                var set = p == null || p.held != null || p.missing ? null : p.Take();
+                nowSets.Add(set);
+                if (set != null) p.WallsOf(set, nowWalls, nowMeshes);
+            }
+            RanchWallBake.Now(nowWalls, nowMeshes);
+            for (int i = 0; i < places.Count; i++)
+            {
+                var p = places[i];
+                if (p == null || p.held != null || p.missing) continue;
+                p.Attach(nowSets[i]);
+            }
+            nowSets.Clear(); nowWalls.Clear(); nowMeshes.Clear();
+        }
+
+        // Its list of meshes now, whatever state the place was in: waiting for its walls, on its way in, or not asked for.
+        RanchPlaceMeshes Take()
+        {
+            if (waiting != null) { var w = waiting; waiting = null; waitFor = null; return w; }
             var r = request;
             request = null;
-            Attach(r != null ? r.asset as RanchPlaceMeshes : Resources.Load<RanchPlaceMeshes>(resource));
+            return r != null ? r.asset as RanchPlaceMeshes : Resources.Load<RanchPlaceMeshes>(resource);
+        }
+
+        // Each of its walls with the mesh it is about to take.
+        void WallsOf(RanchPlaceMeshes set, System.Collections.Generic.List<MeshCollider> ws, System.Collections.Generic.List<Mesh> ms)
+        {
+            if (set == null || set.meshes == null || walls == null || slots == null) return;
+            int nf = filters != null ? filters.Length : 0;
+            for (int i = 0; i < walls.Length && nf + i < slots.Length; i++)
+            {
+                int s = slots[nf + i];
+                if (walls[i] == null || s < 0 || s >= set.meshes.Length || set.meshes[s] == null) continue;
+                ws.Add(walls[i]); ms.Add(set.meshes[s]);
+            }
         }
 
         void Attach(RanchPlaceMeshes set)
@@ -74,7 +146,7 @@ namespace Ranch
                 int s = slots[i];
                 if (s < 0 || s >= set.meshes.Length) continue;
                 if (i < nf) { if (filters[i] != null) filters[i].sharedMesh = set.meshes[s]; }
-                else if (i < nf + nw) { if (walls[i - nf] != null) walls[i - nf].sharedMesh = set.meshes[s]; }    // its collision shape is built now
+                else if (i < nf + nw) { if (walls[i - nf] != null) { walls[i - nf].sharedMesh = set.meshes[s]; RanchWallBake.Took(set.meshes[s]); } }    // takes its shape, built beforehand (RanchWallBake) or now
                 else if (skins[i - nf - nw] != null) skins[i - nf - nw].sharedMesh = set.meshes[s];
             }
             LoadedCount++;
@@ -84,9 +156,10 @@ namespace Ranch
         public void Release()
         {
             request = null;            // a load still running finishes with nothing holding it, and is freed with the rest
+            waiting = null; waitFor = null;     // walls still being built finish by themselves, and are freed with the rest
             if (held == null) return;
             if (filters != null) foreach (var f in filters) if (f != null) f.sharedMesh = null;
-            if (walls != null) foreach (var w in walls) if (w != null) w.sharedMesh = null;
+            if (walls != null) foreach (var w in walls) if (w != null) { RanchWallBake.Gave(w.sharedMesh); w.sharedMesh = null; }
             if (skins != null) foreach (var k in skins) if (k != null) k.sharedMesh = null;
             held = null;
             LoadedCount--;

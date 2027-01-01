@@ -1073,7 +1073,7 @@ Use those only for testing a branch.
   - Street lamps farther than about 65 m are drawn as a simple post and lantern, about a hundredth of the full model.
   - At the second and third steps trees on the land are drawn to 70% and 55% of their usual distance, and fallen leaves are laid more slowly.
   - At night only the three nearest street lamps cast real light while it draws less; the rest still glow.
-  - On Cooler the sun's shadows are drawn more simply (one cascade, a smaller map, hard edges), and at most two lamps light any one thing.
+  - On Cooler the sun's shadows are drawn more simply (one cascade, a smaller map, hard edges), and at most three lamps light any one thing.
   - As soon as the device is warm the game goes to the full Cooler setting by itself (B1875), stays on it while the device is hot, and gives everything back once it has cooled for a while.
   - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
   - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
@@ -1085,9 +1085,15 @@ Use those only for testing a branch.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - City walkers more than 45 m from the camera (20 m when out of view), and cars more than 70 m away (40 m when out of view), check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
-  - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk and city traffic take the most milliseconds a picture.
+  - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk, city traffic and places coming in take the most milliseconds a picture, with the longest single call of each.
+  - The Heat line also names the longest single stall of the last five seconds and how often memory was swept, since an uneven pace and a slow one read the same as an average.
   - Townsfolk look at the way ahead five times a second instead of every picture.
   - Townsfolk farther than 40 m away think on one picture in three, and stop animating while out of view.
+  - A building's walls are made solid on a spare processor core before the building appears, instead of holding the game up each time one came into view (B2042).
+  - After a trip by map, the walls of everything around the place you land are made on all cores together, so the black screen is shorter.
+  - Benches, lamp posts and other small things load in the background as they come into view, and when many places come into view together they are switched on a few each picture.
+  - The sound system finds new horses, gates and doors by their kind, instead of looking at every script in the world every two seconds.
+  - The bag, the shop counter and the horse-market button share one list of shop doors, instead of each searching the whole world every 10 to 15 seconds while no shop was near.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.

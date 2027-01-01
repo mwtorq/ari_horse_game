@@ -237,23 +237,30 @@ namespace DeviceFit
         }
 
         // Trees on the land are drawn nearer at the second and third steps (B2042): to 70% and 55% of their distance.
-        // Each piece of land keeps the distance it had, and gets it back when the phone keeps up again.
-        readonly System.Collections.Generic.Dictionary<Terrain, float> treesFull = new System.Collections.Generic.Dictionary<Terrain, float>();
-        float treesNow = 1f;
+        // Each piece of land is scaled by the share it has not had yet, so land that streams in later gets it too, and the
+        // limits other parts of the game set (small devices, a memory squeeze) keep their say. Undone the same way.
+        readonly System.Collections.Generic.Dictionary<Terrain, float> treeShare = new System.Collections.Generic.Dictionary<Terrain, float>();
 
         void FitTrees(float share)
         {
-            if (share >= 1f && treesNow >= 1f) return;
+            if (share >= 1f && treeShare.Count == 0) return;
             foreach (var t in Terrain.activeTerrains)
             {
                 if (t == null) continue;
-                if (!treesFull.TryGetValue(t, out float full)) { full = t.treeDistance; treesFull[t] = full; }
-                float want = full * share;
-                if (Mathf.Abs(t.treeDistance - want) > 0.5f) t.treeDistance = want;
+                if (!treeShare.TryGetValue(t, out float had)) had = 1f;
+                if (Mathf.Abs(had - share) < 0.001f) continue;
+                t.treeDistance = t.treeDistance * share / had;
+                if (share >= 1f) treeShare.Remove(t); else treeShare[t] = share;
             }
-            treesNow = share;
-            if (share >= 1f) treesFull.Clear();
+            // Land that is switched off just now keeps its note and is put right when it is back; land that is gone is forgotten.
+            if (share >= 1f && treeShare.Count > 0)
+            {
+                gone.Clear();
+                foreach (var kv in treeShare) if (kv.Key == null) gone.Add(kv.Key);
+                foreach (var t in gone) treeShare.Remove(t);
+            }
         }
+        readonly System.Collections.Generic.List<Terrain> gone = new System.Collections.Generic.List<Terrain>();
 
         /// <summary>Puts the full picture back before the start-up fit of a freshly loaded world (Ranch.RanchBootstrap), which
         /// sets the size and samples itself. The next look applies the heat's share to what it chose.</summary>
@@ -297,7 +304,7 @@ namespace DeviceFit
         }
 
         // Lighter also makes the sun's shadows cheaper to draw (B2042): one cascade instead of two, a 1024 shadow map, hard
-        // edges (no soft-shadow filtering) and at most two lamps lighting any one thing. What the device had comes back.
+        // edges (no soft-shadow filtering) and at most three lamps lighting any one thing. What the device had comes back.
         int cascadesFull, mapFull, lampsFull; bool softFull, shadowSaved, mapLight;
         static readonly System.Reflection.FieldInfo SoftField = typeof(UniversalRenderPipelineAsset).GetField("m_SoftShadowsSupported",
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
@@ -315,7 +322,7 @@ namespace DeviceFit
             mapLight = light;
             urp.shadowCascadeCount = light ? 1 : cascadesFull;
             urp.mainLightShadowmapResolution = light ? Mathf.Min(1024, mapFull) : mapFull;
-            urp.maxAdditionalLightsCount = light ? Mathf.Min(2, lampsFull) : lampsFull;
+            urp.maxAdditionalLightsCount = light ? Mathf.Min(3, lampsFull) : lampsFull;     // three, as on 3 GB devices: with two the city's lit halls looked flat (B1038)
             if (SoftField != null) SoftField.SetValue(urp, light ? false : softFull);
         }
 
