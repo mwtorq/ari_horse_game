@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/game-design-42.md on the ongoing branch, Dec 31, 2026, 5:11 AM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/game-design-42.md on the ongoing branch, Jan 1, 2027, 5:13 AM Central. Edit the original, not this. -->
 
 > **About this file.** Copied from the old Cursor Project store (Dec 2026). "the user" in Source and Detail columns is an old nickname; read each credit as "the user," and never address the user by a name. Links to `bc-…` agents, `internal/` and `media/` paths, `preferences.md` and `world-map-guide.md` point to the old store and are not in this repo. Status text predates the Unity move and the Nov 29 "Stop"; update rows rather than trusting them.
 

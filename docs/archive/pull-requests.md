@@ -1,6 +1,27 @@
 # Everything merged, newest day first
 
-Updated Dec 31, 2026, 5:11 AM Central. Each link has the full description of the change.
+Updated Jan 1, 2027, 5:13 AM Central. Each link has the full description of the change.
+
+## Dec 31, 2026
+
+- [#1477](https://github.com/mwtorq/ari_horse_game/pull/1477) MAIN: Android builds on every branch start from saved imports (cache workflow only) (into `main`)
+- [#1476](https://github.com/mwtorq/ari_horse_game/pull/1476) Thread-branch Android builds start warm (Android Library shared through main's cache) (into `ongoing`)
+- [#1475](https://github.com/mwtorq/ari_horse_game/pull/1475) MAIN: Undersea sunlight, scanned rock spires, city shopfronts, a piano you can play, walkers who stop at walls, bright-style winter trees and more realism (into `main`)
+- [#1473](https://github.com/mwtorq/ari_horse_game/pull/1473) Finer sunlight under the sea, sea city cornices, rock spires and Stone Arch in scanned rock, date palms, meadow brook banks, Ridge yard well, press and lych gate, Nora's full walls (into `ongoing`)
+- [#1472](https://github.com/mwtorq/ari_horse_game/pull/1472) City shopfronts and curbs, walkers stop for you, pool dives and off-season cover, piano you can play, light store ceilings, Willowmere and fair extras (into `ongoing`)
+- [#1471](https://github.com/mwtorq/ari_horse_game/pull/1471) Bright style: bare-looking winter trees, deeper pines, brown soil, softer clouds, weathered sea city stone (into `ongoing`)
+- [#1470](https://github.com/mwtorq/ari_horse_game/pull/1470) Everyone stops short of walls, and city walkers and pets step around posts and corners (into `ongoing`)
+- [#1469](https://github.com/mwtorq/ari_horse_game/pull/1469) Modeled bus shelter loads, woven hotel rugs, polo ponies, brook edges, fuller winter breath, Danny stops at walls (into `ongoing`)
+- [#1468](https://github.com/mwtorq/ari_horse_game/pull/1468) No floating bar under city benches, no doorway flicker in 39 halls, Post Office sign and grille, Equestrian Center box stalls, backlog ID fixes (into `ongoing`)
+- [#1467](https://github.com/mwtorq/ari_horse_game/pull/1467) Android draws less sooner when too slow, map trips into the city don't stall, no glowing leaf, no standing on wall ledges, mudroom ceiling, Gus's candy racks (into `ongoing`)
+- [#1466](https://github.com/mwtorq/ari_horse_game/pull/1466) Market catalog board heading uses a curly apostrophe, fixing the sign check (into `ongoing`)
+- [#1465](https://github.com/mwtorq/ari_horse_game/pull/1465) Travelers' saddlebags hang from straps, darker wet brook edges, a crowd at the polo stand, worn churchyard stones, and more realism passes (into `ongoing`)
+- [#1464](https://github.com/mwtorq/ari_horse_game/pull/1464) Bunkhouse doorstep fixed, cinema door boards name the film, City Horse Market catalog board, rails and opening hours, quieter gates, no voices in the whinnies (into `ongoing`)
+- [#1463](https://github.com/mwtorq/ari_horse_game/pull/1463) MAIN: realism passes toward 85% with scanned townsfolk, heavy-duty trucks and four more movies, place buttons at the bottom right, solid open doors, a bag that hides the rest of the screen, and leaner build machines (into `main`)
+- [#1462](https://github.com/mwtorq/ari_horse_game/pull/1462) More realism passes on the parts still under 85%: modeled bus shelter and anvil, Ridge planting, calmer brooks, chocolate bison, green rim behind the city, finer hotel rugs (into `ongoing`)
+- [#1461](https://github.com/mwtorq/ari_horse_game/pull/1461) Build fix: style stills free memory between passes, and the stills log shows where memory goes (into `ongoing`)
+- [#1459](https://github.com/mwtorq/ari_horse_game/pull/1459) Realism passes across the game toward 85%, named townsfolk rebuilt on scanned models, heavy-duty trucks haul the horse trailers, truck at Mark's costs 1,800, a loading card, ranch lanes on the map, four more movies at the Majestic Cinema (into `ongoing`)
+- [#1460](https://github.com/mwtorq/ari_horse_game/pull/1460) Daily archive: every prompt and decision through Dec 31, with a fresh page to resume from (into `main`)
 
 ## Dec 30, 2026
 
