@@ -274,7 +274,7 @@ namespace Rider
             // wood read as one gold wall and spring blossom as faint specks. In fall a share of the trees take
             // scarlet or late-green leaves, and in spring some trees are in full blossom: ranch trees by a hash of
             // where they stand, world trees by kind (a terrain draws every tree of a kind from one prefab).
-            enum Variant { None, Red, Late, Blossom }
+            enum Variant { None, Red, Late, Blossom, Rust }
             /// <summary>Renderers given a variant, with the materials they had (put back by Restore).</summary>
             static readonly Dictionary<Renderer, Material[]> swapped = new Dictionary<Renderer, Material[]>();
             static readonly Dictionary<(Material, Variant), Material> variantMats = new Dictionary<(Material, Variant), Material>();
@@ -285,20 +285,24 @@ namespace Rider
                 uint h = (uint)Mathf.FloorToInt(p.x * 0.37f) * 73856093u ^ (uint)Mathf.FloorToInt(p.z * 0.37f) * 19349663u;
                 h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
                 float u = (h % 1000u) / 1000f;
-                if (s == Season.Fall) return u < 0.34f ? Variant.Red : u < 0.58f ? Variant.Late : Variant.None;
+                if (s == Season.Fall) return u < 0.2f ? Variant.Red : u < 0.4f ? Variant.Rust : u < 0.6f ? Variant.Late : Variant.None;
                 if (s == Season.Spring) return u < 0.38f ? Variant.Blossom : Variant.None;
                 return Variant.None;
             }
 
             /// <summary>World tree kinds (build_world_art.KINDS), matched to the far-tree atlas copies of
-            /// make_season_trees.py: TreeA and TreeFarA turn scarlet, TreeC late green, the rest gold; TreeB and
+            /// bake_far_trees.py: TreeA turns scarlet, TreeFarA rust, TreeC late green, the rest gold; TreeB and
             /// TreeFarB blossom in spring.</summary>
             static Variant ForKind(Season s, string kind)
             {
-                if (s == Season.Fall) return kind == "TreeA" || kind == "TreeFarA" ? Variant.Red : kind == "TreeC" ? Variant.Late : Variant.None;
+                if (s == Season.Fall) return kind == "TreeA" ? Variant.Red : kind == "TreeFarA" ? Variant.Rust : kind == "TreeC" ? Variant.Late : Variant.None;
                 if (s == Season.Spring) return kind == "TreeB" || kind == "TreeFarB" ? Variant.Blossom : Variant.None;
                 return Variant.None;
             }
+
+            /// <summary>The gold leaves turned rust, so a fall wood runs from scarlet over rust to gold and green instead of red beside
+            /// yellow (B1984, season-overlook-fall). bake_far_trees.py has the same color for the far pictures.</summary>
+            static readonly Color RustTint = new Color(0.95f, 0.72f, 0.58f);
 
             static Material VariantOf(Material leaf, Variant v)
             {
@@ -308,10 +312,11 @@ namespace Rider
                     variantMats[(leaf, v)] = m;
                 }
                 else m.CopyPropertiesFromMaterial(leaf);
-                var tex = Resources.Load<Texture2D>(v == Variant.Red ? "Seasons/leaf_fall_red_atlas" : v == Variant.Late ? "Seasons/leaf_fall_late_atlas" : "Seasons/leaf_blossom_atlas");
+                var tex = Resources.Load<Texture2D>(v == Variant.Red ? "Seasons/leaf_fall_red_atlas" : v == Variant.Late ? "Seasons/leaf_fall_late_atlas" :
+                                                    v == Variant.Rust ? "Seasons/world_leaf_autumn_atlas" : "Seasons/leaf_blossom_atlas");
                 if (tex != null && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tex);
                 if (m.HasProperty(BaseColor) && mats.TryGetValue(leaf, out var k))
-                    m.SetColor(BaseColor, k.color);
+                    m.SetColor(BaseColor, v == Variant.Rust ? k.color * RustTint : k.color);
                 return m;
             }
 

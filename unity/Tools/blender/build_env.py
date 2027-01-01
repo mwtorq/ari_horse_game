@@ -684,7 +684,7 @@ def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias
     raw.quad(mat, pts, normals, atlas_uv(r_.choice(tiles), 2, 2))
 
 
-def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None, hide=0.0):
+def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None, hide=0.0, least=30):
     """Leaf cards over a set of (center, radius) masses. squash flattens each mass; open_under leaves the
     underside of each mass bare below that fraction of its radius, so limbs and shade show from below. hide (m)
     keeps the solid cores out of sight (B1984): none in a mass smaller than that, the rest drawn in toward the crown's
@@ -695,7 +695,7 @@ def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.7
             blob_seed = r_.randrange(1 << 30)
             if r >= hide:
                 raw.blob("canopy_core", c.lerp(crown_c, 0.3) if hide else c, r * core, 0.9 * squash, seed=blob_seed)
-        want = max(30 if hide else 6, int(cards * r * r / total))
+        want = max(least if hide else 6, int(cards * r * r / total))
         made = tries = 0
         while made < want and tries < want * 12:
             tries += 1
@@ -751,14 +751,12 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     def fit(c, r):
         """Keeps a leaf mass inside the crown's outline (B1984, build 3756): a dome, widest a third of the way up. Left to
         themselves the masses at the top all stood at one height and the low ones stuck out as a skirt, so from the
-        ground a tree looked like a box on a plate. The light far trees are left as they are."""
-        if not limbs:
-            return c
+        ground a tree looked like a box on a plate. The light trees too: one mass stood out beside the trunk as a ball."""
         h = max(0.0, min(1.0, (c.z - base) / crown_h))
         ax = Vector((top.x, top.y, 0)) * (c.z / height) ** 2
         off = Vector((c.x - ax.x, c.y - ax.y, 0))
         wide = crown_r * (max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 if h > 0.34 else 0.78 + 0.22 * h / 0.34)
-        d = min(off.length, max(0.0, wide * 1.04 - r * 0.8))
+        d = min(off.length, max(0.0, wide * 1.04 - r * 0.8)) * (1.0 if limbs else 0.84)   # few cards: a mass far out came loose
         if off.length > 1e-4:
             off = off.normalized() * d
         roof = base + crown_h * (0.34 + 0.7 * max(0.0, 1 - ((d + r * 0.35) / (crown_r * 1.1)) ** 2) ** 0.8)
@@ -812,7 +810,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
     puffs = [(c, r * 1.12) for c, r in puffs]
     canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=core, squash=0.93,
-           open_under=0.86, hide=crown_r * 0.34 if limbs else 0.0)
+           open_under=0.86, hide=crown_r * 0.34, least=30 if limbs else 12)
     export_raw(raw)
 
 
@@ -870,7 +868,7 @@ make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(
 # trunk and narrow enough to stay over the sidewalk. The bigger trees, shrunk, hung over the road from head height.
 # It is now grown by Tools/city/build_street_tree.py (B2127), which reuses Raw, leaf_card and export_raw from this file.
 make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
-make_tree("TreeFarB",   63,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
+make_tree("TreeFarB",   64,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
 make_shrub("ShrubGreen", 5, 0.85, 1.1, "leaf_cards", 560)
 make_shrub("ShrubBloom", 8, 0.8, 1.0, "bloom_cards", 520)
 make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1))

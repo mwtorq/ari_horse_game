@@ -305,7 +305,7 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
-ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_palmdry", "t_reed", "t_willow")
+ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_willow")
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
@@ -6125,7 +6125,7 @@ def _palm_frond(m, root, a, up, reach, bend, mat, n=7, pairs=30, blade=1.0):
         pts.append(p.copy())
         p = p + dirs[-1] * (reach / n)
     for j in range(n):
-        m.beam("t_palmdry" if mat == "t_palmdry" else "t_palmleaf", pts[j], pts[j + 1], 0.055 * (1 - 0.8 * j / n), 0.03 * (1 - 0.6 * j / n))
+        m.beam("t_palmdry" if mat == "t_palmdry" else "t_datepalm", pts[j], pts[j + 1], 0.055 * (1 - 0.8 * j / n), 0.03 * (1 - 0.6 * j / n))
     dry = mat == "t_palmdry"
     for h in range(pairs):
         w = 0.14 + 0.86 * (h + 0.5) / pairs
@@ -6152,7 +6152,7 @@ def _palm_crown(m, top, count, reach, seed, n=7, pairs=30, blade=1.0):
     for k in range(count):
         t = k / (count - 1)                                                       # 0 the newest leaf, 1 the oldest
         _palm_frond(m, top + Vector((0, 0, 0.35 - 0.3 * t)), 2.39996 * k + rng.uniform(-0.12, 0.12), 1.38 - 1.62 * t + rng.uniform(-0.08, 0.08),
-                    reach * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.25 + t * 0.6))) * rng.uniform(0.93, 1.05), 0.66 + 0.62 * t, "t_palmleaf", n=n, pairs=pairs, blade=blade)
+                    reach * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.25 + t * 0.6))) * rng.uniform(0.93, 1.05), 0.66 + 0.62 * t, "t_datepalm", n=n, pairs=pairs, blade=blade)
 
 
 def c_palmyoung():
