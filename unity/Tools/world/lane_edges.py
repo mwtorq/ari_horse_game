@@ -25,6 +25,10 @@ turf = splat[..., :4].astype(np.int32).sum(-1) - dirt + splat[..., FOREST]
 fleck = np.random.default_rng(3758).random((S, S), np.float32)
 other = splat[..., SAND].astype(np.int32) + splat[..., BEACH] + splat[..., ROCK] + splat[..., SNOW] + splat[..., RED]
 ok = near & (dirt < 215) & (other < 25) & (splat[..., FIELD] < 185)
+D = 9000.0 / S
+for cx, cz in ((-1530.0, 2880.0), (-3350.0, 1500.0)):              # the two marshes' mud and sedge are reed_shores.py's
+    i, j = np.ogrid[:S, :S]
+    ok &= np.hypot((j + 0.5) * D - 4500 - cx, (i + 0.5) * D - 4500 - cz) > 345.0
 cur = splat[ok].astype(np.int32)
 t, f, on = turf[ok], fleck[ok], touch[ok]
 take = np.maximum(0, cur[:, FIELD] - np.floor(t * np.where(on, 0.05, 0.16 + 0.12 * f)).astype(np.int32))

@@ -10,7 +10,7 @@ from PIL import Image
 
 SRC = "Assets/Ranch/Art/Textures/foliage_leaf_atlas.png"
 OUT = "Assets/Style/Resources/Style/Tex/foliage_leaf_atlas.png"
-MEAN = np.array([75., 116., 54.])
+MEAN = np.array([79., 110., 52.])
 
 src = Image.open(SRC).convert("RGBA")
 S = src.size[0] // 2

@@ -606,17 +606,19 @@ namespace Style
             // Hue runs 0 to 1 along the curve (yellow 0.17, green 0.33, sky blue 0.58); 0.5 means "no change".
             // Yellow-green grass and leaves turn toward emerald, and teal sky turns toward blue; greens and blues
             // are made richer. (Tried and dropped: a plain boost gave lime grass, a stronger turn gave mint.)
+            // Build 3756: with that turn and boost a lawn drew (124,190,89) and leaves (66,158,49), neon beside the everyday
+            // look's (121,139,61). The turn is now slight and greens are a touch calmer, so they come out as sunlit grass.
             var curves = profile.Add<ColorCurves>(false);
             hueCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.21f, 0.545f),
-                new Keyframe(0.30f, 0.522f), new Keyframe(0.39f, 0.5f), new Keyframe(0.45f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.21f, 0.515f),
+                new Keyframe(0.30f, 0.5f), new Keyframe(0.39f, 0.495f), new Keyframe(0.45f, 0.5f),
                 new Keyframe(0.51f, 0.532f), new Keyframe(0.60f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             satCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.22f, 0.5f),
-                new Keyframe(0.33f, 0.565f), new Keyframe(0.44f, 0.53f), new Keyframe(0.58f, 0.60f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.22f, 0.47f),
+                new Keyframe(0.33f, 0.47f), new Keyframe(0.44f, 0.5f), new Keyframe(0.58f, 0.58f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             curves.hueVsHue.Override(hueCurve);
             curves.hueVsSat.Override(satCurve);
