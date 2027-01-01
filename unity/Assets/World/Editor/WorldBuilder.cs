@@ -1517,6 +1517,8 @@ namespace World.EditorTools
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
+                    // from beside the tower at Hilltop Lookout, at its deck height, north to the farm and the vines (B1984)
+                    ("world-ridge-lookout", new Vector2(3416.0f, -398.0f), new Vector2(3424.0f, 330.0f), 8.0f),
                     ("world-ridge-chapel", new Vector2(3302.0f, 724.0f), new Vector2(3346.0f, 750.0f), 2.0f),
                     ("world-ridge-churchyard", new Vector2(3338.6f, 760.3f), new Vector2(3356.0f, 763.0f), 1.7f),
                     ("world-ridge-chapel-inside", new Vector2(3342.6f, 742.5f), new Vector2(3356.0f, 742.0f), 1.9f),
