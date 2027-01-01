@@ -203,7 +203,16 @@ def make_pine(name, seed, height, max_r, trunk_r, whorl_gap, slender=1.0, cards_
     raw = Raw(name)
     tp = [Vector((r_.uniform(-0.05, 0.05) * t, r_.uniform(-0.05, 0.05) * t, height * t - 0.3 * (1 - t))) for t in np.linspace(0, 1, 7)]
     raw.tube("bark", tp, [trunk_r * (1.5 - 1.3 * t) + 0.02 for t in np.linspace(0, 1, 7)], 7)
-    z_base = height * 0.14
+    # The crown starts well over a rider's head (B1984, build 3756: at 0.14 of the height the boughs hung to the ground
+    # and the Dark Forest was a black wall on stumps). Under it the trunk carries short dead snags, as in any pine wood.
+    z_base = height * 0.25
+    for k in range(13):
+        z = height * (0.07 + 0.2 * (k + r_.random()) / 13)
+        ang = k * 2.4 + r_.uniform(-0.4, 0.4)
+        out = Vector((math.cos(ang), math.sin(ang), 0))
+        L = r_.uniform(0.35, 1.5)
+        raw.tube("bark", [Vector((0, 0, z)) + out * trunk_r * 0.9, Vector((0, 0, z + r_.uniform(-0.12, 0.06))) + out * (trunk_r + 0.55 * L),
+                          Vector((0, 0, z - r_.uniform(0.05, 0.3) * L)) + out * (trunk_r + L)], [0.035, 0.022, 0.006], 4)
 
     def radius_at(z):
         t = (z - z_base) / (height - z_base)
@@ -271,8 +280,8 @@ def make_pine(name, seed, height, max_r, trunk_r, whorl_gap, slender=1.0, cards_
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-make_pine("PineA", 101, 19.0, 3.4, 0.34, 0.62)
-make_pine("PineB", 202, 15.0, 2.9, 0.28, 0.55, slender=1.15)
+make_pine("PineA", 101, 19.0, 3.4, 0.28, 0.62)
+make_pine("PineB", 202, 15.0, 2.9, 0.235, 0.55, slender=1.15)
 
 
 # ------------------------------------------------------------------ impostors

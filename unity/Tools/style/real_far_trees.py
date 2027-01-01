@@ -37,6 +37,8 @@ for y in range(4):
         tint = (r[..., :3] + 6) / light[..., None]
         color = np.dstack([soft(o[..., k], solid, 9 if pine else 20) for k in range(3)])
         trunk = (o[..., 0] > o[..., 1] * 1.02) & (solid > 0)
+        if pine and y < 2:                                   # a pine's bare lower trunk, brown in the everyday picture
+            trunk |= (r[..., 0] > r[..., 1] * 1.05) & (solid > 0)
         color[trunk] = (96, 82, 68)
         made = color * np.clip(grain, .3, 1.9)[..., None]
         made[~trunk] *= ((tint / tint[solid > 0].mean(0)) ** .5)[~trunk]
