@@ -365,9 +365,8 @@ namespace World.EditorTools
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
-            { "b_bison", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.30f, 0.25f, 0.23f), 0.0f) },   // B1984: the bay coat came out red or black; the buckskin one darkened is chocolate with dark legs   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.21f, 0.17f, 0.15f), 0.0f) },  // its shaggy front fur
-            { "b_bisonmud", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.17f, 0.145f, 0.125f), 0.0f) },    // dried mud up its lower legs (B1984)
+            { "b_bison", new Spec(Tex + "town_bison_diff.jpg", Tex + "town_bison_nor.jpg", Color.white, 0.0f) },   // the Bison Ranch herd (B1117): its own painted fur, tan wool in front, near-black head and legs (B1984, Tools/world/bison_fur.py)
+            { "b_bisonfur", new Spec(Tex + "bisonfur_atlas.png", null, Color.white, 0.0f) },   // the woolly tufts of its cape
             // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
             { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
             { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
@@ -394,7 +393,7 @@ namespace World.EditorTools
             { "b_macaw_blue", new Spec(null, null, C(0.07f, 0.25f, 0.62f), 0.14f) },
             { "b_macaw_gold", new Spec(null, null, C(0.95f, 0.66f, 0.10f), 0.12f) },
             { "b_horn", new Spec(null, null, C(0.085f, 0.078f, 0.07f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.34f, 0.26f, 0.19f), 0.05f) },   // hair cards hanging off its front
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.34f, 0.26f, 0.19f), 0.05f) },   // the zebra's tail
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -453,6 +452,22 @@ namespace World.EditorTools
         [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
+        /// <summary>How far across a river's strip (-1 to 1, 0 in the middle) the water is still at least `deep` meters deep,
+        /// going from its middle toward `reach` meters to one side (B1984).</summary>
+        static float BankAt(Vector3 c, Vector3 side, float reach, float deep)
+        {
+            float Depth(float t) { var q = c + side * (reach * t); return c.y - WorldBuilder.GroundAt(q.x, q.z); }
+            const int Steps = 24;
+            for (int k = 1; k <= Steps; k++)
+            {
+                if (Depth(k / (float)Steps) >= deep) continue;
+                float lo = (k - 1) / (float)Steps, hi = k / (float)Steps;
+                for (int b = 0; b < 6; b++) { float m = (lo + hi) * 0.5f; if (Depth(m) >= deep) lo = m; else hi = m; }
+                return Mathf.Sign(reach) * hi;
+            }
+            return Mathf.Sign(reach) * 0.999f;
+        }
+
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
         // every few meters from make_world.py), and the same points handed to WorldSea for wading.
         static void BuildRivers(Lane[] rivers, Transform parent, WorldSea sea)
@@ -509,10 +524,16 @@ namespace World.EditorTools
                     // them (B1686): the strip runs on into the banks, and with a plain bank-middle-bank depth its
                     // straight cut edges showed on the grass.
                     float mid = Mathf.Clamp(0.35f + 0.08f * f[i * 4 + 3], 0.6f, 1.6f);
+                    // The nine points stand where the bank is (B1984): one on each waterline, one at 0.2 m and one at 0.4 m
+                    // deep. Evenly spread they were 2 m apart on a river, so the water still had half its color where
+                    // the bank cut it off, in one hard straight line.
                     const int Across = 9;
+                    float l0 = BankAt(c, side, -w, 0f), l2 = Mathf.Max(l0, BankAt(c, side, -w, 0.2f)), l4 = Mathf.Max(l2, BankAt(c, side, -w, 0.4f));
+                    float r0 = BankAt(c, side, w, 0f), r2 = Mathf.Min(r0, BankAt(c, side, w, 0.2f)), r4 = Mathf.Min(r2, BankAt(c, side, w, 0.4f));
+                    var spread = new[] { -1f, l0, l2, l4, (l4 + r4) * 0.5f, r4, r2, r0, 1f };
                     for (int a1 = 0; a1 < Across; a1++)
                     {
-                        float o = a1 * 2f / (Across - 1) - 1f;
+                        float o = flows ? spread[a1] : a1 * 2f / (Across - 1) - 1f;      // a pond keeps its broad soft shallows
                         var q = c + side * (w * o);
                         float deep = c.y - WorldBuilder.GroundAt(q.x, q.z);
                         v.Add(q);
@@ -942,7 +963,7 @@ namespace World.EditorTools
             {
                 m.SetTexture("_BumpMap", n);
                 // A bison's coat is coarse wool, not a groomed horse's: deeper relief so it does not read as plastic (B1984).
-                m.SetFloat("_BumpScale", key == "b_bison" || key == "b_bisonshag" ? 1.9f : key == "b_bisonmud" ? 2.6f : 1f);
+                m.SetFloat("_BumpScale", key == "b_bison" ? 1.5f : 1f);
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
@@ -978,7 +999,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;

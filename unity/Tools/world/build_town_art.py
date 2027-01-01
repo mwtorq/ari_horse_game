@@ -6734,21 +6734,55 @@ def c_chuckwagon():
     return m.finish()
 
 
+def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4):
+    """One long leaf from the ground: a thin three-sided blade that narrows to a point, leans the way it faces and bows over
+    toward its tip (B1984: straight boxes read as planks stuck in the mud)."""
+    f = Vector((math.cos(face), math.sin(face), 0))
+    rows = []
+    p = Vector((x, y, -0.06))
+    ang = lean
+    for k in range(segs + 1):
+        t = k / segs
+        wd = w * (0.75 + 0.5 * t if t < 0.35 else 0.925 * (1 - ((t - 0.35) / 0.65) ** 1.7)) + 0.0015
+        sd = face + math.pi / 2 + twist * t
+        s_ = Vector((math.cos(sd), math.sin(sd), 0))
+        d = f * math.sin(ang) + Vector((0, 0, math.cos(ang)))
+        n = s_.cross(d).normalized()
+        rows.append([m.bm.verts.new(q) for q in (p - s_ * wd / 2, p + s_ * wd / 2, p + n * wd * 0.22)])
+        p = p + d * (ln / segs)
+        ang += droop * (0.25 + 1.5 * t) / segs
+    faces = set()
+    for k in range(segs):
+        for q in range(3):
+            faces.add(m.bm.faces.new((rows[k][q], rows[k][(q + 1) % 3], rows[k + 1][(q + 1) % 3], rows[k + 1][q])))
+    m._tag(faces, mat)
+
+
+def _cattail(m, x, y, h_, lx, ly, stalk="g_leaf"):
+    """A cattail's round stalk, its brown velvet head and the thin dry spike above it."""
+    top = Vector((x + lx, y + ly, h_))
+    m.beam(stalk, (x, y, -0.05), tuple(top), 0.011)
+    for z0, ln_, r0, r1 in ((-0.02, 0.03, 0.009, 0.019), (0.01, 0.15, 0.019, 0.019), (0.16, 0.03, 0.019, 0.008)):   # rounded ends
+        m.cyl("t_seedhead", (top.x, top.y, h_ + z0), r0, ln_, sides=7, r1=r1)
+    m.cyl("t_dunegrass", (top.x, top.y, h_ + 0.18), 0.004, 0.13, sides=3)
+
+
 def c_cattails():
-    """A clump of cattails for a pond's edge: tall flat leaves and stems with brown seed heads."""
+    """A clump of cattails for a pond's edge: long green leaves that arch over, a few dry straw ones low down, and brown
+    seed heads on round stalks."""
     import random as _r
     rng = _r.Random(1117)
     m = Mesh("Cattails")
-    for k in range(14):                                                           # leaves: thin crossed blades
-        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.5)
-        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.0, 1.9)
-        lean = rng.uniform(-0.22, 0.22)
-        m.box("t_dunegrass", (x + lean * h_ / 2, y, h_ / 2), (0.075, 0.008, h_), rot=(0, lean, a_))
-    for k in range(7):                                                            # stems with seed heads
-        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.4)
-        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.5, 2.2)
-        m.cyl("t_dunegrass", (x, y, 0), 0.012, h_, sides=4)
-        m.cyl("t_leather", (x, y, h_ - 0.45), 0.045, 0.3, sides=6)
+    for k in range(46):
+        a_, r_ = rng.uniform(0, 6.283), 0.42 * math.sqrt(rng.random())
+        dry = k % 7 == 0
+        out = a_ + rng.uniform(-0.9, 0.9)                                         # leaves lean out from the middle of the clump
+        _reed_blade(m, "t_dunegrass" if dry else "g_leaf", r_ * math.cos(a_), r_ * math.sin(a_),
+                    rng.uniform(0.6, 1.0) if dry else rng.uniform(1.15, 1.95), rng.uniform(0.02, 0.032), out,
+                    0.03 + 0.22 * r_ * rng.uniform(0.4, 1.6), rng.uniform(0.9, 1.7) if dry else rng.uniform(0.15, 0.85), rng.uniform(-0.8, 0.8))
+    for k in range(7):
+        a_, r_ = rng.uniform(0, 6.283), 0.38 * math.sqrt(rng.random())
+        _cattail(m, r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1))
     return m.finish()
 
 
@@ -7299,30 +7333,23 @@ def c_poloscore():
 
 
 def c_reeds():
-    """A bed of reeds and cattails for a pond's edge, about 1.6 m across: thirty tall narrow blades, 1.1-2.0 m,
-    leaning out every way, and six cattails with brown velvet heads (Willowmere's mere, B1201)."""
+    """A bed of reeds and cattails for a pond's edge, about 1.6 m across: fifty long narrow blades in tufts, 1.0-2.0 m, arching out
+    every way, and six cattails with brown velvet heads (Willowmere's mere, B1201; curved blades B1984)."""
     import random
     rnd = random.Random(1201)
     m = Mesh("Reeds")
-    for k in range(30):
-        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.0, 0.75)
-        x0, y0 = rr * math.cos(a), rr * math.sin(a)
-        ln = rnd.uniform(1.1, 2.0)
-        tilt = rnd.uniform(0.04, 0.3); face = rnd.uniform(0, 2 * math.pi)
-        lean = Matrix.Rotation(face, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
-        spin = Matrix.Rotation(rnd.uniform(0, 3.1), 4, 'Z')                 # which way the blade's flat side faces
-        for q, (t0, t1, w) in enumerate(((0.0, 0.5, 0.035), (0.5, 0.85, 0.026), (0.85, 1.0, 0.012))):   # tapering blade
-            M = Matrix.Translation((x0, y0, 0)) @ lean @ Matrix.Translation((0, 0, ln * (t0 + t1) / 2)) @ \
-                spin @ Matrix.Diagonal((w, 0.006, ln * (t1 - t0) + 0.01, 1))
-            res = bmesh.ops.create_cube(m.bm, size=1.0)
-            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
-            m._tag({f for v in res["verts"] for f in v.link_faces}, "g_leaf")
+    tufts = [(rnd.uniform(0, 2 * math.pi), 0.62 * math.sqrt(rnd.random())) for _ in range(8)]         # they come up in tufts, not evenly
+    for k in range(50):
+        ta, tr = tufts[k % 8]
+        px, py = tr * math.cos(ta) + rnd.gauss(0, 0.07), tr * math.sin(ta) + rnd.gauss(0, 0.07)
+        a, rr = math.atan2(py, px), math.hypot(px, py)
+        dry = k % 11 == 5
+        _reed_blade(m, "t_dunegrass" if dry else "g_leaf", rr * math.cos(a), rr * math.sin(a),
+                    rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0), rnd.uniform(0.018, 0.03), a + rnd.uniform(-1.2, 1.2),
+                    0.03 + 0.16 * rr * rnd.uniform(0.3, 1.6), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8))
     for k in range(6):
         a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.1, 0.6)
-        x0, y0 = rr * math.cos(a), rr * math.sin(a)
-        hh = rnd.uniform(1.4, 1.9); lx, ly = rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1)
-        m.beam("g_leaf", (x0, y0, 0.0), (x0 + lx, y0 + ly, hh + 0.25), 0.012)                 # the stalk, past the head
-        m.cyl("t_seedhead", (x0 + lx * 0.9, y0 + ly * 0.9, hh - 0.1), 0.024, 0.22, sides=8)   # the brown cattail
+        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1))
     return m.finish()
 
 
