@@ -1383,8 +1383,8 @@ namespace World.EditorTools
                     ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
                     ("world-new-falls", new Vector2(1121.0f, -3955.0f), new Vector2(1138.0f, -3975.0f), 1.7f),   // from the pool's far shore, facing the fall, where a rider arrives: it looked down on the rock from a slope beside it (build 3738). Was:   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
-                    ("world-new-oasis", new Vector2(-3290.0f, -3410.0f), new Vector2(-3350.0f, -3450.0f), 2.5f),
-                    ("world-new-well", new Vector2(-2240.0f, -2552.0f), new Vector2(-2262.0f, -2572.0f), 2.0f),
+                    ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)
+                    ("world-new-well", new Vector2(-2255.3f, -2565.9f), new Vector2(-2262.0f, -2572.0f), 1.7f),   // 9 m off, not 30: the well was a speck (build 3738)
                     // the west between the sea and the desert (B1010-B1019)
                     ("world-west-westport", new Vector2(-3809.0f, 1345.6f), new Vector2(-3826.1f, 1370.3f), 1.7f),
                     ("world-west-harbor", new Vector2(-3897.0f, 1527.0f), new Vector2(-3893.0f, 1570.0f), 2.0f),
