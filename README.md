@@ -1057,6 +1057,7 @@ Use those only for testing a branch.
   - New profiles made while signed in start in the cloud.
   - The game saves to the cloud every few minutes of play and when the app is put away, and it loads the newest save when it opens.
   - A profile played on two devices at once asks which save to go on with, or keeps both.
+  - **Use latest** on that page takes the copy played the longest in one tap, and a profile's date moves only when it is played, not when a device opens it.
   - Without internet the game goes on from the device's own save and catches up later.
   - A profile can be taken off one device or deleted everywhere, and the cloud account can be deleted in the game.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.

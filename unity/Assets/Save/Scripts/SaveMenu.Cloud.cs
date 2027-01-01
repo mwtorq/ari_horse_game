@@ -355,15 +355,23 @@ namespace Saves
                 p.playerName + "  ·  " + p.farmName + (newer ? " was played on another device." : " was played on two devices. Which one do you want to go on with?")
                 + "\n\nThis device: played " + PlayTime(p.playSeconds) + Wallet(p) + ", " + When(p.lastPlayedUtc)
                 + "\nThe cloud, from " + From(e.card) + ": played " + PlayTime(e.card.playSeconds) + "  ·  " + e.card.coins + " coins  ·  " + e.card.xp + " XP, " + When(e.card.lastPlayedUtc)
+                + "\nThe latest is the one played the longest."
                 + (Net.Problem.Length > 0 ? "\n\n" + Net.Problem : ""));
+            // Use latest (B2095): the copy with more play time, by the user's rule, since the date moves whenever a
+            // device opens the game. Even play time goes to the later date.
+            bool cloudLatest = e.card.playSeconds > p.playSeconds + 1f
+                || (Mathf.Abs(e.card.playSeconds - p.playSeconds) <= 1f && e.card.lastPlayedUtc > p.lastPlayedUtc);
             Action<ProfileInfo> load = got =>
             {
                 choosing = null;
                 if (got == Profiles.Active) d.Reopen("Your save from " + From(e.card) + " is here.", false);
                 else Show(back);
             };
-            if (Wide(r, ref y, "Use the one in the cloud")) Net.Get(e.id, load);
-            if (Wide(r, ref y, "Use the one on this device")) Net.KeepDevice(e, () => { Say("Saved to the cloud."); Leave(back); });
+            Action useCloud = () => Net.Get(e.id, load);
+            Action useDevice = () => Net.KeepDevice(e, () => { Say("Saved to the cloud."); Leave(back); });
+            if (Wide(r, ref y, cloudLatest ? "Use latest: the cloud" : "Use latest: this device")) (cloudLatest ? useCloud : useDevice)();
+            if (Wide(r, ref y, "Use the one in the cloud")) useCloud();
+            if (Wide(r, ref y, "Use the one on this device")) useDevice();
             if (!newer && Wide(r, ref y, "Keep both")) Net.KeepBoth(e, load);
             if (Wide(r, ref y, "Not now")) { laterMark = e.mark; Leave(back); }
         }
