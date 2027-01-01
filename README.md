@@ -2304,7 +2304,7 @@ Use those only for testing a branch.
   - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
   - The backs and open sides of the Main Street stores, which the bus drives past, have a stone base, steel windows with blinds and grilles, service and delivery doors under lamps, vents, gas meters and downpipes (B2122).
   - The shrubs beside the benches are clipped boxwoods of real leafy sprigs in weathered concrete tubs (B2120).
-    - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs have a round wooden seat and a curved wooden back rail on green iron legs (B2076).
+    - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs are bent steel tube with a hooped back and a round seat of wooden slats (B2076, B2242).
     - Two cups on saucers stand on each table, and a chalk menu board on an A-frame stands beside each cafe's tables (B2085).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
     - The glass catches the sky in slanting bands and has thick green edges, rows of white dots and a little street dirt (B2235).
