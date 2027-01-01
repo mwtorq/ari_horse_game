@@ -1024,12 +1024,23 @@ def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", flo
             for sx in (-1, 1):
                 m.box(door_frame, (cx + x + sx * (dw / 2 + 0.07), yy, z0 + dh / 2), (0.16, 0.12, dh))   # 1 cm proud of the wall skin, or the two flicker (B2013)
         m.box("c_pave" if z0 < 0.3 else "t_stone", (cx + x, cy - d / 2 + T / 2, z0 + 0.01), (dw, T + 0.1, 0.02))
+    if outer.startswith(("t_brick", "t_siding", "t_plaster", "c_concrete")):
+        for s_, ds in ((-1, doors), (1, back)):                           # B2260: the walls' brick or boards showed inside each doorway
+            for x, dw, dh in ds:
+                door_lining(m, cx + x, cy + s_ * (d - T) / 2, z0, dw, dh, T, door_frame)
     LAMPS.setdefault(name, []).extend(lamps)
     LAMPS[name + ":floor"] = z0
     ROOMS.setdefault(name, []).append((x0, x1, y0, y1, z0, zt))
     SHADED.append(([(cx + x, dw, dh) for x, dw, dh in doors], [(cx + x, dw, dh) for x, dw, dh in back],
                    0 if not ceil or inner in ("t_pane", "t_glass", "c_fac_glass") or min(w, d) < 3.5 else 0.056 if inner != outer else 0.016))
     return x0, x1, y0, y1
+
+
+def door_lining(m, x, y, z, dw, dh, T, mat="t_trim"):
+    """A doorway's lining: thin boards on both sides and the head, through a wall T thick that runs along x."""
+    for e in (-1, 1):
+        m.box(mat, (x + e * (dw / 2 - 0.012), y, z + dh / 2), (0.024, T - 0.004, dh))
+    m.box(mat, (x, y, z + dh - 0.012), (dw - 0.048, T - 0.006, 0.024))
 
 
 # number words for signs: text() draws letters only (digits and punctuation come out as gaps)
@@ -1878,7 +1889,7 @@ def side_room(m, kind, xa, xb, y0, y1, HH, sx, doors, seed):
         y = y0 + D * (k + 0.5) / n
         m.box("t_trim", (xm, y0 + D * k / n + 0.12 * (k == 0), zc - 0.08), (W - 0.1, 0.2, 0.15))
         if kind == "mail":
-            m.box("lamp_bulb", (xm, y, zc - 0.02), (2.4, 0.5, 0.04))
+            m.box("lamp_panel", (xm, y, zc - 0.02), (2.4, 0.5, 0.04))
         else:
             pendant(m, xm, y, zc, drop=0.8, shade={"restaurant": "t_goldleaf", "bar": "t_green"}.get(kind, "t_red"))
     if kind != "mail" and kind != "bar":
@@ -2096,19 +2107,17 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     for k, (sx, sy, r) in enumerate(seats):
         sofa(m, sx, sy, 0.0, rot=r, w=2.0 if narrow else 2.2, mat="g_leather")
     # seating group: a bordered rug, an oak coffee table with a glass top, books and a bowl, side lamps
-    rug(m, lx - (0.0 if narrow else 0.4), y0 + 4.0, 0.036, 3.0 if narrow else 4.0, 4.6,
-        mat="t_wall_butter" if seed % 2 else "t_wall_gray", edge="t_wood_old")
-    # B1299: the rug's plain field gets an inner walnut line, corner lozenges and a coloured medallion under the
-    # table, and each sofa a pair of contrasting cushions (Unity still: a plain beige sheet and one-colour sofas)
-    rx_, rw_, rd_ = lx - (0.0 if narrow else 0.4), (3.0 if narrow else 4.0) - 0.8, 4.6 - 0.8
-    for e in (-1, 1):
-        m.box("t_wood_old", (rx_, y0 + 4.0 + e * rd_ / 2, 0.073), (rw_, 0.06, 0.004))
-        m.box("t_wood_old", (rx_ + e * rw_ / 2, y0 + 4.0, 0.073), (0.06, rd_, 0.004))
-        for f_ in (-1, 1):
-            m.box("t_red" if seed % 2 else "t_blue", (rx_ + e * (rw_ / 2 - 0.3), y0 + 4.0 + f_ * (rd_ / 2 - 0.3), 0.073),
-                  (0.22, 0.22, 0.004), rot=(0, 0, math.pi / 4))
-    m.box("t_wood_old", (rx_, y0 + 4.0, 0.073), (1.5, 1.5, 0.004), rot=(0, 0, math.pi / 4))
-    m.box("t_red" if seed % 2 else "t_blue", (rx_, y0 + 4.0, 0.0755), (1.3, 1.3, 0.004), rot=(0, 0, math.pi / 4))
+    if not modern:
+        carpet(m, lx - (0.0 if narrow else 0.4), y0 + 4.0, 0.0, 3.0 if narrow else 4.0, 4.6, 1)      # B2260: woven, like the hall's runner
+        fringe(m, lx - (0.0 if narrow else 0.4), y0 + 4.0, 0.0, 3.0 if narrow else 4.0, 4.6)
+    else:
+        rug(m, lx - (0.0 if narrow else 0.4), y0 + 4.0, 0.036, 3.0 if narrow else 4.0, 4.6,
+            mat="t_wall_butter" if seed % 2 else "t_wall_gray", edge="t_wood_old")
+        # B1299: an inner walnut line, and each sofa a pair of contrasting cushions; B2260: no colored squares
+        rx_, rw_, rd_ = lx - (0.0 if narrow else 0.4), (3.0 if narrow else 4.0) - 0.8, 4.6 - 0.8
+        for e in (-1, 1):
+            m.box("t_wood_old", (rx_, y0 + 4.0 + e * rd_ / 2, 0.073), (rw_, 0.06, 0.004))
+            m.box("t_wood_old", (rx_ + e * rw_ / 2, y0 + 4.0, 0.073), (0.06, rd_, 0.004))
     for k, (sx, sy, r) in enumerate(seats):
         c_, s_ = math.cos(r), math.sin(r)
         hw = (2.0 if narrow else 2.2) / 2 - 0.42
@@ -2177,7 +2186,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
             m.box("t_wood", (px_, y0 + 0.07, 1.3), (2.6, 0.04, 2.6))
     for i in range(int((2 * RX - 2.0) / 4.0)):
         for j in range(int((ccy - cd / 2 - y0 - 1.0) / 4.0)):
-            m.box("lamp_bulb", (-RX + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, HH - 0.02), (1.2, 1.2, 0.02))
+            m.box("lamp_panel", (-RX + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, HH - 0.02), (1.2, 1.2, 0.02))
     for sx, kind in ((-1, left), (1, right)):
         xa, xb = (x0, -RX) if sx < 0 else (RX, x1)
         xm = (xa + xb) / 2
@@ -3759,7 +3768,7 @@ def dept_store(m):
     # a grid of lit ceiling panels over the sales floor and a dark wood skirting with a dado rail round it
     for i in range(int((x1 - x0 - 2.0) / 4.0)):
         for j in range(int((BY - y0 - 1.5) / 4.0)):
-            m.box("lamp_bulb", (x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.02), (1.4, 1.4, 0.02))
+            m.box("lamp_panel", (x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.02), (1.4, 1.4, 0.02))
             glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, 0.08, 3.0, 3.0, layers=4)   # B1038: a soft pool under each panel
             glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.03, 2.6, 2.6, layers=4, sgn=-1)   # and on the ceiling
     for xx, ww in ((x0 + 0.1 + (x1 - x0) / 2 - 0.1, x1 - x0 - 0.2),):
@@ -8308,6 +8317,8 @@ def cinema(m):
         m.box("t_brick", (sx * (w / 2 - T / 2), (y0 + LD + d / 2) / 2, h / 2), (T, d - LD, h))
     m.box("t_brick", (0, d / 2 - T / 2, h / 2), (w - 2 * T, T, h))
     wall_x(m, "t_brick", y0 + LD + T / 2, -w / 2 + T, w / 2 - T, 0.0, h, T, [(-6.0, 2.5, 2.7), (6.0, 2.5, 2.7)])
+    for x in (-6.0, 6.0):
+        door_lining(m, x, y0 + LD + T / 2, 0.0, 2.5, 2.7, T, "t_wood_old")                 # B2260
     m.box("t_brick", (0, (y0 + LD + d / 2) / 2, h / 2), (0.4, d - LD - 2 * T, h))
     for sx, look in ((-1, "red"), (1, "blue")):
         film_hall(m, sx, look, y0 + LD + T, d / 2 - T)
@@ -14909,10 +14920,10 @@ def lm_mall_in(m):
                 for e in (-1, 1):
                     mannequin(m, sx * (SX + 0.75), yc + e * 2.2, 0.036, signs[(k + 2 + (e > 0)) % 5], yaw=-sx * math.pi / 2, skirt=(k + (e > 0)) % 2 == 0)
             for q in range(2):                                    # lit ceiling panels in each shop
-                m.box("lamp_bulb", (sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 4.98), (1.2, 0.6, 0.03))
+                m.box("lamp_panel", (sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 4.98), (1.2, 0.6, 0.03))
                 glow_rect(m, sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 0.08, 2.6, 2.0, layers=4)
     for sx in (-1, 1):                                                    # light strips along the concourse ceiling
-        m.box("lamp_bulb", (sx * 4.0, (Y0 + Y1) / 2, 11.48), (0.4, Y1 - Y0 - 2.0, 0.03))
+        m.box("lamp_panel", (sx * 4.0, (Y0 + Y1) / 2, 11.48), (0.4, Y1 - Y0 - 2.0, 0.03))
         glow_rect(m, sx * 4.0, (Y0 + Y1) / 2, 0.08, 3.2, Y1 - Y0 - 2.0)   # B1038: the strips' light along the floor
     for sx in (-1, 1):                                                    # lit shop window glow
         for k in range(N):
@@ -15004,7 +15015,7 @@ def lm_mall_in(m):
                 m.box("t_iron", (fx - sx * 0.17, yd + e, UZ + 1.5), (0.06, 0.06, 3.0))
             m.box("t_iron", (fx - sx * 0.17, yd, UZ + 3.0), (0.06, 1.66, 0.08))
             mall_sign(m, unames[sx > 0][k], fx - sx * 0.15, yc, UZ + 3.75, 0.5, -sx * math.pi / 2, most=3.8)
-            m.box("lamp_bulb", (sx * (SX + UX + UD / 2), yc, UZ + 3.19), (1.0, 2.4, 0.02))
+            m.box("lamp_panel", (sx * (SX + UX + UD / 2), yc, UZ + 3.19), (1.0, 2.4, 0.02))
             S = MallShop(m, sx, yc, u0=SX + UX + 0.15, depth=UD - 0.25, z=UZ + 0.02)
             mall_upper(S, unames[sx > 0][k])
             shop_point("Westgate " + unames[sx > 0][k].capitalize(), *S.at(-0.1, 0.0), 2.1, 2.9)
@@ -15752,7 +15763,7 @@ def lm_gallery_in(m):
         for j in range(2):
             lx, ly = -10.0 + i * 10.0, 0.0 + j * 9.0
             m.box("t_white", (lx, ly, 7.5 - 0.25), (5.2, 4.2, 0.5))
-            m.box("lamp_glass", (lx, ly, 7.5 - 0.52), (4.6, 3.6, 0.03))
+            m.box("lamp_panel", (lx, ly, 7.5 - 0.52), (4.6, 3.6, 0.03))
             for q in (-1, 1):
                 m.box("t_trim", (lx + q * 0.77, ly, 7.5 - 0.55), (0.05, 3.6, 0.05))
                 m.box("t_trim", (lx, ly + q * 0.6, 7.5 - 0.55), (4.6, 0.05, 0.05))
@@ -20090,9 +20101,8 @@ def old_town_in(m):
     tavern_corner(m, x0, x1, y0, y1, F)
     # B1984 (build 3708 still: a wide bare floor between the tables and the bar): a long woven runner with a dark
     # border from the doors to the bar, and three green-shaded pendants over the bar stools
-    m.box("g_leather", (-1.0, -0.6, F + 0.036), (2.3, 7.4, 0.004))              # brown ribbed matting (bright red read as a toy, build 3711)
-    for q in range(12):
-        m.box("g_leather", (-1.0 - 1.045 + q * 0.19, -0.6, F + 0.042), (0.07, 7.3, 0.008))
+    carpet(m, -1.0, -0.6, F, 2.3, 7.4, 0)                                       # B2260: a woven carpet (flat rust matting, build 3766)
+    fringe(m, -1.0, -0.6, F, 2.3, 7.4)
     for x in (0.6, 3.0, 5.4):
         pendant(m, x, y1 - 2.0, F + BAYm + 0.6, drop=1.3, shade="t_green")
     for k in range(3):                                                    # barrels by the bar

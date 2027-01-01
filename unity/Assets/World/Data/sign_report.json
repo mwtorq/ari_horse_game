@@ -3478,7 +3478,7 @@
    "hgt": 0.88,
    "turned": false,
    "blocked": false,
-   "contrast": 5.14
+   "contrast": 4.76
   },
   {
    "model": "LmMarketHall",
@@ -4198,7 +4198,7 @@
    "hgt": 0.82,
    "turned": false,
    "blocked": false,
-   "contrast": 11.03
+   "contrast": 10.21
   },
   {
    "model": "LmStation",
@@ -4386,7 +4386,7 @@
    "hgt": 0.27,
    "turned": false,
    "blocked": false,
-   "contrast": 11.03
+   "contrast": 10.21
   },
   {
    "model": "LmWaterTower",
