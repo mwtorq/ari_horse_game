@@ -571,6 +571,16 @@ namespace World.EditorTools
                     strips.Add(new Vector4(c.x - e.x, c.y - e.y, c.x + e.x, c.y + e.y));
                     continue;
                 }
+                if (p.m == "PoloLines")          // the polo field's chalk: grass a hand high hid the lines (build 3743, B1984), so none grows along them
+                {
+                    const float W = 1.2f;                 // wider than one grass cell on any device (1.17 or 2.34 m), so no row is missed
+                    foreach (float dz in new[] { 0f, 120f, -120f, 92.6f, -92.6f, 83.4f, -83.4f, 65.1f, -65.1f })
+                        strips.Add(new Vector4(p.x - 49f, p.z + dz - W, p.x + 49f, p.z + dz + W));
+                    foreach (float dx in new[] { -49f, 49f })
+                        strips.Add(new Vector4(p.x + dx - W, p.z - 120f, p.x + dx + W, p.z + 120f));
+                    strips.Add(new Vector4(p.x - W, p.z - 3f, p.x + W, p.z + 3f));
+                    continue;
+                }
                 if (!p.m.StartsWith("CityLawn", StringComparison.Ordinal)) continue;
                 foreach (var side in p.m == "CityLawnCorner" ? new[] { Vector3.right, Vector3.forward } : new[] { Vector3.right, Vector3.forward, Vector3.left, Vector3.back })
                 {
