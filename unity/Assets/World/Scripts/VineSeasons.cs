@@ -53,7 +53,7 @@ namespace World
             shown = (int)s;
             bool spring = s == Rider.Seasons.Season.Spring, fall = s == Rider.Seasons.Season.Fall, winter = s == Rider.Seasons.Season.Winter;
             leaf.SetTexture(BaseMap, fall && fallLeaf != null ? fallLeaf : leafMap);
-            leaf.SetColor(BaseColor, spring ? leafColor * new Color(1.6f, 1.5f, 0.75f) : fall ? Color.white : leafColor);
+            leaf.SetColor(BaseColor, spring ? leafColor * new Color(1.15f, 1.08f, 0.55f) : fall ? Color.white : leafColor);
             wanted = winter ? Hidden : spring ? 0.7f : leafCut;                         // young leaves are smaller
             leaf.SetFloat(Cutoff, wanted);
             core.SetColor(BaseColor, fall ? new Color(0.27f, 0.17f, 0.05f) : coreColor);
