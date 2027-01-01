@@ -169,9 +169,18 @@ Shader "Style/Leaf"
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
-                // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood.
-                half pv = i.skyPatch.a;
-                albedo *= lerp(half3(0.86h, 0.93h, 1.0h), half3(1.06h, 1.03h, 0.92h), pv);      // narrower since build 3748: the light end made cream-colored crowns
+                float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
+                // `high` is 1 from well above the leaves, `seen` also when looking down at them; both are 0 from the ground.
+                // A bush under a rider's eyes counts as seen but not as high, so it keeps the ground's own look.
+                half high = saturate((_WorldSpaceCameraPos.y - i.positionWS.y - 6.0) / 40.0);
+                half seen = max(saturate(V.y * 1.6h - 0.1h), high);
+                // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood, more so
+                // from above, where a wood of one even green reads as a carpet.
+                // Needles and the far pines' pictures are a third as light as leaves: `deep` is 1 on them, 0 on leaves.
+                half deep = saturate(1.75h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 18.0h) * high;
+                half pv = lerp(i.skyPatch.a, 0.5h + 0.6h * (i.skyPatch.a - 0.3h), deep);
+                albedo *= lerp(lerp(half3(0.86h, 0.93h, 1.0h), half3(0.58h, 0.72h, 0.86h), high),
+                               lerp(half3(1.06h, 1.03h, 0.92h), half3(1.16h, 1.04h, 0.78h), high), pv);
                 if (_Flat > 0.5h)
                 {
                     half dab = Dabs(i.positionWS * 4.5);
@@ -180,7 +189,6 @@ Shader "Style/Leaf"
                 // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
                 // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
                 half3 N = normalize(lerp(normalize(i.normalWS), half3(0.0h, -1.0h, 0.0h), _Flat));
-                float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
 
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
@@ -207,27 +215,33 @@ Shader "Style/Leaf"
                 // Build 3748's stills: a steep look down lifted the crowns, but a level look from high up (a ridge, a
                 // tower) left woods and pine forests dark, so being well above the leaves counts as much as looking
                 // down at them. From the ground neither holds, and the crowns keep their shade.
-                half high = saturate((_WorldSpaceCameraPos.y - i.positionWS.y - 6.0) / 40.0);
-                half seen = max(saturate(V.y * 1.6h - 0.1h), high);
                 // from 0.3: the crowns' sides too, so a wood's edge is no dark rim on the grass
                 half fromAbove = seen * smoothstep(0.3h, 1.0h, up) * (1.0h - _Flat * 0.5h) * _LiftScale;
                 lit *= 1.0h + _TopLift * fromAbove * lerp(0.6h, 1.0h, shade);
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.03h, 1.0h, 0.9h), fromAbove);
 
-                // Value range of a crown seen from above (build 3748's bright-look air stills, read at 65%, and the
-                // simulation of the smaller lift at 80%): sunlit tops came out as light as the grass or lighter and
-                // went to cream where a channel ran out of range, over sides left in deep shade: popcorn. From above
-                // the gaps of a crown are open to the whole sky, so the shaded leaves take some of that light. And a
-                // sunlit top stays under the grass round it: its brightness rolls off gently from 0.55 of the grass's and
-                // never passes 0.95 of it (grass: its picture's 0.235 under the same sun and sky), each color keeping
-                // its hue. A tighter roll-off (0.5 to 0.75) made the crowns flat, dull blobs in simulation. Gold and scarlet crowns are lighter than grass in life, so they get more room. Neither
-                // holds from the ground, where `seen` is 0.
-                lit += albedo * tint * ambient * (0.30h * seen * (1.0h - wrap * shade) * (1.0h - _Flat));
+                // Value range of a crown seen from above (B1984). Build 3748's bright-look air stills read at 65%: sunlit
+                // tops as light as the grass or lighter, cream where a channel ran out of range, over sides in deep
+                // shade: popcorn. From above the gaps of a crown are open to the sky, so shaded leaves take a little of
+                // that light; and a sunlit top stays under the grass round it (grass: its picture's 0.235 under the same
+                // sun and sky): it rolls off gently to about its own brightness, each color keeping its hue.
+                // What rolls off is the light on a leaf of middling color, mostly, not the leaf's own color: rolling off
+                // the finished pixel pressed the light and dark leaves together, and crowns turned into flat dull blobs.
+                // Gold and scarlet crowns are lighter than grass in life, so they get more room. None of this holds from
+                // the ground, where `seen` is 0.
+                lit += albedo * tint * ambient * (0.05h * seen * (1.0h - wrap * shade) * (1.0h - _Flat));
+                // A crown's sides turn away from the sky into its neighbors, so they fall off in tone below the top.
+                lit *= lerp(1.0h, lerp(0.5h, 1.0h, smoothstep(0.25h, 0.85h, up)), high * (1.0h - _Flat) * (1.0h - 0.6h * deep));
+                // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Lit like the leaves,
+                // needles came out one blue-black tone, and a forest read as a row of dark cutouts.
+                // A far tree's picture already holds its own light and shade, so the sun's side counts less there.
+                half even = lerp(0.8h, 0.25h, saturate(_LiftScale * 2.0h - 1.0h));
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.05h, 2.15h, 1.3h), deep * lerp(wrap * shade, 1.0h, even));
                 half3 weigh = half3(0.2126h, 0.7152h, 0.0722h);
                 half grass = 0.235h * dot(sun.color * saturate(sun.direction.y) + SampleSH(half3(0.0h, 1.0h, 0.0h)), weigh);
                 grass *= lerp(1.0h, 1.7h, saturate((lit.r - lit.g) / max(lit.r, 0.0001h) * 2.0h));
-                half bright = dot(lit, weigh);
-                half knee = 0.55h * grass, room = max(0.40h * grass, 0.0001h);
+                half bright = dot(lit, weigh) * sqrt(0.13h / max(dot(albedo, weigh), 0.01h));
+                half knee = 0.5h * grass, room = max(0.5h * grass, 0.0001h);
                 half rolled = bright < knee ? bright : knee + room * (1.0h - exp(-(bright - knee) / room));
                 lit *= lerp(1.0h, rolled / max(bright, 0.0001h), seen);
 

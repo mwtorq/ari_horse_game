@@ -1,0 +1,83 @@
+"""Wear on the city's sidewalks and the soft shade where street furniture meets them (B2103). The paving was the same clean
+slab from corner to corner, and benches, racks and hydrants met it with no shade at their feet, so in a street's shadow
+they looked laid on top of the picture. One gray picture, drawn by the World/StreetWear shader (middle gray = no change):
+  u 0 to 0.5    a strip of sidewalk, 5 m across (u 0 at the curb) and 16 m along, repeating along v: trodden gum, drips,
+                spills, broad soft stains, and the line people walk, rubbed a little paler
+  u 0.5 to 1    the shade at the foot of a solid thing (v 0 to 0.25), of a thing on legs at its two ends (0.25 to 0.5),
+                and of a round foot (0.5 to 0.75)
+Run from unity/: python3 -I Tools/city/make_sidewalk_wear.py        (a few seconds)
+"""
+import math, os
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Assets/CityLife/Art/Sidewalk_Wear.png")
+W, H = 512, 2048
+ACROSS, ALONG = 5.0, 16.0
+PX, PY = W / ACROSS, H / ALONG
+
+
+def noise(rng, sy, sx):
+    a = gaussian_filter(rng.standard_normal((H, W)), (sy, sx), mode=("wrap", "nearest"))
+    return (a - a.mean()) / a.std()
+
+
+def blot(out, x, y, rx, ry, depth, hard):
+    """An oval spot at x, y in meters; the picture wraps along y. hard: 0 soft to 1 sharp-edged."""
+    r = int(max(rx * PX, ry * PY) * 2) + 2
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1].astype(float)
+    d = np.hypot(xx / (rx * PX), yy / (ry * PY))
+    p = depth * np.clip((1.25 - d) / (1.25 - 0.9 * hard), 0, 1)
+    ys, xs = (int(y * PY) + np.arange(-r, r + 1)) % H, int(x * PX) + np.arange(-r, r + 1)
+    ok = (xs >= 0) & (xs < W)
+    out[np.ix_(ys, xs[ok])] += p[:, ok]
+
+
+def strip():
+    rng = np.random.default_rng(2103)
+    x = (np.arange(W) + 0.5) / PX
+    broad, mid, fine = noise(rng, 120, 60), noise(rng, 26, 18), noise(rng, 3, 3)
+    out = -0.055 * np.clip(broad, -0.6, 2) - 0.042 * np.clip(mid, 0, 2.5) + 0.010 * fine
+    out += 0.035 * np.exp(-((x - 0.75) / 0.45) ** 2)[None, :]                    # where people walk
+    out -= 0.075 * np.exp(-((x - 0.26) / 0.22) ** 2)[None, :] * (0.8 + 0.3 * np.clip(mid, -1, 1))          # grime along the curb
+    for _ in range(260):                                                        # gum, trodden flat and gone black
+        near = rng.random() < 0.65
+        gx = abs(rng.normal(0.9, 0.7)) if near else rng.uniform(0.1, 4.9)
+        r = rng.uniform(0.013, 0.027)
+        blot(out, gx, rng.uniform(0, ALONG), r, r * rng.uniform(0.8, 1.2), -rng.uniform(0.10, 0.27), 0.8)
+    for _ in range(14):                                                         # spills, with a darker rim, and a run of drips
+        sx, sy, r = rng.uniform(0.5, 4.5), rng.uniform(0, ALONG), rng.uniform(0.09, 0.26)
+        blot(out, sx, sy, r, r * rng.uniform(0.8, 1.5), -0.11, 0.6)
+        blot(out, sx, sy, r * 0.82, r * 0.9, 0.045, 0.5)
+        turn = rng.uniform(0, 2 * math.pi)
+        for k in range(rng.integers(3, 9)):
+            far = r + 0.12 + k * rng.uniform(0.07, 0.16)
+            q = rng.uniform(0.008, 0.02)
+            blot(out, sx + math.cos(turn) * far + rng.normal(0, 0.02), sy + math.sin(turn) * far + rng.normal(0, 0.02), q, q, -0.11, 0.8)
+    edge = np.clip((ACROSS - x) / 1.0, 0, 1)                                    # fades out toward the walls
+    return out * (edge * edge * (3 - 2 * edge))[None, :]
+
+
+def feet():
+    n = 512
+    q = (np.arange(n) + 0.5) / n * 2 - 1
+    X, Y = np.meshgrid(q, q)
+    solid = np.clip((1 - np.maximum(np.hypot(np.clip(np.abs(X) - 0.45, 0, 1), np.clip(np.abs(Y) - 0.45, 0, 1)) / 0.55, 0)), 0, 1)
+    solid = -0.36 * solid ** 1.25
+    under = np.clip(1 - (np.abs(X) / 0.98) ** 4, 0, 1) * np.clip(1 - np.abs(Y) ** 2.2, 0, 1)
+    ends = np.exp(-((np.abs(X) - 0.80) / 0.085) ** 2) * np.clip(1 - np.abs(Y) ** 3, 0, 1)
+    legs = -0.23 * under - 0.12 * ends
+    R = np.hypot(X, Y)
+    foot = -0.15 * np.clip(1 - R, 0, 1) ** 0.8 - 0.22 * np.clip(1 - R / 0.5, 0, 1)
+    rim = np.clip((1 - np.maximum(np.abs(X), np.abs(Y))) / 0.06, 0, 1)
+    none = np.zeros((n, n))
+    return np.concatenate([a * rim for a in (solid, legs, foot, none)], 0)
+
+
+if __name__ == "__main__":
+    both = np.concatenate([strip(), feet()], 1)
+    # row 0 of a picture is its top; in the game v runs up from the bottom
+    im = Image.fromarray(np.clip(np.round(128 + both * 255), 0, 255).astype(np.uint8), "L").transpose(Image.FLIP_TOP_BOTTOM)
+    im.save(OUT, optimize=True)
+    print("Sidewalk_Wear.png", im.size, both.min().round(2), both.max().round(2))

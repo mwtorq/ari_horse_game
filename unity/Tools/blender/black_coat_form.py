@@ -30,25 +30,26 @@ BREEDS = os.path.join(ROOT, "Assets", "Breeds", "Art", "Textures")
 NEUTRAL = (1.00, 0.965, 0.95)          # soft black: a trace of brown, as black hair has
 # picture, model whose layout it has, depth (1 = soft black, lower = jet), hue
 COATS = [
-    (os.path.join(RANCH, "horse_coat_black.jpg"), "paint", 1.0, NEUTRAL),
-    (os.path.join(RANCH, "akhal_coat_black.jpg"), "akhal", 1.0, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_traveler_black_star.jpg"), "paint", 1.0, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_saddlebred_black.jpg"), "paint", 1.0, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_arabian_black.jpg"), "paint", 1.0, (0.97, 0.98, 1.00)),
-    (os.path.join(BREEDS, "horse_coat_morgan_paint_black.jpg"), "paint", 1.0, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_friesian_black.jpg"), "paint", 0.82, (0.97, 0.98, 1.00)),      # jet black
-    (os.path.join(BREEDS, "horse_coat_clydesdale_black.jpg"), "paint", 1.0, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_shire_black.jpg"), "paint", 1.0, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_percheron_black.jpg"), "paint", 0.95, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_mustang_black.jpg"), "paint", 1.0, (1.00, 0.94, 0.90)),        # sun-faded
-    (os.path.join(BREEDS, "horse_coat_shetlandpony_black.jpg"), "paint", 1.0, (1.00, 0.93, 0.88)),
-    (os.path.join(BREEDS, "horse_coat_akhalteke_black.jpg"), "paint", 1.0, NEUTRAL),
-    (os.path.join(BREEDS, "horse_coat_tennesseewalkinghorse_black.jpg"), "paint", 1.0, NEUTRAL),
+    (os.path.join(RANCH, "horse_coat_black.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(RANCH, "akhal_coat_black.jpg"), "akhal", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_traveler_black_star.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_saddlebred_black.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_arabian_black.jpg"), "paint", 0.88, (0.97, 0.98, 1.00)),
+    (os.path.join(BREEDS, "horse_coat_morgan_paint_black.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_friesian_black.jpg"), "paint", 0.80, (0.97, 0.98, 1.00)),      # jet black
+    (os.path.join(BREEDS, "horse_coat_clydesdale_black.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_shire_black.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_percheron_black.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_mustang_black.jpg"), "paint", 0.88, (1.00, 0.94, 0.90)),        # sun-faded
+    (os.path.join(BREEDS, "horse_coat_shetlandpony_black.jpg"), "paint", 0.88, (1.00, 0.93, 0.88)),
+    (os.path.join(BREEDS, "horse_coat_akhalteke_black.jpg"), "paint", 0.88, NEUTRAL),
+    (os.path.join(BREEDS, "horse_coat_tennesseewalkinghorse_black.jpg"), "paint", 0.88, NEUTRAL),
 ]
 # Tone (of 1) facing the ground, sideways, the sky, before the hollows darken it. The game's tone curve deepens dark
 # colors again (the old 0.095 showed as 12 of 255 in the shade), so these sit above a measured black coat's own
-# darkness; a dark bay is 0.21.
-UNDER, SIDE, TOP = 0.125, 0.185, 0.270
+# darkness; a dark bay is 0.21. Third pass (the second read at 80%): checked beside a gray horse, set so the gray shows
+# as it does in build 3713's still, the flanks were still a cut-out, so the top line and muscles are lighter.
+UNDER, SIDE, TOP = 0.130, 0.205, 0.360
 
 
 def step(x, lo, hi):
@@ -72,7 +73,7 @@ def form(path, model, depth, hue):
         return np.where(cov > 0, x, np.where(den > 0.02, num / np.maximum(den, 0.02), none))
     up, hg = spread(up, 0.5), spread(hg, 0.5)
     # black hair: dark, and not the red-brown of a bay patch or the pink of bare skin (a pinto's shaded white hair
-    # goes down to about 0.45 and is left out; black hair repainted here stays under 0.38)
+    # goes down to about 0.45 and is left out; black hair repainted here stays at 0.42 or under)
     black = (1 - step(v, 0.42, 0.54)) * (1 - step(v - lo, 0.16, 0.30))
     # the picture's own fine detail (hair grain, creases), whatever its level
     # (half of it, from a lightly smoothed copy: at 10 to 25 of 255 the picture's compression noise is as big as its grain)
@@ -93,8 +94,8 @@ def form(path, model, depth, hue):
     tone *= 0.50 + 0.50 * ao ** 0.9
     curve = data("curve", 0.65)
     curve = np.asarray(Image.fromarray(np.uint8(curve * 255)).filter(ImageFilter.GaussianBlur(n / 300)), np.float32) / 255.0
-    tone *= np.clip(1 + 1.1 * (curve - 0.65), 0.72, 1.32)
-    tone = np.minimum(tone * depth * detail, 0.38)
+    tone *= np.clip(1 + 2.4 * (curve - 0.65), 0.60, 1.50)
+    tone = np.minimum(tone * depth * detail, 0.42)
     # cool where the coat faces the sky (black hair throws back the sky), a little brown underneath
     cool = step(up, 0.55, 0.95)[..., None]
     warm = (1 - step(up, 0.15, 0.50))[..., None]
