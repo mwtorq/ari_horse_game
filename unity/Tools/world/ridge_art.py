@@ -1159,6 +1159,46 @@ def altar_stone(G):
     return m.finish()
 
 
+def vine_fence(G):
+    """Six meters of the vineyard's boundary fence, running along y (Dec 31, 2026: the vine block sat in the lawn as a
+    bare rectangle): split posts sunk half a meter, three strands of wire and a top rail, weeds at the posts. No
+    collider of its own: place it with col=0 so riders still cross the headland, end to end every 6 m."""
+    rng = random.Random(1031)
+    m = G["Mesh"]("VineFence")
+    for k, py in enumerate((-3.0, 0.0, 3.0)):
+        if k == 2:
+            break                                                                          # the next run's first post closes this one
+        m.box("t_wood_old", (rng.uniform(-0.02, 0.02), py, 0.4), (0.11, 0.1, 1.85), rot=(rng.uniform(-0.03, 0.03), rng.uniform(-0.04, 0.04), rng.uniform(0, 0.5)))
+        _tuft(m, rng.uniform(-0.1, 0.1), py + rng.uniform(-0.15, 0.15), rng, rng.uniform(0.18, 0.3))
+    m.beam("t_wood_old", (0, -3.0, 1.2), (0, 3.0, 1.2), 0.08, 0.05)                        # top rail
+    for zw in (0.35, 0.65, 0.95):
+        m.box("t_iron", (0.03, 0, zw), (0.012, 6.0, 0.012))
+    return m.finish()
+
+
+def vine_gate(G):
+    """The vineyard's field gate, 3.6 m wide along y and standing open: two stout posts and a five-bar gate with a
+    diagonal brace swung back on its hinges, a chain on the latch post."""
+    m = G["Mesh"]("VineGate")
+    for py in (-1.8, 1.8):
+        m.box("t_timber", (0, py, 0.5), (0.18, 0.18, 2.2))
+        m.box("t_wood_old", (0, py, 1.62), (0.22, 0.22, 0.05))
+    ang = math.radians(78)                                                                # swung open about the hinge post at y = -1.8
+    hx, hy = 0.0, -1.69
+    dx, dy = math.sin(ang), math.cos(ang)
+    P = lambda t, z: (hx + dx * t, hy + dy * t, z)
+    L_ = 3.3
+    for z in (0.3, 0.55, 0.8, 1.05, 1.3):
+        m.beam("t_wood_old", P(0.02, z), P(L_, z), 0.09, 0.03)
+    for t in (0.05, L_ - 0.05):
+        m.beam("t_wood_old", P(t, 0.22), P(t, 1.4), 0.1, 0.045)
+    m.beam("t_wood_old", P(0.1, 0.3), P(L_ - 0.1, 1.3), 0.08, 0.03)
+    for z in (0.45, 1.2):                                                                  # strap hinges
+        m.beam("t_iron", P(-0.02, z), P(0.5, z), 0.05, 0.012)
+    m.beam("t_iron", (0.03, 1.7, 1.15), (0.1, 1.68, 0.8), 0.015)                           # the latch chain hanging on its post
+    return m.finish()
+
+
 def grape_cart(G):
     """An old two-wheeled wooden cart with a load of picked grapes in crates, parked by the winery."""
     Mesh = G["Mesh"]
@@ -1189,7 +1229,8 @@ def export_ridge(G):
                 ("StandingStoneB", lambda: standing_stone(G, "StandingStoneB", 2.4, 1.1, 0.7, 2, lean=-0.03)),
                 ("StandingStoneC", lambda: standing_stone(G, "StandingStoneC", 4.4, 1.5, 0.8, 3, lean=0.02)),
                 ("StandingStoneFallen", lambda: standing_stone(G, "StandingStoneFallen", 3.6, 1.3, 0.7, 4, lean=0.0, fallen=True)),
-                ("AltarStone", lambda: altar_stone(G)), ("GrapeCart", lambda: grape_cart(G))]
+                ("AltarStone", lambda: altar_stone(G)), ("GrapeCart", lambda: grape_cart(G)),
+                ("VineFence", lambda: vine_fence(G)), ("VineGate", lambda: vine_gate(G))]
     builders += vineyard_art.models(G)                                      # the vineyard's farm buildings (B1685)
     only = os.environ.get("RIDGE_MODELS")                                   # a comma list builds just those
     if only:
