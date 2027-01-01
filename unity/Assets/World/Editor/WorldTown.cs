@@ -87,7 +87,7 @@ namespace World.EditorTools
             { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.80f, 0.80f, 0.78f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1f, 0.985f, 0.95f), 0.06f, 0f, 0.68f) },      // B2214: white plaster (it read tan)
             { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.75f, 0.71f, 0.63f)) },     // B2182: painted plaster (it read as brown board)
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
