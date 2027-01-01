@@ -646,7 +646,7 @@ Each sport has a venue out in the countryside, with a host:
   - Each goal post stands in a weighted base and flies a club pennant.
   - Its turf is mowed short, without the tall clumps and wildflowers of the meadow around it, and worn to earth in both goal mouths and at the center spot.
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
-  - Three of the drovers' horses stand, drink and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
+  - Three of the drovers' horses stand and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
@@ -823,7 +823,7 @@ Each sport has a venue out in the countryside, with a host:
   - Long and bobbed hair falls in separate locks with darker gaps between them.
   - Your rider's hair and the merfolk's have the same soft, matte look.
   - Merfolk blink, look calm on their own, and smile when they swim over to you.
-  - The mermaids' tops are plain woven cloth.
+  - The mermaids' tops are soft cloth that drapes loosely in fine gathers, with a stitched hem and a row of small shell beads along the upper edge.
   - Their fingers curl loosely, and their tail fins are thin and softly ruffled.
   - They swim with their arms along their hips, each at their own rhythm.
 - Nobody's head tips over to one side as they talk.
