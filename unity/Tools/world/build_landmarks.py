@@ -21,7 +21,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 _ns["UVS"].update({"c_concrete_worn": 4.0})        # weathered concrete on landmarks, at the plain concrete's scale
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
@@ -3322,6 +3322,22 @@ def dept_store(m):
             m.box("t_trim", (px, BY - 0.13, 3.6 + dz), (3.0, 0.05, 0.08))
         for dx in (-1.5, 1.5):
             m.box("t_trim", (px + dx, BY - 0.13, 3.6), (0.08, 0.05, 1.58))
+    # B2128: the plaster above the shoe and hat shelves and beside both salons was one bare sheet: framed prints
+    # in moulded panels, with a brass wall lamp either side of each on the side walls
+    for k, px in enumerate((-21.6, -13.0, 18.5)):
+        painting(m, px, BY - 0.1, 3.4, 1.9, 1.1, axis='x', sgn=-1, seed=(1, 9, 4)[k])
+    for sx, xw in ((-1, x0), (1, x1)):
+        for k, (py, pz, pw) in enumerate(((5.4, 2.75, 3.0), (-9.2, 3.55, 2.4))):
+            for dz in (-0.95, 0.95):
+                m.box("t_trim", (xw - sx * 0.03, py, pz + dz * (1.0 if k == 0 else 0.85)), (0.06, pw + 1.0, 0.07))
+            for dy in (-1, 1):
+                m.box("t_trim", (xw - sx * 0.03, py + dy * (pw / 2 + 0.5), pz), (0.06, 0.07, 1.97 if k == 0 else 1.68))
+            painting(m, xw, py, pz, pw - 0.4, (pw - 0.4) * 0.52, axis='y', sgn=-sx, seed=(0, 3, 6, 9)[k * 2 + (sx > 0)])
+        for py in (2.6, 8.2):
+            m.box("g_gold", (xw - sx * 0.02, py, 2.6), (0.04, 0.16, 0.3))
+            m.beam("g_gold", (xw - sx * 0.02, py, 2.6), (xw - sx * 0.27, py, 2.75), 0.03)
+            m.cyl("lamp_bulb", (xw - sx * 0.27, py, 2.75), 0.09, 0.22, sides=10, r1=0.06)
+            glow(m, xw - sx * 0.012, py, 3.0, 1.2, axis='x', sgn=-sx)
     for gy in (-10.0, 1.0):
         m.box("t_trim", (0, gy, GH - 0.22), (x1 - x0, 0.5, 0.44))
     for sx, xw in ((-1, x0), (1, x1)):
