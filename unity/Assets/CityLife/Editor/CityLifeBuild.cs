@@ -5037,7 +5037,17 @@ namespace CityLife.EditorTools
                     cam.fieldOfView = 40f;
                     cam.transform.position = riderAt - r * 7.5f - d * 6f + Vector3.up * 2.1f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.4f + d * 3f);
+                    // Nobody on the sidewalk right between the camera and the rider (build 3765's still showed half the horse).
+                    Vector3 eyeAt = CityLife.Flat(cam.transform.position), toRider = CityLife.Flat(riderAt) - eyeAt;
+                    var between = baked.Where(g => g != null && g.activeSelf).Where(g =>
+                    {
+                        Vector3 o = CityLife.Flat(g.transform.position) - eyeAt;
+                        float on = Vector3.Dot(o, toRider.normalized);
+                        return on > -1f && on < toRider.magnitude - 2.5f && (o - toRider.normalized * on).magnitude < 0.9f + on * 0.25f;
+                    }).ToList();
+                    foreach (var g in between) g.SetActive(false);
                     Render(render, cam, dir, names[2]);
+                    foreach (var g in between) g.SetActive(true);
                     // From behind, for the POLICE panel and the saddle cloth.
                     Vector3 hf = horse != null ? CityLife.Flat(horse.transform.forward).normalized : d;
                     cam.transform.position = riderAt - hf * 7f + new Vector3(hf.z, 0f, -hf.x) * 2.5f + Vector3.up * 2.4f;

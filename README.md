@@ -2242,6 +2242,7 @@ Use those only for testing a branch.
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
   - Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   - About one city rider in four is a mounted police officer on patrol (one at a time, and too busy on duty to stop and chat).
+    - The officer rides a bay or brown horse wherever the breed has one (B2211).
   - The officer wears a navy uniform coat under a fluorescent yellow vest with silver tape and POLICE across the back, navy breeches, a black helmet and tall black boots, on a horse with a navy quilted saddle cloth and yellow bands on the bridle.
   - The cloth has a yellow stripe set in from its edge, with a silver line along it, and POLICE in the back corner on each side (B2147).
   - Travelers and officers in riding helmets wear long hair tied back, so none of it stands out through the helmet.
