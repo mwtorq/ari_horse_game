@@ -1980,6 +1980,7 @@ Use those only for testing a branch.
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
   - From the deck, pastures read as a dull olive in drier and lusher patches rather than one bright green, and far roofs, streets and paved blocks are weathered in patches rather than one flat color.
+  - Far city buildings have dark glass windows that catch the sky at a slant, each pane a little different, pale floor lines and walls darker toward the street (B2040).
   - Take the elevator in its ticket hall to an open deck 212 meters up, walk all the way around behind a wall of clear glass 3 meters tall that nobody can jump over, and take the elevator down again.
   - From up there the whole world lies in front of you, in the colors of the season: the woods, roads, towns, mountains, the desert, the snow country and the sea.
   - The countryside shows in fine detail all the way out (B1731): every one of its more than 300,000 trees stands where it grows, with its shade on the ground;
