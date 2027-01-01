@@ -1995,7 +1995,7 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var rnd = new System.Random(2041);
-            int racks = 0, cafes = 0, boards = 0, bikes = 0, shades = 0;
+            int racks = 0, cafes = 0, boards = 0, bikes = 0, shades = 0, bare = 0;
             var hues = new System.Random(2130);                                // its own draws, as the bicycles'
             var ride = new System.Random(2120);                                // its own draws, so racks and cafes stay where they were
             void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
@@ -2011,10 +2011,20 @@ namespace CityLife.EditorTools
                         Vector3 c = mid + d * (float)(rnd.NextDouble() * 30.0 - 15.0) + r * 9.5f;
                         c.y = cl.walkY;
                         var rot = Quaternion.LookRotation(r, Vector3.up);
-                        if (Clear(c + Vector3.up * 0.45f, new Vector3(1.3f, 0.4f, 0.35f), rot) && !cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)
-                            && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f))
+                        // Where a bench or a mailbox stands too close for bicycles, the rack moves along the curb to where there is
+                        // room (B2226: build 3765's still showed an empty rack jammed against a bench).
+                        bool room = false;
+                        Vector3 first = c;
+                        for (int k = 0; k < 9 && !room; k++)
                         {
-                            bool room = Clear(c + Vector3.up * 0.62f, new Vector3(1.85f, 0.55f, 0.52f), rot) && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 9f);
+                            c = first + d * ((k + 1) / 2 * (k % 2 == 0 ? 2.2f : -2.2f));
+                            if (Mathf.Abs(Vector3.Dot(c - mid, d)) > 19f) continue;
+                            room = Clear(c + Vector3.up * 0.62f, new Vector3(1.95f, 0.55f, 0.52f), rot) && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 9f)
+                                   && !cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f);
+                        }
+                        if (!room) bare++;
+                        else
+                        {
                             var rack = PlaceProp("Prop_Rack", 0.1f, 0.2f, c, rot, holder, "StreetRack_" + racks);
                             if (rack != null)
                             {
@@ -2025,7 +2035,7 @@ namespace CityLife.EditorTools
                                 for (int end = -1; end <= 1; end += 2)
                                 {
                                     bool here = ride.NextDouble() < 0.6; int paint = ride.Next(4);
-                                    if (!here || !room) continue;
+                                    if (!here) continue;
                                     var bike = new GameObject("StreetBike_" + bikes).transform;
                                     bike.SetParent(holder, false);
                                     bike.SetPositionAndRotation(c + rot * new Vector3(end * 0.8f + 0.05f, 0f, -end * 0.17f), rot);
@@ -2101,7 +2111,7 @@ namespace CityLife.EditorTools
                         }
                     }
                 }
-            Debug.Log($"[CityLife] cafes: {cafes} tables, {shades} under umbrellas, {boards} menu boards; bike racks: {racks}, with {bikes} bicycles");
+            Debug.Log($"[CityLife] cafes: {cafes} tables, {shades} under umbrellas, {boards} menu boards; bike racks: {racks}, with {bikes} bicycles, {bare} left out for want of room");
             return racks + cafes;
         }
 
@@ -4777,6 +4787,7 @@ namespace CityLife.EditorTools
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
             var all = cl.GetComponentsInChildren<Transform>(true);
             Vector3 mid = new Vector3(cl.center.x, cl.walkY, cl.center.y);
+            var bikesAt = all.Where(t => t.name.StartsWith("StreetBike_")).Select(t => t.position).ToArray();       // the rack still shows one in use (B2226)
             try
             {
                 foreach (var (file, prefix, back, side) in shots)
@@ -4785,7 +4796,8 @@ namespace CityLife.EditorTools
                     if (!Ranch.EditorTools.ShotFilter.Want(path)) continue;
                     bool tables = prefix == "CafeTable_";
                     // The cafe still shows a table with its umbrella where there is one, and guests in the chairs (B2130).
-                    var it = all.Where(t => t.name.StartsWith(prefix)).OrderBy(t => (t.position - mid).sqrMagnitude + (tables && t.Find("CafeUmbrella") == null ? 1e7f : 0f)).FirstOrDefault();
+                    var it = all.Where(t => t.name.StartsWith(prefix)).OrderBy(t => (t.position - mid).sqrMagnitude + (tables && t.Find("CafeUmbrella") == null ? 1e7f : 0f)
+                                                                         + (prefix == "StreetRack_" && !bikesAt.Any(b => (b - t.position).sqrMagnitude < 2.5f) ? 1e7f : 0f)).FirstOrDefault();
                     if (it == null) { Debug.LogWarning($"[CityLife] {file}: nothing named {prefix}* to show"); continue; }
                     Vector3 f = CityLife.Flat(it.forward).normalized, r = new Vector3(f.z, 0f, -f.x);
                     cam.transform.position = it.position + f * back + r * side + Vector3.up * 1.6f;
@@ -5100,24 +5112,35 @@ namespace CityLife.EditorTools
                     Render(render, cam, dir, "city-life-rider-close.png");
                 }
                 // One walker with each thing to carry, close by from the carrying side (B1653).
+                // The first one with nothing solid in front: a signal pole stood across the briefcase's still (B2226).
+                Vector3 CarryEye(CityWalker w)
+                {
+                    Vector3 wf = CityLife.Flat(w.transform.forward).normalized;
+                    return w.transform.position + new Vector3(wf.z, 0f, -wf.x) * 1.9f + wf * 1.9f + Vector3.up * 1.5f;
+                }
+                bool Hidden(CityWalker w)
+                {
+                    if (w == null) return true;
+                    Vector3 eye = CarryEye(w), to = w.transform.position + Vector3.up * 0.95f - eye;
+                    return Physics.CheckSphere(eye, 0.3f, ~(1 << 2), QueryTriggerInteraction.Ignore) || Physics.SphereCast(eye, 0.3f, to.normalized, out _, to.magnitude - 0.9f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                }
                 foreach (var kind in new[] { "cup", "bag", "brief" })
-                    foreach (var cw in cl.walkers)
+                    foreach (var cw in cl.walkers.OrderBy(w => Hidden(w) ? 1 : 0).ToArray())
                     {
                         var cc = cw != null && cw.gameObject.activeSelf ? cw.GetComponent<CityCarry>() : null;
                         if (cc == null || cc.item == null || !cc.item.name.StartsWith("Carry_" + kind)) continue;
-                        Vector3 cf = CityLife.Flat(cw.transform.forward).normalized;
                         cam.fieldOfView = 35f;
-                        cam.transform.position = cw.transform.position + new Vector3(cf.z, 0f, -cf.x) * 1.9f + cf * 1.9f + Vector3.up * 1.5f;
+                        cam.transform.position = CarryEye(cw);
                         cam.transform.LookAt(cw.transform.position + Vector3.up * 0.95f);
                         // Nobody else between the camera and the walker, or right beside them (B2222).
-                        Vector3 me = CityLife.Flat(cw.transform.position), eye = CityLife.Flat(cam.transform.position), ray = (me - eye).normalized;
+                        Vector3 me = CityLife.Flat(cw.transform.position), lens = CityLife.Flat(cam.transform.position), ray = (me - lens).normalized;
                         var crowd = baked.Where(g =>
                         {
                             if (g == null || !g.activeSelf) return false;
                             Vector3 o = CityLife.Flat(g.transform.position);
                             if ((o - me).magnitude < 0.05f) return false;                  // the walker's own skin
-                            float on = Vector3.Dot(o - eye, ray);
-                            return on > -0.5f && on < (me - eye).magnitude + 1f && (o - eye - ray * on).magnitude < 1.1f;
+                            float on = Vector3.Dot(o - lens, ray);
+                            return on > -0.5f && on < (me - lens).magnitude + 1f && (o - lens - ray * on).magnitude < 1.1f;
                         }).ToList();
                         foreach (var g in crowd) g.SetActive(false);
                         Render(render, cam, dir, "city-life-carry-" + kind + ".png");
