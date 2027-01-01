@@ -692,6 +692,7 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
             m.cyl(wall, (sx * (hw - 0.12), sy * (hd - 0.12), -0.15), 0.42, eave + 0.2, sides=12, r1=0.24)
         for y in (-hd * 0.45, hd * 0.5):                                          # wooden spouts that drain the roof
             m.box("t_wood_old", (sx * (hw + 0.2), y, eave + 0.06), (0.7, 0.18, 0.12))
+            m.box("t_street_dirt", (sx * (hw + 0.012), y, (eave + 2.85) / 2), (0.02, 0.32, eave - 2.85))   # B2055: its rain stain, down to the window head
         for y in (-hd * 0.45, hd * 0.3):
             opening(sx * hw, y, 2.0, 0.85, 1.05, 'x', sx)
         # weathering on the side walls (B1984): earth splashed up the foot of the wall from the street, and patches where
@@ -729,6 +730,56 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
         for k in range(8):
             f_ = (k + 1) / 9.0
             m.beam("t_wood", (lx - 0.75 + 0.73 * f_, ly - 0.27, eave + 3.5 * f_), (lx - 0.75 + 0.73 * f_, ly + 0.27, eave + 3.5 * f_), 0.045)
+    # desert village realism pass (B2055, 84%: "plain box houses with flat plaster walls, few door and window
+    # details, and little street clutter"): the plaster worn through to the mud bricks in places, earth splashed up
+    # the foot of the front and back walls, a built-in adobe bench on the porch, clay water jars, a lantern by the
+    # door, and a beehive oven and a woodpile out back
+    import random as _rnd
+    rr_ = _rnd.Random(int(w * 100 + d * 10 + (3 if upper else 0)))
+
+    def bricks(xc_, yy_, zc_, cols_, rows_):
+        """A ragged patch of bare mud brick where the plaster fell, centered at (xc_, zc_) on the wall face at yy_."""
+        for r_ in range(rows_):
+            for c_ in range(cols_ - (1 if r_ % 2 else 0)):
+                bx_ = xc_ + (c_ - (cols_ - 1) / 2 + (0.5 if r_ % 2 else 0)) * 0.42 + rr_.uniform(-0.03, 0.03)
+                m.box("t_adobe", (bx_, yy_, zc_ + (r_ - (rows_ - 1) / 2) * 0.19), (0.38, 0.026, 0.15))
+    fy_, by_ = -hd - 0.012, hd + 0.012
+    bricks(-1.35, fy_, 0.9, 2, 2)                                                 # front: by the door, over the bench
+    bricks(0.0, fy_, 3.03, 2, 2)                                                  # over the door head, under the beams
+    bricks(-1.3, by_, 1.2, 3, 3)                                                  # back: three patches between the windows
+    bricks(1.25, by_, 2.55, 3, 2)
+    bricks(0.15, by_, 0.75, 2, 2)
+    for x0_, x1_ in ((-hw + 0.5, -2.95), (2.95, hw - 0.5)):                        # earth splashed up the foot of the front
+        m.box("t_street_dirt", ((x0_ + x1_) / 2, -hd - 0.015, 0.09 + 0.2), (x1_ - x0_, 0.03, 0.4))
+    m.box("t_street_dirt", (0, hd + 0.015, 0.2), (w - 1.0, 0.03, 0.42))          # and of the back
+    ban_t, ban_d = 0.09 + 0.45, 0.42                                             # the porch bench, one with the wall
+    for x0_, x1_, end_ in ((-2.7, -1.05, -2.7), (1.05, 2.75, 2.75)):
+        solid(wall, ((x0_ + x1_) / 2, -hd - ban_d / 2, 0.09 + 0.225), (x1_ - x0_, ban_d, 0.45))
+        m.cyl(wall, (end_, -hd - ban_d / 2, 0.09), ban_d / 2, 0.45, sides=10)   # its rounded outer end
+        m.box("t_wood_old", ((x0_ + x1_) / 2, -hd - ban_d / 2, ban_t + 0.015), (x1_ - x0_ - 0.1, ban_d - 0.06, 0.03))
+        seats_along(x0_ + 0.15, -hd - ban_d / 2, x1_ - 0.15, -hd - ban_d / 2, ban_t + 0.03, 0.0, -1.0, ban_d, ban_t + 0.03, back=True)   # B1444
+    ox_, r_ = -3.2, 0.2                                                           # a clay water jar (olla) past the bench end
+    m.cyl("g_clay", (ox_, -hd - 0.3, 0.09), r_ * 0.55, r_ * 0.7, sides=12, r1=r_)
+    m.cyl("g_clay", (ox_, -hd - 0.3, 0.09 + r_ * 0.7), r_, r_ * 0.9, sides=12, r1=r_ * 0.45)
+    m.cyl("g_clay", (ox_, -hd - 0.3, 0.09 + r_ * 1.6), r_ * 0.45, 0.06, sides=12, r1=r_ * 0.55)
+    lx_ = 1.42                                                                    # a tin lantern on an iron bracket
+    m.beam("t_iron", (lx_, -hd, 2.5), (lx_, -hd - 0.32, 2.5), 0.025)
+    m.beam("t_iron", (lx_, -hd - 0.32, 2.5), (lx_, -hd - 0.32, 2.38), 0.015)
+    m.box("t_iron", (lx_, -hd - 0.32, 2.365), (0.16, 0.16, 0.03))
+    m.box("lamp_glass", (lx_, -hd - 0.32, 2.25), (0.13, 0.13, 0.2))
+    m.cyl("t_iron", (lx_, -hd - 0.32, 2.12), 0.09, 0.03, sides=8)
+    ox_, oy_ = hw - 1.5, hd + 1.15                                                # the beehive oven (horno) out back
+    solid(wall, (ox_, oy_, 0.25), (1.5, 1.5, 0.5))
+    m.cyl(wall, (ox_, oy_, 0.5), 0.72, 0.55, sides=16, r1=0.62)
+    m.cyl(wall, (ox_, oy_, 1.05), 0.62, 0.35, sides=16, r1=0.3)
+    m.cyl(wall, (ox_, oy_, 1.4), 0.3, 0.12, sides=12, r1=0.08)
+    m.box("g_black", (ox_, oy_ - 0.655, 0.8), (0.36, 0.06, 0.34))                # its sooty mouth and board door
+    m.box("t_wood_old", (ox_ + 0.32, oy_ - 0.72, 0.8), (0.42, 0.03, 0.38))
+    wx_ = -hw + 1.4                                                               # a woodpile against the back wall
+    solid("t_wood_old", (wx_, hd + 0.35, 0.35), (1.8, 0.6, 0.7))
+    for rz_ in range(4):
+        for c_ in range(6 - rz_ % 2):
+            m.cyl("t_wood", (wx_ - 0.75 + c_ * 0.3 + 0.15 * (rz_ % 2), hd + 0.64, 0.1 + rz_ * 0.17), 0.075, 0.03, sides=7, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
     for x, sg in ((-1.12, -1), (1.12, 1)):                                        # strings of red chilies by the door
         m.box("t_rope", (x, -hd - 0.05, 2.62), (0.02, 0.02, 0.24))
         for k in range(16):
