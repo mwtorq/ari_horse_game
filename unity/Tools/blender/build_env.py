@@ -204,12 +204,8 @@ def round_part(mesh, mat, c, r_bottom, r_top, depth, sides=12):
 _rb = random.Random(7)
 for s in (-1, 1):
     for y0 in STALL_Y:
-        cx = s * (DW + 0.06 + STALL_D / 2)
-        m.box("hay", (cx, y0 + 2.0, FL + 0.03), (STALL_D - 0.14, 3.8, 0.06))                         # bedding
-        for _ in range(4):                                                                           # banked heaps
-            m.box("hay", (cx + _rb.uniform(-0.8, 0.8), y0 + _rb.uniform(1.0, 3.3), FL + _rb.uniform(0.06, 0.1)),
-                  (_rb.uniform(0.9, 1.6), _rb.uniform(0.8, 1.4), 0.08), rz=_rb.uniform(0, 3.1),
-                  ry=_rb.uniform(-0.03, 0.03))
+        for _ in range(28):                     # the draws of the old flat mat, so the bales below stay where they were;
+            _rb.random()                        # the straw itself is laid by straw_bed.py, just before the export
         bx, by = s * (hw - T - 0.24), y0 + 3.55                                                      # water bucket
         round_part(m, "trough_rim", (bx, by, FL + 0.95), 0.125, 0.155, 0.27)
         round_part(m, "trough_water", (bx, by, FL + 1.082), 0.14, 0.14, 0.01)
@@ -447,6 +443,9 @@ for sy in (ly0, ly1):
 _lean = {"door": [LDX, ly0, LFL], "doorHalf": LDW, "doorHeight": LDH, "partition": LPY, "floor": LFL,
          "x": [lx0, lx1], "y": [ly0, ly1], "wall": LT, "roof": [lz_hi, lz_lo], "barnDoor": [hw, FDY, FDW, FDH]}
 barn = m.finish()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import straw_bed
+straw_bed.lay(barn, straw_bed.barn_beds())
 export([barn], "Barn")
 with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
     _json.dump(_lean, f, indent=1)

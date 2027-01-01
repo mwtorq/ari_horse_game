@@ -563,6 +563,23 @@
    "instancing": false
   },
   {
+   "name": "straw_bed",
+   "base": "Textures/straw_bed_diff.jpg",
+   "normal": "Textures/straw_bed_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
    "name": "hay_twine",
    "base": "",
    "normal": "",

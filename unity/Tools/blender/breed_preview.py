@@ -3,8 +3,9 @@ files the same way Breeds/HorseBreed.cs and Breeds/Editor/BreedSetup.cs shape th
 
     python3 Tools/blender/breed_preview.py Assets/Ranch/Art Assets/Breeds/Resources/Breeds/breeds.json /tmp/out Saddlebred base:AkhalTekeHorse
 
-Writes /tmp/out_0.png, /tmp/out_1.png ... one per name ('base:Model' = the model unchanged). Env: VIEW=front for a
-three-quarter front view, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
+Writes /tmp/out_0.png, /tmp/out_1.png ... one per name ('base:Model' = the model unchanged,
+'foal:Breed' = a newborn shaped as Breeds/Editor/FoalShape.cs and FoalBuild.cs do it, 'pair:Breed' = a mare and her newborn). Env: VIEW=front for a
+three-quarter front view, LENS=mm, STALL=barn.fbx to stand them in a stall of that barn model, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
 import os, bpy, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breed_rigs import RIGS
@@ -444,6 +445,7 @@ def place(spec_name, x, y=0.0):
     if foal: spec_name = spec_name[5:]
     if spec_name.startswith("base:"): model = spec_name[5:]
     else: b = BREEDS[spec_name]; model = b.get("model", model)
+    bpy.data.objects['Plane'].location.z = -0.5
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=os.path.join(ART, "Models", model + ".fbx"))
     new = [o for o in bpy.data.objects if o not in before]
@@ -556,11 +558,29 @@ def setup():
     sc.render.resolution_x, sc.render.resolution_y = 900, 760
     sc.view_settings.view_transform = 'AgX' if 'AgX' in [x.identifier for x in sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
 
+def stall(fbx):
+    """The barn around the horses, its middle right-hand stall at the origin, seen from the open gate."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=fbx)
+    for o in set(bpy.data.objects) - before:
+        o.matrix_world = Matrix.Translation((-3.77, 0, -0.26)) @ o.matrix_world
+        for k in o.material_slots:
+            if k.material: k.material = material(k.material.name.split(".")[0])
+    for x, e in ((-0.4, 60), (-3.77, 90)):
+        a = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", 'AREA')); a.data.energy = e; a.data.size = 1.6
+        a.location = (x, 0.2, 3.6); sc.collection.objects.link(a)
+    cam = sc.camera; cam.location = (-1.75, -1.5, 1.75); cam.data.lens = float(os.environ.get("LENS", "19"))
+    cam.rotation_euler = (Vector((0.5, 0.55, 0.35)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+
 for i, n in enumerate(NAMES):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     setup()
-    if n.startswith("pair:"): place(n[5:], 0.0, 0.25); place("foal:" + n[5:], 1.3, -0.35)     # a mare and her newborn
+    if os.environ.get("STALL"):
+        stall(os.environ["STALL"])
+        if n.startswith("pair:"): place(n[5:], 0.95, 0.3); place("foal:" + n[5:], 0.0, 0.1); n = None
+    if n is None: pass
+    elif n.startswith("pair:"): place(n[5:], 0.0, 0.25); place("foal:" + n[5:], 1.3, -0.35)     # a mare and her newborn
     else: place(n, 0.0)
     sc.render.filepath = OUT + f"_{i}.png"
     bpy.ops.render.render(write_still=True)
