@@ -1,9 +1,9 @@
 """Sidewalk furniture for the city streets (B1986): a fire hydrant, a trash can, a mailbox, a newspaper box, a parking meter,
-a park bench and a concrete planter with a shrub (B2039).
+a park bench and a concrete planter with a shrub (B2039), a bike rack, a bistro table and chair (B2041).
 
     python3 -I unity/Tools/city/build_street_props.py [texture size] [samples]        (Blender's bpy module; under a minute)
 
-Writes unity/Assets/CityLife/Art/Street_Props.fbx (objects Prop_Hydrant, Prop_Bin, Prop_Mailbox, Prop_News, Prop_Meter, Prop_Bench, Prop_Planter, each
+Writes unity/Assets/CityLife/Art/Street_Props.fbx (objects Prop_Hydrant, Prop_Bin, Prop_Mailbox, Prop_News, Prop_Meter, Prop_Bench, Prop_Planter, Prop_Rack, Prop_Table, Prop_Chair, each
 standing on y = 0 at its own middle, its front toward -z) and Street_Props_col.jpg (color with soft shade baked in).
 """
 import math
@@ -22,7 +22,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
 made = []
-SPOT = {'Hydrant': 0.0, 'Bin': 3.0, 'Mailbox': 6.0, 'News': 9.0, 'Meter': 12.0, 'Bench': 16.0, 'Planter': 20.0}   # where each is made, along x
+SPOT = {'Hydrant': 0.0, 'Bin': 3.0, 'Mailbox': 6.0, 'News': 9.0, 'Meter': 12.0, 'Bench': 16.0, 'Planter': 20.0, 'Rack': 24.0, 'Table': 28.0, 'Chair': 31.0}   # where each is made, along x
 at = 0.0
 
 
@@ -181,6 +181,47 @@ for k in range(130):                                                     # then 
         v.co *= 1 + 0.5 * (rnd.random() - 0.5)
     bmesh.ops.translate(bm, vec=U(at + dx * r, max(0.56, 0.74 + dy * r * 0.8), dz * r), verts=bm.verts)
     add(bm, 'leaf2' if rnd.random() < 0.45 else 'leaf')
+
+# Bike rack: three bent steel hoops (an upside-down U) set in the paving, along x.
+at = SPOT['Rack']
+for hx in (-0.8, 0.0, 0.8):
+    pts = [(-0.3, 0.0), (-0.3, 0.62)] + [(-0.3 * math.cos(math.pi * k / 8), 0.62 + 0.2 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(0.3, 0.62), (0.3, 0.0)]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        ln = math.hypot(x1 - x0, y1 - y0)
+        o = turned('steel', [(0, 0.024), (ln, 0.024)], (0, 0, 0), 'y', 10)
+        q = math.atan2(x1 - x0, y1 - y0)
+        for v in o.data.vertices:
+            p0 = v.co - U(at, 0, 0)
+            p0 = Matrix.Rotation(q, 3, 'Y') @ p0 if False else p0
+            ux, uy = -p0.x, p0.z                                           # Unity x and y of this corner
+            rx, ry = ux * math.cos(q) + uy * math.sin(q), -ux * math.sin(q) + uy * math.cos(q)
+            v.co = U(at + hx + x0 + rx, y0 + ry, 0) + Vector((0, p0.y, 0))
+    box('dark', (hx - 0.3, 0.005, 0), (0.1, 0.01, 0.1), 0.003)
+    box('dark', (hx + 0.3, 0.005, 0), (0.1, 0.01, 0.1), 0.003)
+
+# Bistro table: a round top with a rolled edge on an iron pedestal and a cross foot.
+at = SPOT['Table']
+turned('iron', [(0.715, 0), (0.715, 0.32), (0.735, 0.33), (0.75, 0.32), (0.75, 0)], sides=28)
+turned('iron', [(0, 0.03), (0.72, 0.03)], sides=12)
+for q in (0, math.pi / 2):
+    o = box('iron', (0, 0.02, 0), (0.6, 0.03, 0.05), 0.008)
+    for v in o.data.vertices:
+        p0 = v.co - U(at, 0, 0); v.co = U(at, 0, 0) + Matrix.Rotation(q, 3, 'Z') @ p0
+
+# Bistro chair: a round slatted seat on four splayed iron legs, a curved back rail.
+at = SPOT['Chair']
+turned('wood', [(0.43, 0), (0.43, 0.2), (0.46, 0.2), (0.46, 0)], sides=24)
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        o = box('iron', (sx * 0.15, 0.215, sz * 0.15), (0.025, 0.43, 0.025), 0.005)
+        for v in o.data.vertices:
+            k = (0.43 - v.co.z) / 0.43; v.co.x -= sx * 0.03 * k * -1; v.co.y -= sz * 0.03 * k * -1
+for k in range(9):
+    q = math.pi * (0.2 + 0.6 * k / 8)
+    box('iron', (0.19 * math.cos(q), 0.62, 0.19 * math.sin(q)), (0.05, 0.03, 0.02), 0.004)
+for q in (math.pi * 0.2, math.pi * 0.8):
+    box('iron', (0.19 * math.cos(q), 0.55, 0.19 * math.sin(q)), (0.022, 0.2, 0.022), 0.004)
+box('wood', (0, 0.6, 0.19), (0.34, 0.1, 0.025), 0.01)
 
 # ------------------------------------------------------------------ one mesh, the bake, then one object each
 bpy.context.view_layer.update()
