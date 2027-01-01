@@ -11,6 +11,7 @@ namespace World
     public class VineSeasons : MonoBehaviour
     {
         public Material leaf, core, grape;
+        public Material fallen;               // fallen leaves in the alleys: there only in fall
         public Texture2D fallLeaf;
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
@@ -58,6 +59,7 @@ namespace World
             core.SetColor(BaseColor, fall ? new Color(0.27f, 0.17f, 0.05f) : coreColor);
             core.SetFloat(Cutoff, winter || spring ? Hidden : 0f);               // young vines are still thin: no dark middle
             grape.SetFloat(Cutoff, spring || winter ? Hidden : 0f);
+            if (fallen != null) fallen.SetFloat(Cutoff, fall ? 0.45f : Hidden);
         }
 
         /// <summary>Puts the materials back as they were saved.</summary>
@@ -69,6 +71,7 @@ namespace World
             if (leaf != null) { leaf.SetTexture(BaseMap, leafMap); leaf.SetColor(BaseColor, leafColor); leaf.SetFloat(Cutoff, leafCut); }
             if (core != null) { core.SetColor(BaseColor, coreColor); core.SetFloat(Cutoff, 0f); }
             if (grape != null) grape.SetFloat(Cutoff, 0f);
+            if (fallen != null) fallen.SetFloat(Cutoff, Hidden);
         }
     }
 }

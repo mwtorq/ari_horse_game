@@ -334,6 +334,8 @@ namespace World.EditorTools
             { "t_moss", new Spec(null, null, C(0.20f, 0.28f, 0.11f), 0.04f) },                    // moss at old headstones' feet (B1021)
             { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
+            { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
+            { "t_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.52f, 0.45f, 0.38f), 0.03f) },   // a wheel rut in the vineyard alleys
             { "t_vinecore", new Spec(null, null, C(0.15f, 0.29f, 0.10f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
@@ -674,6 +676,7 @@ namespace World.EditorTools
             vines.leaf = Mat("t_vineleaf");
             vines.core = Mat("t_vinecore");
             vines.grape = Mat("t_vinegrape");
+            vines.fallen = Mat("t_vinefall");
             vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
 
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
@@ -900,7 +903,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
             }
-            if (key == "t_vineleaf" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_vinefall" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -910,6 +913,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
+            if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
             if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
             {
                 m.SetFloat("_AlphaClip", 1f);
@@ -1039,14 +1043,16 @@ namespace World.EditorTools
                         // once the row is under 15% of the screen high, about 115 m off: 70 full rows were 380,000
                         // triangles drawn out to 870 m (Android frame rate, Dec 31, 2026).
                         MeshRenderer farRow = null, nearRow = null;
+                        MeshRenderer alley = null;                       // the alley ground: drawn with the near row, casts no shadow
                         foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
-                            if (vr.name.EndsWith("_Far")) farRow = vr; else nearRow = vr;
+                            if (vr.name.EndsWith("_Far")) farRow = vr; else if (vr.name.EndsWith("_Alley")) alley = vr; else nearRow = vr;
+                        if (alley != null) alley.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                         if (model.StartsWith("VineRow") && farRow != null && nearRow != null && inst.GetComponent<LODGroup>() == null)
                         {
                             farRow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                             var rlg = inst.AddComponent<LODGroup>();
                             rlg.fadeMode = LODFadeMode.None;
-                            rlg.SetLODs(new[] { new LOD(0.15f, new Renderer[] { nearRow }), new LOD(0.02f, new Renderer[] { farRow }) });
+                            rlg.SetLODs(new[] { new LOD(0.15f, alley != null ? new Renderer[] { nearRow, alley } : new Renderer[] { nearRow }), new LOD(0.02f, new Renderer[] { farRow }) });
                             rlg.RecalculateBounds();
                         }
                         else
@@ -1923,6 +1929,26 @@ namespace World.EditorTools
                 var row = inst.AddComponent<BoxCollider>();
                 row.center = new Vector3(0f, 0.6f, 0f);
                 row.size = new Vector3(0.6f, 3.6f, 20f);
+                // The alley ground beside the row (mown strip, wheel ruts, fallen leaves; ridge_art.py `_Alley`): the ground
+                // dips up to 45 cm along a 20 m row, so every point is laid onto the ground where this row stands and keeps
+                // its few centimeters above it. Each row gets its own copy of the small mesh (about 600 triangles).
+                foreach (var af in inst.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!af.name.EndsWith("_Alley") || af.sharedMesh == null) continue;
+                    var laid = UnityEngine.Object.Instantiate(af.sharedMesh);
+                    laid.name = af.sharedMesh.name + " laid";
+                    var pts = laid.vertices;
+                    float zero = inst.transform.position.y;
+                    for (int i = 0; i < pts.Length; i++)
+                    {
+                        var w = af.transform.TransformPoint(pts[i]);
+                        w.y = WorldBuilder.GroundAt(w.x, w.z) + (w.y - zero);
+                        pts[i] = af.transform.InverseTransformPoint(w);
+                    }
+                    laid.vertices = pts;
+                    laid.RecalculateBounds();
+                    af.sharedMesh = laid;
+                }
                 return;
             }
             // Beds, planter boxes and pots: solid to above their plants, so no one steps up and walks through the flowers or

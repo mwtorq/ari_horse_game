@@ -103,10 +103,10 @@ def _bush(m, cards, x, y, r, h, rng, cols=None, n=46, z0=0.0):
         cols.append((x, y, h / 2, r * 1.3, r * 1.3, h))
 
 
-def _cards_uv(ob, cards):
+def _cards_uv(ob, cards, mat="t_vineleaf"):
     """Give each leaf card its spray of the 2 x 2 atlas, in the order the cards were made."""
     me = ob.data
-    leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"]
+    leaf = [i for i, mm in enumerate(me.materials) if mm.name == mat]
     if not leaf:
         return ob
     uvl, k = me.uv_layers[0].data, 0
@@ -827,7 +827,52 @@ def vine_row(G, name, seed):
         cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
         for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
             uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
-    return [ob, _vine_row_far(G, name + "_Far", seed)]
+    return [ob, _vine_row_far(G, name + "_Far", seed), _vine_row_alley(G, name + "_Alley", seed)]
+
+
+def _vine_row_alley(G, name, seed):
+    """The ground of the alleys beside the row (Dec 31, 2026: the soil between the rows was bare, and the ground paint
+    is too coarse to draw a 90 cm strip): half of a mown grass strip down the middle of the alley on each side of the
+    row, a tractor's wheel rut between it and the vines, short tufts, and fallen vine leaves that show only in fall
+    (t_vinefall, World.VineSeasons). Everything lies within 6 cm of z = 0 and is cut every meter, because the ground
+    dips up to 45 cm along a 20 m row: WorldTown lays every point of this object onto the ground where the row
+    stands (`_Alley`), keeping its height above z = 0. Rows stand 3 m apart and are turned either way, so both sides
+    are the same and two rows' halves meet in the middle of the alley."""
+    rng = random.Random(seed + 13)
+    m = G["Mesh"](name)
+    Lh = 10.0
+    def strip(mat, xa, xb, z, wob):
+        """A ribbon along the row from xa to xb (either may wander by wob), facing up."""
+        i = m.slot(mat)
+        ea = [xa + rng.uniform(-wob, wob) for _ in range(21)]
+        eb = [xb + rng.uniform(-wob, wob) for _ in range(21)]
+        for k in range(20):
+            y0, y1 = -Lh + k, -Lh + k + 1
+            lo0, hi0, lo1, hi1 = min(ea[k], eb[k]), max(ea[k], eb[k]), min(ea[k + 1], eb[k + 1]), max(ea[k + 1], eb[k + 1])
+            f = m.bm.faces.new([m.bm.verts.new(Vector(q)) for q in ((lo0, y0, z), (hi0, y0, z), (hi1, y1, z), (lo1, y1, z))])
+            f.material_index = i
+    cards = []
+    fi = m.slot("t_vinefall")
+    for sx in (-1, 1):
+        strip("t_lawn_dark", sx * 1.02, sx * 1.5, 0.035, 0.09)                               # the mown middle; its outer edge meets the next row's
+        strip("t_rut", sx * 0.58, sx * 0.94, 0.022, 0.1)                                   # the wheel rut, packed and darker than the hoed soil
+        for k in range(16):                                                                # tufts the mower missed along the strip's edge
+            tx, ty, gi = sx * rng.uniform(0.98, 1.12), rng.uniform(-Lh + 0.3, Lh - 0.3), m.slot("g_leaf")
+            for b_ in range(4):                                                            # four blades, one triangle each, seen from both sides
+                q, hh = rng.uniform(0, 6.283), rng.uniform(0.04, 0.06)
+                tri = [Vector((tx + 0.012 * math.cos(q + 1.57), ty + 0.012 * math.sin(q + 1.57), 0.0)),
+                       Vector((tx - 0.012 * math.cos(q + 1.57), ty - 0.012 * math.sin(q + 1.57), 0.0)),
+                       Vector((tx + 0.03 * math.cos(q), ty + 0.03 * math.sin(q), hh))]
+                for order in (tri, tri[::-1]):
+                    m.bm.faces.new([m.bm.verts.new(v_) for v_ in order]).material_index = gi
+        for k in range(22):                                                                # fallen leaves, thickest under the vines
+            c = Vector((sx * abs(rng.gauss(0.3, 0.35)), rng.uniform(-Lh + 0.2, Lh - 0.2), 0.045 + rng.uniform(0, 0.01)))
+            sz, yaw = rng.uniform(0.24, 0.4), rng.uniform(0, 6.283)
+            u, v = Vector((math.cos(yaw), math.sin(yaw), 0)) * sz / 2, Vector((-math.sin(yaw), math.cos(yaw), 0)) * sz / 2
+            f = m.bm.faces.new([m.bm.verts.new(c + a_ * u + b_ * v) for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+            f.material_index = fi
+            cards.append((rng.randrange(4), rng.random() < 0.5))
+    return _cards_uv(m.finish_raw(), cards, "t_vinefall")
 
 
 def _vine_row_far(G, name, seed):
