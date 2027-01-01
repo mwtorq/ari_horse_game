@@ -713,6 +713,7 @@ Each sport has a venue out in the countryside, with a host:
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
   - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
+  - Seen from a hill the vines stand in clear rows, sunny along their tops and shaded between (B2158).
   - The old grape cart by the winery has spoked wheels with iron tires, and its crates are heaped with small grapes and vine leaves (B2156).
   - The winery has rafter tails under its eaves, a hoist beam over the loft window, an old grapevine trained up its sunny wall, barrels and a planted stone trough at its side, and the rows have weathered posts and a drip line.
   - Behind the bunkhouse hang the pickers' shirts on a wash line beside a stack of split firewood, and weeds grow along the farm buildings' walls.
@@ -1014,8 +1015,9 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
   - Its rocks have ledges and a living skin of pink crust and olive algae, with knobby corals and tufts of weed between the branches (B1984).
   - Meadows of sea grass, all leaning with one current and with broken coral lying in them, grow around the rocks, coral and kelp between the sea city's buildings (B1984).
+  - Pebbles, ribbed shells and broken coral lie scattered over the open sand.
   - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
-  - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
+  - Its kelp is giant kelp, with a long narrow blade on a small float at every joint of the stem, all streaming with the same current.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
 - The sea city is full of sea life: schools of painted reef fish, each school one kind, swim over the Coral Garden, around the plaza's giant clam, between the domes and over the coral and kelp fields.
   - They are clownfish, blue and yellow tangs, butterflyfish, Moorish idols, jacks, parrotfish and royal grammas, the same fish as in the city Aquarium's tanks.
@@ -1736,6 +1738,7 @@ Use those only for testing a branch.
   - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
   - Close to each buoy rope rise three coral heads, big rocks with staghorn, table and brain coral, sponges, sea fans and patches of colored coral growing all over them.
   - The reef rocks wear a living skin of pink crust, olive algae and pale stone, with lumpy bush corals, brain corals, sea fans and tufts of weed growing close together on them.
+  - Between the reefs lie long drifts of sea grass, heads of branching coral, and pebbles, shells and broken coral, and the kelp stands in groves with open water between them.
   - Once you have found the sea city, one of the merfolk visits each reef.
   - With the scuba set in your bag, the world map marks the dive sites with flags.
   - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.

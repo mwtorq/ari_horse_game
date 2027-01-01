@@ -355,7 +355,7 @@ namespace World.EditorTools
             // Build 3748 (world-ridge-vineyard-over, both looks): the vine block drew as one near-black slab, under half as
             // light as the lawn beside it (41, 59, 30 against 120, 146, 71). Leaves and the hedge inside are 1.4 times
             // lighter, the sunlit yellow-green of vine leaves; World.VineSeasons takes it back out of its spring tint.
-            { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.26f, 1.33f, 1.10f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
+            { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.14f, 1.14f, 0.86f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_shrubleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.95f, 1.05f, 0.85f), 0.1f) },          // the evergreen shrubs by Willowmere's houses (B1984): the same leaf sheet, a darker green that stays all year
             { "t_shrubcore", new Spec(null, null, C(0.13f, 0.22f, 0.09f), 0.05f) },                  // the dark inside them
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
@@ -647,7 +647,7 @@ namespace World.EditorTools
             var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector3(q.x, q.r, q.z)).ToList();
             foreach (var p in file.props)
             {
-                float turn = p.r;
+                float turn = p.m == "Kelp" ? Stream(p.r) : p.r;
                 var prefab = PrefabFor(BlockFor(p.m, p.x, p.z, poolsAt, ref turn));
                 if (prefab == null) { missing++; continue; }
                 var h = new GameObject(p.m.Replace("ranch:", "")).transform;
@@ -1184,7 +1184,7 @@ namespace World.EditorTools
                         if (landmark) { insides.Add(ir); continue; }
                         var ilg = ir.gameObject.AddComponent<LODGroup>();
                         ilg.fadeMode = LODFadeMode.None;
-                        ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
+                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") ? 0.22f : 0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
                     }
                     // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,
@@ -2058,6 +2058,10 @@ namespace World.EditorTools
             Debug.Log($"[World] sea city critters: {turtles.Count} turtles, {crabs.Count} crabs, {stars} sea stars, {horses.Count} seahorses");
         }
 
+        /// <summary>A stand of kelp's own turn, kept within 30 degrees of the current: its blades stream to one side (B1984), and
+        /// stands that streamed every way at once would belie the water.</summary>
+        static float Stream(float turn) => Mathf.Repeat(turn, 60f) - 30f;
+
         /// <summary>Kelp and coral growing around Kelp Stables and the theater (B1984, realism to 85%: both stood alone on
         /// bare sand). Copies of the city's own Kelp and Coral models on the sea floor in a loose ring behind and beside
         /// each, the side toward the plaza left open for the way in. Like the city's other kelp and coral they have no
@@ -2087,7 +2091,8 @@ namespace World.EditorTools
                     g.name = tall ? "Kelp" : "Coral";
                     foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
                     g.transform.localPosition = at;
-                    g.transform.localRotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
+                    float turn = R(0f, 360f);
+                    g.transform.localRotation = Quaternion.Euler(0f, tall ? Stream(turn) : turn, 0f);
                     g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
                     var mr = g.GetComponentInChildren<MeshRenderer>(true);
                     if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, tall ? 0.04f : 0.028f);
@@ -2097,13 +2102,14 @@ namespace World.EditorTools
             Debug.Log($"[World] sea city growth: {n} kelp and coral at Kelp Stables and the theater");
         }
 
-        /// <summary>Sea grass with broken coral in it (SeaMeadow.fbx, B1984) in meadows around the sea city's rocks, coral and
-        /// kelp, where wide sand lay bare. It keeps clear of every building, lamp and column and of the road under the
-        /// arches. No colliders and no shadows; a patch is drawn within about 45 m.</summary>
+        /// <summary>Sea grass (SeaMeadow.fbx, B1984) in meadows around the theater, Kelp Stables and the sea city's rocks, coral
+        /// and kelp, and pebbles, shells and broken coral (SeaLitter.fbx) on the open sand between, where wide sand lay bare.
+        /// Both keep clear of every building, lamp and column, and the grass of the road under the arches. No colliders and no
+        /// shadows; grass is drawn within about 45 m, pebbles and shells within about 25 m.</summary>
         static void AddSeaCityMeadows(Transform parent, Vector3 center, Prop[] props)
         {
-            var proto = PrefabFor("SeaMeadow");
-            if (proto == null) { Debug.LogWarning("[World] SeaMeadow model missing: no sea grass in the sea city"); return; }
+            var grass = PrefabFor("SeaMeadow"); var litter = PrefabFor("SeaLitter");
+            if (grass == null || litter == null) { Debug.LogWarning("[World] SeaMeadow or SeaLitter model missing: the sea city's sand stays bare"); return; }
             var holder = new GameObject("MerCity Meadows");
             holder.transform.SetParent(parent, false);
             holder.transform.position = center;
@@ -2113,7 +2119,16 @@ namespace World.EditorTools
                 m == "MerPlaza" ? 15.8f : m == "MerTheater" ? 11.5f : m == "MerStable" ? 8.2f : m == "MerWreck" ? 20f : m == "CaveMouth" ? 17f
                 : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
                 : m == "MerLamp" ? 0.5f : m.StartsWith("MerBoulder") ? 0.5f : 0f;
+            const float Edge = 112f;
             var near = new List<(Vector2 at, float r)>(); var seeds = new List<Vector2>();
+            // first a ring of meadows around the theater and Kelp Stables, open toward the plaza, then wherever the rocks are
+            foreach (float deg in new[] { 45f, 225f })
+                for (int k = 0; k < 11; k++)
+                {
+                    float a = (deg + 180f + 18f + 324f * (k + R(0.2f, 0.8f)) / 11f) * Mathf.Deg2Rad, far = R(11f, 18f);
+                    seeds.Add(80f * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) + far * new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
+                }
+            int rings = seeds.Count;
             foreach (var p in props)
             {
                 var at = new Vector2(p.x - center.x, p.z - center.z);
@@ -2122,39 +2137,44 @@ namespace World.EditorTools
                 if (reach > 0f) near.Add((at, reach));
                 if (p.m == "Coral" || p.m == "Kelp" || p.m.StartsWith("MerBoulder")) seeds.Add(at);
             }
-            int n = 0;
-            var placed = new List<Vector2>();
-            // first a ring of meadows round the theater and Kelp Stables, open toward the plaza, then wherever the rocks are
-            var rings = new List<Vector2>();
-            foreach (float deg in new[] { 45f, 225f })
-                for (int k = 0; k < 9; k++)
-                {
-                    float a = (deg + 180f + 24f + 312f * (k + R(0.2f, 0.8f)) / 9f) * Mathf.Deg2Rad, far = R(14f, 20f);
-                    rings.Add(80f * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) + far * new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
-                }
-            for (int k = 0; k < 66 && seeds.Count > 0; k++)
+            var placed = new List<Vector2>(); var strewn = new List<Vector2>();
+            bool Free(Vector2 at, float r, List<Vector2> others, float gap) =>
+                at.magnitude <= Edge && !near.Any(o => (o.at - at).magnitude < o.r + r) && !others.Any(o => (o - at).magnitude < gap);
+            void Put(GameObject proto, Vector2 at, float yaw, float size, float share)
             {
-                var seed = k < rings.Count ? rings[k] : seeds[rnd.Next(seeds.Count)];
-                int want = 2 + rnd.Next(4);
+                var g = UnityEngine.Object.Instantiate(proto, holder.transform);
+                g.name = proto.name;
+                foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                g.transform.localPosition = new Vector3(at.x, WorldBuilder.GroundAt(center.x + at.x, center.z + at.y) - center.y, at.y);
+                g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                g.transform.localScale = Vector3.one * size;
+                foreach (var mr in g.GetComponentsInChildren<MeshRenderer>(true)) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Cull(g, share);
+            }
+            for (int k = 0; k < 90 && seeds.Count > rings; k++)
+            {
+                var seed = k < rings ? seeds[k] : seeds[rings + rnd.Next(seeds.Count - rings)];
+                int want = 3 + rnd.Next(4);
                 float a0 = R(0f, 6.283f);
                 for (int j = 0; j < want; j++)
                 {
-                    float a = a0 + j * 1.1f + R(-0.3f, 0.3f), d = 1.6f + j * 1.1f + R(-0.5f, 0.5f), size = R(0.75f, 1.25f);
+                    float a = a0 + j * 1.1f + R(-0.3f, 0.3f), d = 1.2f + j * 0.9f + R(-0.5f, 0.5f), size = R(0.75f, 1.25f);
                     var at = seed + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
-                    if (at.magnitude > 112f || (at.x > 12f && Mathf.Abs(at.y) < 6f)) continue;      // the road in from the cave, under the arches
-                    if (near.Any(o => (o.at - at).magnitude < o.r + 1.7f * size) || placed.Any(o => (o - at).magnitude < 2.2f)) continue;
-                    var g = UnityEngine.Object.Instantiate(proto, holder.transform);
-                    g.name = "SeaMeadow";
-                    foreach (var c in g.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
-                    g.transform.localPosition = new Vector3(at.x, WorldBuilder.GroundAt(center.x + at.x, center.z + at.y) - center.y, at.y);
-                    g.transform.localRotation = Quaternion.Euler(0f, R(-30f, 30f), 0f);                 // all leaning with one current
-                    g.transform.localScale = Vector3.one * size;
-                    foreach (var mr in g.GetComponentsInChildren<MeshRenderer>(true)) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    Cull(g, 0.07f);
-                    placed.Add(at); n++;
+                    if (at.x > 12f && Mathf.Abs(at.y) < 6f) continue;                                // the road in from the cave, under the arches
+                    if (!Free(at, 1.7f * size, placed, 1.8f)) continue;
+                    Put(grass, at, R(-30f, 30f), size, 0.07f);                                       // all leaning with one current
+                    placed.Add(at);
                 }
             }
-            Debug.Log($"[World] sea city meadows: {n} patches of sea grass");
+            for (int k = 0; k < 420; k++)
+            {
+                float a = R(0f, 6.283f), d = Edge * Mathf.Sqrt(R(0.03f, 1f)), size = R(0.8f, 1.3f), yaw = R(0f, 360f);
+                var at = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                if (!Free(at, 2f * size, strewn, 4.5f)) continue;
+                Put(litter, at, yaw, size, 0.14f);
+                strewn.Add(at);
+            }
+            Debug.Log($"[World] sea city meadows: {placed.Count} patches of sea grass, {strewn.Count} of shells and pebbles");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
