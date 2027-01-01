@@ -88,6 +88,9 @@ namespace DeviceFit
             names = found.ToArray();
             ticks = new long[names.Length];
             worst = new long[names.Length];
+            used = new long[names.Length];
+            holdMs = new double[names.Length];
+            holds = new int[names.Length];
             last = windowStart = Stopwatch.GetTimestamp();
             loop.subSystemList = phases;
             PlayerLoop.SetPlayerLoop(loop);
@@ -106,10 +109,39 @@ namespace DeviceFit
         static int stalls;
         static double stallMs;
         static float lastStall;
+        // And every step that held a picture up for 60 ms or more: how many times and how long in all, so one picture of the
+        // page taken later still tells what the first half minute was like (B2042: "Was unplayable for 30 secs or so").
+        static int[] holds;
+        static double[] holdMs;
+        static long[] used;                 // memory used up in each step, in bytes: what has to be swept later
+        static long heapAt;
 
         /// <summary>For the Memory page: how many drawing stalls there were in play, how long in all, and how long ago the last was.</summary>
         public static string Stalls => stalls == 0 ? "" :
             $"{stalls}, {stallMs / 1000.0:0.0} s in all, the last {Mathf.Max(0f, Time.unscaledTime - lastStall):0} s ago";
+
+        /// <summary>For the Memory page: the steps that held the game up the longest in play since it started.</summary>
+        public static string Holds
+        {
+            get
+            {
+                if (holds == null) return "";
+                words.Clear();
+                int before = -1;
+                for (int n = 0; n < 4; n++)
+                {
+                    int best = -1;
+                    for (int i = 1; i < holds.Length; i++)
+                        if (holds[i] > 0 && (before < 0 || holdMs[i] < holdMs[before] || holdMs[i] == holdMs[before] && i > before)
+                            && (best < 0 || holdMs[i] > holdMs[best])) best = i;
+                    if (best < 0) break;
+                    if (words.Length > 0) words.Append(", ");
+                    words.Append(names[best]).Append(' ').Append(holds[best]).Append("x ").Append((holdMs[best] / 1000.0).ToString("0.0")).Append(" s");
+                    before = best;
+                }
+                return words.ToString();
+            }
+        }
 
         static void Mark(int index)
         {
@@ -118,6 +150,13 @@ namespace DeviceFit
             {
                 stalls++; stallMs += (now - last) * 1000.0 / Stopwatch.Frequency; lastStall = Time.unscaledTime;
             }
+            if (current > 0 && (now - last) * 1000 >= Stopwatch.Frequency * 60 && !Ranch.LoadCard.Up)
+            {
+                holds[current]++; holdMs[current] += (now - last) * 1000.0 / Stopwatch.Frequency;
+            }
+            long heap = System.GC.GetTotalMemory(false);
+            if (current >= 0 && heap > heapAt) used[current] += heap - heapAt;
+            heapAt = heap;
             if (current >= 0) { ticks[current] += now - last; if (now - last > worst[current]) worst[current] = now - last; }
             // Where the game rests to keep to its pace: between the steps, or in the step that reads the clock.
             if (current == 0 || current == restAt) restTicks += now - last;
@@ -193,9 +232,14 @@ namespace DeviceFit
                 gcThen = gc;
             }
             catch (System.Exception) { }
+            long all = 0; int most = -1;
+            for (int i = 0; i < used.Length; i++) { all += used[i]; if (most < 0 || used[i] > used[most]) most = i; }
+            if (most >= 0 && all / 1024 / Mathf.Max(1, frames) >= 1)
+                words.Append("; memory used up ").Append(all / 1024 / Mathf.Max(1, frames)).Append(" KB a picture, most in ").Append(names[most])
+                     .Append(' ').Append(used[most] / 1024 / Mathf.Max(1, frames));
             latest = words.ToString();
             if (!hidden) latestOpen = latest;
-            for (int i = 0; i < ticks.Length; i++) { ticks[i] = 0; worst[i] = 0; }
+            for (int i = 0; i < ticks.Length; i++) { ticks[i] = 0; worst[i] = 0; used[i] = 0; }
             frames = 0; windowStart = now; hidden = false;
             worldTicks = 0; chipMs = 0.0; chipFrames = 0;
             mainMs = 0.0; drawMs = 0.0; waitMs = 0.0; timedFrames = 0;
