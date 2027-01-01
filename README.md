@@ -444,7 +444,11 @@ Each sport has a venue out in the countryside, with a host:
   - The Convention Center's stands have fabric walls with large horse prints.
   - The Art Gallery has a bronze rearing horse by its front desk.
   - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
+  - Offices, stores and the hospital are lit by white ceiling panels, and the older halls by warm bulbs.
+  - The Sports Center's arena has sound panels and oak boards on its upper walls.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
+  - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.
+  - Union Station's front wall has stone piers, tall windows and travel posters, and its hanging clock has four painted dials.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
@@ -914,6 +918,8 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
+  - A bus draws in to the curb at its stop, so people step on and off from the sidewalk, and the curb there is kept free of parked cars.
+  - It signals, waits for a gap in the traffic and then pulls out, and the cars behind give it room.
   - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat among the other riders.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
@@ -957,6 +963,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
+  - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
   - Close up, leaves seen edge-on thin out instead of stretching into long green blades, and the gaps in a crown show shaded leaves instead of black holes (B2129).
@@ -2179,6 +2186,8 @@ Use those only for testing a branch.
   - Dirt and damp gather along the foot of the city buildings' walls, so they sit in the paving (B2174).
   - The shop windows of the city buildings show real displays: kitchen goods, suitcases and books, clothes on stands, and things for the home (B2175).
   - Behind the displays stands a stocked shop with cans, bottles, books, fruit and a cash register on wooden shelves, which used to be a flat drawing (B2176).
+  - Striped canvas awnings with a scalloped hanging edge shade the city shops, in green, red, navy or burgundy (B2179).
+  - Each city shop has a painted door with glass, a kick plate and a pull handle (B2180).
   - After dark each car's own headlamps and tail lamps light up (B2170).
   - Cars, pickups and cabs show their true paint in the shade, with road dust along the lower doors and behind the wheels.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).

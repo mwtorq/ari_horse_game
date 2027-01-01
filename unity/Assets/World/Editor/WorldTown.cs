@@ -88,7 +88,7 @@ namespace World.EditorTools
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
             { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
-            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.66f, 0.61f, 0.52f)) },
+            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.75f, 0.71f, 0.63f)) },     // B2182: painted plaster (it read as brown board)
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
@@ -105,7 +105,7 @@ namespace World.EditorTools
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
-            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.03f), 0f) },
+            { "t_glowwash", new Spec(null, null, new Color(1f, 0.92f, 0.77f, 0.03f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -450,6 +450,7 @@ namespace World.EditorTools
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
             { "c_curb", new Spec(Tex + "city_curb_diff.jpg", Tex + "city_curb_nor.jpg", Color.white, 0.08f) },   // B2154: c_concrete on the city's ground blocks
             { "c_court", new Spec(Tex + "city_court_diff.jpg", Tex + "city_court_nor.jpg", Color.white, 0.1f) },   // B2173: the brick paving inside the blocks, behind the sidewalk
+            { "c_awning", new Spec(Tex + "city_awning_diff.jpg", null, Color.white, 0.04f) },   // B2179: the city shops' canvas awnings
             { "c_line", new Spec(Tex + "city_line_diff.jpg", null, Color.white, 0.1f) },   // B2172: the streets' yellow center lines, worn (t_paint_yellow on the city's ground blocks)
             { "c_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.08f) },
             { "c_plinth", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.48f, 0.46f), 0.08f) },   // B1093
@@ -471,6 +472,11 @@ namespace World.EditorTools
         // Lamps inside walk-in landmarks (interiors thread): landmarks.json "lampsFlat" = x, y, z, intensity, range per lamp,
         // in the model's Unity local coordinates.
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
+        static readonly HashSet<string> PanelLit = new HashSet<string>               // halls lit by white ceiling panels (B2182)
+        {
+            "LmHospital", "LmPolice", "LM_DeptStore", "LmMall", "LmScience", "LM_SportsCenter", "LM_ParkingGarage", "LM_PostOffice", "LmConvention",
+            "LM_TVTower", "LmFire", "LM_GlassTower", "LmBusDepot", "LM_Aquarium", "LM_CityPool",
+        };
         static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
         static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
@@ -1045,6 +1051,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
+            if (key == "c_awning") { m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; }         // one sheet of cloth, seen from below too
             if (key == "t_vineleaf")
             {
                 // The trees' leaf shader (B1984): a spray seen edge on fades out near the eye. In URP Lit the rows were full of
@@ -2374,8 +2381,11 @@ namespace World.EditorTools
                     hallGo.transform.localPosition = new Vector3(hallLamps[i], hallLamps[i + 1], hallLamps[i + 2]);
                     var hall = hallGo.AddComponent<Light>();
                     hall.type = LightType.Point;
-                    hall.color = new Color(1f, 0.86f, 0.62f);
-                    hall.intensity = hallLamps[i + 3];
+                    // B2182: white ceiling panels in offices, stores and the hospital, warm bulbs in the older halls. The orange lamp
+                    // color of a campsite (1, 0.86, 0.62) turned every pale wall yellow. The strengths keep each room as bright as it was.
+                    bool panels = PanelLit.Contains(model);
+                    hall.color = panels ? new Color(1f, 0.95f, 0.85f) : new Color(1f, 0.90f, 0.74f);
+                    hall.intensity = hallLamps[i + 3] * (panels ? 0.83f : 0.92f);
                     hall.range = hallLamps[i + 4];
                     // The first lamp of a city hall casts soft shadows (B1038), so its columns, desks and counters
                     // ground the room; URP draws them only on 4 GB+ devices and within the shadow distance.
