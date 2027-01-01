@@ -4170,6 +4170,7 @@ namespace CityLife.EditorTools
                     cam.transform.LookAt(curb + r * 1.6f - d * 1f + Vector3.up * 1.3f);
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
+                    BusStreetCrowd(cl, curb, d, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);
                 }
                 // Children at play on the lawn north of the Central Park Pavilion, with and without them (B1416).
@@ -4225,6 +4226,62 @@ namespace CityLife.EditorTools
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
             }
+        }
+
+        /// <summary>People on both sidewalks beside the bus and up its street, for the ride stills (B2166): the walkers the earlier
+        /// stills left farthest away move over. In the game they already walk wherever the bus takes you.</summary>
+        static void BusStreetCrowd(CityLife cl, Vector3 curb, Vector3 d, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            try
+            {
+                Vector3 r = new Vector3(d.z, 0f, -d.x), mid = curb + d * 20f;
+                float Far(CityWalker w) => w.gameObject.activeSelf ? CityLife.Flat(w.transform.position - mid).magnitude : 1e6f;
+                var free = cl.walkers.Where(w => w != null && Far(w) > 30f).OrderByDescending(Far).ToList();
+                var kids = new Queue<CityWalker>(free.Where(w => w.child));
+                var grown = new Queue<CityWalker>(free.Where(w => !w.child));
+                var spots = new[] { (2.4f, 6f), (2.4f, 12.5f), (2.4f, 15f), (2.4f, 23f), (2.4f, 34f), (2.4f, 47f), (-14f, 9f), (-14f, 17f), (-14f, 20f), (-14f, 31f), (-14f, 44f) };
+                int placed = 0;
+                void Free(CityWalker w)                     // its stiff copy from the earlier stills goes, and it can be posed again
+                {
+                    foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    {
+                        if (!hidden.Remove(smr)) continue;
+                        int at = baked.FindIndex(g => g != null && g.name == "baked " + smr.name && (g.transform.position - smr.transform.position).sqrMagnitude < 1e-4f);
+                        if (at >= 0) { UnityEngine.Object.DestroyImmediate(baked[at]); baked.RemoveAt(at); }
+                        smr.enabled = true;
+                    }
+                    w.gameObject.SetActive(true);
+                }
+                for (int k = 0; k < spots.Length && grown.Count > 0; k++)
+                {
+                    Vector3 to = curb + r * spots[k].Item1 + d * spots[k].Item2;
+                    int edge = -1; float best = 6f, along = 0f;
+                    for (int e = 0; e < cl.walkA.Length; e++)
+                    {
+                        if (cl.walkCross[e]) continue;
+                        Vector3 a = cl.CornerPos(cl.walkA[e]), ab = CityLife.Flat(cl.CornerPos(cl.walkB[e]) - a);
+                        float t = Mathf.Clamp01(Vector3.Dot(CityLife.Flat(to - a), ab) / Mathf.Max(1e-3f, ab.sqrMagnitude));
+                        float off = CityLife.Flat(a + ab * t - to).magnitude;
+                        if (off < best) { best = off; edge = e; along = t; }
+                    }
+                    if (edge < 0) continue;
+                    var w = grown.Dequeue();
+                    Free(w);
+                    bool back = k % 3 == 1;
+                    w.Pose(cl, back ? cl.walkB[edge] : cl.walkA[edge], back ? cl.walkA[edge] : cl.walkB[edge], back ? 1f - along : along);
+                    Bake(w.GetComponent<Animator>(), (k * 0.37f) % 1f, baked, hidden);
+                    placed++;
+                    if (k % 3 != 0 || kids.Count == 0) continue;
+                    var kid = kids.Dequeue();
+                    Free(kid);
+                    kid.Follow(w);
+                    kid.leader = null; w.follower = null;
+                    Bake(kid.GetComponent<Animator>(), (k * 0.53f + 0.2f) % 1f, baked, hidden);
+                    placed++;
+                }
+                Debug.Log($"[CityLife] bus ride stills: {placed} people on the sidewalks beside the bus");
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] bus street crowd FAIL: " + e); }
         }
 
         /// <summary>Mid-stride for a still: the walk at <paramref name="at"/> of its cycle, then each skinned mesh baked
