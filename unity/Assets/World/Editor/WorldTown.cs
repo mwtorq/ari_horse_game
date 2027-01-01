@@ -2228,7 +2228,7 @@ namespace World.EditorTools
         /// shadows; grass is drawn within about 45 m, pebbles and shells within about 25 m.</summary>
         static void AddSeaCityMeadows(Transform parent, Vector3 center, Prop[] props)
         {
-            var grass = PrefabFor("SeaMeadow"); var litter = PrefabFor("SeaLitter");
+            var grass = PrefabFor("SeaMeadow"); var litter = PrefabFor("SeaLitter"); var crop = PrefabFor("SeaOutcrop");
             if (grass == null || litter == null) { Debug.LogWarning("[World] SeaMeadow or SeaLitter model missing: the sea city's sand stays bare"); return; }
             var holder = new GameObject("MerCity Meadows");
             holder.transform.SetParent(parent, false);
@@ -2260,7 +2260,7 @@ namespace World.EditorTools
             var placed = new List<Vector2>(); var strewn = new List<Vector2>();
             bool Free(Vector2 at, float r, List<Vector2> others, float gap) =>
                 at.magnitude <= Edge && !near.Any(o => (o.at - at).magnitude < o.r + r) && !others.Any(o => (o - at).magnitude < gap);
-            void Put(GameObject proto, Vector2 at, float yaw, float size, float share)
+            GameObject Put(GameObject proto, Vector2 at, float yaw, float size, float share)
             {
                 var g = UnityEngine.Object.Instantiate(proto, holder.transform);
                 g.name = proto.name;
@@ -2270,6 +2270,16 @@ namespace World.EditorTools
                 g.transform.localScale = Vector3.one * size;
                 foreach (var mr in g.GetComponentsInChildren<MeshRenderer>(true)) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 Cull(g, share);
+                return g;
+            }
+            void CropFar(GameObject g)                        // every sponge and sprig within about 13 m, then the light copy, nothing past about 30 m
+            {
+                var all = g.GetComponentsInChildren<MeshRenderer>(true);
+                var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
+                var lods = g.GetComponent<LODGroup>();
+                if (far == null || lods == null) return;
+                lods.SetLODs(new[] { new LOD(0.11f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(0.045f, new Renderer[] { far }) });
+                lods.RecalculateBounds();
             }
             for (int k = 0; k < 90 && seeds.Count > rings; k++)
             {
@@ -2294,7 +2304,46 @@ namespace World.EditorTools
                 Put(litter, at, yaw, size, 0.14f);
                 strewn.Add(at);
             }
-            Debug.Log($"[World] sea city meadows: {placed.Count} patches of sea grass, {strewn.Count} of shells and pebbles");
+            // stones, sponges and weed (SeaOutcrop.fbx, 1.5 m across) gathered at the feet of the big rocks, columns and arches, and
+            // now and then alone on the open sand
+            var crops = new List<Vector2>();
+            void Crop(Vector2 at, float size, float gap)
+            {
+                if (crop == null || at.magnitude > Edge || crops.Any(o => (o - at).magnitude < gap)) return;
+                CropFar(Put(crop, at, R(0f, 360f), size, 0.045f));
+                crops.Add(at);
+            }
+            foreach (var p in props)
+            {
+                var mid = new Vector2(p.x - center.x, p.z - center.z);
+                if (mid.magnitude > Edge) continue;
+                float size = p.s != null && p.s.Length > 0 ? p.s[0] : 1f, yaw = p.r * Mathf.Deg2Rad;
+                Vector2 Foot(float x, float z) =>            // a point of the model on the ground, from its own middle
+                    mid + size * new Vector2(x * Mathf.Cos(yaw) + z * Mathf.Sin(yaw), z * Mathf.Cos(yaw) - x * Mathf.Sin(yaw));
+                if (p.m.StartsWith("MerBoulder") && size > 1.25f)
+                    for (int k = 0, want = size > 2.4f ? 4 : 3; k < want; k++)
+                    {
+                        float a = (k + R(0.1f, 0.9f)) / want * 6.283f, q = R(0.7f, 1.15f);
+                        Crop(Foot(Mathf.Cos(a) * (0.44f + 0.22f * q / size), Mathf.Sin(a) * (0.86f + 0.22f * q / size)), q, 0.9f);
+                    }
+                else if (p.m == "MerColumn" || p.m == "MerColumnBroken")
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float a = 1.9f + k * 2.4f + R(-0.4f, 0.4f);
+                        Crop(Foot(Mathf.Cos(a) * 1.45f, Mathf.Sin(a) * 1.45f), R(0.7f, 1f), 0.9f);
+                    }
+                else if (p.m == "MerArch")
+                    foreach (float side in new[] { -1f, 1f }) Crop(Foot(side * 4.55f, R(-0.9f, 0.9f)), R(0.75f, 1.05f), 0.9f);
+            }
+            int held = crops.Count;
+            for (int k = 0; k < 260; k++)
+            {
+                float a = R(0f, 6.283f), d = Edge * Mathf.Sqrt(R(0.03f, 1f)), size = R(0.6f, 1.25f);
+                var at = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                if (at.x > 12f && Mathf.Abs(at.y) < 6f) continue;
+                if (Free(at, size, placed, 2f)) Crop(at, size, 8f);
+            }
+            Debug.Log($"[World] sea city meadows: {placed.Count} patches of sea grass, {strewn.Count} of shells and pebbles, {held} outcrops at rocks and columns and {crops.Count - held} on open sand");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
