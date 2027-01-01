@@ -256,7 +256,7 @@ namespace World.EditorTools
             { "m_growth", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.96f, 0.94f, 0.89f), 0.16f) },      // the same on broad round walls
             { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
-            { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
+            { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.84f, 0.88f, 0.86f), 0.34f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
             { "m_quartz", new Spec(null, null, C(0.80f, 0.85f, 0.86f), 0.93f, 0f, 0.22f) },   // clear quartz: glassy, with only a little glow, so the facets catch the lanterns (B1923)
             { "m_quartz_root", new Spec(null, null, C(0.52f, 0.53f, 0.52f), 0.55f) },            // the cloudy root of a quartz point
@@ -265,7 +265,7 @@ namespace World.EditorTools
             // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
             // swallows red, so the corals give some of their own color back
             { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.97f, 0.47f, 0.42f), 0.12f, 0f, 0.46f) },
-            { "m_reef_tip", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1.1f, 0.82f, 0.74f), 0.12f, 0f, 0.4f) },       // the pale growing ends of the branch corals (B1984)
+            { "m_reef_tip", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1.05f, 0.70f, 0.62f), 0.12f, 0f, 0.4f) },       // the pale growing ends of the branch corals (B1984)
             { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.62f, 0.30f), 0.12f, 0f, 0.24f) },
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
@@ -315,15 +315,15 @@ namespace World.EditorTools
             { "c_driftwood", new Spec(Tex + "driftwood_diff.jpg", Tex + "driftwood_nor.jpg", C(0.94f, 0.92f, 0.88f), 0.06f) },   // B1984: the beaches' logs, sea-worn gray (build_driftwood.py)
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             { "t_glasswort", new Spec(null, null, C(0.36f, 0.45f, 0.22f), 0.22f) },   // the Saltmarsh's fleshy glasswort, its red tips and sea lavender (B1984)
-            { "t_glasswort_red", new Spec(null, null, C(0.62f, 0.30f, 0.22f), 0.22f) },
-            { "t_sealavender", new Spec(null, null, C(0.70f, 0.62f, 0.74f), 0.05f) },
-            { "t_fern", new Spec(null, null, C(0.20f, 0.33f, 0.12f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
+            { "t_glasswort_red", new Spec(null, null, C(0.46f, 0.29f, 0.21f), 0.15f) },
+            { "t_sealavender", new Spec(null, null, C(0.55f, 0.46f, 0.62f), 0.05f) },
+            { "t_fern", new Spec(null, null, C(0.24f, 0.36f, 0.14f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
             { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
             { "t_datepalm", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
-            { "t_reed", new Spec(null, null, C(0.30f, 0.42f, 0.17f), 0.08f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
+            { "t_reed", new Spec(null, null, C(0.42f, 0.53f, 0.25f), 0.08f) },       // reeds, sedge and cattail leaves: duller than g_leaf, and light enough that a stand against the sun is not black (B1984, build 3766)
             { "t_willow", new Spec(null, null, C(0.37f, 0.46f, 0.23f), 0.10f) },     // a river bank willow's leaves, gray-green
             // shop interiors (B172)
             { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
@@ -341,7 +341,7 @@ namespace World.EditorTools
             { "t_bale", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(1.12f, 1.03f, 0.76f), 0.04f) },   // the stacked hay bales (B1984)
             { "t_laundryblue", new Spec(null, null, C(0.36f, 0.45f, 0.58f), 0.05f) },   // washed blue cotton on the homestead's line (B1984)
             { "t_cane", new Spec(null, null, C(0.36f, 0.24f, 0.18f), 0.10f) },       // blackberry canes
-            { "t_brambleleaf", new Spec(null, null, C(0.30f, 0.43f, 0.19f), 0.12f) },   // blackberry leaves, single sheets that show both sides
+            { "t_brambleleaf", new Spec(null, null, C(0.38f, 0.50f, 0.24f), 0.12f) },   // blackberry leaves, single sheets that show both sides
             { "t_berry", new Spec(null, null, C(0.10f, 0.06f, 0.12f), 0.45f) },
             { "t_stalk", new Spec(null, null, C(0.74f, 0.63f, 0.38f), 0.06f) },      // loose stalks
             { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },
@@ -433,9 +433,9 @@ namespace World.EditorTools
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
-            { "t_sunleaf", new Spec(null, null, C(0.33f, 0.46f, 0.20f), 0.10f) },                 // Sunflower Fields stems and leaves (B1984)
+            { "t_sunleaf", new Spec(null, null, C(0.37f, 0.48f, 0.21f), 0.10f) },                 // Sunflower Fields stems and leaves (B1984)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
-            { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
+            { "t_seedhead", new Spec(null, null, C(0.29f, 0.18f, 0.08f), 0.1f) },                 // and their seed heads
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
             { "b_bison", new Spec(Tex + "town_bison_diff.jpg", Tex + "town_bison_nor.jpg", Color.white, 0.0f) },   // the Bison Ranch herd (B1117): its own painted fur, tan wool in front, near-black head and legs (B1984, Tools/world/bison_fur.py)
             { "b_bisonfur", new Spec(Tex + "bisonfur_atlas.png", null, Color.white, 0.0f) },   // the woolly tufts of its cape
@@ -595,8 +595,8 @@ namespace World.EditorTools
                 fresh.SetFloat("_Speed", 0.01f);
                 fresh.SetFloat("_Glint", 0.9f);
                 // A pond over a muddy, weedy bed reads darker and greener than sea shallows over sand.
-                fresh.SetColor("_Shallow", new Color(0.24f, 0.36f, 0.29f));
-                fresh.SetColor("_Deep", new Color(0.07f, 0.16f, 0.15f));      // B1984: not near black, which read as holes in the water
+                fresh.SetColor("_Shallow", new Color(0.46f, 0.48f, 0.34f));
+                fresh.SetColor("_Deep", new Color(0.30f, 0.35f, 0.27f));      // B1984: not near black, which read as holes in the water
                 Directory.CreateDirectory(Gen + "/Materials");
                 AssetDatabase.CreateAsset(fresh, Gen + "/Materials/WorldFreshWater.mat");
                 water = fresh;
@@ -1418,7 +1418,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -1944,7 +1944,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -1956,8 +1956,9 @@ namespace World.EditorTools
             // Four rows of sunflowers (4.5 m across, about 340 in the field, B1984): the full plants over 22% of the screen high, about 12 m on a phone, then 34 triangles a plant.
             // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
             // A patch of salt plants (3 m, ankle to knee high, B1984): every sprig over 9% of the screen high, about 28 m, then the light copy, nothing under 2.5%.
-            if (flower || reeds || salt) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : 0.002f, farSet.ToArray()) });
+            // A clump of marram (2 m, B1984): every blade over 11% of the screen high, about 18 m, then the light copy, nothing under 0.9%.
+            if (flower || reeds || salt || marram) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 
@@ -1987,7 +1988,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "MarramClump" ? 0.008f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
             model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
@@ -2794,8 +2795,20 @@ namespace World.EditorTools
                 else
                 {
                     var box = mf.gameObject.AddComponent<BoxCollider>();
-                    box.center = mf.sharedMesh.bounds.center;
-                    box.size = mf.sharedMesh.bounds.size;
+                    Bounds solid = mf.sharedMesh.bounds;
+                    // A plain city building is solid where its walls are (B2262). Round the whole model the box took in the fire
+                    // escape up on the wall and stood up to 1.4 m out over the sidewalk, where people ran into nothing and the
+                    // walkers had no room. "_Block" is the building's walls and roof alone.
+                    var walls = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(w => w.name == mf.name + "_Block" && w.sharedMesh != null);
+                    if (walls != null)
+                    {
+                        Bounds b = walls.sharedMesh.bounds;
+                        solid = new Bounds(mf.transform.InverseTransformPoint(walls.transform.TransformPoint(b.center)), Vector3.zero);
+                        for (int c = 0; c < 8; c++)
+                            solid.Encapsulate(mf.transform.InverseTransformPoint(walls.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c & 4) / 2 - 1)))));
+                    }
+                    box.center = solid.center;
+                    box.size = solid.size;
                 }
             }
         }

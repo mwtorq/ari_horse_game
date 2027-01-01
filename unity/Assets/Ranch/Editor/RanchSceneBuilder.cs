@@ -135,6 +135,7 @@ namespace Ranch.EditorTools
                     File.Exists(Path.GetFullPath($"{Art}/Models/{horse.model}.fbx")))
                 {
                     var built = BuildHorse(horse, world);
+                    Breeds.EditorTools.BreedSetup.Plain(built);
                     // Nana's starter Morgan moved to the Paint body (B481) but keeps its old object name, which
                     // keys its saved needs, name and stall and which the creator looks for.
                     if (built != null && !string.IsNullOrEmpty(horse.objectName)) built.gameObject.name = horse.objectName;
@@ -287,11 +288,17 @@ namespace Ranch.EditorTools
             urp.shadowCascadeCount = 2;
             urp.mainLightShadowmapResolution = 2048;
             // Depth bias 2 (default 1): at 1 the rider and townsfolk faces shaded themselves in sunlight (pale bands
-            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026). Normal bias stays 1.
-            urp.shadowDepthBias = 2f;
+            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026).
+            urp.shadowDepthBias = 2.2f;
+            // Normal bias draws everything thinner in the shadow map, by about 11 cm at 1 with soft shadows: nobody's legs cast
+            // a shadow, so people standing in the sun hung in the air over the shadow of their chest (build 3766, the trainer).
+            urp.shadowNormalBias = 0.6f;
             AssetDatabase.CreateAsset(urp, Gen + "/RanchURP.asset");
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
+            // The sharp near half of the shadow map ends at 16 m, not 22: finer steps close up, for both biases above too.
+            var split = so.FindProperty("m_Cascade2Split");
+            if (split != null) split.floatValue = 0.18f; else Debug.LogWarning("[Ranch] URP field missing: m_Cascade2Split");
             SetBool(so, "m_UseSRPBatcher", true);
             // Lamps (the barn's, and any the world adds) are lit per pixel, without shadows. At most four light one
             // object (B790): with two, a room built as one piece showed only its two nearest lamps and the rest of it
@@ -570,7 +577,7 @@ namespace Ranch.EditorTools
                 lamp.transform.localPosition = new Vector3(0f, 3.5f, along);
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.color = new Color(1f, 0.86f, 0.66f);
+                light.color = new Color(1f, 0.90f, 0.76f);          // warm, but a chestnut's back under it is no longer orange (build 3766)
                 light.intensity = 6f;
                 light.range = home ? 12f : 16f;
                 light.shadows = LightShadows.None;
@@ -1382,7 +1389,7 @@ namespace Ranch.EditorTools
                     horse.ranchHome = B2U(specs[0].pos[0], specs[0].pos[1], 0f);
                     float size = kinds[i % kinds.Length] == "colt" || kinds[i % kinds.Length] == "filly" ? 0.9f : 0.96f + (float)rng.NextDouble() * 0.08f;
                     horse.transform.localScale = Vector3.one * size;
-                    Breeds.EditorTools.BreedSetup.Apply(horse, breed);
+                    if (!Breeds.EditorTools.BreedSetup.Apply(horse, breed)) Breeds.EditorTools.BreedSetup.Plain(horse);
                     // Many horses: animate and skin only what the camera can see.
                     foreach (var an in horse.GetComponentsInChildren<Animator>(true)) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                     foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;

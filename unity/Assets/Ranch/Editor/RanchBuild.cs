@@ -23,6 +23,14 @@ namespace Ranch.EditorTools
         {
             string output = Arg("-customBuildPath") ?? "../build/iOS/AHorseChapter";
             string scene = PrepareScene();
+            if (Arg("-ranchStillsOnly") == "yes")
+            {
+                // a run for its stills: packing the project after hundreds of them ran out of memory (build 3766), and nothing uses it
+                Directory.CreateDirectory(output);
+                File.WriteAllText(Path.Combine(output, "stills-only.txt"), "This run was asked for stills only, so no Xcode project was made.\n");
+                Debug.Log("[Ranch] stills only: no Xcode project made");
+                return;
+            }
             ConfigurePlayer();
             var options = new BuildPlayerOptions
             {
@@ -416,6 +424,7 @@ namespace Ranch.EditorTools
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
+            global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // walls no longer cover what is set into them (B2261)
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
             var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
             for (int pass = 0; pass < 2; pass++)
@@ -433,6 +442,7 @@ namespace Ranch.EditorTools
                 }
             }
             street();
+            global::Ranch.EditorTools.ShotDepth.Release();
 
             var rt = global::Ranch.EditorTools.ShotMemory.Develop(canvas);
             var prev = RenderTexture.active;

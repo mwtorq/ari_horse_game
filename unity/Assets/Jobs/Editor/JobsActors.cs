@@ -490,7 +490,14 @@ namespace Jobs.EditorTools
             if (tall > 0.01f) cat.transform.localScale *= 0.2f / tall;
             Debug.Log($"[Jobs] kitten: posed mesh {tall:F2} m tall at scale 0.62, now scale {cat.transform.localScale.x:F4}");
             // Her paws on the ground (build 3765: she hovered a hand's width over the sidewalk, as the model's origin is not
-            // at its paws). Measured the same way as her height, at her new size.
+            // at its paws). Measured the same way as her height, at her new size, in the idle pose she keeps in the game
+            // (build 3766: measured in the bind pose she was 0.000 off, yet the idle still hovered).
+            if (an.runtimeAnimatorController != null)
+            {
+                an.Rebind();
+                if (an.HasState(0, Animator.StringToHash("Idle"))) an.Play("Idle", 0, 0.25f); else an.Play(0, 0, 0.25f);
+                an.Update(0f); an.Update(0f);
+            }
             float low = float.MaxValue;
             foreach (var smr in cat.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
@@ -766,6 +773,15 @@ namespace Jobs.EditorTools
                         go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
                         smr.enabled = false; hidden.Add(smr);
                         list.Add(go);
+                        // A scaled animal model (the kitten) stands on its lowest point in the pose shown, whatever its clip does.
+                        if (!a.riding && smr.transform.lossyScale.x < 0.5f)
+                        {
+                            float lo = float.MaxValue;
+                            foreach (var v in mesh.vertices) lo = Mathf.Min(lo, go.transform.TransformPoint(v).y);
+                            float off = lo - a.transform.position.y;
+                            if (lo < float.MaxValue && Mathf.Abs(off) < 0.5f) go.transform.position -= Vector3.up * off;
+                            Debug.Log($"[Jobs] actor still {a.name}: baked {smr.name} lowest point {off:F3} m off the ground");
+                        }
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("[Jobs] actor pose skipped: " + e.Message); }

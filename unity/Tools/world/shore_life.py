@@ -117,7 +117,7 @@ for cx, cz, reach in SHORES:
         for k in range(1 + int(rng.random() < 0.45)):
             px, pz = x + k * rng.normal(0, 1.7), z + k * rng.normal(0, 1.7)
             if clear(px, pz, 2.2):
-                lay("MarramClump", px, pz, float(rng.uniform(0.75, 1.3)), 0.06)
+                lay("MarramClump", px, pz, float(rng.uniform(0.98, 1.69)), 0.06)
 props += new
 json.dump(data, open(at("props.json"), "w", encoding="utf-8"))
 print("shore life: %d cells damp or weedy, " % painted + ", ".join("%d %s" % (sum(p["m"] == m for p in new), m) for m in ("Driftwood", "BeachRock", "MarramClump")))
