@@ -254,6 +254,7 @@ Each sport has a venue out in the countryside, with a host:
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
   - Skin, sand and coral keep their own colors up close under the sea, and everything farther off fades into the blue.
+  - The sand of the sea floor lies in current ripples that wander, fork and fade into smooth patches.
   - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
   - Belts of reeds stand along their shores over dark mud and sedge.
   - Red-tipped glasswort, violet sea lavender and low cordgrass grow in drifts on the Saltmarsh's open ground.
