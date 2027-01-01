@@ -7,6 +7,7 @@ Shader "Style/SnowPrint"
         _Color ("Color", Color) = (0.62, 0.72, 0.9, 1)
         _Soft ("Soft edge", Range(0.01, 1)) = 0.35
         _Wisp ("Torn into wisps (vapor)", Range(0, 1)) = 0
+        _Grounded ("Lies on the ground and takes shadows", Float) = 0
     }
     SubShader
     {
@@ -23,6 +24,8 @@ Shader "Style/SnowPrint"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -30,6 +33,7 @@ Shader "Style/SnowPrint"
                 half4 _Color;
                 half _Soft;
                 half _Wisp;
+                half _Grounded;
             CBUFFER_END
 
             struct Attributes
@@ -85,6 +89,13 @@ Shader "Style/SnowPrint"
                     half vein = saturate(1.0h - across * 14.0h) + 0.6h * saturate(1.0h - abs(frac(along * 6.0h - across * 1.6h) - 0.5h) * 9.0h);
                     half3 tone = input.color.rgb * (0.86h + 0.22h * vein) * (q.y > 0.0h ? 1.0h : 0.84h);   // folded a little along the rib
                     return half4(tone * light, input.color.a * shape);
+                }
+                // In a horse's or a person's own shadow the snow is a cool gray, as the ground around it is (B1984). Breath,
+                // falling snow and fireflies hang in the air and keep the plain light.
+                if (_Grounded > 0.5h)
+                {
+                    half cast = GetMainLight(TransformWorldToShadowCoord(input.positionWS), input.positionWS, half4(1, 1, 1, 1)).shadowAttenuation;
+                    light *= lerp(half3(0.60h, 0.68h, 0.82h), half3(1.0h, 1.0h, 1.0h), smoothstep(0.25h, 0.65h, cast));
                 }
                 half spot = saturate((1.0h - dot(d, d)) / _Soft);
                 if (_Wisp > 0.0h) spot *= 1.0h - _Wisp + _Wisp * 1.5h * Billow(input.positionWS);
