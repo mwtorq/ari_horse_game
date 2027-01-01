@@ -1113,6 +1113,9 @@ Use those only for testing a branch.
   - Grass on land you are riding toward is grown a strip at a time over sixteen pictures, instead of all at once in one stall; land you are already standing on is still grown at once.
   - The save made every ten seconds of play is written on another thread, so the picture no longer waits for the file; every other save still finishes before the game goes on.
   - The memory cleanup, which holds the picture for a moment, runs every two minutes instead of every 30 seconds on a device with memory to spare; a 3 GB device, or one with under 700 MB free, keeps the 30 seconds.
+  - On Android 13 and later the game tells the phone how long a picture may take and how long each one took, so the phone keeps its processor fast enough instead of slowing it down while the game rests between pictures; the Heat line says whether this is on.
+  - An iPhone or iPad has no such setting to ask and does not need one.
+  - Plain lines written to the device's log no longer have their list of calls worked out, which cost more than the line itself.
   - On Cooler the soft glow around bright things is left out, which saves a dozen passes over the picture.
   - A device that had to draw less remembers its step for the next time the game starts, instead of spending the first minute of every play finding it again; five good minutes still give a step back, and tapping Frames on the Memory page tries the full picture again.
   - Under 24 pictures a second while trying for 60, the game goes to an even 30 and the first draw-less step after ten seconds instead of thirty, and under 15 it takes two steps at once.

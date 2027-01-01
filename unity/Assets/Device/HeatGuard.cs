@@ -440,7 +440,7 @@ namespace DeviceFit
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             return $"{feels}{(Mode != 1 && Lighter ? ", on Cooler by itself" : "")}{(lowPower ? ", Low Power Mode" : "")}; {shownFps:0} of {Application.targetFrameRate} frames a second, " +
                    $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work() +
-                   (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") +
+                   (Strain > 0 ? $"; too slow, drawing less (step {Strain})" : "") + AndroidPace.Report +
                    (FrameParts.Report.Length > 0 ? "\nSlowest steps: " + FrameParts.Report : "") +
                    (ScriptClock.Report.Length > 0 ? "\nBusiest scripts: " + ScriptClock.Report : "");
         }

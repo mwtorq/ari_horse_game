@@ -31,6 +31,8 @@ namespace DeviceFit
         // for the graphics chip. The cameras are timed by themselves, and the chip's own time for a picture is read where
         // the device gives it, so the Memory page can tell these apart (B2042).
         static int finishAt = -1;
+        static long frameStart, restTicks;
+        static int restAt = -1;
         static long worldTicks, worldStart;
         static double chipMs;
         static int chipFrames;
@@ -46,6 +48,17 @@ namespace DeviceFit
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
         {
+            // Every line the game writes to the device's log also had the list of calls that led to it worked out, which
+            // costs far more than the line (B2042). Plain lines and warnings go without; errors keep theirs.
+            if (!Application.isEditor)
+            {
+                try
+                {
+                    Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+                    Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
+                }
+                catch (System.Exception) { }
+            }
             if (names != null || Application.isEditor || PcPlay.PcInput.On) return;
             try { Install(); }
             catch (System.Exception e) { names = new string[0]; UnityEngine.Debug.Log("[Heat] no step clock on this device: " + e.GetType().Name); }
@@ -79,6 +92,7 @@ namespace DeviceFit
             loop.subSystemList = phases;
             PlayerLoop.SetPlayerLoop(loop);
             finishAt = System.Array.IndexOf(names, "FinishFrameRendering");
+            restAt = System.Array.IndexOf(names, "PlayerUpdateTime");
             UnityEngine.Rendering.RenderPipelineManager.beginContextRendering += (c, cams) => worldStart = Stopwatch.GetTimestamp();
             UnityEngine.Rendering.RenderPipelineManager.endContextRendering += (c, cams) =>
             {
@@ -91,10 +105,15 @@ namespace DeviceFit
         {
             long now = Stopwatch.GetTimestamp();
             if (current >= 0) { ticks[current] += now - last; if (now - last > worst[current]) worst[current] = now - last; }
+            // Where the game rests to keep to its pace: between the steps, or in the step that reads the clock.
+            if (current == 0 || current == restAt) restTicks += now - last;
             last = now;
             if (index == 1)
             {
                 frames++;
+                // Android is told how long the game worked on the picture just finished (AndroidPace, B2042).
+                if (frameStart != 0) AndroidPace.Frame((now - frameStart - restTicks) / (double)Stopwatch.Frequency);
+                frameStart = now; restTicks = 0;
                 Chip();
                 if ((now - windowStart) / (double)Stopwatch.Frequency >= WindowSeconds) Roll(now);
             }
