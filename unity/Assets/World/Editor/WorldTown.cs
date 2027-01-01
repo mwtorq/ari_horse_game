@@ -78,7 +78,7 @@ namespace World.EditorTools
             { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
-            { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.90f, 0.66f)) },
+            { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.915f, 0.74f)) },
             { "t_wall_court", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
             { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
             { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
@@ -144,7 +144,7 @@ namespace World.EditorTools
             // B1425: letters in gold are matte gold leaf, not metal: metal gold reflects the dark of a hall and reads
             // black, leaving only the letters' lit edges (the user's Union Station photo)
             { "sl_gold", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
-            { "t_goldleaf", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
+            { "t_goldleaf", new Spec(Tex + "town_brass_diff.jpg", null, C(0.96f, 0.76f, 0.34f), 0.34f) },
             { "sl_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
             { "sl_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
@@ -168,6 +168,10 @@ namespace World.EditorTools
             { "t_terrazzo", new Spec(Tex + "town_terrazzo_diff.jpg", null, Color.white, 0.38f) },    // B1710: gray station floor
             { "t_marble_green", new Spec(Tex + "town_marble_green_diff.jpg", null, Color.white, 0.55f) },    // B1712: Liberty Tower's floor
             { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
+            { "t_limestone", new Spec(Tex + "town_limestone_diff.jpg", null, Color.white, 0.45f) },    // B2115: station, mall and bus hall floors, 0.8 m tiles (make_surface_tex.py)
+            { "t_concrete_floor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, Color.white, 0.4f) },    // B2115: the expo hall's and the fire station's polished concrete
+            { "t_tile_green", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.44f, 0.37f), 0.6f) },    // B2115: glazed tiles of the bus hall's lower walls (they were the sea city's mosaic)
+            { "t_tile_white", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(1f, 0.99f, 0.95f), 0.6f) },    // and the fire station's
             { "t_granite", new Spec(Tex + "town_granite_diff.jpg", null, Color.white, 0.6f) },    // B2110: a bar's polished top (make_surface_tex.py; 1 m to a tile)
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },
@@ -185,9 +189,9 @@ namespace World.EditorTools
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
-            { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.78f, 0.13f, 0.12f), 0.05f) },     // B1460: runner fields
-            { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.30f, 0.60f), 0.05f) },
-            { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.40f, 0.22f), 0.05f) },
+            { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.56f, 0.10f, 0.095f), 0.05f) },     // B1460: runner fields
+            { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.15f, 0.24f, 0.47f), 0.05f) },
+            { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.16f, 0.325f, 0.19f), 0.05f) },
             { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
             { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
@@ -269,7 +273,7 @@ namespace World.EditorTools
             { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },
             { "g_clay", new Spec(null, null, C(0.62f, 0.33f, 0.20f), 0.1f) },
             { "g_orange", new Spec(Tex + "town_paint_diff.jpg", null, C(0.80f, 0.43f, 0.13f), 0.16f) },
-            { "g_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
+            { "g_gold", new Spec(Tex + "town_brass_diff.jpg", null, C(0.88f, 0.69f, 0.28f), 0.55f, 0.8f) },
             { "g_leather", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.36f, 0.205f, 0.11f), 0.3f) },   // B2096: grain and creases
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
             { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },

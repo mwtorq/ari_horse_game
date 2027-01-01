@@ -419,6 +419,9 @@ Each sport has a venue out in the countryside, with a host:
   - Water spills off the upper bowl of Westgate Mall's fountain in thin sheets and lands in a ring of foam.
   - The Crown Hotel's bar has leather sofas and armchairs to sit in, framed paintings, a polished granite bar top with brass taps, and glasses on the tables.
   - Union Station's ticket counter, the Concert Hall's bar and the City Bank's writing desks have polished granite tops.
+  - Union Station, Westgate Mall, the Bus Terminal and the Concert Hall have floors of honed limestone tiles, and the Convention Center and Fire Station have polished concrete.
+  - The Bus Terminal's lower walls are green glazed tile, and the Fire Station's are white glazed tile.
+  - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
   - The Arena Cafe at the City Arena Stables has cream and barn-red walls, a wall bench, prize ribbons and cakes on the counter.
@@ -678,7 +681,7 @@ Each sport has a venue out in the countryside, with a host:
   - You look into the rooms, which have a back wall, furniture, curtains or a blind, and change as you pass.
   - Homes glow warm, and offices are whiter and lit floor by floor.
   - The windows go dark one by one toward midnight, and only a few stay lit in the small hours.
-  - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are lighter all round than open country.
+  - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are lighter all around than open country.
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
