@@ -88,7 +88,8 @@ namespace Jobs.EditorTools
             // Ridge Vineyard (B1685): Elena by the winery door, and the crates of the grape harvest at the cart and by the first row.
             new Site { id = "vineyard", name = "Ridge Vineyard", x = 3415.5f, z = 330f, face = 270f,
                 kit = new[] { ("GrapeCrate", 6.3f, -8.1f, 15f), ("GrapeCrate", 5.6f, -8.3f, 100f), ("GrapeCrate", -40.0f, -10.6f, 90f),
-                    ("GrapeCrate", -40.1f, -13.6f, 80f), ("GrapeCrate", -40.0f, -26.4f, 95f), ("OakBarrel", 1.2f, 4.9f, 0f) },
+                    ("GrapeCrate", -40.1f, -13.6f, 80f), ("GrapeCrate", -40.0f, -26.4f, 95f), ("OakBarrel", 1.2f, 4.9f, 0f),
+                    ("GrapeCrate", -9.3f, -2.2f, 0f) },      // on the winery's racking table, to sort (build 3757: you sorted at the air beside a cask)
                 coworker = ("Elena", "Background_Female_Adult_07", "vintner", 3f, 3f) },
         };
 
