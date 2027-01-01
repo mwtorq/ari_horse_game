@@ -35,6 +35,8 @@ namespace Jobs
         {
             (-2579.2f, -173.7f, 180f, "Thoroughbred", "Quarter Horse"), (-2576.8f, -173.7f, 180f, "Quarter Horse", "Arabian"),
             (-2579.2f, -221.7f, 180f, "Arabian", "Thoroughbred"), (-2576.8f, -221.7f, 180f, "Thoroughbred", "Mustang"),
+            // B1984: two more at the rail behind the north goal (props.json, turned 90, so tied from its +x side), in the field's main view
+            (-2527.7f, -67.8f, 270f, "Quarter Horse", "Thoroughbred"), (-2527.7f, -70.2f, 270f, "Thoroughbred", "Arabian"),
         };
 
         readonly GameObject[] shown = new GameObject[Spots.Length + Polo.Length];
