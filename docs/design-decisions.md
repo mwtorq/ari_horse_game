@@ -1536,6 +1536,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The user can't read the meter for threads, so the thread budgets about 350 thread-minutes from past readings (thread's reading).
 - **Jan 1, 7:40 AM:** Every mention of a PR, build or run, in posts, pages and docs, links to it on GitHub (B2112; user: "Every reference to any PR or build or run should have a link to it.
   Rule.").
+- **Jan 1, 8:09 AM:** Every GitHub link on a project page opens in the GitHub app, the way chat links do: each link carries target="_blank" rel="noopener" (B2119; user: "All artifact github links open in github app.
+  Rule.").
 
 ## 24. Decisions still open
 
