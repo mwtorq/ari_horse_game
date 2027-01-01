@@ -223,6 +223,8 @@ namespace World.EditorTools
             // the hidden mer-city
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
             { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // B1984: 0.62 gave the pale stone a wet plastic shine
+            { "m_column", new Spec(Tex + "mer_column_diff.jpg", Tex + "mer_column_nor.jpg", C(0.96f, 0.95f, 0.90f), 0.16f) },      // B1984: columns the sea has grown over (Tools/world/mer_growth.py)
+            { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },

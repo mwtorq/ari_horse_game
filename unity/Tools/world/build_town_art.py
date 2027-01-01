@@ -52,7 +52,7 @@ UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embe
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
-       "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
+       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
 # ------------------------------------------------------------------ textures
@@ -8483,7 +8483,14 @@ def mer_dome(kind="Home"):
     _ring(m, "m_stone", (0, 0, 0), 4.35, 4.8, MER_FLOOR, 3.3, gap=gap, segs=36, cols=cols, col_z=(MER_FLOOR, 3.65), mat_in="m_shell")
     _ring(m, "m_mosaic", (0, 0, 0), 4.31, 4.36, MER_FLOOR + 1.05, MER_FLOOR + 1.3, gap=gap, segs=36)       # tiled band round the room
     _ring(m, "m_stone", (0, 0, 0), 4.29, 4.36, MER_FLOOR, MER_FLOOR + 0.18, gap=gap, segs=36)             # stone skirting
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 5.15, 3.3, 3.65, segs=32)                          # cornice, the lintel over the door
+    # The cornice, also the lintel over the door. B1984: a moulded profile with a row of dentils under its top
+    # slab, in place of one plain band, so the dome sits on carved stone and its underside catches shadow.
+    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.96, 3.3, 3.41, segs=32)
+    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.88, 3.41, 3.54, segs=32)
+    _ring(m, "m_shell", (0, 0, 0), 4.35, 5.2, 3.54, 3.65, segs=32, r_out1=5.12)
+    for k in range(56):
+        a = 2 * math.pi * (k + 0.5) / 56
+        m.box("m_shell", (4.97 * math.cos(a), 4.97 * math.sin(a), 3.475), (0.2, 0.2, 0.11), rot=(0, 0, a))
     _shell_dome(m, "m_mosaic", (0, 0, 3.65), 4.9, 4.2, 0.35, mat_in="m_shell")              # tiled like fish scales
     m.cyl("m_shell", (0, 0, 5.1), 0.03, 2.4, sides=6)                                        # a ring of pearls hanging from the dome
     _ring(m, "m_shell", (0, 0, 0), 0.72, 0.8, 5.0, 5.1, segs=20)
@@ -8494,13 +8501,29 @@ def mer_dome(kind="Home"):
     m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=28, r1=0.3)                               # pearl finial
     m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=28, r1=0.05)
     for sx in (-1, 1):                                                                       # shell door posts
-        m.cyl("m_shell", (sx * 1.42, -4.92, MER_FLOOR), 0.2, 3.15, sides=10)
+        m.cyl("m_column", (sx * 1.42, -4.92, MER_FLOOR), 0.2, 3.01, sides=16)
     for k in range(8):                                                                       # round windows that glow, through the wall
         a = math.radians(45 * k + 22.5)
         if abs(a - math.radians(270)) < 0.5:
             continue
         _porthole(m, a, 2.2, 0.42, 4.80, 4.35)
     _mer_room(m, kind, cols)
+    # what the sea grows on the outside (B1984): barnacles low on the wall, sea grass round the footing, kelp under the cornice
+    import random
+    import mer_growth
+    import mer_room_art as soft
+    wild, door = random.Random("mer dome outside " + kind), (math.radians(270), 0.42)
+    mer_growth.barnacles(m, wild, (0, 0, 0), lambda z: 4.8, 1.7, clumps=34, each=8, skip=door, spread=0.03)
+    for k in range(40):
+        a = math.tau * (k + wild.uniform(0.0, 0.9)) / 40
+        if abs((a - door[0] + math.pi) % math.tau - math.pi) < door[1] or wild.random() < 0.35:
+            continue
+        soft.grass(m, "m_seagrass", (5.42 * math.cos(a), 5.42 * math.sin(a), 0.0), wild, n=9, h=wild.uniform(0.3, 0.6), spread=0.12)
+    for k in range(1, 8):
+        a = math.radians(45 * k + 270) + wild.uniform(-0.12, 0.12)
+        for j in range(wild.choice((1, 2, 3))):
+            b = a + 0.045 * j
+            soft.strand(m, (4.92 * math.cos(b), 4.92 * math.sin(b), 3.34), (math.cos(b), math.sin(b), 0), wild.uniform(0.6, 1.5), wild, blades=8)
     # lived-in touches every dome shares (B1984): strings of small pearls looped under the cornice, kelp garlands
     # hanging beside the windows, and a coral in a stone urn each side of the door
     import random
@@ -8641,7 +8664,8 @@ def mer_stable():
         _bar(m, "m_shell", [(x, 2.9, 1.52), (x, 0.4, 1.50), (x, -0.3, 1.42), (x, -0.72, 1.24), (x, -0.9, 0.98)], 0.17, 8)
         m.cyl("m_shell", (x, -0.95, 0.1), 0.17, 1.0, sides=14, r1=0.14)
         _ball(m, "m_shell", (x, -0.95, 1.18), 0.19)
-        m.cyl("m_shell", (x, -2.4, 0.1), 0.26, 3.5, sides=14)                                # front columns
+        m.cyl("m_column", (x, -2.4, 0.1), 0.26, 3.5, sides=14)                               # front columns
+        _grown(m, 40 + int(x), (x, -2.4, 0), 0.26, 2.4, None, clumps=4)
         m.cyl("m_shell", (x, -2.4, 3.55), 0.36, 0.25, sides=14, r1=0.26)
         m.cyl("m_stone", (x, -2.4, 0.14), 0.42, 0.16, sides=14)                               # B1984: each column on a base of two drums,
         m.cyl("m_shell", (x, -2.4, 0.30), 0.34, 0.12, sides=14, r1=0.27)                      # with a band under its capital
@@ -8784,32 +8808,42 @@ def _column(m, h, r=0.5, top=True):
     """A classical column at the origin (callers move it): a round moulded base, a fluted shaft that narrows a little toward the top
     with a slight swell (entasis), and a flared capital under a thin square slab. All curves, no blocks."""
     m.box("m_stone", (0, 0, -0.12), (r * 3.0, r * 3.0, 0.24))                     # plinth, low and thin
-    _turned(m, "m_stone", [(0.0, r * 1.55), (0.10, r * 1.55), (0.16, r * 1.48), (0.24, r * 1.32), (0.30, r * 1.30),
+    _turned(m, "m_column", [(0.0, r * 1.55), (0.10, r * 1.55), (0.16, r * 1.48), (0.24, r * 1.32), (0.30, r * 1.30),
                            (0.36, r * 1.16), (0.42, r * 1.02)], sides=32)            # base mouldings (torus and scotia)
     shaft = [(0.40, r)]
     for k in range(1, 9):
         t = k / 8
         swell = 0.03 * math.sin(math.pi * min(1.0, t * 1.3))
         shaft.append((0.40 + (h - 0.4) * t, r * (1 - 0.14 * t + swell)))
-    _turned(m, "m_shell", shaft, sides=40, flutes=20, depth=0.045)
+    _turned(m, "m_column", shaft, sides=40, flutes=20, depth=0.045)
     if top:
         rt = r * 0.86
-        _turned(m, "m_stone", [(h - 0.02, rt), (h + 0.06, rt * 1.08), (h + 0.12, rt * 1.02), (h + 0.30, rt * 1.22),
+        _turned(m, "m_column", [(h - 0.02, rt), (h + 0.06, rt * 1.08), (h + 0.12, rt * 1.02), (h + 0.30, rt * 1.22),
                                (h + 0.46, rt * 1.55), (h + 0.52, rt * 1.62)], sides=32)    # necking and flared capital
         m.box("m_stone", (0, 0, h + 0.60), (rt * 3.5, rt * 3.5, 0.16))                    # abacus
     else:
         # a broken top: a rough, slanted stump
         rt = r * 0.9
-        _turned(m, "m_shell", [(h - 0.05, rt), (h + 0.18, rt * 0.94), (h + 0.30, rt * 0.6), (h + 0.34, rt * 0.2)], sides=18)
+        _turned(m, "m_column", [(h - 0.05, rt), (h + 0.18, rt * 0.94), (h + 0.30, rt * 0.6), (h + 0.34, rt * 0.2)], sides=18)
+
+
+def _grown(m, seed, at, r, top, cap=None, clumps=9):
+    """What lives on a sea city column (B1984): barnacles on the lower shaft, sea grass round the foot, kelp from the capital."""
+    import random
+    import mer_growth
+    rnd = random.Random(seed)
+    mer_growth.barnacles(m, rnd, at, lambda z: r, top, clumps=clumps)
+    mer_growth.weed(m, rnd, (at[0], at[1], 0.0), r * 2.15, n=5, top=cap)
 
 
 def mer_column(broken=False):
     m = Mesh("MerColumnBroken" if broken else "MerColumn")
     m.bm.verts.ensure_lookup_table()
     _column(m, 2.6 if broken else 5.6, top=not broken)
+    _grown(m, 11 if broken else 7, (0, 0, 0), 0.5, 2.4 if broken else 3.2, None if broken else (5.95, 0.60))
     if broken:
         first = len(m.bm.verts)
-        _turned(m, "m_shell", [(0.0, 0.47), (2.3, 0.44)], sides=40, flutes=20, depth=0.045)   # fallen drum
+        _turned(m, "m_column", [(0.0, 0.47), (2.3, 0.44)], sides=40, flutes=20, depth=0.045)   # fallen drum
         m.bm.verts.ensure_lookup_table()
         vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
         bmesh.ops.transform(m.bm, matrix=Matrix.Translation((1.6, 0.5, 0.45)) @ Matrix.Rotation(math.radians(86), 4, 'Y'), verts=vs)
@@ -8824,6 +8858,7 @@ def mer_arch():
         m.bm.verts.ensure_lookup_table()
         vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
         bmesh.ops.transform(m.bm, matrix=Matrix.Translation((sx * 3.0, 0, 0)), verts=vs)
+        _grown(m, 20 + sx, (sx * 3.0, 0, 0), 0.55, 2.8, (4.55, 0.66))
     # the arch: one smooth curved band of fitted stones (no gaps), a moulded edge on both faces and a keystone
     base, n = 4.95, 24
     for k in range(n):
@@ -8911,8 +8946,8 @@ def mer_plaza():
 def mer_lamp():
     """A street lamp of the sea city: a turned stone foot, a slim fluted post and a pearl in a shell lantern (B1569)."""
     m = Mesh("MerLamp")
-    _turned(m, "m_stone", [(-0.2, 0.36), (0.04, 0.36), (0.10, 0.33), (0.14, 0.26), (0.24, 0.24), (0.32, 0.16), (0.36, 0.17)], sides=24)
-    _turned(m, "m_shell", [(0.30, 0.105), (0.40, 0.125), (0.48, 0.095), (1.10, 0.078), (1.70, 0.066), (1.88, 0.064), (1.93, 0.10), (1.97, 0.10), (2.03, 0.07)], sides=30, flutes=10, depth=0.05)
+    _turned(m, "m_column", [(-0.2, 0.36), (0.04, 0.36), (0.10, 0.33), (0.14, 0.26), (0.24, 0.24), (0.32, 0.16), (0.36, 0.17)], sides=24)
+    _turned(m, "m_column", [(0.30, 0.105), (0.40, 0.125), (0.48, 0.095), (1.10, 0.078), (1.70, 0.066), (1.88, 0.064), (1.93, 0.10), (1.97, 0.10), (2.03, 0.07)], sides=30, flutes=10, depth=0.05)
     _pearl_lantern(m, 2.42, 0.27)
     return m.finish()
 
@@ -10335,6 +10370,7 @@ def kept_goods(name):
 def export_mer():
     """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json.
     Its coral and kelp are build_mer_life.py's (B1569)."""
+    import mer_growth
     import mer_tiles
     mer_boxes = []
     for name, fn in [("MerSpire", mer_spire), ("MerColumn", mer_column),
@@ -10360,6 +10396,7 @@ def export_mer():
             mer_tiles.wrap(ob)
         if name.startswith("MerDome"):
             mer_tiles.lay(ob)
+        mer_growth.stain(ob)
         soften(ob, recalc=name in ("MerArch", "MerStable"))
         export([ob] + ([goods] if goods is not None else []), name, smooth=True)
     path = os.path.join(DATA, "colliders.json")
