@@ -1094,6 +1094,8 @@ Use those only for testing a branch.
   - Benches, lamp posts and other small things load in the background as they come into view, and when many places come into view together they are switched on a few each picture.
   - The sound system finds new horses, gates and doors by their kind, instead of looking at every script in the world every two seconds.
   - The bag, the shop counter and the horse-market button share one list of shop doors, instead of each searching the whole world every 10 to 15 seconds while no shop was near.
+  - That list holds the shops of far places too, so a shop inside a landmark that was out of sight when the game started answers once you get there.
+  - A building shows as soon as its file is in, while its walls are finished in the background; a landmark's walls are always in before you are within 120 m of its edge.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
