@@ -281,6 +281,8 @@ Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat
 
 `Assets/Ranch/Art/Textures/straw_bed_diff.jpg` and `straw_bed_nor.jpg` are drawn by `Tools/blender/straw_bed.py` (original work, no source picture).
 
+`Assets/Ranch/Art/Textures/tack_saddle_diff.jpg` (the grain of `br_leather_diff.jpg`, recolored) and `tack_seam_diff.png` (drawn) are made by `Tools/blender/build_tack.py`.
+
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering, and the live lines on the poster, use the game font Signika (SIL OFL, see "Game font" below).
 
 ## City jobs: hand tools (B1810)
