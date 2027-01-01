@@ -118,7 +118,12 @@ Shader "World/Vista Solid"
                     half2 f = abs(frac(g) - 0.5);
                     half pane = step(f.x, 0.28h) * step(f.y, 0.3h);
                     half fade = saturate(1.6 - 2.2 * max(w.x, w.y));
-                    half cover = lerp(0.33h, pane, fade);
+                    // Build 3743: from the tower the panes were under a pixel across but the floors still a few pixels
+                    // tall, so the walls read flat. Each way fades on its own: where only the floors still show, the
+                    // wall keeps dark bands of glass, one to each floor.
+                    half fadeX = saturate(1.6 - 2.2 * w.x), fadeY = saturate(1.6 - 2.2 * w.y);
+                    half band = step(f.y, 0.3h);
+                    half cover = lerp(0.33h, lerp(band * 0.56h, pane, fadeX), fadeY);
                     // Glass, not paint (B2040, tower view 84%: far blocks read as flat color): dark panes that catch the
                     // sky more at a slant, each window a little different (blinds, lights, reflections), and a pale band
                     // at each floor line, so the stories still read where the panes get small.
