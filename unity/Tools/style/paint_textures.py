@@ -391,6 +391,13 @@ def litter(im, stem):
     count = (520 if "forest" in stem else 240) if fall else (220 if "forest" in stem else 70)
     tones = [(170, 72, 26), (198, 110, 30), (200, 146, 44), (204, 168, 70), (132, 52, 24)] if fall else \
             [(128, 92, 58), (150, 112, 70), (108, 76, 50)]
+    if fall and "forest" not in stem:
+        # Open pasture has no trees over it (build 3748, style-fall-lane: the bare strip beside the lane, where no
+        # tufts grow, showed as a bright ribbon of red and gold leaves against plain straw grass). A few leaves
+        # blown in, each most of the way to the ground's own tone.
+        count = 60
+        g = SEASON_GROUND[stem]
+        tones = [tuple(int(c * 0.4 + gc * 0.6) for c, gc in zip(t, g)) for t in tones]
     rng = random.Random(sum(map(ord, stem)))
     w, h = im.size
     d = ImageDraw.Draw(im)
@@ -475,7 +482,7 @@ def season_ground(assets, out_dir):
             t_ = np.array(tone, np.float32)
             # Small patches only (30 and more across the tile): five or eleven big drifts across it showed as a grid of
             # the same blobs when the tile repeats over a field (checked tiled 3 x 3).
-            big, mid, fine = soft_noise(a.shape[0], 30, seed, 9), soft_noise(a.shape[0], 38, seed + 1, 7), soft_noise(a.shape[0], 72, seed + 2, 3)
+            big, mid, fine = soft_noise(a.shape[0], 30, seed, 14), soft_noise(a.shape[0], 38, seed + 1, 12), soft_noise(a.shape[0], 72, seed + 2, 3)
             edge = (fine - 0.5) * 0.14                                      # ragged borders, not airbrushed blobs
             brown = np.clip((big + edge - 0.52) / 0.34, 0, 1)[..., None]
             green = np.clip((mid + edge - 0.58) / 0.30, 0, 1)[..., None] * (1 - brown)
