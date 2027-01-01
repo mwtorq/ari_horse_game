@@ -5250,7 +5250,33 @@ def c_railtrack():
     return m.finish()
 
 
-def _red_sheets(core, spots):
+def _hug(core, sheets, lift):
+    """Cuts off every part of a scanned rock sheet that hangs in the air, and draws the edge that is left in to the rock.
+    The sheets are square cuts of a scan: where one reached past the top or the end of a cliff its edge curled into the
+    air like a card, with daylight under it (B1984, build 3748: dark flaps against the sky over the canyon camp)."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([core.matrix_world @ v.co for v in core.data.vertices], [list(p.vertices) for p in core.data.polygons])
+    for o in sheets:
+        back = o.matrix_world.inverted()
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        off = {}
+        for v in bm.verts:
+            co = o.matrix_world @ v.co
+            near, normal, _, dist = tree.find_nearest(co)
+            off[v] = (dist if (co - near).dot(normal) > 0 else 0.0, near, co)
+        loose = [f for f in bm.faces if min(off[v][0] for v in f.verts) > lift]
+        bmesh.ops.delete(bm, geom=loose, context='FACES')
+        for v in bm.verts:
+            dist, near, co = off[v]
+            if dist > lift or (v.is_boundary and dist > 0.1):             # the cut edge goes into the rock
+                v.co = back @ (near + (co - near) * ((-0.05 if v.is_boundary else lift) / dist))
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+def _red_sheets(core, spots, lift=None):
     """Clads a red rock model with scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does: the scan carries
     its own UVs, so the red sandstone reads as real rock instead of a tiled picture on a lump (B1984).
     spots = [(loc, (rx, ry, rz) in degrees, (sx, sy, sz))]; rx about 45 stands a sheet upright facing -y, rz turns it."""
@@ -5278,6 +5304,9 @@ def _red_sheets(core, spots):
         o.name = "RedRock%d" % k
         sheets.append(o)
     bpy.data.objects.remove(src, do_unlink=True)
+    bpy.context.view_layer.update()
+    if lift is not None:
+        _hug(core, sheets, lift)
     # One object for all the sheets (Android frame rate, Jan 1, 2027, B2069): 19 to 29 sheets were a draw call each on
     # every hoodoo, arch and canyon wall. The core stays its own object, first, and the cladding's name still starts
     # with RedRock: WorldTown.cs makes a canyon wall solid from the child that is neither *_Far nor RedRock*.
@@ -5295,52 +5324,60 @@ def c_rockarch():
         a = math.pi * k / 32
         swell = 0.28 * math.sin(7.0 * a) + 0.18 * math.sin(13.0 * a + 1.0)
         rings.append(((-8.5 * math.cos(a), 0.4 * math.sin(3 * a), 10.4 * math.sin(a) - 0.8), 3.0 - 1.25 * math.sin(a) + swell))
-    m.lathe("t_redrock", rings, sides=20, jitter=0.1, tip=False)
+    m.lathe("t_redrock_bed", rings, sides=20, jitter=0.1, tip=False)
     for sx, seed in ((-9.6, 3), (9.4, 5)):
-        _blob(m, "t_redrock", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=4, rough=0.4, freq=1.6)
+        _blob(m, "t_redrock_bed", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=4, rough=0.4, freq=1.6)
         for k in range(4):                                                        # bedding ledges standing out of the leg
-            _blob(m, "t_redrock", (sx * (0.99 - 0.035 * k), 0.3, 1.6 + 1.5 * k), (3.05 - 0.33 * k, 2.85 - 0.3 * k, 0.6), seed * 11 + k, sub=3, rough=0.42, freq=1.9)
+            _blob(m, "t_redrock_bed", (sx * (0.99 - 0.035 * k), 0.3, 1.6 + 1.5 * k), (3.05 - 0.33 * k, 2.85 - 0.3 * k, 0.6), seed * 11 + k, sub=3, rough=0.42, freq=1.9)
         for k in range(5):                                                        # blocks that have come down
             a = rng.random() * math.tau
-            _blob(m, "t_redrock", (sx + 4.3 * math.cos(a), 3.6 * math.sin(a), -0.2), (0.6 + 0.7 * rng.random(), 0.5 + 0.5 * rng.random(), 0.4 + 0.3 * rng.random()),
+            _blob(m, "t_redrock_bed", (sx + 4.3 * math.cos(a), 3.6 * math.sin(a), -0.2), (0.6 + 0.7 * rng.random(), 0.5 + 0.5 * rng.random(), 0.4 + 0.3 * rng.random()),
                   seed * 17 + k, sub=2, rough=0.4, freq=2.3)
-    _blob(m, "t_redrock", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=4, rough=0.36, freq=1.8)
-    spots = []
-    for sx in (-9.6, 9.4):                                                        # scanned rock round each leg, two tiers
-        for tier, (z, rad, sc) in enumerate(((1.9, 2.9, 1.25), (5.2, 2.3, 1.0))):
-            lean = 0.0 if tier == 0 else (-1.3 if sx < 0 else 1.2)                # the legs lean in toward the span
-            for q in range(4):
-                a = math.radians(90 * q + 45 * tier)
-                spots.append(((sx - lean + rad * math.sin(a) * 0.75, -rad * math.cos(a) * 0.8, z), (42, 0, math.degrees(a)), (sc, 1.3, sc)))
-    for k in range(8):                                                            # and along the span, front and back, each turned to the curve
-        a = math.pi * (2.5 + 1.3 * k) / 14
+    _blob(m, "t_redrock_bed", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=4, rough=0.36, freq=1.8)
+    # Third pass (build 3748 read 82: square cuts of scan stood off it like cards, and bricks seemed to run up both legs):
+    # all of it is now rock in beds. Broken slabs lie along the back of the span and under it, out of line with each other.
+    for k in range(13):
+        a = math.pi * (1.6 + 0.9 * k) / 14
         x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
-        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
-        for side in (0, 180):
-            spots.append(((x, (-0.75 if side == 0 else 0.75), z + 0.35), (38, slope if side == 0 else -slope, side), (0.85, 1.0, 0.8)))
-    for k in range(6):                                                            # and under the span, facing down, so no bare lump shows from below
-        a = math.pi * (3.2 + 1.5 * k) / 14
-        x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
-        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
-        spots.append(((x * 0.9, 0.0, z - 1.5), (-52, slope, 0), (0.8, 0.9, 0.8)))
+        r = 3.0 - 1.25 * math.sin(a)
+        _blob(m, "t_redrock_bed", (x * 1.05 + rng.uniform(-0.2, 0.2), rng.uniform(-0.25, 0.25), z + r * 0.55), (1.5 + 0.5 * rng.random(), r * rng.uniform(0.82, 1.05), rng.uniform(0.55, 0.9)),
+              120 + k, sub=3, rough=0.34, freq=1.8)
+        _blob(m, "t_redrock_bed", (x * 0.97, rng.uniform(-0.3, 0.3), z - 0.1), (1.35, r * rng.uniform(0.95, 1.12), rng.uniform(0.6, 0.85)), 140 + k, sub=3, rough=0.32, freq=1.9)
+    for sx in (-9.6, 9.4):                                                        # the legs' beds, hard ones proud of soft ones
+        for k in range(6):
+            lean = (-0.33 if sx > 0 else 0.33) * k
+            _blob(m, "t_redrock_bed", (sx + lean + rng.uniform(-0.15, 0.15), 0.2 + rng.uniform(-0.2, 0.2), 1.0 + 1.05 * k), ((3.5 - 0.22 * k) * (1.05 if k % 2 == 0 else 0.9), (3.1 - 0.2 * k) * (1.05 if k % 2 == 0 else 0.9), 0.72),
+                  160 + k + int(sx), sub=4, rough=0.32, freq=1.8)
     for k in range(10):                                                           # slabs of bedrock breaking the sand round its feet, so it
         a = 0.63 * k + 0.3                                                        # stands on rock and not on a bare sand floor (B1984)
         sx = -9.6 if k % 2 == 0 else 9.4
         d = 4.2 + 1.9 * ((k * 0.618) % 1.0)
-        spots.append(((sx + d * math.cos(a), d * 0.8 * math.sin(a), 0.05), (10 + 6 * (k % 3), 0, 37.0 * k), (0.55 + 0.1 * (k % 3), 0.6, 0.5)))
-    return _red_sheets(m.finish(), spots)
-
+        # they stay under the sand where the road goes through
+        _blob(m, "t_redrock_bed", (sx + d * math.cos(a), d * 0.8 * math.sin(a), 0.2 if abs(sx + d * math.cos(a)) > 9.0 else -0.15), (1.3 + 0.35 * (k % 3), 1.0 + 0.2 * (k % 2), 0.34), 180 + k, sub=3, rough=0.36, freq=1.7)
+    ob = m.finish()
+    _box_uv(ob, 4.0)
+    return ob
 
 def c_hoodoo():
     """A red rock spire with a harder cap stone, 10 m tall. A slim turned core clad in scanned rock, tier on tier, so it
     is weathered stone with ledges and never a chess piece off a lathe (B1984, build 3729)."""
     m = Mesh("Hoodoo")
     # second pass (build 3738 read 80: a thin scaly post): a stouter shaft on a wide skirt of fallen rock, clad in bigger sheets
-    m.lathe("t_redrock", [((0, 0, -0.6), 3.0), ((0.1, 0, 1.6), 2.2), ((0.25, 0.1, 4.2), 1.45), ((0.3, 0.1, 6.6), 1.05),
-                          ((0.3, 0.1, 7.6), 1.15), ((0.35, 0.1, 8.1), 2.1), ((0.3, 0.1, 9.2), 2.15), ((0.3, 0.1, 9.9), 1.2)],
+    # third pass (build 3748 read 81: square flaps of scan stood off a smooth post, and its cap was a box): the shaft is
+    # its beds, hard ones that stand proud over soft ones worn back, each a little out of line, under a broad broken cap
+    import random as _r
+    rng = _r.Random(3762)
+    m.lathe("t_redrock_bed", [((0, 0, -0.6), 2.7), ((0.1, 0, 1.6), 1.75), ((0.25, 0.1, 4.2), 1.1), ((0.3, 0.1, 6.6), 0.8), ((0.3, 0.1, 9.0), 0.8)],
             sides=11, jitter=0.15, tip=True)
+    for k in range(11):
+        z = 0.5 + 0.68 * k
+        r = (2.75 - 0.27 * k if k < 5 else 1.55 - 0.085 * (k - 5)) * (1.06 if k % 2 == 0 else 0.84)
+        _blob(m, "t_redrock_bed", (0.03 * k + rng.uniform(-0.14, 0.14), 0.1 + rng.uniform(-0.14, 0.14), z), (r, r * rng.uniform(0.86, 1.0), rng.uniform(0.46, 0.6)),
+              30 + k, sub=3, rough=0.3, freq=1.9)
+    for x, y, z, r, h, seed in ((0.35, 0.1, 8.25, 1.75, 0.55, 51), (0.5, 0.2, 8.95, 2.15, 0.62, 52), (0.15, 0.0, 9.55, 1.6, 0.5, 53)):
+        _blob(m, "t_redrock_bed", (x, y, z), (r, r * 0.88, h), seed, sub=3, rough=0.34, freq=1.7)
     for q, (a_, d_, r_) in enumerate(((0.4, 3.0, 1.5), (1.7, 3.3, 1.2), (2.9, 2.9, 1.6), (4.1, 3.4, 1.1), (5.3, 3.1, 1.4), (0.0, 4.4, 0.7), (3.5, 4.5, 0.6))):
-        _blob(m, "t_redrock", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=3, rough=0.45, freq=1.7)
+        _blob(m, "t_redrock_bed", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=3, rough=0.45, freq=1.7)
     spots = []
     for tier, (z, rad, sc, cx) in enumerate(((0.9, 2.9, 0.9, 0.05), (2.7, 2.3, 0.78, 0.15), (4.4, 1.7, 0.62, 0.25), (6.0, 1.3, 0.52, 0.3),
                                              (7.3, 1.35, 0.5, 0.3), (8.7, 2.4, 0.7, 0.33))):
@@ -5351,13 +5388,19 @@ def c_hoodoo():
     for q in range(3):                                                            # fallen pieces at its foot
         a = 0.9 + 2.2 * q
         spots.append(((4.3 * math.cos(a), 4.0 * math.sin(a), 0.1), (30, 0, 70.0 * q), (0.4, 0.44, 0.4)))
-    return _red_sheets(m.finish(), spots)
+    ob = m.finish()
+    _box_uv(ob, 3.5)
+    # scanned rock on the lower shaft and the foot only: round the thin neck and the cap its square cuts stood off as flaps
+    return _red_sheets(ob, [p for p in spots if p[0][2] < 5.0], lift=0.45)
 
 
-def _box_uv(ob, size):
-    """Lays the picture across a whole object from its three sides, size meters to a repeat, in place of face by face."""
+def _box_uv(ob, size, only=None):
+    """Lays the picture across a whole object from its three sides, size meters to a repeat, in place of face by face.
+    only = the one material to do, for an object that has others (water, moss)."""
     uvl = ob.data.uv_layers.active.data
     for poly in ob.data.polygons:
+        if only and ob.data.materials[poly.material_index].name != only:
+            continue
         n = poly.normal
         ax = max(range(3), key=lambda a: abs(n[a]))
         for li in poly.loop_indices:
@@ -5438,11 +5481,18 @@ def c_canyonwall():
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
             _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+        # The beds turn back into the slope at both ends: seen from the side a wall ended in the smooth ball of its core
+        # (build 3748, overlook and canyon camp).
+        side = _r.Random(3761)
+        for sx in (-1, 1):
+            for k in range(6):
+                _blob(m, "t_redrock_bed", (sx * (11.9 - side.uniform(0, 0.8)), 4.1 + side.uniform(-0.5, 0.5), 0.9 + 2.1 * k + side.uniform(-0.15, 0.15)),
+                      (side.uniform(1.3, 1.8), 4.3, side.uniform(1.15, 1.4)), 500 + 40 * sx + k, sub=1 if far else 3, rough=0.3, freq=1.8)
         ob = m.finish()
         # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
         # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
         _box_uv(ob, 5.0)
-        out += [ob] if far else _red_sheets(ob, spots)
+        out += [ob] if far else _red_sheets(ob, spots, lift=0.8)
     return out
 
 
@@ -5461,19 +5511,19 @@ def c_waterfall():
     import random as _r
     rng = _r.Random(1984)
     m = Mesh("Waterfall")
-    _blob(m, "t_redrock", (0, 4.2, 5.5), (11.0, 4.6, 9.5), 21, sub=5, rough=0.3, freq=1.3)
-    _blob(m, "t_redrock", (-8.5, 1.5, 3.0), (5.0, 4.0, 6.0), 22, sub=4, rough=0.36, freq=1.5)
-    _blob(m, "t_redrock", (8.8, 1.2, 3.4), (5.2, 4.2, 6.6), 23, sub=4, rough=0.36, freq=1.5)
+    _blob(m, "t_redrock_bed", (0, 4.2, 5.5), (11.0, 4.6, 9.5), 21, sub=5, rough=0.3, freq=1.3)
+    _blob(m, "t_redrock_bed", (-8.5, 1.5, 3.0), (5.0, 4.0, 6.0), 22, sub=4, rough=0.36, freq=1.5)
+    _blob(m, "t_redrock_bed", (8.8, 1.2, 3.4), (5.2, 4.2, 6.6), 23, sub=4, rough=0.36, freq=1.5)
     for k in range(9):                                                            # bedded ledges across the face, each a slab
         z = 1.2 + 1.45 * k
         for sx in (-1, 1):
             x = sx * (3.2 + 3.6 * rng.random())
             face = 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2))      # the cliff's front at this spot
-            _blob(m, "t_redrock", (x, face + 0.75, z), (2.6 + 1.8 * rng.random(), 1.3, 0.55 + 0.3 * rng.random()),
+            _blob(m, "t_redrock_bed", (x, face + 0.75, z), (2.6 + 1.8 * rng.random(), 1.3, 0.55 + 0.3 * rng.random()),
                   40 + 2 * k + sx, sub=3, rough=0.3, freq=2.0)
     for k in range(7):                                                            # fallen blocks round the pool
         a = math.radians(200 + 23 * k)
-        _blob(m, "t_redrock", (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1),
+        _blob(m, "t_redrock_bed", (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1),
               (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random()), 60 + k, sub=2, rough=0.4, freq=2.2)
     for x, z, w in ((-2.2, 13.3, 1.5), (2.3, 13.1, 1.6), (-1.9, 9.4, 0.9), (2.0, 7.6, 1.0), (-2.3, 4.2, 1.1), (2.4, 2.4, 1.2)):
         _blob(m, "t_moss", (x, 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2)) + 0.25, z), (w, 0.5, 0.3), int(z * 7), sub=2, rough=0.4, freq=2.4)    # moss where the spray wets the rock
@@ -5521,14 +5571,16 @@ def c_waterfall():
         for k in range(4):
             x, top = sx * (15.5 + 5.2 * k), 10.2 - 2.7 * k
             y = 2.5 + 1.2 * k
-            _blob(m, "t_redrock", (x, y, top * 0.35), (5.2, 5.4 - 0.4 * k, top * 0.72), 300 + 10 * k + sx, sub=4, rough=0.3, freq=1.5)
+            _blob(m, "t_redrock_bed", (x, y, top * 0.35), (5.2, 5.4 - 0.4 * k, top * 0.72), 300 + 10 * k + sx, sub=4, rough=0.3, freq=1.5)
             spots.append(((x, y - 4.3 + 0.3 * k, top * 0.42), (42, 0, sx * (14 + 9 * k)), (1.9 - 0.2 * k, 1.5, max(0.8, top / 6.2))))
             spots.append(((x + sx * 2.0, y + 1.0, top * 0.98), (8, 0, sx * 25), (1.7, 1.4, 1.0)))
     for k in range(5):                                                            # and a broken back slope behind the lip
         x, y, top = -12.0 + 6.0 * k, 11.5 + 2.5 * (k % 2), 8.5 - 1.6 * abs(k - 2)
-        _blob(m, "t_redrock", (x, y, top * 0.3), (5.5, 5.0, top * 0.75), 340 + k, sub=4, rough=0.3, freq=1.5)
+        _blob(m, "t_redrock_bed", (x, y, top * 0.3), (5.5, 5.0, top * 0.75), 340 + k, sub=4, rough=0.3, freq=1.5)
         spots.append(((x, y + 3.6, top * 0.4), (40, 0, 180 + 12 * (k - 2)), (1.9, 1.5, max(0.8, top / 6.0))))
-    return _red_sheets(m.finish(), spots)
+    ob = m.finish()
+    _box_uv(ob, 5.0, "t_redrock_bed")                                             # laid face by face the picture read as fish scales on every boulder
+    return _red_sheets(ob, spots, lift=1.5)
 
 
 def c_igloo():
