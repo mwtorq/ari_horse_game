@@ -958,6 +958,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     m.box("t_trim", (xx + sx * 0.03, y, z + dz), (0.1, ww + 0.2, 0.12))
                 for dy in (-ww / 2, ww / 2):
                     m.box("t_trim", (xx + sx * 0.03, y + dy, z), (0.1, 0.1, wh + 0.2))
+                m.box("t_trim", (xx + sx * 0.04, y, z), (0.05, 0.05, wh))                      # muntins and sill, as on the long sides
+                m.box("t_trim", (xx + sx * 0.04, y, z + wh * 0.1), (0.05, ww, 0.05))
+                m.box("t_trim", (xx + sx * 0.1, y, z - wh / 2 - 0.08), (0.18, ww + 0.3, 0.08))
 
         nwin = max(2, int(w / 2.6))
         xs = [-hw + (i + 0.5) * w / nwin for i in range(nwin)]
@@ -978,6 +981,30 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             if not shop:
                 window(x, 0, 2.0, 0.8, 1.1, f)
             window(x, 0, eave + 0.8, 0.7, 0.9, f)
+        if shop and not store:
+            # B2063: a home's back and gable walls were blank below the upper floor, and its gable ends showed only
+            # the attic window (Willowmere, realism audit 84%): windows on the ground floor at the back, two on each
+            # floor of both gable ends, and gutters along both eaves with downspouts at the corners.
+            for x in xs:
+                window(x, hd, 1.75, 0.9, 1.3, 1)
+            for x, f in ((-hw, 'x-'), (hw, 'x+')):
+                for y in (-hd * 0.5, hd * 0.5):
+                    window(x, y, 1.75, 0.9, 1.3, f)
+                    window(x, y, 4.35, 0.9, 1.25, f)
+            for sg in (-1, 1):
+                yg = sg * (hd + 0.62)
+                m.box("t_trim", (0, yg, eave - 0.33), (w + 0.9, 0.15, 0.14))                       # gutter
+                m.box("t_trim", (0, yg + sg * 0.07, eave - 0.29), (w + 0.9, 0.02, 0.07))           # its lip
+                zb = 0.36 if sg > 0 else 2.93                                                      # the front ones end on the porch roof
+                for sx in (-1, 1):
+                    x = sx * (hw - 0.3)
+                    m.beam("t_trim", (x, yg - sg * 0.02, eave - 0.36), (x, sg * (hd + 0.1), eave - 0.92), 0.08)
+                    m.box("t_trim", (x, sg * (hd + 0.1), (eave - 0.92 + zb) / 2), (0.08, 0.08, eave - 0.92 - zb))
+                    for z in (zb + 0.5, eave - 1.3):
+                        m.box("t_iron", (x, sg * (hd + 0.07), z), (0.11, 0.05, 0.03))                     # straps
+                    if sg > 0:
+                        m.beam("t_trim", (x, hd + 0.1, zb + 0.02), (x, hd + 0.42, 0.12), 0.08)         # kicked out at the foot
+                        m.box("c_concrete", (x, hd + 0.62, 0.03), (0.3, 0.55, 0.06))                    # onto a splash block
         dx = xs[door_i]
         if not shop:
             # door with a stone step and a small canopy
