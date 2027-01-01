@@ -435,9 +435,10 @@ namespace World.EditorTools
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.82f, 0.69f), 0.05f) },
             { "cave_wall", new Spec(Tex + "cave_rock_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.84f, 0.80f, 0.75f), 0.08f) },
             { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
+            { "quarry_top", new Spec("Assets/World/Art/Textures/world_rock_diff.png", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the bench over its gallery: the same rock as the ground beside it (B1984)
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
-            { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
-            { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
+            { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.80f, 0.86f, 0.95f), 0.06f) },          // sawn blocks
+            { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.70f, 0.75f, 0.80f), 0.05f) },
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
             { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.78f, 0.79f, 0.80f), 0.05f) },   // the cave mouths' gray bedded rock, as gray as the hillside around it (B1984)
             { "t_redrock", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.96f, 0.96f), 0.05f) },   // red sandstone in level beds (Tools/world/make_red_sandstone.py, B1984): a picture that repeats; rock_face_01 is a scan's sheet of pieces and drew stripes

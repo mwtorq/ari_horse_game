@@ -26,10 +26,15 @@ void WorldSplatFragment(
     // A cliff wore the picture laid on it from above, drawn out into streaks from top to foot (build 3748,
     // world-new-overlook). Faces steeper than about 58 degrees take it from the side instead, along a ragged line, so it
     // costs no more pictures read.
+    // The corners' slopes are shared with the level ground beside them, so the lip of a bench or a cliff still counted as
+    // gentle and kept a band of streaks (build 3765, world-new-quarry). There the triangle's own slope decides.
+    float3 facet = cross(ddy(p), ddx(p));
+    facet *= (facet.y < 0.0 ? -1.0 : 1.0) / max(length(facet), 1e-12);
+    half3 lie = facet.y < 0.42 && dot(facet, facet) > 0.5 ? half3(facet) : n;
     half ragged = half(sin(p.x * 1.9 + 2.0 * sin(p.z * 1.3)) * sin(p.y * 2.3 + p.z * 1.7)) * 0.08h;
-    if (n.y + ragged < 0.52h)
+    if (lie.y + ragged < 0.52h)
     {
-        float2 side = abs(n.x) + ragged > abs(n.z) ? p.zy : p.xy;
+        float2 side = abs(lie.x) + ragged > abs(lie.z) ? p.zy : p.xy;
         side = side / 600.0 + push;
         IN.uvSplat01 = side.xyxy * float4(_Splat0_ST.xy, _Splat1_ST.xy);
         IN.uvSplat23 = side.xyxy * float4(_Splat2_ST.xy, _Splat3_ST.xy);
