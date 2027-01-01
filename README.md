@@ -749,6 +749,7 @@ Each sport has a venue out in the countryside, with a host:
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
+  - The covered bridge has upright red boards faded by the sun, a timber truss with an arch inside, a plank deck, lapped shingles and white-trimmed portals.
 - **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run, and Pine Brook, which runs on across the old sea bed to the sea) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
   - Each brook rises in a thicket of willows and trees.
   - In the classic look, ponds and brooks lie calm and mirror the sky and their banks, with a dark green middle instead of a gravel-like sparkle.
@@ -2167,6 +2168,7 @@ Use those only for testing a branch.
   - On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Cross-country round** at the Cross Country Course with Robin: 12 numbered fences over about 1,050 yards of open meadow, then the finish arch, within 4 minutes.
   - The fences are solid country ones: rolled and stacked logs, a palisade, a table, cordwood, a coop, a brush box, an oxer, a hay feeder, a little log cabin, flower boxes and rails over two dug ditches.
+  - Its brush fences are log boxes packed with birch twigs between two flag posts.
   - One fence is a log at the edge of a pond, and the way on runs through the water.
   - Red and white flags mark each fence, red on your right, with its number beside it.
   - Every round leaves out two of the 14 fences and numbers the rest afresh, so the course is not the same twice running.
