@@ -1585,6 +1585,8 @@ Use those only for testing a branch.
   - The foal is born after 4 game days in the mare's own stall, by daylight.
   - You are told two game hours before, so you can go to the stall and watch.
   - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
+  - A lying horse of any breed rests its folded legs and its belly in the straw, which is darker where its body and legs keep the light off it.
+  - Horses and foals standing in a stall have soft shade under their hooves where they meet the straw.
   - If you sleep through it, the foal is standing beside its mother in the morning.
   - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.

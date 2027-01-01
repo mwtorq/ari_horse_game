@@ -61,8 +61,8 @@ namespace Backlog
         bool ready;
 
         /// <summary>How much higher a newborn lies than its narrow chest alone would let it, as a share of the grown
-        /// elbow's height (0 when grown): its long folded legs need the room, or they end up under the straw.</summary>
-        public float LegRoom => 0.13f * young;
+        /// elbow's height (0 when grown): its long folded legs need the room.</summary>
+        public float LegRoom => 0.05f * young;
 
         /// <summary>How long the legs are now for the breed (1 when grown).</summary>
         public float Legs => Mathf.Lerp(1f, NewbornLegs, young);
