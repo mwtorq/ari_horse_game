@@ -166,7 +166,28 @@ namespace Jobs
             var box = go.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, 1.15f, 0.1f);
             box.size = new Vector3(0.75f, 1.6f, 2.3f);
+            WearTack(go);
             return go;
+        }
+
+        /// <summary>Polo ponies wait at the rail saddled and bridled between chukkers (build 3748: they stood bare, like
+        /// horses for sale). Puts the horse model's own saddle and bridle back on the display copy, as RanchHorse.SetTack(true)
+        /// does on a ridden horse; the other tack sets (Tack_*) and the martingale stay off.</summary>
+        static void WearTack(GameObject horse)
+        {
+            foreach (var r in horse.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name.StartsWith("Tack_") || r.gameObject.name == "Martingale") continue;
+                var mats = r.sharedMaterials;
+                if (mats.Length == 0) continue;
+                bool allTack = true;
+                foreach (var m in mats)
+                {
+                    string n = m != null ? m.name.ToLowerInvariant() : "";
+                    if (!n.Contains("tack") && !n.Contains("shoe")) allTack = false;
+                }
+                if (allTack) { r.gameObject.SetActive(true); r.enabled = true; }
+            }
         }
 
         /// <summary>Street, sidewalk or plaza top under the spot: the terrain under it (the plaza sits above street level),
