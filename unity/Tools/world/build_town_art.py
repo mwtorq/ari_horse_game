@@ -4817,6 +4817,19 @@ def c_waterfall():
         spots += [((sx * 8.7, -2.3, 2.4), (44, 0, sx * 6), (2.2, 1.5, 2.0)), ((sx * 8.7, -1.5, 6.4), (30, 0, sx * 10), (2.0, 1.5, 1.5)),
                   ((sx * 12.6, -0.6, 2.6), (44, 0, sx * 62), (2.0, 1.5, 2.0)), ((sx * 5.0, -1.6, 2.2), (44, 0, -sx * 48), (1.5, 1.4, 1.7))]
     spots += [((0.0, 4.6, 14.2), (6, 0, 0), (2.6, 1.6, 1.2)), ((-6.5, 5.4, 12.4), (8, 0, -30), (2.2, 1.5, 1.2)), ((6.5, 5.4, 12.4), (8, 0, 30), (2.2, 1.5, 1.2))]
+    # Build 3738: the ground behind the fall is only 3 m above the pool, so the 14 m face stood alone like a dropped
+    # block. Shoulders of rock now step down from it on both sides and behind, to the ground: an outcrop, not a chunk.
+    for sx in (-1, 1):
+        for k in range(4):
+            x, top = sx * (15.5 + 5.2 * k), 10.2 - 2.7 * k
+            y = 2.5 + 1.2 * k
+            _blob(m, "t_redrock", (x, y, top * 0.35), (5.2, 5.4 - 0.4 * k, top * 0.72), 300 + 10 * k + sx, sub=4, rough=0.3, freq=1.5)
+            spots.append(((x, y - 4.3 + 0.3 * k, top * 0.42), (42, 0, sx * (14 + 9 * k)), (1.9 - 0.2 * k, 1.5, max(0.8, top / 6.2))))
+            spots.append(((x + sx * 2.0, y + 1.0, top * 0.98), (8, 0, sx * 25), (1.7, 1.4, 1.0)))
+    for k in range(5):                                                            # and a broken back slope behind the lip
+        x, y, top = -12.0 + 6.0 * k, 11.5 + 2.5 * (k % 2), 8.5 - 1.6 * abs(k - 2)
+        _blob(m, "t_redrock", (x, y, top * 0.3), (5.5, 5.0, top * 0.75), 340 + k, sub=4, rough=0.3, freq=1.5)
+        spots.append(((x, y + 3.6, top * 0.4), (40, 0, 180 + 12 * (k - 2)), (1.9, 1.5, max(0.8, top / 6.0))))
     return _red_sheets(m.finish(), spots)
 
 
