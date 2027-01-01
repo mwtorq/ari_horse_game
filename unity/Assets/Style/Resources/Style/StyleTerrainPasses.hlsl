@@ -9,6 +9,7 @@ half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by St
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "StyleUnder.hlsl"
+#include "Assets/World/Resources/Ground/WorldGroundWander.hlsl"
 #ifdef TERRAIN_SPLAT_BASEPASS
 #define WORLD_FAR_GRAIN_ONLY 1                            // only the grain itself; this file has its own light
 #include "Assets/World/Resources/Ground/WorldTerrainFar.hlsl"
@@ -523,6 +524,10 @@ void SplatmapFragment(
     half alpha = 1;
     half occlusion = 1;
 #else
+    // The layers' rows of repeated marks bend instead of running straight to the horizon, as in the everyday look (B1984).
+    float2 push = WorldGroundWander(IN.positionWS.xz) / 600.0;
+    IN.uvSplat01 += push.xyxy * float4(_Splat0_ST.xy, _Splat1_ST.xy);
+    IN.uvSplat23 += push.xyxy * float4(_Splat2_ST.xy, _Splat3_ST.xy);
 
     half4 hasMask = half4(_LayerHasMask0, _LayerHasMask1, _LayerHasMask2, _LayerHasMask3);
     half4 masks[4];
