@@ -1527,7 +1527,7 @@ namespace CityLife.EditorTools
         /// a galvanized pole on the far right corner (the near right one where the street does not go on), its mast arm
         /// over the lane coming in with a three-lamp head facing the drivers, a second head on the pole, two walk heads
         /// toward the crosswalks at that corner and push buttons (Tools/city/build_signals.py). The lamps are one small
-        /// mesh per pole drawn by CityLife/Signal, which lights each lamp from the crossing's place in the light cycle
+        /// mesh per crossing drawn by CityLife/Signal, which lights each lamp from the crossing's place in the light cycle
         /// that City.CityLife.Green gives the cars, so the signals always show what the traffic does, with no script.
         /// Placed before the sidewalk furniture, on clear paving only, with a solid pole (B1434).</summary>
         static int Signals(CityLife cl, Transform root)
@@ -1543,26 +1543,35 @@ namespace CityLife.EditorTools
             if (lampShader == null || !lampShader.isSupported) { Debug.LogWarning("[CityLife] traffic signals FAIL: the CityLife/Signal shader did not compile"); return 0; }
             var lenses = JsonUtility.FromJson<SignalLenses>(json.text)?.lenses;
             var pole = model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Signal_Pole");
+            var poleFar = model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Signal_Pole_LOD1") ?? pole;
             if (lenses == null || lenses.Length == 0 || pole == null) { Debug.LogWarning("[CityLife] traffic signals FAIL: no Signal_Pole or no lamps listed"); return 0; }
             var mat = new Material(lit) { name = "Traffic_Signal" };
             mat.SetTexture("_BaseMap", col);
             mat.SetFloat("_Smoothness", 0.28f);
+            mat.enableInstancing = true;
             var lampMat = new Material(lampShader) { name = "City_Signal_Lamps" };
             if (icons != null) lampMat.SetTexture("_Icons", icons);
             var holder = new GameObject("Traffic signals").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
-            var meshes = new Dictionary<(int, bool), Mesh>();
             // The world's own traffic lights at the Main Street crossings (B521) stay; those crossings get no second set.
             var older = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(t => t.name.Contains("TrafficLight")).Select(t => t.position).ToArray();
-            int made = 0, missed = 0, kept = 0;
+            int made = 0, missed = 0, kept = 0, crossings = 0;
+            float cullAt = 0f;
             for (int node = 0; node < cl.nodes.Length; node++)
             {
                 var streets = cl.Streets(node);
                 if (streets.Count < 2) continue;
                 Vector3 c = cl.NodePos(node);
                 if (older.Any(q => CityLife.Flat(q - c).sqrMagnitude < 18f * 18f)) { kept++; continue; }
+                // One group for the crossing: its poles (one shared mesh and material, so they batch) and one mesh for
+                // all of its lamps, shown and hidden together.
+                var group = new GameObject("TrafficSignals_" + node).transform;
+                group.SetParent(holder, false);
+                group.SetPositionAndRotation(c, Quaternion.identity);
+                var v = new List<Vector3>(); var uv = new List<Vector2>(); var cyc = new List<Vector2>(); var t = new List<int>();
+                var near = new List<Renderer>(); var farOff = new List<Renderer>();
                 var outs = streets.Select(s => CityLife.Flat(cl.NodePos(cl.Other(s, node)) - c).normalized).ToList();
                 foreach (var o in outs)
                 {
@@ -1570,58 +1579,84 @@ namespace CityLife.EditorTools
                     bool far = outs.Any(q => Vector3.Dot(q, u) > 0.9f);
                     bool alongX = Mathf.Abs(u.x) > Mathf.Abs(u.z);
                     var rot = Quaternion.LookRotation(u, Vector3.up);
-                    Transform placed = null;
+                    bool placed = false;
                     foreach (float shift in new[] { 0f, 1.1f, -0.9f })
                     {
                         Vector3 p = c + u * ((far ? 10.6f : -10.9f) + shift) + rr * 8.5f;
                         p.y = cl.walkY;
                         if (!Clear(p + Vector3.up * 1.3f, new Vector3(0.45f, 1.1f, 0.45f), rot)) continue;
                         if (cl.busStops.Any(b => (b - new Vector2(p.x, p.z)).sqrMagnitude < 36f)) continue;
-                        if (!meshes.TryGetValue((node, alongX), out var lamps)) meshes[(node, alongX)] = lamps = LampMesh(lenses, cl.Phase(node), alongX);
-                        placed = Signal(holder, pole, mat, lampMat, lamps, p, rot, "TrafficSignal_" + made + (far ? "" : "_near"));
+                        var (r0, r1) = Signal(group, pole, poleFar, mat, p, rot, "TrafficSignal_" + made + (far ? "" : "_near"));
+                        near.Add(r0); farOff.Add(r1);
+                        AddLamps(lenses, cl.Phase(node), alongX, rot, p - c, v, uv, cyc, t);
+                        Physics.SyncTransforms();
+                        placed = true;
                         break;
                     }
-                    if (placed != null) made++; else missed++;
+                    if (placed) made++; else missed++;
                 }
+                if (near.Count == 0) { UnityEngine.Object.DestroyImmediate(group.gameObject); continue; }
+                var mesh = new Mesh { name = "City_Signal_Lamps_" + node };
+                mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, cyc); mesh.SetTriangles(t, 0);
+                mesh.RecalculateBounds();
+                var lg = new GameObject("Lamps");
+                lg.transform.SetParent(group, false);
+                lg.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var lr = lg.AddComponent<MeshRenderer>();
+                lr.sharedMaterial = lampMat;
+                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lr.receiveShadows = false;
+                lr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                lr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                near.Add(lr); farOff.Add(lr);
+                // The full poles to about 45 m, the simpler ones from there, all gone past about 120 m (B1974 rule:
+                // nothing in the city draws without a distance limit). A LOD's screen height is measured against the
+                // group's size, a whole crossing here.
+                var lod = group.gameObject.AddComponent<LODGroup>();
+                lod.fadeMode = LODFadeMode.None;
+                lod.SetLODs(new[] { new LOD(0.1f, near.ToArray()), new LOD(0.05f, farOff.ToArray()) });
+                lod.RecalculateBounds();
+                float k = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
+                float h1 = Mathf.Clamp(lod.size / (120f * k), 0.02f, 0.5f), h0 = Mathf.Max(h1 + 0.01f, lod.size / (45f * k));
+                lod.SetLODs(new[] { new LOD(h0, near.ToArray()), new LOD(h1, farOff.ToArray()) });
+                cullAt = lod.size / (h1 * k);
+                crossings++;
             }
-            Physics.SyncTransforms();
             if (missed > 0) Debug.Log($"[CityLife] traffic signals: {missed} corners had no clear paving for a pole");
             if (kept > 0) Debug.Log($"[CityLife] traffic signals: {kept} crossings keep the world's own traffic lights");
+            Debug.Log($"[CityLife] traffic signals: {crossings} crossings, each one LOD group (its poles batched, one lamp mesh; simpler poles past about 45 m), hidden past about {cullAt:0} m at a 60 degree view; lamps are emissive only, no lights");
             return made;
         }
 
-        static Transform Signal(Transform holder, MeshFilter pole, Material mat, Material lampMat, Mesh lamps, Vector3 p, Quaternion rot, string name)
+        static (Renderer near, Renderer far) Signal(Transform group, MeshFilter pole, MeshFilter poleFar, Material mat, Vector3 p, Quaternion rot, string name)
         {
             var at = new GameObject(name).transform;
-            at.SetParent(holder, false);
+            at.SetParent(group, false);
             at.SetPositionAndRotation(p, rot);
-            var go = UnityEngine.Object.Instantiate(pole.gameObject, at);
-            go.name = "Model";
-            go.transform.localPosition = Vector3.zero;
-            var mr = go.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
-            var lg = new GameObject("Lamps");
-            lg.transform.SetParent(at, false);
-            lg.AddComponent<MeshFilter>().sharedMesh = lamps;
-            var lr = lg.AddComponent<MeshRenderer>();
-            lr.sharedMaterial = lampMat;
-            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lr.receiveShadows = false;
-            var lod = at.gameObject.AddComponent<LODGroup>();
-            lod.fadeMode = LODFadeMode.None;
-            lod.SetLODs(new[] { new LOD(0.012f, new Renderer[] { mr, lr }) });
-            lod.RecalculateBounds();
+            Renderer Part(MeshFilter part, string partName)
+            {
+                var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+                go.name = partName;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                return mr;
+            }
+            var r0 = Part(pole, "Model");
+            var r1 = poleFar != pole ? Part(poleFar, "ModelFar") : r0;
             var body = at.gameObject.AddComponent<CapsuleCollider>();
             body.radius = 0.17f; body.height = 6.6f; body.center = new Vector3(0f, 3.3f, 0f);
-            return at;
+            return (r0, r1);
         }
 
-        /// <summary>The lamps of one pole: a disc for each signal lamp and a square for each walk head, facing out of the
-        /// head, each vertex carrying the crossing's place in the light cycle and which lamp it is (see Signal.shader).
-        /// In the pole's own space z is the way its traffic comes in and x is across it.</summary>
-        static Mesh LampMesh(SignalLens[] lenses, float phase, bool comesAlongX)
+        /// <summary>The lamps of one pole, added to its crossing's lamp mesh: a disc for each signal lamp and a square for
+        /// each walk head, facing out of the head, each vertex carrying the crossing's place in the light cycle and which
+        /// lamp it is (see Signal.shader). In the pole's own space z is the way its traffic comes in and x is across it;
+        /// <paramref name="rot"/> and <paramref name="off"/> place the pole in the crossing's space.</summary>
+        static void AddLamps(SignalLens[] lenses, float phase, bool comesAlongX, Quaternion rot, Vector3 off,
+            List<Vector3> v, List<Vector2> uv, List<Vector2> cyc, List<int> t)
         {
-            var v = new List<Vector3>(); var uv = new List<Vector2>(); var cyc = new List<Vector2>(); var t = new List<int>();
             foreach (var l in lenses)
             {
                 Vector3 n = l.face == 0 ? Vector3.back : Vector3.left;          // out of the head: toward -z or -x
@@ -1629,19 +1664,19 @@ namespace CityLife.EditorTools
                 Vector3 c = new Vector3(l.x, l.y, l.z) + n * 0.002f;
                 // the lamps for the traffic and the walk head for people crossing along z go with the traffic's way;
                 // the other walk head goes with the way across it
-                bool withTraffic = l.kind != 3;
-                bool onX = withTraffic ? comesAlongX : !comesAlongX;
+                bool onX = l.kind != 3 ? comesAlongX : !comesAlongX;
                 var code = new Vector2(phase, l.kind + (onX ? 0f : 8f));
                 int at = v.Count;
+                Vector3 P(Vector2 e) => off + rot * (c + (side * e.x + Vector3.up * e.y) * l.r);
                 if (l.kind <= 2)
                 {
                     const int seg = 16;
-                    v.Add(c); uv.Add(Vector2.zero); cyc.Add(code);
+                    v.Add(off + rot * c); uv.Add(Vector2.zero); cyc.Add(code);
                     for (int k = 0; k < seg; k++)
                     {
                         float q = k * Mathf.PI * 2f / seg;
                         var e = new Vector2(Mathf.Cos(q), Mathf.Sin(q));
-                        v.Add(c + (side * e.x + Vector3.up * e.y) * l.r); uv.Add(e); cyc.Add(code);
+                        v.Add(P(e)); uv.Add(e); cyc.Add(code);
                     }
                     for (int k = 0; k < seg; k++)
                     {
@@ -1653,15 +1688,11 @@ namespace CityLife.EditorTools
                 {
                     foreach (var e in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
                     {
-                        v.Add(c + (side * e.x + Vector3.up * e.y) * l.r); uv.Add(e); cyc.Add(code);
+                        v.Add(P(e)); uv.Add(e); cyc.Add(code);
                     }
                     t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2 });
                 }
             }
-            var m = new Mesh { name = "City_Signal_Lamps" };
-            m.SetVertices(v); m.SetUVs(0, uv); m.SetUVs(1, cyc); m.SetTriangles(t, 0);
-            m.RecalculateBounds();
-            return m;
         }
 
         static GameObject ShelterModel(Transform parent)

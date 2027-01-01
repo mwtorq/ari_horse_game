@@ -4,8 +4,9 @@ facing the two crosswalks at that corner, and push buttons.
 
     python3 -I unity/Tools/city/build_signals.py [texture size] [samples]        (Blender's bpy module; under a minute)
 
-Writes unity/Assets/CityLife/Art/Traffic_Signal.fbx (one object, Signal_Pole, standing on y = 0 at the pole's foot, the
-heads facing -z and the arm reaching toward -x), Traffic_Signal_col.jpg (color with soft shade baked in) and
+Writes unity/Assets/CityLife/Art/Traffic_Signal.fbx (Signal_Pole, standing on y = 0 at the pole's foot, the heads
+facing -z and the arm reaching toward -x, and Signal_Pole_LOD1, the same pole in about a fifth of the triangles for
+farther off), Traffic_Signal_col.jpg (color with soft shade baked in) and
 unity/Assets/CityLife/Data/signal_lenses.json: where each lamp's face is, in the model's own space (Unity axes), which
 lamp it is (0 red, 1 amber, 2 green, 3 walk head for crossing along x, 4 walk head for crossing along z) and which way
 it faces (0 toward -z, 1 toward -x). The lamps themselves are drawn in Unity (CityLife/Signal shader), lit in step
@@ -57,7 +58,7 @@ def add(bm, m, smooth=True):
     return o
 
 
-def box(m, c, s, bevel=0.0, seg=2):
+def box(m, c, s, bevel=0.0, seg=1):
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
     bmesh.ops.transform(bm, matrix=Matrix.Diagonal((s[0], s[2], s[1], 1)), verts=bm.verts)
     if bevel: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bevel, min(s) * 0.49), segments=seg, affect='EDGES', profile=0.5)
@@ -65,7 +66,7 @@ def box(m, c, s, bevel=0.0, seg=2):
     return add(bm, m)
 
 
-def turned(m, prof, c=(0, 0, 0), axis='y', sides=20, a0=0.0, a1=2 * math.pi, closed=True):
+def turned(m, prof, c=(0, 0, 0), axis='y', sides=12, a0=0.0, a1=2 * math.pi, closed=True):
     """A shape turned from (along, radius) points around the y axis (or lying along x or z) through c; a part of a
     full turn (a0 to a1) when not closed."""
     bm = bmesh.new(); rings = []
@@ -93,13 +94,13 @@ def visor(c, facing, r=0.152, depth=0.24):
     rings = []
     for d in (0.0, depth):
         ring = []
-        for k in range(15):
-            q = math.radians(-35 + 250 * k / 14)
+        for k in range(9):
+            q = math.radians(-35 + 250 * k / 8)
             a, b = r * math.cos(q), r * math.sin(q)
             p = (c[0] + a, c[1] + b, c[2] - d) if facing == 0 else (c[0] - d, c[1] + b, c[2] + a)
             ring.append(bm.verts.new(U(*p)))
         rings.append(ring)
-    for k in range(14):
+    for k in range(8):
         bm.faces.new((rings[0][k], rings[0][k + 1], rings[1][k + 1], rings[1][k]))
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.006)
     return add(bm, 'black')
@@ -112,11 +113,11 @@ def head(x, y_top, z, facing, backplate):
         s = (0.36, 0.355, 0.26) if facing == 0 else (0.26, 0.355, 0.36)
         box('black', (x, yc, z), s, 0.03)
         if facing == 0:
-            ring = turned('black', [(-0.13, 0.162), (-0.146, 0.162), (-0.146, 0.139), (-0.135, 0.139)], (x, yc, z), 'z', 24)
+            ring = turned('black', [(-0.13, 0.162), (-0.146, 0.162), (-0.146, 0.139), (-0.135, 0.139)], (x, yc, z), 'z', 14)
             visor((x, yc, z - 0.146), 0)
             lenses.append({'kind': i, 'x': x, 'y': yc, 'z': z - 0.137, 'face': 0, 'r': 0.138})
         else:
-            ring = turned('black', [(-0.13, 0.162), (-0.146, 0.162), (-0.146, 0.139), (-0.135, 0.139)], (x, yc, z), 'x', 24)
+            ring = turned('black', [(-0.13, 0.162), (-0.146, 0.162), (-0.146, 0.139), (-0.135, 0.139)], (x, yc, z), 'x', 14)
             visor((x - 0.146, yc, z), 1)
             lenses.append({'kind': i, 'x': x - 0.137, 'y': yc, 'z': z, 'face': 1, 'r': 0.138})
     yc = y_top - 0.54
@@ -149,22 +150,22 @@ def walk_head(c, facing, kind):
 
 
 # ------------------------------------------------------------------ the pole
-turned('concrete', [(-0.05, 0), (-0.05, 0.34), (0.045, 0.34), (0.06, 0.32), (0.06, 0)], sides=24)
+turned('concrete', [(-0.05, 0), (-0.05, 0.34), (0.045, 0.34), (0.06, 0.32), (0.06, 0)], sides=14)
 box('galv2', (0, 0.075, 0), (0.42, 0.03, 0.42), 0.006)
 for sx in (-1, 1):
     for sz in (-1, 1):
         turned('steel', [(0.09, 0.018), (0.14, 0.018), (0.14, 0)], (sx * 0.16, 0, sz * 0.16), sides=8)
         turned('galv2', [(0.09, 0.03), (0.115, 0.03), (0.115, 0)], (sx * 0.16, 0, sz * 0.16), sides=6)
-turned('galv', [(0.09, 0), (0.09, 0.15), (0.16, 0.15), (0.2, 0.135), (6.5, 0.1), (6.52, 0.112), (6.58, 0.112), (6.62, 0.06), (6.63, 0)], sides=24)
+turned('galv', [(0.09, 0), (0.09, 0.15), (0.16, 0.15), (0.2, 0.135), (6.5, 0.1), (6.52, 0.112), (6.58, 0.112), (6.62, 0.06), (6.63, 0)], sides=14)
 box('galv2', (0, 0.55, -0.137), (0.11, 0.22, 0.012), 0.004)                     # hand hole cover
 # the arm: a tapered tube from a bolted clamp on the pole, rising a little toward its end over the lane
 box('galv2', (0, 5.75, 0), (0.34, 0.44, 0.34), 0.03)
 box('galv2', (-0.2, 5.75, 0), (0.05, 0.4, 0.36), 0.01)                          # the arm's flange plate
 RISE = 0.037
-arm = turned('galv', [(-0.2, 0), (-0.2, 0.105), (-6.75, 0.062), (-6.75, 0)], (0, 5.75, 0), 'x', 18)
+arm = turned('galv', [(-0.2, 0), (-0.2, 0.105), (-6.75, 0.062), (-6.75, 0)], (0, 5.75, 0), 'x', 12)
 for v in arm.data.vertices:
     v.co.z += v.co.x * RISE                                                      # Blender x = -Unity x, along the arm
-turned('galv2', [(-6.75, 0.066), (-6.78, 0.066), (-6.78, 0)], (0, 5.75 + 6.75 * RISE, 0), 'x', 18)
+turned('galv2', [(-6.75, 0.066), (-6.78, 0.066), (-6.78, 0)], (0, 5.75 + 6.75 * RISE, 0), 'x', 12)
 
 # ------------------------------------------------------------------ the head over the lane
 HX = -6.1
@@ -258,7 +259,14 @@ print('RESULT', kit.name, len(kit.data.polygons), 'faces', [round(v, 2) for v in
 bpy.data.objects.remove(ground)
 os.makedirs('/tmp/sig', exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath='/tmp/sig/signal.blend')
-bpy.ops.object.select_all(action='DESELECT'); kit.select_set(True)
+# the far version: the same pole collapsed to about a fifth of its triangles, keeping its UVs (so the same baked color)
+far = kit.copy(); far.data = kit.data.copy(); far.name = 'Signal_Pole_LOD1'; sc.collection.objects.link(far)
+dec = far.modifiers.new('d', 'DECIMATE'); dec.ratio = 0.2; dec.use_collapse_triangulate = True
+bpy.ops.object.select_all(action='DESELECT'); far.select_set(True); bpy.context.view_layer.objects.active = far
+bpy.ops.object.modifier_apply(modifier='d')
+tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
+print('RESULT triangles', tris(kit), 'near,', tris(far), 'far')
+bpy.ops.object.select_all(action='DESELECT'); kit.select_set(True); far.select_set(True)
 bpy.ops.export_scene.fbx(filepath=OUT + '/Traffic_Signal.fbx', use_selection=True, axis_forward='-Z', axis_up='Y', bake_space_transform=True,
                          object_types={'MESH'}, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)
 with open(DATA + '/signal_lenses.json', 'w') as f:
