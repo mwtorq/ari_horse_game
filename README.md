@@ -233,11 +233,13 @@ Each sport has a venue out in the countryside, with a host:
 - Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
   - A merperson's tail is full over the hips, draws in and runs out in a slim stalk with a relaxed curve, and carries a low fin down its back and a small fin on each flank.
   - The two flank fins are fans of fine rays with a scalloped edge that hang down and out from the tail like a fish's pelvic fins, and all the fins let the water's light through.
+  - Each flank fin grows along the tail and follows it as it narrows.
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
   - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
   - No pale skin shows through the crown of their hair, and they float with a calm, slight smile.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
+  - The skin bends softly over the whole elbow, with no hard fold.
   - Their skin is matte under water, with the fine pores and creases of real skin, and their eyes keep their color instead of mirroring the bright surface above.
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
@@ -545,6 +547,9 @@ Each sport has a venue out in the countryside, with a host:
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's field is real turf, mowed in light and dark stripes.
+  - The City Stadium's stands are concrete steps with rows of blue, red and white folding seats, aisles with handrails, a rail along the front and painted advertising boards around the field (B2097).
+  - You can sit on the team benches under their shelters beside the field (B2097).
+  - Painted walls, cushions, booths and leather sofas in the city's rooms have a fine grain, fountains have ripples, and the plain rugs are woven with a border (B2096, B2098).
   - Floodlight racks stand on the roof edge all around the City Stadium and light the field at night, and floodlight masts light the City Arena's ring.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised curb at its edge, and its front wall and vending machines are clear glass.
@@ -637,16 +642,19 @@ Each sport has a venue out in the countryside, with a host:
   - The rodeo's grandstands are covered wooden bleachers, with a tin roof on posts and rafters, a board-and-batten back wall, aisle stairs with a handrail at both ends and a capped front rail.
   - Its judge's booth stands on a lap-sided base with a store door, with counters and open windows on three sides, steps up to a landing, a tin gable roof and a pair of loudspeaker horns.
   - The run-in sheds at the Bison Ranch and the homesteads have white corner boards, a few patched boards, kick boards, a hay rack, straw bedding and tied bales inside, and a gutter that runs into a rain barrel.
-  - On the polo field a crowd stands along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
+  - On the polo field a few people stand along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
+  - By day people sit on the benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
   - The polo ponies wait saddled and bridled between chukkers.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
   - Each goal post stands in a weighted base and flies a club pennant.
   - Its turf is mowed short, without the tall clumps and wildflowers of the meadow around it, and worn to earth in both goal mouths and at the center spot.
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
+  - Three of the drovers' horses stand, drink and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
+  - Leafy evergreen shrubs grow along its house walls, and ten shade trees stand on and around the green.
   - Behind its houses hang two lines of washing and stand two outhouses, and a rain barrel stands at the tea room.
   - The bison have heavier hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
@@ -744,6 +752,10 @@ Each sport has a venue out in the countryside, with a host:
 
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and packages behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
+  - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
+  - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
+  - Footprints lead through the snow between the houses of Winter Village (B2099).
+  - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
   - They are solid: nobody walks through the flowers or stands on a pot (B1896, B1897).
@@ -887,8 +899,10 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.
   - Crowns from above keep their leaves, their shaded sides and their own greens, so a wood looks like many trees and not a smooth carpet.
   - Pine woods from above show sunlit yellow-green boughs over deep green shade in both looks, instead of near black.
-- The sky has soft, uneven cumulus clouds with ragged edges and bases that thin out, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
-  - In winter the broadleaf trees are thin and gray-brown, holding only a few dead leaves, instead of full orange fall crowns standing in snow.
+- The sky has shaded cumulus clouds with lit tops, gray-blue undersides and wispy edges, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
+  - At night the farmhouse windows glow with warm lamplight.
+  - In winter the broadleaf trees are bare gray-brown twigs with a little snow and a few dead leaves on them, instead of full orange fall crowns standing in snow.
+  - Fallen leaves lie on the snow of the winter forest, and the lane is frozen dirt dusted with snow.
   - Pine boughs keep their ragged edges and darker undersides, so a pine reads as layered branches, not flat painted cards.
   - Bare paths and town streets are dry brown soil, not salmon pink by day or purple under the moon.
 - Tree trunks have drawn bark, and the ranch house walls and roof are cleaner painted surfaces.
@@ -1059,6 +1073,7 @@ Use those only for testing a branch.
   - New profiles made while signed in start in the cloud.
   - The game saves to the cloud every few minutes of play and when the app is put away, and it loads the newest save when it opens.
   - A profile played on two devices at once asks which save to go on with, or keeps both.
+  - **Use latest** on that page takes the copy played the longest in one tap, and a profile's date moves only when it is played, not when a device opens it.
   - Without internet the game goes on from the device's own save and catches up later.
   - A profile can be taken off one device or deleted everywhere, and the cloud account can be deleted in the game.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
@@ -1128,6 +1143,9 @@ Use those only for testing a branch.
   - Townsfolk look at the way ahead five times a second instead of every picture.
   - Townsfolk farther than 40 m away think on one picture in three, and stop animating while out of view.
   - A building's walls are made solid on a spare processor core before the building appears, instead of holding the game up each time one came into view (B2042).
+  - Before the loading card goes, the game draws the view all the way around behind it, in both the full and the Cooler look, so the graphics chip has met everything there before you can move (B2042).
+  - The loading card waits for the places near you and for an even pace, at most 12 seconds after the ranch first appears and 6 after a trip (B2042).
+  - The Memory page counts any drawing stall of a tenth of a second or more left in play, and says how long ago the last one was (B2042).
   - After a trip by map, the walls of everything around the place you land are made on all cores together, so the black screen is shorter.
   - Benches, lamp posts and other small things load in the background as they come into view, and when many places come into view together they are switched on a few each picture.
   - The sound system finds new horses, gates and doors by their kind, instead of looking at every script in the world every two seconds.
@@ -1312,11 +1330,14 @@ Use those only for testing a branch.
   - The breath is brighter than the snow behind it and leaves a horse's nostril as a thin jet before it spreads into the cloud.
   - A horse at a canter or gallop blows a cloud with every stride, bigger when it works hard, streaming back past its head, and it keeps breathing fast for a while after you pull up.
   - Each breath widens from the nose into a soft cone of vapor that thins as it drifts, never a thin feather or a string of beads.
+  - The cloud is torn into billows that rise slowly, as vapor is.
   - Every broadleaf tree in the world is green in spring and summer, and the trees that once stood orange all year turn gold with the rest in fall.
   - The solid middle of a tree's crown turns brown under fall leaves and gray-brown behind winter's thin ones, so no summer green shows through.
   - The rundown ranch's tall weeds turn tawny in fall and dormant tan in winter with the grass around them.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
   - In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
+  - The gold trees carry real leaves in gold, amber and copper in both graphics styles.
+  - Single fallen leaves of oak, maple and beech lie on the fall ground: layers deep on the forest floor, and a few blown across the straw-colored meadows.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - The tundra keeps its snow all year.
@@ -2087,6 +2108,8 @@ Use those only for testing a branch.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
+  - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).
+  - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.

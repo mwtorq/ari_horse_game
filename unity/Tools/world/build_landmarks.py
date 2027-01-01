@@ -1174,6 +1174,11 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
 
 
 def rug(m, x, y, z, w, d, mat="t_red", edge="g_gold"):
+    if edge == "g_gold" and mat in WEAVE:                                  # B2098: a dark border, a thin gilt line and a woven field
+        m.box("t_wood_old", (x, y, z + 0.021), (w, d, 0.01))
+        m.box(edge, (x, y, z + 0.025), (w - 0.34, d - 0.34, 0.01))
+        m.box(WEAVE[mat], (x, y, z + 0.03), (w - 0.42, d - 0.42, 0.01))
+        return
     m.box(edge, (x, y, z + 0.025), (w, d, 0.01))
     m.box(mat, (x, y, z + 0.03), (w - 0.3, d - 0.3, 0.01))
 
@@ -9074,6 +9079,72 @@ def opera_outside(m, Z):
     m.cyl("g_gold", (0, cy, zt + 3.3), 0.07, 1.3, sides=8, r1=0.02)
 
 
+STAND_UV = {}
+
+
+def stand_quad(m, pts, uvs):
+    """A face of the stadium's own sheet (make_surface_tex.seats); stadium_uvs gives it these places in the picture."""
+    m.poly("t_stadium_seats", [Vector(p) for p in pts])
+    for p, uv in zip(pts, uvs):
+        STAND_UV[tuple(round(c, 2) for c in p)] = uv
+
+
+def stadium_uvs(ob):
+    me = ob.data
+    idx = [i for i, mm in enumerate(me.materials) if mm and mm.name == "t_stadium_seats"]
+    if not idx:
+        return
+    uvl = me.uv_layers.active.data
+    for p in me.polygons:
+        if p.material_index in idx:
+            for li in p.loop_indices:
+                k = [round(c, 2) for c in me.vertices[me.loops[li].vertex_index].co]
+                uvl[li].uv = next(STAND_UV[q] for e in range(27)                      # a corner may round the other way: look one step round it
+                                  for q in [tuple(round(k[i] + (0, 0.01, -0.01)[e // 3 ** i % 3], 2) for i in range(3))] if q in STAND_UV)
+
+
+def stadium_stands(m):
+    """The stands from the pitch (B2097): twenty concrete steps with a row of folding seats on each, twelve aisles with half
+    steps and a handrail, a rail along the front, and a pale lining under the roof. They were one bright red slope with
+    solid colored bars. The seats are a picture on a leaning strip (stadium_seats_diff.jpg), 2,400 triangles for 9,000."""
+    at = lambda r, a, z: (r * math.cos(a), r * math.sin(a), z)
+    rows, dr, dz = 20, 0.9, 0.75
+    for i in range(rows):
+        r0, z1 = 38.0 + dr * i, 3.0 + dz * (i + 1)
+        for k in range(72):
+            a, b = 2 * math.pi * k / 72, 2 * math.pi * (k + 1) / 72
+            m.poly("c_concrete", [Vector(q) for q in (at(r0, b, z1 - dz), at(r0, a, z1 - dz), at(r0, a, z1), at(r0, b, z1))])
+            m.poly("c_concrete", [Vector(q) for q in (at(r0, a, z1), at(r0 + dr + 0.02, a, z1), at(r0 + dr + 0.02, b, z1), at(r0, b, z1))])
+        for s in range(12):
+            half = math.pi / 12 - 0.65 / r0                                   # an aisle 1.3 m wide between two blocks
+            mid = math.pi / 6 * (s + 0.5)
+            n = max(8, round(2 * half * r0 / 0.55))
+            row = 2 if i in (9, 10) else 0 if (s // 3) % 2 else 1             # blue and red blocks with a white band through the middle
+            for q in range(5):
+                f0, f1 = q / 5, (q + 1) / 5
+                a, b = mid + half - 2 * half * f0, mid + half - 2 * half * f1
+                v0, v1 = 1 - (row * 170 + 169) / 1024, 1 - (row * 170 + 1) / 1024
+                stand_quad(m, [at(r0 + 0.5, a, z1 + 0.005), at(r0 + 0.5, b, z1 + 0.005), at(r0 + 0.68, b, z1 + 0.78), at(r0 + 0.68, a, z1 + 0.78)],
+                           [(n / 8 * f0, v0), (n / 8 * f1, v0), (n / 8 * f1, v1), (n / 8 * f0, v1)])
+    for s in range(12):
+        a = math.pi / 6 * s
+        c, s_ = math.cos(a), math.sin(a)
+        for i in range(1, rows):                                              # the half steps, each with a white edge
+            r0, z0 = 38.0 + dr * i, 3.0 + dz * i
+            m.box("c_concrete", ((r0 - 0.2) * c, (r0 - 0.2) * s_, z0 + dz / 4), (0.42, 1.2, dz / 2), rot=(0, 0, a))
+            m.box("t_white", ((r0 - 0.385) * c, (r0 - 0.385) * s_, z0 + dz / 2 + 0.005), (0.06, 1.2, 0.02), rot=(0, 0, a))
+        for i in range(0, rows, 3):
+            r1, z1 = 38.45 + dr * i, 3.0 + dz * (i + 1)
+            m.box("t_steel", (r1 * c, r1 * s_, z1 + 0.47), (0.05, 0.05, 0.96), rot=(0, 0, a))
+        rod(m, "t_steel", at(38.45, a, 3.0 + dz + 0.94), at(38.45 + dr * 18, a, 3.0 + dz * 19 + 0.94), 0.03, sides=6)
+    for k in range(72):                                                       # the rail along the front of the stand
+        a, b = 2 * math.pi * k / 72, 2 * math.pi * (k + 1) / 72
+        rod(m, "t_steel", at(37.3, a, 4.0), at(37.3, b, 4.0), 0.03, sides=6)
+        m.beam("t_steel", at(37.3, a, 3.52), at(37.3, b, 3.52), 0.025)
+        m.box("t_steel", at(37.3, a, 3.49), (0.05, 0.05, 1.0), rot=(0, 0, a))
+    _RING(m, "t_wall_gray", (0, 0, 0), 46.3, 62.4, 21.9, 21.97, segs=48)      # the roof's lining
+
+
 def stadium_outside(m):
     """The City Stadium from the street (B1606): three open concourses behind brick parapets and tall concrete piers,
     a brick ground floor, club banners, the name over the gate, and a white roof hung from masts. It was a round
@@ -16615,7 +16686,8 @@ def lm_stadium_in(m):
     # two tunnels through the stands (B760: walk onto the pitch), south toward the street and north
     G = [(-math.pi / 2, 0.075), (math.pi / 2, 0.075)]
     _RING(m, "c_concrete", (0, 0, 0), 37.0, 62.0, 0.0, 3.0, gap=G[0], segs=48)
-    _RING(m, "t_red", (0, 0, 0), 38.0, 56.0, 3.0, 18.0, segs=48, r_in1=56.0, r_out1=58.0)
+    _RING(m, "c_concrete", (0, 0, 0), 38.0, 56.0, 3.0, 18.0, segs=48, r_in1=56.0, r_out1=58.0)
+    stadium_stands(m)
     _RING(m, "t_wall_gray", (0, 0, 0), 58.0, 60.2, 3.0, 20.0, segs=72)   # B1606: the back wall of the open concourses
     stadium_outside(m)
     _RING(m, "c_roof", (0, 0, 0), 46.0, 63.0, 22.0, 22.8, segs=48)
@@ -16686,26 +16758,42 @@ def lm_stadium_in(m):
         a, b = 2 * math.pi * k / 48, 2 * math.pi * (k + 1) / 48
         m.beam("t_white", (7 * math.cos(a), 7 * math.sin(a), 0.13), (7 * math.cos(b), 7 * math.sin(b), 0.13), 0.18, 0.02)
     for sx in (-1, 1):
-        m.box("t_blue" if sx < 0 else "t_red", (sx * 6.0, 33.0, 0.5), (6.0, 0.6, 1.0))
-        m.box("t_pane", (sx * 6.0, 33.4, 1.6), (6.0, 0.05, 1.2))
+        # the team benches: a row of the stands' seats on a step under a clear shelter on steel hoops (they were a solid
+        # colored block with a pane standing in the air behind it)
+        bx, row = sx * 6.0, 0 if sx < 0 else 1
+        m.box("c_concrete", (bx, 33.0, 0.1), (6.2, 1.5, 0.2))
+        for q in range(10):
+            m.box(("t_blue", "t_red")[row], (bx - 2.475 + 0.55 * q, 32.92, 0.62), (0.47, 0.44, 0.06))
+        m.beam("t_iron", (bx - 2.75, 32.98, 0.56), (bx + 2.75, 32.98, 0.56), 0.06)
+        for q in range(6):
+            m.box("t_iron", (bx - 2.75 + 1.1 * q, 32.98, 0.38), (0.06, 0.06, 0.36))
+        v0, v1 = 1 - (row * 170 + 60) / 1024, 1 - (row * 170 + 4) / 1024      # only the backs: the seats here are down
+        stand_quad(m, [(bx - 2.75, 33.14, 0.64), (bx + 2.75, 33.14, 0.64), (bx + 2.75, 33.24, 1.04), (bx - 2.75, 33.24, 1.04)], [(0.0, v0), (1.25, v0), (1.25, v1), (0.0, v1)])
+        seats_along(bx - 2.75, 32.9, bx + 2.75, 32.9, 0.65, 0, -1, d=0.42, h=0.45)
+        for e in (-3.0, -1.0, 1.0, 3.0):
+            m.beam("t_steel", (bx + e, 33.55, 0.2), (bx + e, 33.55, 1.75), 0.05)
+            m.beam("t_steel", (bx + e, 33.55, 1.75), (bx + e, 32.45, 2.1), 0.05)
+        m.box("t_pane", (bx, 33.52, 1.0), (6.0, 0.02, 1.5))
+        m.beam("t_steel", (bx - 3.0, 32.45, 2.1), (bx + 3.0, 32.45, 2.1), 0.05)
+        m.poly("t_wall_gray", [Vector(q) for q in ((bx - 3.0, 33.57, 1.78), (bx + 3.0, 33.57, 1.78), (bx + 3.0, 32.42, 2.14), (bx - 3.0, 32.42, 2.14))][::-1])
+        m.poly("t_wall_gray", [Vector(q) for q in ((bx - 3.0, 33.57, 1.77), (bx + 3.0, 33.57, 1.77), (bx + 3.0, 32.42, 2.13), (bx - 3.0, 32.42, 2.13))])
     m.box("g_black", (0, 40.0, 12.0), (14.0, 0.5, 6.0))
     sheet(m, "t_litglass_station", 0, 39.76, 12.0, 13.4, 13.4 * 446 / 1040, (0, 474 / 1536, 1040 / 2048, 920 / 1536), sgn=-1, rim=0.12)      # the score (B1695: three blank bars)
-    # realism pass: rows of seats up the stands in club colors, advertising boards round the pitch, corner flags,
-    # a center circle and a players' tunnel sign
-    for i in range(13):
-        r = 39.0 + i * 1.4
-        z = 3.0 + (r - 38.0) * 15.0 / 18.0
-        seg = 2 * math.pi * r / 48 - 0.25
-        for k in range(48):
-            a_ = 2 * math.pi * (k + 0.5) / 48
-            col = "t_white" if (k % 8 in (3, 4) and 4 <= i <= 8) else ("t_blue" if (k // 12) % 2 else "t_red")
-            m.box(col, (r * math.cos(a_), r * math.sin(a_), z + 0.2), (seg, 0.5, 0.4), rot=(0, 0, a_ + math.pi / 2))
+    for sx in (-1, 1):                                                           # the scoreboard's two legs, down to the stand (it hung in the air)
+        m.box("t_iron", (sx * 5.2, 40.4, 9.2), (0.35, 0.35, 11.4))
+    # advertising boards round the pitch (stadium_uvs: painted names, B2097; they were blank color), corner flags, a center
+    # circle and a players' tunnel sign
     for k in range(48):
         a_ = 2 * math.pi * (k + 0.5) / 48
         if abs(math.atan2(math.sin(a_ + math.pi / 2), math.cos(a_ + math.pi / 2))) < 0.12:
             continue
-        m.box(("g_orange", "t_white", "t_blue", "t_green")[k % 4], (36.85 * math.cos(a_), 36.85 * math.sin(a_), 0.6),
-              (2 * math.pi * 36.85 / 48 - 0.3, 0.12, 0.9), rot=(0, 0, a_ + math.pi / 2))
+        w_ = 2 * math.pi * 36.85 / 48 - 0.3
+        m.box("t_iron", (36.85 * math.cos(a_), 36.85 * math.sin(a_), 0.6), (w_, 0.12, 0.98), rot=(0, 0, a_ + math.pi / 2))
+        P = lambda e, z: (36.76 * math.cos(a_) - e * math.sin(a_), 36.76 * math.sin(a_) + e * math.cos(a_), z)
+        b = (k * 3) % 8
+        u0, top = (b % 2) / 2, 0.5 + (b // 2) / 8
+        stand_quad(m, [P(w_ / 2 - 0.04, 0.15), P(-w_ / 2 + 0.04, 0.15), P(-w_ / 2 + 0.04, 1.05), P(w_ / 2 - 0.04, 1.05)],
+                   [(u0, 1 - top - 0.125), (u0 + 0.5, 1 - top - 0.125), (u0 + 0.5, 1 - top), (u0, 1 - top)])
     for sx in (-1, 1):
         for sy in (-1, 1):
             m.cyl("t_white", (sx * 20.0, sy * 26.0, 0.12), 0.03, 1.5, sides=6)
@@ -19967,6 +20055,7 @@ def main():
         fix_glass(ob)
         fix_tanks(ob)
         fix_sheets(ob)
+        stadium_uvs(ob)
         fix_balls(ob)
         check_doorways(ob, name)
         BUILT.append(name)

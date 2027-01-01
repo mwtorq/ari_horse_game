@@ -1,0 +1,126 @@
+"""Fine surfaces for what used to be one flat color: paint and cloth, leather, still water, and the City Stadium's seats.
+
+B2096: the landmark rooms' painted walls, cushions, booths and fountains were a single color each, so they read as
+plastic toys in the stills. These are 1 m tiles (materials with no entry in UVS map 1 m to a tile), seamless, and
+even in every direction, so no seam shows where a round or turned face starts a new mapping. They are nearly white:
+the color stays the material's tint in WorldTown.Specs, divided by the tile's mean (printed below).
+
+B2097: stadium_seats_diff.jpg holds the stands' folding seats (three colors, eight seats across 4.4 m) and eight painted
+advertising boards; build_landmarks.stadium_uvs lays them on.
+
+Run from unity/:  python3 -I Tools/world/make_surface_tex.py
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEX = "Assets/World/Art/Textures/Town/"
+N = 512
+
+
+def noise(cycles, rng, width=0.5):
+    """Seamless noise with its strength around so many cycles to the tile; mean 0, deviation 1."""
+    k = np.fft.fftfreq(N) * N
+    r = np.hypot(k[:, None], k[None, :])
+    f = np.exp(-((r - cycles) / (cycles * width)) ** 2)
+    f[0, 0] = 0
+    out = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal((N, N))) * f))
+    return (out - out.mean()) / out.std()
+
+
+def save_gray(name, g, tint=(1, 1, 1)):
+    im = np.clip(g[..., None] * np.array(tint)[None, None], 0, 1)
+    Image.fromarray((im * 255 + 0.5).astype(np.uint8)).save(TEX + name, quality=92)
+    print(name, "mean", np.round(im.mean((0, 1)), 3))
+
+
+def save_normal(name, h, depth):
+    """h: height in tiles of 1 m, depth scales it."""
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * depth
+    dy = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) * depth           # the picture's rows run down, the normal's green runs up
+    n = np.stack([-dx, -dy, np.ones_like(h)], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).astype(np.uint8)).save(TEX + name)
+
+
+def paint():
+    rng = np.random.default_rng(2096)
+    g = 0.93 + 0.012 * noise(5, rng) + 0.012 * noise(14, rng) + 0.016 * noise(60, rng) + 0.018 * noise(150, rng)
+    scuff = np.clip(noise(26, rng) - 1.9, 0, 1) * np.clip(noise(7, rng), 0, 1)           # a few rubbed spots
+    save_gray("town_paint_diff.jpg", g - 0.10 * scuff)
+
+
+def leather():
+    rng = np.random.default_rng(2097)
+    pits = np.abs(noise(70, rng, 0.35))                                                   # a net of fine creases between the grains
+    crease = np.clip(1 - pits / 0.35, 0, 1)
+    fold = np.clip(1 - np.abs(noise(9, rng, 0.5)) / 0.07, 0, 1) * np.clip(noise(4, rng), 0, 1)
+    worn = np.clip(noise(5, rng), -2, 2)
+    save_gray("town_leather_diff.jpg", 0.86 + 0.02 * worn - 0.13 * crease - 0.16 * fold, (1.0, 0.985, 0.97))
+    save_normal("town_leather_nor.png", -0.6 * crease - 0.6 * fold, 0.7)
+
+
+def water():
+    rng = np.random.default_rng(2098)
+    h = noise(4, rng) + 0.55 * noise(8, rng) + 0.28 * noise(17, rng)
+    lit = np.clip(noise(6, rng) + 0.5 * noise(13, rng) - 0.6, 0, 2)                       # patches of light from the ripples
+    save_gray("town_water_diff.jpg", 0.74 + 0.04 * noise(5, rng) + 0.09 * lit, (0.96, 1.0, 1.0))
+    save_normal("town_water_nor.png", h, 0.32)
+
+
+BOARDS = (("MAJESTIC CINEMA", "Limelight-Regular.ttf", (116, 30, 28), (238, 212, 150)), ("GO GALLOPERS", "GermaniaOne-Regular.ttf", (28, 54, 104), (240, 236, 224)),
+          ("Crown Hotel", "AbrilFatface-Regular.ttf", (226, 220, 204), (96, 34, 36)), ("WESTGATE MALL", "GermaniaOne-Regular.ttf", (34, 74, 52), (240, 232, 206)),
+          ("City Six News", "AbrilFatface-Regular.ttf", (222, 222, 220), (28, 54, 104)), ("HORSE EXPO", "GermaniaOne-Regular.ttf", (176, 102, 34), (250, 240, 214)),
+          ("Park Cafe", "Lobster-Regular.ttf", (62, 44, 34), (238, 218, 178)), ("HAY & GRAIN", "AbrilFatface-Regular.ttf", (206, 178, 112), (52, 42, 30)))
+
+
+def seats():
+    """1024 x 1024: three rows of eight folded seats (170 px each), then eight boards, two a row, 512 x 128."""
+    S = 2
+    im = Image.new("RGB", (1024 * S, 1024 * S), (116, 113, 106))
+    d = ImageDraw.Draw(im)
+    for row, col in enumerate(((38, 66, 122), (134, 34, 32), (206, 204, 196))):
+        shade = lambda f: tuple(int(min(255, c * f)) for c in col)
+        y0 = row * 170 * S
+        d.rectangle([0, y0, 1024 * S, y0 + 170 * S - 1], fill=(112, 109, 102))
+        d.rectangle([0, y0 + 148 * S, 1024 * S, y0 + 170 * S - 1], fill=(74, 72, 68))                     # the shade on the step
+        for k in range(8):
+            x = (k * 128 + 64) * S
+            f = (1.0, 0.95, 1.04, 0.9, 1.0, 0.97, 1.05, 0.93)[(k * 3 + row) % 8]                           # no two the same age
+            d.rectangle([x - 5 * S, y0 + 96 * S, x + 5 * S, y0 + 170 * S], fill=(52, 52, 54))              # the post it folds on
+            d.rounded_rectangle([x - 54 * S, y0 + 8 * S, x + 54 * S, y0 + 112 * S], 20 * S, fill=shade(0.62 * f))      # the back's rim
+            d.rounded_rectangle([x - 50 * S, y0 + 11 * S, x + 50 * S, y0 + 108 * S], 17 * S, fill=shade(0.98 * f))
+            d.rounded_rectangle([x - 14 * S, y0 + 20 * S, x + 14 * S, y0 + 30 * S], 5 * S, fill=shade(0.45 * f))      # the hand hole
+            d.rounded_rectangle([x - 48 * S, y0 + 62 * S, x + 48 * S, y0 + 146 * S], 14 * S, fill=shade(0.5 * f))      # the folded pan
+            d.rounded_rectangle([x - 46 * S, y0 + 66 * S, x + 46 * S, y0 + 143 * S], 13 * S, fill=shade(0.86 * f))
+            d.line([x - 34 * S, y0 + 74 * S, x + 34 * S, y0 + 74 * S], fill=shade(1.15 * f), width=3 * S)
+    fonts = os.path.join(HERE, "art", "fonts")
+    for k, (text, face, back, ink) in enumerate(BOARDS):
+        x0, y0 = (k % 2) * 512 * S, (512 + (k // 2) * 128) * S
+        d.rectangle([x0, y0, x0 + 512 * S - 1, y0 + 128 * S - 1], fill=back)
+        size = 86 * S
+        while True:
+            f = ImageFont.truetype(os.path.join(fonts, face), size)
+            l, t, r, b = d.textbbox((0, 0), text, font=f)
+            if r - l < 430 * S:
+                break
+            size -= 2
+        d.text((x0 + (512 * S - (r - l)) / 2 - l, y0 + (128 * S - (b - t)) / 2 - t), text, font=f, fill=ink)
+        d.rectangle([x0, y0 + 116 * S, x0 + 512 * S - 1, y0 + 128 * S - 1], fill=tuple(int(c * 0.72) for c in back))   # kicked-up dirt along the foot
+    im = im.filter(ImageFilter.GaussianBlur(1.2)).resize((1024, 1024), Image.LANCZOS)
+    a = np.asarray(im).astype(float)
+    rng = np.random.default_rng(97)
+    g = 1 + 0.02 * np.kron(noise(60, rng), np.ones((2, 2))) + 0.03 * np.kron(noise(9, rng), np.ones((2, 2)))
+    Image.fromarray(np.clip(a * g[..., None], 0, 255).astype(np.uint8)).save(TEX + "stadium_seats_diff.jpg", quality=92)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        os.chdir(sys.argv[1])
+    paint()
+    leather()
+    water()
+    seats()

@@ -62,8 +62,27 @@ def watchers(rnd):
     return seated
 
 
-def sale_main():
-    seated = watchers(random.Random(1388))
+def planted(body, drop):
+    """The body with its lower legs drawn out so the soles stand drop under the seat (an adult's; a child's feet hang)."""
+    low = min(v.co.z for v in body.vertices)
+    knee = -0.14
+
+    class Low:
+        pass
+    p = Low()
+    k = (-drop - knee) / (low - knee)
+    p.vertices = [Low() for _ in body.vertices]
+    for a, v in zip(p.vertices, body.vertices):
+        z = v.co.z
+        a.co = Vector((v.co.x, v.co.y, z if z > knee else knee + (z - knee) * k))
+    p.uv_layers, p.loop_triangles = body.uv_layers, body.loop_triangles
+    return p
+
+
+def sale_main(crowds=None, seed="sale", file="SaleCrowd", reach=None):
+    """Writes the crowds ({letter: seated people}) to one model; make_stand_crowd.py calls it for the open stands.
+    reach(seat top) is how far under the seat the soles must stand, where the benches are higher than a shin."""
+    crowds = crowds or {"a": watchers(random.Random(1388))}
 
     class Low:
         pass
@@ -72,7 +91,7 @@ def sale_main():
         def __init__(self, **kw):
             self.__dict__.update(kw)
     kept = {}
-    for name in sorted({s[4] for s in seated}):
+    for name in sorted({s[4] for c in crowds.values() for s in c}):
         pieces, mats, neck = busts.seated(name, POSES["lap"], HEAD_TRIS, BODY_TRIS)
         got = []
         for low, head in pieces:
@@ -85,36 +104,39 @@ def sale_main():
         print("RESULT person", name, len(got[0].loop_triangles), len(got[1].loop_triangles))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     heads, made = {}, []
-    bodies = [Piece("Crowd_a_%d" % g) for g in (0, 1)]
-    rnd = random.Random("sale")
-    for n, ((x, y), top, turn, group, name) in enumerate(seated):
-        head, body, neck = kept[name]
-        i = PEOPLE.index(name)
-        s = rnd.uniform(0.95, 1.03)
-        t = turn + rnd.uniform(-0.1, 0.1)
-        fx, fy = math.sin(turn), -math.cos(turn)       # the way they look
-        M = Matrix.Translation((x + 0.06 * fx, y + 0.06 * fy, top + 0.1)) @ Matrix.Rotation(t, 4, 'Z') @ Matrix.Scale(s, 4)
-        bodies[group].add(body, M, uv_cell(i, False))
-        if name not in heads:
-            p = Piece("Face_" + name[3:])
-            p.add(head, Matrix.Translation(-neck), uv_cell(i, True))
-            heads[name] = p.done()
-        ob = bpy.data.objects.new("Head_a_%d_%02d" % (group, n), heads[name])
-        ob.matrix_world = M @ Matrix.Translation(neck)
-        made.append(ob)
-    for p in bodies:
-        made.append(bpy.data.objects.new(p.name, p.done()))
-    print("RESULT stands", len(seated), "people,", sum(1 for q in seated if q[3] == 0), "on every device")
+    rnd = random.Random(seed)
+    for letter, seated in crowds.items():
+        bodies = [Piece("Crowd_%s_%d" % (letter, g)) for g in (0, 1)]
+        for n, ((x, y), top, turn, group, name) in enumerate(seated):
+            head, body, neck = kept[name]
+            i = PEOPLE.index(name)
+            s = rnd.uniform(0.95, 1.03)
+            t = turn + rnd.uniform(-0.1, 0.1)
+            fx, fy = math.sin(turn), -math.cos(turn)       # the way they look
+            M = Matrix.Translation((x + 0.06 * fx, y + 0.06 * fy, top + 0.1)) @ Matrix.Rotation(t, 4, 'Z') @ Matrix.Scale(s, 4)
+            if reach and name not in CHILDREN:
+                body = planted(body, (reach(top) + 0.1) / s)
+            bodies[group].add(body, M, uv_cell(i, False))
+            if name not in heads:
+                p = Piece("Face_" + name[3:])
+                p.add(head, Matrix.Translation(-neck), uv_cell(i, True))
+                heads[name] = p.done()
+            ob = bpy.data.objects.new("Head_%s_%d_%02d" % (letter, group, n), heads[name])
+            ob.matrix_world = M @ Matrix.Translation(neck)
+            made.append(ob)
+        for p in bodies:
+            made.append(bpy.data.objects.new(p.name, p.done()))
+        print("RESULT stands", letter, len(seated), "people,", sum(1 for q in seated if q[3] == 0), "on every device")
     for ob in made:
         bpy.context.scene.collection.objects.link(ob)
         ob.select_set(True)
     bpy.context.view_layer.objects.active = made[0]
     if "--blend" in sys.argv:
         bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index("--blend") + 1])
-    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "Models", "Town", "SaleCrowd.fbx"), use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "Models", "Town", file + ".fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, object_types={'MESH'},
                              mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
-    print("RESULT model SaleCrowd tris", sum(len(o.data.polygons) for o in made))
+    print("RESULT model", file, "tris", sum(len(o.data.polygons) for o in made))
 
 
 sale_main()
