@@ -269,6 +269,7 @@ namespace World.EditorTools
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
+            { "t_fern", new Spec(null, null, C(0.20f, 0.33f, 0.12f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
             { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
             { "t_datepalm", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
@@ -1057,7 +1058,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_bunchgrass" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry" || key == "t_willow")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry" || key == "t_willow")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -1863,7 +1864,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "MarramClump" ? 0.008f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
             model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : 0f;   // the river's banks and the oasis grove (B1984)
 
         static void Cull(GameObject go, float share)

@@ -4199,8 +4199,12 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # Bunch grass, yucca and small stones at the foot of the cliffs and in the shelter of fallen rock (B1984, build 3756).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_plants.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "falls_bank.py"), OUT], check=True)
+# Damp sand, weed, driftwood, stones and marram on the beaches people visit (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shore_life.py"), OUT], check=True)
 # Darker gravel in broad stretches across the open sand (B1984, build 3748).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sand_drifts.py"), OUT], check=True)
+# Dry washes and low brush on the floor of the red canyons (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_floor.py"), OUT], check=True)
 # Ridge Vineyard: a post-and-wire fence with a gate around the vines (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vine_fence.py"), OUT], check=True)
 # Desert village: trodden earth around the houses, yard walls, a windpump and palms at the well (B1984)
@@ -4215,5 +4219,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "reed_shores.py"), OUT], check=True)
 # A darker floor under closed woods, after every other ground paint (B1984; proposed by the Ridge thread).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_shade.py"), OUT], check=True)
+# Needles, ferns and fallen trunks on the floor of the dark forest (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark_floor.py"), OUT], check=True)
 # No yellow rim of dry grass beside dirt lanes and yards (B1984, build 3756). Last of all the ground paint.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane_edges.py"), OUT], check=True)
