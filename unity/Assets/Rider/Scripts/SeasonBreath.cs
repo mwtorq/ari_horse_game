@@ -231,7 +231,9 @@ namespace Rider
                         // and they sat on top of each other. Now each spot is a slim wisp drawn along the way the breath
                         // is moving, a third the width, strung out over a longer path that curls and lifts as it drifts.
                         float grow = Mathf.Lerp(0.7f, 1.5f, Mathf.Sqrt(Mathf.Clamp01(life)));
-                        float half = show ? Mathf.Lerp(0.022f, 0.075f, f) * grow * big * (0.8f + 0.4f * h1) : 0f;
+                        // Build 3748: the wisps read as one thin white feather, sharp and brightest at the nostril. Each is now
+                        // rounder and a little wider, and the plume is fainter at the nose than in its middle.
+                        float half = show ? Mathf.Lerp(0.028f, 0.09f, f) * grow * big * (0.8f + 0.4f * h1) : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.95f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = Along(f), ahead = Along(f + 0.06f) - w;
@@ -242,7 +244,7 @@ namespace Rider
                                 + Vector3.up * (0.16f * age * g * g + 0.04f * (h2 - 0.5f) * g) + right * (0.05f * (h1 - 0.5f) * g)
                                 - vel * (0.7f * age * g);   // the air it left hangs where it was
                         }
-                        float a = show ? Mathf.Min(255f, 200f * Mathf.Clamp01(life * 8f) * (1f - life) * Mathf.Lerp(1f, 0.4f, f)) : 0f;
+                        float a = show ? Mathf.Min(255f, 150f * Mathf.Clamp01(life * 8f) * (1f - life) * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(f * 4f)) * Mathf.Lerp(1f, 0.45f, f)) : 0f;
                         // lit from above: the upper spots bright, the lower ones a cooler gray, so the plume has a
                         // shaded underside and reads against snow as well as against a dark barn
                         bool under = j % 2 == 1 && j > 1;
@@ -255,7 +257,7 @@ namespace Rider
                         // the wisp's long axis: the breath's own direction as the camera sees it
                         Vector3 axis = right * Vector3.Dot(ahead, right) + up * Vector3.Dot(ahead, up);
                         axis = axis.sqrMagnitude > 1e-8f ? axis.normalized : right;
-                        Vector3 r = axis * (half * Mathf.Lerp(3.2f, 2.0f, f)), u = Vector3.Cross(eye.forward, axis) * half;
+                        Vector3 r = axis * (half * Mathf.Lerp(1.9f, 1.25f, f)), u = Vector3.Cross(eye.forward, axis) * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
                         verts[q * 4 + 2] = w + r + u; verts[q * 4 + 3] = w - r + u;
                         cols[q * 4] = c; cols[q * 4 + 1] = c; cols[q * 4 + 2] = c; cols[q * 4 + 3] = c;
