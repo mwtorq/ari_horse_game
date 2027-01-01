@@ -746,6 +746,7 @@ Each sport has a venue out in the countryside, with a host:
 - **city walls with real windows**: the windows of the city's apartment houses and office towers sit back in the wall, with frames, stone sills and a course of bricks on end above them (B2117)
   - Brick walls in the city and the towns have sound, even courses, with no rows of pits that come back every few steps (B2166).
   - Curtains, blinds, plants and ceiling lights show behind the glass, and the glass mirrors the sky and the roofs across the street.
+  - Blinds hang at different heights from window to window and stay pale by day, so neighboring windows rarely look alike (B2269).
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
 - **painted wooden houses**: painted houses in the towns have lap siding with real wood grain, knots and nail heads showing faintly through the paint (B2145).
   - Their windows mirror the sky, with curtains, lace, roller shades and a potted plant behind the glass, and the lamplight shows through the curtains at night.
@@ -2265,6 +2266,7 @@ Use those only for testing a branch.
   - Sedans, hatchbacks, minivans and wagons share the streets, the curbs and the City Parking Garage with the SUVs, pickups and cabs, 13 paints among them (B2170).
   - The city's shopping street has working signals, worn crosswalks, clipped planters, mailboxes and newspaper boxes like every other downtown street (B2238).
   - Street corners are rounded, with a curb ramp and a yellow raised-dot pad at each crosswalk, and the worn yellow center lines end at the stop lines (B2172).
+    - Each ramp is one pour of concrete with a joint around it, and no sidewalk joints run across it (B2267).
   - Behind a 5.5 m sidewalk with a stone edge, the city's blocks are paved in herringbone brick up to the buildings (B2173).
   - Dirt and damp gather along the foot of the city buildings' walls, so they sit in the paving (B2174).
   - The shop windows of the city buildings show real displays: kitchen goods, suitcases and books, clothes on stands, and things for the home (B2175).
@@ -2393,6 +2395,7 @@ Use those only for testing a branch.
   - You sit down in a window seat near the back, with the whole bus ahead of you, and Outside view shows the ride from behind the bus instead (B1672).
   - The seats have molded backs with a screwed-on panel, woven blue cloth with small gold and pale blue diamonds, and round yellow grab bars, all a little worn (B2108).
     - The grab bars and the corners of the seats are smoothly rounded, even the ones right in front of you in the window seat (B2149).
+    - The seats' gray shells curve smoothly over the top, lit evenly all the way around (B2266).
     - The seat cloth's woven diamonds are sharp up close, and the poles and grab handles are shaded smoothly all the way around (B2202).
   - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).

@@ -4838,7 +4838,14 @@ def _sidewalk_edge(m, sides=("-y", "x", "y", "-x")):
             return
         if (keep[1] - keep[0]).cross(keep[2] - keep[0]).dot(want) < 0:
             keep.reverse()
-        m.poly(mat, keep)
+        return m.poly(mat, keep)
+
+    def ramp(pts, mid):
+        """A ramp and its sides are one pour of concrete (B2267): the clear middle of the curb's picture, so none of its joints
+        and none of the sidewalk's squares run across it in short strokes. mid: the ramp's middle along the side."""
+        f = face("c_concrete", pts, up)
+        if f:
+            m.own_uv[f] = {v: (((v.co.dot(t) - mid) / 2 + 0.72) / 2, ((29.25 - v.co.dot(n)) / 2 + 0.72) / 2) for v in f.verts}
 
     up = Vector((0, 0, 1))
     for i, s in enumerate(order):
@@ -4851,14 +4858,15 @@ def _sidewalk_edge(m, sides=("-y", "x", "y", "-x")):
         for a, b in zip(cuts, cuts[1:]):
             mid = abs(a + b) / 2
             end = after if a + b > 0 else before
+            spot = math.copysign((RAMP[1] + RAMP[2]) / 2, a + b)
             if end and RAMP[1] < mid < RAMP[2]:                                # the ramp itself
-                face("c_pave", [at(a, 0, ROAD + 0.005), at(b, 0, ROAD + 0.005), at(b, 1.5, TOP), at(a, 1.5, TOP)], up)
+                ramp([at(a, 0, ROAD + 0.005), at(b, 0, ROAD + 0.005), at(b, 1.5, TOP), at(a, 1.5, TOP)], spot)
                 continue
             if end and (RAMP[0] < mid < RAMP[1] or RAMP[2] < mid < RAMP[3]):   # its sloped sides
                 lo, hi = (b, a) if (mid < RAMP[1]) == (a + b > 0) else (a, b)
-                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0, 0.17), at(hi, 0.03, TOP)], up)
-                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0.03, TOP), at(lo, 1.5, TOP)], up)
-                face("c_pave", [at(hi, 0.03, TOP), at(hi, 1.5, TOP), at(lo, 1.5, TOP)], up)
+                ramp([at(lo, 0, ROAD + 0.005), at(hi, 0, 0.17), at(hi, 0.03, TOP)], spot)
+                ramp([at(lo, 0, ROAD + 0.005), at(hi, 0.03, TOP), at(lo, 1.5, TOP)], spot)
+                ramp([at(hi, 0.03, TOP), at(hi, 1.5, TOP), at(lo, 1.5, TOP)], spot)
                 face("c_concrete", [at(lo, 0, ROAD), at(hi, 0, ROAD), at(hi, 0, 0.17)], n)
                 continue
             face("c_concrete", [at(a, 0, 0), at(b, 0, 0), at(b, 0, 0.17), at(a, 0, 0.17)], n)
