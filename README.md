@@ -643,7 +643,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its judge's booth stands on a lap-sided base with a store door, with counters and open windows on three sides, steps up to a landing, a tin gable roof and a pair of loudspeaker horns.
   - The run-in sheds at the Bison Ranch and the homesteads have white corner boards, a few patched boards, kick boards, a hay rack, straw bedding and tied bales inside, and a gutter that runs into a rain barrel.
   - On the polo field a few people stand along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
-  - By day people sit on the benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
+  - By day people sit on all five benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
   - The polo ponies wait saddled and bridled between chukkers.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
