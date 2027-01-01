@@ -7465,7 +7465,100 @@ def c_canyongrass():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("CanyonGrass", c_canyongrass)]
+def c_marram():
+    """A clump of marram on a beach, about 2 m across: six tufts of thin arching blades leaning with the sea wind, gray
+    green with last year's straw between, and small runners around them (B1984; laid by shore_life.py)."""
+    import random
+    rnd = random.Random(3766)
+    m = Mesh("MarramClump")
+    tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.55), rnd.gauss(0, 0.42), rnd.uniform(0.55, 0.95)) for _ in range(5)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), 0.38) for _ in range(5)]
+    for tx, ty, big in tufts:
+        for k in range(int(6 + 14 * big)):
+            a = rnd.uniform(0, 2 * math.pi)
+            r = 0.13 * big * math.sqrt(rnd.random())
+            _reed_blade(m, "t_bunchgrass" if rnd.random() < 0.3 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0), rnd.uniform(0.009, 0.015),
+                        a * 0.6 + rnd.uniform(-0.8, 0.8), 0.12 + 1.6 * r, rnd.uniform(0.5, 1.5), rnd.uniform(-0.5, 0.5), segs=2)
+    return m.finish()
+
+
+def c_fernpatch():
+    """A drift of wood ferns for the forest floor, 3 m across: five crowns of fronds that rise and bow over, each frond a
+    rib with narrowing pairs of leaflets, and a few of last year's brown ones on the ground (B1984)."""
+    import random
+    rnd = random.Random(3767)
+    m = Mesh("FernPatch")
+    for cx, cy, size in ((0.0, 0.0, 1.0), (0.95, 0.35, 0.8), (-0.75, 0.7, 0.9), (-0.5, -0.85, 0.7), (0.7, -0.75, 0.55)):
+        root = Vector((cx, cy, 0))
+        for k in range(10):
+            dead = k == 9
+            a = 2 * math.pi * k / 9 + rnd.uniform(-0.25, 0.25)
+            f, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            reach, rise = size * rnd.uniform(0.5, 0.75), size * (0.12 if dead else rnd.uniform(0.42, 0.66))
+            at = lambda u: root + f * (0.03 + reach * u) + Vector((0, 0, -0.10 + (0.10 + rise) * math.sin(math.pi * min(1.0, 0.70 * u)) - (0.02 * u if dead else 0)))
+            faces = []
+            for j in range(4):                                            # the rib
+                p, q = at(j / 4), at((j + 1) / 4)
+                w = 0.007 * (1 - j / 4) + 0.002
+                faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - side * w, p + side * w, q + side * w * 0.8, q - side * w * 0.8)]))
+            n = 10
+            for j in range(2, n):                                         # leaflet pairs, longest a third of the way out
+                u = (j + 0.5) / n
+                long_ = 0.18 * math.sin(math.pi * min(1.0, 0.22 + 0.8 * u)) * (reach / 0.65) + 0.012
+                p, d = at(u), (at(min(1.0, u + 0.05)) - at(u - 0.05)).normalized()
+                half = reach / n * 0.5
+                for sgn in (-1, 1):
+                    out = (side * sgn + d * 0.45).normalized()
+                    tip = p + out * long_ + Vector((0, 0, -0.18 * long_ + rnd.uniform(-0.012, 0.012)))
+                    faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - d * half, tip, p + out * long_ * 0.45 + d * half, p + d * half)]))
+            m._tag(faces, "t_bunchgrass" if dead else "t_fern")
+    return m.finish(recalc=False)
+
+
+def c_deadfall():
+    """A pine that fell years ago (B1984): 7 m of trunk settling into the ground, the bark split, broken stubs of boughs, one
+    end torn to splinters, moss and a few shelf mushrooms along its top."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(3768)
+    m = Mesh("DeadFall")
+    sides, rows = 14, []
+    spine = lambda t: Vector((-3.5 + 7.0 * t, 0.22 * math.sin(2.1 * t + 0.4), 0.20 - 0.05 * t))
+    radius = lambda t: 0.33 - 0.15 * t
+    for k in range(23):
+        t = k / 22
+        c, r = spine(t), radius(t)
+        row = []
+        for j in range(sides):
+            a = 2 * math.pi * j / sides
+            b = r * (1 + 0.16 * noise.noise(Vector((3.0 * t * 7, math.cos(a) * 1.7, math.sin(a) * 1.7))) + (0.05 if j % 2 else -0.03))
+            end = rnd.uniform(-0.28, 0.10) if k in (0, 22) else 0.0                 # torn ends
+            row.append(m.bm.verts.new(c + Vector((end * (1 if k == 0 else -1), math.cos(a) * b, math.sin(a) * b))))
+        rows.append(row)
+    faces = [m.bm.faces.new((rows[k][j], rows[k + 1][j], rows[k + 1][(j + 1) % sides], rows[k][(j + 1) % sides])) for k in range(22) for j in range(sides)]
+    m._tag(faces, "t_bark")
+    for row, t, sx in ((rows[0], 0.0, 1), (rows[-1], 1.0, -1)):
+        mid = m.bm.verts.new(spine(t) + Vector((sx * 0.25, 0, 0)))
+        m._tag([m.bm.faces.new((row[j], row[(j + 1) % sides], mid) if sx > 0 else (row[(j + 1) % sides], row[j], mid)) for j in range(sides)], "t_wood_old")
+    for k in range(9):                                                        # stubs of boughs
+        t, a = rnd.uniform(0.12, 0.95), rnd.uniform(-0.2, math.pi + 0.2)
+        c, r = spine(t), radius(t)
+        d = Vector((0.35, math.cos(a), math.sin(a))).normalized()
+        ln = rnd.uniform(0.15, 0.7)
+        m.beam("t_bark", c + d * r * 0.7, c + d * (r + ln), 0.035 + 0.03 * (1 - t))
+    for k in range(13):                                                       # moss cushions along the top
+        t = rnd.uniform(0.04, 0.9)
+        a = math.pi / 2 + rnd.gauss(0, 0.45)
+        c, r = spine(t), radius(t)
+        _blob(m, "t_moss", c + Vector((0, math.cos(a) * r * 0.86, math.sin(a) * r * 0.86)), (rnd.uniform(0.18, 0.5), rnd.uniform(0.10, 0.17), 0.075), 60 + k, sub=2, rough=0.35, freq=2.6)
+    for k in range(5):                                                        # shelf mushrooms on one flank
+        t = 0.30 + 0.035 * k + rnd.uniform(-0.01, 0.01)
+        c, r = spine(t), radius(t)
+        a = rnd.uniform(0.35, 0.9)
+        m.cyl("t_dunegrass", (c.x, c.y + math.cos(a) * r, c.z + math.sin(a) * r), rnd.uniform(0.05, 0.09), 0.02, sides=9, r1=0.03)
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
