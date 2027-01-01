@@ -685,6 +685,7 @@ Each sport has a venue out in the countryside, with a host:
   - Sunflower Fields is a planted field: drilled rows fill it, every head faces the lane you ride in by, and two riding alleys cross it over dark worked soil.
   - The sunflowers are drawn as the plant grows: a round stem that bends over at the neck, heart-shaped leaves folded along the midrib, a seed disc in a green cup, and pointed petals that curl a little.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
+  - The fair stalls there and at the shows are real canvas: the walls hang in folds, the roof sags a little, and the edge is cut in round scallops.
   - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
   - The Endurance Trail's start has a striped tent, flags beside the trail, hay, firewood and a bench, and its sign and water trough stand beside the trail.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
