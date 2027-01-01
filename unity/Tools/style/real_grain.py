@@ -37,6 +37,7 @@ LIST = {
     "city_stone_diff.jpg": ((172, 164, 149), 0.9, 1),
     "city_curb_diff.jpg": ((150, 144, 134), 0.9, 0.95),
     "city_court_diff.jpg": ((160, 134, 112), 0.9, 0.95),
+    "city_setts_diff.jpg": ((150, 144, 135), 0.9, 0.95),
     "city_pave_diff.jpg": ((142, 134, 124), 0.9, 0.95),
     "corrugated_iron_diff.jpg": ((169, 179, 175), 0.9, 0.95),
     "fence_worn_diff.jpg": ((187, 179, 162), 0.9, 0.95),

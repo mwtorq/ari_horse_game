@@ -468,6 +468,7 @@ namespace World.EditorTools
             { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
             { "c_curb", new Spec(Tex + "city_curb_diff.jpg", Tex + "city_curb_nor.jpg", Color.white, 0.08f) },   // B2154: c_concrete on the city's ground blocks
+            { "c_setts", new Spec(Tex + "city_setts_diff.jpg", Tex + "city_setts_nor.jpg", Color.white, 0.1f) },   // B2237: t_cobble on the city's ground blocks, cut granite along the curb
             { "c_court", new Spec(Tex + "city_court_diff.jpg", Tex + "city_court_nor.jpg", Color.white, 0.1f) },   // B2173: the brick paving inside the blocks, behind the sidewalk
             { "c_stone", new Spec(Tex + "city_stone_diff.jpg", Tex + "city_stone_nor.jpg", Color.white, 0.12f) },   // B2187: c_concrete on the city's plain buildings
             { "c_awning", new Spec(Tex + "city_awning_diff.jpg", null, Color.white, 0.04f) },   // B2179: the city shops' canvas awnings
@@ -1051,6 +1052,7 @@ namespace World.EditorTools
             m.SetFloat("_Smoothness", s.smooth);
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
+            if (key == "c_setts") m.SetTextureScale("_BaseMap", new Vector2(1.25f, 1.25f));   // its picture covers 2.4 m; the strip is laid out at 3 m
             if (key == "t_houseglass") m.SetTextureScale("_BaseMap", new Vector2(0.125f, 0.125f));   // 8 m of wall; the panes are laid out at 1 m
             if (key == "c_line") m.SetTextureScale("_BaseMap", new Vector2(0.25f, 0.25f)); // 4 m of worn paint; the markings are laid out at 1 m
             m.SetFloat("_Metallic", s.metal);
@@ -1233,6 +1235,7 @@ namespace World.EditorTools
                             if (key == "c_fac_brick" && model == "CityMid2") key = "c_fac_brown";
                             if (key == "c_concrete" && CityStone(model)) key = "c_stone";   // B2187: cut stone on the city's shop floors and trim
                             if (key == "c_concrete" && (CityGround(model) || model == "CityBlockPool")) key = "c_curb";   // B2154: the curb, not the shops' wall concrete
+                            if (key == "t_cobble" && (CityGround(model) || model == "CityBlockPool")) key = "c_setts";   // B2237: cut granite by the curb, not the villages' field stones
                             if (key == "t_paint_yellow" && (CityGround(model) || model == "CityBlockPool")) key = "c_line";
                             shared[i] = (key.StartsWith("c_fac_") && OneHall.Contains(model) ? HallWall(key) : Mat(key)) ?? shared[i];
                         }
