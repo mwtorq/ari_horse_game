@@ -444,6 +444,7 @@ namespace World.EditorTools
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", Tex + "city_facade_concrete_nor.jpg", Color.white, 1f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", Tex + "city_facade_tile_nor.jpg", Color.white, 1f) },
             { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", Tex + "city_facade_glass_nor.jpg", Color.white, 1f, 0.1f) },
+            { "c_fac_brown", new Spec(Tex + "city_facade_brown.jpg", Tex + "city_facade_brick_nor.jpg", Color.white, 1f) },   // B2192: c_fac_brick on the tall brick buildings
             { "c_fac_mirror", new Spec(Tex + "city_facade_mirror.jpg", Tex + "city_facade_mirror_nor.jpg", Color.white, 1f, 0.1f) },   // B2191: c_fac_glass on the plain glass towers, whose coated panes mirror the sky
             { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
             { "c_patch", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.52f, 0.52f, 0.55f), 0.16f) },   // patched asphalt (B521)
@@ -750,10 +751,10 @@ namespace World.EditorTools
                 wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
                 // The city's painted windows (B2116): the sizes are those build_town_art.py facade_textures draws.
-                wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass"), Mat("c_fac_mirror") };
-                wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.95f, 0.75f, 0f, 0f) };
-                wl.facadeBays = new[] { new Vector4(4f, 4f, 0f, 0f), new Vector4(4f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f), new Vector4(8f, 4f, 1f, 0f), new Vector4(8f, 4f, 1f, 0f) };
-                wl.facadeDim = new[] { 1f, 1f, 1f, 1f, 0.24f };          // the coated glass is pale so that it mirrors; with no sky in it after dark it is as dark as the other glass
+                wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass"), Mat("c_fac_mirror"), Mat("c_fac_brown") };
+                wl.facadeWindows = new[] { new Vector4(0.42f, 0.56f, 0.185f, 1f), new Vector4(0.62f, 0.5f, 0.21f, 2f), new Vector4(0.5f, 0.6f, 0.168f, 1f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.95f, 0.75f, 0f, 0f), new Vector4(0.42f, 0.56f, 0.185f, 1f) };
+                wl.facadeBays = new[] { new Vector4(4f, 4f, 0f, 0f), new Vector4(4f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f), new Vector4(8f, 4f, 1f, 0f), new Vector4(8f, 4f, 1f, 0f), new Vector4(4f, 4f, 0f, 0f) };
+                wl.facadeDim = new[] { 1f, 1f, 1f, 1f, 0.24f, 1f };          // the coated glass is pale so that it mirrors; with no sky in it after dark it is as dark as the other glass
                 wl.facadeNight = AssetDatabase.LoadAssetAtPath<Shader>("Assets/World/Art/Night/CityNight.shader");
                 if (wl.facadeNight == null) Debug.LogWarning("[World] city night windows FAIL: no CityNight shader");
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
@@ -1017,7 +1018,7 @@ namespace World.EditorTools
             bool wall = key.StartsWith("c_fac_");
             if (key == "pg_goods" || key == "t_lake_ice" || wall)
             {
-                string maskPath = Tex + (wall ? "city_facade_" + key.Substring(6) + "_mask.png" : key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
+                string maskPath = Tex + (key == "c_fac_brown" ? "city_facade_brick_mask.png" : wall ? "city_facade_" + key.Substring(6) + "_mask.png" : key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
                 var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
                 if (mask != null)
                 {
@@ -1187,6 +1188,7 @@ namespace World.EditorTools
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
                             if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
                             if (key == "c_fac_glass" && CityStone(model)) key = "c_fac_mirror";
+                            if (key == "c_fac_brick" && model == "CityMid2") key = "c_fac_brown";
                             if (key == "c_concrete" && CityStone(model)) key = "c_stone";   // B2187: cut stone on the city's shop floors and trim
                             if (key == "c_concrete" && (CityGround(model) || model == "CityBlockPool")) key = "c_curb";   // B2154: the curb, not the shops' wall concrete
                             if (key == "t_paint_yellow" && (CityGround(model) || model == "CityBlockPool")) key = "c_line";

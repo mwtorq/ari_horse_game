@@ -210,20 +210,27 @@ def coated():
 
 
 # the average color of the pictures these replace: the city's far copies and drawn look are set to it
-MEAN = {"brick": (142.1, 106.4, 85.5), "concrete": (101.3, 103.6, 96.8), "tile": (83.6, 82.2, 76.5), "glass": (55.8, 75.9, 95.9), "mirror": (134, 157, 171)}
+MEAN = {"brick": (142.1, 106.4, 85.5), "concrete": (101.3, 103.6, 96.8), "tile": (83.6, 82.2, 76.5), "glass": (55.8, 75.9, 95.9), "mirror": (134, 157, 171), "brown": (142.1, 106.4, 85.5)}
 
 # and the color of the wall itself (B2187): the cast panels and the glazed brick were olive, now gray-white stone and buff
-WALL = {"concrete": (163, 157, 145), "tile": (166, 142, 112)}
+WALL = {"concrete": (163, 157, 145), "tile": (166, 142, 112), "brick": (147, 95, 75), "brown": (122, 84, 65)}
 
 
 def save(out, name, col, nor, H, gloss, glass):
     col = np.clip(col, 0, 255)
     col = col * (np.array(MEAN[name], np.float32) / col.mean(axis=(0, 1)))
     if name in WALL:
-        on = gloss == np.float32(0.14)
+        on = (gloss == np.float32(0.14)) & (H < 4)                             # not the stone courses
         was = np.median(col[on], axis=0)
-        col[on] *= np.array(WALL[name], np.float32) / was * (1 if name == "concrete" else 1 + 0.05 * noise(3, 1.2, 77)[on][:, None])
+        col[on] *= np.array(WALL[name], np.float32) / was * (1 if name != "tile" else 1 + 0.05 * noise(3, 1.2, 77)[on][:, None])
+    if name in WALL:
+        # B2192: the panes take the sky. A window mirrored 4% of it, so every wall was full of dark holes; now the mask makes the
+        # panes part metal and the picture has the pale blue of double glass over the room, more in some windows than in others.
+        share = np.repeat(np.repeat(np.random.default_rng(2192).uniform(0.26, 0.52, (G, G)), C, 0), C, 1)[..., None].astype(np.float32)
+        col = np.where(glass[..., None], col * (1 - 0.55 * share) + np.array([128, 149, 166], np.float32) * share, col)
     Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).save(os.path.join(out, f"city_facade_{name}.jpg"), quality=90)
+    if name == "brown":                                                        # the relief and shine are the brick's own
+        return
     h = ndi.gaussian_filter(H, 0.9, mode="wrap")
     gy, gx = np.gradient(np.pad(h, 1, mode="wrap")); gy, gx = gy[1:-1, 1:-1], gx[1:-1, 1:-1]
     n = np.dstack([-gx * 0.30, gy * 0.30, np.ones_like(h)])
@@ -234,14 +241,17 @@ def save(out, name, col, nor, H, gloss, glass):
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     Image.fromarray(np.clip((n * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)).resize((1024, 1024), Image.BOX).save(os.path.join(out, f"city_facade_{name}_nor.jpg"), quality=92)
     a = np.clip(gloss * 255, 0, 255).astype(np.uint8)
-    metal = np.where(glass, 215 if name == "mirror" else 0, np.where(gloss > 0.5, 120, 0)).astype(np.uint8)
+    metal = np.where(glass, {"mirror": 215, "glass": 0}.get(name, 150), np.where(gloss > 0.5, 120, 0)).astype(np.uint8)
     Image.merge("RGBA", [Image.fromarray(metal)] + [Image.new("L", (S, S), 0)] * 2 + [Image.fromarray(a)]).resize((512, 512), Image.BOX).save(os.path.join(out, f"city_facade_{name}_mask.png"), optimize=True)
 
 
 if __name__ == "__main__":
     src, out, only = sys.argv[1], sys.argv[2], sys.argv[3:]
     os.makedirs(out, exist_ok=True)
-    if not only or "brick" in only: save(out, "brick", *wall(src, "brick", "brick_wall_006", 4, (1, 1, 1), 0.95, 0.42, 0.56, (244, 238, 224), 1, "home", 1))
+    if not only or "brick" in only:
+        brick = wall(src, "brick", "brick_wall_006", 4, (1, 1, 1), 0.95, 0.42, 0.56, (244, 238, 224), 1, "home", 1)
+        save(out, "brick", *brick)
+        save(out, "brown", *brick)                                              # the tall brick buildings' darker brick (B2192)
     if not only or "concrete" in only: save(out, "concrete", *wall(src, "concrete", "concrete_wall_004", 2, (1, 1, 1), 1.1, 0.62, 0.5, (58, 60, 64), 2, "office", 2))
     if not only or "tile" in only: save(out, "tile", *wall(src, "tile", "rectangular_facade_tiles", 4, (1.0, 0.97, 0.9), 1.15, 0.5, 0.6, (66, 60, 54), 1, "home", 3))
     if not only or "glass" in only: save(out, "glass", *curtain())
