@@ -503,7 +503,7 @@ namespace World.EditorTools
                         float deep = c.y - WorldBuilder.GroundAt(q.x, q.z);
                         v.Add(q);
                         uv.Add(new Vector2(mid * Mathf.Clamp(deep / 0.4f, 0f, 1f) * (1f - 0.35f * o * o), flows ? 1f + along : 0f));
-                        uv2.Add(new Vector2(w * o, 0f));
+                        uv2.Add(new Vector2(w * o, w));        // y: half width, for how calm the water lies
                     }
                     if (i > 0)
                         for (int a1 = 0; a1 < Across - 1; a1++)
