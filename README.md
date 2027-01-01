@@ -501,6 +501,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   - Its pews face the altar, with paneled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
   - Its walls inside are cut sandstone in courses with thin mortar joints, in a warm honey tone, instead of flat plaster.
+  - The cut sandstone of the cathedral, the Canal Bridge and the city's other stone halls shows the real stone's bedding, pits and worn corners (B2247).
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's T. rex stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
