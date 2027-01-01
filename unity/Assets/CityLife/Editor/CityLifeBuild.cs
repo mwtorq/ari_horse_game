@@ -192,6 +192,7 @@ namespace CityLife.EditorTools
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
             int props = StreetProps(cl, life.transform);
+            Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
@@ -838,6 +839,54 @@ namespace CityLife.EditorTools
                     if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)) continue;
                     if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
                     if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
+                }
+            return made;
+        }
+
+        /// <summary>Park benches along the city sidewalks (B2039), each with a concrete planter and a clipped shrub beside
+        /// it: on about two sidewalks in five, at the curb, the back to the street and the seat toward the walkers, where
+        /// the paving is clear. Each bench is named as one and has solid seat, back and end boxes, so it gets the Sit button
+        /// (B1444) and nobody walks through it (B1434).</summary>
+        static int SidewalkBenches(CityLife cl, Transform root)
+        {
+            if (streetParts == null || streetMat == null || !streetParts.Any(f => f != null && f.name == "Prop_Bench")) { Debug.LogWarning("[CityLife] sidewalk benches FAIL: no Prop_Bench in Street_Props.fbx"); return 0; }
+            var holder = new GameObject("Sidewalk benches").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(2038);
+            int made = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (rnd.NextDouble() > 0.4) continue;
+                    double along = rnd.NextDouble();
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (float)(along * 24.0 - 12.0) + r * 9.5f;
+                    c.y = cl.walkY;
+                    Vector3 pot = c + d * 1.55f;
+                    var rot = Quaternion.LookRotation(r, Vector3.up);                      // model front (-z) toward the walkers
+                    if (!Clear(c + Vector3.up * 0.6f, new Vector3(1.0f, 0.5f, 0.45f), rot)) continue;
+                    if (!Clear(pot + Vector3.up * 0.7f, new Vector3(0.6f, 0.6f, 0.6f), rot)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 100f)) continue;
+                    if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 6f || CityLife.Flat(q - pot).sqrMagnitude < 2f)) continue;
+                    var bench = PlaceProp("Prop_Bench", 0.1f, 0.2f, c, rot, holder, "StreetBench_" + made);
+                    if (bench == null) continue;
+                    // Solids that match the model: the seat (top 0.46 m), the leaning back and the two iron ends.
+                    UnityEngine.Object.DestroyImmediate(bench.GetComponent<CapsuleCollider>());
+                    void Solid(Vector3 at, Vector3 size) { var b = bench.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
+                    Solid(new Vector3(0f, 0.23f, -0.01f), new Vector3(1.72f, 0.46f, 0.5f));
+                    Solid(new Vector3(0f, 0.7f, 0.29f), new Vector3(1.72f, 0.46f, 0.08f));
+                    Solid(new Vector3(-0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
+                    Solid(new Vector3(0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
+                    var planter = PlaceProp("Prop_Planter", 0.52f, 1.1f, pot, rot, holder, "StreetPlanter_" + made);
+                    if (planter != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(planter.GetComponent<CapsuleCollider>());
+                        var b = planter.gameObject.AddComponent<BoxCollider>(); b.center = new Vector3(0f, 0.26f, 0f); b.size = new Vector3(1.02f, 0.52f, 1.02f);
+                    }
+                    made++;
                 }
             return made;
         }
