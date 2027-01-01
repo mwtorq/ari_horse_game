@@ -38,6 +38,12 @@ namespace CityLife.EditorTools
                 ti.mipMapsPreserveCoverage = true;
                 ti.alphaTestReferenceValue = 0.4f;
             }
+            if (assetPath.Contains("/Play_Tile_"))                                       // the playground's surfaces repeat (B2136)
+            {
+                ti.wrapMode = TextureWrapMode.Repeat;
+                ti.anisoLevel = 6;
+                if (assetPath.EndsWith("_nor.jpg")) ti.textureType = TextureImporterType.NormalMap;
+            }
             if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
             if (assetPath.EndsWith("/Sidewalk_Wear.png") || assetPath.EndsWith("/Street_Cracks.png"))      // B2125
             {
