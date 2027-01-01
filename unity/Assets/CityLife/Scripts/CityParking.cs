@@ -33,6 +33,8 @@ namespace CityLife
         public float radius;
         [Tooltip("The places are inside a building (shop window displays, B2175): nothing can stand in them, so they are not tested.")]
         public bool indoors;
+        [Tooltip("The sort of each place and of each of the pool, when a place may take only its own sort (a shop window's display, B2193). Empty: any.")]
+        public int[] placeSorts = new int[0], poolSorts = new int[0];
 
         /// <summary>A place keeps its car until you are this much past the distance it was given at.</summary>
         const float Keep = 14f;
@@ -125,7 +127,7 @@ namespace CityLife
                 if (!fresh && !hidden) continue;
                 if (!fresh && d2 < (12f + radius) * (12f + radius)) continue;                  // never right beside you, even behind your back
                 int k = Pick(i);
-                if (k < 0) break;
+                if (k < 0) { if (placeSorts.Length > 0) continue; break; }
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);
                 // Nothing standing there now: you, a horse, a cart, a truck you left at the curb.
                 if (!indoors && Physics.CheckBox(p + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
@@ -150,7 +152,9 @@ namespace CityLife
             for (int n = 0; n < cap; n++)
             {
                 int k = (first + n) % cap;
-                if (placeOf[k] < 0 && cars[k] != null) return k;
+                if (placeOf[k] >= 0 || cars[k] == null) continue;
+                if (place < placeSorts.Length && k < poolSorts.Length && placeSorts[place] != poolSorts[k]) continue;
+                return k;
             }
             return -1;
         }
@@ -185,7 +189,7 @@ namespace CityLife
             {
                 if (CityLife.Flat(spots[i] - me).sqrMagnitude > reach * reach) break;
                 int k = Pick(i);
-                if (k < 0) break;
+                if (k < 0) { if (placeSorts.Length > 0) continue; break; }
                 var rot = Quaternion.Euler(0f, yaws[i], 0f);
                 if (!indoors && Physics.CheckBox(spots[i] + Vector3.up * (halves[k].y + 0.15f), halves[k], rot, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                 Put(k, i, rot);

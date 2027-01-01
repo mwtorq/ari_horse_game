@@ -1515,7 +1515,7 @@ namespace CityLife.EditorTools
         static string WindowDisplays(CityLife cl, Transform root, Prop[] props)
         {
             const string art = "Assets/CityLife/Art/";
-            const int Pool = 15;
+            const int Pool = 18;
             const float Bay = 3.4f, Floor = 0.55f, Shown = 34f;                  // the shops' floor over the building's foot (_shopfronts)
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Window_Displays.fbx");
             var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Window_Displays_col.jpg");
@@ -1524,7 +1524,10 @@ namespace CityLife.EditorTools
             if (kinds.Length == 0 || col == null || lit == null) { Debug.LogWarning("[CityLife] shop window displays FAIL: Window_Displays files missing"); return "none"; }
 
             var hits = new RaycastHit[32];
-            var spots = new List<Vector3>(); var yaws = new List<float>();
+            var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
+            // What a shop has in its windows follows what it sells (B2193, WorldTown.CityShop): 1 clothes, 2 things for the home, 0 the rest.
+            int Sells(string shop) => shop == "c_shopclothes" ? 1 : shop == "c_shophome" ? 2 : 0;
+            int Shows(string kind) => kind.Contains("Clothes") ? 1 : kind.EndsWith("Home") ? 2 : 0;
             foreach (var p in props)
             {
                 if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
@@ -1550,7 +1553,7 @@ namespace CityLife.EditorTools
                             if (Mathf.Abs(up) < 0.08f) paved = true; else if (up > 1.2f) blocked = true;
                         }
                         if (!paved || blocked) continue;
-                        spots.Add(at); yaws.Add(yaw);
+                        spots.Add(at); yaws.Add(yaw); sorts.Add(Sells(global::World.EditorTools.WorldTown.CityShop(p.m)));
                     }
                 }
             }
@@ -1567,11 +1570,13 @@ namespace CityLife.EditorTools
             var holder = new GameObject("Shop window displays").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
-            var pool = new List<GameObject>();
+            var pool = new List<GameObject>(); var poolSorts = new List<int>();
             float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
             for (int k = 0; k < Pool; k++)
             {
-                var kind = kinds[k % kinds.Length];
+                var mine = kinds.Where(f => Shows(f.name) == k % 3).ToArray();       // a third of the pool for each sort of shop
+                if (mine.Length == 0) { Debug.LogWarning("[CityLife] shop window displays FAIL: none of sort " + k % 3); continue; }
+                var kind = mine[k / 3 % mine.Length];
                 var at = new GameObject("WindowDisplay_" + k).transform;
                 at.SetParent(holder, false);
                 var go = UnityEngine.Object.Instantiate(kind.gameObject, at);
@@ -1588,6 +1593,7 @@ namespace CityLife.EditorTools
                 size = Mathf.Max(size, lods.size);
                 at.gameObject.SetActive(false);
                 pool.Add(at.gameObject);
+                poolSorts.Add(k % 3);
             }
             var mover = holder.gameObject.AddComponent<CityParking>();
             mover.life = cl;
@@ -1596,6 +1602,7 @@ namespace CityLife.EditorTools
             mover.cars = pool.ToArray();
             mover.halves = Enumerable.Repeat(new Vector3(1.4f, 0.7f, 0.33f), pool.Count).ToArray();
             mover.indoors = true;
+            mover.placeSorts = sorts.ToArray(); mover.poolSorts = poolSorts.ToArray();
             mover.lodSize = size; mover.lodEnd = size / (Shown * view);
             return $"{spots.Count} windows, {kinds.Length} displays, a pool of {pool.Count}";
         }
