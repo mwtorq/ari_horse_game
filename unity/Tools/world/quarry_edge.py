@@ -64,3 +64,15 @@ if changed:
     S[i0:i1, j0:j1] = w.clip(0, 255).astype(np.uint8)
     open(at("splat.bin"), "wb").write(zlib.compress(S.tobytes(), 9))
 print("quarry edge: %d cells of turf and bare face repainted" % changed)
+
+# ---- what grows on the benches: young pines, as on the hill over them. Round leafy crowns on bare ledges read as lollipops
+# (build 3765).
+t = np.frombuffer(zlib.decompress(open(at("trees.bin"), "rb").read()), "<f4").reshape(-1, 5).copy()
+far = np.hypot(t[:, 0] - CX, t[:, 1] - CZ)
+leafy = ((far < 150) | (far < 200) & (t[:, 1] > CZ + 20)) & ~np.isin(t[:, 2], (5, 6))
+if leafy.any():
+    k = np.nonzero(leafy)[0]
+    t[k, 2] = 5 + (k % 2)
+    t[k, 3] = 0.34 + 0.3 * ((k * 7919) % 101) / 100.0
+    open(at("trees.bin"), "wb").write(zlib.compress(t.tobytes(), 9))
+print("quarry edge: %d leafy trees on the benches are young pines now" % int(leafy.sum()))

@@ -87,7 +87,7 @@ namespace World.EditorTools
             { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.80f, 0.80f, 0.78f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1f, 0.985f, 0.95f), 0.06f, 0f, 0.68f) },      // B2214: white plaster (it read tan)
             { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.75f, 0.71f, 0.63f)) },     // B2182: painted plaster (it read as brown board)
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
@@ -142,7 +142,8 @@ namespace World.EditorTools
             // Old farm sheet that has lost its shine (Ridge Vineyard's tractor shed, build 3748 farm-over: the new sheet's
             // mirror of the sky drew the whole roof white, 201 of 255, beside a yard at 180).
             { "t_corr_old", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", C(0.74f, 0.75f, 0.74f), 0.16f, 0.25f) },
-            { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
+            { "t_glass", new Spec(null, null, C(0.42f, 0.48f, 0.52f), 0.9f, 0.82f) },   // mirrors the sky, as a pane does by day (B2218); a near-black tint read as a hole in the wall
+            { "t_houseglass", new Spec(Tex + "town_house_glass_diff.jpg", Tex + "town_house_glass_nor.jpg", Color.white, 1f) },   // B2218: t_glass on the towns' houses and stores, with curtains (Tools/world/make_house_glass.py)
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.21f, 0.47f, 0.55f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
@@ -439,9 +440,10 @@ namespace World.EditorTools
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.82f, 0.69f), 0.05f) },
             { "cave_wall", new Spec(Tex + "cave_rock_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.84f, 0.80f, 0.75f), 0.08f) },
             { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
+            { "quarry_top", new Spec("Assets/World/Art/Textures/world_rock_diff.png", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the bench over its gallery: the same rock as the ground beside it (B1984)
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
-            { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
-            { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
+            { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.80f, 0.86f, 0.95f), 0.06f) },          // sawn blocks
+            { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.70f, 0.75f, 0.80f), 0.05f) },
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
             { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.78f, 0.79f, 0.80f), 0.05f) },   // the cave mouths' gray bedded rock, as gray as the hillside around it (B1984)
             { "t_redrock", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.96f, 0.96f), 0.05f) },   // red sandstone in level beds (Tools/world/make_red_sandstone.py, B1984): a picture that repeats; rock_face_01 is a scan's sheet of pieces and drew stripes
@@ -783,7 +785,7 @@ namespace World.EditorTools
                 wl.lamps = lampAt;
                 wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
-                wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
+                wl.windows = new[] { Mat("t_glass"), Mat("t_winglass"), Mat("t_houseglass") };        // house and shop windows glow warm at night (B759)
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange"), Mat("c_shopinside"), Mat("c_shopclothes"), Mat("c_shophome") };   // B1420; the shops behind the city's windows too (B2161: their glow never showed)
                 // The city's painted windows (B2116): the sizes are those build_town_art.py facade_textures draws.
                 wl.facades = new[] { Mat("c_fac_brick"), Mat("c_fac_concrete"), Mat("c_fac_tile"), Mat("c_fac_glass"), Mat("c_fac_mirror"), Mat("c_fac_brown") };
@@ -1013,6 +1015,8 @@ namespace World.EditorTools
             return Mats[key + "_hall"] = m;
         }
 
+        public static Material OldWood => Mat("t_wood_old");
+
         static Material Mat(string key)
         {
             if (Mats.TryGetValue(key, out var cached)) return cached;
@@ -1048,12 +1052,13 @@ namespace World.EditorTools
             m.SetFloat("_Smoothness", s.smooth);
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
+            if (key == "t_houseglass") m.SetTextureScale("_BaseMap", new Vector2(0.125f, 0.125f));   // 8 m of wall; the panes are laid out at 1 m
             if (key == "c_line") m.SetTextureScale("_BaseMap", new Vector2(0.25f, 0.25f)); // 4 m of worn paint; the markings are laid out at 1 m
             m.SetFloat("_Metallic", s.metal);
             bool wall = key.StartsWith("c_fac_");
-            if (key == "pg_goods" || key == "t_lake_ice" || wall)
+            if (key == "pg_goods" || key == "t_lake_ice" || key == "t_houseglass" || wall)
             {
-                string maskPath = Tex + (key == "c_fac_brown" ? "city_facade_brick_mask.png" : wall ? "city_facade_" + key.Substring(6) + "_mask.png" : key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
+                string maskPath = Tex + (key == "c_fac_brown" ? "city_facade_brick_mask.png" : wall ? "city_facade_" + key.Substring(6) + "_mask.png" : key == "pg_goods" ? "goods_atlas_mask.png" : key == "t_houseglass" ? "town_house_glass_mask.png" : "lake_ice_mask.png");
                 var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
                 if (mask != null)
                 {
@@ -1155,13 +1160,15 @@ namespace World.EditorTools
                 m.SetColor("_EmissionColor", Color.black);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
-            if (key == "t_glass" || key == "t_winglass")
+            if (key == "t_glass" || key == "t_winglass" || key == "t_houseglass")
             {
                 // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
                 // from the start, so the lit shader variant is in every build.
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", Color.black);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                var room = key == "t_houseglass" ? AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "town_house_glass_glow.jpg") : null;
+                if (room != null) m.SetTexture("_EmissionMap", room);        // the lit room, softer through its curtains
             }
             if (s.emit > 0f)
             {
@@ -1222,6 +1229,7 @@ namespace World.EditorTools
                         {
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
                             if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
+                            if (key == "t_glass" && TownHouse(model)) key = "t_houseglass";   // B2218
                             if (key == "c_shopinside" && CityStone(model)) key = CityShop(model);
                             if (key == "c_fac_glass" && CityStone(model)) key = "c_fac_mirror";
                             if (key == "c_fac_brick" && model == "CityMid2") key = "c_fac_brown";
@@ -1931,6 +1939,12 @@ namespace World.EditorTools
 
         /// <summary>The city's plain buildings, whose shop floor and trim are cut stone (B2187, Tools/city/make_city_stone.py).</summary>
         static bool CityStone(string model) => model.StartsWith("CityLow") || model.StartsWith("CityMid") || model.StartsWith("CityTower");
+
+        /// <summary>The towns' houses and stores, all built by build_town_art.py's house() with their windows at the same places, which
+        /// make_house_glass.py draws curtains for (B2218). Not the city's stores, which are built as city buildings.</summary>
+        static bool TownHouse(string model) => model.StartsWith("House") || model.StartsWith("WinterHouse") || model.StartsWith("DesertHouse") ||
+            model.StartsWith("Shop_") && !CityStores.Contains(model.Substring(5));
+        static readonly HashSet<string> CityStores = new HashSet<string> { "Nora", "Owen", "Ida", "Leo", "Bea", "Cal", "Gus", "Vera", "Finn", "Jade", "Ben", "Gwen", "Hotel" };
 
         /// <summary>The shop behind a plain city building's windows (B2193): pantry, clothes or home, so neighbors differ. One to a building, so it costs no draw call.</summary>
         public static string CityShop(string model) =>
