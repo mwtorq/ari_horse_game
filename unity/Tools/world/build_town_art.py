@@ -3716,8 +3716,9 @@ def city_block(pool=None):
         # B1984 (build 3729: "wide bare slabs"): a granite curb round the block and a 1.2 m band of brick pavers along it,
         # where the lamps and trees stand, so the sidewalk reads as a city sidewalk. Eight boxes.
         for sg in (-1, 1):
-            m.box("c_concrete", (0, sg * 29.85, 0.105), (60.0, 0.3, 0.21))
-            m.box("c_concrete", (sg * 29.85, 0, 0.105), (0.3, 59.4, 0.21))
+            # Its face stands 1 cm out from the paving box's side: in one plane the two flickered as a dotted line (B2154).
+            m.box("c_concrete", (0, sg * 29.855, 0.105), (60.02, 0.31, 0.21))
+            m.box("c_concrete", (sg * 29.855, 0, 0.105), (0.31, 59.4, 0.21))
             m.box("t_cobble", (0, sg * 29.1, 0.101), (59.4, 1.2, 0.202))
             m.box("t_cobble", (sg * 29.1, 0, 0.101), (1.2, 57.0, 0.202))
     else:
