@@ -2375,6 +2375,8 @@ Use those only for testing a branch.
   - The iron fire escapes have open bars you can see through, railings, stairs with treads and a drop ladder.
   - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
   - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
+  - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
+  - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.
   - City sidewalks have a granite curb and a band of brick pavers along it, instead of one wide bare slab.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.

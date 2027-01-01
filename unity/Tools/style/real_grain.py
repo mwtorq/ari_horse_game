@@ -72,9 +72,10 @@ LIST = {
     "mer_shell.png": ((193, 188, 176), 1, 1),
     "red_sandstone_diff.jpg": ((160, 86, 60), 0.9, 0.95),
     # city walls (B2145): the painter left smeared bricks, mustard concrete and neon glass
-    "city_facade_brick.jpg": ((156, 113, 90), 0.9, 0.95),
-    "city_facade_concrete.jpg": ((158, 153, 142), 0.9, 1),
-    "city_facade_tile.jpg": ((156, 138, 113), 0.9, 1),
+    "city_facade_brick.jpg": ((150, 112, 94), 0.9, 0.95),
+    "city_facade_brown.jpg": ((130, 105, 91), 0.9, 0.95),
+    "city_facade_concrete.jpg": ((164, 160, 151), 0.9, 1),
+    "city_facade_tile.jpg": ((160, 145, 124), 0.9, 1),
     "city_facade_glass.jpg": ((74, 106, 134), 0.9, 1),
     "city_facade_mirror.jpg": ((140, 168, 188), 0.9, 1),
     "town_plaster_diff.jpg": ((186, 177, 163), 1, 1),

@@ -9,6 +9,7 @@ The room below the signs is now rendered from real models by Tools/city/render_s
 rows this script draws: after changing a sign here, run that one too.
 
 Run from unity/:  python3 -I Tools/world/make_shop_inside.py
+                  python3 -I Tools/world/make_shop_inside.py --signs=clothes     (or home: after render_shop_inside.py --shop=clothes)
 Writes Assets/World/Art/Textures/Town/city_shop_inside.jpg (2048 x 1024; the rows for 0.4 m to 2.9 m hold the room).
 """
 import os
@@ -33,8 +34,23 @@ BOARDS = (("GENERAL STORE", "AbrilFatface-Regular.ttf", (34, 62, 46), (236, 214,
 HANGING = ("BOOKS", "HATS", "GIFTS", "TEA", "TOOLS", "YARN", "SOAP", "JAM", "PENS", "TOYS", "MAPS")
 
 
-def signs(im):
+# The signs of the other two shops (B2193, city_shop_clothes.jpg and city_shop_home.jpg), in the same places and faces.
+MORE = {
+    "clothes": (("DRESS SHOP", "Shoes & Boots", "TAILOR", "Coats & Hats", "WORK WEAR", "WOOL & LINEN", "MENSWEAR", "Ribbon & Lace"),
+                ("HATS", "BOOTS", "COATS", "SHIRTS", "TAILOR", "YARN", "GLOVES", "SOCKS", "TIES", "SHOES", "BELTS"),
+                ((74, 34, 30), (34, 58, 92), (40, 40, 40), (34, 62, 46), (96, 62, 36), (222, 210, 184), (52, 66, 74), (232, 226, 212))),
+    "home": (("HOMEWARES", "Lamps & Shades", "ANTIQUES", "China & Glass", "PICTURE FRAMES", "PLANTS & POTS", "FURNITURE", "Tea & Table"),
+             ("LAMPS", "POTS", "CLOCKS", "CHINA", "FRAMES", "PLANTS", "RUGS", "VASES", "CHESS", "TEA", "CHAIRS"),
+             ((34, 58, 92), (34, 62, 46), (74, 34, 30), (150, 42, 34), (46, 40, 36), (222, 210, 184), (96, 62, 36), (232, 226, 212))),
+}
+
+
+def signs(im, shop=None):
     d = ImageDraw.Draw(im)
+    boards, hanging = BOARDS, HANGING
+    if shop:
+        names, hanging, backs = MORE[shop]
+        boards = [(t, b[1], c, (240, 226, 196) if sum(c) < 450 else (54, 40, 34)) for t, b, c in zip(names, BOARDS, backs)]
     fonts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "fonts")
 
     def words(x0, y0, x1, y1, text, face, ink, tall):
@@ -47,14 +63,14 @@ def signs(im):
             size -= 1
         d.text(((x0 + x1 - (r - l)) / 2 - l, (y0 + y1 - (b - t)) / 2 - t), text, font=f, fill=ink)
 
-    for k, (text, face, back, ink) in enumerate(BOARDS):
+    for k, (text, face, back, ink) in enumerate(boards):
         x0, y0 = (k % 2) * W // 2, (k // 2) * SIGN_H
         x1, y1 = x0 + W // 2 - 1, y0 + SIGN_H - 1
         d.rectangle([x0, y0, x1, y1], fill=back)
         d.rectangle([x0 + 10, y0 + 8, x1 - 10, y1 - 8], outline=ink, width=2)
         words(x0, y0, x1, y1, text, face, ink, 54)
-    for k, text in enumerate(HANGING):
-        back, ink = (BOARDS[k % 8][2], BOARDS[k % 8][3])
+    for k, text in enumerate(hanging):
+        back, ink = (boards[k % 8][2], boards[k % 8][3])
         x0, y0 = k * W // 11, 4 * SIGN_H
         x1, y1 = (k + 1) * W // 11 - 1, y0 + SIGN_H - 1
         d.rectangle([x0, y0, x1, y1], fill=back)
@@ -63,6 +79,13 @@ def signs(im):
 
 
 def main():
+    shop = next((a[8:] for a in sys.argv if a.startswith("--signs=")), None)
+    if shop:                                                           # only the sign rows of one of the other two shops
+        path = "Assets/World/Art/Textures/Town/city_shop_%s.jpg" % shop
+        im = Image.open(path).convert("RGB")
+        signs(im, shop)
+        im.save(path, quality=90)
+        return
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     rnd = random.Random(2086)
     im = Image.new("RGB", (W, H), (150, 132, 104))
