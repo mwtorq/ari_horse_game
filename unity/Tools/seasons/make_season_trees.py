@@ -72,7 +72,7 @@ def blossom(rgb, solid, share, seed, scale_petal=220, scale_bough=5):
 # Fall colors (linear 0..1 at the mean leaf's brightness, so shade stays shade).
 SCARLET = [[0.66, 0.14, 0.07], [0.54, 0.09, 0.06], [0.74, 0.26, 0.07], [0.46, 0.11, 0.09]]
 GOLD = [[0.86, 0.6, 0.12], [0.78, 0.46, 0.1], [0.9, 0.7, 0.2]]
-LATE = [[0.55, 0.62, 0.16], [0.8, 0.66, 0.14], [0.42, 0.55, 0.18]]
+LATE = [[0.46, 0.50, 0.19], [0.68, 0.55, 0.19], [0.36, 0.46, 0.20]]      # was an acid yellow-green in the sun (161,157,20 in build 3748)
 EMBER = [[0.85, 0.36, 0.08], [0.74, 0.22, 0.08], [0.88, 0.5, 0.12]]
 # The gold trees' leaves (most of a fall wood), from clear gold through amber to a few coppery sprays. They used to be
 # build_world_art.autumn_atlas's three flat hues, whose borders ran straight through leaves (B1984).
