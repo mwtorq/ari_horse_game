@@ -31,6 +31,7 @@ namespace CityLife
         static readonly int SpeedId = Animator.StringToHash("Speed");
         const float SwingRate = 2.2f;          // rad/s: a 1.9 m swing
         const float SeesawPeriod = 3.2f;
+        const float LadderStand = 0.10f;       // how far behind the rungs a climber's body is
         float clock;
 
         void Update()
@@ -79,12 +80,15 @@ namespace CityLife
                 // Legs out on the way forward, tucked under on the way back.
                 float v = Mathf.Cos(t * SwingRate + i * 1.9f);
                 Vector3 f = seat.forward, u = seat.up, r = seat.right;
-                Vector3 foot = seat.position + f * Mathf.Lerp(0.18f, 0.5f, (v + 1f) * 0.5f) - u * Mathf.Lerp(0.42f, 0.2f, (v + 1f) * 0.5f);
+                Vector3 foot = seat.position + f * Mathf.Lerp(0.27f, 0.6f, (v + 1f) * 0.5f) - u * Mathf.Lerp(0.40f, 0.18f, (v + 1f) * 0.5f);
                 // Lean back with the legs out going forward, sit up and tuck in coming back (how a child pumps a swing).
                 float lean = Mathf.Lerp(6f, -20f, (v + 1f) * 0.5f);
                 Sit(k, seat.position, seat.rotation,
                     foot - r * 0.09f, foot + r * 0.09f, f,
-                    seat.position + u * 0.46f - r * 0.21f + f * 0.02f, seat.position + u * 0.46f + r * 0.21f + f * 0.02f, -f - u, lean, r);
+                    seat.position + u * 0.46f - r * 0.22f, seat.position + u * 0.46f + r * 0.22f, -f - u, lean, r);
+                // A fist round each chain, thumb up and knuckles forward.
+                for (int s = 0; s < 2; s++)
+                    Hold(k, s == 0, seat.position + u * 0.46f + r * (s == 0 ? -0.22f : 0.22f), f, -u, -f - u, 0.022f, 50f, 120f, 175f);
             }
             for (int i = 0; i < seesawKids.Length && i < seesawSeats.Length; i++)
             {
@@ -96,11 +100,17 @@ namespace CityLife
                 float rise = side * Mathf.Cos(t * Mathf.PI * 2f / SeesawPeriod);
                 float lean = -10f * rise;
                 // Feet reach down toward the ground on either side of the plank, never below it.
-                float groundY = transform.position.y + 0.06f;
-                Vector3 fl = seat.position + f * 0.22f - r * 0.2f + Vector3.down * 0.42f, fr = fl + r * 0.4f;
+                float groundY = transform.position.y + 0.11f;     // the ankle's height over the chips
+                Vector3 fl = seat.position + f * 0.3f - r * 0.2f + Vector3.down * 0.38f, fr = fl + r * 0.4f;
                 fl.y = Mathf.Max(fl.y, groundY); fr.y = Mathf.Max(fr.y, groundY);
                 Vector3 hand = i < seesawHandles.Length && seesawHandles[i] != null ? seesawHandles[i].position : seat.position + f * 0.3f + Vector3.up * 0.3f;
                 Sit(k, seat.position, Quaternion.LookRotation(Flat(f), Vector3.up), fl, fr, f, hand - r * 0.1f, hand + r * 0.1f, -f - Vector3.up, lean, r);
+                Vector3 flat = Flat(f).normalized;
+                for (int s = 0; s < 2; s++)
+                {
+                    float sd = s == 0 ? -1f : 1f;
+                    Hold(k, s == 0, hand + r * (sd * 0.075f), flat * 0.9f - Vector3.up * 0.25f, r * sd, -flat - Vector3.up + r * (sd * 0.5f), 0.03f, 45f, 115f, 165f);
+                }
             }
             if (slideKid != null && slideKid.gameObject.activeInHierarchy && chute.Length > 1) Slide(t);
         }
@@ -120,7 +130,7 @@ namespace CityLife
             {
                 // Off the end of the chute, round the side and back to the ladder.
                 float s = c / 6f;
-                Vector3 p0 = bottom + slideDir * 0.6f, p1 = p0 + side, p3 = foot - slideDir * 0.55f, p2 = p3 + side;
+                Vector3 p0 = bottom + slideDir * 0.6f, p1 = p0 + side, p3 = foot - slideDir * LadderStand, p2 = p3 + side;
                 Vector3 a = s < 0.2f ? Vector3.Lerp(bottom, p0, s / 0.2f) : s < 0.3f ? Vector3.Lerp(p0, p1, (s - 0.2f) / 0.1f)
                           : s < 0.85f ? Vector3.Lerp(p1, p2, (s - 0.3f) / 0.55f) : Vector3.Lerp(p2, p3, (s - 0.85f) / 0.15f);
                 Vector3 next = s < 0.2f ? p0 - bottom : s < 0.3f ? p1 - p0 : s < 0.85f ? p2 - p1 : p3 - p2;
@@ -134,18 +144,44 @@ namespace CityLife
             }
             if (c < 8.6f)
             {
-                // Up the ladder, facing it, hands on the rails.
+                // Up the ladder a rung at a time (B2140): each foot goes up two rungs, the other hand with it, a fist on each rail.
                 float s = (c - 6f) / 2.6f;
-                Vector3 start = foot - slideDir * 0.55f; start.y = groundY;
-                Vector3 p = Vector3.Lerp(start, top, s);
-                k.SetFloat(SpeedId, 0.6f);
-                tr.SetPositionAndRotation(p, Application.isPlaying ? Quaternion.Slerp(tr.rotation, Quaternion.LookRotation(slideDir, Vector3.up), Mathf.Clamp01(Time.deltaTime * 5f)) : Quaternion.LookRotation(slideDir, Vector3.up));
-                var an = k;
-                Transform ua = an.GetBoneTransform(HumanBodyBones.LeftUpperArm), la = an.GetBoneTransform(HumanBodyBones.LeftLowerArm), ha = an.GetBoneTransform(HumanBodyBones.LeftHand);
-                Transform ub = an.GetBoneTransform(HumanBodyBones.RightUpperArm), lb = an.GetBoneTransform(HumanBodyBones.RightLowerArm), hb = an.GetBoneTransform(HumanBodyBones.RightHand);
-                Vector3 grip = p + Vector3.up * 1.05f + slideDir * 0.3f;
-                IK(ua, la, ha, grip - transform.right * 0.24f, -slideDir - Vector3.up);
-                IK(ub, lb, hb, grip + transform.right * 0.24f, -slideDir - Vector3.up);
+                const float ClimbShare = 0.85f;                        // then a step over the deck's edge
+                Vector3 railTop = top - slideDir * 0.25f + Vector3.up * 0.03f, rail = railTop - foot;
+                float rungs = Mathf.Min(s / ClimbShare, 1f) * 6f;      // 0 on the ground, 6 at the deck
+                Vector3 p = foot + rail * (rungs / 6f) - slideDir * LadderStand;
+                p.y = Mathf.Max(p.y, groundY);
+                var facing = Quaternion.LookRotation(slideDir, Vector3.up);
+                k.applyRootMotion = false;
+                k.SetFloat(SpeedId, 0f);
+                if (s > ClimbShare)
+                {
+                    tr.SetPositionAndRotation(Vector3.Lerp(p, top, Mathf.SmoothStep(0f, 1f, (s - ClimbShare) / (1f - ClimbShare))), facing);
+                    return;
+                }
+                tr.SetPositionAndRotation(p - Vector3.up * (0.1f * Mathf.Clamp01(rungs)), facing);                   // knees a little bent
+                float half = rungs * 0.5f, half2 = (rungs + 1f) * 0.5f;
+                float stepL = 2f * Mathf.Floor(half) + 2f * Mathf.SmoothStep(0f, 1f, (half - Mathf.Floor(half)) * 2f);
+                float stepR = Mathf.Max(0f, 2f * Mathf.Floor(half2) - 1f + 2f * Mathf.SmoothStep(0f, 1f, (half2 - Mathf.Floor(half2)) * 2f));
+                Vector3 across = facing * Vector3.right;
+                var spine = k.GetBoneTransform(HumanBodyBones.Spine);
+                if (spine != null) spine.rotation = Quaternion.AngleAxis(24f, across) * spine.rotation;
+                for (int i = 0; i < 2; i++)
+                {
+                    bool left = i == 0;
+                    float sd = left ? -1f : 1f;
+                    Vector3 rung = foot + rail * (Mathf.Min(left ? stepL : stepR, 6f) / 6f);
+                    Transform ankle = k.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), toes = k.GetBoneTransform(left ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                    IK(k.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg), k.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg),
+                       ankle, rung + Vector3.up * 0.085f - slideDir * 0.06f + across * (sd * 0.1f), slideDir + Vector3.up * 0.3f);
+                    if (ankle != null && toes != null) ankle.rotation = Quaternion.FromToRotation(toes.position - ankle.position, slideDir * 0.13f - Vector3.up * 0.07f) * ankle.rotation;   // the sole flat on the rung
+                    // The rails lean with the ladder and stand straight above the deck.
+                    float high = Mathf.Min(rail.y * (Mathf.Min(left ? stepR : stepL, 6f) / 6f) + 0.64f, rail.y + 0.65f);
+                    bool leaning = high < rail.y;
+                    Vector3 along = leaning ? rail.normalized : Vector3.up;
+                    Vector3 grip = leaning ? foot + rail * (high / rail.y) : railTop + Vector3.up * (high - rail.y);
+                    Hold(k, left, grip + across * (sd * 0.26f), Vector3.Cross(across, along), -along, -slideDir - Vector3.up, 0.035f, 45f, 115f, 165f);
+                }
                 return;
             }
             k.SetFloat(SpeedId, 0f);
@@ -202,8 +238,10 @@ namespace CityLife
             tr.rotation = facing;
             var hips = k.GetBoneTransform(HumanBodyBones.Hips);
             if (hips == null) return;
-            // The hip joint sits about 8 cm above the seat (child scale).
-            tr.position += seat + (facing * Vector3.up) * 0.08f * tr.lossyScale.y - hips.position;
+            // The hip joints sit about 8 cm above the seat (child scale).
+            Transform tl = k.GetBoneTransform(HumanBodyBones.LeftUpperLeg), tright = k.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            Vector3 joint = tl != null && tright != null ? (tl.position + tright.position) * 0.5f : hips.position;
+            tr.position += seat + (facing * Vector3.up) * 0.085f * tr.lossyScale.y - joint;
             IK(k.GetBoneTransform(HumanBodyBones.LeftUpperLeg), k.GetBoneTransform(HumanBodyBones.LeftLowerLeg), k.GetBoneTransform(HumanBodyBones.LeftFoot), footL, knee);
             IK(k.GetBoneTransform(HumanBodyBones.RightUpperLeg), k.GetBoneTransform(HumanBodyBones.RightLowerLeg), k.GetBoneTransform(HumanBodyBones.RightFoot), footR, knee);
             // Lean the body from the waist (half in the spine, half in the chest), then reach with the arms.
@@ -215,6 +253,19 @@ namespace CityLife
             }
             IK(k.GetBoneTransform(HumanBodyBones.LeftUpperArm), k.GetBoneTransform(HumanBodyBones.LeftLowerArm), k.GetBoneTransform(HumanBodyBones.LeftHand), handL, elbow);
             IK(k.GetBoneTransform(HumanBodyBones.RightUpperArm), k.GetBoneTransform(HumanBodyBones.RightLowerArm), k.GetBoneTransform(HumanBodyBones.RightHand), handR, elbow);
+        }
+
+        /// <summary>A hand closed round a chain, bar or rail at point: fingers is the way the knuckles face, little the side
+        /// of the little finger, palm how far the thing lies out from the palm, and a0 to a2 the bend of each finger joint.</summary>
+        static void Hold(Animator k, bool left, Vector3 point, Vector3 fingers, Vector3 little, Vector3 elbow, float palm, float a0, float a1, float a2)
+        {
+            Transform hand = k.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), mid = k.GetBoneTransform(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
+            if (hand == null || mid == null) return;
+            fingers.Normalize();
+            little = Vector3.ProjectOnPlane(little, fingers).normalized;
+            Vector3 inward = Vector3.Cross(little, fingers) * (left ? -1f : 1f);          // out of the palm, as BusInside.Grip has it
+            BusInside.Arm(k, left, point - fingers * (Vector3.Distance(mid.position, hand.position) * 0.95f) - inward * palm, elbow, fingers, little);
+            BusInside.Grip(k, left, a0, a1, a2);
         }
 
         /// <summary>Two-bone IK: bends upper and lower so end reaches target (or as near as the limb allows), the
