@@ -856,6 +856,7 @@ Each sport has a venue out in the countryside, with a host:
   - Juniper Junction's depot has a plank platform with a baggage wagon and milk cans, and its railroad runs on broken stone.
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
+  - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250).
   - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
   - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
   - Footprints lead through the snow between the houses of Winter Village (B2099).
