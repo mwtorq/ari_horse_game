@@ -50,6 +50,8 @@ namespace Saves
         {
             yield return null;
             yield return new WaitForEndOfFrame();
+            // The title, the creator and the opening begin when the loading card goes, not behind it (B2042).
+            while (Ranch.LoadCard.Up) yield return null;
             var d = SaveDirector.Instance;
             if (d == null || d.Player == null) yield break;
             Ready(showTitle, greeting, opening);

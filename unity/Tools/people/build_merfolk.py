@@ -256,6 +256,17 @@ def tail_fins(back, z_cut, length):
     # B2050: each pelvic fin is a fan of rays from a short root on the flank, cupped a little, with the membrane
     # dipping between the ray tips (they were flat five-cornered paddles).
     N, L = 16, 0.2
+    down = sorted(back, key=lambda r: -r[0])
+
+    def flank(pz):
+        """Middle, half width and half depth of the tail at a height: the fin's inner edge follows the tail as it narrows
+        (it ran straight down from the root and stood 2 to 3 cm off the tail)."""
+        for p_, q_ in zip(down, down[1:]):
+            if p_[0] >= pz >= q_[0]:
+                t = (p_[0] - pz) / max(p_[0] - q_[0], 1e-6)
+                return [p_[i] + (q_[i] - p_[i]) * t for i in (1, 3, 4)] + [p_[2] - p_[4] + (q_[2] - q_[4] - p_[2] + p_[4]) * t]
+        e_ = down[0] if pz > down[0][0] else down[-1]
+        return [e_[1], e_[3], e_[4], e_[2] - e_[4]]
     for side in (-1, 1):
         rings = []
         for rr in (0.0, 0.34, 0.68, 1.0):               # from the root out to the trailing edge
@@ -268,9 +279,11 @@ def tail_fins(back, z_cut, length):
                 reach = L * (0.5 + 0.5 * math.sin(math.pi * s ** 0.85)) * (0.88 + 0.3 * s)
                 if rr == 1.0 and k % 2 == 1: reach *= 0.935         # the membrane between two rays
                 d = rr * reach
-                px = x + side * (a * 0.92 + d * math.cos(th))
-                py = yc - 0.02 - 0.28 * d + 0.035 * math.sin(math.pi * s) * rr ** 1.5      # swept a little forward, cupped
                 pz = z + 0.035 - 0.07 * s + d * math.sin(th)
+                fx, fa, fy, fb = flank(pz)
+                py = fy - 0.02 - 0.28 * d + 0.035 * math.sin(math.pi * s) * rr ** 1.5      # swept a little forward, cupped
+                # out from the tail's own side at this depth (it is narrower in front of its widest line)
+                px = fx + side * (fa * 0.9 * math.sqrt(max(0.15, 1 - ((py - fy) / max(fb, 0.02)) ** 2)) + d * math.cos(th))
                 v = bm.verts.new((px, py, pz))
                 phi = (s - 0.5) * 0.84; rho = 0.15 + 0.95 * rr      # the fin texture's rays fan out from (0.5, -0.15)
                 ring.append((v, (0.5 + side * rho * math.sin(phi), max(0.01, -0.15 + rho * math.cos(phi)))))
@@ -436,6 +449,25 @@ def rig_tail(arm, body, z_cut, z_end, fluke_drop, cx, cy):
         parent = b; names.append(b.name)
     bpy.ops.object.mode_set(mode='OBJECT')
     return names, levels
+
+
+def soft_elbows(arm, body):
+    """B2050: the whole bend of the elbow fell within 2 cm of skin, so a floating forearm stuck out of the upper arm as
+    out of a sleeve. The bend now runs over 11 cm, halfway at the joint."""
+    mw = body.matrix_world
+    for s_ in ('l', 'r'):
+        up, lo = body.vertex_groups[f'upperarm_{s_}'], body.vertex_groups[f'lowerarm_{s_}']
+        a, e, h = (pc.bone_head_world(arm, n) for n in (f'upperarm_{s_}', f'lowerarm_{s_}', f'hand_{s_}'))
+        ax = ((h - e).normalized() + (e - a).normalized()).normalized()
+        for v in body.data.vertices:
+            d = mw @ v.co - e
+            t = d.dot(ax)
+            if abs(t) > 0.085 or (d - ax * t).length > 0.09: continue
+            w = {g.group: g.weight for g in v.groups}
+            both = w.get(up.index, 0.0) + w.get(lo.index, 0.0)
+            if both < 0.5: continue
+            k = min(1.0, max(0.0, (t + 0.055) / 0.11)); k = k * k * (3 - 2 * k)
+            up.add([v.index], both * (1 - k), 'REPLACE'); lo.add([v.index], both * k, 'REPLACE')
 
 
 def weight_by_height(o, names, levels, z_top, z_cut):
@@ -654,6 +686,7 @@ for name, c in CAST.items():
     span = 0.3 if F else 0.36; drop = 0.3 if F else 0.34
     fluke = build_fluke(z_end + 0.03, tcx, tcy - 0.005, span, drop)
     tail_names, levels = rig_tail(arm, body, z_cut, z_end, drop, tcx, tcy)
+    soft_elbows(arm, body)
     weight_by_height(tail, tail_names, levels, z_top, z_cut)
     weight_by_height(fluke, tail_names, levels, z_top, z_cut)
     weight_by_height(fins, tail_names, levels, z_top, z_cut)
