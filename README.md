@@ -2221,6 +2221,7 @@ Use those only for testing a branch.
   - Each show once a day.
   - The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
 - **Town bulletin board:** every 2 to 5 game days a championship opens at one of the five shows for six game hours.
+  - Where the town's paving meets the dirt roads the asphalt breaks off in a ragged edge with crumbs in the dirt.
   - A normal round there is your entry against three rival riders from the neighbor farms.
   - Its notice opens when you stand by the board, and a tap on it or Close puts it away until you come back, so Ride and the other horse buttons are free (B1861).
   - Championships pay double.
