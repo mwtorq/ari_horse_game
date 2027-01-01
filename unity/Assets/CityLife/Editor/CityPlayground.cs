@@ -27,12 +27,14 @@ namespace CityLife.EditorTools
             public readonly List<Vector3> n = new List<Vector3>();
             public readonly List<Vector2> uv = new List<Vector2>();
             public readonly List<int> t = new List<int>();
+            /// <summary>Starts each pipe and beam at another place in its picture, so no two show the same chips (B2136).</summary>
+            public bool drift;
 
             /// <summary>Sweeps a closed 2D profile (x = right, y = up of the path frame) along a path.</summary>
             public void Sweep(IList<Vector3> path, IList<Vector2> profile, Vector3 upHint, bool caps, float uvScale = 1f)
             {
-                int m = profile.Count, start = v.Count;
-                float along = 0f;
+                int m = profile.Count, start = v.Count, row = m + 1;      // one more than the profile's points: the picture's two ends meet there
+                float along = drift ? start * 0.1371f % 1f : 0f, round = drift ? start * 0.0613f % 1f : 0f;
                 Vector3 prevUp = upHint;
                 for (int i = 0; i < path.Count; i++)
                 {
@@ -44,26 +46,26 @@ namespace CityLife.EditorTools
                     Vector3 up = Vector3.Cross(tan, right).normalized;
                     prevUp = up;
                     if (i > 0) along += Vector3.Distance(path[i], path[i - 1]);
-                    for (int j = 0; j < m; j++)
+                    for (int j = 0; j <= m; j++)
                     {
-                        Vector2 p = profile[j];
+                        Vector2 p = profile[j % m];
                         Vector2 a = profile[(j + m - 1) % m], b = profile[(j + 1) % m];
                         Vector2 e = b - a; Vector2 nn = new Vector2(-e.y, e.x).normalized;
                         v.Add(path[i] + right * p.x + up * p.y);
                         n.Add((right * nn.x + up * nn.y).normalized);
-                        uv.Add(new Vector2(j / (float)m, along * uvScale));
+                        uv.Add(new Vector2(round + j / (float)m, along * uvScale));
                     }
                 }
                 for (int i = 0; i < path.Count - 1; i++)
                     for (int j = 0; j < m; j++)
                     {
-                        int a = start + i * m + j, b = start + i * m + (j + 1) % m, c = a + m, d = b + m;
+                        int a = start + i * row + j, b = a + 1, c = a + row, d = b + row;
                         t.Add(a); t.Add(c); t.Add(b); t.Add(b); t.Add(c); t.Add(d);
                     }
                 if (!caps) return;
                 for (int end = 0; end < 2; end++)
                 {
-                    int ring = start + (end == 0 ? 0 : (path.Count - 1) * m);
+                    int ring = start + (end == 0 ? 0 : (path.Count - 1) * row);
                     Vector3 c = path[end == 0 ? 0 : path.Count - 1];
                     Vector3 nrm = end == 0 ? (path[0] - path[1]).normalized : (path[path.Count - 1] - path[path.Count - 2]).normalized;
                     int ci = v.Count; v.Add(c); n.Add(nrm); uv.Add(Vector2.zero);
@@ -295,19 +297,31 @@ namespace CityLife.EditorTools
             var root = new GameObject("CityPlayground").transform;
             root.SetParent(parent, true);
             root.position = c;
-            var chipsTex = Speckle("Play_WoodChips", new Color(0.22f, 0.14f, 0.08f), new Color(0.62f, 0.46f, 0.3f), 11, 0.08f);
-            var sandTex = Speckle("Play_Sand", new Color(0.62f, 0.55f, 0.42f), new Color(0.86f, 0.79f, 0.64f), 23, 0.01f);
+            // Pictures that repeat (B2136, Tools/city/make_play_tiles.py); the plain colors below stand in for any that is missing.
+            Texture2D Tile(string name)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Play_Tile_" + name + ".jpg");
+                if (tex == null) Debug.LogWarning("[CityLife] playground FAIL: Play_Tile_" + name + ".jpg missing");
+                return tex;
+            }
+            var chipsTex = Tile("Chips") ?? Speckle("Play_WoodChips", new Color(0.22f, 0.14f, 0.08f), new Color(0.62f, 0.46f, 0.3f), 11, 0.08f);
+            var sandTex = Tile("Sand") ?? Speckle("Play_Sand", new Color(0.62f, 0.55f, 0.42f), new Color(0.86f, 0.79f, 0.64f), 23, 0.01f);
             var chips = Mat("WoodChips", Color.white, 0.04f, 0f, chipsTex);
             var sand = Mat("Sand", Color.white, 0.04f, 0f, sandTex);
             // Weathered landscape timbers, grayer than the chips so the edge reads (B1984).
-            var timber = Mat("Timber", new Color(0.4f, 0.35f, 0.3f), 0.1f);
-            var green = Mat("PowderGreen", new Color(0.09f, 0.3f, 0.17f), 0.5f, 0.35f);
-            var galv = Mat("Galvanized", new Color(0.62f, 0.63f, 0.64f), 0.55f, 0.9f);
-            var rubber = Mat("Rubber", new Color(0.05f, 0.05f, 0.05f), 0.25f);
-            var yellow = Mat("PlasticYellow", new Color(0.9f, 0.68f, 0.1f), 0.62f);
-            var blue = Mat("PlasticBlue", new Color(0.1f, 0.3f, 0.6f), 0.55f);
-            var red = Mat("PaintRed", new Color(0.62f, 0.14f, 0.1f), 0.45f, 0.2f);
-            var kit = new Kit();
+            Texture2D woodTex = Tile("Timber"), greenTex = Tile("Green"), redTex = Tile("Red"), worn = Tile("Scuffed"), chipsNor = Tile("Chips_nor");
+            if (chipsNor != null) { chips.SetTexture("_BumpMap", chipsNor); chips.SetFloat("_BumpScale", 0.9f); chips.EnableKeyword("_NORMALMAP"); }
+            var timber = Mat("Timber", woodTex != null ? new Color(0.95f, 0.93f, 0.9f) : new Color(0.4f, 0.35f, 0.3f), 0.08f, 0f, woodTex);
+            var green = Mat("PowderGreen", greenTex != null ? Color.white : new Color(0.09f, 0.3f, 0.17f), 0.36f, 0f, greenTex);
+            var galv = Mat("Galvanized", new Color(0.66f, 0.67f, 0.68f), 0.42f, 0.55f, worn);
+            var rubber = Mat("Rubber", new Color(0.085f, 0.083f, 0.08f), 0.2f, 0f, worn);
+            var yellow = Mat("PlasticYellow", new Color(0.88f, 0.66f, 0.14f), 0.45f, 0f, worn);
+            var blue = Mat("PlasticBlue", new Color(0.14f, 0.33f, 0.58f), 0.4f, 0f, worn);
+            var red = Mat("PaintRed", redTex != null ? Color.white : new Color(0.62f, 0.14f, 0.1f), 0.34f, 0f, redTex);
+            // Once round a pipe is 0.15 to 0.3 m, so only that much of the picture goes round it: chips keep their shape.
+            green.SetTextureScale("_BaseMap", new Vector2(0.28f, 1f));
+            red.SetTextureScale("_BaseMap", new Vector2(0.6f, 1f));
+            var kit = new Kit { drift = true };
 
             // Wood-chip surface, a little uneven and banked up against the timber edge.
             float Chips(float x, float z) =>

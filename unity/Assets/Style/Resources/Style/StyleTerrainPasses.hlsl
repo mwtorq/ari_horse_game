@@ -10,10 +10,8 @@ half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by St
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "StyleUnder.hlsl"
 #include "Assets/World/Resources/Ground/WorldGroundWander.hlsl"
-#ifdef TERRAIN_SPLAT_BASEPASS
 #define WORLD_FAR_GRAIN_ONLY 1                            // only the grain itself; this file has its own light
 #include "Assets/World/Resources/Ground/WorldTerrainFar.hlsl"
-#endif
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 
@@ -625,6 +623,17 @@ void SplatmapFragment(
     half3 grained = albedo;
     WorldFarGrain(inputData, grained);
     farGrain = dot(grained, half3(0.3h, 0.59h, 0.11h)) / max(dot(albedo, half3(0.3h, 0.59h, 0.11h)), 0.001h);
+#else
+    // From the last grass tuft to that far ground a lawn was smooth felt: it shows the same clumps of light and dark.
+    half pastTufts = _WorldFarGrainOn * WorldGrassCover(albedo) * smoothstep(0.55h, 0.75h, inputData.normalWS.y) * WorldPastTufts(inputData.positionWS);
+    float2 stepX = ddx(inputData.positionWS.xz), stepY = ddy(inputData.positionWS.xz);
+    UNITY_BRANCH
+    if (pastTufts > 0.01h)
+    {
+        half broad = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, inputData.positionWS.xz * (1.0 / 231.0)
+            + inputData.positionWS.y * float2(0.0031, 0.0017), stepX / 231.0, stepY / 231.0).g;
+        farGrain = lerp(1.0h, dot(WorldTuftLook(inputData.positionWS, broad, stepX, stepY), half3(0.3h, 0.59h, 0.11h)), pastTufts);
+    }
 #endif
     Light sun = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
     half ndl = dot(inputData.normalWS, sun.direction);
@@ -673,7 +682,8 @@ void SplatmapFragment(
     half3 lightOpen = sun.color * litOpen * 0.92h + inputData.bakedGI * occlusion * lerp(shadeTint, half3(1.0h, 1.0h, 1.0h), litOpen);
     half open = dot(lightOpen, lum);
     half amount = min(open * 1.3h, 1.55h) * dot(light, lum) / max(open, 0.001h);
-    light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
+    // The shade was violet-blue on screen, (160,178,215), in build 3756; snow in shade is a cooler gray, about (165,176,200).
+    light = lerp(light, amount * lerp(half3(0.84h, 0.89h, 0.99h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     light *= lerp(1.0h, 0.84h, cliff * snow);      // steep snow in full sun sat at pure white and lost its shape
     // Winter, bare ground between the snow (paths, town streets): the snow season's brighter sun washed it out to a pale
     // pink with no grain (builds 3711 and 3714, about 74%). Bare earth beside snow reads dark, so it takes less of that light.
@@ -734,8 +744,9 @@ void SplatmapFragment(
     // paler than the grass and gray, not maroon.
     // Where the lane fades into grass the mix is barely redder than it is green, and the lift drew a yellow-green rim
     // along the verge (build 3748): only ground that is clearly earth gets it.
+    // The lane's own picture is the roads' dirt now, half again as light as it was, so the lift is smaller (was 1.9, 2.25, 1.9).
     half clearEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h - 0.5h);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.9h, 2.25h, 1.9h), max(earth, nightEarth) * clearEarth * moonlit);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.35h, 1.6h, 1.5h), max(earth, nightEarth) * clearEarth * moonlit);
     half4 color = half4(StyleKnee(albedo * farGrain * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);

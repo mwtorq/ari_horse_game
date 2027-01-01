@@ -4182,14 +4182,14 @@
    "model": "Mer_Marina",
    "name": "M_Marina_Fin",
    "baseMap": "Mer_Marina_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -4326,14 +4326,14 @@
    "model": "Mer_Nereus",
    "name": "M_Nereus_Fin",
    "baseMap": "Mer_Nereus_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -4488,14 +4488,14 @@
    "model": "Mer_Coralyn",
    "name": "M_Coralyn_Fin",
    "baseMap": "Mer_Coralyn_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -9249,14 +9249,14 @@
    "model": "Mer_Thalassa",
    "name": "M_Thalassa_Fin",
    "baseMap": "Mer_Thalassa_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -9411,14 +9411,14 @@
    "model": "Mer_Delphine",
    "name": "M_Delphine_Fin",
    "baseMap": "Mer_Delphine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -9573,14 +9573,14 @@
    "model": "Mer_Ondine",
    "name": "M_Ondine_Fin",
    "baseMap": "Mer_Ondine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -9717,14 +9717,14 @@
    "model": "Mer_Triton",
    "name": "M_Triton_Fin",
    "baseMap": "Mer_Triton_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -9861,14 +9861,14 @@
    "model": "Mer_Caspian",
    "name": "M_Caspian_Fin",
    "baseMap": "Mer_Caspian_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -9933,14 +9933,14 @@
    "model": "Mer_Nerissa",
    "name": "M_Marina_Fin",
    "baseMap": "Mer_Rose_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10005,14 +10005,14 @@
    "model": "Mer_Isla",
    "name": "M_Marina_Fin",
    "baseMap": "Mer_Caspian_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10095,14 +10095,14 @@
    "model": "Mer_Naia",
    "name": "M_Coralyn_Fin",
    "baseMap": "Mer_Triton_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10185,14 +10185,14 @@
    "model": "Mer_Galene",
    "name": "M_Thalassa_Fin",
    "baseMap": "Mer_Marina_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10275,14 +10275,14 @@
    "model": "Mer_Lorelei",
    "name": "M_Delphine_Fin",
    "baseMap": "Mer_Thalassa_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10347,14 +10347,14 @@
    "model": "Mer_Melia",
    "name": "M_Ondine_Fin",
    "baseMap": "Mer_Sky_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10401,14 +10401,14 @@
    "model": "Mer_Proteus",
    "name": "M_Nereus_Fin",
    "baseMap": "Mer_Ondine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10473,14 +10473,14 @@
    "model": "Mer_Finn",
    "name": "M_Nereus_Fin",
    "baseMap": "Mer_Copper_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10545,14 +10545,14 @@
    "model": "Mer_Glaucus",
    "name": "M_Triton_Fin",
    "baseMap": "Mer_Nereus_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,
@@ -10617,14 +10617,14 @@
    "model": "Mer_Morgan",
    "name": "M_Caspian_Fin",
    "baseMap": "Mer_Delphine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
-    0.78
+    0.9
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": true,
    "transparent": true,

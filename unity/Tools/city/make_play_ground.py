@@ -41,7 +41,7 @@ for x, z, hx, hz, k in ((-4.1, -0.45, 0.42, 0.95, 1.0), (-2.5, -0.45, 0.42, 0.95
     bare = np.maximum(bare, k * (1.55 - d))
 edge = bare + 0.16 * mid + 0.13 * small + 0.10 * grit
 inside = (np.abs(X) < 5.5) & (np.abs(Z) < 4.7)
-chips = smooth(0.35, 0.72, edge) * inside
+chips = smooth(0.22, 1.05, edge + 0.10 * grit) * inside                     # a wide, grainy edge: earth thins out into the chips (B2136)
 # the lawn: trodden away beside the timbers, thinning out over half a meter, with blades standing in it
 out = np.maximum(np.abs(X) - half_x, np.abs(Z) - half_z)
 reach = 0.30 + 0.10 * big

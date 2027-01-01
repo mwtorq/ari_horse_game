@@ -292,11 +292,22 @@ namespace World
                     // stamps over the sand (B1984, build 3737, the Lighthouse's shore). Where the cover is thin the
                     // tufts now gather in patches a few meters across with bare ground between them.
                     float thin = Mathf.Clamp01((0.32f - green) / 0.2f);
+                    float dune = 0f;
                     if (thin > 0f)
                     {
                         float wx = corner.x + (c + 0.5f) * size.x / n;
                         float patch = Mathf.PerlinNoise(wx * 0.11f + 37.3f, cz * 0.11f + 91.7f) * 0.7f + Mathf.PerlinNoise(wx * 0.37f + 5.1f, cz * 0.37f + 8.9f) * 0.3f;
                         green *= Mathf.Lerp(1f, Mathf.Clamp01((patch - 0.44f) * 4.5f) * 2.2f, thin);
+                        // On a beach a lawn tuft alone is a flat green star on the sand (B1984, build 3756, Westport Harbor
+                        // and the Lighthouse's shore). Beach grass grows in stands: tall clumps close together in the heart
+                        // of a patch, none between.
+                        if (Weight(a, ri, ci, beach) > 0.35f) dune = Mathf.Clamp01((patch - 0.56f) * 6f);
+                    }
+                    bool shore = thin > 0f && Weight(a, ri, ci, beach) > 0.35f;
+                    if (shore && dune <= 0f)
+                    {
+                        lawn[b, c] = tall[b, c] = bloom[b, c] = 0;
+                        continue;
                     }
                     uint h = (uint)(r * 73856093) ^ (uint)(c * 19349663) ^ (uint)(t.GetInstanceID() * 83492791);
                     h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
@@ -314,6 +325,7 @@ namespace World
                     if (lawn[b, c] <= (countScale < 0.8f ? 1 : 2) && Weight(a, ri, ci, path) > 0.05f) lawn[b, c] = 0;
                     tall[b, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd) * (0.15f + 1.7f * drift));
                     bloom[b, c] = rnd > 1f - 0.45f * flowers ? Mathf.RoundToInt(green * m * 3f) : 0;
+                    if (shore) { lawn[b, c] = bloom[b, c] = 0; tall[b, c] = Mathf.RoundToInt(countScale * dune * (1.5f + 2.5f * rnd)); }      // beach grass, see above
                     // A mowed field or green keeps its short lawn and grows no hand-high clumps or flowers (B1984: the
                     // polo field read as rough pasture).
                     if (rowMowed.Count > 0)

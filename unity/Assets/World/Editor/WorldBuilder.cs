@@ -364,12 +364,15 @@ namespace World.EditorTools
                         float snow = (ws * snowy[0][c] + wn * snowy[1][c] + ww * snowy[2][r] + we * snowy[3][r]) / all;
                         float ruddyHere = (ws * ruddy[0][c] + wn * ruddy[1][c] + ww * ruddy[2][r] + we * ruddy[3][r]) / all;
                         snow = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.28f, snow));
-                        // Where red rock country gives way to gray, the two meet along a ragged border, in tongues and outcrops
-                        // of one among the other over some 350 m. Decided by the place along the edge alone, the border was a
-                        // ruler line straight up the mountains, plain from a mile off (B1984, builds 3743: the rock spires
-                        // and desert village views). The wander only acts where the country behind is part red, part not.
-                        float wander = 2.4f * (Mathf.PerlinNoise(hc * 0.018f + 201.7f, hr * 0.018f + 39.1f) - 0.5f)
-                                     + 1.0f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
+                        // Where red rock country gives way to gray, the two meet as beds of stone do: level layers of one run out
+                        // into the other, high and low, over some 350 m. Decided by the place along the edge the border was a
+                        // ruler line straight up the mountains (B1984, build 3743); as tongues on the map it still ran straight
+                        // up a cliff, and stood a bare pale patch on a red peak (build 3756, behind the oasis). The wander only
+                        // acts where the country behind is part red, part not.
+                        float ax = (c + 0.5f) * cell - meta.half, az = (r + 0.5f) * cell - meta.half;
+                        float bed = H(hr, hc) + 16f * (Mathf.PerlinNoise(hc * 0.021f + 5.1f, hr * 0.021f + 9.7f) - 0.5f) + 0.02f * (ax - az);
+                        float wander = 3.0f * (Mathf.PerlinNoise(bed * 0.075f + 233.3f, (ax + az) * 0.0011f + 71.9f) - 0.5f)
+                                     + 0.7f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
                         ruddyHere = Mathf.Clamp01(ruddyHere);
                         ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, ruddyHere + wander * 4f * ruddyHere * (1f - ruddyHere))) * (1f - snow);
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
@@ -950,8 +953,8 @@ namespace World.EditorTools
             ["TreeC"] = new Vector3(4.4f, 5.9f, 3.2f),
             ["TreeFarA"] = new Vector3(4.9f, 7.3f, 3.6f),
             ["TreeFarB"] = new Vector3(5.2f, 6.2f, 3.1f),
-            ["PineA"] = new Vector3(3.1f, 9.2f, 7.4f),
-            ["PineB"] = new Vector3(2.6f, 7.7f, 6.1f),
+            ["PineA"] = new Vector3(3.1f, 10.4f, 6.8f),
+            ["PineB"] = new Vector3(2.6f, 8.6f, 5.6f),
             ["AutumnA"] = new Vector3(4.9f, 7.3f, 3.6f),
         };
 
@@ -1100,6 +1103,7 @@ namespace World.EditorTools
             mr.sharedMaterial = m;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.Off;      // the sea mirrors the sky, never a room's reflection picture (B1984)
         }
 
         static void BuildEdges(Transform holder)
@@ -1541,7 +1545,7 @@ namespace World.EditorTools
                     ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
                     ("world-new-lighthouse", new Vector2(-3150.0f, 3330.0f), new Vector2(-3320.0f, 3300.0f), 3.0f),
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
-                    ("world-new-marsh", new Vector2(-1390.0f, 3000.0f), new Vector2(-1530.0f, 2880.0f), 2.5f),
+                    ("world-new-marsh", new Vector2(-1496.0f, 2940.0f), new Vector2(-1532.0f, 2908.0f), 2.0f),
                     ("world-new-ruins", new Vector2(738.0f, 3340.0f), new Vector2(705.0f, 3390.0f), 2.5f),
                     ("world-new-ruins-court", new Vector2(705.0f, 3380.0f), new Vector2(709.0f, 3413.0f), 1.7f),    // the gateway from the court (B1551)
                     ("world-new-ruins-tower", new Vector2(700.0f, 3389.0f), new Vector2(722.0f, 3408.0f), 1.7f),
@@ -1559,7 +1563,7 @@ namespace World.EditorTools
                     ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)
                     ("world-new-well", new Vector2(-2255.3f, -2565.9f), new Vector2(-2262.0f, -2572.0f), 1.7f),   // 9 m off, not 30: the well was a speck (build 3738)
                     // the west between the sea and the desert (B1010-B1019)
-                    ("world-west-westport", new Vector2(-3809.0f, 1345.6f), new Vector2(-3826.1f, 1370.3f), 1.7f),
+                    ("world-west-westport", new Vector2(-3814.3f, 1338.0f), new Vector2(-3827.9f, 1374.7f), 1.9f),
                     ("world-west-harbor", new Vector2(-3897.0f, 1527.0f), new Vector2(-3893.0f, 1570.0f), 2.0f),
                     ("world-west-ranch", new Vector2(-3393.1f, -1360.7f), new Vector2(-3415.4f, -1445.1f), 7.0f),
                     ("world-west-ranch-yard", new Vector2(-3421.4f, -1408.0f), new Vector2(-3398.2f, -1436.6f), 1.8f),
@@ -1603,7 +1607,7 @@ namespace World.EditorTools
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
                     ("world-new-sagebrush", new Vector2(-800.0f, -2750.0f), new Vector2(-800.0f, -2825.0f), 3.0f),
-                    ("world-new-windmills", new Vector2(-1860.0f, -1480.0f), new Vector2(-1900.0f, -1420.0f), 3.0f),
+                    ("world-new-windmills", new Vector2(-1888.0f, -1458.0f), new Vector2(-1900.5f, -1419.0f), 2.2f),
                     ("world-new-cove", new Vector2(-2900.0f, 1330.0f), new Vector2(-2900.0f, 1444.0f), 2.5f),
                     ("world-new-southwest-air", new Vector2(-1500.0f, -2300.0f), new Vector2(-600.0f, -3200.0f), 160.0f),
                     ("world-new-north-air", new Vector2(500.0f, 2200.0f), new Vector2(700.0f, 3000.0f), 140.0f),
@@ -2740,6 +2744,7 @@ namespace World.EditorTools
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
+            var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = canvas };
@@ -2752,6 +2757,7 @@ namespace World.EditorTools
                     cam.targetTexture = null;
                 }
             }
+            street();
             var rt = global::Ranch.EditorTools.ShotMemory.Develop(canvas);
             var prev = RenderTexture.active;
             RenderTexture.active = rt;

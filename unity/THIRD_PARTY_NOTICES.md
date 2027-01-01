@@ -55,7 +55,7 @@ No attribution is required. It is recorded here for provenance.
 | Asset | Used as | Source |
 |---|---|---|
 | island_tree_01 (leaf texture sheet only) | leaf cut-outs for the foliage atlases | [polyhaven.com/a/island_tree_01](https://polyhaven.com/a/island_tree_01) |
-| island_tree_02 (bark texture only) | `bark` material on the generated trees | [polyhaven.com/a/island_tree_02](https://polyhaven.com/a/island_tree_02) |
+| bark_brown_02 (textures, saved as `tree02_bark_*`; less green than the original) | `bark` material on the generated trees, `t_bark` | [polyhaven.com/a/bark_brown_02](https://polyhaven.com/a/bark_brown_02) |
 | kloofendal_48d_partly_cloudy_puresky (2K HDRI) | sky and reflections, as `sky_farm_2k.hdr` (clear-sky blue lightened by `Tools/blender/prep_sky.py`; `sky_farm_reflect.hdr` is a smaller copy without the sun, by `Tools/blender/prep_reflection.py`) | [polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) |
 | white_planks_clean | white paint (`paint_white_diff.jpg`), barn boards (`barn_planks_diff.jpg`), shutters | [polyhaven.com/a/white_planks_clean](https://polyhaven.com/a/white_planks_clean) |
 | weathered_plank_siding | porch boards | [polyhaven.com/a/weathered_plank_siding](https://polyhaven.com/a/weathered_plank_siding) |
@@ -407,3 +407,5 @@ They bring `com.unity.nuget.newtonsoft-json` (Json.NET by James Newton-King, MIT
 By Kenney Vleugels ([kenney.nl](https://www.kenney.nl/assets/rpg-audio); copy at [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects)).
 No attribution is required; recorded here for provenance.
 Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close` and `latch`, `Action/Door/open` and `close`, `Action/Bucket/set`, `Tack/Saddle/creak`, `mount` and `dismount`, `Tack/Bit/jingle`, and the handle creak in `Action/Pump/stroke`.
+
+The sand in the city playground's sandbox (`Assets/CityLife/Art/Play_Tile_Sand.jpg`) is made by `Tools/city/make_play_tiles.py` from Poly Haven's [playground_sand](https://polyhaven.com/a/playground_sand) (CC0 1.0, no attribution required; the download is not in this repository). The other `Play_Tile_*` pictures are original, drawn by the same script.

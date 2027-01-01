@@ -132,4 +132,4 @@ def tufts(path, mean):
 
 bushes(CLASSIC + "foliage_leaf_atlas.png", CLASSIC + "foliage_bloom_atlas.png")
 bushes(BRIGHT + "foliage_leaf_atlas.png", BRIGHT + "foliage_bloom_atlas.png")
-tufts(BRIGHT + "ground_tuft_atlas.png", (137., 162., 78.))
+tufts(BRIGHT + "ground_tuft_atlas.png", (136., 152., 76.))

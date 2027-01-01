@@ -3507,6 +3507,23 @@ namespace CityLife.EditorTools
             finally { if (parking != null) parking.ClearAll(); cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
         }
 
+        /// <summary>The day's fill light of the city streets (B2132) for one picture: the game's clock sets it, and no clock runs
+        /// for the stills. Only over the scene's own daylight, so not at night, in a hall or in the bright look, which light
+        /// themselves. Call the result when the picture is taken.</summary>
+        public static Action StreetLight(Camera cam)
+        {
+            Color sky = RenderSettings.ambientSkyColor, side = RenderSettings.ambientEquatorColor, ground = RenderSettings.ambientGroundColor;
+            var cl = cam != null ? UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include) : null;
+            float k = cl != null && cl.nodes.Length > 0 ? cl.DayFill(cam.transform.position) : 0f;
+            bool day = RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight && !global::Style.StyleLook.On
+                       && Mathf.Abs(sky.r - 0.52f) + Mathf.Abs(sky.g - 0.60f) + Mathf.Abs(sky.b - 0.74f) < 0.02f;      // RanchSceneBuilder's day
+            if (k <= 0f || !day) return () => { };
+            RenderSettings.ambientSkyColor = sky * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySky, k);
+            RenderSettings.ambientEquatorColor = side * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySide, k);
+            RenderSettings.ambientGroundColor = ground * Color.Lerp(Color.white, Ranch.RanchClock.StreetDayGround, k);
+            return () => { RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = side; RenderSettings.ambientGroundColor = ground; };
+        }
+
         public static void Shots(string dir, Action<Camera, string> render)
         {
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);

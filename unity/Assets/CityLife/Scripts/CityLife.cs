@@ -244,6 +244,26 @@ namespace CityLife
 
         public static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
+        /// <summary>How far this spot is among the city's buildings: 0 out in the country, 1 from two blocks' edge inward (B2132).</summary>
+        public float Within(Vector3 p)
+        {
+            float deep = Mathf.Min(Mathf.Min(p.x - min.x, p.z - min.y), (p.x + p.z - diagonal) * 0.7071f);
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-40f, 60f, deep));
+        }
+
+        /// <summary>How much of the day's street fill a spot gets (B2132): all of it between buildings, under half on an open lawn,
+        /// where the sky already lights the shade. Felt out with eight level rays 12 m up.</summary>
+        public float DayFill(Vector3 p)
+        {
+            float w = Within(p);
+            if (w <= 0f) return 0f;
+            int walls = 0;
+            Vector3 from = new Vector3(p.x, Mathf.Max(p.y, walkY + 12f), p.z);
+            for (int k = 0; k < 8; k++)
+                if (Physics.Raycast(from, Quaternion.Euler(0f, k * 45f + 11f, 0f) * Vector3.forward, 48f, ~(1 << 2), QueryTriggerInteraction.Ignore)) walls++;
+            return w * Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(0f, 3f, walls));
+        }
+
         /// <summary>How far along a lane (from <paramref name="start"/>, heading <paramref name="dir"/>) a bus should
         /// stop for a shelter beside it, or -1 for none on this street.</summary>
         /// <summary>The bus stop within <paramref name="reach"/> of p (on the sidewalk beside it), or -1.</summary>
@@ -316,11 +336,28 @@ namespace CityLife
 
         // ------------------------------------------------------------------ the loop
 
+        Camera viewer; float fillWant, fillAt; Vector3 fillFrom;
+        void OnDisable() { RanchClock.StreetDay = 0f; }
         void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.CityTraffic, t0); } }      // B2042
         void TimedUpdate()
         {
             // The signals' lamps change with the same clock as the lights the cars obey (B2056).
             Shader.SetGlobalFloat(SignalTimeId, Time.time);
+            // The day's fill light in the streets, by where the camera is: it goes along on the bus (B2132).
+            if (viewer == null) viewer = Camera.main;
+            if (viewer == null || !viewer.isActiveAndEnabled) { fillWant = 0f; RanchClock.StreetDay = 0f; }
+            else
+            {
+                if (Time.time >= fillAt)
+                {
+                    fillAt = Time.time + 0.5f;
+                    Vector3 eye = viewer.transform.position;
+                    fillWant = DayFill(eye);
+                    if (Flat(eye - fillFrom).sqrMagnitude > 900f) RanchClock.StreetDay = fillWant;      // you arrived from somewhere else
+                    fillFrom = eye;
+                }
+                RanchClock.StreetDay = Mathf.MoveTowards(RanchClock.StreetDay, fillWant, Time.deltaTime * 0.35f);      // as an eye gets used to it
+            }
             // Who cars must not drive into, every frame (a few dozen at most).
             Obstacles.Clear();
             if (!inCity && Time.time < tickAt) return;
