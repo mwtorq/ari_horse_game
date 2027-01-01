@@ -1631,7 +1631,19 @@ namespace World.EditorTools
                             screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
                     if (v.name.StartsWith("world-lm-inside-cinema") && CinemaScreen.Missing().Length > 0)     // B1982: all six films are in the build
                         Debug.LogError("[World] cinema film FAIL: missing " + CinemaScreen.Missing());
-                    try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
+                    try
+                    {
+                        Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                        // The views from the air are also drawn in the look the game starts in (StyleLook, on by
+                        // default), so its tree crowns (Style/Leaf.shader's top lift, B1984) are judged as players see
+                        // them: the stills above use the classic look, whose leaves are plain URP Lit.
+                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over"))
+                        {
+                            global::Style.StyleLook.Apply();
+                            try { Render(cam, Path.Combine(dir, v.name + "-style.png"), 1600, 900); }
+                            finally { global::Style.StyleLook.Restore(); }
+                        }
+                    }
                     finally
                     {
                         Jobs.EditorTools.JobsBuild.Unbake(posed);
