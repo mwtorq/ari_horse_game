@@ -25,6 +25,10 @@ namespace Style.EditorTools
             ("Style/Terrain", "KeepStyleTerrain"),
             ("Hidden/Style/TerrainAdd", "KeepStyleTerrainAdd"),
             ("Hidden/Style/TerrainBase", "KeepStyleTerrainBase"),
+            // The everyday look's own ground (B1984): its far and added layers hang on the main shader by name only.
+            ("World/Terrain/Lit", "KeepWorldTerrain"),
+            ("Hidden/World/Terrain/Lit Add", "KeepWorldTerrainAdd"),
+            ("Hidden/World/Terrain/Lit Far", "KeepWorldTerrainFar"),
         };
 
         internal static void Keep()
@@ -45,7 +49,7 @@ namespace Style.EditorTools
                 EditorUtility.SetDirty(m);
             }
             AssetDatabase.SaveAssets();
-            Debug.Log("[Style] drawn ground keeps its instanced variants for the build");
+            Debug.Log("[Style] drawn and everyday ground keep their instanced variants for the build");
         }
     }
 }

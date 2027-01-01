@@ -181,6 +181,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Every horse has its own name, breed, coat, sex and talents.
 - There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
   - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
+  - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
@@ -414,6 +415,19 @@ Each sport has a venue out in the countryside, with a host:
   - The bandshell is an Art Deco shell of five arches with a glowing strip behind each, a sunburst on the back wall, a grand piano, drums and an orchestra's chairs on the stage, and rows of benches on the lawn.
   - The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   - The Convention Center's twelve stands have steel frames, name fascias and their own goods, from saddles and hay to riding jackets, with carpeted aisles and a draped stage.
+  - Printed banners of horses hang over the Convention Center's aisles, each with one word: Ride, Care, Show, Race or Tack.
+  - Water spills off the upper bowl of Westgate Mall's fountain in thin sheets and lands in a ring of foam.
+  - The Crown Hotel's bar has leather sofas and armchairs to sit in, framed paintings, a polished granite bar top with brass taps, and glasses on the tables.
+  - Union Station's ticket counter, the Concert Hall's bar and the City Bank's writing desks have polished granite tops.
+  - Union Station, Westgate Mall, the Bus Terminal and the Concert Hall have floors of honed limestone tiles, and the Convention Center and Fire Station have polished concrete.
+  - The Bus Terminal's lower walls are green glazed tile, and the Fire Station's are white glazed tile.
+  - The cathedral's altar stands before a carved oak screen with painted and gilded panels, under three tall stained glass windows, behind a communion rail.
+  - Westgate Mall's shops have recessed ceiling lights, the phone store has a stone floor, and the toy store has woven rugs on a wood floor.
+  - The police station's front hall has framed pictures and lost-horse notices on its walls.
+  - Carpet runners in the city's halls have woven medallions in a second color with gilt edges.
+  - The department store's shoe and hat salons have framed prints and brass wall lamps, and the aquarium has a polished concrete floor.
+  - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
+  - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
   - The Arena Cafe at the City Arena Stables has cream and barn-red walls, a wall bench, prize ribbons and cakes on the counter.
@@ -608,6 +622,8 @@ Each sport has a venue out in the countryside, with a host:
   - Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
   - The Sports Center's soccer stands are solid concrete rows, and the Liberty Tower's pilasters reach the ground.
   - The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
+  - The hospital's rooms have a wood cap and baseboard along the sage paint, and framed travel prints hang on either side of the reception sign (B2107).
+  - The Hospital, Science Center, Concert Hall, Bus Terminal, University and Observatory show their real ceilings, such as tiles with light panels, which a plain slab used to hide (B2106).
   - The hospital ward has eight real beds with casters, side rails, a raised head, a pillow and a turned-down blanket, where flat slabs stood on dark blocks.
   - Each bed has a lit wood headboard panel, a bedside cabinet and a pleated curtain on a track that hangs from the ceiling, and four have a visitor's chair you can sit on.
   - A nurses' station stands in the middle of the ward, and the exam room has a padded couch, a cabinet with doors and a sink with a faucet.
@@ -666,6 +682,13 @@ Each sport has a venue out in the countryside, with a host:
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
+- **city walls with real windows**: the windows of the city's apartment houses and office towers sit back in the wall, with frames, stone sills and a course of bricks on end above them (B2117)
+  - Curtains, blinds, plants and ceiling lights show behind the glass, and the glass mirrors the sky and the roofs across the street.
+- **lit city towers at night**: after dark the city's apartment houses and office towers have lights on behind some of their windows (B2116)
+  - You look into the rooms, which have a back wall, furniture, curtains or a blind, and change as you pass.
+  - Homes glow warm, and offices are whiter and lit floor by floor.
+  - The windows go dark one by one toward midnight, and only a few stay lit in the small hours.
+  - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are brighter than open country.
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
@@ -731,6 +754,8 @@ Each sport has a venue out in the countryside, with a host:
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - Mountain Hut stands on a craggy rock spur, with a lane up to it that a horse can climb (B1984).
+  - Far hills keep their rock and turf grain all the way out, river bluffs are broken rock and grass, and the sky fades into the haze at the horizon (B1984).
   - The yards of Winter Village and the igloo camp lie under clean, even white snow, with no green lawn showing through (B2092).
   - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
   - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
@@ -807,6 +832,7 @@ Each sport has a venue out in the countryside, with a host:
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
   - City walkers hold their coffee in front of them with their fingers around the cup, and carry bags and briefcases by the handles.
+  - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the people on the town square are counted too when look-alikes are spread apart, so no two of the same body stand near each other (B992);
@@ -889,14 +915,20 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In the drawn style the desert sand, the dirt paths and the winter snow keep their color and grain in full sun, without washing out to white.
 - Switching styles takes a few seconds, so the button reads "Changing style..." at once and ignores extra taps until the new look is in place.
 - Horse and people models stay as they are; they only take the softer light.
-- The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, banded sea color, and surfaces repainted as flat, crisp dabs of color.
+- The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, teal sea shading into blue, and surfaces repainted as flat, crisp dabs of color.
+  - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
+  - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are painted leaf clumps, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are painted in soft pink-beige planes.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
+  - Close up, leaves seen edge-on thin out instead of stretching into long green blades, and the gaps in a crown show shaded leaves instead of black holes (B2129).
+  - In fall the leaves coming down are shaped like leaves and tumble as they fall, and in winter the sky shows through the bare crowns in both looks (B2129).
   - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
   - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
   - In the default look a sunlit crown top stays a little darker than the grass around it and the shaded leaves take some light from the sky, so a wood seen from above is green all through and never cream.
+  - Crowns from above keep their leaves, their shaded sides and their own greens, so a wood looks like many trees and not a smooth carpet.
+  - Pine woods from above show sunlit yellow-green boughs over deep green shade in both looks, instead of near black.
 - The sky has shaded cumulus clouds with lit tops, gray-blue undersides and wispy edges, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
   - At night the farmhouse windows glow with warm lamplight.
   - In winter the broadleaf trees are bare gray-brown twigs with a little snow and a few dead leaves on them, instead of full orange fall crowns standing in snow.
@@ -2039,6 +2071,7 @@ Use those only for testing a branch.
   - skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   - They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
   - They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones),
+  - Their rolled wool blankets have a woven face and are drawn in where the two straps hold them.
   - The bags hang out on the horse's flank where the whole bag shows, with a darker stitched gusset and a brass buckle on each strap, and the bedroll sags a little under its straps.
   - The bedroll spans the horse's back, the bags hang from straps that run up the flank to just under its ends, and each buckle is an open brass frame with the strap showing through (B2053).
   - Each bag hangs from two short straps that run up the flank to the bedroll, so it reads as hung from behind the saddle, not stuck to the horse's side.
@@ -2051,6 +2084,8 @@ Use those only for testing a branch.
   - Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   - Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
   - In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay the bedroll out flat, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
+  - Their bedroll is a wool blanket folded in two that lies in soft creases on the grass, with a speckled coffee pot by the fire, a tin mug in reach and split firewood stacked on the far side.
+  - Ash and trodden earth lie under and around their fire, and by day its light no longer tints the grass yellow.
   - Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   - **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   - **News** for a tip about the land, with the way there told from where you stand (never directions to the place you are in);
@@ -2072,17 +2107,26 @@ Use those only for testing a branch.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - The playground has a green steel swing set of bent tube with linked chains and rubber belt seats, a slide with a ladder, blue side panels and a molded yellow chute, a red seesaw with saddle seats, handles and tire bumpers, and a timber sandbox, on a wood-chip surface.
+  - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
   - A margin of trodden earth runs around the pad where feet have worn the grass away, and a trash can stands beside it (B1986).
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
   - Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
-  - About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, with a navy POLICE panel across the back, on a horse with a matching yellow saddle cloth and yellow bands on the bridle (one at a time, and too busy on duty to stop and chat).
+  - About one city rider in four is a mounted police officer on patrol (one at a time, and too busy on duty to stop and chat).
+  - The officer wears a navy uniform coat under a fluorescent yellow vest with silver tape and POLICE across the back, navy breeches, a black helmet and tall black boots, on a horse with a navy saddle cloth and yellow bands on the bridle.
+  - Travelers and officers in riding helmets wear long hair tied back, so none of it stands out through the helmet.
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - The sidewalks are laid in concrete slabs with dark joints between them, each slab a slightly different shade, with grime along the joints (B2047).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
+  - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
+  - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
+  - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
+  - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
+  - The backs and open sides of the Main Street stores, which the bus drives past, have a stone base, steel windows with blinds and grilles, service and delivery doors under lamps, vents, gas meters and downpipes (B2122).
+  - The shrubs beside the benches are clipped boxwoods of real leafy sprigs in weathered concrete tubs (B2120).
     - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs have a round wooden seat and a curved wooden back rail on green iron legs (B2076).
     - Two cups on saucers stand on each table, and a chalk menu board on an A-frame stands beside each cafe's tables (B2085).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
@@ -2108,6 +2152,8 @@ Use those only for testing a branch.
   - City cars blink their amber turn signals, front and back on the side they turn to, for the last 35 m before a turn at a crossing and through it (B2060).
   - City buses light their brake lamps and blink their turn signals too, and a bus signals right as it pulls in to its stop and while it stands there (B2083).
     - By day a bus's windows keep the sky's reflection and a faint view of the seats and riders inside on its shaded side too (B2086).
+    - The side windows show clear glass all the way along, with seams between the body panels and road dirt low on the sides and behind the wheels (B2108).
+    - Buses and cars have soft shade under them on the road (B2108).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
@@ -2126,6 +2172,7 @@ Use those only for testing a branch.
   - A bus comes up the street to your stop and waits for you to tap Get on the bus.
   - It drives there along the real streets, in traffic and at red lights, and the top of the screen names the next stop.
   - You sit down in a window seat near the back, with the whole bus ahead of you, and Outside view shows the ride from behind the bus instead (B1672).
+  - The seats have molded backs with a screwed-on panel, woven blue cloth with small gold and pale blue diamonds, and round yellow grab bars, all a little worn (B2108).
   - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
   - At night the inside is lit by its warm ceiling lights alone.
@@ -2326,6 +2373,7 @@ Use those only for testing a branch.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there until morning (button from 8 PM, in the action column above the riding buttons, Dressage included, where "Stay the night" also shows at a homestead;
   - in the city the same place says "No camping in the city: find a hotel").
   - Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones with unbroken rock grain around charred round logs whose burned ends glow like charcoal, on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, red-orange and see-through at the edges around a yellow core, the middle one nearly half a meter tall over the logs, each orange tongue around a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
+  - The flames have soft edges with no square glow around them, and the sparks are small.
   - There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   - There is no camping in a town's streets either: ride out a little way, past the last shop.
   - Nor is there inside any building, in town or out in the country.

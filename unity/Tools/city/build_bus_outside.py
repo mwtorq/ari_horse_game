@@ -8,6 +8,9 @@ glass by day, tinted and mirroring the street) and Bus_Windows.jpg (what
 shows through the glass: the real inside, from Bus_Inside.fbx, with riders' outlines; and the route sign).
 Same space as build_bus_inside.py: x to the curb, y up from the road, z to the nose, in meters; the windows, posts and doors
 sit where they do inside. Run build_bus_inside.py first.
+B2108: nothing lies behind the glass any more. The black band was 4 mm behind the panes and covered most of them in the game
+(build 3748: side windows black, with slivers of glass). The body, the band and the panes now meet edge to edge. The paint has
+road dirt along the bottom and behind the wheels, and seams between its panels.
 """
 import json
 import math
@@ -20,7 +23,7 @@ from mathutils import Matrix, Vector
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(HERE + '/../../Assets/CityLife')
+OUT = os.environ.get('BUS_OUT') or os.path.normpath(HERE + '/../../Assets/CityLife')
 ASSETS = os.path.normpath(HERE + '/../../Assets')
 SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
 SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64
@@ -63,6 +66,46 @@ M = {
     'tire': mat('tire', (0.022, 0.022, 0.024), 0.85),
     'glass': mat('glass', (0.02, 0.02, 0.02), 0.1),
 }
+
+
+def soil(m, seams):
+    """Road dirt low on the body and behind the wheels, streaks under the roof edge, and (seams) the joints between panels."""
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']; col = b.inputs['Base Color']
+    at = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(at.outputs['Object'], sp.inputs[0])
+    def mth(op, x, y=0.0):
+        q = nt.nodes.new('ShaderNodeMath'); q.operation = op
+        for k, v in enumerate((x, y)):
+            if isinstance(v, (int, float)): q.inputs[k].default_value = v
+            else: nt.links.new(v, q.inputs[k])
+        return q.outputs[0]
+    def ramp(x, a, b_, y0, y1):
+        q = nt.nodes.new('ShaderNodeMapRange'); nt.links.new(x, q.inputs['Value'])
+        for key, v in (('From Min', a), ('From Max', b_), ('To Min', y0), ('To Max', y1)): q.inputs[key].default_value = v
+        return q.outputs['Result']
+    def noise(scale, stretch, detail=6):
+        mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch; nt.links.new(at.outputs['Object'], mp.inputs['Vector'])
+        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail
+        nt.links.new(mp.outputs['Vector'], n.inputs['Vector']); return n.outputs['Fac']
+    up, z = sp.outputs[2], mth('MULTIPLY', sp.outputs[1], -1.0)          # height, and the bus's own z (to the nose)
+    low = mth('POWER', ramp(up, 0.5, 1.5, 1.0, 0.0), 1.6)
+    dirt = mth('MULTIPLY', low, ramp(noise(3.0, (1, 1, 1)), 0.3, 0.7, 0.35, 1.0))
+    for w in WHEELS:                                                    # thrown back from each wheel, highest right behind it
+        behind = mth('MULTIPLY', mth('GREATER_THAN', mth('SUBTRACT', w, z), 0.55), ramp(mth('SUBTRACT', w, z), 0.55, 2.3, 1.0, 0.0))
+        dirt = mth('MAXIMUM', dirt, mth('MULTIPLY', mth('MULTIPLY', behind, ramp(up, 0.5, 1.35, 1.0, 0.0)), ramp(noise(7.0, (1, 1, 1)), 0.3, 0.65, 0.3, 1.0)))
+    runs = mth('MULTIPLY', ramp(noise(5.0, (3, 3, 0.12), 3), 0.55, 0.75, 0.0, 0.12), ramp(up, 1.0, 1.7, 0.4, 1.0))
+    film = ramp(noise(2.2, (1, 1, 1)), 0.35, 0.65, 0.93, 1.0)
+    keep = mth('MULTIPLY', mth('SUBTRACT', 1.0, runs), film)
+    if seams:
+        for w in SEAMS: keep = mth('MULTIPLY', keep, ramp(mth('ABSOLUTE', mth('SUBTRACT', z, w)), 0.005, 0.014, 0.45, 1.0))
+        keep = mth('MULTIPLY', keep, ramp(mth('ABSOLUTE', mth('SUBTRACT', up, 0.96)), 0.004, 0.012, 0.6, 1.0))
+    base = nt.nodes.new('ShaderNodeMix'); base.data_type = 'RGBA'; base.inputs[6].default_value = col.default_value; base.inputs[7].default_value = (0.20, 0.17, 0.135, 1)
+    nt.links.new(mth('MULTIPLY', dirt, 0.8), base.inputs['Factor'])
+    out = nt.nodes.new('ShaderNodeMix'); out.data_type = 'RGBA'; out.blend_type = 'MULTIPLY'; out.inputs['Factor'].default_value = 1.0
+    nt.links.new(base.outputs[2], out.inputs[6]); nt.links.new(keep, out.inputs[7]); nt.links.new(out.outputs[2], col)
+
+
+SEAMS = [5.62, 2.7, 1.3, -1.5, -2.95, -4.85]
+soil(M['paint'], True); soil(M['white'], False); soil(M['dark'], False)
 
 
 def add(bm, m, name, to=None, smooth=False):
@@ -130,6 +173,19 @@ def quad(m, c, n, up, w, h, uv=None, to=None):
     return flat(m, [c - r * w / 2 - up * h / 2, c + r * w / 2 - up * h / 2, c + r * w / 2 + up * h / 2, c - r * w / 2 + up * h / 2], n, uv, to)
 
 
+def framed(at, region, holes):
+    """The black surround, in the plane at(a, b) gives: all of the region's rectangles (a0, a1, b0, b1) except the holes, where the glass goes."""
+    A = sorted({round(q, 5) for h in region + holes for q in h[:2]}); B = sorted({round(q, 5) for h in region + holes for q in h[2:]})
+    inside = lambda a, b, hs: any(h[0] < a < h[1] and h[2] < b < h[3] for h in hs)
+    n = at(None, None)
+    for b0, b1 in zip(B, B[1:]):
+        run = None
+        for a0, a1 in list(zip(A, A[1:])) + [(None, None)]:
+            on = a0 is not None and inside((a0 + a1) / 2, (b0 + b1) / 2, region) and not inside((a0 + a1) / 2, (b0 + b1) / 2, holes)
+            if on: run = (run[0], a1) if run else (a0, a1)
+            elif run: flat('black', [at(run[0], b0), at(run[1], b0), at(run[1], b1), at(run[0], b1)], n); run = None
+
+
 def side_uv(row):
     return lambda p: ((p.z + 6) / 12, 1 - (row * ROW + (3.0 - p.y) / 2.6 * ROW) / ATH)
 
@@ -155,6 +211,19 @@ bmesh.ops.translate(bm, vec=(0, 0, 1.76), verts=bm.verts)
 for h in (0.62, 1.60, 1.74, 2.9):
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, h), plane_no=(0, 0, 1))
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+SIDE_REGION = {-1: [(-5.75, 5.75, 1.72, 2.88)], 1: [(-5.75, 5.75, 1.72, 2.88)] + [(z0 - 0.05, z1 + 0.05, 0.52, 2.86) for z0, z1 in DOORS]}
+NOSE_REGION, TAIL_REGION = (-1.09, 1.09, 1.45, 2.99), (-0.99, 0.99, 1.85, 2.75)
+for co, no in [((0, -z, 0), (0, 1, 0)) for z in sorted({q for a in SIDE_REGION[1] for q in a[:2]})] + [((0, 0, y), (0, 0, 1)) for y in (0.52, 1.45, 1.72, 1.85, 2.75, 2.86, 2.88, 2.99)] \
+        + [((x, 0, 0), (1, 0, 0)) for x in (-1.09, -0.99, 0.99, 1.09)]:
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no)
+gone = []
+for f in bm.faces:                                                      # open where the glass and its surround go
+    c = f.calc_center_median(); x, y, z = -c.x, c.z, -c.y
+    if abs(x) > SIDE - 1e-3: gone += [f] * any(a0 < z < a1 and b0 < y < b1 for a0, a1, b0, b1 in SIDE_REGION[1 if x > 0 else -1])
+    elif abs(z) > 6 - 1e-3:
+        a0, a1, b0, b1 = NOSE_REGION if z > 0 else TAIL_REGION
+        gone += [f] * (a0 < x < a1 and b0 < y < b1)
+bmesh.ops.delete(bm, geom=gone, context='FACES')
 shell = add(bm, 'paint', 'shell', smooth=True)
 shell.data.materials.append(M['white']); shell.data.materials.append(M['dark'])
 for p in shell.data.polygons:
@@ -164,7 +233,7 @@ for p in shell.data.polygons:
 for sd in (-1, 1):
     X = sd * SIDE
     n = (sd, 0, 0)
-    quad('black', (X + sd * 0.004, 2.30, 0.0), n, (0, 1, 0), 11.5, 1.16)          # the dark band the windows sit in
+    holes = []
     bays = [(POSTS[i + 1] + 0.05, POSTS[i] - 0.05) for i in range(len(POSTS) - 1)]
     if sd < 0: bays.append((4.86, 5.68))                                           # the driver's window
     for lo, hi in bays:
@@ -173,12 +242,14 @@ for sd in (-1, 1):
             for a, b in DOORS:
                 parts = [q for p0, p1 in parts for q in ((p0, min(p1, a - 0.09)), (max(p0, b + 0.09), p1))]
         for p0, p1 in parts:
-            if p1 - p0 > 0.45: quad('glass', (X + sd * 0.008, (SILL + HEAD) / 2, (p0 + p1) / 2), n, (0, 1, 0), p1 - p0, HEAD - SILL, side_uv(0 if sd > 0 else 1), glass)
+            if p1 - p0 > 0.45: holes.append((p0, p1, SILL, HEAD)); quad('glass', (X, (SILL + HEAD) / 2, (p0 + p1) / 2), n, (0, 1, 0), p1 - p0, HEAD - SILL, side_uv(0 if sd > 0 else 1), glass)
+    if sd > 0: holes += [(a + 0.035, b - 0.035, 0.62, 2.74) for z0, z1 in DOORS for a, b in ((z0 + 0.03, (z0 + z1) / 2 - 0.012), ((z0 + z1) / 2 + 0.012, z1 - 0.03))]
+    framed(lambda a, b: (sd, 0, 0) if a is None else (X, b, a), SIDE_REGION[sd], holes)          # the dark band the windows sit in
     rails = [(-5.7, -4.62), (-3.18, 2.88), (4.32, 5.7)]
     if sd > 0: rails = [(-5.7, -4.62), (-3.18, -1.14), (0.34, 2.88)]
     for a, b in rails: box('dark', (X + sd * 0.008, 0.70, (a + b) / 2), (0.022, 0.06, b - a), 0.008)
     for z in WHEELS:                                                               # wheel arches
-        arc = [(X + sd * 0.006, 0.52 + 0.66 * math.sin(math.radians(q)), z + 0.66 * math.cos(math.radians(q))) for q in range(-14, 195, 8)]
+        arc = [(X + sd * 0.014, 0.52 + 0.66 * math.sin(math.radians(q)), z + 0.66 * math.cos(math.radians(q))) for q in range(-14, 195, 8)]
         flat('black', arc, n)
         tube('dark', [(X, y, zz) for _, y, zz in arc], 0.035)
     box('amber', (X + sd * 0.004, 1.47, 5.74), (0.02, 0.05, 0.12), 0.006)
@@ -188,18 +259,17 @@ for sd in (-1, 1):
     box('black', (sd * 1.49, 2.38, 6.0), (0.2, 0.44, 0.07), 0.03)
 for z0, z1 in DOORS:                                                               # two glazed leaves each, on the curb side
     zm = (z0 + z1) / 2
-    quad('black', (SIDE + 0.006, 1.69, zm), (1, 0, 0), (0, 1, 0), z1 - z0 + 0.1, 2.34)
     for a, b in ((z0 + 0.03, zm - 0.012), (zm + 0.012, z1 - 0.03)):
-        quad('glass', (SIDE + 0.009, 1.68, (a + b) / 2), (1, 0, 0), (0, 1, 0), b - a - 0.07, 2.12, side_uv(0), glass)
-        box('black', (SIDE + 0.01, 1.46, (a + b) / 2), (0.012, 0.05, b - a - 0.07))
+        quad('glass', (SIDE, 1.68, (a + b) / 2), (1, 0, 0), (0, 1, 0), b - a - 0.07, 2.12, side_uv(0), glass)
+        box('black', (SIDE + 0.01, 1.46, (a + b) / 2), (0.03, 0.05, b - a - 0.07))
 # Front: windshield, route sign, lamps, grille, bumper, wipers.
-quad('black', (0, 2.22, 6.003), (0, 0, 1), (0, 1, 0), 2.18, 1.54)
-quad('glass', (0, 2.08, 6.006), (0, 0, 1), (0, 1, 0), 2.1, 1.14, end_uv(0, True), glass)
-box('black', (0, 2.08, 6.008), (0.03, 1.14, 0.008))
+framed(lambda a, b: (0, 0, 1) if a is None else (a, b, 6.0), [NOSE_REGION], [(-1.05, 1.05, 1.51, 2.65), (-0.85, 0.85, 2.72375, 2.93625)])
+quad('glass', (0, 2.08, 6.0), (0, 0, 1), (0, 1, 0), 2.1, 1.14, end_uv(0, True), glass)
+box('black', (0, 2.08, 6.008), (0.03, 1.14, 0.024))
 sx, sy, sw, sh = SIGN
-quad('glass', (0, 2.83, 6.007), (0, 0, 1), (0, 1, 0), 1.7, 0.2125, lambda p: ((sx + (0.85 - p.x) / 1.7 * sw) / ATW, 1 - (sy + (2.83 + 0.10625 - p.y) / 0.2125 * sh) / ATH), signs)
-quad('black', (0, 1.1, 6.003), (0, 0, 1), (0, 1, 0), 1.24, 0.3)
-for k in range(4): box('dark', (0, 1.0 + 0.065 * k, 6.006), (1.16, 0.02, 0.012))
+quad('glass', (0, 2.83, 6.0), (0, 0, 1), (0, 1, 0), 1.7, 0.2125, lambda p: ((sx + (0.85 - p.x) / 1.7 * sw) / ATW, 1 - (sy + (2.83 + 0.10625 - p.y) / 0.2125 * sh) / ATH), signs)
+quad('black', (0, 1.1, 6.014), (0, 0, 1), (0, 1, 0), 1.24, 0.3)
+for k in range(4): box('dark', (0, 1.0 + 0.065 * k, 6.02), (1.16, 0.02, 0.024))
 for sd in (-1, 1):
     box('chrome', (sd * 0.82, 0.99, 5.995), (0.42, 0.24, 0.03), 0.03)
     box('lamp', (sd * 0.76, 0.99, 6.0), (0.24, 0.17, 0.04), 0.03)
@@ -214,10 +284,10 @@ for sd in (-1, 1):
     box('red', (sd * 0.85, 2.96, -5.99), (0.22, 0.06, 0.03), 0.01)
 box('dark', (0, 0.5, 6.03), (2.46, 0.27, 0.2), 0.05, 3)
 box('white', (0, 0.5, 6.132), (0.5, 0.13, 0.008))
-quad('black', (0, 2.3, -6.003), (0, 0, -1), (0, 1, 0), 1.98, 0.9)
-quad('glass', (0, 2.3, -6.006), (0, 0, -1), (0, 1, 0), 1.9, 0.8, end_uv(300, False), glass)
-quad('black', (0, 1.2, -6.003), (0, 0, -1), (0, 1, 0), 1.7, 0.72)
-for k in range(8): box('dark', (0, 0.9 + 0.085 * k, -6.006), (1.6, 0.03, 0.014))
+framed(lambda a, b: (0, 0, -1) if a is None else (a, b, -6.0), [TAIL_REGION], [(-0.95, 0.95, 1.9, 2.7)])
+quad('glass', (0, 2.3, -6.0), (0, 0, -1), (0, 1, 0), 1.9, 0.8, end_uv(300, False), glass)
+quad('black', (0, 1.2, -6.014), (0, 0, -1), (0, 1, 0), 1.7, 0.72)
+for k in range(8): box('dark', (0, 0.9 + 0.085 * k, -6.02), (1.6, 0.03, 0.026))
 box('dark', (0, 0.5, -6.03), (2.46, 0.27, 0.2), 0.05, 3)
 box('white', (0, 0.72, -6.006), (0.5, 0.13, 0.008))
 # Roof: the cooler and two hatches.

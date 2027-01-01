@@ -17,7 +17,7 @@ Shader "Ranch/Leaf"
         _CGlow ("Back light glow", Range(0, 2)) = 0
         _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 1
         _CPuff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0
-        _CFlat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
+        _CFlat ("Even leaf shade (1 for the solid crown core)", Range(0, 1)) = 0
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
         // style swaps its shader in (the style lifts far less). _LiftScale is shared on purpose.
         _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.3
@@ -75,6 +75,22 @@ Shader "Ranch/Leaf"
             clip(n - inside);
         }
 
+        // A leaf card seen nearly edge on squeezes its whole picture into a few pixels: the crowns near the eye were
+        // streaked with long green blades (B1984, build 3756: the ridge lane, Hilltop Lookout, the fall forest). Such a
+        // card thins out in fine grain and is gone before it turns to a blade; the cards behind it face the eye and fill
+        // the crown. Only near the eye (a far card is a few pixels anyway) and never on the solid core.
+        // `fromEye` is the way from the camera to this point, passed on from the corners: the world position's own steps
+        // are too coarse 3 km out from the middle of the map to tell a card's slope from.
+        void EdgeOn(float3 fromEye, float4 positionCS)
+        {
+            float away = length(fromEye);
+            float3 face = cross(ddx(fromEye), ddy(fromEye));
+            float facing = abs(dot(face, fromEye)) / max(length(face) * away, 1e-12);
+            float keep = max(smoothstep(0.18, 0.42, facing), saturate(away / 25.0 - 2.0));
+            float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
+            clip(max(keep, step(0.5, _CFlat)) - 0.98 * n - 0.01);
+        }
+
         half4 LeafSample(float2 uv)
         {
             half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
@@ -113,6 +129,7 @@ Shader "Ranch/Leaf"
                 half3 normalWS : TEXCOORD2;
                 half fogFactor : TEXCOORD3;
                 half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
+                float3 fromEye : TEXCOORD5;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -154,12 +171,13 @@ Shader "Ranch/Leaf"
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 // Worked out here and not for every pixel (B2042): leaf cards lie many deep over each other, so a
                 // crown's pixels are shaded several times each. The patches are 8 m wide and the normals are rounded.
-                half3 N = normalize(lerp(normalize(o.normalWS), half3(0.0h, -1.0h, 0.0h), _CFlat));
+                half3 N = normalize(lerp(normalize(o.normalWS), half3(0.0h, 1.0h, 0.0h), _CFlat));
                 o.skyPatch = half4(SampleSH(N), Patch(o.positionWS.xz * 0.12));
                 return o;
             }
@@ -168,25 +186,29 @@ Shader "Ranch/Leaf"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
+                EdgeOn(i.fromEye, i.positionCS);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
                 // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood.
                 half pv = i.skyPatch.a;
                 albedo *= lerp(half3(0.86h, 0.93h, 1.0h), half3(1.06h, 1.03h, 0.92h), pv);      // narrower since build 3748: the light end made cream-colored crowns
                 if (_CFlat > 0.5h)
                 {
-                    half dab = Dabs(i.positionWS * 4.5);
-                    albedo *= dab < 0.40h ? 0.78h : dab < 0.60h ? 0.94h : 1.10h;
+                    // Crown gaps (B1984, build 3756): the core was URP Lit in its own shade and showed between the leaves
+                    // as hard-edged black holes. It is drawn as leaves in light shade: leaf-sized dabs inside leaf masses.
+                    // Its color was picked near black for the old light, so it is lifted to about 0.6 of the leaves' own.
+                    half dab = 0.45h * Dabs(i.positionWS * 4.5) + 0.55h * Dabs(i.positionWS * 13.0);
+                    albedo *= dab < 0.40h ? 1.3h : dab < 0.50h ? 2.4h : dab < 0.60h ? 3.4h : 4.6h;
                 }
                 // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
                 // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
-                half3 N = normalize(lerp(normalize(i.normalWS), half3(0.0h, -1.0h, 0.0h), _CFlat));
+                half3 N = normalize(lerp(normalize(i.normalWS), half3(0.0h, 1.0h, 0.0h), _CFlat));
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
 
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
                 half ndl = dot(N, sun.direction);
                 half wrap = saturate((ndl + _CWrap) / (1.0h + _CWrap));
-                half shade = lerp(1.0h, sun.shadowAttenuation, _CShadowSoft * (1.0h - _CFlat));
+                half shade = lerp(lerp(1.0h, sun.shadowAttenuation, _CShadowSoft), 0.22h, _CFlat);     // the core: a little sun gets in, its own shadow never shows
 
                 half up = saturate(N.y * 0.5h + 0.5h);
                 half3 tint = lerp(_CShadeTint.rgb, _CTopTint.rgb, up * up * (3.0h - 2.0h * up));
@@ -211,6 +233,14 @@ Shader "Ranch/Leaf"
                 half fromAbove = seen * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat * 0.5h) * _LiftScale;
                 lit *= 1.0h + _CTopLift * fromAbove * lerp(0.6h, 1.0h, shade);
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.04h, 1.0h, 0.86h), fromAbove);
+
+                // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
+                // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the
+                // leaves they came out near black: build 3748's forests read as rows of dark cutouts (B1984).
+                half deep = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * high;
+                // A far tree's picture already holds its own light and shade, so the sun's side counts less there.
+                half even = lerp(0.9h, 0.45h, saturate(_LiftScale * 2.0h - 1.0h));
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(4.6h, 3.3h, 2.3h), deep * lerp(wrap * shade, 1.0h, even));
 
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, 1.0h);
@@ -307,6 +337,7 @@ Shader "Ranch/Leaf"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
+                float3 fromEye : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -317,6 +348,7 @@ Shader "Ranch/Leaf"
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return o;
             }
@@ -325,6 +357,7 @@ Shader "Ranch/Leaf"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
+                EdgeOn(i.fromEye, i.positionCS);
                 LeafSample(i.uv);
                 return i.positionCS.z;
             }

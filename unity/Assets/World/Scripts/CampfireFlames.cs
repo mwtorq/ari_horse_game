@@ -17,7 +17,20 @@ namespace World
         Quaternion[] baseRot;
         float seed;
 
-        void Start()
+        void Start() => Find();
+
+        /// <summary>Editor stills: the fire as the player sees it, with the smoke turned to this camera (nothing runs there).</summary>
+        public void PoseFor(Camera view, float time)
+        {
+            look = view;
+            if (tongues == null) Find();
+            Step(time);
+            look = null;
+        }
+
+        Camera look;
+
+        void Find()
         {
             var list = new System.Collections.Generic.List<Transform>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
@@ -81,7 +94,7 @@ namespace World
                 var f = sparkFrom[i];
                 float wob = 0.06f * Mathf.Sin(t * 9f + i * 2.1f) * ph;
                 tr.position = transform.position + new Vector3(f.x + wob, 0.15f + ph * (0.9f + 0.1f * (i % 4)), f.y + wob * 0.6f);
-                tr.localScale = sparkScale[i] * Mathf.Max(0.001f, 1f - ph * ph);
+                tr.localScale = sparkScale[i] * (0.4f * Mathf.Max(0.001f, 1f - ph * ph));      // sparks, not nuggets (B2111)
             }
         }
 
@@ -133,7 +146,7 @@ namespace World
                 // the puff keeps swelling as it rises and fades out instead of shrinking, like real smoke
                 float size = Mathf.Lerp(0.6f, 2.3f, ph);
                 tr.localScale = smokeScale[i] * size;
-                var cam = Camera.main;
+                var cam = look != null ? look : Camera.main;
                 if (cam != null)
                 {
                     var to = cam.transform.position - tr.position;
@@ -157,7 +170,11 @@ namespace World
         void Update()
         {
             if (tongues == null) return;
-            float t = Time.time;
+            Step(Time.time);
+        }
+
+        void Step(float t)
+        {
             Smoke(t);
             Sparks(t);
             for (int i = 0; i < tongues.Length; i++)

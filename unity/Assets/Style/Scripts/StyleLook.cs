@@ -37,8 +37,8 @@ namespace Style
         public static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
         public static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
         public static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
-        static readonly Color HazeTint = new Color(0.94f, 1.03f, 1.12f, 1f);      // pale sky blue, as in both reference games
-        public const float HazeStart = 0.45f, HazeEnd = 0.55f;        // far hills and tree lines fade into the haze (were a flat dark green)
+        static readonly Color HazeTint = new Color(1.00f, 1.02f, 1.03f, 1f);      // pale sky blue; at 0.94, 1.03, 1.12 far land was flat powder blue (build 3756)
+        public const float HazeStart = 0.65f, HazeEnd = 0.78f;        // a little nearer than the everyday haze; at 0.45 and 0.55 half of a wide view was plain blue
         const float ReflectionGain = 0.55f;
         const float SkyGain = 0.9f;
         static readonly Color SkyBlue = new Color(0.86f, 0.93f, 1.20f, 1f);
@@ -227,7 +227,10 @@ namespace Style
             return material.Contains("autumn") ? gain * new Color(0.60f, 0.45f, 0.5f, 1f) : gain;
         }
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
-        static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
+        static readonly Color SeaShallow = new Color(0.34f, 0.67f, 0.67f, 1f), SeaDeep = new Color(0.16f, 0.34f, 0.46f, 1f);   // at 0.06, 0.40, 0.84 the sea was poster blue from the air (build 3756)
+        // Rivers, brooks and ponds: the sea's blue made them read as paint laid over the meadows.
+        static readonly Color FreshShallow = new Color(0.34f, 0.50f, 0.43f, 1f), FreshDeep = new Color(0.15f, 0.30f, 0.29f, 1f);
+        static readonly int Fresh = Shader.PropertyToID("_Fresh");
         static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
         static readonly Dictionary<Material, (Color shallow, Color deep)> seas = new Dictionary<Material, (Color, Color)>();
         // The sea also takes the style's own water shader (Resources/Style/Water.shader: surf and a foam line).
@@ -333,6 +336,7 @@ namespace Style
         public static void Apply()
         {
             if (On) return;
+            World.WorldLamps.DayFacades();      // the city's walls as they are by day (B2116)
             On = true;
             firstPass = true;
             MakeVolume();
@@ -345,6 +349,7 @@ namespace Style
         public static void Restore()
         {
             if (!On) return;
+            World.WorldLamps.DayFacades();
             On = false;
 
             if (sun != null)
@@ -469,7 +474,7 @@ namespace Style
                 skyWas = null;
                 // The photo sky gives way to the drawn one (Resources/Style/Sky.shader): a clean gradient with
                 // drawn clouds. It reads the same _Exposure and _Tint, so the day clock keeps working on it.
-                if (sky != null && sky.shader != null && sky.shader.name == "Skybox/Cubemap")
+                if (sky != null && sky.shader != null && sky.shader.name.EndsWith("Skybox/Cubemap"))
                 {
                     if (!skyLooked) { skyShader = Resources.Load<Shader>("Style/Sky"); skyLooked = true; }
                     if (skyShader != null && skyShader.isSupported) { skyWas = sky.shader; sky.shader = skyShader; }
@@ -521,7 +526,7 @@ namespace Style
             { "Town_t_winglass", 0.9f },       // landmark windows (B1599)
             { "Town_t_pane", 1.6f },           // see-through shop windows (alpha 0.22 dims the glow)
             { "glass", 0.55f },                // ranch buildings' windows (Ranch/Art/materials.json)
-            { "window_glass", 0.9f },          // the walk-in farmhouses' see-through panes: see PaneNight
+            { "window_glass", 0.62f },         // the walk-in farmhouses' see-through panes: see PaneNight; at 0.9 they drew white (build 3756)
             { "Town_lamp_glass", 1.6f },       // street lamp heads
             { "Town_lamp_bulb", 1.8f },        // bulbs: street lamps, cave lanterns, shop pendants, theater marquee
         };
@@ -534,7 +539,7 @@ namespace Style
         // cold white and pale green (build 3748, style-yard-night). From outside at night the glass itself holds
         // more of the lamplight, so the windows read warm; by day, and from indoors, it is as clear as it was.
         static readonly Dictionary<Material, float> panes = new Dictionary<Material, float>();
-        const float PaneNight = 0.55f;
+        const float PaneNight = 0.8f;          // 0.55 let the pale rooms through: white windows again (build 3756)
 
         /// <summary>Notes a window or lamp material (by its exact name) so SetGlow can light it.</summary>
         static void Glow(Material m)
@@ -667,8 +672,9 @@ namespace Style
                     if (!seas.ContainsKey(m) && m.HasProperty(Shallow) && m.HasProperty(Deep))
                     {
                         seas[m] = (m.GetColor(Shallow), m.GetColor(Deep));
-                        m.SetColor(Shallow, SeaShallow);
-                        m.SetColor(Deep, SeaDeep);
+                        bool fresh = m.HasProperty(Fresh) && m.GetFloat(Fresh) > 0.5f;
+                        m.SetColor(Shallow, fresh ? FreshShallow : SeaShallow);
+                        m.SetColor(Deep, fresh ? FreshDeep : SeaDeep);
                         if (!seaLooked) { seaShader = Resources.Load<Shader>("Style/Water"); seaLooked = true; }
                         if (seaShader != null && seaShader.isSupported)
                         {
@@ -905,7 +911,11 @@ namespace Style
                 Color gain = CoreGainFor(kv.Key.name, kv.Value.shader != null);
                 // An autumn tree's own core (canopy_core_autumn) is already brown: FallCore turned it dark red.
                 bool own = kv.Key.name.Contains("autumn");
-                kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? (own ? OwnWinterCore : WinterCore) : turned == 1 ? (own ? Color.white : FallCore) : Color.white));
+                Color core = kv.Value.color * gain * (turned == 2 ? (own ? OwnWinterCore : WinterCore) : turned == 1 ? (own ? Color.white : FallCore) : Color.white);
+                // A bare tree has no mass of shade in its middle: in winter the leaf shader cuts the core out (alpha 0 is under
+                // any cutoff), so the sky shows between the twigs. It stood as green lumps inside them (build 3756).
+                if (turned == 2 && leafShader != null && kv.Key.shader == leafShader) core.a = 0f;
+                kv.Key.SetColor(BaseColor, core);
             }
         }
 

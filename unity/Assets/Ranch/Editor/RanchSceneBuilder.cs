@@ -367,10 +367,16 @@ namespace Ranch.EditorTools
         {
             // Leaf cards take Ranch/Leaf (B1984): URP Lit's light from the ground, but crown tops lighter and warmer
             // seen from above, where URP Lit left forests as dark patches on the grass.
-            var leafShader = s.name == "leaf_cards" ? Shader.Find("Ranch/Leaf") : null;
+            // So does the crown's solid core (_CFlat 1): in URP Lit its own shade drew it as black holes between the leaves.
+            var leafShader = s.name == "leaf_cards" || s.name == "canopy_core" ? Shader.Find("Ranch/Leaf") : null;
             var m = new Material(leafShader != null ? leafShader : Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
             var c = s.color != null && s.color.Length >= 3 ? new Color(s.color[0], s.color[1], s.color[2]) : Color.white;
             m.SetColor("_BaseColor", c);
+            if (leafShader != null && s.name == "canopy_core")
+            {
+                m.SetFloat("_CFlat", 1f);
+                m.SetFloat("_Cull", (float)CullMode.Back);
+            }
             var baseTex = Tex(s.@base);
             if (baseTex) m.SetTexture("_BaseMap", baseTex);
             var nrm = Tex(s.normal);
@@ -729,7 +735,7 @@ namespace Ranch.EditorTools
             go.name = "Terrain";
             go.transform.position = new Vector3(-t.size / 2f, 0f, -t.size / 2f);
             terrain = go.GetComponent<Terrain>();
-            var tm = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
+            var tm = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
             // Sky fill light on the ground (B789). On phones URP works the sky's fill light out per vertex, and the
             // terrain shader's normal-mapped path passes none on (its "SH" is zero) unless the terrain's per-pixel
             // normal is on. A material made in code has that switch's value but not its keyword, so the ranch ground
@@ -785,7 +791,7 @@ namespace Ranch.EditorTools
                 cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_2k.hdr");
                 Debug.Log($"[Ranch] sky picture now has {(cube != null ? cube.mipmapCount : 0)} sizes");
             }
-            var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
+            var sky = new Material(Shader.Find("Ranch/Skybox/Cubemap") ?? Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
             if (cube) sky.SetTexture("_Tex", cube);
             else Debug.LogWarning("[Ranch] sky cubemap failed to import");
             sky.SetFloat("_Exposure", 1.15f);

@@ -42,6 +42,7 @@ Shader "Style/Sky"
                 half4 _CloudTop;
                 half4 _CloudBase;
                 half _Cover;
+                half _StyleLDR;                 // 1 where the picture is cut off at 1 (3 GB devices): set by Style.StyleLook
                 float _Scale;
                 float _Drift;
                 float _AuroraOut;               // 0 to 1 while the northern lights are out (World.WorldAurora, B1689)
@@ -186,12 +187,15 @@ Shader "Style/Sky"
                 half e1 = smoothstep(0.0, 0.24, c1), e2 = smoothstep(0.0, 0.28, c2) * 0.95;
                 e1 *= 1.0 - _AuroraOut;                                   // the northern lights need a clear sky
                 e2 *= 1.0 - _AuroraOut;
-                half3 under = _CloudBase.rgb, top = _CloudTop.rgb;
-                // Lit tops go a little over white: at plain white the picture's tone curve drew them a dull beige.
-                half t1 = saturate((smoothstep(0.0, 0.75, h1) * 0.55 + 0.45) * l1 * 1.12);
-                half t2 = saturate((smoothstep(0.0, 0.75, h2) * 0.55 + 0.45) * l2 * 1.12);
-                half3 cloud1 = lerp(under, top * half3(1.12, 1.14, 1.18), t1);
-                half3 cloud2 = lerp(lerp(under, top * half3(1.08, 1.10, 1.13), t2), _Horizon.rgb, 0.3);
+                // Build 3756: everything a little over white came out the same light gray (213 of 255), so a cloud had no
+                // light side. The tone curve draws 1.0 as light gray, and near white needs about 2: the sunny side now
+                // gets that and the underside stays near 0.55, so each puff shows its round shape. Less so at sunset.
+                half3 under = _CloudBase.rgb * 0.95, top = _CloudTop.rgb * lerp(half3(1.95, 1.99, 2.06), half3(1.35, 1.35, 1.35), warm);
+                top = lerp(top, _CloudTop.rgb, _StyleLDR);                // there white is as far as it goes
+                half t1 = saturate((smoothstep(0.0, 0.9, h1) * 0.5 + 0.5) * smoothstep(0.12, 1.05, l1));
+                half t2 = saturate((smoothstep(0.0, 0.9, h2) * 0.5 + 0.5) * smoothstep(0.12, 1.05, l2));
+                half3 cloud1 = lerp(under, top, pow(t1, 1.25));
+                half3 cloud2 = lerp(lerp(under, top * 0.8, pow(t2, 1.25)), _Horizon.rgb, 0.3);
                 half3 pink = half3(1.0, 0.80, 0.78);                      // clouds blush at sunset
                 cloud1 = lerp(cloud1, cloud1 * pink + half3(0.06, 0.02, 0.04), warm);
                 cloud2 = lerp(cloud2, cloud2 * pink + half3(0.06, 0.02, 0.04), warm);
@@ -201,7 +205,7 @@ Shader "Style/Sky"
                 // Below the horizon: the haze color, so no hard line shows behind far hills.
                 sky = lerp(_Horizon.rgb, sky, smoothstep(-0.06, 0.0, d.y));
 
-                sky = clamp(sky, 0.0, 1.25) * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;        // as Skybox/Cubemap does
+                sky = clamp(sky, 0.0, 2.3) * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;        // as Skybox/Cubemap does
 
                 // Night: when the light is the blue moon, small drawn stars come out in the clear sky
                 half night = saturate((_MainLightColor.b - _MainLightColor.r) / max(_MainLightColor.b, 1e-3) * 3.0);
@@ -224,6 +228,9 @@ Shader "Style/Sky"
                     star *= step(0.58, pick) * (0.3 + 0.7 * Hash(cell + 17.0)) * (1.0 - max(e1, e2));
                     sky += half3(0.85, 0.90, 1.0) * (star * night * 0.55);
                 }
+                // The land and sea fade into the haze, so the sky does too at the horizon: it stayed pale cream behind blue
+                // haze, a hard line right across every wide view (build 3756). Same step as the everyday sky (PhotoSky).
+                sky = lerp(sky, unity_FogColor.rgb, 1.0 - smoothstep(-0.006, 0.085, d.y));
                 return half4(sky, 1.0);
             }
             ENDCG

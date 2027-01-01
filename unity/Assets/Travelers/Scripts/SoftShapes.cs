@@ -74,7 +74,13 @@ namespace Travelers
                 float a = Mathf.PI / 2f * k / 6f;
                 Add(0.5f - rimR + rimR * Mathf.Sin(a), -1f + rimY - rimY * Mathf.Cos(a), 0.2f + 0.05f * k / 6f);
             }
-            for (int k = 1; k <= 6; k++) Add(0.5f, Mathf.Lerp(-1f + rimY, 1f - rimY, k / 6f), Mathf.Lerp(0.25f, 0.75f, k / 6f));
+            // The side is drawn in under its two straps (0.35 from the middle, Traveler_Bedroll) and swells between them (B2109).
+            for (int k = 1; k <= 20; k++)
+            {
+                float y = Mathf.Lerp(-1f + rimY, 1f - rimY, k / 20f), strap = (Mathf.Abs(y) - 0.348f) / 0.085f;
+                float swell = Mathf.Clamp01((1f - rimY - Mathf.Abs(y)) / 0.2f);
+                Add(0.5f + 0.03f * swell - 0.035f * Mathf.Exp(-strap * strap), y, Mathf.Lerp(0.25f, 0.75f, k / 20f));
+            }
             for (int k = 1; k <= 6; k++)
             {
                 float a = Mathf.PI / 2f * k / 6f;
@@ -87,7 +93,9 @@ namespace Travelers
                 for (int j = 0; j <= segs; j++)
                 {
                     float u = 2f * Mathf.PI * j / segs;
-                    verts.Add(new Vector3(q.x * Mathf.Cos(u), q.y, q.x * Mathf.Sin(u)));
+                    // rolled by hand: not quite round, and a little different along its length
+                    float r = q.x * (1f + 0.022f * Mathf.Sin(2f * u + 0.7f + q.y) + 0.014f * Mathf.Sin(3f * u - 1.1f + 2.3f * q.y));
+                    verts.Add(new Vector3(r * Mathf.Cos(u), q.y, r * Mathf.Sin(u)));
                     uvs.Add(new Vector2((float)j / segs, q.z));
                 }
             var tris = new List<int>();

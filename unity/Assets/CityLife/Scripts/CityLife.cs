@@ -627,22 +627,31 @@ namespace CityLife
                 foreach (var w in want) if (c.Contains(w)) return w;
                 return null;
             }
-            // A high-visibility jacket: a light top tinted fluorescent yellow (B1161).
-            app.shirt = Have("shirt", warm ? "whiteTee" : "creamSweater", "whiteTee", "creamSweater", "skyTee") ?? app.shirt;
+            // A navy uniform coat with a fluorescent vest over it, painted on the coat itself with POLICE across the back
+            // (B2114, Tools/city/make_police_jacket.py). Without its picture: a light top tinted yellow and a panel (B1161).
+            var jacket = Resources.Load<Texture2D>("CityLife/police_jacket_" + (Rider.Headwear.IsBoy(fig.gameObject) ? "M" : "F"));
+            string coat = jacket != null ? Have("shirt", "oliveJacket", "navyShowCoat", "charcoalShowCoat") : null;
+            if (coat == null) Debug.LogWarning("[CityLife] police jacket FAIL: no picture or no coat");
+            app.shirt = coat ?? Have("shirt", warm ? "whiteTee" : "creamSweater", "whiteTee", "creamSweater", "skyTee") ?? app.shirt;
+            app.hair = Have("hair", "bun", "prettyShort") ?? app.hair;                  // tied up under the helmet
+            if (app.hairColor == "blonde" && app.skin == "black") app.hairColor = "black";
             app.pants = Have("pants", "navyBreeches", "blackBreeches") ?? app.pants;
             app.shoes = Have("shoes", "blackTallBoots") ?? app.shoes;
             app.Apply();
-            Tint(app, "shirt", app.shirt, HiVis);
+            Tint(app, "shirt", app.shirt, coat != null ? Color.white : HiVis);
+            if (coat != null) Paint(app, app.shirt, jacket);
+            // Dark navy breeches: the traveler's own (Traveler.Wear) had left their tan on them.
+            Tint(app, "pants", app.pants, new Color(0.13f, 0.16f, 0.27f));
             // The horse: no packs, and a fluorescent saddle cloth under the saddle.
             try { h.Pack(false, false, Color.black, Color.black); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police pack: " + e.Message); }
             GameObject cloth = null;
             foreach (var p in h.pads) if (p != null && (cloth == null || p.name.ToLowerInvariant().Contains("white"))) cloth = p;
             foreach (var p in h.pads) if (p != null) p.SetActive(p == cloth);
-            if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
+            if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) SetColor(r, coat != null ? new Color(0.11f, 0.14f, 0.25f) : HiVis);
             // Yellow bands on the bridle: the English bridle's browband and noseband colors (B1162).
             if (h.englishBands != null) foreach (var r in h.englishBands.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
             // A navy POLICE panel across the back of the jacket (B1162), on the chest bone so it moves with the rider.
-            try { Panel(h, fig); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police panel: " + e.Message); }
+            try { if (coat != null) ClearPolice(); else Panel(h, fig); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police panel: " + e.Message); }
             var black = new Color(0.05f, 0.05f, 0.06f);
             try { Rider.Headwear.Put(fig.gameObject, "helmet", black, black, 0.16f); }
             catch (System.Exception e) { Debug.LogWarning("[CityLife] police helmet: " + e.Message); }
@@ -651,7 +660,26 @@ namespace CityLife
             Debug.Log("[CityLife] a mounted police officer rides the city streets");
         }
 
-        static readonly Color HiVis = new Color(0.86f, 0.95f, 0.12f);
+        static readonly Color HiVis = new Color(0.80f, 0.86f, 0.25f);
+        static readonly Dictionary<Texture2D, Material> jackets = new Dictionary<Texture2D, Material>();
+
+        /// <summary>Puts a picture on a clothing pick's meshes (the next Apply puts the pick's own material back).</summary>
+        static void Paint(People.RiderAppearance app, string id, Texture2D picture)
+        {
+            var names = new HashSet<string>();
+            foreach (var o in app.options) if (o.category == "shirt" && o.id == id) foreach (var m in o.meshes) names.Add(m);
+            foreach (var r in app.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!names.Contains(r.gameObject.name) || r.sharedMaterial == null) continue;
+                if (!jackets.TryGetValue(picture, out var mat) || mat == null)
+                {
+                    mat = new Material(r.sharedMaterial) { name = picture.name };
+                    mat.SetTexture("_BaseMap", picture);
+                    jackets[picture] = mat;
+                }
+                r.sharedMaterial = mat;
+            }
+        }
         static Material panelMat;
         static GameObject panel;
 

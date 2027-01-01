@@ -194,6 +194,7 @@ namespace CityLife.EditorTools
             cl.nightGlows = life.GetComponentsInChildren<Transform>(true).Where(t => t.name == "NightGlow").Select(t => t.gameObject).ToArray();
             Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length / 2} shelters lit at night (a pool of light out to the curb and lit back glass each)");
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
+            Debug.Log($"[CityLife] street lamps between the corners: {MidBlockLamps(cl, life.transform)}");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -201,6 +202,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform)}");
+            Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             ParkedCars(cl, life.transform, world);
@@ -473,6 +475,7 @@ namespace CityLife.EditorTools
         {
             brakeCars = 0; turnCars = 0;
             poolMesh = null; poolMat = null;
+            Mesh carShade = null, truckShade = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
             {
@@ -526,6 +529,8 @@ namespace CityLife.EditorTools
                 if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 if (rs.Length > 0) Plates(go.transform, k);
+                // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
+                UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -742,6 +747,7 @@ namespace CityLife.EditorTools
         static CityCar[] BuildBuses(Transform root)
         {
             var list = new List<CityCar>();
+            var busShade = ShadeMesh("CityBus_UnderShade", 0, 1.5f, 6.5f);
             string[] paints = { "t_blue", "t_red", "t_green" };
             Color[] fallback = { new Color(0.16f, 0.3f, 0.6f), new Color(0.62f, 0.12f, 0.1f), new Color(0.15f, 0.42f, 0.24f) };
             for (int k = 0; k < BusPool; k++)
@@ -827,6 +833,7 @@ namespace CityLife.EditorTools
                     car.turnRight = BusGlowLamps(go.transform, "TurnRight", true, 1, 0.61f);
                 }
                 car.engine = Engine(go);
+                UnderShade(go.transform, busShade, 0.04f);
                 if (car.engine != null) { car.engine.maxDistance = 55f; }
                 car.body = bodyGo.GetComponent<MeshRenderer>();
                 var slots = car.body.sharedMaterials;
@@ -1198,6 +1205,7 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var model = ShelterModel(holder);
             model.SetActive(false);
+            propFeet.Clear();                                       // for SidewalkWear: the shelters first, the furniture after them
             var rnd = new System.Random(1059);
             var stops = new List<Vector2>(); var dirs = new List<Vector2>();
             for (int s = 0; s < cl.segA.Length; s++)
@@ -1216,6 +1224,7 @@ namespace CityLife.EditorTools
                 var go = UnityEngine.Object.Instantiate(model, holder);
                 go.name = "BusShelter_" + stops.Count;
                 go.transform.SetPositionAndRotation(c, rot);
+                propFeet.Add(("Shelter", c, rot));
                 go.SetActive(true);
                 Vector3 curb = c - r * 2.4f;
                 stops.Add(new Vector2(curb.x, curb.z));
@@ -1244,7 +1253,6 @@ namespace CityLife.EditorTools
             // name, collider radius, height, turned to face the street
             var kinds = new (string name, float r, float h, bool turn)[] { ("Prop_Hydrant", 0.17f, 0.7f, true), ("Prop_Bin", 0.32f, 0.94f, false), ("Prop_Mailbox", 0.3f, 1.35f, false), ("Prop_News", 0.26f, 1.28f, false) };
             streetParts = model.GetComponentsInChildren<MeshFilter>(true);
-            propFeet.Clear();
             var holder = new GameObject("Street furniture").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -1270,6 +1278,58 @@ namespace CityLife.EditorTools
                     if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
                 }
             return made;
+        }
+
+        /// <summary>A street lamp halfway along the downtown blocks (B2116). The world's own lamps stand on two corners of each block,
+        /// so the middle of every block was black at night. One for each stretch of street within 620 m of the middle of
+        /// downtown, on alternating sides, added to the lamps World.WorldLamps lights after dark.</summary>
+        static int MidBlockLamps(CityLife cl, Transform root)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Generated/Prefabs/Town_StreetLamp.prefab");
+            var lamps = UnityEngine.Object.FindFirstObjectByType<global::World.WorldLamps>(FindObjectsInactive.Include);
+            if (prefab == null || lamps == null || lamps.lamps == null || cl.segA.Length == 0) { Debug.LogWarning("[CityLife] street lamps FAIL: no Town_StreetLamp prefab or no WorldLamps"); return 0; }
+            var holder = new GameObject("City street lamps").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            Vector3 middle = Vector3.zero;
+            for (int s = 0; s < cl.segA.Length; s++) middle += (cl.NodePos(cl.segA[s]) + cl.NodePos(cl.segB[s])) * (0.5f / cl.segA.Length);
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var at = new List<Vector3>();
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 mid = Vector3.Lerp(pa, pb, 0.5f), d = CityLife.Flat(pb - pa).normalized;
+                if (CityLife.Flat(mid - middle).sqrMagnitude > 620f * 620f || CityLife.Flat(pb - pa).magnitude < 50f) continue;
+                int first = s % 2 == 0 ? 1 : -1;
+                bool done = false;
+                for (int k = 0; k < 10 && !done; k++)                      // the middle first, then a little either way, then across the street
+                {
+                    Vector3 r = new Vector3(d.z, 0f, -d.x) * (k < 5 ? first : -first);
+                    Vector3 c = mid + d * (new[] { 0f, 2.5f, -2.5f, 5f, -5f }[k % 5]) + r * 7.9f;
+                    c.y = cl.walkY;
+                    if (!Clear(c + Vector3.up * 1.9f, new Vector3(0.45f, 1.7f, 0.45f), Quaternion.identity)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 36f)) continue;
+                    if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 1.5f)) continue;
+                    var lamp = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    lamp.name = "StreetLamp_Mid_" + at.Count;
+                    lamp.transform.SetParent(holder, false);
+                    lamp.transform.SetPositionAndRotation(c, Quaternion.LookRotation(r, Vector3.up) * prefab.transform.localRotation);
+                    if (lamp.GetComponentInChildren<Collider>() == null)
+                    {
+                        var post = lamp.AddComponent<CapsuleCollider>();
+                        post.center = new Vector3(0f, 1.7f, 0f); post.height = 3.4f; post.radius = 0.12f;
+                    }
+                    at.Add(c);
+                    done = true;
+                }
+            }
+            if (at.Count == 0) return 0;
+            int had = lamps.lamps.Length;
+            lamps.lamps = lamps.lamps.Concat(at).ToArray();
+            if (lamps.heads != null && lamps.heads.Length == had) lamps.heads = lamps.heads.Concat(at.Select(_ => 0f)).ToArray();
+            EditorUtility.SetDirty(lamps);
+            Physics.SyncTransforms();
+            return at.Count;
         }
 
         /// <summary>Park benches along the city sidewalks (B2039), each with a concrete planter and a clipped shrub beside
@@ -1331,7 +1391,8 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var rnd = new System.Random(2041);
-            int racks = 0, cafes = 0, boards = 0;
+            int racks = 0, cafes = 0, boards = 0, bikes = 0;
+            var ride = new System.Random(2120);                                // its own draws, so racks and cafes stay where they were
             void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
             for (int s = 0; s < cl.segA.Length; s++)
                 for (int side = -1; side <= 1; side += 2)
@@ -1348,11 +1409,26 @@ namespace CityLife.EditorTools
                         if (Clear(c + Vector3.up * 0.45f, new Vector3(1.3f, 0.4f, 0.35f), rot) && !cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)
                             && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f))
                         {
+                            bool room = Clear(c + Vector3.up * 0.62f, new Vector3(1.85f, 0.55f, 0.52f), rot) && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 9f);
                             var rack = PlaceProp("Prop_Rack", 0.1f, 0.2f, c, rot, holder, "StreetRack_" + racks);
                             if (rack != null)
                             {
                                 UnityEngine.Object.DestroyImmediate(rack.GetComponent<CapsuleCollider>());
                                 foreach (float hx in new[] { -0.8f, 0f, 0.8f }) Box(rack, new Vector3(hx, 0.42f, 0f), new Vector3(0.66f, 0.84f, 0.06f));
+                                // A bicycle beside the first hoop, one on the other side of the last, or both (B2120). Each stands
+                                // 17 cm off the hoops, so its near pedal reaches into the hoop's opening and nothing touches.
+                                for (int end = -1; end <= 1; end += 2)
+                                {
+                                    bool here = ride.NextDouble() < 0.6; int paint = ride.Next(4);
+                                    if (!here || !room) continue;
+                                    var bike = new GameObject("StreetBike_" + bikes).transform;
+                                    bike.SetParent(holder, false);
+                                    bike.SetPositionAndRotation(c + rot * new Vector3(end * 0.8f + 0.05f, 0f, -end * 0.17f), rot);
+                                    if (!CurbKit("Bike", bike, paint)) { UnityEngine.Object.DestroyImmediate(bike.gameObject); continue; }
+                                    Box(bike, new Vector3(0.02f, 0.52f, 0f), new Vector3(1.7f, 1.0f, 0.12f));
+                                    propFeet.Add(("Bike", bike.position, rot));
+                                    bikes++;
+                                }
                                 racks++;
                             }
                         }
@@ -1408,12 +1484,13 @@ namespace CityLife.EditorTools
                         }
                     }
                 }
-            Debug.Log($"[CityLife] cafes: {cafes} tables, {boards} menu boards");
+            Debug.Log($"[CityLife] cafes: {cafes} tables, {boards} menu boards; bike racks: {racks}, with {bikes} bicycles");
             return racks + cafes;
         }
 
         /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
-        /// 2.3 m, a crown 4 m wide), one to a sidewalk on most blocks, in a square pit of bare earth cut in the paving,
+        /// 2.3 m, a crown 4 m wide), one to a sidewalk on most blocks, in a square pit of bare earth cut in the paving
+        /// under a slotted iron grate (B2127, Tools/city/build_street_tree.py; the grate is gone past about 45 m),
         /// behind the walkers' line and only where the paving is clear. Named and built as the town's are, so the camera
         /// knows their crowns (CameraView.Canopy) and they are gone past about 300 m.</summary>
         static int StreetTrees(CityLife cl, Transform root)
@@ -1425,11 +1502,21 @@ namespace CityLife.EditorTools
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
             var soil = new Material(lit) { name = "City_TreePit" };
-            soil.SetColor("_BaseColor", new Color(0.2f, 0.16f, 0.12f));
+            var earth = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/garden_soil_diff.jpg");
+            soil.SetTexture("_BaseMap", earth);
+            soil.SetColor("_BaseColor", earth != null ? new Color(0.72f, 0.7f, 0.68f) : new Color(0.2f, 0.16f, 0.12f));
+            var grateModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Tree_Grate.fbx");
+            var grateMesh = grateModel != null ? grateModel.GetComponentInChildren<MeshFilter>() : null;
+            if (grateMesh == null) Debug.LogWarning("[CityLife] street trees FAIL: Tree_Grate.fbx missing, pits stay open");
+            var iron = new Material(lit) { name = "City_TreeGrate" };
+            iron.SetColor("_BaseColor", new Color(0.19f, 0.18f, 0.17f));
+            iron.SetFloat("_Smoothness", 0.28f);
+            iron.SetFloat("_Metallic", 0.3f);
             soil.SetFloat("_Smoothness", 0.05f);
             var pit = new Mesh { name = "City_TreePit" };
             pit.SetVertices(new[] { new Vector3(-0.65f, 0.02f, -0.65f), new Vector3(-0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, -0.65f) });
             pit.SetNormals(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+            pit.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) });
             pit.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
             pit.RecalculateBounds();
             var rnd = new System.Random(1988);
@@ -1456,6 +1543,24 @@ namespace CityLife.EditorTools
                     var pr = ground.AddComponent<MeshRenderer>();
                     pr.sharedMaterial = soil;
                     pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    if (grateMesh != null)
+                    {
+                        var grate = new GameObject("Grate").transform;
+                        grate.SetParent(tree, false);
+                        grate.localPosition = new Vector3(0f, 0.02f, 0f);
+                        var part = new GameObject("Iron").transform;
+                        part.SetParent(grate, false);
+                        part.localRotation = grateMesh.transform.localRotation;
+                        part.localScale = grateMesh.transform.lossyScale;
+                        part.gameObject.AddComponent<MeshFilter>().sharedMesh = grateMesh.sharedMesh;
+                        var gr = part.gameObject.AddComponent<MeshRenderer>();
+                        gr.sharedMaterial = iron;
+                        gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        var gl = grate.gameObject.AddComponent<LODGroup>();
+                        gl.fadeMode = LODFadeMode.None;
+                        gl.SetLODs(new[] { new LOD(0.045f, new Renderer[] { gr }) });
+                        gl.RecalculateBounds();
+                    }
                     var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
                     model.name = "Model";
                     model.transform.SetParent(tree, false);
@@ -1708,6 +1813,92 @@ namespace CityLife.EditorTools
             return count;
         }
 
+        /// <summary>Cracks, tar seams, crazed asphalt, utility patches, trenches and oil on the streets (B2125), scattered so
+        /// no two blocks match. The asphalt picture itself had one long crack that came back every 6 m. Drawn by
+        /// World/StreetWear from Art/Street_Cracks.png (Tools/city/make_street_ground.py: eight pieces of 6 x 3 m, two across
+        /// and four up), one mesh per 222 m square like the sidewalks' wear.</summary>
+        static string RoadWear(CityLife cl, Transform root)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Street_Cracks.png");
+            var shader = Shader.Find("World/StreetWear");
+            if (tex == null || shader == null) { Debug.LogWarning("[CityLife] road wear FAIL: Street_Cracks.png or World/StreetWear missing"); return "none"; }
+            var mat = new Material(shader) { name = "City_RoadWear" };
+            mat.SetTexture("_BaseMap", tex);
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<Color32> c, List<int> t)>();
+            var rnd = new System.Random(2124);
+            int pieces = 0;
+            // One piece, its 6 m side along dir; turned end for end at random, and a little bigger or smaller.
+            void Piece(int cell, Vector3 at, Vector3 dir, float scale = 0f, byte show = 255)
+            {
+                if (scale <= 0f) scale = 0.85f + (float)rnd.NextDouble() * 0.25f;
+                if (rnd.Next(2) == 0) dir = -dir;
+                var key = new Vector2Int(Mathf.FloorToInt((at.x - cl.center.x) / 222f), Mathf.FloorToInt((at.z - cl.center.y) / 222f));
+                if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<Color32>(), new List<int>());
+                Vector3 u = dir * (3f * scale), w = new Vector3(-dir.z, 0f, dir.x) * (1.5f * scale);
+                at.y = cl.roadY + 0.007f;
+                float u0 = cell % 2 * 0.5f, v0 = cell / 2 * 0.25f;
+                int i = k.v.Count;
+                k.v.AddRange(new[] { at - u - w, at - u + w, at + u + w, at + u - w });
+                k.uv.AddRange(new[] { new Vector2(u0 + 0.001f, v0 + 0.001f), new Vector2(u0 + 0.001f, v0 + 0.249f), new Vector2(u0 + 0.499f, v0 + 0.249f), new Vector2(u0 + 0.499f, v0 + 0.001f) });
+                for (int q = 0; q < 4; q++) k.c.Add(new Color32(128, 128, 126, show));
+                k.t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                pieces++;
+            }
+            // How often each piece turns up: cracks and seams most, patches and trenches now and then.
+            int[] bag = { 0, 0, 0, 1, 1, 1, 2, 3, 4, 5, 6, 6 };
+            const float slot = 7.4f;
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                float len = CityLife.Flat(pb - pa).magnitude;
+                if (len < 24f) continue;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    int last = -1;
+                    for (float along = 12.5f; along < len - 12.5f; along += slot)
+                    {
+                        if (rnd.NextDouble() < 0.3) continue;
+                        int cell;
+                        do cell = bag[rnd.Next(bag.Length)]; while (cell == last);
+                        last = cell;
+                        float off = CityLife.LaneOff + ((float)rnd.NextDouble() - 0.5f) * (cell == 0 ? 0.2f : 1.6f);
+                        Vector3 at = pa + d * (along + ((float)rnd.NextDouble() - 0.5f) * 1.2f) + r * (side * off);
+                        Piece(cell, at, cell == 0 ? r : d);
+                    }
+                }
+                // The joint between two widths of paving has opened along part of the block.
+                float edge = (rnd.Next(2) == 0 ? -1f : 1f) * (rnd.Next(2) == 0 ? 0.5f : 5.1f), start = 12f + (float)rnd.NextDouble() * 12f;
+                for (int q = 0, m = 3 + rnd.Next(4); q < m && start + q * 6f < len - 12f; q++) Piece(7, pa + d * (start + q * 6f) + r * edge, d, 1.01f);
+            }
+            // In the crossings, where the wheels turn: a crack or a seam at any angle, and sometimes a patch.
+            for (int q = 0; q < cl.nodes.Length; q++)
+            {
+                float turn = (float)rnd.NextDouble() * Mathf.PI;
+                var dir = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+                Vector3 mid = cl.NodePos(q);
+                Piece(rnd.Next(2), mid + new Vector3(dir.z, 0f, -dir.x) * 2.2f, dir);
+                if (rnd.Next(2) == 0) Piece(rnd.Next(2) == 0 ? 3 : 1, mid - new Vector3(dir.z, 0f, -dir.x) * 1.8f, rnd.Next(2) == 0 ? Vector3.right : Vector3.forward);
+            }
+            var holder = new GameObject("Road wear").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = $"City_RoadWear_{kv.Key.x}_{kv.Key.y}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetColors(kv.Value.c); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject(mesh.name);
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                go.layer = 2;
+            }
+            return $"{pieces} cracks, seams, patches and stains in {chunks.Count} squares";
+        }
+
         /// <summary>Wear on the sidewalks and the soft shade where furniture meets them (B2103): gum, drips, spills, grime along
         /// the curb and a paler trodden line on a 5 m strip of every sidewalk, and a dark patch under each hydrant, can, box,
         /// bench, planter, rack, cafe table and chair, which met the paving with no shade at all in a street's shadow. Drawn
@@ -1715,15 +1906,7 @@ namespace CityLife.EditorTools
         /// (Tools/city/make_sidewalk_wear.py). One mesh per 222 m square, so the squares behind the camera are not drawn.</summary>
         static string SidewalkWear(CityLife cl, Transform root)
         {
-            const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";
-            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.sRGBTexture || ti.wrapModeU != TextureWrapMode.Clamp))
-            {
-                ti.sRGBTexture = false;                                             // a multiplier, not a color
-                ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Repeat;
-                ti.anisoLevel = 9;
-                ti.textureCompression = TextureImporterCompression.CompressedHQ;
-                ti.SaveAndReimport();
-            }
+            const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";         // its import settings are in CityArtImportRules
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             var shader = Shader.Find("World/StreetWear");
             if (tex == null || shader == null) { Debug.LogWarning("[CityLife] sidewalk wear FAIL: Sidewalk_Wear.png or World/StreetWear missing"); return "none"; }
@@ -1804,6 +1987,16 @@ namespace CityLife.EditorTools
                     case "Prop_Table": Foot(at, rot, 2, 0f, 0f, 0.62f, 0.62f); break;
                     case "Prop_Chair": Foot(at, rot, 1, 0f, 0f, 0.27f, 0.32f); break;
                     case "Prop_Board": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.34f); break;
+                    case "Shelter":                                 // the back glass, the bench, the posts and the sign pole (ShelterSolids)
+                        Foot(at, rot, 0, 0f, -0.71f, 2.3f, 0.34f);
+                        Foot(at, rot, 1, 0f, -0.45f, 1.55f, 0.42f);
+                        foreach (float px in new[] { -1.95f, 1.95f }) { Foot(at, rot, 2, px, 0.65f, 0.24f, 0.24f); Foot(at, rot, 2, px, -0.71f, 0.24f, 0.24f); }
+                        Foot(at, rot, 2, 2.5f, 1f, 0.24f, 0.24f);
+                        break;
+                    case "Bike":                                    // under the wheels, and a fainter strip between them
+                        Foot(at, rot, 0, 0.03f, 0f, 0.85f, 0.2f);
+                        Foot(at, rot, 2, -0.5f, 0f, 0.24f, 0.14f); Foot(at, rot, 2, 0.56f, 0f, 0.24f, 0.14f);
+                        break;
                     case "Prop_Rack":
                         foreach (float hx in new[] { -0.8f, 0f, 0.8f })
                             foreach (float foot in new[] { -0.3f, 0.3f }) Foot(at, rot, 2, hx + foot, 0f, 0.2f, 0.2f);
@@ -1961,6 +2154,78 @@ namespace CityLife.EditorTools
         static Material wearMat;
         static readonly List<(string kind, Vector3 at, Quaternion rot)> propFeet = new List<(string, Vector3, Quaternion)>();   // for SidewalkWear
 
+        static MeshFilter[] curbParts;
+        static Material curbMat, curbLeaf;
+        static Material[] curbPaint;
+
+        /// <summary>The planter, bike rack and bicycle of Curb_Kit.fbx (B2120, Tools/city/build_curb_kit.py) under a prop, with a light far
+        /// copy. False when the kit has no such part: the older model is used then.</summary>
+        static bool CurbKit(string kind, Transform at, int paint)
+        {
+            if (curbParts == null)
+            {
+                const string art = "Assets/CityLife/Art/";
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Curb_Kit.fbx");
+                var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Curb_Kit_col.jpg");
+                var leaf = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Curb_Leaf.png");
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                curbParts = model != null && col != null && leaf != null && lit != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+                if (curbParts.Length == 0) Debug.LogWarning("[CityLife] planters and bicycles FAIL: Curb_Kit files missing");
+                else
+                {
+                    curbMat = new Material(lit) { name = "Curb_Kit" };
+                    curbMat.SetTexture("_BaseMap", col);
+                    curbMat.SetFloat("_Smoothness", 0.28f);
+                    curbLeaf = new Material(lit) { name = "Curb_Leaf" };
+                    curbLeaf.SetTexture("_BaseMap", leaf);
+                    curbLeaf.SetFloat("_Smoothness", 0.2f);
+                    curbLeaf.SetFloat("_Cull", 0f);                                  // a sprig is one sheet, seen from both sides
+                    curbLeaf.doubleSidedGI = true;
+                    curbLeaf.SetFloat("_AlphaClip", 1f);
+                    curbLeaf.SetFloat("_Cutoff", 0.4f);
+                    curbLeaf.EnableKeyword("_ALPHATEST_ON");
+                    curbLeaf.SetOverrideTag("RenderType", "TransparentCutout");
+                    curbLeaf.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                    curbPaint = new[] { new Color(0.15f, 0.34f, 0.39f), new Color(0.55f, 0.17f, 0.15f), new Color(0.74f, 0.71f, 0.63f), new Color(0.13f, 0.14f, 0.15f) }.Select((c, i) =>
+                    {
+                        var m = new Material(lit) { name = "Curb_Paint_" + i };
+                        m.SetColor("_BaseColor", c);
+                        m.SetFloat("_Smoothness", 0.66f);
+                        return m;
+                    }).ToArray();
+                }
+            }
+            Renderer Part(string name, bool shadow, params Material[] mats)
+            {
+                var part = curbParts.FirstOrDefault(f => f != null && f.name == name);
+                if (part == null) return null;
+                var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+                go.name = name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterials = mats;
+                mr.shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            if (curbParts.Length == 0) return false;
+            LOD[] steps;
+            if (kind == "Prop_Planter")                                                // near to about 18 m, gone past about 77 m
+                steps = new[] { new LOD(0.05f, new[] { Part("Curb_Planter", true, curbMat), Part("Curb_Planter_Leaves", true, curbLeaf) }),
+                                new LOD(0.012f, new[] { Part("Curb_Planter_Far", false, curbMat), Part("Curb_Planter_Far_Leaves", false, curbLeaf) }) };
+            else if (kind == "Bike")
+                steps = new[] { new LOD(0.10f, new[] { Part("Curb_Bike", true, curbMat, curbPaint[paint % curbPaint.Length]) }),
+                                new LOD(0.022f, new[] { Part("Curb_Bike_Far", false, curbMat, curbPaint[paint % curbPaint.Length]) }) };
+            else if (kind == "Prop_Rack")
+                steps = new[] { new LOD(0.03f, new[] { Part("Curb_Rack", true, curbMat) }) };
+            else return false;
+            if (steps.Any(l => l.renderers.Any(r => r == null))) { Debug.LogWarning("[CityLife] planters and bicycles FAIL: a part of " + kind + " is missing in Curb_Kit.fbx"); }
+            var group = at.gameObject.AddComponent<LODGroup>();
+            group.fadeMode = LODFadeMode.None;
+            group.SetLODs(steps);
+            group.RecalculateBounds();
+            return true;
+        }
+
         /// <summary>One piece of street furniture from Street_Props.fbx, standing at c, solid.</summary>
         static Transform PlaceProp(string kind, float radius, float height, Vector3 c, Quaternion rot, Transform holder, string name)
         {
@@ -1970,6 +2235,8 @@ namespace CityLife.EditorTools
             at.SetParent(holder, false);
             at.SetPositionAndRotation(c, rot);
             propFeet.Add((kind, c, rot));
+            if (!CurbKit(kind, at, 0))
+            {
             var go = UnityEngine.Object.Instantiate(part.gameObject, at);
             go.name = "Model";
             go.transform.localPosition = Vector3.zero;
@@ -1981,6 +2248,7 @@ namespace CityLife.EditorTools
             lod.fadeMode = LODFadeMode.None;
             lod.SetLODs(new[] { new LOD(0.012f, new Renderer[] { mr }) });
             lod.RecalculateBounds();
+            }
             var body = at.gameObject.AddComponent<CapsuleCollider>();
             body.radius = radius; body.height = Mathf.Max(height, 2f * radius); body.center = new Vector3(0f, body.height * 0.5f, 0f);
             return at;
@@ -2600,6 +2868,8 @@ namespace CityLife.EditorTools
                 if (bus.lamps != null) bus.lamps.SetActive(true);
                 lampsType?.GetMethod("Show")?.Invoke(lamps, new object[] { cam.transform.position, cam.transform.rotation, 1f, true });
                 lampsType?.GetMethod("SetWindows")?.Invoke(lamps, new object[] { 1f });
+                if (lampsType?.GetMethod("Street")?.Invoke(lamps, null) is float street) Ranch.RanchClock.StreetGlow = street;
+                apply.Invoke(clock, null);                      // again, with the light of the lamps on the street (B2116)
                 var glows = UnityEngine.Object.FindFirstObjectByType<CityLife>()?.nightGlows ?? new GameObject[0];
                 foreach (var g in glows) if (g != null) g.SetActive(true);
                 Render(render, cam, dir, "city-life-shelter-night.png");
@@ -2837,17 +3107,32 @@ namespace CityLife.EditorTools
 
         // ------------------------------------------------------------------ walkers
 
-        static Mesh UnderfootMesh()
+        /// <summary>A flat patch of soft shade from Sidewalk_Wear.png (cell 0 solid, 1 on legs, 2 round), hx by hz half size.</summary>
+        static Mesh ShadeMesh(string name, int cell, float hx, float hz)
         {
-            const float h = 0.42f;
-            var mesh = new Mesh { name = "City_Underfoot" };
-            mesh.SetVertices(new[] { new Vector3(-h, 0f, -h), new Vector3(-h, 0f, h), new Vector3(h, 0f, h), new Vector3(h, 0f, -h) });
-            mesh.SetUVs(0, new[] { new Vector2(0.505f, 0.502f), new Vector2(0.505f, 0.748f), new Vector2(0.999f, 0.748f), new Vector2(0.999f, 0.502f) });
+            float y0 = cell * 0.25f + 0.002f, y1 = y0 + 0.246f;
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(new[] { new Vector3(-hx, 0f, -hz), new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), new Vector3(hx, 0f, -hz) });
+            mesh.SetUVs(0, new[] { new Vector2(0.505f, y0), new Vector2(0.505f, y1), new Vector2(0.999f, y1), new Vector2(0.999f, y0) });
             var c = new Color32(122, 128, 135, 255);
             mesh.SetColors(new[] { c, c, c, c });
             mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>The patch under something that moves, a little above the ground it stands on.</summary>
+        static void UnderShade(Transform who, Mesh mesh, float up)
+        {
+            if (wearMat == null) return;
+            var go = new GameObject("UnderShade") { layer = 2 };
+            go.transform.SetParent(who, false);
+            go.transform.localPosition = new Vector3(0f, up, 0f);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = wearMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
         }
 
         static CityWalker[] BuildWalkers(Transform root)
@@ -2896,18 +3181,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(w);
                 // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.
-                if (wearMat != null)
-                {
-                    var under = new GameObject("Underfoot");
-                    under.transform.SetParent(go.transform, false);
-                    under.transform.localPosition = new Vector3(0f, 0.02f, 0f);
-                    under.layer = 2;
-                    under.AddComponent<MeshFilter>().sharedMesh = underfoot ??= UnderfootMesh();
-                    var ur = under.AddComponent<MeshRenderer>();
-                    ur.sharedMaterial = wearMat;
-                    ur.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    ur.receiveShadows = false;
-                }
+                UnderShade(go.transform, underfoot ??= ShadeMesh("City_Underfoot", 2, 0.42f, 0.42f), 0.02f);
             }
             Debug.Log($"[CityLife] {list.Count} walkers built from {bodies.Count} bodies");
             return list.ToArray();
