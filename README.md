@@ -754,6 +754,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
 - **painted wooden houses**: painted houses in the towns have lap siding with real wood grain, knots and nail heads showing faintly through the paint (B2145).
   - Their windows mirror the sky, with curtains, lace, roller shades and a potted plant behind the glass, and the lamplight shows through the curtains at night.
+  - Where the town's paving meets the dirt roads the asphalt breaks off in a ragged edge with crumbs in the dirt.
 - **lit city towers at night**: after dark the city's apartment houses and office towers have lights on behind some of their windows (B2116)
   - You look into the rooms, which have a back wall, furniture, curtains or a blind, and change as you pass.
   - Homes glow warm, and offices are whiter and lit floor by floor.
@@ -2221,7 +2222,6 @@ Use those only for testing a branch.
   - Each show once a day.
   - The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
 - **Town bulletin board:** every 2 to 5 game days a championship opens at one of the five shows for six game hours.
-  - Where the town's paving meets the dirt roads the asphalt breaks off in a ragged edge with crumbs in the dirt.
   - A normal round there is your entry against three rival riders from the neighbor farms.
   - Its notice opens when you stand by the board, and a tap on it or Close puts it away until you come back, so Ride and the other horse buttons are free (B1861).
   - Championships pay double.
