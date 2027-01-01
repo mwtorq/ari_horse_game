@@ -410,6 +410,8 @@ Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close
 
 The city sidewalk pictures (`Assets/World/Art/Textures/Town/city_pave_diff.jpg` and `city_pave_nor.jpg`, and the bright style's copy) are made by `Tools/city/pave_joints.py` from Poly Haven's [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) and [concrete_floor_02](https://polyhaven.com/a/concrete_floor_02) (CC0 1.0, no attribution required; the downloads are not in this repository).
 
+The city curb pictures (`Assets/World/Art/Textures/Town/city_curb_diff.jpg` and `city_curb_nor.jpg`, and the bright style's copy) are made by `Tools/city/make_curb.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
+
 The painted siding on town houses (`Assets/World/Art/Textures/Town/town_siding_diff.jpg` and `town_siding_nor.jpg`, and the bright style's copy) is made by `Tools/world/siding_grain.py` from Poly Haven's [weathered_plank_siding](https://polyhaven.com/a/weathered_plank_siding) (CC0 1.0, no attribution required; the download is not in this repository).
 
 The sand in the city playground's sandbox (`Assets/CityLife/Art/Play_Tile_Sand.jpg`) is made by `Tools/city/make_play_tiles.py` from Poly Haven's [playground_sand](https://polyhaven.com/a/playground_sand) (CC0 1.0, no attribution required; the download is not in this repository). The other `Play_Tile_*` pictures are original, drawn by the same script.
