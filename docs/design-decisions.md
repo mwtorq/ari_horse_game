@@ -1534,6 +1534,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Every finished job is one line in the estimates data, and each row of the minutes table is recomputed as the median of its jobs every time a line is added.
 - **Dec 31, 4:35 PM:** The 85% realism pass runs on Fable, but this pass may use at most 35% of the weekly Fable limit, then switches to Opus (user: "Resume Fable-based work on getting all elements up to 85% realism", "Do not allow Fable usage to exceed 35% for the week", "In this pass"; B2036).
   The user can't read the meter for threads, so the thread budgets about 350 thread-minutes from past readings (thread's reading).
+- **Jan 1, 7:40 AM:** Every mention of a PR, build or run, in posts, pages and docs, links to it on GitHub (B2112; user: "Every reference to any PR or build or run should have a link to it.
+  Rule.").
 
 ## 24. Decisions still open
 
