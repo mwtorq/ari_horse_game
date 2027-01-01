@@ -367,10 +367,16 @@ namespace Ranch.EditorTools
         {
             // Leaf cards take Ranch/Leaf (B1984): URP Lit's light from the ground, but crown tops lighter and warmer
             // seen from above, where URP Lit left forests as dark patches on the grass.
-            var leafShader = s.name == "leaf_cards" ? Shader.Find("Ranch/Leaf") : null;
+            // So does the crown's solid core (_CFlat 1): in URP Lit its own shade drew it as black holes between the leaves.
+            var leafShader = s.name == "leaf_cards" || s.name == "canopy_core" ? Shader.Find("Ranch/Leaf") : null;
             var m = new Material(leafShader != null ? leafShader : Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
             var c = s.color != null && s.color.Length >= 3 ? new Color(s.color[0], s.color[1], s.color[2]) : Color.white;
             m.SetColor("_BaseColor", c);
+            if (leafShader != null && s.name == "canopy_core")
+            {
+                m.SetFloat("_CFlat", 1f);
+                m.SetFloat("_Cull", (float)CullMode.Back);
+            }
             var baseTex = Tex(s.@base);
             if (baseTex) m.SetTexture("_BaseMap", baseTex);
             var nrm = Tex(s.normal);

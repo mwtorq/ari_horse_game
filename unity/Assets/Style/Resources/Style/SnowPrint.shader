@@ -72,9 +72,22 @@ Shader "Style/SnowPrint"
             half4 frag(Varyings input) : SV_Target
             {
                 half2 d = input.uv * 2.0h - 1.0h;
+                half3 light = saturate(_MainLightColor.rgb * 0.6h + 0.38h);
+                if (input.uv.x > 1.5h)
+                {
+                    // A falling leaf (uv moved on by 2; B1984, build 3756: they drew as round blurred dots): pointed at
+                    // both ends and widest below the middle, a stalk, a toothed edge, side veins off a pale midrib.
+                    half2 q = input.uv * 2.0h - 5.0h;                                        // x along the leaf, -1 stalk to 1 tip
+                    half along = saturate((q.x + 0.72h) / 1.7h);
+                    half width = 2.05h * along * (1.0h - along) * (1.45h - 0.75h * along) + 0.05h * abs(frac(along * 9.0h) - 0.5h) * step(0.02h, along);
+                    half across = abs(q.y);
+                    half shape = max(saturate((width - across) * 9.0h), saturate((0.05h - across) * 22.0h) * step(q.x, 0.9h));
+                    half vein = saturate(1.0h - across * 14.0h) + 0.6h * saturate(1.0h - abs(frac(along * 6.0h - across * 1.6h) - 0.5h) * 9.0h);
+                    half3 tone = input.color.rgb * (0.86h + 0.22h * vein) * (q.y > 0.0h ? 1.0h : 0.84h);   // folded a little along the rib
+                    return half4(tone * light, input.color.a * shape);
+                }
                 half spot = saturate((1.0h - dot(d, d)) / _Soft);
                 if (_Wisp > 0.0h) spot *= 1.0h - _Wisp + _Wisp * 1.5h * Billow(input.positionWS);
-                half3 light = saturate(_MainLightColor.rgb * 0.6h + 0.38h);
                 return half4(_Color.rgb * input.color.rgb * light, _Color.a * input.color.a * spot);
             }
             ENDHLSL

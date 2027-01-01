@@ -240,7 +240,7 @@ namespace Rider
             static bool IsCore(string n) => n.StartsWith("canopy_core") && !n.Contains("autumn");
             static readonly List<Material> cores = new List<Material>();
             static readonly Dictionary<Material, Color> coreOwn = new Dictionary<Material, Color>();
-            static readonly Color FallCore = new Color(0.36f, 0.21f, 0.06f), WinterCore = new Color(0.26f, 0.21f, 0.16f);
+            static readonly Color FallCore = new Color(0.36f, 0.21f, 0.06f), WinterCore = new Color(0.26f, 0.21f, 0.16f, 0f);     // clear in winter: Ranch/Leaf drops it and the sky shows through the twigs
             static int coreSeason = -1;
             // The rundown ranch's tall weeds (weeds_dry: the tuft cards in a straw tint) are scene objects, so the
             // ground cover's season pass never saw them: two clumps of summer green stood in the snow (same still).
@@ -250,7 +250,7 @@ namespace Rider
             /// <summary>A crown core's own color from before the seasons turned it, if they have (for Style.StyleLook).</summary>
             public static bool CoreOwn(Material m, out Color own) => coreOwn.TryGetValue(m, out own);
 
-            /// <summary>Gives the crown cores the color of the season last applied: brown under fall leaves, gray-brown
+            /// <summary>Gives the crown cores the color of the season last applied: brown under fall leaves, gone
             /// behind winter's thin ones, their own otherwise. Does nothing while the bright look is on, which colors
             /// them itself; Style.StyleLook calls this when it hands them back.</summary>
             public static void Cores()
