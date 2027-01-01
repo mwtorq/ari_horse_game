@@ -202,6 +202,8 @@ namespace CityLife
         }
 
         int slot = -1;
+        float viewCheckAt;
+        bool farCar;
         float lastGap = float.MaxValue;
         CityCar lastBy;
 
@@ -241,7 +243,13 @@ namespace CityLife
             // 34 ms a frame in scripts at the Bandshell) and counts down what it has driven in between.
             if (slot < 0) slot = (GetInstanceID() & 0x7fffffff) % 2;
             var eye = Camera.main;
-            bool far = ride == null && eye != null && CityLife.Flat(eye.transform.position - transform.position).sqrMagnitude > 4900f;
+            if (Time.time >= viewCheckAt)
+            {
+                viewCheckAt = Time.time + 0.4f;
+                float d2 = eye != null ? CityLife.Flat(eye.transform.position - transform.position).sqrMagnitude : 0f;
+                farCar = eye != null && (d2 > 4900f || (d2 > 1600f && !CityLife.Seen(eye, transform.position + Vector3.up, 200f)));
+            }
+            bool far = ride == null && farCar;
             float gap; CityCar by;
             if (far && (Time.frameCount + slot) % 2 != 0) { gap = lastGap < float.MaxValue ? lastGap - Speed * dt : lastGap; by = lastBy; }
             else gap = Ahead(out by);

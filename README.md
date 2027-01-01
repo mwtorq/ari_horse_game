@@ -1061,7 +1061,7 @@ Use those only for testing a branch.
   - The first step switches on the whole Cooler setting with simpler edge smoothing, nearer details on every model and small things and real buildings only nearer by; the second also turns shadows off, and the third draws a 55% picture.
   - A glance at the menu or the map no longer keeps it from switching on.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
-  - City walkers more than 45 m from the camera, and cars more than 70 m away, check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
+  - City walkers more than 45 m from the camera (20 m when out of view), and cars more than 70 m away (40 m when out of view), check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk and city traffic take the most milliseconds a picture.
   - Townsfolk look at the way ahead five times a second instead of every picture.
