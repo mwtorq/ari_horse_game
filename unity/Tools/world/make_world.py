@@ -4164,3 +4164,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_drifts.py"), OUT], check=True)
 # Low scrub in place of forest trees on the desert's sand and red rock (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
+# Red slickrock spreading from the foot of the rock spires, the Stone Arch and the waterfall (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "red_aprons.py"), OUT], check=True)
+# Rough grass on the bare verge between the city's outer street and the bluffs (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_verge.py"), OUT], check=True)

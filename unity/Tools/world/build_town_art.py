@@ -4835,8 +4835,8 @@ def c_waterfall():
 
 def c_igloo():
     """A snow house with its entry tunnel toward -y: a dome built of cut snow blocks in a rising spiral, each course
-    stepped in from the one below, a tunnel of blocks with a dark mouth, snow banked against its foot and a pair of
-    skis and a sled by the door (B1984: it was one smooth dome)."""
+    stepped in from the one below, a tunnel of blocks with a dark mouth, snow banked against its foot, a windbreak
+    of blocks by the door, a rack of drying fish and a sled (B1984: it was one smooth dome)."""
     m = Mesh("Igloo")
     _dome(m, "t_snow", (0, 0, 0), 2.62, 2.22, segs=24, rings=8)                    # the wall behind the blocks
     R, H = 2.7, 2.3
@@ -4862,8 +4862,19 @@ def c_igloo():
     for k in range(9):                                                            # snow banked up round the foot
         a = 0.7 * k + 0.2
         _blob(m, "t_snow", (2.75 * math.cos(a), 2.75 * math.sin(a) + 0.2, 0.0), (1.1, 0.75, 0.3), 20 + k, sub=2, rough=0.3, freq=1.5)
-    for sx in (-0.16, 0.16):                                                      # a pair of skis stood crossed in the snow by the door
-        m.beam("t_wood", (1.5 + sx, -3.3, 0.0), (1.5 - sx * 0.6, -3.12, 1.7), 0.07, 0.02)
+    for k in range(7):                                                            # a low windbreak of snow blocks curving out from the door (second pass, build 3738)
+        a = math.radians(205 + 13 * k)
+        for row in range(2 if k < 5 else 1):
+            m.box("t_snow", (1.55 + 2.1 * math.cos(a) + 2.0, -3.9 + 2.1 * math.sin(a) + 2.0, 0.19 + 0.4 * row), (0.5, 0.3, 0.38), rot=(0, 0, a + math.pi / 2))
+    for x in (2.6, 4.4):                                                          # a drying rack: two crossed pairs of poles, a rail, fish hung on it
+        for sy in (-1, 1):
+            m.beam("t_wood_old", (x, 1.2 + sy * 0.45, 0.0), (x, 1.2 - sy * 0.12, 1.75), 0.05)
+    m.beam("t_wood_old", (2.45, 1.2, 1.62), (4.55, 1.2, 1.62), 0.045)
+    for k in range(6):
+        fx = 2.8 + 0.29 * k
+        m.beam("t_rope", (fx, 1.2, 1.6), (fx, 1.2, 1.45), 0.008)
+        m.beam("t_galv" if k % 2 else "t_leather", (fx, 1.2, 1.45), (fx, 1.22, 1.05 + 0.04 * (k % 3)), 0.1, 0.03)
+    m.cyl("c_dark", (0.5, 0.3, 2.27), 0.16, 0.05, sides=10)                       # the vent in the crown, dark with smoke
     for sx in (-0.25, 0.25):                                                      # a small sled: runners, slats, a tow rope
         m.beam("t_wood_old", (-1.7 + sx, -3.9, 0.06), (-1.7 + sx, -2.6, 0.06), 0.05, 0.1)
     for k in range(5):
