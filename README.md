@@ -234,6 +234,7 @@ Each sport has a venue out in the countryside, with a host:
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
+  - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
 
 ### The world
@@ -623,6 +624,9 @@ Each sport has a venue out in the countryside, with a host:
   - On the polo field a crowd stands along the grandstand rail, and four polo ponies wait tied at the rails behind it.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
+  - Each goal post stands in a weighted base and flies a club pennant.
+  - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
+  - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
   - The bison have heavier hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower

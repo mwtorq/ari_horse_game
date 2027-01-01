@@ -123,4 +123,33 @@ if "huntclub" in P:
     if not np.array_equal(before, splat[i0:i1, j0:j1]):
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: polo field mown, %d ground cells" % ((i1 - i0) * (j1 - j0)))
+# Willowmere stood in an untrodden wildflower meadow (B1984, fourth pass): its green is kept short, and worn earth
+# paths run from the lane to the well, around it, and across to the two shops and each house door. Sets the same
+# weights each run: the green's cells are written whole, then the paths over them.
+if "willowmere" in P:
+    LAYERS = 10
+    sp = os.path.join(OUT, "splat.bin")
+    raw = zlib.decompress(open(sp, "rb").read())
+    S = int(round((len(raw) / LAYERS) ** 0.5))
+    splat = np.frombuffer(raw, np.uint8).reshape(S, S, LAYERS).copy()
+    DS = 2 * HALF / S
+    wx, wz = P["willowmere"]
+    i0, i1 = int((wz - 9 + HALF) / DS), int((wz + 58 + HALF) / DS) + 1
+    j0, j1 = int((wx - 46 + HALF) / DS), int((wx + 46 + HALF) / DS) + 1
+    zz, xx = np.meshgrid((np.arange(i0, i1) + 0.5) * DS - HALF - wz, (np.arange(j0, j1) + 0.5) * DS - HALF - wx, indexing="ij")
+    def seg(ax, az, bx, bz):
+        t = np.clip(((xx - ax) * (bx - ax) + (zz - az) * (bz - az)) / max((bx - ax) ** 2 + (bz - az) ** 2, 1e-6), 0, 1)
+        return np.hypot(xx - ax - t * (bx - ax), zz - az - t * (bz - az))
+    d = np.minimum.reduce([seg(0, -9, 0, 21), np.abs(np.hypot(xx, zz - 26) - 5.0),                 # the lane in, a ring around the well
+                           seg(-5, 26, -29, 27), seg(5, 26, 29, 28),                                # to Faye's and Lottie's doors
+                           seg(-4, 12, -17, 12), seg(4, 14, 17, 14), seg(-3, 30, -12, 37), seg(3, 30, 13, 38)])   # to the four houses
+    w = np.clip(1.5 - d / 1.6, 0, 1) * 0.85
+    cell = np.zeros((i1 - i0, j1 - j0, LAYERS), np.float64)
+    cell[..., 0] = 255 * (1 - w)                       # layer 0 "grass", the short lawn
+    cell[..., 2] = 255 * w                             # layer 2 "path", worn earth
+    new = np.round(cell).astype(np.uint8)
+    if not np.array_equal(splat[i0:i1, j0:j1], new):
+        splat[i0:i1, j0:j1] = new
+        open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+    print("seabed life: Willowmere green mown with paths, %d ground cells" % ((i1 - i0) * (j1 - j0)))
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))
