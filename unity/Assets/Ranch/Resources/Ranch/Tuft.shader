@@ -80,6 +80,15 @@ Shader "Ranch/Tuft"
             #pragma multi_compile_instancing
             #pragma instancing_options renderinglayer
 
+            // The blades are read one step sharper than their size on screen asks for (B2280, as in Ranch/Leaf): from about
+            // 20 m a tuft was one solid lump with a round top, and a meadow looked like a bed of cabbages.
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+            half4 TuftSample(float2 uv, TEXTURE2D_PARAM(blades, sampler_blades))
+            {
+                return half4(SAMPLE_TEXTURE2D_BIAS(blades, sampler_blades, uv, -1.0));
+            }
+            #define SampleAlbedoAlpha TuftSample
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #define WORLD_FAR_GRAIN_ONLY 1
             #define WORLD_TUFT_DEEP 1.0h
@@ -100,6 +109,7 @@ Shader "Ranch/Tuft"
             {
                 Varyings lit;
                 half3 tone : COLOR0;
+                float3 at : TEXCOORD15;      // x, z on the land, and how near the last of the tufts: 0 among them, 1 at the end
             };
 
             TuftVaryings TuftVertex(Attributes input)
@@ -108,14 +118,17 @@ Shader "Ranch/Tuft"
                 o.lit = LitPassVertex(input);
                 UNITY_SETUP_INSTANCE_ID(input);
                 o.tone = half3(1.0h, 1.0h, 1.0h);
+                o.at = float3(0.0, 0.0, 0.0);
                 if (_WorldFarGrainOn > 0.5h)
                 {
                     float3 p = TransformObjectToWorld(input.positionOS.xyz);
-                    half wide = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 231.0) + p.y * float2(0.0031, 0.0017), 2.0).g;
+                    half wide = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 231.0), 2.0).g;
                     half3 look = WorldTuftLook(p, wide, float2(0.5, 0.0), float2(0.0, 0.5));
                     // Softer underfoot, the whole of it where the land past the tufts takes over. The bright look's land
                     // shows the same clumps there as light and dark alone (StyleTerrainPasses), so its tufts do too.
                     half past = half(WorldPastTufts(p));
+                    float end = _WorldTuftEnd > 1.0 ? _WorldTuftEnd : 80.0;
+                    o.at = float3(p.xz, saturate((distance(p, _WorldSpaceCameraPos) / end - 0.55) / 0.42));
                     look = lerp(look, dot(look, half3(0.3h, 0.59h, 0.11h)).xxx, _TuftDrawn);
                     o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(0.7h, 1.0h, past));
                 }
@@ -130,6 +143,14 @@ Shader "Ranch/Tuft"
             #endif
                 )
             {
+                // The tufts used to stop all together along a ruler-straight line across the land (B1984, build 3766, the
+                // fall overlook and Saltmarsh). They now thin out in ragged patches over the last third of the way.
+                if (i.at.z > 0.0)
+                {
+                    half patch = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, i.at.xy * (1.0 / 13.0), 1.0).g * 0.5h
+                               + SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, i.at.xy * (1.0 / 61.0), 1.0).g * 0.5h;
+                    clip(saturate((patch - 0.5h) * 2.2h + 0.5h) + 0.02h - half(i.at.z) * 1.03h);
+                }
                 // The picture holds two rows of tufts, each from foot to tip.
                 half up = half(frac(i.lit.uv.y * 2.0));
                 tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;

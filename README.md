@@ -1023,6 +1023,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
+  - Every leafy tree you walk or ride up to is a full tree with leaf-sized leaves.
   - From a distance whole twigs in a crown catch the sun while others lie in shade, so trees across the yard still look leafy.
   - Grass ends in loose, uneven blades beside paths and yards.
   - In the ranch yard the grass starts right at the dirt, first as single tufts and then as full lawn.
@@ -1467,6 +1468,7 @@ Use those only for testing a branch.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The living room has sprigged wallpaper over white boards, the kitchen and the hall have the same boards, an old photograph of a mare and foal hangs in two rooms, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
+  - Grass and wildflowers grow right up to its walls, porch and steps.
   - Soft shade lies on the floor under every piece of furniture.
   - The house doors swing away from you, and an open door is solid, so nobody walks through it (B1970).
   - The kitchen table stands lengthwise in the middle of the kitchen, clear of the side door and the hall door, with room to walk around it (B1970).
@@ -1566,6 +1568,7 @@ Use those only for testing a branch.
   - Their manes and forelocks bounce with each step and swing out in turns.
   - Manes and tails take the light as soft hair, not as a mass of bright-edged strands, and coats have a soft sheen rather than a polished shine.
   - The mane and tail fall in locks with darker gaps between them, and a soft band of light runs across the strands.
+  - Breeds with a short, pulled mane (Quarter Horse, Thoroughbred, Akhal-Teke, Hanoverian, Dutch Warmblood, Standardbred) have whole locks cut short all the way to the ears, and the mane runs out at the withers.
   - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.

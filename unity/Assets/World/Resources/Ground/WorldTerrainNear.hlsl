@@ -13,10 +13,11 @@
 #include "WorldGroundWander.hlsl"
 #include "WorldGroundNormal.hlsl"
 
-half3 WorldGroundTone(float3 p, half3 albedo, half up)
+half3 WorldGroundTone(float3 p, half3 albedo, half3 n)
 {
     if (_WorldFarGrainOn < 0.5h) return 1.0h;
-    half wide = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 231.0) + p.y * float2(0.0031, 0.0017)).g;
+    half up = n.y;
+    half wide = WorldBroad(p, n).g;
     half turf = smoothstep(0.1h, 0.35h, (albedo.g - max(albedo.r, albedo.b)) / max(albedo.g, 0.001h));   // a share, since each pass holds only part of the color
     half3 tone = 1.0h + (wide * 2.0h - 1.0h) * lerp(0.4h, 0.25h, turf);       // the turf's soft patches: the rock's hard-edged ones read as cloud shadows
     half grass = WorldGrassCover(albedo) * smoothstep(0.55h, 0.75h, up) * WorldPastTufts(p);
@@ -28,7 +29,7 @@ half3 WorldGroundTone(float3 p, half3 albedo, half up)
 
 half4 WorldNearGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
-    return UniversalFragmentPBR(inputData, albedo * WorldGroundTone(inputData.positionWS, albedo, inputData.normalWS.y), metallic, specular, smoothness, occlusion, emission, alpha);
+    return UniversalFragmentPBR(inputData, albedo * WorldGroundTone(inputData.positionWS, albedo, inputData.normalWS), metallic, specular, smoothness, occlusion, emission, alpha);
 }
 
 #define UniversalFragmentPBR WorldNearGroundPBR

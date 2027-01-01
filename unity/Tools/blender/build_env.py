@@ -911,6 +911,6 @@ make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5
 make_tree("TreeFarB",   64,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
 make_shrub("ShrubGreen", 5, 0.85, 1.1, "leaf_cards", 560)
 make_shrub("ShrubBloom", 8, 0.8, 1.0, "bloom_cards", 520)
-make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1))
-make_tuft("GrassTall", 2, 0.72, 0.36, (2, 3, 0))
+make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1), bend=0.45)
+make_tuft("GrassTall", 2, 0.72, 0.36, (2, 3, 2), bend=0.3)
 make_tuft("Wildflowers", 3, 0.66, 0.44, (4, 5, 6, 7))
