@@ -445,6 +445,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Art Gallery has a bronze rearing horse by its front desk.
   - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
   - Offices, stores and the hospital are lit by white ceiling panels, and the older halls by warm bulbs.
+  - The Sports Center's arena has sound panels and oak boards on its upper walls.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.
   - Union Station's front wall has stone piers, tall windows and travel posters, and its hanging clock has four painted dials.
@@ -673,11 +674,13 @@ Each sport has a venue out in the countryside, with a host:
 - **landmarks on the old sea bed**: Wild Horse Flats, an open grass plain with no trees, and the Endurance Trail, a 1.5 mi loop of stone cairns off the west coast road
 - Willowmere, a hamlet on the prairie road with an inn for the night, Faye's General Store and Lottie's Tea Room on its green and a reedy little mere behind it where horses drink, and Cattle Drive Camp, a drovers' camp off the west coast road where you can also sleep
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
+  - Sunflower Fields is a planted field: drilled rows fill it, every head faces the lane you ride in by, and two riding alleys cross it over dark worked soil.
   - The sunflowers are drawn as the plant grows: a round stem that bends over at the neck, heart-shaped leaves folded along the midrib, a seed disc in a green cup, and pointed petals that curl a little.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
   - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
   - The Endurance Trail's start has a striped tent, flags beside the trail, hay, firewood and a bench, and its sign and water trough stand beside the trail.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
+  - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Hay stacks everywhere in the country are stacked square bales with soft corners, sunk twine and loose stalks, one pulled off and leaning on the end.
   - The Rodeo Grounds have a second stand and two show tents, the Cattle Drive Camp a wind pump and another tent, Hawk Ridge a ranger's tent, and the flats a herder's tent by the well.
   - The rodeo's grandstands are covered wooden bleachers, with a tin roof on posts and rafters, a board-and-batten back wall, aisle stairs with a handrail at both ends and a capped front rail.
@@ -961,6 +964,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
+  - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
   - Close up, leaves seen edge-on thin out instead of stretching into long green blades, and the gaps in a crown show shaded leaves instead of black holes (B2129).

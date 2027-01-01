@@ -103,6 +103,27 @@ for m_ in ("PicnicTable", "PicnicSpread", "XcFlags"):
     like.setdefault(m_, (1 if m_ == "PicnicTable" else 0, -1))
 ADD += [("picnic", "PicnicTable", 15.0, -2.6, 25, 1.0, 0.0), ("picnic", "PicnicTable", 6.5, -11.5, 340, 1.0, 0.0), ("picnic", "PicnicTable", -5.0, 7.0, 80, 1.0, 0.0),
         ("picnic", "PicnicSpread", 19.5, -6.5, 200, 1.0, 0.0), ("picnic", "PicnicSpread", 11.0, 13.0, 75, 1.0, 0.0)]
+# Sunflower Fields (B1984, build 3756: clumps four metres apart on bright yellow stubble). make_world.py's clumps make way
+# for drilled rows that fill the field, facing east to the lane you come by, with a riding alley down the middle and one
+# across it, and dark worked soil between them (WORN below).
+if "sunflowers" in P:
+    props[:] = [p for p in props if p["m"] != "Sunflower"]
+    sx, sz = P["sunflowers"][0], P["sunflowers"][1]
+    sun = random.Random(1116)
+    near_ = [p for p in props if abs(p["x"] - sx) < 70 and abs(p["z"] - sz) < 50]
+    sunflowers = 0
+    for i in range(33):
+        for j in range(14):
+            dx, dz = -52.0 + 3.25 * i, -30.9 + 4.5 * j + (2.2 if j > 6 else 0.0)
+            if abs(dx) < 2.0 or (abs(dx) > 50 and sun.random() < 0.4) or (abs(dz) > 28 and sun.random() < 0.25):
+                continue
+            x, z = sx + dx + sun.uniform(-0.1, 0.1), sz + dz + sun.uniform(-0.15, 0.15)
+            if any(abs(p["x"] - x) < 3.6 and abs(p["z"] - z) < 4.2 for p in near_):
+                continue
+            props.append({"m": "Sunflower", "x": round(x, 3), "y": round(ground(x, z), 3), "z": round(z, 3), "r": round(90 + sun.uniform(-3, 3), 2),
+                          "s": [round(v, 3) for v in [sun.uniform(0.94, 1.08)] * 3], "col": 0, "c": -1, "life": "seabed"})
+            sunflowers += 1
+    print("seabed life:", sunflowers, "blocks of sunflowers in rows")
 # Blackberry Homestead's front yard (B1984): the lane stopped short in the grass and nothing stood before the porch. A
 # trodden walk to the door (WORN below), wild blackberry thickets, wash on the line, shrubs at the porch's corners and
 # firewood by the wall. The lodging's stall and rail find their own clear spot beside them (WorldTown.Lodging.cs).
@@ -277,6 +298,92 @@ if main is not None and len(main["flat"]) > 2000:
                 banks += 1
             run += along + rf.uniform(16, 52)
     print(f"seabed_life: {banks} reed beds, stones and willows along Fern River")
+# The ponds and the brooks (B1984, build 3756): smooth pools and dark ribbons with nothing growing beside them. Each pond
+# gets reed stands on part of its shore with cattails at their ends and stones between, the rest left open where horses
+# come down to drink. Along a brook one bank is grown over every 25 to 65 m: cattails, reeds, mossy stones and a willow.
+rw, shores = random.Random(1988), 0
+if main is not None and len(main["flat"]) > 2000:
+    solid = np.array([(p["x"], p["z"]) for p in props], np.float64)
+    woods = np.frombuffer(zlib.decompress(open(os.path.join(OUT, "trees.bin"), "rb").read()), "<f4").reshape(-1, 5)
+
+    def open_(x, z, far_=9.0):
+        return np.hypot(solid[:, 0] - x, solid[:, 1] - z).min() > far_ and np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() > 9
+
+    def lay(x, z, wy, nx, nz, model):
+        """One plant or bed at the waterline; (nx, nz) points up the bank. A reed bed only where the bank rises as the bed is built."""
+        inland = math.degrees(math.atan2(nz, nx))
+        rise = (ground(x + nx * 1.6, z + nz * 1.6) - ground(x - nx * 1.6, z - nz * 1.6)) / 3.2
+        if model == "ReedBed" and not 0.14 < rise < 0.42:
+            model = "Reeds"
+        size = round(rw.uniform(0.85, 1.15), 2)
+        if model == "ReedBed":
+            grow(model, x, wy, z, 270 - inland, size)
+        elif model == "BankWillow":
+            up = rw.uniform(2.2, 4.5)
+            x, z = x + nx * up, z + nz * up
+            if np.hypot(woods[:, 0] - x, woods[:, 1] - z).min() < 3.0:            # not up into a tree's branches
+                return 0
+            grow(model, x, ground(x, z), z, rw.uniform(0, 360), round(size * 0.85, 2), 0.05)
+        else:
+            t = rw.uniform(-0.5, 0.2)
+            x, z = x + nx * t, z + nz * t
+            props.append({"m": model, "x": round(x, 3), "y": round(ground(x, z) - 0.05 * size, 3), "z": round(z, 3), "r": round(rw.uniform(0, 360), 1),
+                          "s": [size, size, size], "col": 0, "c": -1, "life": "seabed"})
+        return 1
+
+    for rv in data.get("rivers", []):
+        f = rv["flat"]
+        pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+        ln = sum(math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in zip(pts, pts[1:]))
+        if rv is main or pts[0][1] < 0.6:
+            continue
+        if ln < 130 and len(pts) >= 9:                                          # a pond: one short, wide ribbon
+            mid = pts[len(pts) // 2]
+            cx, wy, cz = mid[0], mid[1], mid[2]
+            if "oasis" in P and math.hypot(cx - P["oasis"][0], cz - P["oasis"][1]) < 12:
+                continue
+            phase, reach = rw.uniform(0, 6.28), ln / 2 + 8
+            round_ = math.tau * math.sqrt(((ln / 2) ** 2 + mid[3] ** 2) / 2)
+            n = int(round_ / 2.3)
+            wait = 0
+            for q in range(n):
+                th = math.tau * q / n
+                wave = math.sin(3 * th + phase) + 0.45 * math.sin(5 * th + 2 * phase)
+                if wait > 0:
+                    wait -= 1
+                    continue
+                if wave < -0.35 and rw.random() > 0.08:
+                    continue
+                nx, nz = math.cos(th), math.sin(th)
+                t = bank(cx, cz, nx, nz, wy, reach)
+                if t is None:
+                    continue
+                x, z = cx + nx * t, cz + nz * t
+                if not open_(x, z):
+                    continue
+                ex, ez = nx / (ln / 2) ** 2, nz / mid[3] ** 2                       # the shore's own outward direction on the ellipse
+                el = math.hypot(ex, ez)
+                model = "BrookStones" if wave < 0.0 else rw.choices(("ReedBed", "Cattails", "Reeds", "BrookStones"), (0.52, 0.26, 0.14, 0.08))[0]
+                shores += lay(x, z, wy, ex / el, ez / el, model)
+                wait = 2 if model == "ReedBed" else rw.choice((0, 1))
+        elif 400 < ln < 1900 and max(p[3] for p in pts) < 16:                       # a brook or the upper river
+            far = [0.0]
+            for a, b in zip(pts, pts[1:]):
+                far.append(far[-1] + math.hypot(b[0] - a[0], b[2] - a[2]))
+            for side in (-1, 1):
+                run = rw.uniform(15, 60)
+                while run < far[-1] - 20:
+                    along = 0.0
+                    for model in rw.choice((("Cattails", "Reeds"), ("BrookStones", "Cattails", "Reeds"), ("Reeds", "ReedBed", "Cattails"), ("BankWillow", "Cattails"),
+                                            ("BrookStones", "BankWillow"), ("ReedBed", "BrookStones"), ("Reeds", "Cattails", "BrookStones", "BankWillow"))):
+                        spot = at_bank(run + along, side)
+                        along += {"ReedBed": 5.5, "BrookStones": 3.5, "BankWillow": 4.0}.get(model, 2.2)
+                        if spot is None or not open_(spot[0], spot[1], 7.0):
+                            continue
+                        x, z, wy, tx, tz, nx, nz = spot
+                        shores += lay(x, z, wy, nx, nz, model)
+                    run += along + rw.uniform(22, 62)
+print(f"seabed_life: {shores} reeds, cattails, stones and willows around the ponds and along the brooks")
 # The oasis (B1984, build 3756): eight palms of one size stood evenly around the pool like lamp posts. Date palms grow
 # in clumps from one root, so most of them get grown neighbors leaning apart and young ones at their feet.
 rp, grove = random.Random(1985), 0
@@ -387,6 +494,7 @@ WORN = {
     "wildflats": [("disc", 32, 36, 5.0, 0.65), ("disc", 8, 52, 5.0, 0.65), ("disc", 26, 58, 5.0, 0.6), ("disc", 20, 40, 3.6, 0.5),
                   ("disc", 14, 46, 2.6, 0.5), ("disc", 37, 44, 2.6, 0.5), ("disc", 10, 37, 3.2, 0.45), ("seg", 20, 40, 32, 36, 1.2, 0.45)],
     "blackberry": [("seg", 0, -24, 0, -7, 1.3, 0.85), ("disc", 0, -8.5, 2.6, 0.7), ("seg", 1, -8.5, 7.5, -8.5, 0.9, 0.4), ("disc", 10.5, 4.5, 3.2, 0.3)],
+    "sunflowers": [("rect", -60, -38, 60, 38, 0.74)],
     "picnic": [("disc", 2, -2, 5.5, 0.55), ("disc", -10, 0, 2.2, 0.4), ("disc", 8, 6, 2.2, 0.4), ("disc", 0, -12, 2.2, 0.4),
                ("disc", 14, -8, 2.2, 0.4), ("disc", -20, 12.5, 4.6, 0.5)],
     "bisonranch": [("disc", 36, 24, 5.5, 0.65), ("disc", -20, 41, 2.8, 0.5), ("disc", 1, 39, 2.8, 0.5), ("rect", -47, -27, -23, -21, 0.5)],
@@ -427,6 +535,9 @@ if any(k in P for k in WORN):
         rest = np.where(tot > 0, rest / np.maximum(tot, 1e-6), np.eye(LAYERS)[0])
         new = rest * (255.0 * (1 - w))[..., None]
         new[..., 2] = 255.0 * w
+        if place == "sunflowers":        # worked soil, dark between the rows, in place of the bright stubble
+            lump = np.sin(xx * 0.9 + 1.7 * np.sin(zz * 0.37)) * np.sin(zz * 0.8 + 1.3 * np.sin(xx * 0.45)) * 0.14
+            new = np.where((w + lump > 0.37)[..., None], 255.0 * np.array([0, 0.10, 0.30, 0.10, 0.50, 0, 0, 0, 0, 0]), blk)
         new = np.round(new)
         same = np.abs(new - blk).max(-1) <= 2
         new[same] = blk[same]

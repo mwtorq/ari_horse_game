@@ -676,6 +676,31 @@ namespace World.EditorTools
             return areas.ToArray();
         }
 
+        /// <summary>The 6 m patch with the most wildflowers on these tiles, for a still of them (B2185).</summary>
+        static bool FlowerSpot(Terrain[] tiles, out Vector2 spot)
+        {
+            spot = default;
+            int best = 0;
+            foreach (var t in tiles)
+            {
+                var td = t.terrainData;
+                int n = td.detailResolution;
+                if (td.detailPrototypes.Length < 3 || n < 64) continue;
+                var d = td.GetDetailLayer(0, 0, n, n, 2);
+                for (int r = 8; r < n - 8; r += 3)
+                    for (int c = 8; c < n - 8; c += 3)
+                    {
+                        int sum = 0;
+                        for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) sum += d[r + i, c + k];
+                        if (sum <= best) continue;
+                        best = sum;
+                        spot = new Vector2(t.transform.position.x + (c + 0.5f) / n * td.size.x, t.transform.position.z + (r + 0.5f) / n * td.size.z);
+                    }
+            }
+            if (best == 0) Debug.LogWarning("[World] no wildflowers grown near the wildflowers still");
+            return best > 0;
+        }
+
         static WorldGrass AddGrass(Transform holder)
         {
             var g = holder.gameObject.AddComponent<WorldGrass>();
@@ -1606,7 +1631,7 @@ namespace World.EditorTools
                     ("world-seabed-bison-close", new Vector2(-2589.6f, 4147.9f), new Vector2(-2593.1f, 4150.2f), 1.3f),
                     ("world-seabed-bison-close-2", new Vector2(-2596.6f, 4152.6f), new Vector2(-2593.1f, 4150.2f), 1.3f),   // B1984: near enough to judge the coat, cape and horns
                     ("world-seabed-bison-herd", new Vector2(-2583.0f, 4140.0f), new Vector2(-2600.0f, 4152.0f), 1.6f),
-                    ("world-seabed-sunflowers-close", new Vector2(-1002.0f, -217.5f), new Vector2(-1000.0f, -210.0f), 1.9f),      // the flowers themselves (B1984)
+                    ("world-seabed-sunflowers-close", new Vector2(-998.9f, -217.0f), new Vector2(-1006.0f, -213.5f), 1.9f),      // the flowers themselves, from the alley (B1984); they face east
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3854.0f), new Vector2(-2798.0f, 3876.0f), 1.9f),
                     ("world-seabed-hawk", new Vector2(-3873.0f, 3946.0f), new Vector2(-3852.0f, 3934.0f), 2.2f),   // nearer the tower and its camp
                     ("world-new-igloos", new Vector2(2995.0f, -2659.0f), new Vector2(3002.0f, -2679.0f), 1.8f),   // 20 m off, not 40: the snow blocks could not be seen (build 3738)
@@ -1709,6 +1734,8 @@ namespace World.EditorTools
                     ("world-barrel-pen", new Vector2(742f, 28f), new Vector2(722f, 75f), 2.2f),
                     ("world-near-air", new Vector2(0f, -900f), new Vector2(60f, 0f), 520f),
                     ("world-north-view", new Vector2(440f, 200f), new Vector2(440f, 3000f), 40f),
+                    // the meadow with the most wildflowers near here, from a rider's knee height up close (B2185); FlowerSpot picks it
+                    ("world-wildflowers", new Vector2(900f, 700f), new Vector2(905f, 700f), 1.2f),
                     // inside the explorable caves (B524); an eye of 1000 or more is a height above sea level + 1000
                     // (moved with the caves: Hilltop Cave at (251, 1601), Canyon Cave at (-2883, -2951); points on the
                     // passage from cave_layout, B1423 stills showed the old ones under the open sky)
@@ -1757,6 +1784,13 @@ namespace World.EditorTools
                                     new Rect(t.transform.position.x - 200f, t.transform.position.z - 200f, t.terrainData.size.x + 400f,
                                         t.terrainData.size.z + 400f).Contains(new Vector2(p.x, p.z))).ToArray();
                     if (grassGrower != null) foreach (var t in near) grassGrower.Grow(t);
+                    if (v.name == "world-wildflowers" && FlowerSpot(near, out var bloom))
+                    {
+                        p = new Vector3(bloom.x - 2.6f, GroundAt(bloom.x - 2.6f, bloom.y) + 1.2f, bloom.y);
+                        q = new Vector3(bloom.x + 1.5f, GroundAt(bloom.x + 1.5f, bloom.y) + 0.2f, bloom.y);
+                        cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                        Debug.Log($"[World] wildflowers still at {bloom.x:F0}, {bloom.y:F0}");
+                    }
                     // below the surface, the same underwater light the game switches to at run time
                     var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
                     if (seaLook != null) seaLook.Apply(cam, true);
