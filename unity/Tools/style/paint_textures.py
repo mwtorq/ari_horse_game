@@ -334,7 +334,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
 # own, which on a device left the fall and winter ground mirroring the sky to white.
 SEASON_GROUND = {
     "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (170, 130, 58),
-    "world_meadow_fall": (166, 128, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon "world_forest_fall": (104, 84, 50),
+    "world_meadow_fall": (166, 128, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon
+    "world_forest_fall": (104, 84, 50),
     "ranch_grass_winter": (188, 170, 116), "ranch_dry_winter": (190, 170, 118), "world_grass_winter": (192, 174, 120),
     "world_meadow_winter": (186, 170, 116), "world_forest_winter": (98, 82, 58),
 }
@@ -425,7 +426,25 @@ def season_ground(assets, out_dir):
         rgb = rgb.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.UnsharpMask(radius=1.6, percent=120, threshold=1))
         a = np.asarray(wrapped(rgb, 48, lambda im: painted(im, 14, 0.30)), np.float32)
         mean = a.reshape(-1, 3).mean(0)
-        a = np.clip(mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean), 0, 255).astype(np.uint8)
+        a = mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean)
+        if stem.endswith("_fall"):
+            # Build 3743 (style-fall-forest, style-fall-lane, 78%): the fall ground was one olive tone from edge to edge.
+            # Now it has drifts: darker, browner ground where the grass has died back, patches that are still a
+            # tired green, and paler straw, each fading softly into the next (hard patches read as camouflage and showed the tile repeating). The small painted strokes stay on top.
+            seed = sum(map(ord, stem))
+            t_ = np.array(tone, np.float32)
+            # Small patches only (30 and more across the tile): five or eleven big drifts across it showed as a grid of
+            # the same blobs when the tile repeats over a field (checked tiled 3 x 3).
+            big, mid, fine = soft_noise(a.shape[0], 30, seed, 9), soft_noise(a.shape[0], 38, seed + 1, 7), soft_noise(a.shape[0], 72, seed + 2, 3)
+            edge = (fine - 0.5) * 0.14                                      # ragged borders, not airbrushed blobs
+            brown = np.clip((big + edge - 0.52) / 0.34, 0, 1)[..., None]
+            green = np.clip((mid + edge - 0.58) / 0.30, 0, 1)[..., None] * (1 - brown)
+            straw = np.clip((0.36 - mid - edge) / 0.30, 0, 1)[..., None] * (1 - brown)
+            forest = "forest" in stem
+            a = a + brown * (t_ * (0.74 if forest else 0.70) + np.array([10, -2, -6], np.float32) - t_) * 0.55 \
+                  + green * (np.array([96, 104, 52] if forest else [128, 132, 62], np.float32) - t_) * 0.42 \
+                  + straw * (t_ * 1.10 + np.array([8, 8, 14], np.float32) - t_) * 0.5
+        a = np.clip(a, 0, 255).astype(np.uint8)
         a = np.asarray(litter(Image.fromarray(a, "RGB"), stem), np.uint8)
         if stem.endswith("_winter"):
             a = snow(a, stem)

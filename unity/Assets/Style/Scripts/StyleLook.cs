@@ -877,7 +877,9 @@ namespace Style
             {
                 if (kv.Key == null || !kv.Value.tinted || !kv.Key.name.StartsWith("canopy_core")) continue;
                 Color gain = CoreGainFor(kv.Key.name, kv.Value.shader != null);
-                kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? WinterCore : turned == 1 ? FallCore : Color.white));
+                // An autumn tree's own core (canopy_core_autumn) is already brown: FallCore turned it dark red.
+                bool own = kv.Key.name.Contains("autumn");
+                kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? (own ? OwnWinterCore : WinterCore) : turned == 1 ? (own ? Color.white : FallCore) : Color.white));
             }
         }
 
@@ -920,6 +922,7 @@ namespace Style
 
         static readonly Color FallCore = new Color(1.8f, 0.52f, 0.45f, 1f);     // green core -> warm orange-brown
         static readonly Color WinterCore = new Color(1.15f, 0.5f, 0.38f, 1f);   // green core -> dark dull brown, behind thin winter crowns
+        static readonly Color OwnWinterCore = new Color(0.8f, 0.78f, 0.78f, 1f);   // an autumn tree's brown core, a little duller in winter
         static int coresTurned;
 
         /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%
