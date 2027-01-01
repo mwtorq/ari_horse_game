@@ -31,6 +31,15 @@ namespace CityLife.EditorTools
             ti.anisoLevel = 4;
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
+            if (assetPath.EndsWith("/Sidewalk_Wear.png"))
+            {
+                // Wear and shade on the sidewalks (B2103): a multiplier, not a color, and the strip repeats along the street.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.None;
+                ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Repeat;
+                ti.anisoLevel = 9;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
         }
     }
 

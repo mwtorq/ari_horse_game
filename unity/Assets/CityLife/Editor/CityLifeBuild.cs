@@ -473,6 +473,7 @@ namespace CityLife.EditorTools
         {
             brakeCars = 0; turnCars = 0;
             poolMesh = null; poolMat = null;
+            Mesh carShade = null, truckShade = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
             {
@@ -526,6 +527,8 @@ namespace CityLife.EditorTools
                 if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 if (rs.Length > 0) Plates(go.transform, k);
+                // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
+                UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -742,6 +745,7 @@ namespace CityLife.EditorTools
         static CityCar[] BuildBuses(Transform root)
         {
             var list = new List<CityCar>();
+            var busShade = ShadeMesh("CityBus_UnderShade", 0, 1.5f, 6.5f);
             string[] paints = { "t_blue", "t_red", "t_green" };
             Color[] fallback = { new Color(0.16f, 0.3f, 0.6f), new Color(0.62f, 0.12f, 0.1f), new Color(0.15f, 0.42f, 0.24f) };
             for (int k = 0; k < BusPool; k++)
@@ -827,6 +831,7 @@ namespace CityLife.EditorTools
                     car.turnRight = BusGlowLamps(go.transform, "TurnRight", true, 1, 0.61f);
                 }
                 car.engine = Engine(go);
+                UnderShade(go.transform, busShade, 0.04f);
                 if (car.engine != null) { car.engine.maxDistance = 55f; }
                 car.body = bodyGo.GetComponent<MeshRenderer>();
                 var slots = car.body.sharedMaterials;
@@ -1198,6 +1203,7 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var model = ShelterModel(holder);
             model.SetActive(false);
+            propFeet.Clear();                                       // for SidewalkWear: the shelters first, the furniture after them
             var rnd = new System.Random(1059);
             var stops = new List<Vector2>(); var dirs = new List<Vector2>();
             for (int s = 0; s < cl.segA.Length; s++)
@@ -1216,6 +1222,7 @@ namespace CityLife.EditorTools
                 var go = UnityEngine.Object.Instantiate(model, holder);
                 go.name = "BusShelter_" + stops.Count;
                 go.transform.SetPositionAndRotation(c, rot);
+                propFeet.Add(("Shelter", c, rot));
                 go.SetActive(true);
                 Vector3 curb = c - r * 2.4f;
                 stops.Add(new Vector2(curb.x, curb.z));
@@ -1244,7 +1251,6 @@ namespace CityLife.EditorTools
             // name, collider radius, height, turned to face the street
             var kinds = new (string name, float r, float h, bool turn)[] { ("Prop_Hydrant", 0.17f, 0.7f, true), ("Prop_Bin", 0.32f, 0.94f, false), ("Prop_Mailbox", 0.3f, 1.35f, false), ("Prop_News", 0.26f, 1.28f, false) };
             streetParts = model.GetComponentsInChildren<MeshFilter>(true);
-            propFeet.Clear();
             var holder = new GameObject("Street furniture").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -1715,15 +1721,7 @@ namespace CityLife.EditorTools
         /// (Tools/city/make_sidewalk_wear.py). One mesh per 222 m square, so the squares behind the camera are not drawn.</summary>
         static string SidewalkWear(CityLife cl, Transform root)
         {
-            const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";
-            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.sRGBTexture || ti.wrapModeU != TextureWrapMode.Clamp))
-            {
-                ti.sRGBTexture = false;                                             // a multiplier, not a color
-                ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Repeat;
-                ti.anisoLevel = 9;
-                ti.textureCompression = TextureImporterCompression.CompressedHQ;
-                ti.SaveAndReimport();
-            }
+            const string path = "Assets/CityLife/Art/Sidewalk_Wear.png";         // its import settings are in CityArtImportRules
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             var shader = Shader.Find("World/StreetWear");
             if (tex == null || shader == null) { Debug.LogWarning("[CityLife] sidewalk wear FAIL: Sidewalk_Wear.png or World/StreetWear missing"); return "none"; }
@@ -1804,6 +1802,12 @@ namespace CityLife.EditorTools
                     case "Prop_Table": Foot(at, rot, 2, 0f, 0f, 0.62f, 0.62f); break;
                     case "Prop_Chair": Foot(at, rot, 1, 0f, 0f, 0.27f, 0.32f); break;
                     case "Prop_Board": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.34f); break;
+                    case "Shelter":                                 // the back glass, the bench, the posts and the sign pole (ShelterSolids)
+                        Foot(at, rot, 0, 0f, -0.71f, 2.3f, 0.34f);
+                        Foot(at, rot, 1, 0f, -0.45f, 1.55f, 0.42f);
+                        foreach (float px in new[] { -1.95f, 1.95f }) { Foot(at, rot, 2, px, 0.65f, 0.24f, 0.24f); Foot(at, rot, 2, px, -0.71f, 0.24f, 0.24f); }
+                        Foot(at, rot, 2, 2.5f, 1f, 0.24f, 0.24f);
+                        break;
                     case "Prop_Rack":
                         foreach (float hx in new[] { -0.8f, 0f, 0.8f })
                             foreach (float foot in new[] { -0.3f, 0.3f }) Foot(at, rot, 2, hx + foot, 0f, 0.2f, 0.2f);
@@ -2837,17 +2841,32 @@ namespace CityLife.EditorTools
 
         // ------------------------------------------------------------------ walkers
 
-        static Mesh UnderfootMesh()
+        /// <summary>A flat patch of soft shade from Sidewalk_Wear.png (cell 0 solid, 1 on legs, 2 round), hx by hz half size.</summary>
+        static Mesh ShadeMesh(string name, int cell, float hx, float hz)
         {
-            const float h = 0.42f;
-            var mesh = new Mesh { name = "City_Underfoot" };
-            mesh.SetVertices(new[] { new Vector3(-h, 0f, -h), new Vector3(-h, 0f, h), new Vector3(h, 0f, h), new Vector3(h, 0f, -h) });
-            mesh.SetUVs(0, new[] { new Vector2(0.505f, 0.502f), new Vector2(0.505f, 0.748f), new Vector2(0.999f, 0.748f), new Vector2(0.999f, 0.502f) });
+            float y0 = cell * 0.25f + 0.002f, y1 = y0 + 0.246f;
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(new[] { new Vector3(-hx, 0f, -hz), new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), new Vector3(hx, 0f, -hz) });
+            mesh.SetUVs(0, new[] { new Vector2(0.505f, y0), new Vector2(0.505f, y1), new Vector2(0.999f, y1), new Vector2(0.999f, y0) });
             var c = new Color32(122, 128, 135, 255);
             mesh.SetColors(new[] { c, c, c, c });
             mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>The patch under something that moves, a little above the ground it stands on.</summary>
+        static void UnderShade(Transform who, Mesh mesh, float up)
+        {
+            if (wearMat == null) return;
+            var go = new GameObject("UnderShade") { layer = 2 };
+            go.transform.SetParent(who, false);
+            go.transform.localPosition = new Vector3(0f, up, 0f);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = wearMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
         }
 
         static CityWalker[] BuildWalkers(Transform root)
@@ -2896,18 +2915,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(w);
                 // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.
-                if (wearMat != null)
-                {
-                    var under = new GameObject("Underfoot");
-                    under.transform.SetParent(go.transform, false);
-                    under.transform.localPosition = new Vector3(0f, 0.02f, 0f);
-                    under.layer = 2;
-                    under.AddComponent<MeshFilter>().sharedMesh = underfoot ??= UnderfootMesh();
-                    var ur = under.AddComponent<MeshRenderer>();
-                    ur.sharedMaterial = wearMat;
-                    ur.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    ur.receiveShadows = false;
-                }
+                UnderShade(go.transform, underfoot ??= ShadeMesh("City_Underfoot", 2, 0.42f, 0.42f), 0.02f);
             }
             Debug.Log($"[CityLife] {list.Count} walkers built from {bodies.Count} bodies");
             return list.ToArray();
