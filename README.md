@@ -688,6 +688,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its shores have the Point Lookout lighthouse on a cape (walk up the steps into its tower room with a stone dado, a sea chart, a barometer, a bench to sit on, the keeper's desk and the railed stair to the lamp, or into the keeper's cottage beside it),
   - The keeper’s oilskins and sou’wester hang on a peg rail in the lighthouse’s tower room, with a shelf of lamp oil and a coil of heaving line on the wall (B1984).
   - The keeper's cottage beside it has an iron range, a laid table with two chairs to sit on, an iron bed and shelves.
+  - The tower is chipped, rain-streaked painted brick with a railed gallery and a glazed lantern room that holds its lens.
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Driftwood Cove's sand holds what the last high tide left, broken lines of drying kelp, shells and pebbles, with beach grass thick where the sand meets the lawn.
   - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
@@ -750,6 +751,7 @@ Each sport has a venue out in the countryside, with a host:
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
+  - The covered bridge has upright red boards faded by the sun, a timber truss with an arch inside, a plank deck, lapped shingles and white-trimmed portals.
 - **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run, and Pine Brook, which runs on across the old sea bed to the sea) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
   - Each brook rises in a thicket of willows and trees.
   - In the classic look, ponds and brooks lie calm and mirror the sky and their banks, with a dark green middle instead of a gravel-like sparkle.
@@ -770,6 +772,7 @@ Each sport has a venue out in the countryside, with a host:
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
   - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
+  - In the bright style the rows are lit like the trees, green on top and softly shaded below (B2249).
   - Seen from a hill the vines stand in clear rows, sunny along their tops and shaded between (B2158).
   - The hill over the wine cellar wears the same grass as the lawn around it and changes with the seasons (B2165).
   - The old grape cart by the winery has spoked wheels with iron tires, and its crates are heaped with small grapes and vine leaves (B2156).
@@ -812,6 +815,8 @@ Each sport has a venue out in the countryside, with a host:
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
   - The stone arch and the hidden waterfall’s cliff are built in bedded ledges with fallen blocks at their feet, and the fall has side strands, white streaks, spray and moss at its wet lip (B1984).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
+  - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
+  - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
   - The County Fair’s stalls have guy ropes, a scalloped valance, bunting, a cloth-skirted counter with jars, pies and apples, and crates and a barrel behind (B1984).
   - The wagon wrecks have spoked wheels with iron tires, loose and missing boards, rags of canvas on the hoops and a split barrel (B1984).
   - The desert village’s street has water troughs, hitching rails, barrels, a parked chuck wagon, hay and a stone well beside it, and its packed earth no longer shows its grain in rows (B1984).
@@ -820,6 +825,8 @@ Each sport has a venue out in the countryside, with a host:
     - Their walls are hand-troweled mud plaster, with overlapping trowel swaths, hairline cracks, small pits and bits of straw, instead of smooth flat plaster.
   - The lighthouse room’s stone dado is laid in three courses of blocks and its iron stair has ribbed treads on brackets, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
   - The Gem Mine’s spoil heaps are rough, lobed mounds of broken rock, and Ridge Vineyard’s yard is bare worn dirt, its vines stand in dark tilled earth, and drifts of meadow and dry grass run through its lawns (B1984).
+  - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
+  - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
   - The Trapper’s Cabin and Mountain Hut have a braided rag rug woven in narrow bands (B1984).
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
@@ -849,6 +856,7 @@ Each sport has a venue out in the countryside, with a host:
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a pond fringed with reeds and cattails under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank, a salt lick and a trodden ring of bare ground edged with rough grass and stones) to a **Line Camp** cowhands' log cabin under shade trees with a roofed porch and a corral trodden to bare dirt, a canvas-topped chuck wagon, bedrolls and a coffee pot on a tripod by the fire, and a tin-roofed saddle lean-to with bridles on pegs, with an outhouse, washing on a clothesline, a chopping block and split firewood, a washstand, blankets airing on a rail and worn footpaths between them, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, an escarpment faced with an unbroken band of layered red sandstone ledges over bare red rock banks, with rock piles against the ledges, great fallen sandstone boulders half sunk in the turf below it, yuccas and dry grass in the red scree at its foot and dry red earth with yuccas and bunch grass fading into the range where the grass meets the desert
 
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and packages behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
+  - Juniper Junction's depot has a plank platform with a baggage wagon and milk cans, and its railroad runs on broken stone.
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
   - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250).
@@ -1266,6 +1274,7 @@ Use those only for testing a branch.
   - A glance at the menu or the map no longer keeps it from switching on.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
+  - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
     - The run-in sheds have the same lighter copy for far views.
   - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
     - The blade signs on those buildings are fixed to their piers and the fire escape landings reach the wall; both hung a few centimeters off it (B2068).
@@ -2162,6 +2171,7 @@ Use those only for testing a branch.
   - On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Cross-country round** at the Cross Country Course with Robin: 12 numbered fences over about 1,050 yards of open meadow, then the finish arch, within 4 minutes.
   - The fences are solid country ones: rolled and stacked logs, a palisade, a table, cordwood, a coop, a brush box, an oxer, a hay feeder, a little log cabin, flower boxes and rails over two dug ditches.
+  - Its brush fences are log boxes packed with birch twigs between two flag posts.
   - One fence is a log at the edge of a pond, and the way on runs through the water.
   - Red and white flags mark each fence, red on your right, with its number beside it.
   - Every round leaves out two of the 14 fences and numbers the rest afresh, so the course is not the same twice running.
