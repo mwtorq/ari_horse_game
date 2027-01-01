@@ -77,24 +77,28 @@ namespace World.EditorTools
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
-            { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
-            { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.915f, 0.74f)) },
-            { "t_wall_court", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
+            { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.74f, 0.82f, 0.70f)) },
+            { "t_wall_butter", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.98f, 0.915f, 0.74f)) },
+            { "t_wall_court", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
             { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
             { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
-            { "t_wall_blue", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.70f, 0.80f, 0.88f)) },
-            { "t_wall_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.76f, 0.72f)) },
-            { "t_wall_gray", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.80f, 0.80f, 0.78f)) },
+            { "t_wall_blue", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.70f, 0.80f, 0.88f)) },
+            { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.93f, 0.76f, 0.72f)) },
+            { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.80f, 0.80f, 0.78f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
-            { "t_hall_ceiling", new Spec(Tex + "town_plaster_diff.jpg", null, C(0.66f, 0.61f, 0.52f)) },
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
+            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.66f, 0.61f, 0.52f)) },
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
             { "t_floor_wear", new Spec(Tex + "town_floor_wear.png", null, new Color(1f, 1f, 1f, 0.98f), 0.12f) },
             // B1038 baked-shadow fake for the city halls: plain see-through dark sheets on the floor along walls and
             // under counters (build_landmarks shade/room_shade). Each sheet darkens about 10%; overlaps stack in soft steps.
+            { "t_corner", new Spec(Tex + "town_corner_diff.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // B2150: the soft shade in a room's corners (make_surface_tex.corner)
+            { "t_palmleaf", new Spec(Tex + "town_palmleaf_diff.jpg", null, Color.white, 0.25f) },   // B2150: the potted palms' leaves
+            { "t_damask", new Spec(Tex + "town_damask_diff.jpg", null, Color.white, 0.12f) },       // B2150: silk on the opera foyer's wall
+            { "t_linen", new Spec(Tex + "town_paint_diff.jpg", null, C(0.93f, 0.92f, 0.88f), 0.03f) },   // B2150: tablecloths
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
@@ -156,12 +160,12 @@ namespace World.EditorTools
             { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
             { "t_museum", new Spec(Tex + "town_museum_diff.jpg", null, Color.white, 0.1f) },    // B1707: the City Museum's mural, fossils and charts
             { "t_parquet", new Spec(Tex + "town_parquet_diff.jpg", null, Color.white, 0.32f) },    // B1707: herringbone oak
-            { "t_wall_museum", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.50f, 0.66f, 0.60f)) },
+            { "t_wall_museum", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.50f, 0.66f, 0.60f)) },
             { "t_science", new Spec(Tex + "town_science_diff.jpg", null, Color.white, 0.15f) },    // B1708: the Science Center's murals and planets
             { "t_scifloor", new Spec(Tex + "town_scifloor_diff.jpg", null, Color.white, 0.3f) },    // B1708: speckled rubber floor
             { "t_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.2f) },    // B1709: the Observatory's star floor, moon and charts
             { "t_litglass_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.1f) },  // B1709: the planetarium's night all round
-            { "t_wall_night", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.46f, 0.56f, 0.76f)) },
+            { "t_wall_night", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.46f, 0.56f, 0.76f)) },
             { "t_halls", new Spec(Tex + "town_halls_diff.jpg", null, Color.white, 0.08f) },    // B1710: the University's tapestries and the hospital's mural
             { "t_flagstone", new Spec(Tex + "town_flagstone_diff.jpg", null, Color.white, 0.14f) },    // B1710: worn stone flags
             { "t_vinyl", new Spec(Tex + "town_vinyl_diff.jpg", null, Color.white, 0.4f) },    // B1710: pale green hospital floor
@@ -265,7 +269,8 @@ namespace World.EditorTools
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
-            { "t_palmleaf", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
+            { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
+            { "t_datepalm", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
@@ -330,15 +335,15 @@ namespace World.EditorTools
             { "t_poolwater", new Spec(null, null, new Color(0.42f, 0.72f, 0.78f, 0.2f), 0.8f) },  // shallow clear water
             { "t_tankcase", new Spec(null, null, C(0.075f, 0.13f, 0.2f), 0.22f) },  // the dark blue casing round the tanks
             { "t_aquafloor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, C(0.33f, 0.42f, 0.47f), 0.45f) },  // B2128: polished blue-gray concrete in 2 m bays (the sidewalk slabs read as black boards)
-            { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.56f, 0.47f, 0.42f), 0.1f) },  // live rock, a little rosy
+            { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.44f, 0.40f, 0.36f), 0.1f) },  // live rock, a little rosy
             { "t_reefsand", new Spec(Tex + "town_reefsand_diff.jpg", null, Color.white, 0.08f) },
             { "t_bone", new Spec(null, null, C(0.88f, 0.83f, 0.72f), 0.25f) },  // whale bone
-            { "t_coral_pink", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.95f, 0.45f, 0.5f), 0.2f) },
-            { "t_coral_green", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.42f, 0.68f, 0.34f), 0.2f) },
-            { "t_coral_tan", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.82f, 0.62f, 0.38f), 0.2f) },
-            { "t_coral_purple", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.56f, 0.34f, 0.7f), 0.2f) },
-            { "t_coral_red", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.82f, 0.2f, 0.16f), 0.2f) },
-            { "t_coral_yellow", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.95f, 0.76f, 0.22f), 0.2f) },
+            { "t_coral_pink", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.78f, 0.50f, 0.48f), 0.2f) },
+            { "t_coral_green", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.42f, 0.50f, 0.32f), 0.2f) },
+            { "t_coral_tan", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.70f, 0.57f, 0.42f), 0.2f) },
+            { "t_coral_purple", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.47f, 0.36f, 0.52f), 0.2f) },
+            { "t_coral_red", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.60f, 0.24f, 0.19f), 0.2f) },
+            { "t_coral_yellow", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.76f, 0.63f, 0.31f), 0.2f) },
             { "t_litglass_blue", new Spec(null, null, C(0.16f, 0.25f, 0.62f), 0.5f) },
             { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
             { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
@@ -347,7 +352,7 @@ namespace World.EditorTools
             { "t_lawn", new Spec(Tex + "town_lawn_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },
             // The wine cellar's hill (B2165): the world lawn's ground and grass. Rider.Seasons knows both by the start of their names.
             { "Garden_Lawn_turf", new Spec("Assets/World/Art/Textures/world_grass_diff.png", null, Color.white, 0.04f) },
-            { "weeds_dry_turf", new Spec(RanchTex + "ground_tuft_atlas.png", null, C(1.04f, 1.08f, 0.8f), 0f) },
+            { "weeds_dry_turf", new Spec(RanchTex + "ground_tuft_atlas.png", null, Color.white, 0f) },
             { "t_lawn_dark", new Spec(Tex + "town_lawn_diff.jpg", null, C(0.80f, 0.84f, 0.80f), 0.03f) },
             { "t_savanna", new Spec(Tex + "town_savanna_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },   // B1545: sun-dried grass of the zoo's big yards
             { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
@@ -1052,7 +1057,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_palmdry" || key == "t_willow")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_bunchgrass" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry" || key == "t_willow")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -1069,6 +1074,13 @@ namespace World.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (key == "t_corner")
+            {
+                m.SetFloat("_Cull", 0f);                     // one sheet, whichever way it faces, and no shadow or highlight of its own
+                m.SetShaderPassEnabled("ShadowCaster", false);
+                m.SetFloat("_SpecularHighlights", 0f);
+                m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             }
             if (key == "t_skylight")
                 m.SetShaderPassEnabled("ShadowCaster", false);   // the sun comes through clear roof panels
@@ -1266,20 +1278,24 @@ namespace World.EditorTools
                     {
                         var nearRs = new List<Renderer>();
                         var farRs = new List<Renderer>();
+                        var closeRs = new List<Renderer>();          // the same beds weathered and four times as fine, for a wall that fills the screen: within about 60 m, half that on a phone
                         foreach (var wr in inst.GetComponentsInChildren<MeshRenderer>(true))
-                            (wr.name.EndsWith("_Far") ? farRs : nearRs).Add(wr);
+                            (wr.name.EndsWith("_Far") ? farRs : wr.name.EndsWith("_Close") ? closeRs : nearRs).Add(wr);
                         if (nearRs.Count > 0 && farRs.Count > 0)
                         {
                             var wlg = inst.AddComponent<LODGroup>();
                             wlg.fadeMode = LODFadeMode.None;
-                            wlg.SetLODs(new[] { new LOD(0.25f, nearRs.ToArray()), new LOD(0.01f, farRs.ToArray()) });
+                            if (closeRs.Count > 0) closeRs.AddRange(nearRs.Where(nr => nr.name.StartsWith("RedRock")));      // the scanned cladding stays on
+                            var near = new LOD(0.25f, nearRs.ToArray());
+                            var away = new LOD(0.01f, farRs.ToArray());
+                            wlg.SetLODs(closeRs.Count > 0 ? new[] { new LOD(0.95f, closeRs.ToArray()), near, away } : new[] { near, away });
                             wlg.RecalculateBounds();
                         }
                         // Solid as drawn (build 3747 failed the sink check, B1758: 86 walls had rock beds over the ground
                         // and no collider). One mesh collider from the wall's own beds and fallen blocks, so nobody
                         // walks through the rock and whoever steps onto a bed stands on it. The scanned cladding and
                         // the far stand-in get none: 90 colliders in all, not 1,800.
-                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.StartsWith("RedRock"));
+                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.EndsWith("_Close") && !wf.name.StartsWith("RedRock"));
                         if (wallCore == null) Debug.LogWarning("[World] CanyonWall has no bed mesh to make solid");
                         else if (wallCore.GetComponent<Collider>() == null)
                         {
@@ -1312,6 +1328,8 @@ namespace World.EditorTools
         [Serializable] class VehMat { public string name, baseMap, msMap; public float[] color; public float smoothness, metallic; public bool transparent; }
         [Serializable] class VehFile { public VehMat[] materials; }
 
+        static bool IsCityCar(string kind) => kind == "Sedan" || kind == "Hatch" || kind == "Van" || kind == "Wagon";
+
         /// <summary>Parked cars and pickups (B521): "VehCar_&lt;paint&gt;" is the opening's SUV, "VehTruck_&lt;paint&gt;" the
         /// ranch pickup, both from the CC-BY car pack, with the body texture from Art/Textures/Vehicles
         /// (Tools/world/repaint_vehicles.py) unless the paint is the model's own (sage, red).</summary>
@@ -1325,10 +1343,13 @@ namespace World.EditorTools
             // be dually").
             bool single = kind == "TruckHS", heavy = kind == "TruckHD" || single;
             if (heavy) kind = "Truck";
-            string dir = kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
-            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + (single ? "/TruckHDSingle.fbx" : heavy ? "/TruckHD.fbx" : "/Truck.fbx");
-            string texDir = kind == "Car" ? dir + "/Textures/" : dir + "/";
-            string json = Path.GetFullPath(kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
+            // "VehSedan_", "VehHatch_", "VehVan_" and "VehWagon_" (B2170): more everyday cars from the same pack, each with
+            // its model, pictures and materials in Art (Tools/city/build_city_cars.py).
+            bool city = IsCityCar(kind);
+            string dir = city ? Art : kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
+            string fbx = city ? dir + "/Models/Vehicles/" + kind + ".fbx" : kind == "Car" ? dir + "/Models/Car.fbx" : dir + (single ? "/TruckHDSingle.fbx" : heavy ? "/TruckHD.fbx" : "/Truck.fbx");
+            string texDir = city ? dir + "/Textures/Vehicles/" : kind == "Car" ? dir + "/Textures/" : dir + "/";
+            string json = Path.GetFullPath(city ? dir + "/Models/Vehicles/" + kind + ".json" : kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
             if (src == null || !File.Exists(json)) { Debug.LogWarning("[World] vehicle model missing: " + model); return null; }
             var specs = JsonUtility.FromJson<VehFile>(File.ReadAllText(json)).materials ?? new VehMat[0];
@@ -1336,7 +1357,8 @@ namespace World.EditorTools
             var mats = new Dictionary<string, Material>();
             foreach (var sp in specs)
             {
-                string key = "Veh_" + kind + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
+                // The lamps and the glass are the same on every car, so they share the SUV's materials.
+                string key = "Veh_" + (city && (sp.name.EndsWith("_Optics") || sp.name.EndsWith("_Glass")) ? "Car" : kind) + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
                 if (!Mats.TryGetValue(key, out var m))
                 {
                     m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = key };
@@ -1344,7 +1366,7 @@ namespace World.EditorTools
                     m.SetColor("_BaseColor", c);
                     Texture2D bt = null;
                     if (sp.name.EndsWith("_Body")) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(bodyTex);
-                    if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.baseMap);
+                    if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(sp.baseMap.StartsWith("Assets/") ? sp.baseMap : texDir + sp.baseMap);
                     if (bt) m.SetTexture("_BaseMap", bt);
                     var ms = string.IsNullOrEmpty(sp.msMap) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.msMap);
                     if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
@@ -1558,9 +1580,9 @@ namespace World.EditorTools
         }
 
         // B1533: landmarks.json "carsFlat" lists parked cars (x, y, z, yaw, index into CarModels), the same order as
-        // CAR_MODELS in Tools/world/build_landmarks.py.
-        static readonly string[] CarModels = { "VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black",
-            "VehCar_maroon", "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest" };
+        // CAR_MODELS in Tools/world/build_landmarks.py (B2170: five of its SUVs are a sedan, hatchback, minivan or wagon here).
+        static readonly string[] CarModels = { "VehSedan_silver", "VehCar_navy", "VehHatch_white", "VehTruck_gray", "VehSedan_black",
+            "VehVan_maroon", "VehWagon_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest" };
 
         /// <summary>B1533: the game's own SUVs and pickups in a landmark's parking bays. Up close the full model shows, from
         /// about 14 m a light copy (Tools/world/build_vehicle_lods.py), and past about 50 m nothing.</summary>
@@ -1574,7 +1596,7 @@ namespace World.EditorTools
             {
                 string kind = CarModels[Mathf.Clamp((int)cars[i + 4], 0, CarModels.Length - 1)];
                 var full = PrefabFor(kind);
-                var low = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/Vehicles/" + (kind.StartsWith("VehCar") ? "CarLow" : "TruckLow") + ".fbx");
+                var low = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/Vehicles/" + kind.Substring(3).Split('_')[0] + "Low.fbx");
                 if (full == null || low == null) { Debug.LogWarning("[World] parked car model missing: " + kind); continue; }
                 var car = new GameObject(kind);
                 car.transform.SetParent(holder, false);
@@ -1840,7 +1862,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
             model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : 0f;   // the river's banks and the oasis grove (B1984)
 
         static void Cull(GameObject go, float share)

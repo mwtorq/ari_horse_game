@@ -247,6 +247,7 @@ namespace Rider
             // The rundown ranch's tall weeds (weeds_dry: the tuft cards in a straw tint) are scene objects, so the
             // ground cover's season pass never saw them: two clumps of summer green stood in the snow (same still).
             static bool IsWeeds(string n) => n.StartsWith("weeds_dry");
+            static readonly Color SpringTuft = new Color(0.98f, 0.99f, 1.08f), SummerTuft = new Color(1f, 0.93f, 1.03f);
             static readonly List<Material> weeds = new List<Material>();
             /// <summary>The city's lot gardens (B2157, CityLifeBuild.LotGardens): their lawn, hedges, and hedge and flower cards.</summary>
             static bool IsGarden(string n) => n.StartsWith("Garden_Lawn") || n.StartsWith("Garden_Leaves") || n.StartsWith("Garden_Hedge");
@@ -273,7 +274,7 @@ namespace Rider
             // wood read as one gold wall and spring blossom as faint specks. In fall a share of the trees take
             // scarlet or late-green leaves, and in spring some trees are in full blossom: ranch trees by a hash of
             // where they stand, world trees by kind (a terrain draws every tree of a kind from one prefab).
-            enum Variant { None, Red, Late, Blossom }
+            enum Variant { None, Red, Late, Blossom, Rust }
             /// <summary>Renderers given a variant, with the materials they had (put back by Restore).</summary>
             static readonly Dictionary<Renderer, Material[]> swapped = new Dictionary<Renderer, Material[]>();
             static readonly Dictionary<(Material, Variant), Material> variantMats = new Dictionary<(Material, Variant), Material>();
@@ -284,20 +285,24 @@ namespace Rider
                 uint h = (uint)Mathf.FloorToInt(p.x * 0.37f) * 73856093u ^ (uint)Mathf.FloorToInt(p.z * 0.37f) * 19349663u;
                 h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
                 float u = (h % 1000u) / 1000f;
-                if (s == Season.Fall) return u < 0.34f ? Variant.Red : u < 0.58f ? Variant.Late : Variant.None;
+                if (s == Season.Fall) return u < 0.2f ? Variant.Red : u < 0.4f ? Variant.Rust : u < 0.6f ? Variant.Late : Variant.None;
                 if (s == Season.Spring) return u < 0.38f ? Variant.Blossom : Variant.None;
                 return Variant.None;
             }
 
             /// <summary>World tree kinds (build_world_art.KINDS), matched to the far-tree atlas copies of
-            /// make_season_trees.py: TreeA and TreeFarA turn scarlet, TreeC late green, the rest gold; TreeB and
+            /// bake_far_trees.py: TreeA turns scarlet, TreeFarA rust, TreeC late green, the rest gold; TreeB and
             /// TreeFarB blossom in spring.</summary>
             static Variant ForKind(Season s, string kind)
             {
-                if (s == Season.Fall) return kind == "TreeA" || kind == "TreeFarA" ? Variant.Red : kind == "TreeC" ? Variant.Late : Variant.None;
+                if (s == Season.Fall) return kind == "TreeA" ? Variant.Red : kind == "TreeFarA" ? Variant.Rust : kind == "TreeC" ? Variant.Late : Variant.None;
                 if (s == Season.Spring) return kind == "TreeB" || kind == "TreeFarB" ? Variant.Blossom : Variant.None;
                 return Variant.None;
             }
+
+            /// <summary>The gold leaves turned rust, so a fall wood runs from scarlet over rust to gold and green instead of red beside
+            /// yellow (B1984, season-overlook-fall). bake_far_trees.py has the same color for the far pictures.</summary>
+            static readonly Color RustTint = new Color(0.95f, 0.72f, 0.58f);
 
             static Material VariantOf(Material leaf, Variant v)
             {
@@ -307,10 +312,11 @@ namespace Rider
                     variantMats[(leaf, v)] = m;
                 }
                 else m.CopyPropertiesFromMaterial(leaf);
-                var tex = Resources.Load<Texture2D>(v == Variant.Red ? "Seasons/leaf_fall_red_atlas" : v == Variant.Late ? "Seasons/leaf_fall_late_atlas" : "Seasons/leaf_blossom_atlas");
+                var tex = Resources.Load<Texture2D>(v == Variant.Red ? "Seasons/leaf_fall_red_atlas" : v == Variant.Late ? "Seasons/leaf_fall_late_atlas" :
+                                                    v == Variant.Rust ? "Seasons/world_leaf_autumn_atlas" : "Seasons/leaf_blossom_atlas");
                 if (tex != null && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tex);
                 if (m.HasProperty(BaseColor) && mats.TryGetValue(leaf, out var k))
-                    m.SetColor(BaseColor, k.color * (v == Variant.Blossom ? new Color(1.02f, 1.06f, 0.94f) : Color.white));
+                    m.SetColor(BaseColor, v == Variant.Rust ? k.color * RustTint : k.color);
                 return m;
             }
 
@@ -538,7 +544,7 @@ namespace Rider
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : springLeaves != null ? springLeaves : k.map);
-                    Color c = s == Season.Spring ? (springLeaves != null ? new Color(1.04f, 1.1f, 0.9f) : new Color(1.06f, 1.16f, 0.8f)) :     // fresh lime of new leaves (milder under blossom, to keep it white)
+                    Color c = s == Season.Spring ? (springLeaves != null ? Color.white : new Color(1.06f, 1.16f, 0.8f)) :     // the picture holds the young leaves' color (blossom_leaves.py); without it, a fresh lime
                               s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
@@ -568,8 +574,9 @@ namespace Rider
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
                     if (swap && s == Season.Fall) frostTufts[m] = tufts;
-                    Color c = s == Season.Spring ? new Color(1.02f, 1.12f, 0.84f) :
-                              s == Season.Summer ? new Color(1.1f, 0.98f, 0.68f) :
+                    // Close to the blades' own green, as the ground under them is (B2167): with stronger tints the grass near the
+                    // player was neon lime in spring and mustard in summer, and natural green where the blades stop.
+                    Color c = s == Season.Spring ? SpringTuft : s == Season.Summer ? SummerTuft :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
@@ -587,7 +594,8 @@ namespace Rider
                     if (m == null || !mats.TryGetValue(m, out var wk)) continue;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tufts != null ? tufts : wk.map);
                     if (m.HasProperty(BaseColor))
-                        m.SetColor(BaseColor, tufts == null ? wk.color : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white);
+                        m.SetColor(BaseColor, tufts == null ? wk.color * (!m.name.StartsWith("weeds_dry_turf") ? new Color(0.95f, 0.97f, 1.3f) :      // straw, not mustard
+                                                                          s == Season.Spring ? SpringTuft : SummerTuft) : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white);
                 }
                 if (!added) foreach (var m in gardens)                   // the park grass's own season copies; fall flowers, then dry stalks and snow
                 {

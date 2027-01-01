@@ -218,14 +218,14 @@ top0 = lambda y: radial(y, 0.0)[2]
 
 
 def seat_z(t):
-    pts = [(0, .086), (.08, .094), (.2, .082), (.38, .070), (.55, .070), (.72, .082), (.88, .106), (1, .116)]
+    pts = [(0, .078), (.07, .092), (.2, .082), (.38, .070), (.55, .070), (.72, .082), (.88, .106), (1, .116)]
     return np.interp(t, *zip(*pts))
 
 
-T = np.linspace(0, 1, 27)
+T = np.append(np.linspace(0, .9, 25), [.93, .955, .975, .99, 1])
 zz = np.array([seat_z(t) - .016 for t in T])
 for _ in range(2): zz[1:-1] = (zz[:-2] + 2 * zz[1:-1] + zz[2:]) / 4
-wid = lambda t: np.interp(t, [0, .06, .2, .36, .55, .75, .9, .97, 1], [.034, .066, .092, .100, .122, .150, .152, .118, .06])
+wid = lambda t: np.interp(t, [0, .06, .2, .36, .55, .75, .86, .93, .955, .975, .99, 1], [.034, .066, .092, .100, .122, .148, .151, .140, .128, .112, .091, .068])
 rows, uvs = [], []
 U = np.linspace(-1, 1, 19)
 for t, z in zip(T, zz):
@@ -234,9 +234,11 @@ for t, z in zip(T, zz):
     w = wid(t); row = []
     for u in U:
         a = abs(u)
-        bow = 0.05 * (a ** 2.6) + 0.045 * sm((a - .8) / .2)           # rolls over the edge
-        dish = 0.016 * a * a * sm((t - .55) / .35) * (1 - sm((a - .7) / .3))
-        yy = y - (0.045 * a ** 2) * sm((t - .7) / .3) + 0.02 * a * a * (1 - sm(t / .2))  # rounded cantle and cut-back head
+        thin = 1 - .58 * sm((t - .55) / .3)                            # the cantle is a thin rim, with the panel showing below it
+        ab = a * w / .151 if t > .86 else a                            # round the back it falls with the distance from the middle
+        bow = (0.05 * (ab ** 2.6) + 0.045 * sm((ab - .8) / .2)) * thin # rolls over the edge
+        dish = 0.016 * ab * ab * sm((t - .55) / .35) * (1 - sm((ab - .7) / .3))
+        yy = y - (0.034 * ab ** 2 + .020 * ab ** 5) * sm((t - .7) / .3) + 0.02 * a * a * (1 - sm(t / .2))  # rounded cantle and cut-back head
         row.append([XC + 0.012 + w * u * (1 - 0.06 * sm((a - .85) / .15)), yy, base + z - bow + dish])
     rows.append(row); uvs.append([(u * w * 4, y * 4) for u in U])
 sad.grid("tack_english_leather", rows, uvs)
@@ -248,29 +250,37 @@ def seat_at(i, u):
     n_ = np.cross(r[k + 1] - r[k], b_ - a_); n_ /= np.linalg.norm(n_)
     return r[k] * (1 - f) + r[k + 1] * f, n_ if n_[2] > 0 else -n_
 for u_ in (-.80, .80):
-    q_ = [seat_at(i, u_) for i in range(1, len(rows) - 1)]; seam(sad, [a for a, _ in q_], [b for _, b in q_])
-# cantle and pommel closed underneath
-for r, rev in ((rows[0], True), (rows[-1], False)):
-    e = .02 if rev else -.02
-    low = [[p[0] * .9 + (XC + .012) * .1, p[1] + e * .3, p[2] - .03] for p in r]
-    end = [[p[0] * .35 + (XC + .012) * .65, p[1] + e, min(q[2] for q in r) - .055] for p in r]
-    start = len(sad.t["tack_english_leather"])
-    sad.grid("tack_english_leather", [r, low, end], [[(p[0] * 4, k * .1) for p in r] for k in range(3)], flip=rev)
-    f = sad.t["tack_english_leather"][start:start + 3]; n_ = np.cross(sad.v[f[1]] - sad.v[f[0]], sad.v[f[2]] - sad.v[f[0]])
-    if (n_[1] < 0) != rev: sad.t["tack_english_leather"][start:] = sad.t["tack_english_leather"][start:][::-1]      # front faces forward, back faces back
+    q_ = [seat_at(i, u_) for i in range(1, len(rows) - 5)]; seam(sad, [a for a, _ in q_], [b for _, b in q_])
+# the pommel closed in front, and the underside of the cantle, which shows from behind over the gap between the panels
+r = rows[0]; e = .02
+low = [[p[0] * .9 + (XC + .012) * .1, p[1] + e * .3, p[2] - .03] for p in r]
+end = [[p[0] * .35 + (XC + .012) * .65, p[1] + e, min(q[2] for q in r) - .055] for p in r]
+start = len(sad.t["tack_english_leather"])
+sad.grid("tack_english_leather", [r, low, end], [[(p[0] * 4, k * .1) for p in r] for k in range(3)], flip=True)
+f = sad.t["tack_english_leather"][start:start + 3]; n_ = np.cross(sad.v[f[1]] - sad.v[f[0]], sad.v[f[2]] - sad.v[f[0]])
+if n_[1] > 0: sad.t["tack_english_leather"][start:] = sad.t["tack_english_leather"][start:][::-1]
+back = list(range(12, len(rows)))
+below = [[[p[0], p[1], p[2] - .016 * (1 - abs(u) ** 6) * (i < len(rows) - 1)] for p, u in zip(rows[i], U)] for i in back]
+start = len(sad.t["tack_english_leather"])
+sad.grid("tack_english_leather", below, [uvs[i] for i in back])
+f = sad.t["tack_english_leather"][start:start + 3]; n_ = np.cross(sad.v[f[1]] - sad.v[f[0]], sad.v[f[2]] - sad.v[f[0]])
+if n_[2] > 0: sad.t["tack_english_leather"][start:] = sad.t["tack_english_leather"][start:][::-1]
 # welt around the cantle
-edge = [np.array(r[0]) for r in rows[12:]] + [np.array(p) for p in rows[-1][1:-1]] + [np.array(r[-1]) for r in rows[:11:-1]]
+edge = [np.array(r[0]) for r in rows[13:]] + [np.array(p) for p in rows[-1][1:-1]] + [np.array(r[-1]) for r in rows[:12:-1]]
 circ = lambda r, n=6: [(math.cos(a) * r, math.sin(a) * r) for a in np.linspace(0, -2 * math.pi, n, endpoint=False)]
-sad.tube("tack_english_leather", edge, [np.array([0, 0, 1.0])] * len(edge), circ(.0045))
+sad.tube("tack_english_leather", edge, [np.array([0, 0, 1.0])] * len(edge), circ(.0062, 8))
 
 for sg in (-1, 1):
     # wool panel under the seat
     ys = np.linspace(Y0 + .02, Y1 - .012, 16)
-    pts = [on(y, sg * (.075 + .02 * sm((y + .1) / .2)), .013)[0] for y in ys]
+    fat = lambda y: sm((y + .14) / .16)                     # the back of the panel is stuffed thick to fill the space under the cantle
+    ys = np.linspace(Y0 + .02, Y1 - .005, 22)
+    pts = [on(y, sg * (.075 + .012 * sm((y + .1) / .2)), .013 + .020 * fat(y))[0] for y in ys]
     ups = [on(y, sg * .075, 0)[1] for y in ys]
     def panel(t):
         k = max(.12, math.sqrt(max(0, 1 - (2 * t - 1) ** 8)))
-        return [(math.cos(a) * .054 * k, math.sin(a) * .023 * k) for a in np.linspace(0, -2 * math.pi, 10, endpoint=False)]
+        f = fat(ys[0] + (ys[-1] - ys[0]) * t)
+        return [(math.cos(a) * (.054 + .006 * f) * k, math.copysign(abs(math.sin(a)) ** (1 - .35 * f), math.sin(a)) * (.023 + .018 * f) * k) for a in np.linspace(0, -2 * math.pi, 14, endpoint=False)]
     sad.tube("tack_english_leather", pts, ups, panel)      # leather like the rest: black, its end read as a spike behind the cantle
     # flap, cut forward, with a knee roll; then the small skirt over the stirrup bar
     roll = lambda y, s: .013 * math.exp(-(((y + .335 + .10 * (s - .2)) / .026) ** 2)) * sm((s - .13) / .06) * sm((.40 - s) / .08)
@@ -291,7 +301,7 @@ for sg in (-1, 1):
     eye = on(yb, sg * .49, .038)[0]
     out = np.array([sg * math.cos(math.radians(48)), -math.sin(math.radians(48)), 0.0])       # the iron hangs half turned
     sad.tube("tack_english_leather", lp + [eye + out * .028 - np.array([0, 0, .006])], ups + ups[:1], strap(.026, .006))          # ends round the top of the iron
-    prof = [(0, 0), (.026, -.012), (.045, -.040), (.056, -.075), (.060, -.108), (.056, -.118)]
+    prof = [(0, 0), (.014, -.004), (.028, -.014), (.040, -.031), (.049, -.053), (.055, -.079), (.059, -.105), (.056, -.118)]
     arch = [eye + out * x * s2 + np.array([0, 0, z]) for s2, seq in ((-1, prof[::-1]), (1, prof[1:])) for x, z in seq]
     arch = [p + out * .028 for p in arch]
     nrm = np.cross(out, [0, 0, 1.0])
@@ -299,7 +309,7 @@ for sg in (-1, 1):
     sad.tube("tack_iron", [arch[0], (arch[0] + arch[-1]) / 2, arch[-1]], [np.array([0, 0, 1.0])] * 3, [(-.019, -.004), (-.019, .004), (.019, .004), (.019, -.004)])
     sad.tube("tack_english_black", [arch[0] + [0, 0, .005], arch[-1] + [0, 0, .005]], [np.array([0, 0, 1.0])] * 2, [(-.015, -.002), (-.015, .003), (.015, .003), (.015, -.002)])
     # buckle keeper on the leather
-    b = lp[2]
+    b = lp[1] * .75 + lp[2] * .25                    # run up close under the skirt, as it is worn
     sad.tube("tack_iron", [b + ups[0] * .004 + [0, d, e] for d, e in ((-.017, .014), (.017, .014), (.017, -.014), (-.017, -.014))], [ups[0]] * 4, circ(.0025, 4), closed=True)
 
 # girth: padded, round the belly a hand behind the elbows

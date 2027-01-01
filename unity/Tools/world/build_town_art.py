@@ -304,7 +304,7 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
-ONE_SIDED = ("t_shade", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_palmdry", "t_reed", "t_willow")
+ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_willow")
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
@@ -5497,6 +5497,26 @@ def c_redslab():
     return ob
 
 
+def _weather(ob, seed=1984):
+    """Weathers a red rock model's surface for a close view (B1984): thin beds that stand out or are worn back, in
+    layers that dip a little, rounded lumps, cracks that run down across the beds, and grit."""
+    from mathutils import noise
+    off = Vector((seed * 0.37, seed * 0.11, seed * 0.23))
+    me = ob.data
+    nor = [v.normal.copy() for v in me.vertices]
+    for v, n in zip(me.vertices, nor):
+        p = v.co + off
+        bed = v.co.z + 0.5 * noise.noise(p * 0.16) + 0.05 * v.co.x                 # how high in the layers this point lies
+        side = 1.0 - min(1.0, abs(n.z)) ** 2                                      # the beds show on the faces, not on top
+        thin = noise.noise(Vector((3.1, 7.7, bed * 3.4))) + 0.55 * noise.noise(Vector((1.3, 4.4, bed * 8.5)))
+        lump = noise.noise(p * 0.85) + 0.5 * noise.noise(p * 1.9)
+        crack = abs(noise.noise(Vector((p.x * 0.9, p.y * 0.9, p.z * 0.22))))
+        d = 0.17 * thin * side + 0.16 * lump + 0.05 * noise.noise(p * 4.5)
+        d -= 0.24 * max(0.0, 1.0 - crack / 0.07) * side
+        v.co += n * d
+    me.update()
+
+
 def c_canyonwall():
     """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
     in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
@@ -5505,12 +5525,15 @@ def c_canyonwall():
     The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
     (build 3747 failed the sink check, B1758, on 86 walls placed without colliders).
     The beds have their own material, t_redrock_bed, as light as the scanned sheets on them: in build 3748 they were
-    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes."""
+    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes.
+    CanyonWall_Close is the same beds four times as fine and weathered, drawn only for a wall that fills the screen
+    (build 3756, canyon camp: the wall over the tents was a few broad flat facets)."""
     import random as _r
     out = []
-    for far in (False, True):
+    for kind in ("CanyonWall", "CanyonWall_Far", "CanyonWall_Close"):
+        far, close = kind.endswith("_Far"), kind.endswith("_Close")
         rng = _r.Random(3747)
-        m = Mesh("CanyonWall_Far" if far else "CanyonWall")
+        m = Mesh(kind)
         # The core ends below the top bed (build 3748: seen from the overlook above it, a wall's top was one smooth
         # faceted dome), and the wall's top is capped with three more courses of slabs that step down into the slope.
         _blob(m, "t_redrock_bed", (0, 3.4, 5.0), (13.5, 4.2, 8.3), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
@@ -5520,7 +5543,7 @@ def c_canyonwall():
             while x < 12.0:
                 w = min(top.uniform(4.5, 8.0), (13.2 - x) / 1.06)
                 _blob(m, "t_redrock_bed", (x + w / 2, 2.6 + 2.3 * row + top.uniform(-0.4, 0.4), 13.3 - 0.75 * row + top.uniform(-0.25, 0.25)),
-                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 3, rough=0.34, freq=1.8)
+                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 4 if close else 3, rough=0.34, freq=1.8)
                 x += w * top.uniform(0.86, 1.0)
         spots = []
         for k in range(7):                                                        # the beds, bottom to top
@@ -5531,7 +5554,7 @@ def c_canyonwall():
                 w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
                 _blob(m, "t_redrock_bed", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
-                      sub=1 if far else 3, rough=0.32, freq=1.8)
+                      sub=1 if far else 4 if close else 3, rough=0.32, freq=1.8)
                 if not far and rng.random() < 0.62:
                     sc = rng.uniform(1.0, 1.5)
                     spots.append(((x + w / 2, y - 0.55, z + 0.2), (43 + rng.uniform(-5, 5), 0, rng.uniform(-9, 9)), (sc * 1.25, 1.3, sc * 0.8)))
@@ -5539,19 +5562,23 @@ def c_canyonwall():
         for k in range(7):                                                        # blocks fallen from the face
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
-            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 4 if close else 3, rough=0.45, freq=1.9)
         # The beds turn back into the slope at both ends: seen from the side a wall ended in the smooth ball of its core
         # (build 3748, overlook and canyon camp).
         side = _r.Random(3761)
         for sx in (-1, 1):
             for k in range(6):
                 _blob(m, "t_redrock_bed", (sx * (11.9 - side.uniform(0, 0.8)), 4.1 + side.uniform(-0.5, 0.5), 0.9 + 2.1 * k + side.uniform(-0.15, 0.15)),
-                      (side.uniform(1.3, 1.8), 4.3, side.uniform(1.15, 1.4)), 500 + 40 * sx + k, sub=1 if far else 3, rough=0.3, freq=1.8)
+                      (side.uniform(1.3, 1.8), 4.3, side.uniform(1.15, 1.4)), 500 + 40 * sx + k, sub=1 if far else 4 if close else 3, rough=0.3, freq=1.8)
         ob = m.finish()
+        if close:
+            _weather(ob)
+        if not far:
+            soften(ob, 62.0 if close else 50.0)
         # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
         # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
         _box_uv(ob, 5.0)
-        out += [ob] if far else _red_sheets(ob, spots, lift=0.8)
+        out += _red_sheets(ob, spots, lift=0.8) if kind == "CanyonWall" else [ob]
     return out
 
 
@@ -6026,7 +6053,7 @@ def _palm_frond(m, root, a, up, reach, bend, mat, n=7, pairs=30, blade=1.0):
         pts.append(p.copy())
         p = p + dirs[-1] * (reach / n)
     for j in range(n):
-        m.beam("t_palmdry" if mat == "t_palmdry" else "t_palmleaf", pts[j], pts[j + 1], 0.055 * (1 - 0.8 * j / n), 0.03 * (1 - 0.6 * j / n))
+        m.beam("t_palmdry" if mat == "t_palmdry" else "t_datepalm", pts[j], pts[j + 1], 0.055 * (1 - 0.8 * j / n), 0.03 * (1 - 0.6 * j / n))
     dry = mat == "t_palmdry"
     for h in range(pairs):
         w = 0.14 + 0.86 * (h + 0.5) / pairs
@@ -6053,7 +6080,7 @@ def _palm_crown(m, top, count, reach, seed, n=7, pairs=30, blade=1.0):
     for k in range(count):
         t = k / (count - 1)                                                       # 0 the newest leaf, 1 the oldest
         _palm_frond(m, top + Vector((0, 0, 0.35 - 0.3 * t)), 2.39996 * k + rng.uniform(-0.12, 0.12), 1.38 - 1.62 * t + rng.uniform(-0.08, 0.08),
-                    reach * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.25 + t * 0.6))) * rng.uniform(0.93, 1.05), 0.66 + 0.62 * t, "t_palmleaf", n=n, pairs=pairs, blade=blade)
+                    reach * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.25 + t * 0.6))) * rng.uniform(0.93, 1.05), 0.66 + 0.62 * t, "t_datepalm", n=n, pairs=pairs, blade=blade)
 
 
 def c_palmyoung():
@@ -7586,7 +7613,25 @@ def c_picnicspread():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread)]
+def c_canyongrass():
+    """A tuft of dry bunch grass for the red rock country, about 0.6 m: fine blades that arch out from one crown, straw
+    with a little gray-green at the heart, and a few thin seed stalks (B1984; laid by canyon_plants.py)."""
+    import random
+    rnd = random.Random(3763)
+    m = Mesh("CanyonGrass")
+    for k in range(46):
+        a = rnd.uniform(0, 2 * math.pi)
+        r = 0.11 * math.sqrt(rnd.random())
+        green = r < 0.055 or k % 5 == 0
+        _reed_blade(m, "t_dunegrass" if green else "t_bunchgrass", r * math.cos(a), r * math.sin(a), rnd.uniform(0.38, 0.72), rnd.uniform(0.008, 0.014),
+                    a + rnd.uniform(-0.6, 0.6), 0.10 + 2.2 * r, rnd.uniform(0.5, 1.5), rnd.uniform(-0.6, 0.6), segs=2)
+    for k in range(6):
+        a = rnd.uniform(0, 2 * math.pi)
+        _reed_blade(m, "t_bunchgrass", 0.04 * math.cos(a), 0.04 * math.sin(a), rnd.uniform(0.75, 1.0), 0.007, a, 0.12, 0.35, 0.0, segs=2)
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
