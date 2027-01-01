@@ -293,6 +293,28 @@ void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout h
 
 #endif
 
+// Drawn style: the line where two ground layers meet wanders (B1984). The control map is one value per 2.3 m, and a
+// clean line taken from it turns in blocks that read as stepped slabs of dirt in the grass. The place the map is read
+// at is moved by a smooth wobble of up to about 1.4 m (value noise 4 m and 2 m across, so the line bends and never flecks), the same in every pass.
+float2 StyleEdgeHash(float2 cell)
+{
+    cell -= 289.0 * floor(cell / 289.0);                // small numbers, so sin() stays exact on phones
+    float2 q = float2(dot(cell, float2(127.1, 311.7)), dot(cell, float2(269.5, 183.3)));
+    return frac(sin(q) * 43758.5453);
+}
+float2 StyleEdgeNoise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);      // the smoother fade: no creases in the line
+    float2 a = StyleEdgeHash(i), b = StyleEdgeHash(i + float2(1.0, 0.0));
+    float2 c = StyleEdgeHash(i + float2(0.0, 1.0)), d = StyleEdgeHash(i + float2(1.0, 1.0));
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y) - 0.5;
+}
+float2 StyleEdgeWander(float2 xz)     // in control-map cells
+{
+    return StyleEdgeNoise(xz * 0.23) * 0.9 + StyleEdgeNoise(xz * 0.55 + 17.3) * 0.3;
+}
+
 // Drawn style: clean, soft path edges. The ground layers meet along a smooth line taken from the filtered control
 // map alone, instead of the texture-driven height or density blend that left a ragged, flecked border.
 // Each weight goes through the same symmetric curve (s(w) + s(1 - w) = 1, so a two-layer edge needs no fix-up),
@@ -503,6 +525,7 @@ void SplatmapFragment(
     ComputeMasks(masks, hasMask, IN);
 
     float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1.0f) + 0.5f) * _Control_TexelSize.xy;
+    splatUV += StyleEdgeWander(IN.positionWS.xz) * _Control_TexelSize.xy;     // the layers' edges wander (B1984)
     half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);
 
     half alpha = dot(splatControl, 1.0h);
