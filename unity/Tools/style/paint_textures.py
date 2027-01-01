@@ -141,6 +141,20 @@ OFF_WHITE = {"town_siding_diff.jpg", "paint_white_diff.jpg", "city_facade_tile.j
              "world_grass_diff.png", "terrain_grass_matte.png", "world_meadow_diff.png", "terrain_dry_matte.png"}
 OFF_WHITE_MEAN, OFF_WHITE_KNEE, OFF_WHITE_TOP = 208.0, 200.0, 236.0
 
+# Summer grass ground, set to the color of the grass tufts that grow on it. Builds 3729 and 3743 (style-lane,
+# style-hills): the ground drew pale mint (165,207,133) and the tufts (116,174,78), so a mint ribbon ran along every
+# lane edge and every field past the tufts' reach was mint beside dark green. The ground draws about 1.18 times its
+# picture, so the picture averages the tufts' color divided by that.
+TUFT_TONE = {"terrain_grass_matte.png": (102, 152, 68), "terrain_dry_matte.png": (104, 152, 68),
+             "world_grass_diff.png": (102, 152, 68), "world_meadow_diff.png": (104, 151, 66)}
+
+
+def to_tuft_tone(a, name):
+    """a: 0..1 floats, RGB. Scales each channel so the picture's average is the tuft tone; the painting is kept."""
+    if name not in TUFT_TONE:
+        return a
+    return np.clip(a * (np.array(TUFT_TONE[name], np.float32) / 255 / np.maximum(a.reshape(-1, 3).mean(0), 1e-4)), 0, 1)
+
 
 def finish(a, mean_before, alpha, dst):
     """Puts the average color back where the source had it (seasons and far-ground colors are tuned to it)."""
@@ -149,6 +163,7 @@ def finish(a, mean_before, alpha, dst):
     name = os.path.basename(dst)
     if name in OFF_WHITE and name not in FACADES:          # city fronts are lifted after this; see city_facades()
         a = keep_off_white(a * 255) / 255
+    a = to_tuft_tone(a, name)
     res = Image.fromarray((a * 255 + 0.5).astype(np.uint8), "RGB")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if alpha is not None:
