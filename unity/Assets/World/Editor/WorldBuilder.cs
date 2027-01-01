@@ -899,6 +899,59 @@ namespace World.EditorTools
             ["TreeC"] = ("TreeFarA", new Vector3(0.86f, 0.82f, 0.86f)),
         };
 
+        /// <summary>What throws a tree's shade past the shadow distance (World/TreeShade): the crown's radius, the height
+        /// of its middle, and half its height, in meters, measured on each model.</summary>
+        static readonly Dictionary<string, Vector3> ShadeShape = new Dictionary<string, Vector3>
+        {
+            ["TreeA"] = new Vector3(4.7f, 7.3f, 3.6f),
+            ["TreeB"] = new Vector3(5.4f, 8.2f, 4.4f),
+            ["TreeC"] = new Vector3(4.4f, 5.9f, 3.2f),
+            ["TreeFarA"] = new Vector3(4.9f, 7.3f, 3.6f),
+            ["TreeFarB"] = new Vector3(5.2f, 6.2f, 3.1f),
+            ["PineA"] = new Vector3(3.1f, 9.2f, 7.4f),
+            ["PineB"] = new Vector3(2.6f, 7.7f, 6.1f),
+            ["AutumnA"] = new Vector3(4.9f, 7.3f, 3.6f),
+        };
+
+        static Mesh shadeMesh;
+        static Material shadeMat;
+
+        /// <summary>The flat patch of shade a tree lays on the ground where real shadows have stopped (B1984). One mesh
+        /// and one material for every kind, so they draw together. Null when the shader did not compile.</summary>
+        static Renderer ShadeOf(string kind, Transform root, string name)
+        {
+            if (!ShadeShape.TryGetValue(kind, out var shape)) return null;
+            if (shadeMat == null)
+            {
+                var sh = Shader.Find("World/TreeShade");
+                if (sh == null || ShaderUtil.ShaderHasError(sh)) { Debug.LogError("[World] World/TreeShade missing or broken: far trees get no shade"); return null; }
+                shadeMat = new Material(sh) { name = "tree_shade", enableInstancing = true, renderQueue = (int)RenderQueue.AlphaTest - 1 };
+                AssetDatabase.CreateAsset(shadeMat, Gen + "/Materials/TreeShade.mat");
+                // Small, inside the crown's footprint, so a tree's size (and with it its LOD distances) stays what it was;
+                // the shader lays the corners out.
+                shadeMesh = new Mesh
+                {
+                    name = "TreeShade",
+                    vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, 0.5f) },
+                    uv = new[] { new Vector2(0f, -1f), new Vector2(0f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) },
+                    triangles = new[] { 0, 1, 2, 2, 1, 3 },
+                };
+                shadeMesh.RecalculateBounds();
+                AssetDatabase.CreateAsset(shadeMesh, Gen + "/Materials/TreeShade.asset");
+            }
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.localScale = shape;
+            go.AddComponent<MeshFilter>().sharedMesh = shadeMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = shadeMat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return r;
+        }
+
         /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
@@ -929,10 +982,12 @@ namespace World.EditorTools
             foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             var lod = root.AddComponent<LODGroup>();
             lod.fadeMode = LODFadeMode.None;
-            var flat = new LOD(0.0006f, far.GetComponentsInChildren<Renderer>());
+            // Each LOD carries its own patch of shade; the near ones draw nothing until the real shadow has faded.
+            Renderer[] With(GameObject g, string shade) => g.GetComponentsInChildren<Renderer>().Append(ShadeOf(kind, root.transform, shade)).Where(r => r != null).ToArray();
+            var flat = new LOD(0.0006f, With(far, "Shade1"));
             lod.SetLODs(mid != null
-                ? new[] { new LOD(0.10f, near.GetComponentsInChildren<Renderer>()), new LOD(0.045f, mid.GetComponentsInChildren<Renderer>()), flat }
-                : new[] { new LOD(pine ? 0.10f : 0.045f, near.GetComponentsInChildren<Renderer>()), flat });   // TreeFarA, TreeFarB and AutumnA are light already
+                ? new[] { new LOD(0.10f, With(near, "Shade0")), new LOD(0.045f, With(mid, "ShadeMid")), flat }
+                : new[] { new LOD(pine ? 0.10f : 0.045f, With(near, "Shade0")), flat });   // TreeFarA, TreeFarB and AutumnA are light already
             lod.RecalculateBounds();
             var cap = root.AddComponent<CapsuleCollider>();
             cap.direction = 1;
