@@ -110,11 +110,14 @@ ROOFS = {'roof_slate': 'roof_slates_diff.jpg', 'roof_metal': 'corrugated_iron_di
 for i, (key, f) in enumerate(ROOFS.items()):
     a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures', f)).convert('RGB').resize((1024, 1024)), np.float32) / 255
     n = a.shape[0]
-    cover = tiling_noise(n, 5, 500 + i) * 0.65 + tiling_noise(n, 30, 510 + i) * 0.35
-    m = np.clip((cover - 0.3) / 0.1, 0, 1)[..., None]
+    # Thin in places, never down to bare slates: one big bare patch a tile drew a grid of dots over the barn (B1984,
+    # build 3765). Long, faint drifts run across instead, and nothing in the picture stands out enough to be counted.
+    cover = tiling_noise(n, 5, 500 + i) * 0.3 + tiling_noise(n, 30, 510 + i) * 0.7
+    m = np.clip((cover - 0.12) / 0.3, 0.84, 1)[..., None]
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     relief = np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.6) / 1.6
-    snow = SNOW * (0.88 + 0.12 * relief)                         # the roof's own ridges shade the snow a little
+    drift = tiling_noise(n, 3, 520 + i)[..., None] - 0.5
+    snow = SNOW * (0.88 + 0.12 * relief) * (1 + 0.04 * drift)    # the roof's own ridges shade the snow a little
     out = a * (1 - m) * 0.85 + snow * m
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, f'{key}_winter.png'))
 

@@ -9,7 +9,7 @@ Run from unity/:  python3 -I Tools/seasons/bare_trees.py [far] [near] [tufts]"""
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, PngImagePlugin
 
 SEASONS, BRIGHT = "Assets/Rider/Resources/Seasons/", "Assets/Style/Resources/Style/Tex/"
 DO = sys.argv[1:] or ["far", "near", "tufts"]
@@ -111,28 +111,35 @@ if "tufts" in DO:
     W, H, k = 256, 256, 4
     sheet = Image.new("RGBA", (1024 * k, 512 * k), (150, 130, 92, 0))
     d = ImageDraw.Draw(sheet)
+    # A tuft's cards are wider than they are tall, so the picture is stretched sideways on them: drawn as they should look,
+    # the stems came out as sticks lying on the snow (build 3765). Each cell is drawn squeezed by its card's shape: cells 0
+    # and 1 go on the short lawn tufts, 2 and 3 on the tall ones, 4 to 7 on the wildflowers (make_tuft in build_env.py).
     for cell in range(8):
-        x0, foot = cell % 4 * W, (cell // 4 + 1) * H
-        for _ in range(int(rng.integers(15, 24))):
-            x, h, lean = x0 + rng.normal(W / 2, W * 0.2), rng.uniform(0.3, 0.92) * H * (1 if rng.random() < 0.4 else 0.6), rng.normal(0, 0.28)
-            x = np.clip(x, x0 + 20, x0 + W - 20)
+        x0, foot, wide = cell % 4 * W, (cell // 4 + 1) * H, (3.6, 3.6, 2.0, 2.0, 1.5, 1.5, 1.5, 1.5)[cell]
+        feet = np.linspace(0.16, 0.84, 5 if wide > 3 else 3 if wide > 1.8 else 2) * W + rng.normal(0, 7, 5 if wide > 3 else 3 if wide > 1.8 else 2)
+        for _ in range(38 if wide > 3 else 30 if wide > 1.8 else 24):
+            base = feet[rng.integers(len(feet))]
+            x, h, lean = x0 + base + rng.normal(0, 20 / wide), rng.uniform(0.3, 0.94) * H * (1 if rng.random() < 0.4 else 0.6), rng.normal(0, 0.3)
             t = np.linspace(0, 1, 9)
             reach = (x0 + W - 8 - x) if lean > 0 else (x - x0 - 8)          # a stem that would leave its cell stands straighter
-            lean = np.sign(lean) * min(abs(lean), reach / h)
-            xs = x + lean * h * t ** 1.7
+            lean = np.sign(lean) * min(abs(lean), reach / h * wide)
+            xs = x + lean * h * t ** 1.7 / wide
             ys = foot - h * (t - 0.18 * abs(lean) * t ** 2)
             c = np.array([(172, 150, 104), (150, 128, 84), (184, 166, 124)][rng.integers(3)]) * rng.uniform(0.85, 1.05)
             for j in range(8):
-                w = max(1, int(k * 4.2 * (1 - 0.72 * t[j])))
-                d.line([(xs[j] * k, ys[j] * k), (xs[j + 1] * k, ys[j + 1] * k)], fill=tuple(int(v) for v in c * (0.82 + 0.2 * t[j])) + (255,), width=w)
-            if rng.random() < 0.3:                                    # a seed head
+                w0, w1 = (max(1.6, k * 2.1 * (1 - 0.72 * q) / wide ** 0.8) for q in (t[j], t[j + 1]))
+                d.polygon([(xs[j] * k - w0, ys[j] * k), (xs[j] * k + w0, ys[j] * k), (xs[j + 1] * k + w1, ys[j + 1] * k - 1), (xs[j + 1] * k - w1, ys[j + 1] * k - 1)],
+                          fill=tuple(int(v) for v in c * (0.82 + 0.2 * t[j])) + (255,))
+            if rng.random() < 0.22:                                   # a seed head
                 for j in range(7):
-                    u, v = xs[-1] + rng.normal(0, 3), ys[-1] + j * 3.2
-                    d.ellipse([(u - 2.4) * k, (v - 3) * k, (u + 2.4) * k, (v + 3) * k], fill=tuple(int(q) for q in c * 0.9) + (255,))
+                    u, v = xs[-1] + rng.normal(0, 3) / wide, ys[-1] + j * 3.2
+                    d.ellipse([(u - 2.4 / wide) * k, (v - 3) * k, (u + 2.4 / wide) * k, (v + 3) * k], fill=tuple(int(q) for q in c * 0.9) + (255,))
     im = sheet.resize((1024, 512), Image.LANCZOS)
     a = np.asarray(im).copy()
     a[a[..., 3] < 8, :3] = (150, 130, 92)
     im = Image.fromarray(a, "RGBA")
     for folder in (SEASONS, BRIGHT):
-        im.save(folder + "ground_tuft_winter_atlas.png", optimize=True)
+        mark = PngImagePlugin.PngInfo()
+        mark.add_text("fan", "1")                                     # drawn from its own feet: Tools/style/fan_tufts.py leaves it alone
+        im.save(folder + "ground_tuft_winter_atlas.png", optimize=True, pnginfo=mark)
     print("tufts cover", round(float((a[..., 3] > 120).mean()), 3))
