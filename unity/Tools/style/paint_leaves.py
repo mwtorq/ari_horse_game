@@ -119,7 +119,7 @@ def atlas(name, seed, blossoms=None):
     print("made ->", dst)
 
 
-atlas("foliage_leaf_atlas.png", 10)
+atlas("foliage_leaf_atlas.png", 10)      # then run leafy_cards.py: the game uses its real leaves, not this painted clump
 
 # The world's autumn trees: the same clumps repainted in rust, orange and gold. Each dab keeps its light and
 # shade (its place on the ramp), and soft patches lean a crown toward rust or toward gold, so a fall tree shows
