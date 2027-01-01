@@ -12882,6 +12882,58 @@ def exam_room(m, x0, x1, y0, y1):
     m.box("t_steel", (sx + 0.08, sy + 0.17, 1.36), (0.07, 0.05, 0.1))
     m.box("t_steel", (sx, sy + 0.22, 1.72), (0.025, 0.02, 0.7))
     m.box("t_steel", (sx, sy + 0.07, 2.02), (0.03, 0.3, 0.015))
+    # B2139: the walls above the dado were bare to the ceiling: a supply counter with jars and glass-fronted
+    # cabinets over it, a framed meadow above the couch, a mirror and towels by the sink, and a ceiling cornice
+    cw, ca = 2.8, x0 + 4.5
+    cm_ = ca + cw / 2
+    m.box("t_white", (cm_, y1 - 0.36, 0.5), (cw, 0.56, 0.78))
+    m.box("g_black", (cm_, y1 - 0.34, 0.055), (cw - 0.06, 0.5, 0.11))
+    m.box("t_steel", (cm_, y1 - 0.37, 0.91), (cw + 0.06, 0.62, 0.04))
+    m.box("t_steel", (cm_, y1 - 0.07, 1.0), (cw + 0.06, 0.02, 0.14))
+    m.box("t_white", (cm_, y1 - 0.08, 1.93), (cw, 0.06, 0.86))
+    for z_ in (1.51, 1.92, 2.35):
+        m.box("t_white", (cm_, y1 - 0.24, z_), (cw, 0.34, 0.03))
+    for q in range(5):
+        m.box("t_white", (ca + 0.015 + q * (cw - 0.03) / 4, y1 - 0.24, 1.93), (0.03, 0.34, 0.86))
+    for q in range(4):
+        dx_ = ca + (q + 0.5) * cw / 4
+        m.box("t_trim", (dx_, y1 - 0.65, 0.5), (cw / 4 - 0.03, 0.02, 0.7))
+        m.box("t_steel", (dx_ + (0.24 if q % 2 == 0 else -0.24), y1 - 0.67, 0.72), (0.02, 0.02, 0.14))
+        for e in (-1, 1):                                                     # the cabinet door's rails and pull
+            m.box("t_trim", (dx_ + e * (cw / 8 - 0.035), y1 - 0.42, 1.93), (0.05, 0.02, 0.82))
+            m.box("t_trim", (dx_, y1 - 0.42, 1.93 + e * 0.385), (cw / 4 - 0.12, 0.02, 0.05))
+        m.box("t_steel", (dx_ + (0.27 if q % 2 == 0 else -0.27), y1 - 0.44, 1.7), (0.015, 0.02, 0.12))
+        for lv, zb in enumerate((1.525, 1.935)):
+            for j in range(4):
+                xx, k = dx_ - 0.21 + j * 0.14, (q * 3 + lv * 5 + j) % 6
+                if k < 2:
+                    m.cyl(("t_wall_blue", "g_orange")[k], (xx, y1 - 0.24, zb), 0.04, 0.17, sides=12)
+                    m.cyl("t_white", (xx, y1 - 0.24, zb + 0.17), 0.03, 0.04, sides=10)
+                elif k < 4:
+                    m.box(("t_white", "t_wall_sage")[k - 2], (xx, y1 - 0.24, zb + 0.1), (0.11, 0.15, 0.2))
+                    m.box(("t_blue", "t_white")[k - 2], (xx, y1 - 0.317, zb + 0.12), (0.09, 0.006, 0.06))
+                elif k == 4:
+                    for r in range(3):                                        # a stack of bandage rolls
+                        m.cyl("g_cream", (xx, y1 - 0.24, zb + r * 0.062), 0.05, 0.055, sides=14)
+    for j, mt in enumerate(("t_white", "g_cream", "t_wall_blue")):            # lidded jars of cotton and swabs
+        jx = ca + 0.35 + j * 0.24
+        m.cyl(mt, (jx, y1 - 0.3, 0.93), 0.07, 0.17, sides=18)
+        m.cyl("t_steel", (jx, y1 - 0.3, 1.1), 0.074, 0.025, sides=18)
+        m.cyl("t_steel", (jx, y1 - 0.3, 1.125), 0.014, 0.025, sides=8)
+    m.box("t_steel", (ca + 1.55, y1 - 0.36, 0.94), (0.5, 0.32, 0.02))          # an instrument tray
+    for j in range(5):
+        m.box("g_black" if j % 2 else "t_steel", (ca + 1.37 + j * 0.09, y1 - 0.36, 0.955), (0.018, 0.2, 0.012))
+    m.box("t_red", (ca + 2.45, y1 - 0.3, 1.05), (0.24, 0.2, 0.24))             # the sharps bin
+    m.box("t_white", (ca + 2.45, y1 - 0.3, 1.185), (0.26, 0.22, 0.03))
+    painting(m, (x0 + x1) / 2 - 0.35, y1 - 0.02, 2.25, 1.5, 0.95, axis='x', sgn=-1, seed=6, frame="t_wood")
+    painting(m, x0 + 0.02, 10.1, 2.05, 1.3, 0.85, axis='y', sgn=1, seed=1, frame="t_wood")
+    m.box("t_steel", (x0 + 0.03, 12.0, 1.72), (0.03, 0.66, 0.86))              # the mirror over the sink
+    m.box("t_glass", (x0 + 0.05, 12.0, 1.72), (0.015, 0.6, 0.8))
+    m.box("t_white", (x0 + 0.1, 12.75, 1.55), (0.16, 0.3, 0.36))               # paper towels
+    m.box("g_cream", (x0 + 0.1, 12.75, 1.33), (0.02, 0.22, 0.12))
+    for xw, sg in ((x0, 1), (x1, -1)):
+        m.box("t_trim", (xw + sg * 0.06, (y0 + y1) / 2, 4.5), (0.12, y1 - y0, 0.16))
+    m.box("t_trim", ((x0 + x1) / 2, y1 - 0.06, 4.5), (x1 - x0, 0.12, 0.16))
     lx, ly = (x0 + x1) / 2 - 1.35, 11.2                                       # an exam lamp on a wheeled stand by the couch
     for q in range(5):
         a = 2 * math.pi * q / 5

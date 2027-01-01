@@ -52,6 +52,7 @@ LIST = {
     "stone_base_diff.jpg": ((71, 53, 36), 0.9, 0.95),
     "town_brick_diff.jpg": ((168, 116, 86), 0.9, 0.95),
     "town_cobble_diff.jpg": ((126, 114, 97), 0.9, 0.95),
+    "town_wood_diff.jpg": ((121, 88, 57), 0.8, 0.9),
     "town_roof_clay_diff.jpg": ((145, 84, 54), 0.9, 0.95),
     "town_roof_slate_diff.jpg": ((144, 134, 117), 0.9, 0.95),
     "town_stone_diff.jpg": ((138, 126, 102), 0.9, 0.95),

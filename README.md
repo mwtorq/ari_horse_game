@@ -250,6 +250,7 @@ Each sport has a venue out in the countryside, with a host:
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
   - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
+  - Belts of reeds stand along their shores over dark mud and sedge.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
@@ -258,6 +259,7 @@ Each sport has a venue out in the countryside, with a host:
   - Two more farms lie far out: Maxenne’s Farm in the west, off the road between Westport and Wild Oaks, and Alexis’ Farm in the north by the Ranger Station, on the way to Fernhill (B1919).
   - The map shows every road and lane in the world, the three lanes from your ranch and the two farms’ lanes among them (B1978).
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
+  - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
     - Both show on the world map, and you can travel to them like any other place.
 - Forests and a darker pine forest lie between them.
@@ -427,6 +429,7 @@ Each sport has a venue out in the countryside, with a host:
   - The police station's front hall has framed pictures and lost-horse notices on its walls.
   - Carpet runners in the city's halls have woven medallions in a second color with gilt edges.
   - The department store's shoe and hat salons have framed prints and brass wall lamps, and the aquarium has a polished concrete floor.
+  - The hospital's exam room has a supply counter, glass-fronted cabinets, a mirror over the sink and framed pictures.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
@@ -918,6 +921,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Horse and people models stay as they are; they only take the softer light.
 - The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, teal sea shading into blue, and brighter surface colors with the same real grain as the everyday look.
   - Its greens are the green of sunlit grass and leaves, and the ranch lane is the same tan packed dirt as the world's roads.
+  - In winter its snow is white with wind ripples and a few dry stems, and brown leaves and twigs lie on it under the trees.
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
@@ -928,6 +932,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In fall the leaves coming down are shaped like leaves and tumble as they fall, and in winter the sky shows through the bare crowns in both looks (B2129).
   - Fall crowns are the softer golds, rusts and olive greens of real leaves instead of neon yellow and lime (B2131).
   - In the default look, grass past the last tuft shows its clumps, dark and light, instead of turning to smooth felt along a line (B2131).
+  - The tufts around you take those same clumps of light and dark green, and their blades are darker at the foot, so a lawn is no longer one even carpet that ends at a line (B2142).
   - Long grass stands in drifts with short lawn between, and wildflowers gather in patches of their own (B2131).
   - In fall the ranch lane is real dirt with a few leaves blown over it in both looks (B2131).
   - The classic look's trees do the same from above, with their own leaf shader.
