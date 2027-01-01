@@ -196,6 +196,7 @@ namespace CityLife.EditorTools
             // ---------------------------------------------------------------- the curb at the job hitch rails
             int cleared = ClearRails(world);
             if (cleared > 0) Debug.Log($"[CityLife] {cleared} parked cars moved off the curb at the job hitch rails");
+            Debug.Log($"[CityLife] Main Street downtown: {MainStreet(cl, world)}");
 
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
@@ -1672,7 +1673,7 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var rnd = new System.Random(1986);
-            int made = 0;
+            int made = MainStreetProps(cl, holder, people);
             for (int s = 0; s < cl.segA.Length; s++)
                 for (int spot = 0; spot < 4; spot++)
                 {
@@ -1910,6 +1911,7 @@ namespace CityLife.EditorTools
                     if (!Clear(c + Vector3.up * 1.9f, new Vector3(0.45f, 1.7f, 0.45f), Quaternion.identity)) continue;
                     if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 36f)) continue;
                     if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 1.5f)) continue;
+                    if (lamps.lamps.Any(q => CityLife.Flat(q - c).sqrMagnitude < 81f)) continue;       // not beside a shop's own lamp (B2238)
                     var lamp = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                     lamp.name = "StreetLamp_Mid_" + at.Count;
                     lamp.transform.SetParent(holder, false);
@@ -2266,6 +2268,60 @@ namespace CityLife.EditorTools
             pit.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) });
             pit.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
             pit.RecalculateBounds();
+            // The dark soil of a tree's pit and the iron grate over it.
+            void LayPit(Transform tree)
+            {
+                var ground = new GameObject("Pit");
+                ground.transform.SetParent(tree, false);
+                ground.AddComponent<MeshFilter>().sharedMesh = pit;
+                var pr = ground.AddComponent<MeshRenderer>();
+                pr.sharedMaterial = soil;
+                pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (grateMesh != null)
+                {
+                    var grate = new GameObject("Grate").transform;
+                    grate.SetParent(tree, false);
+                    grate.localPosition = new Vector3(0f, 0.02f, 0f);
+                    var part = new GameObject("Iron").transform;
+                    part.SetParent(grate, false);
+                    part.localRotation = grateMesh.transform.localRotation;
+                    part.localScale = grateMesh.transform.lossyScale;
+                    part.gameObject.AddComponent<MeshFilter>().sharedMesh = grateMesh.sharedMesh;
+                    var gr = part.gameObject.AddComponent<MeshRenderer>();
+                    gr.sharedMaterial = iron;
+                    gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    var gl = grate.gameObject.AddComponent<LODGroup>();
+                    gl.fadeMode = LODFadeMode.None;
+                    gl.SetLODs(new[] { new LOD(0.045f, new Renderer[] { gr }) });
+                    gl.RecalculateBounds();
+                }
+            }
+            // The street trees' own green (B2200).
+            void StreetLeaves(Renderer[] seen)
+            {
+                foreach (var leafy in seen)
+                {
+                    var own = leafy.sharedMaterials;
+                    for (int q = 0; q < own.Length; q++)
+                    {
+                        if (own[q] == null || own[q].name != "leaf_cards") continue;
+                        // The seasons and both looks know it by the start of its name.
+                        if (streetLeaf == null) { streetLeaf = new Material(own[q]) { name = "leaf_cards_street" }; streetLeaf.SetColor("_BaseColor", own[q].GetColor("_BaseColor") * Rider.Seasons.StreetLeafTint); }
+                        own[q] = streetLeaf;
+                    }
+                    leafy.sharedMaterials = own;
+                }
+            }
+            // Main Street's trees (WorldTown.StreetTrees) get the same grates, in place of raised black slabs, and the same green (B2238).
+            foreach (var q in mainGrates)
+            {
+                var at = new GameObject("TreePit").transform;
+                at.SetParent(holder, false);
+                at.position = new Vector3(q.x, cl.walkY, q.z);
+                LayPit(at);
+            }
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (t.name == "TreeStreet" && cl.InCity(t.position) && t.GetComponentInParent<CityLife>() == null) StreetLeaves(t.GetComponentsInChildren<Renderer>(true));
             var rnd = new System.Random(1988);
             int made = 0;
             for (int s = 0; s < cl.segA.Length; s++)
@@ -2286,30 +2342,7 @@ namespace CityLife.EditorTools
                     var tree = new GameObject("TreeStreet").transform;
                     tree.SetParent(holder, false);
                     tree.SetPositionAndRotation(c, rot);
-                    var ground = new GameObject("Pit");
-                    ground.transform.SetParent(tree, false);
-                    ground.AddComponent<MeshFilter>().sharedMesh = pit;
-                    var pr = ground.AddComponent<MeshRenderer>();
-                    pr.sharedMaterial = soil;
-                    pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    if (grateMesh != null)
-                    {
-                        var grate = new GameObject("Grate").transform;
-                        grate.SetParent(tree, false);
-                        grate.localPosition = new Vector3(0f, 0.02f, 0f);
-                        var part = new GameObject("Iron").transform;
-                        part.SetParent(grate, false);
-                        part.localRotation = grateMesh.transform.localRotation;
-                        part.localScale = grateMesh.transform.lossyScale;
-                        part.gameObject.AddComponent<MeshFilter>().sharedMesh = grateMesh.sharedMesh;
-                        var gr = part.gameObject.AddComponent<MeshRenderer>();
-                        gr.sharedMaterial = iron;
-                        gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                        var gl = grate.gameObject.AddComponent<LODGroup>();
-                        gl.fadeMode = LODFadeMode.None;
-                        gl.SetLODs(new[] { new LOD(0.045f, new Renderer[] { gr }) });
-                        gl.RecalculateBounds();
-                    }
+                    LayPit(tree);
                     var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
                     model.name = "Model";
                     model.transform.SetParent(tree, false);
@@ -2317,18 +2350,7 @@ namespace CityLife.EditorTools
                     model.transform.localRotation = Quaternion.Euler(0f, (float)turn * 360f, 0f) * model.transform.localRotation;
                     model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, (float)size);
                     var seen = model.GetComponentsInChildren<Renderer>();
-                    foreach (var leafy in seen)
-                    {
-                        var own = leafy.sharedMaterials;
-                        for (int q = 0; q < own.Length; q++)
-                        {
-                            if (own[q] == null || own[q].name != "leaf_cards") continue;
-                            // The seasons and both looks know it by the start of its name.
-                            if (streetLeaf == null) { streetLeaf = new Material(own[q]) { name = "leaf_cards_street" }; streetLeaf.SetColor("_BaseColor", own[q].GetColor("_BaseColor") * Rider.Seasons.StreetLeafTint); }
-                            own[q] = streetLeaf;
-                        }
-                        leafy.sharedMaterials = own;
-                    }
+                    StreetLeaves(seen);
                     var lod = tree.gameObject.AddComponent<LODGroup>();
                     lod.fadeMode = LODFadeMode.None;
                     lod.SetLODs(new[] { new LOD(0.02f, seen) });
@@ -3593,6 +3615,96 @@ namespace CityLife.EditorTools
             return at;
         }
 
+        // What stood on the city's Main Street and where, for StreetProps to put back in the city's own street furniture (B2238).
+        static readonly List<(string kind, Vector3 at, float side)> mainSpots = new List<(string, Vector3, float)>();
+        static readonly List<Vector3> mainGrates = new List<Vector3>();              // and its tree grates, for StreetTrees
+
+        /// <summary>The city's Main Street (B2238), three blocks of shops side by side, still had the first furniture it was
+        /// given (make_world.py B521): black box traffic lights, bare white crosswalks over the worn ones, blue drums,
+        /// raised slabs for tree grates, and hydrants standing in the tree pits. Its lights, crosswalks, covers, drains and patches go, so
+        /// that Signals, Crosswalks, StreetDetails and StreetGrime treat it as every other street; its hydrants, cans, planters
+        /// and drums are noted for <see cref="StreetProps"/>; and a shop lamp 3 m from a corner's own lamp goes too. The street is
+        /// known by the world's own crosswalks, which are only here.</summary>
+        static string MainStreet(CityLife cl, Transform world)
+        {
+            mainSpots.Clear();
+            mainGrates.Clear();
+            var all = world.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
+                .Where(t => cl.InCity(t.position) && t.GetComponentInParent<CityLife>() == null).ToList();
+            bool Is(Transform t, string kind) => t.name.Contains(kind) && (t.parent == null || !t.parent.name.Contains(kind));
+            var bars = all.Where(t => Is(t, "Crosswalk")).Select(t => t.position).ToList();
+            if (bars.Count == 0) { Debug.LogWarning("[CityLife] Main Street FAIL: none of the world's own crosswalks found in the city"); return "not found"; }
+            float x0 = bars.Min(q => q.x) - 13f, x1 = bars.Max(q => q.x) + 13f, mid = (bars.Min(q => q.z) + bars.Max(q => q.z)) * 0.5f;
+            if (bars.Max(q => q.z) - bars.Min(q => q.z) > 30f) { Debug.LogWarning("[CityLife] Main Street FAIL: the world's own crosswalks are on more than one street"); return "left as it was"; }
+            var here = all.Where(t => t.position.x > x0 && t.position.x < x1 && Mathf.Abs(t.position.z - mid) < 14f).ToList();
+            var gone = new List<GameObject>();
+            foreach (var kind in new[] { "TrafficLight", "Crosswalk", "ManholeCover", "StormDrain", "AsphaltPatch" })
+                gone.AddRange(here.Where(t => Is(t, kind)).Select(t => t.gameObject));
+            int drums = 0;
+            foreach (var (old, now) in new[] { ("FireHydrant", "Prop_Hydrant"), ("TrashCan", "Prop_Bin"), ("Planter", "Prop_Planter"), ("Barrel", "") })
+                foreach (var t in here.Where(t => Is(t, old)))
+                {
+                    // the drums beside the lamps give way to mailboxes and newspaper boxes in turn
+                    mainSpots.Add((now != "" ? now : drums++ % 2 == 0 ? "Prop_Mailbox" : "Prop_News", t.position, Mathf.Sign(t.position.z - mid)));
+                    gone.Add(t.gameObject);
+                }
+            foreach (var t in here.Where(t => Is(t, "TreeGrate"))) { mainGrates.Add(t.position); gone.Add(t.gameObject); }
+            // A lamp at the shops' line with a corner's lamp close by: one of the two is enough.
+            var posts = here.Where(t => Is(t, "StreetLamp")).ToList();
+            var twins = posts.Where(t => Mathf.Abs(t.position.z - mid) > 8.6f && posts.Any(q => q != t && Mathf.Abs(q.position.z - mid) <= 8.6f && CityLife.Flat(q.position - t.position).sqrMagnitude < 36f)).ToList();
+            var lamps = UnityEngine.Object.FindFirstObjectByType<global::World.WorldLamps>(FindObjectsInactive.Include);
+            if (lamps != null && lamps.lamps != null && twins.Count > 0)
+            {
+                var feet = twins.Select(t => t.position).ToList();
+                var keep = Enumerable.Range(0, lamps.lamps.Length).Where(k => !feet.Any(f => CityLife.Flat(f - lamps.lamps[k]).sqrMagnitude < 1f)).ToArray();
+                if (lamps.heads != null && lamps.heads.Length == lamps.lamps.Length) lamps.heads = keep.Select(k => lamps.heads[k]).ToArray();
+                lamps.lamps = keep.Select(k => lamps.lamps[k]).ToArray();
+                EditorUtility.SetDirty(lamps);
+                gone.AddRange(twins.Select(t => t.gameObject));
+            }
+            foreach (var g in gone) if (g != null) UnityEngine.Object.DestroyImmediate(g);
+            Physics.SyncTransforms();
+            return $"{gone.Count} first pieces taken away, {twins.Count} of them lamps beside a corner's lamp; {mainSpots.Count} and {mainGrates.Count} tree grates to put back";
+        }
+
+        /// <summary>Puts the city's own furniture where Main Street's first pieces stood (B2238), moved along the sidewalk until
+        /// it is clear of the trees, lamps and doors' people.</summary>
+        static int MainStreetProps(CityLife cl, Transform holder, Vector3[] people)
+        {
+            var size = new Dictionary<string, (float r, float h)> { { "Prop_Hydrant", (0.17f, 0.7f) }, { "Prop_Bin", (0.32f, 0.94f) }, { "Prop_Mailbox", (0.3f, 1.35f) }, { "Prop_News", (0.26f, 1.28f) }, { "Prop_Planter", (0.52f, 1.1f) } };
+            int made = 0;
+            Physics.SyncTransforms();
+            foreach (var (kind, was, side) in mainSpots)
+            {
+                var (rad, high) = size[kind];
+                bool big = kind == "Prop_Planter";
+                float half = big ? 0.75f : rad + 0.25f;
+                var outward = new Vector3(0f, 0f, side);                       // from the street to the shops
+                for (int k = 0; k < 11; k++)
+                {
+                    Vector3 c = was + Vector3.right * ((k + 1) / 2 * (k % 2 == 0 ? 0.8f : -0.8f));
+                    c.y = cl.walkY;
+                    var rot = Quaternion.LookRotation(kind == "Prop_Hydrant" ? -outward : outward, Vector3.up);
+                    if (!Clear(c + Vector3.up * 1.1f, new Vector3(half, 1.0f, half), rot)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)) continue;
+                    if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 2.2f)) continue;
+                    var put = PlaceProp(kind, rad, high, c, rot, holder, kind.Replace("Prop_", "Street") + "_Main_" + made);
+                    if (put == null) break;
+                    if (big)
+                    {
+                        UnityEngine.Object.DestroyImmediate(put.GetComponent<CapsuleCollider>());
+                        var b = put.gameObject.AddComponent<BoxCollider>(); b.center = new Vector3(0f, 0.26f, 0f); b.size = new Vector3(1.02f, 0.52f, 1.02f);
+                    }
+                    Physics.SyncTransforms();
+                    made++;
+                    break;
+                }
+            }
+            if (made < mainSpots.Count * 2 / 3) Debug.LogWarning($"[CityLife] Main Street FAIL: room for only {made} of {mainSpots.Count} pieces");
+            Debug.Log($"[CityLife] Main Street downtown: {made} of {mainSpots.Count} hydrants, cans, planters, mailboxes and newspaper boxes put back");
+            return made;
+        }
+
         /// <summary>Painted crosswalks (B1986): white bars across every street where it meets a crossing, under the line the
         /// walkers cross on and ahead of where cars stop. One mesh for the whole city, 3 cm over the asphalt, a little worn
         /// (off-white, bars of slightly different lengths).</summary>
@@ -3821,7 +3933,7 @@ namespace CityLife.EditorTools
             var holder = new GameObject("Traffic signals").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
-            // The world's own traffic lights at the Main Street crossings (B521) stay; those crossings get no second set.
+            // A crossing that has traffic lights of the world's own gets no second set (MainStreet takes away the ones downtown).
             var older = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(t => t.name.Contains("TrafficLight")).Select(t => t.position).ToArray();
             int made = 0, missed = 0, kept = 0, crossings = 0;
