@@ -608,6 +608,8 @@ Each sport has a venue out in the countryside, with a host:
   - Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
   - The Sports Center's soccer stands are solid concrete rows, and the Liberty Tower's pilasters reach the ground.
   - The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
+  - The hospital's rooms have a wood cap and baseboard along the sage paint, and framed travel prints hang on either side of the reception sign (B2107).
+  - The Hospital, Science Center, Concert Hall, Bus Terminal, University and Observatory show their real ceilings, such as tiles with light panels, which a plain slab used to hide (B2106).
   - The hospital ward has eight real beds with casters, side rails, a raised head, a pillow and a turned-down blanket, where flat slabs stood on dark blocks.
   - Each bed has a lit wood headboard panel, a bedside cabinet and a pleated curtain on a track that hangs from the ceiling, and four have a visitor's chair you can sit on.
   - A nurses' station stands in the middle of the ward, and the exam room has a padded couch, a cabinet with doors and a sink with a faucet.
