@@ -174,6 +174,18 @@ def build_tail(body, z_top, z_cut, length, F):
                         p = e
             ring.append(bm.verts.new(p))
         grid.append(ring)
+    # B2050: the ring at the old leg cut stood 7 mm proud of its neighbors (it was measured on the thighs, the rings under it
+    # are drawn from a formula), which showed as a dimple on each hip. Rings 2 to 7 are evened out; the two that wrap the skin stay.
+    for _ in range(3):
+        old = [[v.co.copy() for v in ring] for ring in grid]
+        for k in range(2, 8):
+            for i in range(ring_n):
+                q = old[k - 1][i] * 0.25 + old[k][i] * 0.5 + old[k + 1][i] * 0.25
+                grid[k][i].co.x, grid[k][i].co.y = q.x, q.y
+    # B2050: where the tail's top comes out of the skin (it starts 12 mm under it and is 8 mm outside one ring down), for hip_scales()
+    build_tail.rim = [grid[0][i].co.lerp(grid[1][i].co, 0.6) for i in range(ring_n)]
+    build_tail.ring_step = [grid[0][i].co.z - grid[1][i].co.z for i in range(ring_n)]      # less over the hips, where the waistline rides up
+    build_tail.rings = rings
     for k in range(rings):
         for i in range(ring_n):
             j = (i + 1) % ring_n
@@ -273,6 +285,102 @@ def tail_fins(back, z_cut, length):
     o = bpy.data.objects.new('Fins', me); bpy.context.scene.collection.objects.link(o)
     for p in me.polygons: p.use_smooth = True
     return o
+
+
+SCALE_ROWS, SCALE_ACROSS = 72, 34          # mer_textures.scales(): rows down the tail and scales around it
+
+# One scale as the tail's texture shows it (the part the row above leaves free): fx across (-0.55..0.55), fy from its root (0) to its tip (1.45)
+SCALE_EDGE = [(0.0, 0.03), (0.11, 0.2), (0.33, 0.41), (0.54, 0.58), (0.50, 0.9), (0.40, 1.16), (0.20, 1.38), (0.0, 1.45),
+              (-0.20, 1.38), (-0.40, 1.16), (-0.50, 0.9), (-0.54, 0.58), (-0.33, 0.41), (-0.11, 0.2)]
+
+
+def hip_scales(body, tail, seed):
+    """B2050: the tail no longer ends in a belt line. Single scales carry on above its top edge onto the hips and the
+    small of the back, on the same lattice as the tail's own scales, fewer and smaller the higher they sit. Each is a
+    small fan lying 1 to 3 mm off the skin, drawn from one scale of the tail's texture, and moves with the skin under it."""
+    import random
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    rng = random.Random(seed)
+    mw = body.matrix_world
+    arm_g = {g.index for g in body.vertex_groups
+             if any(k in g.name for k in ('arm', 'hand', 'index', 'thumb', 'middle', 'ring', 'pinky'))}
+    bad = {v.index for v in body.data.vertices if any(g.group in arm_g and g.weight > 0.05 for g in v.groups)}
+    verts = [mw @ v.co for v in body.data.vertices]
+    polys = [list(q.vertices) for q in body.data.polygons if not any(i in bad for i in q.vertices)]
+    bvh = BVHTree.FromPolygons(verts, polys)
+    gname = {g.index: g.name for g in body.vertex_groups}
+    rim = build_tail.rim; n = len(rim)
+    ax = sum((q for q in rim), Vector()) / n
+    row_h = [dz * build_tail.rings / SCALE_ROWS for dz in build_tail.ring_step]      # metres of tail per row of scales, around the waist
+    edge_row = 0.6 / build_tail.rings * SCALE_ROWS                       # where the top edge cuts the texture, in rows
+    bm = bmesh.new(); bm.from_mesh(tail.data)
+    tail_bvh = BVHTree.FromBMesh(bm)                                     # the tail itself: scales at its edge lie on whichever is outermost
+
+    def surf(u, rows_up):
+        """Point `rows_up` texture rows above the tail's edge at u (0..1 around, 0 = the back) on the skin, or on the
+        tail where that is outside the skin; its normal, and the skin polygon there (None on the tail)."""
+        f = (u % 1.0) * n; i = int(f) % n; t = f - int(f); e = rim[i].lerp(rim[(i + 1) % n], t)
+        d = Vector((e.x - ax.x, e.y - ax.y, 0)).normalized()
+        z = e.z + rows_up * (row_h[i] * (1 - t) + row_h[(i + 1) % n] * t)
+        o = Vector((ax.x, ax.y, z)) + d * 0.6
+        hit, nrm, idx, dist = bvh.ray_cast(o, -d, 0.8)
+        th, tn, _, td = tail_bvh.ray_cast(o, -d, 0.8)
+        if th is not None and (hit is None or td < dist): hit, nrm, idx = th, tn, None
+        if hit is None: return None
+        if nrm.dot(d) < 0: nrm = -nrm
+        return hit, nrm, idx
+
+    uv = bm.loops.layers.uv.active; dl = bm.verts.layers.deform.verify()
+    groups = {}
+    def weights(idx, at):
+        if idx is None: return [('pelvis', 1.0)]                         # on the tail's top, which is the pelvis's alone
+        q = polys[idx]; ws = poly_3d_calc([verts[i] for i in q], at); out = {}
+        for i, w in zip(q, ws):
+            for g in body.data.vertices[i].groups:
+                if g.weight > 0: out[gname[g.group]] = out.get(gname[g.group], 0.0) + w * g.weight
+        top = sorted(out.items(), key=lambda kv: -kv[1])[:4]; tot = sum(w for _, w in top) or 1.0
+        return [(k, w / tot) for k, w in top]
+
+    made = 0
+    # Row 1 is the tail's own second row: its scales lie across the edge, half on the tail and half on the skin, so no
+    # hem line shows. Row 0 sits just above the edge; rows -1, -2 .. climb the skin, thinning out.
+    for r, (chance, size) in zip((-1, 0, 1, 2, 3, 4, 5), ((1.0, 1.0), (0.94, 1.0), (0.66, 0.92), (0.40, 0.8), (0.22, 0.68), (0.10, 0.56), (0.04, 0.48))):
+        row = -r; tex_row = row if r <= 0 else (2 if r % 2 == 0 else 1)
+        for c in range(SCALE_ACROSS):
+            u0 = (c + 0.5 - 0.5 * (row % 2)) / SCALE_ACROSS
+            side = math.sin(2 * math.pi * u0) ** 2                       # 1 over the hips, 0 in front and behind
+            front = math.exp(-((u0 % 1.0 - 0.5) / 0.09) ** 2)            # the belly keeps fewer
+            if rng.random() > chance * (1.0 if r <= 0 else 0.62 + 0.38 * side) * (1 - 0.45 * front * (r > 0)): continue
+            sz = size * rng.uniform(0.9, 1.0)
+            tcol = round(u0 * SCALE_ACROSS - 0.5 + 0.5 * (tex_row % 2))
+            pts = []
+            for fx, fy in [(0.0, 0.78)] + SCALE_EDGE:
+                got = surf(u0 + fx * sz / SCALE_ACROSS, edge_row - (row + 0.75 + (fy - 0.75) * sz))
+                if got is None: pts = None; break
+                hit, nrm, idx = got
+                lift = 0.0012 + 0.0022 * fy / 1.45 + (0.0007 if not pts else 0.0)      # tips lie over the roots of the row below, as on the tail
+                pts.append((hit + nrm * lift, idx, hit,
+                            ((tcol + 0.5 + fx * 0.96 - 0.5 * (tex_row % 2)) / SCALE_ACROSS, 1 - (tex_row + 0.75 + (fy - 0.75) * 0.96) / SCALE_ROWS)))
+            if pts is None: continue
+            vs = []
+            for co, idx, at, _ in pts:
+                v = bm.verts.new(co)
+                for gn, w in weights(idx, at):
+                    if gn not in groups: groups[gn] = (tail.vertex_groups.get(gn) or tail.vertex_groups.new(name=gn)).index
+                    v[dl][groups[gn]] = w
+                vs.append(v)
+            m = len(SCALE_EDGE)
+            for k in range(m):
+                a, b = 1 + k, 1 + (k + 1) % m
+                f = bm.faces.new((vs[0], vs[a], vs[b])); f.smooth = True
+                nf = (vs[a].co - vs[0].co).cross(vs[b].co - vs[0].co)
+                if nf.dot(pts[0][0] - Vector((ax.x, ax.y, pts[0][0].z))) < 0:
+                    f.normal_flip()
+                for lp in f.loops: lp[uv].uv = pts[vs.index(lp.vert)][3]
+            made += 1
+    bm.to_mesh(tail.data); bm.free()
+    return made
 
 
 def side_fins(body, z, F):
@@ -425,10 +533,13 @@ def make_mer_actions(arm, tail, F):
     act = bpy.data.actions.new('Idle'); act.use_fake_user = True; arm.animation_data.action = act
     for fr in range(1, 62, 4):
         ph = 2 * math.pi * (fr - 1) / 60
-        r = {'upperarm_l': (Y, 14 + 4 * math.sin(ph)), 'upperarm_r': (Y, -14 - 4 * math.sin(ph)),   # B2050: 22 put the fingers into the fuller hips   # +Y swings a left arm inward (down to the side)
-             'lowerarm_l': (X, -18 + 8 * math.sin(ph + 1)), 'lowerarm_r': (X, -18 + 8 * math.sin(ph + 1)),
-             'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(ph + 2)),
-             'spine_02': (X, -1.5 * math.sin(ph)), 'head': (X, 2 * math.sin(ph + 0.5)),
+        # B2050: both arms hung straight and moved as one, like a doll's. The elbows now bend so the forearms float forward,
+        # and the right arm sculls a beat behind the left; the head turns a little as the body sways.
+        pr = ph + 1.4
+        r = {'upperarm_l': (Y, 14 + 4 * math.sin(ph)), 'upperarm_r': (Y, -14 - 4 * math.sin(pr)),   # B2050: 22 put the fingers into the fuller hips   # +Y swings a left arm inward (down to the side)
+             'lowerarm_l': (X, -40 + 9 * math.sin(ph + 1)), 'lowerarm_r': (X, -36 + 9 * math.sin(pr + 1)),
+             'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(pr + 2)),
+             'spine_02': (X, -1.5 * math.sin(ph)), 'head': [(X, 2 * math.sin(ph + 0.5)), (Z, 5 * math.sin(ph - 0.9))],
              'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 0.85, 3, ph)}
         for k, n in enumerate(tail):
             r[n] = (X, (6 + 3 * k) * math.sin(ph - 0.7 * (k + 1)))
@@ -609,6 +720,7 @@ for name, c in CAST.items():
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
     if c['top']: clear_under(body, objs[c['top'][0]])
+    print('RESULT hip scales', hip_scales(body, tail, 977 + sum(ord(ch) for ch in name)))
     # the brows lie close enough to the lids to be pulled down with them, so they only follow the smile
     on = pc.add_face_shapes([body, lashes], face_world, face) + pc.add_face_shapes([brows], face_world, {'Face_Smile': face['Face_Smile']})
     print(f'RESULT face shapes on {on} meshes')

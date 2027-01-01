@@ -202,6 +202,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
+            ParkedCars(cl, life.transform, world);
 
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
@@ -324,18 +325,29 @@ namespace CityLife.EditorTools
 
         // ------------------------------------------------------------------ cars
 
-        static int brakeCars;
-        static readonly Dictionary<Texture, Material> brakeLook = new Dictionary<Texture, Material>();
+        static int brakeCars, turnCars;
+        /// <summary>Which lenses of the cars' shared lamp atlas are red and which amber (Tools/city/make_lamp_kinds.py).</summary>
+        const string LampKindsPath = "Assets/CityLife/Art/Lamp_Kinds.png";
+        static readonly Dictionary<(Texture, bool), Material> brakeLook = new Dictionary<(Texture, bool), Material>();
 
         /// <summary>Brake lamps (B2058): a copy of the car model's own rear lamp glass (its optics material, the faces at the
-        /// back), lifted 5 mm off the body and drawn by CityLife/BrakeGlow, which lights the red of the lamp texture and
-        /// cuts the rest away, so only the red lenses glow and exactly on the model's lamps. Off until CityCar brakes or
+        /// back), lifted 5 mm off the body and drawn by CityLife/BrakeGlow, which lights the red lenses of the lamp atlas
+        /// and cuts the rest away, so only the red lenses glow and exactly on the model's lamps. Off until CityCar brakes or
         /// stands.</summary>
-        static GameObject BrakeLamps(Transform car)
+        static GameObject BrakeLamps(Transform car) => LampCopy(car, "BrakeLamps", false, 0, 0f);
+
+        /// <summary>Turn signals (B2060): the model's lamp glass on one side (right when <paramref name="side"/> is 1, left
+        /// when -1), front and back, drawn by the same shader in its amber mode, which lights only the amber of the lamp
+        /// texture and blinks it (each car at its own beat, <paramref name="beat"/>). Off until CityCar is about to turn.</summary>
+        static GameObject TurnLamps(Transform car, int side, float beat) => LampCopy(car, side > 0 ? "TurnRight" : "TurnLeft", true, side, beat);
+
+        static GameObject LampCopy(Transform car, string name, bool amber, int side, float beat)
         {
             var shader = Shader.Find("CityLife/BrakeGlow");
             if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] brake lamps FAIL: the CityLife/BrakeGlow shader did not compile"); return null; }
-            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            var kinds = AssetDatabase.LoadAssetAtPath<Texture2D>(LampKindsPath);
+            if (kinds == null) { Debug.LogWarning("[CityLife] brake lamps FAIL: " + LampKindsPath + " is missing (Tools/city/make_lamp_kinds.py)"); return null; }
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var beats = new List<Vector2>(); var tri = new List<int>();
             Material glow = null;
             foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
             {
@@ -349,19 +361,24 @@ namespace CityLife.EditorTools
                 {
                     if (mats[sm] == null || !mats[sm].name.Contains("Optics") || mats[sm].mainTexture == null) continue;
                     var tex = mats[sm].mainTexture;
-                    if (!brakeLook.TryGetValue(tex, out glow))
+                    if (!tex.name.EndsWith("_Optics_col")) continue;                                   // the lens kinds fit this lamp atlas only
+                    if (!brakeLook.TryGetValue((tex, amber), out glow))
                     {
-                        glow = new Material(shader) { name = "CityCar_BrakeLamp" };
+                        glow = new Material(shader) { name = amber ? "CityCar_TurnLamp" : "CityCar_BrakeLamp" };
                         glow.SetTexture("_BaseMap", tex);
-                        brakeLook[tex] = glow;
+                        glow.SetTexture("_Kinds", kinds);
+                        glow.SetFloat("_Amber", amber ? 1f : 0f);
+                        brakeLook[(tex, amber)] = glow;
                     }
                     var idx = mesh.GetTriangles(sm);
-                    float rear = float.MaxValue;
-                    foreach (int i in idx) rear = Mathf.Min(rear, toCar.MultiplyPoint3x4(verts[i]).z);
+                    float rear = float.MaxValue, front = float.MinValue;
+                    foreach (int i in idx) { float z = toCar.MultiplyPoint3x4(verts[i]).z; rear = Mathf.Min(rear, z); front = Mathf.Max(front, z); }
                     for (int k = 0; k + 2 < idx.Length; k += 3)
                     {
                         Vector3 a = toCar.MultiplyPoint3x4(verts[idx[k]]), b = toCar.MultiplyPoint3x4(verts[idx[k + 1]]), c = toCar.MultiplyPoint3x4(verts[idx[k + 2]]);
-                        if ((a.z + b.z + c.z) / 3f > rear + 0.35f) continue;          // only the lamps at the back
+                        Vector3 mid = (a + b + c) / 3f;
+                        if (!amber && mid.z > rear + 0.35f) continue;                                  // brakes: the lamps at the back
+                        if (amber && (mid.x * side < 0.2f || (mid.z > rear + 0.35f && mid.z < front - 0.45f))) continue;   // one side, front and back
                         int at = v.Count;
                         for (int j = 0; j < 3; j++)
                         {
@@ -369,16 +386,17 @@ namespace CityLife.EditorTools
                             Vector3 n = norms.Length == verts.Length ? toCar.MultiplyVector(norms[i]).normalized : Vector3.back;
                             v.Add(toCar.MultiplyPoint3x4(verts[i]) + n * 0.005f);
                             uv.Add(uvs[i]);
+                            beats.Add(new Vector2(beat, 0f));
                         }
                         tri.Add(at); tri.Add(at + 1); tri.Add(at + 2);
                     }
                 }
             }
             if (tri.Count == 0 || glow == null) return null;
-            var mesh2 = new Mesh { name = "CityCar_BrakeLamps" };
-            mesh2.SetVertices(v); mesh2.SetUVs(0, uv); mesh2.SetTriangles(tri, 0);
+            var mesh2 = new Mesh { name = "CityCar_" + name };
+            mesh2.SetVertices(v); mesh2.SetUVs(0, uv); mesh2.SetUVs(1, beats); mesh2.SetTriangles(tri, 0);
             mesh2.RecalculateNormals(); mesh2.RecalculateBounds();
-            var go = new GameObject("BrakeLamps");
+            var go = new GameObject(name);
             go.transform.SetParent(car, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh2;
             var r = go.AddComponent<MeshRenderer>();
@@ -391,7 +409,7 @@ namespace CityLife.EditorTools
 
         static CityCar[] BuildCars(Transform root)
         {
-            brakeCars = 0;
+            brakeCars = 0; turnCars = 0;
             poolMesh = null; poolMat = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
@@ -441,6 +459,9 @@ namespace CityLife.EditorTools
                 }
                 car.brakes = BrakeLamps(go.transform);
                 if (car.brakes != null) brakeCars++;
+                car.turnLeft = TurnLamps(go.transform, -1, k * 0.37f);
+                car.turnRight = TurnLamps(go.transform, 1, k * 0.37f);
+                if (car.turnLeft != null && car.turnRight != null) turnCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 if (rs.Length > 0) Plates(go.transform, k);
                 car.engine = Engine(go);
@@ -451,7 +472,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps");
+            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals");
             return list.ToArray();
         }
 
@@ -897,6 +918,163 @@ namespace CityLife.EditorTools
             }
             townMats[name] = m;
             return m;
+        }
+
+        // ------------------------------------------------------------------ parked cars (B2065)
+
+        static readonly string[] ParkedPaints = { "silver", "navy", "white", "black", "maroon", "tan", "sage" };
+        const int ParkedPool = 40;
+        /// <summary>A parked car's middle is this far from the street's middle: 0.2 m off the curb (7 m out), half a
+        /// car (1.03 m with its mirrors) in from there. Moving cars' mirrors are at 3.43 m, city riders at 4.1 m.</summary>
+        const float ParkOff = RoadHalf - 0.2f - 1.03f;
+
+        /// <summary>Parked cars along the curbs (B2065): every place a car may stand, and the pool CityParking moves to
+        /// the places near you. Places run along both curbs of a street, facing the way traffic goes on that side, from
+        /// 6 m past the crosswalk at one end to 6 m short of the one at the other (no parking within 20 ft of a
+        /// crosswalk), on about four sides in five, with a gap left here and there. None within 12.5 m of a bus stop,
+        /// 4.6 m (15 ft) of a fire hydrant, at the jobs' hitch rails, by one of the world's own parked cars, where there
+        /// is no sidewalk beside the lane (the city's outer edge), or where anything solid or anyone stands.</summary>
+        static void ParkedCars(CityLife cl, Transform root, Transform world)
+        {
+            var low = new[] { "CarLow", "TruckLow" }.Select(n => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Art/Models/Vehicles/" + n + ".fbx")).ToArray();
+            var shade = Shader.Find("CityLife/UnderShadow");
+            if (low.Any(l => l == null) || shade == null || !shade.isSupported)
+            {
+                Debug.LogWarning($"[CityLife] parked cars FAIL: {(shade == null || !shade.isSupported ? "the CityLife/UnderShadow shader did not compile" : "CarLow.fbx or TruckLow.fbx is missing")}; the curbs stay empty");
+                return;
+            }
+            var holder = new GameObject("Parked cars").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var parking = holder.gameObject.AddComponent<CityParking>();
+            parking.life = cl;
+
+            // ---- the places
+            var all = new List<Transform>();
+            foreach (var rootGo in world.gameObject.scene.GetRootGameObjects()) all.AddRange(rootGo.GetComponentsInChildren<Transform>(true));
+            var hydrants = all.Where(t => t.name.StartsWith("StreetHydrant_")).Select(t => new Vector2(t.position.x, t.position.z)).ToArray();
+            var worldCars = all.Where(t => IsParked(t) && t.GetComponentInParent<CityLife>() == null && !(t.parent != null && IsParked(t.parent)))
+                               .Select(t => new Vector2(t.position.x, t.position.z)).ToArray();
+            var spots = new List<Vector3>(); var yaws = new List<float>();
+            var rnd = new System.Random(2065);
+            const float pitch = 5.2f, halfLen = pitch * 0.5f, from = 9.6f + 6f;             // the crosswalk bars end 9.6 m from the crossing
+            int sides = 0, noWalk = 0, blocked = 0, ruled = 0;
+            var half = new Vector3(1.03f, 0.7f, halfLen + 0.3f);
+            bool GroundAt(Vector3 p, float want)
+            {
+                return Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out RaycastHit h, 2.4f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(h.point.y - want) < 0.08f;
+            }
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    bool use = rnd.NextDouble() < 0.8;
+                    float start = (float)rnd.NextDouble() * 3f;
+                    Vector3 pa = cl.NodePos(side > 0 ? cl.segA[s] : cl.segB[s]), pb = cl.NodePos(side > 0 ? cl.segB[s] : cl.segA[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);    // traffic runs a to b on the r side
+                    float len = Vector3.Distance(pa, pb);
+                    if (!use || len < 2f * from + pitch) continue;
+                    var rot = Quaternion.LookRotation(d, Vector3.up);
+                    bool any = false;
+                    for (float t = from + start; t + pitch <= len - from; )
+                    {
+                        if (rnd.NextDouble() > 0.8) { t += 5.5f + (float)rnd.NextDouble() * 2f; continue; }      // an empty place
+                        Vector3 c = pa + d * (t + halfLen) + r * ParkOff;
+                        c.y = cl.roadY;
+                        t += pitch + 0.9f + (float)rnd.NextDouble() * 0.8f;
+                        var c2 = new Vector2(c.x, c.z);
+                        if (cl.busStops.Any(b => (b - c2).sqrMagnitude < 12.5f * 12.5f) || hydrants.Any(h => (h - c2).sqrMagnitude < (4.6f + halfLen) * (4.6f + halfLen)) ||
+                            Rails.Any(q => (q - c2).sqrMagnitude < 8.5f * 8.5f) || worldCars.Any(w => (w - c2).sqrMagnitude < 6.5f * 6.5f)) { ruled++; continue; }
+                        // Asphalt under it and a sidewalk beside it.
+                        if (!GroundAt(c, cl.roadY) || !GroundAt(c + r * (RoadHalf + 0.8f - ParkOff), cl.walkY)) { noWalk++; continue; }
+                        // Nothing solid and nobody in the place (people count here: a car must not arrive on one).
+                        if (Physics.OverlapBoxNonAlloc(c + Vector3.up * (half.y + 0.15f), half, Hits, rot, ~(1 << 2), QueryTriggerInteraction.Ignore) > 0) { blocked++; continue; }
+                        spots.Add(c); yaws.Add(rot.eulerAngles.y);
+                        any = true;
+                    }
+                    if (any) sides++;
+                }
+            parking.spots = spots.ToArray();
+            parking.yaws = yaws.ToArray();
+
+            // ---- the pool
+            var quad = new Mesh { name = "ParkedCar_UnderShadow" };
+            quad.SetVertices(new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) });
+            quad.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) });
+            quad.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            quad.RecalculateNormals(); quad.RecalculateBounds();
+            var shadeMat = new Material(shade) { name = "ParkedCar_UnderShadow" };
+            var cars = new List<GameObject>(); var halves = new List<Vector3>();
+            float lodSize = 0f;
+            for (int k = 0; k < ParkedPool; k++)
+            {
+                bool truck = k % 10 == 2 || k % 10 == 6 || k % 10 == 9;
+                string model = truck ? "VehTruck_" + TruckPaints[(k / 3) % TruckPaints.Length] : "VehCar_" + ParkedPaints[(k - k / 3) % ParkedPaints.Length];
+                var full = VehicleModel(model);
+                if (full == null) continue;
+                var car = new GameObject("ParkedCar_" + (k + 1) + "_" + model);
+                car.transform.SetParent(holder, false);
+                var near = (GameObject)PrefabUtility.InstantiatePrefab(full, car.transform);
+                PrefabUtility.UnpackPrefabInstance(near, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                near.name = "Model";
+                near.transform.localPosition = Vector3.zero; near.transform.localRotation = Quaternion.identity;
+                foreach (var c in near.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                foreach (var g in near.GetComponentsInChildren<LODGroup>(true)) UnityEngine.Object.DestroyImmediate(g);   // one LOD group, the car's own
+                var box = new Bounds(Vector3.zero, Vector3.zero); bool boxed = false;
+                foreach (var r in near.GetComponentsInChildren<Renderer>(true)) { if (!boxed) { box = r.bounds; boxed = true; } else box.Encapsulate(r.bounds); }
+                if (!boxed) { UnityEngine.Object.DestroyImmediate(car); continue; }
+                Vector3 mid = box.center - car.transform.position;
+                Plates(near.transform, k + 3);
+                var nearR = near.GetComponentsInChildren<Renderer>(true).ToList();
+                var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
+                var far = UnityEngine.Object.Instantiate(low[truck ? 1 : 0], car.transform);
+                far.name = "ModelFar";                                                 // keeps the model file's own turn, as the garage's cars do
+                foreach (var c in far.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                var farR = far.GetComponentsInChildren<Renderer>(true).ToList();
+                foreach (var r in farR)
+                {
+                    // The light copy keeps the model's own material names ("Car_Body"); the painted ones end "..._Car_Body_navy".
+                    var shared = r.sharedMaterials;
+                    for (int m = 0; m < shared.Length; m++)
+                    {
+                        string own = shared[m] != null ? "_" + shared[m].name.Split(' ')[0] : null;
+                        var pm = own == null ? null : paints.FirstOrDefault(x => (x.name + "_").Contains(own + "_"));
+                        if (pm != null) shared[m] = pm;
+                    }
+                    r.sharedMaterials = shared;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;      // the dark patch below stands in
+                }
+                var under = new GameObject("UnderShadow");
+                under.transform.SetParent(car.transform, false);
+                under.transform.localPosition = new Vector3(mid.x, 0.035f, mid.z);
+                under.transform.localScale = new Vector3(box.size.x + 0.5f, 1f, box.size.z + 0.5f);
+                under.AddComponent<MeshFilter>().sharedMesh = quad;
+                var ur = under.AddComponent<MeshRenderer>();
+                ur.sharedMaterial = shadeMat;
+                ur.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                ur.receiveShadows = false;
+                ur.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                under.layer = 2;
+                nearR.Add(ur); farR.Add(ur);
+                // Full model to about 15 m, the light copy to about 55 m (at a 60 degree view and LOD bias 1), then nothing.
+                var lods = car.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.28f, nearR.ToArray()), new LOD(0.08f, farR.ToArray()) });
+                lods.RecalculateBounds();
+                lodSize = Mathf.Max(lodSize, lods.size);
+                var solid = car.AddComponent<BoxCollider>();
+                solid.center = new Vector3(mid.x, box.size.y * 0.5f + 0.05f, mid.z);
+                solid.size = new Vector3(box.size.x - 0.12f, box.size.y - 0.1f, box.size.z);        // the body, not the mirrors' tips
+                car.SetActive(false);
+                cars.Add(car);
+                halves.Add(new Vector3(box.extents.x, 0.7f, box.extents.z + 0.15f));
+            }
+            parking.cars = cars.ToArray();
+            parking.halves = halves.ToArray();
+            if (lodSize > 0f) parking.lodSize = lodSize;
+            parking.lodEnd = 0.08f;
+            Debug.Log($"[CityLife] parked cars: {spots.Count} places along {sides} curbs ({ruled} ruled out by bus stops, hydrants, hitch rails or the world's own parked cars, " +
+                      $"{noWalk} with no sidewalk beside them, {blocked} with something standing there), a pool of {cars.Count} cars and pickups " +
+                      $"(full model to about 15 m, light copy to about 55 m, no shadows past the full model, one script for all)");
         }
 
         // ------------------------------------------------------------------ hitch rails (B1163)
@@ -1754,15 +1932,16 @@ namespace CityLife.EditorTools
                     br.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                     near.Add(br); farOff.Add(br);
                 }
-                // The full poles to about 45 m, the simpler ones from there, all gone past about 120 m (B1974 rule:
-                // nothing in the city draws without a distance limit). A LOD's screen height is measured against the
-                // group's size, a whole crossing here.
+                // The full poles to about 28 m, the simpler ones from there, all gone past about 120 m (B1974 rule:
+                // nothing in the city draws without a distance limit). 28 m (was 45, performance thread, Jan 1) keeps a
+                // street view to one or two crossings of full poles: about 20k triangles at worst, not 70k. A LOD's
+                // screen height is measured against the group's size, a whole crossing here.
                 var lod = group.gameObject.AddComponent<LODGroup>();
                 lod.fadeMode = LODFadeMode.None;
                 lod.SetLODs(new[] { new LOD(0.1f, near.ToArray()), new LOD(0.05f, farOff.ToArray()) });
                 lod.RecalculateBounds();
                 float k = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
-                float h1 = Mathf.Clamp(lod.size / (120f * k), 0.02f, 0.5f), h0 = Mathf.Max(h1 + 0.01f, lod.size / (45f * k));
+                float h1 = Mathf.Clamp(lod.size / (120f * k), 0.02f, 0.5f), h0 = Mathf.Max(h1 + 0.01f, lod.size / (28f * k));
                 lod.SetLODs(new[] { new LOD(h0, near.ToArray()), new LOD(h1, farOff.ToArray()) });
                 cullAt = lod.size / (h1 * k);
                 crossings++;
@@ -1770,7 +1949,7 @@ namespace CityLife.EditorTools
             if (missed > 0) Debug.Log($"[CityLife] traffic signals: {missed} corners had no clear paving for a pole");
             if (kept > 0) Debug.Log($"[CityLife] traffic signals: {kept} crossings keep the world's own traffic lights");
             Debug.Log($"[CityLife] street name blades: {blades} on the mast arms" + (unnamed > 0 ? $", {unnamed} crossings past the named grid left without" : ""));
-            Debug.Log($"[CityLife] traffic signals: {crossings} crossings, each one LOD group (its poles batched, one lamp mesh; simpler poles past about 45 m), hidden past about {cullAt:0} m at a 60 degree view; lamps are emissive only, no lights");
+            Debug.Log($"[CityLife] traffic signals: {crossings} crossings, each one LOD group (its poles batched, one lamp mesh; simpler poles past about 28 m, no pole shadows), hidden past about {cullAt:0} m at a 60 degree view; lamps are emissive only, no lights");
             return made;
         }
 
@@ -1787,6 +1966,9 @@ namespace CityLife.EditorTools
                 var mr = go.GetComponent<MeshRenderer>();
                 mr.sharedMaterial = mat;
                 mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                // No shadow (performance thread, Jan 1): a thin pole's shadow is hard to see on a phone, shimmers in the
+                // Cooler setting's one 1024 cascade, and drew each pole a second time into the shadow map.
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 return mr;
             }
             var r0 = Part(pole, "Model");
@@ -1949,6 +2131,30 @@ namespace CityLife.EditorTools
             }
             Solid(new Vector3(0f, 0.24f, -0.45f), new Vector3(2.6f, 0.48f, 0.42f));            // bench
             Solid(new Vector3(2.5f, 1.45f, 1.0f), new Vector3(0.08f, 2.9f, 0.08f));            // stop sign pole
+            ShelterSeats(shelter.transform);
+        }
+
+        /// <summary>Three places to sit on the shelter's bench (B1444 "need to be able to sit on all such things"; B2064):
+        /// the bench is part of the shelter's one mesh, so it gets sit points on its slats (top 0.485 m, Tools/city/
+        /// build_bus_shelter.py), facing out to the street with the glass behind, as World/Data/seats.json gives the
+        /// town's built-in benches.</summary>
+        static void ShelterSeats(Transform shelter)
+        {
+            var group = new GameObject("Seats").transform;
+            group.SetParent(shelter, false);
+            foreach (float x in new[] { -0.85f, 0f, 0.85f })
+            {
+                var go = new GameObject("SeatSpot");
+                go.transform.SetParent(group, false);
+                go.transform.localPosition = new Vector3(x, 0.485f, -0.45f);
+                go.transform.localRotation = Quaternion.identity;                              // facing the open front
+                var spot = go.AddComponent<global::World.SeatSpot>();
+                spot.width = 0.6f;
+                spot.depth = 0.39f;
+                spot.height = 0.485f;
+                spot.back = true;
+                spot.model = shelter;
+            }
         }
 
         /// <summary>A poster for the City Horse Market on both ends of the shelter, and the city bus route map
@@ -2524,8 +2730,10 @@ namespace CityLife.EditorTools
             if (pole == null) { Debug.LogWarning("[CityLife] city-life-signal: no traffic signal to show"); return; }
             Vector3 u = pole.forward, rr = pole.right, p = pole.position;
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
+            var parking = cl.GetComponentInChildren<CityParking>(true);
             try
             {
+                if (parking != null) parking.FillAround(p, 90f);                      // parked cars at the curbs (B2065)
                 var views = new (string file, Vector3 at, Vector3 look)[]
                 {
                     ("city-life-signal.png", p - u * 34f - rr * 6.1f + Vector3.up * 1.3f, p + Vector3.up * 4.2f - rr * 3f),
@@ -2540,7 +2748,7 @@ namespace CityLife.EditorTools
                     render(cam, path);
                 }
             }
-            finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
+            finally { if (parking != null) parking.ClearAll(); cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
         }
 
         public static void Shots(string dir, Action<Camera, string> render)
@@ -2571,6 +2779,7 @@ namespace CityLife.EditorTools
             var hidden = new List<SkinnedMeshRenderer>();
             Travelers.TravelerHorse horse = null;
             var braked = new List<GameObject>();
+            CityParking parking = null;
             var roads = UnityEngine.Object.FindFirstObjectByType<Travelers.TravelerRoads>(FindObjectsInactive.Include);
             if (roads != null && roads.pool.Length > 0) { horse = roads.pool[roads.pool.Length - 1]; if (horse != null) Keep(horse); }
             try
@@ -2599,6 +2808,9 @@ namespace CityLife.EditorTools
                 // Townsfolk placed by the people builder (shop staff, the city's standing cast) don't animate in the
                 // editor either: stand them in their idle so none shows the bind pose with arms held out.
                 PoseCast(cl.NodePos(node), baked, hidden);
+                // Parked cars at the curbs around the crossing (B2065); nothing moves them in the editor.
+                parking = cl.GetComponentInChildren<CityParking>(true);
+                if (parking != null) parking.FillAround(cl.NodePos(node), 90f);
                 // Walkers on the sidewalks of the four blocks round the crossing.
                 Vector3 c0 = cl.NodePos(node);
                 var near = Enumerable.Range(0, cl.walkA.Length).Where(e => !cl.walkCross[e] &&
@@ -2800,6 +3012,7 @@ namespace CityLife.EditorTools
             finally
             {
                 CityLife.ClearPolice();
+                if (parking != null) parking.ClearAll();
                 foreach (var lit in braked) if (lit != null) lit.SetActive(false);
                 if (horse != null) { horse.Unseat(); }
                 foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }

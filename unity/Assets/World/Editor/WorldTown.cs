@@ -1035,7 +1035,10 @@ namespace World.EditorTools
                     // are in room pieces <model>_R<i>_<j>_Inside, so each piece still takes the lamps over it. One LOD group
                     // for all of them, on the model, hides the whole inside at once while the building is under 35% of the
                     // screen high (about 50 to 75 m for a downtown landmark), instead of piece by piece.
-                    bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm");
+                    // The village homes, the run-in shed and the desert homes have them too (Android frame rate, Jan 1, 2027;
+                    // build_town_art.split_room and far_copy): 113 homes were 20 draw calls each from any distance. A home's
+                    // furniture shows while the house is over 20% of the screen high (about 45 m), its shell down to 10%.
+                    bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm") || LightFar.Contains(model);
                     var insides = new List<Renderer>();
                     foreach (var ir in inst.GetComponentsInChildren<MeshRenderer>(true))
                     {
@@ -1059,10 +1062,11 @@ namespace World.EditorTools
                         lmg.fadeMode = LODFadeMode.None;
                         if (far != null && shell.Length > 0)
                         {
-                            far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                            lmg.SetLODs(new[] { new LOD(0.35f, shell.Concat(insides).ToArray()), new LOD(0.10f, shell), new LOD(0.002f, new Renderer[] { far }) });
+                            // A house or a city building switches nearer than a landmark, inside the PC's shadow distance, so its far copy keeps its shadow.
+                            if (!LightFar.Contains(model)) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, new Renderer[] { far }) });
                         }
-                        else lmg.SetLODs(new[] { new LOD(0.35f, insides.ToArray()) });
+                        else lmg.SetLODs(new[] { new LOD(InsideShare(model), insides.ToArray()) });
                         lmg.RecalculateBounds();
                     }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
@@ -1113,6 +1117,17 @@ namespace World.EditorTools
                             wlg.fadeMode = LODFadeMode.None;
                             wlg.SetLODs(new[] { new LOD(0.25f, nearRs.ToArray()), new LOD(0.01f, farRs.ToArray()) });
                             wlg.RecalculateBounds();
+                        }
+                        // Solid as drawn (build 3747 failed the sink check, B1758: 86 walls had rock beds over the ground
+                        // and no collider). One mesh collider from the wall's own beds and fallen blocks, so nobody
+                        // walks through the rock and whoever steps onto a bed stands on it. The scanned cladding and
+                        // the far stand-in get none: 90 colliders in all, not 1,800.
+                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.StartsWith("RedRock"));
+                        if (wallCore == null) Debug.LogWarning("[World] CanyonWall has no bed mesh to make solid");
+                        else if (wallCore.GetComponent<Collider>() == null)
+                        {
+                            var wallSolid = wallCore.gameObject.AddComponent<MeshCollider>();
+                            wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
@@ -1600,6 +1615,20 @@ namespace World.EditorTools
             lg.SetLODs(new[] { new LOD(0.06f, near.Cast<Renderer>().ToArray()), new LOD(0.012f, new Renderer[] { fr }) });
             lg.RecalculateBounds();
         }
+
+        /// <summary>Country and town models with a light far copy and their furniture split off, drawn like the landmarks (see PrefabFor).</summary>
+        static readonly HashSet<string> LightFar = new HashSet<string> { "House1", "House2", "House3", "House4", "House5", "House6", "House7", "House8",
+            "HomesteadShed", "DesertHouse1", "DesertHouse2", "WinterHouse1", "WinterHouse2",
+            // the generic city buildings (B2067): about 1,100 of them, 14 to 17 draw calls each; the far copy is 8 to 10
+            "CityLow1", "CityLow2", "CityLow3", "CityMid1", "CityMid2", "CityMid3", "CityTower1", "CityTower2", "CityTower3" };
+
+        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%
+        /// (a generic city building has no inside: the first step only has to be above ShellShare).</summary>
+        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : model.StartsWith("City") ? 0.50f : 0.20f;
+
+        /// <summary>How small on screen the full shell is still drawn before the far copy takes over: 10% of the screen high, and 25% for
+        /// the generic city buildings (about 70 m for a four-story one, 120 m for a ten-story one), which stand by the hundred.</summary>
+        static float ShellShare(string model) => model.StartsWith("City") ? 0.25f : 0.10f;
 
         static void Cull(GameObject go, float share)
         {
@@ -2092,7 +2121,7 @@ namespace World.EditorTools
             {
                 // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the
                 // model's own space. A warm lamp inside so the room is not a dark hole.
-                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && !f.name.EndsWith("_Goods"));
+                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && !f.name.EndsWith("_Goods") && !f.name.EndsWith("_Far") && !f.name.EndsWith("_Inside"));
                 if (first == null || !ModelBoxes.TryGetValue(model, out var b))
                 {
                     Debug.LogWarning("[World] no collider boxes for '" + model + "'; left without colliders");

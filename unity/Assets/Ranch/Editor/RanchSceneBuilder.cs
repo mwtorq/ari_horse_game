@@ -365,7 +365,10 @@ namespace Ranch.EditorTools
 
         static Material CreateMaterial(MaterialSpec s)
         {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
+            // Leaf cards take Ranch/Leaf (B1984): URP Lit's light from the ground, but crown tops lighter and warmer
+            // seen from above, where URP Lit left forests as dark patches on the grass.
+            var leafShader = s.name == "leaf_cards" ? Shader.Find("Ranch/Leaf") : null;
+            var m = new Material(leafShader != null ? leafShader : Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
             var c = s.color != null && s.color.Length >= 3 ? new Color(s.color[0], s.color[1], s.color[2]) : Color.white;
             m.SetColor("_BaseColor", c);
             var baseTex = Tex(s.@base);

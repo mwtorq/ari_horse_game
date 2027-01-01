@@ -589,6 +589,120 @@ def decimate(o, ratio):
     bpy.ops.object.modifier_apply(modifier="dec")
 
 
+
+# ------------------------------------------------------------------ lighter copies for phones (Android frame rate, Jan 1, 2027)
+def split_room(ob, box, edge=0.03):
+    """Moves a walk-in building's furniture to <model>_Inside: every face whose middle lies inside box (x0, x1, y0, y1,
+    z0, z1, the room's inner wall faces, floor and ceiling) kept edge m clear of them, with all its corners within 1 cm
+    of the box. The walls' own room-side faces lie on the box and stay in the shell, so a culled inside never leaves a
+    wall open. WorldTown draws the copy only while the building is over 7% of the screen high. Returns the copy or None."""
+    me = ob.data
+    if not me.polygons:
+        return None
+    x0, x1, y0, y1, z0, z1 = box
+    def near(v):
+        return x0 - 0.01 <= v.x <= x1 + 0.01 and y0 - 0.01 <= v.y <= y1 + 0.01 and z0 - 0.01 <= v.z <= z1 + 0.01
+    inside = []
+    for p in me.polygons:
+        c = p.center
+        inside.append(x0 + edge < c.x < x1 - edge and y0 + edge < c.y < y1 - edge and z0 + edge < c.z < z1 - edge
+                      and all(near(me.vertices[i].co) for i in p.vertices))
+    if not any(inside):
+        return None
+    cp = ob.copy()
+    cp.data = me.copy()
+    cp.name = cp.data.name = ob.name + "_Inside"
+    ob.users_collection[0].objects.link(cp)
+    for o, keep in ((ob, False), (cp, True)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f, i in zip(bm.faces, inside) if i != keep], context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
+    _drop_slots(cp)
+    print("INSIDE", ob.name, len(cp.data.polygons), "faces moved,", len(ob.data.polygons), "left in the shell", flush=True)
+    return cp
+
+
+FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
+            "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
+
+
+# The generic city buildings: the shop glass goes (the lit shop wall behind it shows), iron becomes black, and the
+# water tank's boards and the dark timber become the brown of the leather-painted signs.
+CITY_FOLD = {"t_pane": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
+             "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
+
+
+def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9):
+    """<model>_Far, the light copy drawn from afar (as build_landmarks.make_far): pieces smaller than keep m every way are
+    left out (latches, hooks, small trim), and small-part materials are folded into the nearest big one (see-through
+    panes and iron into the dark window glass, timber and old boards into wood, concrete and white paint into the
+    trim), so a far house is a few draw calls. thin also leaves out pieces under thin m in two directions (rails, bars,
+    shelves, lettering), unless they stand tall m high or more (the legs of a roof tank, which would float without
+    them); a material folded to None is left out. Returns the copy."""
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    me = ob.data
+    n = len(me.vertices)
+    co = np.empty(n * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    e = np.empty(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", e)
+    e = e.reshape(-1, 2)
+    k, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
+    lo = np.full((k, 3), 1e9)
+    hi = np.full((k, 3), -1e9)
+    np.minimum.at(lo, lab, co)
+    np.maximum.at(hi, lab, co)
+    ext = np.sort(hi - lo, axis=1)
+    small = (ext[:, 2] < keep) | ((ext[:, 1] < thin) & ((hi - lo)[:, 2] < tall))
+    cp = ob.copy()
+    cp.data = me.copy()
+    cp.name = cp.data.name = ob.name + "_Far"
+    ob.users_collection[0].objects.link(cp)
+    names = [mt.name.split(".")[0] if mt else "" for mt in cp.data.materials]
+    gone = {i for i, nm in enumerate(names) if nm in fold and fold[nm] is None}
+    bm = bmesh.new()
+    bm.from_mesh(cp.data)
+    bm.verts.ensure_lookup_table()
+    doomed = [v for v in bm.verts if small[lab[v.index]]]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in gone], context='FACES_ONLY')
+    bmesh.ops.delete(bm, geom=doomed, context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(cp.data)
+    bm.free()
+    fold = {k_: v_ for k_, v_ in fold.items() if v_ is not None}
+    mats = cp.data.materials
+    for src, dst in fold.items():
+        if src in names and src != dst:
+            if dst not in names:
+                mats.append(bpy.data.materials.get(dst) or bpy.data.materials.new(dst))
+                names.append(dst)
+    to = [names.index(fold.get(nm, nm)) if fold.get(nm, nm) in names else i for i, nm in enumerate(names)]
+    idx = [to[p.material_index] for p in cp.data.polygons]
+    cp.data.polygons.foreach_set("material_index", idx)
+    _drop_slots(cp)
+    print("FAR", ob.name, len(cp.data.polygons), "of", len(me.polygons), "faces,", len(cp.data.materials), "materials", flush=True)
+    return cp
+
+
+def _drop_slots(o):
+    """Drops the material slots no face of o uses (set the indices again after clear(), which resets them)."""
+    used = sorted({p.material_index for p in o.data.polygons})
+    remap = {old: new for new, old in enumerate(used)}
+    mats = [o.data.materials[i] for i in used]
+    new = [remap[p.material_index] for p in o.data.polygons]
+    o.data.materials.clear()
+    for mt in mats:
+        o.data.materials.append(mt)
+    o.data.polygons.foreach_set("material_index", new)
+
+
 # ------------------------------------------------------------------ sit points (B1444)
 # Every seat built into a model (sofas, chairs, benches, pews, stools, theater rows) leaves a sit point, so the
 # player can sit on it in the game ("need to be able to sit on all such things", user, Dec 25, 2026). The helpers
@@ -958,6 +1072,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     m.box("t_trim", (xx + sx * 0.03, y, z + dz), (0.1, ww + 0.2, 0.12))
                 for dy in (-ww / 2, ww / 2):
                     m.box("t_trim", (xx + sx * 0.03, y + dy, z), (0.1, 0.1, wh + 0.2))
+                m.box("t_trim", (xx + sx * 0.04, y, z), (0.05, 0.05, wh))                      # muntins and sill, as on the long sides
+                m.box("t_trim", (xx + sx * 0.04, y, z + wh * 0.1), (0.05, ww, 0.05))
+                m.box("t_trim", (xx + sx * 0.1, y, z - wh / 2 - 0.08), (0.18, ww + 0.3, 0.08))
 
         nwin = max(2, int(w / 2.6))
         xs = [-hw + (i + 0.5) * w / nwin for i in range(nwin)]
@@ -978,6 +1095,30 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             if not shop:
                 window(x, 0, 2.0, 0.8, 1.1, f)
             window(x, 0, eave + 0.8, 0.7, 0.9, f)
+        if shop and not store:
+            # B2063: a home's back and gable walls were blank below the upper floor, and its gable ends showed only
+            # the attic window (Willowmere, realism audit 84%): windows on the ground floor at the back, two on each
+            # floor of both gable ends, and gutters along both eaves with downspouts at the corners.
+            for x in xs:
+                window(x, hd, 1.75, 0.9, 1.3, 1)
+            for x, f in ((-hw, 'x-'), (hw, 'x+')):
+                for y in (-hd * 0.5, hd * 0.5):
+                    window(x, y, 1.75, 0.9, 1.3, f)
+                    window(x, y, 4.35, 0.9, 1.25, f)
+            for sg in (-1, 1):
+                yg = sg * (hd + 0.62)
+                m.box("t_trim", (0, yg, eave - 0.33), (w + 0.9, 0.15, 0.14))                       # gutter
+                m.box("t_trim", (0, yg + sg * 0.07, eave - 0.29), (w + 0.9, 0.02, 0.07))           # its lip
+                zb = 0.36 if sg > 0 else 2.93                                                      # the front ones end on the porch roof
+                for sx in (-1, 1):
+                    x = sx * (hw - 0.3)
+                    m.beam("t_trim", (x, yg - sg * 0.02, eave - 0.36), (x, sg * (hd + 0.1), eave - 0.92), 0.08)
+                    m.box("t_trim", (x, sg * (hd + 0.1), (eave - 0.92 + zb) / 2), (0.08, 0.08, eave - 0.92 - zb))
+                    for z in (zb + 0.5, eave - 1.3):
+                        m.box("t_iron", (x, sg * (hd + 0.07), z), (0.11, 0.05, 0.03))                     # straps
+                    if sg > 0:
+                        m.beam("t_trim", (x, hd + 0.1, zb + 0.02), (x, hd + 0.42, 0.12), 0.08)         # kicked out at the foot
+                        m.box("c_concrete", (x, hd + 0.62, 0.03), (0.3, 0.55, 0.06))                    # onto a splash block
         dx = xs[door_i]
         if not shop:
             # door with a stone step and a small canopy
@@ -3278,7 +3419,7 @@ def _shopfronts(m, w, d, bx, by, seed):
         if front:
             for a, b in list(zip(edges[0::2], edges[1::2]))[1:-1]:      # blade signs on every other pier
                 if (seed + int(a)) % 2:
-                    put(SHOP_PAINT[(seed + int(a * 3)) % len(SHOP_PAINT)], (a + b) / 2, face + 0.4, 2.55, 0.05, 0.7, 0.8)
+                    put(SHOP_PAINT[(seed + int(a * 3)) % len(SHOP_PAINT)], (a + b) / 2, face + 0.375, 2.55, 0.05, 0.75, 0.8)      # fixed to the pier (it hung 5 cm off it)
 
 
 def city_building(name, tiers, facade, crown=None):
@@ -3315,7 +3456,7 @@ def city_building(name, tiers, facade, crown=None):
         x0 = w0 / 2 + 0.75
         for f in range(1, fl0):
             zf = BAY * (f + 1) - 0.1
-            m.box("t_iron", (x0, 0, zf), (1.3, BAY * 1.6, 0.06))
+            m.box("t_iron", (x0 - 0.05, 0, zf), (1.4, BAY * 1.6, 0.06))     # the landing reaches the wall (it stood 10 cm off it)
             m.box("t_iron", (x0 + 0.62, 0, zf + 0.5), (0.04, BAY * 1.6, 0.04))
             for j in range(-3, 4):
                 m.box("t_iron", (x0 + 0.62, j * BAY * 0.25, zf + 0.25), (0.03, 0.03, 0.5))
@@ -4957,7 +5098,9 @@ def c_canyonwall():
     """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
     in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
     its foot (B1984, build 3743: the cliffs were ramps with the rock picture stretched down them). It faces -y and its
-    back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off."""
+    back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off.
+    The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
+    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders)."""
     import random as _r
     out = []
     for far in (False, True):
@@ -4970,7 +5113,7 @@ def c_canyonwall():
             proud = 1.5 if k % 2 == 0 else 0.5
             x = -13.0 + rng.uniform(0, 2.0)
             while x < 12.0:
-                w = rng.uniform(4.5, 8.5)
+                w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
                 _blob(m, "t_redrock", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
                       sub=1 if far else 3, rough=0.32, freq=1.8)
@@ -8469,7 +8612,8 @@ def main():
         export([city_block()], "CityBlock")
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
-            export([city_building(name, tiers, fac, crown)], name)
+            cb = city_building(name, tiers, fac, crown)
+            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)    # a light copy for far streets (B2067)
         return
     if TOWER_ONLY:
         clear()
@@ -8543,7 +8687,11 @@ def main():
         # Homes are enterable too (B212): the shop shell (9 x 10 m) with a furnished room instead of a shop floor.
         clear()
         ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme="home")
-        export([ob], name)
+        # Android frame rate (Jan 1, 2027): 113 homes in the villages, each 20 draw calls with its furniture drawn from
+        # any distance. The room's furniture goes to <name>_Inside and a light copy to <name>_Far (WorldTown's LOD).
+        ins = split_room(ob, (-4.5 + WT, 4.5 - WT, -5.0 + WT, 5.0 - WT, FLOOR - 0.015, CEIL))
+        far = far_copy(ob)
+        export([ob] + ([ins] if ins else []) + [far], name)
         boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # The seven shops are enterable (B172): one model each, stocked by trade, with collider boxes for WorldTown.
     looks = [(6.0, "t_siding", "t_roof_green", "t_green"), (6.2, "t_siding_red", "t_roof_slate", None),
@@ -8567,7 +8715,8 @@ def main():
         clear()
         ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=20 + k, theme="home",
                          adobe={"DesertHouse1": "upper", "DesertHouse2": "flat"}.get(name))   # B1658
-        export([ob], name)
+        ins = split_room(ob, (-4.5 + WT, 4.5 - WT, -5.0 + WT, 5.0 - WT, FLOOR - 0.015, CEIL))      # as the village homes
+        export([ob] + ([ins] if ins else []) + [far_copy(ob)], name)
         boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     for k, (first, theme, e, wall, roof, sh) in enumerate([("Greta", "general", 6.0, "t_wood_old", "t_snow", "t_red"),
                                                            ("Diego", "general", 5.8, "t_plaster_ochre", "t_roof_clay", "t_blue"),
@@ -8675,7 +8824,7 @@ def main():
                 ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
-                ("Signpost", signpost), ("HomesteadShed", homestead_shed), ("SignBoard", sign_board),
+                ("Signpost", signpost), ("HomesteadShed", lambda: (lambda o: [o, far_copy(o)])(homestead_shed())), ("SignBoard", sign_board),
                 ("ShopSign", lambda: flat_sign("ShopSign", 2.6, 0.62, False)),
                 ("ShopSignBig", lambda: flat_sign("ShopSignBig", 6.4, 1.6, False)),
                 ("FarmSign", lambda: flat_sign("FarmSign", 2.3, 0.56, True))]
@@ -8698,7 +8847,8 @@ def main():
         export([fn()], name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
-        export([city_building(name, tiers, fac, crown)], name)
+        cb = city_building(name, tiers, fac, crown)
+        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
     export_caves()

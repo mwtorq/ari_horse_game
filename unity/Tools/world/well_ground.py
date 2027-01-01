@@ -25,6 +25,8 @@ changed = 0
 for p in data["props"]:
     if p["m"] != "StoneWell":
         continue
+    if -2556 < p["x"] < -1954 and -322 < p["z"] < 829:          # the sea shore's own ground (seabed_life.py sets it on every run)
+        continue
     ci, cj = int((p["z"] + HALF) / D), int((p["x"] + HALF) / D)
     i0, i1, j0, j1 = ci - 22, ci + 23, cj - 22, cj + 23
     I, J = np.mgrid[i0:i1, j0:j1]
