@@ -1351,13 +1351,14 @@ namespace CityLife.EditorTools
                 under.layer = 2;
                 nearR.Add(ur); farR.Add(ur);
                 // Full model to about 15 m, the light copy to about 45 m (at a 60 degree view and LOD bias 1; 45 m asked
-                // by the performance thread), then nothing. A LOD's screen height is measured against the group's size.
+                // by the performance thread), then the cards of FarCars. A LOD's screen height is measured against the group's size.
                 var lods = car.AddComponent<LODGroup>();
                 lods.fadeMode = LODFadeMode.None;
                 lods.SetLODs(new[] { new LOD(0.28f, nearR.ToArray()), new LOD(0.08f, farR.ToArray()) });
                 lods.RecalculateBounds();
+                lods.localReferencePoint = new Vector3(0f, 0.75f, 0f);              // FarCars measures from the same point
                 float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
-                lods.SetLODs(new[] { new LOD(lods.size / (15f * view), nearR.ToArray()), new LOD(lods.size / (45f * view), farR.ToArray()) });
+                lods.SetLODs(new[] { new LOD(lods.size / (15f * view), nearR.ToArray()), new LOD(lods.size / (ParkedTo * view), farR.ToArray()) });
                 lodSize = Mathf.Max(lodSize, lods.size);
                 var solid = car.AddComponent<BoxCollider>();
                 solid.center = new Vector3(mid.x, box.size.y * 0.5f + 0.05f, mid.z);
@@ -1368,7 +1369,10 @@ namespace CityLife.EditorTools
             }
             parking.cars = cars.ToArray();
             parking.halves = halves.ToArray();
-            if (lodSize > 0f) { parking.lodSize = lodSize; parking.lodEnd = lodSize / (45f * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
+            parking.anySort = true;
+            parking.farCopies = true;
+            FarCars(cl, root, parking);
+            if (lodSize > 0f) { parking.lodSize = lodSize; parking.lodEnd = lodSize / (ParkedTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
             Debug.Log($"[CityLife] parked cars: {spots.Count} places along {sides} curbs ({ruled} ruled out by bus stops, hydrants, hitch rails or the world's own parked cars, " +
                       $"{noWalk} with no sidewalk beside them, {blocked} with something standing there), a pool of {cars.Count} cars and pickups " +
                       $"(full model to about 15 m, light copy to about 45 m, no shadows past the full model, one script for all)");
@@ -1379,6 +1383,99 @@ namespace CityLife.EditorTools
         /// <summary>The city jobs' hitch rails (Ida's Horse Feed, Vera's Vet Clinic, the Police Station), asked for by
         /// the jobs thread: no parked car within 4.5 m, so a tied horse is never hidden behind one.</summary>
         static readonly Vector2[] Rails = { new Vector2(3303.0f, 3245.6f), new Vector2(3278.0f, 3232.4f), new Vector2(3226.0f, 3393.0f), new Vector2(3220.0f, 3393.0f) };
+
+        /// <summary>How far a parked car is drawn for real (m, at a 60 degree view and LOD bias 1; asked by the performance thread).</summary>
+        const float ParkedTo = 45f;
+
+        [Serializable] class FarCarPaints { public string[] names; public float[] colors; }
+
+        /// <summary>
+        /// The parked cars from there on, all the way down the street (B2195): past 45 m every curb in the city was empty. Each
+        /// place is one card of 2 triangles with a picture of its own car from the side you see it from (the sheet and its paint
+        /// colors: Tools/city/bake_far_cars.py), which CityLife/FarCars folds away while the real one is shown. Each place has a
+        /// car of its own here, one of the pool's, shared out so that as few as possible of the same kind stand near one another.
+        /// </summary>
+        static void FarCars(CityLife cl, Transform root, CityParking parking)
+        {
+            const string sheet = "Assets/CityLife/Art/Far_Cars.png", paintFile = "Assets/CityLife/Data/far_cars.json";
+            var kinds = new[] { "Car", "Truck", "Sedan", "Hatch", "Van", "Wagon" };               // the rows of the sheet
+            // ---- which car stands where: "Sedan_navy" and so on, as the pool has them
+            var looks = new List<string>(); var have = new List<int>(); var poolSorts = new int[parking.cars.Length];
+            for (int k = 0; k < parking.cars.Length; k++)
+            {
+                string look = parking.cars[k].name; look = look.Substring(look.IndexOf("_Veh") + 4);
+                int id = looks.IndexOf(look);
+                if (id < 0) { id = looks.Count; looks.Add(look); have.Add(0); }
+                have[id]++; poolSorts[k] = id;
+            }
+            var spots = parking.spots;
+            var sorts = new int[spots.Length];
+            var rnd = new System.Random(2195);
+            var near = new float[looks.Count];
+            for (int i = 0; i < spots.Length; i++)
+            {
+                for (int q = 0; q < near.Length; q++) near[q] = (float)rnd.NextDouble() * 0.6f;
+                for (int j = 0; j < i; j++) if (CityLife.Flat(spots[j] - spots[i]).sqrMagnitude < 75f * 75f) near[sorts[j]] += 1f / have[sorts[j]];
+                int best = 0;
+                for (int q = 1; q < near.Length; q++) if (near[q] < near[best]) best = q;
+                sorts[i] = best;
+            }
+            parking.placeSorts = sorts; parking.poolSorts = poolSorts;
+
+            var shader = Shader.Find("CityLife/FarCars");
+            var importer = AssetImporter.GetAtPath(sheet) as TextureImporter;
+            if (importer != null && (importer.maxTextureSize != 2048 || importer.wrapMode != TextureWrapMode.Clamp || importer.alphaIsTransparency))
+            {
+                importer.maxTextureSize = 2048; importer.wrapMode = TextureWrapMode.Clamp; importer.alphaIsTransparency = false; importer.mipmapEnabled = true;
+                importer.SaveAndReimport();
+            }
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet);
+            if (shader == null || !shader.isSupported || picture == null || !File.Exists(paintFile)) { Debug.LogWarning("[CityLife] far cars FAIL: the shader, the sheet or far_cars.json is missing"); return; }
+            var paints = JsonUtility.FromJson<FarCarPaints>(File.ReadAllText(paintFile));
+            var mat = new Material(shader) { name = "City_FarCars" };
+            mat.SetTexture("_BaseMap", picture);
+            mat.SetFloat("_RealTo", ParkedTo);
+            var chunks = new Dictionary<Vector2Int, FarPatch>();
+            int unpainted = 0;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                string look = looks[sorts[i]];
+                int kind = Array.IndexOf(kinds, look.Split('_')[0]), paint = Array.IndexOf(paints.names, look);
+                if (kind < 0 || paint < 0) { unpainted++; continue; }
+                var key = new Vector2Int(Mathf.FloorToInt((spots[i].x - cl.center.x) / 444f), Mathf.FloorToInt((spots[i].z - cl.center.y) / 444f));
+                if (!chunks.TryGetValue(key, out var c)) chunks[key] = c = new FarPatch();
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    c.v.Add(spots[i] + Vector3.up * 0.75f);
+                    c.uv.Add(new Vector2(k % 2, k / 2));
+                    c.pivot.Add(new Vector4(parking.yaws[i] * Mathf.Deg2Rad, kind, i % 2, 0f));                 // i % 2: a place that only strong devices fill
+                    c.card.Add(new Vector4(paints.colors[paint * 3], paints.colors[paint * 3 + 1], paints.colors[paint * 3 + 2], 0f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+            }
+            if (unpainted > 0) Debug.LogWarning($"[CityLife] far cars FAIL: {unpainted} places have a car that the sheet lacks");
+            var holder = new GameObject("Parked cars far off").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var c = kv.Value;
+                var mesh = new Mesh { name = "City_FarCars_" + kv.Key.x + "_" + kv.Key.y };
+                if (c.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(c.v); mesh.SetUVs(0, c.uv); mesh.SetUVs(1, c.pivot); mesh.SetUVs(2, c.card); mesh.SetTriangles(c.t, 0);
+                mesh.RecalculateBounds();
+                var b = mesh.bounds; b.Expand(new Vector3(8f, 6f, 8f)); mesh.bounds = b;       // the cards open out from the cars' middles
+                var go = new GameObject("FarCars_" + kv.Key.x + "_" + kv.Key.y) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            Debug.Log($"[CityLife] parked cars far off: {spots.Length - unpainted} cards in {chunks.Count} meshes, {looks.Count} different cars");
+        }
 
         static bool IsParked(Transform t) => new[] { "VehCar", "VehTruck", "VehSedan", "VehHatch", "VehVan", "VehWagon" }.Any(n => t.name.Contains(n));
 
@@ -2289,6 +2386,7 @@ namespace CityLife.EditorTools
             mover.cars = pool.ToArray();
             mover.halves = Enumerable.Repeat(new Vector3(Half, 0.7f, Half), pool.Count).ToArray();
             mover.radius = 16f;
+            mover.farCopies = true;
             // Which of the two gardens a lot gets is settled here, so the far copy (FarGreen) shows the same one.
             mover.placeSorts = Enumerable.Range(0, spots.Count).Select(i => i / 2 % 2).ToArray();
             mover.poolSorts = pool.Select(g => int.Parse(g.name.Substring("CityGarden_".Length)) % 2).ToArray();

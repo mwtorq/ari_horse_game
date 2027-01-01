@@ -2264,6 +2264,7 @@ Use those only for testing a branch.
     - The Main Street crossings keep their own traffic lights.
     - Each lamp has a cutaway hood, deep over the top and cut back at the sides, and the lit lamp lights the inside of its hood, so a signal reads as red, amber or green from the sidewalk as well as from the lane (B2074).
   - Parked cars and pickups line the city's curbs, facing the way traffic goes on their side, with a gap here and there (B2065).
+    - They stand along the curbs all the way down the street and can be seen from the towers, each in its own shape and color (B2195).
   - None stands within 6 m of a crosswalk, at a bus stop, by a fire hydrant or at a hitch rail, and each is solid, so you walk and ride around it.
   - They are there when a street comes into view and never appear or vanish while you watch.
   - City riders keep a little nearer the middle of their lane, clear of the parked cars.
