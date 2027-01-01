@@ -48,7 +48,8 @@ namespace Economy
         bool ribbons;
         int ribbonPage;
         string said = "";
-        float saidUntil, lookAt, nearAt;
+        float saidUntil, nearAt;
+        int doorsOf = -1;
         string buyer;                     // the shop at whose door the player stands, if its owner buys anything
         readonly List<(string name, Transform at, World.ShopRoom room)> doors = new List<(string, Transform, World.ShopRoom)>();
         GUIStyle label, button, title, small;
@@ -90,20 +91,23 @@ namespace Economy
 
         void Update()
         {
-            if (Time.time > lookAt && doors.Count == 0)
-            {
-                lookAt = Time.time + 10f;
-                foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
-                    if (t.name.StartsWith("ShopDoor ")) doors.Add((t.name.Substring(9), t, t.GetComponent<World.ShopRoom>()));
-            }
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.3f;
+            // The doors come from the world's one shared list (Ranch.ShopDoors, B2042), not from a walk over every object
+            // every ten seconds while no shop was near. It holds the doors of far places too, so each is checked below.
+            var all = Ranch.ShopDoors.Doors;
+            if (doorsOf != Ranch.ShopDoors.Version)
+            {
+                doorsOf = Ranch.ShopDoors.Version;
+                doors.Clear();
+                foreach (var t in all) if (t != null) doors.Add((Ranch.ShopDoors.NameOf(t), t, t.GetComponent<World.ShopRoom>()));
+            }
             buyer = null;
             if (player == null || player.Riding) return;
             float best = World.ShopRoom.AtDoor * World.ShopRoom.AtDoor;
             foreach (var d in doors)
             {
-                if (d.at == null) continue;
+                if (d.at == null || !d.at.gameObject.activeInHierarchy) continue;
                 float dd = World.ShopRoom.Away(d.at, d.room, transform.position);
                 if (dd < best && BuysAnything(d.name)) { best = dd; buyer = d.name; }
             }

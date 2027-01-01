@@ -65,7 +65,8 @@ namespace Ranch
         Shop near, open;
         bool tasksOpen;
         Vector2 tasksScroll;
-        float lookAt = 1f, nearAt;
+        float nearAt;
+        int shopsOf = -1;
         string said = "";
         float saidUntil;
         GUIStyle label, button, title;
@@ -81,32 +82,34 @@ namespace Ranch
             return new Item[0];
         }
 
+        // From the world's one shared list (ShopDoors, B2042), not from a walk over every object every ten seconds while no
+        // shop was near. The list holds the shops of far places too; Update skips the ones switched off.
         void FindShops()
         {
             shops.Clear();
-            foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            foreach (var t in ShopDoors.LandmarkShops)
+                if (t != null) shops.Add(new Shop { name = t.name.Substring(13), at = t.position, items = new Item[0], room = t });
+            foreach (var t in ShopDoors.Doors)
             {
-                if (t.name.StartsWith("LandmarkShop "))
-                {
-                    shops.Add(new Shop { name = t.name.Substring(13), at = t.position, items = new Item[0], room = t });
-                    continue;
-                }
-                if (!t.name.StartsWith("ShopDoor ")) continue;
-                string n = t.name.Substring(9);
+                if (t == null) continue;
+                string n = ShopDoors.NameOf(t);
                 shops.Add(new Shop { name = n, at = t.position, items = ItemsFor(n), door = t, inside = t.GetComponent<World.ShopRoom>() });
             }
         }
 
         void Update()
         {
-            if (lookAt > 0f && Time.time > lookAt) { lookAt = shops.Count > 0 ? 0f : Time.time + 10f; if (shops.Count == 0) FindShops(); }
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.3f;
+            var doors = ShopDoors.Doors;        // asks for the world's list, which is made on the first ask
+            if (doors != null && shopsOf != ShopDoors.Version) { shopsOf = ShopDoors.Version; FindShops(); }
             near = null;
             if (player != null && player.Riding) { open = null; return; }
             float best = World.ShopRoom.AtDoor * World.ShopRoom.AtDoor;
             foreach (var s in shops)
             {
+                var marker = s.room != null ? s.room : s.door;
+                if (marker == null || !marker.gameObject.activeInHierarchy) continue;      // a far place's shop: switched off
                 float d = (s.at - transform.position).sqrMagnitude;
                 if (s.room != null)
                 {

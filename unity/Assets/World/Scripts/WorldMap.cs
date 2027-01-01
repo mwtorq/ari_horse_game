@@ -694,10 +694,9 @@ namespace World
             {
                 // Ranch.RanchPlayer lives in another assembly: a ridden horse is placed (the rider goes with it),
                 // on foot the player is, and a horse on the lead rope comes along.
-                foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                foreach (var mb in FindObjectsByType<Ranch.RanchPlayer>(FindObjectsSortMode.None))       // by type: not a walk over every script in the world (B2042)
                 {
                     var t = mb.GetType();
-                    if (t.FullName != "Ranch.RanchPlayer") continue;
                     const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance |
                         System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
                     var mount = t.GetProperty("Mount", F)?.GetValue(mb) as Component;

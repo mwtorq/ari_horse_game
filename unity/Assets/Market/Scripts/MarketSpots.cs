@@ -24,6 +24,8 @@ namespace Market
         Seller near;
         float scanAt, lookAt;
         bool cityStore, looked;
+        Transform cityDoor;
+        int doorsOf = -1;
         GUIStyle button;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -61,9 +63,19 @@ namespace Market
                 looked = true;
                 lookAt = Time.unscaledTime + 15f;
                 if (inns == null) inns = FindFirstObjectByType<World.WorldInn>();
-                if (!cityStore)
-                    foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
-                        if (t.name.StartsWith("ShopDoor ") && t.name.Contains(HorseMarket.CityShop)) { cityStore = true; break; }
+            }
+            // The city store's door, from the world's one shared list (Ranch.ShopDoors, B2042), not from a walk over every
+            // object every 15 seconds while the city was far away. It counts once it is switched on, as before.
+            if (!cityStore)
+            {
+                var doors = Ranch.ShopDoors.Doors;
+                if (doorsOf != Ranch.ShopDoors.Version)
+                {
+                    doorsOf = Ranch.ShopDoors.Version;
+                    cityDoor = null;
+                    foreach (var t in doors) if (t != null && t.name.Contains(HorseMarket.CityShop)) { cityDoor = t; break; }
+                }
+                if (cityDoor != null && cityDoor.gameObject.activeInHierarchy) cityStore = true;
             }
             Vector3 p = transform.position;
             if (!cityStore)

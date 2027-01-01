@@ -20,7 +20,8 @@ namespace DeviceFit
         const int Shown = 5;
 
         static string[] names;
-        static long[] ticks;
+        static long[] ticks, worst;         // worst: the longest one run of each step in the window (a stall, B2042)
+        static int gcThen = -1;
         static int current = -1, frames;
         static long last, windowStart;
         static bool hidden;
@@ -64,6 +65,7 @@ namespace DeviceFit
             }
             names = found.ToArray();
             ticks = new long[names.Length];
+            worst = new long[names.Length];
             last = windowStart = Stopwatch.GetTimestamp();
             loop.subSystemList = phases;
             PlayerLoop.SetPlayerLoop(loop);
@@ -72,7 +74,7 @@ namespace DeviceFit
         static void Mark(int index)
         {
             long now = Stopwatch.GetTimestamp();
-            if (current >= 0) ticks[current] += now - last;
+            if (current >= 0) { ticks[current] += now - last; if (now - last > worst[current]) worst[current] = now - last; }
             last = now;
             if (index == 1) { frames++; if ((now - windowStart) / (double)Stopwatch.Frequency >= WindowSeconds) Roll(now); }
             current = index;
@@ -93,9 +95,22 @@ namespace DeviceFit
                 words.Append(n == 0 ? ": " : ", ").Append(names[best]).Append(' ').Append((ticks[best] * toMs).ToString("0.#"));
                 ticks[best] = 0;
             }
+            // A steady pace and a pace broken by stalls read the same as an average (B2042: "unstable and keeps going low").
+            // So the longest single run of any step is named too when it was 50 ms or more, and how often memory was swept.
+            int slow = -1;
+            for (int i = 1; i < worst.Length; i++) if (slow < 0 || worst[i] > worst[slow]) slow = i;
+            if (slow >= 0 && worst[slow] * 1000.0 / Stopwatch.Frequency >= 50.0)
+                words.Append("; longest stall ").Append(names[slow]).Append(' ').Append((worst[slow] * 1000.0 / Stopwatch.Frequency).ToString("0"));
+            try
+            {
+                int gc = System.GC.CollectionCount(0);
+                if (gcThen >= 0 && gc > gcThen) words.Append("; memory swept ").Append(gc - gcThen).Append("x");
+                gcThen = gc;
+            }
+            catch (System.Exception) { }
             latest = words.ToString();
             if (!hidden) latestOpen = latest;
-            for (int i = 0; i < ticks.Length; i++) ticks[i] = 0;
+            for (int i = 0; i < ticks.Length; i++) { ticks[i] = 0; worst[i] = 0; }
             frames = 0; windowStart = now; hidden = false;
         }
     }
