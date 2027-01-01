@@ -3514,6 +3514,30 @@ SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark
 CENTER_LINE, LINE_END = 36.9, 31.1      # a street's center line: each cell's yellow strip, and where it stops short of the crossing
 
 
+def shop_sign_uvs(ob, seed):
+    """Lay the painted signs of city_shop_inside.jpg (make_shop_inside.signs: eight boards two a row, then eleven square
+    signs, each row 86 of 1024 pixels) on the sign boards of a city building. The shops' back wall keeps its planar UVs."""
+    me = ob.data
+    idx = [i for i, mm in enumerate(me.materials) if mm.name == "c_shopinside"]
+    uvl, h = me.uv_layers.active.data, 86 / 1024
+    for p in me.polygons:
+        if p.material_index not in idx or p.center.z < 2.3:
+            continue                                                    # 1.7 is the back wall, 2.55 a hanging sign, 3.12 a board
+        n, c = p.normal, p.center
+        u = Vector((0, 0, 1)).cross(n) if abs(n.z) < 0.95 else Vector((1, 0, 0))
+        v = n.cross(u)
+        co = [me.vertices[me.loops[l].vertex_index].co for l in p.loop_indices]
+        us, vs = [q.dot(u) for q in co], [q.dot(v) for q in co]
+        if c.z > 2.9:
+            k = (seed + int(round(c.x / BAY)) * 3 + int(round(c.y / BAY)) * 5) % 8
+            u0, du, top = (k % 2) / 2, 0.5, (k // 2) * h
+        else:
+            k = (seed + int(round(c.x / BAY))) % 11
+            u0, du, top = k / 11, 1 / 11, 4 * h
+        for l, a, b in zip(p.loop_indices, us, vs):
+            uvl[l].uv = (u0 + du * (a - min(us)) / max(1e-6, max(us) - min(us)), 1 - top - h * (1 - (b - min(vs)) / max(1e-6, max(vs) - min(vs))))
+
+
 def _shopfronts(m, w, d, bx, by, seed):
     """B1984 (build 3729, city street life 78%): the street floor was a concrete block with flat dark glass boxes on it.
     Now each shopfront is set back between piers under a header: a low stall riser, clear glass, a lit shop behind it
@@ -3546,10 +3570,11 @@ def _shopfronts(m, w, d, bx, by, seed):
                 m.box(mat, (a, sg * c, z), (sa, sc, h))
 
         cs = [-L / 2 + BAY + k * 2 * BAY for k in range(n)]
-        edges = [-L / 2 - 0.25] + [x for c in cs for x in (c - ow / 2, c + ow / 2)] + [L / 2 + 0.25]
+        end = L / 2 + (-0.3 if along_y else 0.25)                       # the side walls stop behind the front's corner piers
+        edges = [-end] + [x for c in cs for x in (c - ow / 2, c + ow / 2)] + [end]
         for a, b in zip(edges[0::2], edges[1::2]):                      # piers, up to the header (they ran through it,
             put("c_concrete", (a + b) / 2, face - 0.275, 1.225, b - a, 0.55, 3.25)      # two faces in one plane)
-        put("c_concrete", 0, face - 0.275, 3.125, L + 0.5, 0.55, 0.55)   # the header over the shop windows
+        put("c_concrete", 0, face - 0.275, 3.125, 2 * end, 0.55, 0.55)   # the header over the shop windows
         for i, c in enumerate(cs):
             k0 += 1
             paint = SHOP_PAINT[(seed + k0 * 7) % len(SHOP_PAINT)]
@@ -3597,7 +3622,7 @@ def _shopfronts(m, w, d, bx, by, seed):
             put("g_black", c, face - 0.25, 2.42, ow, 0.06, 0.05)                    # and a transom bar
             if not front:                                               # the front's awnings cover its header
                 put(paint, c, face + 0.02, 3.12, ow - 0.4, 0.04, 0.42)              # sign panel on the header
-                put("t_white", c, face + 0.045, 3.12, ow - 1.4, 0.01, 0.1)          # its lettering, read from afar
+                put("c_shopinside", c, face + 0.05, 3.12, ow - 0.5, 0.03, 0.34)     # the shop's name (shop_sign_uvs; it was a blank white bar)
             else:
                 dx = c + (ow / 2 - 0.7) * (1 if (seed + i) % 2 else -1)              # a glass door at one end
                 for j in (-0.52, 0.52):
@@ -3608,6 +3633,7 @@ def _shopfronts(m, w, d, bx, by, seed):
             for a, b in list(zip(edges[0::2], edges[1::2]))[1:-1]:      # blade signs on every other pier
                 if (seed + int(a)) % 2:
                     put(SHOP_PAINT[(seed + int(a * 3)) % len(SHOP_PAINT)], (a + b) / 2, face + 0.375, 2.55, 0.05, 0.75, 0.8)      # fixed to the pier (it hung 5 cm off it)
+                    put("c_shopinside", (a + b) / 2, face + 0.39, 2.55, 0.08, 0.64, 0.7)      # what the shop sells, on both sides
 
 
 def city_building(name, tiers, facade, crown=None):
@@ -3658,7 +3684,9 @@ def city_building(name, tiers, facade, crown=None):
                 m.beam("t_iron", (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 0.4), (-w * 0.25 + sx * 1.1, -d * 0.2 + sy * 1.1, z + 3.0), 0.14)
         m.cyl("t_wood_old", (-w * 0.25, -d * 0.2, z + 3.0), 1.7, 2.8, sides=14)
         m.cyl("t_roof_slate", (-w * 0.25, -d * 0.2, z + 5.8), 1.85, 1.1, sides=14, r1=0.05)
-    return m.finish()
+    ob = m.finish()
+    shop_sign_uvs(ob, sum(map(ord, name)))
+    return ob
 
 
 CITY_MODELS = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(8, 4, 3)], "c_fac_concrete", None),
