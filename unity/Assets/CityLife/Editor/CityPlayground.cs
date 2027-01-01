@@ -222,6 +222,32 @@ namespace CityLife.EditorTools
             return m;
         }
 
+        /// <summary>Bare earth where feet drag under the swings, land off the slide and wear the lawn away round the timbers
+        /// (B2109): one see-through picture (Art/Play_Worn.png, Tools/city/make_play_ground.py) lying just over the chips and
+        /// the grass, so it thins out into both. As surfaces poking through them it made a clean gray oval and a saw-toothed
+        /// edge in the lawn.</summary>
+        static void WornEarth(Transform root, System.Func<float, float, float> chips)
+        {
+            const float wide = 13.6f, deep = 12f;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Play_Worn.png");
+            if (tex == null) { Debug.LogWarning("[CityLife] playground FAIL: Play_Worn.png missing, no worn earth"); return; }
+            var kit = new Kit();
+            kit.Grid(Vector3.zero, wide, deep, 54, 48, (x, z) => Mathf.Abs(x) < 5.5f && Mathf.Abs(z) < 4.7f ? 0.032f + chips(x, z) : 0.02f, 1f);
+            for (int k = 0; k < kit.v.Count; k++) kit.uv[k] = new Vector2(kit.v[k].x / wide + 0.5f, kit.v[k].z / deep + 0.5f);
+            var mat = Mat("PackedEarth", Color.white, 0.02f, 0f, tex);
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 50;
+            kit.Add(root, "PackedEarth", mat);
+            var mr = root.Find("Play_PackedEarth").GetComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (var c in mr.GetComponents<Collider>()) UnityEngine.Object.DestroyImmediate(c);
+        }
+
         /// <summary>A tiling noise texture (wood chips or sand), written once as a PNG asset.</summary>
         static Texture2D Speckle(string name, Color dark, Color light, int seed, float chip)
         {
@@ -275,8 +301,6 @@ namespace CityLife.EditorTools
             var sand = Mat("Sand", Color.white, 0.04f, 0f, sandTex);
             // Weathered landscape timbers, grayer than the chips so the edge reads (B1984).
             var timber = Mat("Timber", new Color(0.4f, 0.35f, 0.3f), 0.1f);
-            var earthTex = Speckle("Play_Earth_Dry", new Color(0.3f, 0.25f, 0.19f), new Color(0.47f, 0.41f, 0.32f), 37, 0.03f);
-            var earth = Mat("PackedEarth", Color.white, 0.03f, 0f, earthTex);
             var green = Mat("PowderGreen", new Color(0.09f, 0.3f, 0.17f), 0.5f, 0.35f);
             var galv = Mat("Galvanized", new Color(0.62f, 0.63f, 0.64f), 0.55f, 0.9f);
             var rubber = Mat("Rubber", new Color(0.05f, 0.05f, 0.05f), 0.25f);
@@ -286,26 +310,11 @@ namespace CityLife.EditorTools
             var kit = new Kit();
 
             // Wood-chip surface, a little uneven and banked up against the timber edge.
-            kit.Grid(new Vector3(0f, 0.02f, 0f), 11f, 9.4f, 44, 38, (x, z) =>
-                0.025f * Mathf.PerlinNoise(x * 0.9f + 3f, z * 0.9f) + 0.04f * Mathf.Clamp01(1f - Mathf.Min(5.5f - Mathf.Abs(x), 4.7f - Mathf.Abs(z)) / 0.6f), 0.6f);
+            float Chips(float x, float z) =>
+                0.025f * Mathf.PerlinNoise(x * 0.9f + 3f, z * 0.9f) + 0.04f * Mathf.Clamp01(1f - Mathf.Min(5.5f - Mathf.Abs(x), 4.7f - Mathf.Abs(z)) / 0.6f);
+            kit.Grid(new Vector3(0f, 0.02f, 0f), 11f, 9.4f, 44, 38, Chips, 0.6f);
             kit.Add(root, "WoodChips", chips);
-            // Bare packed earth where feet have scuffed the chips away under the swings (B1984): a low mound that dips
-            // below the chips at its rim, so its outline is the uneven line where the two surfaces meet.
-            kit.Grid(SwingAt + new Vector3(0f, 0.02f, 0f), 3.6f, 2.8f, 24, 20, (x, z) =>
-                0.075f * Mathf.Exp(-(x * x / 1.5f + z * z / 1.2f)) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 11f, z * 2.4f + 5f), 0.9f);
-            // A margin of trodden earth around the pad (B1986), where the grass is worn away by feet: it lies under the
-            // chips and timbers, and sinks below the lawn in an uneven line 0.15 to 0.4 m out.
-            kit.Grid(new Vector3(0f, 0f, 0f), 13.6f, 12f, 54, 48, (x, z) =>
-            {
-                float outside = Mathf.Max(Mathf.Abs(x) - 5.62f, Mathf.Abs(z) - 4.82f);
-                if (outside < -0.3f) return -0.04f;
-                float reach = 0.3f + 0.25f * Mathf.PerlinNoise(x * 0.5f + 21f, z * 0.5f + 4f);
-                return 0.014f - 0.06f * Mathf.Clamp01((outside - reach + 0.3f) / 0.6f);      // a gentle slope, so its edge in the lawn is a smooth line
-            }, 0.9f);
-            // And where children land at the foot of the slide.
-            kit.Grid(SlideAt + new Vector3(0f, 0.02f, 3.1f), 2.2f, 2.2f, 16, 16, (x, z) =>
-                0.07f * Mathf.Exp(-(x * x + z * z) / 0.45f) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 3f, z * 2.4f + 9f), 0.9f);
-            kit.Add(root, "PackedEarth", earth);
+            WornEarth(root, Chips);
             foreach (var (a, b) in new[] { (new Vector3(-5.6f, 0.08f, 4.75f), new Vector3(5.6f, 0.08f, 4.75f)), (new Vector3(-5.6f, 0.08f, -4.75f), new Vector3(5.6f, 0.08f, -4.75f)),
                                            (new Vector3(5.55f, 0.08f, -4.8f), new Vector3(5.55f, 0.08f, 4.8f)), (new Vector3(-5.55f, 0.08f, -4.8f), new Vector3(-5.55f, 0.08f, 4.8f)) })
                 kit.Sweep(Line(a, b), RoundRect(0.12f, 0.18f, 0.02f), Vector3.up, true, 1f);

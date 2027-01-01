@@ -19,7 +19,7 @@ namespace CityLife.EditorTools
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;       // BusInsideBuild gives it its materials
             mi.importTangents = ModelImporterTangents.None;                      // drawn unlit
-            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx");               // CityLifeBuild joins its parts into one mesh
+            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx");      // CityLifeBuild and CityCarryBuild join their parts
         }
 
         void OnPreprocessTexture()
@@ -31,6 +31,7 @@ namespace CityLife.EditorTools
             ti.anisoLevel = 4;
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
+            if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
             if (assetPath.EndsWith("/Sidewalk_Wear.png"))
             {
                 // Wear and shade on the sidewalks (B2103): a multiplier, not a color, and the strip repeats along the street.
