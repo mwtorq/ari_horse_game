@@ -685,6 +685,31 @@ namespace CityLife.EditorTools
 
         static Material headMat, tailMat, busHead, busTail;
 
+        static Mesh busBeams;
+
+        /// <summary>Four round lamps on the bus's nose, looking ahead.</summary>
+        static Mesh BusBeams()
+        {
+            const int Sides = 16;
+            var v = new List<Vector3>(); var t = new List<int>();
+            foreach (float x in new[] { -0.805f, -0.635f, 0.635f, 0.805f })
+            {
+                int at = v.Count;
+                var mid = new Vector3(x, 0.99f, 6.0295f);
+                v.Add(mid);
+                for (int k = 0; k < Sides; k++)
+                {
+                    float q = Mathf.PI * 2f * k / Sides;
+                    v.Add(mid + new Vector3(Mathf.Cos(q), Mathf.Sin(q), 0f) * 0.068f);
+                    t.AddRange(new[] { at, at + 1 + k, at + 1 + (k + 1) % Sides });           // seen from ahead of the bus
+                }
+            }
+            var mesh = new Mesh { name = "CityBus_Beams" };
+            mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return mesh;
+        }
+
         /// <summary>Head and tail lamps (B1054), switched on after dark by CityCar. They were glowing cards at the corners of
         /// the car, 25 cm in front of the headlamps (B2170): now each car's own lenses are lit, with their glass and
         /// reflectors showing.</summary>
@@ -703,11 +728,19 @@ namespace CityLife.EditorTools
                     busTail = new Material(unlit) { name = "CityBus_TailLamp" };
                     busTail.SetColor("_BaseColor", new Color(0.85f, 0.05f, 0.04f));
                 }
+                // B2275: the two round beams each side, lit in their bowls, and the red lamps at the back. They were bright
+                // rectangles 5 cm in front of the bus, over the turn signals. Places from Tools/city/build_bus_outside.py.
+                if (busBeams == null) busBeams = BusBeams();
+                var beams = new GameObject("Beams");
+                beams.transform.SetParent(root, false);
+                beams.transform.localPosition = c;
+                beams.AddComponent<MeshFilter>().sharedMesh = busBeams;
+                var br = beams.AddComponent<MeshRenderer>();
+                br.sharedMaterial = busHead;
+                br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                br.receiveShadows = false;
                 for (int side = -1; side <= 1; side += 2)
-                {
-                    Quad(root, busHead, new Vector3(c.x + side * (e.x - 0.3f), 0.95f, c.z + e.z + 0.03f), 180f, new Vector2(0.24f, 0.12f));
-                    Quad(root, busTail, new Vector3(c.x + side * (e.x - 0.22f), 1.0f, c.z - e.z - 0.03f), 0f, new Vector2(0.18f, 0.1f));
-                }
+                    Quad(root, busTail, c + new Vector3(side * 0.99f, 1.27f, -6.021f), 0f, new Vector2(0.13f, 0.27f));
             }
             else if (!Lenses(car, root, unlit, true) || !Lenses(car, root, unlit, false)) Debug.LogWarning($"[CityLife] car lamps FAIL: no lenses found on {car.name}");
             // The headlights' light on the road ahead (B2059): on with the lamps, from dusk to dawn.
