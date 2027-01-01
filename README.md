@@ -1110,6 +1110,13 @@ Use those only for testing a branch.
   - The bag, the shop counter and the horse-market button share one list of shop doors, instead of each searching the whole world every 10 to 15 seconds while no shop was near.
   - That list holds the shops of far places too, so a shop inside a landmark that was out of sight when the game started answers once you get there.
   - A building shows as soon as its file is in, while its walls are finished in the background; a landmark's walls are always in before you are within 120 m of its edge.
+  - Grass on land you are riding toward is grown a strip at a time over sixteen pictures, instead of all at once in one stall; land you are already standing on is still grown at once.
+  - The save made every ten seconds of play is written on another thread, so the picture no longer waits for the file; every other save still finishes before the game goes on.
+  - The memory cleanup, which holds the picture for a moment, runs every two minutes instead of every 30 seconds on a device with memory to spare; a 3 GB device, or one with under 700 MB free, keeps the 30 seconds.
+  - On Cooler the soft glow around bright things is left out, which saves a dozen passes over the picture.
+  - A device that had to draw less remembers its step for the next time the game starts, instead of spending the first minute of every play finding it again; five good minutes still give a step back, and tapping Frames on the Memory page tries the full picture again.
+  - Under 24 pictures a second while trying for 60, the game goes to an even 30 and the first draw-less step after ten seconds instead of thirty, and under 15 it takes two steps at once.
+  - The Heat line splits the drawing time into the world, the buttons with the wait for the graphics chip, and the chip's own time where the device reports it; the details line counts the memory cleanups.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.

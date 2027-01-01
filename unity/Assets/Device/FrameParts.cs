@@ -27,6 +27,15 @@ namespace DeviceFit
         static bool hidden;
         static string latest = "", latestOpen = "";
 
+        // The drawing step holds three things: the world's cameras, the buttons and words drawn after them, and the wait
+        // for the graphics chip. The cameras are timed by themselves, and the chip's own time for a picture is read where
+        // the device gives it, so the Memory page can tell these apart (B2042).
+        static int finishAt = -1;
+        static long worldTicks, worldStart;
+        static double chipMs;
+        static int chipFrames;
+        static readonly FrameTiming[] timing = new FrameTiming[1];
+
         /// <summary>The slowest steps of the last few seconds of play, measured while no page covered the world; else of the
         /// last few seconds whatever was showing. Empty until the first reading.</summary>
         public static string Report => latestOpen.Length > 0 ? latestOpen : latest;
@@ -69,6 +78,13 @@ namespace DeviceFit
             last = windowStart = Stopwatch.GetTimestamp();
             loop.subSystemList = phases;
             PlayerLoop.SetPlayerLoop(loop);
+            finishAt = System.Array.IndexOf(names, "FinishFrameRendering");
+            UnityEngine.Rendering.RenderPipelineManager.beginContextRendering += (c, cams) => worldStart = Stopwatch.GetTimestamp();
+            UnityEngine.Rendering.RenderPipelineManager.endContextRendering += (c, cams) =>
+            {
+                if (worldStart != 0) worldTicks += Stopwatch.GetTimestamp() - worldStart;
+                worldStart = 0;
+            };
         }
 
         static void Mark(int index)
@@ -76,8 +92,28 @@ namespace DeviceFit
             long now = Stopwatch.GetTimestamp();
             if (current >= 0) { ticks[current] += now - last; if (now - last > worst[current]) worst[current] = now - last; }
             last = now;
-            if (index == 1) { frames++; if ((now - windowStart) / (double)Stopwatch.Frequency >= WindowSeconds) Roll(now); }
+            if (index == 1)
+            {
+                frames++;
+                Chip();
+                if ((now - windowStart) / (double)Stopwatch.Frequency >= WindowSeconds) Roll(now);
+            }
             current = index;
+        }
+
+        /// <summary>The graphics chip's time for the latest picture it has reported (none on devices that do not say).</summary>
+        static void Chip()
+        {
+            try
+            {
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0.0)
+                {
+                    chipMs += timing[0].gpuFrameTime;
+                    chipFrames++;
+                }
+            }
+            catch (System.Exception) { }
         }
 
         static readonly StringBuilder words = new StringBuilder();
@@ -87,6 +123,7 @@ namespace DeviceFit
             double toMs = 1000.0 / Stopwatch.Frequency / Mathf.Max(1, frames);
             words.Clear();
             words.Append(((now - windowStart) * toMs).ToString("0")).Append(" ms a picture");
+            double finish = finishAt >= 0 ? ticks[finishAt] * toMs : 0.0, world = worldTicks * toMs;
             for (int n = 0; n < Shown; n++)
             {
                 int best = -1;
@@ -95,6 +132,9 @@ namespace DeviceFit
                 words.Append(n == 0 ? ": " : ", ").Append(names[best]).Append(' ').Append((ticks[best] * toMs).ToString("0.#"));
                 ticks[best] = 0;
             }
+            if (world >= 0.5 && finish >= world)
+                words.Append("; of the drawing: the world ").Append(world.ToString("0.#")).Append(", buttons and waiting ").Append((finish - world).ToString("0.#"));
+            if (chipFrames > 0) words.Append("; graphics chip ").Append((chipMs / chipFrames).ToString("0.#"));
             // A steady pace and a pace broken by stalls read the same as an average (B2042: "unstable and keeps going low").
             // So the longest single run of any step is named too when it was 50 ms or more, and how often memory was swept.
             int slow = -1;
@@ -112,6 +152,7 @@ namespace DeviceFit
             if (!hidden) latestOpen = latest;
             for (int i = 0; i < ticks.Length; i++) { ticks[i] = 0; worst[i] = 0; }
             frames = 0; windowStart = now; hidden = false;
+            worldTicks = 0; chipMs = 0.0; chipFrames = 0;
         }
     }
 }

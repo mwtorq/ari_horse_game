@@ -29,7 +29,9 @@ namespace World
         readonly List<Terrain> grown = new List<Terrain>();
         Terrain[] tiles;
 
-        // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back.
+        // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
+        // of rows at a time (B2042), so these hold one band, not the whole tile.
+        const int Band = 32;
         static int[,] lawnBuf, tallBuf, bloomBuf;
 
         void Start()
@@ -100,7 +102,16 @@ namespace World
                         }
                         if (best != null)
                         {
-                            Grow(best);
+                            // Filling a tile took one long stall, a few tenths of a second on a phone, each time new
+                            // land came within reach (B2042). It is now done a band of rows a picture, which nobody
+                            // sees: a tile is grown from 180 m and its cover is drawn to 80 m. Land you are already
+                            // standing on or beside (the start of play, a map trip) is still filled at once.
+                            if (bestD <= drawDistance + 20f) Grow(best);
+                            else
+                            {
+                                var steps = GrowSteps(best);
+                                while (steps.MoveNext()) yield return null;
+                            }
                             yield return null;
                             continue;                     // look again at once: more tiles may be in reach
                         }
@@ -124,7 +135,15 @@ namespace World
         /// <summary>Remove grown cover again (the editor uses this after its screenshots).</summary>
         public static void Clear(Terrain t) => Release(t);
 
+        /// <summary>Grows a tile's cover at once (the editor's stills, and land the player is already on).</summary>
         public void Grow(Terrain t)
+        {
+            var steps = GrowSteps(t);
+            while (steps.MoveNext()) { }
+        }
+
+        /// <summary>Grows a tile's cover a band of rows for each step, so play can go on between the steps.</summary>
+        IEnumerator GrowSteps(Terrain t)
         {
             if (!grown.Contains(t)) grown.Add(t);
             var td = t.terrainData;
@@ -138,7 +157,7 @@ namespace World
             }
             int grass = Find("grass"), meadow = Find("meadow"), field = Find("field"), forest = Find("forest"),
                 path = Find("path"), sand = Find("sand"), beach = Find("beach"), rock = Find("rock"), snow = Find("snow");
-            if (grass < 0 && meadow < 0 && field < 0) return;  // desert, snow, sea floor: nothing grows
+            if (grass < 0 && meadow < 0 && field < 0) yield break;  // desert, snow, sea floor: nothing grows
 
             var protos = new DetailPrototype[prototypes.Length];
             for (int i = 0; i < prototypes.Length; i++)
@@ -161,13 +180,15 @@ namespace World
             td.detailPrototypes = protos;
 
             int n = detailRes;
-            if (lawnBuf == null || lawnBuf.GetLength(0) != n)
+            if (lawnBuf == null || lawnBuf.GetLength(1) != n)
             {
-                lawnBuf = new int[n, n];
-                tallBuf = new int[n, n];
-                bloomBuf = new int[n, n];
+                lawnBuf = new int[Band, n];
+                tallBuf = new int[Band, n];
+                bloomBuf = new int[Band, n];
             }
             int[,] lawn = lawnBuf, tall = tallBuf, bloom = bloomBuf;
+            t.detailObjectDistance = drawDistance;
+            t.detailObjectDensity = density;
             Vector3 corner = t.transform.position, size = td.size;
             var rowPlates = new List<float>();                // the x centers of those that cross the row being filled
             var plates = new List<Vector2>();                 // the street plates that reach into this tile
@@ -189,8 +210,16 @@ namespace World
             const int Strip = 16;
             float[,,] a = null;
             int stripY = -1, stripH = 0;
-            for (int r = 0; r < n; r++)
+            for (int r0 = 0; r0 < n; r0 += Band)
             {
+              int rows = Mathf.Min(Band, n - r0);
+              if (rows != lawn.GetLength(0))        // a last band that is shorter (no tile has one today)
+              {
+                  lawn = new int[rows, n]; tall = new int[rows, n]; bloom = new int[rows, n];
+              }
+              for (int r = r0; r < r0 + rows; r++)
+              {
+                int b = r - r0;
                 int row = Mathf.Min(ar - 1, r * ar / n);
                 if (a == null || row < stripY || row >= stripY + stripH)
                 {
@@ -216,7 +245,7 @@ namespace World
                             street = Mathf.Abs(cx - rowPlates[i]) < streetPlateHalf;
                         for (int i = 0; i < rowEdges.Count && !street; i++)
                             street = cx > rowEdges[i].x && cx < rowEdges[i].z;
-                        if (street) { lawn[r, c] = tall[r, c] = bloom[r, c] = 0; continue; }
+                        if (street) { lawn[b, c] = tall[b, c] = bloom[b, c] = 0; continue; }
                     }
                     int ci = Mathf.Min(ar - 1, c * ar / n);
                     float g = Weight(a, ri, ci, grass), m = Weight(a, ri, ci, meadow), f = Weight(a, ri, ci, field);
@@ -240,24 +269,27 @@ namespace World
                     uint h = (uint)(r * 73856093) ^ (uint)(c * 19349663) ^ (uint)(t.GetInstanceID() * 83492791);
                     h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
                     float rnd = (h & 0xFFFF) / 65535f;
-                    lawn[r, c] = Mathf.RoundToInt(countScale * green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f));
-                    tall[r, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd));
-                    bloom[r, c] = rnd > 0.82f ? Mathf.RoundToInt(green * m * 3f) : 0;
+                    lawn[b, c] = Mathf.RoundToInt(countScale * green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f));
+                    tall[b, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd));
+                    bloom[b, c] = rnd > 0.82f ? Mathf.RoundToInt(green * m * 3f) : 0;
                     // A mowed field or green keeps its short lawn and grows no hand-high clumps or flowers (B1984: the
                     // polo field read as rough pasture).
                     if (rowMowed.Count > 0)
                     {
                         float mx = corner.x + (c + 0.5f) * size.x / n;
                         for (int i = 0; i < rowMowed.Count; i++)
-                            if (mx > rowMowed[i].x && mx < rowMowed[i].z) { tall[r, c] = bloom[r, c] = 0; break; }
+                            if (mx > rowMowed[i].x && mx < rowMowed[i].z) { tall[b, c] = bloom[b, c] = 0; break; }
                     }
                 }
+              }
+              td.SetDetailLayer(0, r0, 0, lawn);
+              if (prototypes.Length > 1) td.SetDetailLayer(0, r0, 1, tall);
+              if (prototypes.Length > 2) td.SetDetailLayer(0, r0, 2, bloom);
+              yield return null;
+              // The land can be unloaded or its cover given back while the player rides on (B540): then there is nothing
+              // to finish.
+              if (t == null || td == null || t.terrainData != td || !grown.Contains(t) || td.detailResolution != n) yield break;
             }
-            td.SetDetailLayer(0, 0, 0, lawn);
-            if (prototypes.Length > 1) td.SetDetailLayer(0, 0, 1, tall);
-            if (prototypes.Length > 2) td.SetDetailLayer(0, 0, 2, bloom);
-            t.detailObjectDistance = drawDistance;
-            t.detailObjectDensity = density;
         }
     }
 }

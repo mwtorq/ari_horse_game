@@ -1345,6 +1345,8 @@ namespace Ranch.EditorTools
             PlayerSettings.bundleVersion = "0.1." + (run ?? "0");
             PlayerSettings.iOS.buildNumber = run ?? "1";
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            // The graphics chip's time for a picture, for the Memory page's Heat line (DeviceFit.FrameParts, B2042).
+            PlayerSettings.enableFrameTimingStats = true;
             LimitShaderChunks();
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(ios, ManagedStrippingLevel.Low);
