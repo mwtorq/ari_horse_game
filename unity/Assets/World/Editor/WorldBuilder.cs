@@ -841,7 +841,14 @@ namespace World.EditorTools
                 case "pine_core":
                     return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
                 case "impostor":
-                    return Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true);
+                {
+                    // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a
+                    // ridge stayed a near-black slab beside lifted near trees). Their normals point straight up, so the
+                    // whole card would take the full lift where a near tree lifts only its up-facing leaves: 0.45 of it.
+                    var imp = Leafy(Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true));
+                    if (imp != null && imp.HasProperty("_LiftScale")) imp.SetFloat("_LiftScale", 0.45f);
+                    return imp;
+                }
             }
             Debug.LogWarning("[World] no material for " + key);
             return null;
