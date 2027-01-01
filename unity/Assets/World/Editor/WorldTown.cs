@@ -206,7 +206,7 @@ namespace World.EditorTools
             { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
             { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
-            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.png", null, Color.white, 0.06f) },   // B1466: dressed stone liners
+            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.61f, 0.115f, 0.10f), 0.16f) },     // a touch duller than the 0.62 that read as a toy
             { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)

@@ -440,6 +440,8 @@ The city curb pictures (`Assets/World/Art/Textures/Town/city_curb_diff.jpg` and 
 
 The cut stone of the city buildings (`Assets/World/Art/Textures/Town/city_stone_diff.jpg` and `city_stone_nor.jpg`, and the bright style's copy) is made by `Tools/city/make_city_stone.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
 
+The cut sandstone of the city's landmarks (`Assets/World/Art/Textures/Town/town_ashlar_diff.jpg` and `town_ashlar_nor.jpg`) is made by `Tools/world/make_ashlar.py` from Poly Haven's [sandstone_blocks_04](https://polyhaven.com/a/sandstone_blocks_04) (CC0 1.0).
+
 The roofing of the flat roofs (`Assets/World/Art/Textures/Town/city_roof_diff.jpg` and `city_roof_nor.jpg`, and the bright style's copy) is made by `Tools/city/make_city_roof.py` from Poly Haven's [asphalt_02](https://polyhaven.com/a/asphalt_02) (CC0 1.0).
 
 The city's lot gardens (`Assets/CityLife/Art/Pocket_Gardens.fbx`, `Garden_Leaf.png` and `Garden_Hedge.jpg`, with their fall and winter copies `garden_*` in `Assets/Rider/Resources/Seasons`) are made by `Tools/city/build_pocket_gardens.py`; the flowers, grass and hedge are drawn by the script, with no outside pictures.

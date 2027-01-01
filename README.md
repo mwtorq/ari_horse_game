@@ -460,6 +460,8 @@ Each sport has a venue out in the countryside, with a host:
   - Furniture in the city's halls casts a soft shade on the floor, and desks, pews and wall panels have a continuous oak grain.
   - Each Riverside Apartments lobby has two places to sit, a standing lamp and a beamed ceiling, and the Science Center has sound panels on its walls.
   - The Fire Station has brick walls over white tile, and the Convention Center has felt sound panels around its hall.
+  - The ice rink hut has board walls under oak joists, the Crown Hotel's elevator doors carry bronze sunbursts, and the Hospital's beds have curtains that draw around them.
+  - Cafe tables in the city stand on iron feet, with a napkin holder on each.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
@@ -501,6 +503,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   - Its pews face the altar, with paneled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
   - Its walls inside are cut sandstone in courses with thin mortar joints, in a warm honey tone, instead of flat plaster.
+  - The cut sandstone of the cathedral, the Canal Bridge and the city's other stone halls shows the real stone's bedding, pits and worn corners (B2247).
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's T. rex stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
@@ -687,6 +690,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its shores have the Point Lookout lighthouse on a cape (walk up the steps into its tower room with a stone dado, a sea chart, a barometer, a bench to sit on, the keeper's desk and the railed stair to the lamp, or into the keeper's cottage beside it),
   - The keeper’s oilskins and sou’wester hang on a peg rail in the lighthouse’s tower room, with a shelf of lamp oil and a coil of heaving line on the wall (B1984).
   - The keeper's cottage beside it has an iron range, a laid table with two chairs to sit on, an iron bed and shelves.
+  - The tower is chipped, rain-streaked painted brick with a railed gallery and a glazed lantern room that holds its lens.
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Driftwood Cove's sand holds what the last high tide left, broken lines of drying kelp, shells and pebbles, with beach grass thick where the sand meets the lawn.
   - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
@@ -1272,6 +1276,7 @@ Use those only for testing a branch.
   - A glance at the menu or the map no longer keeps it from switching on.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
+  - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
     - The run-in sheds have the same lighter copy for far views.
   - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
     - The blade signs on those buildings are fixed to their piers and the fire escape landings reach the wall; both hung a few centimeters off it (B2068).
@@ -2295,6 +2300,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
+  - About one sidewalk square in eleven was poured at another time and is a shade paler or darker than its neighbors (B2253).
   - The curbs are concrete too, with a rounded, worn lip and a joint every two meters (B2154).
   - Empty building lots between the city's buildings are small gardens: lawn beds with clipped hedges, flowers and a stone flower bowl, or raised flower beds along a walk, each with street trees and benches you can sit on (B2155).
     - City blocks that stood empty are small parks of four such gardens (B2207).

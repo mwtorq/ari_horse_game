@@ -17,6 +17,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Assets/Cit
 W, H = 512, 2048
 ACROSS, ALONG = 5.0, 16.0
 PX, PY = W / ACROSS, H / ALONG
+PALE = 0.10                                 # an even light spot at u 0.5, v 0.5, in the gap between the halves: the squares poured later (B2253)
 
 
 def noise(rng, sy, sx):
@@ -110,6 +111,7 @@ if __name__ == "__main__":
     right = feet()
     right[-512:] = wall()
     both = np.concatenate([strip(), right], 1)
+    both[1016:1032, 508:516] = PALE
     # row 0 of a picture is its top; in the game v runs up from the bottom
     im = Image.fromarray(np.clip(np.round(128 + both * 255), 0, 255).astype(np.uint8), "L").transpose(Image.FLIP_TOP_BOTTOM)
     im.save(OUT, optimize=True)
