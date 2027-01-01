@@ -415,6 +415,10 @@ Each sport has a venue out in the countryside, with a host:
   - The bandshell is an Art Deco shell of five arches with a glowing strip behind each, a sunburst on the back wall, a grand piano, drums and an orchestra's chairs on the stage, and rows of benches on the lawn.
   - The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   - The Convention Center's twelve stands have steel frames, name fascias and their own goods, from saddles and hay to riding jackets, with carpeted aisles and a draped stage.
+  - Printed banners of horses hang over the Convention Center's aisles, each with one word: Ride, Care, Show, Race or Tack.
+  - Water spills off the upper bowl of Westgate Mall's fountain in thin sheets and lands in a ring of foam.
+  - The Crown Hotel's bar has leather sofas and armchairs to sit in, framed paintings, a polished granite bar top with brass taps, and glasses on the tables.
+  - Union Station's ticket counter, the Concert Hall's bar and the City Bank's writing desks have polished granite tops.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
   - The Arena Cafe at the City Arena Stables has cream and barn-red walls, a wall bench, prize ribbons and cakes on the counter.
@@ -935,6 +939,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - The shell bed has a ribbed scallop headboard, a filled mattress, two soft pillows and a woven blanket that hangs over its sides in folds.
   - Stools and the tea house's floor seats have puffed cushions, cloth hangs in folds from a rail in the weaver's room, and a border of leaf-shaped tiles runs around the middle of each floor.
   - The weaver keeps yarn in baskets of coiled rope.
+  - The towers' winding stairs have rounded treads, and the lookout room has a curved handrail on turned posts, a shell wreath in its floor and a chest with a rounded lid.
 - Soft shafts of sunlight slant down through the water and drift as you swim.
 - Looking up, the sea's surface glows with rippling light and a soft sun spot.
 - Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.
