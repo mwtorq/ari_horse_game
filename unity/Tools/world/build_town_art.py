@@ -1460,7 +1460,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             for x, f in ((-hw, 'x-'), (hw, 'x+')):                                  # the rooms over the shop
                 for y in (-hd * 0.42, hd * 0.42):
                     window(x, y, 4.35, 0.9, 1.25, f)
-            _back_door(m, hw * 0.3, hd, shutters or "t_green", wall)
+            _back_door(m, hw * 0.3, hd, cols)
         dx = xs[door_i]
         if not shop:
             # door with a stone step and a small canopy
@@ -1775,7 +1775,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     return ob, cols
 
 
-def _back_door(m, x, hd, paint, wall):
+def _back_door(m, x, hd, cols):
     """A shop's locked delivery door in its back wall, with a stone step, a small roof, a lamp, a transom window and the
     electric meter. The back was one blank wall under the upper windows (B1984)."""
     f = hd + 0.03
@@ -1793,6 +1793,7 @@ def _back_door(m, x, hd, paint, wall):
     for z in (1.1, 1.24):
         m.beam("t_iron", (x + 0.38, f + 0.08, z), (x + 0.38, f + 0.135, z), 0.018)
     m.box("c_concrete", (x, hd + 0.42, 0.02), (1.5, 0.78, 0.12))                     # step, 8 cm
+    cols.append((x, hd + 0.42, 0.02, 1.5, 0.78, 0.12))
     sl = math.radians(20)                                                            # a little roof on two brackets
     m.box("t_trim", (x, hd + 0.4, 2.66), (1.6, 0.84, 0.05), rot=(-sl, 0, 0))
     for k in range(3):
