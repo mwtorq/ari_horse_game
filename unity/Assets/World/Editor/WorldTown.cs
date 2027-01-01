@@ -339,6 +339,9 @@ namespace World.EditorTools
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
             // B1535: a mown lawn and its darker mowing stripe, from Tools/world/make_lawn.py
             { "t_lawn", new Spec(Tex + "town_lawn_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },
+            // The wine cellar's hill (B2165): the world lawn's ground and grass. Rider.Seasons knows both by the start of their names.
+            { "Garden_Lawn_turf", new Spec("Assets/World/Art/Textures/world_grass_diff.png", null, Color.white, 0.04f) },
+            { "weeds_dry_turf", new Spec(RanchTex + "ground_tuft_atlas.png", null, C(1.04f, 1.08f, 0.8f), 0f) },
             { "t_lawn_dark", new Spec(Tex + "town_lawn_diff.jpg", null, C(0.80f, 0.84f, 0.80f), 0.03f) },
             { "t_savanna", new Spec(Tex + "town_savanna_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },   // B1545: sun-dried grass of the zoo's big yards
             { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
@@ -960,6 +963,7 @@ namespace World.EditorTools
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
             string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater" : "Universal Render Pipeline/Lit";
             var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            if (key == "Garden_Lawn_turf" || key == "weeds_dry_turf") m.name = key;      // for Rider.Seasons, see the list above
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
@@ -1006,7 +1010,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1027,6 +1031,13 @@ namespace World.EditorTools
                     m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
                     m.SetFloat("_CTopLift", 0.5f);         // the rows were already lightened for the view from the air
                 }
+            }
+            if (key == "weeds_dry_turf")
+            {
+                var tuft = Shader.Find("Ranch/Tuft");         // the lawn tufts' own shader, as RanchSceneBuilder gives them
+                if (tuft != null && !ShaderUtil.ShaderHasError(tuft)) m.shader = tuft;
+                m.SetFloat("_Cutoff", 0.3f);
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
             if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
@@ -1099,7 +1110,7 @@ namespace World.EditorTools
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             m.enableInstancing = true;
-            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/Town_{key}.mat");
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{m.name}.mat");
             Mats[key] = m;
             return m;
         }
@@ -1184,7 +1195,7 @@ namespace World.EditorTools
                         if (landmark) { insides.Add(ir); continue; }
                         var ilg = ir.gameObject.AddComponent<LODGroup>();
                         ilg.fadeMode = LODFadeMode.None;
-                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") ? 0.22f : 0.07f, new Renderer[] { ir }) });
+                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") || ir.name.StartsWith("CellarTurf") ? 0.22f : 0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
                     }
                     // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,

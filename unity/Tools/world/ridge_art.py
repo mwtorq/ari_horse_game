@@ -1320,6 +1320,9 @@ def export_ridge(G):
                 soften(o_, angle=70.0)
                 if name.startswith("VineRow") and not o_.name.endswith("_Alley"):
                     leaf_light(o_)
+        for o_ in (ob if isinstance(ob, list) else [ob]):
+            if o_.name.startswith("CellarTurf"):                                # grass takes the light from above, as the lawn's own tufts do
+                o_.data.normals_split_custom_set([(0.0, 0.0, 1.0)] * len(o_.data.loops))
         if name in FAR_RIDGE:                                               # a light copy of the shell for far views (B2069)
             obs = ob if isinstance(ob, list) else [ob]
             ob = obs + [G["far_copy"](next(o_ for o_ in obs if o_.name == name), keep=0.6, fold=RIDGE_FOLD, thin=0.15, tall=2.0,
