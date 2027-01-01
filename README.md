@@ -1742,7 +1742,7 @@ Use those only for testing a branch.
   - **park ranger** riding Central Park (60),
   - **tour guide** on horseback with a guide line about each building (75),
   - **riding instructor's assistant**, training a rider named Lily at the Equestrian Center (70),
-  - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
+  - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out, with the Clydesdale holding his front hoof up for you while you work (65),
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
   - **horse cart driver** from Union Station, once you own a horse cart from Mark's Equipment (40 a shift, plus every passenger's fare),
   - and **mounted police officer** (120, level 10).
