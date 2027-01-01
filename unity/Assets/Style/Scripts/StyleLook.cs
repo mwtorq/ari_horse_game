@@ -438,6 +438,7 @@ namespace Style
             profile = null;
             hueCurve = null;
             satCurve = null;
+            Rider.Seasons.Look.Cores();       // the crown cores are the seasons' again: brown in fall, gray-brown in winter
         }
 
         static void Kill(Object o)
@@ -790,7 +791,8 @@ namespace Style
                         m.SetFloat(LeafFlat, 1f);
                         m.SetFloat(LeafPuff, CorePull);           // drawn in a little, to sit behind the leaves
                     }
-                    keep.color = m.GetColor(BaseColor);
+                    // its own color, not the fall brown or winter gray the seasons may have given it in the other look
+                    keep.color = Rider.Seasons.Look.CoreOwn(m, out var ownCore) ? ownCore : m.GetColor(BaseColor);
                     keep.tinted = true;
                     // the strong gain only suits the evenly shaded core; under URP Lit it stays a deep green
                     m.SetColor(BaseColor, keep.color * CoreGainFor(m.name, keep.shader != null));
