@@ -1749,14 +1749,66 @@ def arena_letter():
 
 
 def judge_box():
+    """A judge's and announcer's booth on a board-sided base (B2061): lap-sided skirting on corner posts, a floor at
+    1.3 m, half walls with a counter and open windows on three sides, a full back wall, steps and a landing at the
+    +x side, a tin gable roof on rafters and a pair of loudspeaker horns on a pole. 2.6 m square."""
     m = Mesh("JudgeBox")
-    m.box("t_white", (0, 0, 0.6), (2.6, 2.6, 1.3))
-    for x in (-1.2, 1.2):
-        for y in (-1.2, 1.2):
-            m.box("t_white", (x, y, 1.5), (0.14, 0.14, 1.4))
-    m.box("t_white", (0, 1.25, 1.5), (2.6, 0.1, 1.4))
-    m.box("t_wood", (0, 0, 1.28), (2.3, 2.3, 0.05))
-    m.prism("t_roof_slate", [(-1.6, 2.2), (1.6, 2.2), (0, 3.2)], 'x', -1.55, 1.55)
+    H, Z, E = 1.3, 2.3, 3.3                                                       # floor, counter, eave
+    for x in (-1.24, 1.24):
+        for y in (-1.24, 1.24):
+            m.box("t_white", (x, y, E / 2 - 0.03), (0.14, 0.14, E + 0.06))            # corner posts, ground to eave
+    m.box("t_siding", (0, -1.24, H / 2), (2.34, 0.08, H))                            # the base's lap siding, set in
+    m.box("t_siding", (0, 1.24, H / 2), (2.34, 0.08, H))
+    m.box("t_siding", (-1.24, 0, H / 2), (0.08, 2.34, H))
+    m.box("t_siding", (1.24, -0.32, H / 2), (0.08, 1.7, H))                          # +x side: a door under the landing
+    m.box("t_wood_old", (1.25, 0.86, 0.62), (0.06, 0.6, 1.14))                       # its plank door, a store under the booth
+    m.box("t_siding", (1.24, 0.86, 1.25), (0.08, 0.62, 0.1))                         # boards over it
+    m.box("t_iron", (1.29, 0.62, 0.62), (0.03, 0.05, 0.12))                          # latch
+    for y in (-1.27, 1.27):
+        m.box("t_white", (0, y, 0.08), (2.5, 0.05, 0.16))                            # base boards
+    m.box("t_white", (-1.27, 0, 0.08), (0.05, 2.5, 0.16))
+    m.box("t_wood", (0, 0, H - 0.03), (2.5, 2.5, 0.06))                              # the booth floor
+    m.box("t_white", (0, -1.27, H + 0.02), (2.62, 0.06, 0.12))                       # a belt board round the floor line
+    m.box("t_white", (-1.27, 0, H + 0.02), (0.06, 2.62, 0.12))
+    # half walls with a counter on the front (-y) and the two sides; the +x side opens to the landing at its back half
+    m.box("t_siding", (0, -1.22, (H + Z) / 2), (2.34, 0.06, Z - H))
+    m.box("t_siding", (-1.22, 0, (H + Z) / 2), (0.06, 2.34, Z - H))
+    m.box("t_siding", (1.22, -0.55, (H + Z) / 2), (0.06, 1.24, Z - H))
+    m.box("t_wood", (0, -1.2, Z + 0.025), (2.5, 0.36, 0.05))                          # counters
+    m.box("t_wood", (-1.2, 0, Z + 0.025), (0.36, 2.2, 0.05))
+    m.box("t_wood", (1.2, -0.55, Z + 0.025), (0.36, 1.24, 0.05))
+    m.box("t_siding", (0, 1.22, (H + E) / 2), (2.34, 0.06, E - H))                   # the back wall, full height
+    m.box("t_white", (1.24, 0.13, (H + E) / 2), (0.12, 0.12, E - H))                 # door post
+    for y in (-1.27, 1.27):
+        m.box("t_white", (0, y, E - 0.09), (2.62, 0.07, 0.18))                       # plates at the eave
+    # the landing and steps up the +x side, with a rail
+    m.box("t_wood", (1.82, 0.7, H - 0.03), (0.9, 0.9, 0.06))
+    for x, y in ((2.22, 0.25), (2.22, 1.15)):
+        m.box("t_white", (x, y, (H + 0.95) / 2), (0.1, 0.1, H + 0.95))               # landing posts up to the rail
+    for k in range(4):                                                                # steps down toward -y
+        z = H - 0.26 * (k + 1)
+        m.box("t_wood", (1.82, 0.1 - 0.28 * k, z - 0.02), (0.9, 0.3, 0.05))
+    for x in (1.4, 2.24):
+        m.beam("t_white", (x, -1.05, 0.0), (x, 0.3, H - 0.05), 0.06, 0.2)             # stringers
+    m.beam("t_white", (2.24, -0.98, 0.95), (2.24, 0.25, H + 0.92), 0.06)              # handrail
+    m.box("t_white", (2.24, -0.98, 0.47), (0.08, 0.08, 0.95))
+    m.box("t_white", (2.22, 0.7, H + 0.92), (0.06, 0.92, 0.06))                     # landing rail
+    # a tin gable roof, ridge along x, on rafters, with white fascia and gable boards
+    pitch = math.atan2(0.8, 1.55)
+    for s in (-1, 1):
+        m.box("t_corr", (0, s * 0.78, E + 0.44), (3.2, math.hypot(1.55, 0.8) + 0.12, 0.05), rot=(-s * pitch, 0, 0))
+        m.box("t_white", (0, s * 1.6, E - 0.02), (3.24, 0.04, 0.16))                 # fascia
+        for x in (-1.2, -0.4, 0.4, 1.2):
+            m.beam("t_timber", (x, s * 1.45, E - 0.02), (x, 0, E + 0.78), 0.05, 0.12)
+    for x in (-1.58, 1.58):
+        m.prism("t_siding", [(-1.52, E - 0.01), (1.52, E - 0.01), (0, E + 0.77)], 'x', x - 0.02, x + 0.02)
+    m.box("t_galv", (0, 0, E + 0.86), (3.24, 0.16, 0.05))                           # ridge cap
+    # the loudspeakers on a pole at the ridge, one horn each way
+    m.cyl("t_iron", (-1.0, 0, E + 0.8), 0.03, 0.9, sides=8)
+    for s in (-1, 1):
+        rot = Matrix.Rotation(math.radians(-90 * s), 4, 'X')
+        m.cyl("t_galv", (-1.0, s * 0.06, E + 1.6), 0.05, 0.36, sides=10, r1=0.17, rot=rot)
+        m.cyl("t_iron", (-1.0, 0.0, E + 1.6), 0.07, 0.08, sides=8, rot=rot)
     return m.finish("out")
 
 
@@ -1790,39 +1842,120 @@ def barrel():
 
 
 def grandstand():
+    """Covered wooden bleachers, 16 m wide (B2061): five stepped rows of three seat boards each, posts, stringers
+    and cross braces under them, a board-and-batten back wall, a tin shed roof on rafters that the front posts now
+    reach (it used to hang over them), aisle stairs with a handrail at both ends and a capped front rail."""
+    import random as _r
+    rnd = _r.Random(2059)
     m = Mesh("Grandstand")
     W = 16.0
+    ZF, ZB, YF, YB = 5.1, 4.5, 0.15, 5.85                                         # the roof: front and back eave heights, at these y
+    def roof_z(y):
+        return ZF + (ZB - ZF) * (y - YF) / (YB - YF)
     for i in range(5):
         y = 1.0 + i * 0.85
         z = 0.5 + i * 0.5
-        m.box("t_wood", (0, y, z), (W, 0.8, 0.08))                                # seat
+        for k, dy in enumerate((-0.27, 0.0, 0.27)):                                # seat boards with gaps between
+            m.box("t_wood" if rnd.random() < 0.7 else "t_wood_old", (0, y + dy, z - rnd.uniform(0, 0.006)), (W, 0.25, 0.07))
         seats_along(-W / 2 + 0.4, y - 0.1, W / 2 - 0.4, y - 0.1, z + 0.04, 0.0, -1.0, 0.5, 0.45, back=False)   # B1444
-        m.box("t_wood", (0, y - 0.38, z - 0.25), (W, 0.05, 0.5))                  # riser
-    m.box("t_wood", (0, 5.4, 2.4), (W, 0.12, 4.8))
+        m.box("t_wood_old", (0, y - 0.38, z - 0.25), (W, 0.05, 0.5))              # riser
+        for x in (-W / 2 + 0.02, -W / 4, 0, W / 4, W / 2 - 0.02):
+            m.box("t_timber", (x, y, z - 0.1), (0.12, 0.84, 0.12))                 # a bearer under each row at every frame
+    # the back wall: vertical boards, battens over the joints, rails inside
+    top = roof_z(5.4) - 0.1
+    n = 52
+    for k in range(n):
+        x = -W / 2 + (k + 0.5) * W / n
+        h = top - rnd.uniform(0.0, 0.03)
+        m.box("t_wood" if rnd.random() < 0.65 else "t_wood_old", (x, 5.4, h / 2), (W / n - 0.004, 0.08 + rnd.uniform(0, 0.012), h))
+    for k in range(n + 1):
+        x = -W / 2 + k * W / n
+        m.box("t_wood_old", (x, 5.47, top / 2), (0.07, 0.03, top))
+    for z in (0.3, 2.2, top - 0.15):
+        m.box("t_timber", (0, 5.3, z), (W, 0.1, 0.14))                            # girts inside
+    # the frame: five bents of a front post, a back post, a stringer and a brace, all up to the roof
     for x in (-W / 2, -W / 4, 0, W / 4, W / 2):
-        m.box("t_timber", (x, 0.6, 1.9), (0.18, 0.18, 3.8))
-        m.box("t_timber", (x, 5.3, 2.4), (0.18, 0.18, 4.8))
+        zf = roof_z(0.6) - 0.08
+        m.box("t_timber", (x, 0.6, zf / 2), (0.18, 0.18, zf))
+        m.box("t_timber", (x, 5.25, (top + 0.05) / 2), (0.18, 0.18, top + 0.05))
         m.beam("t_timber", (x, 1.0, 0.3), (x, 5.0, 2.5), 0.14)
-    m.box("t_roof_slate", (0, 3.0, 4.7), (W + 0.8, 6.0, 0.12), rot=(math.radians(-8), 0, 0))
-    m.box("t_wood", (0, 0.5, 0.45), (W, 0.06, 0.9))
+        m.beam("t_timber", (x, 0.7, 0.2), (x, 5.15, 0.2), 0.12)                    # ground sill
+        m.beam("t_timber", (x, 0.7, zf - 0.3), (x, 5.15, roof_z(5.15) - 0.3), 0.12, 0.16)   # tie beam under the roof
+        m.beam("t_timber", (x, 5.1, 0.35), (x, 3.0, 1.2), 0.09)                    # brace under the seats, clear of the rows
+        m.beam("t_timber", (x, 0.7, zf - 0.9), (x, 1.5, zf - 0.32), 0.09)         # knee brace to the tie
+    for x0, x1 in ((-W / 2, -W / 4), (W / 4, W / 2)):                                # X braces in the end bays, behind the wall
+        m.beam("t_timber", (x0, 5.2, 0.3), (x1, 5.2, top - 0.3), 0.08)
+        m.beam("t_timber", (x1, 5.2, 0.3), (x0, 5.2, top - 0.3), 0.08)
+    # the roof: corrugated tin on rafters and purlins, a fascia board along the front
+    pitch = math.atan2(ZF - ZB, YB - YF)
+    L = math.hypot(YB - YF, ZF - ZB)
+    m.box("t_corr", (0, (YF + YB) / 2, (ZF + ZB) / 2 + 0.04), (W + 0.8, L, 0.06), rot=(-pitch, 0, 0))
+    m.box("t_wood", (0, YF - 0.02, ZF - 0.04), (W + 0.84, 0.05, 0.24))
+    m.box("t_wood", (0, YB + 0.02, ZB - 0.04), (W + 0.84, 0.05, 0.2))
+    for k in range(9):
+        x = -W / 2 + k * W / 8
+        m.beam("t_timber", (x, YF + 0.05, ZF - 0.06), (x, YB - 0.05, ZB - 0.06), 0.07, 0.16)
+    for y in (0.6, 2.4, 4.2, 5.25):
+        m.box("t_timber", (0, y, roof_z(y) - 0.2), (W + 0.4, 0.08, 0.1))
+    # the front: a kick board with a capped rail
+    m.box("t_wood_old", (0, 0.5, 0.45), (W, 0.06, 0.9))
+    m.box("t_wood", (0, 0.5, 0.93), (W + 0.2, 0.16, 0.05))
+    # aisle stairs at both ends: half steps to every row, stringers, and a rail on posts outside
+    for s in (-1, 1):
+        xi, xo = s * (W / 2 + 0.08), s * (W / 2 + 0.94)
+        for j in range(10):
+            zt = 0.25 * (j + 1)
+            m.box("t_wood" if j % 3 else "t_wood_old", (s * (W / 2 + 0.51), 0.2 + 0.425 * j + 0.2125, zt - 0.03), (0.86, 0.43, 0.06))
+        for x in (xi, xo):
+            m.beam("t_timber", (x, 0.05, 0.0), (x, 4.6, 2.45), 0.06, 0.24)
+        for j in (0, 3, 6, 9):
+            zt = 0.25 * (j + 1)
+            yp = 0.2 + 0.425 * j + 0.2125
+            m.box("t_timber", (xo + s * 0.05, yp, zt / 2 + 0.45), (0.09, 0.09, zt + 0.9))
+        m.beam("t_wood", (xo + s * 0.05, 0.41, 1.15), (xo + s * 0.05, 4.24, 3.4), 0.07)
+        m.beam("t_wood", (xo + s * 0.05, 0.41, 0.72), (xo + s * 0.05, 4.24, 2.97), 0.05)
     return m.finish()
 
 
 def homestead_shed():
     """Run-in shed for a homestead (B406): three board walls, open front (Blender -Y), a lean-to tin roof, a water
-    trough and a stack of firewood beside it. 7 m wide, 4.6 m deep."""
+    trough and a stack of firewood beside it. 7 m wide, 4.6 m deep. B2061: white corner boards, a few boards patched,
+    kick boards and a hay rack inside, straw bedding, tied hay bales, purlins under the tin, a gutter and downspout
+    into a rain barrel, a bucket and a halter on the front posts and a fork against the wall."""
+    import random as _r
+    rnd_ = _r.Random(2059)
     m = Mesh("HomesteadShed")
     W, Dp, HF, HB = 7.0, 4.6, 3.3, 2.5
     m.box("t_siding_red", (0, Dp / 2, HB / 2), (W, 0.14, HB))                               # back wall
     for sx in (-1, 1):
         m.box("t_siding_red", (sx * W / 2, 0, HB / 2), (0.14, Dp, HB))                      # side walls
         m.prism("t_siding_red", [(-Dp / 2, HB), (Dp / 2, HB), (-Dp / 2, HF)], 'x', sx * W / 2 - 0.07, sx * W / 2 + 0.07)
+        m.box("t_trim", (sx * (W / 2 + 0.03), Dp / 2 + 0.03, HB / 2), (0.16, 0.16, HB))     # corner boards
+        m.box("t_trim", (sx * (W / 2 + 0.085), -Dp / 2 + 0.2, HF / 2 - 0.05), (0.03, 0.14, HF - 0.1))
+        m.box("t_trim", (sx * (W / 2 + 0.085), 0, 0.09), (0.03, Dp, 0.18))                 # base board
+        m.box("t_wood_old", (sx * (W / 2 - 0.1), 0.1, 0.6), (0.06, Dp - 0.5, 1.2))         # kick boards inside
+    m.box("t_trim", (0, Dp / 2 + 0.085, 0.09), (W, 0.03, 0.18))
+    m.box("t_wood_old", (0, Dp / 2 - 0.1, 0.6), (W - 0.32, 0.06, 1.2))
+    for k in range(3):                                                                      # boards patched with bare wood
+        sx, y, z = (-1, 1, 1)[k], (0.6, -0.9, 1.3)[k], (1.1, 0.5, 1.7)[k]
+        m.box("t_wood_old", (sx * (W / 2 + 0.078), y, z), (0.016, 1.1 + 0.3 * k, 0.15))
+    m.box("t_wood_old", (1.4, Dp / 2 + 0.078, 1.5), (1.3, 0.016, 0.15))
     for x in (-W / 2, 0, W / 2):
         m.box("t_timber", (x, -Dp / 2, HF / 2), (0.2, 0.2, HF))                             # front posts
     m.box("t_timber", (0, -Dp / 2, HF - 0.1), (W + 0.3, 0.2, 0.22))                         # front beam
     m.box("t_trim", (0, Dp / 2 - 0.08, HB - 0.05), (W + 0.2, 0.1, 0.16))
     pitch = math.atan2(HF - HB, Dp)
     m.box("t_corr", (0, 0.0, (HF + HB) / 2 + 0.12), (W + 0.9, Dp / math.cos(pitch) + 0.9, 0.08), rot=(-pitch, 0, 0))
+    for y in (-1.2, 0.0, 1.2):                                                              # purlins under the tin
+        m.box("t_timber", (0, y, HF - (HF - HB) * (y + Dp / 2) / Dp - 0.02), (W - 0.2, 0.1, 0.12))
+    yg = Dp / 2 + 0.5                                                                       # the gutter under the low eave
+    zg = HF - (HF - HB) * (yg + Dp / 2) / Dp + 0.02
+    m.cyl("t_galv", (-W / 2 - 0.4, yg, zg), 0.07, W + 0.8, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.cyl("t_galv", (W / 2 + 0.3, yg, 0.75), 0.045, zg - 0.75, sides=8)                   # downspout
+    m.cyl("t_wood_old", (W / 2 + 0.3, yg - 0.05, 0.0), 0.32, 0.78, sides=14)               # into a rain barrel
+    for z in (0.15, 0.62):
+        m.cyl("t_iron", (W / 2 + 0.3, yg - 0.05, z), 0.328, 0.04, sides=14)
+    m.cyl("t_water", (W / 2 + 0.3, yg - 0.05, 0.74), 0.29, 0.02, sides=14)
     # trough in front, left
     m.box("t_wood_old", (-1.9, -Dp / 2 - 1.3, 0.38), (2.2, 0.7, 0.5))
     m.box("t_water", (-1.9, -Dp / 2 - 1.3, 0.6), (2.0, 0.5, 0.06))
@@ -1834,9 +1967,28 @@ def homestead_shed():
         for k in range(9 - row):
             m.cyl("t_wood_old" if rnd.random() < 0.6 else "t_timber", (W / 2 + 0.55, -1.7 + k * 0.36 + row * 0.18, 0.17 + row * 0.31),
                   0.15 + rnd.uniform(-0.02, 0.02), 0.7, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.35)))
-    # hay bales inside
+    # straw bedding, a hay rack on the back wall and tied bales inside
+    m.box("t_hay", (-0.9, 0.2, 0.015), (4.6, 3.6, 0.03))
+    for k in range(9):                                                                      # the rack: slats leaning out from the wall
+        x = -2.9 + k * 0.3
+        m.beam("t_wood_old", (x, Dp / 2 - 0.16, 0.95), (x, Dp / 2 - 0.55, 1.65), 0.04)
+    m.box("t_wood_old", (-1.7, Dp / 2 - 0.55, 1.65), (2.6, 0.06, 0.08))
+    m.box("t_wood_old", (-1.7, Dp / 2 - 0.2, 0.93), (2.6, 0.12, 0.06))
+    m.prism("t_hay", [(Dp / 2 - 0.16, 1.0), (Dp / 2 - 0.5, 1.62), (Dp / 2 - 0.16, 1.62)], 'x', -2.95, -0.45)
     for x, y, z in ((1.6, 1.3, 0.3), (2.5, 1.3, 0.3), (2.05, 1.3, 0.9), (1.7, 0.4, 0.3)):
-        m.box("t_plaster_ochre", (x, y, z), (0.85, 0.5, 0.58))
+        m.box("t_hay", (x, y, z), (0.85, 0.5, 0.58))
+        for dx in (-0.2, 0.2):
+            m.box("t_rope", (x + dx, y, z), (0.02, 0.52, 0.6))                              # its two strings
+    # a bucket and a halter on the front posts, a fork against the left wall
+    m.cyl("t_galv", (0.0, -Dp / 2 - 0.2, 1.05), 0.14, 0.3, sides=12, r1=0.17)
+    m.beam("t_iron", (0.0, -Dp / 2 - 0.1, 1.5), (0.0, -Dp / 2 - 0.2, 1.35), 0.015)
+    m.beam("t_leather", (-W / 2 + 0.11, -Dp / 2 - 0.05, 1.7), (-W / 2 + 0.13, -Dp / 2 - 0.05, 1.25), 0.05, 0.015)
+    m.beam("t_leather", (-W / 2 + 0.13, -Dp / 2 - 0.05, 1.25), (-W / 2 + 0.32, -Dp / 2 - 0.05, 1.32), 0.05, 0.015)
+    m.beam("t_rope", (-W / 2 + 0.2, -Dp / 2 - 0.07, 1.3), (-W / 2 + 0.22, -Dp / 2 - 0.07, 0.55), 0.025)
+    m.beam("t_wood", (-W / 2 + 0.2, 1.6, 0.03), (-W / 2 + 0.2, 1.35, 1.45), 0.035)
+    for k in range(4):
+        m.beam("t_iron", (-W / 2 + 0.2 + 0.05 * (k - 1.5), 1.62, 0.02), (-W / 2 + 0.2 + 0.05 * (k - 1.5), 1.64, 0.32), 0.012)
+    m.box("t_iron", (-W / 2 + 0.2, 1.63, 0.33), (0.2, 0.03, 0.03))
     return m.finish()
 
 
