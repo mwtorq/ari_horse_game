@@ -101,6 +101,7 @@ namespace CityLife
             bool light = lowMemory || DeviceFit.HeatGuard.Lighter;
             cap = light ? (cars.Length + 1) / 2 : cars.Length;
             step = light ? 2 : 1;
+            TellFar();
             for (int k = 0; k < cars.Length; k++)
             {
                 int at = placeOf[k];
@@ -135,6 +136,17 @@ namespace CityLife
                 free--;
                 any = true;
             }
+        }
+
+        static readonly int LodBiasId = Shader.PropertyToID("_CityLodBias"), EveryOtherId = Shader.PropertyToID("_CityEveryOther");
+
+        /// <summary>The gardens (B2194): tells the far copies (CityLife/FarGreen) how far the real ones are drawn just now, and
+        /// whether only every other place gets one.</summary>
+        void TellFar()
+        {
+            if (radius <= 0f) return;
+            Shader.SetGlobalFloat(LodBiasId, Mathf.Max(0.1f, QualitySettings.lodBias));
+            Shader.SetGlobalFloat(EveryOtherId, step > 1 ? 1f : 0f);
         }
 
         bool NearAny(Vector3 me, float reach)
@@ -181,6 +193,7 @@ namespace CityLife
         {
             Ready();
             ClearAll();
+            TellFar();
             var order = new int[spots.Length];
             var far = new float[spots.Length];
             for (int i = 0; i < spots.Length; i++) { order[i] = i; far[i] = CityLife.Flat(spots[i] - me).sqrMagnitude; }
