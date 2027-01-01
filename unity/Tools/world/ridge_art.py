@@ -333,10 +333,9 @@ def chapel(G):
         _bush(m, cards, -dZ, dX, r_, h_, rng, cols, n=int(75 * r_ * h_))                   # (B1984) clipped bushes by the churchyard fence
     # (build 3738, churchyard 80) worn flagstones sunk in the grass from the lych gate to the door steps
     prng = random.Random(3738)
-    px_ = -16.6
+    px_ = -16.0
     while px_ < 1.2:
-        t_ = (px_ + 16.6) / 17.8
-        py_ = -12.9 + 1.1 * t_ * t_ + prng.uniform(-0.2, 0.2)
+        u_ = min(1.0, max(0.0, (px_ + 8.0) / 8.5)); py_ = -13.8 + 1.9 * u_ * u_ * (3 - 2 * u_) + prng.uniform(-0.15, 0.15)   # outside the fence line (y -12), in to the steps
         w_, d_ = prng.uniform(0.38, 0.85), prng.uniform(0.55, 1.1)
         _worn(m, "t_flagstone", (px_, py_, 0.012), (w_, d_, 0.05), prng, 0.012, 0.01)
         cols.append((px_, py_, 0.012, w_, d_, 0.05))
