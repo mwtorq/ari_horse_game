@@ -148,6 +148,9 @@ namespace Jobs.EditorTools
                             var made = Town(k.model, At(t, k.o, k.s), site.face + k.turn, t);
                             if (made == null) continue;
                             props++;
+                            // The grain barrel the stable hand scoops from stands open (B1984).
+                            if (k.model == "Barrel" && site.id == "equestrian" && k.o == 4.4f && k.s == -6f)
+                                try { JobsBanners.Grain(made, seed++); } catch (Exception e) { Debug.LogWarning("[Jobs] grain barrel: " + e.Message); }
                             // The stadium stall stands in the stadium's shade: a warm lamp under each tent roof.
                             if (k.model == "FairTent" && site.id == "stadium")
                             {
