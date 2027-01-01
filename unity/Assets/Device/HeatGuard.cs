@@ -170,7 +170,7 @@ namespace DeviceFit
         // or a loading card must not hide a whole slow spell (build 3728 sat at 8 a second with Strain never switched on).
         void CountFrames(float dt, bool covered)
         {
-            if (dt <= 0f || dt > 1f) return;
+            if (dt <= 0f || dt > 0.4f) return;       // a stall (a place loading, a cleanup) is not a pace; the steadiest slow phone seen drew 5 a second
             windowTime += dt; windowFrames++;
             if (covered) coveredFrames++;
             if (windowTime < 10f) return;
