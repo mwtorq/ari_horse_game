@@ -334,13 +334,33 @@ ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass
 ROUND = False
 
 
+class OwnUV(dict):
+    """Pictures laid on a face by hand: face -> {corner: (u, v)}, kept by corner and by the corner's place."""
+
+    def __init__(self):
+        super().__init__()
+        self.places = {}
+
+    @staticmethod
+    def at(v):
+        return (round(v.co.x, 5), round(v.co.y, 5), round(v.co.z, 5))
+
+    def __setitem__(self, f, uv):
+        super().__setitem__(f, uv)
+        self.places[f] = {self.at(v): q for v, q in uv.items()}
+
+    def clear(self):
+        super().clear()
+        self.places.clear()
+
+
 class Mesh:
     """Collects boxes, cylinders and polygons with material slots, then writes planar per-face UVs."""
 
     def __init__(self, name):
         self.name, self.bm, self.mats = name, bmesh.new(), []
         self.front = set()                                         # faces that must look toward -y, however loose: painted words
-        self.own_uv = {}                                           # face -> {vert: uv}, for ropes
+        self.own_uv = OwnUV()                                      # face -> {vert: uv}, for ropes, rugs, pictures and books
 
     def slot(self, m):
         if m not in self.mats:
@@ -591,6 +611,9 @@ class Mesh:
             v = n.cross(u).normalized()
             s = UVS.get(self.mats[f.material_index], 1.0)
             own = self.own_uv.get(f)
+            if own and any(v not in own for v in f.verts):              # big models: Blender has moved the corners in memory since, so find them by place
+                own = self.own_uv.places.get(f)
+                own = {v: own[OwnUV.at(v)] for v in f.verts} if all(OwnUV.at(v) in own for v in f.verts) else None
             for l in f.loops:
                 if own:
                     l[uv].uv = own[l.vert]
@@ -5678,6 +5701,7 @@ def _rag_rug(m, c, rx, ry, rings=12, seg=40):
         f = m.bm.faces.new((lines[-1][i], low[i], low[j], lines[-1][j]))
         m.own_uv[f] = {lines[-1][i]: (reps * i / seg, 0.01), low[i]: (reps * i / seg, 0), low[j]: (reps * (i + 1) / seg, 0), lines[-1][j]: (reps * (i + 1) / seg, 0.01)}
         fs.add(f)
+    fs.add(m.bm.faces.new(low))                                   # its underside, so the rug is a closed solid
     m._tag(fs, "t_rag_rug")
 
 
@@ -8306,26 +8330,63 @@ def c_campkit():
     for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
     m = Mesh("CampKit")
     ry_ = Matrix.Rotation(math.radians(90), 4, 'Y')
-    for k, (a_, col_) in enumerate(((0.4, "t_canvas"), (2.3, "t_red"), (4.4, "t_canvas"))):   # bedrolls laid out round the fire
-        x, y = 2.6 * math.cos(a_), 2.6 * math.sin(a_)
-        m.box("t_wood_old" if col_ == "t_red" else "t_leather", (x, y, 0.03), (1.9, 0.75, 0.05), rot=(0, 0, a_ + 1.57))   # ground sheet
-        m.box(col_, (x, y, 0.09), (1.5, 0.66, 0.08), rot=(0, 0, a_ + 1.57))       # blanket
-        ex, ey = x - 0.85 * math.sin(a_), y + 0.85 * math.cos(a_)
-        m.cyl(col_, (ex - 0.33 * math.cos(a_), ey - 0.33 * math.sin(a_), 0.16), 0.14, 0.66, sides=10,
-              rot=Matrix.Rotation(a_, 4, 'Z') @ ry_)                              # the rolled end, as a pillow
+    from mathutils import noise
+    for k, (a_, col_, lin_) in enumerate(((0.4, "t_weave_dark", "g_cream"), (2.3, "t_weave_red", "t_weave_dark"), (4.4, "t_weave_blue", "g_cream"))):   # bedrolls laid out round the fire
+        o_, l_, w_ = Vector((2.6 * math.cos(a_), 2.6 * math.sin(a_), 0)), Vector((-math.sin(a_), math.cos(a_), 0)), Vector((math.cos(a_), math.sin(a_), 0))
+        def sheet(u, v, k=k, o_=o_, l_=l_, w_=w_):                                # a canvas ground sheet, its edges curling
+            x, y = (u - 0.5) * 2.05, (v - 0.5) * 0.92
+            n_ = noise.noise(Vector((x * 2.3, y * 2.3, k * 4.1)))
+            edge = max(0.0, abs(v - 0.5) * 2 - 0.8) / 0.2
+            return o_ + l_ * (x + 0.02 * n_ * edge) + w_ * (y + 0.03 * n_) + Vector((0, 0, 0.016 + 0.012 * max(0, n_) + 0.03 * edge * abs(n_)))
+        _cloth(m, ["t_canvas"], sheet, 18, 8, thick=0.005)
+        _cushion(m, "t_canvas", tuple(o_ + Vector((0, 0, 0.065))), (1.86, 0.72, 0.11), rot=Matrix.Rotation(a_ + math.pi / 2, 4, 'Z'), nu=18, nv=6)     # a thin straw tick
+        def wool(u, v, k=k, o_=o_, l_=l_, w_=w_):                                 # the wool blanket over it, one corner thrown back
+            x, y = -0.96 + 1.42 * u, (v - 0.5) * 1.02
+            n_ = noise.noise(Vector((x * 2.9, y * 3.3, 7 + k * 4.1)))
+            r_ = abs(y) / 0.36
+            z = 0.135 + 0.022 * n_ - 0.02 * min(1.0, r_) ** 4 if r_ < 1 else max(0.035, 0.115 - (abs(y) - 0.36) * 0.9 + 0.012 * n_)
+            return o_ + l_ * (x + 0.03 * n_) + w_ * (y + 0.035 * n_) + Vector((0, 0, z))
+        _cloth(m, [col_, lin_, col_, col_, col_, col_, lin_, col_], wool, 3, 14, thick=0.012)
+        e_ = o_ + l_ * 0.84 + Vector((0, 0, 0.18))                                # the end left rolled, strapped, for a pillow
+        roll = [(-0.36, 0.118), (-0.345, 0.135), (-0.2, 0.140), (-0.17, 0.132), (-0.14, 0.140), (0.0, 0.143), (0.14, 0.140), (0.17, 0.132), (0.2, 0.140), (0.345, 0.135), (0.36, 0.118)]
+        _tube(m, col_, [e_ + w_ * t for t, r in roll], [r for t, r in roll], sides=16, flat=0.93)
+        for t_ in (-0.17, 0.17):
+            _tube(m, "g_leather", [e_ + w_ * t_ + l_ * 0.139 * math.sin(b) + Vector((0, 0, 0.131 * math.cos(b))) for b in [math.tau * q / 14 for q in range(14)]], 0.012, sides=6, flat=0.5, closed=True)
+        for sd in (-1, 1):                                                        # the turns of wool seen at its ends
+            for r0 in (0.095, 0.065, 0.035):
+                _tube(m, lin_ if r0 == 0.065 else col_, [e_ + w_ * sd * 0.362 + l_ * r0 * math.sin(b) + Vector((0, 0, r0 * 0.93 * math.cos(b))) for b in [math.tau * q / 12 for q in range(12)]], 0.011, sides=5, closed=True)
     for s_ in range(3):                                                           # an iron tripod over the fire
         a_ = 2.094 * s_ + 0.5
         m.beam("t_iron", (0.75 * math.cos(a_), 0.75 * math.sin(a_), 0), (0, 0, 1.55), 0.03)
     m.beam("t_iron", (0, 0, 1.5), (0, 0, 0.85), 0.012)                            # the pot chain
-    m.cyl("t_iron", (0, 0, 0.6), 0.13, 0.26, sides=10, r1=0.1)                    # the coffee pot
-    m.beam("t_iron", (0.1, 0, 0.78), (0.24, 0, 0.86), 0.025)                      # its spout
-    m.cyl("t_iron", (1.05, -0.6, 0.0), 0.2, 0.2, sides=12)                        # a dutch oven by the coals
-    m.cyl("t_iron", (1.05, -0.6, 0.2), 0.22, 0.03, sides=12)
-    m.cyl("t_wood_old", (-2.9, -1.5, 0.2), 0.2, 2.0, sides=10, rot=Matrix.Rotation(1.35, 4, 'Z') @ ry_)   # a log to sit on
-    for k in range(3):                                                            # tin plates and cups on a crate
-        m.cyl("t_corr", (1.55 + 0.26 * k, -2.0, 0.42), 0.11, 0.012, sides=10)
-    m.box("t_wood_old", (1.8, -2.0, 0.21), (0.9, 0.5, 0.42))
-    m.cyl("t_corr", (2.17, -1.85, 0.42), 0.04, 0.09, sides=8)
+    m.cyl("t_iron", (0, 0, 0.56), 0.135, 0.22, sides=20, r1=0.105)                # the coffee pot, its lid, handle and bail
+    m.cyl("t_iron", (0, 0, 0.78), 0.108, 0.02, sides=20, r1=0.08); m.cyl("t_iron", (0, 0, 0.80), 0.018, 0.025, sides=10)
+    _tube(m, "t_iron", [(0.10, 0, 0.66), (0.17, 0, 0.72), (0.20, 0, 0.79), (0.225, 0, 0.81)], (0.032, 0.022, 0.016, 0.015), sides=10)
+    _tube(m, "t_iron", [(-0.11, 0, 0.74), (-0.18, 0, 0.75), (-0.20, 0, 0.68), (-0.17, 0, 0.62), (-0.125, 0, 0.61)], 0.009, sides=6, flat=0.7)
+    _tube(m, "t_iron", [(0, 0.112 * math.cos(t), 0.75 + 0.13 * math.sin(t)) for t in [math.pi * q / 8 for q in range(9)]], 0.005, sides=5)
+    for q in range(3):                                                            # a dutch oven by the coals: three feet, a flanged lid, a bail
+        m.beam("t_iron", (1.05 + 0.14 * math.cos(2.1 * q), -0.6 + 0.14 * math.sin(2.1 * q), 0.0), (1.05 + 0.15 * math.cos(2.1 * q), -0.6 + 0.15 * math.sin(2.1 * q), 0.07), 0.025)
+    m.cyl("t_iron", (1.05, -0.6, 0.05), 0.175, 0.16, sides=22, r1=0.205)
+    m.cyl("t_iron", (1.05, -0.6, 0.21), 0.218, 0.025, sides=22); m.cyl("t_iron", (1.05, -0.6, 0.235), 0.20, 0.018, sides=22, r1=0.06)
+    _tube(m, "t_iron", [(1.05 + 0.21 * math.cos(t), -0.6, 0.19 + 0.19 * math.sin(t) * 0.35 - 0.03) for t in [math.pi * q / 10 for q in range(11)]], 0.006, sides=5)
+    lg = [(-2.9 + t * math.cos(1.35), -1.5 + t * math.sin(1.35), 0.2 + 0.012 * math.sin(t * 5)) for t in [2.0 * q / 8 for q in range(9)]]
+    _tube(m, "t_bark", lg, [0.20 + 0.012 * math.sin(q * 2.3) for q in range(9)], sides=16)                                       # a log to sit on
+    for (x, y, z), d in ((lg[0], -1), (lg[-1], 1)):                               # its sawn ends
+        m.cyl("t_wood", (x + d * 0.002 * math.cos(1.35), y + d * 0.002 * math.sin(1.35), z), 0.175, 0.006, sides=16, rot=Matrix.Rotation(1.35, 4, 'Z') @ Matrix.Rotation(math.radians(90 * d), 4, 'Y'))
+    for z in (0.07, 0.21, 0.35):                                                  # a slatted supply crate with plates and a cup on it
+        for sy in (-1, 1):
+            m.box("t_wood", (1.8, -2.0 + sy * 0.24, z), (0.9, 0.022, 0.12))
+            m.box("t_wood", (1.8 + sy * 0.44, -2.0, z), (0.022, 0.46, 0.12))
+    m.box("c_dark", (1.8, -2.0, 0.2), (0.84, 0.44, 0.36))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_wood_old", (1.8 + sx * 0.40, -2.0 + sy * 0.258, 0.21), (0.07, 0.02, 0.42))
+    for q in range(4):
+        m.box("t_wood", (1.8, -2.18 + 0.12 * q, 0.43), (0.94, 0.112, 0.022))
+    for q in range(3):
+        m.cyl("t_corr", (1.52 + 0.26 * q, -2.0 + 0.04 * (q % 2), 0.441), 0.085, 0.012, sides=22, r1=0.112)
+    m.cyl("t_corr", (2.17, -1.85, 0.441), 0.04, 0.085, sides=16)
+    _tube(m, "t_corr", [(2.21, -1.85, 0.51), (2.235, -1.85, 0.50), (2.235, -1.85, 0.47), (2.21, -1.85, 0.455)], 0.005, sides=5)
     return m.finish()
 
 
