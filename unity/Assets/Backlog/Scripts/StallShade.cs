@@ -27,7 +27,7 @@ namespace Backlog
         {
             public Transform body;
             public RanchHorse horse;                // null for a person, or a horse that is not a RanchHorse
-            public bool person;
+            public bool person, snow;               // snow: it stands on snow-covered ground
             public float far;
             public List<Hoof> hooves;
             public SkinnedMeshRenderer[] skins;
@@ -40,6 +40,8 @@ namespace Backlog
             }
         }
 
+        /// <summary>The same shade on snow is a pale blue, much fainter: snow throws the sky's light back into it.</summary>
+        static readonly Color Earth = new Color(0.10f, 0.07f, 0.04f), OnSnow = new Color(0.44f, 0.54f, 0.72f);
         static Material paint;
         static readonly RaycastHit[] hits = new RaycastHit[16];
 
@@ -58,7 +60,7 @@ namespace Backlog
             var shader = Resources.Load<Shader>("Style/SnowPrint");
             if (shader == null || !shader.isSupported) return null;
             paint = new Material(shader) { name = "Stall shade" };
-            paint.SetColor("_Color", new Color(0.10f, 0.07f, 0.04f, 1f));
+            paint.SetColor("_Color", Earth);
             paint.SetFloat("_Soft", 1f);
             return paint;
         }
@@ -94,6 +96,9 @@ namespace Backlog
             mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 20000f);     // spots anywhere on the map
             gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             drawn = gameObject.AddComponent<MeshRenderer>();
+            mat = new Material(mat) { name = "Shade under hooves" };       // its spots bring their own color
+            mat.SetColor("_Color", Color.white);
+            mat.renderQueue = 2995;                                         // under the snow heaped round the hooves (SnowTracks)
             drawn.sharedMaterial = mat;
             drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             drawn.enabled = false;
@@ -129,6 +134,7 @@ namespace Backlog
             }
             near.Sort((x, y) => x.far.CompareTo(y.far));
             if (near.Count > MostBodies) near.RemoveRange(MostBodies, near.Count - MostBodies);
+            foreach (var s in near) s.snow = s.body != null && Style.SnowTracks.OnSnow(s.body.position);
         }
 
         /// <summary>The hooves of a horse or the feet of a person, or null for anyone else (a cat, a hen, a city walker).</summary>
@@ -156,14 +162,16 @@ namespace Backlog
         int Lay()
         {
             int n = 0;
-            bool snow = Rider.Seasons.Now == Rider.Seasons.Season.Winter;            // the snow heaped round a hoof covers most of it
             foreach (var s in near)
             {
                 if (s.body == null || n + 5 > Most || !s.Shown()) continue;
                 float lying = s.horse != null ? s.horse.lying : 0f;
                 if (lying >= 1f) continue;
                 float size = s.body.lossyScale.y, up01 = Mathf.Clamp01((1f - lying) * 4f);
-                float strength = s.person ? Shoe : s.horse != null && s.horse.InStall ? Strength : snow ? Open * 0.55f : Open;
+                float strength = s.person ? Shoe : s.horse != null && s.horse.InStall ? Strength : Open;
+                // Build 3766: brown shade drawn over the snow round each hoof left only the bit in front of the hoof white, like a slipper.
+                if (s.snow) strength = 0.42f;
+                var tint = s.snow ? OnSnow : Earth;
                 Vector3 middle = Vector3.zero, slope = Vector3.zero;
                 float down = 0f;
                 foreach (var f in s.hooves)
@@ -185,14 +193,14 @@ namespace Backlog
                     float seen = strength * on * up01;
                     if (seen <= 0.01f) continue;
                     Vector3 ahead = Vector3.ProjectOnPlane(s.body.forward, f.up).normalized;
-                    if (s.person) Spot(n++, at + ahead * (0.06f * size), f.up, ahead, 0.12f * size, 0.22f * size, seen);
-                    else Spot(n++, at + ahead * (0.02f * size), f.up, ahead, 0.16f * size, 0.19f * size, seen);      // as wide as two hooves
+                    if (s.person) Spot(n++, at + ahead * (0.06f * size), f.up, ahead, 0.12f * size, 0.22f * size, seen, tint);
+                    else Spot(n++, at + ahead * (0.02f * size), f.up, ahead, 0.16f * size, 0.19f * size, seen, tint);      // as wide as two hooves
                 }
                 // The sky's light is half shut out under a horse, whichever way the sun stands.
                 int legs = s.hooves.Count;
                 if (s.person || down < 1.5f || slope.y < 0.5f * legs) continue;
                 slope.Normalize();
-                Spot(n++, middle / legs, slope, Vector3.ProjectOnPlane(s.body.forward, slope).normalized, 0.52f * size, 1.05f * size, Belly * up01 * Mathf.Clamp01(down / 2f));
+                Spot(n++, middle / legs, slope, Vector3.ProjectOnPlane(s.body.forward, slope).normalized, 0.52f * size, 1.05f * size, Belly * up01 * Mathf.Clamp01(down / 2f), tint);
             }
             for (int i = n * 4; i < verts.Length; i++) verts[i] = Vector3.zero;
             mesh.vertices = verts;
@@ -200,14 +208,16 @@ namespace Backlog
             return n;
         }
 
-        void Spot(int i, Vector3 at, Vector3 up, Vector3 ahead, float wide, float deep, float seen)
+        void Spot(int i, Vector3 at, Vector3 up, Vector3 ahead, float wide, float deep, float seen, Color tint)
         {
             Vector3 side = Vector3.Cross(up, ahead) * wide;
             at += up * 0.008f;
             ahead *= deep;
             verts[i * 4] = at - side - ahead; verts[i * 4 + 1] = at + side - ahead;
             verts[i * 4 + 2] = at + side + ahead; verts[i * 4 + 3] = at - side + ahead;
-            var col = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(seen)));
+            tint = tint.linear;                                             // a mesh's colors are used as they are, a material's are not
+            tint.a = Mathf.Clamp01(seen);
+            Color32 col = tint;
             for (int q = 0; q < 4; q++) cols[i * 4 + q] = col;
         }
 

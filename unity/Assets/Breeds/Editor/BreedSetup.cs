@@ -44,6 +44,24 @@ namespace Breeds.EditorTools
         /// <summary>The model a breed is built on, or null for an unknown or empty breed.</summary>
         public static string ModelFor(string breed) => BreedCatalog.Find(breed ?? "")?.model;
 
+        /// <summary>Gives a horse with no breed (the plain Paint) the same meshes as every breed, in the plain shape. Its saddle then
+        /// has the belly straps fitted to the coat (B1984, build 3766: the front strap still sank in on these horses only).</summary>
+        public static void Plain(Ranch.RanchHorse horse)
+        {
+            if (horse == null || horse.model == null || horse.model.childCount == 0) return;
+            var inst = horse.model.GetChild(0);
+            string body = BodyOf(inst);
+            var rig = body == "PaintHorse" ? BreedCatalog.RigFor(body) : null;
+            if (rig == null) return;
+            var skins = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var skin = skins.FirstOrDefault(r => r.sharedMaterial != null && r.sharedMaterial.name.ToLowerInvariant().Contains("coat") && r.name != "Feathers");
+            foreach (var smr in skins)
+            {
+                var mesh = BreedMesh(smr, rig, horse.model, skin);
+                if (mesh != null) smr.sharedMesh = mesh;
+            }
+        }
+
         /// <summary>Makes the horse that breed. Call after the horse has its final scale, coat arrays and kind.</summary>
         public static bool Apply(Ranch.RanchHorse horse, string breedName)
         {
