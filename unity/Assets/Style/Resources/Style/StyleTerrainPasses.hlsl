@@ -529,6 +529,11 @@ void SplatmapFragment(
     half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);
 
     half alpha = dot(splatControl, 1.0h);
+#ifdef TERRAIN_SPLAT_ADDPASS
+    // The second pass (layers five to eight) covers all the ground but holds little of it. It read all its layers before
+    // dropping the empty pixels; this is SplatmapMix's own test, made before them (B2042). The soft edges below keep the sum.
+    clip(alpha <= 0.005h ? -1.0h : 1.0h);
+#endif
     // Drawn style: soft, clean edges from the control map in every pass, in place of the height blend.
     StyleSoftSplat(splatControl, alpha);
 

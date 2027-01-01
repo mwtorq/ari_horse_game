@@ -258,6 +258,7 @@ namespace DeviceFit
                 lodNow = lod;
             }
             FitTrees(Strain >= 3 ? 0.55f : Strain == 2 ? 0.7f : 1f);
+            FitGround(Strain > 0 ? 2 : Lighter ? 1 : 0);
             // Ground cover is drawn to 70% of its distance on Cooler and to half from the second draw-less step (B2042).
             World.WorldGrass.SetShare(Strain >= 2 ? 0.5f : Lighter ? 0.7f : 1f);
             if (Ranch.RanchMemory.Shed >= 2) return;
@@ -290,6 +291,39 @@ namespace DeviceFit
                 foreach (var t in gone) treeShare.Remove(t);
             }
         }
+        // The ground is painted from up to eight layers, four to a pass, so most of the land near you is drawn two or three
+        // times over, and once more for its shadow (B2042). On Cooler the layers stop at 110 m (220 before) and the plain far
+        // ground takes over there, and the land casts no shadow (hills, not trees or buildings). From the first draw-less step
+        // the layers stop where a 3 GB device's do (Ranch.RanchBootstrap.FarGround) and hills have fewer corners. 3 GB
+        // devices have all this from the start, and a memory squeeze sets its own, so both are left alone.
+        struct Ground { public float layers, error; public ShadowCastingMode shadow; }
+        readonly System.Collections.Generic.Dictionary<Terrain, Ground> groundFull = new System.Collections.Generic.Dictionary<Terrain, Ground>();
+
+        void FitGround(int step)
+        {
+            if (Ranch.RanchMemory.Tiny) return;
+            if (Ranch.RanchMemory.Shed >= 2) { groundFull.Clear(); return; }
+            if (step == 0)
+            {
+                foreach (var kv in groundFull)
+                    if (kv.Key != null) { kv.Key.basemapDistance = kv.Value.layers; kv.Key.heightmapPixelError = kv.Value.error; kv.Key.shadowCastingMode = kv.Value.shadow; }
+                groundFull.Clear();
+                return;
+            }
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null) continue;
+                if (!groundFull.TryGetValue(t, out var full))
+                    groundFull[t] = full = new Ground { layers = t.basemapDistance, error = t.heightmapPixelError, shadow = t.shadowCastingMode };
+                float far = Ranch.RanchBootstrap.FarGround(t);
+                float layers = Mathf.Min(full.layers, step >= 2 ? far : Mathf.Max(110f, far));
+                float error = step >= 2 ? Mathf.Max(full.error, 10f) : full.error;
+                if (Mathf.Abs(t.basemapDistance - layers) > 0.1f) t.basemapDistance = layers;
+                if (Mathf.Abs(t.heightmapPixelError - error) > 0.1f) t.heightmapPixelError = error;
+                if (t.shadowCastingMode != ShadowCastingMode.Off) t.shadowCastingMode = ShadowCastingMode.Off;
+            }
+        }
+
         readonly System.Collections.Generic.List<Terrain> gone = new System.Collections.Generic.List<Terrain>();
 
         /// <summary>Puts the full picture back before the start-up fit of a freshly loaded world (Ranch.RanchBootstrap), which
@@ -306,6 +340,7 @@ namespace DeviceFit
             g.lodNow = 1f;
             g.FitTrees(1f);
             World.WorldGrass.SetShare(1f);
+            g.FitGround(0);
             g.PutShadowMapBack(urp);
             g.FitGlow(false);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
