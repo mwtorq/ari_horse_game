@@ -662,6 +662,11 @@ void SplatmapFragment(
     half earth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(1.45h, 1.28h, albedo.r / max(albedo.g, 0.02h))
         * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow);
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.90h, 0.89h, 0.74h), earth);
+    // Night (build 3738, style-lane-night, 74%): under the blue moon the lane came out near-black maroon beside bright
+    // teal grass, the wrong way around: dry dirt is the palest thing in a field by moonlight. At night earth is
+    // lifted and cooled to a pale gray-brown.
+    half moonlit = saturate((sun.color.b - sun.color.r) / max(sun.color.b, 0.001h) * 3.0h);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.55h, 1.75h, 2.05h), earth * moonlit);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
