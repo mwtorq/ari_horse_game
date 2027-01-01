@@ -605,4 +605,42 @@ if any(k in P for k in WORN):
     if cells:
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: worn ground, %d cells changed" % cells)
+# The prairie road comes down to its ford beside the Old Stone Bridge (B1984, build 3766): painted 8 m wide, it left the
+# whole slope in the view of the bridge bare. Here it keeps a cart's width, and grass takes the rest of it in an uneven edge.
+stone = [p for p in props if p["m"] == "StoneBridgeRuin"]
+if stone:
+    sp = os.path.join(OUT, "splat.bin")
+    raw = zlib.decompress(open(sp, "rb").read())
+    S = int(round((len(raw) / 10) ** 0.5))
+    splat = np.frombuffer(raw, np.uint8).reshape(S, S, 10).copy()
+    DS = 2 * HALF / S
+    (ax, az), (bx, bz) = (-1100.0, 560.0), (-1600.0, 640.0)                    # this stretch of the road in make_world.py
+    i0, i1 = int((BRIDGE[1] - 40 + HALF) / DS), int((BRIDGE[1] + 20 + HALF) / DS)
+    j0, j1 = int((BRIDGE[0] - 46 + HALF) / DS), int((BRIDGE[0] + 46 + HALF) / DS)
+    cells = 0
+    for i in range(i0, i1):
+        for j in range(j0, j1):
+            x, z = (j + 0.5) * DS - HALF, (i + 0.5) * DS - HALF
+            if ground(x, z) < stone[0]["y"] + 0.45:                                     # the brook's own bed and the wet edge
+                continue
+            d = abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / math.hypot(bx - ax, bz - az)
+            if d > 9.0:
+                continue
+            edge = 1.9 + 0.5 * math.sin(x * 0.45) + 0.35 * math.sin(x * 1.1 + z * 0.7)
+            keep = 0.80 * min(1.0, max(0.0, 1.0 - (d - edge) / 2.0))
+            cell = splat[i, j].astype(float)
+            bare = cell[2] + cell[6]                                           # worn earth and the brook's gravel, which ran up the slope too
+            if bare <= 255.0 * keep + 4:
+                continue
+            free = bare - 255.0 * keep
+            mead = 0.45 + 0.25 * math.sin(x * 0.31 + z * 0.23)
+            cell[6] *= 1 - free / bare
+            cell[2] *= 1 - free / bare
+            cell[0] += free * (1 - mead)
+            cell[1] += free * mead
+            splat[i, j] = np.round(cell).clip(0, 255).astype(np.uint8)
+            cells += 1
+    if cells:
+        open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+    print("seabed life: the road's verge at the Old Stone Bridge, %d cells changed" % cells)
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))
