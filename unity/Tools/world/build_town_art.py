@@ -11815,7 +11815,7 @@ def town_street(name, road_half, walk):
 
 
 def town_street_end(road_half, walk):
-    """Where the paved town street meets the dirt road: the asphalt narrows and breaks off in a ragged edge with a few
+    """Where the paved town street meets the dirt road: the asphalt breaks off in a ragged edge with crumbs and a few
     loose lumps before it, and the sidewalks slope down to the ground, so there is no hard edge. Runs along -x, which is
     +x in the game: it ran the other way until build 3765 (B1984), so every one lay hidden under its own street and the
     paving stopped dead in a straight line across the dirt."""
@@ -11841,23 +11841,43 @@ def town_street_end(road_half, walk):
                 f.normal_flip()
         m._tag(faces, mat)
 
-    L, rows = 8.0, []
-    for i in range(11):
-        t = i / 10
+    # The paving keeps its width and breaks off along a line with big bites, small bites and crumbs in it (B2283): it narrowed
+    # to a point like a spearhead, with edges a meter long and dead straight (build 3766, style-streets-pine).
+    waves = [(rng.uniform(0, math.tau), f * rng.uniform(0.85, 1.15), h) for f, h in ((0.9, 0.34), (1.7, 0.20), (3.6, 0.10), (7.5, 0.055), (15.0, 0.03), (29.0, 0.016))]
+    L, across, rows = 6.4, 72, []
+    edge, side = [], []
+    for k in range(across + 1):
+        a = k / (across / 2) - 1
+        y = a * road_half
+        bite = sum(h * math.sin(f * y + p) for p, f, h in waves) + rng.uniform(-0.02, 0.02)
+        edge.append(L + bite - 1.1 * max(0.0, abs(a) - 0.72) ** 1.5 / 0.28 ** 1.5)        # the corners went first, under the wheels that cut them
+    for i, t in enumerate((0.0, 0.45, 0.8, 0.95, 1.0)):
         row = []
-        for k in range(9):
-            a = k / 4 - 1                                              # -1 .. 1 across
-            half = road_half * (1 - 0.42 * t ** 1.4) * (1 + (rng.uniform(-0.07, 0.05) if abs(a) == 1 and i else 0))
-            x = L * t * (1 - 0.34 * abs(a) ** 2 * t) + (rng.uniform(-0.75, 0.5) if i == 10 else rng.uniform(-0.12, 0.12) if i else 0)
-            row.append((x, a * half + (rng.uniform(-0.08, 0.08) if i and abs(a) < 1 else 0), 0.05 - 0.02 * t))
+        for k in range(across + 1):
+            a = k / (across / 2) - 1
+            worn = 0.05 * max(0.0, t - 0.45) / 0.55 * (1 + math.sin(7.0 * edge[k] + k)) * (abs(a) == 1)        # the sides crumble a little too
+            row.append((edge[k] * t, a * (road_half - worn), 0.05 - (0.0, 0.0, 0.004, 0.012, 0.028)[i]))
         rows.append(row)
     strip("c_asphalt", rows, -0.45)
-    for _ in range(9):                                                 # lumps broken off the edge, pressed into the dirt
-        x, y, r = L + rng.uniform(-0.5, 1.6), rng.uniform(-0.55, 0.55) * road_half, rng.uniform(0.08, 0.22)
-        ring = [(x + math.cos(a) * r * rng.uniform(0.7, 1.15), y + math.sin(a) * r * rng.uniform(0.6, 1.0)) for a in [k * math.tau / 6 for k in range(6)]]
-        strip("c_asphalt", [[(ring[0][0], ring[0][1], 0.03), (ring[1][0], ring[1][1], 0.035)],
-                            [(ring[5][0], ring[5][1], 0.035), (ring[2][0], ring[2][1], 0.04)],
-                            [(ring[4][0], ring[4][1], 0.03), (ring[3][0], ring[3][1], 0.03)]], -0.2)
+    for q in range(46):                                                # crumbs and a few lumps broken off the edge, pressed into the dirt
+        k = rng.randrange(2, across - 1)
+        r = rng.uniform(0.09, 0.15) if q < 5 else rng.uniform(0.018, 0.06)
+        x, y = edge[k] + r + rng.expovariate(1 / (0.5 if q < 5 else 0.28)), (k / (across / 2) - 1) * road_half + rng.uniform(-0.1, 0.1)
+        turn, n = rng.uniform(0, math.tau), 8 if q < 5 else 6
+        ring = [(x + math.cos(b) * r * u, y + math.sin(b) * r * u * 0.8) for b, u in [(turn + c * math.tau / n, rng.uniform(0.75, 1.12)) for c in range(n)]]
+        top = 0.012 + 0.22 * r
+        vs = [bm.verts.new((-px, py, top * rng.uniform(0.35, 0.6))) for px, py in ring]
+        mid = [bm.verts.new((-(x + (px - x) * 0.6), y + (py - y) * 0.6, top * rng.uniform(0.9, 1.1))) for px, py in ring]
+        low = [bm.verts.new((v.co.x, v.co.y, -0.06)) for v in vs]
+        fs = [bm.faces.new(mid[::-1])]
+        for c in range(n):
+            e = (c + 1) % n
+            fs += [bm.faces.new((vs[c], mid[c], mid[e], vs[e])), bm.faces.new((low[c], vs[c], vs[e], low[e]))]
+        bm.normal_update()
+        if fs[0].normal.z < 0:
+            for f in fs:
+                f.normal_flip()
+        m._tag(fs, "c_asphalt")
     for sgn in (-1, 1):
         out = []
         for i, x in enumerate((0.0, 1.2, 2.4, 3.4)):

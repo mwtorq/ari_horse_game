@@ -466,6 +466,8 @@ Each sport has a venue out in the countryside, with a host:
   - Cafe tables in the city stand on iron feet, with a napkin holder on each.
   - The city's halls have white light panels, and their doorways are lined in wood or stone.
   - The Convention Center's stands have skirted tables, carpets and real hay bales, the toy shop's walls carry fair posters, and the mayor works at a paneled desk between draped windows.
+  - The Sports Center has padded walls around the court, and the parking garage has a ribbed concrete ceiling with pipes and strip lights.
+  - The Science Center's exhibits stand on oak and steel drums, and the hospital ward has handrails and a nurses' duty board.
   - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
@@ -753,6 +755,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
 - **painted wooden houses**: painted houses in the towns have lap siding with real wood grain, knots and nail heads showing faintly through the paint (B2145).
   - Their windows mirror the sky, with curtains, lace, roller shades and a potted plant behind the glass, and the lamplight shows through the curtains at night.
+  - Where the town's paving meets the dirt roads the asphalt breaks off in a ragged edge with crumbs in the dirt.
 - **lit city towers at night**: after dark the city's apartment houses and office towers have lights on behind some of their windows (B2116)
   - You look into the rooms, which have a back wall, furniture, curtains or a blind, and change as you pass.
   - Homes glow warm, and offices are whiter and lit floor by floor.
@@ -872,6 +875,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
   - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250).
   - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
+  - The country roads and the lanes from your ranch have the same wheel ruts and hoof prints, deep in some stretches and faint in others.
   - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
   - Footprints lead through the snow between the houses of Winter Village (B2099).
   - In the classic look the dirt has no weeds repeating in rows (B2101).
@@ -1021,6 +1025,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
+  - Every leafy tree you walk or ride up to is a full tree with leaf-sized leaves.
   - From a distance whole twigs in a crown catch the sun while others lie in shade, so trees across the yard still look leafy.
   - Grass ends in loose, uneven blades beside paths and yards.
   - In the ranch yard the grass starts right at the dirt, first as single tufts and then as full lawn.
@@ -1465,6 +1470,7 @@ Use those only for testing a branch.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The living room has sprigged wallpaper over white boards, the kitchen and the hall have the same boards, an old photograph of a mare and foal hangs in two rooms, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
+  - Grass and wildflowers grow right up to its walls, porch and steps.
   - Soft shade lies on the floor under every piece of furniture.
   - The house doors swing away from you, and an open door is solid, so nobody walks through it (B1970).
   - The kitchen table stands lengthwise in the middle of the kitchen, clear of the side door and the hall door, with room to walk around it (B1970).
@@ -1564,6 +1570,7 @@ Use those only for testing a branch.
   - Their manes and forelocks bounce with each step and swing out in turns.
   - Manes and tails take the light as soft hair, not as a mass of bright-edged strands, and coats have a soft sheen rather than a polished shine.
   - The mane and tail fall in locks with darker gaps between them, and a soft band of light runs across the strands.
+  - Breeds with a short, pulled mane (Quarter Horse, Thoroughbred, Akhal-Teke, Hanoverian, Dutch Warmblood, Standardbred) have whole locks cut short all the way to the ears, and the mane runs out at the withers.
   - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
@@ -1640,6 +1647,7 @@ Use those only for testing a branch.
   - Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
+  - The rails around the tracks and rings run with the slope of the ground and meet on their posts.
   - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
   - Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).

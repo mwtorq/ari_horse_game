@@ -99,9 +99,10 @@ def hair_style(o, b, arm):
                     key[bk] = (hn[i], hs[i], i)
                 key.setdefault(("v", i), bk)
             crest = [(P[v[2]].copy(), segs[sg[v[2]]][3], v[2]) for kk, v in key.items() if kk[0] != "v"]
-            for i in m:
+            if mane == "pulled": pull_mane(o, P, dom, segs, sg, SIDE)
+            for i in m if mane != "pulled" else ():
                 top, stop, _ = key[key[("v", i)]]
-                keep = 0.55 if mane == "pulled" else 0.3 if mane == "roached" else 0.15
+                keep = 0.3 if mane == "roached" else 0.15
                 n2, s2 = top + (hn[i] - top) * keep, stop + (hs[i] - stop) * keep
                 P[i] = P[i] + (n2 - hn[i]) * segs[sg[i]][3] + (s2 - hs[i]) * SIDE
     t_ = np.where(cls == 2)[0]
@@ -125,6 +126,48 @@ def hair_style(o, b, arm):
         return brush(o, arm, crest, gname)
     if mane == "foal" and len(m) and segs:
         return foal_fuzz(o, arm, crest, gname, m, cls)
+
+
+def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
+    """A pulled mane (B1984): each lock is shortened as one piece toward its own root. Shortened point by point, the locks
+    behind the ears, which hang partly from the head, were torn into a loose tuft. Same maths as BreedSetup.PullMane."""
+    par = list(range(len(P)))
+    def f(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    at = {}
+    for i, p in enumerate(P):
+        k = tuple(np.round(p, 5)); par[f(i)] = f(at.setdefault(k, i))
+    for e in o.data.edges: par[f(e.vertices[0])] = f(e.vertices[1])
+    locks = {}
+    for i in range(len(P)): locks.setdefault(f(i), []).append(i)
+    cut = []
+    for v in locks.values():
+        v = np.array(v)
+        if any("Tail" in dom[i] for i in v): continue
+        near = [min(range(len(segs)), key=lambda k: float(np.sum((P[i] - segs[k][0] - segs[k][1] * min(1, max(0, float((P[i] - segs[k][0]) @ segs[k][1]) / segs[k][2]))) ** 2))) for i in v]
+        nrm = sum(segs[k][3] for k in near); nrm = nrm / np.linalg.norm(nrm)
+        h = P[v] @ nrm; root = P[v[np.argsort(-h)[:max(1, len(v) // 6)]]].mean(0)
+        cut.append((v, nrm, root, any("Neck" in dom[i] or "Spine" in dom[i] or "Hair" in dom[i] for i in v), any("Spine" in dom[i] for i in v)))
+    # Along the crest, from the poll to the withers: there the locks get shorter still and lie close, so the mane runs out.
+    poll = np.mean([c[2] for c in cut if not c[4] and not c[3]], axis=0); end = np.mean([c[2] for c in cut if c[4]], axis=0)
+    way = end - poll; way /= np.linalg.norm(way); last = max(c[2] @ way for c in cut); L = last - min(c[2] @ way for c in cut)
+    mid = np.mean([c[2] @ SIDE for c in cut if c[3]])
+    small = lambda c: np.ptp(P[c[0]] @ SIDE) < (0.07 if c[3] else 0.1) * L
+    whole = [(c[0], c[1], c[2], P[c[0]].copy()) for c in cut if not small(c)]
+    fall = np.sign(sum((w[3].mean(0) - w[2]) @ SIDE for w in whole))       # the side the mane hangs on
+    for c in cut:
+        v, nrm, root = c[0], c[1], c[2]
+        if small(c):
+            at = P[v].mean(0)
+            if (at @ SIDE - mid) * fall < 0.03 * L: continue       # the short fringe along the crest, or the forelock
+            # A loose piece of a lock goes with the lock it lies on.
+            near = min(whole, key=lambda w: float(((w[3] - at) ** 2).sum(1).min())); nrm, root = near[1], near[2]
+        x = (last - root @ way) / L
+        t = min(1.0, max(0.0, x / 0.28)); t = t * t * (3 - 2 * t); k = min(1.0, max(0.0, x / 0.06))
+        across, along = keep * (0.35 + 0.65 * t) * k, (0.3 + 0.7 * t) * k
+        d = P[v] - root; flat = np.outer(d @ nrm, nrm) + np.outer(d @ SIDE, SIDE)
+        P[v] = root - nrm * (0.035 * L * (1 - t)) + flat * across + (d - flat) * along       # and down onto the skin
 
 
 def crest_line(crest):

@@ -80,6 +80,15 @@ Shader "Ranch/Tuft"
             #pragma multi_compile_instancing
             #pragma instancing_options renderinglayer
 
+            // The blades are read one step sharper than their size on screen asks for (B2280, as in Ranch/Leaf): from about
+            // 20 m a tuft was one solid lump with a round top, and a meadow looked like a bed of cabbages.
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+            half4 TuftSample(float2 uv, TEXTURE2D_PARAM(blades, sampler_blades))
+            {
+                return half4(SAMPLE_TEXTURE2D_BIAS(blades, sampler_blades, uv, -1.0));
+            }
+            #define SampleAlbedoAlpha TuftSample
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #define WORLD_FAR_GRAIN_ONLY 1
             #define WORLD_TUFT_DEEP 1.0h

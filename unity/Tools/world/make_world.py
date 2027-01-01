@@ -2004,7 +2004,7 @@ for i_, (fx_, fz_, hw_, hd_) in enumerate(_feet):
         put("GardenBed", gx_, gz_, r=0.0 if not along_x else 90.0, col=1, y=base_y)
         n_bed += 1
 print("town yards: fence pieces", n_fence, "garden beds", n_bed)
-# Where the paving meets the dirt roads: the asphalt narrows and the sidewalks ramp down (no hard edge).
+# Where the paving meets the dirt roads: the asphalt breaks off in a ragged edge and the sidewalks ramp down.
 put("TownStreetEnd", C[0] + 66.0, C[1], r=0.0, col=2, y=base_y)
 put("TownStreetEnd", C[0] - 66.0, C[1], r=180.0, col=2, y=base_y)
 put("TownStreetEndB", C[0], C[1] + 66.0, r=-90.0, col=2, y=base_y)

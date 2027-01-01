@@ -16,7 +16,10 @@ namespace World.EditorTools
         [Serializable] class Street { public string town; public Line[] lines; }
         [Serializable] class Plan { public Street[] streets; }
 
-        const string DataFile = "Assets/World/Data/town_streets.json", Picture = "Assets/World/Art/Textures/street_wear.png";
+        [Serializable] class Piece { public float start, step; public float[] p; }          // p: x, z, across (x, z) and how worn, for each point
+        [Serializable] class Roads { public Piece[] pieces; }
+
+        const string RoadFile = "Assets/World/Data/road_wear.json", DataFile = "Assets/World/Data/town_streets.json", Picture = "Assets/World/Art/Textures/street_wear.png";
         const float Along = 16f, Lift = 0.025f, EndFade = 5f;
 
         public static void Build(Transform holder, string gen)
@@ -54,6 +57,69 @@ namespace World.EditorTools
                 tris += (int)mesh.GetIndexCount(0) / 3;
             }
             Debug.Log($"[World] street wear: {lines} streets and trails in {root.childCount} towns, {tris} triangles");
+            BuildRoads(root, mat, gen);
+        }
+
+        /// <summary>The same tracks along the country roads and the ranch's lanes, which were one flat brown from edge to edge
+        /// (B2285). Tools/world/road_wear.py finds the middle of the dirt and how worn each stretch is. About 95 m a piece, each
+        /// gone past the distance where the shader has faded it out.</summary>
+        static void BuildRoads(Transform root, Material mat, string gen)
+        {
+            var roads = File.Exists(RoadFile) ? JsonUtility.FromJson<Roads>(File.ReadAllText(RoadFile)) : null;
+            if (roads == null || roads.pieces == null || roads.pieces.Length == 0) { Debug.LogError("[World] road wear FAIL: no " + RoadFile); return; }
+            const int Cols = 4, Fine = 2;                                   // a row every 2 m
+            const float Width = 6.4f;
+            var all = new Mesh[roads.pieces.Length];
+            int tris = 0;
+            string file = gen + "/RoadWear.asset";
+            for (int n = 0; n < all.Length; n++)
+            {
+                var q = roads.pieces[n];
+                int points = q.p.Length / 5, rows = (points - 1) * Fine;
+                var v = new Vector3[(rows + 1) * (Cols + 1)];
+                var uv = new Vector2[v.Length];
+                var col = new Color32[v.Length];
+                var t = new List<int>(rows * Cols * 6);
+                var at = new Vector3(q.p[0], WorldBuilder.GroundAt(q.p[0], q.p[1]), q.p[1]);
+                for (int r = 0; r <= rows; r++)
+                {
+                    float f = (float)r / Fine;
+                    int i = Mathf.Min((int)f, points - 2) * 5;
+                    f -= i / 5;
+                    float V(int k) => Mathf.Lerp(q.p[i + k], q.p[i + 5 + k], f);
+                    for (int c = 0; c <= Cols; c++)
+                    {
+                        float across = (float)c / Cols, off = (across - 0.5f) * Width;
+                        float x = V(0) + V(2) * off, z = V(1) + V(3) * off;
+                        int k = r * (Cols + 1) + c;
+                        v[k] = new Vector3(x, WorldBuilder.GroundAt(x, z) + Lift * 1.4f, z) - at;
+                        uv[k] = new Vector2(across * 0.5f, (q.start + q.step * r / Fine) / Along);
+                        col[k] = new Color(0.5f, 0.5f, 0.5f, Mathf.Clamp01(V(4)));
+                        if (r == rows || c == Cols) continue;
+                        int up = k + Cols + 1;
+                        t.Add(k); t.Add(up); t.Add(k + 1);
+                        t.Add(k + 1); t.Add(up); t.Add(up + 1);
+                    }
+                }
+                var mesh = new Mesh { name = "RoadWear_" + n };
+                mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetColors(col); mesh.SetTriangles(t, 0);
+                mesh.RecalculateBounds();
+                tris += t.Count / 3;
+                all[n] = mesh;
+                if (n == 0) AssetDatabase.CreateAsset(mesh, file); else AssetDatabase.AddObjectToAsset(mesh, file);      // one file: 733 would take minutes to write
+                var go = new GameObject("RoadWear_" + n);
+                go.transform.SetParent(root, false);
+                go.transform.position = at;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var draw = go.AddComponent<MeshRenderer>();
+                draw.sharedMaterial = mat;
+                draw.shadowCastingMode = ShadowCastingMode.Off;
+                draw.receiveShadows = false;
+                draw.lightProbeUsage = LightProbeUsage.Off;
+                draw.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[World] road wear: {all.Length} pieces, {tris} triangles");
         }
 
         static Mesh Strips(Street s)

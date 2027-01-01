@@ -77,11 +77,23 @@ Shader "Style/Leaf"
 
         // A leaf card seen nearly edge on squeezes its whole picture into a few pixels: the crowns near the eye were
         // streaked with long green blades (B1984, build 3756: the ridge lane, Hilltop Lookout, the fall forest). Such a
-        // card thins out in fine grain and is gone before it turns to a blade; the cards behind it face the eye and fill
+        // card loses its leaves a few at a time and is gone before it turns to a blade; the cards behind it face the eye and fill
         // the crown. Only near the eye (a far card is a few pixels anyway) and never on the solid core.
         // `fromEye` is the way from the camera to this point, passed on from the corners: the world position's own steps
         // are too coarse 3 km out from the middle of the map to tell a card's slope from.
-        void EdgeOn(float3 fromEye, float4 positionCS)
+        // Leaves go a cluster at a time, in patches as large as a leaf on the picture itself: thinned by screen dots, a card
+        // hung in the sky as a patch of wire mesh (build 3766, style-yard).
+        float LeafPatch(float2 uv)
+        {
+            float2 p = uv * 30.0, i = floor(p), f = p - i;
+            f = f * f * (3.0 - 2.0 * f);
+            float4 h = frac(sin(float4(dot(i, float2(12.99, 78.23)), dot(i + float2(1.0, 0.0), float2(12.99, 78.23)),
+                                       dot(i + float2(0.0, 1.0), float2(12.99, 78.23)), dot(i + float2(1.0, 1.0), float2(12.99, 78.23)))) * 437.58);
+            float2 v = lerp(h.xz, h.yw, f.x);
+            return saturate((lerp(v.x, v.y, f.y) - 0.5) * 1.5 + 0.5);
+        }
+
+        void EdgeOn(float3 fromEye, float2 uv)
         {
             float away = length(fromEye);
             float3 face = cross(ddx(fromEye), ddy(fromEye));
@@ -93,7 +105,7 @@ Shader "Style/Leaf"
             facing = min(facing, away * 2.0 / (_ScaledScreenParams.y * abs(UNITY_MATRIX_P._m11)) / max(span, 1e-9));
             float least = lerp(0.34, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
             float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
-            float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
+            float n = LeafPatch(uv);
             clip(max(keep, step(0.5, _Flat)) - 0.98 * n - 0.01);
         }
 
@@ -195,7 +207,7 @@ Shader "Style/Leaf"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
-                EdgeOn(i.fromEye, i.positionCS);
+                EdgeOn(i.fromEye, i.uv);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
                 // `high` is 1 from well above the leaves, `seen` also when looking down at them; both are 0 from the ground.
@@ -393,7 +405,7 @@ Shader "Style/Leaf"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
-                EdgeOn(i.fromEye, i.positionCS);
+                EdgeOn(i.fromEye, i.uv);
                 LeafSample(i.uv);
                 return i.positionCS.z;
             }

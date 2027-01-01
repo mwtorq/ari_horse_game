@@ -843,14 +843,14 @@ namespace World.EditorTools
                     : treeData[k + 3];
                 // Every tree has its own build, low and broad to tall and narrow (B2221: a far hillside was rows of one round
                 // ball). The same on every build (from the tree's position, not an unseeded random), so stills and camera
-                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`.
-                float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
+                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`, and so do the orchard's apples.
+                var shape = TreeShape(treeData[k], treeData[k + 1]);
                 inst[i] = new TreeInstance
                 {
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf(kind),
-                    widthScale = s * (1.08f - 0.24f * tall),
-                    heightScale = s * (0.82f + 0.34f * tall),
+                    widthScale = s * shape.x,
+                    heightScale = s * shape.y,
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
@@ -1026,6 +1026,23 @@ namespace World.EditorTools
             ["TreeC"] = ("TreeFarA", new Vector3(0.86f, 0.82f, 0.86f)),
         };
 
+        /// <summary>How wide (x) and how tall (y) the tree at a place is grown, as a share of its size. Anything hung on a tree
+        /// has to use this too, or it floats beside it, as the orchard's apples did.</summary>
+        public static Vector2 TreeShape(float x, float z)
+        {
+            float tall = Mathf.Repeat(Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.55f, 1f);
+            return new Vector2(1.08f - 0.24f * tall, 0.82f + 0.34f * tall);
+        }
+
+        /// <summary>The full tree that stands in for each light kind close by, sized to match (B2280). Half the world's leafy
+        /// trees are light ones, whose 3 m leaf cards showed hand-long leaves to anyone who walked up to them.</summary>
+        static readonly Dictionary<string, (string model, Vector3 size)> FullTree = new Dictionary<string, (string, Vector3)>
+        {
+            ["TreeFarA"] = ("TreeA", new Vector3(1.04f, 1f, 1.04f)),
+            ["TreeFarB"] = ("TreeB", new Vector3(1.03f, 0.84f, 1.03f)),
+            ["AutumnA"] = ("TreeC", new Vector3(1.16f, 1.22f, 1.16f)),
+        };
+
         /// <summary>What throws a tree's shade past the shadow distance (World/TreeShade): the crown's radius, the height
         /// of its middle, and half its height, in meters, measured on each model.</summary>
         static readonly Dictionary<string, Vector3> ShadeShape = new Dictionary<string, Vector3>
@@ -1158,8 +1175,19 @@ namespace World.EditorTools
             // The world's own orange tree is a green tree outside fall now, like the rest (B1984: one tree in ten stood
             // orange in a spring wood). It keeps its shape and turns gold with the others in fall (Rider.Seasons);
             // MatFor's autumn materials are no longer used.
-            var near = Model(meshPath, false);
-            near.name = "LOD0";
+            bool lightKind = FullTree.TryGetValue(kind, out var full);
+            GameObject near;
+            if (lightKind)
+            {
+                near = new GameObject("LOD0");
+                near.transform.localScale = full.size;
+                Model(RanchTree(full.model), false).transform.SetParent(near.transform, false);
+            }
+            else
+            {
+                near = Model(meshPath, false);
+                near.name = "LOD0";
+            }
             near.transform.SetParent(root.transform, false);
             // The light tree mesh stands in from there to where the flat picture takes over (B1843). A phone halves the
             // distances below, so the pictures stood 50 m away, where you can see that they are flat.
@@ -1171,6 +1199,12 @@ namespace World.EditorTools
                 mid.transform.localScale = light.size;
                 Model($"{RanchArt}/Models/{light.model}.fbx", false).transform.SetParent(mid.transform, false);
                 foreach (var r in mid.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            else if (lightKind)                                     // takes over well inside the shadow distance, so it still throws its shadow
+            {
+                mid = Model(meshPath, false);
+                mid.name = "LODMid";
+                mid.transform.SetParent(root.transform, false);
             }
             var far = Model($"{Art}/Models/Imp_{kind}.fbx", false);
             far.name = "LOD1";
@@ -1185,8 +1219,8 @@ namespace World.EditorTools
             Renderer[] With(GameObject g, string shade) => g.GetComponentsInChildren<Renderer>().Append(ShadeOf(kind, root.transform, shade)).Where(r => r != null).ToArray();
             var flat = new LOD(0.0006f, With(far, "Shade1"));
             lod.SetLODs(mid != null
-                ? new[] { new LOD(0.10f, With(near, "Shade0")), new LOD(0.045f, With(mid, "ShadeMid")), flat }
-                : new[] { new LOD(pine ? 0.10f : 0.045f, With(near, "Shade0")), flat });   // TreeFarA, TreeFarB and AutumnA are light already
+                ? new[] { new LOD(lightKind ? 0.22f : 0.10f, With(near, "Shade0")), new LOD(0.045f, With(mid, "ShadeMid")), flat }
+                : new[] { new LOD(pine ? 0.10f : 0.045f, With(near, "Shade0")), flat });
             lod.RecalculateBounds();
             var cap = root.AddComponent<CapsuleCollider>();
             cap.direction = 1;
