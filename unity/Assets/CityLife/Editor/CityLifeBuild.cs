@@ -3913,9 +3913,15 @@ namespace CityLife.EditorTools
             if (pole == null) { Debug.LogWarning("[CityLife] city-life-signal: no traffic signal to show"); return; }
             Vector3 u = pole.forward, rr = pole.right, p = pole.position;
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
+            var baked = new List<GameObject>();
+            var hidden = new List<SkinnedMeshRenderer>();
+            var stood = cl.walkers.Where(w => w != null).Select(w => (w, w.transform.position, w.transform.rotation, w.gameObject.activeSelf)).ToList();
             try
             {
                 FillStreet(cl, p);                      // parked cars at the curbs (B2065)
+                // People on the corners round the signal (B2168), clear of the three cameras.
+                StillCrowd(cl, p, new[] { (3f, 4f), (4f, 13f), (3f, 26f), (14f, 3f), (27f, 3f), (41f, 3f), (-22f, 3f), (-34f, 3f), (16f, -14f), (30f, -14f), (3f, -28f) }
+                    .Select(o => p + u * o.Item1 + rr * o.Item2).ToArray(), baked, hidden, "signal");
                 var views = new (string file, Vector3 at, Vector3 look)[]
                 {
                     ("city-life-signal.png", p - u * 34f - rr * 6.1f + Vector3.up * 1.3f, p + Vector3.up * 4.2f - rr * 3f),
@@ -3933,7 +3939,14 @@ namespace CityLife.EditorTools
                     render(cam, path);
                 }
             }
-            finally { ClearStreet(cl); cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
+            finally
+            {
+                ClearStreet(cl);
+                Unbake(baked, hidden);
+                foreach (var (w, at, turn, on) in stood) { w.transform.SetPositionAndRotation(at, turn); w.gameObject.SetActive(on); }
+                cam.transform.SetPositionAndRotation(keepPos, keepRot);
+                cam.fieldOfView = keepFov;
+            }
         }
 
         /// <summary>The day's fill light of the city streets (B2132) for one picture: the game's clock sets it, and no clock runs
@@ -4232,14 +4245,20 @@ namespace CityLife.EditorTools
         /// stills left farthest away move over. In the game they already walk wherever the bus takes you.</summary>
         static void BusStreetCrowd(CityLife cl, Vector3 curb, Vector3 d, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
         {
+            Vector3 r = new Vector3(d.z, 0f, -d.x);
+            StillCrowd(cl, curb + d * 20f, new[] { (2.4f, 6f), (2.4f, 12.5f), (2.4f, 15f), (2.4f, 23f), (2.4f, 34f), (2.4f, 47f), (-14f, 9f), (-14f, 17f), (-14f, 20f), (-14f, 31f), (-14f, 44f) }
+                .Select(o => curb + r * o.Item1 + d * o.Item2).ToArray(), baked, hidden, "bus ride");
+        }
+
+        /// <summary>Walkers for a still, one on the sidewalk nearest each spot and a child beside every third.</summary>
+        static void StillCrowd(CityLife cl, Vector3 mid, Vector3[] spots, List<GameObject> baked, List<SkinnedMeshRenderer> hidden, string what)
+        {
             try
             {
-                Vector3 r = new Vector3(d.z, 0f, -d.x), mid = curb + d * 20f;
                 float Far(CityWalker w) => w.gameObject.activeSelf ? CityLife.Flat(w.transform.position - mid).magnitude : 1e6f;
                 var free = cl.walkers.Where(w => w != null && Far(w) > 30f).OrderByDescending(Far).ToList();
                 var kids = new Queue<CityWalker>(free.Where(w => w.child));
                 var grown = new Queue<CityWalker>(free.Where(w => !w.child));
-                var spots = new[] { (2.4f, 6f), (2.4f, 12.5f), (2.4f, 15f), (2.4f, 23f), (2.4f, 34f), (2.4f, 47f), (-14f, 9f), (-14f, 17f), (-14f, 20f), (-14f, 31f), (-14f, 44f) };
                 int placed = 0;
                 void Free(CityWalker w)                     // its stiff copy from the earlier stills goes, and it can be posed again
                 {
@@ -4254,7 +4273,7 @@ namespace CityLife.EditorTools
                 }
                 for (int k = 0; k < spots.Length && grown.Count > 0; k++)
                 {
-                    Vector3 to = curb + r * spots[k].Item1 + d * spots[k].Item2;
+                    Vector3 to = spots[k];
                     int edge = -1; float best = 6f, along = 0f;
                     for (int e = 0; e < cl.walkA.Length; e++)
                     {
@@ -4279,9 +4298,9 @@ namespace CityLife.EditorTools
                     Bake(kid.GetComponent<Animator>(), (k * 0.53f + 0.2f) % 1f, baked, hidden);
                     placed++;
                 }
-                Debug.Log($"[CityLife] bus ride stills: {placed} people on the sidewalks beside the bus");
+                Debug.Log($"[CityLife] {what} stills: {placed} people on the sidewalks");
             }
-            catch (Exception e) { Debug.LogWarning("[CityLife] bus street crowd FAIL: " + e); }
+            catch (Exception e) { Debug.LogWarning($"[CityLife] {what} stills crowd FAIL: " + e); }
         }
 
         /// <summary>Mid-stride for a still: the walk at <paramref name="at"/> of its cycle, then each skinned mesh baked
