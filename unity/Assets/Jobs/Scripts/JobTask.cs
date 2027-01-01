@@ -453,10 +453,22 @@ namespace Jobs
             return holder;
         }
 
+        /// <summary>The hay a fork lifts: a small flake on its tines, shown from the lift until it flies off at the top of the
+        /// toss. Without it the toss swung an empty fork (build 3738).</summary>
+        static void ForkLoad(Transform fork)
+        {
+            var hay = Model("hay");
+            if (hay == null) return;
+            hay.name = "ForkHay";
+            hay.transform.SetParent(fork, false);
+            hay.transform.localScale = Vector3.one * 0.55f;
+            hay.SetActive(false);
+        }
+
         Transform MakeProp(string name)
         {
             var model = Model(name);
-            if (model != null) return model.transform;
+            if (model != null) { if (name == "fork") ForkLoad(model.transform); return model.transform; }
             // No model in this build: plain stand-ins, so the task still shows something in the hands.
             var root = new GameObject("JobHeld_" + name).transform;
             switch (name)
@@ -784,6 +796,16 @@ namespace Jobs
                     if (along.sqrMagnitude < 0.0004f) along = F;
                     along.Normalize();
                     toolT.SetPositionAndRotation(handR.position - along * 0.12f, Quaternion.LookRotation(Vector3.Cross(R, along), along));
+                    var hay = toolT.Find("ForkHay");
+                    if (hay != null)
+                    {
+                        // On the tines from the lift to the top of the toss, lying flat on whichever side of them faces up.
+                        float u = (t % 1.8f) / 1.8f;
+                        hay.gameObject.SetActive(move == "fork" && u > 0.42f && u < 0.8f);
+                        bool faceUp = toolT.forward.y > 0f;
+                        hay.localPosition = new Vector3(0f, 1.33f, faceUp ? 0.05f : -0.05f);
+                        hay.localRotation = Quaternion.Euler(faceUp ? 90f : -90f, 0f, 0f) * Quaternion.Euler(0f, 25f, 0f);
+                    }
                 }
                 else if (toolName == "brush") toolT.SetPositionAndRotation(handR.position + F * 0.05f, Quaternion.LookRotation(R, -F));
                 else if (toolName == "rasp")
