@@ -646,16 +646,18 @@ void SplatmapFragment(
     half lit = lerp(fill, 1.0h, lerp(wrap, wrap * wrap, cliff * 0.6h)) * cast;
     half3 shadeTint = half3(0.93h, 0.97h, 1.08h);
     half3 light = sun.color * lit * 0.92h + inputData.bakedGI * occlusion * lerp(shadeTint, half3(1.0h, 1.0h, 1.0h), lit);
+    half3 lamps = half3(0.0h, 0.0h, 0.0h);
 #if defined(_ADDITIONAL_LIGHTS)
     uint lightCount = GetAdditionalLightsCount();
     LIGHT_LOOP_BEGIN(lightCount)
         Light lamp = GetAdditionalLight(lightIndex, inputData.positionWS, inputData.shadowMask);
-        light += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * saturate(dot(inputData.normalWS, lamp.direction) * 0.5h + 0.5h));
+        lamps += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * saturate(dot(inputData.normalWS, lamp.direction) * 0.5h + 0.5h));
     LIGHT_LOOP_END
 #endif
 #if defined(_ADDITIONAL_LIGHTS_VERTEX)
-    light += inputData.vertexLighting;
+    lamps += inputData.vertexLighting;
 #endif
+    light += lamps;
     // Snow (B449, winter): pale ground that is at least as blue as it is red is snow. The warm sun turned it to
     // the color of pale sand, so snow takes the same amount of light without the sun's yellow: near white in the
     // sun and clearly blue in shade.
@@ -705,8 +707,10 @@ void SplatmapFragment(
     half grassTop = max(albedo.r, albedo.g);
     half grassy = smoothstep(0.57h, 0.635h, albedo.g / max(albedo.r, 0.02h)) * smoothstep(0.38h, 0.28h, albedo.b / max(grassTop, 0.02h))
         * (1.0h - cliff) * (1.0h - snow);
-    half moonLight = saturate((sun.color.b - sun.color.r) / max(sun.color.b, 0.001h) * 3.0h);
-    light *= lerp(1.0h, lerp(0.33h, 0.74h, smoothstep(0.0h, 0.85h, ndl)), grassy * (1.0h - moonLight));
+    // Build 3765: 1.2 times by day and 1.8 at sunset, because the slope this is worked out from was wrong there
+    // (WorldGroundNormal.hlsl). With a true slope no fitted numbers are needed: it is the tufts' own sum.
+    half3 tuftLight = (sun.color * (saturate(ndl) * sun.shadowAttenuation) + inputData.bakedGI * occlusion + lamps) * 0.95h;
+    light = lerp(light, tuftLight, grassy);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);
     // The sea floor glowed mint, (85,203,180) in build 3748's style-sea-city beside columns at (86,135,145): sand under
