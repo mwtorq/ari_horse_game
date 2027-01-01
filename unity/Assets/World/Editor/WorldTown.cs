@@ -200,21 +200,41 @@ namespace World.EditorTools
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
+            { "t_persian", new Spec(Tex + "town_persian_diff.jpg", null, Color.white, 0.04f) },     // B2256: woven hall carpets (make_carpet_tex.py)
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.43f, 0.085f, 0.085f), 0.05f) },     // B1460: runner fields
             { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.15f, 0.24f, 0.47f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.16f, 0.325f, 0.19f), 0.05f) },
             { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
             { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
-            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.png", null, Color.white, 0.06f) },   // B1466: dressed stone liners
+            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.61f, 0.115f, 0.10f), 0.16f) },     // a touch duller than the 0.62 that read as a toy
             { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
             { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.145f, 0.265f, 0.50f), 0.16f) },
             { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.155f, 0.34f, 0.195f), 0.16f) },
-            { "t_drum", new Spec(Tex + "town_drum_diff.jpg", null, C(1f, 1f, 1f), 0.25f, 0.15f) },   // dull blue paint chipped to rust (Tools/world/make_metals.py, B1984)
+            { "t_drum", new Spec(Tex + "town_drum_diff.jpg", null, C(1f, 1f, 1f), 0.25f, 0.15f) },   // dull blue paint chipped to rust (Tools/world/make_plain_surfaces.py, B1984)
             { "t_boatpaint", new Spec(Tex + "boat_paint_diff.jpg", null, C(1f, 1f, 1f), 0.14f) },   // the beach boats' lapped planks (Tools/world/make_boat_paint.py, B1984)
             { "t_logend", new Spec(Tex + "log_end_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },   // the sawn ends of logs (Tools/world/make_log_end.py, B1984)
+            { "t_galv_old", new Spec(Tex + "town_galv_old_diff.jpg", null, C(1f, 1f, 1f), 0.22f, 0.3f) },   // the silos' weathered sheets
+            { "t_ballast", new Spec(Tex + "town_ballast_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },   // the railroad's broken stone
+            { "t_orebed", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.56f, 0.52f, 0.50f), 0.1f) },   // darker ore in the mine's tubs
+            { "t_salt", new Spec(Tex + "town_plaster_diff.jpg", null, C(1.0f, 0.93f, 0.89f), 0.28f) },   // a stock salt block, a little pink
+            { "t_yucca", new Spec(null, null, C(0.37f, 0.44f, 0.27f), 0.14f) },   // stiff, waxy, gray-green
+            { "t_yucca_pale", new Spec(null, null, C(0.50f, 0.53f, 0.31f), 0.12f) },
+            { "t_oldred_cloth", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.17f, 0.14f), 0.04f) },   // a washed-out red work shirt
+            { "t_redboard", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.84f, 0.27f, 0.21f), 0.05f) },   // old red barn boards
+            { "t_redboard_pale", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.90f, 0.38f, 0.30f), 0.04f) },   // and ones the sun has faded
+            { "t_brushwood", new Spec(null, null, C(0.22f, 0.15f, 0.10f), 0.03f) },   // cut twigs packed in a brush fence
+            { "t_brushgreen", new Spec(null, null, C(0.20f, 0.26f, 0.11f), 0.03f) },   // and the birch tops still green
+            { "t_whitebrick", new Spec(Tex + "town_painted_brick_diff.jpg", Tex + "town_brick_nor.jpg", C(1f, 1f, 1f), 0.12f) },   // the lighthouse: painted masonry
+            { "t_redpaintbrick", new Spec(Tex + "town_painted_brick_diff.jpg", Tex + "town_brick_nor.jpg", C(0.66f, 0.13f, 0.10f), 0.14f) },
+            { "t_shutter_white", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.98f, 0.97f, 0.93f), 0.15f) },   // louvered window shutters
+            { "t_shutter_green", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.17f, 0.31f, 0.21f), 0.15f) },
+            { "t_shutter_red", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.48f, 0.13f, 0.10f), 0.15f) },
+            { "t_shutter_blue", new Spec(Tex + "town_shutter_diff.jpg", null, C(0.20f, 0.30f, 0.45f), 0.15f) },
+            { "t_lichenrock", new Spec(Tex + "lichen_rock_diff.jpg", null, C(1f, 1f, 1f), 0.06f) },   // dry brook stones
+            { "t_wetrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.42f, 0.46f, 0.47f), 0.42f) },   // and wet ones
             { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // a circular saw's plate, bright from use
             { "t_netcord", new Spec(null, null, C(0.19f, 0.17f, 0.13f), 0.08f) },   // tarred twine on the lobster pots
             { "t_sail", new Spec(Tex + "sail_cloth_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },           // old sailcloth (Tools/world/make_mill_wall.py, B1984)
@@ -276,12 +296,12 @@ namespace World.EditorTools
             { "t_weave_dark", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.13f, 0.12f, 0.13f), 0.05f) },   // dark wool
             { "t_oilcloth", new Spec(null, null, C(0.72f, 0.50f, 0.07f), 0.42f) },   // the keeper's oilskins
             { "t_leather", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.47f, 0.27f, 0.145f), 0.3f) },          // saddles at the Line Camp (B1018)
-            { "t_rust", new Spec(Tex + "town_rust_diff.jpg", null, C(1f, 1f, 1f), 0.14f) },   // make_metals.py (B1984)
+            { "t_rust", new Spec(Tex + "town_rust_diff.jpg", null, C(1f, 1f, 1f), 0.14f) },   // make_plain_surfaces.py (B1984)
             { "t_adobe", new Spec(null, null, C(0.56f, 0.39f, 0.26f), 0.08f) },              // bare adobe brick at the Old Mission (B1014)
             { "t_adobe_joint", new Spec(null, null, C(0.36f, 0.25f, 0.16f), 0.04f) },      // the shaded mud joints between bare adobe bricks (B2075)
             { "t_galv", new Spec(Tex + "town_galv_diff.jpg", null, C(1f, 1f, 1f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
-            { "t_canvas", new Spec(Tex + "sail_cloth_diff.jpg", null, C(1.06f, 1.09f, 1.16f), 0.05f) },
+            { "t_canvas", new Spec(Tex + "town_canvas_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "t_canvas_old", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.95f, 0.87f, 0.73f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
             { "t_beachrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.66f, 0.64f, 0.60f), 0.08f) },   // B1984: a picture that repeats, where rock_face_01 drew stripes
@@ -312,7 +332,7 @@ namespace World.EditorTools
             { "t_skylight", new Spec(null, null, new Color(0.86f, 0.9f, 0.88f, 0.3f), 0.7f) },   // clear roof panels (City Horse Market sale hall)
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
             { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },
-            { "g_clay", new Spec(null, null, C(0.62f, 0.33f, 0.20f), 0.1f) },
+            { "g_clay", new Spec(Tex + "town_clay_diff.jpg", null, C(1f, 1f, 1f), 0.1f) },   // terra-cotta with lime bloom (make_plain_surfaces.py, B1984)
             { "g_orange", new Spec(Tex + "town_paint_diff.jpg", null, C(0.80f, 0.43f, 0.13f), 0.16f) },
             { "g_gold", new Spec(Tex + "town_brass_diff.jpg", null, C(0.90f, 0.70f, 0.39f), 0.5f, 0.5f) },
             { "t_oxblood", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.42f, 0.10f, 0.09f), 0.3f) },   // B2199: the opera and concert hall doors' padding

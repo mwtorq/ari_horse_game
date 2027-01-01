@@ -23,7 +23,7 @@ namespace World.EditorTools
         static int Grain(string material)
         {
             if (material == "t_wood" || material == "t_wood_old") return 1;
-            return material == "t_timber" ? 2 : 0;
+            return material == "t_timber" || material == "t_redboard" || material == "t_redboard_pale" || material == "t_driftwood" ? 2 : 0;
         }
 
         void OnPostprocessModel(GameObject model)
