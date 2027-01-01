@@ -184,6 +184,9 @@ for i, (name, model) in KINDS.items():
             aim = pine_aim * near_b[near_b[..., 3] > 110][:, :3].mean(0) / near_e[near_e[..., 3] > 110][:, :3].mean(0)
         elif pine and look == "everyday":
             pine_aim = aim
+        elif look == "bright":                                               # near and far leaves go through the same shader here, so the same color
+            sheet = np.asarray(Image.open(leaves(i)).convert("RGBA"), np.float32)
+            aim = sheet[sheet[..., 3] > 110][:, :3].mean(0)
         leaf = solid & ~bark
         rgb = pic[..., :3].copy()
         # light the crown as one round mass, as the game does up close, with only a hint of each leaf card's own slant
