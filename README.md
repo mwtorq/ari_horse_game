@@ -2260,7 +2260,7 @@ Use those only for testing a branch.
   - Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
   - Street trees in grates, flower planters and crosswalks line it.
   - Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and trash cans; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
-  - Behind the street-floor windows of the plain city buildings you see a stocked, lit shop (shelves of goods, a counter, display tables, pendant lamps), and the glass has a storefront frame (B2088).
+  - Behind the street-floor windows of the plain city buildings you look into a shop with real depth: window displays (crates and a sign on an easel, goods on pedestals, a table of boxes with a plant, dress forms) stand on a wood floor behind clear glass in a storefront frame, in front of stocked shelves, a counter and pendant lamps (B2088).
   - The Grand Hotel stands by a fountain at its end, eight stories of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
   - Its lobby has a pale stone floor, dark oak paneling with a brass rail, cushioned sofas on red rugs with gold borders and a red runner to a paneled reception desk with brass lamps.
   - Its lobby has a reception desk with two clerks and a key board behind it, brown leather Chesterfield sofas and armchairs with brass nailheads and buttoned backs on rugs, columns, potted palms, six two-tier brass chandeliers with open rims and a lit drop under each, and a brass luggage cart.
