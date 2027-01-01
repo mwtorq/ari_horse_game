@@ -4310,12 +4310,12 @@ def c_fairtent():
     m = Mesh("FairTent")
     for x in (-3, 3):
         for y in (-2.5, 2.5):
-            m.cyl("t_iron", (x, y, 0), 0.06, 2.6, sides=8)
+            m.cyl("t_iron", (x, y, 0), 0.05, 2.6, sides=20, smooth=True)         # round poles (build 3757: eight-sided in the foreground)
             sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
             m.beam("t_rope", (x, y, 2.55), (x + sx * 1.1, y + sy * 0.9, 0.05), 0.02)        # guy rope to a peg
             m.beam("t_wood_old", (x + sx * 1.05, y + sy * 0.86, 0.3), (x + sx * 1.14, y + sy * 0.93, -0.1), 0.05)
     for y in (-2.5, 2.5):
-        m.cyl("t_iron", (-3, y, 2.58), 0.04, 6.0, sides=6, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.cyl("t_iron", (-3, y, 2.58), 0.035, 6.0, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'), smooth=True)
     m.box("t_wood", (0, -2.1, 0.5), (5.6, 0.8, 1.0))                              # the counter
     m.box("t_wood_old", (0, -2.1, 1.02), (5.8, 0.95, 0.05))                       # its top, overhanging
     for k in range(14):                                                           # a striped cloth skirt down its front
@@ -4350,6 +4350,12 @@ def c_fairtent():
         x = -0.6 + 0.55 * k
         m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=32, r1=0.23, smooth=True)
         m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=32, r1=0.15, smooth=True)
+        for q in range(24):                                                       # the crimped crust round the edge
+            a_ = 2 * math.pi * q / 24
+            _ball(m, "g_tan", (x + 0.2 * math.cos(a_), -2.1 + 0.2 * math.sin(a_), 1.082), 0.024, seg=8)
+        for q in range(3):                                                        # steam slits cut in the lid
+            a_ = 2 * math.pi * q / 3 + 0.4
+            m.box("t_wood_old", (x + 0.06 * math.cos(a_), -2.1 + 0.06 * math.sin(a_), 1.126), (0.05, 0.008, 0.004), rot=(0, 0, a_))
     m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
     # (B1984: the basket was a 12-sided tub and the apples 6-sided balls, about 68%.) A round woven basket with a rolled
     # rim, and round apples, a little squat, each with a dimple and a stalk; all smooth shaded.
@@ -4394,7 +4400,11 @@ def c_fairtent():
         top_ = Matrix.Translation(c_) @ tilt_ @ Vector((0, 0, 0.05))
         m.cyl("t_wood_old", (top_.x, top_.y, top_.z), 0.003, 0.02, sides=5)
     for k, (x, y, z, mat_) in enumerate(((-2.2, 1.9, 0.25, "t_wood_old"), (-1.5, 1.95, 0.25, "t_wood"), (-1.9, 1.9, 0.75, "t_wood"), (2.0, 1.9, 0.25, "t_wood_old"))):
-        m.box(mat_, (x, y, z), (0.62, 0.5, 0.5))                                  # crates stacked at the back
+        m.box(mat_, (x, y, z), (0.6, 0.48, 0.48))                                 # crates stacked at the back, slatted
+        for q in range(3):
+            m.box(mat_, (x, y - 0.245, z - 0.16 + 0.16 * q), (0.62, 0.02, 0.12))
+        for sx_ in (-1, 1):
+            m.box("t_wood_old", (x + sx_ * 0.29, y - 0.25, z), (0.04, 0.025, 0.5))
         m.box("t_iron", (x, y - 0.255, z), (0.64, 0.01, 0.05))
     m.cyl("t_wood_old", (1.0, 1.8, 0), 0.3, 0.8, sides=28, smooth=True)          # a barrel, hooped
     for z in (0.15, 0.65):
