@@ -1062,8 +1062,9 @@ namespace World.EditorTools
                         lmg.fadeMode = LODFadeMode.None;
                         if (far != null && shell.Length > 0)
                         {
-                            far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                            lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(0.10f, shell), new LOD(0.002f, new Renderer[] { far }) });
+                            // A house or a city building switches nearer than a landmark, inside the PC's shadow distance, so its far copy keeps its shadow.
+                            if (!LightFar.Contains(model)) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            lmg.SetLODs(new[] { new LOD(InsideShare(model), shell.Concat(insides).ToArray()), new LOD(ShellShare(model), shell), new LOD(0.002f, new Renderer[] { far }) });
                         }
                         else lmg.SetLODs(new[] { new LOD(InsideShare(model), insides.ToArray()) });
                         lmg.RecalculateBounds();
@@ -1617,10 +1618,17 @@ namespace World.EditorTools
 
         /// <summary>Country and town models with a light far copy and their furniture split off, drawn like the landmarks (see PrefabFor).</summary>
         static readonly HashSet<string> LightFar = new HashSet<string> { "House1", "House2", "House3", "House4", "House5", "House6", "House7", "House8",
-            "HomesteadShed", "DesertHouse1", "DesertHouse2", "WinterHouse1", "WinterHouse2" };
+            "HomesteadShed", "DesertHouse1", "DesertHouse2", "WinterHouse1", "WinterHouse2",
+            // the generic city buildings (B2067): about 1,100 of them, 14 to 17 draw calls each; the far copy is 8 to 10
+            "CityLow1", "CityLow2", "CityLow3", "CityMid1", "CityMid2", "CityMid3", "CityTower1", "CityTower2", "CityTower3" };
 
-        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%.</summary>
-        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : 0.20f;
+        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%
+        /// (a generic city building has no inside: the first step only has to be above ShellShare).</summary>
+        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : model.StartsWith("City") ? 0.50f : 0.20f;
+
+        /// <summary>How small on screen the full shell is still drawn before the far copy takes over: 10% of the screen high, and 25% for
+        /// the generic city buildings (about 70 m for a four-story one, 120 m for a ten-story one), which stand by the hundred.</summary>
+        static float ShellShare(string model) => model.StartsWith("City") ? 0.25f : 0.10f;
 
         static void Cull(GameObject go, float share)
         {
