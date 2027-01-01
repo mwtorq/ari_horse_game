@@ -413,11 +413,13 @@ namespace World.EditorTools
             // The Frozen Lake's ice (B1984): one picture of the whole lake, 200 m across (Tools/world/make_lake_ice.py),
             // with its shine from lake_ice_mask.png (set up in Mat()): clear ice like glass, snow matte.
             { "t_lake_ice", new Spec(Tex + "lake_ice_diff.jpg", null, Color.white, 1f) },
-            { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
+            // The plain city buildings' walls (B2117, Tools/world/facade_relief.py): windows set back in the wall, with the shine of
+            // glass, frame and wall apart in city_facade_*_mask.png (set up in Mat()).
+            { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", Tex + "city_facade_brick_nor.jpg", Color.white, 1f) },
             { "c_shopinside", new Spec(Tex + "city_shop_inside.jpg", null, Color.white, 0.1f, 0f, 0.3f) },   // the lit shop behind the plain city buildings' windows (B2088); the glow follows the picture
-            { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
-            { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
-            { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", null, Color.white, 0.82f, 0.1f) },
+            { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", Tex + "city_facade_concrete_nor.jpg", Color.white, 1f) },
+            { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", Tex + "city_facade_tile_nor.jpg", Color.white, 1f) },
+            { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", Tex + "city_facade_glass_nor.jpg", Color.white, 1f, 0.1f) },
             { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
             { "c_patch", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.52f, 0.52f, 0.55f), 0.16f) },   // patched asphalt (B521)
             { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
@@ -896,6 +898,23 @@ namespace World.EditorTools
         }
 
         // ------------------------------------------------------------------ materials and prefabs
+        /// <summary>Landmarks that are one tall hall inside: their walls don't get the lit rooms, floor over floor, that the other city
+        /// walls show after dark (B2116, landmarks thread).</summary>
+        static readonly HashSet<string> OneHall = new HashSet<string> { "LM_Aquarium", "LM_ArenaHall", "LM_ConcertHall", "LM_SportsCenter", "LmConvention", "LmGallery", "LmOpera" };
+
+        /// <summary>A city wall's own copy for those halls, which World.WorldLamps doesn't know.</summary>
+        static Material HallWall(string key)
+        {
+            if (Mats.TryGetValue(key + "_hall", out var m)) return m;
+            var wall = Mat(key);
+            if (wall != null)
+            {
+                m = new Material(wall) { name = wall.name + "_hall" };
+                AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{m.name}.mat");
+            }
+            return Mats[key + "_hall"] = m;
+        }
+
         static Material Mat(string key)
         {
             if (Mats.TryGetValue(key, out var cached)) return cached;
@@ -929,9 +948,10 @@ namespace World.EditorTools
             }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
-            if (key == "pg_goods" || key == "t_lake_ice")
+            bool wall = key.StartsWith("c_fac_");
+            if (key == "pg_goods" || key == "t_lake_ice" || wall)
             {
-                string maskPath = Tex + (key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
+                string maskPath = Tex + (wall ? "city_facade_" + key.Substring(6) + "_mask.png" : key == "pg_goods" ? "goods_atlas_mask.png" : "lake_ice_mask.png");
                 var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
                 if (mask != null)
                 {
@@ -942,6 +962,7 @@ namespace World.EditorTools
                 else
                 {
                     Debug.LogWarning("[World] mask missing: " + maskPath);
+                    if (wall) m.SetFloat("_Smoothness", 0.2f);
                     if (key == "t_lake_ice") m.SetFloat("_Smoothness", 0.45f);   // without its mask the whole lake would shine like glass
                 }
             }
@@ -1072,7 +1093,7 @@ namespace World.EditorTools
                         {
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
                             if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
-                            shared[i] = Mat(key) ?? shared[i];
+                            shared[i] = (key.StartsWith("c_fac_") && OneHall.Contains(model) ? HallWall(key) : Mat(key)) ?? shared[i];
                         }
                         r.sharedMaterials = shared;
                     }

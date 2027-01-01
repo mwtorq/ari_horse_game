@@ -73,7 +73,7 @@ namespace Economy.EditorTools
                 rope.localScale = Vector3.Scale(rope.localScale, new Vector3(1f, -0.35f - bed, 1f));
 
                 var rng = new System.Random(1524 + i);
-                var taken = new List<Vector3> { new Vector3(cx, 1.6f, cz) };        // x, radius, z of everything set down
+                var taken = new List<Vector3> { new Vector3(cx, 1.6f, cz), new Vector3(cx - 6f, 2.2f, cz + 7f) };        // x, radius, z of everything set down, and room for the visitor
                 DiveProp("MerBoulder1", new Vector3(cx, bed - 0.12f, cz), 40f * i, 1.2f, root, true);
 
                 bool Free(float x, float z, float r)
@@ -103,9 +103,23 @@ namespace Economy.EditorTools
 
                 // Reef groups: a big boulder with smaller ones, coral and kelp round it, so it reads as a reef and not as
                 // things scattered evenly.
-                for (int g = 0; g < 9; g++)
+                // First three coral heads near the rope, where a diver comes down: rocks with coral growing all over them
+                // (B1984, Tools/blender/build_reef_head.py). Then the smaller groups, farther out.
+                for (int g = 0; g < 3; g++)
                 {
-                    if (!Find(7f, 30f, 4.2f, out Vector3 mid)) continue;
+                    if (!Find(5.5f + 3f * g, 11f + 5f * g, 3.4f, out Vector3 mid)) continue;
+                    float size = 1.15f - 0.15f * g;
+                    if (DiveProp(g == 1 ? "DiveReef2" : "DiveReef1", mid - Vector3.up * 0.22f, (float)rng.NextDouble() * 360f, size, life, true)) props++;
+                    for (int k = 0; k < 12; k++)                // grass, rubble and sponges at its foot
+                    {
+                        double a = rng.NextDouble() * Math.PI * 2;
+                        float d = (2.6f + 1.9f * (float)rng.NextDouble()) * size;
+                        if (Patch(SmallReef[k % SmallReef.Length], mid.x + (float)Math.Cos(a) * d, mid.z + (float)Math.Sin(a) * d, 0.8f + 0.7f * (float)rng.NextDouble())) props++;
+                    }
+                }
+                for (int g = 0; g < 6; g++)
+                {
+                    if (!Find(9f, 30f, 4.2f, out Vector3 mid)) continue;
                     float big = 1.7f + 1.6f * (float)rng.NextDouble();
                     if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "MerBoulder2", mid - Vector3.up * 0.25f, (float)rng.NextDouble() * 360f, big, root, true)) props++;
                     int round = 7 + rng.Next(4);

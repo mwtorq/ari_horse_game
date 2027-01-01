@@ -31,6 +31,13 @@ namespace CityLife.EditorTools
             ti.anisoLevel = 4;
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
+            if (assetPath.EndsWith("/Curb_Leaf.png"))
+            {
+                // Boxwood sprigs (B2120): cut out on their alpha, and as full in the distance as up close.
+                ti.alphaIsTransparency = true;
+                ti.mipMapsPreserveCoverage = true;
+                ti.alphaTestReferenceValue = 0.4f;
+            }
             if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
             if (assetPath.EndsWith("/Sidewalk_Wear.png"))
             {

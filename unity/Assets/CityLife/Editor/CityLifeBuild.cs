@@ -1390,7 +1390,8 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var rnd = new System.Random(2041);
-            int racks = 0, cafes = 0, boards = 0;
+            int racks = 0, cafes = 0, boards = 0, bikes = 0;
+            var ride = new System.Random(2120);                                // its own draws, so racks and cafes stay where they were
             void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
             for (int s = 0; s < cl.segA.Length; s++)
                 for (int side = -1; side <= 1; side += 2)
@@ -1407,11 +1408,26 @@ namespace CityLife.EditorTools
                         if (Clear(c + Vector3.up * 0.45f, new Vector3(1.3f, 0.4f, 0.35f), rot) && !cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)
                             && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f))
                         {
+                            bool room = Clear(c + Vector3.up * 0.62f, new Vector3(1.85f, 0.55f, 0.52f), rot) && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 9f);
                             var rack = PlaceProp("Prop_Rack", 0.1f, 0.2f, c, rot, holder, "StreetRack_" + racks);
                             if (rack != null)
                             {
                                 UnityEngine.Object.DestroyImmediate(rack.GetComponent<CapsuleCollider>());
                                 foreach (float hx in new[] { -0.8f, 0f, 0.8f }) Box(rack, new Vector3(hx, 0.42f, 0f), new Vector3(0.66f, 0.84f, 0.06f));
+                                // A bicycle beside the first hoop, one on the other side of the last, or both (B2120). Each stands
+                                // 17 cm off the hoops, so its near pedal reaches into the hoop's opening and nothing touches.
+                                for (int end = -1; end <= 1; end += 2)
+                                {
+                                    bool here = ride.NextDouble() < 0.6; int paint = ride.Next(4);
+                                    if (!here || !room) continue;
+                                    var bike = new GameObject("StreetBike_" + bikes).transform;
+                                    bike.SetParent(holder, false);
+                                    bike.SetPositionAndRotation(c + rot * new Vector3(end * 0.8f + 0.05f, 0f, -end * 0.17f), rot);
+                                    if (!CurbKit("Bike", bike, paint)) { UnityEngine.Object.DestroyImmediate(bike.gameObject); continue; }
+                                    Box(bike, new Vector3(0.02f, 0.52f, 0f), new Vector3(1.7f, 1.0f, 0.12f));
+                                    propFeet.Add(("Bike", bike.position, rot));
+                                    bikes++;
+                                }
                                 racks++;
                             }
                         }
@@ -1467,7 +1483,7 @@ namespace CityLife.EditorTools
                         }
                     }
                 }
-            Debug.Log($"[CityLife] cafes: {cafes} tables, {boards} menu boards");
+            Debug.Log($"[CityLife] cafes: {cafes} tables, {boards} menu boards; bike racks: {racks}, with {bikes} bicycles");
             return racks + cafes;
         }
 
@@ -1861,6 +1877,10 @@ namespace CityLife.EditorTools
                         foreach (float px in new[] { -1.95f, 1.95f }) { Foot(at, rot, 2, px, 0.65f, 0.24f, 0.24f); Foot(at, rot, 2, px, -0.71f, 0.24f, 0.24f); }
                         Foot(at, rot, 2, 2.5f, 1f, 0.24f, 0.24f);
                         break;
+                    case "Bike":                                    // under the wheels, and a fainter strip between them
+                        Foot(at, rot, 0, 0.03f, 0f, 0.85f, 0.2f);
+                        Foot(at, rot, 2, -0.5f, 0f, 0.24f, 0.14f); Foot(at, rot, 2, 0.56f, 0f, 0.24f, 0.14f);
+                        break;
                     case "Prop_Rack":
                         foreach (float hx in new[] { -0.8f, 0f, 0.8f })
                             foreach (float foot in new[] { -0.3f, 0.3f }) Foot(at, rot, 2, hx + foot, 0f, 0.2f, 0.2f);
@@ -2018,6 +2038,78 @@ namespace CityLife.EditorTools
         static Material wearMat;
         static readonly List<(string kind, Vector3 at, Quaternion rot)> propFeet = new List<(string, Vector3, Quaternion)>();   // for SidewalkWear
 
+        static MeshFilter[] curbParts;
+        static Material curbMat, curbLeaf;
+        static Material[] curbPaint;
+
+        /// <summary>The planter, bike rack and bicycle of Curb_Kit.fbx (B2120, Tools/city/build_curb_kit.py) under a prop, with a light far
+        /// copy. False when the kit has no such part: the older model is used then.</summary>
+        static bool CurbKit(string kind, Transform at, int paint)
+        {
+            if (curbParts == null)
+            {
+                const string art = "Assets/CityLife/Art/";
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Curb_Kit.fbx");
+                var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Curb_Kit_col.jpg");
+                var leaf = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Curb_Leaf.png");
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                curbParts = model != null && col != null && leaf != null && lit != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+                if (curbParts.Length == 0) Debug.LogWarning("[CityLife] planters and bicycles FAIL: Curb_Kit files missing");
+                else
+                {
+                    curbMat = new Material(lit) { name = "Curb_Kit" };
+                    curbMat.SetTexture("_BaseMap", col);
+                    curbMat.SetFloat("_Smoothness", 0.28f);
+                    curbLeaf = new Material(lit) { name = "Curb_Leaf" };
+                    curbLeaf.SetTexture("_BaseMap", leaf);
+                    curbLeaf.SetFloat("_Smoothness", 0.2f);
+                    curbLeaf.SetFloat("_Cull", 0f);                                  // a sprig is one sheet, seen from both sides
+                    curbLeaf.doubleSidedGI = true;
+                    curbLeaf.SetFloat("_AlphaClip", 1f);
+                    curbLeaf.SetFloat("_Cutoff", 0.4f);
+                    curbLeaf.EnableKeyword("_ALPHATEST_ON");
+                    curbLeaf.SetOverrideTag("RenderType", "TransparentCutout");
+                    curbLeaf.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                    curbPaint = new[] { new Color(0.15f, 0.34f, 0.39f), new Color(0.55f, 0.17f, 0.15f), new Color(0.74f, 0.71f, 0.63f), new Color(0.13f, 0.14f, 0.15f) }.Select((c, i) =>
+                    {
+                        var m = new Material(lit) { name = "Curb_Paint_" + i };
+                        m.SetColor("_BaseColor", c);
+                        m.SetFloat("_Smoothness", 0.66f);
+                        return m;
+                    }).ToArray();
+                }
+            }
+            Renderer Part(string name, bool shadow, params Material[] mats)
+            {
+                var part = curbParts.FirstOrDefault(f => f != null && f.name == name);
+                if (part == null) return null;
+                var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+                go.name = name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterials = mats;
+                mr.shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            if (curbParts.Length == 0) return false;
+            LOD[] steps;
+            if (kind == "Prop_Planter")                                                // near to about 18 m, gone past about 77 m
+                steps = new[] { new LOD(0.05f, new[] { Part("Curb_Planter", true, curbMat), Part("Curb_Planter_Leaves", true, curbLeaf) }),
+                                new LOD(0.012f, new[] { Part("Curb_Planter_Far", false, curbMat), Part("Curb_Planter_Far_Leaves", false, curbLeaf) }) };
+            else if (kind == "Bike")
+                steps = new[] { new LOD(0.10f, new[] { Part("Curb_Bike", true, curbMat, curbPaint[paint % curbPaint.Length]) }),
+                                new LOD(0.022f, new[] { Part("Curb_Bike_Far", false, curbMat, curbPaint[paint % curbPaint.Length]) }) };
+            else if (kind == "Prop_Rack")
+                steps = new[] { new LOD(0.03f, new[] { Part("Curb_Rack", true, curbMat) }) };
+            else return false;
+            if (steps.Any(l => l.renderers.Any(r => r == null))) { Debug.LogWarning("[CityLife] planters and bicycles FAIL: a part of " + kind + " is missing in Curb_Kit.fbx"); }
+            var group = at.gameObject.AddComponent<LODGroup>();
+            group.fadeMode = LODFadeMode.None;
+            group.SetLODs(steps);
+            group.RecalculateBounds();
+            return true;
+        }
+
         /// <summary>One piece of street furniture from Street_Props.fbx, standing at c, solid.</summary>
         static Transform PlaceProp(string kind, float radius, float height, Vector3 c, Quaternion rot, Transform holder, string name)
         {
@@ -2027,6 +2119,8 @@ namespace CityLife.EditorTools
             at.SetParent(holder, false);
             at.SetPositionAndRotation(c, rot);
             propFeet.Add((kind, c, rot));
+            if (!CurbKit(kind, at, 0))
+            {
             var go = UnityEngine.Object.Instantiate(part.gameObject, at);
             go.name = "Model";
             go.transform.localPosition = Vector3.zero;
@@ -2038,6 +2132,7 @@ namespace CityLife.EditorTools
             lod.fadeMode = LODFadeMode.None;
             lod.SetLODs(new[] { new LOD(0.012f, new Renderer[] { mr }) });
             lod.RecalculateBounds();
+            }
             var body = at.gameObject.AddComponent<CapsuleCollider>();
             body.radius = radius; body.height = Mathf.Max(height, 2f * radius); body.center = new Vector3(0f, body.height * 0.5f, 0f);
             return at;
