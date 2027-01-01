@@ -79,7 +79,7 @@ def main():
             c = (255, 168, 40) if v > 110 else (44, 30, 14)
             d.ellipse((x + i * 4, y + j * 4, x + i * 4 + 2, y + j * 4 + 2), fill=c)
     x, y, w, h = card('exit', (28, 104, 62), (232, 236, 230))
-    words(d, (x, y, w, h), 'Way out', 48, (244, 248, 240))
+    words(d, (x, y, w, h), 'Exit', 56, (244, 248, 240))
     x, y, w, h = card('hold', (40, 74, 140), (236, 236, 230))
     d.arc((x + 88, y + 34, x + 168, y + 134), 0, 360, fill=(250, 250, 244), width=13)
     d.rectangle((x + 122, y + 12, x + 134, y + 40), fill=(250, 250, 244))

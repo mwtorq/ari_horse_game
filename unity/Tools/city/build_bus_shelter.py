@@ -122,17 +122,24 @@ for x in (-1.0, 1.0):
     tube('steel', [(x, 0, -0.45), (x, 0.4, -0.45), (x, 0.445, -0.62), (x, 0.445, -0.27)], 0.02, 8)
     tube('steel', [(x, 0.445, -0.27), (x, 0.3, -0.36), (x, 0.3, -0.45)], 0.016, 8)
     box('steel', (x, 0.006, -0.45), (0.12, 0.012, 0.12), 0.003)
-# The stop sign by the curb, off the downstream end: a round plate with a bus on it, and the route plate under it.
+# The stop sign by the curb, off the downstream end: a plate with a bus on it and the route plate under it, held beside the pole by
+# two straps, on the shelter's side of it, away from the buses' mirrors (B2235; the pole ran through the middle of the plates).
 tube('steel', [(2.5, 0, 1.0), (2.5, 2.9, 1.0)], 0.03, 10)
+tube('steel', [(2.5, 2.9, 1.0), (2.5, 2.915, 1.0)], 0.034, 10)
 box('steel', (2.5, 0.008, 1.0), (0.14, 0.016, 0.14), 0.004)
-box('blue', (2.5, 2.58, 1.0), (0.03, 0.5, 0.46), 0.012)
+ZS = 1.0 - 0.275
+for y in (2.42, 2.74, 2.17):
+    tube('steel', [(2.5, y - 0.014, 1.0), (2.5, y + 0.014, 1.0)], 0.036, 10)
+    box('steel', (2.5, y, 0.955), (0.022, 0.028, 0.07), 0.003)
+box('blue', (2.5, 2.58, ZS), (0.016, 0.5, 0.46), 0.006)
 for sx in (-1, 1):
-    X = 2.5 + sx * 0.017
-    box('white', (X, 2.62, 1.0), (0.004, 0.17, 0.32), 0.0)
-    box('blue', (X + sx * 0.002, 2.645, 1.0), (0.004, 0.06, 0.27))
-    for z in (0.9, 1.1): box('blue', (X + sx * 0.002, 2.535, z), (0.004, 0.045, 0.05))
-    box('white', (X, 2.41, 1.0), (0.004, 0.05, 0.3))
-box('yellow', (2.5, 2.22, 1.0), (0.025, 0.14, 0.34), 0.008)
+    X = 2.5 + sx * 0.0095
+    box('white', (X, 2.62, ZS), (0.003, 0.17, 0.32), 0.0)
+    box('blue', (X + sx * 0.0015, 2.655, ZS + 0.02), (0.003, 0.055, 0.24))                 # its windows, and the door at the front
+    box('blue', (X + sx * 0.0015, 2.625, ZS - 0.13), (0.003, 0.115, 0.03))
+    for z in (-0.09, 0.09): box('blue', (X + sx * 0.0015, 2.545, ZS + z), (0.003, 0.03, 0.055)); box('white', (X + sx * 0.001, 2.528, ZS + z), (0.003, 0.03, 0.04))
+    box('white', (X, 2.41, ZS), (0.003, 0.05, 0.3))
+box('yellow', (2.5, 2.22, ZS), (0.014, 0.14, 0.34), 0.005)
 
 # ------------------------------------------------------------------ one mesh and the bake
 

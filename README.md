@@ -2302,6 +2302,8 @@ Use those only for testing a branch.
     - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs have a round wooden seat and a curved wooden back rail on green iron legs (B2076).
     - Two cups on saucers stand on each table, and a chalk menu board on an A-frame stands beside each cafe's tables (B2085).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
+    - The glass catches the sky in slanting bands and has thick green edges, rows of white dots and a little street dirt (B2235).
+    - Posters show on both sides of the end walls, and the stop sign hangs beside its pole (B2235).
   - After dark the shops in the city's buildings are lit inside, their signs glow, and warm light from the windows falls on the sidewalk (B2161).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).

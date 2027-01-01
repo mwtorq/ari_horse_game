@@ -4078,11 +4078,9 @@ namespace CityLife.EditorTools
             var part = frame != null ? frame.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null) : null;
             if (part != null && frameCol != null && lit != null)
             {
-                var g = new Boxes();
-                g.Add("sh_glass", new Vector3(0f, 1.3f, -0.71f), new Vector3(3.84f, 1.9f, 0.012f));     // behind the route map at z -0.695
-                foreach (float x in new[] { -1.95f, 1.95f })
-                    g.Add("sh_glass", new Vector3(x, 1.3f, -0.125f), new Vector3(0.012f, 1.9f, 1.15f));
-                var made = g.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
+                var made = new GameObject("BusShelter");
+                made.transform.SetParent(parent, false);
+                ShelterGlass(made.transform);
                 var fm = new Material(lit) { name = "BusShelter_Frame" };
                 fm.SetTexture("_BaseMap", frameCol);
                 fm.SetFloat("_Smoothness", 0.35f);
@@ -4124,6 +4122,45 @@ namespace CityLife.EditorTools
             AddPosters(shelter.transform);
             ShelterSolids(shelter);
             return shelter;
+        }
+
+        /// <summary>The shelter's back wall and two ends, each one sheet of real glass (B2235, Tools/city/make_shelter_glass.py):
+        /// clear, with slanting reflections, thick green edges, rows of white dots and some dirt. It was an even milky gray.</summary>
+        static void ShelterGlass(Transform shelter)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Shelter_Glass.png");
+            if (tex == null) Debug.LogWarning("[CityLife] bus shelter glass FAIL: Shelter_Glass.png missing");
+            var m = TownMat("sh_glass", null);
+            if (tex != null)
+            {
+                m.SetTexture("_BaseMap", tex);
+                m.SetColor("_BaseColor", Color.white);
+                m.SetFloat("_Cull", 0f);                                         // one sheet, seen from both sides
+                m.SetFloat("_EnvironmentReflections", 0f);                       // the whole sky over it is what made it milky
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Sheet(Vector3 c, Vector3 along, Vector3 facing, Rect r)
+            {
+                int i = v.Count; Vector3 up = Vector3.up * 0.95f;
+                v.Add(c - along - up); v.Add(c + along - up); v.Add(c + along + up); v.Add(c - along + up);
+                for (int k = 0; k < 4; k++) n.Add(facing);
+                uv.Add(new Vector2(r.xMin, r.yMin)); uv.Add(new Vector2(r.xMax, r.yMin)); uv.Add(new Vector2(r.xMax, r.yMax)); uv.Add(new Vector2(r.xMin, r.yMax));
+                t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+            }
+            var end = new Rect(0f, 0f, 310f / 1024f, 0.5f);
+            Sheet(new Vector3(0f, 1.3f, -0.71f), Vector3.right * 1.92f, Vector3.forward, new Rect(0f, 0.5f, 1f, 0.5f));      // behind the route map at z -0.695
+            Sheet(new Vector3(-1.95f, 1.3f, -0.125f), Vector3.back * 0.575f, Vector3.left, end);
+            Sheet(new Vector3(1.95f, 1.3f, -0.125f), Vector3.forward * 0.575f, Vector3.right, end);
+            var mesh = new Mesh { name = "BusShelter_Glass" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Glass");
+            go.transform.SetParent(shelter, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = m;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         /// <summary>The shelter's glass, posts, bench and stop sign are solid (B2034; user: "Walk through bus station at
@@ -4195,6 +4232,8 @@ namespace CityLife.EditorTools
             var ad = new Rect(0f, 0f, 0.5f, 1f); var map = new Rect(0.5f, 0f, 0.5f, 1f);
             Q(new Vector3(1.995f, 1.3f, -0.1f), Vector3.right, 0.8f, 1.6f, ad);        // the ends of the shelter
             Q(new Vector3(-1.995f, 1.3f, -0.1f), Vector3.left, 0.8f, 1.6f, ad);
+            Q(new Vector3(1.925f, 1.3f, -0.1f), Vector3.left, 0.8f, 1.6f, ad);         // and to who waits inside (B2235): from there you saw through them
+            Q(new Vector3(-1.925f, 1.3f, -0.1f), Vector3.right, 0.8f, 1.6f, ad);
             Q(new Vector3(1.3f, 1.35f, -0.695f), Vector3.forward, 0.6f, 1.2f, map);   // inside, on the back wall
             var mesh = new Mesh { name = "BusShelter_Posters" };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
