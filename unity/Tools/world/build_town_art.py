@@ -909,20 +909,60 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
             if shut:
                 b(accent, s_ * (ww / 2 + 0.27), 0.05, z, 0.44, 0.05, wh)
 
+    import random as _rnd
+    rr_ = _rnd.Random(int(w * 100 + d * 10 + (3 if upper else 0)))
+
+    def bricks(ac_, face_, zc_, cols_, rows_, side_=False):
+        """A ragged patch of bare mud brick where the plaster fell, centered at (ac_, zc_) on the wall face at face_:
+        a front or back wall (ac_ along x) or, with side_, a side wall (ac_ along y). B2075: longest in the middle
+        rows, bricks of uneven length and a ragged end, a centimeter proud of the plaster."""
+        for r_ in range(rows_):
+            n_ = max(1, cols_ - int(abs(r_ - (rows_ - 1) / 2) + 0.5) + (1 if rows_ < 3 and r_ == 0 else 0))
+            n_ -= 1 if n_ > 1 and rr_.random() < 0.3 else 0
+            a_ = ac_ - (n_ - 1) / 2 * 0.42 + (0.21 if r_ % 2 else 0) + rr_.uniform(-0.08, 0.08)
+            sz_ = zc_ + (r_ - (rows_ - 1) / 2) * 0.19
+            back_, mid_, run_ = face_ - math.copysign(0.005, face_), a_ + (n_ - 1) * 0.21, n_ * 0.42 + 0.03
+            if side_:                                                             # the shaded mud joints around the row
+                m.box("t_adobe_joint", (back_, mid_, sz_), (0.02, run_, 0.2))
+            else:
+                m.box("t_adobe_joint", (mid_, back_, sz_), (run_, 0.02, 0.2))
+            for c_ in range(n_):
+                ln_ = 0.38 + rr_.uniform(-0.05, 0.0)
+                at_ = a_ + c_ * 0.42 + rr_.uniform(-0.015, 0.015)
+                if side_:
+                    m.box("t_adobe", (face_, at_, sz_), (0.02, ln_, 0.15))
+                else:
+                    m.box("t_adobe", (at_, face_, sz_), (ln_, 0.02, 0.15))
+
+    def splash(a0_, a1_, face_, side_=False):
+        """Earth splashed up the foot of a wall from a0_ to a1_, its top ragged (B2075: one even band read as a stripe)."""
+        n_ = max(2, int((a1_ - a0_) / 0.32))
+        h_ = rr_.uniform(0.28, 0.42)
+        for k_ in range(n_):
+            h_ = min(0.5, max(0.2, h_ + rr_.uniform(-0.07, 0.07)))
+            at_, wd_ = a0_ + (a1_ - a0_) * (k_ + 0.5) / n_, (a1_ - a0_) / n_ + 0.004
+            if side_:
+                m.box("t_street_dirt", (face_, at_, h_ / 2 - 0.01), (0.03, wd_, h_))
+            else:
+                m.box("t_street_dirt", (at_, face_, h_ / 2 - 0.01), (wd_, 0.03, h_))
     parapet(0, 0, w, d, eave, 0.45)
     for sx in (-1, 1):
         for sy in (-1, 1):                                                        # battered corners
             m.cyl(wall, (sx * (hw - 0.12), sy * (hd - 0.12), -0.15), 0.42, eave + 0.2, sides=12, r1=0.24)
         for y in (-hd * 0.45, hd * 0.5):                                          # wooden spouts that drain the roof
             m.box("t_wood_old", (sx * (hw + 0.2), y, eave + 0.06), (0.7, 0.18, 0.12))
-            m.box("t_street_dirt", (sx * (hw + 0.012), y, (eave + 2.85) / 2), (0.02, 0.32, eave - 2.85))   # B2055: its rain stain, down to the window head
+            for dy_, wd_, f_ in ((0.0, 0.12, 1.0), (-0.1, 0.09, 0.62), (0.09, 0.07, 0.36)):        # B2055: its rain stain, down to the
+                ln_ = (eave - 2.85) * f_                                                  # window head; B2075: three runs that thin out
+                m.box("t_street_dirt", (sx * (hw + 0.012), y + dy_, eave - ln_ / 2), (0.02, wd_, ln_))
         for y in (-hd * 0.45, hd * 0.3):
             opening(sx * hw, y, 2.0, 0.85, 1.05, 'x', sx)
         # weathering on the side walls (B1984): earth splashed up the foot of the wall from the street, and patches where
         # the plaster has fallen away from the mud bricks
-        m.box("t_street_dirt", (sx * (hw + 0.025), 0, 0.2), (0.05, d - 0.9, 0.42))
-        for j, (y, z, pw, ph) in enumerate(((-hd * 0.05, 0.9, 0.9, 0.5), (hd * 0.72, 2.9, 0.6, 0.4), (-hd * 0.8, 1.3, 0.5, 0.7))):
-            m.box("t_street_dirt", (sx * (hw + 0.015), y + sx * 0.3 * j, z), (0.03, pw, ph))
+        # B2075: the single flat boxes read as pasted-on rectangles, so the earth band has a ragged top and each bare
+        # patch is a ragged cluster of mud bricks
+        splash(-(d - 0.9) / 2, (d - 0.9) / 2, sx * (hw + 0.012), True)
+        for j, (y, z, nc_, nr_) in enumerate(((-hd * 0.05, 0.9, 3, 3), (hd * 0.72, 2.9, 2, 2), (-hd * 0.7, 1.3, 2, 3))):
+            bricks(y + sx * 0.3 * j, sx * (hw + 0.006), z, nc_, nr_, True)
     n = int((w - 1.2) / 0.85)
     for k in range(n + 1):                                                        # roof beams
         x = -(w - 1.2) / 2 + (w - 1.2) * k / n
@@ -957,24 +997,15 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
     # details, and little street clutter"): the plaster worn through to the mud bricks in places, earth splashed up
     # the foot of the front and back walls, a built-in adobe bench on the porch, clay water jars, a lantern by the
     # door, and a beehive oven and a woodpile out back
-    import random as _rnd
-    rr_ = _rnd.Random(int(w * 100 + d * 10 + (3 if upper else 0)))
-
-    def bricks(xc_, yy_, zc_, cols_, rows_):
-        """A ragged patch of bare mud brick where the plaster fell, centered at (xc_, zc_) on the wall face at yy_."""
-        for r_ in range(rows_):
-            for c_ in range(cols_ - (1 if r_ % 2 else 0)):
-                bx_ = xc_ + (c_ - (cols_ - 1) / 2 + (0.5 if r_ % 2 else 0)) * 0.42 + rr_.uniform(-0.03, 0.03)
-                m.box("t_adobe", (bx_, yy_, zc_ + (r_ - (rows_ - 1) / 2) * 0.19), (0.38, 0.026, 0.15))
-    fy_, by_ = -hd - 0.012, hd + 0.012
+    fy_, by_ = -hd - 0.006, hd + 0.006
     bricks(-1.35, fy_, 0.9, 2, 2)                                                 # front: by the door, over the bench
     bricks(0.0, fy_, 3.03, 2, 2)                                                  # over the door head, under the beams
     bricks(-1.3, by_, 1.2, 3, 3)                                                  # back: three patches between the windows
     bricks(1.25, by_, 2.55, 3, 2)
     bricks(0.15, by_, 0.75, 2, 2)
     for x0_, x1_ in ((-hw + 0.5, -2.95), (2.95, hw - 0.5)):                        # earth splashed up the foot of the front
-        m.box("t_street_dirt", ((x0_ + x1_) / 2, -hd - 0.015, 0.09 + 0.2), (x1_ - x0_, 0.03, 0.4))
-    m.box("t_street_dirt", (0, hd + 0.015, 0.2), (w - 1.0, 0.03, 0.42))          # and of the back
+        splash(x0_, x1_, -hd - 0.012)
+    splash(-(w - 1.0) / 2, (w - 1.0) / 2, hd + 0.012)                             # and of the back
     ban_t, ban_d = 0.09 + 0.45, 0.42                                             # the porch bench, one with the wall
     for x0_, x1_, end_ in ((-2.7, -1.05, -2.7), (1.05, 2.75, 2.75)):
         solid(wall, ((x0_ + x1_) / 2, -hd - ban_d / 2, 0.09 + 0.225), (x1_ - x0_, ban_d, 0.45))
@@ -5218,13 +5249,15 @@ def c_canyonwall():
     its foot (B1984, build 3743: the cliffs were ramps with the rock picture stretched down them). It faces -y and its
     back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off.
     The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
-    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders)."""
+    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders).
+    The beds have their own material, t_redrock_bed, as light as the scanned sheets on them: in build 3748 they were
+    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes."""
     import random as _r
     out = []
     for far in (False, True):
         rng = _r.Random(3747)
         m = Mesh("CanyonWall_Far" if far else "CanyonWall")
-        _blob(m, "t_redrock", (0, 3.4, 6.0), (13.5, 4.2, 9.6), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        _blob(m, "t_redrock_bed", (0, 3.4, 6.0), (13.5, 4.2, 9.6), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
         spots = []
         for k in range(7):                                                        # the beds, bottom to top
             z = 0.9 + 2.1 * k
@@ -5233,7 +5266,7 @@ def c_canyonwall():
             while x < 12.0:
                 w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
-                _blob(m, "t_redrock", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
+                _blob(m, "t_redrock_bed", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
                       sub=1 if far else 3, rough=0.32, freq=1.8)
                 if not far and rng.random() < 0.62:
                     sc = rng.uniform(1.0, 1.5)
@@ -5242,7 +5275,7 @@ def c_canyonwall():
         for k in range(7):                                                        # blocks fallen from the face
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
-            _blob(m, "t_redrock", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
         ob = m.finish()
         out += [ob] if far else _red_sheets(ob, spots)
     return out

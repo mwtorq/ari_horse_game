@@ -78,9 +78,11 @@ def off(x, z, q):
     return math.hypot(x - q[0] - t * (q[2] - q[0]), z - q[1] - t * (q[3] - q[1]))
 
 
-def place(views, box, most, open_spots, seed):
+def place(views, box, most, open_spots, seed, tight=False, cap=2.4):
     """Walls against the steepest red cliffs in the box, nearest the views first, clear of every road, stream, thing
-    placed and of the walls that stand already."""
+    placed and of the walls that stand already. A wall keeps a circle as wide as its own length clear around it. In
+    a narrow gorge that leaves no room, so with tight the room kept is the wall's own outline plus 6 m, and only
+    cliffs that face one of the views are taken. cap is the largest scale (2.4 is a wall 36 m tall and 67 m long)."""
     X0, X1, Z0, Z1 = box
     j0, j1, i0, i1 = int((X0 + HALF) / D), int((X1 + HALF) / D), int((Z0 + HALF) / D), int((Z1 + HALF) / D)
     sub = h[i0:i1, j0:j1]
@@ -124,12 +126,23 @@ def place(views, box, most, open_spots, seed):
         tall = H(tx, tz) - H(fx, fz)
         if tall < 10.0 or int(redat(fx, fz)) + int(redat(tx, tz)) < 200:
             continue
-        sc = float(np.clip(tall / 15.0, 0.75, 2.4))
+        sc = float(np.clip(tall / 15.0, 0.75, cap))
         if any(math.hypot(fx - w["x"], fz - w["z"]) < 17.0 * (sc + w["s"][0]) * 0.5 for w in walls + stand):
             continue
-        if any(math.hypot(fx - px, fz - pz) < 14.0 * sc + 10.0 for px, pz in near) or any(off(fx, fz, q) < 14.0 * sc + 8.0 for q in segs):
-            continue
         bx, bz = fx - dx * 3.0 * sc, fz - dz * 3.0 * sc                                        # its back set into the slope
+        if tight:
+            if not any((vx - fx) * dx + (vz - fz) * dz > 0 for vx, vz in views):               # its face is turned away from every view
+                continue
+
+            def inside(px, pz, room):                                                          # the model is 28 long, 5.6 deep in front and 8.3 behind, at scale 1
+                along, across = abs((px - bx) * -dz + (pz - bz) * dx), (px - bx) * dx + (pz - bz) * dz
+                return along < 14.5 * sc + room and -8.3 * sc - room < across < 5.6 * sc + room
+            if any(inside(px, pz, 6.0) for px, pz in near):
+                continue
+            if any(inside(q[0] + (q[2] - q[0]) * t / 8.0, q[1] + (q[3] - q[1]) * t / 8.0, 8.0) for q in segs for t in range(9)):
+                continue
+        elif any(math.hypot(fx - px, fz - pz) < 14.0 * sc + 10.0 for px, pz in near) or any(off(fx, fz, q) < 14.0 * sc + 8.0 for q in segs):
+            continue
         wall = seat({"m": "CanyonWall", "x": round(bx, 2), "y": round(float(H(fx, fz)) - 1.2 * sc, 2), "z": round(bz, 2),
                      "r": round(math.degrees(math.atan2(dx, dz)) + float(rng.uniform(-7, 7)), 1), "s": [round(sc, 3)] * 3, "col": COL, "c": -1})
         if wall is not None:
@@ -150,7 +163,25 @@ if arch and not any(math.hypot(p["x"] - arch[0]["x"], p["z"] - arch[0]["z"]) < 3
     ax, az = arch[0]["x"], arch[0]["z"]
     more = place(((ax + 60.0, az), (ax - 50.0, az + 12.0)), (ax - 160.0, ax + 420.0, az - 330.0, az + 330.0), 34, ((ax - 50.0, az + 12.0),), 3749)
     data["props"] += more
-if added or more:
+# The gorge of the Hidden Falls (B1984, build 3743: the fall's rock stood like a cut-out between two smooth earth
+# banks 20 to 60 m tall, the nearest wall 330 m off). Placed once: when a wall stands within 150 m of the fall they
+# are there. The pool is in the river list, so no wall stands in it, and the shore where a rider arrives stays open.
+fall = [p for p in data["props"] if p["m"] == "Waterfall"]
+gorge = []
+if fall and not any(math.hypot(p["x"] - fall[0]["x"], p["z"] - fall[0]["z"]) < 150.0 for p in data["props"] if p["m"] == "CanyonWall"):
+    fx, fz = fall[0]["x"], fall[0]["z"]
+    # The pool (15 by 12 m about the place's point) lies against the west cliff: a wall there may stand with its foot at
+    # the water's edge, as a gorge wall does, but not out in the pool.
+    pool = [(fx - 9.0, fz + 10.0)] + [(fx - 9.0 + 7.0 * math.cos(a * math.pi / 8), fz + 10.0 + 7.0 * math.sin(a * math.pi / 8)) for a in range(16)]
+    shore = [(fx - 18.0, fz + 20.0), (fx - 14.0, fz + 24.0), (fx - 22.0, fz + 24.0)]           # where a rider arrives and looks from
+    box = (fx - 95.0, fx + 95.0, fz - 95.0, fz + 95.0)
+    gorge = place(shore[:1] + pool[:1], box, 10, shore + pool, 3751, tight=True)
+    data["props"] += gorge
+    fill = place(shore[:1] + pool[:1], (fx - 70.0, fx + 70.0, fz - 70.0, fz + 70.0), 5, shore + pool, 3752, tight=True, cap=1.1)   # short walls in the gaps the long ones left
+    data["props"] += fill
+    gorge += fill
+if added or more or gorge:
     json.dump(data, open(path, "w", encoding="utf-8"))
-    new = added + more
-    print("canyon walls: %d stretches of rock wall placed (%d by the Stone Arch; cliffs %d to %d m tall)" % (len(new), len(more), round(15 * min(w["s"][0] for w in new)), round(15 * max(w["s"][0] for w in new))))
+    new = added + more + gorge
+    print("canyon walls: %d stretches of rock wall placed (%d by the Stone Arch, %d at the Hidden Falls; cliffs %d to %d m tall)"
+          % (len(new), len(more), len(gorge), round(15 * min(w["s"][0] for w in new)), round(15 * max(w["s"][0] for w in new))))

@@ -255,15 +255,17 @@ def tail_fins(back, z_cut, length):
     z, x, y, a, yc = knee
     # B2050: each pelvic fin is a fan of rays from a short root on the flank, cupped a little, with the membrane
     # dipping between the ray tips (they were flat five-cornered paddles).
-    N, L = 16, 0.185
+    N, L = 16, 0.2
     for side in (-1, 1):
         rings = []
         for rr in (0.0, 0.34, 0.68, 1.0):               # from the root out to the trailing edge
             ring = []
             for k in range(N + 1):
                 s = k / N
-                th = math.radians(24 - 104 * s)          # from a little above level around to nearly straight down
-                reach = L * (0.55 + 0.45 * math.sin(math.pi * s ** 0.8))
+                # build 3748: fans that opened level with the water read as two shells stuck to the tail. They now hang
+                # down and out like a fish's pelvic fins, longest in their lower half.
+                th = math.radians(-14 - 84 * s)
+                reach = L * (0.5 + 0.5 * math.sin(math.pi * s ** 0.85)) * (0.88 + 0.3 * s)
                 if rr == 1.0 and k % 2 == 1: reach *= 0.935         # the membrane between two rays
                 d = rr * reach
                 px = x + side * (a * 0.92 + d * math.cos(th))
