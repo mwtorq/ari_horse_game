@@ -87,10 +87,26 @@ for at, (cx, cz, r) in enumerate(MARSHES):
     inland = np.clip(1.0 - b * 2.2, 0, 1) * np.clip((r - np.hypot(X - cx, Z - cz)) / 25.0, 0, 1)
     gaps, fine, broad = smooth(mid.shape, 14, 71 + at), smooth(mid.shape, 3, 81 + at), smooth(mid.shape, 26, 91 + at)
     # Mud at the water's edge, wider where the ground is flat; sedge on everything low behind it.
-    road = sp[..., PATH] > 110
     mud = np.clip(1.15 - np.abs(mid + 0.08 - 0.22 * (fine - 0.5)) / (0.30 + 0.25 * gaps), 0, 1) * inland * (0.55 + 0.45 * fine)
-    sedge = np.clip((2.6 - mid) / 1.4, 0, 1) * (mid > -0.3) * inland * np.clip((broad * 0.6 + gaps * 0.4 - 0.30) * 3.0, 0, 1) * 0.58
+    mud *= np.clip(1.2 - np.clip(mid - 0.02, 0, 9) / (0.10 + 0.12 * gaps), 0, 1)      # a hand above the water the marsh grass takes over
+    sedge = np.clip((2.6 - mid) / 1.4, 0, 1) * (mid > -0.3) * inland * np.clip((broad * 0.6 + gaps * 0.4 - 0.30) * 3.0, 0, 1) * 0.34
     cur = sp.astype(np.int32)
+    # Turf on the dry ground (B1984, build 3765: behind the reeds the Saltmarsh lay bare and brown with a lone tuft every
+    # few meters, because make_world.py had mixed mud into all of it and no grass grows in mud). Away from the roads and
+    # above the splash, earth is kept only at the water's edge and in scattered bare patches; the rest is rough meadow.
+    lane = np.zeros(mid.shape, bool)
+    for ax, az, bx, bz in near:
+        l2 = (bx - ax) ** 2 + (bz - az) ** 2 or 1e-6
+        t = np.clip(((X - ax) * (bx - ax) + (Z - az) * (bz - az)) / l2, 0, 1)
+        lane |= np.hypot(X - ax - t * (bx - ax), Z - az - t * (bz - az)) < 9.0
+    dry_ = np.clip((mid + 0.02) / 0.12, 0, 1)
+    barren = np.clip((gaps * 0.6 + fine * 0.4 - 0.66) * 6.0, 0, 1)
+    for layer, keep in ((PATH, np.maximum(mud * 0.52, barren * 0.42)), (FOREST, np.maximum(mud * 0.30, barren * 0.14)), (FIELD, np.maximum(sedge * (1 - mud), 0.10))):
+        most = np.ceil((keep + (1 - dry_) + (1 - inland)) * 255).astype(np.int32)
+        over = np.where(lane, 0, np.maximum(0, cur[..., layer] - most))
+        cur[..., layer] -= over
+        cur[..., MEADOW] += over
+    road = cur[..., PATH] > 110
     for layer, want, givers in ((PATH, mud * 0.52, (GRASS, MEADOW, FIELD)), (FOREST, mud * 0.30, (GRASS, MEADOW, FIELD)), (FIELD, sedge * (1 - mud), (GRASS, MEADOW))):
         need = np.where(road, 0, np.maximum(0, np.floor(want * 255).astype(np.int32) - cur[..., layer]))
         for g in givers:
