@@ -306,6 +306,31 @@ def wing(m, ang, side, r0, r1, z0, z1, thick=0.34):
     return curl[::-1] + path
 
 
+
+def wedge(m, mat, r0, r1, a0, a1, z0, z1, nose=0.0, n=4):
+    """A piece of a winding stair: the part of a ring from r0 to r1 and a0 to a1 (radians), from z0 up to z1. With a
+    nose its edges are rounded over by that much."""
+    def ring(z, inset):
+        out = []
+        for r, side in ((r0 + inset, 1), (r1 - inset, -1)):
+            for i in range(n + 1):
+                k = i / n if side > 0 else 1 - i / n
+                a = a0 + inset / r1 + (a1 - a0 - 2 * inset / r1) * k
+                out.append(m.bm.verts.new((r * math.cos(a), r * math.sin(a), z)))
+        return out
+    if nose:
+        h = (z1 - z0) / 2
+        prof = [(z0, nose), (z0 + 0.3 * h, 0.3 * nose), (z0 + h, 0.0), (z1 - 0.3 * h, 0.3 * nose), (z1, nose)]
+    else:
+        prof = [(z0, 0.0), (z1, 0.0)]
+    R = [ring(z, i) for z, i in prof]
+    c = len(R[0])
+    F = [(a[i], a[(i + 1) % c], b[(i + 1) % c], b[i]) for a, b in zip(R, R[1:]) for i in range(c)]
+    for r in (R[0], R[-1]):                                                  # top and foot in quads across the ring
+        F += [(r[i], r[i + 1], r[c - 2 - i], r[c - 1 - i]) for i in range(n)]
+    _faces(m, mat, F)
+
+
 def texture(folder, n=512, threads=64):
     """Hand-woven cloth: threads over and under each other, each a little thicker, paler or darker than the next, with a
     few thick slubs. Near white, so a material's tint dyes it."""

@@ -7712,6 +7712,9 @@ def mer_dome(kind="Home"):
 def mer_spire():
     """A walk-in mer tower (B528): a round room with a doorway, solid shell stairs winding up the wall, and a small
     lookout room on the floor above that you can climb to on foot."""
+    import random
+    import mer_room_art as soft
+    rnd = random.Random("mer spire")
     m = Mesh("MerSpire")
     cols = []
     UP = 4.0                                                                                  # upper floor level
@@ -7754,8 +7757,9 @@ def mer_spire():
         a = math.radians(-40 + 17.6 * k)
         top = MER_FLOOR + (UP - MER_FLOOR) * (k + 1) / steps
         x, y = 1.65 * math.cos(a), 1.65 * math.sin(a)
-        m.box("m_stone", (x, y, (MER_FLOOR + top - 0.07) / 2), (0.76, 0.6, top - 0.07 - MER_FLOOR), rot=(0, 0, a))
-        m.box("m_shell", (x, y, top - 0.035), (0.8, 0.66, 0.07), rot=(0, 0, a))
+        w = math.radians(8.8)
+        soft.wedge(m, "m_stone", 1.28, 2.06, a - w, a + w, MER_FLOOR, top - 0.07)
+        soft.wedge(m, "m_shell", 1.22, 2.1, a - w - 0.035, a + w + 0.005, top - 0.075, top, nose=0.03)   # a rounded tread that stands over the step below
         ex, ey = 0.4 * abs(math.cos(a)) + 0.33 * abs(math.sin(a)), 0.4 * abs(math.sin(a)) + 0.33 * abs(math.cos(a))
         cols.append((x, y, (MER_FLOOR + top) / 2, 2 * ex, 2 * ey, top - MER_FLOOR))
     for a_deg in (0, 180):
@@ -7767,17 +7771,29 @@ def mer_spire():
     m.cyl("m_shell", (1.3, -1.3, UP + 0.9), 0.06, 0.08, sides=12, r1=0.16)
     _ball(m, "m_glow", (1.3, -1.3, UP + 1.12), 0.15)
     cols.append((1.3, -1.3, UP + 0.5, 0.3, 0.3, 1.0))
-    m.cyl("m_kelp", (-0.7, -1.2, UP), 0.36, 0.14, sides=14, r1=0.3)                          # B1444: in from the wall, room to sit up
+    soft.cushion(m, "m_silk", (-0.7, -1.2, UP), (0.76, 0.76, 0.17), square=False, sag=0.16)   # B1444: in from the wall, room to sit up
     seat_at(-0.7, -1.2, UP + 0.14, 0.7, 1.2, 0.6, 0.6, 0.14, back=False)                     # B1444: the cushion seat
     m.box("m_stone", (1.75, -0.2, UP + 0.2), (0.45, 0.8, 0.4))
-    m.cyl("m_shell", (1.75, -0.2, UP + 0.4), 0.4, 0.5, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Scale(0.5, 4, (1, 0, 0)) @ Matrix.Translation((0, 0, -0.25)))
+    _bar(m, "m_shell", [(1.75, -0.2 + 0.41 * t, UP + 0.40) for t in (-1, -0.95, 0.95, 1)], [0.19, 0.225, 0.225, 0.19], 14)   # a chest with a rounded shell lid and two bands
+    for t in (-0.24, 0.24):
+        _bar(m, "m_coral", [(1.75 + 0.235 * math.cos(q), -0.2 + t, UP + 0.40 + 0.235 * math.sin(q)) for q in (math.pi * k / 10 for k in range(11))], 0.02, 6)
     cols.append((1.75, -0.2, UP + 0.3, 0.45, 0.8, 0.6))
-    for k in range(5):                                                                        # rail posts on the inner edge of the well
-        a = well[0] - well[1] + 2 * well[1] * k / 4
-        m.cyl("m_shell", (1.16 * math.cos(a), 1.16 * math.sin(a), UP), 0.04, 0.85, sides=6)
-        if k:
-            b = well[0] - well[1] + 2 * well[1] * (k - 1) / 4
-            m.beam("m_shell", (1.16 * math.cos(b), 1.16 * math.sin(b), UP + 0.85), (1.16 * math.cos(a), 1.16 * math.sin(a), UP + 0.85), 0.05)
+    span = [well[0] - well[1] + 2 * well[1] * k / 24 for k in range(25)]                       # a curved handrail on turned posts along the inner edge of the well
+    _bar(m, "m_shell", [(1.16 * math.cos(a), 1.16 * math.sin(a), UP + 0.87) for a in span], 0.036, 8)
+    _bar(m, "m_shell", [(1.16 * math.cos(a), 1.16 * math.sin(a), UP + 0.10) for a in span], 0.02, 6)
+    for k, a in enumerate(span[::2]):
+        x, y = 1.16 * math.cos(a), 1.16 * math.sin(a)
+        big = k % 6 == 0
+        r = 0.045 if big else 0.02
+        m.lathe("m_shell", [(Vector((x, y, UP + z)), r * q) for z, q in ((0, 1.5), (0.06, 1.5), (0.12, 0.8), (0.3, 1.5), (0.42, 1.0), (0.7, 0.75), (0.85, 1.1))], sides=10, tip=False)
+        if big:
+            _ball(m, "m_glow" if k == 6 else "m_shell", (x, y, UP + 0.97), 0.075)
+    for a_deg, z, L in ((60, 3.7, 0.9), (95, 3.7, 0.7), (200, UP + 2.9, 0.9), (245, UP + 2.9, 1.1), (300, UP + 2.9, 0.9), (350, UP + 2.9, 1.0)):    # kelp on the walls of both rooms
+        a = math.radians(a_deg)
+        r = 2.40 if z < UP else 1.98
+        soft.garland(m, (r * math.cos(a), r * math.sin(a), z), (-math.cos(a), -math.sin(a), 0), rnd, (L * 0.8, L), size=0.9)
+    soft.inlay(m, ("m_shell",), (0, 0), 0.62, 0.95, 20, UP + 0.004)                           # a wreath of shell let into the lookout's floor
+    soft.inlay(m, ("m_shell",), (0, -0.2), 0.55, 0.95, 18, MER_FLOOR + 0.004)
     cols.append((0, 0, MER_FLOOR - 0.1, 5.2, 5.2, 0.2))
     return m.finish(), cols
 
