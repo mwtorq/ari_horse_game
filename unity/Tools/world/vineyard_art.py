@@ -1311,10 +1311,18 @@ def barn(G):
         B.box("t_iron", (wx, wy + ay, 0.52), (1.9, 0.07, 0.07))
         B.box("t_timber", (wx, wy + ay, bz - 0.22), (1.5, 0.14, 0.12))
         for sx_ in (-1, 1):
-            wheel(m, (wx + sx_ * 0.98, wy + ay, 0.52), 0.52, 0.11, "t_wood_old")
-            for k in range(8):
-                q = math.pi * k / 8
-                B.box("t_wood", (wx + sx_ * 1.0, wy + ay, 0.52), (0.035, 0.6, 0.035), rot=(q, 0, 0))
+            # (build 3738: the wheels were black rubber tires, a solid dark disc up close) wooden wagon wheels:
+            # felloes in twelve pieces under an iron tire, a turned hub, twelve spokes
+            cx_, cy2, R_ = wx + sx_ * 0.98, wy + ay, 0.52
+            for k in range(12):
+                q = 2 * math.pi * k / 12
+                seg = 2 * (R_ - 0.04) * math.tan(math.pi / 12) + 0.012
+                B.box("t_wood_old", (cx_, cy2 + (R_ - 0.045) * math.cos(q), 0.52 + (R_ - 0.045) * math.sin(q)), (0.075, seg, 0.07), rot=(q + math.pi / 2, 0, 0))
+                B.box("t_iron", (cx_, cy2 + (R_ - 0.004) * math.cos(q), 0.52 + (R_ - 0.004) * math.sin(q)), (0.082, seg + 0.02, 0.012), rot=(q + math.pi / 2, 0, 0))
+            for k in range(6):
+                B.box("t_wood", (cx_, cy2, 0.52), (0.04, 2 * R_ - 0.12, 0.04), rot=(math.pi * k / 6 + 0.13, 0, 0))
+            m.cyl("t_wood_old", (cx_ - 0.11, cy2, 0.52), 0.085, 0.22, sides=10, rot=RY(90))
+            m.cyl("t_iron", (cx_ + sx_ * 0.1 - 0.02, cy2, 0.52), 0.05, 0.04, sides=8, rot=RY(90))
     for sy_ in (-1.85, 1.85):
         for sx_ in (-0.78, 0.0, 0.78):
             B.box("t_wood_old", (wx + sx_, wy + sy_, bz + 0.55), (0.07, 0.05, 1.1))
