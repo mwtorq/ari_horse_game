@@ -636,7 +636,7 @@ BLOCK_FOLD = {"c_concrete": "c_pave", "t_cobble": "c_pave", "t_paint_yellow": No
 BLOCK_FAR = ("CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "CityCanalBlock", "CityCanalEnd")
 # The generic city buildings: the shop glass goes (the lit shop wall behind it shows), iron becomes black, and the
 # water tank's boards and the dark timber become the brown of the leather-painted signs.
-CITY_FOLD = {"t_pane": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
+CITY_FOLD = {"t_pane": None, "t_tankglass": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
              "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
 
 
@@ -3520,7 +3520,15 @@ def _shopfronts(m, w, d, bx, by, seed):
     (an unlit warm back wall with a stocked shelf), a sign panel on the header and, on the front, a framed glass door
     and blade signs on the piers. Boxes only, about 70 triangles a shopfront, for the phones' frame rate."""
     T = BAY + 0.4                                                       # the base course, -0.4 to 3.4 as before
-    m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w - 0.6, d - 0.6, T))  # the core behind the shop windows
+    # B2088, second pass: the shops have real depth. The core stands 1.1 m in, so a room 0.8 m deep runs behind the
+    # piers all the way around, with a wood floor and a ceiling; the picture of the stocked shop is its back wall, and
+    # window displays stand on the floor behind each pane
+    m.box("c_concrete", (0, 0, BAY / 2 - 0.2), (w - 2.2, d - 2.2, T))  # the core behind the shops
+    m.box("t_beam_dark", (0, 0, 0.52), (w - 0.6, d - 0.6, 0.06))       # the shops' floor, level with the stall risers
+    m.box("t_white", (0, 0, 2.9), (w - 0.6, d - 0.6, 0.06))            # and their ceiling (a material the model already has)
+    for sx_ in (-1, 1):                                                 # the back walls: one strip of shop a side
+        m.box("c_shopinside", (sx_ * (w / 2 - 1.09), 0, 1.7), (0.02, d - 2.18, 2.4))
+        m.box("c_shopinside", (0, sx_ * (d / 2 - 1.09), 1.7), (w - 2.18, 0.02, 2.4))
     ow = BAY * 1.5
     k0 = 0
     for side in ("-y", "y", "-x", "x"):
@@ -3539,18 +3547,51 @@ def _shopfronts(m, w, d, bx, by, seed):
 
         cs = [-L / 2 + BAY + k * 2 * BAY for k in range(n)]
         edges = [-L / 2 - 0.25] + [x for c in cs for x in (c - ow / 2, c + ow / 2)] + [L / 2 + 0.25]
-        for a, b in zip(edges[0::2], edges[1::2]):                      # piers, full height of the base
-            put("c_concrete", (a + b) / 2, face - 0.275, BAY / 2 - 0.2, b - a, 0.55, T)
+        for a, b in zip(edges[0::2], edges[1::2]):                      # piers, up to the header (they ran through it,
+            put("c_concrete", (a + b) / 2, face - 0.275, 1.225, b - a, 0.55, 3.25)      # two faces in one plane)
         put("c_concrete", 0, face - 0.275, 3.125, L + 0.5, 0.55, 0.55)   # the header over the shop windows
         for i, c in enumerate(cs):
             k0 += 1
             paint = SHOP_PAINT[(seed + k0 * 7) % len(SHOP_PAINT)]
             put("c_concrete", c, face - 0.4, 0.075, ow, 0.3, 0.95)       # stall riser under the glass
-            put("t_pane", c, face - 0.25, 1.7, ow, 0.03, 2.3)           # the shop window
+            put("t_tankglass", c, face - 0.25, 1.7, ow, 0.03, 2.3)      # the shop window: nearly clear glass (t_pane laid a milky veil over the shop in sunlight)
             # B2088: the flat cream panel and one long colored slab read as a blank wall from the sidewalk. Now a
             # picture of a stocked, lit shop stands behind the glass (make_shop_inside.py, mapped by position, so
             # each window shows another part of it), and the glass has a storefront frame
-            put("c_shopinside", c, face - 0.56, 1.65, ow, 0.02, 2.5)
+            dz_, dv = 0.55, (seed + k0) % 4                             # the window display, one of four kinds
+            if dv == 0:                                                 # stacked crates and a sign on an easel
+                put(paint, c - 1.3, face - 0.85, dz_ + 0.25, 0.5, 0.45, 0.5)
+                put("t_beam_dark", c - 0.72, face - 0.8, dz_ + 0.2, 0.42, 0.4, 0.4)
+                put("t_white", c - 1.22, face - 0.85, dz_ + 0.66, 0.36, 0.34, 0.32)
+                for j in (-1, 1):
+                    put("t_beam_dark", c + 1.1 + j * 0.27, face - 0.8, dz_ + 0.65, 0.04, 0.04, 1.3)
+                put("t_white", c + 1.1, face - 0.77, dz_ + 0.95, 0.6, 0.03, 0.75)
+                put(paint, c + 1.1, face - 0.75, dz_ + 1.12, 0.46, 0.02, 0.16)
+            elif dv == 1:                                               # goods on three white pedestals
+                for j, (hh_, top_) in enumerate(((0.55, "t_red"), (0.85, "g_leather"), (0.4, "t_blue"))):
+                    a_ = c - 1.2 + j * 1.2
+                    put("t_white", a_, face - 0.8, dz_ + hh_ / 2, 0.42, 0.42, hh_)
+                    put(top_, a_, face - 0.8, dz_ + hh_ + 0.13, 0.26, 0.2, 0.26)
+                    put("t_white", a_ + 0.02, face - 0.69, dz_ + hh_ + 0.12, 0.14, 0.01, 0.1)
+            elif dv == 2:                                               # a long table set out with boxes, and a tall plant
+                put("t_beam_dark", c - 0.5, face - 0.82, dz_ + 0.62, 2.2, 0.5, 0.05)
+                for j in (-1, 1):
+                    put("t_beam_dark", c - 0.5 + j * 1.0, face - 0.82, dz_ + 0.3, 0.06, 0.44, 0.6)
+                for j, (top_, sz_) in enumerate(((paint, 0.3), ("t_white", 0.22), ("g_leather", 0.34), ("t_white", 0.18), (paint, 0.26))):
+                    put(top_, c - 1.38 + j * 0.44, face - 0.82, dz_ + 0.65 + sz_ / 2, sz_, sz_ * 0.9, sz_)
+                pa_ = (sg * (face - 0.82), c + 1.6) if along_y else (c + 1.6, sg * (face - 0.82))
+                m.cyl("g_leather", (pa_[0], pa_[1], dz_), 0.17, 0.36, sides=10, r1=0.21)
+                m.cyl("t_green", (pa_[0], pa_[1], dz_ + 0.36), 0.12, 1.1, sides=8, r1=0.3)
+            else:                                                       # two dress forms on stands, and a stack of boxes
+                for j in (-1, 1):
+                    fa_ = (sg * (face - 0.82), c + j * 0.75) if along_y else (c + j * 0.75, sg * (face - 0.82))
+                    m.cyl("g_black", (fa_[0], fa_[1], dz_), 0.16, 0.03, sides=10)
+                    m.cyl("g_black", (fa_[0], fa_[1], dz_), 0.02, 0.95, sides=6)
+                    m.cyl((paint, "g_leather")[j > 0], (fa_[0], fa_[1], dz_ + 0.9), 0.13, 0.32, sides=10, r1=0.17)
+                    m.cyl((paint, "g_leather")[j > 0], (fa_[0], fa_[1], dz_ + 1.22), 0.17, 0.3, sides=10, r1=0.19)
+                    m.cyl((paint, "g_leather")[j > 0], (fa_[0], fa_[1], dz_ + 1.52), 0.19, 0.1, sides=10, r1=0.07)
+                put("t_white", c - 1.8, face - 0.85, dz_ + 0.15, 0.4, 0.34, 0.3)
+                put(paint, c - 1.78, face - 0.85, dz_ + 0.4, 0.32, 0.28, 0.2)
             for j in (-1, 1):
                 put("g_black", c + j * ow / 6, face - 0.25, 1.7, 0.05, 0.06, 2.3)   # two mullions
             put("g_black", c, face - 0.25, 2.42, ow, 0.06, 0.05)                    # and a transom bar
@@ -8820,7 +8861,7 @@ def main():
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
             cb = city_building(name, tiers, fac, crown)
-            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)    # a light copy for far streets (B2067)
+            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)], name)    # a light copy for far streets (B2067)
         return
     if TOWER_ONLY:
         clear()
@@ -9057,7 +9098,7 @@ def main():
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
         cb = city_building(name, tiers, fac, crown)
-        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)
+        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5, settle=True)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
     export_caves()
