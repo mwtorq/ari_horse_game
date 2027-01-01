@@ -428,6 +428,10 @@ Each sport has a venue out in the countryside, with a host:
   - Carpet runners in the city's halls have woven medallions in a second color with gilt edges.
   - The department store's shoe and hat salons have framed prints and brass wall lamps, and the aquarium has a polished concrete floor.
   - The hospital's exam room has a supply counter, glass-fronted cabinets, a mirror over the sink and framed pictures.
+  - Painted walls in city buildings show slight wear, and every room has soft shading in its corners and along its ceiling.
+  - The Crown Hotel's dining tables have cloths that hang in folds, and its bar has rounded leather sofas and bottles of many shapes.
+  - The opera house foyer has woven silk walls over marble panels.
+  - The police squad room has steel lockers, filing cabinets with drawers and paintings.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.

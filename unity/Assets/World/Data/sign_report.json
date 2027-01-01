@@ -303,13 +303,13 @@
   },
   {
    "model": "LM_Cinema",
-   "text": "BISCUIT AND THE",
+   "text": "EXIT",
    "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.2,
+   "back": "t_green",
+   "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 7.19
   },
   {
    "model": "LM_Cinema",
@@ -319,7 +319,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.23
+   "contrast": 7.19
   },
   {
    "model": "LM_Cinema",
@@ -329,7 +329,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.23
+   "contrast": 7.19
   },
   {
    "model": "LM_Cinema",
@@ -339,17 +339,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.23
-  },
-  {
-   "model": "LM_Cinema",
-   "text": "EXIT",
-   "ink": "t_white",
-   "back": "t_green",
-   "hgt": 0.24,
-   "turned": false,
-   "blocked": false,
-   "contrast": 7.23
+   "contrast": 7.19
   },
   {
    "model": "LM_Cinema",
@@ -358,7 +348,7 @@
    "back": "t_red",
    "hgt": 1.05,
    "turned": false,
-   "contrast": 6.79
+   "contrast": 7.48
   },
   {
    "model": "LM_Cinema",
@@ -368,7 +358,7 @@
    "hgt": 1.15,
    "turned": false,
    "blocked": false,
-   "contrast": 8.44
+   "contrast": 8.29
   },
   {
    "model": "LM_Cinema",
@@ -378,7 +368,7 @@
    "hgt": 0.48,
    "turned": false,
    "blocked": false,
-   "contrast": 8.44
+   "contrast": 8.29
   },
   {
    "model": "LM_Cinema",
@@ -388,7 +378,7 @@
    "hgt": 0.56,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_Cinema",
@@ -402,33 +392,13 @@
   },
   {
    "model": "LM_Cinema",
-   "text": "PICKLE GOES",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 15.46
-  },
-  {
-   "model": "LM_Cinema",
    "text": "REFRESHMENTS",
    "ink": "t_red",
    "back": "t_white",
    "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
-  },
-  {
-   "model": "LM_Cinema",
-   "text": "RUNAWAY CARROT",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 15.46
+   "contrast": 6.92
   },
   {
    "model": "LM_Cinema",
@@ -468,17 +438,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
-  },
-  {
-   "model": "LM_Cinema",
-   "text": "TO THE MOON",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 15.46
+   "contrast": 6.92
   },
   {
    "model": "LM_CityArena",
@@ -628,7 +588,7 @@
    "hgt": 0.76,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 8.04
   },
   {
    "model": "LM_CityPool",
@@ -638,7 +598,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 8.04
   },
   {
    "model": "LM_CityPool",
@@ -648,7 +608,7 @@
    "hgt": 0.45,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 6.92
   },
   {
    "model": "LM_ConcertHall",
@@ -828,7 +788,7 @@
    "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 8.44
+   "contrast": 8.29
   },
   {
    "model": "LM_FerrisWheel",
@@ -838,7 +798,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 6.92
   },
   {
    "model": "LM_GlassTower",
@@ -1348,7 +1308,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_IceRink",
@@ -1358,7 +1318,7 @@
    "hgt": 1.1,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 8.04
   },
   {
    "model": "LM_IceRink",
@@ -1378,7 +1338,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 8.04
   },
   {
    "model": "LM_Observatory",
@@ -1958,7 +1918,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.44
+   "contrast": 8.29
   },
   {
    "model": "LM_TVTower",
@@ -1968,7 +1928,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 5.73
+   "contrast": 5.63
   },
   {
    "model": "LM_TVTower",
@@ -1978,7 +1938,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 6.92
   },
   {
    "model": "LM_TVTower",
@@ -1988,7 +1948,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 8.89
   },
   {
    "model": "LM_TVTower",
@@ -1998,7 +1958,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 6.92
   },
   {
    "model": "LM_TVTower",
@@ -2008,7 +1968,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 6.92
   },
   {
    "model": "LM_TVTower",
@@ -2018,7 +1978,7 @@
    "hgt": 0.74,
    "turned": false,
    "blocked": false,
-   "contrast": 8.44
+   "contrast": 8.29
   },
   {
    "model": "LM_Zoo",
@@ -2678,7 +2638,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmEquestrian",
@@ -2698,7 +2658,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmEquestrian",
@@ -2708,7 +2668,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmFire",
@@ -2788,7 +2748,7 @@
    "hgt": 0.82,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 6.92
   },
   {
    "model": "LmGallery",
@@ -2808,7 +2768,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 8.89
   },
   {
    "model": "LmGallery",
@@ -2818,7 +2778,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LmHospital",
@@ -3388,7 +3348,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3398,7 +3358,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3408,7 +3368,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3418,7 +3378,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3428,7 +3388,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3438,7 +3398,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3448,7 +3408,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3468,7 +3428,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3478,7 +3438,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMarketHall",
@@ -3488,7 +3448,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 7.09
   },
   {
    "model": "LmMonument",
@@ -3588,7 +3548,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmObsTower",
@@ -3628,7 +3588,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmObsTower",
@@ -3668,7 +3628,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmObsTower",
@@ -3678,7 +3638,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmObsTower",
@@ -3688,7 +3648,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmObsTower",
@@ -3698,7 +3658,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LmOpera",
@@ -3818,7 +3778,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 7.18
+   "contrast": 7.19
   },
   {
    "model": "LmScience",
@@ -3858,7 +3818,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 8.89
   },
   {
    "model": "LmScience",
@@ -4376,7 +4336,7 @@
    "hgt": 0.36,
    "turned": false,
    "blocked": false,
-   "contrast": 4.95
+   "contrast": 5.0
   }
  ]
 }
