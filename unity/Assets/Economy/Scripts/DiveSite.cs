@@ -23,9 +23,18 @@ namespace Economy
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
 
+        float checkAt;
+        bool nearBuoy = true;
+
         void Update()
         {
+            // Twice a second: is the camera near? Away from the site nothing else runs, not even the buoy's bobbing.
+            if (Time.time < checkAt) { if (!nearBuoy) return; }
+            else
+            {
+            checkAt = Time.time + 0.5f;
             var cam = Camera.main;
+            nearBuoy = cam == null || (cam.transform.position - transform.position).sqrMagnitude < 400f * 400f;
             if (life != null && cam != null)
             {
                 Vector3 off = cam.transform.position - transform.position;
@@ -36,7 +45,8 @@ namespace Economy
                 bool visit = near && World.WorldMap.SeaCityFound;
                 if (visitor != null && visitor.activeSelf != visit) visitor.SetActive(visit);
             }
-            if (buoy == null) return;
+            }
+            if (buoy == null || !nearBuoy) return;
             float t = Time.time, k = transform.position.x * 0.37f;
             Vector3 p = buoy.position;
             p.y = World.WorldSea.SeaLevel + Mathf.Sin(t * 1.1f + k) * 0.05f;
