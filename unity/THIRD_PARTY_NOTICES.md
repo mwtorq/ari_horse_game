@@ -100,7 +100,7 @@ No attribution is required. It is recorded here for provenance.
 | clay_roof_tiles_02 | world town roofs | [polyhaven.com/a/clay_roof_tiles_02](https://polyhaven.com/a/clay_roof_tiles_02) |
 | wood_planks | world buildings (timber) | [polyhaven.com/a/wood_planks](https://polyhaven.com/a/wood_planks) |
 | cobblestone_floor_01 | world town streets | [polyhaven.com/a/cobblestone_floor_01](https://polyhaven.com/a/cobblestone_floor_01) |
-| weathered_peeling_timber | world farm buildings | [polyhaven.com/a/weathered_peeling_timber](https://polyhaven.com/a/weathered_peeling_timber) |
+| rough_wood | posts, beams and sheds: `town_timber_diff.jpg` and `town_timber_nor.jpg`, graded by `Tools/world/make_timber.py` | [polyhaven.com/a/rough_wood](https://polyhaven.com/a/rough_wood) |
 | modular_fort_01 (model) | world town wall pieces | [polyhaven.com/a/modular_fort_01](https://polyhaven.com/a/modular_fort_01) |
 | horse_statue_01 (model) | world town square statue | [polyhaven.com/a/horse_statue_01](https://polyhaven.com/a/horse_statue_01) |
 | street_lamp_01 (model) | world town street lamps | [polyhaven.com/a/street_lamp_01](https://polyhaven.com/a/street_lamp_01) |
