@@ -1410,6 +1410,7 @@ Use those only for testing a branch.
   - Single fallen leaves of oak, maple and beech lie on the fall ground: layers deep on the forest floor, and a few blown across the straw-colored meadows.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
+  - Horses stand in the snow instead of on top of it: a low heap of snow lies around each hoof, over a shaded hollow.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
   - Buy seeds or half-grown starter plants at the garden center, plant, and water once a day.
@@ -1714,6 +1715,7 @@ Use those only for testing a branch.
   - Its leather matches the bridle, black with English and brown with Western, and the reins run through its two rings.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
+  - The English saddle is worn brown leather, a little darker and lighter where it is handled, with waxed stitching around the flaps, the skirts, the knee rolls and the seat.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
