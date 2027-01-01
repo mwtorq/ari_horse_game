@@ -1774,15 +1774,16 @@ namespace CityLife.EditorTools
                     br.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                     near.Add(br); farOff.Add(br);
                 }
-                // The full poles to about 45 m, the simpler ones from there, all gone past about 120 m (B1974 rule:
-                // nothing in the city draws without a distance limit). A LOD's screen height is measured against the
-                // group's size, a whole crossing here.
+                // The full poles to about 28 m, the simpler ones from there, all gone past about 120 m (B1974 rule:
+                // nothing in the city draws without a distance limit). 28 m (was 45, performance thread, Jan 1) keeps a
+                // street view to one or two crossings of full poles: about 20k triangles at worst, not 70k. A LOD's
+                // screen height is measured against the group's size, a whole crossing here.
                 var lod = group.gameObject.AddComponent<LODGroup>();
                 lod.fadeMode = LODFadeMode.None;
                 lod.SetLODs(new[] { new LOD(0.1f, near.ToArray()), new LOD(0.05f, farOff.ToArray()) });
                 lod.RecalculateBounds();
                 float k = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
-                float h1 = Mathf.Clamp(lod.size / (120f * k), 0.02f, 0.5f), h0 = Mathf.Max(h1 + 0.01f, lod.size / (45f * k));
+                float h1 = Mathf.Clamp(lod.size / (120f * k), 0.02f, 0.5f), h0 = Mathf.Max(h1 + 0.01f, lod.size / (28f * k));
                 lod.SetLODs(new[] { new LOD(h0, near.ToArray()), new LOD(h1, farOff.ToArray()) });
                 cullAt = lod.size / (h1 * k);
                 crossings++;
@@ -1790,7 +1791,7 @@ namespace CityLife.EditorTools
             if (missed > 0) Debug.Log($"[CityLife] traffic signals: {missed} corners had no clear paving for a pole");
             if (kept > 0) Debug.Log($"[CityLife] traffic signals: {kept} crossings keep the world's own traffic lights");
             Debug.Log($"[CityLife] street name blades: {blades} on the mast arms" + (unnamed > 0 ? $", {unnamed} crossings past the named grid left without" : ""));
-            Debug.Log($"[CityLife] traffic signals: {crossings} crossings, each one LOD group (its poles batched, one lamp mesh; simpler poles past about 45 m), hidden past about {cullAt:0} m at a 60 degree view; lamps are emissive only, no lights");
+            Debug.Log($"[CityLife] traffic signals: {crossings} crossings, each one LOD group (its poles batched, one lamp mesh; simpler poles past about 28 m, no pole shadows), hidden past about {cullAt:0} m at a 60 degree view; lamps are emissive only, no lights");
             return made;
         }
 
@@ -1807,6 +1808,9 @@ namespace CityLife.EditorTools
                 var mr = go.GetComponent<MeshRenderer>();
                 mr.sharedMaterial = mat;
                 mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                // No shadow (performance thread, Jan 1): a thin pole's shadow is hard to see on a phone, shimmers in the
+                // Cooler setting's one 1024 cascade, and drew each pole a second time into the shadow map.
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 return mr;
             }
             var r0 = Part(pole, "Model");
@@ -1969,6 +1973,30 @@ namespace CityLife.EditorTools
             }
             Solid(new Vector3(0f, 0.24f, -0.45f), new Vector3(2.6f, 0.48f, 0.42f));            // bench
             Solid(new Vector3(2.5f, 1.45f, 1.0f), new Vector3(0.08f, 2.9f, 0.08f));            // stop sign pole
+            ShelterSeats(shelter.transform);
+        }
+
+        /// <summary>Three places to sit on the shelter's bench (B1444 "need to be able to sit on all such things"; B2064):
+        /// the bench is part of the shelter's one mesh, so it gets sit points on its slats (top 0.485 m, Tools/city/
+        /// build_bus_shelter.py), facing out to the street with the glass behind, as World/Data/seats.json gives the
+        /// town's built-in benches.</summary>
+        static void ShelterSeats(Transform shelter)
+        {
+            var group = new GameObject("Seats").transform;
+            group.SetParent(shelter, false);
+            foreach (float x in new[] { -0.85f, 0f, 0.85f })
+            {
+                var go = new GameObject("SeatSpot");
+                go.transform.SetParent(group, false);
+                go.transform.localPosition = new Vector3(x, 0.485f, -0.45f);
+                go.transform.localRotation = Quaternion.identity;                              // facing the open front
+                var spot = go.AddComponent<global::World.SeatSpot>();
+                spot.width = 0.6f;
+                spot.depth = 0.39f;
+                spot.height = 0.485f;
+                spot.back = true;
+                spot.model = shelter;
+            }
         }
 
         /// <summary>A poster for the City Horse Market on both ends of the shelter, and the city bus route map
