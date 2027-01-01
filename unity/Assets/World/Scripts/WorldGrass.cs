@@ -288,6 +288,9 @@ namespace World
                     // basin). On ground more than a quarter sand the grass thins, and past 55% none grows: the desert
                     // floor is bare between its brush. Beaches are their own layer and keep their dune grass.
                     green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, sand) - 0.25f) / 0.3f);
+                    // Needles and dead leaves keep grass down: single tufts stood bright on the dark forest's floor (B1984,
+                    // build 3765). Past 45% forest floor it thins, and past 70% only the ferns set out there grow.
+                    green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, forest) - 0.45f) / 0.25f);
                     // Thin cover (grass fading into sand or beach) came out as one tuft in every cell: an even grid of
                     // stamps over the sand (B1984, build 3737, the Lighthouse's shore). Where the cover is thin the
                     // tufts now gather in patches a few meters across with bare ground between them.
@@ -321,8 +324,9 @@ namespace World
                     float flowers = Mathf.Clamp01((Mathf.PerlinNoise(gx * 0.07f + 155.7f, cz * 0.07f + 633.1f) - 0.45f) * 5f);
                     lawn[b, c] = Mathf.RoundToInt(countScale * green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f) * (1.08f - 0.16f * drift));
                     // One or two lawn tufts alone on the dirt lay there as square green mats (B1984, build 3756, the ridge lane).
-                    // Beside a path the lawn stops where it gets that thin; single clumps of long grass may stand past it.
-                    if (lawn[b, c] <= (countScale < 0.8f ? 1 : 2) && Weight(a, ri, ci, path) > 0.05f) lawn[b, c] = 0;
+                    // Beside a path, and wherever else the cover gives out (build 3765), the lawn stops where it gets that
+                    // thin; single clumps of long grass may stand past it.
+                    if (lawn[b, c] <= (countScale < 0.8f ? 1 : 2) && (thin > 0f || Weight(a, ri, ci, path) > 0.05f)) lawn[b, c] = 0;
                     tall[b, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd) * (0.15f + 1.7f * drift));
                     bloom[b, c] = rnd > 1f - 0.45f * flowers ? Mathf.RoundToInt(green * m * 3f) : 0;
                     if (shore) { lawn[b, c] = bloom[b, c] = 0; tall[b, c] = Mathf.RoundToInt(countScale * dune * (1.5f + 2.5f * rnd)); }      // beach grass, see above

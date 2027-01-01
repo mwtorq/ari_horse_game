@@ -2481,100 +2481,121 @@ def mine_track():
     return m.finish()
 
 
-def cave_mouth(path, open_back=False):
-    """Rock outcrop with a dark mouth: a noise-shaped mound clad with scanned rock sheets (Poly Haven rock_face_01).
-    Front (the mouth) is Blender -Y. The mouth is 4.4 m wide and 4.6 m high; its floor is open to walk into."""
+def cave_mouth(path=None, open_back=False, rock="rock_face"):
+    """A rock outcrop with an arched cave mouth in it. Front (the mouth) is Blender -Y; the mouth is about 5 m wide and
+    high and its floor is open to walk into. The outcrop, the arch and the short tunnel are one skin: rings that start at
+    the cave's first cross-section (cave_layout: 4.8 x 4.9 m at y 6.8), come out through the tunnel, turn over the lip and
+    spread over the face to the hill behind. (Until B1984 it was a smooth dome clad in scanned sheets with a square box
+    for a doorway: build 3765 showed a brown bell with a door in it, and daylight past the box's corner.)
+    rock: the face's material (pale stone for the one in the desert hills). path is no longer used."""
     import random
     from mathutils import noise
     rnd = random.Random(7)
-    bpy.ops.import_scene.gltf(filepath=path)
-    src = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
-    src.parent = None
-    decimate(src, 0.14)
-    bpy.ops.object.select_all(action='DESELECT')
-    src.select_set(True)
-    bpy.context.view_layer.objects.active = src
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    bb = [Vector(v) for v in src.bound_box]
-    ctr = sum(bb, Vector()) / 8
-    for v in src.data.vertices:
-        v.co -= ctr
-    src.data.materials[0].name = "rock_face"
-    # The sheet lies about 45 degrees back (its face looks toward -Y and up). Place copies around the mouth.
-    sheets = []
-    def sheet(loc, rot, scale):
-        o = src.copy()
-        o.data = src.data.copy()
-        bpy.context.scene.collection.objects.link(o)
-        o.matrix_world = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
-        sheets.append(o)
-    r = math.radians
-    sheet((-5.6, -1.2, 2.6), (r(38), 0, r(-18)), (1.5, 1.5, 1.6))          # left of the mouth
-    sheet((5.6, -1.2, 2.6), (r(42), 0, r(20)), (1.5, 1.5, 1.7))            # right of the mouth
-    sheet((0.3, -0.6, 7.2), (r(30), 0, r(4)), (2.3, 1.5, 1.2))             # over the mouth
-    sheet((-9.5, 1.5, 1.9), (r(30), 0, r(-48)), (1.6, 1.4, 1.3))
-    sheet((9.5, 1.5, 1.9), (r(30), 0, r(48)), (1.5, 1.4, 1.3))
-    sheet((-3.8, 1.0, 9.0), (r(8), 0, r(-20)), (1.9, 1.5, 1.2))
-    sheet((4.2, 1.2, 9.0), (r(8), 0, r(25)), (1.9, 1.5, 1.2))
-    sheet((-12.0, 5.0, 2.2), (r(34), 0, r(-80)), (1.7, 1.4, 1.4))
-    sheet((12.0, 5.0, 2.2), (r(34), 0, r(80)), (1.7, 1.4, 1.4))
-    sheet((-8.0, 4.0, 6.6), (r(14), 0, r(-55)), (1.8, 1.5, 1.2))
-    sheet((8.0, 4.0, 6.6), (r(14), 0, r(55)), (1.8, 1.5, 1.2))
-    bpy.data.objects.remove(src, do_unlink=True)
-
-    # Mound behind the sheets, with the tunnel cut as a dark recess.
+    N = 132                                               # points over the arch, plus two below the floor on each side
+    def n3(x, y, z, f, s_=0.0):
+        return noise.noise(Vector((x * f + s_, y * f + 1.7 * s_, z * f - s_)))
+    def ring(w, h_, pw, rough, seed):
+        """An arch: (x, z) from its right foot over the top to its left foot."""
+        out = [(w, -1.6), (w, -0.7)]
+        for i in range(N + 1):
+            a = math.pi * i / N
+            k = 1 + rough * (0.5 + 0.5 * noise.noise(Vector((3.1 * math.cos(a) + seed, 2.9 * math.sin(a), seed * 0.7)))) \
+                + rough * 0.5 * max(0.0, noise.noise(Vector((9.0 * math.cos(a), 9.0 * math.sin(a), seed))))
+            out.append((w * math.cos(a) * k, h_ * max(0.0, math.sin(a)) ** pw * k))
+        return out + [(-w, -0.7), (-w, -1.6)]
+    rows = []                                             # (points, material index)
+    # the lip inside: closes the join with the cave beyond, seen from within
+    if open_back:
+        rows.append(([Vector((x, 7.75, z)) for x, z in ring(3.1, 5.7, 0.7, 0.0, 0.0)], 1))
+    TUN = 13
+    for j in range(TUN + 1):
+        f = j / TUN                                       # 0 at the cave, 1 at the mouth
+        e = f * f * (3 - 2 * f)
+        rr = ring(2.2 + 0.42 * e, 4.5 + 0.55 * e, 0.7 - 0.12 * e, 0.16 * min(1.0, 4 * f) + 0.08 * e, 1.0 + 0.35 * j)
+        y = 7.7 - 8.1 * f
+        rows.append(([Vector((x, y + 0.5 * n3(x, y, z, 0.7, 4.0) * min(1.0, 3 * f) * min(1.0, 2.5 * (1 - f) + 0.4), z)) for x, z in rr], 1))
+    lip = rows[-1][0]
+    T = 58
+    K = len(lip)
+    for j in range(1, T + 1):
+        f = j / T
+        t_ = f ** 1.25 * 1.42                             # 1 = the outcrop's outline, more = back into the hill
+        pts = []
+        for i in range(K):
+            u = min(1.0, max(0.0, (i - 2) / N))
+            a = math.pi * u
+            foot = i < 2 or i > K - 3
+            ca, sa = math.cos(a), max(0.0, math.sin(a))
+            big = 1 + 0.16 * noise.noise(Vector((2.1 * ca, 2.1 * sa, 11.0))) + 0.07 * noise.noise(Vector((6.0 * ca, 6.0 * sa, 3.0)))
+            ox, oz = 13.2 * ca * big, 11.2 * sa ** 0.62 * big
+            x0, z0 = lip[i].x, lip[i].z
+            m_ = min(1.0, t_)
+            x, z = x0 + (ox - x0) * m_, z0 + (oz - z0) * m_
+            if foot:
+                z = z0
+            y = -0.4 + 5.6 * m_ ** 2.6
+            over = max(0.0, t_ - 1.0) / 0.42              # behind the outline: back and a little in, under the hill's turf
+            y += 9.0 * over
+            x *= 1 - 0.07 * over
+            z = z * (1 - 0.10 * over) if z > 0 else z
+            p = Vector((x, y, z))
+            # outward: the way you look at it from the front, turning to the side and the top toward the outline
+            r_ = math.hypot(x, max(z, 0.0)) or 1.0
+            q = m_ ** 1.6
+            d = Vector((x / r_ * q, -(1 - 0.75 * q), max(z, 0.0) / r_ * q)).normalized()
+            keep = min(1.0, t_ / 0.13)                    # the lip keeps the arch's own line
+            keep = keep * keep * (3 - 2 * keep)
+            w_ = Vector((p.x, p.y * 0.6, p.z))
+            lay = p.z / 1.05 + 0.9 * n3(p.x, p.y, p.z, 0.13, 2.0) + 0.05 * p.x     # beds about a meter thick, dipping a little
+            fr = lay - math.floor(lay)
+            bed = noise.noise(Vector((math.floor(lay) * 3.7, 0.15 * p.x, 5.0)))    # each bed stands out or sits back by its own measure
+            dist, cells = noise.voronoi(Vector((w_.x * 0.52, w_.y * 0.4, lay * 0.62)))
+            c0 = cells[0]
+            block = noise.cell(c0 * 7.3)                                            # so does each block between its joints
+            crack = max(0.0, 1 - (dist[1] - dist[0]) / 0.09)
+            push = 1.25 * n3(p.x, p.y, p.z, 0.16, 6.0) + 0.42 * (1 - fr) ** 1.6 + 0.7 * bed + 0.55 * (block - 0.5) - 0.30 * crack \
+                + 0.16 * n3(p.x, p.y, p.z, 1.3, 8.0) + 0.06 * n3(p.x, p.y, p.z, 3.4, 9.0)
+            p += d * push * (0.12 + 0.88 * keep) * (0.5 if foot else 1.0)
+            if i <= 2 or i >= K - 3:
+                p.z = min(p.z, z0 if foot else 0.0)
+            pts.append(p)
+        rows.append((pts, 0))
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1.0)
-    for v in list(bm.verts):
-        if v.co.z < -0.12:
-            bm.verts.remove(v)
-    for v in bm.verts:
-        p = v.co.copy()
-        n = noise.fractal(p * 1.7 + Vector((3, 1, 5)), 1.0, 2.0, 4)
-        k = 1.0 + 0.22 * n
-        x, y, z = p.x * 13.5 * k, p.y * 9.0 * k + 4.5, max(p.z, -0.1) * 11.0 * (1 + 0.15 * n)
-        # flatten the front into a rough face and press the mouth in
-        if y < 0.4:
-            y = 0.4 + (y - 0.4) * 0.25
-        v.co = Vector((x, y, z))
-    # open the mouth: drop the mound faces in front of the tunnel (the scanned sheets hide the ragged rim)
-    for f in [f for f in bm.faces if abs(f.calc_center_median().x) < 2.5 and f.calc_center_median().z < 5.0
-              and (f.calc_center_median().y < 4.0 or open_back)]:
-        bm.faces.remove(f)            # open_back (B524): the mound is open behind the tunnel too, for the cave beyond
+    V = [[bm.verts.new(p) for p in pts] for pts, _m in rows]
+    for j in range(len(V) - 1):
+        for i in range(K - 1):
+            f = bm.faces.new((V[j][i], V[j][i + 1], V[j + 1][i + 1], V[j + 1][i]))
+            f.material_index = rows[j + 1][1] if j else 1
     bm.normal_update()
-    uv = bm.loops.layers.uv.new("UVMap")
-    for f in bm.faces:
-        f.smooth = True
-        n = f.normal
-        for l in f.loops:
-            c = l.vert.co
-            l[uv].uv = ((c.x if abs(n.y) > abs(n.x) else c.y) / 5.0, c.z / 5.0) if abs(n.z) < 0.7 else (c.x / 5.0, c.y / 5.0)
+    probe = min((f for f in bm.faces if f.material_index == 0), key=lambda f: (f.calc_center_median() - Vector((6, 0, 4))).length)
+    if probe.normal.y > 0:
+        for f in bm.faces:
+            f.normal_flip()
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='SHORT_EDGE')
+    uvl = bm.loops.layers.uv.new("UVMap")
     me = bpy.data.meshes.new("CaveMound")
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(bpy.data.materials.get("rock_face"))
+    for n_ in (rock, "cave_wall"):
+        me.materials.append(bpy.data.materials.get(n_) or bpy.data.materials.new(n_))
     mound = bpy.data.objects.new("CaveMound", me)
     bpy.context.scene.collection.objects.link(mound)
-
-    # Tunnel: an open-fronted dark box set into the mound (walls, roof, back), wider than it looks from outside.
-    t = Mesh("CaveTunnel")
-    W, Hh, D = 4.4, 4.6, 9.0
-    # its walls and roof are the same rough cave rock as the cave beyond, so the sides of the mouth read as rock in
-    # the daylight instead of flat black slabs (B1423 stills); the dark comes from the depth
-    t.box("cave_wall", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("cave_wall", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("cave_wall", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
+    _box_uv(mound, 4.0)
+    soften(mound, angle=42.0)
+    # blocks that have come off the face, on both sides of the way in
+    t = Mesh("CaveRock")
+    for q in range(15):
+        sx = -1 if q % 2 else 1
+        r = rnd.uniform(0.28, 0.6) if q > 4 else rnd.uniform(0.8, 1.35)
+        x = sx * rnd.uniform(4.2 + r, 10.5)
+        _blob(t, rock, (x, -1.0 - rnd.uniform(0.2, 2.2) + 0.03 * x * x * 0.6, 0.1 + r * 0.2), (r, r * rnd.uniform(0.65, 0.9), r * rnd.uniform(0.55, 0.8)),
+              20 + q, sub=3 if r > 0.7 else 2, rough=0.6, freq=1.5)
     if not open_back:
-        t.box("c_dark", (0, D - 1.2 + 0.3, Hh / 2), (W + 1.2, 0.6, Hh + 0.6))
-    tun = t.finish()
-    for o in sheets:
-        o.name = "CaveRock"
-        bpy.ops.object.select_all(action='DESELECT')
-        o.select_set(True)
-        bpy.context.view_layer.objects.active = o
-        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        _box_uv(o, 5.0)                                   # bedded rock that repeats, not the scan's own sheet of pieces (B1984)
-    return [mound, tun] + sheets
+        t.box("c_dark", (0, 7.9, 2.3), (7.0, 0.3, 7.0))
+    rocks = t.finish()
+    _box_uv(rocks, 4.0, only=rock)
+    soften(rocks, angle=45.0)
+    return [mound, rocks]
 
 
 def cave_system(k):
@@ -2665,26 +2686,25 @@ def cave_system(k):
     for li, (line0, is_main, _) in enumerate(lines):
         line = densify(line0)
         rings = ring_list(line, is_main)
-        # texture across the passage: one u per point column, the mean arc length over the whole line, so the
-        # rock texture runs straight along the passage instead of shearing where bumps and ledges change a ring's length
-        col_u = [0.0] * len(rings[0])
+        # The rock's beds lie level along both walls (B1984, build 3765: they ran up one wall, over the roof and down the
+        # other, so every ledge drew them as a stack of bent ribs). The picture is measured up from the floor on each side
+        # and meets itself at the crown; the measure is the mean of nine rings, so bumps and ledges do not shear it.
+        half_up = []
         for pts in rings:
-            a_ = 0.0
+            arc = [0.0]
             for i in range(1, len(pts)):
-                a_ += (pts[i] - pts[i - 1]).length
-                col_u[i] += a_ / len(rings)
+                arc.append(arc[-1] + (pts[i] - pts[i - 1]).length)
+            lo, hi = arc[NF - 1], arc[-1]
+            half_up.append([a_ if i < NF - 1 else min(a_ - lo, hi - a_) for i, a_ in enumerate(arc)])
+        bed_v = []
+        for j in range(len(rings)):
+            near_ = half_up[max(0, j - 4):j + 5]
+            bed_v.append([sum(r_[i] for r_ in near_) / len(near_) for i in range(len(rings[0]))])
         for s0 in range(0, len(rings) - 1, SEG):
             s1 = min(len(rings) - 1, s0 + SEG)
             bm = bmesh.new()
             V = [[bm.verts.new(p) for p in rings[j]] for j in range(s0, s1 + 1)]
             uvl = bm.loops.layers.uv.new("UVMap")
-            acc = []
-            for pts in rings[s0:s1 + 1]:
-                d, a_ = [0.0], 0.0
-                for i in range(1, len(pts)):
-                    a_ += (pts[i] - pts[i - 1]).length
-                    d.append(a_)
-                acc.append(d)
             K = len(rings[0])
             for jj in range(len(V) - 1):
                 for i in range(K - 1):
@@ -2698,7 +2718,7 @@ def cave_system(k):
                     for l in f.loops:
                         r_ = jj if l.vert in V[jj] else jj + 1
                         ii = V[r_].index(l.vert)
-                        l[uvl].uv = (col_u[ii] / 4.0, (s0 + r_) * HSTEP / 4.0)
+                        l[uvl].uv = ((s0 + r_) * HSTEP / 4.0, bed_v[s0 + r_][ii] / 4.0)
             if s1 == len(rings) - 1:                      # the far end: close the last ring onto a point
                 x, y, fl, w, hgt = line[-1]
                 hd = Vector((line[-1][0] - line[-2][0], line[-1][1] - line[-2][1], 0)).normalized()
@@ -2713,8 +2733,8 @@ def cave_system(k):
                     f = bm.faces.new((a0, b0, c0))
                     f.material_index = mi
                     f.smooth = True
-                    for l in f.loops:
-                        l[uvl].uv = (l.vert.co.x / 4.0, l.vert.co.z / 4.0)
+                    for l in f.loops:                     # measured across the passage, whichever way it heads
+                        l[uvl].uv = ((l.vert.co.y * hd.x - l.vert.co.x * hd.y) / 4.0, l.vert.co.z / 4.0) if mi else (l.vert.co.x / 4.0, l.vert.co.y / 4.0)
             loose = [v for v in bm.verts if not v.link_faces]
             if loose:
                 bmesh.ops.delete(bm, geom=loose, context='VERTS')
@@ -2751,7 +2771,7 @@ def cave_system(k):
     # lanterns, crystals, stalagmites and stalactites
     import random as _r
     ALL = cave_layout.all_stations(L)
-    rnd = _r.Random(500 + k)
+    rnd, rs = _r.Random(500 + k), _r.Random(9100 + k)
 
     def near(x, y):
         return min(ALL, key=lambda t_: (t_[0] - x) ** 2 + (t_[1] - y) ** 2)
@@ -2761,17 +2781,32 @@ def cave_system(k):
         return fl + hgt * (1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75))
 
     def spire(m_, base, r, h_, down=False, lump=0.16, n=5, sides=9):
-        """A knobbly rock spire: tapering rings with wobble, rising from base (or hanging from it)."""
+        """A dripstone spire: a broad foot, a slim uneven body that wanders a little, a blunt tip. (As a plain cone of
+        nine flat sides it read as a paper hat: B1984, build 3765.) rnd is drawn from as often as it always was, so all
+        that is placed after it stays where it is; the shape has its own dice."""
+        for _ in range((n + 1) * 3):
+            rnd.uniform(0, 1)
         sgn = -1 if down else 1
-        cx, cy = 0.0, 0.0
+        m_n, sd = max(7, n + 2), 11 if r > 0.16 else 8
+        cx, cy, wob = 0.0, 0.0, rs.uniform(0, 6.283)
         rings = []
-        for i in range(n + 1):
-            f = i / n
-            cx += rnd.uniform(-0.07, 0.07) * r
-            cy += rnd.uniform(-0.07, 0.07) * r
-            rr = r * (1 - f) ** 1.15 * (1 + rnd.uniform(-lump, lump)) + 0.015
+        for i in range(m_n + 1):
+            f = i / m_n
+            cx += (0.09 * math.cos(wob + 5 * f) + rs.uniform(-0.05, 0.05)) * r
+            cy += (0.09 * math.sin(wob + 4 * f) + rs.uniform(-0.05, 0.05)) * r
+            rr = r * (0.62 * (1 - f) ** 0.8 + 0.5 * (1 - f) ** 5) * (1 + 0.1 * math.sin(wob + 17 * f) + rs.uniform(-lump, lump) * 0.5) + 0.02
             rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
-        t.lathe(m_, rings, sides=sides, jitter=0.12, flip=down, tip=True)
+        t.lathe(m_, rings, sides=sd, jitter=0.07, flip=down, tip=True)
+
+    from mathutils.bvhtree import BVHTree
+    skins = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices for p in o.data.polygons]) for o in obs]
+
+    def hang(px, py, tip, fl, r):
+        """A stalactite from the rock that is really over (px, py) down to height tip. (Hung from the height the roof has
+        on average, its cut-off top showed under a higher spot of the roof: B1984.)"""
+        hits = [h_[0].z for h_ in (b_.ray_cast(Vector((px, py, max(fl + 1.6, tip - 0.5))), Vector((0, 0, 1))) for b_ in skins) if h_[0]]
+        base = (min(hits) if hits else tip + 1.0) + 0.35
+        spire("cave_wall", (px, py, base), r * (0.8 + 0.2 * min(3.0, base - tip)), max(0.5, base - tip), down=True, lump=0.1)
 
     t = Mesh("CaveDressing")
     for (x, y, z, side) in L["lanterns"]:
@@ -2828,13 +2863,23 @@ def cave_system(k):
             if room < 0.4:
                 continue
             ln = min(room, rnd.uniform(0.4, 1.7))
-            spire("cave_wall", (px, py, top + 0.35), 0.12 + 0.1 * ln, ln + 0.35, down=True, lump=0.1)
+            hang(px, py, top - ln, fl, 0.13 + 0.08 * ln)
     # scree along the foot of the walls and shallow puddles on the floor (B672)
-    def pebble(cx, cy, fz, r):
+    def stone(cx, cy, fz, r, h, sub):
+        """A broken stone: uneven, about h high over the floor, its lower third in the gravel."""
+        n0 = len(t.bm.verts)
+        a = rs.uniform(0, 6.283)
+        _blob(t, "cave_wall", (0, 0, 0), (r, r * rs.uniform(0.62, 0.9), h * 0.75), rs.uniform(0, 90), sub=sub, rough=0.62, freq=1.5)
+        t.bm.verts.ensure_lookup_table()
+        ca, sa = math.cos(a), math.sin(a)
+        for v in t.bm.verts[n0:]:
+            x_, y_ = v.co.x, v.co.y
+            v.co = Vector((cx + x_ * ca - y_ * sa, cy + x_ * sa + y_ * ca, fz + h * 0.22 + v.co.z))
+
+    def pebble(cx, cy, fz, r):                            # (flat seven-sided plates until B1984, hung on the wall in side branches)
         h = r * rnd.uniform(0.45, 0.8)
-        rings = [(Vector((cx, cy, fz - 0.05)), r * 0.85), (Vector((cx, cy, fz + h * 0.45)), r),
-                 (Vector((cx + rnd.uniform(-0.2, 0.2) * r, cy + rnd.uniform(-0.2, 0.2) * r, fz + h)), r * 0.45)]
-        t.lathe("cave_wall", rings, sides=7, jitter=0.22, tip=True)
+        rnd.uniform(0, 1), rnd.uniform(0, 1)
+        stone(cx, cy, fz, r, h, 1)
     for i in range(1, len(ALL) - 1, 2):
         (x0, y0), (x1, y1) = ALL[i - 1][:2], ALL[i + 1][:2]
         dl = math.hypot(x1 - x0, y1 - y0)
@@ -2844,9 +2889,10 @@ def cave_system(k):
         x, y, fl, w, hgt = ALL[i]
         for sd in (-1, 1):
             for _ in range(rnd.randint(2, 5)):
-                off = sd * w * rnd.uniform(0.36, 0.46)
+                off = sd * w * rnd.uniform(0.36, 0.46) * 0.96
                 px, py = x + nx * off + rnd.uniform(-0.8, 0.8) * (x1 - x0) / dl, y + ny * off + rnd.uniform(-0.8, 0.8) * (y1 - y0) / dl
-                pebble(px, py, _floor_at(st, px, py) + 0.18, rnd.uniform(0.08, 0.32))
+                # on this passage's own floor, which rises toward the wall (the main passage's height left them in the air in a branch)
+                pebble(px, py, fl + 0.3 * max(0.0, abs(off) / (w / 2 * 0.94) - 0.7) / 0.3, rnd.uniform(0.08, 0.32))
     if L.get("quarry"):
         quarry_works(t, L, st, rnd)
     elif MINE_:
@@ -2867,10 +2913,9 @@ def cave_system(k):
         def block(cx, cy, fz, r):
             """A fallen block: angular, wider than high, its top broken to one side."""
             h = r * rnd.uniform(0.5, 0.9)
-            ox, oy = rnd.uniform(-0.25, 0.25) * r, rnd.uniform(-0.25, 0.25) * r
-            t.lathe("cave_wall", [(Vector((cx, cy, fz - 0.25)), r * 1.05), (Vector((cx, cy, fz + h * 0.5)), r),
-                                  (Vector((cx + ox, cy + oy, fz + h)), r * rnd.uniform(0.45, 0.7))],
-                    sides=rnd.choice((5, 6, 6, 7)), jitter=0.3, tip=True)
+            rnd.uniform(0, 1), rnd.uniform(0, 1)
+            rnd.uniform(0.45, 0.7), rnd.choice((5, 6, 6, 7))
+            stone(cx, cy, fz, r, h * 1.15, 2)
 
         n_col = n_blk = n_grp = n_hang = 0
         for i in range(9, len(ALL) - 3):
@@ -2939,10 +2984,11 @@ def cave_system(k):
                             d = rnd.uniform(0.0, 0.9)
                             ln = min(room, rnd.uniform(0.4, 1.8))
                             qx, qy = px + d * math.cos(a), py + d * math.sin(a)
-                            spire("cave_wall", (qx, qy, top + 0.55), 0.08 + 0.09 * ln, ln + 0.55, down=True, lump=0.08, n=3, sides=6)
+                            hang(qx, qy, top - ln, fl, 0.08 + 0.07 * ln)
                         n_hang += 1
         print("RESULT cave", k, "formations: columns", n_col, "block heaps", n_blk, "stalagmite groups", n_grp, "stalactite clusters", n_hang)
     dress = t.finish()
+    _box_uv(dress, 3.0, only="cave_wall")                 # one picture over a whole stone or spire, not a scrap of it on every face
     soften(dress, angle=50.0)
     obs.append(dress)
     if POOLS:
@@ -3463,6 +3509,17 @@ def quarry_wall_texture():
     r, g, b = ImageEnhance.Brightness(im).enhance(1.5).split()
     Image.merge("RGB", [ch.point(lambda v, q=q: int(min(255, v * q))) for ch, q in zip((r, g, b), (1.0, 0.975, 0.91))]).save(
         os.path.join(TEX, "quarry_wall_diff.jpg"), quality=90)
+
+
+def cave_rock_texture():
+    """The caves' own rock picture (B1984): the same beds with most of their rust drained, a tan and gray stone that the
+    lanterns warm. At full strength it glowed orange against the gray gravel. Made beside the old one, which the quarry's
+    and the red sandstone pictures are still made from."""
+    im = Image.open(os.path.join(TEX, "cave_wall_diff.jpg")).convert("RGB")
+    im = Image.blend(im, im.convert("L").convert("RGB"), 0.58)
+    r, g, b = ImageEnhance.Brightness(im).enhance(1.12).split()
+    Image.merge("RGB", [ch.point(lambda v, q=q: int(min(255, v * q))) for ch, q in zip((r, g, b), (1.0, 0.97, 0.90))]).save(
+        os.path.join(TEX, "cave_rock_diff.jpg"), quality=90)
 
 
 def _floor_at(st, x, y):
@@ -10337,8 +10394,11 @@ def shop_parts(ob):
 
 def export_caves():
     quarry_wall_texture()
+    cave_rock_texture()
     clear()
-    export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf"), open_back=True), "CaveMouthOpen")
+    export(cave_mouth(open_back=True), "CaveMouthOpen", smooth=True)
+    clear()
+    export(cave_mouth(open_back=True, rock="quarry_wall"), "CaveMouthOpenPale", smooth=True)      # Canyon Cave, in the desert hills
     for k in range(1, 9):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454), 8 the Old Quarry's gallery (B1679)
         clear()
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
@@ -10624,7 +10684,7 @@ def main():
         clear()
         export(city_models(name, tiers, fac, crown), name)
     clear()
-    export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
+    export(cave_mouth(), "CaveMouth", smooth=True)
     export_caves()
 
     # the beach (B342)
