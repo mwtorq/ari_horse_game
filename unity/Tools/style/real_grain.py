@@ -61,6 +61,13 @@ LIST = {
     "barn_red_worn_diff.jpg": ((132, 54, 45), 0.7, 0.5),
     "paint_white_diff.jpg": ((206, 203, 196), 1, 1),
     "city_asphalt_diff.jpg": ((86, 87, 91), 0.6, 1),
+    # city walls (B2145): the painter left smeared bricks, mustard concrete and neon glass
+    "city_facade_brick.jpg": ((156, 113, 90), 0.9, 0.95),
+    "city_facade_concrete.jpg": ((141, 137, 124), 0.9, 1),
+    "city_facade_tile.jpg": ((124, 113, 96), 0.9, 1),
+    "city_facade_glass.jpg": ((74, 106, 134), 0.9, 1),
+    "town_plaster_diff.jpg": ((186, 177, 163), 1, 1),
+    "town_siding_diff.jpg": ((199, 198, 193), 1, 1),
 }
 
 
