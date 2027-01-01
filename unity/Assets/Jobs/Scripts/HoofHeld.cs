@@ -34,7 +34,8 @@ namespace Jobs
         public static bool PoseNow(GameObject horse, Vector3 you)
         {
             if (horse == null) return false;
-            var h = horse.GetComponent<HoofHeld>() ?? horse.AddComponent<HoofHeld>();
+            var h = horse.GetComponent<HoofHeld>();
+            if (h == null) h = horse.AddComponent<HoofHeld>();                  // not "??": in the editor a missing component is not a true null
             h.Find(you);
             if (h.knee == null) return false;
             h.Bend(1f);
