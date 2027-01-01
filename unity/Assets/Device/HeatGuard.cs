@@ -276,6 +276,7 @@ namespace DeviceFit
             g.lodNow = 1f;
             g.FitTrees(1f);
             g.PutShadowMapBack(urp);
+            g.FitGlow(false);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
         }
 
@@ -294,6 +295,7 @@ namespace DeviceFit
                 if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
             }
             FitShadowMap(urp, light);
+            FitGlow(light);
             var cam = Camera.main;
             if (cam == null) return;
             var data = cam.GetUniversalAdditionalCameraData();
@@ -301,6 +303,33 @@ namespace DeviceFit
             if (cam != edgeCam) { edgeCam = cam; edgesFull = data.antialiasing; }
             var edges = light && edgesFull != AntialiasingMode.None ? AntialiasingMode.FastApproximateAntialiasing : edgesFull;
             if (data.antialiasing != edges) data.antialiasing = edges;
+        }
+
+        // The soft glow round bright things is made from a dozen more passes over the picture at smaller sizes. It is a
+        // light touch (strength 0.16), so Lighter leaves it out (B2042): a rule above the game's own, on only while Lighter.
+        GameObject glowOff;
+
+        void FitGlow(bool light)
+        {
+            if (glowOff == null)
+            {
+                if (!light) return;
+                try
+                {
+                    var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                    profile.hideFlags = HideFlags.DontSave;
+                    var bloom = profile.Add<Bloom>(false);
+                    bloom.intensity.Override(0f);
+                    glowOff = new GameObject("No glow while cooler") { hideFlags = HideFlags.DontSave };
+                    glowOff.transform.SetParent(transform, false);
+                    var rule = glowOff.AddComponent<Volume>();
+                    rule.isGlobal = true;
+                    rule.priority = 100f;
+                    rule.sharedProfile = profile;
+                }
+                catch (Exception e) { Debug.LogWarning("[Heat] glow stays on: " + e.Message); return; }
+            }
+            if (glowOff != null && glowOff.activeSelf != light) glowOff.SetActive(light);
         }
 
         // Lighter also makes the sun's shadows cheaper to draw (B2042): one cascade instead of two, a 1024 shadow map, hard
