@@ -2143,7 +2143,8 @@ Use those only for testing a branch.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
-  - Walkers, mostly in office and smart city clothes, go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
+  - Walkers in everyday and office clothes go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
+    - There are 24 different grown-ups among them, from office suits to sweaters, sports jackets and jeans, and each is met only once (B2159).
   - Nobody walks through you or your horse: a walker stops short of you, whatever they are doing, and if you stay in the way they turn back after a few seconds (B2035).
   - Many carry something in their hand: office workers a leather briefcase or a takeaway coffee, shoppers a kraft or white paper bag with twisted paper handles.
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.

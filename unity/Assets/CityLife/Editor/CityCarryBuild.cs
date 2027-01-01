@@ -27,8 +27,8 @@ namespace CityLife.EditorTools
             return mats[name] = m;
         }
 
-        /// <summary>Gives walker go something to carry (or nothing), from its body name and a seeded roll.</summary>
-        public static void Give(GameObject go, string body, bool child, System.Random rnd)
+        /// <summary>Gives walker go something to carry (or nothing), from its body name and a seeded roll, or what sure says.</summary>
+        public static void Give(GameObject go, string body, bool child, System.Random rnd, string sure = null)
         {
             if (child) return;
             var anim = go.GetComponent<Animator>();
@@ -37,6 +37,7 @@ namespace CityLife.EditorTools
             double r = rnd.NextDouble();
             bool office = body.Contains("Business");
             string kind = office ? (r < 0.4 ? "brief" : r < 0.6 ? "cup" : null) : (r < 0.28 ? (rnd.Next(2) == 0 ? "bag_kraft" : "bag_white") : r < 0.42 ? "cup" : null);
+            kind = sure ?? kind;
             if (kind == null) return;
             var (mesh, ms) = Model(kind);
             var item = new GameObject("Carry_" + kind);
