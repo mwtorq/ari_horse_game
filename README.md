@@ -242,6 +242,7 @@ Each sport has a venue out in the countryside, with a host:
   - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
   - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
+  - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
   - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
   - No pale skin shows through the crown of their hair, and they float with a calm, slight smile.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
@@ -731,6 +732,7 @@ Each sport has a venue out in the countryside, with a host:
   - Curtains, blinds, plants and ceiling lights show behind the glass, and the glass mirrors the sky and the roofs across the street.
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
 - **painted wooden houses**: painted houses in the towns have lap siding with real wood grain, knots and nail heads showing faintly through the paint (B2145).
+  - Their windows mirror the sky, with curtains, lace, roller shades and a potted plant behind the glass, and the lamplight shows through the curtains at night.
 - **lit city towers at night**: after dark the city's apartment houses and office towers have lights on behind some of their windows (B2116)
   - You look into the rooms, which have a back wall, furniture, curtains or a blind, and change as you pass.
   - Homes glow warm, and offices are whiter and lit floor by floor.

@@ -12,7 +12,7 @@ mer_textures.py (original, CC0); everything else is MakeHuman CC0.
 """
 import bpy, bmesh, sys, os, json, math
 import numpy as np
-from mathutils import Vector, Matrix, Quaternion
+from mathutils import Vector, Matrix, Quaternion, noise
 from PIL import Image
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 MPFB_SRC, MHDATA, PEOPLE = argv[:3]
@@ -671,6 +671,43 @@ def smooth_back(body, z_top):
     print('RESULT back', len(pick), 'points smoothed')
 
 
+def float_hair(hair, body, arm, braid=False):
+    """Long hair drifts in the sea (B2050, build 3765: it hung dead straight and ended in one cut line, as in a dry room).
+    From the jaw down, each lock swings away from the back and shoulders in its own slow wave, and the ends finish at
+    different heights. Short cuts are left as they are."""
+    mw, iw = hair.matrix_world, hair.matrix_world.inverted()
+    head = pc.bone_head_world(arm, 'head')
+    jaw, low = head.z + 0.03, min((mw @ v.co).z for v in hair.data.vertices)
+    reach = jaw - low
+    if reach < 0.12: return 0
+    from mathutils.bvhtree import BVHTree
+    skin = BVHTree.FromPolygons([body.matrix_world @ v.co for v in body.data.vertices], [list(q.vertices) for q in body.data.polygons])
+    loose = 0.0 if braid else min(1.0, reach / 0.65) ** 1.6                                          # shoulder-length hair parts less at its ends
+    moved = 0
+    for v in hair.data.vertices:
+        c = mw @ v.co
+        if c.z >= jaw: continue
+        t = (jaw - c.z) / reach
+        d = Vector((c.x - head.x, c.y - head.y, 0))
+        out = d.normalized() if d.length > 1e-4 else Vector((0, 1, 0))
+        a = math.pi / 2 if braid else math.atan2(out.y, out.x)                         # a braid swings in one piece
+        ring = Vector((math.cos(a) * 1.9, math.sin(a) * 1.9, 3.0))                     # the lock this hair belongs to
+        fine = Vector((math.cos(a) * 6.5, math.sin(a) * 6.5, 7.0))
+        side = Vector((-out.y, out.x, 0))
+        away = (0.10 + 0.13 * noise.noise(ring)) * reach ** 0.6 * t ** 1.4
+        swing = 0.085 * reach ** 0.6 * t * math.sin(c.z * 11.0 + 5.0 * noise.noise(ring * 1.7)) + 0.05 * loose * t * t * noise.noise(fine)
+        wave = 0.035 * t * math.sin(c.z * 15.0 + 4.0 * noise.noise(ring * 2.3 + Vector((0, 0, 5))))
+        rise = reach * t ** 2.2 * (0.06 + 0.04 * loose + 0.34 * loose * max(0.0, 0.25 + noise.noise(fine)))
+        q = c + out * (away + wave) + side * swing + Vector((0, 0, rise))
+        hit, n, _, dist = skin.find_nearest(q, 0.12)
+        if hit is not None and (q - hit).dot(n) < 0.012:                               # never into the skin
+            q = hit + n * 0.012
+        v.co = iw @ q
+        moved += 1
+    hair.data.update()
+    return moved
+
+
 def clear_under(body, top, rim=0.04, gap=0.008, above=None):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
     """Take away the skin a top covers, and tuck what is left near its rim `gap` metres below it. The tube top has no
     delete list of its own, and both meshes are thinned separately, so the skin came through it in patches (B1574)."""
@@ -831,6 +868,7 @@ for name, c in CAST.items():
     smooth_back(body, z_top)
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
+    print('RESULT floating hair', float_hair(objs[c['hair'][0]], body, arm, 'braid' in c['hair'][0]))
     if c['top']:
         clear_under(body, objs[c['top'][0]], rim=0.028)          # no wider than the strip drape() leaves in place
         drape(objs[c['top'][0]])

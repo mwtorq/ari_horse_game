@@ -220,7 +220,33 @@ namespace People.EditorTools
 
         // Named townsfolk faces in side sunlight with soft shadows (B644): people-townsfolk_<name>-sunlit.png.
         // Each merperson hovering in the Idle clip, whole body, front on: people-mer_<name>-idle.png.
+        // In the light of their own sea city (B2050): under the studio's white lamps, which no player ever sees them in, the
+        // skins that are right under water come out orange.
         static void MerIdle(string dir, Camera cam, Action<Camera, string> render)
+        {
+            var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+            var (ambMode, ambSky, ambEq, ambGround) = (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
+            var (flags, back) = (cam.clearFlags, cam.backgroundColor);
+            var (color, intensity) = sun != null ? (sun.color, sun.intensity) : (Color.white, 1f);
+            try
+            {
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+                World.WorldSea.WaterLight(1f, sun);
+                if (sun != null) sun.intensity = 0.75f;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.05f, 0.30f, 0.40f);
+                MerIdleShots(dir, cam, render);
+            }
+            finally
+            {
+                RenderSettings.ambientMode = ambMode; RenderSettings.ambientSkyColor = ambSky;
+                RenderSettings.ambientEquatorColor = ambEq; RenderSettings.ambientGroundColor = ambGround;
+                (cam.clearFlags, cam.backgroundColor) = (flags, back);
+                if (sun != null) (sun.color, sun.intensity) = (color, intensity);
+            }
+        }
+
+        static void MerIdleShots(string dir, Camera cam, Action<Camera, string> render)
         {
             foreach (var file in Directory.GetFiles(PeopleBuilder.PrefabDir, "Mer_*.prefab").OrderBy(x => x))
             {
