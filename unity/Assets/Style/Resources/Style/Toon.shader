@@ -28,6 +28,7 @@ Shader "Style/Toon"
         _Natural ("Real light and matte highlights (people and horses on a PC)", Range(0, 1)) = 0
         _SunGain ("Sunlight taken (skin takes less, so a pale face does not burn out)", Range(0, 1.5)) = 1
         _EdgeToMask ("Soft cut edges (alpha to coverage)", Float) = 0
+        _Strand ("Light along the strands (horses' manes and tails)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -60,6 +61,7 @@ Shader "Style/Toon"
             half _Natural;
             half _SunGain;
             half _EdgeToMask;
+            half _Strand;
         CBUFFER_END
 
         // Tree trunks and branches between the riding camera and the rider are not drawn (B1507), as the leaves in
@@ -177,7 +179,7 @@ Shader "Style/Toon"
             #if defined(_ALPHATEST_ON)
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
                 // Manes, tails and lashes: a soft edge with MSAA on a PC, where a hard cut glittered as they moved.
-                if (_EdgeToMask > 0.5h) alpha = AlphaClip(tex.a, _Cutoff);
+                if (_EdgeToMask > 0.5h) { alpha = AlphaClip(tex.a, _Cutoff); if (!IsAlphaToMaskAvailable()) alpha = 1.0h; }
                 else clip(tex.a - _Cutoff);
                 half3 albedo = tex.rgb;
             #else
@@ -257,6 +259,18 @@ Shader "Style/Toon"
                 // highlight is broad, faint and without an edge, and the rim keeps the surface's own color.
                 spec = lerp(spec, pow(ndh, 9.0h) * 0.25h, _Natural);
                 col += sun.color * (spec * _Smoothness * _Sheen * lit * 0.6h);
+
+            #if defined(_NORMALMAP)
+                // Manes and tails (B1984): hair shines in a soft band across the strands, in the hair's own color, and
+                // the band slides as the horse moves. Without it a tail was one flat tone, like cut paper. The hair
+                // picture's strands run along its u axis, so the mesh tangent is the strand.
+                if (_Strand > 0.0h)
+                {
+                    half along = dot(normalize(i.tangentWS.xyz), H);
+                    half shine = pow(max(1.0h - along * along, 0.0h), 18.0h) * smoothstep(-0.35h, 0.45h, dot(meshN, sun.direction));
+                    col += albedo * sun.color * (shine * cast * _Strand * 0.55h);
+                }
+            #endif
 
                 // A rim of light on the sunlit side of the silhouette.
                 half ndv = saturate(dot(N, V));
