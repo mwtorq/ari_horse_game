@@ -56,7 +56,8 @@ Shader "World/Vista Tree"
                 float kind = floor(code / 4.0), corner = code - kind * 4.0;
                 float across = fmod(corner, 2.0) * 2.0 - 1.0, up = floor(corner / 2.0);
                 float4 card = _Card[(int)clamp(kind, 0.0, 7.0)];
-                float size = v.color.r * 4.0, tall = size * (0.92 + 0.16 * v.color.b);
+                float size = v.color.r * 4.0, tall = size * (0.82 + 0.34 * v.color.b);      // low and broad to tall and narrow, as WorldBuilder.BuildTile plants them (B2221)
+                float wide = size * (1.08 - 0.24 * v.color.b);
                 float3 foot = TransformObjectToWorld(v.positionOS.xyz);
                 float3 to = _WorldSpaceCameraPos - foot;
                 float away = max(length(to.xz), 1.0);
@@ -65,7 +66,7 @@ Shader "World/Vista Tree"
                 // seen from above, a round crown still looks round: lean the card back toward the eye
                 float down = clamp(to.y / away, 0.0, 1.0) * (kind > 4.5 && kind < 6.5 ? 0.35 : 0.8);
                 float3 stem = normalize(float3(0.0, 1.0, 0.0) - flat3 * down);
-                float3 at = foot + right * (across * card.x * size) + stem * (lerp(card.y, card.w, up) * tall);
+                float3 at = foot + right * (across * card.x * wide) + stem * (lerp(card.y, card.w, up) * tall);
                 o.positionCS = TransformWorldToHClip(at);
                 float col = fmod(kind, 4.0), row = floor(kind / 4.0);
                 float side = across * (v.color.a > 0.5 ? -0.496 : 0.496) + 0.5;
