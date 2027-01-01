@@ -683,6 +683,17 @@ def round_terrazzo(m, cx, cy, z, R, sides=24):
         m.box("g_gold", (cx + math.cos(a) * rm, cy + math.sin(a) * rm, z + 0.027), (R * 0.29, 0.05, 0.006), rot=(0, 0, a))
 
 
+def band(m, mat, c, size, t=0.75):
+    """A cornice or string course around a building: four strips t wide (or sides, front, back) on the walls (B2106). A solid box here ran on through
+    the rooms just under their ceiling and hid its tiles, coffers and light panels."""
+    (x, y, z), (w, d, h) = c, size
+    sides, front, back = t if isinstance(t, tuple) else (t, t, t)
+    m.box(mat, (x, y - d / 2 + front / 2, z), (w, front, h))
+    m.box(mat, (x, y + d / 2 - back / 2, z), (w, back, h))
+    for s_ in (-1, 1):
+        m.box(mat, (x + s_ * (w / 2 - sides / 2), y + (front - back) / 2, z), (sides, d - front - back, h))
+
+
 def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
     """A suspended office ceiling (B760 realism): thin T-bar grid lines just under the ceiling at z, with a lit
     panel in every lights-th tile, so low halls don't read as a flat lid."""
@@ -4863,7 +4874,7 @@ def concert_hall(m):
         for z_ in (4.0, 6.3):
             m.box("t_white", (s_ * 20.05, fy + 4.5, z_), (0.18, 9.0, 0.12))
         m.box("t_ashlar", (s_ * 20.0, fy, 4.6), (0.8, 0.8, 8.0))
-    m.box("t_trim", (0, -d / 2 + 8, 9.05), (41.4, 10.6, 0.8))              # the roof: a deep pale edge with a thin steel lip
+    band(m, "t_trim", (0, -d / 2 + 8, 9.05), (41.4, 10.6, 0.8), t=(1.02, 0.62, 1.62))              # the roof: a deep pale edge with a thin steel lip
     m.box("t_steel", (0, -d / 2 + 8, 9.52), (43.0, 12.0, 0.18))
     m.box("t_trim", (0, -d / 2 + 1.3, 5.6), (30.0, 3.4, 0.34))             # entrance canopy, its name along the edge
     m.box("t_steel", (0, -d / 2 + 1.3, 5.8), (30.4, 3.8, 0.08))
@@ -9914,7 +9925,7 @@ def observatory_outside(m, w, d, h, F):
     for s in (-1, 1):
         m.box(T_, (s * 8.3, yf - 0.05, F + 0.35), (13.8, 0.3, 0.72))
     for z, o, t in ((8.65, 0.7, 0.5), (9.15, 1.3, 0.5), (9.62, 0.7, 0.44)):
-        m.box(T_, (0, 0, z), (w + o, d + o, t))
+        band(m, T_, (0, 0, z), (w + o, d + o, t), t=0.42 + o / 2)
     m.box("c_roof", (0, 0, 9.86), (w, d, 0.1))
     # the portal, stepping back to the door in three frames
     for a, b, y, top in ((3.0, 4.4, yf - 1.3, 10.4), (2.2, 3.1, yf - 0.95, 6.3), (1.5, 2.3, yf - 0.6, 5.5)):
@@ -12490,7 +12501,7 @@ def hospital_outside(m):
     m.box("t_brick", (3.2, 12.5, 32.6), (4.6, 6.0, 3.2))
     m.box("t_trim", (3.2, 12.5, 34.28), (5.0, 6.4, 0.2))
     # the entrance wing: pale plaster over a stone foot, two rows of windows, a cornice
-    m.box("t_trim", (12, 0, 4.8), (24.24, 30.24, 0.5))
+    band(m, "t_trim", (12, 0, 4.8), (24.24, 30.24, 0.5), t=0.5)
     m.box("t_trim", (12, 0, 12.2), (25.0, 31.0, 0.5))
     m.box("t_plaster", (12, 0, 12.7), (24.3, 30.3, 0.6))
     m.box("t_trim", (12, 0, 13.05), (24.7, 30.7, 0.14))
@@ -12915,6 +12926,25 @@ def lm_hospital_in(m):
     sheet(m, "t_halls", 14.4, -0.6, 2.17, 5.4, 5.4 * 688 / 2048, (0, 0, 1, 688 / 1600), sgn=-1, frame="t_wood", rim=0.07)
     for k, px in enumerate((7.4,)):
         painting(m, px, -0.62, 2.1, 1.4, 0.9, axis='x', sgn=-1, seed=3 + k * 3, frame="t_wood")
+    # B2107: the white walls were bare from the sage paint to the ceiling, and the reception desk was a blank block: a wood
+    # cap on the paint, a baseboard, framed prints, a thermostat and a hand gel holder, and a ribbed desk front
+    for ya, yb in ((y0, -0.6), (-0.4, 8.4), (8.6, y1)):
+        for sx, xx in ((-1, x0), (1, x1)):
+            m.box("t_wall_gray", (xx - sx * 0.07, (ya + yb) / 2, 0.06), (0.03, yb - ya, 0.12))
+            if yb < 8.5:
+                m.box("t_wood", (xx - sx * 0.065, (ya + yb) / 2, 1.22), (0.05, yb - ya, 0.07))
+    for ua, ub in spans(6.5, 23.5, wall_doors('x', y0)):
+        m.box("t_wood", ((ua + ub) / 2, y0 + 0.07, 1.22), (ub - ua, 0.05, 0.07))
+        m.box("t_wall_gray", ((ua + ub) / 2, y0 + 0.07, 0.06), (ub - ua, 0.03, 0.12))
+    for k, px in enumerate((15.3, 20.8)):                                    # a travel print on either side of the desk sign
+        poster(m, px, y0 + 0.02, 2.35, "travel", k, h=1.3, frame="t_wood")
+    for q in range(9):                                                       # the reception desk's ribs and steel foot, both sides
+        for yy in (-9.925, -9.075):
+            m.box("t_wood", (16.1 + q * 0.475, yy, 0.46), (0.035, 0.05, 0.66))
+    for yy in (-9.94, -9.075):
+        m.box("t_steel", (18.0, yy, 0.05), (4.0, 0.03, 0.1))
+    m.box("t_white", (x0 + 0.055, -9.2, 1.55), (0.03, 0.12, 0.18))
+    m.box("t_steel", (x0 + 0.08, -13.4, 1.48), (0.09, 0.14, 0.26))
     return 54, 52, 35.0
 
 
@@ -15086,7 +15116,7 @@ def science_outside(m, cyx, R0):
         m.beam("t_steel", (x, yp - 2.75, 4.6), (x, yp - 0.0, 3.6), 0.07)
     text(m, "SCIENCE CENTER", 0, yp - 3.08, 4.05, 0.74, "t_white", depth=0.05)
     # the wing: tall glazing in white frames between blue fins, a stone foot, a deep cornice
-    m.box("t_trim", (0, 8, 9.8), (46.8, 20.8, 0.7))
+    band(m, "t_trim", (0, 8, 9.8), (46.8, 20.8, 0.7), t=0.78)
     m.box("c_roof", (0, 8, 10.1), (45.6, 19.6, 0.2))
     for sg in (-1, 1):
         xa, xb = 10.6, 22.6
@@ -16056,7 +16086,7 @@ def lm_busdepot_in(m):
         m.box("lamp_bulb", (x, yf - 1.0, 3.33), (0.9, 0.14, 0.03))
     for x in (-10.4, -4.0, 4.4):
         m.beam("t_steel", (x, yf - 1.8, 3.5), (x, yf - 0.05, 4.5), 0.06)
-    m.box("t_ashlar", (0, 20.0, 7.85), (31.0, 13.0, 0.75))                  # the cornice, over the roof slab's edge
+    band(m, "t_ashlar", (0, 20.0, 7.85), (31.0, 13.0, 0.75), t=0.88)                  # the cornice, over the roof slab's edge
     m.box("t_trim", (0, 20.0, 8.28), (31.3, 13.3, 0.14))
     m.box("t_brick", (0, 14.0, 9.35), (18.0, 0.6, 2.0))
     m.box("t_ashlar", (0, 14.0, 10.43), (18.5, 0.9, 0.2))
@@ -17005,7 +17035,7 @@ def lm_university_in(m):
     x0, x1, y0, y1 = hall(m, "LmUniversity", 76, 18, 0.0, 13.6, [(-2.0, 2.2, 3.8), (2.0, 2.2, 3.8), (-26.0, 2.0, 3.0), (26.0, 2.0, 3.0)],
                           outer="t_brick", inner="t_ashlar", floor="t_wood_old", ceil="t_ceiling", T=0.5, cy=44.0, top=0.4,
                           lamps=[(-20, 44, 9.0), (0, 44, 9.0), (20, 44, 9.0)])
-    m.box("t_ashlar", (0, 44, 14.02), (76.6, 18.6, 0.86))
+    band(m, "t_ashlar", (0, 44, 14.02), (76.6, 18.6, 0.86), t=0.78)
     _P(m, "t_roof_slate", (0, 44, 14.4), 76.8, 18.8, 6, along="x")
     m.box("t_brick", (0, 44, 21.2), (10, 10, 13.6))                      # bell tower, rising from the roof
     m.box("t_ashlar", (0, 44, 28.3), (11, 11, 0.6))
