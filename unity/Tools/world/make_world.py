@@ -4163,6 +4163,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # Trampled ground along the front of the County Fair's stalls (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fair_ground.py"), OUT], check=True)
 # Meadow down to the brooks' waterline in place of two even sand strips (B1984).
+# Spring heads where a brook starts or stops in open land, and the Rodeo Grounds brook joined up (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_heads.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_banks.py"), OUT], check=True)
 # Sand lying in soft drifts over the red rock country, in place of one even orange (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_drifts.py"), OUT], check=True)
