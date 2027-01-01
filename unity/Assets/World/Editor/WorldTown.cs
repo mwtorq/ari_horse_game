@@ -470,6 +470,7 @@ namespace World.EditorTools
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.82f, 0.69f), 0.05f) },
             { "cave_wall", new Spec(Tex + "cave_rock_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.84f, 0.80f, 0.75f), 0.08f) },
+            { "cave_drip", new Spec(Tex + "town_dripstone_diff.jpg", Tex + "town_dripstone_nor.jpg", C(0.86f, 0.82f, 0.77f), 0.16f) },     // columns, stalagmites and stalactites (Tools/world/make_dripstone.py, B1984): the walls' beds drew rings around them
             { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
             { "quarry_top", new Spec("Assets/World/Art/Textures/world_rock_diff.png", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the bench over its gallery: the same rock as the ground beside it (B1984)
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
@@ -1064,7 +1065,8 @@ namespace World.EditorTools
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling" || key == "t_acoustic"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
-            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater" : "Universal Render Pipeline/Lit";
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
+                : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
             var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
             if (key == "Garden_Lawn_turf" || key == "weeds_dry_turf") m.name = key;      // for Rider.Seasons, see the list above
             m.SetColor("_BaseColor", s.tint);
@@ -1080,6 +1082,12 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
+            if ((key == "cave_wall" || key == "quarry_wall") && m.HasProperty("_FootMap"))
+            {
+                var bed = Specs[key == "cave_wall" ? "cave_floor" : "quarry_floor"];       // the floor's gravel, banked against the walls (World/CaveRock, B1984)
+                m.SetTexture("_FootMap", AssetDatabase.LoadAssetAtPath<Texture2D>(bed.tex));
+                m.SetColor("_SpecColor", bed.tint);
+            }
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
             if (key == "c_setts") m.SetTextureScale("_BaseMap", new Vector2(1.25f, 1.25f));   // its picture covers 2.4 m; the strip is laid out at 3 m

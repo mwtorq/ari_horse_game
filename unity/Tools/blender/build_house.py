@@ -551,7 +551,7 @@ for (along, c, sgn, a0, a1, holes) in (('Y', -HX - e - 0.012, -1, 1.0 + PT / 2, 
     wall(house, "ip_beadboard", along, c + sgn * 0.01, a0, a1, U0, U0 + 1.1, 0.015, holes)
     wall(house, "ip_trim", along, c + sgn * 0.025, a0, a1, U0 + 1.08, U0 + 1.14, 0.04, holes)
 
-# The living room and the kitchen have the same boards to 0.9 m under a cap rail, with the living room's wall papered above
+# The living room, the hall and the kitchen have the same boards to 0.9 m under a cap rail, with the living room's wall papered above
 # (B2276: both rooms were bare painted walls). They stand no prouder than the baseboard, so furniture against a wall clears
 # them, and they stop at the door and window trim.
 def dado(along, c, sgn, a0, a1, holes, top=0.9):
@@ -565,6 +565,10 @@ dado('X', -iy, 1, -ix, -HX - e, [(x, W, *WIN_G) for x in FRONT_G])
 dado('X', iy, -1, -ix, -HX - e, [])
 dado('Y', -ix, 1, -iy, iy, [WING_OPEN])
 dado('Y', HX + e, 1, -iy, iy, [KITCHEN_DOOR])
+dado('Y', -HX + e, 1, -iy, iy, [LIVING_OPEN])                                                    # the hall, as far as the stairs on the right
+dado('Y', HX - e, -1, -iy, STAIR_Y0, [KITCHEN_DOOR])
+dado('X', -iy, 1, -HX + e, HX - e, [FRONT_DOOR])
+dado('X', iy, -1, -HX + e, STAIR_X[0] - 0.04, [])
 dado('X', -iy, 1, HX + e, ix, [(x, W, *WIN_G) for x in FRONT_G])
 dado('X', iy, -1, HX + e, ix, [(x, W, *WIN_G) for x in BACK_G])
 dado('Y', ix, -1, -iy, iy, [SIDE_DOOR, (1.6, W, *WIN_G)])
@@ -1022,7 +1026,7 @@ props = [
     P("book_encyclopedia_set_01", -ix + 0.33, -2.98, FL + 1.278, 90, False),
     P("book_encyclopedia_set_01", -ix + 0.33, -2.42, FL + 0.961, 90, False),
     P("book_encyclopedia_set_01", -ix + 0.33, -2.9, FL + 0.393, 90, False),
-    P("hanging_picture_frame_01", -HX - e - 0.02, -2.5, FL + 1.3, -90, False),
+    P("hanging_picture_frame_01", -HX - e - 0.030, -2.5, FL + 1.3, -90, False),
     # hall
     P("vintage_grandfather_clock_01", -0.62, iy - 0.24, FL, 0),
     # kitchen
@@ -1055,7 +1059,7 @@ props = [
     P("ClassicNightstand_01", -4.6, 0.7, UF, 0),
     P("Rockingchair_01", -4.3, -2.75, UF, 135),
     P("GothicCommode_01", -HX - e - 0.3, -0.75, UF, -90),
-    P("hanging_picture_frame_01", -HX - e - 0.02, -0.75, UF + 1.35, -90, False, tilt=(0.0, 2.5)),   # hanging a little crooked
+    P("hanging_picture_frame_01", -HX - e - 0.030, -0.75, UF + 1.35, -90, False, tilt=(0.0, 2.5)),   # hanging a little crooked
     # bathroom
     P("ornate_mirror_01", skx, iy - 0.02, UF + 1.15, 0, False),
     P("clawfoot_tub", tcx, tcy, UF, 0),

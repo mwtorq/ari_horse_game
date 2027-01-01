@@ -45,11 +45,27 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
     // style-fall-lane): its steps stop at 5 m, so clumps of that size and up still show.
     dx *= min(1.0, 5.0 / max(length(dx), 0.001));
     dy *= min(1.0, 5.0 / max(length(dy), 0.001));
-    half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0) + p.y * float2(0.0057, 0.0083), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
+    half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
     half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g * 2.0h - 1.0h;
     half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.45h, -0.42h, 0.42h);
     half3 hue = n < 0.0h ? 1.0h - n * half3(-0.12h, 0.03h, -0.06h) : 1.0h + n * half3(0.10h, 0.0h, -0.06h);
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
+}
+
+// The broad light and dark, repeated every 231 m: from above on level ground, from the nearer side on slopes. It was read
+// from above with the height mixed in, which drew it out four times as long as wide on a mountainside: slanted stripes
+// all leaning one way (B1984, build 3766, the mountains behind the desert and the west range).
+half4 WorldBroad(float3 p, half3 n)
+{
+    const float broad = 1.0 / 231.0;
+    half4 c = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xz * broad);
+    half side = smoothstep(0.86h, 0.66h, n.y);
+    bool eastward = abs(n.x) > abs(n.z);
+    float2 q = (eastward ? p.zy : p.xy) * broad;
+    float2 dx = (eastward ? ddx(p.zy) : ddx(p.xy)) * broad, dy = (eastward ? ddy(p.zy) : ddy(p.xy)) * broad;
+    UNITY_BRANCH
+    if (side > 0.01h) c = lerp(c, SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, q, dx, dy), side);
+    return c;
 }
 
 void WorldFarGrain(inout InputData inputData, inout half3 albedo)
@@ -66,7 +82,7 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     half4 top = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xz * fine);
     half4 sideX = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.zy * fine);
     half4 sideZ = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xy * fine);
-    half4 wide = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 231.0) + p.y * float2(0.0031, 0.0017));
+    half4 wide = WorldBroad(p, n);
     half4 g = top * w.y + sideX * w.x + sideZ * w.z;
 
     half turf = smoothstep(0.012h, 0.07h, albedo.g - max(albedo.r, albedo.b));

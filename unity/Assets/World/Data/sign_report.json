@@ -2803,16 +2803,6 @@
   {
    "model": "LmGallery",
    "text": "WELCOME",
-   "ink": "g_black",
-   "back": "t_goldleaf",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 6.7
-  },
-  {
-   "model": "LmGallery",
-   "text": "WELCOME",
    "ink": "t_white",
    "back": "t_wood",
    "hgt": 0.22,
