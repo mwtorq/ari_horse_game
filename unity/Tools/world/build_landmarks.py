@@ -8479,8 +8479,8 @@ def ice_rink(m):
     m.box("t_wood_old", (hx1 - 0.07, -16.5, 2.4), (0.04, 1.72, 1.02))           # B1396: an oak-framed cocoa menu
     m.box("g_black", (hx1 - 0.095, -16.5, 2.4), (0.02, 1.6, 0.9))
     text_yaw(m, "COCOA", hx1 - 0.11, -16.5, 2.68, 0.2, "t_white", yaw=math.radians(-90), depth=0.006)
-    for q, word in enumerate(("WITH CREAM  2", "MARSHMALLOWS  2", "OATMEAL COOKIE  1")):       # B2169: the menu in words (it was chalk dashes)
-        text_yaw(m, word, hx1 - 0.11, -16.5, 2.44 - q * 0.15, 0.09, "t_white", yaw=math.radians(-90), depth=0.006)
+    for q, word in enumerate(("WITH CREAM  2", "COOKIE  1")):       # B2169: the menu in words (it was chalk dashes)
+        text_yaw(m, word, hx1 - 0.11, -16.5, 2.38 - q * 0.25, 0.14, "t_white", yaw=math.radians(-90), depth=0.006)
     # B1396: the skate counter gets a worn oak top, framed front panels, a till and a boot-size board
     m.box("t_wood_old", (-4.5, -15.6, 1.32), (5.12, 0.82, 0.05))
     for k in range(4):

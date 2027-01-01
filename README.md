@@ -439,7 +439,7 @@ Each sport has a venue out in the countryside, with a host:
   - The opera house foyer has woven silk walls over marble panels.
   - The police squad room has steel lockers, filing cabinets with drawers and paintings.
   - The hospital and the police station have white acoustic ceiling tiles, and the hospital's waiting rooms have padded steel chairs.
-  - The Courthouse's tall walls have piers, moulding frames and portraits of past judges.
+  - The Courthouse's tall walls have piers, molding frames and portraits of past judges.
   - The Crown Hotel and the Riverside Apartments have patterned wallpaper, and the office towers have paneled lobbies.
   - The Convention Center's stands have fabric walls with large horse prints.
   - The Art Gallery has a bronze rearing horse by its front desk.

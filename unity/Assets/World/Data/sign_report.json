@@ -1312,6 +1312,16 @@
   },
   {
    "model": "LM_IceRink",
+   "text": "COOKIE  1",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.2
+  },
+  {
+   "model": "LM_IceRink",
    "text": "ICE RINK",
    "ink": "t_white",
    "back": "t_blue",
@@ -1319,26 +1329,6 @@
    "turned": false,
    "blocked": false,
    "contrast": 8.04
-  },
-  {
-   "model": "LM_IceRink",
-   "text": "MARSHMALLOWS  2",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": true,
-   "contrast": 15.2
-  },
-  {
-   "model": "LM_IceRink",
-   "text": "OATMEAL COOKIE  1",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": true,
-   "contrast": 15.2
   },
   {
    "model": "LM_IceRink",
