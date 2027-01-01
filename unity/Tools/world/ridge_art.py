@@ -1227,6 +1227,23 @@ def grape_cart(G):
     return m.finish()
 
 
+# The farm buildings' far copies (Android frame rate, Jan 1, 2027, B2069): each shell was 22 to 31 draw calls from any
+# distance. <model>_Far is the shell alone without its small parts (build_town_art.far_copy), with the grapes, flowers,
+# lamps and rope left out and the small-part materials folded into the nearest big one. The leaf cards and their dark
+# middles keep their own two materials, which World.VineSeasons turns with the seasons, so a far bush changes with a
+# near one; every other clump of the plain bushes (g_leaf) stays. WorldTown.cs draws it once the building is under 7% of the
+# screen high, about 110 m; the creepers, barrels and rooms are drawn only nearer than that.
+FAR_RIDGE = ("RidgeChapel", "RidgeWinery", "RidgeTasting", "RidgeCellar", "RidgeBarn", "RidgeBunkhouse", "RidgeHouse")
+RIDGE_FOLD = {"t_vinegrape": None, "t_grape": None, "lamp_bulb": None, "lamp_glass": None, "t_petal": None,
+              "t_rope": None, "t_leather": None, "t_rug_rust": None, "t_gravel": None,
+              "t_pane": "t_glass", "t_stained": "t_glass", "t_water": "t_glass",
+              "t_wood_old": "t_wood", "t_timber": "t_wood", "t_bark": "t_wood", "t_floorboards": "t_wood",
+              "g_soil": "t_wood", "g_clay": "t_wood",
+              "t_iron": "g_black", "c_dark": "g_black", "t_rust": "g_black",
+              "t_white": "t_trim", "g_cream": "t_trim", "g_tan": "t_trim", "t_galv": "t_trim", "t_ceiling": "t_trim",
+              "t_cobble": "t_stone", "t_menhir": "t_stone", "t_flagstone": "t_stone"}
+
+
 def export_ridge(G):
     clear, export, soften, DATA = G["clear"], G["export"], G["soften"], G["DATA"]
     boxes = []
@@ -1255,6 +1272,10 @@ def export_ridge(G):
         elif name.startswith(("VineRow", "GrapeBunch")):
             for o_ in (ob if isinstance(ob, list) else [ob]):
                 soften(o_, angle=70.0)
+        if name in FAR_RIDGE:                                               # a light copy of the shell for far views (B2069)
+            obs = ob if isinstance(ob, list) else [ob]
+            ob = obs + [G["far_copy"](next(o_ for o_ in obs if o_.name == name), keep=0.6, fold=RIDGE_FOLD, thin=0.15, tall=2.0,
+                                    always={"g_leaf": 2, "t_vineleaf": 1, "t_vinecore": 1}, settle=True)]
         export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith(("VineRow", "GrapeBunch")))
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
