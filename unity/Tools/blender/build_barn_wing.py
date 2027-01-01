@@ -12,6 +12,8 @@ import json, math, os, random, sys
 ART = sys.argv[1]
 PREVIEW = sys.argv[2] if len(sys.argv) > 2 else None
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import straw_bed
 # The mesh helper, export and window of the barn's own builder.
 src = open(os.path.join(HERE, "build_env.py"), encoding="utf-8").read()
 sys.argv = [sys.argv[0], "--", ART]
@@ -125,12 +127,7 @@ def wing(name, own):
             m.box("metal_dark", ((gate + end) / 2, -D, FL + z), (end - gate, 0.03, 0.03))
         gates.append({"x": round(gate - 0.07, 3), "y": -D})
         stalls.append({"x": round(y0 + 2.1, 3), "y": round(-D + 1.57, 3)})
-        # straw, and a bucket on the back wall
-        c = y0 + PITCH / 2
-        m.box("hay", (c, -(D + T) / 2, FL + 0.03), (PITCH - 0.12, D - T - 0.14, 0.06))
-        for _ in range(4):
-            m.box("hay", (c + rnd.uniform(-1.0, 1.0), -(D + T) / 2 + rnd.uniform(-0.7, 0.7), FL + rnd.uniform(0.06, 0.1)),
-                  (rnd.uniform(0.9, 1.5), rnd.uniform(0.8, 1.3), 0.08), rz=rnd.uniform(0, 3.1), ry=rnd.uniform(-0.03, 0.03))
+        # a bucket on the back wall (the straw is laid by straw_bed.py)
         bx = y0 + 3.5
         tub(m, "trough_rim", (bx, -T - 0.24, FL + 0.95), 0.125, 0.155, 0.27)
         tub(m, "trough_water", (bx, -T - 0.24, FL + 1.082), 0.14, 0.14, 0.01)
@@ -180,6 +177,7 @@ def wing(name, own):
 objs = []
 for name, own in (("BarnWingA", False), ("BarnWingB", True)):
     ob, stalls, gates = wing(name, own)
+    straw_bed.lay(ob, straw_bed.wing_beds(name))
     export([ob], name)
     objs.append(ob)
 with open(os.path.join(ART, "..", "Data", "barn_wing.json"), "w") as f:

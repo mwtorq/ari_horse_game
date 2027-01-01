@@ -22,7 +22,7 @@ namespace Backlog
     {
         public const string ShopName = "Breeding Barn";
         public const int FoalDays = 4, GrowDays = 2, RideDays = 2, StudsPerPeriod = 2, DaysPerStud = 3, MinLevel = 2;
-        public const float BornSize = 0.6f;
+        public const float BornSize = 0.57f;       // with a newborn's long legs, about two thirds of its mother's height
         const string CountKey = "foal_count", DueKey = "breed_due_", SireKey = "breed_sire_";
 
         public static Breeding Instance { get; private set; }
