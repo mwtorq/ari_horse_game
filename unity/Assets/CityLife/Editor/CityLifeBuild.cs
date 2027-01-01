@@ -4965,6 +4965,7 @@ namespace CityLife.EditorTools
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
                     BusStreetCrowd(cl, curb, d, baked, hidden);
+                    PoseCast(curb, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);
                 }
                 // Children at play on the lawn north of the Central Park Pavilion, with and without them (B1416).
@@ -4977,6 +4978,7 @@ namespace CityLife.EditorTools
                     cam.transform.position = at + new Vector3(-9.5f, 2.2f, 8f);
                     cam.transform.LookAt(at + Vector3.up * 0.8f);
                     kids.SetActive(false);
+                    PoseCast(at, baked, hidden);          // the park cafe's people, who stood with their arms held out (build 3765)
                     Render(render, cam, dir, names[6]);
                     kids.SetActive(true);
                     var play = kids.GetComponentInChildren<CityPlay>(true);
