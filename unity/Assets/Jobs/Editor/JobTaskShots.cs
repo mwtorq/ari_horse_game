@@ -26,7 +26,8 @@ namespace Jobs.EditorTools
             {
                 if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(fig)) continue;
                 var b = r.bounds;
-                if (b.size.x > 8f || b.size.z > 8f || b.max.y < p.y + 0.25f) continue;
+                // Tall things (a street tree's whole crown is one box that reaches the ground, build 3743) are left to their colliders.
+                if (b.size.x > 8f || b.size.z > 8f || b.size.y > 3f || b.max.y < p.y + 0.25f) continue;
                 if (b.Intersects(yb)) return false;
             }
             return true;
@@ -156,7 +157,7 @@ namespace Jobs.EditorTools
                                 // Long across your front, its near wall under your hands and its end clear of your legs from the
                                 // camera's side (build 3713: turned the other way it ran back under you and the pail went through its rim).
                                 // The trough is 2.0 x 0.62 m with its rim 0.62 m up; the tipped pail spans 0.45-0.8 m ahead at 0.63-0.86 m.
-                                Vector3 tr = at + j.at.Out * 0.74f - side * 0.55f;      // 0.84 left the tipped pail just short of the water (build 3729)
+                                Vector3 tr = at + j.at.Out * 0.66f - side * 0.55f;      // 0.74: the stream fell on the near wall (build 3743) //      // 0.84 left the tipped pail just short of the water (build 3729)
                                 tr.y = JobHorses.Ground(tr);
                                 kit.Add(JobsBuild.Town("WaterTrough", tr, outYaw, null));
                             }
