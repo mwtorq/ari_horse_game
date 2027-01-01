@@ -124,10 +124,17 @@ if "huntclub" in P:
     cx, cz = P["huntclub"][0], P["huntclub"][1]
     i0, i1 = int((cz - 123 + HALF) / DS), int((cz + 123 + HALF) / DS) + 1
     j0, j1 = int((cx - 56 + HALF) / DS), int((cx + 56 + HALF) / DS) + 1
-    lawn = np.zeros(LAYERS, np.uint8)
-    lawn[0] = 255                                    # layer 0 is "grass", the short lawn
+    # Worn turf where play is hardest (fifth pass): both goal mouths and the throw-in spot at the center, where the
+    # earth shows through the lawn.
+    zz, xx = np.meshgrid((np.arange(i0, i1) + 0.5) * DS - HALF - cz, (np.arange(j0, j1) + 0.5) * DS - HALF - cx, indexing="ij")
+    w = np.zeros(xx.shape)
+    for gx, gz, rx, rz, top in ((0, 120, 7.5, 5.5, 0.55), (0, -120, 7.5, 5.5, 0.55), (0, 0, 5.0, 5.0, 0.3)):
+        w = np.maximum(w, top * np.clip(1.0 - np.hypot((xx - gx) / rx, (zz - gz) / rz), 0, 1) ** 0.7)
+    lawn = np.zeros((i1 - i0, j1 - j0, LAYERS), np.float64)
+    lawn[..., 0] = 255 * (1 - w)                     # layer 0 is "grass", the short lawn
+    lawn[..., 2] = 255 * w                           # layer 2 is "path", worn earth
     before = splat[i0:i1, j0:j1].copy()
-    splat[i0:i1, j0:j1] = lawn
+    splat[i0:i1, j0:j1] = np.round(lawn).astype(np.uint8)
     if not np.array_equal(before, splat[i0:i1, j0:j1]):
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: polo field mown, %d ground cells" % ((i1 - i0) * (j1 - j0)))
@@ -160,4 +167,65 @@ if "willowmere" in P:
         splat[i0:i1, j0:j1] = new
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: Willowmere green mown with paths, %d ground cells" % ((i1 - i0) * (j1 - j0)))
+# Worn ground where feet and hooves fall every day (B1984, fifth pass): the rodeo arena and its pens, the cattle camp's
+# pen and fire, the earth around every trough, windpump, rail and fire ring at these places. Grass right up to a
+# trough or inside a working pen read as props set down on a lawn. Each cell's own mix of grass keeps its share of
+# what is left; a cell that is already as the pass would make it is left alone, so a rerun changes nothing.
+WORN = {
+    "rodeo": [("rect", -29, -19, 29, 19, 0.92), ("rect", 36.6, 6.6, 47.4, 19.4, 0.8), ("rect", 50.6, 6.6, 61.4, 19.4, 0.8),
+              ("rect", -30, -29, 40, -22, 0.45), ("disc", 42, 12, 3.5, 0.5), ("disc", 44, -4, 4.0, 0.55), ("disc", 40, -12, 3.5, 0.5)],
+    "cattlecamp": [("rect", 14.6, -15.4, 39.4, 11.4, 0.8), ("disc", 0, 0, 7.0, 0.6), ("disc", -19, -15, 4.5, 0.4),
+                   ("disc", 46, -26, 4.0, 0.5), ("seg", 0, 0, 14, -2, 1.3, 0.5)],
+    "hawkridge": [("disc", 0, 0, 6.5, 0.6), ("disc", 11, -19, 3.8, 0.55), ("disc", -14, -4, 4.0, 0.5),
+                  ("seg", 0, 0, -13, -6, 1.2, 0.5), ("seg", 0, 0, 11, -19, 1.2, 0.5)],
+    "wildflats": [("disc", 32, 36, 5.0, 0.65), ("disc", 8, 52, 5.0, 0.65), ("disc", 26, 58, 5.0, 0.6), ("disc", 20, 40, 3.6, 0.5),
+                  ("disc", 14, 46, 2.6, 0.5), ("disc", 37, 44, 2.6, 0.5), ("disc", 10, 37, 3.2, 0.45), ("seg", 20, 40, 32, 36, 1.2, 0.45)],
+    "picnic": [("disc", 2, -2, 5.5, 0.55), ("disc", -10, 0, 2.2, 0.4), ("disc", 8, 6, 2.2, 0.4), ("disc", 0, -12, 2.2, 0.4),
+               ("disc", 14, -8, 2.2, 0.4), ("disc", -20, 12.5, 4.6, 0.5)],
+    "bisonranch": [("disc", 36, 24, 5.5, 0.65), ("disc", -20, 41, 2.8, 0.5), ("disc", 1, 39, 2.8, 0.5), ("rect", -47, -27, -23, -21, 0.5)],
+    "huntclub": [("disc", -30, 134.5, 5.5, 0.55), ("disc", -52, 136, 3.6, 0.5), ("disc", -78, 24, 4.2, 0.5), ("disc", -78, -24, 4.2, 0.5),
+                 ("disc", -80, 0, 3.8, 0.55)],
+}
+if any(k in P for k in WORN):
+    LAYERS = 10
+    sp = os.path.join(OUT, "splat.bin")
+    raw = zlib.decompress(open(sp, "rb").read())
+    S = int(round((len(raw) / LAYERS) ** 0.5))
+    splat = np.frombuffer(raw, np.uint8).reshape(S, S, LAYERS).copy()
+    DS = 2 * HALF / S
+    cells = 0
+    for place, marks in WORN.items():
+        if place not in P: continue
+        px, pz = P[place][0], P[place][1]
+        xs = [v for m in marks for v in ((m[1] - m[3], m[1] + m[3]) if m[0] == "disc" else (m[1], m[3]))]
+        zs = [v for m in marks for v in ((m[2] - m[3], m[2] + m[3]) if m[0] == "disc" else (m[2], m[4]))]
+        i0, i1 = int((pz + min(zs) - 4 + HALF) / DS), int((pz + max(zs) + 4 + HALF) / DS) + 1
+        j0, j1 = int((px + min(xs) - 4 + HALF) / DS), int((px + max(xs) + 4 + HALF) / DS) + 1
+        zz, xx = np.meshgrid((np.arange(i0, i1) + 0.5) * DS - HALF - pz, (np.arange(j0, j1) + 0.5) * DS - HALF - px, indexing="ij")
+        w = np.zeros(xx.shape)
+        for m in marks:
+            if m[0] == "rect":            # full inside, fading over the last 2 m to the rails
+                d = np.minimum.reduce([xx - m[1], m[3] - xx, zz - m[2], m[4] - zz])
+                w = np.maximum(w, m[5] * np.clip(d / 2.0 + 0.5, 0, 1))
+            elif m[0] == "disc":
+                w = np.maximum(w, m[4] * np.clip(1.25 - np.hypot(xx - m[1], zz - m[2]) / m[3], 0, 1) ** 0.8)
+            else:                         # a trodden line, half-width m[5]
+                t = np.clip(((xx - m[1]) * (m[3] - m[1]) + (zz - m[2]) * (m[4] - m[2])) / max((m[3] - m[1]) ** 2 + (m[4] - m[2]) ** 2, 1e-6), 0, 1)
+                d = np.hypot(xx - m[1] - t * (m[3] - m[1]), zz - m[2] - t * (m[4] - m[2]))
+                w = np.maximum(w, m[6] * np.clip(1.5 - d / m[5], 0, 1))
+        blk = splat[i0:i1, j0:j1].astype(np.float64)
+        w = np.maximum(w, blk[..., 2] / 255.0)           # a lane already there keeps its earth
+        rest = blk.copy(); rest[..., 2] = 0
+        tot = rest.sum(-1, keepdims=True)
+        rest = np.where(tot > 0, rest / np.maximum(tot, 1e-6), np.eye(LAYERS)[0])
+        new = rest * (255.0 * (1 - w))[..., None]
+        new[..., 2] = 255.0 * w
+        new = np.round(new)
+        same = np.abs(new - blk).max(-1) <= 2
+        new[same] = blk[same]
+        cells += int((~same).sum())
+        splat[i0:i1, j0:j1] = new.astype(np.uint8)
+    if cells:
+        open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+    print("seabed life: worn ground, %d cells changed" % cells)
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))

@@ -593,6 +593,19 @@ namespace World.EditorTools
             return strips.ToArray();
         }
 
+        /// <summary>Ground that is kept mown (B1984): the polo field inside its fence and Willowmere's green. The same
+        /// rectangles Tools/world/seabed_life.py paints as short lawn.</summary>
+        static Vector4[] MownAreas()
+        {
+            var areas = new List<Vector4>();
+            foreach (var pl in meta.placeList ?? new Place[0])
+            {
+                if (pl.name == "huntclub") areas.Add(new Vector4(pl.x - 56f, pl.z - 123f, pl.x + 56f, pl.z + 123f));
+                if (pl.name == "willowmere") areas.Add(new Vector4(pl.x - 46f, pl.z - 9f, pl.x + 46f, pl.z + 58f));
+            }
+            return areas.ToArray();
+        }
+
         static WorldGrass AddGrass(Transform holder)
         {
             var g = holder.gameObject.AddComponent<WorldGrass>();
@@ -602,6 +615,7 @@ namespace World.EditorTools
             g.sizes = new[] { new Vector4(0.85f, 1.35f, 0.7f, 1.25f), new Vector4(0.8f, 1.3f, 0.65f, 1.2f), new Vector4(0.8f, 1.2f, 0.75f, 1.15f) };
             g.streetPlates = StreetPlates();
             g.streetEdges = StreetEdges();
+            g.mownAreas = MownAreas();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
             return g;
         }
@@ -1049,6 +1063,7 @@ namespace World.EditorTools
             var cam = ShotCamera(55f, 3500f);
             var forSale = CityMarket.CityMarketPens.StillShow();   // the City Horse Market's horses on show (B1080)
             forSale.AddRange(WorldTown.LodgingStillShow());        // horses tied out and stalled at the lodgings (B1412)
+            forSale.AddRange(global::Jobs.JobHorses.PoloStillShow());   // the polo ponies at their rails (B1984)
             global::World.SaleCrowd.StillShow(true);                // the people in the sale hall's stands (B1388)
             try
             {
@@ -1428,7 +1443,8 @@ namespace World.EditorTools
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
                     ("world-seabed-polo-stand", new Vector2(-2532.0f, -182.0f), new Vector2(-2566.0f, -200.0f), 1.8f),   // B1984: the stand, tents and benches
-                    ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
+                    ("world-seabed-polo", new Vector2(-2486.0f, -60.0f), new Vector2(-2516.0f, -180.0f), 3.5f),   // from behind the north goal: the goal, the chalk lines, the stand and a scoreboard
+                    ("world-seabed-polo-ponies", new Vector2(-2492.0f, -42.0f), new Vector2(-2540.0f, -90.0f), 2.6f),   // the pony line at the clubhouse rail, with the north goal
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
                     // Orchard Brook at its map place, up and down stream (B1686)
                     ("world-brook-orchard", new Vector2(2809.0f, -1131.0f), new Vector2(2795.0f, -1158.0f), 2.2f),
@@ -1567,6 +1583,7 @@ namespace World.EditorTools
                         cam = ShotCamera(55f, 3500f);
                         forSale = CityMarket.CityMarketPens.StillShow();
                         forSale.AddRange(WorldTown.LodgingStillShow());
+                        forSale.AddRange(global::Jobs.JobHorses.PoloStillShow());
                         global::World.SaleCrowd.StillShow(true);
                     }
                     done++;
