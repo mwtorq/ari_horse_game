@@ -37,6 +37,7 @@ props[:] = [p for p in props if p.get("life") != "seabed"]
 like = {}                                            # each model's collider kind and color slot, as make_world.py places it
 for p in props:
     like.setdefault(p["m"], (p.get("col", 0), p.get("c", -1)))
+like.setdefault("OakBarrel", like.get("Barrel", (1, -1)))
 like.setdefault("PoloScore", (1, -1))            # a box collider, as the goals have
 like.setdefault("PoloLines", (0, -1))            # new with this pass: flat chalk, nothing to bump into
 rnd = random.Random(1984)
@@ -97,6 +98,8 @@ for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("haw
 
 added, skipped = 0, []
 for place, model, dx, dz, turn, size, sunk in ADD:
+    if model == "Barrel" and place != "rodeo":       # build 3748: the blue steel drum read as modern plastic at a cattle camp; only the rodeo's racing barrels stay
+        model = "OakBarrel"
     if place not in P or model not in like:
         skipped.append((place, model, "no such place or model"))
         continue
