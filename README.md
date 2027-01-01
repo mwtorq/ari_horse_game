@@ -231,7 +231,8 @@ Each sport has a venue out in the countryside, with a host:
 - Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
   - A merperson's tail is full over the hips, draws in and runs out in a slim stalk with a relaxed curve, and carries a low fin down its back and a small fin on each flank.
   - The two flank fins are fans of fine rays with a scalloped edge, and all the fins let the water's light through.
-  - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail in one closed line.
+  - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
+  - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
   - Their skin is matte under water, with the fine pores and creases of real skin, and their eyes keep their color instead of mirroring the bright surface above.
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
