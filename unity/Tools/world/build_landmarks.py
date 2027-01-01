@@ -538,7 +538,7 @@ def edge_shade(m, a, b, into, lift, size):
         return
     q = [a + lift, b + lift, b + lift + into * size, a + lift + into * size]
     m.poly("t_corner", q)
-    CORNER.append((sum(q, Vector()) / 4, list(zip(q, ((0.0, 0.02), (1.0, 0.02), (1.0, 0.98), (0.0, 0.98))))))
+    CORNER.append((sum(q, Vector()) / 4, list(zip(q, ((0.1, 0.02), (0.3, 0.02), (0.3, 0.98), (0.1, 0.98))))))
 
 
 def _runs(a0, a1, holes):
@@ -599,6 +599,168 @@ def corner_shade(m, name):
                 for a, b in _runs(a0, a1, wide):
                     edge_shade(m, P(a, r0), P(b, r0), inn, (0, 0, 0.05), min(1.2, s))
             break
+
+
+# halls built by hand, without hall(): their inner boxes, for floor_shade and joinery only (B2199)
+BY_HAND = {"LM_Cinema": [(-12.6, 12.6, -19.6, 19.6, 0.03, 12.0)], "LM_Bank": [(-14.5, 14.5, -12.5, 12.5, 1.8, 10.8)], "LM_TVTower": [(-10.3, 10.3, -10.3, 10.3, 1.02, 6.5)],
+           "LM_SportsCenter": [(-37.0, -7.0, 2.0, 11.5, 0.32, 6.0), (-51.0, 7.0, 12.5, 49.0, 0.33, 12.0), (-37.0, -7.0, 50.5, 59.5, 0.32, 6.0)],
+           "LmCathedral": [(-19.2, 19.2, -15.2, 27.2, 0.03, 17.0)], "LmObsTower": [(-7.4, 7.4, -7.4, 7.4, 1.22, 6.5)]}
+
+
+def _loose_parts(points, faces):
+    """Groups faces (lists of vertex indexes) into parts that touch, counting corners at the same spot as one."""
+    spot, up = {}, []
+    ids = [spot.setdefault((round(x, 3), round(y, 3), round(z, 3)), len(spot)) for x, y, z in points]
+    up = list(range(len(spot)))
+
+    def top(i):
+        while up[i] != i:
+            up[i] = up[up[i]]
+            i = up[i]
+        return i
+    for f in faces:
+        a = top(ids[f[0]])
+        for v in f[1:]:
+            up[top(ids[v])] = a
+    out = {}
+    for k, f in enumerate(faces):
+        out.setdefault(top(ids[f[0]]), []).append(k)
+    return list(out.values())
+
+
+def _tight_rect(pts):
+    """The smallest turned rectangle round points on the floor plan: center, unit direction, half length along and across."""
+    best = None
+    for k in range(18):
+        a = math.radians(5 * k)
+        c, s = math.cos(a), math.sin(a)
+        u, v = [x * c + y * s for x, y in pts], [y * c - x * s for x, y in pts]
+        hu, hv = (max(u) - min(u)) / 2, (max(v) - min(v)) / 2
+        if best is None or hu * hv < best[0] - 1e-4:
+            mu, mv = (max(u) + min(u)) / 2, (max(v) + min(v)) / 2
+            best = (hu * hv, (mu * c - mv * s, mu * s + mv * c), (c, s), hu, hv)
+    return best[1:]
+
+
+def floor_shade(m, name):
+    """B2199 (build 3765: tables, chairs and desks cast nothing on a hall's floor, so they read as pasted on): a soft dark
+    patch on the floor under everything that stands in a hall or hangs low over its floor (a seat, a table top). One sheet
+    for a small thing, nine for a long one, so the soft edge stays the same width; the picture is t_corner's right half."""
+    bm = m.bm
+    bm.verts.index_update()
+    pts = [tuple(v.co) for v in bm.verts]
+    faces, mats = [[v.index for v in f.verts] for f in bm.faces], [f.material_index for f in bm.faces]
+    skip = ("t_corner", "t_glowwash", "lamp_", "t_pane", "t_litglass")
+    parts = []
+    for part in _loose_parts(pts, faces):
+        mt = m.mats[mats[part[0]]]
+        if not mt.startswith(skip):
+            parts.append((mt, [pts[v] for v in {v for k in part for v in faces[k]}], part))
+    made, gone = 0, []
+    cars = [(x, y, z, 0.95, 2.35) for x, y, z, *_ in CARS.get(name, ())]                  # Unity parks these, so they aren't in the mesh
+    rooms = list(ROOMS.get(name) or BY_HAND.get(name, [])) + [(x - 2, x + 2, y - 3, y + 3, z, z - 1) for x, y, z, _, _ in cars]
+    for x0, x1, y0, y1, z0, z1 in rooms:
+        found = [(u * v, x, y, 1.0, 0.0, u, v, 0.0, 0.5) for x, y, z, u, v in cars if z1 < z0 and (x, y, z) == (x0 + 2, y0 + 3, z0)]
+        for mt, ps, part in parts if z1 > z0 else ():
+            lo, hi = [min(p[k] for p in ps) for k in range(3)], [max(p[k] for p in ps) for k in range(3)]
+            if lo[0] < x0 - 0.05 or hi[0] > x1 + 0.05 or lo[1] < y0 - 0.05 or hi[1] > y1 + 0.05 or not z0 - 0.3 < lo[2] < z0 + 1.0:
+                continue
+            w, d, under, high = hi[0] - lo[0], hi[1] - lo[1], lo[2] - z0, hi[2] - z0
+            if mt == "t_shade":
+                if high < 0.2:
+                    gone += part                                         # the old stacked sheets, with hard edges: this replaces them
+                continue
+            if high < 0.2 or min(w, d) < 0.12 or w * d > 0.3 * (x1 - x0) * (y1 - y0) or (under > 0.14 and min(w, d) < 0.28):
+                continue                                                 # a rug, a leg or a rail, a stage, a thin thing in the air
+            (cx, cy), (c, s), hu, hv = _tight_rect([(p[0], p[1]) for p in ps])
+            if min(hu, hv) < 0.06 or (max(hu, hv) > 3.0 and min(hu, hv) < 0.14):
+                continue                                                 # paneling: the wall's own corner shade is there
+            found.append((hu * hv, cx, cy, c, s, hu, hv, under, high))
+        kept = []
+        for a, cx, cy, c, s, hu, hv, under, high in sorted(found, reverse=True):
+            inside = False
+            for X, Y, C, S, U, V in kept:
+                du, dv = (cx - X) * C + (cy - Y) * S, (cy - Y) * C - (cx - X) * S
+                k, q = abs(c * C + s * S), abs(s * C - c * S)
+                if abs(du) + hu * k + hv * q < U + 0.15 and abs(dv) + hu * q + hv * k < V + 0.15:
+                    inside = True
+                    break
+            if inside:
+                continue
+            kept.append((cx, cy, c, s, hu, hv))
+            out = 0.12 + 0.12 * min(high, 1.6) + (0.10 if under > 0.14 else 0.0)        # how far the shade reaches past the thing
+            core = 0.30 if under > 0.14 else 0.0                                          # a table top lets light in under it
+            back = min(hu, hv, 0.34)
+            us = [(-hu - out, 1.0), (-hu + back, core), (hu - back, core), (hu + out, 1.0)]
+            vs = [(-hv - out, 1.0), (-hv + back, core), (hv - back, core), (hv + out, 1.0)]
+            z = z0 + 0.07
+            for i in range(3):
+                for j in range(3):
+                    if us[i + 1][0] - us[i][0] < 0.01 or vs[j + 1][0] - vs[j][0] < 0.01:
+                        continue
+                    q, uv = [], []
+                    for (pu, tu), (pv, tv) in ((us[i], vs[j]), (us[i + 1], vs[j]), (us[i + 1], vs[j + 1]), (us[i], vs[j + 1])):
+                        q.append(Vector((cx + pu * c - pv * s, cy + pu * s + pv * c, z)))
+                        uv.append((0.75 + 0.25 * tu * (-1 if pu < 0 else 1), 0.5 + 0.5 * tv * (-1 if pv < 0 else 1)))
+                    m.poly("t_corner", q)
+                    CORNER.append((sum(q, Vector()) / 4, list(zip(q, uv))))
+            made += 1
+    if gone:
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[k] for k in sorted(set(gone))], context='FACES')
+    print("FLOOR SHADE", name, made, "old sheets out", len(gone), flush=True)
+
+
+# B2199: the town wood picture is floor boards with butt joints, which is wrong on a desk, a pew or a wall panel: joinery in
+# the halls takes one unbroken grain that runs along each piece. Stables keep their boards.
+JOINERY = {"t_wood": "t_veneer", "t_wood_floor": "t_veneer", "t_wood_old": "t_veneer_dark", "t_wood_old_floor": "t_veneer_dark", "t_beam_dark": "t_veneer_dark"}
+BOARDED = {"LM_ArenaHall", "LmEquestrian", "LM_Carousel", "LmConservatory"}
+
+
+def joinery(ob, name):
+    me = ob.data
+    idx = {i: JOINERY[mm.name] for i, mm in enumerate(me.materials) if mm and mm.name in JOINERY}
+    if not idx or name in BOARDED or not (ROOMS.get(name) or BY_HAND.get(name)):
+        return
+    polys = [p for p in me.polygons if p.material_index in idx]
+    pts = [tuple(v.co) for v in me.vertices]
+    uvl, slot, done = me.uv_layers.active.data, {}, 0
+    for n, part in enumerate(_loose_parts(pts, [list(p.vertices) for p in polys])):
+        vs = {v for k in part for v in polys[k].vertices}
+        lo, hi = [min(pts[v][k] for v in vs) for k in range(3)], [max(pts[v][k] for v in vs) for k in range(3)]
+        if not any(x0 - 0.06 < lo[0] and hi[0] < x1 + 0.06 and y0 - 0.06 < lo[1] and hi[1] < y1 + 0.06 and z0 - 0.06 < lo[2] and hi[2] < z1 + 0.3
+                   and not (hi[2] < z0 + 1.3 and min(hi[0] - lo[0], hi[1] - lo[1]) > 2.4) for x0, x1, y0, y1, z0, z1 in ROOMS.get(name) or BY_HAND[name]):
+            continue                                                     # outside, or a floor or a stage: those are boards
+        long = max(((Vector(pts[b]) - Vector(pts[a])) for k in part for a, b in polys[k].edge_keys), key=lambda e: e.length)
+        long.normalize()
+        off = (n * 0.37 % 1.0, n * 0.61 % 1.0)
+        for k in part:
+            p = polys[k]
+            g = long - p.normal * long.dot(p.normal)
+            if g.length < 0.3:                                           # the piece's end: along the end's own long side
+                g = max(((Vector(pts[b]) - Vector(pts[a])) for a, b in p.edge_keys), key=lambda e: e.length)
+                g = g - p.normal * g.dot(p.normal)
+            up = Vector((0, 0, 1)) - p.normal * p.normal.z
+            if up.length > 0.9 and abs(g.normalized().z) < 0.5:
+                cs = [Vector(pts[v]) for v in p.vertices]
+                zs, side = [c.z for c in cs], up.normalized().cross(p.normal)
+                wide = [c.dot(side) for c in cs]
+                if 0.5 < max(zs) - min(zs) and max(wide) - min(wide) < 2.2 * (max(zs) - min(zs)):
+                    g = up                                               # a panel stands with its grain upright
+            if g.length < 1e-6:
+                continue
+            g.normalize()
+            a = g.cross(p.normal)
+            nm = idx[p.material_index]
+            if nm not in slot:
+                me.materials.append(bpy.data.materials.get(nm) or bpy.data.materials.new(nm))
+                slot[nm] = len(me.materials) - 1
+            for li in p.loop_indices:
+                c = Vector(pts[me.loops[li].vertex_index])
+                uvl[li].uv = (c.dot(a) / 1.1 + off[0], c.dot(g) / 1.1 + off[1])
+            p.material_index = slot[nm]
+            done += 1
+    print("JOINERY", name, done, "of", len(polys), flush=True)
 
 
 def corner_uvs(ob):
@@ -808,7 +970,7 @@ def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
     for i in range(nx):
         for j in range(ny):
             if (i + 2 * j) % lights == 1:
-                m.box("lamp_bulb", (x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, z - 0.02),
+                m.box("lamp_panel", (x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, z - 0.02),
                       ((x1 - x0) / nx - 0.12, (y1 - y0) / ny - 0.12, 0.02))
 
 
@@ -1787,7 +1949,7 @@ def hotel_lobby(m, y0, yl, RX, HH, dx, dy, side_doors, y1):
     for axis, at, sgn, a0, a1, gaps in (('y', -RX + 0.12, 1, y0 + 0.2, y1 - 0.2, side_doors), ('y', RX - 0.12, -1, y0 + 0.2, y1 - 0.2, side_doors),
                                         ('x', y0 + 0.05, 1, -RX + 0.3, RX - 0.3, wall_doors('x', y0))):
         for ua, ub in spans(a0, a1, gaps):
-            for mat, z, off, dep, hz in (("t_wall_rose", 1.3, 0.015, 0.03, 2.6), ("t_goldleaf", 2.64, 0.04, 0.08, 0.07), ("t_trim", 0.86, 0.04, 0.07, 0.08), ("t_wood_old", 0.07, 0.04, 0.05, 0.14)):
+            for mat, z, off, dep, hz in (("t_trim", 1.3, 0.015, 0.03, 2.6), ("t_goldleaf", 2.64, 0.04, 0.08, 0.07), ("t_trim", 0.86, 0.04, 0.07, 0.08), ("t_wood_old", 0.07, 0.04, 0.05, 0.14)):
                 m.box(mat, ((ua + ub) / 2, at + sgn * off, z) if axis == 'x' else (at + sgn * off, (ua + ub) / 2, z),
                       (ub - ua, dep, hz) if axis == 'x' else (dep, ub - ua, hz))
             n = max(1, int(round((ub - ua) / 1.6)))
@@ -1823,7 +1985,7 @@ def hotel_lobby(m, y0, yl, RX, HH, dx, dy, side_doors, y1):
             m.cyl("lamp_bulb", (x, y, z + 0.17), 0.045, 0.13, sides=8, r1=0.012)
             ball(m, "t_white", x, y, z - 0.09, 0.035, sides=8)
     # the reception: a gilt-trimmed front, a bell and a guest book, and a key rack standing behind the clerk
-    m.box("t_wall_rose", (dx, dy - 0.465, 0.6), (3.6, 0.03, 0.76))
+    m.box("t_wood", (dx, dy - 0.465, 0.6), (3.6, 0.03, 0.76))                # B2199: an oak front (it was flat pink)
     for e in (-1, 1):
         m.box("t_goldleaf", (dx, dy - 0.485, 0.6 + e * 0.4), (3.7, 0.03, 0.05))
         m.box("t_goldleaf", (dx + e * 1.83, dy - 0.485, 0.6), (0.05, 0.03, 0.85))
@@ -2603,8 +2765,10 @@ def post_office(m):
     # ---- the public hall inside (B674 landmark interiors)
     iw, id_ = w - 2 * T, d - 2 * T
     top = F + HALL
+    ROOMS.setdefault("LM_PostOffice", []).append((-iw / 2, iw / 2, -id_ / 2, id_ / 2, F, top))      # B2199: built by hand, so it missed the floor shade and the lighter far copy
+    SHADED.append(([], [], 0))                                            # its corners are shaded below
     m.box("t_plaster", (0, 0, F + 0.01), (iw, id_, 0.02))                 # pale stone slabs in a dark wood border
-    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0, mat="t_plaster", grout="t_wood_old")
+    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0, mat="t_marble_cream", grout="t_wood_old")
     # small dark slate diamonds at every other tile corner (the old post office floor; the plain pale slabs read as a
     # bare white floor in the Unity stills), kept off the door runner
     gx0, gy0 = -iw / 2 + 0.6, -id_ / 2 + 0.6
@@ -4960,7 +5124,7 @@ def skyscraper(m):
     tower_lobby(m, "LM_Skyscraper", w + 6, w + 6, 8.0, dr, outer="t_ashlar", inner="t_plaster", floor="t_floor_check",
                 seed=1, left="mail", right="cafe", lift_n=4, frame="g_gold")
     wall_x(m, "t_glass", -(w + 6) / 2 - 0.05, -(w - 2) / 2, (w - 2) / 2, 0.5, 6.7, 0.1, [(x, dw + 0.3, dh + 0.2) for x, dw, dh in dr])
-    tower_base(m, w + 6, w + 6, 8.0, dr, metal="t_goldleaf", sign="LIBERTY TOWER", board="t_wood_old", ink="g_gold", grounds=9.6)
+    tower_base(m, w + 6, w + 6, 8.0, dr, metal="t_bronze", sign="LIBERTY TOWER", board="t_wood_old", ink="g_gold", grounds=9.6)
     loading_bay(m, -7.7, (w + 6) / 2, w=9.6, h=6.7, door="t_porch_red")                 # B1621
     tiers = [(w, 70.0), (w - 6, 40.0), (w - 12, 25.0), (w - 18, 15.0)]   # stepped-back art deco tiers
     z = 8.0
@@ -5044,7 +5208,7 @@ def hall_door(m, x, y, z):
         m.box("t_wood_old", (x, y - d / 2, z + hh - 0.075), (w - 0.27, d - 0.004, 0.15))
     for e in (-1, 1):
         cx = x + e * 0.435
-        m.box("t_red", (cx, y - 0.06, z + 1.41), (0.85, 0.07, 2.8))
+        m.box("t_oxblood", (cx, y - 0.06, z + 1.41), (0.85, 0.07, 2.8))
         for r in range(9):                                                    # buttons on a diamond grid
             for q in range(3 - r % 2):
                 u, v = (q - (2 - r % 2) / 2) * 0.27, 0.45 + r * 0.27
@@ -7593,7 +7757,7 @@ def hotel_tower(m):
     m.box("t_iron", (0, -d / 2 - 0.1, H + 4.15), (24.0, 0.15, 0.15))
     for k in range(9):
         m.beam("t_iron", (-11.5 + k * 2.9, -d / 2 - 0.1, H + 4.0), (-11.5 + k * 2.9, -d / 2 + 1.6, H + 6.2), 0.08)
-    tower_base(m, w + 10, d + 8, 8.0, dr, metal="t_goldleaf")
+    tower_base(m, w + 10, d + 8, 8.0, dr, metal="t_bronze")
     yc = -(d + 8) / 2                                                     # the drive-up canopy: a white coffered roof edged in gilt on stone-footed columns
     m.box("t_trim", (0, yc - 5.0, 6.0), (16.4, 10.0, 0.36))
     m.box("t_trim", (0, yc - 5.0, 6.5), (16.0, 9.6, 0.7))
@@ -8181,8 +8345,8 @@ def cinema(m):
         for qy in (-1, 1):
             m.box("g_gold", (-1.9 + qx * 0.33, cy + qy * 0.26, 2.25), (0.03, 0.03, 0.72))
     shade(m, 0, cy, 0.0, 5.0, 0.8, layers=3)
-    m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
-    text(m, "REFRESHMENTS", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)   # B1465: as a picture-house stand reads ("CANDY POPCORN" read as one odd product)
+    m.box("g_black", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
+    text(m, "REFRESHMENTS", 0, ly1 - 0.12, 3.7, 0.34, "g_gold", depth=0.02)   # B1465: as a picture-house stand reads ("CANDY POPCORN" read as one odd product)
     # velvet ropes, benches, and a chandelier of bulbs in the middle
     for k in range(5):
         x = -4.0 + k * 2.0
@@ -13489,7 +13653,7 @@ def lm_hospital_in(m):
         m.box("t_wall_sage", ((ua + ub) / 2, y0 + 0.04, 0.6), (ub - ua, 0.03, 1.2))
     for (x, y, s, word) in ((18.0, y0 + 0.06, 1, "RECEPTION"), (x1 - 0.06, -3.5, 0, "PHARMACY"), (10.0, -0.62, 0, "WARD")):
         if s:
-            m.box("t_blue", (x, y, 3.4), (3.0, 0.04, 0.5)); text(m, word, x, y + 0.03, 3.4, 0.26, "t_white", depth=0.01)
+            m.box("t_blue", (x, y + 0.04, 3.4), (3.0, 0.04, 0.5)); text(m, word, x, y + 0.07, 3.4, 0.26, "t_white", depth=0.01)
         elif word == "WARD":
             m.box("t_blue", (x, y, 3.3), (2.2, 0.04, 0.45)); text(m, word, x, y - 0.03, 3.3, 0.24, "t_white", depth=0.01)
     m.box("g_black", (x0 + 0.08, -12.0, 2.4), (0.06, 1.4, 0.8))
@@ -13535,9 +13699,13 @@ def lm_hospital_in(m):
         m.box("t_wall_gray", ((ua + ub) / 2, y0 + 0.07, 0.06), (ub - ua, 0.03, 0.12))
     for k, px in enumerate((15.3, 20.8)):                                    # a travel print on either side of the desk sign
         poster(m, px, y0 + 0.02, 2.35, "travel", k, h=1.3, frame="t_wood")
+    for yy in (-9.908, -9.092):                                              # B2199: oak panels on the desk (bare white between the ribs)
+        m.box("t_wood", (18.0, yy, 0.46), (4.0, 0.02, 0.72))
+    for q in range(4):                                                       # and a paneled oak wall behind it
+        m.box("t_wood", (16.53 + q * 0.98, y0 + 0.055, 2.6), (0.96, 0.04, 2.66))
     for q in range(9):                                                       # the reception desk's ribs and steel foot, both sides
         for yy in (-9.925, -9.075):
-            m.box("t_wood", (16.1 + q * 0.475, yy, 0.46), (0.035, 0.05, 0.66))
+            m.box("t_wood_old", (16.1 + q * 0.475, yy, 0.46), (0.035, 0.05, 0.66))
     for yy in (-9.94, -9.075):
         m.box("t_steel", (18.0, yy, 0.05), (4.0, 0.03, 0.1))
     m.box("t_white", (x0 + 0.055, -9.2, 1.55), (0.03, 0.12, 0.18))
@@ -15057,7 +15225,7 @@ def lm_opera_in(m):
         for e in (-1, 1):
             lx = x + e * 0.5
             m.box("t_wood", (lx, W_ - 0.03, Z + 1.39), (0.98, 0.06, 2.78))           # oak frame of the leaf
-            m.box("t_red", (lx, W_ - 0.07, Z + 1.32), (0.78, 0.04, 2.4))            # padded leather
+            m.box("t_oxblood", (lx, W_ - 0.07, Z + 1.32), (0.78, 0.04, 2.4))        # padded leather, as dark as an old chair (B2199: it was paint red)
             for r in range(7):                                     # brass studs round the padding
                 zz = Z + 0.18 + r * 0.38
                 for u in (-0.36, 0.36):
@@ -19473,7 +19641,7 @@ def downtown_tower_in(m):
     for k in range(3):
         m.box("t_iron", (-W * 0.3 + k * 2.4, -D * 0.32, H + 0.85), (1.6, 1.1, 0.9))
     wall_x(m, "t_glass", -D / 2 - 0.05, -W / 2 + 0.6, W / 2 - 0.6, 0.3, 2 * BAYm - 0.8, 0.1, [(x, dw + 0.3, dh + 0.2) for x, dw, dh in dr])
-    tower_base(m, W, D, 2 * BAYm, dr, metal="t_goldleaf", sign="ONE DOWNTOWN", board="t_wood_old", ink="g_gold", depth=2.2)
+    tower_base(m, W, D, 2 * BAYm, dr, metal="t_bronze", sign="ONE DOWNTOWN", board="t_wood_old", ink="g_gold", depth=2.2)
     return W, D, H + 2.4
 
 
@@ -20821,6 +20989,7 @@ def main():
         res = f(m)
         if name not in OPEN_INSIDE:
             corner_shade(m, name)
+            floor_shade(m, name)
         w, d, h = res[:3]
         ob = m.finish(recalc="out")
         fix_clocks(ob)
@@ -20832,6 +21001,7 @@ def main():
         fix_sheets(ob)
         stadium_uvs(ob)
         corner_uvs(ob)
+        joinery(ob, name)
         fix_balls(ob)
         check_doorways(ob, name)
         BUILT.append(name)
