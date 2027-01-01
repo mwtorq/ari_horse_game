@@ -227,7 +227,13 @@ def chapel(G):
     # spire: an eight-sided slate cone on a short octagonal drum, a cross on top
     SZ = BZ + 2.8
     m.cyl("t_trim", (0, tcy, SZ), 1.55, 0.6, sides=8)
-    m.cyl("t_roof_slate", (0, tcy, SZ + 0.6), 1.6, 6.6, sides=8, r1=0.05)
+    # (build 3738: one smooth plain cone) a flared skirt at the foot, then lapped bands of slate with a shadow line at each
+    m.cyl("t_roof_slate", (0, tcy, SZ + 0.55), 1.9, 0.5, sides=8, r1=1.52, cap=False)
+    for k_ in range(8):
+        u0_, u1_ = k_ / 8, (k_ + 1) / 8
+        m.cyl("t_roof_slate", (0, tcy, SZ + 0.6 + 6.6 * u0_), 1.6 * (1 - u0_) + 0.05 * u0_ + (0.05 if k_ else 0.0), 6.6 / 8, sides=8,
+              r1=max(0.05, 1.6 * (1 - u1_) + 0.05 * u1_), cap=False)
+    m.cyl("g_gold", (0, tcy, SZ + 7.15), 0.11, 0.2, sides=8, r1=0.04)                   # ball under the cross
     CZ = SZ + 7.1
     m.box("g_gold", (0, tcy, CZ + 0.5), (0.09, 0.09, 1.1))
     m.box("g_gold", (0, tcy, CZ + 0.7), (0.6, 0.09, 0.09))
@@ -439,6 +445,11 @@ def winery(G):
     for ty in (-5.6, -2.8, 0.0, 2.8, 5.6):                                                # exposed beams
         m.box("t_timber", (0, ty, EH - 0.16), (W - 0.5, 0.26, 0.3))
     m.box("t_timber", (0, 0, EH - 0.45), (0.3, L - 0.5, 0.3))
+    jy = -L / 2 + 0.75
+    while jy < L / 2 - 0.5:                                                               # (build 3738: a flat plain ceiling) loft joists between the beams
+        if min(abs(jy - ty) for ty in (-5.6, -2.8, 0.0, 2.8, 5.6)) > 0.3:
+            m.box("t_wood_old", (0, jy, EH - 0.06), (W - 0.5, 0.07, 0.17))
+        jy += 0.56
     for py in (-2.8, 2.8):                                                                # two posts down the middle
         solid("t_timber", (0, py, EH / 2), (0.3, 0.3, EH))
     # the barn door, slid open along its rail to the right
@@ -459,10 +470,15 @@ def winery(G):
                 if tier == 1 and k in (3, 8):
                     continue
                 L_ = 1.0
-                m.cyl("t_wood_old", (x_in - sx * L_ / 2, by + 0.4, bz), 0.42, L_, sides=14, rot=Matrix.Rotation(math.radians(90 * sx), 4, 'Y'))
-                for hk in (0.12, 0.88):
-                    m.cyl("t_iron", (x_in - sx * L_ / 2 + sx * hk * L_ - sx * 0.03, by + 0.4, bz), 0.432, 0.06,
-                          sides=14, rot=Matrix.Rotation(math.radians(90 * sx), 4, 'Y'))
+                # (build 3738: straight 14-sided drums with two hoops) staves that bulge, 18 sides, four hoops that follow the bulge
+                ry_ = Matrix.Rotation(math.radians(90 * sx), 4, 'Y')
+                rad_ = lambda u: 0.365 + 0.055 * (1 - (2 * u - 1) ** 2)
+                for u0, u1 in ((0.0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.0)):
+                    m.cyl("t_wood_old", (x_in - sx * L_ / 2 + sx * u0 * L_, by + 0.4, bz), rad_(u0), (u1 - u0) * L_, sides=18, r1=rad_(u1),
+                          cap=u0 == 0.0 or u1 == 1.0, rot=ry_)
+                for hk in (0.05, 0.27, 0.68, 0.9):
+                    m.cyl("t_iron", (x_in - sx * L_ / 2 + sx * hk * L_, by + 0.4, bz), rad_(hk) + 0.008, 0.05,
+                          sides=18, r1=rad_(hk + 0.05) + 0.008, cap=False, rot=ry_)
                 m.cyl("t_wood", (x_in - sx * L_ / 2 - sx * 0.005, by + 0.4, bz), 0.37, 0.01, sides=14,
                       rot=Matrix.Rotation(math.radians(-90 * sx), 4, 'Y'))               # the head facing the aisle
             m.box("t_timber", (x_in, by + 0.4, 1.2), (1.1, 0.12, 0.1))
@@ -772,7 +788,7 @@ def vine_row(G, name, seed):
     while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
         for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
             _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
-                  (sx_ * rng.uniform(0.6, 0.95), rng.uniform(0.28, 0.36), rng.uniform(0.13, 0.17)), rng, jitter=0.3, subdiv=0)
+                  (sx_ * rng.uniform(0.4, 0.6), rng.uniform(0.28, 0.36), rng.uniform(0.09, 0.12)), rng, jitter=0.3, subdiv=0)   # thin: up close it showed as dark faceted lumps
         y += 0.5
     cards = []                                                                             # leaf sprays on cut-out cards over the hedge
     li = m.slot("t_vineleaf")
@@ -793,8 +809,11 @@ def vine_row(G, name, seed):
     for _ in range(14):                                                                    # grape bunches under the leaves
         gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
         gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
-        for k, (dz, r) in enumerate(((0.0, 0.07), (-0.1, 0.045))):
-            _blob(m, "t_vinegrape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
+        for dz, r, n_ in ((0.0, 0.034, 3), (-0.055, 0.03, 2), (-0.105, 0.026, 1)):        # a hanging cone of berries, not two balls
+            for j in range(n_):
+                q = rng.uniform(0, 2 * math.pi)
+                d = 0.03 if n_ > 1 else 0.0
+                _blob(m, "t_vinegrape", (gx + d * math.cos(q), gy + d * math.sin(q), 0.97 + dz + rng.uniform(-0.01, 0.01)), (r, r, r * 1.15), rng, jitter=0.12, subdiv=0)
     ob = m.finish()
     me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
     leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
