@@ -4230,6 +4230,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_thresholds.py"), OUT], check=True)
 # No even wash of grass paint in the desert and on the sea's shore, which drew the sand olive (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dry_sand.py"), OUT], check=True)
+# Worn paths, shrubs, a clothesline and shade trees at the country homesteads (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "homestead_yards.py"), OUT], check=True)
 # No yellow rim of dry grass beside dirt lanes and yards (B1984, build 3756). Last of all the ground paint.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane_edges.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "quarry_edge.py"), OUT], check=True)
