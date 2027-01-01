@@ -70,7 +70,7 @@ namespace World.EditorTools
             { "t_siding_yellow", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.92f, 0.82f, 0.52f), 0.1f) },
             { "t_siding_gray", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.56f, 0.60f, 0.64f), 0.1f) },
             { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
-            { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
+            { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.57f, 0.19f, 0.15f), 0.1f) },   // barn red; darker, it went near black in the shade with its boards lost (B1984, build 3765)
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
