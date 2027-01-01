@@ -238,6 +238,7 @@ namespace World.EditorTools
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
             { "t_adobe", new Spec(null, null, C(0.56f, 0.39f, 0.26f), 0.08f) },              // bare adobe brick at the Old Mission (B1014)
+            { "t_adobe_joint", new Spec(null, null, C(0.36f, 0.25f, 0.16f), 0.04f) },      // the shaded mud joints between bare adobe bricks (B2075)
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
@@ -1715,7 +1716,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : 0f;
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "RedBoulders" || model == "RedSlab" ? 0.006f : 0f;
 
         static void Cull(GameObject go, float share)
         {

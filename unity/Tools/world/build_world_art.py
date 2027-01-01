@@ -410,6 +410,11 @@ blur = np.array(Image.fromarray(np.uint8(rgb * al)).filter(ImageFilter.GaussianB
 wa = np.array(Image.fromarray(np.uint8(al[..., 0] * 255)).filter(ImageFilter.GaussianBlur(8))).astype(np.float32)[..., None] / 255
 out = np.where(al > 0.02, rgb, blur / np.maximum(wa, 1e-3))
 Image.fromarray(np.uint8(np.clip(np.concatenate([out, a[..., 3:]], -1), 0, 255)), "RGBA").save(os.path.join(TEX, "world_impostor_atlas.png"))
+# The pine pictures come out of the render near black and gray, and the game lights them again: a far pine forest
+# read as a black slab (B1984, build 3748). Repainted in the needles' own greens, the view from above drawn again.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paint_far_pines
+paint_far_pines.paint(os.path.join(TEX, "world_impostor_atlas.png"))
 
 # Impostor meshes: two crossed side cards, one shared material, and for pines a top card at mid height. The leafy trees
 # have no top card (B1843): from the ground it was seen edge-on, a flat ragged shelf sticking out of the crown.

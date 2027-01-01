@@ -230,7 +230,7 @@ Each sport has a venue out in the countryside, with a host:
 - At the back of it lies a hidden city on the sea floor that no map or overview gives away.
 - Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
   - A merperson's tail is full over the hips, draws in and runs out in a slim stalk with a relaxed curve, and carries a low fin down its back and a small fin on each flank.
-  - The two flank fins are fans of fine rays with a scalloped edge, and all the fins let the water's light through.
+  - The two flank fins are fans of fine rays with a scalloped edge that hang down and out from the tail like a fish's pelvic fins, and all the fins let the water's light through.
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
   - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
@@ -633,6 +633,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its judge's booth stands on a lap-sided base with a store door, with counters and open windows on three sides, steps up to a landing, a tin gable roof and a pair of loudspeaker horns.
   - The run-in sheds at the Bison Ranch and the homesteads have white corner boards, a few patched boards, kick boards, a hay rack, straw bedding and tied bales inside, and a gutter that runs into a rain barrel.
   - On the polo field a crowd stands along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
+  - The polo ponies wait saddled and bridled between chukkers.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
   - Each goal post stands in a weighted base and flies a club pennant.
@@ -707,7 +708,7 @@ Each sport has a venue out in the countryside, with a host:
   - The County Fair’s stalls have guy ropes, a scalloped valance, bunting, a cloth-skirted counter with jars, pies and apples, and crates and a barrel behind (B1984).
   - The wagon wrecks have spoked wheels with iron tires, loose and missing boards, rags of canvas on the hoops and a split barrel (B1984).
   - The desert village’s street has water troughs, hitching rails, barrels, a parked chuck wagon, hay and a stone well beside it, and its packed earth no longer shows its grain in rows (B1984).
-  - Its adobe homes show wear: bare mud brick where the plaster fell, earth splashed up the foot of the walls and rain stains under the roof spouts.
+  - Its adobe homes show wear: ragged patches of bare mud brick with shaded joints where the plaster fell, earth splashed unevenly up the foot of the walls and rain stains that thin out under the roof spouts.
     - Each has an adobe bench along the porch wall that you can sit on, a clay water jar and a tin lantern by the door, and a beehive oven and a woodpile out back.
     - Their walls are hand-troweled mud plaster, with overlapping trowel swaths, hairline cracks, small pits and bits of straw, instead of smooth flat plaster.
   - The lighthouse room’s stone dado is laid in three courses of blocks and its iron stair has ribbed treads on brackets, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
@@ -874,6 +875,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
   - The classic look's trees do the same from above, with their own leaf shader, and look as before from the ground.
   - The lighter tops also show in a level look from high up (a ridge, a tower), and the far-tree cards of distant woods and pine forests take a share of the lightening, so a far forest is dark green and not a black slab.
+  - The pictures that stand in for far pines are painted in the color of the pines up close, and a pine from above shows rings of boughs around its leader, so a far pine forest matches the pines beside you in both looks.
 - The sky has soft, uneven cumulus clouds with ragged edges and bases that thin out, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
   - In winter the broadleaf trees are thin and gray-brown, holding only a few dead leaves, instead of full orange fall crowns standing in snow.
   - Pine boughs keep their ragged edges and darker undersides, so a pine reads as layered branches, not flat painted cards.
@@ -2034,8 +2036,10 @@ Use those only for testing a branch.
   - The sidewalks are laid in concrete slabs with dark joints between them, each slab a slightly different shade, with grime along the joints (B2047).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Steel bike racks stand at the curb here and there, and some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
+    - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs have a round wooden seat and a curved wooden back rail on green iron legs (B2076).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
+    - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).
   - The shelters are solid: you walk around their glass, posts, bench and stop sign, and they stand only out in the open on the sidewalk, never under a building's roof (B2034).
   - You can sit on each shelter's bench, in any of its three places, facing the street while you wait (B2064).
   - Each shelter has a modeled frame: round steel posts on bolted base plates, an arched roof of tinted panels on ribs, a slatted wood bench on steel brackets, and a stop sign with a bus on it by the curb (B1990).
@@ -2047,6 +2051,7 @@ Use those only for testing a branch.
     - People wait at the curb until the walking person shows, and cars stop with their front at a painted stop line behind the crosswalk, where they used to stop over it.
     - A green name blade on each mast arm names the street drivers are about to cross: the avenues count up eastward from 1st Ave (2nd, 3rd and 4th Ave cross Main St, as the signs there say), and the east-west streets have names such as Market St, Union St and Oak St.
     - The Main Street crossings keep their own traffic lights.
+    - Each lamp has a cutaway hood, deep over the top and cut back at the sides, and the lit lamp lights the inside of its hood, so a signal reads as red, amber or green from the sidewalk as well as from the lane (B2074).
   - Parked cars and pickups line the city's curbs, facing the way traffic goes on their side, with a gap here and there (B2065).
   - None stands within 6 m of a crosswalk, at a bus stop, by a fire hydrant or at a hitch rail, and each is solid, so you walk and ride around it.
   - They are there when a street comes into view and never appear or vanish while you watch.
@@ -2057,6 +2062,7 @@ Use those only for testing a branch.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
+    - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
   - The buses have a modeled body with rounded corners, windows set flush in a dark band, glazed double doors, headlamps, turn signals, tail lamps, a grille, bumpers, wipers, mirrors on arms, a roof cooler and wheels with rims, hubs and bolts (B1984).

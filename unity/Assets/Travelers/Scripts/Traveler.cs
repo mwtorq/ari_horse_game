@@ -425,7 +425,7 @@ namespace Travelers
             else if (kind == "camp cook" && r.Next(2) == 0)
                 shirts = warm ? new[] { "redPlaid", "bluePlaid", "whiteTee", "greenFlannel" } : new[] { "redPlaid", "greenFlannel", "bluePlaid", "oatmealSweater" };
             else if (english && !warm && r.Next(4) == 0)
-                shirts = new[] { "camelBlazer", "charcoalBlazer" };
+                shirts = new[] { "camelBlazer", "oliveJacket" };      // no charcoal blazer: by a campfire it read as a business suit (B2080)
             string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans", "blackJeans", "westernJeans" };
             string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods", "blackBreeches", "chocolateBreeches", "oliveBreeches" };
             string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots", "longWesternBoots" };
