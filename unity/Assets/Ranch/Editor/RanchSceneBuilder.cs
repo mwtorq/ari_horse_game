@@ -776,6 +776,7 @@ namespace Ranch.EditorTools
             minHeight = d.minH > 0f ? d.minH : 0.75f,
             maxHeight = d.maxH > 0f ? d.maxH : 1.25f,
             noiseSpread = 0.4f,
+            alignToGround = 0.9f,        // as World.WorldGrass: no shelves of tufts on a slope (B1984)
             healthyColor = Color.white,
             dryColor = new Color(0.95f, 0.94f, 0.86f),
         };

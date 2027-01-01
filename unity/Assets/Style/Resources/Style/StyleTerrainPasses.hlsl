@@ -636,8 +636,7 @@ void SplatmapFragment(
     UNITY_BRANCH
     if (pastTufts > 0.01h)
     {
-        half broad = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, inputData.positionWS.xz * (1.0 / 231.0)
-            + inputData.positionWS.y * float2(0.0031, 0.0017), stepX / 231.0, stepY / 231.0).g;
+        half broad = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, inputData.positionWS.xz * (1.0 / 231.0), stepX / 231.0, stepY / 231.0).g;
         farGrain = lerp(1.0h, dot(WorldTuftLook(inputData.positionWS, broad, stepX, stepY), half3(0.3h, 0.59h, 0.11h)), pastTufts);
     }
 #endif

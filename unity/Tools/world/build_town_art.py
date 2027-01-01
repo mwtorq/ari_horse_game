@@ -12567,7 +12567,9 @@ def desert_street(name, edged=True):
         return half + mouth + 0.16 * math.sin(q * 2 * x + sgn) + 0.11 * math.sin(q * 5 * x + 2.1 * sgn) + 0.06 * math.sin(q * 11 * x + 0.7 * sgn) + 0.035 * math.sin(q * 23 * x + sgn)
     def lift(x, sgn, k):                                               # crumbs of it lie higher and lower where it thins out
         return 0.007 * math.sin(q * 17 * x + 1.9 * k + sgn) + 0.006 * math.sin(q * 9 * x + 3.1 * k - sgn)
-    across = [(-1, 0.55, -0.060, 1), (-1, 0.22, -0.006, 2), (-1, -0.10, 0.012, 3), (-1, -0.60, 0.030, 0)]
+    # It goes under the sand along one smooth wandering line: with crumbs of its own height at every corner there, the sand
+    # cut it into loose square plates (build 3766).
+    across = [(-1, 0.50, -0.085, 0), (-1, 0.20, -0.020, 0), (-1, -0.10, 0.016, 3), (-1, -0.60, 0.030, 0)]
     rows = []
     for a in range(n + 1):
         x = -L / 2 + L * a / n

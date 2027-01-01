@@ -236,6 +236,9 @@ namespace World
                     useInstancing = true,
                     minWidth = sz.x, maxWidth = sz.y, minHeight = sz.z, maxHeight = sz.w,
                     noiseSpread = 0.4f,
+                    // Square to the slope it stands on: upright tufts on a hillside stood out of it in flat shelves with bare
+                    // steps between them (B1984, build 3766, Pine Brook and the ranger station).
+                    alignToGround = 0.9f,
                     healthyColor = Color.white,
                     dryColor = new Color(0.95f, 0.94f, 0.86f),
                 };
