@@ -630,11 +630,19 @@ FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_w
             "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
 
 
-def far_copy(ob, keep=0.4, fold=FAR_FOLD):
+# The generic city buildings: the shop glass goes (the lit shop wall behind it shows), iron becomes black, and the
+# water tank's boards and the dark timber become the brown of the leather-painted signs.
+CITY_FOLD = {"t_pane": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
+             "t_corr": "c_roof", "t_roof_slate": "c_roof", "t_white": "t_canvas"}
+
+
+def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9):
     """<model>_Far, the light copy drawn from afar (as build_landmarks.make_far): pieces smaller than keep m every way are
     left out (latches, hooks, small trim), and small-part materials are folded into the nearest big one (see-through
     panes and iron into the dark window glass, timber and old boards into wood, concrete and white paint into the
-    trim), so a far house is a few draw calls. Returns the copy."""
+    trim), so a far house is a few draw calls. thin also leaves out pieces under thin m in two directions (rails, bars,
+    shelves, lettering), unless they stand tall m high or more (the legs of a roof tank, which would float without
+    them); a material folded to None is left out. Returns the copy."""
     import numpy as np
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -651,19 +659,25 @@ def far_copy(ob, keep=0.4, fold=FAR_FOLD):
     hi = np.full((k, 3), -1e9)
     np.minimum.at(lo, lab, co)
     np.maximum.at(hi, lab, co)
-    small = (hi - lo).max(1) < keep
+    ext = np.sort(hi - lo, axis=1)
+    small = (ext[:, 2] < keep) | ((ext[:, 1] < thin) & ((hi - lo)[:, 2] < tall))
     cp = ob.copy()
     cp.data = me.copy()
     cp.name = cp.data.name = ob.name + "_Far"
     ob.users_collection[0].objects.link(cp)
+    names = [mt.name.split(".")[0] if mt else "" for mt in cp.data.materials]
+    gone = {i for i, nm in enumerate(names) if nm in fold and fold[nm] is None}
     bm = bmesh.new()
     bm.from_mesh(cp.data)
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if small[lab[v.index]]], context='VERTS')
+    doomed = [v for v in bm.verts if small[lab[v.index]]]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in gone], context='FACES_ONLY')
+    bmesh.ops.delete(bm, geom=doomed, context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(cp.data)
     bm.free()
+    fold = {k_: v_ for k_, v_ in fold.items() if v_ is not None}
     mats = cp.data.materials
-    names = [mt.name.split(".")[0] if mt else "" for mt in mats]
     for src, dst in fold.items():
         if src in names and src != dst:
             if dst not in names:
@@ -675,6 +689,43 @@ def far_copy(ob, keep=0.4, fold=FAR_FOLD):
     _drop_slots(cp)
     print("FAR", ob.name, len(cp.data.polygons), "of", len(me.polygons), "faces,", len(cp.data.materials), "materials", flush=True)
     return cp
+
+
+def join_objects(obs, name):
+    """Joins obs into one object in world space, named name: one draw call per material instead of one per object."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    if len(obs) > 1:
+        bpy.ops.object.join()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    obs[0].name = obs[0].data.name = name
+    return obs[0]
+
+
+def far_join(obs, name, ratio):
+    """<name>_Far for a model of several objects (a hoodoo's core and its rock cladding): copies of them joined into one
+    and thinned to ratio of their triangles."""
+    cps = []
+    for o in obs:
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        cps.append(c)
+    far = join_objects(cps, name + "_FarTmp")
+    decimate(far, ratio)
+    far.name = far.data.name = name + "_Far"
+    print("FAR", name, len(far.data.polygons), "faces,", len(far.data.materials), "materials", flush=True)
+    return far
+
+
+def campfire_far(base):
+    """Campfire_Far: the stone ring, logs and embers at a third of the triangles, the charring folded into the logs.
+    WorldTown.cs draws two of the moving flame tongues and two smoke puffs with it."""
+    far = far_copy(base, keep=0.0, fold={"c_dark": "t_driftwood"})
+    decimate(far, 0.3)
+    return far
 
 
 def _drop_slots(o):
@@ -3357,6 +3408,9 @@ BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of
 SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark")   # build 3738: the canvas sign board read as a blank white panel
 
 
+CENTER_LINE, LINE_END = 36.9, 31.1      # a street's center line: each cell's yellow strip, and where it stops short of the crossing
+
+
 def _shopfronts(m, w, d, bx, by, seed):
     """B1984 (build 3729, city street life 78%): the street floor was a concrete block with flat dark glass boxes on it.
     Now each shopfront is set back between piers under a header: a low stall riser, clear glass, a lit shop behind it
@@ -3405,7 +3459,7 @@ def _shopfronts(m, w, d, bx, by, seed):
         if front:
             for a, b in list(zip(edges[0::2], edges[1::2]))[1:-1]:      # blade signs on every other pier
                 if (seed + int(a)) % 2:
-                    put(SHOP_PAINT[(seed + int(a * 3)) % len(SHOP_PAINT)], (a + b) / 2, face + 0.4, 2.55, 0.05, 0.7, 0.8)
+                    put(SHOP_PAINT[(seed + int(a * 3)) % len(SHOP_PAINT)], (a + b) / 2, face + 0.375, 2.55, 0.05, 0.75, 0.8)      # fixed to the pier (it hung 5 cm off it)
 
 
 def city_building(name, tiers, facade, crown=None):
@@ -3442,7 +3496,7 @@ def city_building(name, tiers, facade, crown=None):
         x0 = w0 / 2 + 0.75
         for f in range(1, fl0):
             zf = BAY * (f + 1) - 0.1
-            m.box("t_iron", (x0, 0, zf), (1.3, BAY * 1.6, 0.06))
+            m.box("t_iron", (x0 - 0.05, 0, zf), (1.4, BAY * 1.6, 0.06))     # the landing reaches the wall (it stood 10 cm off it)
             m.box("t_iron", (x0 + 0.62, 0, zf + 0.5), (0.04, BAY * 1.6, 0.04))
             for j in range(-3, 4):
                 m.box("t_iron", (x0 + 0.62, j * BAY * 0.25, zf + 0.25), (0.03, 0.03, 0.5))
@@ -3487,10 +3541,12 @@ def city_block(pool=None):
             x0, x1, y0, y1 = pool
             for a, b, c, d in ((-half, half, -half, y0), (-half, half, y1, half), (-half, x0, y0, y1), (x1, half, y0, y1)):
                 m.box(mat, ((a + b) / 2, (c + d) / 2, (z0 + z1) / 2), (b - a, d - c, z1 - z0))
-    for k in range(-4, 5):                                             # dashed center lines on the two street halves
-        for sgn in (-1, 1):
-            m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))
-            m.box("t_white", (sgn * 36.95, k * 7.4, 0.055), (0.1, 3.0, 0.01))
+    # The center line of each two-way street: a solid double yellow line, as on American streets (it was white dashes).
+    # Each cell paints its own strip 5 cm in from its edge and the next cell paints the other, so they lie 10 cm apart.
+    # They stop before the crossings, where the dashes did.
+    for sgn in (-1, 1):
+        m.box("t_paint_yellow", (0, sgn * CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))
+        m.box("t_paint_yellow", (sgn * CENTER_LINE, 0, 0.055), (0.1, 2 * LINE_END, 0.01))
     return m.finish()
 
 
@@ -3520,12 +3576,14 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
     if not canal:
         ring("c_pave", 30.0, 27.0, -0.2, 0.2)
         ring("c_concrete", 27.0, 26.6, -0.2, 0.1)                       # a low edge down to the lawn
-    for k in range(-4, 5):                                             # the same dashed center lines as city_block
-        for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):
-            if has[b]:
-                m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))
-            if has[a] and (not canal or a in canal_ends or abs(k) > 2):
-                m.box("t_white", (sgn * 36.95, k * 7.4, 0.055), (0.1, 3.0, 0.01))
+    for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):                # the same solid yellow center lines as city_block
+        if has[b]:
+            m.box("t_paint_yellow", (0, sgn * CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))
+        if has[a] and (not canal or a in canal_ends):
+            m.box("t_paint_yellow", (sgn * CENTER_LINE, 0, 0.055), (0.1, 2 * LINE_END, 0.01))
+        elif has[a]:                                                    # the canal crosses the middle: a line on each side of it
+            for e in (-1, 1):
+                m.box("t_paint_yellow", (sgn * CENTER_LINE, e * (LINE_END + 20.7) / 2, 0.055), (0.1, LINE_END - 20.7, 0.01))
     return m.finish()
 
 
@@ -3540,8 +3598,7 @@ def city_road_rim(name, corner=False):
     else:
         m.box("c_asphalt", (0, -33.5, -0.2), (60.0, 7.0, 0.5))
         m.box("c_concrete", (0, -29.8, -0.2), (60.0, 0.4, 0.5))
-        for k in range(-4, 5):                                             # the dashed center line, as city_block lays it
-            m.box("t_white", (k * 7.4, -36.95, 0.055), (3.0, 0.1, 0.01))
+        m.box("t_paint_yellow", (0, -CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))     # its half of the double yellow center line, as city_block lays it
     return m.finish()
 
 
@@ -4998,16 +5055,19 @@ def _red_sheets(core, spots):
         v.co -= ctr
     # its own material: the scan's picture is darker than the tiled one, so it takes a stronger tint to match the red ground (B1984, build 3729)
     src.data.materials[0] = bpy.data.materials.get("t_redrock_scan") or bpy.data.materials.new("t_redrock_scan")
-    out = [core]
+    sheets = []
     for k, (loc, rot, scale) in enumerate(spots):
         o = src.copy()
         o.data = src.data.copy()
         bpy.context.scene.collection.objects.link(o)
         o.matrix_world = Matrix.Translation(loc) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
         o.name = "RedRock%d" % k
-        out.append(o)
+        sheets.append(o)
     bpy.data.objects.remove(src, do_unlink=True)
-    return out
+    # One object for all the sheets (Android frame rate, Jan 1, 2027, B2069): 19 to 29 sheets were a draw call each on
+    # every hoodoo, arch and canyon wall. The core stays its own object, first, and the cladding's name still starts
+    # with RedRock: WorldTown.cs makes a canyon wall solid from the child that is neither *_Far nor RedRock*.
+    return [core, join_objects(sheets, "RedRock")] if sheets else [core]
 
 
 def c_rockarch():
@@ -5559,6 +5619,8 @@ def export_country():
             continue
         clear()
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
+        if name == "Hoodoo":                                             # a light copy for far views (B2069); CanyonWall brings its own
+            made = made + [far_join(made, name, 0.2)]
         export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
 
 
@@ -8598,7 +8660,8 @@ def main():
         export([city_block()], "CityBlock")
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
-            export([city_building(name, tiers, fac, crown)], name)
+            cb = city_building(name, tiers, fac, crown)
+            export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)    # a light copy for far streets (B2067)
         return
     if TOWER_ONLY:
         clear()
@@ -8832,7 +8895,8 @@ def main():
         export([fn()], name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
-        export([city_building(name, tiers, fac, crown)], name)
+        cb = city_building(name, tiers, fac, crown)
+        export([cb, far_copy(cb, keep=0.7, fold=CITY_FOLD, thin=0.35, tall=2.5)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
     export_caves()
@@ -8849,6 +8913,8 @@ def main():
         ob = fn()
         if round_:
             soften(ob, angle=50.0)
+        if name == "Campfire":                                           # a light copy for far views (B2069)
+            ob = ob + [campfire_far(ob[0])]
         export(ob if isinstance(ob, list) else [ob], name, smooth=round_)
 
     export_mer()

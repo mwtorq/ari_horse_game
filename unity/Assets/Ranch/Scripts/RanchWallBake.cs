@@ -3,7 +3,7 @@ using Unity.Collections;
 using Unity.Jobs;
 using UnityEngine;
 
-#pragma warning disable 618     // BakeMesh(int, bool) and GetInstanceID are what Unity 6.3 and older have; Unity 6.4 wants GetEntityId()
+#pragma warning disable 618     // BakeMesh(int, bool) and GetInstanceID still work in Unity 6.3 (with a warning); later versions take only GetEntityId()
 
 namespace Ranch
 {

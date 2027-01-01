@@ -114,6 +114,63 @@ for place, model, dx, dz, turn, size, sunk in ADD:
     props.append({"m": model, "x": round(x, 3), "y": round(ground(x, z) - sunk * size, 3), "z": round(z, 3), "r": float(turn), "s": [size, size, size],
                   "col": col, "c": c, "life": "seabed"})
     added += 1
+
+# Water's edge (B1984): the river at the old stone bridge and the oasis pool met bare ground in one hard line. Reeds and
+# cattails now stand in clumps at the waterline with stones between them. Each spot is found by walking out from the
+# water until the ground comes up to its surface.
+def bank(x, z, dx, dz, wy, reach=30.0):
+    t = 0.0
+    while t < reach:
+        if ground(x + dx * t, z + dz * t) >= wy - 0.04:
+            return t
+        t += 0.25
+    return None
+
+
+def edge_plant(x, z, rb):
+    model = rb.choices(("Reeds", "Cattails", "BrookStones"), (0.58, 0.27, 0.15))[0]
+    if model not in like or any(abs(q["x"] - x) < 1.5 and abs(q["z"] - z) < 1.5 for q in props):
+        return 0
+    size = round(rb.uniform(0.75, 1.1), 2)
+    col, c = like[model]
+    props.append({"m": model, "x": round(x, 3), "y": round(ground(x, z) - 0.05 * size, 3), "z": round(z, 3), "r": round(rb.uniform(0, 360), 1),
+                  "s": [size, size, size], "col": col, "c": c, "life": "seabed"})
+    return 1
+
+
+rb, edged = random.Random(2050), 0
+BRIDGE = (-1149.0, 578.0)                            # StoneBridgeRuin
+for rv in data.get("rivers", []):
+    f = rv["flat"]
+    pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+    for k in range(1, len(pts) - 1):
+        x, wy, z, hw = pts[k]
+        away = math.hypot(x - BRIDGE[0], z - BRIDGE[1])
+        if away > 42 or away < 7.5:                  # this stretch of the river only, and not on the bridge's own footing
+            continue
+        tx, tz = pts[k + 1][0] - pts[k - 1][0], pts[k + 1][2] - pts[k - 1][2]
+        tl = math.hypot(tx, tz) or 1.0
+        for side in (-1, 1):
+            if rb.random() > 0.66:
+                continue
+            nx, nz = -tz / tl * side, tx / tl * side
+            t = bank(x, z, nx, nz, wy)
+            if t is None:
+                continue
+            t += rb.uniform(-0.45, 0.25)               # in the shallows or just on the bank
+            edged += edge_plant(x + nx * t, z + nz * t, rb)
+    if "oasis" in P and math.hypot(pts[len(pts) // 2][0] - P["oasis"][0], pts[len(pts) // 2][2] - P["oasis"][1]) < 12:
+        ox, oz, wy = P["oasis"][0], P["oasis"][1], pts[0][1]
+        for k in range(44):
+            th = 2 * math.pi * k / 44
+            if math.sin(3 * th + 1.0) < -0.1 or rb.random() > 0.8:      # three stands around the pool, open shore between them
+                continue
+            t = bank(ox, oz, math.cos(th), math.sin(th), wy)
+            if t is None:
+                continue
+            t += rb.uniform(-0.6, 0.2)
+            edged += edge_plant(ox + math.cos(th) * t, oz + math.sin(th) * t, rb)
+print(f"seabed_life: {edged} reeds, cattails and stones at the water's edge")
 json.dump(data, open(path, "w"))
 
 # The polo field is mown lawn, not a wildflower meadow (B1984, third pass): inside its fence the ground is all short
