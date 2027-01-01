@@ -164,7 +164,7 @@ namespace Backlog
             var cat = hb != null ? BreedCatalog.Find(hb.breed) : null;
             if (cat != null) gap = (0.13f + 0.3f * (cat.deep - 1f)) / Mathf.Max(0.5f, cat.legLength);
             var young = GetComponent<FoalBuild>();
-            if (young != null) gap /= young.Legs;
+            if (young != null) gap = (gap - young.ChestUp) / young.Legs;
             float down = -elbow * (1f - gap) * w * w * (3f - 2f * w);
             root.t.position += Vector3.up * Mathf.Max(down, ground - Lowest());
             // The tail, laid along the ground where it would hang into it.

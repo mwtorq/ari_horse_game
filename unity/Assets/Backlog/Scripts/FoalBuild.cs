@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Backlog
 {
     /// <summary>
-    /// A foal's build on top of its breed's (Breeding, B310): a newborn is not a small adult. Its legs are long
+    /// A foal's build on top of its breed's (Breeding, B310): a newborn is not a small adult. It has a foal's body
+    /// (the BreedFoal shape) and a foal's bones. Its legs are long
     /// for its body, its head is big and its neck short. Applied after HorseBreed each frame, fading out as the
     /// foal grows (young = 1 at birth, 0 when grown). The body is lifted by what the legs gained, the same way
     /// Editor/BreedSetup lifts a long-legged breed, so the hooves stay on the ground.
@@ -13,15 +14,15 @@ namespace Backlog
     [DefaultExecutionOrder(-90)]    // after HorseBreed (-100), before RanchRider and the hoof sounds read the bones
     public class FoalBuild : MonoBehaviour
     {
-        public const float NewbornLegs = 1.24f, NewbornHead = 1.12f, NewbornNeck = 0.80f;
+        public const float NewbornLegs = 1.34f, NewbornHead = 1.22f, NewbornNeck = 0.82f;
         /// <summary>A newborn's tail is a short brush, not a grown horse's long tail (85% realism pass, Dec 30, 2026).</summary>
-        public const float NewbornTail = 0.45f;
+        public const float NewbornTail = 0.36f;
         /// <summary>A newborn is narrow through the chest and barrel: its width for its length and height (build 3710's
         /// stills still read as a small grown horse from the side and the front).</summary>
-        public const float NewbornWidth = 0.88f;
+        public const float NewbornWidth = 0.86f;
         /// <summary>A newborn's head is short in the muzzle and deep through the jaw and forehead: its length and its
         /// depth, on top of NewbornHead (second foal pass after build 3710).</summary>
-        public const float NewbornFace = 0.88f, NewbornJaw = 1.06f;
+        public const float NewbornFace = 0.90f, NewbornJaw = 1.04f;
         /// <summary>A foal's coat is soft and fuzzy, without a grown horse's sheen: what is left of the coat's gloss.</summary>
         public const float NewbornGloss = 0.3f;
         int faceAxis = -1;
@@ -34,12 +35,20 @@ namespace Backlog
         int widthAxis = -1;
         /// <summary>A newborn is short in the back: all legs, with the body between them short-coupled (third foal
         /// pass, Dec 31, 2026, from a Blender preview of the rig). Its length for its height.</summary>
-        public const float NewbornLength = 0.88f;
+        public const float NewbornLength = 0.86f;
         int lengthAxis = -1;
         /// <summary>A foal younger than this much (1 at birth, 0 grown) has a foal's tufts for a mane; after that its
         /// breed's own mane comes in.</summary>
         public const float FuzzyUntil = 0.35f;
         HorseBreed look;
+        /// <summary>A newborn's own body, as a blend shape of every horse (Breeds/Editor/FoalShape.cs, B1984): shallow
+        /// chest, thin neck, slim legs, domed forehead. Bones alone made a grown horse in miniature.</summary>
+        const string Shape = "BreedFoal";
+        /// <summary>How much of its breed's own bulk (wide barrel, heavy neck and legs) a newborn shows already.</summary>
+        public const float NewbornBreed = 0.3f;
+        static readonly string[] BreedShapes = { "BreedWide", "BreedDeep", "BreedNeck", "BreedLegs" };
+        SkinnedMeshRenderer[] skins;
+        float[][] bulk;
 
         float young = 1f;
         readonly List<Transform> bones = new List<Transform>();
@@ -50,6 +59,10 @@ namespace Backlog
         Vector3 modelRest;
         float legHeight;                                    // mean height of the upper leg bones above the hooves, tilt space
         bool ready;
+
+        /// <summary>How much higher over the elbows the breastbone is than a grown horse's, as a share of the grown
+        /// elbow's height (0 when grown): a newborn lies with its chest between its legs.</summary>
+        public float ChestUp => 0.16f * young;
 
         /// <summary>How long the legs are now for the breed (1 when grown).</summary>
         public float Legs => Mathf.Lerp(1f, NewbornLegs, young);
@@ -143,6 +156,13 @@ namespace Backlog
             }
             coats = found.ToArray();
             gloss = g.ToArray();
+            skins = System.Array.FindAll(model.GetComponentsInChildren<SkinnedMeshRenderer>(true),
+                s => s.sharedMesh != null && (s.sharedMesh.GetBlendShapeIndex(Shape) >= 0 || s.name == "Feathers"));
+            bulk = System.Array.ConvertAll(skins, s => System.Array.ConvertAll(BreedShapes, n =>
+            {
+                int i = s.sharedMesh.GetBlendShapeIndex(n);
+                return i >= 0 ? s.GetBlendShapeWeight(i) : 0f;
+            }));
             ready = bones.Count > 0;
             if (ready) Lift();
         }
@@ -164,6 +184,21 @@ namespace Backlog
                     coats[i].SetPropertyBlock(block);
                 }
             }
+            if (skins != null)
+                for (int i = 0; i < skins.Length; i++)
+                {
+                    var s = skins[i];
+                    if (s == null || s.sharedMesh == null) continue;
+                    if (s.name == "Feathers") s.forceRenderingOff = young > FuzzyUntil;         // a heavy breed's foal has clean legs
+                    int shape = s.sharedMesh.GetBlendShapeIndex(Shape);
+                    if (shape < 0) continue;
+                    s.SetBlendShapeWeight(shape, 100f * young);
+                    for (int b = 0; b < BreedShapes.Length; b++)
+                    {
+                        int at = s.sharedMesh.GetBlendShapeIndex(BreedShapes[b]);
+                        if (at >= 0) s.SetBlendShapeWeight(at, bulk[i][b] * Mathf.Lerp(1f, NewbornBreed, young));
+                    }
+                }
             if (widthAxis >= 0 || lengthAxis >= 0)
             {
                 Vector3 sc = modelScaleRest;
