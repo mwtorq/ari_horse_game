@@ -228,6 +228,9 @@ Shader "Style/Sky"
                     star *= step(0.58, pick) * (0.3 + 0.7 * Hash(cell + 17.0)) * (1.0 - max(e1, e2));
                     sky += half3(0.85, 0.90, 1.0) * (star * night * 0.55);
                 }
+                // The land and sea fade into the haze, so the sky does too at the horizon: it stayed pale cream behind blue
+                // haze, a hard line right across every wide view (build 3756). Same step as the everyday sky (PhotoSky).
+                sky = lerp(sky, unity_FogColor.rgb, 1.0 - smoothstep(-0.006, 0.085, d.y));
                 return half4(sky, 1.0);
             }
             ENDCG

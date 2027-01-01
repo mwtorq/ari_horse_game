@@ -2550,6 +2550,11 @@ def cave_mouth(path, open_back=False):
     tun = t.finish()
     for o in sheets:
         o.name = "CaveRock"
+        bpy.ops.object.select_all(action='DESELECT')
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        _box_uv(o, 5.0)                                   # bedded rock that repeats, not the scan's own sheet of pieces (B1984)
     return [mound, tun] + sheets
 
 
@@ -5281,9 +5286,10 @@ def _hug(core, sheets, lift):
         bm.free()
 
 
-def _red_sheets(core, spots, lift=None):
-    """Clads a red rock model with scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does: the scan carries
-    its own UVs, so the red sandstone reads as real rock instead of a tiled picture on a lump (B1984).
+def _red_sheets(core, spots, lift=None, size=5.0):
+    """Clads a red rock model with the shapes of scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does (B1984).
+    The sheets wear the model's own bedded rock picture, size meters to a repeat: thinned to a few hundred faces, the
+    scan's own layout ran across the smears between its pieces and drew fans of stripes (build 3756, canyon camp).
     spots = [(loc, (rx, ry, rz) in degrees, (sx, sy, sz))]; rx about 45 stands a sheet upright facing -y, rz turns it."""
     from mathutils import Euler
     bpy.ops.import_scene.gltf(filepath=os.path.join(PH, "rock_face_01", "rock_face_01.gltf"))
@@ -5298,8 +5304,7 @@ def _red_sheets(core, spots, lift=None):
     ctr = sum(bb, Vector()) / 8
     for v in src.data.vertices:
         v.co -= ctr
-    # its own material: the scan's picture is darker than the tiled one, so it takes a stronger tint to match the red ground (B1984, build 3729)
-    src.data.materials[0] = bpy.data.materials.get("t_redrock_scan") or bpy.data.materials.new("t_redrock_scan")
+    src.data.materials[0] = bpy.data.materials.get("t_redrock_bed") or bpy.data.materials.new("t_redrock_bed")
     sheets = []
     for k, (loc, rot, scale) in enumerate(spots):
         o = src.copy()
@@ -5315,7 +5320,18 @@ def _red_sheets(core, spots, lift=None):
     # One object for all the sheets (Android frame rate, Jan 1, 2027, B2069): 19 to 29 sheets were a draw call each on
     # every hoodoo, arch and canyon wall. The core stays its own object, first, and the cladding's name still starts
     # with RedRock: WorldTown.cs makes a canyon wall solid from the child that is neither *_Far nor RedRock*.
-    return [core, join_objects(sheets, "RedRock")] if sheets else [core]
+    if not sheets:
+        return [core]
+    clad = join_objects(sheets, "RedRock")
+    bm = bmesh.new()                                                              # the thinned scan's rims end in needles that stick out of the rock: cut them off
+    bm.from_mesh(clad.data)
+    thin = [f for f in bm.faces if sum(len(e.link_faces) == 1 for e in f.edges) >= 2
+            and f.calc_area() < 0.11 * max(e.calc_length() for e in f.edges) ** 2]
+    bmesh.ops.delete(bm, geom=thin, context='FACES')
+    bm.to_mesh(clad.data)
+    bm.free()
+    _box_uv(clad, size)
+    return [core, clad]
 
 
 def c_rockarch():
@@ -5396,7 +5412,7 @@ def c_hoodoo():
     ob = m.finish()
     _box_uv(ob, 3.5)
     # scanned rock on the lower shaft and the foot only: round the thin neck and the cap its square cuts stood off as flaps
-    return _red_sheets(ob, [p for p in spots if p[0][2] < 5.0], lift=0.45)
+    return _red_sheets(ob, [p for p in spots if p[0][2] < 5.0], lift=0.45, size=3.5)
 
 
 def _box_uv(ob, size, only=None):
@@ -5512,7 +5528,7 @@ def c_cairn():
 def c_waterfall():
     """The hidden waterfall: a red rock face 14 m high with water falling down a notch into the pool at its foot.
     The water faces -y; the model's origin is the pool's surface. The face is built in bedded ledges with boulders at
-    its foot and moss at the wet lip; the fall is a main sheet with thinner side strands, white streaks and spray (B1984)."""
+    its foot and moss where the spray wets it; the water is fall_water(), a piece of its own (B1984)."""
     import random as _r
     rng = _r.Random(1984)
     m = Mesh("Waterfall")
@@ -5528,36 +5544,9 @@ def c_waterfall():
                   40 + 2 * k + sx, sub=3, rough=0.3, freq=2.0)
     for k in range(7):                                                            # fallen blocks round the pool
         a = math.radians(200 + 23 * k)
-        _blob(m, "t_redrock_bed", (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1),
-              (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random()), 60 + k, sub=2, rough=0.4, freq=2.2)
-    for x, z, w in ((-2.2, 13.3, 1.5), (2.3, 13.1, 1.6), (-1.9, 9.4, 0.9), (2.0, 7.6, 1.0), (-2.3, 4.2, 1.1), (2.4, 2.4, 1.2)):
-        _blob(m, "t_moss", (x, 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2)) + 0.25, z), (w, 0.5, 0.3), int(z * 7), sub=2, rough=0.4, freq=2.4)    # moss where the spray wets the rock
-    m.lathe("t_fallwater", [((0, 1.5, 13.25), 0.5), ((0, 0.75, 13.0), 0.85), ((0, 0.3, 12.3), 0.95), ((0, 0.05, 9.0), 0.85), ((0, -0.1, 4.0), 0.85),
-                            ((0, -0.2, -0.3), 0.95)], sides=18, jitter=0.03, tip=False)   # the pale core of the fall, behind the white ropes: it was a dark teal block with a flat top (build 3737)
-    for k in range(13):                                                           # the fall itself: ropes of white water, wider and looser as they drop
-        x = -1.2 + 0.2 * k + 0.08 * (rng.random() - 0.5)
-        r = 0.2 + 0.1 * rng.random()
-        bow = 0.55 * (1.0 - (x / 1.35) ** 2)                                      # the sheet bulges forward in the middle
-        top = 12.9 - 0.5 * rng.random()
-        pts = []
-        for j in range(17):                                                       # many short segments, so each rope bends smoothly
-            z = top - (top + 0.2) * j / 16
-            sway = 0.07 * math.sin(0.8 * j + k * 2.1)
-            pts.append(((x * (1.0 + 0.016 * j) + sway, -0.35 - bow - 0.022 * j, z), r * (0.75 + 0.045 * j) * (1.0 + 0.14 * math.sin(1.1 * j + k))))
-        m.lathe("t_white" if k % 3 else "t_fallwater", pts, sides=10, jitter=0.03, tip=False)
-    for k in range(10):                                                           # mist blown off the lower half
-        _blob(m, "t_white", (-1.9 + 3.8 * rng.random(), -1.5 - 0.5 * rng.random(), 0.1 + 0.5 * rng.random()), (0.7, 0.5, 0.16), 80 + k, sub=3, rough=0.3, freq=2.2)
-    for x, top, r in ((-1.75, 12.9, 0.34), (1.8, 12.7, 0.3), (-2.5, 9.0, 0.2), (2.45, 7.4, 0.22)):          # side strands off the ledges
-        m.lathe("t_white", [((x, 0.5, top), r * 0.45), ((x * 1.03, 0.1, top * 0.75), r * 0.6), ((x * 1.05, -0.2, top * 0.45), r * 0.4), ((x * 1.08, -0.5, top * 0.2), r * 0.2)], sides=8, jitter=0.04, tip=True)   # thin white threads, breaking up as they fall
-    for k in range(9):                                                            # white water streaking the sheet
-        x = -1.0 + 0.25 * k + 0.1 * rng.random()
-        z0 = 12.4 - 3.5 * rng.random()
-        yf = lambda z: -0.72 - 0.035 * (13.0 - z) - 0.5 * (1.0 - (x / 1.3) ** 2)
-        m.lathe("t_white", [((x, yf(z0), z0), 0.05), ((x * 1.02, yf(z0 - 2.5), z0 - 2.5), 0.085), ((x * 1.05, yf(z0 - 5.5), z0 - 5.5), 0.04)], sides=5, jitter=0.1, tip=True)
-    _blob(m, "t_white", (0, -0.8, 0.1), (2.6, 1.9, 0.45), 24, sub=3, rough=0.35, freq=2.2)       # foam where it lands
-    for k in range(6):                                                            # spray thrown up round it
-        a = math.radians(180 + 36 * k)
-        _blob(m, "t_white", (2.3 * math.cos(a), -1.0 + 1.5 * math.sin(a), 0.25 + 0.2 * rng.random()), (0.7, 0.55, 0.14), 70 + k, sub=3, rough=0.3, freq=2.2)
+        at, sz = (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1), (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random())
+        if abs(at[0]) > 2.9:                                                      # none where the water lands: they hid its foot
+            _blob(m, "t_redrock_bed", at, sz, 60 + k, sub=2, rough=0.4, freq=2.2)
     spots = []                                                                    # scanned rock over the face, either side of the fall
     for row, (z, sc) in enumerate(((2.4, 2.0), (6.6, 2.1), (10.6, 1.9))):
         for sx in (-1, 1):
@@ -5569,7 +5558,7 @@ def c_waterfall():
     for sx in (-1, 1):                                                            # and round the two buttresses beside it
         spots += [((sx * 8.7, -2.3, 2.4), (44, 0, sx * 6), (2.2, 1.5, 2.0)), ((sx * 8.7, -1.5, 6.4), (30, 0, sx * 10), (2.0, 1.5, 1.5)),
                   ((sx * 12.6, -0.6, 2.6), (44, 0, sx * 62), (2.0, 1.5, 2.0)), ((sx * 5.0, -1.6, 2.2), (44, 0, -sx * 48), (1.5, 1.4, 1.7))]
-    spots += [((0.0, 4.6, 14.2), (6, 0, 0), (2.6, 1.6, 1.2)), ((-6.5, 5.4, 12.4), (8, 0, -30), (2.2, 1.5, 1.2)), ((6.5, 5.4, 12.4), (8, 0, 30), (2.2, 1.5, 1.2))]
+    spots += [((-6.5, 5.4, 12.4), (8, 0, -30), (2.2, 1.5, 1.2)), ((6.5, 5.4, 12.4), (8, 0, 30), (2.2, 1.5, 1.2))]
     # Build 3738: the ground behind the fall is only 3 m above the pool, so the 14 m face stood alone like a dropped
     # block. Shoulders of rock now step down from it on both sides and behind, to the ground: an outcrop, not a chunk.
     for sx in (-1, 1):
@@ -5585,7 +5574,93 @@ def c_waterfall():
         spots.append(((x, y + 3.6, top * 0.4), (40, 0, 180 + 12 * (k - 2)), (1.9, 1.5, max(0.8, top / 6.0))))
     ob = m.finish()
     _box_uv(ob, 5.0, "t_redrock_bed")                                             # laid face by face the picture read as fish scales on every boulder
-    return _red_sheets(ob, spots, lift=1.5)
+    rock = _red_sheets(ob, spots, lift=1.5)
+    return rock + fall_water(rock)
+
+
+def fall_water(rock):
+    """The hidden waterfall's moss and water, fitted to the rock as built. FallWater is one see-through piece that the
+    game's World/FallWater shader draws: a sheet that leaves the lip and hangs clear of the rock, loose threads that run
+    down the rock beside it, mist, and foam on the pool. Its UV (4 * part + 2 + across, meters) is explained in the shader.
+    Nothing here is solid (WorldTown.NotSolid): you swim through it. It was solid ropes, like hanging candles (build 3756)."""
+    from mathutils.bvhtree import BVHTree
+    import random as _r
+    rng = _r.Random(3756)
+    vs, tris = [], []
+    for ob in rock:
+        n0 = len(vs)
+        vs += [ob.matrix_world @ v.co for v in ob.data.vertices]
+        tris += [[n0 + i for i in p.vertices] for p in ob.data.polygons]
+    tree = BVHTree.FromPolygons(vs, tris)
+
+    def front(x, z):
+        """How far forward the rock stands here (y), and which way its face looks."""
+        hit = tree.ray_cast(Vector((x, -3.2, z)), Vector((0, 1, 0)), 12.0)
+        return (hit[0].y, hit[1]) if hit[0] is not None else (4.0, Vector((0, -1, 0)))
+
+    moss = Mesh("FallMoss")
+    for k in range(34):                                                           # clumps of small cushions pressed on the wet rock beside the water
+        cx, cz = rng.choice((-1, 1)) * (1.4 + 2.0 * rng.random() ** 1.6), rng.uniform(0.5, 12.8)
+        for q in range(6):
+            x, z = cx + rng.gauss(0, 0.28), cz + rng.gauss(0, 0.13)
+            y, n = front(x, z)
+            if y > 3.0 or n.z < -0.1:                                             # not under an overhang
+                continue
+            r = rng.uniform(0.07, 0.2)
+            old = len(moss.bm.verts)
+            _blob(moss, "t_moss", (0, 0, 0), (r * 1.4, r * 0.9, 0.05), 400 + 7 * k + q, sub=2, rough=0.6, freq=2.4)
+            turn = (n if n.y < 0 else -n).to_track_quat('Z', 'X').to_matrix()
+            for v in list(moss.bm.verts)[old:]:
+                v.co = turn @ v.co + Vector((x, y, z))
+    moss = moss.finish()
+
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+
+    def strip(part, rows):
+        """rows = [(y of the uv, [(across, point), ...])]"""
+        made = [[(bm.verts.new(p), (4 * part + 2 + 0.98 * a, t)) for a, p in row] for t, row in rows]
+        for r0, r1 in zip(made, made[1:]):
+            for q in range(len(r0) - 1):
+                quad = [r0[q], r1[q], r1[q + 1], r0[q + 1]]
+                f = bm.faces.new([c[0] for c in quad])
+                for lp, c in zip(f.loops, quad):
+                    lp[uvl].uv = c[1]
+
+    def course(xs, top, clear, push):
+        """The line water takes from the lip at height top: [(z, y)], never back toward the rock. push = how far it leaps."""
+        out, y = [], front(xs[len(xs) // 2], top)[0] + 0.35                        # it comes out of the rock
+        n = max(6, int(top / 0.6))
+        for j in range(n + 1):
+            z = top * (1 - j / n) - 0.08
+            if j and z > 0.9:
+                y = min(y - 0.02, min(front(x, z)[0] for x in xs) - clear)
+            y -= push * 0.5 / n if j else 0.0
+            out.append((z, y))
+        return out
+
+    main = course([-1.1, -0.55, 0.0, 0.55, 1.1], 13.3, 0.18, 0.7)
+    foot = main[-1][1]
+    for depth, part, wide in ((0.0, 0, 1.0), (0.3, 1, 1.12)):                      # the sheet, and a veil of loose threads before it
+        rows = []
+        for z, y in main:
+            t = 13.3 - z
+            half = (1.7 + 0.075 * t) * wide
+            rows.append((t, [(a / 6, (half * a / 6, y - depth * min(1.0, t / 3) + 0.5 * (a / 6) ** 2 - 0.12 * math.sin(a * 1.9 + 0.5), z)) for a in range(-6, 7)]))
+        strip(part, rows)
+    for x, top, half in ((-2.15, 11.8, 0.5), (2.2, 12.3, 0.45), (-2.9, 8.6, 0.38), (2.95, 6.8, 0.42), (-2.3, 5.2, 0.5)):
+        strip(1, [(top - z, [(a / 2, (x + 0.13 * math.sin(1.3 * z + 5 * x) + 0.05 * math.sin(3.1 * z + x) + half * (0.75 + 0.04 * (top - z)) * a / 2, y + 0.06 * abs(a), z)) for a in range(-2, 3)])
+                  for z, y in course([x - 0.25, x, x + 0.25], top, 0.05, 0.1)])
+    for off, half, high in ((0.25, 2.9, 2.6), (-0.7, 3.4, 3.2), (-1.5, 3.0, 1.9)):  # mist, standing behind and before the foot
+        strip(2, [(j / 5, [(a / 6, (half * a / 6, foot + off + 0.5 * (a / 6) ** 2 - 0.25 * j / 5, 0.03 + high * j / 5)) for a in range(-6, 7)]) for j in range(6)])
+    strip(3, [(j / 6, [(a / 16, (4.2 * j / 6 * math.cos(math.pi * a / 16), foot - 1.1 + 3.0 * j / 6 * math.sin(math.pi * a / 16), 0.06)) for a in range(-16, 17)]) for j in range(7)])
+    me = bpy.data.meshes.new("FallWater")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(bpy.data.materials.get("t_fallwater") or bpy.data.materials.new("t_fallwater"))
+    water = bpy.data.objects.new("FallWater", me)
+    bpy.context.scene.collection.objects.link(water)
+    return [moss, water]
 
 
 def _snow_block(m, at, nu, nv, seed, bevel=0.05, proud=0.045, mat="t_snow_pack"):
@@ -6659,21 +6734,55 @@ def c_chuckwagon():
     return m.finish()
 
 
+def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4):
+    """One long leaf from the ground: a thin three-sided blade that narrows to a point, leans the way it faces and bows over
+    toward its tip (B1984: straight boxes read as planks stuck in the mud)."""
+    f = Vector((math.cos(face), math.sin(face), 0))
+    rows = []
+    p = Vector((x, y, -0.06))
+    ang = lean
+    for k in range(segs + 1):
+        t = k / segs
+        wd = w * (0.75 + 0.5 * t if t < 0.35 else 0.925 * (1 - ((t - 0.35) / 0.65) ** 1.7)) + 0.0015
+        sd = face + math.pi / 2 + twist * t
+        s_ = Vector((math.cos(sd), math.sin(sd), 0))
+        d = f * math.sin(ang) + Vector((0, 0, math.cos(ang)))
+        n = s_.cross(d).normalized()
+        rows.append([m.bm.verts.new(q) for q in (p - s_ * wd / 2, p + s_ * wd / 2, p + n * wd * 0.22)])
+        p = p + d * (ln / segs)
+        ang += droop * (0.25 + 1.5 * t) / segs
+    faces = set()
+    for k in range(segs):
+        for q in range(3):
+            faces.add(m.bm.faces.new((rows[k][q], rows[k][(q + 1) % 3], rows[k + 1][(q + 1) % 3], rows[k + 1][q])))
+    m._tag(faces, mat)
+
+
+def _cattail(m, x, y, h_, lx, ly, stalk="g_leaf"):
+    """A cattail's round stalk, its brown velvet head and the thin dry spike above it."""
+    top = Vector((x + lx, y + ly, h_))
+    m.beam(stalk, (x, y, -0.05), tuple(top), 0.011)
+    for z0, ln_, r0, r1 in ((-0.02, 0.03, 0.009, 0.019), (0.01, 0.15, 0.019, 0.019), (0.16, 0.03, 0.019, 0.008)):   # rounded ends
+        m.cyl("t_seedhead", (top.x, top.y, h_ + z0), r0, ln_, sides=7, r1=r1)
+    m.cyl("t_dunegrass", (top.x, top.y, h_ + 0.18), 0.004, 0.13, sides=3)
+
+
 def c_cattails():
-    """A clump of cattails for a pond's edge: tall flat leaves and stems with brown seed heads."""
+    """A clump of cattails for a pond's edge: long green leaves that arch over, a few dry straw ones low down, and brown
+    seed heads on round stalks."""
     import random as _r
     rng = _r.Random(1117)
     m = Mesh("Cattails")
-    for k in range(14):                                                           # leaves: thin crossed blades
-        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.5)
-        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.0, 1.9)
-        lean = rng.uniform(-0.22, 0.22)
-        m.box("t_dunegrass", (x + lean * h_ / 2, y, h_ / 2), (0.075, 0.008, h_), rot=(0, lean, a_))
-    for k in range(7):                                                            # stems with seed heads
-        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.4)
-        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.5, 2.2)
-        m.cyl("t_dunegrass", (x, y, 0), 0.012, h_, sides=4)
-        m.cyl("t_leather", (x, y, h_ - 0.45), 0.045, 0.3, sides=6)
+    for k in range(46):
+        a_, r_ = rng.uniform(0, 6.283), 0.42 * math.sqrt(rng.random())
+        dry = k % 7 == 0
+        out = a_ + rng.uniform(-0.9, 0.9)                                         # leaves lean out from the middle of the clump
+        _reed_blade(m, "t_dunegrass" if dry else "g_leaf", r_ * math.cos(a_), r_ * math.sin(a_),
+                    rng.uniform(0.6, 1.0) if dry else rng.uniform(1.15, 1.95), rng.uniform(0.02, 0.032), out,
+                    0.03 + 0.22 * r_ * rng.uniform(0.4, 1.6), rng.uniform(0.9, 1.7) if dry else rng.uniform(0.15, 0.85), rng.uniform(-0.8, 0.8))
+    for k in range(7):
+        a_, r_ = rng.uniform(0, 6.283), 0.38 * math.sqrt(rng.random())
+        _cattail(m, r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1))
     return m.finish()
 
 
@@ -7224,30 +7333,23 @@ def c_poloscore():
 
 
 def c_reeds():
-    """A bed of reeds and cattails for a pond's edge, about 1.6 m across: thirty tall narrow blades, 1.1-2.0 m,
-    leaning out every way, and six cattails with brown velvet heads (Willowmere's mere, B1201)."""
+    """A bed of reeds and cattails for a pond's edge, about 1.6 m across: fifty long narrow blades in tufts, 1.0-2.0 m, arching out
+    every way, and six cattails with brown velvet heads (Willowmere's mere, B1201; curved blades B1984)."""
     import random
     rnd = random.Random(1201)
     m = Mesh("Reeds")
-    for k in range(30):
-        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.0, 0.75)
-        x0, y0 = rr * math.cos(a), rr * math.sin(a)
-        ln = rnd.uniform(1.1, 2.0)
-        tilt = rnd.uniform(0.04, 0.3); face = rnd.uniform(0, 2 * math.pi)
-        lean = Matrix.Rotation(face, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
-        spin = Matrix.Rotation(rnd.uniform(0, 3.1), 4, 'Z')                 # which way the blade's flat side faces
-        for q, (t0, t1, w) in enumerate(((0.0, 0.5, 0.035), (0.5, 0.85, 0.026), (0.85, 1.0, 0.012))):   # tapering blade
-            M = Matrix.Translation((x0, y0, 0)) @ lean @ Matrix.Translation((0, 0, ln * (t0 + t1) / 2)) @ \
-                spin @ Matrix.Diagonal((w, 0.006, ln * (t1 - t0) + 0.01, 1))
-            res = bmesh.ops.create_cube(m.bm, size=1.0)
-            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
-            m._tag({f for v in res["verts"] for f in v.link_faces}, "g_leaf")
+    tufts = [(rnd.uniform(0, 2 * math.pi), 0.62 * math.sqrt(rnd.random())) for _ in range(8)]         # they come up in tufts, not evenly
+    for k in range(50):
+        ta, tr = tufts[k % 8]
+        px, py = tr * math.cos(ta) + rnd.gauss(0, 0.07), tr * math.sin(ta) + rnd.gauss(0, 0.07)
+        a, rr = math.atan2(py, px), math.hypot(px, py)
+        dry = k % 11 == 5
+        _reed_blade(m, "t_dunegrass" if dry else "g_leaf", rr * math.cos(a), rr * math.sin(a),
+                    rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0), rnd.uniform(0.018, 0.03), a + rnd.uniform(-1.2, 1.2),
+                    0.03 + 0.16 * rr * rnd.uniform(0.3, 1.6), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8))
     for k in range(6):
         a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.1, 0.6)
-        x0, y0 = rr * math.cos(a), rr * math.sin(a)
-        hh = rnd.uniform(1.4, 1.9); lx, ly = rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1)
-        m.beam("g_leaf", (x0, y0, 0.0), (x0 + lx, y0 + ly, hh + 0.25), 0.012)                 # the stalk, past the head
-        m.cyl("t_seedhead", (x0 + lx * 0.9, y0 + ly * 0.9, hh - 0.1), 0.024, 0.22, sides=8)   # the brown cattail
+        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1))
     return m.finish()
 
 
