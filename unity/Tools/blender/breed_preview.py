@@ -5,7 +5,7 @@ files the same way Breeds/HorseBreed.cs and Breeds/Editor/BreedSetup.cs shape th
 
 Writes /tmp/out_0.png, /tmp/out_1.png ... one per name ('base:Model' = the model unchanged,
 'foal:Breed' = a newborn shaped as Breeds/Editor/FoalShape.cs and FoalBuild.cs do it, 'pair:Breed' = a mare and her newborn). Env: VIEW=front for a
-three-quarter front view, LENS=mm, STALL=barn.fbx to stand them in a stall of that barn model, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
+three-quarter front view, LENS=mm, LYING=1 to lay them down, STALL=barn.fbx to stand them in a stall of that barn model, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
 import os, bpy, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breed_rigs import RIGS
@@ -439,13 +439,43 @@ def feathers(o, arm, b, _hair):
     print("feathers", b.get("name"), len(faces), "cards")
     return ob
 
+LIE = dict(roll=10, gap=0.13, legroom=0.13,
+           UpperArm=((.12, -.10, 1), (.30, -.16, 1)), Forearm=((.18, -.05, -1), (.10, -.12, -1)), Hand=((.1, -.1, -1), (.15, -.1, -1)),
+           Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
+           HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)))
+LIE.update(json.loads(os.environ.get("LIE", "{}")))
+
+
+def lie(arm, foal, lift):
+    """Lying down, the same maths as Backlog/Scripts/HorseLying.cs. Each leg bone points outward, up, ahead; the two
+    entries are the hip it lies on and the other side. Returns how far the body comes down."""
+    aw = arm.matrix_world
+    def bone(starts): return next(pb for pb in arm.pose.bones if pb.name.lower().startswith(starts.lower()) and "end" not in pb.name.lower())
+    def z(pb): return (aw @ pb.matrix).translation.z
+    low = [pb for pb in arm.pose.bones if any(k in pb.name for k in ("Hand", "Toe", "Foot", "HorseLink", "Forearm", "Calf"))]
+    ground = min(z(pb) for pb in low)
+    elbow = (z(bone("BN_L_UpperArm")) + z(bone("BN_R_UpperArm"))) / 2 - ground
+    horse_space_edit(arm, bone("BN_Root").name, Matrix.Rotation(math.radians(LIE["roll"]), 4, 'Y'))
+    nexts = dict(UpperArm="Forearm", Forearm="Hand", Thing="Calf", Calf="HorseLink", HorseLink="Foot", Foot="Toe_2")
+    for s in "LR":
+        for k in ("UpperArm", "Forearm", "Hand", "Thing", "Calf", "HorseLink", "Foot"):
+            b = bone(f"BN_{s}_{k}")
+            n = bone(f"BN_{s}_{nexts[k]}") if k in nexts else next(c for c in b.children if "Toe" in c.name)
+            p, q = (aw @ b.matrix).translation, (aw @ n.matrix).translation
+            side = -1 if (aw @ bone(f"BN_{s}_UpperArm").matrix).translation.x < 0 else 1
+            t = LIE[k][0 if side < 0 else 1]
+            turn = (q - p).normalized().rotation_difference(Vector((side * t[0], -t[2], t[1])).normalized())
+            horse_space_edit(arm, b.name, turn.to_matrix().to_4x4())
+    gap = (LIE["gap"] + (LIE["legroom"] if foal else 0)) / (FOAL["legs"] if foal else 1)
+    return max(-elbow * (1 - gap), ground - min(z(pb) for pb in low))
+
+
 def place(spec_name, x, y=0.0):
     model = "AkhalTekeHorse"; b = {}
     foal = spec_name.startswith("foal:")
     if foal: spec_name = spec_name[5:]
     if spec_name.startswith("base:"): model = spec_name[5:]
     else: b = BREEDS[spec_name]; model = b.get("model", model)
-    bpy.data.objects['Plane'].location.z = -0.5
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=os.path.join(ART, "Models", model + ".fbx"))
     new = [o for o in bpy.data.objects if o not in before]
@@ -526,6 +556,7 @@ def place(spec_name, x, y=0.0):
         hb.scale = [hb.scale[k] * FOAL["head"] * (FOAL["face"] if k == ai else FOAL["jaw"]) for k in range(3)]
         for bone in find(arm, roles["tail_hair"])[:1]: horse_space_edit(arm, bone, Matrix.Scale(FOAL["tail"], 4))
         s *= FOAL["size"]; stretch = (FOAL["width"], FOAL["length"], 1.0)
+    if os.environ.get("LYING"): lift += lie(arm, foal, lift)
     for o in root:
         o.location.x += x; o.location.y += y; o.location.z += lift * s
         bpy.context.view_layer.update()
@@ -560,6 +591,7 @@ def setup():
 
 def stall(fbx):
     """The barn around the horses, its middle right-hand stall at the origin, seen from the open gate."""
+    bpy.data.objects['Plane'].location.z = -0.5
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=fbx)
     for o in set(bpy.data.objects) - before:

@@ -1531,6 +1531,7 @@ Use those only for testing a branch.
   - A young foal of any breed has soft, short tufts standing up along its neck instead of a grown horse's mane, and its breed's own mane comes in when it is nearly grown.
   - A newborn is narrow through the chest, short in the muzzle and neck, and has a soft matte coat without a grown horse's sheen; all of it grows out with the foal.
   - Its body is its own shape, not a small grown horse: legs nearly as long as its mother's, a short back, a tucked-up belly, a thin neck, slim legs on small hooves and a domed forehead.
+  - The mare and her newborn lie as horses do, over on one hip, with their legs folded beside them.
   - Every stall in the barn and both wings is bedded with loose straw, banked up along the walls and trodden thin at the gate.
   - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.

@@ -60,9 +60,9 @@ namespace Backlog
         float legHeight;                                    // mean height of the upper leg bones above the hooves, tilt space
         bool ready;
 
-        /// <summary>How much higher over the elbows the breastbone is than a grown horse's, as a share of the grown
-        /// elbow's height (0 when grown): a newborn lies with its chest between its legs.</summary>
-        public float ChestUp => 0.16f * young;
+        /// <summary>How much higher a newborn lies than its narrow chest alone would let it, as a share of the grown
+        /// elbow's height (0 when grown): its long folded legs need the room, or they end up under the straw.</summary>
+        public float LegRoom => 0.13f * young;
 
         /// <summary>How long the legs are now for the breed (1 when grown).</summary>
         public float Legs => Mathf.Lerp(1f, NewbornLegs, young);
