@@ -1,7 +1,8 @@
 """Real surfaces for what used to be one flat color each (B1984), in Textures/Town: town_rust_diff.jpg, town_drum_diff.jpg (paint
 chipped to rust), town_galv_diff.jpg and town_galv_old_diff.jpg (zinc, new and rust-streaked), town_clay_diff.jpg (terra-cotta),
 town_canvas_diff.jpg (clean canvas) town_ballast_diff.jpg (a railroad's broken stone) and
-lichen_rock_diff.jpg (the brooks' stones). Each keeps close to the average
+lichen_rock_diff.jpg (the brooks' stones) and
+town_painted_brick_diff.jpg (the lighthouse: lime paint over our own brick wall picture, chipped and rain-streaked). Each keeps close to the average
 color its material had, except that the drums' blue is duller than the toy blue it was.
 
 Rust and chips come from Poly Haven's rust_coarse_01 and rusty_metal_04, the stone from gravel_floor_02 and mossy_rock (all CC0); the rest is
@@ -87,3 +88,16 @@ rock = get("mossy_rock")
 light = (rock @ (.3, .59, .11))[..., None]
 rock = light + (rock - light) * 0.72                                                                  # the photo's lichen is a shade too yellow-green for a shaded brook
 save("lichen_rock_diff.jpg", even(rock, 60) * np.array((112.0, 113.0, 97.0)) * 1.0)
+
+brick = np.asarray(Image.open(os.path.join(OUT, "town_brick_diff.jpg")).convert("RGB"), float)
+M = brick.shape[0]
+light = brick @ (.3, .59, .11)
+field = lambda sy, sx: (lambda g: g / g.std())(gaussian_filter(rng.standard_normal((M, M)), (sy, sx), mode="wrap"))
+joint = np.clip((82 - (brick[..., 0] - brick[..., 2])) / 25, 0, 1)                                     # mortar is gray, brick is not
+joint = gaussian_filter(joint, 1.2, mode="wrap")
+grain = np.clip((light - gaussian_filter(light, 6, mode="wrap")) / 40, -1, 1)
+paint = np.array((226.0, 223.0, 214.0)) * (1 - 0.17 * joint + 0.05 * grain * (1 - joint) + 0.018 * field(40, 40))[..., None]
+streak = np.clip(field(120, 3) * 0.6 + field(60, 8) * 0.5 - 0.5, 0, 2)[..., None]                       # rain has drawn the dirt down the wall
+paint = paint * (1 - streak * np.array((0.055, 0.065, 0.085)))
+chip = np.clip((field(4, 6) * 0.55 + field(1.3, 1.6) * 0.4 + field(40, 40) * 0.7 - 0.5 * joint - 2.3) * 4, 0, 1)[..., None]
+save("town_painted_brick_diff.jpg", paint * (1 - chip) + (brick * 0.8 + 30) * chip)

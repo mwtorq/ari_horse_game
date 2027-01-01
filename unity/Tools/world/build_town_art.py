@@ -46,7 +46,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -5454,22 +5454,49 @@ def c_lighthouse():
     F = 1.2                                                                       # the tower room's floor
     m.cyl("t_stone", (0, 0, 0), 4.4, F, sides=24)                                 # rock-built footing
     DOOR = -math.pi / 2                                                           # the door faces -y, the path
-    _ring_wall(m, "t_white", (0, 0), 3.25, 0.3, F, 4.6, gap=(DOOR, 1.3))
-    m.box("t_white", (0, -3.25, 4.07), (1.9, 0.32, 1.06))                         # over the doorway
-    m.cyl("t_white", (0, 0, 4.6), 3.4, 15.6, sides=24, r1=2.3)                    # the tapering white tower
-    for z0 in (7.0, 14.0):
-        r_ = 3.4 - (3.4 - 2.3) * (z0 - 4.6) / 15.6
-        m.cyl("t_red", (0, 0, z0), r_ + 0.04, 2.2, sides=24, r1=r_ - 0.09)        # red bands
-    m.cyl("t_iron", (0, 0, 20.2), 3.3, 0.35, sides=24)                            # gallery deck
-    for k in range(16):                                                           # gallery railing
-        a = 2 * math.pi * k / 16
-        m.cyl("t_iron", (3.1 * math.cos(a), 3.1 * math.sin(a), 20.55), 0.05, 1.0, sides=6)
-    m.cyl("t_iron", (0, 0, 21.5), 3.15, 0.08, sides=24, cap=False)
-    m.cyl("t_iron", (0, 0, 20.55), 1.95, 0.5, sides=16)
-    m.cyl("t_glass", (0, 0, 21.05), 1.8, 2.5, sides=16)                           # lantern room
-    m.cyl("lamp_bulb", (0, 0, 21.4), 0.55, 1.3, sides=12)
-    m.cyl("t_red", (0, 0, 23.55), 2.05, 1.7, sides=16, r1=0.25)                   # cap
-    m.cyl("t_iron", (0, 0, 25.2), 0.08, 1.2, sides=6)
+    _ring_wall(m, "t_whitebrick", (0, 0), 3.25, 0.3, F, 4.6, gap=(DOOR, 1.3), n=72)
+    m.box("t_whitebrick", (0, -3.25, 4.07), (1.9, 0.32, 1.06))                    # over the doorway
+    # B1984: the tower in painted masonry, round and smooth, with a corbeled crown, a railed gallery and a glazed lantern room
+    at = lambda z: 3.4 - (3.4 - 2.3) * (z - 4.6) / 15.6
+    TS = 48
+    bands = ((4.6, 7.0, "t_whitebrick"), (7.0, 9.2, "t_redpaintbrick"), (9.2, 14.0, "t_whitebrick"), (14.0, 16.2, "t_redpaintbrick"), (16.2, 19.3, "t_whitebrick"))
+    for z0, z1, mat_ in bands:
+        _round(m, mat_, (0, 0, 0), [(at(z0), z0), (at(z1), z1)], sides=TS, turns=8)
+    _round(m, "t_whitebrick", (0, 0, 0), [(3.43, 4.52), (3.47, 4.56), (3.47, 4.72), (3.395, 4.76)], sides=TS, turns=8)          # a string course over the lower room
+    _round(m, "t_whitebrick", (0, 0, 0), [(at(19.3), 19.3), (2.52, 19.45), (2.52, 19.62), (2.72, 19.78), (2.72, 19.95), (2.95, 20.2)], sides=TS, turns=8, sharp=2)   # the crown steps out
+    for k in range(16):                                                           # cast-iron brackets under the gallery
+        a = math.tau * (k + 0.5) / 16
+        ca, sa = math.cos(a), math.sin(a)
+        m.beam("t_iron", (2.42 * ca, 2.42 * sa, 19.35), (3.2 * ca, 3.2 * sa, 20.16), 0.07, 0.1)
+    _round(m, "t_iron", (0, 0, 0), [(3.2, 20.18), (3.36, 20.2), (3.36, 20.34), (3.3, 20.37)], sides=TS, lid="t_iron", base="t_iron")   # gallery deck
+    ring_ = lambda r, z: [(r * math.cos(math.tau * k / TS), r * math.sin(math.tau * k / TS), z) for k in range(TS)]
+    for k in range(24):                                                           # gallery railing: posts with balls, three rails
+        a = math.tau * k / 24
+        m.cyl("t_iron", (3.16 * math.cos(a), 3.16 * math.sin(a), 20.36), 0.028, 1.1, sides=6)
+        if k % 2 == 0:
+            m.cyl("t_iron", (3.16 * math.cos(a), 3.16 * math.sin(a), 21.45), 0.05, 0.07, sides=8, r1=0.02)
+    for z in (20.72, 21.08):
+        _tube(m, "t_iron", ring_(3.16, z), 0.014, sides=4, closed=True)
+    _tube(m, "t_iron", ring_(3.16, 21.44), 0.032, sides=6, closed=True)
+    _round(m, "t_whitebrick", (0, 0, 0), [(1.95, 20.36), (1.95, 21.0), (2.0, 21.03), (2.0, 21.1), (1.84, 21.12)], sides=32, turns=5)   # the lantern room: a low wall, panes in iron bars
+    m.cyl("t_glass", (0, 0, 21.1), 1.78, 2.42, sides=16)
+    for k in range(16):
+        a, b = math.tau * k / 16, math.tau * (k + 1) / 16
+        m.beam("t_iron", (1.79 * math.cos(a), 1.79 * math.sin(a), 21.1), (1.79 * math.cos(a), 1.79 * math.sin(a), 23.52), 0.05, 0.06)
+        for z in (21.9, 22.7):
+            m.beam("t_iron", (1.79 * math.cos(a), 1.79 * math.sin(a), z), (1.79 * math.cos(b), 1.79 * math.sin(b), z), 0.03, 0.03)
+    _round(m, "lamp_bulb", (0, 0, 21.3), [(0.3, 0.0), (0.5, 0.25), (0.58, 0.65), (0.5, 1.05), (0.3, 1.3)], sides=20, lid="lamp_bulb", base="lamp_bulb")   # the lens, in its ringed frame
+    for z in (21.35, 21.65, 21.95, 22.25, 22.55):
+        q = 0.60 - 0.24 * ((z - 21.95) / 0.6) ** 2
+        _tube(m, "t_goldleaf", [(q * math.cos(math.tau * k / 20), q * math.sin(math.tau * k / 20), z) for k in range(20)], 0.018, sides=5, closed=True)
+    _round(m, "t_red", (0, 0, 0), [(1.86, 23.46), (2.1, 23.46), (2.12, 23.56), (1.72, 23.95), (1.1, 24.55), (0.42, 25.02), (0.3, 25.08)], sides=32, base="t_iron", sharp=0.8)   # a domed iron roof, a vent ball and the rod
+    for k in range(16):                                                           # its standing seams
+        a = math.tau * k / 16
+        rib = [(r_ * math.cos(a), r_ * math.sin(a), z + 0.012) for r_, z in ((2.12, 23.56), (1.72, 23.95), (1.1, 24.55), (0.42, 25.02))]
+        for p_, q_ in zip(rib, rib[1:]):
+            m.beam("t_red", p_, q_, 0.025, 0.03)
+    _round(m, "t_iron", (0, 0, 25.02), [(0.2, 0.0), (0.2, 0.14), (0.32, 0.26), (0.34, 0.4), (0.26, 0.55), (0.08, 0.64)], sides=16, lid="t_iron")
+    m.cyl("t_iron", (0, 0, 25.6), 0.025, 1.3, sides=6)
     for sx in (-1, 1):                                                            # door frame and the door, open inward
         m.box("t_wood", (sx * 0.72, -3.3, (F + 3.5) / 2), (0.14, 0.42, 3.5 - F))
     m.box("t_wood", (0, -3.3, 3.57), (1.6, 0.42, 0.14))
@@ -5477,9 +5504,17 @@ def c_lighthouse():
     for k in range(7):                                                            # steps up the footing to the door, 0.2 m rises
         top = F - 0.2 * (k + 1)
         m.box("t_stone", (0, -4.55 - 0.3 * k, (top - 1.0) / 2), (1.8, 0.32, top + 1.0))
-    for z in (6.0, 11.5, 16.5):                                                   # small windows up the tower
-        r_ = 3.4 - (3.4 - 2.3) * (z - 4.6) / 15.6
-        m.box("t_glass", (0, -r_ + 0.02, z), (0.6, 0.12, 0.9))
+    for z, deg in ((6.0, -90), (11.5, -90), (17.4, -90), (8.9, 30), (14.9, 150)):   # small deep windows up the tower: stone sill and head, sash bars
+        a = math.radians(deg)
+        r_, turn = at(z), a + math.pi / 2
+        out = lambda d, side=0.0: (d * math.cos(a) - side * math.sin(a), d * math.sin(a) + side * math.cos(a))
+        m.box("t_glass", (*out(r_ + 0.0), z), (0.6, 0.12, 0.9), rot=(0, 0, turn))
+        for sd in (-0.35, 0.35):
+            m.box("t_trim", (*out(r_ + 0.03, sd), z), (0.12, 0.2, 1.06), rot=(0, 0, turn))
+        m.box("t_trim", (*out(r_ + 0.05), z + 0.52), (0.9, 0.24, 0.13), rot=(0, 0, turn))
+        m.box("t_trim", (*out(r_ + 0.08), z - 0.51), (0.94, 0.32, 0.1), rot=(0, 0, turn))
+        m.box("t_trim", (*out(r_ + 0.07), z), (0.04, 0.03, 0.9), rot=(0, 0, turn))
+        m.box("t_trim", (*out(r_ + 0.07), z + 0.05), (0.6, 0.03, 0.05), rot=(0, 0, turn))
     # inside the tower room: stone floor, a stair winding up the wall to a hatch, the keeper's desk, oil, rope
     m.cyl("t_cobble", (0, 0, F), 3.12, 0.02, sides=24)
     m.cyl("t_white", (0, 0, 4.56), 3.12, 0.04, sides=24)                          # whitewashed ceiling
@@ -5615,19 +5650,51 @@ def c_lighthouse():
     for sy in (-1, 1):
         if sy < 0:
             for sx in (-1, 1):
-                m.box("t_white", (CX + sx * (W / 2 + 0.65) / 2, CY - D / 2 + 0.1, H / 2), (W / 2 - 0.65, 0.2, H))
-            m.box("t_white", (CX, CY - D / 2 + 0.1, 2.95 + (H - 2.95) / 2), (1.3, 0.2, H - 2.95))
+                m.box("t_whitebrick", (CX + sx * (W / 2 + 0.65) / 2, CY - D / 2 + 0.1, H / 2), (W / 2 - 0.65, 0.2, H))
+            m.box("t_whitebrick", (CX, CY - D / 2 + 0.1, 2.95 + (H - 2.95) / 2), (1.3, 0.2, H - 2.95))
         else:
-            m.box("t_white", (CX, CY + D / 2 - 0.1, H / 2), (W, 0.2, H))
+            m.box("t_whitebrick", (CX, CY + D / 2 - 0.1, H / 2), (W, 0.2, H))
     for sx in (-1, 1):
-        m.box("t_white", (CX + sx * (W / 2 - 0.1), CY, H / 2), (0.2, D, H))
+        m.box("t_whitebrick", (CX + sx * (W / 2 - 0.1), CY, H / 2), (0.2, D, H))
     m.box("t_white", (CX, CY, H - 0.03), (W, D, 0.06))                            # ceiling
-    _prism(m, "t_roof_red", (CX, CY, H), 7.6, 6.0, 2.2)
+    _prism(m, "t_whitebrick", (CX, CY, H - 0.02), W, D, 1.99)                    # gables, and a roof of lapped courses on rafter tails (B1984)
+    hr, rr = 3.15, 2.32
+    for sy in (-1, 1):
+        tl = math.atan2(rr, hr)
+        for k in range(9):
+            f = (k + 0.5) / 9
+            m.box("t_roof_red", (CX, CY + sy * hr * (1 - f), H - 0.12 + rr * f + 0.06), (7.9, math.hypot(hr, rr) / 9 + 0.07, 0.035), rot=(-sy * (tl - 0.06), 0, 0))
+        m.box("t_trim", (CX, CY + sy * (hr + 0.01), H - 0.13), (7.9, 0.04, 0.16))
+        for k in range(12):
+            x = CX - 3.7 + 7.4 * k / 11
+            m.beam("t_trim", (x, CY + sy * (D / 2 - 0.05), H + 0.17), (x, CY + sy * (hr - 0.04), H - 0.12), 0.06, 0.1)
+        for sx in (-1, 1):
+            m.beam("t_trim", (CX + sx * 3.96, CY + sy * (hr + 0.02), H - 0.1), (CX + sx * 3.96, CY, H - 0.1 + rr + 0.03), 0.05, 0.2)
+    m.box("t_roof_red", (CX, CY, H - 0.12 + rr + 0.085), (7.92, 0.3, 0.05))
+    yf = CY - D / 2
+    for sx in (-1, 1):                                                            # casing around the door, and a flat stone at it
+        m.box("t_trim", (CX + sx * 0.71, yf - 0.02, 1.5), (0.13, 0.08, 2.95))
+    m.box("t_trim", (CX, yf - 0.03, 3.0), (1.66, 0.1, 0.15))
+    for x in (CX - 1.9, CX + 1.9):                                                # windows: casing, sill, sash bars and board shutters
+        for sx in (-1, 1):
+            m.box("t_trim", (x + sx * 0.54, yf - 0.02, 2.0), (0.1, 0.08, 1.06))
+            for q in range(3):
+                m.box("t_siding_blue", (x + sx * (0.68 + 0.13 * q), yf - 0.025, 2.0), (0.122, 0.035, 1.02))
+            for dz in (-0.34, 0.34):
+                m.box("t_siding_blue", (x + sx * 0.81, yf - 0.05, 2.0 + dz), (0.37, 0.02, 0.08))
+        m.box("t_trim", (x, yf - 0.03, 2.53), (1.24, 0.1, 0.12))
+        m.box("t_trim", (x, yf - 0.06, 1.48), (1.3, 0.18, 0.06))
+        m.box("t_trim", (x, yf - 0.02, 2.0), (0.035, 0.03, 0.9))
+        m.box("t_trim", (x, yf - 0.02, 2.02), (1.0, 0.03, 0.045))
     m.box("t_wood", (CX + 0.62, CY - D / 2 + 0.55, 1.15), (0.06, 0.95, 2.1))      # the door, open inward
     for x in (CX - 1.9, CX + 1.9):
         m.box("t_glass", (x, CY - D / 2 + 0.02, 2.0), (1.0, 0.06, 0.9))
         m.box("t_glass", (x, CY - D / 2 + 0.22, 2.0), (1.0, 0.04, 0.9))
-    m.box("t_brick", (CX + 2.1, CY + 1.6, 5.2), (0.7, 0.7, 2.2))                  # chimney
+    m.box("t_brick", (CX + 2.1, CY + 1.6, 5.1), (0.7, 0.7, 2.0))                  # chimney, its top courses stepping out, two clay pots
+    for z, w_ in ((6.06, 0.78), (6.16, 0.86), (6.26, 0.78)):
+        m.box("t_brick", (CX + 2.1, CY + 1.6, z), (w_, w_, 0.1))
+    for dx_ in (-0.17, 0.17):
+        _round(m, "g_clay", (CX + 2.1 + dx_, CY + 1.6, 6.3), [(0.12, 0.0), (0.105, 0.3), (0.13, 0.34), (0.13, 0.4), (0.09, 0.4)], sides=12, lid="c_dark")
     # inside (B1984: bare white walls, a box for a stove and a slab for a bed)
     from mathutils import noise
     x0, x1, y0, y1, FL = CX - W / 2 + 0.2, CX + W / 2 - 0.2, CY - D / 2 + 0.2, CY + D / 2 - 0.2, 0.105
@@ -8292,39 +8359,72 @@ def c_netshed():
     while x < W / 2 - 0.01:                                                       # vertical boards, uneven widths
         w = min(rng.uniform(0.18, 0.3), W / 2 - x)
         for y, wall in ((-Dp / 2, 0), (Dp / 2, 1)):
-            m.box("t_wood_old", (x + w / 2, y, 0.27 + H / 2), (w - 0.012, 0.07, H + rng.uniform(-0.03, 0.03)))
+            m.box(rng.choice(("t_driftwood", "t_driftwood", "t_timber")), (x + w / 2, y, 0.27 + H / 2), (w - 0.012, 0.07, H + rng.uniform(-0.03, 0.03)))
         x += w
     y = -Dp / 2
     while y < Dp / 2 - 0.01:
         w = min(rng.uniform(0.18, 0.3), Dp / 2 - y)
         for xx in (-W / 2, W / 2):
-            m.box("t_wood_old", (xx, y + w / 2, 0.27 + H / 2), (0.07, w - 0.012, H))
+            m.box(rng.choice(("t_driftwood", "t_driftwood", "t_timber")), (xx, y + w / 2, 0.27 + H / 2), (0.07, w - 0.012, H))
         y += w
-    for xx in (-W / 2, W / 2):                                                    # gable ends
-        _prism(m, "t_wood_old", (xx, 0, 0.27 + H), 0.07, Dp, 1.2)
+    for xx in (-W / 2, W / 2):                                                    # gable ends, boarded to the roof's slope
+        for k in range(16):
+            y = -Dp / 2 + Dp * (k + 0.5) / 16
+            h_ = 1.2 * (1 - abs(y) / (Dp / 2)) - 0.02
+            m.box(rng.choice(("t_driftwood", "t_driftwood", "t_timber")), (xx, y, 0.25 + H + h_ / 2), (0.07, Dp / 16 - 0.01, h_ + 0.06))
     for xx in (-W / 2, W / 2):
         for yy in (-Dp / 2, Dp / 2):
             m.box("t_timber", (xx, yy, 0.27 + H / 2), (0.16, 0.16, H))           # corner posts
-    _prism(m, "t_roof_slate", (0, 0, 0.27 + H - 0.02), W + 0.7, Dp + 0.8, 1.25)
-    m.box("t_wood", (0.6, -Dp / 2 - 0.05, 1.3), (1.1, 0.08, 2.0))                 # door
-    for z in (0.7, 1.3, 1.9):
-        m.box("t_timber", (0.6, -Dp / 2 - 0.1, z), (1.1, 0.05, 0.1))              # its ledges
-    m.box("t_iron", (1.02, -Dp / 2 - 0.12, 1.3), (0.05, 0.05, 0.18))
-    m.box("t_glass", (-1.3, -Dp / 2 - 0.04, 1.75), (0.7, 0.05, 0.55))             # a small window
-    m.box("t_timber", (-1.3, -Dp / 2 - 0.07, 1.45), (0.85, 0.08, 0.07))
-    for k in range(9):                                                            # a net hung on the side wall
-        yy = -1.4 + k * 0.32
-        m.beam("t_rope", (-W / 2 - 0.08, yy, 2.45), (-W / 2 - 0.1 - 0.06 * (k % 2), yy + 0.1, 0.6), 0.02)
-    for k in range(7):
-        zz = 0.7 + k * 0.28
-        m.beam("t_rope", (-W / 2 - 0.1, -1.45, zz), (-W / 2 - 0.1, 1.2, zz - 0.06 * math.sin(k)), 0.02)
+    hr, rr, ze = Dp / 2 + 0.4, 1.2 * (Dp / 2 + 0.4) / (Dp / 2), 0.27 + H - 1.2 * 0.4 / (Dp / 2)   # B1984: lapped shingle courses on rafters
+    tl = math.atan2(rr, hr)
+    for sy in (-1, 1):
+        for k in range(9):
+            f = (k + 0.5) / 9
+            m.box("t_roof_slate", (0, sy * hr * (1 - f), ze + rr * f + 0.075), (W + 0.7, math.hypot(hr, rr) / 9 + 0.06, 0.03), rot=(-sy * (tl - 0.06), 0, 0))
+        for k in range(7):
+            x = -W / 2 - 0.25 + (W + 0.5) * k / 6
+            m.beam("t_timber", (x, sy * (hr - 0.05), ze + 0.0), (x, 0, ze + rr - 0.03), 0.07, 0.1)
+    m.box("t_timber", (0, 0, ze + rr + 0.09), (W + 0.72, 0.24, 0.04))
+    yf = -Dp / 2
+    for k in range(5):                                                            # a door of upright planks on two ledges and a brace
+        m.box("t_timber", (0.16 + 0.22 * k, yf - 0.06, 1.3), (0.212, 0.05, 2.0))
+    for z in (0.62, 1.95):
+        m.box("t_wood_old", (0.6, yf - 0.1, z), (1.06, 0.035, 0.13))
+        m.box("t_rust", (0.24, yf - 0.125, z), (0.42, 0.012, 0.05))               # strap hinges
+    m.beam("t_wood_old", (0.12, yf - 0.1, 0.7), (1.06, yf - 0.1, 1.88), 0.03, 0.12)
+    for xx in (0.0, 1.2):
+        m.box("t_driftwood", (xx, yf - 0.06, 1.36), (0.11, 0.07, 2.16))
+    m.box("t_driftwood", (0.6, yf - 0.06, 2.47), (1.34, 0.08, 0.13))
+    m.box("t_iron", (1.02, yf - 0.12, 1.3), (0.05, 0.05, 0.18))
+    m.box("t_glass", (-1.3, yf - 0.04, 1.75), (0.7, 0.05, 0.55))                  # a small window in a frame
+    for xx in (-1.69, -0.91):
+        m.box("t_driftwood", (xx, yf - 0.06, 1.75), (0.09, 0.08, 0.74))
+    for z, d_ in ((1.44, 0.16), (2.07, 0.1)):
+        m.box("t_driftwood", (-1.3, yf - 0.03 - d_ / 2, z), (0.96, d_, 0.08))
+    m.box("t_driftwood", (-1.3, yf - 0.07, 1.75), (0.035, 0.03, 0.55))
+    def net(u, v):                                                                # a net hung to dry, its mesh bagging between the pegs
+        sag = 0.16 * abs(math.sin(math.pi * 5 * u)) * (1 - 0.5 * v)
+        return (-W / 2 - 0.07 - 0.13 * v * (1 - v) * 2 - 0.03 * math.sin(u * 19), -1.45 + 2.8 * u + 0.05 * math.sin(v * 5), 2.5 - sag - 1.75 * v - 0.10 * math.sin(u * 7) * v)
+    for s_ in (-1, 1):
+        for k in range(-9, 19):
+            line = [(k / 18 + 0.5 * v if s_ > 0 else k / 18 + 0.5 - 0.5 * v, v) for v in [q / 7 for q in range(8)]]
+            line = [net(u, v) for u, v in line if 0 <= u <= 1]
+            if len(line) > 1:
+                _tube(m, "t_netcord", line, 0.007, sides=3)
+    _tube(m, "t_rope", [net(q / 30, 0) for q in range(31)], 0.014, sides=5)
+    _tube(m, "t_rope", [net(q / 20, 1) for q in range(21)], 0.012, sides=5)
     for k in range(5):                                                            # cork and painted floats
         m.cyl("t_red" if k % 2 else "t_white", (-W / 2 - 0.16, -1.2 + 0.55 * k, 2.25), 0.09, 0.14, sides=8,
               rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     for k, xx in enumerate((W / 2 + 0.12, W / 2 + 0.2)):                          # oars leaning on the wall
         m.beam("t_wood", (xx, -0.4 + 0.5 * k, 0.05), (xx - 0.05, -0.2 + 0.5 * k, 2.3), 0.06)
         m.box("t_wood", (xx, -0.4 + 0.5 * k, 0.4), (0.03, 0.16, 0.5))
-    m.box("t_wood_old", (-1.6, -Dp / 2 - 0.55, 0.3), (0.7, 0.5, 0.45), rot=(0, 0, 0.2))   # a fish crate
+    for z in (0.12, 0.27, 0.42):                                                  # a slatted fish crate
+        for dy in (-0.24, 0.24):
+            m.box("t_driftwood", (-1.6, -Dp / 2 - 0.55 + dy, z), (0.72, 0.025, 0.125))
+        for dx in (-0.35, 0.35):
+            m.box("t_driftwood", (-1.6 + dx, -Dp / 2 - 0.55, z), (0.025, 0.46, 0.125))
+    m.box("t_timber", (-1.6, -Dp / 2 - 0.55, 0.08), (0.68, 0.46, 0.03))
     return m.finish()
 
 
