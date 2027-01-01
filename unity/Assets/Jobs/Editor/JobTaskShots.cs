@@ -120,6 +120,15 @@ namespace Jobs.EditorTools
                         {
                             // Tail to the camera, you at its near hind leg (or its quarters, to brush): the horse is past you, not in the way.
                             at = atHorse;
+                            // In from the curb when there is room, so the horse's off side is not at the street's edge (build 3738).
+                            foreach (float back in new[] { 0.3f, 0.2f })
+                            {
+                                Vector3 p = atHorse - j.at.Out * back;
+                                p.y = JobHorses.Ground(p);
+                                if (!StandClear(p, fig, player != null ? player.transform : null)) continue;
+                                at = p;
+                                break;
+                            }
                             Vector3 hp = at + j.at.Out * (atLeg ? 0.72f : 0.9f) - side * (atLeg ? 0.65f : 0.35f);
                             hp.y = JobHorses.Ground(hp);
                             shod.transform.SetPositionAndRotation(hp, Quaternion.LookRotation(-side, Vector3.up));
