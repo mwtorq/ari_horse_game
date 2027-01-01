@@ -465,6 +465,7 @@ Each sport has a venue out in the countryside, with a host:
   - The ice rink hut has board walls under oak joists, the Crown Hotel's elevator doors carry bronze sunbursts, and the Hospital's beds have curtains that draw around them.
   - Cafe tables in the city stand on iron feet, with a napkin holder on each.
   - The city's halls have white light panels, and their doorways are lined in wood or stone.
+  - The Convention Center's stands have skirted tables, carpets and real hay bales, the toy shop's walls carry fair posters, and the mayor works at a paneled desk between draped windows.
   - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
