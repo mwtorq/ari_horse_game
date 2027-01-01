@@ -12,7 +12,7 @@ namespace World.EditorTools
     /// lines and the picture come from Tools/world/street_wear.py. Nothing here has a collider or a script.</summary>
     static class WorldStreetWear
     {
-        [Serializable] class Line { public float[] from, to; public bool snow; }
+        [Serializable] class Line { public float[] from, to; public bool snow; public float y; }   // y: a street laid above the ground (the desert village); 0 = on the ground
         [Serializable] class Street { public string town; public Line[] lines; }
         [Serializable] class Plan { public Street[] streets; }
 
@@ -82,7 +82,7 @@ namespace World.EditorTools
                         // a trail through snow bends a little; a street's tracks wander in the picture itself
                         float bend = l.snow ? Mathf.Sin(at * 0.21f + a.x) * 0.9f * Mathf.Sin(Mathf.PI * at / len) : 0f;
                         Vector2 p = a + d * at + right * ((across - 0.5f) * width + bend);
-                        v.Add(new Vector3(p.x, WorldBuilder.GroundAt(p.x, p.y) + Lift, p.y));
+                        v.Add(new Vector3(p.x, l.y > 0f ? l.y : WorldBuilder.GroundAt(p.x, p.y) + Lift, p.y));
                         uv.Add(new Vector2((l.snow ? 0.5f : 0f) + across * 0.5f, at / Along));
                         col.Add(gain);
                     }

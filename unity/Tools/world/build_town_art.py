@@ -11348,54 +11348,62 @@ def campfire():
 
 def desert_street(name, edged=True):
     """A 10 m piece of the desert village's packed earth street (B1479): about 7 m of earth a shade darker than the sand with
-    ragged edges, two broken wheel ruts, and a broken row of edging stones each side (left off on the crossing piece). Runs along x; the top
-    is 3 cm above the origin, laid on the flat village ground."""
+    edges that thin out over the sand, and a broken row of field stones each side (left off on the crossing piece). Runs along x; the top
+    is 3 cm above the origin, laid on the flat village ground. Wheel tracks and hoof prints lie over it (street_wear.py)."""
     import random as _r
     rng = _r.Random(1479 + (0 if edged else 7))
     m = Mesh(name)
-    L, half = 10.0, 3.6
-    core = half - 0.45
-    m.box("t_street_dirt", (0, 0, -0.07), (L, 2 * core, 0.2))       # top 3 cm up
-    for sgn in (-1, 1):                                               # ragged edges: earth patches of uneven width
-        x = -L / 2
-        while x < L / 2 - 0.05:
-            w = min(rng.uniform(0.5, 1.4), L / 2 - x)
-            reach = rng.uniform(0.15, 0.75) if edged else rng.uniform(0.05, 0.9)
-            y0 = sgn * (core + reach / 2 - 0.05)
-            m.box("t_street_dirt", (x + w / 2, y0, -0.071), (w + 0.1, reach + 0.1, 0.2), rot=(0, 0, rng.uniform(-0.06, 0.06)))
-            x += w
-    for k, x in enumerate((-3.2, -1.6, 0.0, 1.6, 3.2)):                # turned patches of the same earth, so its grain never runs in rows (B1984)
-        top = 0.0306 if k % 2 == 0 else 0.0312
-        m.box("t_street_dirt", (x + rng.uniform(-0.15, 0.15), rng.uniform(-1.3, 1.3), top - 0.001), (rng.uniform(1.6, 2.0), rng.uniform(1.4, 1.8), 0.002),
-              rot=(0, 0, rng.uniform(0.35, 1.2) * (1 if k % 2 else -1)))
-    # wheel ruts: one unbroken, faint track each side that drifts a little and fades at its edges (B1984: the short
-    # dark bars read as dashed stripes down the street). Each joins the next piece at the same place, y = +-0.85.
-    for y in (-0.85, 0.85):
-        n = 20
-        ys = [y + (0.0 if k in (0, n) else 0.09 * math.sin(0.9 * k + y * 3.0) + rng.uniform(-0.02, 0.02)) for k in range(n + 1)]
-        for k in range(n):
-            x0, x1 = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n
-            wide = 0.2 + 0.05 * math.sin(1.7 * k + y)
-            m.beam("t_street_rut", (x0 - 0.01, ys[k], 0.0325), (x1 + 0.01, ys[k + 1], 0.0325), wide, 0.002)
-    if edged:
+    L, half, n = 10.0, 3.6, 50
+    q = 2 * math.pi / L                                                # everything along x repeats every piece, so one runs on into the next
+    def edge(x, sgn):                                                  # the earth wanders out over the sand and back
+        mouth = 0.0 if edged else 0.75 * max(0.0, min(1.0, (4.6 - abs(x)) / 1.1))      # the crossing runs on under the side streets' ends
+        return half + mouth + 0.16 * math.sin(q * 2 * x + sgn) + 0.11 * math.sin(q * 5 * x + 2.1 * sgn) + 0.06 * math.sin(q * 11 * x + 0.7 * sgn) + 0.035 * math.sin(q * 23 * x + sgn)
+    def lift(x, sgn, k):                                               # crumbs of it lie higher and lower where it thins out
+        return 0.007 * math.sin(q * 17 * x + 1.9 * k + sgn) + 0.006 * math.sin(q * 9 * x + 3.1 * k - sgn)
+    across = [(-1, 0.55, -0.060, 1), (-1, 0.22, -0.006, 2), (-1, -0.10, 0.012, 3), (-1, -0.60, 0.030, 0)]
+    rows = []
+    for a in range(n + 1):
+        x = -L / 2 + L * a / n
+        ys = [(-(edge(x, -1) + d), z + (lift(x, -1, k) if k else 0)) for _, d, z, k in across] + [(-1.5, 0.030), (0.0, 0.032), (1.5, 0.030)]
+        ys += [(edge(x, 1) + d, z + (lift(x, 1, k) if k else 0)) for _, d, z, k in reversed(across)]
+        rows.append([m.bm.verts.new((x, y, z)) for y, z in ys])
+    def uv(v):                                                         # the dirt's picture, bent so its grain never runs in rows
+        x, y = v.co.x, v.co.y
+        return ((x + 0.35 * math.sin(q * x + 1.3 * y) + 0.16 * math.sin(q * 3 * x - 2.1 * y)) / 2.5, (y + 0.30 * math.sin(q * 2 * x + 0.9 * y)) / 2.5)
+    fs = set()
+    for a, b in zip(rows, rows[1:]):
+        for k in range(len(a) - 1):
+            f = m.bm.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
+            f.smooth = True
+            m.own_uv[f] = {v: uv(v) for v in f.verts}
+            fs.add(f)
+    for row, turn in ((rows[0], 1), (rows[-1], -1)):                   # the cut ends, down into the sand
+        low = [m.bm.verts.new((v.co.x, v.co.y, -0.1)) for v in row]
+        for k in range(len(row) - 1):
+            c = (row[k], row[k + 1], low[k + 1], low[k])
+            fs.add(m.bm.faces.new(c if turn > 0 else c[::-1]))
+    m._tag(fs, "t_street_dirt")
+    if edged:                                                          # field stones set along both sides, a gap here and there
+        from mathutils import noise
         for sgn in (-1, 1):
-            x = -L / 2 + 0.2
+            x = -L / 2 + 0.15
             while x < L / 2 - 0.2:
-                w = rng.uniform(0.3, 0.55)
-                drift = 0.16 * math.sin(x * 0.9 + sgn * 1.7) + rng.uniform(-0.07, 0.07)   # the row wanders
-                if rng.random() > 0.22:                                 # a gap here and there
-                    m.box("t_stone", (x + w / 2, sgn * (half - 0.1 + drift), 0.03 + 0.05),
-                          (w - 0.04, rng.uniform(0.22, 0.3), rng.uniform(0.09, 0.14)), rot=(0, 0, rng.uniform(-0.12, 0.12)))
-                x += w + rng.uniform(0.02, 0.12)
-            x = -L / 2                                                  # earth trodden out past the stones
-            while x < L / 2 - 0.3:
-                w = min(rng.uniform(0.6, 1.8), L / 2 - x)
-                if rng.random() > 0.4:
-                    reach = rng.uniform(0.2, 0.7)
-                    m.box("t_street_dirt", (x + w / 2, sgn * (half + reach / 2 - 0.05), -0.072),
-                          (w, reach, 0.2), rot=(0, 0, rng.uniform(-0.1, 0.1)))
-                x += w + rng.uniform(0.2, 1.2)
-    return m.finish()
+                w = rng.uniform(0.24, 0.52)
+                if rng.random() > 0.2:
+                    at, big = Vector((x + w / 2, sgn * (edge(x + w / 2, sgn) * 0.35 + half * 0.65 - 0.02 + rng.uniform(-0.06, 0.06)), 0.035)), (w * 0.52, rng.uniform(0.11, 0.17), rng.uniform(0.075, 0.13))
+                    R, seed = Matrix.Rotation(rng.uniform(-0.35, 0.35), 4, 'Z') @ Matrix.Rotation(rng.uniform(-0.12, 0.12), 4, 'X'), rng.uniform(0, 90)
+                    r = bmesh.ops.create_icosphere(m.bm, subdivisions=2, radius=1.0)
+                    for v in r["verts"]:
+                        d = v.co.copy()
+                        c = Vector([math.copysign(abs(t) ** 0.62, t) for t in d])      # squared off a little, then chipped
+                        c *= 1 + 0.20 * noise.noise(d * 1.3 + Vector((seed, 0, 0))) + 0.07 * noise.noise(d * 3.4 + Vector((0, seed, 0)))
+                        v.co = at + R @ Vector((c.x * big[0], c.y * big[1], c.z * big[2]))
+                    st = {f for v in r["verts"] for f in v.link_faces}
+                    for f in st:
+                        f.smooth = True
+                    m._tag(st, "t_redrock_bed" if rng.random() < 0.18 else "t_menhir")
+                x += w + rng.uniform(0.02, 0.14)
+    return m.finish(recalc=False)
 
 
 def dune_grass():
