@@ -27,7 +27,7 @@ def RZ(deg):
 
 
 def blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
-    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_rug_rust")   # leaves, moss, stones, cloth: no facets (B1984)
+    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_rug_rust", "t_vinegrape", "t_grape")   # leaves, moss, stones, cloth: no facets (B1984)
     if soft and max(s) > 0.05:                       # 320 triangles only for big shapes; a plant under 25 cm gets 80 (phone frame rate)
         subdiv, jitter = max(subdiv, 2 if max(s) > 0.25 else 1), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
@@ -350,14 +350,23 @@ class Build:
         for sx in (-1, 1):
             for sy in (-1, 1):
                 self.box("t_wood_old", p(sx * (w / 2 - 0.035), sy * (d / 2 - 0.035), h / 2), (0.035, 0.035, h), rot=r)
+        for s in (-1, 1):                                                                  # a grip cleat on each end
+            self.box("t_wood_old", p(s * (w / 2 + 0.006), 0, h - 0.075), (0.02, d * 0.5, 0.04), rot=r)
         if grapes:
+            # (build 3738: loose beads on a flat purple board, square leaf chips) a heaped fill, whole bunches lying on it
+            # with their stems, and a few vine leaves tucked in
             self.box("t_vinegrape", p(0, 0, h - 0.11), (w - 0.06, d - 0.06, 0.04), rot=r)
-            for k in range(26):
-                q = p(self.rng.uniform(-w / 2 + 0.08, w / 2 - 0.08), self.rng.uniform(-d / 2 + 0.07, d / 2 - 0.07), h - 0.07 + self.rng.uniform(0, 0.05))
-                blob(self.m, "t_vinegrape", q, (0.042, 0.042, 0.034), self.rng, 0.2, 1 if k % 3 == 0 else 0)
-            for k in range(3):
-                q = p(self.rng.uniform(-w / 3, w / 3), self.rng.uniform(-d / 3, d / 3), h - 0.02)
-                self.box("g_leaf", q, (0.12, 0.1, 0.006), rot=(self.rng.uniform(-0.4, 0.4), self.rng.uniform(-0.4, 0.4), self.rng.uniform(0, 3)))
+            for k in range(34):
+                lx, ly = self.rng.uniform(-w / 2 + 0.07, w / 2 - 0.07), self.rng.uniform(-d / 2 + 0.06, d / 2 - 0.06)
+                top = h - 0.075 + 0.075 * (1 - (2 * lx / w) ** 2) * (1 - (2 * ly / d) ** 2)
+                s_ = self.rng.uniform(0.034, 0.045)
+                blob(self.m, "t_vinegrape", p(lx, ly, top + self.rng.uniform(0, 0.015)), (s_, s_, s_ * 0.88), self.rng, 0.06, 1)
+            for k in range(4):                                                             # stems standing out of the heap
+                lx, ly, a = self.rng.uniform(-w / 4, w / 4), self.rng.uniform(-d / 4, d / 4), self.rng.uniform(0, 6.283)
+                self.m.beam("t_wood_old", p(lx, ly, h - 0.01), p(lx + 0.05 * math.cos(a), ly + 0.05 * math.sin(a), h + 0.05), 0.007)
+            for k in range(3):                                                             # vine leaves lying on top: soft ovals, not square chips
+                q = p(self.rng.uniform(-w / 3, w / 3), self.rng.uniform(-d / 3, d / 3), h + 0.012)
+                blob(self.m, "g_leaf", q, (self.rng.uniform(0.052, 0.07), self.rng.uniform(0.045, 0.058), 0.007), self.rng, 0.18, 1)
 
     def pendant(self, x, y, ztop, zlamp, shade="t_green"):
         self.box("t_iron", (x, y, (ztop + zlamp + 0.2) / 2), (0.015, 0.015, ztop - zlamp - 0.2))
