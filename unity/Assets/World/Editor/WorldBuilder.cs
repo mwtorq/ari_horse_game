@@ -1485,6 +1485,7 @@ namespace World.EditorTools
                     ("world-shop-inside", new Vector2(465f, 38.6f), new Vector2(465f, 46.5f), 1.75f),
                     ("world-campfire", new Vector2(3270.0f, 1444.4f), new Vector2(3268f, 1442f), 1.3f),     // round stones and flames (B1101)
                     ("world-canal-street", new Vector2(3117f, 3262f), new Vector2(3060f, 3276f), 7.5f),     // the city canal (B1061)
+                    ("world-canal-bridge", new Vector2(3040f, 3256f), new Vector2(3043.5f, 3290f), 1.7f),       // along the street over the canal: the road runs level onto the bridge (B2243)
                     ("world-canal-quay", new Vector2(2990f, 3292f), new Vector2(3060f, 3276f), 1.7f),
                     ("world-canal-steps", new Vector2(3056f, 3298f), new Vector2(3063f, 3288f), 1.7f),       // the railed steps (B1530)
                     ("world-canal-tree", new Vector2(3006f, 3264.5f), new Vector2(2984f, 3274f), 1.6f),        // where the tree stood in the water

@@ -592,6 +592,8 @@ Each sport has a venue out in the countryside, with a host:
     - The Ice Rink is one sheet of ice with its painted lines and blue-topped boards, under an arched roof on white trusses hung with lights, beside a stand of benches and a wooden skate hut with green shutters.
     - The Bus Terminal is a brick and stone hall with a clock and its name on the roof line, covered bays, marked lanes, and a grass edge with trees and lamps.
     - The Canal Bridge is a dressed stone arch with parapets and lamps on its piers, over a canal with stone banks, iron railings, canal paths and painted canal boats.
+    - The two street bridges beside it are cut stone on three low arches, with paneled parapets, sidewalks and a yellow center line, and the road runs level across them (B2243).
+    - Street trees stand along the canal's outer quays, which have a strip of cut granite by the water and an iron railing with ball-topped posts.
   - Liberty Tower, Harbor Point, One Downtown and the Crown Hotel meet the street with stone piers, tall framed windows and a canopy carrying the name in lit letters.
   - The Crown Hotel and One Downtown rise in stone piers with a framed window in every bay of every floor.
   - The Crown Hotel has a drive-up porch on columns, with a red carpet between brass rope posts.

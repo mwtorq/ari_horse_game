@@ -215,7 +215,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
-            Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
+            Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform, data.props.Where(p => p.m == "CanalEnd").Select(p => new Vector3(p.x, p.y, p.z)).ToArray())} in pits along the sidewalks and the canal");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] open sidewalks: {OpenSidewalks(cl)}");
@@ -2242,7 +2242,7 @@ namespace CityLife.EditorTools
         /// under a slotted iron grate (B2127, Tools/city/build_street_tree.py; the grate is gone past about 45 m),
         /// behind the walkers' line and only where the paving is clear. Named and built as the town's are, so the camera
         /// knows their crowns (CameraView.Canopy) and they are gone past about 300 m.</summary>
-        static int StreetTrees(CityLife cl, Transform root)
+        static int StreetTrees(CityLife cl, Transform root, Vector3[] canal)
         {
             Material streetLeaf = null;
             string path = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
@@ -2323,6 +2323,29 @@ namespace CityLife.EditorTools
             }
             foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (t.name == "TreeStreet" && cl.InCity(t.position) && t.GetComponentInParent<CityLife>() == null) StreetLeaves(t.GetComponentsInChildren<Renderer>(true));
+            void Plant(Vector3 c, Quaternion rot, float turn, float size)
+            {
+                var tree = new GameObject("TreeStreet").transform;
+                tree.SetParent(holder, false);
+                tree.SetPositionAndRotation(c, rot);
+                LayPit(tree);
+                var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
+                model.name = "Model";
+                model.transform.SetParent(tree, false);
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.Euler(0f, turn * 360f, 0f) * model.transform.localRotation;
+                model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, size);
+                var seen = model.GetComponentsInChildren<Renderer>();
+                StreetLeaves(seen);
+                var lod = tree.gameObject.AddComponent<LODGroup>();
+                lod.fadeMode = LODFadeMode.None;
+                lod.SetLODs(new[] { new LOD(0.02f, seen) });
+                lod.RecalculateBounds();
+                var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
+                trunk.center = new Vector3(0f, 1.5f, 0f);
+                trunk.height = 3f;
+                trunk.radius = 0.18f;
+            }
             var rnd = new System.Random(1988);
             int made = 0;
             for (int s = 0; s < cl.segA.Length; s++)
@@ -2340,28 +2363,23 @@ namespace CityLife.EditorTools
                     if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 49f)) continue;
                     // No branches over the curb where a bus draws in (B2181). Traffic on this side runs along d or against it.
                     if (InBusBay(cl, new Vector2(c.x, c.z), d * side, 15f, 7f)) continue;
-                    var tree = new GameObject("TreeStreet").transform;
-                    tree.SetParent(holder, false);
-                    tree.SetPositionAndRotation(c, rot);
-                    LayPit(tree);
-                    var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
-                    model.name = "Model";
-                    model.transform.SetParent(tree, false);
-                    model.transform.localPosition = Vector3.zero;
-                    model.transform.localRotation = Quaternion.Euler(0f, (float)turn * 360f, 0f) * model.transform.localRotation;
-                    model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, (float)size);
-                    var seen = model.GetComponentsInChildren<Renderer>();
-                    StreetLeaves(seen);
-                    var lod = tree.gameObject.AddComponent<LODGroup>();
-                    lod.fadeMode = LODFadeMode.None;
-                    lod.SetLODs(new[] { new LOD(0.02f, seen) });
-                    lod.RecalculateBounds();
-                    var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
-                    trunk.center = new Vector3(0f, 1.5f, 0f);
-                    trunk.height = 3f;
-                    trunk.radius = 0.18f;
+                    Plant(c, rot, (float)turn, (float)size);
                     made++;
                 }
+            // A row along each of the canal's quays (B2243), which were bare paving: 20 m from the water's middle, so 6 m is left to
+            // walk by the lamps and benches at the railing.
+            int quay = 0;
+            foreach (var e in canal)
+                for (int side = -1; side <= 1; side += 2)
+                    for (int k = -2; k <= 2; k++)
+                    {
+                        float turn = (float)rnd.NextDouble(), size = (float)rnd.NextDouble();
+                        var c = e + new Vector3(k * 11f, 0f, side * 20.5f);
+                        if (!Clear(c + Vector3.up * 1.6f, new Vector3(1.0f, 1.5f, 1.0f), Quaternion.identity)) continue;
+                        Plant(c, Quaternion.identity, turn, size);
+                        made++; quay++;
+                    }
+            if (canal.Length > 0) Debug.Log($"[CityLife] canal trees: {quay} along the quays{(quay < canal.Length * 7 ? " (FAIL: most should find room)" : "")}");
             return made;
         }
 

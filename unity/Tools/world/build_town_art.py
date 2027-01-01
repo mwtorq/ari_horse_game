@@ -51,7 +51,7 @@ UVS = {"t_lake_ice": 200.0, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embe
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
-       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_roof": 4.0,
+       "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_stone": 4.0, "c_setts": 3.0, "c_line": 1.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
@@ -7537,39 +7537,101 @@ def export_country():
 # either side, under the two cross streets, and ends in stone culverts that carry it on under the city. The pieces
 # match LmCanal: canal along X, walls at y +-12.6, floor 3.2 m down; the water surface is the world's river ribbon
 # (make_world.py), so these pieces carry no water of their own.
-def _canal_walls(m, x0, x1, steps=False):
+# B2243: cut gray stone, the pavers and railings of the city's own streets, and road bridges level with the street. They were field stone,
+# the canal wall's coping lay 30 cm high across both ends of the roadway, and the roadway sat 8 cm under the street.
+def _canal_walls(m, x0, x1, coping=True):
     L, cx = x1 - x0, (x0 + x1) / 2
+    top = 0.0 if coping else -0.35                                                # under a road bridge the walls stop below its deck
     for sy in (-1, 1):
-        m.box("t_stone", (cx, sy * 12.6, -1.6), (L, 1.2, 3.2))                    # walls
-        m.box("t_stone", (cx, sy * 12.4, 0.15), (L, 1.6, 0.3))                    # coping
+        m.box("c_stone", (cx, sy * 12.6, (top - 3.2) / 2), (L, 1.2, top + 3.2))   # walls
+        if coping:
+            m.box("c_stone", (cx, sy * 12.4, 0.13), (L, 1.6, 0.26))               # coping, its top edge cut back
+            m.box("c_stone", (cx, sy * 12.4, 0.28), (L, 1.54, 0.04))
         m.box("c_dark", (cx, sy * 11.99, -1.05), (L, 0.02, 0.25))                 # the damp line at the water
     m.box("t_stone", (cx, 0, -3.2), (L, 24, 0.3))                                 # floor
 
 
-def _canal_rail(m, x0, x1, sy):
-    for x in range(int(math.ceil(x0)), int(x1) + 1, 4):
-        m.cyl("t_iron", (x, sy * 12.0, 0.3), 0.05, 1.0, sides=6)
-    m.box("t_iron", ((x0 + x1) / 2, sy * 12.0, 1.3), (x1 - x0, 0.06, 0.08))
+def _canal_rail(m, x0, x1, sy, y=12.0, along="x"):
+    """An iron railing like the Canal Bridge's (LmCanal): posts with ball tops every 3 m, two rails and bars between them, in
+    the line of WorldTown.Canal.cs's solid boxes and no taller than they are."""
+    at = (lambda u: (u, sy * y)) if along == "x" else (lambda u: (sy * y, u))
+    size = (lambda l, w: (l, w)) if along == "x" else (lambda l, w: (w, l))
+    n = max(1, int(round((x1 - x0) / 3.0)))
+    for k in range(n + 1):
+        u = x0 + (x1 - x0) * k / n
+        u = min(max(u, x0 + 0.04), x1 - 0.04)
+        m.box("t_iron", (*at(u), 0.80), (0.07, 0.07, 1.0))
+        m.cyl("t_iron", (*at(u), 1.28), 0.035, 0.035, sides=8, r1=0.055)
+        m.cyl("t_iron", (*at(u), 1.315), 0.055, 0.04, sides=8, r1=0.02)
+    for z, t in ((0.42, 0.035), (1.22, 0.05)):
+        m.box("t_iron", (*at((x0 + x1) / 2), z), (*size(x1 - x0, 0.045), t))
+    q = int((x1 - x0) / 0.19)
+    for k in range(1, q):
+        m.cyl("t_iron", (*at(x0 + (x1 - x0) * k / q), 0.42), 0.011, 0.8, sides=4, cap=False)
 
 
 def _canal_quay_sides(m, x0, x1, gap=None):
     L, cx = x1 - x0, (x0 + x1) / 2
     for sy in (-1, 1):
-        m.box("t_cobble", (cx, sy * 21, -0.1), (L, 18, 0.2))                      # the quays
+        m.box("c_pave", (cx, sy * 22.45, -0.1), (L, 15.1, 0.2))                   # the quays: the sidewalks' pavers
+        m.box("c_setts", (cx, sy * 14.05, -0.1), (L, 1.7, 0.2))                   # and a strip of cut granite along the coping
         if gap and sy == gap[2]:
             _canal_rail(m, x0, gap[0], sy)
             _canal_rail(m, gap[1], x1, sy)
         else:
             _canal_rail(m, x0, x1, sy)
-        for x in range(int(x0) + 6, int(x1) - 3, 12):                             # iron mooring rings on the coping
-            m.cyl("t_iron", (x, sy * 12.15, 0.33), 0.12, 0.08, sides=10)
+        for x in range(int(x0) + 6, int(x1) - 3, 12):                             # iron mooring rings lying on the coping
+            ring = [(x + 0.11 * math.cos(math.pi * k / 4), sy * 12.72 + 0.11 * math.sin(math.pi * k / 4), 0.315) for k in range(9)]
+            for p, q in zip(ring, ring[1:]):
+                m.beam("t_iron", p, q, 0.022)
+            m.box("t_iron", (x, sy * 12.61, 0.315), (0.07, 0.05, 0.05))
 
 
 def _canal_steps(m, x0, sy):
     """Stone steps down the wall to the water, along the wall, from x0 toward +x."""
     for k in range(10):
         z = -0.25 - 0.3 * k
-        m.box("t_stone", (x0 + 0.5 + 0.55 * k, sy * 11.4, z - 0.15), (0.55, 1.2, 0.3 + 0.3 * k))
+        m.box("c_stone", (x0 + 0.5 + 0.55 * k, sy * 11.4, z - 0.15), (0.55, 1.2, 0.3 + 0.3 * k))
+
+
+def _sheet(m, mat, pts, out):
+    """One face, turned so it shows from the side `out` points to."""
+    n = (Vector(pts[1]) - Vector(pts[0])).cross(Vector(pts[2]) - Vector(pts[0]))
+    m.poly(mat, pts if n.dot(Vector(out)) > 0 else pts[::-1])
+
+
+def _slab_x(m, mat, pts, x0, x1):
+    """prism() along x with its points put in the order that turns every face outward."""
+    area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1]))
+    m.prism(mat, pts[::-1] if area > 0 else pts, "x", min(x0, x1), max(x0, x1))
+
+
+def _arch_face(m, x, sx, y0, y1, spring, rise, top, stones=11, deep=0.3, soffit=None):
+    """An arch in a wall that faces sx along x: cut wedge stones with a tall keystone, the wall over them up to `top`, and with
+    soffit = the far side's x, the vault through to it. The curve is flat, rising `rise` over `spring`."""
+    mid, half = (y0 + y1) / 2, (y1 - y0) / 2
+    def low(t):
+        return spring + rise * (1 - t * t)
+    def out_(t):                                                                  # the curve's outward direction in (y, z)
+        d = Vector((half, -2 * rise * t)).normalized()
+        return Vector((-d.y, d.x))
+    N = stones * 2
+    for k in range(N):
+        t0, t1 = -1 + 2 * k / N, -1 + 2 * (k + 1) / N
+        a, b = mid + half * t0, mid + half * t1
+        _sheet(m, "c_stone", [(x, a, low(t0)), (x, b, low(t1)), (x, b, top), (x, a, top)], (sx, 0, 0))
+        if soffit is not None:
+            _sheet(m, "c_stone", [(x, a, low(t0)), (x, b, low(t1)), (soffit, b, low(t1)), (soffit, a, low(t0))], (0, 0, -1))
+    for k in range(stones):                                                       # the wedge stones, a fine joint between them
+        t0, t1 = -1 + 2 * k / stones + 0.0025, -1 + 2 * (k + 1) / stones - 0.0025
+        key = k == stones // 2
+        d = deep * (1.0 if not key else 1.25)
+        p = []
+        for t, e in ((t0, 0.0), (t1, 0.0), (t1, d), (t0, d)):
+            o = out_(t)
+            p.append((mid + half * t + o.x * e, min(low(t) + o.y * e, top)))
+        f = 0.05 if not key else 0.09
+        _slab_x(m, "c_stone", p, x - sx * 0.02, x + sx * f)
 
 
 def c_canalend():
@@ -7580,54 +7642,69 @@ def c_canalend():
     m.box("t_water", (0.3, 0, -1.0), (59.4, 24, 0.05))                            # the water, level with the Canal Bridge's
     _canal_quay_sides(m, -30, 30, gap=(4.0, 10.0, 1))
     _canal_steps(m, 4.0, 1)
-    m.box("t_stone", (-29.4, -8.4, -1.5), (1.2, 7.2, 3.6))                        # the end wall either side of the arch
-    m.box("t_stone", (-29.4, 8.4, -1.5), (1.2, 7.2, 3.6))
-    m.box("t_stone", (-29.4, 0, -0.35), (1.2, 9.6, 1.3))                          # above the arch
-    for k in range(10):                                                           # the arch ring, voussoir by voussoir
-        a0, a1 = math.pi * k / 10, math.pi * (k + 1) / 10
-        y0, y1 = -4.8 * math.cos(a0), -4.8 * math.cos(a1)
-        z0, z1 = -2.6 + 1.9 * math.sin(a0), -2.6 + 1.9 * math.sin(a1)
-        m.beam("t_stone", (-28.75, y0, z0), (-28.75, y1, z1), 0.25, 0.7)
+    m.box("c_stone", (-29.4, -8.4, -1.5), (1.2, 7.2, 3.6))                        # the end wall either side of the arch
+    m.box("c_stone", (-29.4, 8.4, -1.5), (1.2, 7.2, 3.6))
+    m.box("c_stone", (-29.4, 0, -0.1), (1.18, 9.6, 0.8))                          # above the arch
+    _arch_face(m, -28.8, 1, -4.8, 4.8, -2.4, 1.85, 0.0, stones=13, deep=0.42, soffit=-29.9)      # the arch ring, stone by stone
     m.box("c_dark", (-30.6, 0, -1.9), (1.2, 9.6, 2.6))                            # the dark tunnel beyond
-    for y in [-4.2 + 0.6 * k for k in range(15)]:                                 # the grille
-        m.cyl("t_iron", (-29.0, y, -3.05), 0.035, 2.0 + 1.6 * math.sqrt(max(0.0, 1 - (y / 4.8) ** 2)), sides=6)
-    m.box("t_stone", (-29.4, 0, 0.15), (1.6, 26.4, 0.3))                          # coping over the end wall
-    _canal_rail(m, -29.4, -29.4, 1)
-    for k in range(7):                                                            # the railing across the end
-        m.cyl("t_iron", (-29.6, -12.0 + 4.0 * k, 0.3), 0.05, 1.0, sides=6)
-    m.box("t_iron", (-29.6, 0, 1.3), (0.06, 24.0, 0.08))
+    for k in range(25):                                                           # the grille: upright bars and two flat ones across
+        y = -4.56 + 0.38 * k
+        m.cyl("t_iron", (-29.0, y, -3.05), 0.022, 0.65 + 1.85 * (1 - (y / 4.8) ** 2), sides=6, cap=False)
+    for z in (-1.75, -0.95):
+        w = 4.8 * math.sqrt(max(0.0, 1 - (z + 2.4) / 1.85))
+        m.box("t_iron", (-29.0, 0, z), (0.03, 2 * w, 0.07))
+    m.box("c_stone", (-29.4, 0, 0.13), (1.6, 26.4, 0.26))                         # coping over the end wall
+    m.box("c_stone", (-29.4, 0, 0.28), (1.54, 26.3, 0.04))
+    _canal_rail(m, -12.0, 12.0, -1, 29.6, "y")                                    # the railing across the end
     for x in (-18.0, 18.0):
-        for sy in (-1, 1):
-            m.cyl("t_iron", (x, sy * 13.0, 0.0), 0.16, 0.55, sides=10, r1=0.13)
-    return m.finish()
+        for sy in (-1, 1):                                                        # mooring posts with a turned cap
+            m.cyl("t_iron", (x, sy * 14.0, 0.0), 0.17, 0.05, sides=14)
+            m.cyl("t_iron", (x, sy * 14.0, 0.05), 0.12, 0.42, sides=14, r1=0.10)
+            m.cyl("t_iron", (x, sy * 14.0, 0.47), 0.10, 0.05, sides=14, r1=0.155)
+            m.cyl("t_iron", (x, sy * 14.0, 0.52), 0.155, 0.06, sides=14, r1=0.07)
+    return m.finish(recalc=False)
 
 
 def c_canalstreetbridge():
-    """A cross street over the canal: a 14 m wide stone road bridge on a low arch, with parapets; the canal walls and
-    floor run on underneath. The street runs along y."""
+    """A cross street over the canal (B2243): a 14 m wide road bridge of cut stone on three low arches, its roadway level with
+    the street at both ends (8 cm over this piece's origin), with the street's center line, granite-edged sidewalks that
+    ramp down to the road, and paneled parapets between piers. The street runs along y."""
     m = Mesh("CanalStreetBridge")
-    _canal_walls(m, -7, 7)
-    m.box("t_water", (0, 0, -0.76), (14, 24, 0.05))                              # the water under the arch (this piece sits 0.24 m lower)
-    m.box("c_asphalt", (0, 0, -0.15), (11.0, 27.6, 0.3))                          # the roadway, level with the street
+    _canal_walls(m, -7, 7, coping=False)
+    m.box("t_water", (0, 0, -0.76), (14, 24, 0.05))                               # the water under the arches (this piece sits 0.24 m lower)
+    m.box("c_asphalt", (0, 0, -0.06), (11.0, 27.6, 0.28))                         # the roadway, level with the street
     for sx in (-1, 1):
-        m.box("c_concrete", (sx * 6.25, 0, -0.05), (1.5, 27.6, 0.3))              # sidewalks
-        m.box("t_stone", (sx * 6.85, 0, 0.45), (0.5, 26.0, 0.8))                  # parapets
-        m.box("t_stone", (sx * 6.85, 0, 0.88), (0.65, 26.2, 0.12))
+        m.box("c_line", (sx * (37.0 - CENTER_LINE), 0, 0.083), (0.1, 41.4, 0.01))        # the line the streets leave off 20.7 m either side
+        m.box("c_dark", (0, sx * 12.9, 0.079), (11.0, 0.05, 0.006))              # the steel joint at each end of the deck
+        m.box("c_pave", (sx * 6.28, 0, 0.08), (1.26, 24.0, 0.30))                 # sidewalks, 15 cm over the road as on the streets
+        m.box("c_setts", (sx * 5.58, 0, 0.083), (0.16, 24.0, 0.30))               # their granite curb
+        for sy in (-1, 1):                                                        # which ramps down to the street's own surface
+            _slab_x(m, "c_pave", [(sy * 12.0, -0.07), (sy * 13.8, -0.07), (sy * 13.8, 0.09), (sy * 12.0, 0.23)], sx * 5.5, sx * 6.9)
+        # the face over the canal: three arches on two piers with pointed noses, a band at the road's level
+        face = sx * 6.9
+        for y0, y1 in ((-12.0, -4.5), (-3.6, 3.6), (4.5, 12.0)):
+            _arch_face(m, face, sx, y0, y1, -1.0, 0.66, 0.06, stones=11, deep=0.24, soffit=0.0)
         for sy in (-1, 1):
-            m.box("t_stone", (sx * 6.85, sy * 13.4, 0.6), (0.8, 0.8, 1.2))        # end piers
-    for k in range(9):                                                            # the arch faces seen from the canal
-        a0, a1 = math.pi * k / 9, math.pi * (k + 1) / 9
-        y0, y1 = -12.0 * math.cos(a0), -12.0 * math.cos(a1)
-        z0, z1 = -2.9 + 2.3 * math.sin(a0), -2.9 + 2.3 * math.sin(a1)
-        for sx in (-1, 1):
-            m.beam("t_stone", (sx * 6.9, y0, z0), (sx * 6.9, y1, z1), 0.3, 0.6)
-    for sx in (-1, 1):                                                            # spandrels between the arch and the deck
-        for k in range(8):
-            y = -10.5 + 3.0 * k
-            zt = -2.9 + 2.3 * math.sqrt(max(0.0, 1 - (y / 12.0) ** 2))
-            m.box("t_stone", (sx * 6.9, y, (zt - 0.3) / 2), (0.3, 3.0, max(0.1, -0.3 - zt)))
-    m.box("t_stone", (0, 0, -0.45), (13.8, 24.0, 0.3))                            # the vault's soffit under the road
-    return m.finish()
+            m.box("c_stone", (sx * 3.45, sy * 4.05, -1.57), (6.9, 0.9, 3.26))
+            a, b, n = (face, sy * 4.05 - 0.45), (face, sy * 4.05 + 0.45), (face + sx * 0.75, sy * 4.05)
+            for p, q in ((a, n), (n, b)):
+                _sheet(m, "c_stone", [(*p, -3.2), (*q, -3.2), (*q, -0.52), (*p, -0.52)], (sx, p[1] + q[1] - 2 * sy * 4.05, 0))
+                _sheet(m, "c_stone", [(*p, -0.52), (*q, -0.52), (face, sy * 4.05, -0.18)], (sx * 0.3, p[1] + q[1] - 2 * sy * 4.05, 1))
+        m.box("c_stone", (sx * 6.90, 0, 0.11), (0.28, 26.0, 0.14))                # the band
+        # the parapet: a base, panels set back between piers, and a coping
+        m.box("c_stone", (sx * 6.80, 0, 0.32), (0.36, 26.0, 0.30))
+        m.box("c_stone", (sx * 6.80, 0, 0.78), (0.24, 26.0, 0.66))
+        m.box("c_stone", (sx * 6.80, 0, 1.15), (0.36, 26.0, 0.12))
+        m.box("c_stone", (sx * 6.80, 0, 1.27), (0.50, 26.3, 0.12))
+        m.box("c_stone", (sx * 6.80, 0, 1.345), (0.42, 26.2, 0.03))
+        for y in (-8.25, -4.05, 0.0, 4.05, 8.25):
+            m.box("c_stone", (sx * 6.80, y, 0.68), (0.40, 0.62, 1.06))
+        for sy in (-1, 1):                                                        # the end piers, with a stepped cap
+            m.box("c_stone", (sx * 6.80, sy * 13.25, 0.60), (0.74, 0.78, 1.46))
+            m.box("c_stone", (sx * 6.80, sy * 13.25, 0.30), (0.84, 0.88, 0.36))
+            m.box("c_stone", (sx * 6.80, sy * 13.25, 1.40), (0.90, 0.94, 0.14))
+            m.cyl("c_stone", (sx * 6.80, sy * 13.25, 1.47), 0.58, 0.16, sides=4, r1=0.14, rot=Matrix.Rotation(math.pi / 4, 4, 'Z'))
+    return m.finish(recalc=False)
 
 
 COUNTRY_MODELS += [("CanalEnd", c_canalend), ("CanalStreetBridge", c_canalstreetbridge)]   # B1061
