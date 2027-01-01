@@ -918,6 +918,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - The city's streets are busy.
 - Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 - City walkers in office and everyday clothes go around the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
+  - People of all ages can be seen walking in the far streets too, down the length of an avenue and from the top of a tower, with fewer of them late at night (B2196).
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
@@ -966,6 +967,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
+  - Grass ends in loose, uneven blades beside paths and yards.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
@@ -1449,6 +1451,7 @@ Use those only for testing a branch.
   - The cloud is torn into billows that rise slowly, as vapor is.
   - Every broadleaf tree in the world is green in spring and summer, and the trees that once stood orange all year turn gold with the rest in fall.
   - Fall woods run from scarlet over rust to gold, with some trees still green.
+  - Leaves in full sun keep a natural green, gold or rust instead of glowing.
   - The solid middle of a tree's crown turns brown under fall leaves and gray-brown behind winter's thin ones, so no summer green shows through.
   - The rundown ranch's tall weeds turn tawny in fall and dormant tan in winter with the grass around them.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
@@ -2383,6 +2386,7 @@ Use those only for testing a branch.
   - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
   - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
   - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
+  - Their brick is laid in small, straight courses with a row of header bricks every sixth course, so it still looks like brick from the sidewalk (B2197).
   - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.
   - City sidewalks have a granite curb and a band of brick pavers along it, instead of one wide bare slab.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.

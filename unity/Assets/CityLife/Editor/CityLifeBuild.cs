@@ -216,6 +216,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
+            Debug.Log($"[CityLife] people far off: {FarWalkers(cl, life.transform)}");
             Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
@@ -2516,6 +2517,110 @@ namespace CityLife.EditorTools
                 tris += c.t.Count / 3;
             }
             return $"{mover.spots.Length} gardens and {lined} street trees in {chunks.Count} meshes, {tris} triangles";
+        }
+
+        /// <summary>
+        /// People in the far streets (B2196): the 32 walkers stay within 110 m of you, so from a tower or down a long street the
+        /// city was deserted. From about 100 m on, every sidewalk has people on it: cards of 2 triangles with the crowd's own
+        /// bodies in eight steps of a walk (Tools/city/bake_far_walkers.py), which CityLife/FarWalkers walks round their block,
+        /// or up and down where a block's sidewalk is not open all the way round. Nothing of this runs on the processor, and nobody
+        /// can be met there: the real walkers take over as you come near. About one in six is a child.
+        /// </summary>
+        static string FarWalkers(CityLife cl, Transform root)
+        {
+            const string sheet = "Assets/CityLife/Art/Far_Walkers.png";
+            const int Rows = 25;                                                // bodies on the sheet: the first 25 different ones of Bodies
+            var importer = AssetImporter.GetAtPath(sheet) as TextureImporter;
+            if (importer != null && (importer.wrapMode != TextureWrapMode.Clamp || importer.alphaIsTransparency || importer.textureCompression != TextureImporterCompression.CompressedHQ))
+            {
+                importer.wrapMode = TextureWrapMode.Clamp; importer.alphaIsTransparency = false; importer.mipmapEnabled = true;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;             // a person is 25 x 40 pixels here
+                importer.SaveAndReimport();
+            }
+            var shader = Shader.Find("CityLife/FarWalkers");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet);
+            if (shader == null || !shader.isSupported || picture == null) { Debug.LogWarning("[CityLife] far walkers FAIL: the shader or the sheet is missing"); return "none"; }
+            var mat = new Material(shader) { name = "City_FarWalkers" };
+            mat.SetTexture("_BaseMap", picture);
+            mat.SetVector("_Shown", new Vector4(94f, 106f, 440f, 520f));
+            var bodies = Bodies.Distinct().Take(Rows).ToArray();
+            var kids = Enumerable.Range(0, bodies.Length).Where(b => bodies[b].Contains("_Child_")).ToArray();
+            var grown = Enumerable.Range(0, bodies.Length).Except(kids).ToArray();
+
+            // ---- the sidewalks: a block with all four sides open is one loop
+            var sides = new Dictionary<Vector2Int, List<int>>();
+            for (int e = 0; e < cl.walkA.Length; e++)
+            {
+                if (cl.walkCross[e]) continue;
+                Vector3 m = Vector3.Lerp(cl.CornerPos(cl.walkA[e]), cl.CornerPos(cl.walkB[e]), 0.5f);
+                var key = Grid(cl.center, m.x, m.z);
+                if (!sides.TryGetValue(key, out var list)) sides[key] = list = new List<int>();
+                list.Add(e);
+            }
+            var rnd = new System.Random(2196);
+            var chunks = new Dictionary<Vector2Int, FarPatch>();
+            int made = 0, loops = 0;
+            // track: a loop's middle and half width (w = 0), or a stretch's start and its way to the end
+            void Person(Vector4 track, float half, float length)
+            {
+                var key = new Vector2Int(Mathf.FloorToInt((track.x - cl.center.x) / 444f), Mathf.FloorToInt((track.y - cl.center.y) / 444f));
+                if (!chunks.TryGetValue(key, out var c)) chunks[key] = c = new FarPatch();
+                bool kid = kids.Length > 0 && rnd.NextDouble() < 0.17;
+                int body = kid ? kids[rnd.Next(kids.Length)] : grown[rnd.Next(grown.Length)];
+                float speed = Mathf.Lerp(1.05f, 1.45f, (float)rnd.NextDouble()) * (rnd.Next(2) == 0 ? -1f : 1f), start = (float)rnd.NextDouble() * length;
+                float beside = Mathf.Lerp(-0.45f, 0.45f, (float)rnd.NextDouble()), rank = (float)rnd.NextDouble();
+                int at = c.v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    c.v.Add(half > 0f ? new Vector3(track.x, cl.walkY, track.y) : new Vector3(track.x + track.z * 0.5f, cl.walkY, track.y + track.w * 0.5f));
+                    c.uv.Add(new Vector2(k % 2, k / 2));
+                    c.pivot.Add(half > 0f ? new Vector4(half, 0f, 0f, 1f) : new Vector4(track.z, track.w, length, 0f));
+                    c.card.Add(new Vector4(speed, start, beside, body + rank * 0.98f));
+                }
+                c.t.AddRange(new[] { at, at + 2, at + 1, at + 1, at + 2, at + 3 });
+                made++;
+            }
+            foreach (var kv in sides)
+            {
+                var ends = kv.Value.SelectMany(e => new[] { cl.CornerPos(cl.walkA[e]), cl.CornerPos(cl.walkB[e]) }).ToArray();
+                if (kv.Value.Count == 4)
+                {
+                    float x0 = ends.Min(q => q.x), x1 = ends.Max(q => q.x), z0 = ends.Min(q => q.z), z1 = ends.Max(q => q.z);
+                    float half = Mathf.Min(x1 - x0, z1 - z0) * 0.5f;
+                    if (half > 20f && Mathf.Abs((x1 - x0) - (z1 - z0)) < 1.5f)
+                    {
+                        loops++;
+                        int n = 7 + rnd.Next(6);
+                        for (int q = 0; q < n; q++) Person(new Vector4((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, 0f, 0f), half, half * 8f);
+                        continue;
+                    }
+                }
+                foreach (int e in kv.Value)
+                {
+                    Vector3 a = cl.CornerPos(cl.walkA[e]), ab = CityLife.Flat(cl.CornerPos(cl.walkB[e]) - a);
+                    int n = 1 + rnd.Next(2);
+                    for (int q = 0; q < n; q++) Person(new Vector4(a.x, a.z, ab.x, ab.z), 0f, ab.magnitude);
+                }
+            }
+            var holder = new GameObject("City people far off").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var c = kv.Value;
+                var mesh = new Mesh { name = "City_FarWalkers_" + kv.Key.x + "_" + kv.Key.y };
+                mesh.SetVertices(c.v); mesh.SetUVs(0, c.uv); mesh.SetUVs(1, c.pivot); mesh.SetUVs(2, c.card); mesh.SetTriangles(c.t, 0);
+                mesh.RecalculateBounds();
+                var b = mesh.bounds; b.Expand(new Vector3(64f, 6f, 64f)); mesh.bounds = b;     // they walk round their block
+                var go = new GameObject("FarWalkers_" + kv.Key.x + "_" + kv.Key.y) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            return $"{made} people on {sides.Count} blocks ({loops} walked all the way round) in {chunks.Count} meshes, {bodies.Length} bodies, {kids.Length} of them children";
         }
 
         class FarPatch

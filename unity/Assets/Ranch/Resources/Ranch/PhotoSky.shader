@@ -23,7 +23,7 @@ Shader "Ranch/Skybox/Cubemap"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 2.0
+            #pragma target 3.0
             #include "UnityCG.cginc"
 
             samplerCUBE _Tex;
@@ -67,7 +67,9 @@ Shader "Ranch/Skybox/Cubemap"
 
             fixed4 frag(v2f i) : SV_Target
             {
-                half4 tex = texCUBE(_Tex, i.texcoord);
+                // Always the full picture: where two faces of the cube meet, the step between pixels jumps and a small mip was
+                // read, a thin upright line in the clouds (build 3765, world-ridge-vineyard-over).
+                half4 tex = texCUBElod(_Tex, float4(i.texcoord, 0));
                 half3 c = DecodeHDR(tex, _Tex_HDR);
                 c = c * _Tint.rgb * unity_ColorSpaceDouble.rgb;
                 c *= _Exposure;
