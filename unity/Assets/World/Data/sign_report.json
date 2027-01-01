@@ -2842,6 +2842,16 @@
   },
   {
    "model": "LmHospital",
+   "text": "EXAM ROOM",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 8.04
+  },
+  {
+   "model": "LmHospital",
    "text": "MAIN ENTRANCE",
    "ink": "t_white",
    "back": "t_blue",
@@ -2867,6 +2877,16 @@
    "back": "t_blue",
    "hgt": 0.26,
    "turned": true,
+   "blocked": false,
+   "contrast": 8.04
+  },
+  {
+   "model": "LmHospital",
+   "text": "RECEPTION",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
    "blocked": false,
    "contrast": 8.04
   },
