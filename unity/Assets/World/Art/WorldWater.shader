@@ -10,6 +10,8 @@ Shader "World/Water"
         _Shallow ("Shallow color", Color) = (0.22, 0.62, 0.62, 1)
         _Deep ("Deep color", Color) = (0.02, 0.16, 0.30, 1)
         _WorldRect ("World rect x0, z0, size", Vector) = (-3900, -3900, 7800, 0)
+        _MarshA ("Salt marsh 1: x, z, radius", Vector) = (0, 0, 0, 0)
+        _MarshB ("Salt marsh 2: x, z, radius", Vector) = (0, 0, 0, 0)
         _Tiling ("Ripple tiling (1/m)", Float) = 0.03
         _Speed ("Ripple speed", Float) = 0.015
         _Glint ("Sun glint", Float) = 2.5
@@ -42,6 +44,8 @@ Shader "World/Water"
                 half4 _Shallow;
                 half4 _Deep;
                 float4 _WorldRect;
+                float4 _MarshA;
+                float4 _MarshB;
                 float _Tiling;
                 float _Speed;
                 float _Glint;
@@ -111,6 +115,15 @@ Shader "World/Water"
                 // read as wet gravel with white flecks)
                 // A brook runs over stones, so close by it keeps a little more ripple than a pond (B1984, second pass).
                 half calm = step(0.5, _Fresh) * (0.86h - 0.16h * step(0.5, i.flow.x) + 0.1h * saturate(dist / 150.0));
+                // Sea water a hand deep, as over the Saltmarsh, lies nearly still: with the open sea's swell on it the sky
+                // came out as big pale swirls like oil (build 3738, B1984). The shallower, the calmer.
+                // (second try: the marsh's near water is 2 m deep on the depth map, so calming only under 1.6 m left the swirls)
+                calm = max(calm, (1.0h - step(0.5, _Fresh)) * 0.85h * (1.0h - saturate((depth - 1.5) / 4.5)));
+                // A salt marsh (B1984, third pass) is not a beach: its water is still, peat-dark and thin over mud, not
+                // clear teal. How far inside one of the two marshes this point lies, 0 to 1, for the sea only.
+                half marsh = max(1.0h - smoothstep(0.6, 1.1, distance(i.positionWS.xz, _MarshA.xy) / max(_MarshA.z, 1.0)),
+                                 1.0h - smoothstep(0.6, 1.1, distance(i.positionWS.xz, _MarshB.xy) / max(_MarshB.z, 1.0))) * (1.0h - step(0.5, _Fresh));
+                calm = max(calm, marsh * 0.88h);
                 float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
@@ -126,6 +139,7 @@ Shader "World/Water"
                 half fresh = step(0.5, _Fresh);
                 // A pond is only a meter or two deep, so it reaches its deep color much sooner than the sea.
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
+                body = lerp(body, half3(0.20h, 0.24h, 0.17h) * lightIn, marsh * 0.85h);
                 // A brook (B1984): flag for the running-water terms below.
                 half brook = step(0.5, i.flow.x) * fresh;
                 // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
@@ -143,8 +157,9 @@ Shader "World/Water"
                 half3 col = lerp(body, refl, fres) + glint;
                 // soft shore: a pale wet band where the water is a few centimeters deep
                 half shore = 1.0h - saturate(depth / 0.5);
-                col = lerp(col, lerp(half3(0.86h, 0.88h, 0.84h), half3(0.16h, 0.14h, 0.10h), brook) * lightIn, shore * lerp(0.35h, 0.55h, brook));
+                col = lerp(col, lerp(half3(0.86h, 0.88h, 0.84h), half3(0.16h, 0.14h, 0.10h), max(brook, marsh)) * lightIn, shore * lerp(0.35h, 0.55h, brook));
                 half alpha = saturate(lerp(0.45h, 0.62h, brook) + depth / 3.0h);
+                alpha = lerp(alpha, saturate(0.3h + depth / 1.5h), marsh);      // the mud shows through the marsh's shallows
                 alpha = max(alpha, fres);
                 alpha *= edge;
                 // A river ends where it meets the sea: its strip ran on under the sea's surface in the Saltmarsh and showed

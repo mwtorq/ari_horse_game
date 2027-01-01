@@ -11,9 +11,31 @@ namespace Jobs.EditorTools
     /// each task stands in the city.</summary>
     public static class JobTaskShots
     {
+        static MeshRenderer[] props;
+
+        /// <summary>True when a person standing at p touches nothing: no collider, and no model that rises from the ground
+        /// there (some props have no collider). Paving and whole buildings are too wide to count.</summary>
+        static bool StandClear(Vector3 p, Transform fig, Transform player)
+        {
+            Physics.SyncTransforms();
+            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.42f, p + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore))
+                if (c != null && !c.transform.IsChildOf(fig) && (player == null || !c.transform.IsChildOf(player))) return false;
+            var yb = new Bounds(p + Vector3.up * 0.95f, new Vector3(0.66f, 1.3f, 0.66f));
+            props ??= UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            foreach (var r in props)
+            {
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(fig)) continue;
+                var b = r.bounds;
+                if (b.size.x > 8f || b.size.z > 8f || b.max.y < p.y + 0.25f) continue;
+                if (b.Intersects(yb)) return false;
+            }
+            return true;
+        }
+
         public static void Take(string dir, Action<Camera, string> render)
         {
             var cam = Camera.main;
+            props = null;
             var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>(FindObjectsInactive.Include);
             var fig = player != null ? player.riderFigure : null;
             var j = CityJobs.Find("farrier");
@@ -98,9 +120,31 @@ namespace Jobs.EditorTools
                         {
                             // Tail to the camera, you at its near hind leg (or its quarters, to brush): the horse is past you, not in the way.
                             at = atHorse;
+                            // In from the curb when there is room, so the horse's off side is not at the street's edge (build 3738).
+                            foreach (float back in new[] { 0.3f, 0.2f })
+                            {
+                                Vector3 p = atHorse - j.at.Out * back;
+                                p.y = JobHorses.Ground(p);
+                                if (!StandClear(p, fig, player != null ? player.transform : null)) continue;
+                                at = p;
+                                break;
+                            }
                             Vector3 hp = at + j.at.Out * (atLeg ? 0.72f : 0.9f) - side * (atLeg ? 0.65f : 0.35f);
                             hp.y = JobHorses.Ground(hp);
                             shod.transform.SetPositionAndRotation(hp, Quaternion.LookRotation(-side, Vector3.up));
+                        }
+                        if (!withHorse)
+                        {
+                            // A step back from the curb, so what you work at stands on the sidewalk: in build 3738 the forked
+                            // hay lay in the street and the trough hung over the curb. The first spot that touches nothing.
+                            foreach (var (back, along) in new[] { (0.35f, 0f), (0.35f, -0.3f), (0.35f, 0.3f), (0.25f, 0f), (0.25f, -0.3f), (0.25f, 0.3f), (0.15f, 0f) })
+                            {
+                                Vector3 p = at0 - j.at.Out * back + side * along;
+                                p.y = JobHorses.Ground(p);
+                                if (!StandClear(p, fig, player != null ? player.transform : null)) continue;
+                                at = p;
+                                break;
+                            }
                         }
                         if (shod != null) shod.SetActive(withHorse);
                         try
@@ -133,9 +177,9 @@ namespace Jobs.EditorTools
                                 var heap = new GameObject("JobTaskStillHay");
                                 heap.transform.SetPositionAndRotation(ahead, Quaternion.Euler(0f, outYaw, 0f));
                                 kit.Add(heap);
-                                JobsModels.Place("HayBale", heap.transform, new Vector3(-0.85f, 0.18f, 0.35f), Quaternion.Euler(0f, 20f, 0f));      // on the far side from the camera: it was cut off by the frame
+                                JobsModels.Place("HayBale", heap.transform, new Vector3(-0.85f, 0.18f, 0.12f), Quaternion.Euler(0f, 20f, 0f));      // on the far side from the camera: it was cut off by the frame
                                 for (int f = 0; f < 3; f++)
-                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.15f + f * 0.14f, 0.08f + f * 0.04f, 0.3f + 0.05f * f)      // under the tines, which reach about 1.15 m ahead at the scoop
+                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.15f + f * 0.14f, 0.08f + f * 0.04f, 0.2f + 0.05f * f)      // under the tines, which reach about 1.15 m ahead at the scoop
                                         , Quaternion.Euler(f * 4f, f * 35f, 0f));
                             }
                         }
@@ -189,18 +233,18 @@ namespace Jobs.EditorTools
                 // Does anything solid stand where the led horse's body (facing -side) or your body would be? The ground and the
                 // curb are below both shapes; the figure itself and anything already made for the stills are left out.
                 MeshRenderer[] stuff = null;
-                bool Blocked(Vector3 horseAt, Vector3 youAt)
+                bool Blocked(Vector3 horseAt, Vector3 youAt, Vector3 along, Vector3 outward)
                 {
                     bool Solid(Collider c) => c != null && !c.isTrigger && !c.transform.IsChildOf(fig) && (player == null || !c.transform.IsChildOf(player.transform));
-                    foreach (var c in Physics.OverlapBox(horseAt + Vector3.up * 1.1f, new Vector3(0.42f, 0.72f, 1.25f), Quaternion.LookRotation(-side, Vector3.up), ~0, QueryTriggerInteraction.Ignore))
+                    foreach (var c in Physics.OverlapBox(horseAt + Vector3.up * 1.1f, new Vector3(0.42f, 0.72f, 1.25f), Quaternion.LookRotation(-along, Vector3.up), ~0, QueryTriggerInteraction.Ignore))
                         if (Solid(c)) return true;
                     foreach (var c in Physics.OverlapCapsule(youAt + Vector3.up * 0.42f, youAt + Vector3.up * 1.5f, 0.27f, ~0, QueryTriggerInteraction.Ignore))
                         if (Solid(c)) return true;
                     // Things with no collider count too (build 3737: the horse stood over a crate that has none): any model
                     // that rises from the sidewalk inside either body's box. Paving and whole buildings are too wide to be props.
                     var hb = new Bounds(horseAt + Vector3.up * 0.95f, Vector3.zero);
-                    hb.Encapsulate(horseAt + side * 1.3f + j.at.Out * 0.45f + Vector3.up * 0.3f);
-                    hb.Encapsulate(horseAt - side * 1.3f - j.at.Out * 0.45f + Vector3.up * 1.7f);
+                    hb.Encapsulate(horseAt + along * 1.3f + outward * 0.45f + Vector3.up * 0.3f);
+                    hb.Encapsulate(horseAt - along * 1.3f - outward * 0.45f + Vector3.up * 1.7f);
                     var yb = new Bounds(youAt + Vector3.up * 0.95f, new Vector3(0.6f, 1.3f, 0.6f));
                     stuff ??= UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
                     foreach (var r in stuff)
@@ -235,29 +279,41 @@ namespace Jobs.EditorTools
                     if (horse != null)
                     {
                         made.Add(horse);
-                        // A clear stretch of sidewalk for both of you (build 3729: you stood in a planter and the horse in a trash
-                        // can). Tried along the sidewalk until the horse's body and yours touch nothing (B1434).
+                        // Somewhere clear for both of you. The farrier's sidewalk is too crowded: build 3729 put you in a planter
+                        // and the horse in a trash can, and in build 3738 the search there found no clear spot at all. So the
+                        // Equestrian Center's open yard comes first, then the sidewalk; each spot is tried until the horse's body
+                        // and yours touch nothing (B1434).
                         horse.SetActive(false);
                         Physics.SyncTransforms();
+                        Vector3 lo = j.at.Out, ls = side;                 // out from the place, and along it
                         Vector3 hAt = j.at.At(1.6f, 6.2f);
                         bool clear = false;
-                        foreach (float o in new[] { 1.6f, 1.2f, 0.9f })
+                        var yard = CityJobs.Find("stablehand");
+                        var tries = new List<(CityJobs.Job job, float[] os, float s0)>();
+                        if (yard != null) tries.Add((yard, new[] { 14f, 17f, 20f, 11f, 24f, 28f }, 0f));
+                        tries.Add((j, new[] { 1.6f, 1.2f, 0.9f }, 6.2f));
+                        foreach (var tr in tries)
                         {
-                            foreach (float d in new[] { 0f, 1.5f, -1.5f, 3f, -3f, 4.5f, -4.5f, 6f, -6f, 7.5f, -7.5f, 9f, -9f })
+                            Vector3 o2 = tr.job.at.Out, s2 = Vector3.Cross(Vector3.up, o2);
+                            foreach (float o in tr.os)
                             {
-                                Vector3 h = j.at.At(o, 6.2f) + side * d;
-                                h.y = JobHorses.Ground(h);
-                                Vector3 m = h - side * 2.0f - j.at.Out * 0.7f;
-                                m.y = JobHorses.Ground(m);
-                                if (Blocked(h, m)) continue;
-                                hAt = h; clear = true; break;
+                                foreach (float d in new[] { 0f, 1.5f, -1.5f, 3f, -3f, 4.5f, -4.5f, 6f, -6f, 7.5f, -7.5f, 9f, -9f })
+                                {
+                                    Vector3 h = tr.job.at.At(o, tr.s0) + s2 * d;
+                                    h.y = JobHorses.Ground(h);
+                                    Vector3 m = h - s2 * 2.0f - o2 * 0.7f;
+                                    m.y = JobHorses.Ground(m);
+                                    if (Mathf.Abs(m.y - h.y) > 0.12f || Blocked(h, m, s2, o2)) continue;
+                                    hAt = h; lo = o2; ls = s2; clear = true; break;
+                                }
+                                if (clear) break;
                             }
                             if (clear) break;
                         }
-                        if (!clear) { hAt = j.at.At(1.6f, 6.2f); Debug.LogWarning("[Jobs] lead still: no clear stretch of sidewalk found"); }
+                        if (!clear) Debug.LogWarning("[Jobs] lead still: no clear spot found in the yard or on the sidewalk");
                         hAt.y = JobHorses.Ground(hAt);
                         horse.SetActive(true);
-                        horse.transform.SetPositionAndRotation(hAt, Quaternion.LookRotation(-side, Vector3.up));
+                        horse.transform.SetPositionAndRotation(hAt, Quaternion.LookRotation(-ls, Vector3.up));
                         var ha = horse.GetComponentInChildren<Animator>();
                         if (ha != null)
                         {
@@ -267,18 +323,18 @@ namespace Jobs.EditorTools
                             ha.Update(0f); ha.Update(0.37f);
                         }
                         foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
-                        Vector3 me = hAt - side * 2.0f - j.at.Out * 0.7f;       // a step ahead of its head, on the building side
+                        Vector3 me = hAt - ls * 2.0f - lo * 0.7f;       // a step ahead of its head, to one side
                         me.y = JobHorses.Ground(me);
-                        Stand(me, -side);
+                        Stand(me, -ls);
                         made.AddRange(JobTask.StillLead(fig, horse.transform));
                         Vector3 mid = Vector3.Lerp(me, hAt, 0.5f) + Vector3.up * 1.1f;
-                        lampGo.transform.position = mid + j.at.Out * 1.5f + Vector3.up * 2.4f;
+                        lampGo.transform.position = mid + lo * 1.5f + Vector3.up * 2.4f;
                         cam.fieldOfView = 50f;
-                        // from ahead on the curb side (still on the sidewalk), a little high, so the horse shows past your shoulder
-                        cam.transform.position = me - side * 2.1f + j.at.Out * 0.5f + Vector3.up * 1.6f;      // 1.7 out put a parked car in the frame (build 3710)
+                        // from ahead and a little to the horse's side, a little high, so the horse shows past your shoulder
+                        cam.transform.position = me - ls * 2.1f + lo * 0.5f + Vector3.up * 1.6f;
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, "jobs-task-lead-horse.png"));
-                        Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}, clear {clear}");
+                        Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}, clear {clear}, halter {JobHorses.WearHalter(horse)}");
                         UnityEngine.Object.DestroyImmediate(horse);
                     }
                     else Debug.LogWarning("[Jobs] lead still skipped: no horse");

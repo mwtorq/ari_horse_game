@@ -4164,3 +4164,11 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_drifts.py"), OUT], check=True)
 # Low scrub in place of forest trees on the desert's sand and red rock (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
+# Red slickrock spreading from the foot of the rock spires, the Stone Arch and the waterfall (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "red_aprons.py"), OUT], check=True)
+# Rough grass on the bare verge between the city's outer street and the bluffs (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_verge.py"), OUT], check=True)
+# The oasis: a damp bank, lush grass and a ragged edge on the sand instead of one ruled lawn (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oasis_ground.py"), OUT], check=True)
+# Ridge pasture: hedgerows and lone shade trees in the open green west of the vineyard (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_trees.py"), OUT], check=True)

@@ -790,8 +790,11 @@ namespace World.EditorTools
             {
                 case "leaf_cards":
                     return autumn ? Cutout("leaf_autumn", Art + "/Textures/world_leaf_autumn_atlas.png", 0.38f, Color.white, true) : RanchMat("leaf_cards");
-                case "bark":
                 case "canopy_core":
+                    // An autumn tree kept the green tree's dark green core, which showed through the orange leaves as
+                    // green blotches (B1984, build 3738 lane still); the far picture already uses this color.
+                    return autumn ? Cutout("canopy_core_autumn", null, 0f, new Color(0.30f, 0.13f, 0.03f), false) : RanchMat(key);
+                case "bark":
                     return RanchMat(key);
                 case "needle_cards":
                     return Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true);
@@ -884,6 +887,12 @@ namespace World.EditorTools
             m.SetTexture("_RippleTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_water_ripple.png"));
             m.SetTexture("_DepthTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_water_depth.png"));
             m.SetVector("_WorldRect", new Vector4(-meta.half, -meta.half, 2 * meta.half, 0));
+            // The two salt marshes get still, peat-dark water instead of the beaches' clear teal (B1984); radii as make_world.py lays them.
+            foreach (var pl in meta.placeList ?? new Place[0])
+            {
+                if (pl.name == "marsh") m.SetVector("_MarshA", new Vector4(pl.x, pl.z, 300f, 0));
+                if (pl.name == "heron") m.SetVector("_MarshB", new Vector4(pl.x, pl.z, 250f, 0));
+            }
             AssetDatabase.CreateAsset(m, Gen + "/Materials/WorldWater.mat");
 
             // The open sea lies west and north-west; the quad runs out past the map edge to the horizon. Its east
@@ -1382,9 +1391,9 @@ namespace World.EditorTools
                     ("world-new-canyon-camp", new Vector2(507.0f, -3557.0f), new Vector2(505.0f, -3541.0f), 1.7f),   // stands on the camp's own shelf, 10 m from the fire: build 3737 looked down on it from a rim 25 m above (B1984). Was:   // from a spot with a clear line to the camp: it looked into a rock wall (B1984)
                     ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
-                    ("world-new-falls", new Vector2(1109.6f, -3968.9f), new Vector2(1138.0f, -3975.0f), 2.5f),   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
-                    ("world-new-oasis", new Vector2(-3290.0f, -3410.0f), new Vector2(-3350.0f, -3450.0f), 2.5f),
-                    ("world-new-well", new Vector2(-2240.0f, -2552.0f), new Vector2(-2262.0f, -2572.0f), 2.0f),
+                    ("world-new-falls", new Vector2(1121.0f, -3955.0f), new Vector2(1138.0f, -3975.0f), 1.7f),   // from the pool's far shore, facing the fall, where a rider arrives: it looked down on the rock from a slope beside it (build 3738). Was:   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
+                    ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)
+                    ("world-new-well", new Vector2(-2255.3f, -2565.9f), new Vector2(-2262.0f, -2572.0f), 1.7f),   // 9 m off, not 30: the well was a speck (build 3738)
                     // the west between the sea and the desert (B1010-B1019)
                     ("world-west-westport", new Vector2(-3809.0f, 1345.6f), new Vector2(-3826.1f, 1370.3f), 1.7f),
                     ("world-west-harbor", new Vector2(-3897.0f, 1527.0f), new Vector2(-3893.0f, 1570.0f), 2.0f),
@@ -1425,8 +1434,8 @@ namespace World.EditorTools
                     ("world-seabed-sunflowers-close", new Vector2(-1002.0f, -217.5f), new Vector2(-1000.0f, -210.0f), 1.9f),      // the flowers themselves (B1984)
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3840.0f), new Vector2(-2800.0f, 3885.0f), 2.0f),
                     ("world-seabed-hawk", new Vector2(-3888.0f, 3962.0f), new Vector2(-3850.0f, 3930.0f), 4.0f),
-                    ("world-new-igloos", new Vector2(2990.0f, -2640.0f), new Vector2(3002.0f, -2678.0f), 2.2f),
-                    ("world-new-ice-lake", new Vector2(3900.0f, -2640.0f), new Vector2(3985.0f, -2720.0f), 3.0f),
+                    ("world-new-igloos", new Vector2(2995.0f, -2659.0f), new Vector2(3002.0f, -2679.0f), 1.8f),   // 20 m off, not 40: the snow blocks could not be seen (build 3738)
+                    ("world-new-ice-lake", new Vector2(3918.0f, -2657.0f), new Vector2(3985.0f, -2720.0f), 1.8f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
                     ("world-new-sagebrush", new Vector2(-800.0f, -2750.0f), new Vector2(-800.0f, -2825.0f), 3.0f),
                     ("world-new-windmills", new Vector2(-1860.0f, -1480.0f), new Vector2(-1900.0f, -1420.0f), 3.0f),
@@ -1441,7 +1450,7 @@ namespace World.EditorTools
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
                     ("world-ridge-chapel", new Vector2(3302.0f, 724.0f), new Vector2(3346.0f, 750.0f), 2.0f),
-                    ("world-ridge-churchyard", new Vector2(3331.0f, 760.0f), new Vector2(3352.0f, 763.0f), 1.7f),
+                    ("world-ridge-churchyard", new Vector2(3338.6f, 760.3f), new Vector2(3356.0f, 763.0f), 1.7f),
                     ("world-ridge-chapel-inside", new Vector2(3342.6f, 742.5f), new Vector2(3356.0f, 742.0f), 1.9f),
                     ("world-ridge-winery", new Vector2(3386.0f, 312.0f), new Vector2(3424.0f, 332.0f), 2.2f),
                     ("world-ridge-winery-inside", new Vector2(3418.0f, 330.6f), new Vector2(3432.0f, 330.0f), 1.8f),

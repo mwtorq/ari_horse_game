@@ -11,6 +11,7 @@ Writes one FBX each, all our own models (no outside assets):
   Bandage      a roll of cotton leg bandage with a loose tail
   Bucket       a galvanized pail with a rolled rim, ribs, a wire bail with a wooden grip, and water in it
   HayFlake     a flake off a bale: a ragged slab of hay with stray stalks and two twines
+  HayWad       a loose forkful of hay: a tangled lump with stalks standing out, no twine
   LunchBag     a brown paper bag with gusseted sides and a folded top
   Crate        a slatted wooden produce crate with corner posts and hand slots
 
@@ -452,6 +453,72 @@ def hay_flake():
             k = max(abs(c) / 0.186, abs(s) / 0.083)
             loop.append(Vector((x, c / k, s / k)))
         m.tube(loop, 0.0026, "twine", 5, caps=False)
+    return m.done()
+
+
+# ---------------------------------------------------------------- hay wad: a loose forkful, no twine, middle at the origin
+def hay_wad():
+    m = Model("HayWad")
+    bm = m.bm
+    random.seed(77)
+    # A tangled lump: lobed and uneven, with stalks standing out all around. A forkful has no twine and no pressed sides.
+    nu, nv = 20, 11
+    ring = []
+    for j in range(nv + 1):
+        row = []
+        ph = math.pi * j / nv
+        for i in range(nu):
+            th = 2 * math.pi * i / nu
+            d = Vector((math.sin(ph) * math.cos(th), math.sin(ph) * math.sin(th), math.cos(ph)))
+            n = noise.noise(d * 2.3 + Vector((4.1, 0.3, 7.7))) * 0.28 + noise.noise(d * 6.0) * 0.1
+            q = Vector((d.x * 0.125, d.y * 0.095, d.z * 0.048)) * (1 + n * 1.5)
+            q.z += 0.012 * math.sin(th * 2 + 1.0) * math.sin(ph)
+            row.append(bm.verts.new(q))
+        ring.append(row)
+    lump = []
+    mi = m._mat("hay_dark")
+    for j in range(nv):
+        for i in range(nu):
+            a, b, c, d2 = ring[j][i], ring[j][(i + 1) % nu], ring[j + 1][(i + 1) % nu], ring[j + 1][i]
+            if j == 0:
+                f = bm.faces.new((a, c, d2)) if i % 1 == 0 else None
+            elif j == nv - 1:
+                f = bm.faces.new((a, b, d2))
+            else:
+                f = bm.faces.new((a, b, c, d2))
+            f.material_index = mi
+            lump.append(f)
+    m.parts.append((lump, "hay", 0))
+    # Strands: each a curved ribbon of three pieces. Most lie tangled along the lump, some stand out of it, and a few
+    # long ones hang off underneath, as they do from a fork.
+    for k in range(1300):
+        mi = m._mat("hay" if k % 4 else "hay_dark")
+        d = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 0.6)))
+        d.normalize()
+        p = Vector((d.x * 0.14, d.y * 0.105, d.z * 0.055)) * random.uniform(0.85, 1.12)
+        t = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 0.4))).normalized()
+        hang = k % 12 == 0
+        if hang:
+            p.z = -abs(p.z)
+            d = (t * 0.5 + Vector((0, 0, -1))).normalized()
+            ln = random.uniform(0.12, 0.24)
+        else:
+            d = (d * random.uniform(0.0, 0.75) + t).normalized()
+            ln = random.uniform(0.06, 0.16)
+        bend = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))).normalized() * ln * random.uniform(0.1, 0.35)
+        sag = Vector((0, 0, -0.03 * random.random() * ln / 0.1))
+        w = d.cross(Z)
+        if w.length < 0.01:
+            w = Vector((1, 0, 0))
+        w = w.normalized() * random.uniform(0.001, 0.002)
+        pts = [p - d * 0.03, p + d * ln * 0.35 + bend * 0.75, p + d * ln * 0.7 + bend + sag * 0.5, p + d * ln + bend * 0.6 + sag]
+        wid = [1.0, 0.95, 0.75, 0.25]
+        v = [(bm.verts.new(q - w * f), bm.verts.new(q + w * f)) for q, f in zip(pts, wid)]
+        blade = [bm.faces.new((v[n][0], v[n][1], v[n + 1][1], v[n + 1][0])) for n in range(3)]
+        for f in blade:
+            f.material_index = mi
+        ax = [abs(d.x), abs(d.y), abs(d.z)]
+        m.parts.append((blade, "hay", ax.index(max(ax))))
     return m.done()
 
 
@@ -906,7 +973,7 @@ def anvil():
 
 
 BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
-            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil]
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -947,7 +1014,7 @@ if PREVIEW:
     sc.render.resolution_x, sc.render.resolution_y = 640, 480
     # How each lies or stands for its picture: rotation, and how high its origin is over the floor.
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
-           "Bandage": ((0, 0, 0), 0.029), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
+           "Bandage": ((0, 0, 0), 0.029), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
            "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
            "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11), "Anvil": ((0, 0, 0), 0.0)}
     for o in objs:

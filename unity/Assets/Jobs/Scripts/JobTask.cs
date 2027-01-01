@@ -393,7 +393,7 @@ namespace Jobs
         static readonly Dictionary<string, string> Files = new Dictionary<string, string>
         {
             { "fork", "Pitchfork" }, { "brush", "BodyBrush" }, { "hammer", "Hammer" }, { "rasp", "Rasp" }, { "bandage", "Bandage" },
-            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "bag", "LunchBag" }, { "crate", "Crate" },
+            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "wad", "HayWad" }, { "bag", "LunchBag" }, { "crate", "Crate" },
         };
 
         /// <summary>What each part of a tool is made of, by its material's name in the model (jt_wood, jt_steel...): a matte
@@ -453,10 +453,40 @@ namespace Jobs
             return holder;
         }
 
+        /// <summary>The hay a fork lifts: a small flake on its tines, shown from the lift until it flies off at the top of the
+        /// toss. Without it the toss swung an empty fork (build 3738).</summary>
+        static void ForkLoad(Transform fork)
+        {
+            // A loose forkful (HayWad: no twine, stalks standing out); the tied flake only if that model is missing.
+            var hay = Model("wad");
+            bool loose = hay != null;
+            if (hay == null) hay = Model("hay");
+            if (hay == null) return;
+            hay.name = "ForkHay";
+            hay.transform.SetParent(fork, false);
+            hay.transform.localScale = Vector3.one * (loose ? 0.8f : 0.55f);
+            hay.SetActive(false);
+        }
+
+        /// <summary>The water that leaves a tipped pail: a thin stream from its lip, shown only while it pours. Without it
+        /// the pail tipped over the trough and nothing came out (build 3738).</summary>
+        static void PourStream(Transform pail)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = "PourStream";
+            var col = go.GetComponent<Collider>();
+            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = Plain("stream", new Color(0.74f, 0.85f, 0.9f), 0f, 0.92f);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.transform.SetParent(pail, false);
+            go.SetActive(false);
+        }
+
         Transform MakeProp(string name)
         {
             var model = Model(name);
-            if (model != null) return model.transform;
+            if (model != null) { if (name == "fork") ForkLoad(model.transform); if (name == "bucket") PourStream(model.transform); return model.transform; }
             // No model in this build: plain stand-ins, so the task still shows something in the hands.
             var root = new GameObject("JobHeld_" + name).transform;
             switch (name)
@@ -701,12 +731,14 @@ namespace Jobs
                     float u = (t % 1.8f) / 1.8f;
                     float lift = u < 0.45f ? 0f : u < 0.75f ? Mathf.SmoothStep(0f, 1f, (u - 0.45f) / 0.3f) : 1f - Mathf.SmoothStep(0f, 1f, (u - 0.75f) / 0.25f);
                     float push = u < 0.45f ? Mathf.Sin(u / 0.45f * Mathf.PI) : 0f;
-                    bend = Mathf.Lerp(36f, 8f, lift);
+                    bend = Mathf.Lerp(36f, 16f, lift);      // still leaning into the load at the top: upright at 8 read as holding nothing
                     // The fore hand goes low so the tines reach the ground at the scoop (build 3713: the fork lay level at the
                     // waist, over the hay), and high at the toss so the load goes up and over.
                     // (build 3729: at 1.22 m the toss held the arm out stiff at shoulder height; a toss ends at the chest)
-                    l = P + U * Mathf.Lerp(0.56f, 1.08f, lift) + F * (Mathf.Lerp(0.6f, 0.48f, lift) + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
-                    r = P + U * Mathf.Lerp(1.0f, 0.98f, lift) + F * (0.12f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
+                    // (build 3738: with both hands near chest height the fork lay level and the toss read as pointing; the fore
+                    // hand now ends higher and nearer, elbow bent, and the rear hand drops to the hip, so the tines tip up and over)
+                    l = P + U * Mathf.Lerp(0.56f, 1.18f, lift) + F * (Mathf.Lerp(0.6f, 0.38f, lift) + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.32f, lift);
+                    r = P + U * Mathf.Lerp(1.0f, 0.86f, lift) + F * (Mathf.Lerp(0.12f, 0.08f, lift) + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.12f, lift);
                     break;
                 }
                 case "brush":
@@ -784,6 +816,16 @@ namespace Jobs
                     if (along.sqrMagnitude < 0.0004f) along = F;
                     along.Normalize();
                     toolT.SetPositionAndRotation(handR.position - along * 0.12f, Quaternion.LookRotation(Vector3.Cross(R, along), along));
+                    var hay = toolT.Find("ForkHay");
+                    if (hay != null)
+                    {
+                        // On the tines from the lift to the top of the toss, lying flat on whichever side of them faces up.
+                        float u = (t % 1.8f) / 1.8f;
+                        hay.gameObject.SetActive(move == "fork" && u > 0.42f && u < 0.8f);
+                        bool faceUp = toolT.forward.y > 0f;
+                        hay.localPosition = new Vector3(0f, 1.33f, faceUp ? 0.05f : -0.05f);
+                        hay.localRotation = Quaternion.Euler(faceUp ? 90f : -90f, 0f, 0f) * Quaternion.Euler(0f, 25f, 0f);
+                    }
                 }
                 else if (toolName == "brush") toolT.SetPositionAndRotation(handR.position + F * 0.05f, Quaternion.LookRotation(R, -F));
                 else if (toolName == "rasp")
@@ -805,6 +847,20 @@ namespace Jobs
             {
                 Vector3 mid = (handL.position + handR.position) * 0.5f;
                 if (move == "pour") prop.SetPositionAndRotation(TwoHands(propName) ? mid : handR.position, Quaternion.AngleAxis(Mathf.Clamp01(t * 0.8f) * 55f, R) * Quaternion.LookRotation(F, U));
+                var stream = prop.Find("PourStream");
+                if (stream != null)
+                {
+                    // Straight down from the lip (the rim is 0.155 m under the grip, 0.138 m out) to about trough height.
+                    bool pours = move == "pour" && t * 0.8f > 0.6f;
+                    stream.gameObject.SetActive(pours);
+                    if (pours)
+                    {
+                        Vector3 lip = prop.TransformPoint(new Vector3(0f, -0.155f, 0.136f));
+                        float len = Mathf.Clamp(lip.y - (P.y + 0.34f), 0.08f, 0.8f);
+                        stream.SetPositionAndRotation(lip - U * (len * 0.5f), Quaternion.identity);
+                        stream.localScale = new Vector3(0.026f, len * 0.5f, 0.02f);
+                    }
+                }
                 else if (move == "give" || move == "counter" && TwoHands(propName)) prop.SetPositionAndRotation(TwoHands(propName) ? mid + F * 0.04f : handR.position - U * 0.03f, Quaternion.LookRotation(F, U));
                 else
                 {

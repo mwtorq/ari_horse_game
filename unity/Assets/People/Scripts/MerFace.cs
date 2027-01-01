@@ -34,11 +34,19 @@ namespace People
             Pose(smile, 0f);
         }
 
+        float nearCheckAt;
+        bool farFromCamera = true;
+
         void Update()
         {
             if (shapes.Count == 0) return;
-            var cam = Camera.main;
-            if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            if (Time.time >= nearCheckAt)                       // twice a second is plenty for "is the camera near"
+            {
+                nearCheckAt = Time.time + 0.4f + (GetInstanceID() & 7) * 0.02f;
+                var cam = Camera.main;
+                farFromCamera = cam == null || (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance;
+            }
+            if (farFromCamera) return;
             smile = Mathf.MoveTowards(smile, wander != null && wander.Meeting ? meetingSmile : calmSmile, 90f * Time.deltaTime);
             untilBlink -= Time.deltaTime;
             float closed = 0f;

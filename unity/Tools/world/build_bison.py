@@ -109,7 +109,7 @@ def reshape(v):
     z = z - 0.06 * front * (1 - smooth(0.8, 1.0, z))
     # Slim hindquarters, a lower rump.
     rear = smooth(-0.1, -0.6, f) * body
-    x = x * (1 - 0.16 * rear)
+    x = x * (1 - 0.07 * rear)                                # fuller than the horse's: a bison's quarters are slim only beside its front (B1984)
     z = z - 0.07 * rear * smooth(0.9, 1.2, z)
     # Shorter, stockier legs: squeeze everything below the belly line, and lower the body and head to match.
     L, k = 0.8, 0.72
@@ -129,6 +129,11 @@ def reshape(v):
             near = q & (np.hypot(x - mx, f - mf) < 0.22)
             x = np.where(near, x + (x - mx) * 0.4 * lw, x)
             f = np.where(near, f + (f - mf) * 0.3 * lw, f)
+            if qf < 0:                                       # hind legs: a heavy thigh and gaskin above the hock, not a horse's lean one
+                tw = smooth(0.2, 0.42, z) * (1 - smooth(0.62, 0.82, z))
+                wide_ = q & (np.hypot(x - mx, f - mf) < 0.4)
+                x = np.where(wide_, x + (x - mx) * 0.32 * tw, x)
+                f = np.where(wide_, f + (f - mf) * 0.38 * tw, f)
     reshape.head = hw > 0.6
     return np.stack([x, -f, z], 1)
 
@@ -188,7 +193,7 @@ for vv in bm.verts:
     moves.append(off)
 for vv, off in zip(bm.verts, moves):
     vv.co = vv.co + off
-mats = ["b_bison", "b_bisonshag", "b_horn", "b_bisonhair"]
+mats = ["b_bison", "b_bisonshag", "b_horn", "b_bisonhair", "b_bisonmud"]
 for fc in bm.faces:
     c = fc.calc_center_median()
     hem = 0.5 + 0.18 * math.sin(c.z * 11.0 + c.x * 7.0)
@@ -197,6 +202,11 @@ for fc in bm.faces:
 
 
 
+# Dried mud on the lower legs (B1984): a dark crust from the hoof up past the fetlock, its top edge ragged.
+for fc in bm.faces:
+    c = fc.calc_center_median()
+    if c.z < 0.27 + 0.05 * math.sin(c.x * 31.0 + c.y * 23.0) and fc.material_index == 0:
+        fc.material_index = 4
 # Hooves dark like the horns (split by a dark line down the front into two toes).
 for fc in bm.faces:
     if fc.calc_center_median().z < 0.075:
@@ -239,13 +249,16 @@ for fc in list(bm.faces):
         continue
     c = fc.calc_center_median()
     w = cape_w(c)
-    if rng.random() > 0.95 * w or -c.y > 0.95 or fc.normal.z > 0.45:   # hanging hair: none bristling off the hump
+    top = fc.normal.z > 0.45                                 # B1984: on top of the hump a mane lies over to each side
+    if rng.random() > 0.95 * w or -c.y > 0.95 or (top and (w < 0.6 or rng.random() > 0.55)):
         continue
     n = fc.normal.copy()
     beard = -c.y > 0.75 and c.z < 0.55
     chaps = c.z < 0.85 and -0.1 < -c.y < 0.7
-    ln = (0.26 if beard else 0.2 if chaps else 0.14) * (0.8 + 0.4 * float(rng.random()))
+    ln = (0.36 if beard else 0.27 if chaps else 0.13 if top else 0.18) * (0.8 + 0.4 * float(rng.random()))
     d = (n * 0.35 + Vector((0, 0, -1.0))).normalized()
+    if top:
+        d = (n * 0.3 + Vector(((1.0 if c.x >= 0 else -1.0) * 0.8, 0.35, -0.45))).normalized()
     side = d.cross(n)
     if side.length < 1e-3:
         side = Vector((1, 0, 0))
@@ -359,6 +372,7 @@ if "--preview" in sys.argv:
             bs.inputs["Base Color"].default_value = tint + (1,)
     img("b_bison", "Assets/Ranch/Art/Textures/horse_coat_buckskin.jpg", (0.30, 0.25, 0.23))
     img("b_bisonshag", "Assets/Ranch/Art/Textures/horse_coat_buckskin.jpg", (0.21, 0.17, 0.15))
+    img("b_bisonmud", "Assets/Ranch/Art/Textures/horse_coat_buckskin.jpg", (0.17, 0.145, 0.125))
     img("b_horn", None, (0.085, 0.078, 0.07))
     hm = bpy.data.materials["b_bisonhair"]; hm.use_nodes = True; hb = hm.node_tree.nodes["Principled BSDF"]
     ht = hm.node_tree.nodes.new("ShaderNodeTexImage"); ht.image = bpy.data.images.load(os.path.abspath("Assets/Ranch/Art/Textures/horse_hair_cut.png"))

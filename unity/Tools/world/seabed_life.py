@@ -37,6 +37,8 @@ props[:] = [p for p in props if p.get("life") != "seabed"]
 like = {}                                            # each model's collider kind and color slot, as make_world.py places it
 for p in props:
     like.setdefault(p["m"], (p.get("col", 0), p.get("c", -1)))
+like.setdefault("PoloScore", (1, -1))            # a box collider, as the goals have
+like.setdefault("PoloLines", (0, -1))            # new with this pass: flat chalk, nothing to bump into
 rnd = random.Random(1984)
 # (place, model, east, north, turn, size, sunk)
 ADD = [
@@ -60,6 +62,8 @@ ADD = [
     ("huntclub", "Bench", 56, 14, 270, 1.0, 0.0), ("huntclub", "Bench", 56, 0, 270, 1.0, 0.0), ("huntclub", "Bench", 56, -14, 270, 1.0, 0.0),
     ("huntclub", "HitchRail", -78, 24, 0, 1.0, 0.0), ("huntclub", "HitchRail", -78, -24, 0, 1.0, 0.0), ("huntclub", "WaterTrough", -80, 0, 90, 1.0, 0.0),
     ("huntclub", "HayStack", -82, 34, 40, 0.6, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
+    ("huntclub", "PoloLines", 0, 0, 0, 1.0, 0.0),
+    ("huntclub", "PoloScore", 54, 60, 0, 1.0, 0.0), ("huntclub", "PoloScore", 54, -60, 0, 1.0, 0.0),   # scoreboards outside the east rail                       # chalk lines on the mown field
 ]
 # Willowmere (B1984, fifth pass: the village read as four bare houses on a lawn): each house gets its mailbox at the
 # lane, pots by the door and a barrel at the side; the green gets a trough by Faye's rail and two more benches.
@@ -73,7 +77,15 @@ ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere",
         ("rodeo", "Barrel", 8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", -8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", 0, -10, 0, 1.0, 0.0),
         ("rodeo", "HitchRail", 40, 5, 90, 1.0, 0.0), ("rodeo", "WaterTrough", 42, 12, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, 20, 30, 0.6, 0.0),
         ("cattlecamp", "CampTent", -30, 6, 120, 1.0, 0.0), ("cattlecamp", "Bench", 0, 6, 0, 1.0, 0.0), ("cattlecamp", "Barrel", -21, -11, 0, 1.0, 0.0),
-        ("hawkridge", "Barrel", -10, -10, 0, 1.0, 0.0), ("hawkridge", "WaterTrough", -15, -2, 110, 1.0, 0.0)]
+        ("hawkridge", "Barrel", -10, -10, 0, 1.0, 0.0), ("hawkridge", "WaterTrough", -15, -2, 110, 1.0, 0.0),
+        # fifth pass (B1984): from a distance these four still read as a few props on a lawn. A second stand and two
+        # show tents at the rodeo, another tent, hay and a wind pump at the cattle camp, a ranger's tent and a second
+        # cairn at Hawk Ridge, a herder's tent with hay and a barrel by the well on the flats.
+        ("rodeo", "Grandstand", 27, -32, 0, 1.0, 0.0), ("rodeo", "FairTent", -24, -32, 0, 1.0, 0.0), ("rodeo", "FairTent", -36, -31, 0, 1.0, 0.0),
+        ("rodeo", "Bench", -37, -10, 90, 1.0, 0.0), ("rodeo", "Bench", -37, -16, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, -26, 50, 0.6, 0.0),
+        ("cattlecamp", "CampTent", -4, -21, 30, 1.0, 0.0), ("cattlecamp", "HayStack", 36, -22, 20, 0.7, 0.0), ("cattlecamp", "WindPump", 46, -26, 0, 1.0, 0.0),
+        ("hawkridge", "CampTent", 17, -13, 200, 1.0, 0.0), ("hawkridge", "Cairn", -19, 9, 0, 0.8, 0.0),
+        ("wildflats", "CampTent", 42, 53, 200, 1.0, 0.08), ("wildflats", "HayStack", 37, 52, 60, 0.6, 0.0), ("wildflats", "Barrel", 23, 43, 0, 1.0, 0.0)]
 for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
     for _ in range(count):
         a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1)
@@ -119,4 +131,33 @@ if "huntclub" in P:
     if not np.array_equal(before, splat[i0:i1, j0:j1]):
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: polo field mown, %d ground cells" % ((i1 - i0) * (j1 - j0)))
+# Willowmere stood in an untrodden wildflower meadow (B1984, fourth pass): its green is kept short, and worn earth
+# paths run from the lane to the well, around it, and across to the two shops and each house door. Sets the same
+# weights each run: the green's cells are written whole, then the paths over them.
+if "willowmere" in P:
+    LAYERS = 10
+    sp = os.path.join(OUT, "splat.bin")
+    raw = zlib.decompress(open(sp, "rb").read())
+    S = int(round((len(raw) / LAYERS) ** 0.5))
+    splat = np.frombuffer(raw, np.uint8).reshape(S, S, LAYERS).copy()
+    DS = 2 * HALF / S
+    wx, wz = P["willowmere"]
+    i0, i1 = int((wz - 9 + HALF) / DS), int((wz + 58 + HALF) / DS) + 1
+    j0, j1 = int((wx - 46 + HALF) / DS), int((wx + 46 + HALF) / DS) + 1
+    zz, xx = np.meshgrid((np.arange(i0, i1) + 0.5) * DS - HALF - wz, (np.arange(j0, j1) + 0.5) * DS - HALF - wx, indexing="ij")
+    def seg(ax, az, bx, bz):
+        t = np.clip(((xx - ax) * (bx - ax) + (zz - az) * (bz - az)) / max((bx - ax) ** 2 + (bz - az) ** 2, 1e-6), 0, 1)
+        return np.hypot(xx - ax - t * (bx - ax), zz - az - t * (bz - az))
+    d = np.minimum.reduce([seg(0, -9, 0, 21), np.abs(np.hypot(xx, zz - 26) - 5.0),                 # the lane in, a ring around the well
+                           seg(-5, 26, -29, 27), seg(5, 26, 29, 28),                                # to Faye's and Lottie's doors
+                           seg(-4, 12, -17, 12), seg(4, 14, 17, 14), seg(-3, 30, -12, 37), seg(3, 30, 13, 38)])   # to the four houses
+    w = np.clip(1.5 - d / 1.6, 0, 1) * 0.85
+    cell = np.zeros((i1 - i0, j1 - j0, LAYERS), np.float64)
+    cell[..., 0] = 255 * (1 - w)                       # layer 0 "grass", the short lawn
+    cell[..., 2] = 255 * w                             # layer 2 "path", worn earth
+    new = np.round(cell).astype(np.uint8)
+    if not np.array_equal(splat[i0:i1, j0:j1], new):
+        splat[i0:i1, j0:j1] = new
+        open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+    print("seabed life: Willowmere green mown with paths, %d ground cells" % ((i1 - i0) * (j1 - j0)))
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))

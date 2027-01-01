@@ -18,7 +18,7 @@ RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRoun
 
 def _blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
     """A lumpy ellipsoid (leaf masses, stones): an icosphere scaled to s, every vertex pushed in or out a little."""
-    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red", "t_vinecore")   # leaves, moss, stones, cloth: no facets (B1984)
+    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red")   # leaves, moss, stones, cloth: no facets (B1984)
     if soft and max(s) > 0.05:
         subdiv, jitter = max(subdiv, 2), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
@@ -331,6 +331,20 @@ def chapel(G):
     for dX, dZ, r_, h_ in ((10.9, 9.0, 0.8, 1.7), (11.0, 12.6, 0.7, 1.4), (10.8, 16.2, 0.85, 1.8), (10.9, 19.4, 0.7, 1.5),
                            (-10.6, 8.0, 0.75, 1.5), (-10.9, 13.0, 0.8, 1.9), (3.0, 7.7, 0.6, 1.1), (-3.5, 7.7, 0.6, 1.0)):
         _bush(m, cards, -dZ, dX, r_, h_, rng, cols, n=int(75 * r_ * h_))                   # (B1984) clipped bushes by the churchyard fence
+    # (build 3738, churchyard 80) worn flagstones sunk in the grass from the lych gate to the door steps
+    prng = random.Random(3738)
+    px_ = -16.0
+    while px_ < 1.2:
+        u_ = min(1.0, max(0.0, (px_ + 8.0) / 8.5)); py_ = -13.8 + 1.9 * u_ * u_ * (3 - 2 * u_) + prng.uniform(-0.15, 0.15)   # outside the fence line (y -12), in to the steps
+        w_, d_ = prng.uniform(0.38, 0.85), prng.uniform(0.55, 1.1)
+        _worn(m, "t_flagstone", (px_, py_, 0.012), (w_, d_, 0.05), prng, 0.012, 0.01)
+        cols.append((px_, py_, 0.012, w_, d_, 0.05))
+        if prng.random() < 0.45:
+            _tuft(m, px_ + w_ * 0.5 + 0.05, py_ + prng.uniform(-0.3, 0.3), prng, 0.16)
+        px_ += w_ + prng.uniform(0.1, 0.22)
+    for sx in (-1, 1):                                                                    # (build 3738) a tall clipped yew each side of the tower door
+        _bush(m, cards, sx * 3.7, ty0 - 0.4, 0.85, 3.3, rng, cols, n=150)
+        m.cyl("t_bark", (sx * 3.7, ty0 - 0.4, -0.1), 0.09, 0.7, sides=7)
     # (Dec 31 evening) a lych gate in the churchyard fence's gap toward the lane: four oak posts on stone footings
     # under a shingled roof, high enough to ride through, with a low stone wall each side closing the rest of the gap
     gx_, gy_ = -18.0, -12.0                                                                # world offset (-12, +18) from the chapel
@@ -408,6 +422,17 @@ def winery(G):
     for k in range(-5, 6):                                                                # battens on the front
         m.box("t_wood_old", (k * 1.0, y0 + 0.08, (SH + EH) / 2), (0.08, 0.05, EH - SH))
     m.box("t_glass", (0, y0 + 0.08, EH + 1.4), (1.1, 0.1, 1.1))                             # hay-loft window
+    # (build 3738: the upper story read as one flat dark brown) pale bargeboards up the rakes, a belt board at the eave
+    # line, corner boards, and a framed four-pane loft window
+    for sx in (-1, 1):
+        m.beam("t_trim", (sx * (W / 2 - 0.1), y0 + 0.02, EH - 0.02), (0, y0 + 0.02, EH + RISE * 0.97 - 0.06), 0.17)
+        m.box("t_trim", (sx * (W / 2 - 0.36), y0 + 0.06, (SH + EH) / 2), (0.16, 0.07, EH - SH))
+        m.box("t_trim", (sx * 0.64, y0 + 0.03, EH + 1.4), (0.12, 0.08, 1.4))
+    m.box("t_trim", (0, y0 + 0.05, EH + 0.02), (W - 0.6, 0.07, 0.18))
+    for dz in (-0.64, 0.64):
+        m.box("t_trim", (0, y0 + 0.03, EH + 1.4 + dz), (1.4, 0.08, 0.12))
+    m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (0.05, 0.06, 1.16)); m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (1.16, 0.06, 0.05))
+    m.box("t_trim", (0, y0 + 0.0, EH + 0.72), (1.6, 0.16, 0.06))
     m.box("t_timber", (0, y0 + 0.05, EH + 1.4), (1.3, 0.06, 1.3))
     _roof(m, "t_roof_brown", 0, 0, W, L, EH, RISE, over=0.6)
     m.box("t_ceiling", (0, 0, EH + 0.04), (W - 0.5, L - 0.5, 0.08))
@@ -780,6 +805,36 @@ def vine_row(G, name, seed):
         cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
         for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
             uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return [ob, _vine_row_far(G, name + "_Far", seed)]
+
+
+def _vine_row_far(G, name, seed):
+    """The row from far off (Android frame rate, Dec 31, 2026): 70 rows of 5,400 triangles and 7 materials were drawn
+    out to 870 m. This stand-in is the posts, a dark middle and big leaf sprays on both faces and the top, in the same
+    three materials, so World.VineSeasons dresses it with the near row. WorldTown swaps it in by an LODGroup."""
+    rng = random.Random(seed + 7)
+    m = G["Mesh"](name)
+    for k in range(-2, 2):
+        m.box("t_wood_old", (0, k * 5.0 + 2.5, 0.72), (0.085, 0.085, 2.45))
+    m.box("t_vinecore", (0, 0, 1.34), (0.2, 19.7, 0.6))
+    li = m.slot("t_vineleaf")
+    cards = []
+    y = -10.1
+    while y < 9.6:                                                                          # shaggy: sprays lean out, overlap and vary in height
+        for side in (-1, 1):
+            x0, x1 = side * rng.uniform(0.16, 0.3), side * rng.uniform(0.05, 0.24)
+            z0, z1, w = rng.uniform(0.62, 0.8), rng.uniform(1.85, 2.15), rng.uniform(1.0, 1.35)
+            ya = y + rng.uniform(-0.2, 0.2)
+            f = m.bm.faces.new([m.bm.verts.new(Vector(q)) for q in ((x0, ya, z0), (x0, ya + w, z0), (x1, ya + w, z1), (x1, ya, z1))])
+            f.material_index = li
+            cards.append((rng.randrange(4), rng.random() < 0.5))
+        zt, w = rng.uniform(1.78, 1.98), rng.uniform(1.0, 1.3)
+        f = m.bm.faces.new([m.bm.verts.new(Vector(q)) for q in ((-0.42, y, zt - 0.06), (0.42, y, zt + 0.05), (0.42, y + w, zt), (-0.42, y + w, zt - 0.03))])
+        f.material_index = li
+        cards.append((rng.randrange(4), rng.random() < 0.5))
+        y += 0.7
+    ob = m.finish()
+    _cards_uv(ob, cards)
     return ob
 
 
@@ -1080,7 +1135,8 @@ def export_ridge(G):
         if rough:
             soften(ob, angle=55.0)
         elif name.startswith(("VineRow", "GrapeBunch")):
-            soften(ob, angle=70.0)
+            for o_ in (ob if isinstance(ob, list) else [ob]):
+                soften(o_, angle=70.0)
         export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith(("VineRow", "GrapeBunch")))
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []

@@ -72,7 +72,8 @@ Shader "World/Vista Tree"
                 o.uv = float2((col + side) / 4.0, 1.0 - (row + 1.0 - lerp(0.004, 0.996, up)) / 4.0);
                 // round, as the crown is: out to the sides, and up
                 o.normalWS = normalize(right * across * 0.75 + float3(0.0, lerp(-0.1, 1.15, up), 0.0) + flat3 * 0.55);
-                o.look = half4(v.color.g, up, frac(v.color.g * 37.0 + v.color.b * 11.0), ComputeFogFactor(o.positionCS.z));
+                // build 3738: the Dark Forest's conifers stood as one near-black mass in the tower view; their far cards are lit a little more
+                o.look = half4(v.color.g * (kind > 4.5 && kind < 6.5 ? 1.5 : 1.0), up, frac(v.color.g * 37.0 + v.color.b * 11.0), ComputeFogFactor(o.positionCS.z));
                 o.viewWS = to;
                 float2 gone = foot.xz - _Tower.xz;
                 if (dot(gone, gone) < _Near * _Near) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn

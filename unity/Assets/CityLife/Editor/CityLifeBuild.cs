@@ -192,7 +192,10 @@ namespace CityLife.EditorTools
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
             int props = StreetProps(cl, life.transform);
+            Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
+            Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
+            Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
@@ -841,6 +844,126 @@ namespace CityLife.EditorTools
             return made;
         }
 
+        /// <summary>Park benches along the city sidewalks (B2039), each with a concrete planter and a clipped shrub beside
+        /// it: on about two sidewalks in five, at the curb, the back to the street and the seat toward the walkers, where
+        /// the paving is clear. Each bench is named as one and has solid seat, back and end boxes, so it gets the Sit button
+        /// (B1444) and nobody walks through it (B1434).</summary>
+        static int SidewalkBenches(CityLife cl, Transform root)
+        {
+            if (streetParts == null || streetMat == null || !streetParts.Any(f => f != null && f.name == "Prop_Bench")) { Debug.LogWarning("[CityLife] sidewalk benches FAIL: no Prop_Bench in Street_Props.fbx"); return 0; }
+            var holder = new GameObject("Sidewalk benches").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(2038);
+            int made = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (rnd.NextDouble() > 0.4) continue;
+                    double along = rnd.NextDouble();
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (float)(along * 24.0 - 12.0) + r * 9.5f;
+                    c.y = cl.walkY;
+                    Vector3 pot = c + d * 1.55f;
+                    var rot = Quaternion.LookRotation(r, Vector3.up);                      // model front (-z) toward the walkers
+                    if (!Clear(c + Vector3.up * 0.6f, new Vector3(1.0f, 0.5f, 0.45f), rot)) continue;
+                    if (!Clear(pot + Vector3.up * 0.7f, new Vector3(0.6f, 0.6f, 0.6f), rot)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 100f)) continue;
+                    if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 6f || CityLife.Flat(q - pot).sqrMagnitude < 2f)) continue;
+                    var bench = PlaceProp("Prop_Bench", 0.1f, 0.2f, c, rot, holder, "StreetBench_" + made);
+                    if (bench == null) continue;
+                    // Solids that match the model: the seat (top 0.46 m), the leaning back and the two iron ends.
+                    UnityEngine.Object.DestroyImmediate(bench.GetComponent<CapsuleCollider>());
+                    void Solid(Vector3 at, Vector3 size) { var b = bench.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
+                    Solid(new Vector3(0f, 0.23f, -0.01f), new Vector3(1.72f, 0.46f, 0.5f));
+                    Solid(new Vector3(0f, 0.7f, 0.29f), new Vector3(1.72f, 0.46f, 0.08f));
+                    Solid(new Vector3(-0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
+                    Solid(new Vector3(0.8f, 0.55f, 0f), new Vector3(0.06f, 0.2f, 0.52f));
+                    var planter = PlaceProp("Prop_Planter", 0.52f, 1.1f, pot, rot, holder, "StreetPlanter_" + made);
+                    if (planter != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(planter.GetComponent<CapsuleCollider>());
+                        var b = planter.gameObject.AddComponent<BoxCollider>(); b.center = new Vector3(0f, 0.26f, 0f); b.size = new Vector3(1.02f, 0.52f, 1.02f);
+                    }
+                    made++;
+                }
+            return made;
+        }
+
+        /// <summary>More for the sidewalks (B2041): steel bike racks at the curb, and outside the buildings a cafe table or
+        /// two with two chairs each, against the wall where the walkers don't go. The chairs are named as chairs and are
+        /// solid, so each gets the Sit button (B1444).</summary>
+        static int SidewalkVariety(CityLife cl, Transform root)
+        {
+            if (streetParts == null || streetMat == null || !streetParts.Any(f => f != null && f.name == "Prop_Rack")) { Debug.LogWarning("[CityLife] sidewalk variety FAIL: no Prop_Rack in Street_Props.fbx"); return 0; }
+            var holder = new GameObject("Sidewalk variety").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(2041);
+            int racks = 0, cafes = 0;
+            void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 mid = Vector3.Lerp(pa, pb, 0.5f);
+                    // A bike rack at the curb, along the street.
+                    if (rnd.NextDouble() < 0.3)
+                    {
+                        Vector3 c = mid + d * (float)(rnd.NextDouble() * 30.0 - 15.0) + r * 9.5f;
+                        c.y = cl.walkY;
+                        var rot = Quaternion.LookRotation(r, Vector3.up);
+                        if (Clear(c + Vector3.up * 0.45f, new Vector3(1.3f, 0.4f, 0.35f), rot) && !cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)
+                            && !people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f))
+                        {
+                            var rack = PlaceProp("Prop_Rack", 0.1f, 0.2f, c, rot, holder, "StreetRack_" + racks);
+                            if (rack != null)
+                            {
+                                UnityEngine.Object.DestroyImmediate(rack.GetComponent<CapsuleCollider>());
+                                foreach (float hx in new[] { -0.8f, 0f, 0.8f }) Box(rack, new Vector3(hx, 0.42f, 0f), new Vector3(0.66f, 0.84f, 0.06f));
+                                racks++;
+                            }
+                        }
+                    }
+                    // A cafe table or two against a building: find its wall out past the sidewalk.
+                    if (rnd.NextDouble() < 0.35)
+                    {
+                        Vector3 from = mid + d * (float)(rnd.NextDouble() * 24.0 - 12.0) + r * 10.5f;
+                        from.y = cl.walkY + 1.2f;
+                        if (!Physics.Raycast(from, r, out RaycastHit wall, 12f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                        if (wall.collider.bounds.size.y < 4f || Mathf.Abs(wall.normal.y) > 0.3f) continue;       // a building, not a tree or a sign
+                        Vector3 outward = CityLife.Flat(wall.normal).normalized;
+                        for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
+                        {
+                            Vector3 c = wall.point + outward * 1.3f + Vector3.Cross(Vector3.up, outward) * ((k - (m - 1) * 0.5f) * 2.2f);
+                            c.y = cl.walkY;
+                            var rot = Quaternion.LookRotation(outward, Vector3.up);
+                            if (!Clear(c + Vector3.up * 0.5f, new Vector3(0.95f, 0.45f, 0.5f), rot)) continue;
+                            if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
+                            var table = PlaceProp("Prop_Table", 0.36f, 0.75f, c, rot, holder, "CafeTable_" + cafes);
+                            if (table == null) continue;
+                            Vector3 across = Vector3.Cross(Vector3.up, outward);
+                            for (int ch = -1; ch <= 1; ch += 2)
+                            {
+                                // Each chair beside the table, facing it, its back away from it.
+                                Vector3 at = c + across * (ch * 0.62f);
+                                var chair = PlaceProp("Prop_Chair", 0.1f, 0.2f, at, Quaternion.LookRotation(across * ch, Vector3.up), holder, "CafeChair_" + cafes + "_" + (ch < 0 ? "a" : "b"));
+                                if (chair == null) continue;
+                                UnityEngine.Object.DestroyImmediate(chair.GetComponent<CapsuleCollider>());
+                                Box(chair, new Vector3(0f, 0.22f, 0f), new Vector3(0.4f, 0.44f, 0.4f));
+                                Box(chair, new Vector3(0f, 0.6f, 0.18f), new Vector3(0.36f, 0.3f, 0.05f));
+                            }
+                            cafes++;
+                        }
+                    }
+                }
+            return racks + cafes;
+        }
+
         /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
         /// 2.3 m, a crown 4 m wide), one to a sidewalk on most blocks, in a square pit of bare earth cut in the paving,
         /// behind the walkers' line and only where the paving is clear. Named and built as the town's are, so the camera
@@ -950,6 +1073,153 @@ namespace CityLife.EditorTools
                 File.WriteAllBytes(path, tex.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(tex);
                 AssetDatabase.ImportAsset(path);
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>The small things a real street has (B2037): iron manhole covers in the lanes, steel utility hatches in
+        /// the sidewalk and dark stains here and there on both. Flat cut-out pieces of one generated texture, 1 cm over the
+        /// surface, in one mesh for the whole city; nothing solid, nothing to trip on.</summary>
+        static int StreetDetails(CityLife cl, Transform root)
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var tex = DetailAtlas();
+            if (lit == null || tex == null || cl.segA.Length == 0) return 0;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Piece(Vector3 c, Vector3 along, float size, int cell)
+            {
+                Vector3 across = new Vector3(along.z, 0f, -along.x);
+                Vector3 h = along * (size * 0.5f), w = across * (size * 0.5f);
+                float u0 = (cell % 2) * 0.5f, v0 = (cell / 2) * 0.5f;
+                int at = v.Count;
+                v.Add(c - h - w); v.Add(c - h + w); v.Add(c + h + w); v.Add(c + h - w);
+                uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u0 + 0.5f, v0)); uv.Add(new Vector2(u0 + 0.5f, v0 + 0.5f)); uv.Add(new Vector2(u0, v0 + 0.5f));
+                for (int q = 0; q < 4; q++) n.Add(Vector3.up);
+                t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            var rnd = new System.Random(2036);
+            int count = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                Vector3 mid = Vector3.Lerp(pa, pb, 0.5f);
+                Vector3 turn = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * d;
+                // A manhole cover or two in a lane, clear of the crosswalks.
+                for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
+                {
+                    Vector3 c = mid + d * (float)(rnd.NextDouble() * 36.0 - 18.0) + r * (CityLife.LaneOff * (rnd.Next(2) == 0 ? -1f : 1f) + (float)(rnd.NextDouble() - 0.5));
+                    c.y = cl.roadY + 0.012f;
+                    Piece(c, turn, 0.8f, 0); count++;
+                }
+                // A stain on the asphalt where cars wait, now and then.
+                if (rnd.NextDouble() < 0.6)
+                {
+                    Vector3 c = mid + d * (float)(rnd.NextDouble() * 30.0 - 15.0) + r * (CityLife.LaneOff * (rnd.Next(2) == 0 ? -1f : 1f));
+                    c.y = cl.roadY + 0.011f;
+                    Piece(c, d, 1.4f + (float)rnd.NextDouble() * 0.8f, 2); count++;
+                }
+                // On both sidewalks: a utility hatch and a stain or two.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (rnd.NextDouble() < 0.7)
+                    {
+                        Vector3 c = mid + d * (float)(rnd.NextDouble() * 40.0 - 20.0) + r * side * (8.2f + (float)rnd.NextDouble() * 2.5f);
+                        c.y = cl.walkY + 0.01f;
+                        Piece(c, d, 0.7f, 1); count++;
+                    }
+                    for (int k = 0, m = rnd.Next(3); k < m; k++)
+                    {
+                        Vector3 c = mid + d * (float)(rnd.NextDouble() * 50.0 - 25.0) + r * side * (8f + (float)rnd.NextDouble() * 12f);
+                        c.y = cl.walkY + 0.009f;
+                        Piece(c, Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * d, 0.6f + (float)rnd.NextDouble() * 0.9f, 3); count++;
+                    }
+                }
+            }
+            var mesh = new Mesh { name = "City_StreetDetails", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Street details");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(lit) { name = "City_StreetDetails" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.2f);
+            mat.SetFloat("_AlphaClip", 1f);
+            mat.SetFloat("_Cutoff", 0.5f);
+            mat.EnableKeyword("_ALPHATEST_ON");
+            mat.SetOverrideTag("RenderType", "TransparentCutout");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.layer = 2;
+            return count;
+        }
+
+        /// <summary>Four cells, each with its shape in the alpha: a round cast-iron manhole cover with its rim and grip
+        /// pattern (bottom left), a square steel hatch with diamond plate (bottom right), an oil stain for the asphalt (top
+        /// left) and a grimy stain for the paving (top right). Written once as a PNG in Generated.</summary>
+        static Texture2D DetailAtlas()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Details.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int N = 512, C = N / 2;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        int cell = (x / C) + 2 * (y / C);
+                        float u = (x % C + 0.5f) / C * 2f - 1f, w = (y % C + 0.5f) / C * 2f - 1f;     // -1 to 1 in the cell
+                        float rr = Mathf.Sqrt(u * u + w * w), nz = Mathf.PerlinNoise(x * 0.06f, y * 0.06f), fine = Mathf.PerlinNoise(x * 0.4f, y * 0.4f);
+                        Color c = Color.clear;
+                        if (cell == 0 && rr < 0.92f)
+                        {
+                            // Iron, darker in the grip pattern's grooves, a raised rim, rust at the edge.
+                            float rings = Mathf.Abs(Mathf.Sin(rr * 38f)) > 0.82f ? 0.6f : 1f;
+                            float grid = (Mathf.Abs(Mathf.Sin(u * 30f)) > 0.9f || Mathf.Abs(Mathf.Sin(w * 30f)) > 0.9f) && rr < 0.62f ? 0.65f : 1f;
+                            float rim = rr > 0.82f ? 1.25f : 1f;
+                            float g = (0.14f + 0.06f * nz) * rings * grid * rim;
+                            c = new Color(g * 1.05f, g, g * 0.95f, 1f);
+                            if (rr > 0.76f) c = Color.Lerp(c, new Color(0.3f, 0.17f, 0.1f, 1f), 0.35f * fine);
+                        }
+                        else if (cell == 1 && Mathf.Abs(u) < 0.9f && Mathf.Abs(w) < 0.9f)
+                        {
+                            // Steel diamond plate in a frame, dulled and dirty.
+                            float a1 = Mathf.Repeat((u + w) * 9f, 1f), a2 = Mathf.Repeat((u - w) * 9f, 1f);
+                            bool bump = Mathf.Abs(a1 - 0.5f) < 0.12f && Mathf.Abs(a2 - 0.5f) < 0.35f || Mathf.Abs(a2 - 0.5f) < 0.12f && Mathf.Abs(a1 - 0.5f) < 0.35f;
+                            bool frame = Mathf.Abs(u) > 0.8f || Mathf.Abs(w) > 0.8f;
+                            float g = (frame ? 0.24f : bump ? 0.36f : 0.28f) * (0.85f + 0.3f * nz);
+                            c = new Color(g, g * 1.01f, g * 1.03f, 1f);
+                        }
+                        else if (cell >= 2)
+                        {
+                            // A stain: an uneven blot, its edge given by noise, no more than a shade darker than the ground.
+                            float edge = rr + 0.45f * (nz - 0.5f) + 0.15f * (fine - 0.5f);
+                            if (edge < 0.7f)
+                            {
+                                float k = cell == 2 ? 0.07f + 0.03f * nz : 0.2f + 0.05f * nz;        // darker than the asphalt and the paving under them
+                                c = cell == 2 ? new Color(k, k, k * 1.05f, 1f) : new Color(k * 1.05f, k, k * 0.92f, 1f);
+                            }
+                        }
+                        px[y * N + x] = c;
+                    }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+                {
+                    ti.wrapMode = TextureWrapMode.Clamp;
+                    ti.alphaIsTransparency = true;
+                    ti.mipmapEnabled = true;
+                    ti.SaveAndReimport();
+                }
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }

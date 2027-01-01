@@ -183,7 +183,7 @@ namespace World.EditorTools
             { "t_ashlar", new Spec(Tex + "town_ashlar_diff.png", null, Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
-            { "t_paint_oldred", new Spec(null, null, C(0.45f, 0.16f, 0.12f), 0.12f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
+            { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
             { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },
             { "t_green", new Spec(null, null, C(0.14f, 0.32f, 0.18f), 0.2f) },
             { "t_drum", new Spec(null, null, C(0.14f, 0.28f, 0.52f), 0.35f, 0.3f) },
@@ -200,7 +200,7 @@ namespace World.EditorTools
             // pass 3 landmarks: mine, cave mouth, city
             // the hidden mer-city
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
-            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.62f) },
+            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // B1984: 0.62 gave the pale stone a wet plastic shine
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
@@ -234,7 +234,7 @@ namespace World.EditorTools
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
-            { "t_canvas_old", new Spec(null, null, C(0.78f, 0.73f, 0.62f), 0.05f) },                                              // weathered tent canvas (B1984)
+            { "t_canvas_old", new Spec(null, null, C(0.80f, 0.69f, 0.50f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
@@ -341,6 +341,7 @@ namespace World.EditorTools
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
             { "b_bison", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.30f, 0.25f, 0.23f), 0.0f) },   // B1984: the bay coat came out red or black; the buckskin one darkened is chocolate with dark legs   // the Bison Ranch herd (B1117)
             { "b_bisonshag", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.21f, 0.17f, 0.15f), 0.0f) },  // its shaggy front fur
+            { "b_bisonmud", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.17f, 0.145f, 0.125f), 0.0f) },    // dried mud up its lower legs (B1984)
             // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
             { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
             { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
@@ -380,7 +381,8 @@ namespace World.EditorTools
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.0f, 0.60f, 0.42f), 0.05f) },   // red sandstone (B679); lighter so models match the red ground (B1984)
             { "t_redrock_scan", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.32f, 0.76f, 0.52f), 0.05f) },   // the scanned sheets on the Stone Arch and waterfall: above 1, the scan is a dark picture (B1984)
-            { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },                                                  // the frozen lake (B750)
+            { "t_ice", new Spec(null, null, C(0.68f, 0.82f, 0.92f), 0.88f) },
+            { "t_ice_clear", new Spec(null, null, C(0.36f, 0.55f, 0.70f), 0.92f) },                                            // windows of clear dark ice where the wind swept the lake bare (B1984)                                                  // the frozen lake (B750)
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
@@ -883,7 +885,7 @@ namespace World.EditorTools
             {
                 m.SetTexture("_BumpMap", n);
                 // A bison's coat is coarse wool, not a groomed horse's: deeper relief so it does not read as plastic (B1984).
-                m.SetFloat("_BumpScale", key == "b_bison" || key == "b_bisonshag" ? 1.9f : 1f);
+                m.SetFloat("_BumpScale", key == "b_bison" || key == "b_bisonshag" ? 1.9f : key == "b_bisonmud" ? 2.6f : 1f);
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
@@ -1017,9 +1019,38 @@ namespace World.EditorTools
                         lg.SetLODs(new[] { new LOD(0.04f, new Renderer[] { gr }) });
                         lg.RecalculateBounds();
                     }
+                    // The Ridge farm's rooms (phone frame rate, Dec 31, 2026): the furniture of the farm shop, bunkhouse
+                    // and house is in <model>_Inside (vineyard_art.py split_inside), 60,000 triangles that were drawn
+                    // from any distance. It is drawn only while the room is over 7% of the screen high (about 110 m,
+                    // half that on a phone), and casts no shadow: the rooms are lit by lamps that cast none.
+                    foreach (var ir in inst.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (!ir.name.EndsWith("_Inside")) continue;
+                        ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        var ilg = ir.gameObject.AddComponent<LODGroup>();
+                        ilg.fadeMode = LODFadeMode.None;
+                        ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
+                        ilg.RecalculateBounds();
+                    }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
                     if (model.StartsWith("VineRow") || model.StartsWith("Grave") || model == "Reeds")   // and the mere's reed beds (B1201)
+                    {
+                        // A vine row has a light stand-in (VineRowA_Far, about 150 triangles, no shadow) that takes over
+                        // once the row is under 15% of the screen high, about 115 m off: 70 full rows were 380,000
+                        // triangles drawn out to 870 m (Android frame rate, Dec 31, 2026).
+                        MeshRenderer farRow = null, nearRow = null;
+                        foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                            if (vr.name.EndsWith("_Far")) farRow = vr; else nearRow = vr;
+                        if (model.StartsWith("VineRow") && farRow != null && nearRow != null && inst.GetComponent<LODGroup>() == null)
+                        {
+                            farRow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            var rlg = inst.AddComponent<LODGroup>();
+                            rlg.fadeMode = LODFadeMode.None;
+                            rlg.SetLODs(new[] { new LOD(0.15f, new Renderer[] { nearRow }), new LOD(0.02f, new Renderer[] { farRow }) });
+                            rlg.RecalculateBounds();
+                        }
+                        else
                         foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             var vlg = vr.gameObject.AddComponent<LODGroup>();
@@ -1027,6 +1058,7 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
+                    }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
