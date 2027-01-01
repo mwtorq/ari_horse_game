@@ -659,6 +659,7 @@ Each sport has a venue out in the countryside, with a host:
   - The headstones have worn, rounded edges, the old round-topped ones lean back where the ground has settled, and clipped bushes grow along the churchyard fence.
   - A roofed lych gate on four oak posts stands in the churchyard fence toward the lane, high enough to ride through, with a low stone wall each side.
   - A tall clipped yew stands each side of the chapel door.
+  - Worn flagstones sunk in the grass lead from the lych gate to the chapel steps.
   - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
   - Inside the winery the barrels carry bungs, taps and chalk tallies, with a racking table, buckets, a coiled hose and a ladder in the aisle; the farm shop has wood-paneled walls, curtains, a price board, a bottle rack, baskets of fruit and herbs hung from a beam.
   - Grass and dock weeds grow at the foot of the farm walls, and the kitchen garden's tomato plants are bushy on their stakes.
