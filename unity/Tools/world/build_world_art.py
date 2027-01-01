@@ -90,7 +90,8 @@ def autumn_atlas(src, path):
     Image.fromarray(np.uint8(np.concatenate([out, im[..., 3:]], -1) * 255), "RGBA").save(path)
 
 
-needle_atlas(os.path.join(TEX, "world_needle_atlas.png"))
+import subprocess
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pine_boughs.py"), os.path.join(TEX, "world_needle_atlas.png")], check=True)     # needle_atlas() until B1984
 autumn_atlas(os.path.join(RANCH_ART, "Textures", "foliage_leaf_atlas.png"), os.path.join(TEX, "world_leaf_autumn_atlas.png"))
 # The fall leaves the game shows are made by Tools/seasons/make_season_trees.py (Seasons/world_leaf_autumn_atlas).
 
