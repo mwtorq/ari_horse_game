@@ -46,7 +46,7 @@ SIGN_FONT = FONT                   # road, street and place signs use the game f
 # meters per texture repeat for planar UVs
 UVS = {"t_lake_ice": 200.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
-       "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
+       "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_rut": 2.2, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
@@ -4886,10 +4886,48 @@ def c_fairtent():
         m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=16, r1=0.23)
         m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=16, r1=0.15)
     m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
-    m.cyl("t_hay", (2.1, -2.1, 1.045), 0.2, 0.16, sides=12, r1=0.26)
-    for k in range(7):
+    # (B1984: the basket was a 12-sided tub and the apples 6-sided balls, about 68%.) A round woven basket with a rolled
+    # rim, and round apples, a little squat, each with a dimple and a stalk; all smooth shaded.
+    bm_ = m.bm
+    # The wall is coils of straw, one on the next: seven rounded ridges up the outside, then the thicker rim coil.
+    prof = [(0.17, 0.0)]
+    for q in range(7):
+        r_ = 0.196 + 0.058 * (q / 6) ** 0.8
+        z_ = 0.006 + 0.023 * q
+        prof += [(r_ - 0.004, z_), (r_ + 0.004, z_ + 0.0115), (r_ - 0.003, z_ + 0.023)]
+    prof += [(0.262, 0.172), (0.258, 0.183), (0.245, 0.176), (0.234, 0.13)]
+    seg_, rows_ = 32, []
+    for r_, z_ in prof:
+        rows_.append([bm_.verts.new((2.1 + r_ * math.cos(2 * math.pi * q / seg_), -2.1 + r_ * math.sin(2 * math.pi * q / seg_), 1.045 + z_)) for q in range(seg_)])
+    fs_ = set()
+    for i_ in range(len(rows_) - 1):
+        for q in range(seg_):
+            fs_.add(bm_.faces.new((rows_[i_][q], rows_[i_][(q + 1) % seg_], rows_[i_ + 1][(q + 1) % seg_], rows_[i_ + 1][q])))
+    fs_.add(bm_.faces.new(list(reversed(rows_[0]))))
+    for f_ in fs_:
+        f_.smooth = True
+    m._tag(fs_, "t_hay")
+    m.cyl("t_hay", (2.1, -2.1, 1.045 + 0.1), 0.23, 0.02, sides=32)                # the straw the apples lie on
+    for k in range(8):
         a_ = 0.9 * k
-        _ball(m, "t_red" if k % 3 else "t_green", (2.1 + 0.12 * math.cos(a_), -2.1 + 0.12 * math.sin(a_), 1.22 + 0.02 * (k % 2)), 0.07, seg=6)
+        rr_ = 0.125 if k < 7 else 0.0
+        c_ = (2.1 + rr_ * math.cos(a_), -2.1 + rr_ * math.sin(a_), (1.205 if k < 7 else 1.27) + 0.012 * (k % 3))
+        ap_ = bmesh.ops.create_uvsphere(bm_, u_segments=18, v_segments=12, radius=0.062)
+        for v_ in ap_["verts"]:
+            h_ = v_.co.z / 0.062
+            rad_ = math.hypot(v_.co.x, v_.co.y) / 0.062
+            v_.co.z *= 0.9
+            v_.co.x *= 1 + 0.07 * h_; v_.co.y *= 1 + 0.07 * h_                    # broader at the shoulder than the base
+            if abs(h_) > 0.8:
+                v_.co.z -= math.copysign(0.014 * (1 - rad_) ** 2 * 2.2, h_)       # the dimples at stalk and blossom
+        tilt_ = Matrix.Rotation(0.35 * math.sin(k * 2.1), 4, 'X') @ Matrix.Rotation(0.3 * math.cos(k * 1.3), 4, 'Y')
+        bmesh.ops.transform(bm_, matrix=Matrix.Translation(c_) @ tilt_, verts=ap_["verts"])
+        af_ = {f for v in ap_["verts"] for f in v.link_faces}
+        for f_ in af_:
+            f_.smooth = True
+        m._tag(af_, "t_green" if k % 3 == 2 else "t_red")
+        top_ = Matrix.Translation(c_) @ tilt_ @ Vector((0, 0, 0.05))
+        m.cyl("t_wood_old", (top_.x, top_.y, top_.z), 0.003, 0.02, sides=5)
     for k, (x, y, z, mat_) in enumerate(((-2.2, 1.9, 0.25, "t_wood_old"), (-1.5, 1.95, 0.25, "t_wood"), (-1.9, 1.9, 0.75, "t_wood"), (2.0, 1.9, 0.25, "t_wood_old"))):
         m.box(mat_, (x, y, z), (0.62, 0.5, 0.5))                                  # crates stacked at the back
         m.box("t_iron", (x, y - 0.255, z), (0.64, 0.01, 0.05))
@@ -5316,19 +5354,72 @@ def c_hoodoo():
     return _red_sheets(m.finish(), spots)
 
 
+def _box_uv(ob, size):
+    """Lays the picture across a whole object from its three sides, size meters to a repeat, in place of face by face."""
+    uvl = ob.data.uv_layers.active.data
+    for poly in ob.data.polygons:
+        n = poly.normal
+        ax = max(range(3), key=lambda a: abs(n[a]))
+        for li in poly.loop_indices:
+            co = ob.data.vertices[ob.data.loops[li].vertex_index].co
+            u, v = (co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y)
+            uvl[li].uv = (u / size, v / size)
+
+
+def c_redboulders():
+    """Blocks fallen from a red cliff: one the size of a table and five smaller ones around it, half sunk in the
+    ground (B1984, build 3748: the ground under the canyon walls, the rock spires and the Stone Arch was swept bare)."""
+    import random as _r
+    rng = _r.Random(3761)
+    m = Mesh("RedBoulders")
+    _blob(m, "t_redrock_bed", (0, 0, 0.32), (1.05, 0.8, 0.62), 41, sub=3, rough=0.42, freq=1.5)
+    for k in range(5):
+        a = rng.uniform(0, 6.283)
+        d = rng.uniform(1.2, 2.6)
+        r = rng.uniform(0.28, 0.62)
+        _blob(m, "t_redrock_bed", (d * math.cos(a), d * math.sin(a), r * 0.3), (r, r * rng.uniform(0.65, 0.95), r * rng.uniform(0.5, 0.75)),
+              50 + k, sub=2, rough=0.46, freq=1.7)
+    ob = m.finish()
+    _box_uv(ob, 3.0)
+    return ob
+
+
+def c_redslab():
+    """One long block that came off a red cliff in a piece and lies tipped in the ground, with two chips beside it."""
+    m = Mesh("RedSlab")
+    _blob(m, "t_redrock_bed", (0, 0, 0.42), (1.7, 0.95, 0.7), 73, sub=3, rough=0.38, freq=1.3)
+    _blob(m, "t_redrock_bed", (1.9, 0.7, 0.14), (0.5, 0.38, 0.3), 74, sub=2, rough=0.45, freq=1.8)
+    _blob(m, "t_redrock_bed", (-1.5, -1.0, 0.1), (0.36, 0.3, 0.24), 75, sub=2, rough=0.45, freq=1.8)
+    ob = m.finish()
+    _box_uv(ob, 3.0)
+    return ob
+
+
 def c_canyonwall():
     """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
     in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
     its foot (B1984, build 3743: the cliffs were ramps with the rock picture stretched down them). It faces -y and its
     back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off.
     The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
-    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders)."""
+    (build 3747 failed the sink check, B1758, on 86 walls placed without colliders).
+    The beds have their own material, t_redrock_bed, as light as the scanned sheets on them: in build 3748 they were
+    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes."""
     import random as _r
     out = []
     for far in (False, True):
         rng = _r.Random(3747)
         m = Mesh("CanyonWall_Far" if far else "CanyonWall")
-        _blob(m, "t_redrock", (0, 3.4, 6.0), (13.5, 4.2, 9.6), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        # The core ends below the top bed (build 3748: seen from the overlook above it, a wall's top was one smooth
+        # faceted dome), and the wall's top is capped with three more courses of slabs that step down into the slope.
+        _blob(m, "t_redrock_bed", (0, 3.4, 5.0), (13.5, 4.2, 8.3), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        top = _r.Random(3760)                                                     # its own dice: the face keeps its layout
+        for row in range(3):
+            x = -13.0 + top.uniform(0, 2.5)
+            while x < 12.0:
+                w = min(top.uniform(4.5, 8.0), (13.2 - x) / 1.06)
+                _blob(m, "t_redrock_bed", (x + w / 2, 2.6 + 2.3 * row + top.uniform(-0.4, 0.4), 13.3 - 0.75 * row + top.uniform(-0.25, 0.25)),
+                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 3, rough=0.34, freq=1.8)
+                x += w * top.uniform(0.86, 1.0)
         spots = []
         for k in range(7):                                                        # the beds, bottom to top
             z = 0.9 + 2.1 * k
@@ -5337,7 +5428,7 @@ def c_canyonwall():
             while x < 12.0:
                 w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
-                _blob(m, "t_redrock", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
+                _blob(m, "t_redrock_bed", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
                       sub=1 if far else 3, rough=0.32, freq=1.8)
                 if not far and rng.random() < 0.62:
                     sc = rng.uniform(1.0, 1.5)
@@ -5346,8 +5437,11 @@ def c_canyonwall():
         for k in range(7):                                                        # blocks fallen from the face
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
-            _blob(m, "t_redrock", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
+            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 3, rough=0.45, freq=1.9)
         ob = m.finish()
+        # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
+        # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
+        _box_uv(ob, 5.0)
         out += [ob] if far else _red_sheets(ob, spots)
     return out
 
@@ -5630,7 +5724,8 @@ def c_frozenlake():
 
 def c_palm():
     """A date palm for the oasis, 7.5 m: a leaning trunk scarred by old leaf bases, a crown of feathered fronds (a rib
-    with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729)."""
+    with rows of leaflets, not flat paddles), a skirt of dead fronds under it and bunches of dates (B1984, build 3729).
+    The trunk is in bark: in sawn planks (build 3748, the desert village) it read as a stack of square wooden blocks."""
     m = Mesh("Palm")
     top = None
     rings = []
@@ -5639,15 +5734,15 @@ def c_palm():
         c = (0.9 * t * t, 0.15 * t, 7.2 * t - 0.3)
         rings.append((c, 0.3 - 0.1 * t + (0.03 if k % 2 else 0)))
         top = c
-    m.lathe("t_wood_old", rings, sides=9, jitter=0.05, tip=False)
-    for k in range(26):                                                           # leaf-base scars up the trunk
-        t = 0.08 + 0.9 * k / 26
+    m.lathe("t_bark", rings, sides=9, jitter=0.05, tip=False)
+    for k in range(72):                                                           # old leaf bases in a close spiral up the trunk
+        t = 0.05 + 0.93 * k / 72
         c = Vector((0.9 * t * t, 0.15 * t, 7.2 * t - 0.3))
-        a = 2.4 * k
-        r = 0.31 - 0.1 * t
-        m.beam("t_wood_old", c + Vector((math.cos(a) * r, math.sin(a) * r, 0)), c + Vector((math.cos(a) * (r + 0.07), math.sin(a) * (r + 0.07), 0.16)), 0.13, 0.05)
+        a = 2.39996 * k
+        r = 0.295 - 0.1 * t
+        m.beam("t_bark", c + Vector((math.cos(a) * r, math.sin(a) * r, 0)), c + Vector((math.cos(a) * (r + 0.055), math.sin(a) * (r + 0.055), 0.13)), 0.12, 0.045)
     top = Vector(top)
-    _blob(m, "t_wood_old", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
+    _blob(m, "t_bark", top + Vector((0, 0, 0.05)), (0.42, 0.42, 0.42), 31, sub=2, rough=0.2, freq=2.0)
 
     def frond(a, rise, reach, mat, droop, n=7):
         dx, dy = math.cos(a), math.sin(a)
@@ -5832,7 +5927,7 @@ COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("Des
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
                   # more for the mesa, tundra and desert (B750)
-                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
+                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
                   ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("StoneWell", c_stonewell),
                   ("WagonWreck", c_wagonwreck)]
 
@@ -5848,7 +5943,7 @@ def export_country():
             made = made + [far_join(made, name, 0.2)]
         if name == "Sunflower":                                          # 228 clumps in the field (B2072)
             made = [made, sunflower_far(made)]
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)

@@ -289,6 +289,8 @@ namespace CityLife
                     Vector3 d1 = Dir(from, to), d2 = Dir(to, next);
                     if (Mathf.Abs(Vector3.Dot(d1, d2)) < 0.5f) side = Vector3.Cross(d1, d2).y > 0f ? 1 : -1;
                 }
+                // A bus signals right as it pulls in to its stop and while it stands there (B2083).
+                if (side == 0 && bus && !turning && stopAt >= 0f && stopAt - s < 25f) side = 1;
                 if (turnRight.activeSelf != side > 0) turnRight.SetActive(side > 0);
                 if (turnLeft.activeSelf != side < 0) turnLeft.SetActive(side < 0);
             }
@@ -358,7 +360,9 @@ namespace CityLife
             float yawRate = snap || lastFwd == Vector3.zero ? 0f : Vector3.SignedAngle(lastFwd, fwd, Vector3.up) * Mathf.Deg2Rad / dt;
             lastFwd = fwd;
             float wantSteer = Speed > 0.5f ? Mathf.Atan(wheelbase * yawRate / Speed) * Mathf.Rad2Deg : steer;
-            steer = Mathf.Lerp(steer, Mathf.Clamp(wantSteer, -32f, 32f), 1f - Mathf.Exp(-8f * dt));
+            // a bus's wheels sit at the body's edge: past about 22 degrees the tire would stand out of its arch (B2086)
+            float maxSteer = bus ? 22f : 32f;
+            steer = Mathf.Lerp(steer, Mathf.Clamp(wantSteer, -maxSteer, maxSteer), 1f - Mathf.Exp(-8f * dt));
             transform.SetPositionAndRotation(p, rot);
             spin = Mathf.Repeat(spin + Speed * dt / Mathf.Max(0.1f, wheelRadius) * Mathf.Rad2Deg, 360f);
             for (int i = 0; i < wheels.Length; i++)

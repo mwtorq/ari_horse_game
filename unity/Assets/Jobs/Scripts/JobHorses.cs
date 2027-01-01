@@ -26,7 +26,7 @@ namespace Jobs
             ("stablehand", "Thoroughbred", "Arabian", 5.8f, 2f, 90f),         // a lesson horse waiting at the Equestrian Center's first rail (5, 2)
             ("instructor", "Hanoverian", "Dutch Warmblood", 5.8f, 8f, 90f),    // and a warmblood at its second rail (5, 8), by the trough
             ("vetassist", "Shetland pony", "Welsh pony", 1.5f, 6.2f, 90f),    // the vet's second patient, a pony with a cut leg, by the shop front past the planters, clear of the street tree (B1413)
-            ("farrier", "Clydesdale", "Percheron", 2.3f, -4f, 90f),           // a Clydesdale waiting for new shoes at Finn's rail (2.9, -4.5), B1422    // the vet's second patient, a pony with a cut leg, past the planters (B1413)
+            ("farrier", "Clydesdale", "Percheron", 2.3f, -5.3f, 90f),         // a Clydesdale waiting for new shoes at Finn's rail (2.9, -5.8), B1422; moved 1.3 m along so his front leg is clear of the street tree (build 3743)    // the vet's second patient, a pony with a cut leg, past the planters (B1413)
         };
 
         /// <summary>Polo ponies waiting between chukkers at the polo field's two hitch rails (B1984: the field read as an
@@ -166,7 +166,28 @@ namespace Jobs
             var box = go.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, 1.15f, 0.1f);
             box.size = new Vector3(0.75f, 1.6f, 2.3f);
+            WearTack(go);
             return go;
+        }
+
+        /// <summary>Polo ponies wait at the rail saddled and bridled between chukkers (build 3748: they stood bare, like
+        /// horses for sale). Puts the horse model's own saddle and bridle back on the display copy, as RanchHorse.SetTack(true)
+        /// does on a ridden horse; the other tack sets (Tack_*) and the martingale stay off.</summary>
+        static void WearTack(GameObject horse)
+        {
+            foreach (var r in horse.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name.StartsWith("Tack_") || r.gameObject.name == "Martingale") continue;
+                var mats = r.sharedMaterials;
+                if (mats.Length == 0) continue;
+                bool allTack = true;
+                foreach (var m in mats)
+                {
+                    string n = m != null ? m.name.ToLowerInvariant() : "";
+                    if (!n.Contains("tack") && !n.Contains("shoe")) allTack = false;
+                }
+                if (allTack) { r.gameObject.SetActive(true); r.enabled = true; }
+            }
         }
 
         /// <summary>Street, sidewalk or plaza top under the spot: the terrain under it (the plaza sits above street level),

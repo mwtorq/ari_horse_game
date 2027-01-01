@@ -53,12 +53,17 @@ Shader "CityLife/Signal"
                 if (kind < 2.5)
                 {
                     // 12 s green (the last 3 amber), then red
-                    float r2 = saturate(dot(i.uv, i.uv));
+                    float span = length(i.uv);
+                    float r2 = saturate(span * span);
                     bool on = (kind < 0.5 && t >= 12.0) || (kind > 0.5 && kind < 1.5 && t >= 9.0 && t < 12.0) || (kind > 1.5 && t < 9.0);
                     half3 lit = kind < 0.5 ? half3(2.3, 0.16, 0.05) : kind < 1.5 ? half3(2.3, 0.95, 0.06) : half3(0.14, 1.85, 1.1);
                     half3 dark = kind < 0.5 ? half3(0.075, 0.012, 0.01) : kind < 1.5 ? half3(0.075, 0.05, 0.01) : half3(0.01, 0.06, 0.045);
                     // an LED lamp: even, a little brighter in the middle; a dark lens shows a soft highlight at the top
                     c = on ? lit * (1.0 - 0.3 * r2) : dark + half3(0.05, 0.05, 0.05) * saturate(i.uv.y * 1.5 - 0.6) * (1.0 - r2);
+                    // the inside of the hood (uv longer than 1): the lit lamp's light on it, fading toward its edge
+                    float shine = saturate(2.5 - span);
+                    half3 hood = on ? lit * (0.03 + 0.2 * shine * shine) : half3(0.012, 0.012, 0.013);
+                    c = span > 1.25 ? hood : c;
                 }
                 else
                 {

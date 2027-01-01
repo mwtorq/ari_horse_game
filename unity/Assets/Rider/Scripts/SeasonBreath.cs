@@ -6,14 +6,14 @@ namespace Rider
     /// <summary>
     /// Breath you can see in the winter cold (B439): every few seconds a small soft puff leaves the rider's mouth
     /// and the noses of the horses near the camera, grows, drifts and fades within about a second and a half.
-    /// One small mesh of camera-facing quads (160 at most, no particle system), drawn with the Style thread's
+    /// One small mesh of camera-facing quads (256 at most, no particle system), drawn with the Style thread's
     /// soft-spot shader (Resources/Style/SnowPrint), so it costs next to nothing on the 3 GB iPad.
     /// Puts itself on the player beside Seasons.
     /// </summary>
     [DefaultExecutionOrder(110)]   // after the horses and the rider have posed their heads this frame
     public class SeasonBreath : MonoBehaviour
     {
-        const int Sources = 8, PerPuff = 10, Puffs = 2, Quads = Sources * Puffs * PerPuff;
+        const int Sources = 8, PerPuff = 16, Puffs = 2, Quads = Sources * Puffs * PerPuff;
         const float Life = 1.5f, Near = 25f;
 
         Mesh mesh;
@@ -56,7 +56,7 @@ namespace Rider
             // Over 1, because the shader dims the color by the winter light: at 1 the puff came out as a gray smudge,
             // darker than the snow behind it (build 3708). Vapor in daylight is brighter than what is behind it.
             mat.SetColor("_Color", new Color(1.3f, 1.3f, 1.34f, 1f));
-            mat.SetFloat("_Soft", 0.7f);   // a fuller core: at 1 the soft edge took most of each puff
+            mat.SetFloat("_Soft", 1f);     // soft to the middle: at 0.7 each spot was a disc with an edge, and a plume read as a string of beads
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -181,7 +181,7 @@ namespace Rider
         }
 
         /// <summary>Builds this frame's puffs. Public so the CI stills can show them without play mode (stillAge puts every
-        /// head at that point of a breath). Peak opacity about 80% at the core: fainter puffs vanished against snow and sky.</summary>
+        /// head at that point of a breath). Each spot peaks at about 40%; the overlapping spots add up to a soft core.</summary>
         public void Fill(Transform eye, float t, float stillAge = -1f)
         {
             Vector3 right = eye.right, up = eye.up;
@@ -220,7 +220,7 @@ namespace Rider
                     }
                     for (int j = 0; j < PerPuff; j++, q++)
                     {
-                        // A plume, not a disc (build 3710 showed one round haze): seven small soft spots strung from the
+                        // A plume, not a disc (build 3710 showed one round haze): soft spots strung from the
                         // nostrils outward, thin and dense at the nose, wider, thinner and ragged at the far end.
                         float life = age / Life;
                         bool show = on && life < 1f;
@@ -231,7 +231,13 @@ namespace Rider
                         // and they sat on top of each other. Now each spot is a slim wisp drawn along the way the breath
                         // is moving, a third the width, strung out over a longer path that curls and lifts as it drifts.
                         float grow = Mathf.Lerp(0.7f, 1.5f, Mathf.Sqrt(Mathf.Clamp01(life)));
-                        float half = show ? Mathf.Lerp(0.022f, 0.075f, f) * grow * big * (0.8f + 0.4f * h1) : 0f;
+                        // Build 3748: the wisps read as one thin white feather, sharp and brightest at the nostril. Each is now
+                        // rounder and a little wider, and the plume is fainter at the nose than in its middle.
+                        // Second pass on that still: it was still a string of small beads. A breath is a cloud that widens
+                        // as it leaves the nose, so there are 16 soft spots, growing from 7 cm across at the nostrils to
+                        // 35 cm at the far end, scattered wider the farther out they are, each fainter, so they melt
+                        // into one cone of vapor (checked in a preview drawn over the build 3748 still).
+                        float half = show ? Mathf.Lerp(0.035f, 0.17f, Mathf.Pow(f, 0.8f)) * grow * big * (0.8f + 0.4f * h1) : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.95f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = Along(f), ahead = Along(f + 0.06f) - w;
@@ -239,23 +245,23 @@ namespace Rider
                         {
                             float curl = Mathf.Sin(age * 2.6f + g * 4.2f + h1 * 6.28f) * 0.07f * g * (0.4f + age);
                             return mouth + side * (0.035f * nostril + curl) + dir * (go2 * (0.08f + g))
-                                + Vector3.up * (0.16f * age * g * g + 0.04f * (h2 - 0.5f) * g) + right * (0.05f * (h1 - 0.5f) * g)
+                                + Vector3.up * (0.16f * age * g * g + 0.16f * (h2 - 0.5f) * g) + right * (0.16f * (h1 - 0.5f) * g)
                                 - vel * (0.7f * age * g);   // the air it left hangs where it was
                         }
-                        float a = show ? Mathf.Min(255f, 200f * Mathf.Clamp01(life * 8f) * (1f - life) * Mathf.Lerp(1f, 0.4f, f)) : 0f;
+                        float a = show ? Mathf.Min(255f, 105f * Mathf.Clamp01(life * 8f) * Mathf.Pow(1f - life, 0.8f) * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(f * 5f)) * Mathf.Lerp(1f, 0.5f, f)) : 0f;
                         // lit from above: the upper spots bright, the lower ones a cooler gray, so the plume has a
                         // shaded underside and reads against snow as well as against a dark barn
                         bool under = j % 2 == 1 && j > 1;
                         // Build 3713: the material's 1.3 gain turned the gray underside white again, so over snow the plume showed
                         // only where it crossed the dark barn. The underside is a clear blue-gray now (about 0.65 of the snow's
                         // brightness after the gain), and the two jets at the nostrils are a mid gray, so it reads on white too.
-                        var c = under ? new Color32(124, 138, 166, (byte)(a * 0.9f))
+                        var c = under ? new Color32(152, 164, 190, (byte)(a * 0.7f))
                             : j < 2 ? new Color32(176, 186, 204, (byte)a) : new Color32(240, 244, 250, (byte)a);
                         if (under) w += Vector3.down * (half * 0.45f);
                         // the wisp's long axis: the breath's own direction as the camera sees it
                         Vector3 axis = right * Vector3.Dot(ahead, right) + up * Vector3.Dot(ahead, up);
                         axis = axis.sqrMagnitude > 1e-8f ? axis.normalized : right;
-                        Vector3 r = axis * (half * Mathf.Lerp(3.2f, 2.0f, f)), u = Vector3.Cross(eye.forward, axis) * half;
+                        Vector3 r = axis * (half * Mathf.Lerp(1.5f, 1.05f, f)), u = Vector3.Cross(eye.forward, axis) * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
                         verts[q * 4 + 2] = w + r + u; verts[q * 4 + 3] = w - r + u;
                         cols[q * 4] = c; cols[q * 4 + 1] = c; cols[q * 4 + 2] = c; cols[q * 4 + 3] = c;

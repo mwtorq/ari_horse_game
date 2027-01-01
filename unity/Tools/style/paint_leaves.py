@@ -135,10 +135,20 @@ t = np.clip((lum - lo) / max(hi - lo, 1.0), 0, 1)
 rng = random.Random(77)
 patch = Image.new("L", green.size, 128)
 pd = ImageDraw.Draw(patch)
-for _ in range(90):
-    x, y, r = rng.randrange(1024), rng.randrange(1024), rng.randrange(40, 120)
+# Build 3748 (style-fall-forest, 80%): up close each clump read as a painted blob with a dark bull's-eye, from 90
+# small lean patches (a dark spot in the middle of a clump) over an airbrushed inside. Now a few broad patches lean
+# a whole clump toward rust or gold, and leaf-sized dabs, each a step lighter or darker, cover the inside of every
+# clump, so a crown is made of leaves all the way in.
+for _ in range(16):
+    x, y, r = rng.randrange(1024), rng.randrange(1024), rng.randrange(170, 330)
     pd.ellipse((x - r, y - r, x + r, y + r), fill=rng.choice((40, 90, 170, 220)))
-lean = (np.asarray(patch.filter(ImageFilter.GaussianBlur(26)), np.float32) - 128) / 128.0
+lean = (np.asarray(patch.filter(ImageFilter.GaussianBlur(80)), np.float32) - 128) / 128.0
+jit = Image.new("L", (2048, 2048), 128)
+jd = ImageDraw.Draw(jit)
+for _ in range(5200):
+    ln = rng.uniform(40, 64)
+    dab(jd, rng.uniform(0, 2048), rng.uniform(0, 2048), ln, ln * 0.38, rng.uniform(0, math.tau), rng.choice((66, 92, 112, 146, 168, 196)))
+leafy = (np.asarray(jit.resize((1024, 1024), Image.LANCZOS), np.float32) - 128) / 128.0
 # Build 3743 (style-fall-forest, 78%): the crowns read as flat orange cutouts: every dab sat in the bright half of a
 # very saturated ramp. Now each clump is shaded as a round mass (dark underneath and inside, light on its upper
 # left), the patches lean harder toward rust or gold, and the ramp starts in a dark brown-maroon and ends in a
@@ -146,7 +156,7 @@ lean = (np.asarray(patch.filter(ImageFilter.GaussianBlur(26)), np.float32) - 128
 yy, xx = np.mgrid[0:g.shape[0], 0:g.shape[1]].astype(np.float32)
 ty, tx = (yy % 512) / 512.0, (xx % 512) / 512.0
 mass = np.clip(0.62 - 0.55 * (ty - 0.5) - 0.25 * (tx - 0.5), 0, 1)        # 1 upper left, 0 lower right of each clump
-t = np.clip(t * 0.62 + mass * 0.38 + lean * 0.42 - 0.04, 0, 1)
+t = np.clip(t * 0.62 + mass * 0.38 + lean * 0.26 + leafy * 0.24 + 0.05, 0, 1)
 RAMP = np.array([(70, 28, 20), (120, 46, 22), (172, 78, 28), (206, 128, 42), (224, 178, 82)], np.float32)
 pos = t * (len(RAMP) - 1)
 k = np.clip(pos.astype(int), 0, len(RAMP) - 2)

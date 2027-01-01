@@ -192,7 +192,7 @@ namespace CityLife.EditorTools
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
             cl.nightGlows = life.GetComponentsInChildren<Transform>(true).Where(t => t.name == "NightGlow").Select(t => t.gameObject).ToArray();
-            Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length} pools of light at night");
+            Debug.Log($"[CityLife] shelter lamps: {cl.nightGlows.Length / 2} shelters lit at night (a pool of light out to the curb and lit back glass each)");
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
@@ -399,6 +399,67 @@ namespace CityLife.EditorTools
             var go = new GameObject(name);
             go.transform.SetParent(car, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh2;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = glow;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            go.SetActive(false);
+            return go;
+        }
+
+        [Serializable] class LampSpots { public float[] red, amber; }
+
+        /// <summary>Brake lamps (side 0) or one side's turn signals for the city bus (B2083). Its model has no lamp atlas,
+        /// so these are small plates just off the model's own red and amber lamps (Tools/city/build_bus_outside.py),
+        /// drawn by the cars' CityLife/BrakeGlow look with the color of one spot inside a red or an amber lens of the
+        /// cars' atlas (Data/lamp_spots.json, Tools/city/make_lamp_kinds.py). Off until CityCar switches them on.</summary>
+        static GameObject BusGlowLamps(Transform bus, string name, bool amber, int side, float beat)
+        {
+            const string atlasPath = "Assets/Opening/Art/Textures/Car_Optics_col.jpg", spotsPath = "Assets/CityLife/Data/lamp_spots.json";
+            var shader = Shader.Find("CityLife/BrakeGlow");
+            var kinds = AssetDatabase.LoadAssetAtPath<Texture2D>(LampKindsPath);
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath);
+            if (shader == null || !shader.isSupported || kinds == null || tex == null || !File.Exists(spotsPath))
+            { Debug.LogWarning("[CityLife] bus lamps FAIL: the BrakeGlow shader, " + LampKindsPath + ", " + atlasPath + " or " + spotsPath + " is missing"); return null; }
+            var spots = JsonUtility.FromJson<LampSpots>(File.ReadAllText(spotsPath));
+            float[] spot = amber ? spots.amber : spots.red;
+            if (spot == null || spot.Length < 2) { Debug.LogWarning("[CityLife] bus lamps FAIL: no spot in " + spotsPath); return null; }
+            if (!brakeLook.TryGetValue((tex, amber), out Material glow))
+            {
+                glow = new Material(shader) { name = amber ? "CityCar_TurnLamp" : "CityCar_BrakeLamp" };
+                glow.SetTexture("_BaseMap", tex);
+                glow.SetTexture("_Kinds", kinds);
+                glow.SetFloat("_Amber", amber ? 1f : 0f);
+                brakeLook[(tex, amber)] = glow;
+            }
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var beats = new List<Vector2>(); var tri = new List<int>();
+            // a plate facing back (z below 0) or ahead, 7 mm off the lamp it lights
+            void Plate(float x, float y, float z, float w, float h)
+            {
+                int at = v.Count;
+                float hw = w * 0.5f, hh = h * 0.5f;
+                v.Add(new Vector3(x - hw, y - hh, z)); v.Add(new Vector3(x - hw, y + hh, z)); v.Add(new Vector3(x + hw, y + hh, z)); v.Add(new Vector3(x + hw, y - hh, z));
+                for (int q = 0; q < 4; q++) { uv.Add(new Vector2(spot[0], spot[1])); beats.Add(new Vector2(beat, 0f)); }
+                if (z < 0f) tri.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+                else tri.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            if (!amber)
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    Plate(sd * 0.99f, 1.27f, -6.024f, 0.13f, 0.27f);                  // the red lamp at each corner
+                    Plate(sd * 0.85f, 2.96f, -6.014f, 0.2f, 0.05f);                   // the high red bars
+                }
+            else
+            {
+                Plate(side * 0.99f, 1.6f, -6.024f, 0.13f, 0.18f);                     // the amber lamp at the back
+                Plate(side * 0.955f, 0.99f, 6.029f, 0.085f, 0.15f);                   // and beside the headlamp
+            }
+            var mesh = new Mesh { name = "CityBus_" + name };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, beats); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject(name);
+            go.transform.SetParent(bus, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = glow;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -757,6 +818,13 @@ namespace CityLife.EditorTools
                 bc.center = new Vector3(0f, 1.7f, 0f);
                 bc.size = new Vector3(2.5f, 3.2f, 12.3f);
                 car.lamps = Lamps(go.transform, new Vector3(0f, 0f, 0f), new Vector3(1.25f, 1.6f, 6.05f), true);
+                if (modeled != null)
+                {
+                    // Brake lamps and turn signals on the modeled bus (B2083): it braked and turned with dark lamps.
+                    car.brakes = BusGlowLamps(go.transform, "BrakeLamps", false, 0, 0f);
+                    car.turnLeft = BusGlowLamps(go.transform, "TurnLeft", true, -1, 0.61f);
+                    car.turnRight = BusGlowLamps(go.transform, "TurnRight", true, 1, 0.61f);
+                }
                 car.engine = Engine(go);
                 if (car.engine != null) { car.engine.maxDistance = 55f; }
                 car.body = bodyGo.GetComponent<MeshRenderer>();
@@ -771,7 +839,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} buses built");
+            Debug.Log($"[CityLife] {list.Count} buses built, {list.Count(c => c.brakes != null)} with brake lamps, {list.Count(c => c.turnLeft != null && c.turnRight != null)} with turn signals");
             return list.ToArray();
         }
 
@@ -1261,7 +1329,7 @@ namespace CityLife.EditorTools
             holder.position = Vector3.zero;
             var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
             var rnd = new System.Random(2041);
-            int racks = 0, cafes = 0;
+            int racks = 0, cafes = 0, boards = 0;
             void Box(Transform t, Vector3 at, Vector3 size) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = at; b.size = size; }
             for (int s = 0; s < cl.segA.Length; s++)
                 for (int side = -1; side <= 1; side += 2)
@@ -1295,6 +1363,7 @@ namespace CityLife.EditorTools
                         if (!Physics.Raycast(from, r, out RaycastHit wall, 12f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                         if (wall.collider.bounds.size.y < 4f || Mathf.Abs(wall.normal.y) > 0.3f) continue;       // a building, not a tree or a sign
                         Vector3 outward = CityLife.Flat(wall.normal).normalized;
+                        int put = 0; Vector3 lastTable = default;
                         for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
                         {
                             Vector3 c = wall.point + outward * 1.3f + Vector3.Cross(Vector3.up, outward) * ((k - (m - 1) * 0.5f) * 2.2f);
@@ -1313,12 +1382,31 @@ namespace CityLife.EditorTools
                                 if (chair == null) continue;
                                 UnityEngine.Object.DestroyImmediate(chair.GetComponent<CapsuleCollider>());
                                 Box(chair, new Vector3(0f, 0.22f, 0f), new Vector3(0.4f, 0.44f, 0.4f));
-                                Box(chair, new Vector3(0f, 0.6f, 0.18f), new Vector3(0.36f, 0.3f, 0.05f));
+                                Box(chair, new Vector3(0f, 0.66f, 0.19f), new Vector3(0.38f, 0.42f, 0.05f));       // its back, to 84 cm (B2076)
                             }
-                            cafes++;
+                            cafes++; put++; lastTable = c;
+                        }
+                        // The cafe's chalk menu board (B2085), past the last chair and nearer the wall, its two faces up
+                        // and down the sidewalk.
+                        if (put > 0)
+                        {
+                            Vector3 along = Vector3.Cross(Vector3.up, outward);
+                            Vector3 bp = lastTable + along * 1.5f - outward * 0.45f;
+                            var brot = Quaternion.LookRotation(along, Vector3.up);
+                            if (Clear(bp + Vector3.up * 0.55f, new Vector3(0.32f, 0.45f, 0.26f), brot) && !people.Any(q => CityLife.Flat(q - bp).sqrMagnitude < 2f))
+                            {
+                                var board = PlaceProp("Prop_Board", 0.2f, 1f, bp, brot, holder, "CafeBoard_" + boards);
+                                if (board != null)
+                                {
+                                    UnityEngine.Object.DestroyImmediate(board.GetComponent<CapsuleCollider>());
+                                    Box(board, new Vector3(0f, 0.5f, 0f), new Vector3(0.56f, 1f, 0.42f));
+                                    boards++;
+                                }
+                            }
                         }
                     }
                 }
+            Debug.Log($"[CityLife] cafes: {cafes} tables, {boards} menu boards");
             return racks + cafes;
         }
 
@@ -1539,7 +1627,31 @@ namespace CityLife.EditorTools
                 t.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
             }
             var rnd = new System.Random(2048);
-            var gutter = new Rect(0f, 0f, 0.25f, 1f); var wheel = new Rect(0.25f, 0f, 0.25f, 1f); var grate = new Rect(0.5f, 0f, 0.5f, 1f);
+            // The wheel path's cell is first, beside nothing bright: in build 3748 the grate's light iron bled into it in
+            // the far, smaller copies of the texture, and the paths showed as pale even stripes down the street (B2082).
+            var wheel = new Rect(0f, 0f, 0.25f, 1f); var gutter = new Rect(0.25f, 0f, 0.25f, 1f); var grate = new Rect(0.5f, 0f, 0.5f, 1f);
+            // A wheel path thins to nothing over its last 5 m, so it does not start with a square end.
+            void WheelPath(Vector3 a, Vector3 b, float width, float y)
+            {
+                Vector3 d = CityLife.Flat(b - a).normalized;
+                float len = CityLife.Flat(b - a).magnitude, fade = Mathf.Min(5f, len * 0.3f);
+                Vector3 r = new Vector3(d.z, 0f, -d.x) * (width * 0.5f);
+                a.y = b.y = y;
+                var pts = new[] { (a, 0.12f), (a + d * fade, 1f), (b - d * fade, 1f), (b, 0.12f) };
+                int at = v.Count;
+                foreach (var (p, k) in pts)
+                {
+                    float along = Vector3.Dot(p - a, d) / 9f;
+                    v.Add(p - r * k); v.Add(p + r * k);
+                    uv.Add(new Vector2(wheel.xMin, along)); uv.Add(new Vector2(wheel.xMax, along));
+                    n.Add(Vector3.up); n.Add(Vector3.up);
+                }
+                for (int q = 0; q < 3; q++)
+                {
+                    int i = at + q * 2;
+                    t.AddRange(new[] { i, i + 3, i + 1, i, i + 2, i + 3 });
+                }
+            }
             int count = 0;
             for (int s = 0; s < cl.segA.Length; s++)
             {
@@ -1556,12 +1668,12 @@ namespace CityLife.EditorTools
                     count++;
                     // the wheel paths of the lane on this side, a pair, a car's track apart
                     foreach (float w in new[] { -0.78f, 0.78f })
-                    { Strip(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 0.55f, cl.roadY + 0.005f, wheel, 9f); count++; }
+                    { WheelPath(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 0.55f, cl.roadY + 0.005f); count++; }
                     // a drain grate in the gutter, one or two a block
                     for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
                     {
                         Vector3 c = Vector3.Lerp(a, b, (float)(0.15 + rnd.NextDouble() * 0.7)) + r * side * 6.68f;
-                        Strip(c - d * 0.45f, c + d * 0.45f, 0.46f, cl.roadY + 0.009f, grate, 0.9f); count++;
+                        Strip(c - d * 0.5f, c + d * 0.5f, 0.51f, cl.roadY + 0.009f, grate, 1f); count++;      // a tenth of its cell is clear border
                     }
                 }
             }
@@ -1575,7 +1687,10 @@ namespace CityLife.EditorTools
             var mat = new Material(lit) { name = "City_StreetGrime" };
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
-            mat.SetFloat("_Smoothness", 0.15f);
+            mat.SetFloat("_Smoothness", 0f);
+            // no shine of its own: at a low angle the strips caught the sky and read lighter than the asphalt (B2082)
+            mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            mat.SetFloat("_EnvironmentReflections", 0f); mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             // blended over the asphalt: URP Lit as transparent, alpha blend, no depth write
             mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
             mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -1591,12 +1706,13 @@ namespace CityLife.EditorTools
             return count;
         }
 
-        /// <summary>The grime strips' texture, tiling along v: a gutter band (u 0 to 0.25: darkest at the curb side, with
-        /// blotches of dirt and wet-looking streaks), a wheel path (0.25 to 0.5: a faint dark band, soft both sides) and a
-        /// cast-iron drain grate with its frame (0.5 to 1, once along v). Written once as Generated/Street_Grime.png.</summary>
+        /// <summary>The grime strips' texture, tiling along v: a wheel path (u 0 to 0.25: a faint dark band, soft both
+        /// sides), a gutter band (0.25 to 0.5: darkest at the curb side, with blotches of dirt and wet-looking streaks) and
+        /// a cast-iron drain grate with its frame (0.5 to 1, once along v, a clear dark border a tenth of the cell wide
+        /// round it so it does not bleed into its neighbors). Written once as Generated/Street_Grime2.png.</summary>
         static Texture2D GrimeAtlas()
         {
-            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime.png";
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime2.png";
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(dir);
@@ -1608,16 +1724,16 @@ namespace CityLife.EditorTools
                     {
                         float vv = (y + 0.5f) / H, nz = Mathf.PerlinNoise(x * 0.05f, y * 0.03f), fine = Mathf.PerlinNoise(x * 0.3f + 7f, y * 0.3f);
                         Color c;
-                        if (x < W / 4)
+                        if (x >= W / 4 && x < W / 2)
                         {
-                            float u = (x + 0.5f) / (W / 4f);                                   // 0 street side, 1 curb side
+                            float u = (x - W / 4 + 0.5f) / (W / 4f);                           // 0 street side, 1 curb side
                             float a = Mathf.SmoothStep(0f, 1f, u) * (0.45f + 0.35f * nz) * (0.8f + 0.4f * fine);
                             float k = 0.05f + 0.04f * nz;
                             c = new Color(k * 1.05f, k, k * 0.9f, Mathf.Clamp01(a));
                         }
-                        else if (x < W / 2)
+                        else if (x < W / 4)
                         {
-                            float u = (x - W / 4 + 0.5f) / (W / 4f);
+                            float u = (x + 0.5f) / (W / 4f);
                             float a = Mathf.Sin(u * Mathf.PI); a *= a;
                             a *= 0.16f + 0.12f * nz;
                             c = new Color(0.04f, 0.04f, 0.045f, a);
@@ -1625,12 +1741,12 @@ namespace CityLife.EditorTools
                         else
                         {
                             float u = (x - W / 2 + 0.5f) / (W / 2f) * 2f - 1f, w = vv * 2f - 1f;      // -1 to 1 across and along
-                            bool frame = Mathf.Abs(u) > 0.82f || Mathf.Abs(w) > 0.88f;
-                            bool bar = Mathf.Repeat((w + 1f) * 7f, 1f) < 0.55f;
+                            bool frame = Mathf.Abs(u) > 0.74f || Mathf.Abs(w) > 0.79f;
+                            bool bar = Mathf.Repeat((w / 0.9f + 1f) * 7f, 1f) < 0.55f;
                             float g = frame ? 0.16f + 0.05f * fine : bar ? 0.12f + 0.05f * fine : 0.015f;
                             if (!frame && !bar) c = new Color(0.01f, 0.01f, 0.01f, 0.96f);
                             else c = Color.Lerp(new Color(g, g * 0.97f, g * 0.94f, 1f), new Color(0.28f, 0.15f, 0.08f, 1f), 0.25f * nz);
-                            if (Mathf.Abs(u) > 0.98f || Mathf.Abs(w) > 0.985f) c.a = 0f;
+                            if (Mathf.Abs(u) > 0.9f || Mathf.Abs(w) > 0.9f) c = new Color(0.03f, 0.03f, 0.03f, 0f);
                         }
                         px[y * W + x] = c;
                     }
@@ -1809,7 +1925,7 @@ namespace CityLife.EditorTools
             return count;
         }
 
-        [Serializable] class SignalLens { public int kind; public float x, y, z; public int face; public float r; }
+        [Serializable] class SignalLens { public int kind; public float x, y, z; public int face; public float r; public float hood; }
         [Serializable] class SignalLenses { public SignalLens[] lenses; }
         [Serializable] class StreetNames { public int avenueFrom, streetFrom, columns = 2, rows = 16; public string[] avenues, streets; }
 
@@ -2042,6 +2158,28 @@ namespace CityLife.EditorTools
                         int a = at + 1 + k, b = at + 1 + (k + 1) % seg;
                         t.AddRange(new[] { at, a, b, at, b, a });                  // both windings
                     }
+                    // The lit lamp's light on the inside of its hood (B2074): a strip just inside the visor, from the
+                    // lens out to the visor's cut-back edge, so a head seen from the sidewalk still reads as lit. Its
+                    // uv is longer than 1 (1.5 at the lens, 2.5 at the edge), which the shader takes as "the hood".
+                    if (l.hood > 0.01f)
+                    {
+                        const int arc = 12;
+                        int h0 = v.Count;
+                        for (int k = 0; k <= arc; k++)
+                        {
+                            float qd = -35f + 250f * k / arc, q = qd * Mathf.Deg2Rad;
+                            float reach = l.hood * (1f - 0.8f * Mathf.Pow(Mathf.Abs(qd - 90f) / 125f, 1.2f));
+                            var e = new Vector2(Mathf.Cos(q), Mathf.Sin(q));
+                            Vector3 rim = c + (side * e.x + Vector3.up * e.y) * 0.141f;
+                            v.Add(off + rot * (rim + n * 0.008f)); uv.Add(e * 1.5f); cyc.Add(code);
+                            v.Add(off + rot * (rim + n * (0.004f + reach * 0.96f))); uv.Add(e * 2.5f); cyc.Add(code);
+                        }
+                        for (int k = 0; k < arc; k++)
+                        {
+                            int a = h0 + k * 2, b = a + 1, c2 = a + 2, d = a + 3;
+                            t.AddRange(new[] { a, d, b, a, c2, d });                   // facing in, toward the lamp's axis
+                        }
+                    }
                 }
                 else
                 {
@@ -2230,14 +2368,37 @@ namespace CityLife.EditorTools
                 return go;
             }
             Quad("Lamp", new Vector3(0f, 2.405f, 0.05f), new Vector2(1.5f, 0.035f), true, lampMat);
-            if (glowMat != null) Quad("NightGlow", new Vector3(0f, 0.025f, 0.1f), new Vector2(2.6f, 1.7f), false, glowMat).SetActive(false);
+            if (glowMat == null) return;
+            // The pool of light on the sidewalk, from the back glass out to the curb (B2077: in build 3748 it was a
+            // patch a meter wide, and the shelter itself stood dark).
+            Quad("NightGlow", new Vector3(0f, 0.025f, 0.75f), new Vector2(3.0f, 1.55f), false, glowMat).SetActive(false);
+            // The lamp's light on the back glass: brightest under the lamp, fading down and toward the ends; seen from
+            // both sides, as lit glass is.
+            {
+                const float zq = -0.66f, half = 1.9f, low = 0.34f, top = 2.3f;
+                var mesh = new Mesh { name = "BusShelter_BackGlow" };
+                mesh.vertices = new[] { new Vector3(-half, low, zq), new Vector3(half, low, zq), new Vector3(half, top, zq), new Vector3(-half, top, zq) };
+                mesh.uv = new[] { new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0.6f), new Vector2(0f, 0.6f) };
+                mesh.normals = Enumerable.Repeat(Vector3.forward, 4).ToArray();
+                mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2 };
+                mesh.RecalculateBounds();
+                var go = new GameObject("NightGlow");
+                go.transform.SetParent(shelter, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = glowMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                go.layer = 2;
+                go.SetActive(false);
+            }
         }
 
         /// <summary>A soft warm pool, brightest under the lamp and fading to nothing at its edges, added over what it lies
-        /// on. Its picture is written once to Generated/Shelter_Glow.png.</summary>
+        /// on. Its picture is written once to Generated/Shelter_Glow2.png.</summary>
         static Material GlowMaterial(Shader unlit)
         {
-            const string dir = "Assets/CityLife/Generated", path = dir + "/Shelter_Glow.png";
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Shelter_Glow2.png";
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(dir);
@@ -2248,8 +2409,8 @@ namespace CityLife.EditorTools
                     for (int x = 0; x < N; x++)
                     {
                         float u = (x + 0.5f) / N * 2f - 1f, w = (y + 0.5f) / N * 2f - 1f;
-                        float d = Mathf.Sqrt(u * u * 0.8f + w * w * 1.3f);
-                        float k = Mathf.Pow(Mathf.Clamp01(1f - d), 2.2f);
+                        float d = Mathf.Sqrt(u * u + w * w);
+                        float k = Mathf.Pow(Mathf.Clamp01(1f - d), 1.5f);                 // a wide, even pool (B2077)
                         px[y * N + x] = new Color(k, k * 0.9f, k * 0.72f, 1f);
                     }
                 tex.SetPixels(px); tex.Apply();
@@ -2262,7 +2423,7 @@ namespace CityLife.EditorTools
             if (t == null) return null;
             var m = new Material(unlit) { name = "BusShelter_Glow" };
             m.SetTexture("_BaseMap", t);
-            m.SetColor("_BaseColor", new Color(0.55f, 0.55f, 0.55f));
+            m.SetColor("_BaseColor", new Color(0.6f, 0.6f, 0.6f));
             // Added on top, not blended: URP's Unlit as transparent, additive.
             m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f);
             m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
@@ -2379,6 +2540,15 @@ namespace CityLife.EditorTools
                 var winDay = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Windows_Day.jpg");
                 busGlassDay = winDay != null ? Make("CityBus_Glass", lit, winDay, new Color(0.9f, 0.9f, 0.9f), 0.85f)
                                              : Make("CityBus_Glass", lit, win, new Color(0.4f, 0.43f, 0.48f), 0.9f);
+                if (winDay != null)
+                {
+                    // The glass keeps its picture (sky mirrored in it, the inside faint behind) on the bus's shaded side
+                    // too: in build 3748 the windows away from the sun were flat black (B2086). Half of it glows by itself.
+                    busGlassDay.SetTexture("_EmissionMap", winDay);
+                    busGlassDay.SetColor("_EmissionColor", new Color(0.5f, 0.5f, 0.5f));
+                    busGlassDay.EnableKeyword("_EMISSION");
+                    busGlassDay.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                }
                 busGlassLit = Make("CityBus_GlassLit", unlit, win, new Color(0.9f, 0.84f, 0.72f), 0f);
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
@@ -2695,13 +2865,14 @@ namespace CityLife.EditorTools
         /// and city-life-rider.png (a rider at the curb with traffic): cars, walkers and a rider posed on the street
         /// map, then everything is put back where it was.</summary>
         /// <summary>city-life-bench.png, city-life-rack.png and city-life-cafe.png (B2039, B2041): the bench, bike rack and
-        /// cafe table nearest the city center, each seen from the sidewalk a few meters off at eye height.</summary>
+        /// cafe table nearest the city center, each seen from the sidewalk a few meters off at eye height (the cafe set from
+        /// along its wall, so the sidewalk and street show behind it and not a blank wall, B2076).</summary>
         public static void SidewalkShots(string dir, Action<Camera, string> render)
         {
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null) return;
-            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 3.4f, 1.6f) };
+            var shots = new (string file, string prefix, float back, float side)[] { ("city-life-bench.png", "StreetBench_", -3.6f, 1.4f), ("city-life-rack.png", "StreetRack_", -3.2f, 1.2f), ("city-life-cafe.png", "CafeTable_", 1.5f, 3.1f) };
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
             var all = cl.GetComponentsInChildren<Transform>(true);
             Vector3 mid = new Vector3(cl.center.x, cl.walkY, cl.center.y);
@@ -2739,7 +2910,10 @@ namespace CityLife.EditorTools
                 var views = new (string file, Vector3 at, Vector3 look)[]
                 {
                     ("city-life-signal.png", p - u * 34f - rr * 6.1f + Vector3.up * 1.3f, p + Vector3.up * 4.2f - rr * 3f),
-                    ("city-life-signal-corner.png", p - u * 1.8f - rr * 16.2f + Vector3.up * 1.6f, p + Vector3.up * 2.6f - rr * 0.4f),
+                    // from the sidewalk across the street, at an angle to the heads (build 3748 looked at them edge-on)
+                    ("city-life-signal-corner.png", p - u * 9f - rr * 12f + Vector3.up * 1.6f, p + Vector3.up * 3.2f - rr * 2f),
+                    // the two heads a driver at the stop line looks at, near enough for the full pole and its hoods (B2074)
+                    ("city-life-signal-head.png", p - u * 15f - rr * 4.4f + Vector3.up * 1.5f, p + Vector3.up * 4.4f - rr * 3.6f),
                 };
                 foreach (var (file, at, look) in views)
                 {
@@ -2925,7 +3099,11 @@ namespace CityLife.EditorTools
                     Render(render, cam, dir, "city-life-rider-back.png");
                     // Close by, for the officer's clothes.
                     cam.fieldOfView = 30f;
-                    cam.transform.position = riderAt - new Vector3(hf.z, 0f, -hf.x) * 3.2f + hf * 1.8f + Vector3.up * 2f;
+                    // From the sunlit side (in build 3748 the still showed the shaded side, where horse and rider read flat).
+                    Vector3 hr = new Vector3(hf.z, 0f, -hf.x);
+                    var sunLight = RenderSettings.sun != null ? RenderSettings.sun : UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+                    float lit = sunLight != null && Vector3.Dot(hr, -sunLight.transform.forward) > 0f ? 1f : -1f;
+                    cam.transform.position = riderAt + hr * (3.2f * lit) + hf * 1.8f + Vector3.up * 2f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.75f);
                     Render(render, cam, dir, "city-life-rider-close.png");
                 }

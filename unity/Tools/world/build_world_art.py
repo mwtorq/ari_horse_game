@@ -92,6 +92,11 @@ def autumn_atlas(src, path):
 
 needle_atlas(os.path.join(TEX, "world_needle_atlas.png"))
 autumn_atlas(os.path.join(RANCH_ART, "Textures", "foliage_leaf_atlas.png"), os.path.join(TEX, "world_leaf_autumn_atlas.png"))
+# The game loads the fall leaves from Resources (Rider.Seasons): no tree carries them outside fall any more (B1984).
+_seasons = os.path.join(os.path.dirname(os.path.dirname(ART)), "Rider", "Resources", "Seasons")
+if os.path.isdir(_seasons):
+    import shutil
+    shutil.copyfile(os.path.join(TEX, "world_leaf_autumn_atlas.png"), os.path.join(_seasons, "world_leaf_autumn_atlas.png"))
 
 
 # ------------------------------------------------------------------ mesh helper
@@ -320,10 +325,8 @@ def load_kind(name, src, mats):
     for o in obs:
         for i, slot in enumerate(o.material_slots):
             key = slot.material.name.split(".")[0] if slot.material else ""
-            if src == "autumn" and key == "leaf_cards":
-                key = "leaf_autumn"
-            if src == "autumn" and key == "canopy_core":
-                key = "canopy_core_autumn"
+            # AutumnA (src "autumn") is a green tree outside fall now (B1984: it stood orange in a spring wood), so its
+            # far picture is baked green like TreeFarA's; Tools/seasons/make_season_trees.py turns it gold for fall.
             if key in mats:
                 o.material_slots[i].material = mats[key]
     return obs
@@ -410,6 +413,11 @@ blur = np.array(Image.fromarray(np.uint8(rgb * al)).filter(ImageFilter.GaussianB
 wa = np.array(Image.fromarray(np.uint8(al[..., 0] * 255)).filter(ImageFilter.GaussianBlur(8))).astype(np.float32)[..., None] / 255
 out = np.where(al > 0.02, rgb, blur / np.maximum(wa, 1e-3))
 Image.fromarray(np.uint8(np.clip(np.concatenate([out, a[..., 3:]], -1), 0, 255)), "RGBA").save(os.path.join(TEX, "world_impostor_atlas.png"))
+# The pine pictures come out of the render near black and gray, and the game lights them again: a far pine forest
+# read as a black slab (B1984, build 3748). Repainted in the needles' own greens, the view from above drawn again.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paint_far_pines
+paint_far_pines.paint(os.path.join(TEX, "world_impostor_atlas.png"))
 
 # Impostor meshes: two crossed side cards, one shared material, and for pines a top card at mid height. The leafy trees
 # have no top card (B1843): from the ground it was seen edge-on, a flat ragged shelf sticking out of the crown.

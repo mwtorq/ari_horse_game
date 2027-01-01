@@ -27,14 +27,14 @@ CAST = {
                    hair=('long01', [0.62, 0.36, 0.16]), top=('skalldyrssuppe_tube_top_funky_colors', [0.12, 0.42, 0.42]),
                    tail=([0.1, 0.42, 0.44], [0.05, 0.2, 0.32], [0.55, 0.72, 0.62]), fin=[0.2, 0.5, 0.55]),
     'Nereus': dict(sex='m', age=0.6, weight=0.5, muscle=0.7, height=0.6, race=(0, 0.4, 0.6), skin='middleage_african_male',
-                   hair=('culturalibre_hair_05', [0.05, 0.045, 0.04]), top=None,
+                   hair=('culturalibre_hair_05', [0.15, 0.12, 0.1]), top=None,
                    tail=([0.12, 0.26, 0.3], [0.06, 0.12, 0.22], [0.45, 0.55, 0.5]), fin=[0.16, 0.3, 0.42]),
     'Coralyn': dict(sex='f', age=0.38, weight=0.4, muscle=0.5, height=0.55, race=(0.5, 0.5, 0), skin='young_asian_female',
-                    hair=('culturalibre_hair_01', [0.08, 0.06, 0.05]), top=('skalldyrssuppe_tube_top_funky_colors', [0.75, 0.36, 0.3]),
+                    hair=('culturalibre_hair_01', [0.16, 0.12, 0.1]), top=('skalldyrssuppe_tube_top_funky_colors', [0.75, 0.36, 0.3]),
                     tail=([0.78, 0.38, 0.3], [0.55, 0.16, 0.24], [0.92, 0.74, 0.6]), fin=[0.9, 0.5, 0.45]),
     # More merpeople (B1574). Their skins and hair are ones the townsfolk already use, so they add no such textures.
     'Thalassa': dict(sex='f', age=0.42, weight=0.45, muscle=0.55, height=0.6, race=(0, 0, 1), skin='young_african_female',
-                     hair=('long01', [0.05, 0.04, 0.035]), top=('skalldyrssuppe_tube_top_funky_colors', [0.62, 0.48, 0.2]),
+                     hair=('long01', [0.14, 0.11, 0.095]), top=('skalldyrssuppe_tube_top_funky_colors', [0.62, 0.48, 0.2]),
                      tail=([0.36, 0.22, 0.5], [0.16, 0.1, 0.34], [0.66, 0.56, 0.74]), fin=[0.5, 0.34, 0.66]),
     'Delphine': dict(sex='f', age=0.72, weight=0.52, muscle=0.45, height=0.5, race=(0, 1, 0), skin='middleage_caucasian_female',
                      hair=('elvs_unkempt_french_braid', [0.66, 0.64, 0.6]), top=('skalldyrssuppe_tube_top_funky_colors', [0.34, 0.38, 0.46]),
@@ -46,7 +46,7 @@ CAST = {
                    hair=('short04', [0.4, 0.27, 0.16]), top=None,
                    tail=([0.1, 0.24, 0.48], [0.05, 0.1, 0.28], [0.5, 0.6, 0.72]), fin=[0.18, 0.34, 0.6]),
     'Caspian': dict(sex='m', age=0.4, weight=0.42, muscle=0.62, height=0.56, race=(0, 0, 1), skin='young_african_male',
-                    hair=('short01', [0.05, 0.045, 0.04]), top=None,
+                    hair=('short01', [0.13, 0.11, 0.1]), top=None,
                     tail=([0.52, 0.36, 0.14], [0.3, 0.16, 0.08], [0.78, 0.66, 0.42]), fin=[0.66, 0.46, 0.2]),
 }
 # Second looks on the same bodies (B1574): name: (body, hair colour, tail and fin of, top of). Only the three PALETTES add
@@ -58,14 +58,14 @@ PALETTES = {
 }
 LOOKS = {
     'Nerissa': ('Marina', [0.2, 0.12, 0.07], 'Rose', 'Coralyn'),
-    'Isla': ('Marina', [0.06, 0.05, 0.045], 'Caspian', 'Ondine'),
+    'Isla': ('Marina', [0.16, 0.13, 0.11], 'Caspian', 'Ondine'),
     'Naia': ('Coralyn', [0.26, 0.13, 0.07], 'Triton', 'Delphine'),
     'Galene': ('Thalassa', [0.16, 0.09, 0.05], 'Marina', 'Marina'),
     'Lorelei': ('Delphine', [0.42, 0.17, 0.08], 'Thalassa', 'Thalassa'),
     'Melia': ('Ondine', [0.7, 0.52, 0.28], 'Sky', 'Delphine'),
     'Proteus': ('Nereus', [0.5, 0.49, 0.47], 'Ondine', None),
     'Finn': ('Nereus', [0.18, 0.1, 0.06], 'Copper', None),
-    'Glaucus': ('Triton', [0.08, 0.065, 0.055], 'Nereus', None),
+    'Glaucus': ('Triton', [0.17, 0.135, 0.11], 'Nereus', None),
     'Morgan': ('Caspian', [0.3, 0.28, 0.26], 'Delphine', None),
 }
 TEX = os.path.join(PEOPLE, 'Art', 'Textures'); MODELS = os.path.join(PEOPLE, 'Art', 'Models')
@@ -255,15 +255,17 @@ def tail_fins(back, z_cut, length):
     z, x, y, a, yc = knee
     # B2050: each pelvic fin is a fan of rays from a short root on the flank, cupped a little, with the membrane
     # dipping between the ray tips (they were flat five-cornered paddles).
-    N, L = 16, 0.185
+    N, L = 16, 0.2
     for side in (-1, 1):
         rings = []
         for rr in (0.0, 0.34, 0.68, 1.0):               # from the root out to the trailing edge
             ring = []
             for k in range(N + 1):
                 s = k / N
-                th = math.radians(24 - 104 * s)          # from a little above level around to nearly straight down
-                reach = L * (0.55 + 0.45 * math.sin(math.pi * s ** 0.8))
+                # build 3748: fans that opened level with the water read as two shells stuck to the tail. They now hang
+                # down and out like a fish's pelvic fins, longest in their lower half.
+                th = math.radians(-14 - 84 * s)
+                reach = L * (0.5 + 0.5 * math.sin(math.pi * s ** 0.85)) * (0.88 + 0.3 * s)
                 if rr == 1.0 and k % 2 == 1: reach *= 0.935         # the membrane between two rays
                 d = rr * reach
                 px = x + side * (a * 0.92 + d * math.cos(th))

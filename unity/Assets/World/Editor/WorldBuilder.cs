@@ -259,8 +259,12 @@ namespace World.EditorTools
         /// at mountains instead of bare ground against the sky (user, Dec 25: "Edge of game world.  Some sort of
         /// warning needed."; B1553). The foot wanders in and out and the ridge goes up and down. It fades out at the
         /// open sea, leaves a gap where a river runs in, and skips the city, which has its own mountains.</summary>
+        /// <summary>How many meters RaiseRim lifted each height sample it touched (key r * N + c). EdgeTrees reads it.</summary>
+        static readonly Dictionary<int, float> rimLift = new Dictionary<int, float>();
+
         static void RaiseRim(byte[] splat)
         {
+            rimLift.Clear();
             float d = meta.tile / (meta.heightRes - 1);
             int band = Mathf.CeilToInt(140f / d);
             // river points near the edge, to keep their beds open
@@ -314,6 +318,7 @@ namespace World.EditorTools
                     int i = r * N + c;
                     hq[i] = (ushort)Mathf.Clamp(hq[i] + Mathf.RoundToInt(add / meta.heightScale * 65535f), 0, 65535);
                     rise[i] = t * keep;
+                    rimLift[i] = add;
                 }
             }
 
@@ -423,6 +428,13 @@ namespace World.EditorTools
                 float chance = Mathf.Repeat(Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.55f, 1f);    // the same on every build
                 if (meta.half - Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < 160f)
                 {
+                    // No tree stands on the mountains themselves (B1984, build 3748): trees on their ledges and peaks
+                    // hung in the air over the ridges from afar, where the far ground is drawn with fewer points and
+                    // its peaks sit lower, and a full-size tree on a peak gave away how small the mountains are.
+                    // A tree stays only where the edge lifted the ground under it less than 5 m: the mountains' foot.
+                    float dd = meta.tile / (meta.heightRes - 1);
+                    int hc = Mathf.Clamp(Mathf.RoundToInt((x + meta.half) / dd), 0, N - 1), hr = Mathf.Clamp(Mathf.RoundToInt((z + meta.half) / dd), 0, N - 1);
+                    if (rimLift.TryGetValue(hr * N + hc, out float lifted) && lifted > 5f) { gone++; continue; }
                     float gx = (GroundAt(x + 3f, z) - GroundAt(x - 3f, z)) / 6f, gz = (GroundAt(x, z + 3f) - GroundAt(x, z - 3f)) / 6f;
                     float steep = Mathf.Sqrt(gx * gx + gz * gz);            // 0.7 is 35 degrees, 1 is 45
                     float keep = Mathf.InverseLerp(1f, 0.6f, steep);
@@ -608,6 +620,7 @@ namespace World.EditorTools
             {
                 if (pl.name == "huntclub") areas.Add(new Vector4(pl.x - 60f, pl.z - 129f, pl.x + 60f, pl.z + 152f));   // the run-off behind both goals and the ground up to the clubhouse rail are mowed too (build 3748: wildflowers in front of the goal)
                 if (pl.name == "willowmere") areas.Add(new Vector4(pl.x - 46f, pl.z - 9f, pl.x + 46f, pl.z + 58f));
+                if (pl.name == "cattlecamp") areas.Add(new Vector4(pl.x - 32f, pl.z - 26f, pl.x + 40f, pl.z + 14f));   // trampled camp ground: no tall grass or flowers between the tents, the fire and the pen (build 3748)
             }
             return areas.ToArray();
         }
@@ -833,7 +846,10 @@ namespace World.EditorTools
                 case "canopy_core":
                     // An autumn tree kept the green tree's dark green core, which showed through the orange leaves as
                     // green blotches (B1984, build 3738 lane still); the far picture already uses this color.
-                    return autumn ? Cutout("canopy_core_autumn", null, 0f, new Color(0.30f, 0.13f, 0.03f), false) : RanchMat(key);
+                    // Build 3748 (world-ridge-lane): in the crown's own shade that brown drew as near-black holes
+                    // (38, 20, 6 beside leaves at 84, 57, 13), so it is lighter and more golden: leaves in shade.
+                    // StyleLook.CoreGainFor takes the difference back out, so the bright look is unchanged.
+                    return autumn ? Cutout("canopy_core_autumn", null, 0f, new Color(0.50f, 0.29f, 0.06f), false) : RanchMat(key);
                 case "bark":
                     return RanchMat(key);
                 case "needle_cards":
@@ -841,7 +857,14 @@ namespace World.EditorTools
                 case "pine_core":
                     return Cutout("pine_core", null, 0f, new Color(0.045f, 0.075f, 0.04f), false);
                 case "impostor":
-                    return Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true);
+                {
+                    // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a
+                    // ridge stayed a near-black slab beside lifted near trees). Their normals point straight up, so the
+                    // whole card would take the full lift where a near tree lifts only its up-facing leaves: 0.45 of it.
+                    var imp = Leafy(Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true));
+                    if (imp != null && imp.HasProperty("_LiftScale")) imp.SetFloat("_LiftScale", 0.45f);
+                    return imp;
+                }
             }
             Debug.LogWarning("[World] no material for " + key);
             return null;
@@ -883,7 +906,10 @@ namespace World.EditorTools
             bool pine = kind.StartsWith("Pine");
             string meshPath = pine ? $"{Art}/Models/{kind}.fbx" : $"{RanchArt}/Models/{(autumn ? "TreeFarA" : kind)}.fbx";
             var root = new GameObject(kind);
-            var near = Model(meshPath, autumn);
+            // The world's own orange tree is a green tree outside fall now, like the rest (B1984: one tree in ten stood
+            // orange in a spring wood). It keeps its shape and turns gold with the others in fall (Rider.Seasons);
+            // MatFor's autumn materials are no longer used.
+            var near = Model(meshPath, false);
             near.name = "LOD0";
             near.transform.SetParent(root.transform, false);
             // The light tree mesh stands in from there to where the flat picture takes over (B1843). A phone halves the
@@ -1468,7 +1494,7 @@ namespace World.EditorTools
                     // Orchard Brook at its map place, up and down stream (B1686)
                     ("world-brook-orchard", new Vector2(2809.0f, -1131.0f), new Vector2(2795.0f, -1158.0f), 2.2f),
                     ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
-                    ("world-seabed-cattle", new Vector2(-4152.0f, -168.0f), new Vector2(-4112.0f, -164.0f), 2.2f),   // in the camp: the tents around the fire, the pen and wind pump behind
+                    ("world-seabed-cattle", new Vector2(-4132.0f, -158.0f), new Vector2(-4108.0f, -164.0f), 1.8f),   // 12 m from the fire (build 3748: the camp was 30 m off across a meadow)
                     ("world-seabed-bison", new Vector2(-2592.0f, 4078.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),   // 18 m on: it stood under a tree, with a leaf across the lens (build 3743)
                     ("world-seabed-bison-close", new Vector2(-2589.6f, 4147.9f), new Vector2(-2593.1f, 4150.2f), 1.3f),
                     ("world-seabed-bison-close-2", new Vector2(-2596.6f, 4152.6f), new Vector2(-2593.1f, 4150.2f), 1.3f),   // B1984: near enough to judge the coat, cape and horns
@@ -1491,6 +1517,8 @@ namespace World.EditorTools
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
+                    // from beside the tower at Hilltop Lookout, at its deck height, north to the farm and the vines (B1984)
+                    ("world-ridge-lookout", new Vector2(3416.0f, -398.0f), new Vector2(3424.0f, 330.0f), 8.0f),
                     ("world-ridge-chapel", new Vector2(3302.0f, 724.0f), new Vector2(3346.0f, 750.0f), 2.0f),
                     ("world-ridge-churchyard", new Vector2(3338.6f, 760.3f), new Vector2(3356.0f, 763.0f), 1.7f),
                     ("world-ridge-chapel-inside", new Vector2(3342.6f, 742.5f), new Vector2(3356.0f, 742.0f), 1.9f),

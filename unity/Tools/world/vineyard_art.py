@@ -1127,7 +1127,7 @@ def barn(G):
         x = -hw + 0.3 + k * (W - 0.6) / 14
         m.beam("t_timber", (x, -hd - 0.3, slope(-hd - 0.3) - 0.03), (x, hd + 0.2, slope(hd + 0.2) - 0.03), 0.07, 0.12)
     a = math.atan2(EB - EF, D)
-    B.box("t_corr", (0, 0, (EF + EB) / 2 + 0.07), (W + 0.7, (D + 1.1) / math.cos(a), 0.04), rot=(a, 0, 0))
+    B.box("t_corr_old", (0, 0, (EF + EB) / 2 + 0.07), (W + 0.7, (D + 1.1) / math.cos(a), 0.04), rot=(a, 0, 0))
     B.box("t_trim", (0, -hd - 0.54, slope(-hd - 0.54) - 0.02), (W + 0.7, 0.05, 0.24))
     # (seventh pass) what the open front shows: a long shelf of cans, jugs and boxes on the back wall, coiled
     # rope and hose on pegs, feed sacks and oil drums in the corner, spare tires leaning
@@ -1164,7 +1164,7 @@ def barn(G):
     zc = (EF + EB) / 2 + 0.07
     for k in range(24):
         x = -(W + 0.6) / 2 + k * (W + 0.6) / 23
-        B.box("t_corr", (x, 0, zc + 0.045 / math.cos(a)), (0.035, (D + 1.1) / math.cos(a) - 0.02, 0.05), rot=(a, 0, 0))
+        B.box("t_corr_old", (x, 0, zc + 0.045 / math.cos(a)), (0.035, (D + 1.1) / math.cos(a) - 0.02, 0.05), rot=(a, 0, 0))
     for k in range(3):
         x = -(W + 0.6) / 2 + (rng_ := B.rng).randrange(23) * (W + 0.6) / 23 + (W + 0.6) / 46
         y = rng_.uniform(-hd + 0.3, hd - 0.3)
