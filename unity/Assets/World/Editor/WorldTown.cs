@@ -97,6 +97,9 @@ namespace World.EditorTools
             // under counters (build_landmarks shade/room_shade). Each sheet darkens about 10%; overlaps stack in soft steps.
             { "t_corner", new Spec(Tex + "town_corner_diff.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // B2150: the soft shade in a room's corners (make_surface_tex.corner)
             { "t_palmleaf", new Spec(Tex + "town_palmleaf_diff.jpg", null, Color.white, 0.25f) },   // B2150: the potted palms' leaves
+            { "t_paper_gold", new Spec(Tex + "town_paper_gold_diff.jpg", null, Color.white, 0.08f) },       // B2169: wallpaper in the Crown Hotel
+            { "t_paper_blue", new Spec(Tex + "town_paper_blue_diff.jpg", null, Color.white, 0.08f) },       // and in the Riverside Apartments
+            { "t_acoustic", new Spec(Tex + "town_acoustic_diff.jpg", null, C(0.80f, 0.79f, 0.75f)) },       // B2169: ceiling tiles, drawn unlit like t_hall_ceiling
             { "t_damask", new Spec(Tex + "town_damask_diff.jpg", null, Color.white, 0.12f) },       // B2150: silk on the opera foyer's wall
             { "t_linen", new Spec(Tex + "town_paint_diff.jpg", null, C(0.93f, 0.92f, 0.88f), 0.03f) },   // B2150: tablecloths
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
@@ -330,7 +333,7 @@ namespace World.EditorTools
             { "t_aquafloor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, C(0.33f, 0.42f, 0.47f), 0.45f) },  // B2128: polished blue-gray concrete in 2 m bays (the sidewalk slabs read as black boards)
             { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.44f, 0.40f, 0.36f), 0.1f) },  // live rock, a little rosy
             { "t_reefsand", new Spec(Tex + "town_reefsand_diff.jpg", null, Color.white, 0.08f) },
-            { "t_bone", new Spec(null, null, C(0.88f, 0.83f, 0.72f), 0.25f) },  // whale bone
+            { "t_bone", new Spec(null, null, C(0.79f, 0.71f, 0.56f), 0.2f) },  // whale bone and the dinosaur, old ivory (B2169: it read as white plastic)
             { "t_coral_pink", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.78f, 0.50f, 0.48f), 0.2f) },
             { "t_coral_green", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.42f, 0.50f, 0.32f), 0.2f) },
             { "t_coral_tan", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.70f, 0.57f, 0.42f), 0.2f) },
@@ -962,7 +965,7 @@ namespace World.EditorTools
             // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
             // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
-            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
+            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling" || key == "t_acoustic"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
             string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater" : "Universal Render Pipeline/Lit";

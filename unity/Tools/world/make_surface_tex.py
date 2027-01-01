@@ -131,8 +131,30 @@ def damask():
     yy, xx = np.mgrid[0:S, 0:S]
     weave = 0.03 * np.sin(xx * np.pi / 2) * (1 - a) + 0.03 * np.sin(yy * np.pi / 2) * a + 0.015 * rng.standard_normal((S, S))
     shade = np.kron(0.012 * noise(3, rng), np.ones((2, 2)))
+    for name, back, print_ in (("town_paper_gold_diff", (0.735, 0.645, 0.47), (0.79, 0.71, 0.55)), ("town_paper_blue_diff", (0.42, 0.51, 0.555), (0.50, 0.585, 0.625))):
+        # B2169: the same pattern as wallpaper, in quiet colors over a fine stripe, for the hotel and the apartments
+        stripe = 0.012 * np.sign(np.sin(xx * 2 * np.pi / 64))
+        pap = np.array(back) * (1 - a[..., None]) + np.array(print_) * a[..., None]
+        Image.fromarray((np.clip(pap * (1 + 0.4 * weave + shade + stripe)[..., None], 0, 1) * 255).astype(np.uint8)).save(TEX + name + ".jpg", quality=92)
     col = np.array([0.50, 0.235, 0.225]) * (1 - a[..., None]) + np.array([0.62, 0.34, 0.31]) * a[..., None]
     Image.fromarray((np.clip(col * (1 + weave + shade)[..., None], 0, 1) * 255).astype(np.uint8)).save(TEX + "town_damask_diff.jpg", quality=92)
+
+
+def acoustic():
+    """Mineral-fiber ceiling tiles (B2169): off-white with worm-track pits and pinholes, 1.2 m to the picture."""
+    rng = np.random.default_rng(2169)
+    S = 1024
+    im = Image.new("L", (S, S), 255)
+    d = ImageDraw.Draw(im)
+    for _ in range(5200):
+        x, y, a, ln = rng.uniform(0, S), rng.uniform(0, S), rng.uniform(0, 6.28), rng.choice([1.5, 2.5, 5, 9], p=[0.4, 0.3, 0.2, 0.1])
+        for ox in (-S, 0, S):
+            for oy in (-S, 0, S):
+                if -20 < x + ox < S + 20 and -20 < y + oy < S + 20:
+                    d.line((x + ox, y + oy, x + ox + ln * np.cos(a), y + oy + ln * np.sin(a)), fill=int(rng.uniform(70, 170)), width=2)
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(0.8))) / 255.0
+    g = (0.86 + 0.14 * a) * (1 + 0.012 * rng.standard_normal((S, S))) * (1 + np.kron(0.012 * noise(4, rng), np.ones((S // N, S // N))))
+    Image.fromarray((np.clip(g[..., None] * np.array([0.93, 0.92, 0.89]), 0, 1) * 255).astype(np.uint8)).save(TEX + "town_acoustic_diff.jpg", quality=92)
 
 
 def leather():
@@ -296,6 +318,7 @@ if __name__ == "__main__":
     corner()
     palm_leaf()
     damask()
+    acoustic()
     leather()
     water()
     granite()

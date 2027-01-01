@@ -1322,6 +1322,26 @@
   },
   {
    "model": "LM_IceRink",
+   "text": "MARSHMALLOWS  2",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": true,
+   "contrast": 15.2
+  },
+  {
+   "model": "LM_IceRink",
+   "text": "OATMEAL COOKIE  1",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": true,
+   "contrast": 15.2
+  },
+  {
+   "model": "LM_IceRink",
    "text": "SKATE RENTAL",
    "ink": "g_gold",
    "back": "t_wood_old",
@@ -1339,6 +1359,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 8.04
+  },
+  {
+   "model": "LM_IceRink",
+   "text": "WITH CREAM  2",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.2
   },
   {
    "model": "LM_Observatory",
@@ -2323,12 +2353,12 @@
   {
    "model": "LmConvention",
    "text": "BARN BUILD",
-   "ink": "g_black",
-   "back": "t_plaster_rose",
+   "ink": "t_white",
+   "back": "t_porch_red",
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 5.79
+   "contrast": 8.29
   },
   {
    "model": "LmConvention",
@@ -2364,51 +2394,51 @@
    "model": "LmConvention",
    "text": "EQUINE VET",
    "ink": "t_white",
-   "back": "g_orange",
+   "back": "t_wood",
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 3.22
+   "contrast": 5.02
   },
   {
    "model": "LmConvention",
    "text": "FEED LAB",
    "ink": "t_white",
-   "back": "t_blue",
+   "back": "t_porch_slate",
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 6.51
   },
   {
    "model": "LmConvention",
    "text": "GROOM PRO",
    "ink": "t_white",
-   "back": "t_green",
-   "hgt": 0.3,
-   "turned": false,
-   "blocked": false,
-   "contrast": 7.19
-  },
-  {
-   "model": "LmConvention",
-   "text": "HAYWORKS",
-   "ink": "t_white",
-   "back": "g_orange",
-   "hgt": 0.3,
-   "turned": false,
-   "blocked": false,
-   "contrast": 3.22
-  },
-  {
-   "model": "LmConvention",
-   "text": "HOOF CARE",
-   "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
    "contrast": 8.04
+  },
+  {
+   "model": "LmConvention",
+   "text": "HAYWORKS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.02
+  },
+  {
+   "model": "LmConvention",
+   "text": "HOOF CARE",
+   "ink": "t_white",
+   "back": "t_porch_slate",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.51
   },
   {
    "model": "LmConvention",
@@ -2424,11 +2454,11 @@
    "model": "LmConvention",
    "text": "NORTH FARM",
    "ink": "t_white",
-   "back": "t_red",
+   "back": "t_porch_red",
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 8.29
   },
   {
    "model": "LmConvention",
@@ -2514,11 +2544,11 @@
    "model": "LmConvention",
    "text": "STABLE TECH",
    "ink": "t_white",
-   "back": "g_orange",
+   "back": "t_wood",
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 3.22
+   "contrast": 5.02
   },
   {
    "model": "LmConvention",
@@ -3044,11 +3074,11 @@
    "model": "LmLibrary",
    "text": "QUIET PLEASE",
    "ink": "t_white",
-   "back": "t_blue",
+   "back": "t_beam_dark",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 13.43
   },
   {
    "model": "LmLibrary",

@@ -437,6 +437,13 @@ Each sport has a venue out in the countryside, with a host:
   - The Crown Hotel's dining tables have cloths that hang in folds, and its bar has rounded leather sofas and bottles of many shapes.
   - The opera house foyer has woven silk walls over marble panels.
   - The police squad room has steel lockers, filing cabinets with drawers and paintings.
+  - The hospital and the police station have white acoustic ceiling tiles, and the hospital's waiting rooms have padded steel chairs.
+  - The Courthouse's tall walls have piers, moulding frames and portraits of past judges.
+  - The Crown Hotel and the Riverside Apartments have patterned wallpaper, and the office towers have paneled lobbies.
+  - The Convention Center's stands have fabric walls with large horse prints.
+  - The Art Gallery has a bronze rearing horse by its front desk.
+  - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
+  - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
