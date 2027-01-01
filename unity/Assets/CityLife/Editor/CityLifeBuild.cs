@@ -198,6 +198,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
+            Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
@@ -1159,6 +1160,137 @@ namespace CityLife.EditorTools
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.layer = 2;
             return count;
+        }
+
+        /// <summary>Where the street meets the curb and where the wheels run (B2048): a dark band of dirt in the gutter along
+        /// both curbs with an iron drain grate now and then, and darker, smoother wheel paths down each lane. Soft-edged
+        /// strips of one generated texture, blended over the asphalt a few mm above it, in one mesh; no solids, no shadow.
+        /// Stopped short of each crossing so the crosswalks stay clean.</summary>
+        static int StreetGrime(CityLife cl, Transform root)
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var tex = GrimeAtlas();
+            if (lit == null || tex == null || cl.segA.Length == 0) return 0;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Strip(Vector3 a, Vector3 b, float width, float y, Rect cell, float uLen)
+            {
+                Vector3 d = CityLife.Flat(b - a).normalized, r = new Vector3(d.z, 0f, -d.x) * (width * 0.5f);
+                a.y = b.y = y;
+                int at = v.Count;
+                v.Add(a - r); v.Add(a + r); v.Add(b + r); v.Add(b - r);
+                float len = Vector3.Distance(a, b) / uLen;
+                uv.Add(new Vector2(cell.xMin, 0f)); uv.Add(new Vector2(cell.xMax, 0f)); uv.Add(new Vector2(cell.xMax, len)); uv.Add(new Vector2(cell.xMin, len));
+                for (int q = 0; q < 4; q++) n.Add(Vector3.up);
+                t.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            var rnd = new System.Random(2048);
+            var gutter = new Rect(0f, 0f, 0.25f, 1f); var wheel = new Rect(0.25f, 0f, 0.25f, 1f); var grate = new Rect(0.5f, 0f, 0.5f, 1f);
+            int count = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                float len = CityLife.Flat(pb - pa).magnitude;
+                if (len < 24f) continue;
+                Vector3 a = pa + d * 9f, b = pb - d * 9f;                           // clear of the crossings and crosswalks
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    // run each gutter so its curb side is the strip's right-hand side (the texture's dark edge)
+                    if (side > 0) Strip(a + r * 6.72f, b + r * 6.72f, 0.56f, cl.roadY + 0.006f, gutter, 6f);
+                    else Strip(b - r * 6.72f, a - r * 6.72f, 0.56f, cl.roadY + 0.006f, gutter, 6f);
+                    count++;
+                    // the wheel paths of the lane on this side, a pair, a car's track apart
+                    foreach (float w in new[] { -0.78f, 0.78f })
+                    { Strip(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 0.55f, cl.roadY + 0.005f, wheel, 9f); count++; }
+                    // a drain grate in the gutter, one or two a block
+                    for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
+                    {
+                        Vector3 c = Vector3.Lerp(a, b, (float)(0.15 + rnd.NextDouble() * 0.7)) + r * side * 6.68f;
+                        Strip(c - d * 0.45f, c + d * 0.45f, 0.46f, cl.roadY + 0.009f, grate, 0.9f); count++;
+                    }
+                }
+            }
+            var mesh = new Mesh { name = "City_StreetGrime", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Street grime");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(lit) { name = "City_StreetGrime" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.15f);
+            // blended over the asphalt: URP Lit as transparent, alpha blend, no depth write
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 50;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.layer = 2;
+            return count;
+        }
+
+        /// <summary>The grime strips' texture, tiling along v: a gutter band (u 0 to 0.25: darkest at the curb side, with
+        /// blotches of dirt and wet-looking streaks), a wheel path (0.25 to 0.5: a faint dark band, soft both sides) and a
+        /// cast-iron drain grate with its frame (0.5 to 1, once along v). Written once as Generated/Street_Grime.png.</summary>
+        static Texture2D GrimeAtlas()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int W = 512, H = 512;
+                var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+                var px = new Color[W * H];
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        float vv = (y + 0.5f) / H, nz = Mathf.PerlinNoise(x * 0.05f, y * 0.03f), fine = Mathf.PerlinNoise(x * 0.3f + 7f, y * 0.3f);
+                        Color c;
+                        if (x < W / 4)
+                        {
+                            float u = (x + 0.5f) / (W / 4f);                                   // 0 street side, 1 curb side
+                            float a = Mathf.SmoothStep(0f, 1f, u) * (0.45f + 0.35f * nz) * (0.8f + 0.4f * fine);
+                            float k = 0.05f + 0.04f * nz;
+                            c = new Color(k * 1.05f, k, k * 0.9f, Mathf.Clamp01(a));
+                        }
+                        else if (x < W / 2)
+                        {
+                            float u = (x - W / 4 + 0.5f) / (W / 4f);
+                            float a = Mathf.Sin(u * Mathf.PI); a *= a;
+                            a *= 0.16f + 0.12f * nz;
+                            c = new Color(0.04f, 0.04f, 0.045f, a);
+                        }
+                        else
+                        {
+                            float u = (x - W / 2 + 0.5f) / (W / 2f) * 2f - 1f, w = vv * 2f - 1f;      // -1 to 1 across and along
+                            bool frame = Mathf.Abs(u) > 0.82f || Mathf.Abs(w) > 0.88f;
+                            bool bar = Mathf.Repeat((w + 1f) * 7f, 1f) < 0.55f;
+                            float g = frame ? 0.16f + 0.05f * fine : bar ? 0.12f + 0.05f * fine : 0.015f;
+                            if (!frame && !bar) c = new Color(0.01f, 0.01f, 0.01f, 0.96f);
+                            else c = Color.Lerp(new Color(g, g * 0.97f, g * 0.94f, 1f), new Color(0.28f, 0.15f, 0.08f, 1f), 0.25f * nz);
+                            if (Mathf.Abs(u) > 0.98f || Mathf.Abs(w) > 0.985f) c.a = 0f;
+                        }
+                        px[y * W + x] = c;
+                    }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+                {
+                    ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Repeat;
+                    ti.alphaIsTransparency = true;
+                    ti.SaveAndReimport();
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         /// <summary>Four cells, each with its shape in the alpha: a round cast-iron manhole cover with its rim and grip
