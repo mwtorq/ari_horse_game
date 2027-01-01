@@ -331,6 +331,9 @@ def chapel(G):
     for dX, dZ, r_, h_ in ((10.9, 9.0, 0.8, 1.7), (11.0, 12.6, 0.7, 1.4), (10.8, 16.2, 0.85, 1.8), (10.9, 19.4, 0.7, 1.5),
                            (-10.6, 8.0, 0.75, 1.5), (-10.9, 13.0, 0.8, 1.9), (3.0, 7.7, 0.6, 1.1), (-3.5, 7.7, 0.6, 1.0)):
         _bush(m, cards, -dZ, dX, r_, h_, rng, cols, n=int(75 * r_ * h_))                   # (B1984) clipped bushes by the churchyard fence
+    for sx in (-1, 1):                                                                    # (build 3738) a tall clipped yew each side of the tower door
+        _bush(m, cards, sx * 3.7, ty0 - 0.4, 0.85, 3.3, rng, cols, n=150)
+        m.cyl("t_bark", (sx * 3.7, ty0 - 0.4, -0.1), 0.09, 0.7, sides=7)
     # (Dec 31 evening) a lych gate in the churchyard fence's gap toward the lane: four oak posts on stone footings
     # under a shingled roof, high enough to ride through, with a low stone wall each side closing the rest of the gap
     gx_, gy_ = -18.0, -12.0                                                                # world offset (-12, +18) from the chapel
