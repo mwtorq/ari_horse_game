@@ -203,8 +203,9 @@ namespace Rider
                         Vector3 fwd = h.body.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
                         side = Vector3.Cross(Vector3.up, fwd);
                         isHorse = h.horse;
+                        // The plume starts inside the nostril, where the muzzle hides its root: begun 4 cm out it hung loose in the air (build 3748).
                         // a horse's nose is about half a meter down and forward of the poll; the rider's mouth a hand below the head bone
-                        mouth = h.horse ? (h.tip != null ? h.tip.position + fwd * 0.04f : h.bone.position + fwd * 0.2f + Vector3.down * 0.2f) : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
+                        mouth = h.horse ? (h.tip != null ? h.tip.position - fwd * 0.02f : h.bone.position + fwd * 0.2f + Vector3.down * 0.2f) : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
                         dir = h.horse ? (fwd * 0.85f + Vector3.down * 0.22f).normalized : (fwd + Vector3.down * 0.15f).normalized;
                         // the latest breath (n = 0) and the one before it (n = 1), so one can still fade while the next starts
                         float every = Every(h);
@@ -246,7 +247,7 @@ namespace Rider
                         Vector3 Along(float g)
                         {
                             float curl = Mathf.Sin(age * 2.6f + g * 4.2f + h1 * 6.28f) * 0.07f * g * (0.4f + age);
-                            return mouth + side * (0.035f * nostril + curl) + dir * (go2 * (0.08f + g))
+                            return mouth + side * (0.035f * nostril + curl) + dir * (go2 * (0.03f + g))
                                 + Vector3.up * (0.16f * age * g * g + 0.16f * (h2 - 0.5f) * g) + right * (0.16f * (h1 - 0.5f) * g)
                                 - vel * (0.7f * age * g);   // the air it left hangs where it was
                         }
