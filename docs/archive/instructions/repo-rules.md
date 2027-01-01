@@ -1,4 +1,4 @@
-<!-- Weekly copy of CLAUDE.md on the ongoing branch, Dec 31, 2026, 5:11 AM Central. Edit the original, not this. -->
+<!-- Weekly copy of CLAUDE.md on the ongoing branch, Jan 1, 2027, 5:13 AM Central. Edit the original, not this. -->
 
 # CLAUDE.md: standing rules for A Horse Chapter
 

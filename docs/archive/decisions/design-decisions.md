@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Dec 31, 2026, 5:11 AM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Jan 1, 2027, 5:13 AM Central. Edit the original, not this. -->
 
 # A Horse Chapter: design decisions record
 
@@ -216,6 +216,17 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   all stay free (SIL OFL or Apache 2.0).
 - **Dec 24, 10:06 PM (B1432):** Asked whether city interiors should match each place's real budget instead of oak, brass and velvet, the user said "no": interiors keep the polished look.
 - **Dec 24, 10:15 PM (B1434):** "make a rule for this" (clerks hovering in stone): nothing in the game floats, sinks into or clips through anything, and every person and animal stands on a floor or the ground.
+- **Dec 30, 9:41 PM (B1984):** "Make it 85%" / "Move anything below 85% to at leaat 85% realism": every part of the game must read at least 85% for realism; anything below that is reworked.
+- **Dec 31, 2026, 6:34 AM CST:** The 18 named townsfolk (Frank, Rosa, Gary and the rest) are rebuilt on the city people's photo-scanned models (Microsoft Rocketbox, free, MIT license),
+  a different model for each person, keeping each one's name, role, place and hours;
+  some clothes change with the models.
+  The user picked "Rebuild them on city models" on the choice card, after the current models stopped near 80% against the 85% bar.
+  The rider keeps its own model, since the character creator needs its options.
+  (B1984)
+- **Dec 31, 2026, 7:57 AM CST:** The rider stays the customizable figure of the character creator, and the merfolk keep their own models, even though both stop near 80% realism instead of the 85% bar;
+  they are not replaced by ready-made photo-scanned characters, which have no separate hair, riding clothes, hats or tails.
+  The user picked "Keep the customizable rider" on the choice card.
+  (B1984)
 
 ## 5. World map and places
 
@@ -460,6 +471,17 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 29, 2:13 PM:** the town clock tower can be entered and climbed by stairs to the top, but not on horseback: you get off first (B1912, B1913).
 - **Dec 29, 2:14 PM:** in fall, leaves "gather randomly on the ground" (B1915).
 - **Dec 29, 2:28 PM:** wild herds on the map are marked by "just the horseshoes", with no label (B1922).
+- **Dec 30, 9:37 PM (B1982):** the Majestic Cinema has six silly horse movies of 1 to 2 minutes each and shows a random two of them at any given time ("Create 4 more 1-2 min silly movies, and randomly rotate which 2 of the 6 total show at the Majestic Cinema at any given time", "Silly horse movies");
+  our pick: a new pair every ten minutes by the real clock, never swapped while you are in a hall.
+- **Dec 31, 2:21 PM:** The Equestrian Center's stables get real box stalls in the same style as the City Horse Market's: solid wood lower half, framed barred top, hinged doors with latches, straw, buckets and hay nets (user: "So like the horse market stables?", after "What kind of stalls are these supposed to be?";
+  B2014).
+- **Dec 31, 2:52 PM:** Everyone who moves on their own stops short of walls and solid things: townsfolk, hired hands, farm people, merfolk and loose or wild horses (user: "Apply to everyone?", after Danny walked into the barn wall; B2015).
+  City walkers and pets are included too, steering around walls instead of freezing (user, 3:04 PM: "Fix it all in new pr").
+- **Dec 31, 3:46 PM:** The City Pool is open in spring and summer and closed in fall and winter, under a cover, and its gate says it is closed for the season (user: "Pool should also open/close seasonally", "Open spring"; B2025).
+- **Dec 31, 3:46 PM:** The City Pool gets the sea's Down and Up buttons so you can swim to the bottom (user; B2024).
+- **Dec 31, 3:49 PM:** Sitting at the bandshell piano plays real piano music, from free classical piano recordings (user: "You can sit at piano and play proper piano music"; recordings are the thread's reading; B2026).
+- **Dec 31, 3:42 PM:** Every city stable (Equestrian Center, City Arena, City Horse Market) shares one box-stall design, and its stall doors open like the ranch barn's so you can walk in (user: "And the stalls don't open", "Same in horse market stables", "Stables at city arena also not right", "Should be the same";
+  B2018).
 
 ## 6. Ranch, barn and house
 
@@ -727,6 +749,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 30, 3:33 PM:** the moved buttons are smaller than they are now but still bigger than the other buttons on the right side (B1967).
 - **Dec 30, 4:52 PM:** Stay the night, Camp here, Sleep and the elevator buttons sit right above the buttons the right-hand column shows, with no empty rows under them, and still never on Dressage or Let go (B1967; replaces the fixed rows of B1109).
 - **Dec 30, 6:23 PM (B1973):** while the Bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it.
+- **Dec 30, 9:26 PM (B1981):** the game never shows a plain black screen while it loads or travels; the screen says what it is doing ("Cannot show a black screen - must say what you're doing").
+- **Dec 31, 1:59 PM:** "able to jump up on the edge of the wall": no one can stand on a narrow ledge along a wall; a jump that lands there steps you back down, away from the wall (B2008).
+- **Dec 31, 1:58 PM (B2005):** "Hide championship announcement when ellipses menu is shown": the championship line under the coins is hidden while the three-dot list is open.
 
 ## 9. Horse care and needs
 
@@ -848,6 +873,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:16 PM:** a colt becomes a stallion and a filly becomes a mare 4 game days after you get it ("4 days should be the duration after acquired"); this also applies to the colts and fillies already in players' barns, counted from the day they were acquired (B1894).
 - **Dec 29, 2:20 PM:** farms around the world have named horses of random breeds in their barn stalls (B1917).
 - **Dec 29, 2:21 PM:** a Negotiate button at farms buys their horses or sells yours: you type a price, and the farmer accepts, counters or rejects it "based on game economics" (B1918).
+- **Dec 31, 11:28 AM (B1997):** "The horse should leave the sale arena at 8pm too": the City Horse Market sells from 8 AM to 8 PM;
+  after hours the horses in its sale ring, arena, round pen, wash rack and hitching rails are put away, the ones in stalls and paddocks stay, and no price card or Buy button shows.
 
 ## 11. Shows, championships and prizes
 
@@ -1077,6 +1104,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 8:49 PM:** a new job, horse cart driver: buying a horse cart at Mark's Equipment unlocks it; you take people to different places, and "you get paid based on how far the ride is and for doing the job", so pay is a fee plus an amount for the distance (B1812).
   The cart costs 300 coins; a shift pays 40 coins and a ride 2 coins for every 100 yards, at least 5 (our pick).
 - **Dec 29 (B1810):** the Dec 27 rule "you need to do and they need to do the action" holds for every job, not only the riding lessons: a job stop's button only starts the task, and it is done when you have done the work by hand or in the saddle and the person or horse it is about has done their part.
+- **Dec 30, 9:21 PM (B1980):** the truck you buy at Mark's costs 1800 coins ("Increase price of truck at Mark's to 1800").
+- **Dec 30, 9:21 PM (B1979):** horse trailers are hauled by heavier-duty trucks, and the truck you buy at Mark's is a heavy-duty one too ("For horse trailers, incorporate more heavy duty trucks hauling them", "Same for truck you buy at Mark's").
+- **Dec 30, 9:36 PM (B1979):** only some of the trucks that haul horse trailers have dual rear wheels; the rest are heavy-duty pickups with single rear wheels ("Not all trucks should be dually").
+- **Dec 30, 9:22 PM (B1979):** a truck or trailer a player already owns changes to the new ones too ("Update any existing truck/trailer owned by players in the game").
 
 ## 13. Rider, character creator and clothes
 
@@ -1235,6 +1266,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:17 PM:** "Seasons should last 12 game days each": a year is 48 game days.
   This replaces 28 days a season (B1895, B438).
 - **Dec 29, 3:02 PM:** "Wake up time becomes 6am instead of 6:30am" (B1932).
+- **Dec 31, 1:54 PM:** "it is a leaf": falling leaves never come near the camera; they drift down only beyond the player, so none shows as a glowing disk beside the head (B2009).
 
 ## 17. Sound
 
@@ -1253,6 +1285,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1428):** "horse breathing noises are strange - unnatural": horse breaths use real, dark recordings at a natural level, soft at light work and silent once the horse has cooled.
 - **Dec 25, 12:41 PM (B1470):** owls and coyotes stay at night at the ranch ("We should have owls and coyotes at night!"); only sounds like human talking go ("Just not human talking").
 - **Dec 29, 10:00 PM:** the voices heard at night at the ranch are "fine" as they are, so that item is closed with no change (B1470).
+- **Dec 31, 11:27 AM (B1999):** "Tone down the noise of gates opening and closing": gate creaks and latches are quieter, heard over 12 m, and only one gate sound starts in any 0.9 s.
 
 ## 18. Camera
 
@@ -1293,6 +1326,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
 - **Dec 30, 9:00 PM (B1974):** "Can't realistically go down to 5f/sec."
   A device that can't keep 20 of its 30 frames a second for twenty seconds draws less by itself, in two steps, and steps back after five good minutes.
+- **Dec 31, 1:57 PM (B1974):** "Android back down to 8f/sec and lagging."
+  The draw-less steps come after 10 seconds each instead of 20, also cut model detail and edge smoothing, and the second turns shadows off.
+- **Dec 31, 2:00 PM (B2004):** "Still took 10+ secs of black screen to teleport to horse market."
+  A map trip waits only for the buildings within 150 m of the arrival; the rest load after you land.
 
 ## 20. Profiles, saves and accounts
 
@@ -1497,6 +1534,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 29, 10:04 PM (B1935):** "But you've been overestimating": the row of the minutes table is picked by the size of the change, not the subject, and while the cause is unknown only the fix row is quoted; the job is quoted again once the cause is found.
 - **Dec 29, 10:08 PM (B1935):** "Are you using this data to further tweak future estimates?": yes, by rule.
   Every finished job is one line in the estimates data, and each row of the minutes table is recomputed as the median of its jobs every time a line is added.
+- **Dec 31, 4:35 PM:** The 85% realism pass runs on Fable, but this pass may use at most 35% of the weekly Fable limit, then switches to Opus (user: "Resume Fable-based work on getting all elements up to 85% realism", "Do not allow Fable usage to exceed 35% for the week", "In this pass"; B2036).
+  The user can't read the meter for threads, so the thread budgets about 350 thread-minutes from past readings (thread's reading).
 
 ## 24. Decisions still open
 
