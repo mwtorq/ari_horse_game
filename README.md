@@ -2286,6 +2286,7 @@ Use those only for testing a branch.
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Red and white flowers grow around the shrub in each planter and change with the seasons (B2233).
   - Steel bike racks stand at the curb where there is room for the bicycles locked to them (B2226).
+  - The racks are mottled gray galvanized steel (B2234).
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).

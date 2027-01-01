@@ -44,6 +44,7 @@ M = {
     'soil': mat('soil', (0.030, 0.020, 0.014), 1.0, ((0.085, 0.058, 0.038), 40.0)), 'core': mat('core', (0.022, 0.046, 0.013), 0.9, ((0.055, 0.105, 0.030), 45.0)),
     'bark': mat('bark', (0.13, 0.10, 0.07), 0.9), 'tire': mat('tire', (0.022, 0.022, 0.023), 0.85, ((0.055, 0.052, 0.048), 22.0)), 'steel': mat('steel', (0.46, 0.47, 0.48), 0.3),
     'chain': mat('chain', (0.10, 0.09, 0.08), 0.5), 'black': mat('black', (0.025, 0.024, 0.024), 0.55), 'saddle': mat('saddle', (0.16, 0.075, 0.035), 0.5, ((0.22, 0.11, 0.05), 25.0)),
+    'zinc': mat('zinc', (0.085, 0.088, 0.09), 0.5, ((0.235, 0.24, 0.245), 17.0)),            # galvanized and scuffed by chains (B2234): plain steel read as white plastic
     'red': mat('red', (0.45, 0.02, 0.015), 0.3), 'paint': mat('Curb_Paint', (0.05, 0.16, 0.20), 0.35), 'leaf': mat('Curb_Leaf', (0.08, 0.16, 0.05), 0.8)}
 
 
@@ -243,7 +244,7 @@ at = SPOT['Bike_Far']; bike(False)
 # ------------------------------------------------------------------ the rack: three bent steel hoops, where Prop_Rack has them
 at = SPOT['Rack']
 for hx in (-0.8, 0.0, 0.8):
-    tube('steel', [(hx - 0.3, 0.0, 0), (hx - 0.3, 0.3, 0), (hx - 0.3, 0.60, 0)] + [(hx - 0.3 * math.cos(math.pi * k / 14), 0.60 + 0.24 * math.sin(math.pi * k / 14), 0) for k in range(1, 14)]
+    tube('zinc', [(hx - 0.3, 0.0, 0), (hx - 0.3, 0.3, 0), (hx - 0.3, 0.60, 0)] + [(hx - 0.3 * math.cos(math.pi * k / 14), 0.60 + 0.24 * math.sin(math.pi * k / 14), 0) for k in range(1, 14)]
          + [(hx + 0.3, 0.60, 0), (hx + 0.3, 0.3, 0), (hx + 0.3, 0.0, 0)], 0.024, 12)
     for sx in (-0.3, 0.3):
         tube('chain', [(hx + sx, 0.0, 0), (hx + sx, 0.010, 0)], 0.062, 14)                     # the foot plate and its bolts
