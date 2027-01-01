@@ -566,7 +566,7 @@ def make_mer_actions(arm, tail, F):
     return acts
 
 
-def clear_under(body, top, rim=0.04, gap=0.008):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
+def clear_under(body, top, rim=0.04, gap=0.008, above=None):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
     """Take away the skin a top covers, and tuck what is left near its rim `gap` metres below it. The tube top has no
     delete list of its own, and both meshes are thinned separately, so the skin came through it in patches (B1574)."""
     from mathutils.bvhtree import BVHTree
@@ -579,6 +579,7 @@ def clear_under(body, top, rim=0.04, gap=0.008):      # B2050: 4 cm of skin stay
     under, bare = {}, []
     for v in bm.verts:
         arm = sum(w for g, w in v[dl].items() if g in arms) > 0.5       # the inside of an arm faces the top, but is not under it
+        if above is not None and (body.matrix_world @ v.co).z < above: arm = True      # the scalp only: hair hanging down the back leaves the back alone
         hit = None if arm else tree.ray_cast(v.co - v.normal * 0.03 / k, v.normal, 0.07 / k)[0]
         if hit is None: bare.append(v.co.copy())
         else: under[v] = hit
@@ -722,6 +723,9 @@ for name, c in CAST.items():
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
     if c['top']: clear_under(body, objs[c['top'][0]])
+    # B2050: seen at a low angle, as when a merperson swims at you, the gaps between locks showed pale flecks of scalp on
+    # the crown (build 3748). The scalp 3 cm and more behind the hairline goes, so a gap shows hair behind it.
+    clear_under(body, objs[c['hair'][0]], rim=0.03, gap=0.0, above=pc.bone_head_world(arm, 'head').z + 0.06)
     print('RESULT hip scales', hip_scales(body, tail, 977 + sum(ord(ch) for ch in name)))
     # the brows lie close enough to the lids to be pulled down with them, so they only follow the smile
     on = pc.add_face_shapes([body, lashes], face_world, face) + pc.add_face_shapes([brows], face_world, {'Face_Smile': face['Face_Smile']})
