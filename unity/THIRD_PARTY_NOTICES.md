@@ -101,7 +101,7 @@ No attribution is required. It is recorded here for provenance.
 | wood_planks | world buildings (timber) | [polyhaven.com/a/wood_planks](https://polyhaven.com/a/wood_planks) |
 | cobblestone_floor_01 | world town streets | [polyhaven.com/a/cobblestone_floor_01](https://polyhaven.com/a/cobblestone_floor_01) |
 | rough_wood | posts, beams and sheds: `town_timber_diff.jpg` and `town_timber_nor.jpg`, graded by `Tools/world/make_timber.py` | [polyhaven.com/a/rough_wood](https://polyhaven.com/a/rough_wood) |
-| rust_coarse_01 and rusty_metal_04 | rust and chipped drum paint: `town_rust_diff.jpg`, `town_drum_diff.jpg`, by `Tools/world/make_metals.py` | [polyhaven.com/a/rust_coarse_01](https://polyhaven.com/a/rust_coarse_01), [polyhaven.com/a/rusty_metal_04](https://polyhaven.com/a/rusty_metal_04) |
+| rust_coarse_01, rusty_metal_04, gravel_floor_02 and mossy_rock | rust, chipped drum paint, railroad stone and brook stones: `town_rust_diff.jpg`, `town_drum_diff.jpg`, `town_ballast_diff.jpg`, `lichen_rock_diff.jpg`, by `Tools/world/make_plain_surfaces.py` | [polyhaven.com/a/rust_coarse_01](https://polyhaven.com/a/rust_coarse_01), [polyhaven.com/a/rusty_metal_04](https://polyhaven.com/a/rusty_metal_04), [polyhaven.com/a/gravel_floor_02](https://polyhaven.com/a/gravel_floor_02), [polyhaven.com/a/mossy_rock](https://polyhaven.com/a/mossy_rock) |
 | modular_fort_01 (model) | world town wall pieces | [polyhaven.com/a/modular_fort_01](https://polyhaven.com/a/modular_fort_01) |
 | horse_statue_01 (model) | world town square statue | [polyhaven.com/a/horse_statue_01](https://polyhaven.com/a/horse_statue_01) |
 | street_lamp_01 (model) | world town street lamps | [polyhaven.com/a/street_lamp_01](https://polyhaven.com/a/street_lamp_01) |
@@ -439,6 +439,8 @@ The shop behind the city buildings' windows (`Assets/World/Art/Textures/Town/cit
 The city curb pictures (`Assets/World/Art/Textures/Town/city_curb_diff.jpg` and `city_curb_nor.jpg`, and the bright style's copy) are made by `Tools/city/make_curb.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
 
 The cut stone of the city buildings (`Assets/World/Art/Textures/Town/city_stone_diff.jpg` and `city_stone_nor.jpg`, and the bright style's copy) is made by `Tools/city/make_city_stone.py` from the same [brushed_concrete_03](https://polyhaven.com/a/brushed_concrete_03) (CC0 1.0).
+
+The cut sandstone of the city's landmarks (`Assets/World/Art/Textures/Town/town_ashlar_diff.jpg` and `town_ashlar_nor.jpg`) is made by `Tools/world/make_ashlar.py` from Poly Haven's [sandstone_blocks_04](https://polyhaven.com/a/sandstone_blocks_04) (CC0 1.0).
 
 The roofing of the flat roofs (`Assets/World/Art/Textures/Town/city_roof_diff.jpg` and `city_roof_nor.jpg`, and the bright style's copy) is made by `Tools/city/make_city_roof.py` from Poly Haven's [asphalt_02](https://polyhaven.com/a/asphalt_02) (CC0 1.0).
 
