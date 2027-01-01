@@ -5587,39 +5587,125 @@ def c_waterfall():
     return _red_sheets(ob, spots, lift=1.5)
 
 
+def _snow_block(m, at, nu, nv, seed, bevel=0.05, proud=0.045, mat="t_snow_pack"):
+    """One cut block of a snow wall: at(u, v, out) gives the point u, v (0 to 1) across its face, out meters proud of the
+    wall. Its edges lie back in the seam, its rim is worn soft, its face is uneven, and wind has packed some seams full."""
+    from mathutils import noise
+    import random as _r
+    rng = _r.Random(seed)
+    tilt, tip, lift = rng.uniform(-0.014, 0.014), rng.uniform(-0.014, 0.014), rng.uniform(-0.012, 0.016)
+    full = [max(0.0, rng.uniform(-0.6, 1.0)) for _ in range(4)]                   # how far each edge's seam is packed with snow
+    size_u = (at(1, 0.5, 0) - at(0, 0.5, 0)).length
+    size_v = (at(0.5, 1, 0) - at(0.5, 0, 0)).length
+    def steps(n, size):
+        e = min(0.3, bevel / max(size, 1e-3))
+        return [0.0] + [e + (1 - 2 * e) * k / (n - 1) for k in range(n)] + [1.0]
+    us, vs = steps(nu, size_u), steps(nv, size_v)
+    grid = []
+    for j, v in enumerate(vs):
+        row = []
+        for i, u in enumerate(us):
+            edge = 0.0
+            for hit, q in ((i == 0, 0), (i == len(us) - 1, 1), (j == 0, 2), (j == len(vs) - 1, 3)):
+                if hit:
+                    edge = max(edge, 1.0 - 0.75 * full[q])
+            p = at(u, v, 0.0)
+            wear = 0.016 * noise.noise(p * 3.1) + 0.007 * noise.noise(p * 9.0)
+            corner = min(u, 1 - u) * size_u < 2 * bevel and min(v, 1 - v) * size_v < 2 * bevel
+            out = proud + lift + tilt * (u - 0.5) * 2 + tip * (v - 0.5) * 2 + wear
+            out = out * (1 - edge) - 0.012 * edge - (0.014 if corner and not edge else 0.0)
+            row.append(m.bm.verts.new(at(u, v, out)))
+        grid.append(row)
+    faces = [m.bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i])) for j in range(len(vs) - 1) for i in range(len(us) - 1)]
+    rim = grid[0] + [r[-1] for r in grid[1:]] + grid[-1][-2::-1] + [r[0] for r in grid[-2:0:-1]]
+    faces.append(m.bm.faces.new(rim[::-1]))                                       # closed behind, so its faces know which way is out
+    m._tag(faces, mat)
+
+
+def _loose_block(m, c, size, yaw, seed, mat="t_snow_pack"):
+    """A cut snow block standing free, its edges rounded by the wind."""
+    from mathutils import noise
+    vs = bmesh.ops.create_icosphere(m.bm, subdivisions=3, radius=1.0)["verts"]
+    half = Vector(size) / 2
+    rad = 0.28 * min(half)
+    turn = Matrix.Rotation(yaw, 3, 'Z')
+    for v in vs:
+        far = max(abs(c_) for c_ in v.co)                                         # out to the cube around the ball
+        q = Vector([v.co[k] / far * half[k] for k in range(3)])
+        core = Vector([max(-(half[k] - rad), min(half[k] - rad, q[k])) for k in range(3)])
+        d = q - core
+        q = core + (d.normalized() * rad if d.length > 1e-6 else d)
+        n = noise.noise((q + Vector((seed * 3.7, 0, 0))) * 3.5)
+        v.co = Vector(c) + turn @ (q * (1 + 0.05 * n))
+    m._tag({f for v in vs for f in v.link_faces}, mat)
+
+
 def c_igloo():
-    """A snow house with its entry tunnel toward -y: a dome built of cut snow blocks in a rising spiral, each course
-    stepped in from the one below, a tunnel of blocks with a dark mouth, snow banked against its foot, a windbreak
-    of blocks by the door, a rack of drying fish and a sled (B1984: it was one smooth dome)."""
+    """A snow house with its entry tunnel toward -y: cut blocks laid in one rising spiral and leaned in to a key block,
+    their seams worn and half packed with snow, so the dome reads as one wall; a tunnel arched over with blocks that
+    you can see into, snow banked against its foot, a windbreak of blocks by the door, a rack of drying fish and a
+    sled (B1984; rebuilt after build 3748, where the blocks were straight boxes that stepped like roof shingles and
+    the door was a flat black disc)."""
     m = Mesh("Igloo")
-    _dome(m, "t_snow", (0, 0, 0), 2.62, 2.22, segs=24, rings=8)                    # the wall behind the blocks
-    R, H = 2.7, 2.3
-    for course in range(8):                                                       # cut blocks, course on course
-        z0, z1 = H * math.sin(math.radians(11 * course)), H * math.sin(math.radians(11 * (course + 1)))
-        r = R * math.cos(math.radians(11 * course + 5.5))
-        n = max(6, int(2 * math.pi * r / 0.82))
-        for q in range(n):
-            a = 2 * math.pi * (q + 0.5 * (course % 2)) / n
-            if course < 3 and abs(math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))) < 0.42:
-                continue                                                          # the doorway, toward -y
-            m.box("t_snow", ((r + 0.02) * math.cos(a), (r + 0.02) * math.sin(a), (z0 + z1) / 2), (0.3, 2 * math.pi * r / n - 0.035, (z1 - z0) - 0.03),
-                  rot=(0, -math.radians(11 * course + 5.5) * 0.85, a))
-    _blob(m, "t_snow", (0, 0, H - 0.08), (0.75, 0.75, 0.2), 3, sub=2, rough=0.15, freq=2.0)       # the key block, snowed over
-    rx = Matrix.Rotation(math.radians(90), 4, 'X')
-    m.cyl("t_snow", (0, -2.0, 0), 1.0, 2.0, sides=14, rot=rx)                     # the tunnel, blocks arched over it
+    _dome(m, "t_snow_pack", (0, 0, 0), 2.64, 2.24, segs=32, rings=10)             # the wall behind the seams
+    R, H, RISE = 2.7, 2.3, 11.6                                                   # RISE: degrees up the dome for each turn of the spiral
+    def dome_at(a, up, out):
+        c, s_ = math.cos(math.radians(up)), math.sin(math.radians(up))
+        return Vector(((R + out) * c * math.cos(a), (R + out) * c * math.sin(a), (H + out) * s_))
+    turn, k = 0.35, 0
+    while True:
+        up = RISE * (turn - 0.5)
+        if up > 79:
+            break
+        ring = 2 * math.pi * R * math.cos(math.radians(max(0.0, up)))
+        wide = min(0.2, (0.84 + 0.12 * math.sin(k * 2.4)) / ring)                 # a turn's share of this block
+        lo, hi = turn - 1.0, turn
+        a0 = 2 * math.pi * turn
+        mid = a0 + math.pi * wide
+        if not (up < 24 and abs(math.atan2(math.sin(mid + math.pi / 2), math.cos(mid + math.pi / 2))) < 0.36):      # the doorway, toward -y
+            def at(u, v, out, lo=lo, a0=a0, wide=wide):
+                base = RISE * (lo + wide * u)
+                return dome_at(a0 + 2 * math.pi * wide * u, max(-2.0, min(88.0, base + RISE * v)), out)
+            _snow_block(m, at, 5, 4, 900 + k)
+        turn += wide
+        k += 1
+    _blob(m, "t_snow_pack", (0, 0, H - 0.06), (0.62, 0.62, 0.17), 3, sub=3, rough=0.12, freq=2.0)     # the key block, snowed over
+    IN, OUTER, Y0, Y1 = 0.74, 1.04, -2.1, -4.05                                   # the tunnel: its inside, its outside, its two ends
+    def arch(r, q, y):
+        return Vector((r * math.cos(q), y, 1.06 * r * math.sin(q)))
     for row in range(4):
-        y = -2.3 - 0.47 * row
+        y0, y1 = Y0 + (Y1 - Y0) * row / 4, Y0 + (Y1 - Y0) * (row + 1) / 4
         for q in range(7):
-            a = math.pi * (q + 0.5) / 7
-            m.box("t_snow", (1.03 * math.cos(a), y, 1.03 * math.sin(a)), (0.2, 0.44, 0.44), rot=(0, -a, 0))
-    m.cyl("c_dark", (0, -4.02, 0), 0.78, 0.04, sides=14, rot=rx)
-    for k in range(9):                                                            # snow banked up round the foot
-        a = 0.7 * k + 0.2
-        _blob(m, "t_snow", (2.75 * math.cos(a), 2.75 * math.sin(a) + 0.2, 0.0), (1.1, 0.75, 0.3), 20 + k, sub=2, rough=0.3, freq=1.5)
-    for k in range(7):                                                            # a low windbreak of snow blocks curving out from the door (second pass, build 3738)
+            s0 = math.pi * max(0.0, min(7.0, q - 0.5 * (row % 2))) / 7
+            s1 = math.pi * max(0.0, min(7.0, q + 1 - 0.5 * (row % 2))) / 7
+            _snow_block(m, lambda u, v, out, s0=s0, s1=s1, y0=y0, y1=y1: arch(OUTER + out, s1 + (s0 - s1) * u, y0 + (y1 - y0) * (1 - v)), 4, 3, 1200 + 10 * row + q)
+        if row % 2:
+            _snow_block(m, lambda u, v, out, y0=y0, y1=y1: arch(OUTER + out, math.pi * (1 - u / 14), y0 + (y1 - y0) * (1 - v)), 2, 3, 1290 + row)
+    for q in range(7):                                                            # the blocks of the mouth, seen from the front
+        s0, s1 = math.pi * q / 7, math.pi * (q + 1) / 7
+        _snow_block(m, lambda u, v, out, s0=s0, s1=s1: arch(IN + (OUTER + 0.03 - IN) * v, s1 + (s0 - s1) * u, Y1 - out), 4, 3, 1300 + q)
+    SIDES, END = 16, -2.88                                                        # END: just in front of the dome's own wall
+    for j in range(4):                                                            # the way in: its walls face you, and it darkens toward the room
+        y0, y1 = Y1 + (END - Y1) * j / 4, Y1 + (END - Y1) * (j + 1) / 4
+        for q in range(SIDES):
+            s0, s1 = math.pi * q / SIDES, math.pi * (q + 1) / SIDES
+            pts = [arch(IN, s0, y0), arch(IN, s1, y0), arch(IN, s1, y1), arch(IN, s0, y1)]
+            pts += [p_ + Vector((math.cos((s0 + s1) / 2), 0, math.sin((s0 + s1) / 2))) * 0.12 for p_ in pts]
+            vs_ = [m.bm.verts.new(p_) for p_ in pts]
+            m._tag([m.bm.faces.new([vs_[i_] for i_ in f_]) for f_ in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0))],
+                   "t_snow_pack" if j < 1 else "t_snow_shade")
+    rx = Matrix.Rotation(math.radians(90), 4, 'X')
+    m.cyl("c_dark", (0, END + 0.02, 0), IN + 0.05, 0.04, sides=16, rot=rx)         # the dark of the room at its far end
+    for k in range(15):                                                           # snow banked up around the foot, higher on the windward side
+        a = math.radians(-60 + 300 * k / 14)
+        _blob(m, "t_snow_pack", (2.78 * math.cos(a), 2.78 * math.sin(a), -0.02), (0.85, 0.62, 0.26 + 0.12 * math.sin(a + 0.6)), 20 + k, sub=3, rough=0.22, freq=1.2)
+    for sx in (-1, 1):
+        for k in range(4):
+            _blob(m, "t_snow_pack", (sx * (1.14 + 0.05 * (k % 2)), -2.5 - 0.45 * k, -0.02), (0.34, 0.42, 0.2 - 0.02 * k), 40 + k + 5 * sx, sub=2, rough=0.22, freq=1.5)
+    for k in range(7):                                                            # a low windbreak of snow blocks curving out from the door
         a = math.radians(205 + 13 * k)
         for row in range(2 if k < 5 else 1):
-            m.box("t_snow", (1.55 + 2.1 * math.cos(a) + 2.0, -3.9 + 2.1 * math.sin(a) + 2.0, 0.19 + 0.4 * row), (0.5, 0.3, 0.38), rot=(0, 0, a + math.pi / 2))
+            _loose_block(m, (3.55 + 2.1 * math.cos(a), -1.9 + 2.1 * math.sin(a), 0.18 + 0.38 * row), (0.5, 0.31, 0.4), a + math.pi / 2 + 0.07 * math.sin(3 * k + row), 50 + 9 * k + row)
     for x in (2.6, 4.4):                                                          # a drying rack: two crossed pairs of poles, a rail, fish hung on it
         for sy in (-1, 1):
             m.beam("t_wood_old", (x, 1.2 + sy * 0.45, 0.0), (x, 1.2 - sy * 0.12, 1.75), 0.05)
@@ -5628,7 +5714,7 @@ def c_igloo():
         fx = 2.8 + 0.29 * k
         m.beam("t_rope", (fx, 1.2, 1.6), (fx, 1.2, 1.45), 0.008)
         m.beam("t_galv" if k % 2 else "t_leather", (fx, 1.2, 1.45), (fx, 1.22, 1.05 + 0.04 * (k % 3)), 0.1, 0.03)
-    m.cyl("c_dark", (0.5, 0.3, 2.27), 0.16, 0.05, sides=10)                       # the vent in the crown, dark with smoke
+    m.cyl("c_dark", (0.72, 0.3, 2.2), 0.11, 0.1, sides=10)                        # the vent near the crown, dark with smoke
     for sx in (-0.25, 0.25):                                                      # a small sled: runners, slats, a tow rope
         m.beam("t_wood_old", (-1.7 + sx, -3.9, 0.06), (-1.7 + sx, -2.6, 0.06), 0.05, 0.1)
     for k in range(5):
