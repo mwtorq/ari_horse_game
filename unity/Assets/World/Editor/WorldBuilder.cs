@@ -838,14 +838,14 @@ namespace World.EditorTools
                     : treeData[k + 3];
                 // Every tree has its own build, low and broad to tall and narrow (B2221: a far hillside was rows of one round
                 // ball). The same on every build (from the tree's position, not an unseeded random), so stills and camera
-                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`.
-                float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
+                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`, and so do the orchard's apples.
+                var shape = TreeShape(treeData[k], treeData[k + 1]);
                 inst[i] = new TreeInstance
                 {
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf(kind),
-                    widthScale = s * (1.08f - 0.24f * tall),
-                    heightScale = s * (0.82f + 0.34f * tall),
+                    widthScale = s * shape.x,
+                    heightScale = s * shape.y,
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
@@ -1020,6 +1020,14 @@ namespace World.EditorTools
             ["TreeB"] = ("TreeFarB", new Vector3(0.97f, 1.3f, 0.97f)),     // both blossom in spring
             ["TreeC"] = ("TreeFarA", new Vector3(0.86f, 0.82f, 0.86f)),
         };
+
+        /// <summary>How wide (x) and how tall (y) the tree at a place is grown, as a share of its size. Anything hung on a tree
+        /// has to use this too, or it floats beside it, as the orchard's apples did.</summary>
+        public static Vector2 TreeShape(float x, float z)
+        {
+            float tall = Mathf.Repeat(Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.55f, 1f);
+            return new Vector2(1.08f - 0.24f * tall, 0.82f + 0.34f * tall);
+        }
 
         /// <summary>The full tree that stands in for each light kind close by, sized to match (B2280). Half the world's leafy
         /// trees are light ones, whose 3 m leaf cards showed hand-long leaves to anyone who walked up to them.</summary>
