@@ -444,6 +444,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Convention Center's stands have fabric walls with large horse prints.
   - The Art Gallery has a bronze rearing horse by its front desk.
   - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
+  - Offices, stores and the hospital are lit by white ceiling panels, and the older halls by warm bulbs.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.
   - Union Station's front wall has stone piers, tall windows and travel posters, and its hanging clock has four painted dials.
