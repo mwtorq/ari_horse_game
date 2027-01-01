@@ -7858,6 +7858,20 @@ def camp_tent():
     for k in (0, 1):                                                              # a pair of boots
         m.box("t_leather", (-L / 2 - 0.25, -0.5 - 0.14 * k, 0.13), (0.11, 0.1, 0.26), rot=(0, 0.1 * k, 0))
         m.box("t_leather", (-L / 2 - 0.33, -0.5 - 0.14 * k, 0.045), (0.26, 0.1, 0.09))
+    # second pass (build 3738: "flat gray sheets"): the camper's gear in front of the door, so each tent is lived in
+    rz_ = Matrix.Rotation(math.radians(90), 4, 'Y')
+    m.cyl("t_wood_old", (-L / 2 - 1.55, -0.95, 0.17), 0.17, 0.95, sides=10, rot=Matrix.Rotation(0.5, 4, 'Z') @ rz_)       # a log to sit on
+    m.box("t_red", (-L / 2 - 1.1, -0.72, 0.35), (0.5, 0.42, 0.03), rot=(0, 0, 0.5))                                       # a saddle blanket folded on it
+    m.box("t_wood", (-L / 2 - 0.95, 0.95, 0.16), (0.5, 0.38, 0.32), rot=(0, 0, -0.3))                                     # a grub box
+    for k in range(3):
+        m.box("t_wood_old", (-L / 2 - 0.95, 0.95, 0.06 + 0.11 * k), (0.52, 0.4, 0.015), rot=(0, 0, -0.3))
+    m.cyl("t_iron", (-L / 2 - 0.9, 0.9, 0.32), 0.1, 0.13, sides=10)                                                       # a coffee pot on the box
+    m.beam("t_iron", (-L / 2 - 0.8, 0.9, 0.42), (-L / 2 - 0.7, 0.9, 0.36), 0.02)
+    m.cyl("t_galv", (-L / 2 - 1.12, 1.02, 0.32), 0.04, 0.07, sides=8)                                                     # a tin cup
+    for k in range(5):                                                                                                    # a coiled rope on the ground
+        m.cyl("t_rope", (-L / 2 - 1.75, 0.35, 0.0 + 0.025 * k), 0.2 - 0.008 * k, 0.025, sides=12)
+    m.beam("t_leather", (-L / 2 - 0.12, 0.0, H - 0.1), (-L / 2 - 0.16, 0.12, H - 0.42), 0.02)                             # a canteen hung on the door pole
+    m.cyl("t_canvas_old", (-L / 2 - 0.17, 0.13, H - 0.55), 0.1, 0.05, sides=10, rot=rz_)
     ob = m.finish()
     ob.data.transform(Matrix.Rotation(math.radians(90), 4, 'Z'))                  # the door to -y, as every placement expects: side-on, the tents read as flat sheets (build 3738)
     return ob
