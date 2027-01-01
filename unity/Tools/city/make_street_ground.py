@@ -83,13 +83,14 @@ CW, CH = 1024, 512               # a cell, 6 x 3 m
 PX = CW / 6.0
 
 
-def walk(rng, a, b, sway, step=0.05):
+def walk(rng, a, b, sway, step=0.02):
     """A wandering line of points from a to b (meters)."""
     a, b = np.array(a, float), np.array(b, float)
     n = max(4, int(np.hypot(*(b - a)) / step))
     t = np.linspace(0, 1, n)
     side = np.array([-(b - a)[1], (b - a)[0]]) / np.hypot(*(b - a))
-    w = gaussian_filter(rng.standard_normal(n), n / 12) * 3.5 + gaussian_filter(rng.standard_normal(n), 2) * 0.5
+    # every size of wander at once, as a real crack runs: it was two smooth sways, which drew a few round kinks (B2200)
+    w = sum(gaussian_filter(rng.standard_normal(n), q) * q ** 0.5 * (q * step) ** 0.75 * 1.5 for q in (n / 9, n / 20, n / 45, 1.2, 0.6))
     w -= np.interp(t, [0, 1], [w[0], w[-1]])
     return a + (b - a) * t[:, None] + side * (w * sway)[:, None]
 
@@ -114,8 +115,8 @@ def cracks():
     broad, small = noise(rng, (CH, CW), 45, "nearest"), noise(rng, (CH, CW), 3, "nearest")
     def raw(d, w, depth):
         """An open crack: black in its gap, a few crumbled edges, a little dirt either side."""
-        gap = np.clip((w * (1 + 0.5 * mid) - d) / 0.006 + 0.5, 0, 1)
-        return gap * depth + np.exp(-(d / 0.07) ** 2) * 0.16
+        gap = np.clip((w * (1 + 0.55 * mid + 0.3 * small) - d) / 0.007 + 0.5, 0, 1)
+        return gap * depth * np.clip(0.85 + 0.3 * broad, 0.35, 1) + np.exp(-(d / 0.06) ** 2) * 0.09
     def box(x0, x1, y0, y1, soft=0.012, wob=0.005):
         """How far inside a rectangle with slightly uneven sides: 0 out, 1 in, and the distance to its edge."""
         e = np.minimum(np.minimum(xx - x0, x1 - xx), np.minimum(yy - y0, y1 - yy)) + wob * (mid * 0.6 + small)
@@ -123,12 +124,16 @@ def cracks():
     out = []
     # 0 a crack across the lane, with two branches
     main = walk(rng, (0.3, 1.5), (5.7, 1.6), 0.13)
-    d = near([main, walk(rng, main[40], (3.0, 2.3), 0.06), walk(rng, main[70], (4.6, 0.8), 0.07)])
-    out.append(-raw(d, 0.015, 0.7) * np.clip(np.minimum(xx - 0.2, 5.8 - xx) / 0.8, 0, 1))
+    q = len(main)
+    d = near([main, walk(rng, main[int(q * 0.37)], (3.1, 2.35), 0.2), walk(rng, main[int(q * 0.64)], (4.9, 0.75), 0.2), walk(rng, main[int(q * 0.2)], (1.75, 1.05), 0.16)])
+    out.append(-raw(d, 0.008, 0.5) * np.clip(np.minimum(xx - 0.2, 5.8 - xx) / 0.8, 0, 1))
     # 1 a seam sealed with poured tar: a smooth black band that wanders with the crack
-    main = walk(rng, (0.25, 1.4), (5.75, 1.7), 0.2)
-    d = near([main, walk(rng, main[55], (3.9, 0.5), 0.12)])
-    out.append(-np.clip((0.06 * (1 + 0.22 * mid) - d) / 0.01 + 0.5, 0, 1) * 0.66)
+    # (B2200: it was 12 cm wide and near black, a marker line across the road. Tires wear it gray, thin and broken.)
+    main = walk(rng, (0.25, 1.4), (5.75, 1.7), 0.16)
+    d = near([main, walk(rng, main[int(len(main) * 0.5)], (3.7, 0.6), 0.22)])
+    worn = np.clip(0.72 + 0.34 * broad + 0.16 * mid, 0.12, 1) * np.clip(1 + 0.1 * fine, 0.7, 1.2)
+    ends = np.clip(np.minimum(xx - 0.25, 5.75 - xx) / 0.9, 0, 1)
+    out.append(-np.clip((0.033 * (1 + 0.3 * mid + 0.12 * small) - d) / 0.016 + 0.5, 0, 1) * 0.42 * worn * ends)
     # 2 crazed asphalt in a wheel path: cells a hand wide, the cracks thinning outward
     pts = []
     for p in np.stack([rng.uniform(0.2, 5.8, 1500), rng.uniform(0.1, 2.9, 1500)], 1):
@@ -140,16 +145,16 @@ def cracks():
         second = np.where(e < best, best, np.minimum(second, e))
         best = np.minimum(best, e)
     mask = np.clip(1.25 - np.hypot((xx - 3) / 2.3, (yy - 1.5) / 1.05) + 0.16 * broad, 0, 1)
-    out.append(-(np.clip((0.016 - (second - best)) / 0.01 + 0.5, 0, 1) * 0.58 + 0.1) * np.clip(mask * 2.2, 0, 1))
+    out.append(-(np.clip((0.016 - (second - best)) / 0.01 + 0.5, 0, 1) * 0.58 + 0.1) * np.clip(mask * 2.2, 0, 1) * 0.8)
     # 3 a utility patch: newer, darker asphalt inside a tar-sealed cut
     inn, e = box(1.1, 4.9, 0.55, 2.45)
-    out.append(-inn * (0.36 + 0.035 * fine + 0.03 * broad) - np.exp(-(e / 0.04) ** 2) * 0.3)
+    out.append(-inn * (0.24 + 0.035 * fine + 0.03 * broad) - np.exp(-(e / 0.03) ** 2) * 0.18)
     # 4 an older one, worn paler than the road, its edges cracked open
     inn, e = box(0.9, 4.6, 0.5, 2.5, wob=0.009)
     out.append(inn * (0.2 + 0.03 * fine + 0.045 * broad) - np.clip((0.011 * (1 + mid) - e) / 0.008 + 0.5, 0, 1) * 0.45)
     # 5 a trench along the lane
     inn, e = box(0.12, 5.88, 1.08, 1.92)
-    out.append(-inn * (0.28 + 0.03 * fine + 0.05 * broad) - np.exp(-(e / 0.035) ** 2) * 0.3)
+    out.append(-inn * (0.2 + 0.03 * fine + 0.05 * broad) - np.exp(-(e / 0.028) ** 2) * 0.18)
     # 6 oil where cars stand: a soft stain and a scatter of drips
     s = np.exp(-(((xx - 3.0) / 0.9) ** 2 + ((yy - 1.5) / 0.42) ** 2) * np.clip(1 + 0.3 * mid, 0.3, 2)) * 0.3
     for _ in range(46):
@@ -158,7 +163,7 @@ def cracks():
     out.append(-s)
     # 7 the open joint between two lanes of paving
     d = near([walk(rng, (0.1, 1.5), (5.9, 1.5), 0.035)])
-    out.append(-raw(d, 0.018, 0.68) * np.clip(0.75 + 0.35 * broad, 0.2, 1))
+    out.append(-raw(d, 0.010, 0.5) * np.clip(0.75 + 0.35 * broad, 0.2, 1))
     margin = np.clip(np.minimum(np.minimum(xx, 6 - xx), np.minimum(yy, 3 - yy)) / 0.1, 0, 1)        # no wear at a cell's border
     sheet = np.zeros((4 * CH, 2 * CW), np.float32)
     for k, c in enumerate(out):
