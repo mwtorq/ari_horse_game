@@ -621,7 +621,8 @@ namespace Style
             "glass", "water", "window",                    // these keep their shine
         };
 
-        const float TownSatGain = 1.4f, TownValueGain = 1.05f;
+        // B2054: 1.4 read as flat toy paint on the town streets (style-streets-*), now about 18% less
+        const float TownSatGain = 1.15f, TownValueGain = 1.05f;
         const float BodyBumpGain = 0.8f, BodySmoothGain = 0.7f;
         static readonly string[] ShineWords = { "eye", "glass", "water", "window", "teeth", "tongue", "hoof", "mer", "leather", "boot" };
 
@@ -761,9 +762,9 @@ namespace Style
                     Color.RGBToHSV(paint, out float h, out float s, out float v);
                     if (s > 0.08f)
                     {
-                        // Saturation stays under 0.72: a deep red wall at full saturation sat on the edge of the color grade,
+                        // Saturation stays under 0.62 (0.72 before B2054): a deep red wall at full saturation sat on the edge of the color grade,
                         // which drew it in two flat steps (a dark oval across the red houses).
-                        var rich = Color.HSVToRGB(h, Mathf.Min(0.72f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
+                        var rich = Color.HSVToRGB(h, Mathf.Min(0.62f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
                         rich.a = paint.a;
                         keep.color = paint;
                         keep.tinted = true;

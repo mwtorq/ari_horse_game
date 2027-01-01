@@ -901,6 +901,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - In the drawn style, town and city walls and paving read as real materials rather than flat paint.
   - City sidewalk slabs keep their joints and a shade per slab, where the paving had been one even sheet.
   - Plaster walls have a fine trowel grain and faint weather streaks, and brick and stone walls are a calmer, less orange color.
+  - Painted houses, doors and shutters are a softer, weathered blue, red or green instead of bright toy colors.
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
