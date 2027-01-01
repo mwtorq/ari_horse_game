@@ -270,6 +270,10 @@ namespace World.EditorTools
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
+            { "t_palmleaf", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
+            { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
+            { "t_reed", new Spec(null, null, C(0.30f, 0.42f, 0.17f), 0.08f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
+            { "t_willow", new Spec(null, null, C(0.37f, 0.46f, 0.23f), 0.10f) },     // a river bank willow's leaves, gray-green
             // shop interiors (B172)
             { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
@@ -1051,7 +1055,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_palmleaf" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_bunchgrass" || key == "t_ruingrass")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_bunchgrass" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_palmdry" || key == "t_willow")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -1297,7 +1301,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt") WholeFar(inst, model);   // a light far copy (B2069, B2072)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -1850,7 +1854,8 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f : 0f;
+            model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
+            model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : 0f;   // the river's banks and the oasis grove (B1984)
 
         static void Cull(GameObject go, float share)
         {
@@ -2550,6 +2555,17 @@ namespace World.EditorTools
                 rail.center = new Vector3(0f, 0.39f, 0f);
                 rail.size = new Vector3(3.3f, 0.78f, 0.14f);
                 holder.AddComponent(jumpType);
+                return;
+            }
+            if (model == "Palm" || model == "BankWillow")
+            {
+                // Only what stops a horse is solid: a palm's leaning trunk and the thick middle of a willow bush. A box round
+                // the whole model was 7 m wide for a palm, and you walked into nothing under its leaves (B1984).
+                var trunk = inst.AddComponent<CapsuleCollider>();
+                bool palm = model == "Palm";
+                trunk.center = palm ? new Vector3(-0.12f, 1.9f, 0f) : new Vector3(0f, 0.9f, 0f);      // the trunk leans along the model's -x in Unity
+                trunk.radius = palm ? 0.4f : 1.0f;
+                trunk.height = palm ? 4.4f : 2.2f;
                 return;
             }
             var cars = inst.transform.Find("ParkedCars");
