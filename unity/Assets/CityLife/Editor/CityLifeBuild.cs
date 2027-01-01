@@ -3506,7 +3506,7 @@ namespace CityLife.EditorTools
                 const string art = "Assets/CityLife/Art/";
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Curb_Kit.fbx");
                 var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Curb_Kit_col.jpg");
-                var leaf = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Curb_Leaf.png");
+                var leaf = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Garden_Leaf.png");
                 var lit = Shader.Find("Universal Render Pipeline/Lit");
                 curbParts = model != null && col != null && leaf != null && lit != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
                 if (curbParts.Length == 0) Debug.LogWarning("[CityLife] planters and bicycles FAIL: Curb_Kit files missing");
@@ -3515,7 +3515,7 @@ namespace CityLife.EditorTools
                     curbMat = new Material(lit) { name = "Curb_Kit" };
                     curbMat.SetTexture("_BaseMap", col);
                     curbMat.SetFloat("_Smoothness", 0.28f);
-                    curbLeaf = new Material(lit) { name = "Curb_Leaf" };
+                    curbLeaf = new Material(lit) { name = "Garden_Leaves_Curb" };                // boxwood and flowers, which Rider.Seasons turns with the city gardens (B2233)
                     curbLeaf.SetTexture("_BaseMap", leaf);
                     curbLeaf.SetFloat("_Smoothness", 0.2f);
                     curbLeaf.SetFloat("_Cull", 0f);                                  // a sprig is one sheet, seen from both sides

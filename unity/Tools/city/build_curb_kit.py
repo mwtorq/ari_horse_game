@@ -4,7 +4,7 @@
 
 Writes unity/Assets/CityLife/Art/Curb_Kit.fbx (Curb_Planter, Curb_Planter_Far, Curb_Bike, Curb_Bike_Far, each standing on y = 0 at its own
 middle; the bicycle lies along x with its front toward +x), Curb_Kit_col.jpg (color with soft shade baked in) and Curb_Leaf.png
-(boxwood sprigs with a cut-out edge). Materials by name: Curb_Kit, Curb_Leaf, and Curb_Paint for the bicycle's painted frame.
+(boxwood sprigs with a cut-out edge, which build_pocket_gardens.py puts on Garden_Leaf.png; the planter shows that one). Materials by name: Curb_Kit, Curb_Leaf, and Curb_Paint for the bicycle's painted frame.
 """
 import math
 import os
@@ -105,7 +105,7 @@ CARD = []                                                                # (obje
 
 def shrub(cards, size, seed):
     """A clipped boxwood: a dark lumpy middle, and sprigs standing out all over it, denser toward the top."""
-    r = random.Random(seed); mid = (0.0, 0.84, 0.0); R = (0.40, 0.33)
+    r = random.Random(seed); mid = (0.0, 0.85, 0.0); R = (0.34, 0.33)
     lump = [(r.uniform(0, 6.28), r.uniform(-0.3, 1.2), r.uniform(0.4, 0.8), r.uniform(-0.055, 0.05)) for _ in range(11)]
     def reach(dx, dy, dz):
         k = 1.0
@@ -127,13 +127,26 @@ def shrub(cards, size, seed):
         up = (n * r.uniform(0.55, 1.1) + Vector((r.uniform(-1, 1), r.uniform(-0.2, 1.0), r.uniform(-1, 1))) * 0.6).normalized()
         a = up.cross(n + Vector((r.uniform(-.5, .5), r.uniform(-.5, .5), r.uniform(-.5, .5)))).normalized()
         w = size * r.uniform(0.85, 1.25); c = c - n * w * 0.42
-        cell = (r.randrange(2) * 0.5, r.randrange(2) * 0.5); fl = r.random() < 0.5
+        cell = (r.randrange(2) * 0.25, r.randrange(2) * 0.5); fl = r.random() < 0.5                 # Garden_Leaf.png: sprigs in its left half
         vs = [bm.verts.new(U(at + p.x, max(0.50, p.y), p.z)) for p in (c - a * w * .5, c + a * w * .5, c + a * w * .5 + up * w, c - a * w * .5 + up * w)]
         spot = [(0, 0), (1, 0), (1, 1), (0, 1)]
         if (vs[1].co - vs[0].co).cross(vs[3].co - vs[0].co).dot(U(*n)) < 0: vs.reverse(); spot.reverse()          # its face looks outward
         f = bm.faces.new(vs)
-        for lp, (u, t) in zip(f.loops, spot): lp[uv].uv = (cell[0] + 0.5 * (1 - u if fl else u), cell[1] + 0.5 * t)
+        for lp, (u, t) in zip(f.loops, spot): lp[uv].uv = (cell[0] + 0.003 + 0.244 * (1 - u if fl else u), cell[1] + 0.006 + 0.488 * t)
+    flowers(bm, uv, r, 46 if cards > 120 else 18, 2 if cards > 120 else 1)
     CARD.append((add(bm, 'leaf', 180), U(at + mid[0], mid[1] - 0.12, mid[2])))
+
+
+def flowers(bm, uv, r, plants, sheets):
+    """Bedding plants in the soil round the shrub, in two drifts of color (B2233): it stood alone on bare earth."""
+    for i in range(plants):
+        side, t = i % 4, r.uniform(-0.40, 0.40); deep = r.uniform(0.31, 0.405) * (1 if side % 2 else -1)
+        x, z = (t, deep) if side < 2 else (deep, t); cell = (0.5, 0.5) if x + 0.5 * z + r.uniform(-0.12, 0.12) > 0 else (0.75, 0.5)        # red and white
+        for k in range(sheets):
+            q, w = r.uniform(0, 3.14) + k * 1.57, r.uniform(0.17, 0.25) * (1 if sheets > 1 else 1.7)
+            a = Vector((math.cos(q), 0, math.sin(q))) * w / 2; up = Vector((r.uniform(-.1, .1) + x * 0.35, 1, r.uniform(-.1, .1) + z * 0.35)).normalized() * w; c = Vector((x, 0.512, z))
+            f = bm.faces.new([bm.verts.new(U(at + p.x, p.y, p.z)) for p in (c - a, c + a, c + a + up, c - a + up)])
+            for lp, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[uv].uv = (cell[0] + 0.003 + 0.244 * u, cell[1] + 0.006 + 0.488 * v)
 
 
 def tub(full):
@@ -153,9 +166,9 @@ def tub(full):
     add(bm, 'soil', 180)
 
 
-at = SPOT['Planter']; tub(True); shrub(340, 0.17, 1)
+at = SPOT['Planter']; tub(True); shrub(560, 0.125, 1)
 for q in (0.3, 2.2, 4.4): tube('bark', [(0.02 * math.cos(q), 0.49, 0.02 * math.sin(q)), (0.14 * math.cos(q), 0.66, 0.14 * math.sin(q))], 0.012, 5)
-at = SPOT['Planter_Far']; tub(False); shrub(70, 0.26, 1)
+at = SPOT['Planter_Far']; tub(False); shrub(70, 0.22, 1)
 
 # ------------------------------------------------------------------ the bicycle
 RH, FH, BB = (-0.50, 0.34), (0.56, 0.34), (-0.07, 0.275)
@@ -280,7 +293,7 @@ Image.fromarray(np.dstack([fill, a[..., 3]]).clip(0, 255).astype(np.uint8)).resi
 
 # ------------------------------------------------------------------ one mesh for all but the sprigs, and its bake
 for o, mid in CARD:                                                      # the sprigs take the light of the whole ball, not each its own
-    me = o.data; me.normals_split_custom_set([((me.vertices[l.vertex_index].co - mid).normalized()) for l in me.loops])
+    me = o.data; me.normals_split_custom_set([((me.vertices[l.vertex_index].co - mid).normalized() if me.uv_layers[0].data[l.index].uv.x < 0.5 else Vector((0, 0, 1))) for l in me.loops])
 cards = [o for o, _ in CARD]
 solid = [o for o in made if o not in cards]
 bpy.context.view_layer.update(); bpy.ops.object.select_all(action='DESELECT')
