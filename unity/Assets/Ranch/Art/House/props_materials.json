@@ -1053,6 +1053,24 @@
    "alphaClip": 0.0,
    "instancing": false,
    "alpha": 1.0
+  },
+  {
+   "metallicGloss": "",
+   "occlusion": "",
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0,
+   "name": "hp_quilt",
+   "base": "House/Textures/quilt_diff.jpg",
+   "normal": "",
+   "color": [
+    0.92,
+    0.9,
+    0.86
+   ],
+   "smoothness": 0.03
   }
  ]
 }

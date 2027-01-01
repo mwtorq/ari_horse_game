@@ -11,6 +11,7 @@ the seats and poles get twice the texture detail of the ceiling and walls.
 B2202: all seats share one seat's part of the picture, which gives their cloth five times the detail, and the light on poles and handles
 is taken at their corners, so it runs smoothly round them. Each side of a pole had its own patch of light, so a round pole looked square.
 B2149: round grab handles and smoother seat corners, which are right in front of you in the window seat.
+B2266: the seats' rounded rims take their light at the mesh corners too, and the shell's rim has one more step: each patch of a rim had light of its own.
 """
 import json
 import math
@@ -368,7 +369,7 @@ def seat(x, z, aisle):
     first = len(made)
     box('shell', (x, FLOOR + 0.375, z), (0.43, 0.05, 0.43), 0.02)
     box('cloth', (x, FLOOR + 0.425, z + 0.01), (0.405, 0.075, 0.41), 0.032, seg=4)
-    for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.0165, turn=-9, step=10),
+    for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.0165, turn=-9, step=10, front=(90, 66, 44, 21, 0)),
               slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9, step=10),
               slab('panel', (x, FLOOR + 0.69, z - 0.2815), (0.33, 0.50, 0.007), 0.05, 0.003, turn=-9, front=(90, 0), back=False),          # the molded panel on its back (B2108)
               *(slab('bolt', (x + bx, FLOOR + 0.69 + by * 0.988, z - 0.2855 - by * 0.156), (0.016, 0.016, 0.004), 0.0079, 0.0015, turn=-9, step=45, front=(0,), back=False) for bx in (-0.14, 0.14) for by in (-0.225, 0.225))):
@@ -427,6 +428,7 @@ for k, (_, a, b) in enumerate(seats):
         c = len(o.data.polygons)
         o.data.attributes['seat'].data.foreach_set('value', np.full(c, k + 1, np.int32))
         o.data.attributes['face'].data.foreach_set('value', np.arange(n, n + c, dtype=np.int32)); n += c
+        if o.name.startswith('slab'): o.data.attributes['round'].data.foreach_set('value', np.array([len(p.vertices) == 4 for p in o.data.polygons], np.int32))
     assert n == (EACH if k else n), 'the seats differ'
     EACH = n
 for o in bpy.data.objects: o.select_set(o in made)
@@ -532,6 +534,10 @@ emit = bake(SIZE, 1, {'EMIT'})
 ring = bus.data.color_attributes.new('ring', 'FLOAT_COLOR', 'POINT'); bus.data.color_attributes.active_color = ring
 sc.cycles.samples = SAMPLES * 2
 bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
+at = np.empty(len(bus.data.vertices) * 4, np.float32); ring.data.foreach_get('color', at); at = at.reshape(-1, 4)
+corner = np.empty(len(bus.data.loops), np.int32); bus.data.loops.foreach_get('vertex_index', corner)
+at[corner[loops(member[5])]] = np.mean([at[corner[loops(member[q])]] for q in picked], axis=0)       # the seats: the same mean as their flat parts
+ring.data.foreach_set('color', at.ravel())
 mask = bus.data.color_attributes.new('mask', 'FLOAT_COLOR', 'CORNER')
 is_round = np.empty(len(which), np.int32); bus.data.attributes['round'].data.foreach_get('value', is_round)
 mask.data.foreach_set('color', np.repeat(np.repeat(is_round, count).astype(np.float32), 4))

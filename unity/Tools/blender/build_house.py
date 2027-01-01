@@ -28,10 +28,10 @@ TILE = {"trim_white": (1.2, False), "house_siding": (2.4, True), "roof_slate": (
         "foundation": (2.0, False), "glass": (1.0, False), "window_glass": (1.0, False), "shutter_green": (1.0, False),
         "porch_wood": (1.5, True), "metal_dark": (1.0, False), "bark": (1.0, False),
         "ip_floor_old": (2.2, True), "ip_floor_oak": (2.0, True), "ip_tile": (1.4, False), "ip_bath_floor": (1.6, False),
-        "ip_wall_cream": (2.5, False), "ip_wall_sage": (2.5, False), "ip_wall_blue": (2.5, False),
-        "ip_wall_white": (2.5, False), "ip_wallpaper": (2.5, False), "ip_ceiling": (2.5, False), "ip_trim": (1.2, False),
+        "ip_wall_cream": (2.5, False), "ip_wall_sage": (2.5, False), "ip_wall_blue": (0.64, False),
+        "ip_wall_white": (2.5, False), "ip_wallpaper": (0.64, False), "ip_paper_cream": (0.64, False), "ip_ceiling": (2.5, False), "ip_trim": (1.2, False),
         "ip_stair": (1.2, True), "ip_cabinet": (1.2, True), "ip_counter": (1.0, True), "ip_planks": (2.0, True),
-        "ip_beadboard": (1.0, False), "ip_rug": (0.9, False), "ip_runner": (0.6, False), "ip_porcelain": (1.0, False),
+        "ip_beadboard": (1.0, False), "ip_rug": (1.2, False), "ip_runner": (0.6, False), "ip_porcelain": (1.0, False),
         "ip_chrome": (1.0, False), "ip_firebox": (1.0, False), "ip_ember": (1.0, False), "ip_lampglass": (1.0, False), "ip_towel": (0.5, False),
         "ip_quilt": (0.7, False), "ip_curtain": (0.5, False), "ip_floor_planks": (2.0, True), "ip_seat": (1.0, False)}
 SMOOTH = {"ip_boot_brown", "ip_boot_black", "ip_boot_green", "ip_lampglass", "ip_jar", "ip_curtain"}            # round shapes, shaded smooth
@@ -503,10 +503,10 @@ wall(house, "ip_trim", 'X', 1.0, -ix, -HX - PT / 2, U0, U1, PT - 0.02)
 
 e = PT / 2 - 0.01                                  # lining offset from a partition's center line
 # ground floor rooms
-lining("ip_wall_cream", 'Y', -HX - e, -1, -iy, iy, G0, G1, [LIVING_OPEN])                   # living, hall wall
-lining("ip_wall_cream", 'X', -iy, 1, -ix, -HX - e, G0, G1, [(x, W, *WIN_G) for x in FRONT_G])
-lining("ip_wall_cream", 'X', iy, -1, -ix, -HX - e, G0, G1, [(x, W, *WIN_G) for x in BACK_G])
-lining("ip_wall_cream", 'Y', -ix, 1, -iy, iy, G0, G1, [WING_OPEN])
+lining("ip_paper_cream", 'Y', -HX - e, -1, -iy, iy, G0, G1, [LIVING_OPEN])                   # living, hall wall
+lining("ip_paper_cream", 'X', -iy, 1, -ix, -HX - e, G0, G1, [(x, W, *WIN_G) for x in FRONT_G])
+lining("ip_paper_cream", 'X', iy, -1, -ix, -HX - e, G0, G1, [(x, W, *WIN_G) for x in BACK_G])
+lining("ip_paper_cream", 'Y', -ix, 1, -iy, iy, G0, G1, [WING_OPEN])
 lining("ip_wall_cream", 'Y', -HX + e, 1, -iy, iy, G0, G1, [LIVING_OPEN])                    # hall, left
 lining("ip_wall_cream", 'Y', HX - e, -1, -iy, iy, G0, G1, [KITCHEN_DOOR])                   # hall, right
 lining("ip_wall_cream", 'X', -iy, 1, -HX + e, HX - e, G0, G1, [FRONT_DOOR])
@@ -550,6 +550,28 @@ for (along, c, sgn, a0, a1, holes) in (('Y', -HX - e - 0.012, -1, 1.0 + PT / 2, 
                                        ('X', 1.0 + e + 0.012, 1, -ix, -HX - PT / 2, [])):
     wall(house, "ip_beadboard", along, c + sgn * 0.01, a0, a1, U0, U0 + 1.1, 0.015, holes)
     wall(house, "ip_trim", along, c + sgn * 0.025, a0, a1, U0 + 1.08, U0 + 1.14, 0.04, holes)
+
+# The living room, the hall and the kitchen have the same boards to 0.9 m under a cap rail, with the living room's wall papered above
+# (B2276: both rooms were bare painted walls). They stand no prouder than the baseboard, so furniture against a wall clears
+# them, and they stop at the door and window trim.
+def dado(along, c, sgn, a0, a1, holes, top=0.9):
+    hs = [(h[0], h[1] + 0.2, max(G0, h[2] - 0.14), h[3]) for h in holes]
+    wall(house, "ip_beadboard", along, c + sgn * 0.026, a0, a1, G0 + 0.13, G0 + top, 0.012, hs)
+    wall(house, "ip_trim", along, c + sgn * 0.034, a0, a1, G0 + top, G0 + top + 0.05, 0.03, hs)
+
+
+dado('Y', -HX - e, -1, -iy, iy, [LIVING_OPEN])
+dado('X', -iy, 1, -ix, -HX - e, [(x, W, *WIN_G) for x in FRONT_G])
+dado('X', iy, -1, -ix, -HX - e, [])
+dado('Y', -ix, 1, -iy, iy, [WING_OPEN])
+dado('Y', HX + e, 1, -iy, iy, [KITCHEN_DOOR])
+dado('Y', -HX + e, 1, -iy, iy, [LIVING_OPEN])                                                    # the hall, as far as the stairs on the right
+dado('Y', HX - e, -1, -iy, STAIR_Y0, [KITCHEN_DOOR])
+dado('X', -iy, 1, -HX + e, HX - e, [FRONT_DOOR])
+dado('X', iy, -1, -HX + e, STAIR_X[0] - 0.04, [])
+dado('X', -iy, 1, HX + e, ix, [(x, W, *WIN_G) for x in FRONT_G])
+dado('X', iy, -1, HX + e, ix, [(x, W, *WIN_G) for x in BACK_G])
+dado('Y', ix, -1, -iy, iy, [SIDE_DOOR, (1.6, W, *WIN_G)])
 
 # crown molding along the top of every ground floor and upstairs room is left out (it cost more triangles than it
 # added); a picture rail runs round the living room instead
@@ -920,9 +942,10 @@ IP = [
     ("ip_bath_floor", tex("marble_01_diff.jpg"), tex("marble_01_nor.jpg"), [0.98, 0.98, 0.96], 0.45),
     ("ip_wall_cream", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.91, 0.8], 0.07),
     ("ip_wall_sage", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.83, 0.9, 0.76], 0.07),
-    ("ip_wall_blue", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.7, 0.81, 0.95], 0.07),
+    ("ip_wall_blue", tex("house_paper_diff.jpg"), "", [0.7, 0.81, 0.95], 0.07),
     ("ip_wall_white", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.97, 0.96, 0.92], 0.09),
-    ("ip_wallpaper", tex("house_paint_diff.jpg"), tex("plastered_wall_04_nor.jpg"), [0.95, 0.84, 0.8], 0.1),   # Nina's room: dusty rose paint
+    ("ip_wallpaper", tex("house_paper_diff.jpg"), "", [0.95, 0.84, 0.8], 0.08),   # Nina's room: dusty rose paper
+    ("ip_paper_cream", tex("house_paper_diff.jpg"), "", [0.97, 0.91, 0.8], 0.08),
     ("ip_ceiling", tex("house_paint_diff.jpg"), "", [0.96, 0.94, 0.9], 0.05),
     ("ip_trim", "Textures/paint_white_diff.jpg", "", [0.94, 0.92, 0.86], 0.26),
     ("ip_stair", tex("stair_planks_diff.jpg"), tex("stair_planks_nor.jpg"), [1.0, 1.0, 1.0], 0.35),
@@ -930,8 +953,8 @@ IP = [
     ("ip_counter", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.85, 0.72, 0.6], 0.35),
     ("ip_planks", tex("brown_planks_05_diff.jpg"), tex("brown_planks_05_nor.jpg"), [0.96, 0.9, 0.8], 0.1),
     ("ip_floor_planks", tex("old_planks_02_diff.jpg"), tex("old_planks_02_nor.jpg"), [0.95, 0.92, 0.88], 0.1),
-    ("ip_beadboard", "Textures/planks_white_diff.jpg", "Textures/planks_white_nor.jpg", [0.97, 0.97, 0.95], 0.3),
-    ("ip_rug", tex("fabric_pattern_05_diff.jpg"), tex("fabric_pattern_05_nor.jpg"), [0.85, 0.55, 0.45], 0.02),
+    ("ip_beadboard", tex("beadboard_diff.jpg"), "", [0.97, 0.95, 0.9], 0.26),
+    ("ip_rug", tex("rag_rug_diff.jpg"), "", [1.0, 0.96, 0.9], 0.02),
     ("ip_runner", tex("quatrefoil_jacquard_fabric_diff.jpg"), tex("quatrefoil_jacquard_fabric_nor.jpg"), [0.66, 0.58, 0.52], 0.05),
     ("ip_towel", tex("fabric_pattern_05_diff.jpg"), "", [0.95, 0.97, 1.0], 0.02),
     ("ip_curtain", tex("linen_diff.jpg"), tex("fabric_pattern_05_nor.jpg"), [1.0, 1.0, 1.0], 0.03),
@@ -1003,6 +1026,7 @@ props = [
     P("book_encyclopedia_set_01", -ix + 0.33, -2.98, FL + 1.278, 90, False),
     P("book_encyclopedia_set_01", -ix + 0.33, -2.42, FL + 0.961, 90, False),
     P("book_encyclopedia_set_01", -ix + 0.33, -2.9, FL + 0.393, 90, False),
+    P("hanging_picture_frame_01", -HX - e - 0.030, -2.5, FL + 1.3, -90, False),
     # hall
     P("vintage_grandfather_clock_01", -0.62, iy - 0.24, FL, 0),
     # kitchen
@@ -1029,12 +1053,13 @@ props = [
     P("vintage_oil_lamp", ix - 0.3, -1.05, UF + 0.616, 0, False),
     P("vintage_wooden_drawer_01", HX + e + 0.5, 1.6, UF, 90),
     P("ornate_mirror_01", HX + e + 0.03, 1.6, UF + 1.2, 90, False),
+    P("painting_b", ix - 0.042, -2.75, UF + 1.3, 270, False),
     # Nina's room
     P("vintage_day_bed", -3.1, 1.0 - PT / 2 - 0.45, UF, 0),
     P("ClassicNightstand_01", -4.6, 0.7, UF, 0),
     P("Rockingchair_01", -4.3, -2.75, UF, 135),
     P("GothicCommode_01", -HX - e - 0.3, -0.75, UF, -90),
-    P("hanging_picture_frame_01", -HX - e - 0.02, -0.75, UF + 1.35, -90, False, tilt=(0.0, 2.5)),   # hanging a little crooked
+    P("hanging_picture_frame_01", -HX - e - 0.030, -0.75, UF + 1.35, -90, False, tilt=(0.0, 2.5)),   # hanging a little crooked
     # bathroom
     P("ornate_mirror_01", skx, iy - 0.02, UF + 1.15, 0, False),
     P("clawfoot_tub", tcx, tcy, UF, 0),

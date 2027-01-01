@@ -336,7 +336,7 @@ namespace World
                     green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, snow) - 0.2f) / 0.25f);
                     // Lawn tufts stood bright green in clumps on the desert's sand (B1984, build 3743, the rock spires'
                     // basin). On ground more than a quarter sand the grass thins, and past 55% none grows: the desert
-                    // floor is bare between its brush. Beaches are their own layer and keep their dune grass.
+                    // floor is bare between its brush. Beaches are their own layer, see below.
                     green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, sand) - 0.25f) / 0.3f);
                     // Red rock grows no lawn, and on a cliff a tuft stands out sideways as a flat green plate (B1984, build 3766,
                     // Hidden Falls): past a third red rock it thins, and where rock shows none holds on steeper than 42 degrees.
@@ -372,8 +372,8 @@ namespace World
                             if (above < -0.1f) { lawn[b, c] = tall[b, c] = bloom[b, c] = 0; continue; }
                         }
                     }
-                    // Lawn grass on a beach stood there as bright green bowls with flat undersides (B1984, build 3766, Westport
-                    // Harbor and the Lighthouse's shore): what grows on the sand is the marram that is set out there (shore_life.py).
+                    // On a beach lawn grass lay on the sand as flat green stars, and in stands like heads of lettuce (B1984,
+                    // builds 3756 and 3766, Driftwood Cove). Sand stays bare but for the marram and driftwood set out on it.
                     if (thin > 0f && Weight(a, ri, ci, beach) > 0.35f)
                     {
                         lawn[b, c] = tall[b, c] = bloom[b, c] = 0;

@@ -203,12 +203,13 @@ namespace Backlog
             float ground = Lowest();                                    // the hooves as the horse stands
             float elbow = (elbowL.position.y + elbowR.position.y) * 0.5f - ground;
             float outSide = open.sqrMagnitude > 1e-4f && Vector3.Dot(open, right) > 0f ? 1f : -1f;
-            // How far under the elbow the breastbone is, as a share of the elbow's height: 0.13 on the plain body,
-            // more on a deep barrel, less on long legs.
-            float gap = 0.13f;
+            // How high the elbow stays over the floor, as a share of its height: 0.065 on the plain body, more on a deep
+            // barrel, less on long legs. Chosen so the belly lies in the straw on every breed (B1984: at 0.13 and 0.3 the
+            // breastbone alone carried the horse and the belly stayed clear of the straw).
+            float gap = 0.065f;
             var hb = GetComponent<HorseBreed>();
             var cat = hb != null ? BreedCatalog.Find(hb.breed) : null;
-            if (cat != null) gap = (0.13f + 0.3f * (cat.deep - 1f)) / Mathf.Max(0.5f, cat.legLength);
+            if (cat != null) gap = (0.065f + 0.22f * (cat.deep - 1f)) / Mathf.Max(0.5f, cat.legLength);
             var young = GetComponent<FoalBuild>();
             build = elbow / 1.04f / (young != null ? young.Legs : 1f);
             if (young != null) gap = (gap + young.LegRoom) / young.Legs;

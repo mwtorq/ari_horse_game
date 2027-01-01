@@ -228,8 +228,23 @@ namespace People.EditorTools
             var (ambMode, ambSky, ambEq, ambGround) = (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
             var (flags, back) = (cam.clearFlags, cam.backgroundColor);
             var (color, intensity) = sun != null ? (sun.color, sun.intensity) : (Color.white, 1f);
+            // They hover over their own rippled sand, going blue with distance, and not over the studio's test squares (build 3766).
+            var (fog, fogMode, fogColor, fogDensity) = (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor, RenderSettings.fogDensity);
+            var floor = GameObject.Find("Plane") is GameObject plane ? plane.GetComponent<Renderer>() : null;
+            var squares = floor != null ? floor.sharedMaterial : null;
+            var sand = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/World/Art/Textures/world_seabed_diff.png");
             try
             {
+                if (squares != null && sand != null)
+                {
+                    var bed = new Material(squares);
+                    bed.SetTexture("_BaseMap", sand);
+                    bed.SetTextureScale("_BaseMap", new Vector2(5f, 5f));
+                    bed.SetFloat("_Smoothness", 0.05f);
+                    floor.sharedMaterial = bed;
+                }
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = new Color(0.05f, 0.30f, 0.40f); RenderSettings.fogDensity = 0.045f;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
                 World.WorldSea.WaterLight(1f, sun);
                 if (sun != null) sun.intensity = 0.75f;
@@ -242,6 +257,8 @@ namespace People.EditorTools
                 RenderSettings.ambientMode = ambMode; RenderSettings.ambientSkyColor = ambSky;
                 RenderSettings.ambientEquatorColor = ambEq; RenderSettings.ambientGroundColor = ambGround;
                 (cam.clearFlags, cam.backgroundColor) = (flags, back);
+                (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor, RenderSettings.fogDensity) = (fog, fogMode, fogColor, fogDensity);
+                if (floor != null) floor.sharedMaterial = squares;
                 if (sun != null) (sun.color, sun.intensity) = (color, intensity);
             }
         }

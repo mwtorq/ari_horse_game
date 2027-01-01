@@ -17,12 +17,12 @@ hair here and broke up into speckles, and its white breaks up the black anyway.
 
 Run it again after coat_variants.py, breed_coats.py or traveler_marks.py rewrite a black coat.
 """
-import os
+import os, sys
 
 import numpy as np
 from PIL import Image, ImageFilter
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RANCH = os.path.join(ROOT, "Assets", "Ranch", "Art", "Textures")
 BREEDS = os.path.join(ROOT, "Assets", "Breeds", "Art", "Textures")
@@ -52,6 +52,8 @@ COATS = [
 # Fourth pass (build 3765, the city rider up close): the lighter top line read as gray plastic, as it was soft light
 # painted on with no hair in it. The coat is darker and its muscles calmer, and the light is broken up by hair().
 UNDER, SIDE, TOP = 0.115, 0.180, 0.275
+# Build 3766: at full strength the strokes read as brush marks on the police horse's croup and neck.
+HAIR = 0.5
 
 
 def step(x, lo, hi):
@@ -86,8 +88,9 @@ def form(path, model, depth, hue):
     n = im.size[0]
     a = was = np.asarray(im, np.float32) / 255.0
     strokes = hair(n)
-    if im.info.get("comment") == b"hair":
-        a = a / strokes[..., None]
+    if im.info.get("comment") in (b"hair", b"hair2"):
+        a = a / (strokes if im.info["comment"] == b"hair" else 1 + HAIR * (strokes - 1))[..., None]
+    strokes = 1 + HAIR * (strokes - 1)
     v, lo = a.max(-1), a.min(-1)
     up = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_up.png")).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0
     hg = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_height.png")).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0
@@ -130,7 +133,12 @@ def form(path, model, depth, hue):
     new = tone[..., None] * tint
     k = black[..., None]
     out = (was * (1 - k) + new * k * strokes[..., None])
-    Image.fromarray(np.uint8(np.clip(out, 0, 1) * 255 + 0.5)).save(path, quality=92, comment=b"hair")
+    if model == "paint":
+        # The legs and the head meet the body without a step (coat_life.py).
+        import coat_life
+        coat_life.maps(n)
+        out = coat_life.even_joins(np.clip(out, 0, 1).astype(np.float32), (1 - black).astype(np.float32), np.zeros((n, n), bool))
+    Image.fromarray(np.uint8(np.clip(out, 0, 1) * 255 + 0.5)).save(path, quality=92, comment=b"hair2")
     m = (black > 0.9) & (cov > 0)
     print("RESULT black coat %-46s hair %3.0f%%  tone %.0f to %.0f (middle %.0f)" % (
         os.path.basename(path), 100 * m.mean(), *(255 * np.percentile(out.max(-1)[m], [5, 95])), 255 * np.median(out.max(-1)[m])))

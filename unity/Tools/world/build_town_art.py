@@ -38,6 +38,7 @@ PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # shop_goods.py sits next to this script
 import solid_furniture  # noqa: E402
+from leaves_up import SHEETS as LEAF_SHEETS, leaves_up  # noqa: E402
 MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
@@ -597,6 +598,9 @@ class Mesh:
                 print("FACES turned %d, sheets given a back %d" % self.face_out())
         else:
             bm.normal_update()
+        loose = [f for f in bm.faces if self.mats[f.material_index] in LEAF_SHEETS]
+        if loose:
+            print("LEAVES turned face up", leaves_up(bm, loose))
         for f in self.front:
             if f.is_valid and f.normal.y > 0:
                 f.normal_flip()
@@ -4905,7 +4909,14 @@ def _sidewalk_edge(m, sides=("-y", "x", "y", "-x")):
             return
         if (keep[1] - keep[0]).cross(keep[2] - keep[0]).dot(want) < 0:
             keep.reverse()
-        m.poly(mat, keep)
+        return m.poly(mat, keep)
+
+    def ramp(pts, mid):
+        """A ramp and its sides are one pour of concrete (B2267): the clear middle of the curb's picture, so none of its joints
+        and none of the sidewalk's squares run across it in short strokes. mid: the ramp's middle along the side."""
+        f = face("c_concrete", pts, up)
+        if f:
+            m.own_uv[f] = {v: (((v.co.dot(t) - mid) / 2 + 0.72) / 2, ((29.25 - v.co.dot(n)) / 2 + 0.72) / 2) for v in f.verts}
 
     up = Vector((0, 0, 1))
     for i, s in enumerate(order):
@@ -4918,14 +4929,15 @@ def _sidewalk_edge(m, sides=("-y", "x", "y", "-x")):
         for a, b in zip(cuts, cuts[1:]):
             mid = abs(a + b) / 2
             end = after if a + b > 0 else before
+            spot = math.copysign((RAMP[1] + RAMP[2]) / 2, a + b)
             if end and RAMP[1] < mid < RAMP[2]:                                # the ramp itself
-                face("c_pave", [at(a, 0, ROAD + 0.005), at(b, 0, ROAD + 0.005), at(b, 1.5, TOP), at(a, 1.5, TOP)], up)
+                ramp([at(a, 0, ROAD + 0.005), at(b, 0, ROAD + 0.005), at(b, 1.5, TOP), at(a, 1.5, TOP)], spot)
                 continue
             if end and (RAMP[0] < mid < RAMP[1] or RAMP[2] < mid < RAMP[3]):   # its sloped sides
                 lo, hi = (b, a) if (mid < RAMP[1]) == (a + b > 0) else (a, b)
-                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0, 0.17), at(hi, 0.03, TOP)], up)
-                face("c_pave", [at(lo, 0, ROAD + 0.005), at(hi, 0.03, TOP), at(lo, 1.5, TOP)], up)
-                face("c_pave", [at(hi, 0.03, TOP), at(hi, 1.5, TOP), at(lo, 1.5, TOP)], up)
+                ramp([at(lo, 0, ROAD + 0.005), at(hi, 0, 0.17), at(hi, 0.03, TOP)], spot)
+                ramp([at(lo, 0, ROAD + 0.005), at(hi, 0.03, TOP), at(lo, 1.5, TOP)], spot)
+                ramp([at(hi, 0.03, TOP), at(hi, 1.5, TOP), at(lo, 1.5, TOP)], spot)
                 face("c_concrete", [at(lo, 0, ROAD), at(hi, 0, ROAD), at(hi, 0, 0.17)], n)
                 continue
             face("c_concrete", [at(a, 0, 0), at(b, 0, 0), at(b, 0, 0.17), at(a, 0, 0.17)], n)
@@ -9735,7 +9747,7 @@ def _sunflower_rows(name, far):
                     e0 = V(st - out * ln * 0.05 + w * sg * 0.62 + Vector((0, 0, 0.03)))
                     e1 = V(st + out * ln * 0.33 + w * sg + Vector((0, 0, 0.035 - ln * 0.08 * dr)))
                     e2 = V(st + out * ln * 0.68 + w * sg * 0.66 + Vector((0, 0, 0.015 - ln * 0.33 * dr)))
-                    fs = [m.bm.faces.new(q_[::sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]
+                    fs = [m.bm.faces.new(q_[::-sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]      # faces up: wound the other way the leaves were lit from below, near black (build 3766)
                     for f in fs:
                         f.smooth = True
                     m._tag(fs, "t_sunleaf")
@@ -10028,7 +10040,7 @@ def c_reedbelt():
             for q in range(per):
                 px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.15)
                 dry = tone > 0.66 or q % 4 == 3
-                _reed_blade(m, "t_dunegrass" if dry else "g_leaf", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
+                _reed_blade(m, "t_dunegrass" if dry else "t_reed", px, py, tall * (rnd.uniform(0.9, 1.5) if dry else rnd.uniform(1.15, 2.0)),
                             rnd.uniform(0.02, 0.032) * wide, rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.15, 0.95), rnd.uniform(-0.8, 0.8), segs=segs)
         for k in range(heads):
             _cattail(m, rnd.uniform(-1.8, 1.8), rnd.uniform(-0.5, 0.5), rnd.uniform(1.3, 1.9), rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12))
@@ -10454,11 +10466,11 @@ def c_saltpatch():
                     root = Vector((fx, fy, hi * 0.6))
                     if full:
                         _sprig(m, ["t_reed"], root, tw, 0.002, 0.002)
-                        for q in (0.68, 1.0):
-                            c = root.lerp(tw, q)
-                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.012)), c + Vector((0, 0, 0.012)), 0.017, 0.010)
+                        for q in (0.5, 0.68, 0.85, 1.0):                        # many small florets: two big ones a twig read as white squares (build 3766)
+                            c = root.lerp(tw, q) + Vector((rnd.gauss(0, 0.008), rnd.gauss(0, 0.008), 0))
+                            _sprig(m, ["t_sealavender"], c - Vector((0, 0, 0.009)), c + Vector((0, 0, 0.009)), 0.0085, 0.004)
                     elif k < 2:
-                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.03, 0.02)
+                        _sprig(m, ["t_sealavender"], root.lerp(tw, 0.6), tw, 0.016, 0.01)
         for _ in range(12):                                                       # cordgrass
             cx, cy = spot(1.5)
             for k in range(9):
