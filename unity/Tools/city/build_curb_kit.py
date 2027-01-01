@@ -349,8 +349,10 @@ for name, x in SPOT.items():
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.calc_center_median().x - mid.x) > 1.9], context='FACES')
     for f in bm.faces: f.material_index = 1 if f.material_index in paint_slot else 0
     bmesh.ops.translate(bm, vec=-mid, verts=bm.verts); bm.to_mesh(me); bm.free()
+    slots = [p.material_index for p in me.polygons]
     me.materials.clear(); me.materials.append(one)
     if name.startswith('Bike'): me.materials.append(M['paint'])
+    for p, k in zip(me.polygons, slots): p.material_index = k                # clearing the list set them all to 0: bicycles were paint all over
     o = bpy.data.objects.new('Curb_' + name, me); sc.collection.objects.link(o); objs.append(o)
     if name.startswith('Planter'):
         c = cards[0 if name == 'Planter' else 1]

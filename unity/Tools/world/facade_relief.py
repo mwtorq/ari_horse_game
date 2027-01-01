@@ -58,8 +58,9 @@ CLOUD = noise(150, 95, 3) * 0.72 + noise(44, 24, 4) * 0.22 + noise(14, 9, 8) * 0
 
 
 def scene(h, w, kind, seed):
-    """What is seen in a pane: a dim room with curtains, a blind or ceiling lights, and the street and sky mirrored over it."""
-    r = np.random.default_rng(seed)
+    """What is seen in a pane: a dim room with curtains, a blind or ceiling lights, and the street and sky mirrored over it.
+    Also how much of each spot a curtain or blind covers (0 to 1)."""
+    r = np.random.default_rng(seed); cover = np.zeros((h, w), np.float32)
     v, u = np.mgrid[0:h, 0:w].astype(np.float32); v /= h; u /= w
     deep = np.array([[[30, 32, 33]]], np.float32) * r.uniform(0.8, 1.25)
     img = np.broadcast_to(deep, (h, w, 3)).copy()
@@ -76,14 +77,14 @@ def scene(h, w, kind, seed):
     t = r.random()
     if kind == "home" and t < 0.55:                                          # curtains drawn to the sides
         wide = r.uniform(0.15, 0.30); edge = np.minimum(u, 1 - u) + 0.015 * np.sin(v * 7 + seed)
-        fold = 0.80 + 0.20 * np.sin(u * w * 0.42 + 1.5 * np.sin(v * 3)); tone = np.array(r.choice([[176, 170, 156], [150, 134, 112], [128, 138, 142]]))
+        fold = 0.88 + 0.12 * np.sin(u * w * 0.42 + 1.5 * np.sin(v * 3)); tone = np.array(r.choice([[214, 208, 194], [186, 168, 142], [170, 180, 184]]))
         m = np.clip((wide - edge) * w / 3, 0, 1)[..., None]
-        img = img * (1 - m) + (fold[..., None] * tone * (0.78 - 0.20 * v[..., None])) * m
+        img = img * (1 - m) + (fold[..., None] * tone * (0.98 - 0.16 * v[..., None])) * m; cover = np.maximum(cover, m[..., 0])
     if (kind == "home" and 0.45 < t < 0.85) or (kind == "office" and t < 0.5):   # a blind part of the way down
-        drop = r.uniform(0.16, 0.62); pitch = 7.5
-        slat = 0.80 + 0.20 * np.clip(np.sin(v * h * 2 * np.pi / pitch) * 1.5, -1, 1)
+        drop = r.uniform(0.16, 0.92); pitch = 7.5; tone = np.array(r.choice([[214, 208, 194], [206, 194, 170], [222, 222, 217]]))
+        slat = 0.91 + 0.09 * np.clip(np.sin(v * h * 2 * np.pi / pitch) * 1.5, -1, 1)
         m = np.clip((drop - v) * h / 2, 0, 1)[..., None]
-        img = img * (1 - m) + (slat[..., None] * np.array([158, 153, 142]) * (0.72 + 0.10 * u[..., None])) * m
+        img = img * (1 - m) + (slat[..., None] * tone * (0.88 + 0.10 * u[..., None])) * m; cover = np.maximum(cover, m[..., 0])
         img[(v > drop) & (v < drop + 5 / h)] *= 0.72
     if kind == "home" and r.random() < 0.35:                                 # a plant on the inside sill
         px = r.uniform(0.25, 0.75)
@@ -92,7 +93,7 @@ def scene(h, w, kind, seed):
             d = np.hypot((u - px - np.sin(a) * l * h / w * 0.7), (v - 0.90 + np.cos(a) * l)) * h
             img[d < r.uniform(3, 6)] = np.array([44, 62, 36]) * r.uniform(0.7, 1.3)
         img[(np.abs(u - px) < 0.07) & (v > 0.91)] = (118, 74, 52)
-    return img
+    return img, cover
 
 
 def mirror(h, w, y0, x0, seed, skyline=0.55, strength=1.0):
@@ -121,6 +122,9 @@ def rect(a, x0, y0, x1, y1, val):
     a[int(round(y0)):int(round(y1)), int(round(x0)):int(round(x1))] = val
 
 
+DRAPE = {}                      # where curtains and blinds hang right behind the glass, by wall
+
+
 def wall(src, name, photo_name, reps, tint, bright, wfrac, hfrac, frame, bars, kind, seed):
     col = photo(src, photo_name + "_diff.jpg", reps) * bright * np.array(tint, np.float32)
     nor = photo(src, photo_name + "_nor_gl.jpg", reps) / 127.5 - 1
@@ -128,7 +132,7 @@ def wall(src, name, photo_name, reps, tint, bright, wfrac, hfrac, frame, bars, k
     # weather: broad tone changes that hide the photo's repeat, and grime washed down from the sills
     col *= (1 + 0.016 * noise(110, 110, seed) + (0.016 if name == "brick" else 0.007) * noise(18, 60, seed + 1))[..., None]
     H = np.zeros((S, S), np.float32); gloss = np.full((S, S), 0.14, np.float32); glass = np.zeros((S, S), bool)
-    shade = np.ones((S, S), np.float32)
+    shade = np.ones((S, S), np.float32); DRAPE[name] = np.zeros((S, S), np.float32)
     if name == "concrete":                                                   # cast panels: a joint at each floor and each bay, four tie holes
         for k in range(G):
             for a, b in (((k * C) % S, 0), (0, (k * C) % S)):
@@ -158,11 +162,11 @@ def wall(src, name, photo_name, reps, tint, bright, wfrac, hfrac, frame, bars, k
             bx = (slice(int(y0 - rv) + 4, int(y1 + rv)), slice(int(x0 - rv) + 4, int(x1 + rv) - 3))
             col[bx] = fr; gloss[bx] = 0.42; H[bx] = -14
             h, w = int(y1) - int(y0), int(x1) - int(x0)
-            pane = scene(h, w, kind, s)
+            pane, cover = scene(h, w, kind, s)
             m = mirror(h, w, int(y0), int(x0), s + 5, skyline=0.50 + 0.10 * (j / 3))
-            pane = pane * 0.80 + m * 0.42
+            pane = pane * (0.80 + 0.12 * cover[..., None]) + m * (0.42 - 0.26 * cover[..., None])
             gx = (slice(int(y0), int(y0) + h), slice(int(x0), int(x0) + w))
-            col[gx] = pane; gloss[gx] = 0.90; H[gx] = -20; glass[gx] = True
+            col[gx] = pane; gloss[gx] = 0.90; H[gx] = -20; glass[gx] = True; DRAPE[name][gx] = cover
             for q in range(1, bars + 1):                                     # bars, lit on one edge and dark on the other
                 xm = int(round(x0 + (x1 - x0) * q / (bars + 1)))
                 b = (slice(int(y0), int(y0) + h), slice(xm - 4, xm + 4))
@@ -242,6 +246,7 @@ WALL = {"concrete": (163, 157, 145), "tile": (166, 142, 112), "brick": (147, 95,
 
 
 def save(out, name, col, nor, H, gloss, glass):
+    drape = DRAPE.get({"brown": "brick"}.get(name, name), np.zeros((S, S), np.float32))
     col = np.clip(col, 0, 255)
     col = col * (np.array(MEAN[name], np.float32) / col.mean(axis=(0, 1)))
     if name in WALL:
@@ -252,6 +257,7 @@ def save(out, name, col, nor, H, gloss, glass):
         # B2192: the panes take the sky. A window mirrored 4% of it, so every wall was full of dark holes; now the mask makes the
         # panes part metal and the picture has the pale blue of double glass over the room, more in some windows than in others.
         share = np.repeat(np.repeat(np.random.default_rng(2192).uniform(0.26, 0.52, (G, G)), C, 0), C, 1)[..., None].astype(np.float32)
+        share = share * (1 - 0.72 * drape[..., None])
         col = np.where(glass[..., None], col * (1 - 0.55 * share) + np.array([128, 149, 166], np.float32) * share, col)
     Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).save(os.path.join(out, f"city_facade_{name}.jpg"), quality=90)
     if name == "brown":                                                        # the relief and shine are the brick's own
@@ -266,7 +272,9 @@ def save(out, name, col, nor, H, gloss, glass):
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     Image.fromarray(np.clip((n * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)).resize((1024, 1024), Image.BOX).save(os.path.join(out, f"city_facade_{name}_nor.jpg"), quality=92)
     a = np.clip(gloss * 255, 0, 255).astype(np.uint8)
-    metal = np.where(glass, {"mirror": 215, "glass": 0}.get(name, 150), np.where(gloss > 0.5, 120, 0)).astype(np.uint8)
+    # B2269: a blind or curtain hangs right behind the glass and stays pale by day. As metal as the dark panes, it kept two fifths of
+    # its light, so nearly every window in the city went the same dark blue.
+    metal = np.where(glass, {"mirror": 215, "glass": 0}.get(name, 150) * (1 - 0.8 * drape), np.where(gloss > 0.5, 120, 0)).astype(np.uint8)
     Image.merge("RGBA", [Image.fromarray(metal)] + [Image.new("L", (S, S), 0)] * 2 + [Image.fromarray(a)]).resize((512, 512), Image.BOX).save(os.path.join(out, f"city_facade_{name}_mask.png"), optimize=True)
 
 

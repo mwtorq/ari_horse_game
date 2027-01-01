@@ -97,6 +97,15 @@ if "far" in DO:
             # Clear pixels take the twigs' color, so smaller copies of the picture have no pale rim.
             on = cell[..., 3] > 30
             cell[~on, :3] = (104, 94, 87)
+            # Build 3766: in the far woods' small copies the twigs were kept or dropped pixel by pixel, and the crowns broke into
+            # flecks. A faint veil fills the crown, under the far trees' cut-off (0.42 near, 0.28 in the smallest copies, in
+            # VistaTree.shader), in the pale gray of sky and snow seen between twigs: unseen close up, and a soft gray-brown
+            # crown from far off. "Preserve coverage" must stay off for this picture (RiderImportRules).
+            near = np.asarray(Image.fromarray(((cell[..., 3] > 100) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)), float) / 255
+            veil = 0.31 * np.clip(near / 0.10, 0, 1) ** 1.5 * 255
+            between = (cell[..., 3] < veil)
+            cell[between, :3] = (168, 163, 162)
+            cell[between, 3] = veil[between]
             sheet[r * s:r * s + s, c * s:c * s + s] = np.clip(cell, 0, 255)
             print("far", r, c, "cover of the crown", round(float((cell[..., 3] > 100)[mask].mean()), 2))
     Image.fromarray(np.round(sheet).astype(np.uint8), "RGBA").save(path, optimize=True)
@@ -136,7 +145,11 @@ if "tufts" in DO:
                     d.ellipse([(u - 2.4 / wide) * k, (v - 3) * k, (u + 2.4 / wide) * k, (v + 3) * k], fill=tuple(int(q) for q in c * 0.9) + (255,))
     im = sheet.resize((1024, 512), Image.LANCZOS)
     a = np.asarray(im).copy()
-    a[a[..., 3] < 8, :3] = (150, 130, 92)
+    # Behind the stems is snow, not straw (B1984, build 3766): a small copy of a tuft runs its stems together, and with straw
+    # between them each tuft became a solid brown wedge, row on row. Now it pales into the snow as it shrinks.
+    thin = (a[..., 3] / 255.0)[..., None]
+    solid = np.where(thin > 0.35, 1.0, thin / 0.35)
+    a[..., :3] = a[..., :3] * solid + np.array((214, 220, 232)) * (1 - solid)
     im = Image.fromarray(a, "RGBA")
     for folder in (SEASONS, BRIGHT):
         mark = PngImagePlugin.PngInfo()

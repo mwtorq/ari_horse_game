@@ -210,7 +210,7 @@ namespace Rider
             static readonly Dictionary<TerrainLayer, Vector4> remaps = new Dictionary<TerrainLayer, Vector4>();
             /// <summary>Ground-cover heights as loaded (min and max per prototype), so winter can lower them.</summary>
             static readonly Dictionary<TerrainData, Vector2[]> heights = new Dictionary<TerrainData, Vector2[]>();
-            const float DriftHeight = 0.45f;
+            const float DriftHeight = 0.75f;      // at 0.45 the tufts, 8 times as wide as tall, were flat wedges on the snow (build 3766)
             static Texture autumnLeaves;
             /// <summary>The world's own autumn-leaf materials: in winter they take the snow-dusted winter leaves too.</summary>
             static readonly List<Material> autumn = new List<Material>();
@@ -639,7 +639,7 @@ namespace Rider
                 // ground already dressed bakes its own from that the first time it is drawn.
                 if (ground.Count > 0)
                     foreach (var td in fresh) if (td != null) td.SetBaseMapDirty();
-                // Winter (B436): ground cover sinks into the snow, about half height, so a grass edge beside a path
+                // Winter (B436): ground cover sinks into the snow by a quarter of its height, so a grass edge beside a path
                 // reads as a low drift rather than a white wall.
                 foreach (var td in fresh) if (td != null) SetDrift(td, s == Season.Winter);
                 fresh.Clear(); land.Clear();

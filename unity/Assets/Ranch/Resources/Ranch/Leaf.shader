@@ -88,6 +88,11 @@ Shader "Ranch/Leaf"
             float away = length(fromEye);
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             float facing = abs(dot(face, fromEye)) / max(length(face) * away, 1e-12);
+            // A card seen exactly from its edge is a sliver one or two pixels wide, where that slope comes out as noise and left an
+            // orange thread across the picture (build 3766, style-fall-cave). There one pixel spans far more of the card than it
+            // would square on, so the span decides.
+            float span = max(length(ddx(fromEye)), length(ddy(fromEye)));
+            facing = min(facing, away * 2.0 / (_ScaledScreenParams.y * abs(UNITY_MATRIX_P._m11)) / max(span, 1e-9));
             float least = lerp(0.34, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
             float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
             float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
