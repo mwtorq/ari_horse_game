@@ -103,6 +103,11 @@ Shader "World/Terrain/Lit"
             #pragma shader_feature_local_fragment _MASKMAP
             // Sample normal in pixel shader when doing instancing
             #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            // An instanced tile always takes its slope from the land's heights (WorldGroundNormal.hlsl), whether or not its
+            // material kept the switch: without it the slope comes from a picture that is blank in the stills (B1984).
+            #if defined(INSTANCING_ON) && !defined(_TERRAIN_INSTANCED_PERPIXEL_NORMAL)
+            #define _TERRAIN_INSTANCED_PERPIXEL_NORMAL 1
+            #endif
 
             #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE
             #define SKIP_SHADOWS_LIGHT_INDEX_CHECK 1
@@ -196,6 +201,11 @@ Shader "World/Terrain/Lit"
             #pragma shader_feature_local _MASKMAP
             // Sample normal in pixel shader when doing instancing
             #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            // An instanced tile always takes its slope from the land's heights (WorldGroundNormal.hlsl), whether or not its
+            // material kept the switch: without it the slope comes from a picture that is blank in the stills (B1984).
+            #if defined(INSTANCING_ON) && !defined(_TERRAIN_INSTANCED_PERPIXEL_NORMAL)
+            #define _TERRAIN_INSTANCED_PERPIXEL_NORMAL 1
+            #endif
             #define TERRAIN_GBUFFER 1
 
             #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE
