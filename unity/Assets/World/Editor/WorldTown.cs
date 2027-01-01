@@ -1627,6 +1627,8 @@ namespace World.EditorTools
             "HomesteadShed", "DesertHouse1", "DesertHouse2", "WinterHouse1", "WinterHouse2",
             // the generic city buildings (B2067): about 1,100 of them, 14 to 17 draw calls each; the far copy is 8 to 10
             "CityLow1", "CityLow2", "CityLow3", "CityMid1", "CityMid2", "CityMid3", "CityTower1", "CityTower2", "CityTower3",
+            // the city's ground blocks (B2071): 515 blocks of five materials; the far copy is asphalt and paving
+            "CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "CityCanalBlock", "CityCanalEnd",
             // the Ridge farm buildings (B2069): 22 to 31 draw calls a shell, and more for the creepers and barrels
             "RidgeChapel", "RidgeWinery", "RidgeTasting", "RidgeCellar", "RidgeBarn", "RidgeBunkhouse", "RidgeHouse" };
 
@@ -1661,11 +1663,18 @@ namespace World.EditorTools
 
         /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%
         /// (a generic city building has no inside: the first step only has to be above ShellShare).</summary>
-        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : model.StartsWith("City") ? 0.50f : RidgeFar.Contains(model) ? 0.10f : 0.20f;
+        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : CityGround(model) ? 0.95f : model.StartsWith("City") ? 0.50f : RidgeFar.Contains(model) ? 0.10f : 0.20f;
+
+        /// <summary>The city's flat ground blocks, 74 m across: their curb, cobble band and center line show to half the screen wide, about 130 m.</summary>
+        static bool CityGround(string model) => model == "CityBlock" || model == "CityRoadSide" || model.StartsWith("CityLawn") || model.StartsWith("CityCanal");
+
+        /// <summary>The tall towers (B2071): 10% of the screen high is over a kilometer off for a 150 m tower, so its 200 to 350 draw
+        /// calls were drawn from all over the city. Their far copies take over under 30% of the screen high, about 500 m (half that on a phone).</summary>
+        static readonly HashSet<string> TallFar = new HashSet<string> { "LM_Skyscraper", "LM_GlassTower", "LM_TVTower", "LM_DowntownTower", "LM_HotelTower", "LM_ApartmentTowers" };
 
         /// <summary>How small on screen the full shell is still drawn before the far copy takes over: 10% of the screen high, and 25% for
         /// the generic city buildings (about 70 m for a four-story one, 120 m for a ten-story one), which stand by the hundred.</summary>
-        static float ShellShare(string model) => model.StartsWith("City") ? 0.25f : RidgeFar.Contains(model) ? 0.07f : 0.10f;
+        static float ShellShare(string model) => TallFar.Contains(model) ? 0.30f : CityGround(model) ? 0.50f : model.StartsWith("City") ? 0.25f : RidgeFar.Contains(model) ? 0.07f : 0.10f;
 
         static void Cull(GameObject go, float share)
         {

@@ -630,6 +630,10 @@ FAR_FOLD = {"t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_w
             "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
 
 
+# The city's ground blocks (B2071): 515 blocks of five materials each. Far off the curb and the cobble band take the
+# sidewalk's paving and the 10 cm center line is left out, so a far block is asphalt and paving: two draw calls.
+BLOCK_FOLD = {"c_concrete": "c_pave", "t_cobble": "c_pave", "t_paint_yellow": None}
+BLOCK_FAR = ("CityBlock", "CityRoadSide", "CityLawnBlock", "CityLawnCorner", "CityCanalBlock", "CityCanalEnd")
 # The generic city buildings: the shop glass goes (the lit shop wall behind it shows), iron becomes black, and the
 # water tank's boards and the dark timber become the brown of the leather-painted signs.
 CITY_FOLD = {"t_pane": None, "t_iron": "g_black", "t_beam_dark": "g_leather", "t_wood_old": "g_leather",
@@ -8691,7 +8695,8 @@ def main():
     if CITY_ONLY:                           # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
         clear()
-        export([city_block()], "CityBlock")
+        cb = city_block()
+        export([cb, far_copy(cb, keep=0.0, fold=BLOCK_FOLD)], "CityBlock")
         for name, tiers, fac, crown in CITY_MODELS:
             clear()
             cb = city_building(name, tiers, fac, crown)
@@ -8926,7 +8931,8 @@ def main():
     for name, fn in [("MineHeadframe", mine_headframe), ("MineShed", mine_shed), ("OreCart", ore_cart),
                      ("MineTrack", mine_track), ("CityBlock", city_block)] + list(CITY_EDGES.items()):
         clear()
-        export([fn()], name)
+        ob = fn()
+        export([ob, far_copy(ob, keep=0.0, fold=BLOCK_FOLD)] if name in BLOCK_FAR else [ob], name)
     for name, tiers, fac, crown in CITY_MODELS:
         clear()
         cb = city_building(name, tiers, fac, crown)
