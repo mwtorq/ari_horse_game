@@ -790,8 +790,11 @@ namespace World.EditorTools
             {
                 case "leaf_cards":
                     return autumn ? Cutout("leaf_autumn", Art + "/Textures/world_leaf_autumn_atlas.png", 0.38f, Color.white, true) : RanchMat("leaf_cards");
-                case "bark":
                 case "canopy_core":
+                    // An autumn tree kept the green tree's dark green core, which showed through the orange leaves as
+                    // green blotches (B1984, build 3738 lane still); the far picture already uses this color.
+                    return autumn ? Cutout("canopy_core_autumn", null, 0f, new Color(0.30f, 0.13f, 0.03f), false) : RanchMat(key);
+                case "bark":
                     return RanchMat(key);
                 case "needle_cards":
                     return Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true);
