@@ -1045,6 +1045,7 @@ Use those only for testing a branch.
   - Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
 - **A cooler phone (B1728):** the game draws 60 pictures a second only while the phone or tablet is cool and keeps up with it, and an even 30 once it warms up.
   - It asks iPhone, iPad and Android how warm the device is every two seconds, and also drops to 30 when the device can't hold 60, in the iPhone's Low Power Mode, and while the menu or the map covers the world.
+  - While it draws less, small things such as lamp posts, benches and flower pots cast no shadow.
   - As soon as the device is warm the game goes to the full Cooler setting by itself (B1875), stays on it while the device is hot, and gives everything back once it has cooled for a while.
   - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
   - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.

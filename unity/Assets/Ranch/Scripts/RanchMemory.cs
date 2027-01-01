@@ -474,10 +474,36 @@ namespace Ranch
                 if (on) drawn++;
             }
             StreamThings(a, b);
+            FitSmallShadows();
             FreeLetGo();
             if (drawn != landDrawn) { landDrawn = drawn; Debug.Log($"[Ranch] land drawn: {drawn} of {land.Length} pieces"); }
         }
         int landDrawn = -1;
+
+        // Small things (lamp posts, benches, pots, signs) cast no shadow while the phone is drawing less (B2042): each
+        // shadow caster is drawn again for the shadow map, and their shadows are too small to miss on a phone screen.
+        // Set again only when the Cooler state changes; each renderer's own setting comes back after.
+        bool? smallShadowsLight;
+        System.Collections.Generic.Dictionary<MeshRenderer, UnityEngine.Rendering.ShadowCastingMode> smallShadowWas;
+
+        void FitSmallShadows()
+        {
+            if (things == null) return;
+            bool light = Light;
+            if (smallShadowsLight == light) return;
+            smallShadowsLight = light;
+            if (light && smallShadowWas == null)
+            {
+                smallShadowWas = new System.Collections.Generic.Dictionary<MeshRenderer, UnityEngine.Rendering.ShadowCastingMode>();
+                foreach (var th in things)
+                    if (th != null && th.small && th.go != null)
+                        foreach (var mr in th.go.GetComponentsInChildren<MeshRenderer>(true))
+                            if (mr.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) smallShadowWas[mr] = mr.shadowCastingMode;
+            }
+            if (smallShadowWas == null) return;
+            foreach (var kv in smallShadowWas)
+                if (kv.Key != null) kv.Key.shadowCastingMode = light ? UnityEngine.Rendering.ShadowCastingMode.Off : kv.Value;
+        }
 
         // Buildings, props and people of the wider world, by distance (B410). A building far away keeps nothing
         // loaded but its shared model; a person far away is neither animated nor skinned.
