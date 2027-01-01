@@ -278,7 +278,9 @@ namespace CityLife
             {
                 farCheckAt = Time.time + 0.5f + 0.1f * (slot < 0 ? 0 : slot);
                 var eye = Camera.main;
-                farAway = eye != null && CityLife.Flat(eye.transform.position - transform.position).sqrMagnitude > FarThink * FarThink;
+                float d2 = eye != null ? CityLife.Flat(eye.transform.position - transform.position).sqrMagnitude : 0f;
+                // far, or out of view past 20 m (behind you or off to the side): nobody sees the difference
+                farAway = eye != null && (d2 > FarThink * FarThink || (d2 > 400f && !CityLife.Seen(eye, transform.position + Vector3.up, 200f)));
             }
             if (!farAway) NearCamera();
             if (leader != null && !detour)
