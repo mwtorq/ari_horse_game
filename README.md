@@ -185,6 +185,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
   - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
   - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
+  - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
@@ -241,6 +242,7 @@ Each sport has a venue out in the countryside, with a host:
   - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
   - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
+  - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
   - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
   - No pale skin shows through the crown of their hair, and they float with a calm, slight smile.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
@@ -251,9 +253,11 @@ Each sport has a venue out in the countryside, with a host:
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
+  - Each of its stalls has cut weed on the floor, a rope net of kelp, a bridle on a shell peg and a pearl lantern.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
   - Skin, sand and coral keep their own colors up close under the sea, and everything farther off fades into the blue.
+  - The sand of the sea floor lies in current ripples that wander, fork and fade into smooth patches.
   - The water of the Saltmarsh and Heron Marsh is still and peat-dark, with the mud showing through its shallows.
   - Belts of reeds stand along their shores over dark mud and sedge.
   - Red-tipped glasswort, violet sea lavender and low cordgrass grow in drifts on the Saltmarsh's open ground.
@@ -450,6 +454,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Public Library and the City Museum have plaster piers and raised frames up their tall walls, and two old portraits hang by the Library's clock.
   - Offices, stores and the hospital are lit by white ceiling panels, and the older halls by warm bulbs.
   - The Sports Center's arena has sound panels and oak boards on its upper walls.
+  - Furniture in the city's halls casts a soft shade on the floor, and desks, pews and wall panels have a continuous oak grain.
+  - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.
@@ -684,6 +690,7 @@ Each sport has a venue out in the countryside, with a host:
   - Sunflower Fields is a planted field: drilled rows fill it, every head faces the lane you ride in by, and two riding alleys cross it over dark worked soil.
   - The sunflowers are drawn as the plant grows: a round stem that bends over at the neck, heart-shaped leaves folded along the midrib, a seed disc in a green cup, and pointed petals that curl a little.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
+  - The fair stalls there and at the shows are real canvas: the walls hang in folds, the roof sags a little, and the edge is cut in round scallops.
   - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
   - The Endurance Trail's start has a striped tent, flags beside the trail, hay, firewood and a bench, and its sign and water trough stand beside the trail.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
@@ -723,6 +730,7 @@ Each sport has a venue out in the countryside, with a host:
   - Curtains, blinds, plants and ceiling lights show behind the glass, and the glass mirrors the sky and the roofs across the street.
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
 - **painted wooden houses**: painted houses in the towns have lap siding with real wood grain, knots and nail heads showing faintly through the paint (B2145).
+  - Their windows mirror the sky, with curtains, lace, roller shades and a potted plant behind the glass, and the lamplight shows through the curtains at night.
 - **lit city towers at night**: after dark the city's apartment houses and office towers have lights on behind some of their windows (B2116)
   - You look into the rooms, which have a back wall, furniture, curtains or a blind, and change as you pass.
   - Homes glow warm, and offices are whiter and lit floor by floor.
@@ -1595,6 +1603,7 @@ Use those only for testing a branch.
   - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
   - A lying horse of any breed rests its folded legs and its belly in the straw, which is darker where its body and legs keep the light off it.
   - Horses and foals standing in a stall have soft shade under their hooves where they meet the straw.
+  - Out of doors too, every horse and person near you stands in soft shade, under each hoof and shoe and under a horse's belly, so nobody looks as if they hang over the grass.
   - If you sleep through it, the foal is standing beside its mother in the morning.
   - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
@@ -1802,6 +1811,7 @@ Use those only for testing a branch.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
   - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
   - Close to each buoy rope rise three coral heads, big rocks with staghorn, table and brain coral, sponges, sea fans and patches of colored coral growing all over them.
+  - The table corals are thin, dished plates with ragged rims, and little branches stand up all over them.
   - The reef rocks wear a living skin of pink crust, olive algae and pale stone, with lumpy bush corals, brain corals, sea fans and tufts of weed growing close together on them.
   - Between the reefs lie long drifts of sea grass, heads of branching coral, and pebbles, shells and broken coral, and the kelp stands in groves with open water between them.
   - Once you have found the sea city, one of the merfolk visits each reef.
@@ -2242,6 +2252,7 @@ Use those only for testing a branch.
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
   - Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   - About one city rider in four is a mounted police officer on patrol (one at a time, and too busy on duty to stop and chat).
+    - The officer rides a bay or brown horse wherever the breed has one (B2211).
   - The officer wears a navy uniform coat under a fluorescent yellow vest with silver tape and POLICE across the back, navy breeches, a black helmet and tall black boots, on a horse with a navy quilted saddle cloth and yellow bands on the bridle.
   - The cloth has a yellow stripe set in from its edge, with a silver line along it, and POLICE in the back corner on each side (B2147).
   - Travelers and officers in riding helmets wear long hair tied back, so none of it stands out through the helmet.
@@ -2282,6 +2293,7 @@ Use those only for testing a branch.
     - The walk heads show the walking person at the start of the green beside them, then a flashing orange hand, then a steady hand.
     - People wait at the curb until the walking person shows, and cars stop with their front at a painted stop line behind the crosswalk, where they used to stop over it.
     - A green name blade on each mast arm names the street drivers are about to cross: the avenues count up eastward from 1st Ave (2nd, 3rd and 4th Ave cross Main St, as the signs there say), and the east-west streets have names such as Market St, Union St and Oak St.
+    - Two of the poles at each crossing carry a street light on a curved arm, which lights the crossing after dark (B2210).
     - The Main Street crossings keep their own traffic lights.
     - Each lamp has a cutaway hood, deep over the top and cut back at the sides, and the lit lamp lights the inside of its hood, so a signal reads as red, amber or green from the sidewalk as well as from the lane (B2074).
   - Parked cars and pickups line the city's curbs, facing the way traffic goes on their side, with a gap here and there (B2065).

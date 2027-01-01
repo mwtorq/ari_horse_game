@@ -75,9 +75,15 @@ def corner():
     v = np.linspace(1, 0, 256)[:, None]                                                    # 0 at the picture's bottom row
     a = 0.34 * (1 - v) ** 2.6 + 0.10 * np.exp(-v / 0.05)
     a = np.clip(a * 255 + rng.uniform(-0.5, 0.5, (256, 64)), 0, 255) * (v < 0.97)
-    im = np.zeros((256, 64, 4), np.uint8)
+    im = np.zeros((256, 256, 4), np.uint8)
     im[..., :3] = (20, 15, 10)
-    im[..., 3] = a + 0.5
+    im[:, :112, 3] = np.repeat(a + 0.5, 2, 1)[:, :112]
+    # the right half (B2199): a soft round spot, dark in the middle and gone at its rim, that build_landmarks.floor_shade
+    # lays on the floor under whatever stands there
+    y, x = np.mgrid[-1:1:256j, -1:1:128j]
+    r = np.clip(np.hypot(x, y) / 0.97, 0, 1)
+    spot = 0.62 * (1 - r * r * (3 - 2 * r)) * 255
+    im[:, 128:, 3] = np.clip(spot + rng.uniform(-0.5, 0.5, spot.shape), 0, 255) * (r < 1) + 0.5
     Image.fromarray(im).save(TEX + "town_corner_diff.png")
 
 

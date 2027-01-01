@@ -207,7 +207,7 @@ namespace Backlog.EditorTools
             cam.fieldOfView = 68f;
             foreach (string part in new[] { "lying", "standing", "nursing" })
             {
-                GameObject mare = null, foal = null, shade = null;
+                GameObject mare = null, foal = null;
                 try
                 {
                     var m = nest.Mare(ms);
@@ -224,7 +224,6 @@ namespace Backlog.EditorTools
                     HorseLying.On(foal.GetComponent<RanchHorse>()).open = nest.along;
                     if (part == "lying") HorseLying.On(mare.GetComponent<RanchHorse>()).PoseForStill(1f, 0f);
                     HorseLying.On(foal.GetComponent<RanchHorse>()).PoseForStill(part == "lying" ? 1f : part == "standing" ? 0.5f : 0f, part == "nursing" ? 26f : 0f);
-                    shade = StallShade.PoseForStill(mare.GetComponent<RanchHorse>(), foal.GetComponent<RanchHorse>());
                     cam.transform.position = nest.middle + nest.aisle * 2.1f + Vector3.up * 2.05f;
                     cam.transform.LookAt(nest.middle + Vector3.up * 0.55f);
                     render(cam, Path.Combine(dir, $"foal-birth-{part}.png"));
@@ -238,7 +237,6 @@ namespace Backlog.EditorTools
                 {
                     if (mare != null) UnityEngine.Object.DestroyImmediate(mare);
                     if (foal != null) UnityEngine.Object.DestroyImmediate(foal);
-                    if (shade != null) UnityEngine.Object.DestroyImmediate(shade);
                 }
             }
         }

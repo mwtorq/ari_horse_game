@@ -393,12 +393,12 @@
   {
    "model": "LM_Cinema",
    "text": "REFRESHMENTS",
-   "ink": "t_red",
-   "back": "t_white",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 10.58
   },
   {
    "model": "LM_Cinema",
@@ -628,7 +628,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 4.05
+   "contrast": 3.05
   },
   {
    "model": "LM_ConcertHall",
@@ -1508,7 +1508,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LM_ParkingGarage",
@@ -1518,7 +1518,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LM_ParkingGarage",
@@ -1538,7 +1538,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LM_ParkingGarage",
@@ -1548,7 +1548,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LM_ParkingGarage",
@@ -1558,7 +1558,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LM_ParkingGarage",
@@ -1568,7 +1568,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LM_ParkingGarage",
@@ -1988,7 +1988,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LM_TVTower",
@@ -2648,7 +2648,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmCourthouse",
@@ -2808,7 +2808,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmGallery",
@@ -3008,7 +3008,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmLibrary",
@@ -3538,7 +3538,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmMuseum",
@@ -3548,7 +3548,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmMuseum",
@@ -3558,7 +3558,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmMuseum",
@@ -3568,7 +3568,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmMuseum",
@@ -3578,7 +3578,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmObsTower",
@@ -3748,7 +3748,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmPolice",
@@ -3858,7 +3858,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmScience",
@@ -4008,7 +4008,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmStation",
@@ -4038,7 +4038,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmStation",
@@ -4088,7 +4088,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmStation",
@@ -4128,7 +4128,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.89
+   "contrast": 6.7
   },
   {
    "model": "LmStation",

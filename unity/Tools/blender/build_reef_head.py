@@ -28,7 +28,7 @@ PREVIEW = os.path.abspath(argv[argv.index("--preview") + 1]) if "--preview" in a
 MODELS = os.path.join(ASSETS, "Economy", "Art", "Models")
 UP = Vector((0, 0, 1))
 # model: how much of its detail a copy on a big rock keeps (a sea fan all of it: thinned, its stem came apart)
-CORALS = {"DiveBrainCoral": 0.26, "DiveStaghorn": 0.30, "DiveTableCoral": 0.34, "DiveSponge": 0.45, "DiveSeaFan": 1.0}
+CORALS = {"DiveBrainCoral": 0.26, "DiveStaghorn": 0.30, "DiveTableCoral": 0.55, "DiveSponge": 0.45, "DiveSeaFan": 1.0}
 
 
 def reef_skin(size=1024):

@@ -33,7 +33,7 @@ namespace World
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
         static readonly Color Flood = new Color(0.96f, 0.98f, 1f);       // stadium floodlights: a clean white
-        const float GlowOnly = 2f, PorchTo = 2.2f, FloodFrom = 10f;       // head heights that mark a rack's glow and a floodlight
+        const float GlowOnly = 2f, PorchTo = 2.2f, TallFrom = 6f, FloodFrom = 10f;       // head heights that mark a rack's glow, a street light high over a crossing (B2210) and a floodlight
         static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
         static readonly Color SignLight = new Color(1f, 0.90f, 0.74f);   // a warm floodlight on a painted board
         float windowsAt = -1f;
@@ -96,10 +96,11 @@ namespace World
                 float up = Mathf.Abs(Head(i));
                 bool flood = up >= FloodFrom, porch = up < PorchTo;
                 lights[k].transform.position = lamps[i] + Vector3.up * (up - 0.25f);
-                lights[k].range = flood ? up * 2.6f : porch ? 9f : lightRange;
+                bool tall = up >= TallFrom && !flood;
+                lights[k].range = flood ? up * 2.6f : porch ? 9f : tall ? lightRange * 1.4f : lightRange;
                 lights[k].color = flood ? Flood : Warm;
                 // fades in over the last third of the reach, so a light handed to a nearer lamp never pops
-                lights[k].intensity = (flood ? 0.75f * up * up : porch ? 2.4f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
+                lights[k].intensity = (flood ? 0.75f * up * up : porch ? 2.4f : tall ? lightPower * 2.8f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
             }
             for (int k = 0; k < halos.Length; k++)
             {
@@ -115,6 +116,8 @@ namespace World
                 halos[k].SetPositionAndRotation(head, look);
                 halos[k].localScale = new Vector3(s, s, s);
                 pools[k].position = lamps[i] + Vector3.up * 0.09f;
+                float wide = Mathf.Abs(Head(i)) >= TallFrom ? 30f : 19f;                  // higher up, a wider pool
+                if (pools[k].localScale.x != wide) pools[k].localScale = new Vector3(wide, wide, wide);
             }
         }
 
