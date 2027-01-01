@@ -566,7 +566,7 @@ namespace Jobs.EditorTools
                 ("park-picnic", "ranger", new[] { 4 }, 6f, 3f, 2.4f),
                 ("park-branch", "ranger", new[] { 5 }, 4.5f, 2.5f, 2f),
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
-                ("vet-kitten", "vetassist", new[] { 2 }, 2.4f, -1f, 1.1f),
+                ("vet-kitten", "vetassist", new[] { 2 }, 1.3f, -1.1f, 0.75f),      // low and close from the shop side: from the street the trough hid her (build 3757)
                 ("pony-child", "ponyrides", new[] { 0 }, 5f, 2f, 1.9f),
                 ("vineyard-pickers", "harvest", new[] { 1 }, 2.2f, 3.4f, 1.7f),
             };
@@ -606,9 +606,11 @@ namespace Jobs.EditorTools
                     Vector3 eye = mid - o * sh.back + sd * sh.side;
                     if (sh.job == "ranger") { var toMid = (mid - new Vector3(j.at.x, 0f, j.at.z)); toMid.y = 0f; var dirIn = toMid.normalized; eye = mid + dirIn * sh.back + new Vector3(dirIn.z, 0f, -dirIn.x) * sh.side; }
                     if (sh.job == "steward" || sh.job == "vetassist" || sh.job == "harvest") eye = mid + o * sh.back + sd * sh.side;
+                    bool small = sh.name == "vet-kitten";
+                    if (small) eye = mid - o * sh.back + sd * sh.side;
                     eye.y = JobHorses.Ground(eye) + sh.h;
                     cam.transform.position = eye;
-                    cam.transform.LookAt(mid + Vector3.up * 0.8f);
+                    cam.transform.LookAt(mid + Vector3.up * (small ? 0.15f : 0.8f));
                     Debug.Log($"[Jobs] actor still {sh.name}: eye {eye}, at {mid}");
                     // The coworkers and townsfolk near the stop at ease too, not in the bind pose.
                     var jobsRoot = GameObject.Find(JobsBuild.RootName);
