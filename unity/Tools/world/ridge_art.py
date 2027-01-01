@@ -423,6 +423,17 @@ def winery(G):
     for k in range(-5, 6):                                                                # battens on the front
         m.box("t_wood_old", (k * 1.0, y0 + 0.08, (SH + EH) / 2), (0.08, 0.05, EH - SH))
     m.box("t_glass", (0, y0 + 0.08, EH + 1.4), (1.1, 0.1, 1.1))                             # hay-loft window
+    # (build 3738: the upper story read as one flat dark brown) pale bargeboards up the rakes, a belt board at the eave
+    # line, corner boards, and a framed four-pane loft window
+    for sx in (-1, 1):
+        m.beam("t_trim", (sx * (W / 2 - 0.1), y0 + 0.02, EH - 0.02), (0, y0 + 0.02, EH + RISE * 0.97 - 0.06), 0.17)
+        m.box("t_trim", (sx * (W / 2 - 0.36), y0 + 0.06, (SH + EH) / 2), (0.16, 0.07, EH - SH))
+        m.box("t_trim", (sx * 0.64, y0 + 0.03, EH + 1.4), (0.12, 0.08, 1.4))
+    m.box("t_trim", (0, y0 + 0.05, EH + 0.02), (W - 0.6, 0.07, 0.18))
+    for dz in (-0.64, 0.64):
+        m.box("t_trim", (0, y0 + 0.03, EH + 1.4 + dz), (1.4, 0.08, 0.12))
+    m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (0.05, 0.06, 1.16)); m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (1.16, 0.06, 0.05))
+    m.box("t_trim", (0, y0 + 0.0, EH + 0.72), (1.6, 0.16, 0.06))
     m.box("t_timber", (0, y0 + 0.05, EH + 1.4), (1.3, 0.06, 1.3))
     _roof(m, "t_roof_brown", 0, 0, W, L, EH, RISE, over=0.6)
     m.box("t_ceiling", (0, 0, EH + 0.04), (W - 0.5, L - 0.5, 0.08))
