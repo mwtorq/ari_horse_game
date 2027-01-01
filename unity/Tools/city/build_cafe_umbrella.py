@@ -42,6 +42,11 @@ def canvas(w, h, under, hem):
         a *= 1 - 0.07 * np.clip((v - 0.72) / 0.28, 0, 1) * (1 + 1.6 * noise(w, h, 60))           # dust and rain marks toward the edge
         streak = np.repeat(noise(w, 4, 14)[:1], h, 0) * np.clip(v * 1.3, 0, 1)
         a *= 1 + 0.10 * streak
+        if under:                                                                                # daylight through the cloth (B2232): brightest in the middle of each
+            a *= 0.90 + 0.24 * np.clip(rib / 0.32, 0, 1) ** 0.8 * np.clip(v * 2.2, 0, 1)         # panel, dull along the ribs and where the cap lies over the top
+            a *= 1 - 0.10 * np.exp(-((v - 0.30) / 0.02) ** 2)
+        pull = np.sin((u - 0.5) * (9 + 26 * v) + 5 * noise(w, h, 130)) * np.exp(-(rib / 0.16) ** 2) * np.clip(1.2 - v, 0, 1)   # creases that run from the ribs into the cloth
+        a *= 1 + 0.045 * pull
     else: a *= 0.97 + 0.05 * np.sin(u * math.pi * 6)                                             # the valance hangs in soft folds
     im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
     lines = [(0.03, 0, 0.03, 1), (0.97, 0, 0.97, 1), (0, 0.965, 1, 0.965)] if not hem else [(0, 0.84, 1, 0.84), (0, 0.06, 1, 0.06)]
@@ -75,7 +80,7 @@ def cloth(a, q, full, r1=R, lift=0.0):
     k = q - math.floor(q); mid = math.sin(math.pi * k)                                           # 0 over a rib, 1 between two
     chord = math.cos(math.pi / RIBS) / math.cos(2 * math.pi / RIBS * (k - 0.5))                  # a straight edge from rib to rib
     r = r1 * a * (chord - 0.022 * mid * a)
-    z = TOP - (TOP - EDGE) * (a ** 1.10) * (r1 / R) - 0.030 * mid * math.sin(math.pi * min(1, a * 0.9)) + 0.012 * mid * a * a + lift
+    z = TOP - (TOP - EDGE) * (a ** 1.10) * (r1 / R) - 0.052 * mid ** 1.3 * math.sin(math.pi * min(1, a * 0.86)) - 0.006 * mid * a * a + lift
     t = 2 * math.pi * q / RIBS
     return Vector((r * math.cos(t), r * math.sin(t), z))
 
@@ -83,12 +88,14 @@ def cloth(a, q, full, r1=R, lift=0.0):
 def build(name, full):
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
 
-    def face(pts, uvs, m=0, smooth=True):
-        f = bm.faces.new([bm.verts.new(p) for p in pts]); f.material_index = m; f.smooth = smooth
+    lit = bm.faces.layers.int.new('from_above')
+
+    def face(pts, uvs, m=0, smooth=True, above=False):
+        f = bm.faces.new([bm.verts.new(p) for p in pts]); f.material_index = m; f.smooth = smooth; f[lit] = above
         for l, t in zip(f.loops, uvs): l[uv].uv = t
 
-    across, down = (4, 4) if full else (1, 1)
-    hang = [rnd.uniform(-0.012, 0.012) for _ in range(RIBS * across)]
+    across, down = (6, 6) if full else (1, 1)
+    hang = [rnd.uniform(-0.008, 0.008) + (0.016 * math.cos(math.pi * k) if full else 0) for k in range(RIBS * across)]      # the valance hangs in soft folds
     for rib in range(RIBS):
         for i in range(across):
             q0, q1 = rib + i / across, rib + (i + 1) / across; u0, u1 = i / across, (i + 1) / across
@@ -99,7 +106,7 @@ def build(name, full):
                 if j == 0: P, T = P[:3], [((u0 + u1) / 2, 0), T[1], T[2]]
                 for k in ((0, 1, 2), (0, 2, 3))[:len(P) - 2]:                                     # cut the same way on both sides, so they never cross
                     face([P[x] for x in k], [UVT(OVER, *T[x]) for x in k])
-                    face([P[x] - Vector((0, 0, 0.005)) for x in reversed(k)], [UVT(UNDER, *T[x]) for x in reversed(k)])
+                    face([P[x] - Vector((0, 0, 0.005)) for x in reversed(k)], [UVT(UNDER, *T[x]) for x in reversed(k)], above=True)
             # the valance: hangs from the edge, a little out and in
             A, B = cloth(1, q0, full), cloth(1, q1, full); n = rib * across + i
             def low(p, k): o = Vector((p.x, p.y, 0)).normalized(); return Vector((p.x, p.y, p.z - HEM)) + o * (0.012 + hang[k % len(hang)])
@@ -139,6 +146,13 @@ def build(name, full):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for m in mats: me.materials.append(m)
     me.set_sharp_from_angle(angle=math.radians(38))
+    # B2232: the cloth is thin, so its underside is lit from above, as sun and sky light come through it: its normals are the top's.
+    # Lit from below it was nearly black against the street.
+    above = me.attributes['from_above'].data; N = [Vector(x.vector) for x in me.corner_normals]
+    for p in me.polygons:
+        if above[p.index].value:
+            for l in p.loop_indices: N[l] = -N[l]
+    me.normals_split_custom_set(N); me.attributes.remove(me.attributes['from_above'])
     o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
     print('RESULT', name, sum(len(p.vertices) - 2 for p in me.polygons), 'triangles', [round(v, 2) for v in o.dimensions])
     return o

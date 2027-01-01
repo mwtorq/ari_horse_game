@@ -2236,6 +2236,7 @@ Use those only for testing a branch.
   - Dirt and damp gather along the foot of the city buildings' walls, so they sit in the paving (B2174).
   - The shop windows of the city buildings show real displays: kitchen goods, suitcases and books, clothes on stands, and things for the home (B2175).
   - Behind the displays stands a stocked shop with cans, bottles, books, fruit and a cash register on wooden shelves, which used to be a flat drawing (B2176).
+  - Each window has a shop of its own, selling food and books, clothes or things for the home, with a name over it that fits what it sells (B2230).
   - Striped canvas awnings with a scalloped hanging edge shade the city shops, in green, red, navy or burgundy (B2179).
   - Each city shop has a painted door with glass, a kick plate and a pull handle (B2180).
   - After dark each car's own headlamps and tail lamps light up (B2170).
@@ -2283,11 +2284,15 @@ Use those only for testing a branch.
     - The gardens change with the season: rust, gold and burgundy flowers over tawny grass in fall, then dry stalks, a snowy lawn and snow along the hedge tops in winter (B2157).
     - From a tower or down a long street, the gardens and the street trees stay in view to the far end of the city, in the colors of the season (B2194).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
+  - Red and white flowers grow around the shrub in each planter and change with the seasons (B2233).
   - Steel bike racks stand at the curb where there is room for the bicycles locked to them (B2226).
+  - The racks are mottled gray galvanized steel (B2234).
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
+  - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
+  - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
   - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
@@ -2298,6 +2303,8 @@ Use those only for testing a branch.
     - Each cafe table has a pale stone top in a dark green iron band on a pedestal, with a napkin holder and a small potted plant on it, and the chairs have a round wooden seat and a curved wooden back rail on green iron legs (B2076).
     - Two cups on saucers stand on each table, and a chalk menu board on an A-frame stands beside each cafe's tables (B2085).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
+    - The glass catches the sky in slanting bands and has thick green edges, rows of white dots and a little street dirt (B2235).
+    - Posters show on both sides of the end walls, and the stop sign hangs beside its pole (B2235).
   - After dark the shops in the city's buildings are lit inside, their signs glow, and warm light from the windows falls on the sidewalk (B2161).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).

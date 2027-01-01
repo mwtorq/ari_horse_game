@@ -46,6 +46,7 @@ namespace CityLife.EditorTools
                 ti.anisoLevel = 6;
                 if (assetPath.EndsWith("_nor.jpg")) ti.textureType = TextureImporterType.NormalMap;
             }
+            if (assetPath.EndsWith("/Shelter_Glass.png")) ti.alphaIsTransparency = true;      // B2235
             if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
             if (assetPath.EndsWith("/Sidewalk_Wear.png") || assetPath.EndsWith("/Street_Cracks.png"))      // B2125
             {

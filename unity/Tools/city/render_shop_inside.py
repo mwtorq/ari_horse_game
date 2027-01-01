@@ -6,9 +6,9 @@ the street signs in its upper rows; build_town_art.shop_sign_uvs reads them ther
 
 One strip of shop, 5.12 m long and seamless end to end, seen straight on and a little from above: shelves of pantry goods,
 bottles, books and things for the home, a counter with a cash register, and a table of fruit. Rows 0.4 m to 2.9 m of the
-5.12 m high picture hold the room. Writes World/Art/Textures/Town/city_shop_inside.jpg (2048 x 1024).
+5.12 m high picture hold the room. Writes Tools/city/shop_rooms/city_shop_inside.jpg (2048 x 1024).
 --shop=clothes and --shop=home (B2193) make two more shops in the same place on the sheet, city_shop_clothes.jpg and
-city_shop_home.jpg; WorldTown.CityShop gives each plain building model one of the three, so it stays one material a building.
+city_shop_home.jpg. Then run join_shops.py, which puts the three on the one sheet that the game shows (B2230).
 """
 import bpy, math, os, random, sys
 import numpy as np
@@ -18,7 +18,7 @@ from PIL import Image
 HALF = "--half" in sys.argv
 DIRS = [a for a in sys.argv[1:] if os.path.isdir(a)]
 SHOP = next((a[7:] for a in sys.argv if a.startswith("--shop=")), "pantry")
-SHEET = "Assets/World/Art/Textures/Town/city_shop_inside.jpg"                     # holds the signs
+SHEET = "Tools/city/shop_rooms/city_shop_inside.jpg"                     # holds the signs
 OUT = SHEET if SHOP == "pantry" else SHEET.replace("inside", SHOP)
 WOOD = "Assets/World/Art/Textures/Town/town_wood_diff.jpg"
 SPAN, Z0, Z1, FLOOR, TILT = 5.12, 0.4, 2.9, 0.55, math.radians(7)
