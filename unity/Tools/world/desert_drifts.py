@@ -31,6 +31,23 @@ cap = np.round(255 * (1.0 - 0.45 * drift)).astype(np.int32)       # the most red
 red = splat[..., RED].astype(np.int32)
 move = np.where(red >= 100, np.clip(red - cap, 0, 255), 0)       # only ground that is mostly red rock
 move = np.minimum(move, 255 - splat[..., SAND].astype(np.int32))
+# The red aprons at the spires, the Stone Arch and the waterfall (red_aprons.py) stay red: without this the two tools
+# undid each other's work whenever one was run after the other (1,240 apron cells were found washed out).
+props = json.load(open(os.path.join(OUT, "props.json"), encoding="utf-8"))
+HALF = float(props.get("half", 4500))
+D = 2 * HALF / S
+APRONS = {"Hoodoo": 13.0, "RockArch": 34.0, "Waterfall": 52.0}
+spots = [(p["x"], p["z"], APRONS[p["m"]]) for p in props["props"] if p["m"] in APRONS]
+hoodoos = [(x, z) for x, z, r in spots if r == 13.0]
+if hoodoos:
+    spots.append((sum(x for x, _ in hoodoos) / len(hoodoos), sum(z for _, z in hoodoos) / len(hoodoos), 95.0))
+for x, z, rad in spots:
+    reach = rad * 1.45                                            # an apron's ragged edge lies within 1.4 radii
+    i0, i1 = max(0, int((z - reach + HALF) / D)), min(S, int((z + reach + HALF) / D) + 2)
+    j0, j1 = max(0, int((x - reach + HALF) / D)), min(S, int((x + reach + HALF) / D) + 2)
+    I, J = np.mgrid[i0:i1, j0:j1]
+    inside = np.hypot(-HALF + (J + 0.5) * D - x, -HALF + (I + 0.5) * D - z) < reach
+    move[i0:i1, j0:j1][inside] = 0
 changed = int((move > 5).sum())
 if changed:
     splat[..., RED] = (red - move).astype(np.uint8)
