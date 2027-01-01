@@ -874,6 +874,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
   - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250).
   - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
+  - The country roads and the lanes from your ranch have the same wheel ruts and hoof prints, deep in some stretches and faint in others.
   - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
   - Footprints lead through the snow between the houses of Winter Village (B2099).
   - In the classic look the dirt has no weeds repeating in rows (B2101).
