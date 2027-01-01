@@ -644,6 +644,8 @@ Each sport has a venue out in the countryside, with a host:
   - In the classic look, ponds and brooks lie calm and mirror the sky and their banks, with a dark green middle instead of a gravel-like sparkle.
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
+- The canyon country's cliffs are bedded rock walls.
+- The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
 - **the east ridge** between Timber Pond and the Hilltop Lookout, on a lane over the ridge from the end of the east road to the logging camp: **Hillside Chapel**, a white clapboard country chapel with a bell tower and slate spire that you can walk into, with leaded-glass windows, wood paneling, pews, an altar and hanging lamps, and a churchyard of old headstones inside a white picket fence;

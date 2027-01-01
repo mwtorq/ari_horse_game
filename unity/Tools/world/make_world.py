@@ -4176,3 +4176,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "camp_ground.py"), OUT], check=True)
 # The old well: trodden dirt at the well and thin dry grass around it instead of a thick lawn (B1984)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "well_ground.py"), OUT], check=True)
+# Canyon country: stretches of bedded rock wall against the smooth red cliffs (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_walls.py"), OUT], check=True)
+# Ridge Vineyard: a post-and-wire fence with a gate around the vines (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vine_fence.py"), OUT], check=True)

@@ -1084,6 +1084,23 @@ namespace World.EditorTools
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
+                    // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
+                    // than a quarter of the screen high; past that its light stand-in (CanyonWall_Far) is drawn, and
+                    // nothing once it is under 1%.
+                    if (model == "CanyonWall")
+                    {
+                        var nearRs = new List<Renderer>();
+                        var farRs = new List<Renderer>();
+                        foreach (var wr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                            (wr.name.EndsWith("_Far") ? farRs : nearRs).Add(wr);
+                        if (nearRs.Count > 0 && farRs.Count > 0)
+                        {
+                            var wlg = inst.AddComponent<LODGroup>();
+                            wlg.fadeMode = LODFadeMode.None;
+                            wlg.SetLODs(new[] { new LOD(0.25f, nearRs.ToArray()), new LOD(0.01f, farRs.ToArray()) });
+                            wlg.RecalculateBounds();
+                        }
+                    }
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
