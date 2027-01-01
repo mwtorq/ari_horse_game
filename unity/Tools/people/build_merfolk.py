@@ -545,7 +545,11 @@ for name, c in CAST.items():
         m = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
         o.data.materials.clear(); o.data.materials.append(m); mats[mname] = spec
     sk = pc.mhmat_textures(MHDATA, pc.asset_rel(MHDATA, c['skin'], 'mhmat'))
-    setm(body, f'M_{name}_Skin', {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 1024), 'smoothness': 0.45})
+    skin_spec = {'base': tex_out(sk['diffuseTexture'], f'Cast_Skin_{c["skin"]}', 1024), 'smoothness': 0.45}
+    # B2050: the dark skins came out orange on bare-chested merfolk; a cool tint takes the red out and deepens them
+    # (people_unity.json holds the same color for Nereus, Caspian and Thalassa)
+    if 'african' in c['skin']: skin_spec['color'] = [0.70, 0.76, 0.88, 1]
+    setm(body, f'M_{name}_Skin', skin_spec)
     ey = pc.mhmat_textures(MHDATA, 'eyes/materials/brown.mhmat')
     setm(eyes, 'M_NPC_Eyes', {'base': tex_out(ey['diffuseTexture'], 'NPC_Eyes', 512), 'smoothness': 0.85})
     setm(cornea, 'M_NPC_Cornea', {'base': None, 'color': [1, 1, 1, 0.06], 'transparent': True, 'smoothness': 0.96})
@@ -571,10 +575,10 @@ for name, c in CAST.items():
     # every tail has the same scale relief: one normal map for all but the first three
     sc, sn = f'Mer_{name}_Scales_col.jpg', f'Mer_{name if name in FIRST else "Marina"}_Scales_nor.png'
     mt.scales(os.path.join(TEX, sc), os.path.join(TEX, sn), top_c, bot_c, belly_c, seed=len(name))
-    setm(tail, f'M_{name}_Tail', {'base': sc, 'normal': sn, 'smoothness': 0.62})
+    setm(tail, f'M_{name}_Tail', {'base': sc, 'normal': sn, 'smoothness': 0.5})   # B2050: 0.62 shone like wet plastic
     fc = f'Mer_{name}_Fin_col.png'
     mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)))
-    setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': False, 'doubleSided': True, 'smoothness': 0.55})
+    setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.78], 'doubleSided': True, 'smoothness': 0.55})   # B2050: fins let the water's light through
     fins.data.materials.clear(); fins.data.materials.append(bpy.data.materials[f'M_{name}_Fin'])
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)

@@ -4171,7 +4171,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4187,12 +4187,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -4202,9 +4202,9 @@
    "baseMap": "Cast_Skin_middleage_african_male_col.jpg",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.7,
+    0.76,
+    0.88,
     1
    ],
    "smoothness": 0.45,
@@ -4315,7 +4315,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4331,12 +4331,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -4477,7 +4477,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4493,12 +4493,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9107,9 +9107,9 @@
    "baseMap": "Cast_Skin_young_african_female_col.jpg",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.7,
+    0.76,
+    0.88,
     1
    ],
    "smoothness": 0.45,
@@ -9238,7 +9238,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9254,12 +9254,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9400,7 +9400,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9416,12 +9416,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9562,7 +9562,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9578,12 +9578,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9706,7 +9706,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9722,12 +9722,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9737,9 +9737,9 @@
    "baseMap": "Cast_Skin_young_african_male_col.jpg",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.7,
+    0.76,
+    0.88,
     1
    ],
    "smoothness": 0.45,
@@ -9850,7 +9850,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9866,12 +9866,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9922,7 +9922,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9938,12 +9938,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9994,7 +9994,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10010,12 +10010,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10066,7 +10066,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10082,12 +10082,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10138,7 +10138,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10154,12 +10154,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10210,7 +10210,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10226,12 +10226,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10282,7 +10282,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10298,12 +10298,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10336,7 +10336,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10352,12 +10352,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10390,7 +10390,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10406,12 +10406,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10444,7 +10444,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10460,12 +10460,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10498,7 +10498,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10514,12 +10514,12 @@
     1,
     1,
     1,
-    1
+    0.78
    ],
    "smoothness": 0.55,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
