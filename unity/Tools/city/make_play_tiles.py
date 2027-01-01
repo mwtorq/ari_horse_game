@@ -1,7 +1,7 @@
 """The playground's surfaces, each a picture that repeats (B2136): wood chips, play sand, worn paint, scuffed plastic and
 steel, and weathered timber.
 
-    python3 -I unity/Tools/city/make_play_tiles.py <playground_sand diffuse, 1k, from polyhaven.com (CC0)>
+    python3 -I unity/Tools/city/make_play_tiles.py <playground_sand diffuse, 1k> <rough_wood diffuse, 2k> (both polyhaven.com, CC0)
 
 Writes unity/Assets/CityLife/Art/Play_Tile_*.jpg. Chips: 1.67 m a side. Green, Red, Scuffed and Timber: the long way of a
 tube or beam is down the picture (1 m), once round it is across.
@@ -95,10 +95,8 @@ for k in range(420):
 g = g + (np.asarray(im.resize((n, n), Image.LANCZOS)).astype(float) / 255 - 0.5) * 0.55
 save('Scuffed', np.dstack([g, g * 0.995, g * 0.975]))
 
-# landscape timbers: silvered softwood, long checks, some green at the foot of the grain
-y, x = np.mgrid[0:n, 0:n] / n
-wav = x + 0.012 * np.sin(2 * math.pi * y * 2) + 0.03 * (noise(n, 3, 3, 3) - 0.5); rings = 0.5 + 0.5 * np.sin(2 * math.pi * wav * 23 + 9 * noise(n, 4, 4, 7))
-fib = noise(n, 90, 2, 30); c = np.array([0.50, 0.455, 0.395]) * (0.74 + 0.14 * rings + 0.26 * fib)[..., None]
-warm = ss(0.5, 0.9, noise(n, 3, 4, 3))[..., None]; c = c * (1 - 0.35 * warm) + c * np.array([1.08, 0.90, 0.72]) * 0.35 * warm
-crack = ss(0.80, 0.95, noise(n, 70, 2, 34)); c = c * (1 - 0.60 * gaussian_filter(crack, (1.2, 0.5), mode='wrap'))[..., None]
-save('Timber', c)
+# landscape timbers (B2219): real weathered wood, Poly Haven's rough_wood (CC0, 2k color), its grain down the picture
+if len(sys.argv) > 2:
+    c = np.asarray(Image.open(sys.argv[2]).convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float) / 255
+    low = gaussian_filter(c, (90, 90, 0), mode='wrap'); c = c - low * 0.55 + low.mean((0, 1)) * 0.55                # evenly lit, so it can repeat
+    c = c * np.array([0.47, 0.43, 0.375]) / c.mean((0, 1)); save('Timber', np.clip(c, 0, 1))

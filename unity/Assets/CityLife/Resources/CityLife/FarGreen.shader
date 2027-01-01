@@ -7,7 +7,7 @@ Shader "CityLife/FarGreen"
     Properties
     {
         _BaseMap ("Picture", 2D) = "black" {}
-        _RealTo ("Real gardens, real street trees, real planted beds are drawn to (m)", Vector) = (90, 120, 60, 0)
+        _RealTo ("Real gardens, real street trees, real planted beds are drawn to (m)", Vector) = (90, 120, 50, 0)
     }
     SubShader
     {
