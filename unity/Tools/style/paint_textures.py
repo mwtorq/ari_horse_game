@@ -420,7 +420,9 @@ def season_ground(assets, out_dir):
             # tired green, and paler straw, each fading softly into the next (hard patches read as camouflage and showed the tile repeating). The small painted strokes stay on top.
             seed = sum(map(ord, stem))
             t_ = np.array(tone, np.float32)
-            big, mid, fine = soft_noise(a.shape[0], 5, seed, 42), soft_noise(a.shape[0], 11, seed + 1, 20), soft_noise(a.shape[0], 40, seed + 2, 5)
+            # Small patches only (30 and more across the tile): five or eleven big drifts across it showed as a grid of
+            # the same blobs when the tile repeats over a field (checked tiled 3 x 3).
+            big, mid, fine = soft_noise(a.shape[0], 30, seed, 9), soft_noise(a.shape[0], 38, seed + 1, 7), soft_noise(a.shape[0], 72, seed + 2, 3)
             edge = (fine - 0.5) * 0.14                                      # ragged borders, not airbrushed blobs
             brown = np.clip((big + edge - 0.52) / 0.34, 0, 1)[..., None]
             green = np.clip((mid + edge - 0.58) / 0.30, 0, 1)[..., None] * (1 - brown)
