@@ -1024,14 +1024,28 @@ namespace World.EditorTools
                     // and house is in <model>_Inside (vineyard_art.py split_inside), 60,000 triangles that were drawn
                     // from any distance. It is drawn only while the room is over 7% of the screen high (about 110 m,
                     // half that on a phone), and casts no shadow: the rooms are lit by lamps that cast none.
+                    // A city landmark's furniture and exhibits (Android frame rate, Jan 1, 2027; build_landmarks.split_inside)
+                    // are in room pieces <model>_R<i>_<j>_Inside, so each piece still takes the lamps over it. One LOD group
+                    // for all of them, on the model, hides the whole inside at once while the building is under 35% of the
+                    // screen high (about 50 to 75 m for a downtown landmark), instead of piece by piece.
+                    bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm");
+                    var insides = new List<Renderer>();
                     foreach (var ir in inst.GetComponentsInChildren<MeshRenderer>(true))
                     {
                         if (!ir.name.EndsWith("_Inside")) continue;
                         ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        if (landmark) { insides.Add(ir); continue; }
                         var ilg = ir.gameObject.AddComponent<LODGroup>();
                         ilg.fadeMode = LODFadeMode.None;
                         ilg.SetLODs(new[] { new LOD(0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
+                    }
+                    if (insides.Count > 0 && inst.GetComponent<LODGroup>() == null)
+                    {
+                        var lmg = inst.AddComponent<LODGroup>();
+                        lmg.fadeMode = LODFadeMode.None;
+                        lmg.SetLODs(new[] { new LOD(0.35f, insides.ToArray()) });
+                        lmg.RecalculateBounds();
                     }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
