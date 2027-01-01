@@ -2135,6 +2135,56 @@ def track_rail():
     return m.finish()
 
 
+def track_gate():
+    """The training track's way in (B2224): a pipe gate standing open on its post. The post is at x 0 and the gate runs
+    along +x, so the builder turns it out of the way. The track's own rails used to end in the air at the gap."""
+    m = Mesh("TrackGate")
+    m.box("t_white", (0, 0, 0.53), (0.15, 0.15, 1.5))
+    m.cyl("t_white", (0, 0, 1.28), 0.115, 0.05, sides=4, r1=0.02, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
+    a, b, lo, hi = 0.13, 3.35, 0.24, 1.14
+    for z in (lo, 0.5, 0.78, hi):
+        m.beam("t_steel", (a, 0, z), (b, 0, z), 0.042)
+    for x in (a, (a + b) / 2, b):
+        m.beam("t_steel", (x, 0, lo), (x, 0, hi), 0.042)
+    m.beam("t_steel", (a, 0.03, lo), ((a + b) / 2, 0.03, hi), 0.024)
+    for z in (0.36, 1.0):                                                       # hinges
+        m.cyl("t_iron", (0.1, 0, z - 0.06), 0.028, 0.12, sides=8)
+    m.beam("t_iron", (b, 0, 0.3), (b, 0, -0.06), 0.03)                          # the drop rod it rests on
+    m.box("t_iron", (b, -0.03, 0.96), (0.05, 0.03, 0.14))
+    return m.finish()
+
+
+def track_pole():
+    """A furlong pole on the infield: striped, with a ball on top (B2224)."""
+    m = Mesh("TrackPole")
+    m.cyl("t_white", (0, 0, -0.3), 0.06, 3.0, sides=12, smooth=True)
+    for z in (0.55, 1.25, 1.95):
+        m.cyl("t_red", (0, 0, z), 0.0635, 0.35, sides=12, smooth=True)
+    m.lathe("t_red", [((0, 0, 2.68 + 0.115 * (1 - math.cos(a))), 0.115 * math.sin(a) + 0.002) for a in (0.15, 0.8, 1.57, 2.3, 3.1)], sides=12)
+    return m.finish()
+
+
+def track_drag():
+    """The chain harrow that leaves the furrows, left by the gate: a steel bar with a mat of links behind it (B2224)."""
+    m = Mesh("TrackDrag")
+    m.beam("t_wood_old", (-0.95, -0.62, 0.07), (0.95, -0.62, 0.07), 0.13)
+    for x in (-0.8, 0.8):
+        m.beam("t_iron", (x, -0.66, 0.11), (0, -1.5, 0.05), 0.02)
+    m.cyl("t_iron", (0, -1.53, 0.03), 0.05, 0.03, sides=10)
+    nx, ny, w, d = 14, 9, 1.72, 1.06
+    for i in range(nx):
+        for k in range(ny):
+            x, y = -w / 2 + w * i / (nx - 1), -0.5 + d * k / (ny - 1)
+            z = 0.022 + 0.012 * math.sin(i * 1.7 + k * 2.3)
+            if i < nx - 1 and (i + k) % 2 == 0:
+                m.beam("t_iron", (x, y, z), (x + w / (nx - 1), y + (d / (ny - 1) if k < ny - 1 else -d / (ny - 1)), z + 0.006), 0.014)
+            elif i < nx - 1:
+                m.beam("t_iron", (x, y + (d / (ny - 1) if k < ny - 1 else 0), z + 0.006), (x + w / (nx - 1), y, z), 0.014)
+            if (i + k) % 3 == 0:
+                m.beam("t_iron", (x, y, z + 0.01), (x, y + 0.01, -0.03), 0.012)
+    return m.finish()
+
+
 def arena_letter():
     m = Mesh("ArenaLetter")
     # the board stands on top of its post: the letter is on both sides, and the post used to run up over it at the back (B1879)
@@ -10949,7 +10999,7 @@ def main():
                 os.remove(pth)
 
     builders = [("ClockTower", clock_tower), ("PlazaCobble", plaza), ("Silo", silo), ("FenceRail", fence_rail),
-                ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),
+                ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("TrackGate", track_gate), ("TrackPole", track_pole), ("TrackDrag", track_drag), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
                 ("Signpost", signpost), ("HomesteadShed", lambda: (lambda o: [o, far_copy(o)])(homestead_shed())), ("SignBoard", sign_board),
