@@ -4203,6 +4203,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # Damp sand, weed, driftwood, stones and marram on the beaches people visit (B1984, build 3756).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shore_life.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "marram_drifts.py"), OUT], check=True)
+# Gannet Rock and the lighthouse cape with natural shores, no brown discs on the sea bed (B1984, build 3766).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sea_shapes.py"), OUT], check=True)
 # Darker gravel in broad stretches across the open sand (B1984, build 3748).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sand_drifts.py"), OUT], check=True)
 # Dry washes and low brush on the floor of the red canyons (B1984, build 3756).
@@ -4221,6 +4223,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "reed_shores.py"), OUT], check=True)
 # A darker floor under closed woods, after every other ground paint (B1984; proposed by the Ridge thread).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_shade.py"), OUT], check=True)
+# No straight seam where the two passes above stop at the old sea floor's box (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "soft_seams.py"), OUT], check=True)
 # Needles, ferns and fallen trunks on the floor of the dark forest (B1984, build 3756).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark_floor.py"), OUT], check=True)
 # Willows and a few trees around every spring (B1984, build 3765).
