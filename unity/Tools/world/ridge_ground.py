@@ -153,8 +153,11 @@ cur = splat[a0:a1, b0:b1].astype(np.float64) / 255
 green = cur[..., GRASS] + cur[..., MEADOW] + cur[..., FIELD]
 big = drift(843, 36)
 meadow = edge * np.clip(0.15 + 0.5 * drift(841, 8) + 0.5 * np.clip(big * 2.4 - 1.0, 0, 1), 0, 0.9)
-dry = edge * np.clip(0.6 * np.clip(drift(842, 12) * 2.2 - 1.1, 0, 1) + 0.7 * np.clip(drift(844, 30) * 2.6 - 1.5, 0, 1), 0, 0.85)
-for L, share in ((MEADOW, meadow), (FIELD, dry)):
+# Build 3738, from the vineyard's end: still one flat green out to the trees. The dry drifts now cover more ground, and
+# a third tone lies through the lawn: darker, damper green (a little of the dark-earth layer) in the hollows' shapes.
+dry = edge * np.clip(0.6 * np.clip(drift(842, 12) * 2.2 - 0.85, 0, 1) + 0.7 * np.clip(drift(844, 30) * 2.6 - 1.2, 0, 1), 0, 0.85)
+dark = edge * 0.2 * np.clip(drift(845, 20) * 2.4 - 1.0, 0, 1) * (1.0 - dry)
+for L, share in ((MEADOW, meadow), (FIELD, dry), (FOREST, dark)):
     add = np.minimum(np.clip(share * green - cur[..., L], 0, 1), cur[..., GRASS])      # only ever taken from the mown grass
     cur[..., L] += add
     cur[..., GRASS] -= add
