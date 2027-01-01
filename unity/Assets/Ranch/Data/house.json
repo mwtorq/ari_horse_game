@@ -213,6 +213,20 @@
    ]
   },
   {
+   "model": "H_hanging_picture_frame_01",
+   "pos": [
+    -1.17,
+    -2.5,
+    2.02
+   ],
+   "yaw": -90,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
    "model": "H_vintage_grandfather_clock_01",
    "pos": [
     -0.62,
@@ -486,6 +500,20 @@
     4.5
    ],
    "yaw": 90,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_painting_b",
+   "pos": [
+    5.028,
+    -2.75,
+    4.6
+   ],
+   "yaw": 270,
    "solid": false,
    "tilt": [
     0.0,

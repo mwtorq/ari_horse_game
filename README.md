@@ -740,6 +740,7 @@ Each sport has a venue out in the countryside, with a host:
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
   - Reeds and cattails stand in clumps along Pine Brook's banks at the Old Stone Bridge, with stones at the waterline.
   - Where a river runs wide, as it does at the bridge, its surface slides by nearly smooth, and only the narrow brooks are rippled.
+  - The road that fords the brook beside the Old Stone Bridge is a cart's width there, with grass on both sides of it.
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   - castle ruins on a foothill: a ring of broken stone walls, mossy and grown with ivy and grass, around a grassy court, with an arched gateway you can ride through, a pointed window, arrow slits, and two shattered round towers with the foot of a stair inside
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
@@ -1461,6 +1462,7 @@ Use those only for testing a branch.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
+  - The living room has sprigged wallpaper over white boards, the kitchen has the same boards under its green walls, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
   - Soft shade lies on the floor under every piece of furniture.
   - The house doors swing away from you, and an open door is solid, so nobody walks through it (B1970).

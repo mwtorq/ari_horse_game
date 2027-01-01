@@ -452,7 +452,7 @@ def feathers(o, arm, b, _hair):
     print("feathers", b.get("name"), len(faces), "cards")
     return ob
 
-LIE = dict(roll=10, gap=0.13, legroom=0.05,
+LIE = dict(roll=10, gap=0.065, barrel=0.22, legroom=0.05,
            UpperArm=((.12, .03, 1), (.28, .12, 1)), Forearm=((.18, -.12, -1), (.38, -.07, -1)), Hand=((.1, -.15, -1), (.1, -.08, -1)),
            Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
            HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)),
@@ -460,7 +460,7 @@ LIE = dict(roll=10, gap=0.13, legroom=0.05,
 LIE.update(json.loads(os.environ.get("LIE", "{}")))
 
 
-def lie(arm, foal, lift):
+def lie(arm, foal, lift, breed={}):
     """Lying down, the same maths as Backlog/Scripts/HorseLying.cs. Each leg bone points outward, up, ahead; the two
     entries are the hip it lies on and the other side; "rest" is how high over the straw a bone's far end comes to lie, on a
     horse 1.04 m to the elbow. Returns how far the body comes down."""
@@ -471,7 +471,8 @@ def lie(arm, foal, lift):
     ground = min(z(pb) for pb in low)
     elbow = (z(bone("BN_L_UpperArm")) + z(bone("BN_R_UpperArm"))) / 2 - ground
     horse_space_edit(arm, bone("BN_Root").name, Matrix.Rotation(math.radians(LIE["roll"]), 4, 'Y'))
-    gap = (LIE["gap"] + (LIE["legroom"] if foal else 0)) / (FOAL["legs"] if foal else 1)
+    gap = (LIE["gap"] + LIE["barrel"] * (breed.get("deep", 1) - 1)) / max(.5, breed.get("legLength", 1))
+    gap = (gap + (LIE["legroom"] if foal else 0)) / (FOAL["legs"] if foal else 1)
     size, straw = elbow / 1.04 / (FOAL["legs"] if foal else 1), elbow * (1 - gap) - lift      # lift: the hooves stand at 0
     nexts = dict(UpperArm="Forearm", Forearm="Hand", Thing="Calf", Calf="HorseLink", HorseLink="Foot", Foot="Toe_2")
     for s in "LR":
@@ -581,7 +582,7 @@ def place(spec_name, x, y=0.0):
         hb.scale = [hb.scale[k] * FOAL["head"] * (FOAL["face"] if k == ai else FOAL["jaw"]) for k in range(3)]
         for bone in find(arm, roles["tail_hair"])[:1]: horse_space_edit(arm, bone, Matrix.Scale(FOAL["tail"], 4))
         s *= FOAL["size"]; stretch = (FOAL["width"], FOAL["length"], 1.0)
-    if os.environ.get("LYING"): lift += lie(arm, foal, lift)
+    if os.environ.get("LYING"): lift += lie(arm, foal, lift, b)
     for o in root:
         o.location.x += x; o.location.y += y; o.location.z += lift * s
         bpy.context.view_layer.update()
