@@ -7795,7 +7795,7 @@ def picket_gate():
 
 def camp_tent():
     """A small A-frame canvas tent (B514): two sloped sheets on a ridge pole, closed ends with a door flap,
-    guy ropes to stakes. Door end faces -x. The canvas sags between its pegs and is weathered in bands, the hem is
+    guy ropes to stakes. Door end faces -y (the model is built along x and turned at the end). The canvas sags between its pegs and is weathered in bands, the hem is
     pegged down along both sides with side guys, the door flaps are tied back, and a bedroll, a lantern and a pair
     of boots show a camper lives here (B1984: it read as a plain gray wedge)."""
     m = Mesh("CampTent")
@@ -7834,7 +7834,9 @@ def camp_tent():
     for k in (0, 1):                                                              # a pair of boots
         m.box("t_leather", (-L / 2 - 0.25, -0.5 - 0.14 * k, 0.13), (0.11, 0.1, 0.26), rot=(0, 0.1 * k, 0))
         m.box("t_leather", (-L / 2 - 0.33, -0.5 - 0.14 * k, 0.045), (0.26, 0.1, 0.09))
-    return m.finish()
+    ob = m.finish()
+    ob.data.transform(Matrix.Rotation(math.radians(90), 4, 'Z'))                  # the door to -y, as every placement expects: side-on, the tents read as flat sheets (build 3738)
+    return ob
 
 
 def _fire_stone(m, mat, c, s, rnd, sub=2):
