@@ -200,7 +200,7 @@ namespace World.EditorTools
             // pass 3 landmarks: mine, cave mouth, city
             // the hidden mer-city
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
-            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.62f) },
+            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // B1984: 0.62 gave the pale stone a wet plastic shine
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
