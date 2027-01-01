@@ -777,7 +777,17 @@ def tasting(G):
         B.box("t_timber", (ex + s_ * 0.98, ey, 1.0), (0.14, 0.14, 2.6))
         B.col((ex + s_ * 0.98, ey, 1.1), (0.16, 0.16, 2.2))
         m.beam("t_timber", (ex + s_ * 0.98, ey, 1.75), (ex + s_ * 0.55, ey, 2.25), 0.07)
-        B.box("t_roof_brown", (ex, ey + s_ * 0.42, 2.52), (2.5, 1.02, 0.05), rot=(s_ * 0.6, 0, 0))
+        # (build 3738: each slope was one thin flat slab, tilted up at the eave so the roof was a V) four lapped courses of shingles on rafters, a fascia at the eave
+        for c_ in range(4):
+            d_ = 0.13 + c_ * 0.25                                                          # distance down the slope from the ridge
+            B.box("t_roof_brown", (ex, ey + s_ * d_ * math.cos(0.6), 2.81 - d_ * math.sin(0.6) + 0.012 * (3 - c_)), (2.5 - 0.02 * c_, 0.31, 0.045),
+                  rot=(-s_ * (0.6 - 0.06), 0, 0))
+        for rx_ in (-1.1, -0.37, 0.37, 1.1):
+            B.box("t_timber", (ex + rx_, ey + s_ * 0.42, 2.44), (0.07, 1.0, 0.08), rot=(-s_ * 0.6, 0, 0))
+        B.box("t_wood_old", (ex, ey + s_ * 0.86, 2.2), (2.5, 0.04, 0.12))
+        for g_ in (-1, 1):                                                                 # boarded gable ends
+            pts_ = [(ey, 2.76), (ey + s_ * 0.78, 2.24), (ey, 2.24)]
+            m.prism("t_wood_old", pts_ if s_ > 0 else pts_[::-1], 'x', ex + g_ * 1.14 - 0.015, ex + g_ * 1.14 + 0.015)
     B.box("t_timber", (ex, ey, 2.28), (2.2, 0.12, 0.12))
     B.box("t_wood_old", (ex, ey, 2.82), (2.54, 0.1, 0.06))
     m.cyl("t_wood", (ex - 0.9, ey, 1.5), 0.09, 1.8, sides=10, rot=RY(90))

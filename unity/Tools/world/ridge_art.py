@@ -227,7 +227,13 @@ def chapel(G):
     # spire: an eight-sided slate cone on a short octagonal drum, a cross on top
     SZ = BZ + 2.8
     m.cyl("t_trim", (0, tcy, SZ), 1.55, 0.6, sides=8)
-    m.cyl("t_roof_slate", (0, tcy, SZ + 0.6), 1.6, 6.6, sides=8, r1=0.05)
+    # (build 3738: one smooth plain cone) a flared skirt at the foot, then lapped bands of slate with a shadow line at each
+    m.cyl("t_roof_slate", (0, tcy, SZ + 0.55), 1.9, 0.5, sides=8, r1=1.52, cap=False)
+    for k_ in range(8):
+        u0_, u1_ = k_ / 8, (k_ + 1) / 8
+        m.cyl("t_roof_slate", (0, tcy, SZ + 0.6 + 6.6 * u0_), 1.6 * (1 - u0_) + 0.05 * u0_ + (0.05 if k_ else 0.0), 6.6 / 8, sides=8,
+              r1=max(0.05, 1.6 * (1 - u1_) + 0.05 * u1_), cap=False)
+    m.cyl("g_gold", (0, tcy, SZ + 7.15), 0.11, 0.2, sides=8, r1=0.04)                   # ball under the cross
     CZ = SZ + 7.1
     m.box("g_gold", (0, tcy, CZ + 0.5), (0.09, 0.09, 1.1))
     m.box("g_gold", (0, tcy, CZ + 0.7), (0.6, 0.09, 0.09))
