@@ -471,7 +471,7 @@ def hay_wad():
             th = 2 * math.pi * i / nu
             d = Vector((math.sin(ph) * math.cos(th), math.sin(ph) * math.sin(th), math.cos(ph)))
             n = noise.noise(d * 2.3 + Vector((4.1, 0.3, 7.7))) * 0.28 + noise.noise(d * 6.0) * 0.1
-            q = Vector((d.x * 0.15, d.y * 0.115, d.z * 0.06)) * (1 + n)
+            q = Vector((d.x * 0.125, d.y * 0.095, d.z * 0.048)) * (1 + n * 1.5)
             q.z += 0.012 * math.sin(th * 2 + 1.0) * math.sin(ph)
             row.append(bm.verts.new(q))
         ring.append(row)
@@ -489,23 +489,32 @@ def hay_wad():
             f.material_index = mi
             lump.append(f)
     m.parts.append((lump, "hay", 0))
-    for k in range(900):
-        mi = m._mat("hay" if k % 5 else "hay_dark")
+    # Strands: each a curved ribbon of three pieces. Most lie tangled along the lump, some stand out of it, and a few
+    # long ones hang off underneath, as they do from a fork.
+    for k in range(1300):
+        mi = m._mat("hay" if k % 4 else "hay_dark")
         d = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 0.6)))
         d.normalize()
-        p = Vector((d.x * 0.14, d.y * 0.105, d.z * 0.055)) * random.uniform(0.92, 1.1)
-        # Mostly lying along the lump, some standing out, a few hanging down.
-        t = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 0.5))).normalized()
-        d = (d * random.uniform(0.1, 0.9) + t * 0.9).normalized()
-        ln = random.uniform(0.05, 0.14)
-        sag = Vector((0, 0, -0.035 * random.random() * ln / 0.1))
+        p = Vector((d.x * 0.14, d.y * 0.105, d.z * 0.055)) * random.uniform(0.85, 1.12)
+        t = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 0.4))).normalized()
+        hang = k % 12 == 0
+        if hang:
+            p.z = -abs(p.z)
+            d = (t * 0.5 + Vector((0, 0, -1))).normalized()
+            ln = random.uniform(0.12, 0.24)
+        else:
+            d = (d * random.uniform(0.0, 0.75) + t).normalized()
+            ln = random.uniform(0.06, 0.16)
+        bend = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))).normalized() * ln * random.uniform(0.1, 0.35)
+        sag = Vector((0, 0, -0.03 * random.random() * ln / 0.1))
         w = d.cross(Z)
         if w.length < 0.01:
             w = Vector((1, 0, 0))
-        w = w.normalized() * random.uniform(0.0011, 0.0022)
-        a, mid, b = p - d * 0.02, p + d * ln * 0.55 + sag * 0.3, p + d * ln + sag
-        v = [bm.verts.new(q) for q in (a - w, a + w, mid + w * 0.8, mid - w * 0.8, b + w * 0.25, b - w * 0.25)]
-        blade = [bm.faces.new((v[0], v[1], v[2], v[3])), bm.faces.new((v[3], v[2], v[4], v[5]))]
+        w = w.normalized() * random.uniform(0.001, 0.002)
+        pts = [p - d * 0.03, p + d * ln * 0.35 + bend * 0.75, p + d * ln * 0.7 + bend + sag * 0.5, p + d * ln + bend * 0.6 + sag]
+        wid = [1.0, 0.95, 0.75, 0.25]
+        v = [(bm.verts.new(q - w * f), bm.verts.new(q + w * f)) for q, f in zip(pts, wid)]
+        blade = [bm.faces.new((v[n][0], v[n][1], v[n + 1][1], v[n + 1][0])) for n in range(3)]
         for f in blade:
             f.material_index = mi
         ax = [abs(d.x), abs(d.y), abs(d.z)]
