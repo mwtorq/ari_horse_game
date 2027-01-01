@@ -96,6 +96,12 @@ Shader "Style/SnowPrint"
                 {
                     half cast = GetMainLight(TransformWorldToShadowCoord(input.positionWS), input.positionWS, half4(1, 1, 1, 1)).shadowAttenuation;
                     light *= lerp(half3(0.60h, 0.68h, 0.82h), half3(1.0h, 1.0h, 1.0h), smoothstep(0.25h, 0.65h, cast));
+                    // White, not the sun's cream (build 3765: the snow round the hooves was a smooth tan ring on white ground), and
+                    // grainy like the snow it lies on; the grain is gone by the time it is finer than the picture.
+                    light = lerp(light, max(light.r, max(light.g, light.b)).xxx, 0.65h);
+                    float2 at = input.positionWS.xz * 150.0;
+                    float grain = sin(at.x + 2.1 * sin(at.y * 0.63)) * sin(at.y * 1.13 + 1.7 * sin(at.x * 0.57));
+                    light *= 1.0h + 0.06h * (half)(grain * saturate(1.5 - 0.6 * length(fwidth(at))));
                 }
                 half spot = saturate((1.0h - dot(d, d)) / _Soft);
                 if (_Wisp > 0.0h) spot *= 1.0h - _Wisp + _Wisp * 1.5h * Billow(input.positionWS);
