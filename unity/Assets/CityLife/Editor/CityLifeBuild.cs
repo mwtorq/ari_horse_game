@@ -923,7 +923,7 @@ namespace CityLife.EditorTools
         // ------------------------------------------------------------------ parked cars (B2065)
 
         static readonly string[] ParkedPaints = { "silver", "navy", "white", "black", "maroon", "tan", "sage" };
-        const int ParkedPool = 40;
+        const int ParkedPool = 30;                                          // 40 at first; 30 asked by the performance thread (Jan 1)
         /// <summary>A parked car's middle is this far from the street's middle: 0.2 m off the curb (7 m out), half a
         /// car (1.03 m with its mirrors) in from there. Moving cars' mirrors are at 3.43 m, city riders at 4.1 m.</summary>
         const float ParkOff = RoadHalf - 0.2f - 1.03f;
@@ -1055,11 +1055,14 @@ namespace CityLife.EditorTools
                 ur.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 under.layer = 2;
                 nearR.Add(ur); farR.Add(ur);
-                // Full model to about 15 m, the light copy to about 55 m (at a 60 degree view and LOD bias 1), then nothing.
+                // Full model to about 15 m, the light copy to about 45 m (at a 60 degree view and LOD bias 1; 45 m asked
+                // by the performance thread), then nothing. A LOD's screen height is measured against the group's size.
                 var lods = car.AddComponent<LODGroup>();
                 lods.fadeMode = LODFadeMode.None;
                 lods.SetLODs(new[] { new LOD(0.28f, nearR.ToArray()), new LOD(0.08f, farR.ToArray()) });
                 lods.RecalculateBounds();
+                float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
+                lods.SetLODs(new[] { new LOD(lods.size / (15f * view), nearR.ToArray()), new LOD(lods.size / (45f * view), farR.ToArray()) });
                 lodSize = Mathf.Max(lodSize, lods.size);
                 var solid = car.AddComponent<BoxCollider>();
                 solid.center = new Vector3(mid.x, box.size.y * 0.5f + 0.05f, mid.z);
@@ -1070,11 +1073,10 @@ namespace CityLife.EditorTools
             }
             parking.cars = cars.ToArray();
             parking.halves = halves.ToArray();
-            if (lodSize > 0f) parking.lodSize = lodSize;
-            parking.lodEnd = 0.08f;
+            if (lodSize > 0f) { parking.lodSize = lodSize; parking.lodEnd = lodSize / (45f * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
             Debug.Log($"[CityLife] parked cars: {spots.Count} places along {sides} curbs ({ruled} ruled out by bus stops, hydrants, hitch rails or the world's own parked cars, " +
                       $"{noWalk} with no sidewalk beside them, {blocked} with something standing there), a pool of {cars.Count} cars and pickups " +
-                      $"(full model to about 15 m, light copy to about 55 m, no shadows past the full model, one script for all)");
+                      $"(full model to about 15 m, light copy to about 45 m, no shadows past the full model, one script for all)");
         }
 
         // ------------------------------------------------------------------ hitch rails (B1163)

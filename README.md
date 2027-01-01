@@ -1092,6 +1092,11 @@ Use those only for testing a branch.
     - The run-in sheds have the same lighter copy for far views.
   - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
     - The blade signs on those buildings are fixed to their piers and the fire escape landings reach the wall; both hung a few centimeters off it (B2068).
+  - City streets have a solid double yellow center line, as American two-way streets do, in place of white dashes; it stops before each crossing (B2070).
+  - Hoodoos, canyon walls and campfires cost far fewer draws on phones (B2069).
+    - The scanned rock on a hoodoo or a canyon wall is one piece now: 2 draws in place of 30 on a hoodoo and 20 on a canyon wall, with the same look.
+    - A hoodoo becomes a lighter copy past about 70 m, with a fifth of the triangles.
+    - A campfire past about 30 m keeps its stone ring, embers, two moving flames and two smoke puffs: 11 draws in place of 33.
   - City walkers more than 45 m from the camera (20 m when out of view), and cars more than 70 m away (40 m when out of view), check their way less often, and far walkers' carried things skip the finger grip, so the city costs less each frame (B2043).
   - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - A "Busiest scripts" line under it names which of the townsfolk, city walkers, horses, pets, merfolk, city traffic and places coming in take the most milliseconds a picture, with the longest single call of each.

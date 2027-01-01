@@ -12,7 +12,8 @@ namespace CityLife
     /// cannot see it happen: a place gets its car while it is still past the distance the cars are drawn to, or outside
     /// the camera's view, and gives it up when you are well away. A car never appears on top of you, your horse or
     /// your truck: the place is tested first and stays empty if anything is there.
-    /// Devices with 3 GB or less use a smaller pool and every other place.
+    /// Devices with 3 GB or less, and any device while the heat guard runs the lighter setting, use half the pool and
+    /// every other place.
     /// </summary>
     public class CityParking : MonoBehaviour
     {
@@ -34,6 +35,7 @@ namespace CityLife
         int[] carAt;            // for each place: the pool car standing there, or -1
         int[] placeOf;          // for each pool car: its place, or -1
         int cap, step = 1;
+        bool lowMemory;
         float tickAt;
         Vector3 lastMe;
         bool any, first = true;
@@ -42,8 +44,7 @@ namespace CityLife
         {
             Ready();
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
-            cap = Mathf.Min(cars.Length, low ? 20 : cars.Length);
-            step = low ? 2 : 1;
+            lowMemory = low;
             foreach (var c in cars) if (c != null) c.SetActive(false);
         }
 
@@ -87,7 +88,12 @@ namespace CityLife
             first = false;
             lastMe = me;
             any = false;
-            for (int k = 0; k < cap; k++)
+            // Half the pool and every other place on a 3 GB device, and while the heat guard has the game on its lighter
+            // setting (a warm or slow phone; performance thread, Jan 1). Cars already out stay until you leave them behind.
+            bool light = lowMemory || DeviceFit.HeatGuard.Lighter;
+            cap = light ? (cars.Length + 1) / 2 : cars.Length;
+            step = light ? 2 : 1;
+            for (int k = 0; k < cars.Length; k++)
             {
                 int at = placeOf[k];
                 if (at < 0) continue;

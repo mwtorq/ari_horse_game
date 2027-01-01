@@ -691,6 +691,43 @@ def far_copy(ob, keep=0.4, fold=FAR_FOLD, thin=0.0, tall=1e9):
     return cp
 
 
+def join_objects(obs, name):
+    """Joins obs into one object in world space, named name: one draw call per material instead of one per object."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    if len(obs) > 1:
+        bpy.ops.object.join()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    obs[0].name = obs[0].data.name = name
+    return obs[0]
+
+
+def far_join(obs, name, ratio):
+    """<name>_Far for a model of several objects (a hoodoo's core and its rock cladding): copies of them joined into one
+    and thinned to ratio of their triangles."""
+    cps = []
+    for o in obs:
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        cps.append(c)
+    far = join_objects(cps, name + "_FarTmp")
+    decimate(far, ratio)
+    far.name = far.data.name = name + "_Far"
+    print("FAR", name, len(far.data.polygons), "faces,", len(far.data.materials), "materials", flush=True)
+    return far
+
+
+def campfire_far(base):
+    """Campfire_Far: the stone ring, logs and embers at a third of the triangles, the charring folded into the logs.
+    WorldTown.cs draws two of the moving flame tongues and two smoke puffs with it."""
+    far = far_copy(base, keep=0.0, fold={"c_dark": "t_driftwood"})
+    decimate(far, 0.3)
+    return far
+
+
 def _drop_slots(o):
     """Drops the material slots no face of o uses (set the indices again after clear(), which resets them)."""
     used = sorted({p.material_index for p in o.data.polygons})
@@ -3371,6 +3408,9 @@ BAY = 3.4          # one window bay and one floor; facade textures hold 4 x 4 of
 SHOP_PAINT = ("t_green", "g_black", "t_red", "g_leather", "t_blue", "t_beam_dark")   # build 3738: the canvas sign board read as a blank white panel
 
 
+CENTER_LINE, LINE_END = 36.9, 31.1      # a street's center line: each cell's yellow strip, and where it stops short of the crossing
+
+
 def _shopfronts(m, w, d, bx, by, seed):
     """B1984 (build 3729, city street life 78%): the street floor was a concrete block with flat dark glass boxes on it.
     Now each shopfront is set back between piers under a header: a low stall riser, clear glass, a lit shop behind it
@@ -3501,10 +3541,12 @@ def city_block(pool=None):
             x0, x1, y0, y1 = pool
             for a, b, c, d in ((-half, half, -half, y0), (-half, half, y1, half), (-half, x0, y0, y1), (x1, half, y0, y1)):
                 m.box(mat, ((a + b) / 2, (c + d) / 2, (z0 + z1) / 2), (b - a, d - c, z1 - z0))
-    for k in range(-4, 5):                                             # dashed center lines on the two street halves
-        for sgn in (-1, 1):
-            m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))
-            m.box("t_white", (sgn * 36.95, k * 7.4, 0.055), (0.1, 3.0, 0.01))
+    # The center line of each two-way street: a solid double yellow line, as on American streets (it was white dashes).
+    # Each cell paints its own strip 5 cm in from its edge and the next cell paints the other, so they lie 10 cm apart.
+    # They stop before the crossings, where the dashes did.
+    for sgn in (-1, 1):
+        m.box("t_paint_yellow", (0, sgn * CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))
+        m.box("t_paint_yellow", (sgn * CENTER_LINE, 0, 0.055), (0.1, 2 * LINE_END, 0.01))
     return m.finish()
 
 
@@ -3534,12 +3576,14 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
     if not canal:
         ring("c_pave", 30.0, 27.0, -0.2, 0.2)
         ring("c_concrete", 27.0, 26.6, -0.2, 0.1)                       # a low edge down to the lawn
-    for k in range(-4, 5):                                             # the same dashed center lines as city_block
-        for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):
-            if has[b]:
-                m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))
-            if has[a] and (not canal or a in canal_ends or abs(k) > 2):
-                m.box("t_white", (sgn * 36.95, k * 7.4, 0.055), (0.1, 3.0, 0.01))
+    for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):                # the same solid yellow center lines as city_block
+        if has[b]:
+            m.box("t_paint_yellow", (0, sgn * CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))
+        if has[a] and (not canal or a in canal_ends):
+            m.box("t_paint_yellow", (sgn * CENTER_LINE, 0, 0.055), (0.1, 2 * LINE_END, 0.01))
+        elif has[a]:                                                    # the canal crosses the middle: a line on each side of it
+            for e in (-1, 1):
+                m.box("t_paint_yellow", (sgn * CENTER_LINE, e * (LINE_END + 20.7) / 2, 0.055), (0.1, LINE_END - 20.7, 0.01))
     return m.finish()
 
 
@@ -3554,8 +3598,7 @@ def city_road_rim(name, corner=False):
     else:
         m.box("c_asphalt", (0, -33.5, -0.2), (60.0, 7.0, 0.5))
         m.box("c_concrete", (0, -29.8, -0.2), (60.0, 0.4, 0.5))
-        for k in range(-4, 5):                                             # the dashed center line, as city_block lays it
-            m.box("t_white", (k * 7.4, -36.95, 0.055), (3.0, 0.1, 0.01))
+        m.box("t_paint_yellow", (0, -CENTER_LINE, 0.055), (2 * LINE_END, 0.1, 0.01))     # its half of the double yellow center line, as city_block lays it
     return m.finish()
 
 
@@ -5012,16 +5055,19 @@ def _red_sheets(core, spots):
         v.co -= ctr
     # its own material: the scan's picture is darker than the tiled one, so it takes a stronger tint to match the red ground (B1984, build 3729)
     src.data.materials[0] = bpy.data.materials.get("t_redrock_scan") or bpy.data.materials.new("t_redrock_scan")
-    out = [core]
+    sheets = []
     for k, (loc, rot, scale) in enumerate(spots):
         o = src.copy()
         o.data = src.data.copy()
         bpy.context.scene.collection.objects.link(o)
         o.matrix_world = Matrix.Translation(loc) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
         o.name = "RedRock%d" % k
-        out.append(o)
+        sheets.append(o)
     bpy.data.objects.remove(src, do_unlink=True)
-    return out
+    # One object for all the sheets (Android frame rate, Jan 1, 2027, B2069): 19 to 29 sheets were a draw call each on
+    # every hoodoo, arch and canyon wall. The core stays its own object, first, and the cladding's name still starts
+    # with RedRock: WorldTown.cs makes a canyon wall solid from the child that is neither *_Far nor RedRock*.
+    return [core, join_objects(sheets, "RedRock")] if sheets else [core]
 
 
 def c_rockarch():
@@ -5573,6 +5619,8 @@ def export_country():
             continue
         clear()
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
+        if name == "Hoodoo":                                             # a light copy for far views (B2069); CanyonWall brings its own
+            made = made + [far_join(made, name, 0.2)]
         export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
 
 
@@ -8865,6 +8913,8 @@ def main():
         ob = fn()
         if round_:
             soften(ob, angle=50.0)
+        if name == "Campfire":                                           # a light copy for far views (B2069)
+            ob = ob + [campfire_far(ob[0])]
         export(ob if isinstance(ob, list) else [ob], name, smooth=round_)
 
     export_mer()
