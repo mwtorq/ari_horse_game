@@ -324,8 +324,74 @@ namespace CityLife.EditorTools
 
         // ------------------------------------------------------------------ cars
 
+        static int brakeCars;
+        static readonly Dictionary<Texture, Material> brakeLook = new Dictionary<Texture, Material>();
+
+        /// <summary>Brake lamps (B2058): a copy of the car model's own rear lamp glass (its optics material, the faces at the
+        /// back), lifted 5 mm off the body and drawn by CityLife/BrakeGlow, which lights the red of the lamp texture and
+        /// cuts the rest away, so only the red lenses glow and exactly on the model's lamps. Off until CityCar brakes or
+        /// stands.</summary>
+        static GameObject BrakeLamps(Transform car)
+        {
+            var shader = Shader.Find("CityLife/BrakeGlow");
+            if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] brake lamps FAIL: the CityLife/BrakeGlow shader did not compile"); return null; }
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            Material glow = null;
+            foreach (var mf in car.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mr = mf.GetComponent<MeshRenderer>(); var mesh = mf.sharedMesh;
+                if (mr == null || mesh == null || mf.name.StartsWith("Wheel_")) continue;
+                var mats = mr.sharedMaterials;
+                var toCar = car.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                var verts = mesh.vertices; var uvs = mesh.uv; var norms = mesh.normals;
+                if (uvs.Length != verts.Length) continue;
+                for (int sm = 0; sm < mesh.subMeshCount && sm < mats.Length; sm++)
+                {
+                    if (mats[sm] == null || !mats[sm].name.Contains("Optics") || mats[sm].mainTexture == null) continue;
+                    var tex = mats[sm].mainTexture;
+                    if (!brakeLook.TryGetValue(tex, out glow))
+                    {
+                        glow = new Material(shader) { name = "CityCar_BrakeLamp" };
+                        glow.SetTexture("_BaseMap", tex);
+                        brakeLook[tex] = glow;
+                    }
+                    var idx = mesh.GetTriangles(sm);
+                    float rear = float.MaxValue;
+                    foreach (int i in idx) rear = Mathf.Min(rear, toCar.MultiplyPoint3x4(verts[i]).z);
+                    for (int k = 0; k + 2 < idx.Length; k += 3)
+                    {
+                        Vector3 a = toCar.MultiplyPoint3x4(verts[idx[k]]), b = toCar.MultiplyPoint3x4(verts[idx[k + 1]]), c = toCar.MultiplyPoint3x4(verts[idx[k + 2]]);
+                        if ((a.z + b.z + c.z) / 3f > rear + 0.35f) continue;          // only the lamps at the back
+                        int at = v.Count;
+                        for (int j = 0; j < 3; j++)
+                        {
+                            int i = idx[k + j];
+                            Vector3 n = norms.Length == verts.Length ? toCar.MultiplyVector(norms[i]).normalized : Vector3.back;
+                            v.Add(toCar.MultiplyPoint3x4(verts[i]) + n * 0.005f);
+                            uv.Add(uvs[i]);
+                        }
+                        tri.Add(at); tri.Add(at + 1); tri.Add(at + 2);
+                    }
+                }
+            }
+            if (tri.Count == 0 || glow == null) return null;
+            var mesh2 = new Mesh { name = "CityCar_BrakeLamps" };
+            mesh2.SetVertices(v); mesh2.SetUVs(0, uv); mesh2.SetTriangles(tri, 0);
+            mesh2.RecalculateNormals(); mesh2.RecalculateBounds();
+            var go = new GameObject("BrakeLamps");
+            go.transform.SetParent(car, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh2;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = glow;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            go.SetActive(false);
+            return go;
+        }
+
         static CityCar[] BuildCars(Transform root)
         {
+            brakeCars = 0;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
             {
@@ -372,6 +438,8 @@ namespace CityLife.EditorTools
                     foreach (var r in rs) box.Encapsulate(r.bounds);
                     car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents, truck);
                 }
+                car.brakes = BrakeLamps(go.transform);
+                if (car.brakes != null) brakeCars++;
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 if (rs.Length > 0) Plates(go.transform, k);
                 car.engine = Engine(go);
@@ -382,7 +450,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} cars built");
+            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps");
             return list.ToArray();
         }
 
@@ -2461,6 +2529,7 @@ namespace CityLife.EditorTools
             var baked = new List<GameObject>();
             var hidden = new List<SkinnedMeshRenderer>();
             Travelers.TravelerHorse horse = null;
+            var braked = new List<GameObject>();
             var roads = UnityEngine.Object.FindFirstObjectByType<Travelers.TravelerRoads>(FindObjectsInactive.Include);
             if (roads != null && roads.pool.Length > 0) { horse = roads.pool[roads.pool.Length - 1]; if (horse != null) Keep(horse); }
             try
@@ -2477,7 +2546,12 @@ namespace CityLife.EditorTools
                         if (car == null) continue;
                         car.gameObject.SetActive(true);
                         float len = Vector3.Distance(cl.NodePos(other), cl.NodePos(node)) - 2f * CityLife.StopBack;
-                        if (k == 0) car.Pose(cl, other, node, len - 0.8f - (streets.IndexOf(s) % 2) * 9f);
+                        // waiting with its front at the stop line and its brake lamps lit (B2056, B2058)
+                        if (k == 0)
+                        {
+                            car.Pose(cl, other, node, len - Mathf.Max(0.8f, car.halfLength - 0.2f) - (streets.IndexOf(s) % 2) * 9f);
+                            if (car.brakes != null) { car.brakes.SetActive(true); braked.Add(car.brakes); }
+                        }
                         else car.Pose(cl, node, other, 6f + streets.IndexOf(s) * 5f);
                     }
                 }
@@ -2685,6 +2759,7 @@ namespace CityLife.EditorTools
             finally
             {
                 CityLife.ClearPolice();
+                foreach (var lit in braked) if (lit != null) lit.SetActive(false);
                 if (horse != null) { horse.Unseat(); }
                 foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
                 foreach (var smr in hidden) if (smr != null) smr.enabled = true;
