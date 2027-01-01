@@ -222,6 +222,10 @@ namespace World.EditorTools
             { "t_yucca", new Spec(null, null, C(0.37f, 0.44f, 0.27f), 0.14f) },   // stiff, waxy, gray-green
             { "t_yucca_pale", new Spec(null, null, C(0.50f, 0.53f, 0.31f), 0.12f) },
             { "t_oldred_cloth", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.17f, 0.14f), 0.04f) },   // a washed-out red work shirt
+            { "t_redboard", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.84f, 0.27f, 0.21f), 0.05f) },   // old red barn boards
+            { "t_redboard_pale", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.90f, 0.38f, 0.30f), 0.04f) },   // and ones the sun has faded
+            { "t_brushwood", new Spec(null, null, C(0.22f, 0.15f, 0.10f), 0.03f) },   // cut twigs packed in a brush fence
+            { "t_brushgreen", new Spec(null, null, C(0.20f, 0.26f, 0.11f), 0.03f) },   // and the birch tops still green
             { "t_lichenrock", new Spec(Tex + "lichen_rock_diff.jpg", null, C(1f, 1f, 1f), 0.06f) },   // dry brook stones
             { "t_wetrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.42f, 0.46f, 0.47f), 0.42f) },   // and wet ones
             { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // a circular saw's plate, bright from use

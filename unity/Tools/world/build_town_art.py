@@ -46,7 +46,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -5761,24 +5761,81 @@ def c_lighthouse():
 
 
 def c_coveredbridge():
+    """A covered bridge, 26 m along y, its deck at z = 0 (B1984): red upright boards weathered by the plank, a timber truss
+    with an arch inside, rafters under a shingle roof, board gables over the two portals, stone abutments in the banks."""
+    import random
+    rnd = random.Random(1852)
     m = Mesh("CoveredBridge")
     L, W = 26.0, 5.6
-    m.box("t_wood_old", (0, 0, -0.2), (W, L, 0.4))                                # deck, along y (the road)
+    hw = W / 2
+    for x in (-2.3, -0.8, 0.8, 2.3):                                              # stringers under the deck
+        m.box("t_timber", (x, 0, -0.29), (0.3, L - 0.3, 0.34))
+    n = 74
+    for k in range(n):                                                            # deck planks laid across, worn level
+        y = -L / 2 + L * (k + 0.5) / n
+        m.box("t_wood_old" if rnd.random() < 0.7 else "t_wood_gray", (rnd.uniform(-0.03, 0.03), y, -0.06), (W + 0.16, L / n - 0.014, 0.12))
     for sy in (-1, 1):
-        m.box("t_stone", (0, sy * (L / 2 - 1.5), -2.6), (W + 1.2, 3.0, 4.8))      # stone abutments in the banks
-    for sx in (-1, 1):                                                            # board-and-batten sides with windows
-        for k in range(6):
-            y0 = -L / 2 + 1.0 + k * (L - 2.0) / 6
-            seg = (L - 2.0) / 6
-            m.box("t_siding_red", (sx * W / 2, y0 + seg / 2, 0.55), (0.18, seg, 1.1))
-            m.box("t_siding_red", (sx * W / 2, y0 + seg / 2, 2.85), (0.18, seg, 1.5))
-            m.box("t_siding_red", (sx * W / 2, y0 + 0.3, 1.7), (0.18, 0.6, 1.2))
-        m.box("t_siding_red", (sx * W / 2, 0, 1.6), (0.18, L, 0.1))
-        m.box("t_trim", (sx * (W / 2 + 0.05), 0, 3.62), (0.2, L, 0.15))
-    for sy in (-1, 1):                                                            # portals: gable ends with the opening
-        m.box("t_siding_red", (0, sy * L / 2, 3.95), (W + 0.2, 0.2, 0.5))
-        m.box("t_trim", (0, sy * (L / 2 + 0.08), 3.6), (3.8, 0.12, 0.22))
-    _prism(m, "t_roof_slate", (0, 0, 3.7), W + 1.4, L + 1.0, 2.1, along="y")
+        m.box("t_stone", (0, sy * (L / 2 - 1.5), -2.72), (W + 1.2, 3.0, 4.56))    # stone abutments in the banks
+        for k in range(5):                                                        # and their cap stones
+            m.box("t_stone", (-2.72 + 1.36 * k, sy * (L / 2 - 1.5), -0.45), (1.34, 3.16, 0.1))
+    nb = 76
+    for sx in (-1, 1):                                                            # upright boards: a low wall, an open strip
+        for k in range(nb):                                                       # for light and a high wall
+            y = -L / 2 + L * (k + 0.5) / nb
+            o = sx * (hw + 0.03 + rnd.uniform(-0.006, 0.006))
+            w_ = L / nb - 0.012
+            for z0, z1 in ((-0.34 - rnd.uniform(0, 0.03), 1.12), (2.18, 3.72)):
+                m.box("t_redboard" if rnd.random() < 0.72 else "t_redboard_pale", (o, y, (z0 + z1) / 2), (0.035, w_, z1 - z0))
+        for z in (0.1, 1.06, 2.26, 3.64):                                         # girts the boards are nailed to
+            m.box("t_timber", (sx * (hw - 0.05), 0, z), (0.12, L, 0.16))
+        m.box("t_wood_gray", (sx * (hw + 0.03), 0, 1.15), (0.22, L, 0.05))        # sill of the open strip
+        bays = 8
+        for k in range(bays + 1):                                                 # the truss: posts with braces toward the middle
+            y = -L / 2 + 0.12 + (L - 0.24) * k / bays
+            m.box("t_timber", (sx * (hw - 0.09), y, 1.85), (0.2, 0.22, 3.7))
+            if k < bays:
+                y1 = -L / 2 + 0.12 + (L - 0.24) * (k + 1) / bays
+                lo, hi = (y, y1) if k < bays / 2 else (y1, y)
+                m.beam("t_timber", (sx * (hw - 0.12), lo, 0.2), (sx * (hw - 0.12), hi, 3.55), 0.13, 0.17)
+        arch = [(sx * (hw - 0.25), (L / 2 - 0.5) * (2 * t / 18 - 1), 0.15 + 2.75 * (1 - (2 * t / 18 - 1) ** 2)) for t in range(19)]
+        for a, b in zip(arch, arch[1:]):                                          # the long arch bolted to the posts
+            m.beam("t_wood_old", a, b, 0.1, 0.3)
+    eave, rise, over = 3.74, 2.1, 0.62
+    run = hw + over
+    ang = math.atan2(rise, run)
+    drop = lambda x: eave + rise * (1 - abs(x) / run)
+    for k in range(14):                                                           # rafters, tie beams and knee braces
+        y = -L / 2 + 0.12 + (L - 0.24) * k / 13
+        for sx in (-1, 1):
+            m.beam("t_timber", (sx * (run - 0.06), y, drop(run - 0.06) - 0.05), (0, y, drop(0) - 0.09), 0.09, 0.16)
+            if k % 2 == 0:
+                m.beam("t_timber", (sx * (hw - 0.1), y, 3.0), (sx * (hw - 0.85), y, 3.72), 0.11, 0.11)
+        if k % 2 == 0:
+            m.box("t_timber", (0, y, 3.76), (W, 0.18, 0.2))
+    length = math.hypot(run, rise)
+    for sx in (-1, 1):                                                            # courses of shingles, each lapping the one below
+        rows = 12
+        for r_ in range(rows):
+            f = (r_ + 0.5) / rows
+            m.box("t_roof_slate", (sx * run * (1 - f), 0, eave + rise * f + 0.055), (length / rows + 0.06, L + 1.0, 0.03),
+                  rot=(0, sx * (ang - 0.045), 0))
+        m.beam("t_trim", (sx * (run + 0.02), -L / 2 - 0.5, eave - 0.03), (sx * (run + 0.02), L / 2 + 0.5, eave - 0.03), 0.04, 0.18)
+        m.box("t_roof_slate", (sx * 0.11, 0, eave + rise + 0.075), (0.26, L + 1.02, 0.03), rot=(0, sx * ang, 0))
+        for sy in (-1, 1):                                                        # white barge boards
+            m.beam("t_trim", (sx * (run + 0.02), sy * (L / 2 + 0.5), eave - 0.02), (0, sy * (L / 2 + 0.5), eave + rise - 0.02), 0.05, 0.2)
+    for sy in (-1, 1):                                                            # the gables: boards down to a low arch over the road
+        yb = sy * (L / 2 + 0.03)
+        for k in range(21):
+            x = -2.94 + 0.294 * k
+            top = drop(x) - 0.06
+            low = 3.05 + 0.42 * math.sqrt(max(0.0, 1 - (x / 2.5) ** 2)) if abs(x) < 2.5 else -0.3
+            m.box("t_redboard" if rnd.random() < 0.72 else "t_redboard_pale", (x, yb + rnd.uniform(-0.006, 0.006), (low + top) / 2), (0.282, 0.035, top - low))
+        edge = [(2.5 * math.cos(math.pi * k / 12), yb + sy * 0.03, 3.03 + 0.42 * math.sin(math.pi * k / 12)) for k in range(13)]
+        for a, b in zip(edge, edge[1:]):
+            m.beam("t_trim", a, b, 0.05, 0.12)
+        for sx in (-1, 1):
+            m.box("t_trim", (sx * 2.5, yb + sy * 0.03, 1.4), (0.12, 0.05, 3.3))
+            m.box("t_trim", (sx * 2.98, yb + sy * 0.03, 1.7), (0.12, 0.06, 4.0))
     return m.finish()
 
 
@@ -6617,11 +6674,37 @@ def c_xclog():
 
 
 def c_xcbrush():
+    """A brush fence on the cross-country course (B1984): a box of old rails packed with cut birch twigs, trimmed level on
+    top, between two white flag posts."""
+    import random
+    rnd = random.Random(77)
     m = Mesh("XcBrush")
-    m.box("t_wood_old", (0, 0, 0.25), (4.0, 1.2, 0.5))
-    m.box("g_leaf", (0, 0, 0.8), (3.9, 0.9, 0.7))
-    for x in (-2.0, 2.0):
-        m.box("t_white", (x, 0, 0.9), (0.12, 0.12, 1.8))                          # flags posts (white)
+    for sy in (-1, 1):                                                            # the box: rails on short posts
+        for k in range(3):
+            _log(m, (-2.05 - rnd.uniform(0, 0.08), sy * 0.54, 0.09 + 0.165 * k), (2.05 + rnd.uniform(0, 0.08), sy * 0.54, 0.09 + 0.165 * k), 0.083, seed=k + 9 * sy + 20, mat="t_bark", sides=7, rough=0.03)
+        for x in (-1.35, 0, 1.35):
+            m.cyl("t_timber", (x, sy * 0.66, -0.25), 0.055, 0.83, sides=7)
+    for sx in (-1, 1):
+        for k in range(3):
+            m.box("t_timber", (sx * 1.95, 0, 0.09 + 0.165 * k), (0.07, 1.0, 0.155))
+    m.box("t_brushwood", (0, 0, 0.42), (3.84, 0.8, 0.76))                        # the packed middle, dark between the twigs
+    bm = m.bm
+    sets = {"t_brushwood": [], "t_brushgreen": []}
+    for k in range(1150):
+        x, y = rnd.uniform(-1.92, 1.92), rnd.choice((-1, 1)) * (0.5 * rnd.random() ** 0.8)
+        h_ = 1.13 + rnd.uniform(-0.07, 0.05)
+        lx, ly = rnd.uniform(-0.1, 0.1), y * 0.16 + rnd.uniform(-0.04, 0.04)
+        z0 = 0.4 if abs(y) > 0.38 else 0.72
+        r_ = rnd.uniform(0.022, 0.036)
+        a0 = rnd.uniform(0, math.tau)
+        base = [bm.verts.new((x + r_ * math.cos(a0 + math.tau * q / 3), y + r_ * math.sin(a0 + math.tau * q / 3), z0)) for q in range(3)]
+        tip = bm.verts.new((x + lx, y + ly, h_))
+        sets["t_brushgreen" if k % 5 < 3 else "t_brushwood"].extend(bm.faces.new((base[q], base[(q + 1) % 3], tip)) for q in range(3))
+    for mat, fs in sets.items():
+        m._tag(fs, mat)
+    for x in (-2.16, 2.16):                                                       # flag posts
+        m.cyl("t_white", (x, 0, -0.2), 0.045, 2.15, sides=8, r1=0.035)
+        m.box("t_red" if x > 0 else "t_white", (x + 0.17, 0, 1.82), (0.3, 0.012, 0.2))
     return m.finish()
 
 
@@ -8371,27 +8454,61 @@ def c_boardwalk():
 
 
 def c_birdblind():
-    """A bird blind on stilts at the end of the boardwalk: a plank hut with a long viewing slot facing the pools
-    (-y), the door at the back (+y), a bench inside, a shingle roof."""
+    """A bird blind on stilts at the end of the boardwalk: a hut of gray upright boards with a long viewing slot facing the
+    pools (-y), the door at the back (+y), a bench inside, a shingle lean-to roof on rafters."""
+    import random
+    rnd = random.Random(1018)
     m = Mesh("BirdBlind")
     W, Dp, H = 4.4, 3.0, 2.3
-    m.box("t_wood_old", (0, 0, -0.04), (W + 0.4, Dp + 0.4, 0.08))                 # floor, level with the walk
+    tilt = 0.12
+    under = lambda y: H + 0.09 - math.tan(tilt) * (y - 0.1)                       # the roof's underside at y
+    wood = lambda: "t_driftwood" if rnd.random() < 0.65 else "t_timber"
+    for k in range(17):                                                           # floor boards, level with the walk
+        y = -(Dp + 0.4) / 2 + (Dp + 0.4) * (k + 0.5) / 17
+        m.box(wood(), (0, y, -0.03), (W + 0.4, 0.19, 0.06))
+    for y in (-Dp / 2, 0, Dp / 2):
+        m.box("t_timber", (0, y, -0.14), (W + 0.3, 0.12, 0.16))
+    for x in (-W / 2 + 0.06, W / 2 - 0.06):
+        for y in (-Dp / 2 + 0.06, Dp / 2 - 0.06):
+            m.cyl("t_timber", (x, y, -2.0), 0.09, 2.0 + under(y) - 0.04, sides=8)
+    def boards(a, b, z0, z1, side):                                               # upright boards from a to b on one wall
+        n = max(1, round(abs(b - a) / 0.2))
+        for k in range(n):
+            c = a + (b - a) * (k + 0.5) / n
+            o = rnd.uniform(-0.006, 0.006)
+            x, y = (c, side + o) if abs(side) == Dp / 2 else (side + o, c)
+            top = z1 if z1 is not None else under(y) - 0.02
+            size = (abs(b - a) / n - 0.01, 0.035) if abs(side) == Dp / 2 else (0.035, abs(b - a) / n - 0.01)
+            m.box(wood(), (x, y, (z0 + top) / 2), (size[0], size[1], top - z0))
+    boards(-W / 2, W / 2, -0.12, 1.0, -Dp / 2)                                    # front, below the slot
+    boards(-W / 2, W / 2, H - 0.9, None, -Dp / 2)                                 # and above it
     for x in (-W / 2, W / 2):
+        boards(-Dp / 2, Dp / 2, -0.12, None, x)
+    boards(-W / 2, -0.55, -0.12, None, Dp / 2)                                    # the back, either side of the doorway
+    boards(0.55, W / 2, -0.12, None, Dp / 2)
+    boards(-0.55, 0.55, H - 0.35, None, Dp / 2)
+    m.box("t_timber", (0, -Dp / 2 - 0.08, 1.02), (W + 0.1, 0.26, 0.05))           # the sill to rest the field glasses on
+    m.box("t_timber", (0, -Dp / 2 - 0.03, H - 0.92), (W + 0.06, 0.07, 0.09))
+    for x in (-1.1, 1.1):
+        m.box("t_timber", (x, -Dp / 2 + 0.05, 1.2), (0.08, 0.07, 0.4))            # posts in the slot
+    for x in (-0.6, 0.6):
+        m.box("t_timber", (x, Dp / 2 + 0.02, 0.98), (0.1, 0.07, 2.0))             # the door frame
+    m.box("t_timber", (0, Dp / 2 + 0.02, 1.99), (1.3, 0.07, 0.1))
+    for x in (-W / 2, W / 2):                                                     # corner boards
         for y in (-Dp / 2, Dp / 2):
-            m.cyl("t_timber", (x, y, -2.0), 0.1, 2.0 + H, sides=7)
-    m.box("t_wood_old", (0, -Dp / 2, 0.5), (W, 0.07, 1.0))                        # front, below the slot
-    m.box("t_wood_old", (0, -Dp / 2, H - 0.45), (W, 0.07, 0.9))                   # and above it
-    m.box("t_timber", (0, -Dp / 2 - 0.08, 1.02), (W, 0.25, 0.05))                 # the sill
-    for x in (-W / 2, W / 2):
-        m.box("t_wood_old", (x, 0, H / 2), (0.07, Dp, H))
-    for x0, x1 in ((-W / 2, -0.55), (0.55, W / 2)):                               # the back, round the doorway
-        m.box("t_wood_old", ((x0 + x1) / 2, Dp / 2, H / 2), (x1 - x0, 0.07, H))
-    m.box("t_wood_old", (0, Dp / 2, H - 0.2), (1.1, 0.07, 0.4))
+            m.box("t_timber", (x, y, (under(y) - 0.16) / 2), (0.11, 0.11, under(y) + 0.06))
     m.box("t_wood_old", (0, -0.6, 0.45), (W - 0.4, 0.4, 0.06))                    # bench
     seats_along(-W / 2 + 0.5, -0.6, W / 2 - 0.5, -0.6, 0.48, 0.0, -1.0, 0.4, 0.48, back=False)   # B1444: looking out
     for x in (-1.6, 0, 1.6):
         m.box("t_timber", (x, -0.6, 0.22), (0.08, 0.3, 0.44))
-    m.box("t_roof_slate", (0, 0.1, H + 0.12), (W + 0.6, Dp + 0.9, 0.12), rot=(-0.12, 0, 0))   # lean-to roof
+    y0, y1 = 0.1 - (Dp + 0.9) / 2, 0.1 + (Dp + 0.9) / 2
+    for k in range(6):                                                            # rafters, showing at both eaves
+        x = -W / 2 - 0.1 + (W + 0.2) * k / 5
+        m.beam("t_timber", (x, y0 + 0.06, under(y0) - 0.045), (x, y1 - 0.06, under(y1) - 0.045), 0.07, 0.09)
+    for k in range(10):                                                           # shingle courses, the low edge laid first
+        f = (k + 0.5) / 10
+        y = y1 + (y0 - y1) * f
+        m.box("t_roof_slate", (0, y, under(y) + 0.035), (W + 0.6, (y1 - y0) / 10 + 0.07, 0.03), rot=(-tilt + 0.05, 0, 0))
     return m.finish()
 
 
@@ -8850,7 +8967,7 @@ def c_outhouse():
         m.box("t_wood_old", (x, d / 2, 0.24 + hb / 2), (w / 6 - 0.012, 0.04, hb))
     for x in (-w / 2 + 0.09, w / 2 - 0.09):                                       # front corner boards
         m.box("t_wood_old", (x, -d / 2, 0.24 + hf / 2), (0.18, 0.04, hf))
-    m.box("t_wood_old", (0, -d / 2, 0.24 + hf - 0.2), (w, 0.04, 0.4))             # header over the door
+    m.box("t_wood_old", (0, -d / 2 - 0.012, 0.24 + hf - 0.2), (w + 0.05, 0.04, 0.4))   # header over the door
     for k in range(4):                                                            # the plank door
         x = -0.4 + 0.2667 * k
         m.box("t_timber", (x, -d / 2 - 0.02, 0.26 + 0.95), (0.255, 0.04, 1.9))
@@ -8858,7 +8975,7 @@ def c_outhouse():
     for z in (0.6, 1.6):
         m.box("t_timber", (0, -d / 2 - 0.06, z), (0.98, 0.025, 0.1))              # door battens
     m.box("t_timber", (0.42, -d / 2 - 0.08, 1.15), (0.2, 0.03, 0.05))             # the latch
-    m.box("t_galv", (0, 0, 0.24 + (hf + hb) / 2 + 0.06), (w + 0.36, d + 0.5, 0.035), rot=(math.atan2(hb - hf, d), 0, 0))   # tin roof
+    m.box("t_roof_rust", (0, 0, 0.24 + (hf + hb) / 2 + 0.06), (w + 0.36, d + 0.5, 0.035), rot=(math.atan2(hb - hf, d), 0, 0))   # tin roof
     return m.finish()
 
 
