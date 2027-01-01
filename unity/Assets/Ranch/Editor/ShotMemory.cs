@@ -17,6 +17,7 @@ namespace Ranch.EditorTools
     public static class ShotMemory
     {
         static readonly Dictionary<long, RenderTexture> targets = new Dictionary<long, RenderTexture>();
+        static readonly Dictionary<long, RenderTexture> canvases = new Dictionary<long, RenderTexture>();
         static readonly Dictionary<long, Texture2D> readbacks = new Dictionary<long, Texture2D>();
         static int shots;
 
@@ -37,6 +38,34 @@ namespace Ranch.EditorTools
                 targets[k] = rt;
             }
             if (!rt.IsCreated()) rt.Create();
+            return rt;
+        }
+
+        /// <summary>Where a still is drawn. A camera that draws into a texture takes that texture's format for all its own
+        /// work, HDR setting or not, so in every still up to build 3756 anything brighter than 1 was cut off before the tone
+        /// curve: snow, clouds and lit windows all came out one light gray (215 of 255), which no device with HDR shows
+        /// (B1984). A camera with HDR on now draws into a half-float target, and Develop turns that into the 8-bit one.</summary>
+        public static RenderTexture Canvas(Camera cam, int width, int height)
+        {
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (cam == null || !cam.allowHDR || urp == null || !urp.supportsHDR || !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf))
+                return Target(width, height);
+            long k = Key(width, height);
+            if (!canvases.TryGetValue(k, out var rt) || rt == null)
+            {
+                rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
+                { name = $"Still canvas {width}x{height}", hideFlags = HideFlags.HideAndDontSave };
+                canvases[k] = rt;
+            }
+            if (!rt.IsCreated()) rt.Create();
+            return rt;
+        }
+
+        /// <summary>The finished still, ready to be read back: the canvas copied into the 8-bit target (sRGB on the way in).</summary>
+        public static RenderTexture Develop(RenderTexture canvas)
+        {
+            var rt = Target(canvas.width, canvas.height);
+            if (canvas != rt) Graphics.Blit(canvas, rt);
             return rt;
         }
 
