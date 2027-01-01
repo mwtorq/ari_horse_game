@@ -58,7 +58,7 @@ namespace World
             RenderTexture.active = was;
             if (worn != sun)
             {
-                Off();
+                TakeOff();                       // not Off: that would throw away the picture just drawn
                 worn = sun;
                 hadCookie = sun.cookie;
                 var data = sun.GetUniversalAdditionalLightData();
@@ -74,6 +74,12 @@ namespace World
         /// <summary>Gives the sun back as it was and lets the picture go.</summary>
         public static void Off()
         {
+            TakeOff();
+            if (rt != null) { rt.Release(); if (Application.isPlaying) Object.Destroy(rt); else Object.DestroyImmediate(rt); rt = null; }
+        }
+
+        static void TakeOff()
+        {
             if (worn != null)
             {
                 worn.cookie = hadCookie;
@@ -83,7 +89,6 @@ namespace World
             }
             worn = null;
             hadCookie = null;
-            if (rt != null) { rt.Release(); if (Application.isPlaying) Object.Destroy(rt); else Object.DestroyImmediate(rt); rt = null; }
         }
     }
 }
