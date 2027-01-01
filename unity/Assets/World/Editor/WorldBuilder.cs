@@ -646,7 +646,7 @@ namespace World.EditorTools
                 }
                 if (p.m == "PicnicSpread")       // no grass grows up through the picnic cloth (B1984)
                 {
-                    strips.Add(new Vector4(p.x - 1.3f, p.z - 1.3f, p.x + 1.3f, p.z + 1.3f));
+                    strips.Add(new Vector4(p.x - 1.9f, p.z - 1.9f, p.x + 1.9f, p.z + 1.9f));      // a tuft spreads up to a cell from its middle: at 1.3 m the cloth lost a corner (build 3765)
                     continue;
                 }
                 if (!p.m.StartsWith("CityLawn", StringComparison.Ordinal)) continue;

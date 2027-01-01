@@ -5435,6 +5435,28 @@ def c_mountainhut():
     return m.finish()
 
 
+def _cloth(m, mats, at, cols, rows, thick=0.006):
+    """A sheet of striped cloth seen from both sides: at(u, v) gives its point, u across the stripes and v down from the
+    top, both 0 to 1. One stripe for each entry of mats, `cols` cells wide. Smooth, so its folds shade as cloth."""
+    from mathutils import Vector as V_
+    nx = cols * len(mats)
+    P = [[V_(at(i / nx, j / rows)) for j in range(rows + 1)] for i in range(nx + 1)]
+    def nrm(i, j):
+        a, b = P[min(nx, i + 1)][j] - P[max(0, i - 1)][j], P[i][min(rows, j + 1)] - P[i][max(0, j - 1)]
+        return a.cross(b).normalized()
+    for side in (1, -1):
+        g = [[m.bm.verts.new(P[i][j] + nrm(i, j) * thick * 0.5 * side) for j in range(rows + 1)] for i in range(nx + 1)]
+        for k, mat in enumerate(mats):
+            fs = set()
+            for i in range(k * cols, (k + 1) * cols):
+                for j in range(rows):
+                    q = (g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1])
+                    f = m.bm.faces.new(q if side > 0 else q[::-1])
+                    f.smooth = True
+                    fs.add(f)
+            m._tag(fs, mat)
+
+
 def c_fairtent():
     """A stall at the County Fair: iron poles and guy ropes, a striped canvas roof with a scalloped valance, a counter
     with a cloth skirt, jars, pies and a cash box on it, crates behind and bunting across the front (B1984)."""
@@ -5449,22 +5471,38 @@ def c_fairtent():
         m.cyl("t_iron", (-3, y, 2.58), 0.035, 6.0, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'), smooth=True)
     m.box("t_wood", (0, -2.1, 0.5), (5.6, 0.8, 1.0))                              # the counter
     m.box("t_wood_old", (0, -2.1, 1.02), (5.8, 0.95, 0.05))                       # its top, overhanging
-    for k in range(14):                                                           # a striped cloth skirt down its front
-        m.box("t_red" if k % 2 == 0 else "t_canvas", (-2.6 + 0.4 * k, -2.515, 0.52), (0.4, 0.02, 0.96))
-    for k in range(12):                                   # back wall in the roof's stripes, so a stall seen from behind is a fair
-        m.box("t_red" if k % 2 == 0 else "t_canvas", (-2.75 + 0.5 * k, 2.5, 1.3), (0.5, 0.05, 2.6))       # stall, not a white box (B1984)
+    # The canvas hangs (B1984, build 3765: flat painted boards stood for it): walls in folds that open toward the hem, a
+    # roof that sags between ridge and eave, and a valance cut in round scallops.
+    from mathutils import noise
+    stripes = lambda n: ["t_red" if k % 2 == 0 else "t_canvas" for k in range(n)]
+    def hang(u, v, run, seed, deep):
+        """How far the cloth stands off its flat line: folds about half a meter apart, tight at the top and loose at the hem."""
+        x = u * run
+        return deep * (0.25 + 0.75 * v) * (math.sin(x * 12.5 + 2.2 * noise.noise(Vector((x * 1.3, seed, v * 0.8)))) * 0.6 + 1.3 * noise.noise(Vector((x * 2.1, seed + 9.0, v * 1.2))))
+    _cloth(m, stripes(14), lambda u, v: (-2.8 + 5.6 * u, -2.53 + hang(u, v, 5.6, 1.0, 0.030), 1.0 - 0.97 * v), 4, 3)           # a skirt down the counter's front
+    _cloth(m, stripes(12), lambda u, v: (3.0 - 6.0 * u, 2.55 + hang(u, v, 6.0, 4.0, 0.075), 2.62 - 2.58 * v), 5, 6)              # back wall in the roof's stripes
     for sx in (-1, 1):                                                            # half side walls at the back, striped too
-        for k in range(4):
-            m.box("t_red" if k % 2 == 0 else "t_canvas", (sx * 3.0, 0.75 + 0.5 * k, 1.3), (0.05, 0.5, 2.6))
-        m.box("t_canvas", (sx * 3.0, 0.62, 0.08), (0.06, 0.25, 0.16))           # its hem pegged down
-    for k in range(6):                                                            # striped roof
-        mat_ = "t_red" if k % 2 == 0 else "t_canvas"
-        _prism(m, mat_, (-2.5 + k, 0, 2.6), 1.0, 5.6, 1.1)
-        for j in range(2):                                                        # scalloped valance hanging from the front and back eaves
-            for sy in (-1, 1):
-                x = -2.75 + k + 0.5 * j
-                m.box(mat_, (x, sy * 2.82, 2.48), (0.5, 0.02, 0.24))
-                m.box(mat_, (x, sy * 2.82, 2.3), (0.3, 0.02, 0.12))                # a stepped scallop
+        _cloth(m, stripes(4), lambda u, v: (sx * 3.02 + hang(u, v, 2.0, 6.0 + sx, 0.075), 2.5 - 2.0 * (u if sx < 0 else 1 - u), 2.62 - 2.58 * v), 5, 6)
+        m.beam("t_wood_old", (sx * 3.03, 0.56, 0.22), (sx * 3.05, 0.5, -0.1), 0.035)                                            # its corner pegged down
+    def roof(x, v, sy):
+        """The roof from ridge (v 0) to eave (v 1): hung from the ridge pole, hollow between, a little low between its ropes."""
+        sag = 0.085 * math.sin(math.pi * v) * (1 + 0.35 * math.sin(x * 2.1 + sy)) + 0.05 * v * math.cos(math.pi * x / 6.0) + 0.02 * noise.noise(Vector((x * 1.7, v * 2.2, sy * 3.0)))
+        return (x, sy * 2.8 * v, 3.7 - 1.1 * v - sag)
+    for sy in (-1, 1):
+        _cloth(m, stripes(6), lambda u, v: roof((-3.0 + 6.0 * u) * (-sy), v, sy), 4, 7)
+        def valance(u, v):
+            x = (-3.0 + 6.0 * u) * (-sy)
+            q = abs(math.sin(math.pi * u * 12))                                   # twelve scallops, two to a stripe
+            top = roof(x, 1.0, sy)
+            return (x, sy * (2.81 + 0.03 * v * math.sin(x * 9.0)), top[2] - v * (0.17 + 0.11 * q))
+        _cloth(m, stripes(6), valance, 8, 2)
+    m.cyl("t_iron", (-3.05, 0, 3.66), 0.035, 6.1, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'), smooth=True)       # the ridge pole
+    for sx, mat_ in ((-1, "t_red"), (1, "t_canvas")):                             # the gable ends
+        def gable(u, v):
+            y = (-2.8 + 5.6 * u) * (-sx)
+            z1 = roof(sx * 3.0, abs(y) / 2.8, 1 if y > 0 else -1)[2]
+            return (sx * (2.985 - 0.05 * math.sin(math.pi * v) * (1 - abs(y) / 2.8)), y, z1 + (2.5 - z1) * v)
+        _cloth(m, [mat_], gable, 16, 4)
     for k in range(13):                                                           # bunting on a line across the front
         x = -3.0 + 0.5 * k
         z = 2.28 - 0.22 * math.sin(math.pi * k / 12)
@@ -9212,6 +9250,39 @@ def mer_stable():
         for k in range(5):
             soft.grass(m, "m_kelpleaf", (x - 0.6 + k * 0.3, 2.45, 0.66), rnd, n=7, h=0.55, spread=0.08)
         _ball(m, "m_glow", (x, 2.9, 2.4), 0.14)
+    # What a stable that is lived in holds (B1984: the stalls stood bare and dim): weed bedding, a rope net of kelp on the back
+    # wall, bridles on pegs, and a lantern over each stall's front.
+    lived = random.Random("mer stable stalls")
+    for x in (-4.95, -1.65, 1.65, 4.95):
+        for _ in range(230):                                                                  # cut weed strewn over the tiles, deeper at the back
+            px, py = x + lived.uniform(-1.42, 1.42), 2.1 - 2.6 * lived.random() ** 1.7
+            a, ln, w = lived.uniform(0, math.tau), lived.uniform(0.14, 0.34), lived.uniform(0.016, 0.032)
+            f, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            z0 = 0.146 + 0.05 * lived.random() * max(0.1, (py + 0.6) / 2.7)
+            p, mid, q = Vector((px, py, z0)) - f * ln / 2, Vector((px, py, z0 + 0.018)) + t * 0.02, Vector((px, py, z0)) + f * ln / 2
+            m.poly(("m_kelp", "m_seagrass", "m_kelpleaf")[lived.randrange(3)], [p - t * w * 0.5, mid - t * w, q, mid + t * w])
+        nx, ny, nz, r = x + 1.05, 2.66, 1.72, 0.25                                             # the kelp net
+        _ball(m, "m_kelp", (nx, ny, nz), r * 0.92)
+        for k in range(9):
+            soft.strand(m, (nx + r * 0.8 * math.cos(k * 0.7), ny - 0.12 - 0.08 * math.sin(k * 0.35), nz + r * 0.5 * math.cos(k * 1.9)), (0, -1, 0), lived.uniform(0.18, 0.4), lived, blades=3)
+        pt = lambda u, v: Vector((nx + r * math.sin(v) * math.cos(u), ny + 0.8 * r * math.sin(v) * math.sin(u), nz + r * math.cos(v)))
+        for k in range(9):                                                                     # its cords, slanting both ways into a mesh
+            for way in (-1, 1):
+                for j in range(5):
+                    u = math.tau * k / 9
+                    m.beam("t_rope", pt(u + way * 0.35 * j, 0.25 + 0.53 * j), pt(u + way * 0.35 * (j + 1), 0.25 + 0.53 * (j + 1)), 0.012)
+        m.beam("t_rope", (nx, ny, nz + r * 0.95), (nx, 2.87, 2.28), 0.018)
+        _ball(m, "m_shell", (nx, 2.86, 2.28), 0.055)
+        hx = x - 1.05                                                                          # a bridle of cord on a shell peg
+        _ball(m, "m_shell", (hx, 2.83, 1.95), 0.06)
+        loop = [Vector((hx + 0.15 * math.sin(b), 2.84 + 0.01 * k, 1.66 + 0.27 * math.cos(b))) for k, b in enumerate(math.tau * q / 14 for q in range(15))]
+        for a, b in zip(loop, loop[1:]):
+            m.beam("t_rope", a, b, 0.02)
+        m.beam("t_bronze", (hx - 0.13, 2.83, 1.58), (hx + 0.13, 2.83, 1.58), 0.022)
+        m.beam("t_rope", (x, -2.4, 3.8), (x, -2.4, 3.52), 0.02)                                # the lantern: a pearl in a shell cap
+        m.cyl("t_bronze", (x, -2.4, 3.42), 0.20, 0.11, sides=14, r1=0.05)
+        _ball(m, "m_glow", (x, -2.4, 3.33), 0.135)
+        m.cyl("t_bronze", (x, -2.4, 3.17), 0.05, 0.05, sides=10, r1=0.10)
     # the shell vault: wedge-cut stones from the column line over to the top of the back wall
     n = 20
     for k in range(n):
