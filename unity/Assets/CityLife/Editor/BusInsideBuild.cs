@@ -39,7 +39,7 @@ namespace CityLife.EditorTools
                 ti.alphaTestReferenceValue = 0.4f;
             }
             if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
-            if (assetPath.EndsWith("/Sidewalk_Wear.png"))
+            if (assetPath.EndsWith("/Sidewalk_Wear.png") || assetPath.EndsWith("/Street_Cracks.png"))      // B2125
             {
                 // Wear and shade on the sidewalks (B2103): a multiplier, not a color, and the strip repeats along the street.
                 ti.sRGBTexture = false;
