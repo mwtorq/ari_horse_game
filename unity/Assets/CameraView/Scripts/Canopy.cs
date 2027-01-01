@@ -58,6 +58,7 @@ namespace CameraView
 
         static void Add(float x, float z, float ground, string kind, float width, float height)
         {
+            if (kind == "Sagebrush") return;                          // knee-high brush has no crown or trunk to keep clear of (B1984)
             Shape(kind, out float low, out float high, out float r, out bool cone);
             var c = new Crown
             {

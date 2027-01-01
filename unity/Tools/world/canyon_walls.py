@@ -190,8 +190,32 @@ fill = place(((870.0, -3370.0), (250.0, -2900.0), (514.5, -3556.0)), (50.0, 1250
              ((870.0, -3370.0), (514.5, -3556.0), (250.0, -2900.0), (505.0, -3541.0)), 3753, within=450.0)
 data["props"] += fill
 gorge += fill
+# The Red Bluffs in the west (B1016, B1984, build 3765): rows of short ledge pieces stood edge to edge on a smooth red
+# bank, like tiles on a wall. The same bedded walls as in the canyon take their place, both sides of the ridge, and the
+# loose rocks and plants a wall would stand on go. Placed once: when a wall stands there they are there.
+bluffs = [p for p in data["props"] if p["m"] == "BluffLedge"]
+west = []
+if bluffs and not any(-4450 < p["x"] < -2950 and -2480 < p["z"] < -2120 for p in data["props"] if p["m"] == "CanyonWall"):
+    SOFT = ("BeachRock", "DuneGrass", "Yucca")
+    box = (-4450.0, -2950.0, -2480.0, -2120.0)
+    here = lambda p: box[0] < p["x"] < box[1] and box[2] < p["z"] < box[3]
+    loose = [p for p in data["props"] if p["m"] in SOFT and here(p)]
+    data["props"] = [p for p in data["props"] if p["m"] != "BluffLedge" and not (p["m"] in SOFT and here(p))]
+    along = [(x, -2150.0) for x in range(-4350, -3000, 90)] + [(x, -2400.0) for x in range(-4350, -3000, 90)]
+    west = place([(-3690.0, -2110.0)] + along, box, 400, ((-3660.0, -2195.0),), 3765)
+    data["props"] += west
+    def under(p):
+        for w in west:
+            a, sc = math.radians(w["r"]), w["s"][0]
+            dx, dz = math.sin(a), math.cos(a)
+            if abs((p["x"] - w["x"]) * -dz + (p["z"] - w["z"]) * dx) < 14.0 * sc and -8.0 * sc < (p["x"] - w["x"]) * dx + (p["z"] - w["z"]) * dz < 5.4 * sc:
+                return True
+        return False
+    data["props"] += [p for p in loose if not under(p)]
+    gorge += west
+    print("canyon walls: %d at the Red Bluffs in place of %d ledge pieces; %d of %d loose rocks and plants there kept" % (len(west), len(bluffs), sum(not under(p) for p in loose), len(loose)))
 if added or more or gorge:
     json.dump(data, open(path, "w", encoding="utf-8"))
     new = added + more + gorge
     print("canyon walls: %d stretches of rock wall placed (%d by the Stone Arch, %d at the Hidden Falls, %d filling the canyon views; cliffs %d to %d m tall)"
-          % (len(new), len(more), len(gorge) - len(fill), len(fill), round(15 * min(w["s"][0] for w in new)), round(15 * max(w["s"][0] for w in new))))
+          % (len(new), len(more), len(gorge) - len(fill) - len(west), len(fill), round(15 * min(w["s"][0] for w in new)), round(15 * max(w["s"][0] for w in new))))

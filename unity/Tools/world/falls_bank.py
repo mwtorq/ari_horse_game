@@ -14,7 +14,34 @@ props = data["props"]
 fall = next(p for p in props if p["m"] == "Waterfall")
 CX, CZ, AX, AZ, LEVEL = 1130.0, -3965.0, 15.0, 12.0, fall["y"]
 GATE = math.atan2((-3953.0 - CZ) / AZ, (1120.0 - CX) / AX)                     # where the trail comes down to the water
+
+
+def wet_ground():
+    """No lawn under the water (build 3765: tufts of grass stood on the pool's bed, green squares through the water)."""
+    z = zlib.decompress(open(at("height.bin"), "rb").read())
+    n = int(round((len(z) / 2) ** 0.5))
+    t = (np.cumsum(np.frombuffer(z, "<u2").reshape(n, n).astype(np.int64), axis=1) & 0xFFFF) / 65535.0 * 700.0 - 60.0
+    d = 9000.0 / (n - 1)
+    a, b, c = int((CZ - 30 + 4500) / d), int((CX - 30 + 4500) / d), int(60 / d)
+    paint = np.frombuffer(zlib.decompress(open(at("splat.bin"), "rb").read()), np.uint8).reshape(n - 1, n - 1, 10).copy()
+    v = paint[a:a + c, b:b + c].astype(np.int64)
+    zz, xx = np.mgrid[a:a + c, b:b + c] * d - 4500 + d / 2
+    low = np.minimum.reduce([t[a:a + c, b:b + c], t[a + 1:a + c + 1, b:b + c], t[a:a + c, b + 1:b + c + 1], t[a + 1:a + c + 1, b + 1:b + c + 1]])
+    under = (low < LEVEL + 0.02) & (((xx - CX) / (AX + 2)) ** 2 + ((zz - CZ) / (AZ + 2)) ** 2 < 1)
+    lawn = v[..., 0] + v[..., 1] + v[..., 3] + v[..., 4]
+    under &= lawn > 4
+    for k in (0, 1, 3, 4):
+        v[..., k] = np.where(under, 0, v[..., k])
+    v[..., 2] += np.where(under, lawn // 2, 0)                            # wet earth and red rock
+    v[..., 9] += np.where(under, lawn - lawn // 2, 0)
+    if under.any():
+        paint[a:a + c, b:b + c] = np.clip(v, 0, 255).astype(np.uint8)
+        open(at("splat.bin"), "wb").write(zlib.compress(paint.tobytes(), 9))
+    print("falls bank: lawn cleared from %d cells under the water" % under.sum())
+
+
 if any(p["m"] == "Cattails" and math.hypot(p["x"] - CX, p["z"] - CZ) < 30 for p in props):
+    wet_ground()
     print("falls bank: already planted")
     sys.exit(0)
 raw = zlib.decompress(open(at("height.bin"), "rb").read())
@@ -87,3 +114,4 @@ for model, count, lo, hi, s0, s1, gap in (("RedBoulders", 13, 0.98, 1.22, 0.32, 
 props += new
 json.dump(data, open(at("props.json"), "w", encoding="utf-8"))
 print("falls bank: lifted %.2f m at most; " % float(lift.max()) + ", ".join("%d %s" % (sum(p["m"] == m for p in new), m) for m in ("RedBoulders", "Reeds", "Cattails", "DuneGrass", "CanyonGrass")))
+wet_ground()
