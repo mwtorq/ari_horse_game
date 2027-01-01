@@ -540,6 +540,7 @@ namespace Style
         {
             { "Town_t_glass", 0.9f },          // town houses, shops' upper floors, landmarks' glass walls
             { "Town_t_winglass", 0.9f },       // landmark windows (B1599)
+            { "Town_t_houseglass", 1.1f },     // the towns' houses, whose glow shows their curtains (B2218)
             { "Town_t_pane", 1.6f },           // see-through shop windows (alpha 0.22 dims the glow)
             { "glass", 0.55f },                // ranch buildings' windows (Ranch/Art/materials.json)
             { "window_glass", 0.62f },         // the walk-in farmhouses' see-through panes: see PaneNight; at 0.9 they drew white (build 3756)
