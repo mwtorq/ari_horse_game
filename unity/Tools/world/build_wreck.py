@@ -82,6 +82,45 @@ def mix(a, b, t):
     return np.asarray(a, np.float32) * (1 - t[..., None]) + np.asarray(b, np.float32) * t[..., None]
 
 
+def crusted_planks(nor, base, slime, fine):
+    """B1984: the hull and decks as the sea leaves them. The planks were clean boards with a green tint: now a brown
+    film lies in the grain, gray-pink crust and turf spread in patches with ragged edges, and barnacles and tube worms
+    sit in clusters, raised in the normal picture too. wreck_wood_diff stays clean for the loot's planks."""
+    n = base.shape[0]
+    edge = field(n, 30, 21, 3)
+    crust = np.clip((field(n, 5, 22) * 0.72 + edge * 0.28 - 0.53) * 11, 0, 1)
+    turf = np.clip((field(n, 6, 23) * 0.68 + edge * 0.32 - 0.57) * 9, 0, 1)
+    speck = field(n, 120, 24, 2)
+    rgb = mix(base, (0.15, 0.15, 0.10), np.clip(0.10 + (slime - 0.3) * 0.5, 0.04, 0.30))
+    rgb = mix(rgb, mix((0.30, 0.25, 0.22), (0.52, 0.45, 0.39), speck), crust * 0.74)
+    rgb = mix(rgb, mix((0.10, 0.11, 0.05), (0.29, 0.28, 0.14), np.clip(fine * 0.5 + speck * 0.6, 0, 1)), turf * 0.85)
+    high = crust * (0.5 + 0.5 * speck) * 1.5 + turf * speck * 2.4
+    r = np.random.default_rng(25)
+    near = field(n, 8, 26)
+    for _ in range(5200):
+        cx, cy = r.random(2) * n
+        here = near[int(cy), int(cx)]
+        if here < 0.56 + 0.1 * r.random():
+            continue
+        rad = r.uniform(2.2, 7.0) * (0.45 + 0.8 * here)
+        R = int(rad) + 2
+        ix, iy = np.arange(int(cx) - R, int(cx) + R + 1), np.arange(int(cy) - R, int(cy) + R + 1)
+        d = np.hypot(ix[None, :] - cx, iy[:, None] - cy) / rad
+        on = np.clip((1 - d) * rad * 0.8, 0, 1)
+        cone = np.where(d < 0.26, 0.30, np.where(d < 0.42, 0.95, 1.18 - 0.55 * d))                # a ring of plates round a dark mouth
+        rows, cols = np.ix_(iy % n, ix % n)
+        ray = 0.92 + 0.08 * np.cos(np.arctan2(iy[:, None] - cy, ix[None, :] - cx) * 6 + cx)
+        tone = np.array((0.70, 0.68, 0.60)) * r.uniform(0.65, 1.0)
+        rgb[rows, cols] = mix(rgb[rows, cols], tone * (np.clip(cone, 0.3, 0.95) * ray)[..., None], on * 0.94)
+        high[rows, cols] = np.maximum(high[rows, cols], on * cone * rad * 0.7)
+    save(TOWN_TEX, "wreck_planks_diff", rgb)
+    gx, gy = (np.roll(high, -1, 1) - np.roll(high, 1, 1)) / 2, (np.roll(high, -1, 0) - np.roll(high, 1, 0)) / 2
+    v = nor * 2 - 1
+    v[..., 0] -= gx * 0.9
+    v[..., 1] -= gy * 0.9
+    save(TOWN_TEX, "wreck_planks_nor", v / np.linalg.norm(v, axis=-1, keepdims=True) * 0.5 + 0.5)
+
+
 def textures():
     wood = pixels(os.path.join(TOWN_TEX, "town_wood_diff.jpg"))
     n = wood.shape[0]
@@ -105,6 +144,7 @@ def textures():
         ring = np.clip((1 - d) * 5, 0, 1) * np.where(d < 0.30, 0.30, 0.40 + 0.30 * d) * r.uniform(0.5, 1.0)
         shells[y0:y1, x0:x1] = np.maximum(shells[y0:y1, x0:x1], ring)
     save(TOWN_TEX, "wreck_weed_diff", mix(weed, (0.66, 0.65, 0.56), np.clip(shells, 0, 0.95)))
+    crusted_planks(pixels(os.path.join(TOWN_TEX, "town_wood_nor.jpg")), base, slime, fine)
     n = 512
     f, g = field(n, 5, 11), field(n, 60, 12, 2)
     weave = 0.93 + 0.07 * np.sin(np.arange(n) / n * TAU * 96)[None, :] * np.sin(np.arange(n) / n * TAU * 96)[:, None]

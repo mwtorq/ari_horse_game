@@ -1115,12 +1115,16 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # the "Thank You, Come Again" sign over the door (B1829).
         for x in (() if city else (-hw * 0.62, -hw * 0.21, hw * 0.21, hw * 0.62) if store else (-hw * 0.62, 0, hw * 0.62)):
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
-        if store and not room:
+        home_in = theme == "home" and wall.startswith("t_siding")     # a home's room had the outside's painted siding on its walls (B1984)
+        if store and not room or home_in:
             # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
             # plaster above, a baseboard and a board ceiling between the beams. 1 cm liners on the room side.
             T, WN = 0.012, 1.0
             iw, idp = w - 2 * WT, d - 2 * WT
             wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood")
+            if home_in:
+                wallm = ("t_wall_butter", "t_wall_sage", "t_plaster", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_butter", "t_wall_gray")[seed % 8]
+                wains = "t_wood" if seed % 2 else None
             if wains is None:
                 WN = 0.0
             ph = CEIL - FLOOR - WN - 0.01
