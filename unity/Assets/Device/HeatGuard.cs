@@ -268,6 +268,7 @@ namespace DeviceFit
             if (g.lodNow < 1f) QualitySettings.lodBias /= g.lodNow;
             g.lodNow = 1f;
             g.FitTrees(1f);
+            g.PutShadowMapBack(urp);
             g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
         }
 
@@ -285,6 +286,7 @@ namespace DeviceFit
                 int samples = Strain > 0 ? 1 : light ? Mathf.Min(2, samplesFull) : samplesFull;
                 if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
             }
+            FitShadowMap(urp, light);
             var cam = Camera.main;
             if (cam == null) return;
             var data = cam.GetUniversalAdditionalCameraData();
@@ -292,6 +294,39 @@ namespace DeviceFit
             if (cam != edgeCam) { edgeCam = cam; edgesFull = data.antialiasing; }
             var edges = light && edgesFull != AntialiasingMode.None ? AntialiasingMode.FastApproximateAntialiasing : edgesFull;
             if (data.antialiasing != edges) data.antialiasing = edges;
+        }
+
+        // Lighter also makes the sun's shadows cheaper to draw (B2042): one cascade instead of two, a 1024 shadow map, hard
+        // edges (no soft-shadow filtering) and at most two lamps lighting any one thing. What the device had comes back.
+        int cascadesFull, mapFull, lampsFull; bool softFull, shadowSaved, mapLight;
+        static readonly System.Reflection.FieldInfo SoftField = typeof(UniversalRenderPipelineAsset).GetField("m_SoftShadowsSupported",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+        void FitShadowMap(UniversalRenderPipelineAsset urp, bool light)
+        {
+            if (Ranch.RanchMemory.Shed >= 2) return;
+            if (!shadowSaved)
+            {
+                cascadesFull = urp.shadowCascadeCount; mapFull = urp.mainLightShadowmapResolution; lampsFull = urp.maxAdditionalLightsCount;
+                softFull = SoftField != null && SoftField.GetValue(urp) is bool b && b;
+                shadowSaved = true; mapLight = false;
+            }
+            if (light == mapLight) return;
+            mapLight = light;
+            urp.shadowCascadeCount = light ? 1 : cascadesFull;
+            urp.mainLightShadowmapResolution = light ? Mathf.Min(1024, mapFull) : mapFull;
+            urp.maxAdditionalLightsCount = light ? Mathf.Min(2, lampsFull) : lampsFull;
+            if (SoftField != null) SoftField.SetValue(urp, light ? false : softFull);
+        }
+
+        void PutShadowMapBack(UniversalRenderPipelineAsset urp)
+        {
+            if (shadowSaved && mapLight && Ranch.RanchMemory.Shed < 2)
+            {
+                urp.shadowCascadeCount = cascadesFull; urp.mainLightShadowmapResolution = mapFull; urp.maxAdditionalLightsCount = lampsFull;
+                if (SoftField != null) SoftField.SetValue(urp, softFull);
+            }
+            shadowSaved = false; mapLight = false;
         }
 
         // What a picture is made of, for the Memory page: Unity's own counters.
