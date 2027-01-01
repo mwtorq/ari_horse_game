@@ -1047,6 +1047,7 @@ Use those only for testing a branch.
   - It asks iPhone, iPad and Android how warm the device is every two seconds, and also drops to 30 when the device can't hold 60, in the iPhone's Low Power Mode, and while the menu or the map covers the world.
   - While it draws less, small things such as lamp posts, benches and flower pots cast no shadow.
   - Street lamps farther than about 65 m are drawn as a simple post and lantern, about a hundredth of the full model.
+  - At the second and third steps trees on the land are drawn to 70% and 55% of their usual distance, and fallen leaves are laid more slowly.
   - As soon as the device is warm the game goes to the full Cooler setting by itself (B1875), stays on it while the device is hot, and gives everything back once it has cooled for a while.
   - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
   - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
