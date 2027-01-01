@@ -657,7 +657,7 @@ namespace Style
                     }
                     continue;
                 }
-                if (m.shader.name != "Universal Render Pipeline/Lit") continue;
+                if (m.shader.name != "Universal Render Pipeline/Lit" && m.shader.name != "Ranch/Leaf") continue;    // Ranch/Leaf: the classic leaf cards (B1984)
                 // A copy made after the style came on already carries the softened values of its source.
                 if (!firstPass && m.name.EndsWith("(Instance)")) continue;
                 Glow(m);

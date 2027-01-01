@@ -1,0 +1,320 @@
+// Leaf cards for the classic look (B1984; user's 85% bar covers both looks). Plain sunlight and sky light as URP Lit
+// gave them, so trees seen from the ground look as before, plus the two things the air views needed: crown tops seen
+// from above are lighter and warmer (a real canopy's sunlit top is about two thirds as light as the grass), and crowns
+// drift in color from one to the next across a wood. Same base property names as URP Lit, so StyleLook can swap its own
+// leaf shader on and off (its tuning values have their own _C names here, so the style's settings never stay behind), and the seasons tint _BaseColor as before. Built from Style/Leaf.shader (keep them alike).
+Shader "Ranch/Leaf"
+{
+    Properties
+    {
+        _BaseMap ("Leaves", 2D) = "white" {}
+        _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.38
+        _Cull ("Cull", Float) = 0
+        _CWrap ("Light wrap", Range(0, 1)) = 0
+        _CTopTint ("Top tint", Color) = (1, 1, 1, 1)
+        _CShadeTint ("Underside tint", Color) = (1, 1, 1, 1)
+        _CGlow ("Back light glow", Range(0, 2)) = 0
+        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 1
+        _CPuff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0
+        _CFlat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
+        _TopLift ("Crown tops seen from above: lift", Range(0, 3)) = 1.6
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "TransparentCutout" "Queue" = "AlphaTest" "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            half4 _CTopTint;
+            half4 _CShadeTint;
+            half _Cutoff;
+            half _Cull;
+            half _CWrap;
+            half _CGlow;
+            half _TopLift;
+            half _CShadowSoft;
+            half _CPuff;
+            half _CFlat;
+        CBUFFER_END
+
+        // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
+        // Done in world space, so it is the same distance whatever scale the model was imported at.
+        float3 PuffedWS(float3 positionOS, float3 normalOS)
+        {
+            return TransformObjectToWorld(positionOS) + TransformObjectToWorldNormal(normalOS) * _CPuff;
+        }
+
+        // Riding camera cut-away (B1407): leaves inside a cone from the camera to the rider are not drawn, with a
+        // dithered edge, so low branches in a wood don't hide the rider. Set each frame by CameraView.ViewCut
+        // (_ViewCutA.xyz camera, .w 1 when on; _ViewCutB.xyz rider, .w radius at the rider). A few math ops a pixel.
+        float4 _ViewCutA;
+        float4 _ViewCutB;
+
+        void ViewCut(float3 positionWS, float4 positionCS)
+        {
+            if (_ViewCutA.w < 0.5) return;
+            float3 ab = _ViewCutB.xyz - _ViewCutA.xyz;
+            // On past the rider too (to 1.8 x), so the way ahead shows (B1507: the camera no longer goes low for it).
+            float t = clamp(dot(positionWS - _ViewCutA.xyz, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.8);
+            float d = distance(positionWS, _ViewCutA.xyz + ab * t);
+            float r = _ViewCutB.w * lerp(0.6, 1.0, saturate(t));
+            float inside = saturate((r - d) / (0.4 * r));
+            float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
+            clip(n - inside);
+        }
+
+        half4 LeafSample(float2 uv)
+        {
+            half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+            clip(c.a * _BaseColor.a - _Cutoff);
+            return c;
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull [_Cull]
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                half3 normalWS : TEXCOORD2;
+                half fogFactor : TEXCOORD3;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+
+            float DabHash(float3 p)
+            {
+                p = frac(p * 0.1031);
+                p += dot(p, p.yzx + 33.33);
+                return frac((p.x + p.y) * p.z);
+            }
+
+            // Smooth tree-sized patches (about 8 m) across a wood, from four hashes (cheap enough for phones): one
+            // crown a shade lighter and yellower, the next darker and bluer, as real mixed woods look from above.
+            half Patch(float2 p)
+            {
+                float2 c = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a = lerp(DabHash(float3(c, 7.0)), DabHash(float3(c + float2(1, 0), 7.0)), f.x);
+                float b = lerp(DabHash(float3(c + float2(0, 1), 7.0)), DabHash(float3(c + float2(1, 1), 7.0)), f.x);
+                return lerp(a, b, f.y);
+            }
+
+            // Leaf-sized patches of lighter and darker green in world space, with crisp edges: painted on the
+            // solid crown core, so it reads as leaf masses in shade rather than one flat green slab.
+            half Dabs(float3 p)
+            {
+                float3 c = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a0 = lerp(DabHash(c), DabHash(c + float3(1, 0, 0)), f.x);
+                float a1 = lerp(DabHash(c + float3(0, 1, 0)), DabHash(c + float3(1, 1, 0)), f.x);
+                float b0 = lerp(DabHash(c + float3(0, 0, 1)), DabHash(c + float3(1, 0, 1)), f.x);
+                float b1 = lerp(DabHash(c + float3(0, 1, 1)), DabHash(c + float3(1, 1, 1)), f.x);
+                return lerp(lerp(a0, a1, f.y), lerp(b0, b1, f.y), f.z);
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                ViewCut(i.positionWS, i.positionCS);
+                half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
+                // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood.
+                half pv = Patch(i.positionWS.xz * 0.12);
+                albedo *= lerp(half3(0.84h, 0.92h, 1.02h), half3(1.12h, 1.04h, 0.86h), pv);
+                if (_CFlat > 0.5h)
+                {
+                    half dab = Dabs(i.positionWS * 4.5);
+                    albedo *= dab < 0.40h ? 0.78h : dab < 0.60h ? 0.94h : 1.10h;
+                }
+                // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
+                // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
+                half3 N = normalize(lerp(normalize(i.normalWS), half3(0.0h, -1.0h, 0.0h), _CFlat));
+                float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
+
+                float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
+                half ndl = dot(N, sun.direction);
+                half wrap = saturate((ndl + _CWrap) / (1.0h + _CWrap));
+                half shade = lerp(1.0h, sun.shadowAttenuation, _CShadowSoft * (1.0h - _CFlat));
+
+                half up = saturate(N.y * 0.5h + 0.5h);
+                half3 tint = lerp(_CShadeTint.rgb, _CTopTint.rgb, up * up * (3.0h - 2.0h * up));
+                half3 ambient = SampleSH(N);
+                half3 lit = albedo * tint * (sun.color * (wrap * shade) + ambient);
+
+                // Sun shining through the leaves toward the eye.
+                half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h) * (1.0h - _CFlat);
+                lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _CGlow * shade);
+
+                // Crown tops seen from above (a lookout tower, the air, a hilltop): a real canopy's sunlit top is
+                // bright and warm, about two thirds as light as the grass round it. Lit only by the wrap and the sky
+                // probe, the tops came out at a third of the grass, so forests read as dark stickers from the air.
+                // The lift grows with how far up the leaves face and how far down you look, so crowns seen from the
+                // ground keep their shade (B1984; coordinator's reading of build 3743's air stills).
+                half fromAbove = saturate(V.y * 1.6h - 0.1h) * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat * 0.5h);   // from 0.3: the crowns' sides too, so a wood's edge is no dark rim on the grass
+                lit *= 1.0h + _TopLift * fromAbove * lerp(0.6h, 1.0h, shade);
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.05h, 1.0h, 0.8h), fromAbove);
+
+                lit = MixFog(lit, i.fogFactor);
+                return half4(lit, 1.0h);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            Cull [_Cull]
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                float3 positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+            #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+            #else
+                float3 lightDirectionWS = _LightDirection;
+            #endif
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
+            #if UNITY_REVERSED_Z
+                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #else
+                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #endif
+                o.positionCS = positionCS;
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                LeafSample(i.uv);
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            Cull [_Cull]
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                ViewCut(i.positionWS, i.positionCS);
+                LeafSample(i.uv);
+                return i.positionCS.z;
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}
