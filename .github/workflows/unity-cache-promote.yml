@@ -75,3 +75,65 @@ jobs:
             echo "Deleting old cache $key"
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" || true
           done
+
+  # The Android Library (B2040): ongoing's APK job uploads it, and it is kept only here in main's scope, where ongoing and every thread
+  # branch read it (two copies passed GitHub's 10 GB cache limit and main's was evicted, so thread-branch APKs imported cold).
+  promote-android:
+    name: Share ongoing's Android Library
+    concurrency:
+      group: unity-cache-promote-android
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          sparse-checkout: |
+            unity/Packages/manifest.json
+            unity/ProjectSettings/ProjectVersion.txt
+          sparse-checkout-cone-mode: false
+
+      - name: Download the Android Library from the ongoing build
+        id: get
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: unity-library-android
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Unpack
+        id: unpack
+        if: steps.get.outcome == 'success'
+        run: |
+          ls -la unity-library-android.tar.zst
+          zstd -d -c unity-library-android.tar.zst | tar -C unity -xf -
+          rm -f unity-library-android.tar.zst
+          du -sh unity/Library
+
+      # Same path lines and key shape as the Android "Restore Unity Library" step in build.yml (the path lines are part of the cache's
+      # version, so they must match exactly or the restore never finds it).
+      - name: Save the Android Library in main's cache scope
+        id: save
+        if: steps.unpack.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            unity/Library
+            !unity/Library/Bee
+            !unity/Library/Il2cppBuildCache
+          key: unity-library-android-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.event.workflow_run.id }}
+
+      - name: Drop older Android Library caches in main's scope
+        if: steps.save.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=unity-library-android-v&ref=refs/heads/main&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[1:][] | "\(.id) \(.key)"' |
+          while read -r id key; do
+            echo "Deleting old cache $key"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" || true
+          done
