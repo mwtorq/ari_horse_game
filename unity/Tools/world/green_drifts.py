@@ -54,16 +54,13 @@ cur = splat.astype(np.int32)                                                    
 g, m, f, fo = cur[..., GRASS], cur[..., MEADOW], cur[..., FIELD], cur[..., FOREST]
 open_grass = np.clip((g + m + f + fo - 230) / 25.0, 0, 1) * (f <= 128)                           # its four layers only trade shares below
 open_grass = open_grass * np.clip(1.0 - fo / 90.0, 0, 1)                                       # fading out under the trees: a wood kept no pale rim
-inbox = ((ax[None, :] > RX0) & (ax[None, :] < RX1) & (ax[:, None] > RZ0) & (ax[:, None] < RZ1)) | np.zeros((S, S), bool)
 changed = np.zeros((S, S), bool)
 for layer, want in ((FIELD, dry * open_grass), (FOREST, deep * open_grass)):
     have = cur[..., layer]
     gm = cur[..., GRASS] + cur[..., MEADOW]
     add = np.minimum(np.clip(np.round(want * 255).astype(np.int32) - have, 0, 255), gm)
-    add = np.where(inbox, np.minimum(add, cur[..., GRASS]), add)                               # there the meadow is ridge_ground.py's own
     add = np.where(add >= 3, add, 0)
     dg = np.minimum(np.where(gm > 0, np.round(add * cur[..., GRASS] / np.maximum(gm, 1)), 0).astype(np.int32), cur[..., GRASS])
-    dg = np.where(inbox, add, dg)
     dm = add - dg
     over = np.clip(dm - cur[..., MEADOW], 0, 255)                                              # meadow cannot give more than it has
     dm, dg = dm - over, dg + over

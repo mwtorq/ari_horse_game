@@ -149,13 +149,39 @@ def drift(seed, step):
 
 
 edge = np.clip(np.minimum.reduce([X - LX0, LX1 - X, Z - LZ0, LZ1 - Z]) / 60.0, 0, 1)
+
+
+def soft(seed, size):
+    """Smooth noise, 0 to 1, its lumps about `size` meters across and pulled out of square."""
+    g = np.random.default_rng(seed).random((64, 64))
+    wx = X - LX0 + 0.35 * size * np.sin(Z / size * 1.9 + seed) + 0.2 * size * np.sin((X + Z) / size * 1.3)
+    wz = Z - LZ0 + 0.35 * size * np.sin(X / size * 1.7 + 2 * seed) + 0.2 * size * np.sin((X - Z) / size * 1.1)
+    u, v = (wx * 0.83 + wz * 0.56) / size + 12, (wz * 0.83 - wx * 0.56) / size + 12
+    b, a = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - b, v - a
+    fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+    a, b = a % 63, b % 63
+    return (g[a, b] * (1 - fu) + g[a, b + 1] * fu) * (1 - fv) + (g[a + 1, b] * (1 - fu) + g[a + 1, b + 1] * fu) * fv
+
+
 cur = splat[a0:a1, b0:b1].astype(np.float64) / 255
 green = cur[..., GRASS] + cur[..., MEADOW] + cur[..., FIELD]
 big = drift(843, 36)
 meadow = edge * np.clip(0.15 + 0.5 * drift(841, 8) + 0.5 * np.clip(big * 2.4 - 1.0, 0, 1), 0, 0.9)
 # Build 3738, from the vineyard's end: still one flat green out to the trees. The dry drifts now cover more ground, and
 # a third tone lies through the lawn: darker, damper green (a little of the dark-earth layer) in the hollows' shapes.
-dry = edge * np.clip(0.6 * np.clip(drift(842, 12) * 2.2 - 0.85, 0, 1) + 0.7 * np.clip(drift(844, 30) * 2.6 - 1.2, 0, 1), 0, 0.85)
+# From straight above (Jan 1, 2027) they filled a square, with straight sides and a ruler-straight stripe down the west:
+# they now thin out from the farm in a ragged oval, in shapes with no grain of the grid, and what the square had left
+# outside them goes back to meadow.
+oval = np.hypot((X - 3440.0) / 262.0, (Z - 315.0) / 262.0) + 0.30 * (soft(851, 70) - 0.5) + 0.16 * (soft(852, 26) - 0.5)
+dry = np.clip((1.02 - oval) / 0.55, 0, 1) * edge * np.clip(0.62 * np.clip(soft(842, 30) * 2.4 - 0.95, 0, 1) + 0.5 * np.clip(soft(844, 78) * 2.6 - 1.05, 0, 1), 0, 0.78)
+# (Up to 0.36 stays: green_drifts.py, which runs later, lays that much here to meet the plain.)
+over = np.clip(cur[..., FIELD] - np.maximum(dry + 0.03, 0.36), 0, 1) * (cur[..., PATH] < 0.05)
+over *= np.round(over * 255) >= 1
+cur[..., FIELD] -= over
+cur[..., MEADOW] += 0.6 * over
+cur[..., GRASS] += 0.4 * over
+changed += int((over > 0.02).sum())
 dark = edge * 0.2 * np.clip(drift(845, 20) * 2.4 - 1.0, 0, 1) * (1.0 - dry)
 for L, share in ((MEADOW, meadow), (FIELD, dry), (FOREST, dark)):
     add = np.minimum(np.clip(share * green - cur[..., L], 0, 1), cur[..., GRASS])      # only ever taken from the mown grass

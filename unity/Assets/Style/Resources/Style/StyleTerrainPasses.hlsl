@@ -9,6 +9,10 @@ half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by St
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "StyleUnder.hlsl"
+#ifdef TERRAIN_SPLAT_BASEPASS
+#define WORLD_FAR_GRAIN_ONLY 1                            // only the grain itself; this file has its own light
+#include "Assets/World/Resources/Ground/WorldTerrainFar.hlsl"
+#endif
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 
@@ -608,6 +612,15 @@ void SplatmapFragment(
     // Drawn light (B449): the ground takes a soft wrapped light so slopes facing away from the sun stay a clear
     // green instead of going dark, shade is lifted and a little cool, and there is no shine. Linear in albedo, so
     // the add pass for more than four layers still blends right.
+    half farGrain = 1.0h;
+#ifdef TERRAIN_SPLAT_BASEPASS
+    // Far ground is one small color picture for a whole tile, so hills went smooth past a ruler-straight line (B1984,
+    // build 3748). It takes the everyday look's grain: the rock's rough surface here, its light and dark at the end, so
+    // the tests for snow, rock and grass below still read the plain color.
+    half3 grained = albedo;
+    WorldFarGrain(inputData, grained);
+    farGrain = dot(grained, half3(0.3h, 0.59h, 0.11h)) / max(dot(albedo, half3(0.3h, 0.59h, 0.11h)), 0.001h);
+#endif
     Light sun = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
     half ndl = dot(inputData.normalWS, sun.direction);
     half wrap = saturate((ndl + 0.55h) / 1.55h);
@@ -716,7 +729,7 @@ void SplatmapFragment(
     // along the verge (build 3748): only ground that is clearly earth gets it.
     half clearEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h - 0.5h);
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.9h, 2.25h, 1.9h), max(earth, nightEarth) * clearEarth * moonlit);
-    half4 color = half4(StyleKnee(albedo * light), alpha);
+    half4 color = half4(StyleKnee(albedo * farGrain * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
 
