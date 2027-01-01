@@ -720,7 +720,16 @@ def anchor(p, at, yaw, lean):
         o = Vector((-math.sin(a), 0, math.cos(a))) * 0.03
         p.face([R @ (x + o) for x in v], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust", out=R @ c)
         p.face([R @ (x - o) for x in v[::-1]], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust", out=R @ c)
-    p.beam(q(0, -0.95, 2.0), q(0, 0.95, 2.0), 0.15, 0.17, "w_weed", up=R.to_3x3() @ Vector((0, 0, 1)))
+    # The stock: two worn oak halves, thick at the shank and tapering to the ends, clamped by iron bands. In the weed
+    # picture (build 3757) its grain smeared across it in bright green stripes.
+    spare, was = Part("spare"), rnd.getstate()
+    ys = [-0.98, -0.72, -0.40, -0.12, 0.12, 0.40, 0.72, 0.98]
+    p.tube([q(0, y, 2.0 + 0.012 * math.sin(5 * y)) for y in ys], [0.055, 0.075, 0.094, 0.108, 0.108, 0.094, 0.073, 0.05], "w_dark", 10)
+    for y in (-0.62, -0.2, 0.2, 0.62):
+        r = 0.112 - 0.045 * (abs(y) - 0.12)
+        p.tube([q(0, y - 0.03, 2.0), q(0, y + 0.03, 2.0)], r + 0.004, "w_rust", 10)
+    rnd.setstate(was)                                   # draw what the old one-beam stock drew, so the rest of the wreck stays where it is
+    spare.beam(q(0, -0.95, 2.0), q(0, 0.95, 2.0), 0.15, 0.17, "w_weed", up=R.to_3x3() @ Vector((0, 0, 1)))
     p.tube([q(0, math.cos(k * TAU / 14) * 0.13, 2.32 + math.sin(k * TAU / 14) * 0.13) for k in range(15)], 0.024, "w_rust", 6, caps=False)
     return q(0, 0, 2.45)
 
