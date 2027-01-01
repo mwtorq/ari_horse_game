@@ -3004,53 +3004,14 @@ namespace CityLife.EditorTools
         static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); }
         static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); }
 
-        /// <summary>Crosswalk paint in eight steps of wear (B1986), one row each: off-white paint, grimy at its edges, with
-        /// cracks and a dark tire smear along the middle that grows row by row until the asphalt shows through.
-        /// Written once as a PNG in Generated.</summary>
+        /// <summary>Crosswalk paint in eight steps of wear, one row each, see-through where it is worn off (B2278;
+        /// Tools/city/make_crosswalk_paint.py).</summary>
         static Texture2D WornPaint()
         {
-            const string dir = "Assets/CityLife/Generated", path = dir + "/Crosswalk_Worn.png";
-            if (!File.Exists(path))
-            {
-                Directory.CreateDirectory(dir);
-                const int W = 512, H = 512, R = H / 8;
-                var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
-                var px = new Color[W * H];
-                var rnd = new System.Random(1986);
-                Color paint = new Color(0.66f, 0.66f, 0.62f), grime = new Color(0.42f, 0.41f, 0.38f), road = new Color(0.2f, 0.2f, 0.2f);
-                for (int y = 0; y < H; y++)
-                {
-                    int row = y / R; float across = (y % R + 0.5f) / R, wear = row / 7f;
-                    float edge = Mathf.Min(across, 1f - across);                           // 0 at a bar's long edge
-                    for (int x = 0; x < W; x++)
-                    {
-                        float big = Mathf.PerlinNoise(x * 0.018f + row * 7.3f, y * 0.05f), fine = Mathf.PerlinNoise(x * 0.21f, y * 0.21f + row * 3.1f);
-                        Color c = Color.Lerp(paint, grime, Mathf.Clamp01(0.25f + 0.5f * big - edge * 1.2f) + 0.1f * fine);
-                        // The tire smear: darker toward the bar's middle, wider and darker as wear grows.
-                        float smear = Mathf.Clamp01((wear * 0.9f + 0.25f * big - Mathf.Abs(across - 0.5f) * (1.6f - wear)) * 1.6f);
-                        c = Color.Lerp(c, grime * 0.8f, smear * 0.7f);
-                        // Paint gone: the asphalt shows in patches where wear and noise agree.
-                        float gone = Mathf.Clamp01((wear * 0.75f + 0.45f * big + 0.25f * fine - 0.95f) * 5f);
-                        px[y * W + x] = Color.Lerp(c, road, gone);
-                    }
-                }
-                // Cracks: thin dark lines across the bars.
-                for (int k = 0; k < 260; k++)
-                {
-                    int x = rnd.Next(W), y = rnd.Next(H), len = 6 + rnd.Next(22);
-                    float a = (float)(rnd.NextDouble() * 0.8 + 1.17);
-                    for (int q = 0; q < len; q++)
-                    {
-                        int xx = (x + Mathf.RoundToInt(Mathf.Cos(a) * q * 0.4f) + W) % W, yy = Mathf.Clamp(y + Mathf.RoundToInt(Mathf.Sin(a) * q), 0, H - 1);
-                        px[yy * W + xx] = Color.Lerp(px[yy * W + xx], road, 0.6f);
-                    }
-                }
-                tex.SetPixels(px); tex.Apply();
-                File.WriteAllBytes(path, tex.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(tex);
-                AssetDatabase.ImportAsset(path);
-            }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            const string path = "Assets/CityLife/Art/Crosswalk_Paint.png";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null) Debug.LogWarning("[CityLife] crosswalks FAIL: " + path + " missing, plain paint instead");
+            return tex;
         }
 
         /// <summary>The small things a real street has (B2037): iron manhole covers in the lanes, steel utility hatches in
@@ -3913,6 +3874,17 @@ namespace CityLife.EditorTools
             if (worn != null) mat.SetTexture("_BaseMap", worn);
             mat.SetColor("_BaseColor", worn != null ? Color.white : new Color(0.56f, 0.56f, 0.53f));
             mat.SetFloat("_Smoothness", 0.12f);
+            if (worn != null)
+            {
+                // blended over the asphalt, under the cracks and seams of the street and the shade of the cars
+                mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+                mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                mat.SetFloat("_ZWrite", 0f);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.SetOverrideTag("RenderType", "Transparent");
+                mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 60;
+            }
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
