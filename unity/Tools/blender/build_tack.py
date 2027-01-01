@@ -347,7 +347,7 @@ for th in (ths[4], ths[-5]):
 
 
 # ------------------------------------------------------------------ pads: one sheet over the back
-def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None, shape=lambda y, s: 0.0):
+def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None, shape=lambda y, s: 0.0, rim=0.0):
     m = Mesh(name)
     rows, uvs, under = [], [], []
     ss = np.linspace(-smax, smax, cols_n)
@@ -359,7 +359,9 @@ def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None
             ya, yb = y0 + inset + shape(0, abs(s)), y1 - inset + shape(1, abs(s))
             y = ya + (yb - ya) * v
             ridge = .016 * math.exp(-(s / .05) ** 2)                       # stands off the spine
-            row.append(on(y, s, h + thick + ridge)[0]); un.append(on(y, s, h * .3)[0]); ur.append((y, s))
+            # Its border stands a little further off, past the saddle's flaps: the coat came through it in waves (B1984).
+            out = rim * (1 - sm(min((yb - ya) * min(v, 1 - v), smax - abs(s)) / .045))
+            row.append(on(y, s, h + thick + ridge + out)[0]); un.append(on(y, s, h * .3)[0]); ur.append((y, s))
         rows.append(row); uvs.append(ur); under.append(un)
     m.grid(mat, rows, uvs)
     loop = [(0, j) for j in range(cols_n)] + [(i, cols_n - 1) for i in range(1, rows_n)] + [(rows_n - 1, j) for j in range(cols_n - 2, -1, -1)] + [(i, 0) for i in range(rows_n - 2, 0, -1)]
@@ -372,7 +374,7 @@ def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None
     return m
 
 
-pad = sheet("Pad", "tack_pad", -.455, .20, .475, .10, .004, .008, 23, 45, "tack_pad_trim", lambda e, s: (-.02 if e == 0 else -.045) * sm((s - .1) / .35))
+pad = sheet("Pad", "tack_pad", -.455, .20, .475, .10, .004, .008, 23, 45, "tack_pad_trim", lambda e, s: (-.02 if e == 0 else -.045) * sm((s - .1) / .35), rim=.007)
 blk = sheet("Blanket", "tack_blanket", -.565, .345, .50, .03, .002, .007, 27, 49)
 # Under the Western saddle the blanket would show through its skirt, so it stays flat where the saddle covers it.
 wtree = BVHTree.FromPolygons([tuple(p) for p in WO], WT)
@@ -644,7 +646,7 @@ def girth_skin():
     return W
 
 
-padW = skin(pad, BODY, 1) + girth_skin()
+padW = skin(pad, BODY, 3) + girth_skin()
 for k, t in gir.t.items(): pad.tri(k, *[x + len(pad.v) for x in t])
 pad.v += gir.v; pad.uv += gir.uv
 harW = skin(har, BODY, 1) + colW2
