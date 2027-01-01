@@ -3,16 +3,17 @@
     python3 -I unity/Tools/city/build_bus_outside.py [texture size] [samples]        (Blender's bpy module; about 3 minutes)
 
 Writes unity/Assets/CityLife/Art/Bus_Outside.fbx (objects Bus_Paint, Bus_Trim, Bus_Glass, Bus_Sign, Bus_Wheel),
-Bus_Outside_col.jpg (color with soft shade in it; the paint is near white, so each bus tints it), Bus_Windows_Day.jpg (the same
-glass by day, tinted and mirroring the street) and Bus_Windows.jpg (what
-shows through the glass: the real inside, from Bus_Inside.fbx, with riders' outlines; and the route sign).
+Bus_Outside_col.jpg (color with soft shade in it; the paint is near white, so each bus tints it).
 Same space as build_bus_inside.py: x to the curb, y up from the road, z to the nose, in meters; the windows, posts and doors
 sit where they do inside. Run build_bus_inside.py first.
 B2108: nothing lies behind the glass any more. The black band was 4 mm behind the panes and covered most of them in the game
 (build 3748: side windows black, with slivers of glass). The body, the band and the panes now meet edge to edge. The paint has
 road dirt along the bottom and behind the wheels, and seams between its panels.
+B2184: the riders behind the glass are the game's own people in the poses they ride in (bus_riders.py; they were drawn outlines),
+the wheels stand in wells cut into the body (they were in front of a black disc), and the sides carry the bus line's name, the
+bus's number and a theater and a coast poster from the city's poster sheet (town_posters_diff.jpg).
+The two window pictures are made by build_bus_windows.py.
 """
-import json
 import math
 import os
 import sys
@@ -20,7 +21,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('BUS_OUT') or os.path.normpath(HERE + '/../../Assets/CityLife')
@@ -32,6 +33,7 @@ POSTS = [4.8, 3.4, 2.0, 0.6, -0.8, -2.2, -3.6, -5.0]
 DOORS = [(4.25, 5.55), (-1.05, 0.25)]
 WHEELS, WR = (3.6, -3.9), 0.52
 SIDE = 1.25                                                             # half the width
+ARCH, WELL = 0.645, 0.80                                                # a wheel well's radius, and how near the middle it reaches
 # Bus_Windows.jpg: two rows for the sides (seen from the curb side, then from the street side), then the windshield, the
 # back window and the route sign. Each side row shows y 0.4 to 3.0 over the whole length.
 ATW, ATH, ROW, LOW = 2048, 1024, 384, 256
@@ -211,6 +213,18 @@ bmesh.ops.translate(bm, vec=(0, 0, 1.76), verts=bm.verts)
 for h in (0.62, 1.60, 1.74, 2.9):
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, h), plane_no=(0, 0, 1))
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+solid = add(bm, 'paint', 'solid'); made.remove(solid)
+for z in WHEELS:                                                        # the wheel wells, cut from both sides
+    for sd in (-1, 1):
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=ARCH, radius2=ARCH, depth=0.6)
+        bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'Y'), verts=bm.verts)
+        bmesh.ops.translate(bm, vec=U(sd * (WELL + 0.3), WR, z), verts=bm.verts)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        cut = add(bm, 'dark', 'cut'); made.remove(cut)
+        mod = solid.modifiers.new('well', 'BOOLEAN'); mod.object = cut; mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'
+        bpy.context.view_layer.objects.active = solid; bpy.ops.object.modifier_apply(modifier='well'); bpy.data.objects.remove(cut)
+bm = bmesh.new(); bm.from_mesh(solid.data); bpy.data.objects.remove(solid)
 SIDE_REGION = {-1: [(-5.75, 5.75, 1.72, 2.88)], 1: [(-5.75, 5.75, 1.72, 2.88)] + [(z0 - 0.05, z1 + 0.05, 0.52, 2.86) for z0, z1 in DOORS]}
 NOSE_REGION, TAIL_REGION = (-1.09, 1.09, 1.45, 2.99), (-0.99, 0.99, 1.85, 2.75)
 for co, no in [((0, -z, 0), (0, 1, 0)) for z in sorted({q for a in SIDE_REGION[1] for q in a[:2]})] + [((0, 0, y), (0, 0, 1)) for y in (0.52, 1.45, 1.72, 1.85, 2.75, 2.86, 2.88, 2.99)] \
@@ -228,7 +242,10 @@ shell = add(bm, 'paint', 'shell', smooth=True)
 shell.data.materials.append(M['white']); shell.data.materials.append(M['dark'])
 for p in shell.data.polygons:
     y = p.center.z
-    p.material_index = 2 if y < 0.62 else 1 if (1.60 < y < 1.74 or y > 2.9) else 0
+    x, z = -p.center.x, -p.center.y
+    well = WELL - 0.01 < abs(x) < SIDE - 0.001 and any(math.hypot(y - WR, z - w) < ARCH + 0.004 for w in WHEELS)
+    p.material_index = 2 if y < 0.62 or well else 1 if (1.60 < y < 1.74 or y > 2.9) else 0
+    if well: p.use_smooth = True
 
 for sd in (-1, 1):
     X = sd * SIDE
@@ -249,9 +266,7 @@ for sd in (-1, 1):
     if sd > 0: rails = [(-5.7, -4.62), (-3.18, -1.14), (0.34, 2.88)]
     for a, b in rails: box('dark', (X + sd * 0.008, 0.70, (a + b) / 2), (0.022, 0.06, b - a), 0.008)
     for z in WHEELS:                                                               # wheel arches
-        arc = [(X + sd * 0.014, 0.52 + 0.66 * math.sin(math.radians(q)), z + 0.66 * math.cos(math.radians(q))) for q in range(-14, 195, 8)]
-        flat('black', arc, n)
-        tube('dark', [(X, y, zz) for _, y, zz in arc], 0.035)
+        tube('dark', [(X, WR + ARCH * math.sin(math.radians(q)), z + ARCH * math.cos(math.radians(q))) for q in range(-14, 195, 8)], 0.028)
     box('amber', (X + sd * 0.004, 1.47, 5.74), (0.02, 0.05, 0.12), 0.006)
     box('red', (X + sd * 0.004, 1.47, -5.72), (0.02, 0.05, 0.12), 0.006)
     # Mirrors on arms at the front corners.
@@ -290,6 +305,57 @@ quad('black', (0, 1.2, -6.014), (0, 0, -1), (0, 1, 0), 1.7, 0.72)
 for k in range(8): box('dark', (0, 0.9 + 0.085 * k, -6.02), (1.6, 0.03, 0.026))
 box('dark', (0, 0.5, -6.03), (2.46, 0.27, 0.2), 0.05, 3)
 box('white', (0, 0.72, -6.006), (0.5, 0.13, 0.008))
+# The bus line's name, the bus's number, and a poster on each side (B2184).
+FONT = bpy.data.fonts.load(f'{ASSETS}/Fonts/Resources/GameFont/Signika-Bold.ttf')
+
+
+def letters(text, c, n, high, m='white'):
+    """Painted words, their middle at c on a wall that looks along n (Unity axes); high is the height of a capital."""
+    cu = bpy.data.curves.new('words', 'FONT'); cu.body = text; cu.font = FONT; cu.size = high / 0.66; cu.align_x = 'CENTER'; cu.resolution_u = 1
+    o = bpy.data.objects.new('words', cu); me = bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o)
+    N = U(*n); right = (-N).cross(Vector((0, 0, 1)))
+    M_ = Matrix((right, (0, 0, 1), N)).transposed().to_4x4(); M_.translation = U(*c) + N * 0.004 - Vector((0, 0, high / 2))
+    me.transform(M_); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces)
+    return add(bm, m, 'words')
+
+
+def poster(name, im, c, n, w, h):
+    """A poster in a steel frame on the bus's side."""
+    path = f'/tmp/bo/{name}.png'; os.makedirs('/tmp/bo', exist_ok=True); im.save(path)
+    M[name] = mat(name, (1, 1, 1), 0.5); nt = M[name].node_tree
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); t.extension = 'EXTEND'
+    at, mp = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeVectorMath'); mp.operation = 'MULTIPLY_ADD'
+    sw = nt.nodes.new('ShaderNodeVectorMath'); sw.operation = 'DOT_PRODUCT'     # along the side, left to right as it is seen
+    N = U(*n); right = (-N).cross(Vector((0, 0, 1))); mid = U(*c)
+    sep, com = nt.nodes.new('ShaderNodeSeparateXYZ'), nt.nodes.new('ShaderNodeCombineXYZ')
+    nt.links.new(at.outputs['Object'], sw.inputs[0]); sw.inputs[1].default_value = right
+    nt.links.new(at.outputs['Object'], sep.inputs[0]); nt.links.new(sw.outputs['Value'], com.inputs[0]); nt.links.new(sep.outputs[2], com.inputs[1])
+    nt.links.new(com.outputs[0], mp.inputs[0]); mp.inputs[1].default_value = (1 / w, 1 / h, 0); mp.inputs[2].default_value = (0.5 - mid.dot(right) / w, 0.5 - mid.z / h, 0)
+    nt.links.new(mp.outputs[0], t.inputs[0]); nt.links.new(t.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])
+    c, n = Vector(c), Vector(n)
+    quad('steel', c + n * 0.006, n, (0, 1, 0), w + 0.07, h + 0.07); quad(name, c + n * 0.010, n, (0, 1, 0), w, h)
+
+
+def art(wide, high, ground, pictures, lines):
+    """A wide poster: pictures as (box on the city's poster sheet, left edge, width), lines as (words, font size, x, y, color)."""
+    sheet = Image.open(f'{ASSETS}/World/Art/Textures/Town/town_posters_diff.jpg').convert('RGB'); k = sheet.width / 700
+    im = Image.new('RGB', (wide, high), ground)
+    for (x0, y0, x1, y1), left, w in pictures:
+        q = sheet.crop([int(v * k) for v in (x0, y0, x1, y1)]); z = max(w / q.width, high / q.height)
+        q = q.resize((int(q.width * z) + 1, int(q.height * z) + 1), Image.LANCZOS); dx, dy = (q.width - w) // 2, (q.height - high) // 12
+        im.paste(q.crop((dx, dy, dx + w, dy + high)), (left, 0))
+    d = ImageDraw.Draw(im)
+    for words, size, x, y, color in lines: d.text((x, y), words, font=ImageFont.truetype(f'{ASSETS}/Fonts/Resources/GameFont/Signika-Bold.ttf', size), fill=color, anchor='mm')
+    return im
+
+
+poster('theater', art(1600, 310, (104, 20, 26), [((443, 468, 535, 596), 0, 380), ((303, 468, 396, 596), 1220, 380)],
+                      [('Moonlight Riders', 104, 800, 118, (242, 206, 110)), ('Horses on stage at the Grand Theater', 46, 800, 218, (246, 236, 214))]), (-SIDE, 1.15, -0.95), (-1, 0, 0), 3.4, 0.66)
+poster('coast', art(800, 320, (30, 66, 92), [((145, 222, 274, 372), 0, 400)],
+                    [('The Coast', 84, 600, 120, (246, 236, 214)), ('by morning bus', 46, 600, 205, (150, 208, 220))]), (SIDE, 1.15, -2.14), (1, 0, 0), 1.55, 0.62)
+letters('City Transit', (-SIDE, 1.27, 1.88), (-1, 0, 0), 0.24); letters('City Transit', (SIDE, 1.27, 1.55), (1, 0, 0), 0.24)
+for sd in (-1, 1): letters('214', (sd * SIDE, 1.40, 5.28 if sd < 0 else 2.62), (sd, 0, 0), 0.13)
+letters('214', (0.86, 1.28, 6.0), (0, 0, 1), 0.12); letters('214', (-0.55, 1.68, -6.0), (0, 0, -1), 0.12)
 # Roof: the cooler and two hatches.
 box('white', (0, 3.25, -1.2), (1.7, 0.2, 2.8), 0.07, 3)
 box('dark', (0, 3.352, -1.2), (1.2, 0.008, 1.7))
@@ -422,114 +488,3 @@ bpy.ops.wm.save_as_mainfile(filepath='/tmp/bo/bus_out.blend')
 bpy.ops.export_scene.fbx(filepath=f'{OUT}/Art/Bus_Outside.fbx', use_selection=True, axis_forward='-Z', axis_up='Y', bake_space_transform=True,
                          object_types={'MESH'}, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)
 for o in objs: print('RESULT', o.name, len(o.data.polygons), 'faces')
-
-# ------------------------------------------------------------------ what shows through the glass
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-bpy.ops.import_scene.fbx(filepath=f'{OUT}/Art/Bus_Inside.fbx', use_custom_normals=False)
-for name, f in (('Bus_Inside', 'Bus_Inside_col.jpg'), ('Bus_Signs', 'bus_signs.png')):
-    m = bpy.data.materials[name]; m.use_nodes = True; t = m.node_tree; t.nodes.clear()
-    e, i, o = t.nodes.new('ShaderNodeEmission'), t.nodes.new('ShaderNodeTexImage'), t.nodes.new('ShaderNodeOutputMaterial')
-    i.image = bpy.data.images.load(f'{OUT}/Art/{f}')
-    t.links.new(i.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0])
-w = bpy.data.worlds.new('night'); sc.world = w; w.use_nodes = True
-w.node_tree.nodes['Background'].inputs[0].default_value = (0.012, 0.014, 0.02, 1)
-sc.render.engine = 'CYCLES'; sc.cycles.samples = 6; sc.cycles.max_bounces = 0; sc.cycles.use_denoising = False
-sc.view_settings.view_transform = 'Standard'
-cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.data.type = 'ORTHO'
-
-
-def look(name, at, toward, wide, high, px, py, near):
-    """A flat view from at (Unity axes) looking along toward, wide by high meters; near is how far in front of it the view starts."""
-    d = U(*toward).normalized()
-    cam.location = U(*at); cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    cam.data.ortho_scale = max(wide, high); cam.data.clip_start = near; cam.data.clip_end = near + 14
-    sc.render.resolution_x, sc.render.resolution_y = px, py
-    sc.render.filepath = f'/tmp/bo/{name}.png'; bpy.ops.render.render(write_still=True)
-    return Image.open(sc.render.filepath).convert('RGB')
-
-
-MID = 1.7                                                               # the middle of y 0.4 to 3.0
-curb = look('curb', (3, MID, 0), (-1, 0, 0), 12, 2.6, ATW, ROW, 3 - 1.17)
-far = look('far', (-3, MID, 0), (1, 0, 0), 12, 2.6, ATW, ROW, 3 - 1.17).transpose(Image.FLIP_LEFT_RIGHT)
-front = look('front', (0, MID, 8), (0, 0, -1), 2.5, 2.6, 246, LOW, 8 - 5.86)
-back = look('back', (0, MID, -8), (0, 0, 1), 2.5, 2.6, 246, LOW, 8 - 5.86)
-
-seats = json.load(open(OUT + '/Data/bus_seats.json'))['seats']
-# Who rides, as BusInsideBuild.Seated has it: side of the aisle, row, by the window; then the two who stand, and the driver.
-SEATED = [(-1, 7, True), (1, 4, False), (-1, 5, False), (1, 2, True), (-1, 3, False), (-1, 3, True), (-1, 9, True), (1, 0, True), (-1, 1, True)]
-SKIN = [(196, 150, 120), (150, 104, 76), (214, 172, 140), (120, 80, 58), (188, 140, 110)]
-HAIR = [(30, 22, 18), (70, 46, 26), (120, 110, 100), (24, 20, 20), (150, 110, 60)]
-COAT = [(40, 46, 64), (92, 40, 36), (60, 62, 60), (104, 90, 64), (34, 70, 62), (130, 124, 112)]
-PX, PY = ATW / 12.0, ROW / 2.6
-
-
-def rider(im, z, head, k, turned, dim, top=1.5, wide=0.30, child=False):
-    """One rider seen from the side, in the lit bus: head and hair, neck, and the coat down to top."""
-    s = 0.8 if child else 1.0
-    lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    X = lambda zz: (zz + 6) * PX
-    Y = lambda yy: (3.0 - yy) * PY
-    c = lambda rgb: tuple(int(v * dim) for v in rgb) + (255,)
-    coat, skin, hair = c(COAT[k % len(COAT)]), c(SKIN[k % len(SKIN)]), c(HAIR[(k * 3) % len(HAIR)])
-    d.rounded_rectangle((X(z - wide / 2 * s), Y(head - 0.15 * s), X(z + wide / 2 * s), Y(top)), 0.09 * PX, fill=coat)
-    d.rectangle((X(z - 0.045 * s), Y(head - 0.08 * s), X(z + 0.045 * s), Y(head - 0.17 * s)), fill=skin)
-    d.ellipse((X(z - 0.095 * s), Y(head + 0.12 * s), X(z + 0.095 * s), Y(head - 0.115 * s)), fill=skin)
-    d.pieslice((X(z - 0.1 * s), Y(head + 0.13 * s), X(z + 0.1 * s), Y(head - 0.12 * s)), 150 if turned > 0 else 250, 290 if turned > 0 else 390, fill=hair)
-    im.paste(lay.filter(ImageFilter.GaussianBlur(1.1)), (0, 0), lay.filter(ImageFilter.GaussianBlur(1.1)))
-
-
-def crowd(im, near):
-    """The riders on one side view; near is the side of the aisle next to the viewer, drawn last and brightest."""
-    who = [(sd, [q for q in seats if q['side'] == sd and q['row'] == row and q['window'] == win][0]['z'], k, win) for k, (sd, row, win) in enumerate(SEATED)]
-    who += [(-1, 4.74, 9, True)]                                        # the driver
-    for sd in (-near, near):
-        for side, z, k, win in who:
-            if side != sd: continue
-            dim = (0.95 if win else 0.85) if sd == near else (0.62 if win else 0.72)
-            rider(im, z + 0.03, 2.02 if k != 5 else 1.84, k, 1, dim, child=k == 5)
-        if sd == near:
-            for k, (z, turned) in enumerate(((0.4, 1), (1.64, -1))): rider(im, z, 2.52, 10 + k, turned, 0.8, top=1.45, wide=0.36)
-
-
-crowd(curb, 1); crowd(far, -1)
-at = Image.new('RGB', (ATW, ATH), (10, 10, 12))
-at.paste(curb, (0, 0)); at.paste(far, (0, ROW)); at.paste(front, (0, 2 * ROW)); at.paste(back, (300, 2 * ROW))
-d = ImageDraw.Draw(at)
-# The driver through the windshield (the wheel is on the viewer's right).
-dx, dy, k = (SIDE + 0.66) / 2.5 * 246, 2 * ROW + (3.0 - 2.15) / 2.6 * LOW, LOW / 2.6
-d.rounded_rectangle((dx - 0.24 * k, dy + 0.14 * k, dx + 0.24 * k, dy + 0.75 * k), 0.08 * k, fill=(46, 52, 66))
-d.ellipse((dx - 0.095 * k, dy - 0.12 * k, dx + 0.095 * k, dy + 0.12 * k), fill=(170, 128, 100))
-d.pieslice((dx - 0.1 * k, dy - 0.13 * k, dx + 0.1 * k, dy + 0.1 * k), 180, 360, fill=(40, 42, 50))
-# The route sign: amber dots on black.
-sx, sy, sw, sh = SIGN
-d.rectangle((sx, sy, sx + sw, sy + sh), fill=(10, 9, 8))
-led = Image.new('L', (256, 32), 0)
-ImageDraw.Draw(led).text((128, 16), '12  City Loop', font=ImageFont.truetype(f'{ASSETS}/Fonts/Resources/GameFont/Signika-Bold.ttf', 27), fill=255, anchor='mm')
-for j in range(32):
-    for i in range(256):
-        on = led.getpixel((i, j)) > 110
-        d.ellipse((sx + i * 4, sy + j * 4, sx + i * 4 + 2.6, sy + j * 4 + 2.6), fill=(255, 170, 44) if on else (40, 28, 14))
-at.save(OUT + '/Art/Bus_Windows.jpg', quality=92, subsampling=0)
-# By day the glass is tinted and mirrors the street: the sky high in each pane, the dark fronts of buildings lower down, and
-# the inside only faintly behind them.
-rng = np.random.default_rng(12)
-day = np.asarray(at, np.float32) * 0.3
-rows = [(0, ROW), (ROW, ROW), (2 * ROW, LOW)]
-for y0, hh in rows:
-    t = np.clip((np.arange(hh) / hh - 0.05) / 0.5, 0, 1)[:, None, None]
-    sky = np.array((112, 134, 160), np.float32) * (1 - t) + np.array((34, 38, 46), np.float32) * t
-    blocks = np.zeros((hh, ATW), np.float32)
-    x = 0
-    while x < ATW:
-        wide, tall = int(rng.integers(60, 220)), float(rng.uniform(0.18, 0.5))
-        blocks[int(hh * tall):, x:x + wide] = float(rng.uniform(0.25, 0.6))
-        x += wide
-    blocks = np.asarray(Image.fromarray((blocks * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), np.float32) / 255
-    day[y0:y0 + hh] += sky * (1 - 0.55 * blocks[..., None]) * 0.8
-sx, sy, sw, sh = SIGN
-day[sy:sy + sh, sx:sx + sw] = np.asarray(at, np.float32)[sy:sy + sh, sx:sx + sw]
-Image.fromarray(np.clip(day, 0, 255).astype(np.uint8)).save(OUT + '/Art/Bus_Windows_Day.jpg', quality=92, subsampling=0)
-print('RESULT windows', at.size)

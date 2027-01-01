@@ -917,6 +917,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
   - A bus draws in to the curb at its stop, so people step on and off from the sidewalk, and the curb there is kept free of parked cars.
   - It signals, waits for a gap in the traffic and then pulls out, and the cars behind give it room.
+  - Through its windows you see its real riders and driver, and its sides carry the City Transit name, the bus's number and posters for the Grand Theater and the coast.
   - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat among the other riders.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
