@@ -121,7 +121,7 @@ def concrete_floor():
     apart. Laid at 6 m to the picture."""
     rng = np.random.default_rng(2115)
     two = lambda a: np.asarray(Image.fromarray(np.pad(a, 8, mode="wrap").astype(np.float32)).resize((2 * N + 32, 2 * N + 32), Image.BICUBIC))[16:-16, 16:-16]
-    g = 1 + 0.05 * two(noise(3, rng)) + 0.035 * two(noise(9, rng)) + 0.02 * two(noise(30, rng))
+    g = 1 + 0.03 * two(noise(3, rng)) + 0.022 * two(noise(9, rng)) + 0.018 * two(noise(30, rng))
     g += 0.022 * rng.standard_normal(g.shape)
     swirl = np.abs(np.sin(6.0 * two(noise(5, rng, 0.35))))                                # the power trowel's arcs
     g += 0.018 * (swirl - 0.64)
@@ -138,7 +138,7 @@ def concrete_floor():
 def brass():
     """Handled brass (B2114): a fine rub in every direction with duller clouds; the color stays in the tint."""
     rng = np.random.default_rng(2116)
-    g = 0.88 + 0.045 * noise(4, rng) + 0.02 * noise(12, rng) + 0.02 * noise(90, rng)
+    g = 0.88 + 0.022 * noise(4, rng) + 0.014 * noise(12, rng) + 0.02 * noise(90, rng)
     save_gray("town_brass_diff.jpg", g, (1.0, 0.985, 0.95))
 
 

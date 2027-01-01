@@ -424,6 +424,8 @@ Each sport has a venue out in the countryside, with a host:
   - The cathedral's altar stands before a carved oak screen with painted and gilded panels, under three tall stained glass windows, behind a communion rail.
   - Westgate Mall's shops have recessed ceiling lights, the phone store has a stone floor, and the toy store has woven rugs on a wood floor.
   - The police station's front hall has framed pictures and lost-horse notices on its walls.
+  - Carpet runners in the city's halls have woven medallions in a second color with gilt edges.
+  - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
