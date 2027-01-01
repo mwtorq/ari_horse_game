@@ -4635,21 +4635,27 @@ namespace CityLife.EditorTools
                 sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
                 a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
                 hour: clock.hour, day: clock.day);
-            var mats = bus.body != null ? bus.body.sharedMaterials : null;
-            bool lampsOn = bus.lamps != null && bus.lamps.activeSelf;
+            // Every car on the street as CityCar.LampsAndSound has it after dark (B2277). Only the one bus was lit, so the night
+            // pictures showed cars driving with their lamps off.
+            var lit = UnityEngine.Object.FindObjectsByType<CityCar>(FindObjectsSortMode.None).Where(c => c.isActiveAndEnabled || c == bus)
+                .Select(c => (car: c, mats: c.body != null ? c.body.sharedMaterials : null, on: c.lamps != null && c.lamps.activeSelf)).ToList();
             try
             {
                 clock.day = 1;
                 start.Invoke(clock, null);
                 clock.hour = 22.5f;
                 apply.Invoke(clock, null);
-                if (mats != null && bus.glassSlot >= 0 && bus.nightGlass != null)
+                foreach (var (car, mats, _) in lit)
                 {
-                    var night = (Material[])mats.Clone();
-                    night[bus.glassSlot] = bus.nightGlass;
-                    bus.body.sharedMaterials = night;
+                    if (mats != null && car.glassSlot >= 0 && car.glassSlot < mats.Length && car.nightGlass != null)
+                    {
+                        var night = (Material[])mats.Clone();
+                        night[car.glassSlot] = car.nightGlass;
+                        car.body.sharedMaterials = night;
+                    }
+                    if (car.lamps != null) car.lamps.SetActive(true);
                 }
-                if (bus.lamps != null) bus.lamps.SetActive(true);
+                Debug.Log($"[CityLife] night still: lamps on for {lit.Count} cars and buses");
                 lampsType?.GetMethod("Show")?.Invoke(lamps, new object[] { cam.transform.position, cam.transform.rotation, 1f, true });
                 lampsType?.GetMethod("SetWindows")?.Invoke(lamps, new object[] { 1f });
                 if (lampsType?.GetMethod("Street")?.Invoke(lamps, null) is float street) Ranch.RanchClock.StreetGlow = street;
@@ -4670,8 +4676,11 @@ namespace CityLife.EditorTools
             {
                 cam.transform.SetPositionAndRotation(wasAt, wasTurned); cam.fieldOfView = wasView;
                 lampsType?.GetMethod("Clear")?.Invoke(lamps, null);
-                if (mats != null) bus.body.sharedMaterials = mats;
-                if (bus.lamps != null) bus.lamps.SetActive(lampsOn);
+                foreach (var (car, mats, on) in lit)
+                {
+                    if (mats != null) car.body.sharedMaterials = mats;
+                    if (car.lamps != null) car.lamps.SetActive(on);
+                }
                 clock.hour = keep.hour; clock.day = keep.day;
                 clock.transform.rotation = keep.rot;
                 sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
