@@ -22,6 +22,12 @@ SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry':
 SEASON = {'summer': (np.array([1.06, 1.0, 0.62]), 0.36, 1.0),     # sun-dried, a touch golden (B270 polish)
           'fall': (np.array([1.16, 0.92, 0.5]), 0.68, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
 SNOW = np.array([233, 238, 245]) / 255           # a little under white: devices without HDR burn white out
+# Grass ground set to the grass that grows on it. Build 3729 (season-overlook, style-fall-lane-before): the bare summer
+# and fall ground drew 15 to 25% lighter than the tufted grass, so a straight line showed where the tufts stop and the
+# far fields were paler than the near ones. Measured tuft over ground, by channel; grass layers only (the forest
+# floor and the crop fields carry few tufts). The frosty-morning copies follow (make_season_frost.py reads fall).
+TO_TUFTS = {'summer': np.array([0.80, 0.84, 0.75]), 'fall': np.array([0.88, 0.85, 0.76])}
+TUFTED = ('ranch_grass', 'ranch_dry', 'world_grass', 'world_meadow')
 
 
 def tiling_noise(n, scale, seed):
@@ -49,6 +55,8 @@ for key, rel in SRC.items():
             pal = np.array([[0.78, 0.5, 0.16], [0.62, 0.27, 0.12], [0.45, 0.3, 0.17]])
             leaf = pal[hue] * (0.75 + 0.5 * lum)
             out = np.where(spots, out * 0.3 + leaf * 0.7, out)
+        if s in TO_TUFTS and key in TUFTED:
+            out = out * TO_TUFTS[s]
         if s == 'winter':
             # Snow (B436): drifts over most of the ground, the ground's own relief showing as soft blue-gray
             # hollows, and dry straw breaking through in patches.

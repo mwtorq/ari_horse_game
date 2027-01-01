@@ -149,6 +149,28 @@ TUFT_TONE = {"terrain_grass_matte.png": (102, 152, 68), "terrain_dry_matte.png":
              "world_grass_diff.png": (102, 152, 68), "world_meadow_diff.png": (104, 151, 66)}
 
 
+# Summer: the seasons tint the tufts drier (Rider/Scripts/Seasons.cs, 1.1, 0.98, 0.68 against spring's 1.02, 1.12,
+# 0.84), so the summer grass ground is the everyday copy times the same change. StyleLook.Painted loads these by the
+# season picture's own name (ranch_grass_summer and so on).
+SUMMER_TUFTS = (1.1 / 1.02, 0.98 / 1.12, 0.68 / 0.84)
+SUMMER_COPY = {"ranch_grass_summer.png": "terrain_grass_matte.png", "ranch_dry_summer.png": "terrain_dry_matte.png",
+               "world_grass_summer.png": "world_grass_diff.png", "world_meadow_summer.png": "world_meadow_diff.png"}
+
+
+def summer_ground(out_dir):
+    made = []
+    for dst, src in SUMMER_COPY.items():
+        im = Image.open(os.path.join(out_dir, src))
+        alpha = im.getchannel("A") if im.mode == "RGBA" else None
+        a = np.asarray(im.convert("RGB"), np.float32) * np.array(SUMMER_TUFTS, np.float32)
+        res = Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8), "RGB")
+        if alpha is not None:
+            res.putalpha(alpha)
+        res.save(os.path.join(out_dir, dst))
+        made.append(dst)
+    return made
+
+
 def to_tuft_tone(a, name):
     """a: 0..1 floats, RGB. Scales each channel so the picture's average is the tuft tone; the painting is kept."""
     if name not in TUFT_TONE:
@@ -530,5 +552,6 @@ if __name__ == "__main__":
         src = os.path.join(assets, rel)
         print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)
     print("made ->", season_ground(assets, out_dir))
+    print("made ->", summer_ground(out_dir))
     print("made ->", city_facades(assets, out_dir))
     print("made ->", tundra_snow(out_dir))

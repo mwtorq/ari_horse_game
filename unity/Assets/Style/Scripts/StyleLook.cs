@@ -1051,7 +1051,10 @@ namespace Style
             if (t == null) return null;
             if (!painted.TryGetValue(t.name, out var copy))
             {
-                copy = Resources.Load<Texture2D>("Style/Tex/" + SummerBase(t.name));
+                // Summer grass has its own copy, in the drier color the seasons give the summer tufts: on the everyday
+                // copy the olive tufts stood on fresh green ground. Other summer ground borrows the everyday copy.
+                copy = Resources.Load<Texture2D>("Style/Tex/" + t.name);
+                if (copy == null) copy = Resources.Load<Texture2D>("Style/Tex/" + SummerBase(t.name));
                 painted[t.name] = copy;
             }
             return copy;
