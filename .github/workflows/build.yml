@@ -942,9 +942,8 @@ jobs:
 
       # Bee and Il2cppBuildCache (build intermediates that rebuild in minutes) are left out to keep the cache small (v1 was 6.7 GB, and with the
       # iOS cache it passed GitHub's 10 GB limit, so the ongoing Android cache was evicted within 20 minutes; B1125).
-      # Android's imported assets differ from iOS's, so this Library has its own cache. Ongoing and main each save it (B1124):
-      # a branch can read its own caches and main's, never ongoing's, so without its own save main's APK imported cold (60-90 min).
-      # Thread branches read main's, so an [apk] build there starts from main's Library instead of from scratch.
+      # Android's imported assets differ from iOS's, so this Library has its own cache, kept only in main's scope (B2040): main saves it,
+      # and after each ongoing build the "Unity cache for thread branches" workflow replaces it with ongoing's. Every branch reads it.
       - name: Restore Unity Library
         id: librestore
         uses: actions/cache/restore@v6
@@ -1054,11 +1053,50 @@ jobs:
           if [ "$GITHUB_REF" = refs/heads/main ] && [ -n "$RESTORED" ]; then echo "Main already has an Android Library ($RESTORED); not saving another."; has=false; fi
           echo "has=$has" >> "$GITHUB_OUTPUT"
 
-      # Saved even when the build failed or timed out, but not when the run was cancelled (B1122): the imports done so far are kept, so the next
-      # APK build picks up where this one stopped instead of importing everything cold again.
-      - name: Save Unity Library for ongoing and main
+      # Ongoing's Android Library goes to main's cache scope, not its own (B2040): every branch reads main's caches, ongoing included,
+      # so one 3.4 GB copy there serves ongoing and thread branches alike. Two copies (ongoing's and main's) with the two iOS ones passed
+      # GitHub's 10 GB limit, main's was evicted, and thread-branch APKs imported cold (about 120 min; build 3745). The "Unity cache for
+      # thread branches" workflow saves this file in main's scope after the run.
+      - name: Pack Android Library for main's cache scope
+        id: libpack
+        if: "!cancelled() && github.ref == 'refs/heads/ongoing' && steps.libcheck.outputs.has == 'true'"
+        continue-on-error: true
+        run: |
+          sudo tar -C unity -cf - --exclude=Library/Bee --exclude=Library/Il2cppBuildCache Library | zstd -T0 -3 -q -o unity-library-android.tar.zst
+          ls -la unity-library-android.tar.zst
+
+      - name: Upload Android Library
+        if: "!cancelled() && steps.libpack.outcome == 'success'"
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: unity-library-android
+          path: unity-library-android.tar.zst
+          if-no-files-found: warn
+          retention-days: 1
+          compression-level: 0
+
+      # Ongoing's own Android caches from before B2040: removed, so only main's copy counts against the 10 GB limit.
+      - name: Drop ongoing's own Android Library caches
+        if: "!cancelled() && github.ref == 'refs/heads/ongoing'"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: unity-library-android-v
+          CACHE_REF: ${{ github.ref }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=$PREFIX&ref=$CACHE_REF&per_page=100" \
+            --jq '.actions_caches[] | "\(.id) \(.key)"' |
+          while read -r id key; do
+            echo "Deleting ongoing's cache $key"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" || true
+          done
+
+      # Main saves its own (see "Check for a Library to save"). Saved even when the build failed or timed out, but not when the run was
+      # cancelled (B1122): the imports done so far are kept, so the next APK build picks up where this one stopped.
+      - name: Save Unity Library for main
         id: libsave
-        if: "!cancelled() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main') && steps.libcheck.outputs.has == 'true'"
+        if: "!cancelled() && github.ref == 'refs/heads/main' && steps.libcheck.outputs.has == 'true'"
         continue-on-error: true
         uses: actions/cache/save@v6
         with:
