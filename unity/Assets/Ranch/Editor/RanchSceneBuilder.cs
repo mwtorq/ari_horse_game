@@ -288,11 +288,17 @@ namespace Ranch.EditorTools
             urp.shadowCascadeCount = 2;
             urp.mainLightShadowmapResolution = 2048;
             // Depth bias 2 (default 1): at 1 the rider and townsfolk faces shaded themselves in sunlight (pale bands
-            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026). Normal bias stays 1.
-            urp.shadowDepthBias = 2f;
+            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026).
+            urp.shadowDepthBias = 2.2f;
+            // Normal bias draws everything thinner in the shadow map, by about 11 cm at 1 with soft shadows: nobody's legs cast
+            // a shadow, so people standing in the sun hung in the air over the shadow of their chest (build 3766, the trainer).
+            urp.shadowNormalBias = 0.6f;
             AssetDatabase.CreateAsset(urp, Gen + "/RanchURP.asset");
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
+            // The sharp near half of the shadow map ends at 16 m, not 22: finer steps close up, for both biases above too.
+            var split = so.FindProperty("m_Cascade2Split");
+            if (split != null) split.floatValue = 0.18f; else Debug.LogWarning("[Ranch] URP field missing: m_Cascade2Split");
             SetBool(so, "m_UseSRPBatcher", true);
             // Lamps (the barn's, and any the world adds) are lit per pixel, without shadows. At most four light one
             // object (B790): with two, a room built as one piece showed only its two nearest lamps and the rest of it

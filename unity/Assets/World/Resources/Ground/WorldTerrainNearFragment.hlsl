@@ -24,17 +24,25 @@ void WorldSplatFragment(
     half3 n = normalize(IN.normal.xyz);
 #endif
     // A cliff wore the picture laid on it from above, drawn out into streaks from top to foot (build 3748,
-    // world-new-overlook). Faces steeper than about 58 degrees take it from the side instead, along a ragged line, so it
-    // costs no more pictures read.
-    // The corners' slopes are shared with the level ground beside them, so the lip of a bench or a cliff still counted as
-    // gentle and kept a band of streaks (build 3765, world-new-quarry). There the triangle's own slope decides.
-    float3 facet = cross(ddy(p), ddx(p));
-    facet *= (facet.y < 0.0 ? -1.0 : 1.0) / max(length(facet), 1e-12);
-    half3 lie = facet.y < 0.42 && dot(facet, facet) > 0.5 ? half3(facet) : n;
-    half ragged = half(sin(p.x * 1.9 + 2.0 * sin(p.z * 1.3)) * sin(p.y * 2.3 + p.z * 1.7)) * 0.08h;
-    if (lie.y + ragged < 0.52h)
+    // world-new-overlook). Faces steeper than about 52 degrees take it from the side instead, so it costs no more
+    // pictures read.
+    // The corners' slopes are shared with the ground beside them: at the lip of a bench or a cliff the level part still
+    // counted as steep and wore a band of streaks, and the steep part as gentle (builds 3765 and 3766, world-new-quarry).
+    // So wherever the ground slopes at all, the triangle's own slope decides, both for this and for which side. It is the
+    // same over a whole triangle: a line across one left a row of dots, where neighboring pixels read far-apart spots.
+    // Measured on the tile (600 m), not in the world: 4 km out a world position has a quarter of a millimeter of rounding, which
+    // made a triangle right at the limit flicker between the two in blocks (world-new-falls).
+    half3 lie = n;
+    if (n.y < 0.84h)
     {
-        float2 side = abs(lie.x) + ragged > abs(lie.z) ? p.zy : p.xy;
+        float3 q = float3(IN.uvMainAndLM.x * 600.0, p.y, IN.uvMainAndLM.y * 600.0);
+        float3 facet = cross(ddy(q), ddx(q));
+        float size = length(facet);
+        if (size > 1e-10) lie = half3(facet * ((facet.y < 0.0 ? -1.0 : 1.0) / size));
+    }
+    if (lie.y < 0.62h)
+    {
+        float2 side = abs(lie.x) > abs(lie.z) ? p.zy : p.xy;
         side = side / 600.0 + push;
         IN.uvSplat01 = side.xyxy * float4(_Splat0_ST.xy, _Splat1_ST.xy);
         IN.uvSplat23 = side.xyxy * float4(_Splat2_ST.xy, _Splat3_ST.xy);
