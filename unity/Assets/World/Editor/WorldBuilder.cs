@@ -1557,7 +1557,7 @@ namespace World.EditorTools
                     ("world-new-ruins-gate", new Vector2(700.0f, 3438.0f), new Vector2(712.0f, 3408.0f), 1.7f),
                     ("world-new-lake", new Vector2(14.0f, 2750.0f), new Vector2(-150.0f, 2750.0f), 2.2f),
                     ("world-new-fernhill", new Vector2(615.0f, 2805.0f), new Vector2(690.0f, 2760.0f), 3.0f),
-                    ("world-new-quarry", new Vector2(1660.0f, 3560.0f), new Vector2(1700.0f, 3720.0f), 3.0f),
+                    ("world-new-quarry", new Vector2(1692.0f, 3668.0f), new Vector2(1722.0f, 3790.0f), 2.2f),   // at the yard: from the lane a rise hid all but the top of the face (B1984)
                     ("world-new-ranger", new Vector2(-190.0f, 3550.0f), new Vector2(-245.0f, 3612.0f), 2.5f),
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),

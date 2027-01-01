@@ -12,9 +12,6 @@ MARK = "CanyonGrass"                                               # the clump m
 path = os.path.join(OUT, "props.json")
 data = json.load(open(path, encoding="utf-8"))
 props = data["props"]
-if any(p["m"] == MARK for p in props):
-    print("canyon plants: already placed")
-    sys.exit(0)
 HALF = 4500.0
 raw = zlib.decompress(open(os.path.join(OUT, "height.bin"), "rb").read())
 N = int(round((len(raw) / 2) ** 0.5))
@@ -45,6 +42,11 @@ for m, r, n in (("RockArch", 80.0, 80), ("Hoodoo", 110.0, 110), ("Waterfall", 55
     at = group(m)
     if at:
         VIEWS.append((*at, r, n))
+VIEWS += [(-2262.0, -2572.0, 70.0, 50), (-2750.0, -2950.0, 120.0, 90), (-2150.0, -3060.0, 90.0, 40)]                              # the old well, the desert village's outskirts, the road to it
+VIEWS = [v for v in VIEWS if not any(p["m"] == MARK and math.hypot(p["x"] - v[0], p["z"] - v[1]) < v[2] for p in props)]      # each place once
+if not VIEWS:
+    print("canyon plants: already placed")
+    sys.exit(0)
 rock = np.array([(p["x"], p["z"], p["s"][0]) for p in props if p["m"] in ("RedBoulders", "RedSlab")])
 busy = np.array([(p["x"], p["z"]) for p in props if p["m"] not in ("RedBoulders", "RedSlab", "CanyonWall")])
 segs = []
