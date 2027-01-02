@@ -38,6 +38,7 @@ PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # shop_goods.py sits next to this script
 import solid_furniture  # noqa: E402
+import room_finish  # noqa: E402
 from leaves_up import SHEETS as LEAF_SHEETS, leaves_up  # noqa: E402
 MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
@@ -48,7 +49,7 @@ SIGN_FONT = FONT                   # road, street and place signs use the game f
 
 # meters per texture repeat for planar UVs
 UVS = {"t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
-       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
+       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
@@ -829,7 +830,7 @@ def split_room(ob, box, edge=0.03):
     return cp
 
 
-FAR_FOLD = {"t_shutter_white": "t_trim", "t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
+FAR_FOLD = {"t_corner": None, "t_wood_floor": "t_wood", "t_wood_old_floor": "t_wood", "t_veneer": "t_wood", "t_veneer_dark": "t_wood", "t_shutter_white": "t_trim", "t_pane": "t_glass", "t_iron": "t_glass", "t_timber": "t_wood", "t_wood_old": "t_wood", "c_concrete": "t_trim",
             "t_white": "t_trim", "t_galv": "t_trim", "t_rope": "t_wood", "t_rope_laid": "t_wood", "t_leather": "t_wood", "t_water": "t_glass"}
 
 
@@ -1302,7 +1303,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             # plaster above, a baseboard and a board ceiling between the beams. 1 cm liners on the room side.
             T, WN = 0.012, 1.0
             iw, idp = w - 2 * WT, d - 2 * WT
-            wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood")
+            wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood_floor")
             if home_in:
                 wallm = ("t_wall_butter", "t_wall_sage", "t_plaster", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_butter", "t_wall_gray")[seed % 8]
                 wains = "t_wood" if seed % 2 else None
@@ -1562,7 +1563,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     elif room:
         # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
-        m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
+        field, edge = (("t_rug_rust", "t_rug_blue"), ("t_rug_blue", "t_rug_rust"))[seed % 2]         # B2340: a woven rug with a border (it was one flat color)
+        for k_, (mt_, rw, rl) in enumerate(((edge, 2.9, 1.9), ("g_cream", 2.6, 1.6), (field, 2.5, 1.5))):
+            m.box(mt_, (0.2, -1.6, FLOOR + 0.008 + k_ * 0.004), (rw, rl, 0.016))
         tx, ty = -2.2, 0.9
         solid("t_wood", (tx, ty, FLOOR + 0.74), (1.6, 0.9, 0.06))                                    # table top
         for sx in (-1, 1):
@@ -1649,7 +1652,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         if nook:
             # B602: a stockroom walled off in the rear corner (the shop floor becomes L-shaped), with an open doorway
             # in its front wall and crates stacked inside
-            wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood")
+            wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood_floor")
             hgt = CEIL - FLOOR
             zc = FLOOR + hgt / 2
             ylen = hd - WT - NY
@@ -1752,7 +1755,16 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # and boot scuffs along the foot of the counter front, fading out by knee height
         kx0, kx1, ky = lay.get("x0", -2.2), lay.get("x1", 2.2), 2.3 + BK - 0.327
         m.poly("t_floor_wear", [(kx0, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.5), (kx0, ky, FLOOR + 0.5)])
+    if shop:                                    # shade in the corners and under the furniture, as in the city's halls (B2340)
+        inner = [(-hw + WT, hw - WT, -hd + WT, hd - WT, FLOOR, CEIL)]
+        del room_finish.CORNER[:]               # no shade along the front wall: it is mostly window
+        room_finish.room_corners(m, *inner[0][:4], FLOOR - 0.028, CEIL, skin=0.06, edges="new", drop=0.042)
+        room_finish.floor_shade(m, name, [(*inner[0][:4], FLOOR - 0.045, CEIL)])
     ob = m.finish()
+    if shop:
+        room_finish.corner_uvs(ob)
+        # counters, tables and shelves take one grain along each piece; the wainscot keeps its boards
+        room_finish.joinery(ob, name, inner, lambda lo, hi: hi[2] - lo[2] > 0.5 and max(hi[0] - lo[0], hi[1] - lo[1]) > 3.0)
     if store and theme != "hotel":
         me_ = ob.data
         wi = [i for i, mt in enumerate(me_.materials) if mt.name == "t_floor_wear"]
