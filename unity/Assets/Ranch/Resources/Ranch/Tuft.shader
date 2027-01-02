@@ -97,18 +97,18 @@ Shader "Ranch/Tuft"
 
             half _TuftDrawn;            // 1 in the bright look (World.WorldFarGround)
             static half3 tuftTone = half3(1.0h, 1.0h, 1.0h);
-            static half tuftLeaf = 1.0h;             // the place's chance, 0 to 1: under 0.67 its lawn has no fallen leaf
+            static half2 tuftLeaf = half2(0.0h, 0.0h);          // fallen leaves in the lawn here: 1, none: -1, no lawn: 0; and their hue, 0 brown to 1 gold
 
             half4 TuftPBR(InputData inputData, SurfaceData surfaceData)
             {
                 // Fall's tufts have leaves painted among the blades (leaves_in_grass.py, B2334), nearly twice as red as green, which
-                // grass never is. Every tuft with one looked like confetti, so two places in three go without (repainted as straw it
-                // showed as dark spots on a frosty morning), and the others have it from dry brown to gold.
-                half leaf = step(tuftLeaf, 0.995h) * step(1.5h * surfaceData.albedo.g, surfaceData.albedo.r);
-                clip(tuftLeaf < 0.67h ? 0.5h - leaf : 1.0h);
+                // grass never is. Every tuft with one looked like confetti, so four places in five go without out in the open, and few
+                // under a tree (WorldLeafFall). Cut out, since repainted as straw it showed as dark spots on a frosty morning.
+                half leaf = abs(tuftLeaf.x) * step(1.5h * surfaceData.albedo.g, surfaceData.albedo.r);
+                clip(0.5h + tuftLeaf.x * leaf);
                 half level = dot(surfaceData.albedo, half3(0.3h, 0.59h, 0.11h));
                 surfaceData.albedo = lerp(surfaceData.albedo, level * lerp(half3(1.55h, 0.85h, 0.42h), half3(2.8h, 1.7h, 0.45h),
-                    saturate((tuftLeaf - 0.67h) * 3.0h)), leaf) * tuftTone;
+                    tuftLeaf.y), leaf) * tuftTone;
                 return UniversalFragmentPBR(inputData, surfaceData);
             }
             #define UniversalFragmentPBR TuftPBR
@@ -118,7 +118,7 @@ Shader "Ranch/Tuft"
             {
                 Varyings lit;
                 half3 tone : COLOR0;
-                float3 at : TEXCOORD15;      // x, z on the land, and how near the last of the tufts: 0 among them, 1 at the end
+                float4 at : TEXCOORD15;      // x, z on the land, how near the last of the tufts (0 among them, 1 at the end), and fallen leaves
             };
 
             TuftVaryings TuftVertex(Attributes input)
@@ -130,17 +130,18 @@ Shader "Ranch/Tuft"
                 if (_Cutoff < 0.01h) input.normalOS = normalize(lerp(input.normalOS, normalize(TransformWorldToObjectDir(float3(0.0, 1.0, 0.0))), 0.6));
                 o.lit = LitPassVertex(input);
                 o.tone = half3(1.0h, 1.0h, 1.0h);
-                o.at = float3(0.0, 0.0, 0.0);
+                o.at = float4(0.0, 0.0, 0.0, 0.0);
                 if (_WorldFarGrainOn > 0.5h)
                 {
                     float3 p = TransformObjectToWorld(input.positionOS.xyz);
                     half wide = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 231.0), 2.0).g;
+                    half past = half(WorldPastTufts(p));
+                    worldLeafShare = lerp(0.25h, 1.0h, past);
                     half3 look = WorldTuftLook(p, wide, float2(0.5, 0.0), float2(0.0, 0.5));
                     // Softer underfoot, the whole of it where the land past the tufts takes over. The bright look's land
                     // shows the same clumps there as light and dark alone (StyleTerrainPasses), so its tufts do too.
-                    half past = half(WorldPastTufts(p));
                     float end = _WorldTuftEnd > 1.0 ? _WorldTuftEnd : 80.0;
-                    o.at = float3(p.xz, saturate((distance(p, _WorldSpaceCameraPos) / end - 0.55) / 0.42));
+                    o.at = float4(p.xz, saturate((distance(p, _WorldSpaceCameraPos) / end - 0.55) / 0.42), WorldLeafFall(p.xz));
                     look = lerp(look, dot(look, half3(0.3h, 0.59h, 0.11h)).xxx, _TuftDrawn);
                     o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(0.7h, 1.0h, past));
                 }
@@ -167,7 +168,8 @@ Shader "Ranch/Tuft"
                 half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
                 tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
                 float2 place = floor(i.at.xy / 1.3);
-                tuftLeaf = _Cutoff > 0.01h && i.lit.uv.y > 0.5 ? half(0.99 * frac(sin(dot(place, float2(12.99, 78.23))) * 437.58)) : 1.0h;
+                half chance = half(frac(sin(dot(place, float2(12.99, 78.23))) * 437.58));
+                tuftLeaf = _Cutoff > 0.01h && i.lit.uv.y > 0.5 ? half2(chance < 0.2h + 0.65h * half(i.at.w) ? 1.0h : -1.0h, frac(chance * 7.3h)) : half2(0.0h, 0.0h);
                 LitPassFragment(i.lit, outColor
             #ifdef _WRITE_RENDERING_LAYERS
                     , outRenderingLayers
