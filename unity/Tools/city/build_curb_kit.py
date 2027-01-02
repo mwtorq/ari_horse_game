@@ -181,7 +181,11 @@ def bike(full):
     s = 8 if full else 4
     P3 = lambda p, z=0.0: (p[0], p[1], z)
     for h, flat in ((RH, 1), (FH, 1)):
-        ring('tire', P3(h), 0.322, 0.018, 40 if full else 14, 8 if full else 4)
+        ring('tire', P3(h), 0.322, 0.018, 40 if full else 22, 8 if full else 4)
+        if not full:                                                         # from 15 m on the same outline still shows: fender, hub and a haze of spokes (B2570)
+            ring('paint', P3(h), 0.358, 0.021, 9, 3, 1.0, *((0.35, 2.95) if h is RH else (0.55, 2.75))); tube('steel', [P3(h, -0.05), P3(h, 0.05)], 0.018, 4)
+            for k in range(7):
+                q = math.pi * (k + 0.5) / 7; c, d = 0.302 * math.cos(q), 0.302 * math.sin(q); tube('steel', [(h[0] - c, h[1] - d, 0), (h[0] + c, h[1] + d, 0)], 0.002, 3, False)
         if full:
             ring('steel', P3(h), 0.299, 0.008, 40, 6, 1.5)
             tube('steel', [P3(h, -0.05), P3(h, 0.05)], 0.008, 6); tube('steel', [P3(h, -0.022), P3(h, 0.022)], 0.022, 10)
@@ -233,6 +237,13 @@ def bike(full):
             x = 0.52 + 0.044 * k
             for z in (-1, 1): tube('black', [(x, 0.80, 0.125 * z), (x + 0.007, 0.965, 0.161 * z)], 0.0028, 4)
         for z in (-1, 1): tube('black', [(0.66, 0.80, z * 0.09), (FH[0], FH[1], z * 0.058)], 0.0042, 5)
+    else:
+        ring('steel', P3(BB, Zc), 0.074, 0.012, 10, 3, 0.25); tube('black', [(-0.30, 0.315, -0.055), (-0.38, 0.016, -0.165)], 0.0075, 3)
+        for sy in (-1, 1): tube('chain', [(BB[0], BB[1] + sy * 0.086, Zc), (RH[0], RH[1] + sy * 0.043, Zc)], 0.0048, 3)
+        for k in range(4):                                               # the basket, a little heavier in the wire so that it does not break up
+            y, e = 0.80 + 0.055 * k, 0.012 * k; w, a, b = 0.125 + e, 0.52 - e * 0.4, 0.74 + e; tube('black', [(a, y, -w), (b, y, -w), (b, y, w), (a, y, w), (a, y, -w)], 0.0042 if k < 3 else 0.006, 3)
+        for k in range(4): z = -0.125 + 0.0833 * k; tube('black', [(0.506, 0.965, z * 1.28), (0.52, 0.80, z), (0.74, 0.80, z), (0.776, 0.965, z * 1.28)], 0.0036, 3)
+        for z in (-1, 1): tube('black', [(0.66, 0.80, z * 0.09), (FH[0], FH[1], z * 0.058)], 0.0045, 3)
     for sgn in (-1, 1):                                                  # arms level, so a pedal goes through the hoop and not into it
         z = 0.075 * sgn; e = (BB[0] + 0.168 * sgn, BB[1] + 0.02 * sgn)
         tube('steel', [P3(BB, z), (e[0], e[1], z)], 0.0095, 6 if full else 3)
@@ -246,8 +257,12 @@ def trail(full):
     P3 = lambda p, z=0.0: (p[0], p[1], z)
     seat, top, low = (-0.190, 0.70), (0.395, 0.815), (0.425, 0.70)           # top of the seat tube, top and foot of the head tube
     for h in (RH, FH):
-        ring('tire', P3(h), 0.314, 0.025, 40 if full else 14, 8 if full else 4)
-        ring('black', P3(h), 0.284, 0.010, 40 if full else 14, 6 if full else 3, 1.4)
+        ring('tire', P3(h), 0.314 if full else 0.317, 0.025, 40 if full else 22, 8 if full else 4)
+        ring('black', P3(h), 0.284, 0.010, 40 if full else 22, 6 if full else 3, 1.4)
+        if not full:
+            tube('black', [P3(h, -0.055), P3(h, 0.055)], 0.020, 4); ring('steel', P3(h, -0.034), 0.066, 0.011, 9, 3, 0.12)
+            for k in range(6):
+                q = math.pi * (k + 0.5) / 6; c, d = 0.28 * math.cos(q), 0.28 * math.sin(q); tube('steel', [(h[0] - c, h[1] - d, 0), (h[0] + c, h[1] + d, 0)], 0.002, 3, False)
         if full:
             for k in range(66):                                              # the tread's blocks, left and right by turns
                 q = 2 * math.pi * k / 66; z = 0.012 if k % 2 else -0.012; c, d = math.cos(q), math.sin(q)
@@ -301,6 +316,11 @@ def trail(full):
         tube('zinc', [p_, p_ + d_ * 0.155], 0.034, 14); tube('black', [p_ - d_ * 0.035, p_], [0.016, 0.030], 12)                     # the bottle and its cap
         tube('black', [p_ + d_ * 0.05 - n_ * 0.040, p_ + d_ * 0.13 - n_ * 0.040], 0.008, 6)                                       # held by its cage
         box('red', (-0.245, 0.845, 0), (0.022, 0.036, 0.030), 0.005)                                                              # the rear light
+    else:
+        ring('black', P3(BB, Zc), 0.068, 0.012, 10, 3, 0.25)
+        for sy in (-1, 1): tube('chain', [(BB[0], BB[1] + sy * 0.078, Zc), (RH[0], RH[1] + sy * 0.045, Zc)], 0.0048, 3)
+        a_, b_ = Vector((low[0], low[1] + 0.02, 0)), Vector((BB[0], BB[1], 0)); d_ = (b_ - a_).normalized(); n_ = Vector((d_.y, -d_.x, 0)); n_ = n_ if n_.y > 0 else -n_
+        p_ = a_ + d_ * 0.27 + n_ * 0.062; tube('zinc', [p_, p_ + d_ * 0.155], 0.034, 6)
     for sgn in (-1, 1):
         z = 0.075 * sgn; e = (BB[0] + 0.168 * sgn, BB[1] + 0.02 * sgn)
         tube('black', [P3(BB, z), (e[0], e[1], z)], 0.0095, 6 if full else 3)

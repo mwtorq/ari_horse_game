@@ -2800,6 +2800,7 @@ Use those only for testing a branch.
   - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
   - Horse-drawn carriages wait at the curb beside Central Park from 9 AM to 9 PM in dry weather, their lamps lit after dark, each with a horse in harness and a driver in a top hat (B2430).
   - You can sit on a carriage's passenger seats from the sidewalk (B2430).
+  - From down the street, carriages, parked bicycles and street repairs keep the parts they have up close, such as spokes, fenders, baskets, both barricade boards and the wheelbarrow (B2570).
   - After dark the city's lights glow in the haze over its streets, and only the brightest stars show there (B2432).
   - After dark, three small lamps on curved arms light the name board over each shop window on the city's side streets.
   - The shops' light shows through their striped canvas awnings at night.
