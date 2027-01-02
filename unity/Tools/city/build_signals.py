@@ -157,9 +157,12 @@ def visor(c, facing, r=0.152):
         for ring, d in zip(rings, (0.0, visor_reach(qd))):
             p = (c[0] + a, c[1] + b, c[2] - d) if facing == 0 else (c[0] - d, c[1] + b, c[2] + a)
             ring.append(bm.verts.new(U(*p)))
+    lay = bm.faces.layers.int.new('hood')                                   # which strip, for the far version
     for k in range(12):
-        bm.faces.new((rings[0][k], rings[0][k + 1], rings[1][k + 1], rings[1][k]))
+        bm.faces.new((rings[0][k], rings[0][k + 1], rings[1][k + 1], rings[1][k]))[lay] = k + 1
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.006)
+    for f in bm.faces:
+        if f[lay] == 0: f[lay] = -1                                          # its other skin and edge: near only
     return add(bm, 'black')
 
 
@@ -384,9 +387,20 @@ for o, keep in ((kit, 0), (lamp, 1)):
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] != keep], context='FACES'); bm.to_mesh(o.data); bm.free()
 # the far version: the same pole collapsed to about a fifth of its triangles, keeping its UVs (so the same baked color)
 far = kit.copy(); far.data = kit.data.copy(); far.name = 'Signal_Pole_LOD1'; sc.collection.objects.link(far)
+# Joined up first: loose faces collapse into splinters, and the far pole was full of holes (B2559). The thin hoods would
+# collapse onto themselves, so they become one skin seen from both sides, with every second strip joined to the next.
+hoods = far.copy(); hoods.data = far.data.copy(); sc.collection.objects.link(hoods)
+for o, mine in ((far, False), (hoods, True)):
+    bm = bmesh.new(); bm.from_mesh(o.data); lay = bm.faces.layers.int['hood']
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f[lay] <= 0 if mine else f[lay] != 0)], context='FACES')
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
+    if mine: bmesh.ops.dissolve_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) == 2 and abs(e.link_faces[0][lay] - e.link_faces[1][lay]) == 1 and max(f[lay] for f in e.link_faces) % 2 == 0], use_verts=True)
+    if mine: bmesh.ops.reverse_faces(bm, faces=[f for f in bmesh.ops.duplicate(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:])['geom'] if isinstance(f, bmesh.types.BMFace)])
+    bm.to_mesh(o.data); bm.free()
 dec = far.modifiers.new('d', 'DECIMATE'); dec.ratio = 640 / sum(len(p.vertices) - 2 for p in kit.data.polygons); dec.use_collapse_triangulate = True
 bpy.ops.object.select_all(action='DESELECT'); far.select_set(True); bpy.context.view_layer.objects.active = far
 bpy.ops.object.modifier_apply(modifier='d')
+hoods.select_set(True); bpy.ops.object.join()
 tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('RESULT triangles', tris(kit), 'near,', tris(far), 'far,', tris(lamp), 'street light')
 bpy.ops.object.select_all(action='DESELECT'); kit.select_set(True); far.select_set(True); lamp.select_set(True)
