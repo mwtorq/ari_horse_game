@@ -788,6 +788,7 @@ Each sport has a venue out in the countryside, with a host:
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
   - Ponds and rivers mirror the trees and banks that really stand around them.
+  - The water of every pond runs up under its bank.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
   - Wheat stands to the hip in fields beside the country roads: green in spring, gold in summer, and cut for fall and winter.
   - Other fields are stubble with hay stacks, and hedgerows run between them.
@@ -870,6 +871,9 @@ Each sport has a venue out in the countryside, with a host:
 - The canyon country's cliffs are bedded rock walls.
   - The cliffs, rock spires and fallen blocks are layered sandstone with thick and thin beds, ledges and joints, and cave roofs are bare rock.
   - Gray rock caps the red mountains along a tilted seam.
+  - Pale sandy washes cross the floor of the red canyons.
+  - At Hidden Falls moss follows the wet ledges and ferns hang beside the water.
+  - Mesa Tank is a working stock pond with a windpump, a stone tank, a salt lick and ground trampled by stock.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
