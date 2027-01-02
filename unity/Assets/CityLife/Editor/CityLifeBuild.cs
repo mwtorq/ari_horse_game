@@ -3840,7 +3840,8 @@ namespace CityLife.EditorTools
             var rnd = new System.Random(2048);
             // The wheel path's cell is first, beside nothing bright: in build 3748 the grate's light iron bled into it in
             // the far, smaller copies of the texture, and the paths showed as pale even stripes down the street (B2082).
-            var wheel = new Rect(0f, 0f, 0.25f, 1f); var gutter = new Rect(0.25f, 0f, 0.25f, 1f); var grate = new Rect(0.5f, 0f, 0.5f, 1f);
+            var wheel = new Rect(0f, 0f, 0.25f, 1f); var gutter = new Rect(0.25f, 0f, 0.25f, 1f);
+            var drains = new List<(Vector3 at, Vector3 along, bool curb)>();
             // A wheel path thins to nothing over its last 5 m, so it does not start with a square end.
             void WheelPath(Vector3 a, Vector3 b, float width, float y)
             {
@@ -3889,7 +3890,7 @@ namespace CityLife.EditorTools
                     for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
                     {
                         Vector3 c = Vector3.Lerp(a, b, (float)(0.15 + rnd.NextDouble() * 0.7)) + r * side * 6.68f;
-                        Strip(c - d * 0.5f, c + d * 0.5f, 0.51f, cl.roadY + 0.009f, grate, 1f); count++;      // a tenth of its cell is clear border
+                        drains.Add((c, side > 0 ? d : -d, Beside(cl, s, r * side) != Walk.None)); count++;
                     }
                 }
             }
@@ -3919,7 +3920,66 @@ namespace CityLife.EditorTools
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.layer = 2;
+            Drains(cl, root, drains);
             return count;
+        }
+
+        /// <summary>A storm drain of cast iron at each place in the gutter (B2420): a slotted grate 1 m long, and where there is a
+        /// curb the inlet in its face with an iron lintel bent back over the curb. They were a near-black patch in the gutter dirt's
+        /// picture, which read as a hole, above all at night; now the bars take the street lamps' light. Pictures by
+        /// Tools/city/make_drain_grate.py. <c>along</c> has the curb on its right.</summary>
+        static void Drains(CityLife cl, Transform root, List<(Vector3 at, Vector3 along, bool curb)> places)
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var pic = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Drain_Grate.jpg");
+            var nor = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Drain_Grate_nor.jpg");
+            if (lit == null || pic == null || nor == null) { Debug.LogWarning("[CityLife] storm drains FAIL: Drain_Grate.jpg or its normal map missing"); return; }
+            var mat = new Material(lit) { name = "City_DrainIron" };
+            mat.SetTexture("_BaseMap", pic);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetTexture("_BumpMap", nor); mat.EnableKeyword("_NORMALMAP");
+            mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Smoothness", 0.34f);
+            // The strip from the street to the back of the iron on the curb: meters to the curb's side of the grate's street edge,
+            // height over the road, and how far across the picture. The curb's face is 7 m from the street's middle, 12 cm high,
+            // its worn edge 3 cm over and 3 cm up (build_town_art.py _sidewalk_edge); everything lies 4 to 9 mm off it.
+            var flat = new[] { (0f, 0.009f, 0f), (0.5f, 0.009f, 0.5f) };
+            var bent = new[] { (0.566f, 0.006f, 0.5f), (0.566f, 0.122f, 0.6172f), (0.597f, 0.155f, 0.6563f), (0.747f, 0.155f, 0.8125f) };
+            var groups = places.GroupBy(p => new Vector2Int(Mathf.FloorToInt((p.at.x - cl.center.x) / 222f), Mathf.FloorToInt((p.at.z - cl.center.y) / 222f)));
+            int meshes = 0;
+            foreach (var group in groups)
+            {
+                var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+                foreach (var (at, along, curb) in group)
+                {
+                    Vector3 over = new Vector3(along.z, 0f, -along.x);                         // toward the curb
+                    Vector3 from = new Vector3(at.x, cl.roadY, at.z) - over * 0.25f;
+                    void Sheet((float x, float y, float u) p, (float x, float y, float u) q)
+                    {
+                        int i = v.Count;
+                        Vector3 a = from + over * p.x + Vector3.up * p.y, b = from + over * q.x + Vector3.up * q.y, half = along * 0.5f;
+                        v.AddRange(new[] { a - half, a + half, b + half, b - half });
+                        uv.AddRange(new[] { new Vector2(p.u, 0f), new Vector2(p.u, 1f), new Vector2(q.u, 1f), new Vector2(q.u, 0f) });
+                        Vector3 up = Vector3.Cross(along, b - a).normalized;
+                        for (int k = 0; k < 4; k++) n.Add(up);
+                        t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                    }
+                    Sheet(flat[0], flat[1]);
+                    if (curb) for (int k = 1; k < bent.Length; k++) Sheet(bent[k - 1], bent[k]);
+                }
+                var mesh = new Mesh { name = "City_Drains" };
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+                mesh.RecalculateTangents(); mesh.RecalculateBounds();
+                var go = new GameObject("Storm drains");
+                go.transform.SetParent(root, false);
+                go.transform.position = Vector3.zero;
+                go.layer = 2;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                meshes++;
+            }
+            Debug.Log($"[CityLife] storm drains: {places.Count}, {places.Count(p => p.curb)} with an inlet in the curb, {meshes} meshes");
         }
 
         /// <summary>Cracks, tar seams, crazed asphalt, utility patches, trenches and oil on the streets (B2125), scattered so
