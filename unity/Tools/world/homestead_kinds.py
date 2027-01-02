@@ -38,6 +38,13 @@ A, B = np.concatenate([l[:-1] for l in lanes]), np.concatenate([l[1:] for l in l
 along = np.maximum(((B - A) ** 2).sum(1), 1e-6)
 
 
+def lane_point(x, z):
+    """The nearest point of a road or lane."""
+    t = np.clip(((np.array((x, z)) - A) * (B - A)).sum(1) / along, 0, 1)
+    q = A + (B - A) * t[:, None]
+    return q[int(np.hypot(q[:, 0] - x, q[:, 1] - z).argmin())]
+
+
 def to_lane(x, z):
     t = np.clip(((np.array((x, z)) - A) * (B - A)).sum(1) / along, 0, 1)
     q = A + (B - A) * t[:, None]
@@ -73,6 +80,15 @@ for n_, q in enumerate(homes + farms):
     near = [p for p in props if math.hypot(p["x"] - q["x"], p["z"] - q["z"]) < 60]
     local = [(p, *(lambda dx, dz: (dx * math.cos(yaw) - dz * math.sin(yaw), dx * math.sin(yaw) + dz * math.cos(yaw)))(p["x"] - q["x"], p["z"] - q["z"])) for p in near]
     put = []
+    door = np.array(spot(0, 8.4 if farm else 5.6))
+    way = lane_point(*door) - door
+
+    def in_view(x, z):
+        """Within 12 m of the line from the lane to the front door: no tree there, the porch keeps its view."""
+        w = np.array(spot(x, z)) - door
+        t = np.clip((w * way).sum() / max((way * way).sum(), 1e-6), 0, 1)
+        return np.hypot(*(w - way * t)) < 12.0
+
     # eight paints instead of four, the name board on either side of the path, the barrels by the porch, the shed or the back door
     if not farm:
         house["m"] = "House%d" % (1 + (n_ * 3 + n_ // 8) % 8)
@@ -96,7 +112,7 @@ for n_, q in enumerate(homes + farms):
             pass
         elif not paddock and -34.5 < x < -9.5 + r and -20.5 - r < z < 8.5 + r:
             return False                                                                      # the paddock
-        elif abs(x) < 17.5 + r and 2.5 - r < z < 11.0 + r:
+        elif abs(x) < 17.5 + r and 2.5 - r < z < 13.5 + r:
             return False                                                                      # the front path, the stall and the rail
         elif abs(x) < 7.0 + r and -9.0 - r < z < 9.0 + r:
             return False                                                                      # the house
@@ -165,7 +181,7 @@ for n_, q in enumerate(homes + farms):
 
     YARD = [(x, z) for z in (-4, 0, -8, 3, -12, -16) for x in (20, 23, 26, 30, 34)]
     BACK = YARD if farm else [(x, z) for z in (-17, -19, -21, -24, -27) for x in (0, 3, -2, 6, 9, -4, 12)]
-    FRONT = YARD if farm else [(s * x, z) for z in (16.5, 18, 20) for x in (15, 18, 21, 24, 12) for s in ((1, -1) if n_ % 2 else (-1, 1))]
+    FRONT = YARD if farm else [(s * x, z) for z in (17, 18.5, 20, 22) for x in (15, 18, 21, 24, 27) for s in ((1, -1) if n_ % 2 else (-1, 1))]
     SIDE = YARD if farm else [(x, z) for x in (17, 20, 23, 26) for z in (-17, -20, 14, 17, -24)]
     if kind == "garden":
         where = block(10.5, 8.6, (FRONT + SIDE + BACK) if n_ % 2 else (SIDE + FRONT + BACK))
@@ -243,7 +259,7 @@ for n_, q in enumerate(homes + farms):
             if want <= 0:
                 break
             x, z = rng.uniform(-9, 44), rng.uniform(-23, 9)
-            if (x > 17 or z < -15) and free(x, z, 3.4, slack=0.6):
+            if (x > 17 or z < -15) and not in_view(x, z) and free(x, z, 3.4, slack=0.6):
                 wx, wz = spot(x, z)
                 trees.append((wx, wz, rng.choice((0, 1, 2)), rng.uniform(0.75, 1.15), rng.uniform(0, 360)))
                 put.append((x, z, 6.0))
@@ -302,8 +318,8 @@ for n_, q in enumerate(homes + farms):
         for _ in range(90):                                                                   # big shade trees, never the same place twice
             if want <= 0:
                 break
-            x, z = rng.choice((-1, 1)) * rng.uniform(9, 27), rng.uniform(13.5, 21)
-            if free(x, z, 3.4, slack=0.5):
+            x, z = (rng.choice((-1, 1)) * rng.uniform(13, 31), rng.uniform(12, 20)) if rng.random() < 0.5 else (rng.uniform(-9, 26), rng.uniform(-27, -12))
+            if not in_view(x, z) and free(x, z, 3.4, slack=0.5):
                 wx, wz = spot(x, z)
                 trees.append((wx, wz, rng.choice((0, 1, 2)), rng.uniform(0.75, 1.1), rng.uniform(0, 360)))
                 put.append((x, z, 6.0))
