@@ -2560,6 +2560,7 @@ Use those only for testing a branch.
   - The paint, chrome and windows of cars, trucks and buses mirror the sky, the buildings and the road, by day and by night (B2371).
   - At night their paint, chrome and windows mirror the lit windows and shops of the street they are on, which slide along the hood as they drive (B2502).
   - The glass of the city's shop windows mirrors the buildings across the street, faintly from the front and strongly along the sidewalk (B2375).
+  - The windows of the city's apartment houses and offices mirror the houses across the street, a little bent and different from pane to pane (B2543).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers in everyday and office clothes go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
