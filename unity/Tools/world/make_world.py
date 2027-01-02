@@ -787,6 +787,10 @@ for name, c, r, fall in sorted(pads, key=lambda p_: p_[0] == "town"):
 # Ridge Vineyard's farm (B1685): model, middle, way its front faces (degrees), all on one level yard round the winery.
 RIDGE_FARM = [("RidgeTasting", (3398.0, 308.0), 0.0), ("RidgeBarn", (3396.0, 356.0), 180.0), ("RidgeCellar", (3428.0, 358.0), -90.0),
               ("RidgeBunkhouse", (3424.0, 300.0), -90.0), ("RidgeHouse", (3396.0, 384.0), -90.0)]
+# Ridge Vineyard's fields (B2560): the lavender's middle x, row spacing, rows and the middles of its 8 m stretches (a lane crosses at z 242);
+# the hay meadow's stacks. ridge_ground.py has the same numbers.
+LAVENDER = (3439.0, 2.8, 9, (226.0, 234.0, 250.0, 258.0))
+HAY_STACKS = ((3464, 232), (3478, 234), (3493, 231), (3470, 219), (3486, 218), (3478, 206), (3497, 207))
 RIDGE_YARD = 68.8                                       # the yard's height, between the lane (70.5 m) and the vines (65.5 m)
 RIDGE_PADS = [("chapel", P["chapel"], 26, 26), ("stones", P["stones"], 15, 20)]
 RIDGE_PADS += [(m_, c_, r_, 22) for (m_, c_, f_), r_ in zip(RIDGE_FARM, (17, 16, 20, 15, 16))] + [("winery", P["winery"], 20, 20)]
@@ -3336,6 +3340,14 @@ put("Outhouse", *local(Lc, lf_, -16, -20), r=lf_ + 20, col=2)                 # 
 put("Clothesline", *local(Lc, lf_, -7, -13), r=lf_ + 5, col=1)               # washing hung out to dry
 put("CampYardKit", *local(Lc, lf_, 12.5, 3.5), r=lf_ + 180, col=1)             # chopping block, washstand, saddle rack by the corral
 put("Barrel", *local(Lc, lf_, 16.6, 2.6), r=lf_ + 40, col=1)                   # a rain barrel by the washstand
+_r89 = np.random.default_rng(8519)                                            # dry grass that nobody treads, along the foot of the walls and
+for x0_, z0_, x1_, z1_, n_ in ((-10.9, 7.6, -10.9, 0.4, 6), (-10.4, -0.2, -1.6, -0.2, 9), (-1.1, 0.2, -1.1, 6.4, 4),      # rails (B2558): the cabin's back and sides,
+                               (-18.95, -12.4, -18.95, -7.6, 5), (-17.3, -20.9, -17.2, -19.2, 2), (-17.0, -21.3, -14.8, -21.2, 3),      # the saddle shed and the outhouse,
+                               (-16.6, -5.5, -13.2, -5.4, 3), (6.3, -18.45, 19.8, -18.45, 9), (20.45, -17.5, 20.45, -4.4, 8)):             # the woodpile and the far side of the corral
+    for k_ in range(n_):
+        t_ = (k_ + float(_r89.uniform(0.1, 0.9))) / n_
+        put("DuneGrass", *local(Lc, lf_, x0_ + (x1_ - x0_) * t_ + float(_r89.uniform(-0.22, 0.22)), z0_ + (z1_ - z0_) * t_ + float(_r89.uniform(-0.22, 0.22))),
+            r=float(_r89.uniform(0, 360)), s=float(_r89.uniform(0.65, 1.25)), col=0, dy=-0.03)
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
@@ -3592,6 +3604,21 @@ for a_ in range(VINE_ROWS):
         put("VineRowA" if (a_ + b_) % 2 else "VineRowB", vx_, vz_, r=180.0 * int(rng_e.integers(0, 2)), col=0, dy=-0.05)
         _nv += 1
 EAST_PLACES.append(("Ridge Vineyard", _vy[0], _vy[1], 0))
+# The fields round the farm (B2560): from the air it was one plain lawn up to the vines' fence. A bush rose at both ends of
+# every vine row, a lavender field with a cross lane to ride through, short lavender rows along the drive, and a mown hay
+# meadow with its stacks. ridge_ground.py paints their soil and stubble. Their own random numbers, so nothing else moves.
+_r90 = np.random.default_rng(8520)
+for a_ in range(VINE_ROWS):
+    for e_ in (-1, 1):
+        put("RosePink" if (a_ + (e_ > 0)) % 3 == 1 else "RoseRed", _vy[0] + (a_ - (VINE_ROWS - 1) / 2) * VINE_DX, _vy[1] + e_ * (VINE_SEGS * 10.0 + 0.25),
+            r=180.0 * int(_r90.integers(0, 2)), s=float(_r90.uniform(0.88, 1.08)), col=0)
+for a_ in range(LAVENDER[2]):
+    for lz_ in LAVENDER[3]:
+        put("LavenderRow", LAVENDER[0] + (a_ - (LAVENDER[2] - 1) / 2) * LAVENDER[1], lz_, r=180.0 * int(_r90.integers(0, 2)), col=0)
+for lx_, lz_ in ((3387.0, 323.6), (3385.5, 336.6)):
+    put("LavenderRow", lx_, lz_, r=90.0, col=0)
+for hx_, hz_ in HAY_STACKS:
+    put("HayStack", hx_, hz_, r=float(_r90.uniform(-8, 8)), col=1)
 # Standing Stones (B1022): an old ring of twelve stones on the hilltop, one fallen, a low flat stone in the middle.
 St = P["stones"]
 board("Standing Stones", RIDGE_PATHS[0]["pts"][0][0] - 4, RIDGE_PATHS[0]["pts"][0][1] + 6, St)

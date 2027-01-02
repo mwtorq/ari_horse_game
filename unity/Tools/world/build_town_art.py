@@ -12352,7 +12352,7 @@ def c_campyardkit():
 
 def c_campkit():
     """A cow camp's gear round the fire (the fire itself is its own prop, at the middle): three bedrolls, a saddle
-    for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
+    for a pillow, a log to sit on, a dutch oven and tin plates. The tripod over the fire is the fire's own (CampTripod): a second one here stood through it (B2541)."""
     m = Mesh("CampKit")
     ry_ = Matrix.Rotation(math.radians(90), 4, 'Y')
     from mathutils import noise
@@ -12380,12 +12380,6 @@ def c_campkit():
         for sd in (-1, 1):                                                        # the turns of wool seen at its ends
             for r0 in (0.095, 0.065, 0.035):
                 _tube(m, lin_ if r0 == 0.065 else col_, [e_ + w_ * sd * 0.362 + l_ * r0 * math.sin(b) + Vector((0, 0, r0 * 0.93 * math.cos(b))) for b in [math.tau * q / 12 for q in range(12)]], 0.011, sides=5, closed=True)
-    for s_ in range(3):                                                           # an iron tripod over the fire
-        a_ = 2.094 * s_ + 0.5
-        m.beam("t_iron", (0.75 * math.cos(a_), 0.75 * math.sin(a_), 0), (0, 0, 1.55), 0.03)
-    _tube(m, "t_iron", [(0.03 * math.cos(q), 0.03 * math.sin(q), 1.53) for q in [math.tau * i / 10 for i in range(10)]], 0.008, sides=5, closed=True)
-    _pot_chain(m, (0, 0, 1.52), (0, 0, 0.93))                                          # the pot chain (B2541: a stick), and the coffee pot
-    _coffee_pot(m, (0, 0, 0.56), yaw=0.4, k=1.4, bail=True)
     ox, oy = 1.05, -0.6                                                            # a dutch oven by the coals: three feet, a flanged lid with coals' ash on it, a bail
     for q in range(3):
         _tube(m, "t_iron", [(ox + 0.14 * math.cos(2.1 * q), oy + 0.14 * math.sin(2.1 * q), 0.07), (ox + 0.165 * math.cos(2.1 * q), oy + 0.165 * math.sin(2.1 * q), 0.0)], (0.017, 0.011), sides=6)

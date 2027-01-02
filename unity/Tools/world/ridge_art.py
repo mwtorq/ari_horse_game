@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 
 import vineyard_art
 
-RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRound", "GraveCross", "GraveSlab",
+RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "LavenderRow", "RoseRed", "RosePink", "GraveRound", "GraveCross", "GraveSlab",
                 "StandingStoneA", "StandingStoneB", "StandingStoneC", "StandingStoneFallen", "AltarStone", "GrapeCart"]
 
 
@@ -1602,6 +1602,93 @@ RIDGE_FOLD = {"t_vinegrape": None, "t_grape": None, "lamp_bulb": None, "lamp_gla
               "t_cobble": "t_stone", "t_menhir": "t_stone", "t_flagstone": "t_stone"}
 
 
+def _bloom_cards(m, cards):
+    """Cut-out cards of ridge_bloom_atlas.png (B2560, Tools/world/make_bloom_sheet.py), and the solid leaves of its bottom strip.
+    cards: (foot, width, height, turn, lean, cell or "x0 x1" of the strip, flip). Every corner takes the light of the whole plant."""
+    li, uvl = m.slot("t_ridgebloom"), m.bm.loops.layers.uv.verify()
+    for foot, w, h, turn, lean, cell, flip in cards:
+        u = Vector((math.cos(turn), math.sin(turn), 0)) * w / 2
+        out = Vector((-math.sin(turn), math.cos(turn), 0))
+        up = (Vector((0, 0, math.cos(lean))) + out * math.sin(lean)) * h
+        f = m.bm.faces.new([m.bm.verts.new(Vector(foot) + p) for p in (-u, u, u + up, up - u)])
+        f.material_index = li
+        v0, v1 = (0.5, 1.0) if cell < 2 else (0.0625, 0.5)
+        for lo, (a, v) in zip(f.loops, ((0, v0), (1, v0), (1, v1), (0, v1))):
+            lo[uvl].uv = ((cell % 2) * 0.5 + 0.5 * (1 - a if flip else a), v)
+
+
+def _bloom_core(m, rings):
+    """A closed loaf of solid leaves through (center, half width, height) rings along y: the dark middle the cards stand in."""
+    li, uvl = m.slot("t_ridgebloom"), m.bm.loops.layers.uv.verify()
+    arc = [(-1.0, -0.35), (-0.86, 0.45), (-0.4, 0.95), (0.4, 0.95), (0.86, 0.45), (1.0, -0.35)]
+    rows = [[m.bm.verts.new(Vector(c) + Vector((x * hw, 0, z * hh))) for x, z in arc] for c, hw, hh in rings]
+    for k, (r0, r1) in enumerate(zip(rows, rows[1:])):
+        for j in range(5):
+            f = m.bm.faces.new((r0[j], r1[j], r1[j + 1], r0[j + 1]))
+            f.material_index, f.smooth = li, True
+            for lo, (a, v) in zip(f.loops, ((k, j), (k + 1, j), (k + 1, j + 1), (k, j + 1))):
+                lo[uvl].uv = ((a * 0.06) % 0.9 + 0.01, 0.004 + 0.052 * v / 5)
+    for r in (rows[0], rows[-1]):
+        f = m.bm.faces.new(r if r is rows[0] else r[::-1])
+        f.material_index = li
+        for lo in f.loops:
+            lo[uvl].uv = (0.3 + lo.vert.co.x * 0.1, 0.03 + lo.vert.co.z * 0.03)
+
+
+def _bloom_light(ob, middle, wide):
+    """Each corner is lit as part of its round plant or row, not as a flat card: from the top on its crown, from its side lower down."""
+    me = ob.data
+    own = []
+    for lo in me.loops:
+        v = me.vertices[lo.vertex_index].co
+        x, y = middle(v)
+        own.append(tuple(Vector((max(-1.0, min(1.0, x / wide)) * 0.75, max(-1.0, min(1.0, y / wide)) * 0.75, 0.35 + v.z * 0.9)).normalized()))
+    me.normals_split_custom_set(own)
+    return ob
+
+
+def lavender_row(G):
+    """8 m of a lavender field's row (B2560): round clumps 62 cm apart that have grown together, each three crossed pictures
+    with two more leaning out over the alley on either side. Runs along y; the light copy has two pictures a clump."""
+    obs = []
+    for far in (False, True):
+        rng, m, cards, rings = random.Random(2560), G["Mesh"]("LavenderRow_Far" if far else "LavenderRow"), [], []
+        n = 13
+        for k in range(n):
+            y = -4.0 + 8.0 * (k + 0.5) / n + rng.uniform(-0.05, 0.05)
+            x, big, q, cell = rng.uniform(-0.04, 0.04), rng.uniform(0.86, 1.12), rng.uniform(0, 3.1), rng.randrange(2)
+            w, h = 0.98 * big, 0.80 * big
+            lean = [rng.uniform(0.35, 0.6) for _ in range(4)]
+            flip = [rng.random() < 0.5 for _ in range(7)]
+            if far:
+                cards += [((x, y, -0.06), w * 1.12, h, 1.571 + 0.35, 0.0, cell, flip[0]), ((x, y, -0.06), w, h, 0.25, 0.0, 1 - cell, flip[1])]
+            else:
+                cards += [((x, y, -0.06), w, h, q + 1.047 * j, 0.0, (cell + j) % 2, flip[j]) for j in range(3)]
+                cards += [((x + s * 0.10, y + d * 0.16, -0.05), w * 0.9, h * 0.86, (-1.571 if s > 0 else 1.571) + d * 0.3, lean[j], (cell + j) % 2, flip[3 + j])
+                          for j, (s, d) in enumerate(((1, -1), (1, 1), (-1, -1), (-1, 1)))]
+            rings += [((x, y - 0.24, 0), 0.15, 0.16), ((x, y, 0), 0.27, 0.30 * big)] + ([((x, y + 0.24, 0), 0.15, 0.16)] if k == n - 1 else [])
+        _bloom_cards(m, cards)
+        _bloom_core(m, rings[1::2] if far else rings)
+        obs.append(_bloom_light(m.finish(recalc=False), lambda v: (v.x, 0.0), 0.5))
+    return obs
+
+
+def rose_bush(G, name, cell, seed):
+    """A bush rose at the end of a vine row, as growers plant them (B2560; it shows mildew before the vines do): about a meter tall."""
+    obs = []
+    for far in (False, True):
+        rng, m, cards = random.Random(seed), G["Mesh"](name + "_Far" if far else name), []
+        for j in range(3 if far else 4):
+            cards.append(((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), -0.05), 1.02, 1.08 * rng.uniform(0.92, 1.05), 0.3 + math.pi * j / (3 if far else 4), 0.0, cell, j % 2 == 1))
+        if not far:
+            for j in range(5):
+                a = math.tau * (j + rng.uniform(-0.2, 0.2)) / 5
+                cards.append(((0.10 * -math.sin(a), 0.10 * math.cos(a), -0.04), 0.86, rng.uniform(0.74, 0.92), a, rng.uniform(0.35, 0.55), cell, rng.random() < 0.5))
+        _bloom_cards(m, cards)
+        obs.append(_bloom_light(m.finish(recalc=False), lambda v: (v.x, v.y), 0.5))
+    return obs
+
+
 def export_ridge(G):
     clear, export, soften, DATA = G["clear"], G["export"], G["soften"], G["DATA"]
     boxes = []
@@ -1613,7 +1700,8 @@ def export_ridge(G):
                 ("StandingStoneC", lambda: standing_stone(G, "StandingStoneC", 4.4, 1.5, 0.8, 3, lean=0.02)),
                 ("StandingStoneFallen", lambda: standing_stone(G, "StandingStoneFallen", 3.6, 1.3, 0.7, 4, lean=0.0, fallen=True)),
                 ("AltarStone", lambda: altar_stone(G)), ("GrapeCart", lambda: grape_cart(G)),
-                ("VineFence", lambda: vine_fence(G)), ("VineGate", lambda: vine_gate(G))]
+                ("VineFence", lambda: vine_fence(G)), ("VineGate", lambda: vine_gate(G)),
+                ("LavenderRow", lambda: lavender_row(G)), ("RoseRed", lambda: rose_bush(G, "RoseRed", 2, 25)), ("RosePink", lambda: rose_bush(G, "RosePink", 3, 26))]
     builders += vineyard_art.models(G)                                      # the vineyard's farm buildings (B1685)
     only = os.environ.get("RIDGE_MODELS")                                   # a comma list builds just those
     if only:

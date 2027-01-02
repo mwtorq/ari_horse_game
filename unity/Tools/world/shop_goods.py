@@ -262,6 +262,13 @@ def _town_art(tex_dir, col, row, box=(0.0, 0.0, 1.0, 1.0), size=256):
     return im.crop((int((col + a) * t), int((row + b) * t), int((col + c) * t), int((row + d) * t))).resize((size, size), Image.LANCZOS)
 
 
+def _still_life(name, seed, size=256):
+    """A picture from art_sources/ (rendered from our own and CC0 models) painted over like the game's other oil paintings."""
+    import make_art_atlas as aa
+    im = aa.finish(aa.paint(aa.source(name), seed, r=2), seed)
+    return Image.fromarray((im * 255).astype("uint8")).resize((size, size), Image.LANCZOS)
+
+
 def _paintings(tex_dir):
     """Four small framed pictures, 2 x 2: a gray horse, hills, a log cabin and a pinto's head (B2516: they were flat cartoons)."""
     im = Image.new("RGB", (512, 512))
@@ -573,9 +580,9 @@ class Library:
         at.add("seeds", _seed_packets(), smooth=0.2)
         at.add("grocery", gp.cartons(SERIF, 45), smooth=0.2)
         at.add("rosette", _rosettes(), smooth=0.3)
-        at.add("lick", _noise(128, (175, 120, 90), 18, 13), bump=1.5, smooth=0.1)
-        at.add("carrot", _noise(128, (225, 115, 30), 14, 14), bump=1.0, smooth=0.3)
-        at.add("leafy", _noise(128, (70, 120, 40), 22, 15), smooth=0.3)
+        at.add("lick", gp.salt_blocks(13), bump=1.2, smooth=0.12)
+        at.add("carrot", gp.carrot_skin(14), bump=0.8, smooth=0.3)
+        at.add("leafy", _noise(128, (82, 104, 54), 18, 15), smooth=0.3)
         at.add("bread", gp.crust(46), bump=1.0, smooth=0.2)                               # B2534: a baked crust (the loaves were plain orange)
         at.add("iron", _noise(128, (58, 58, 60), 14, 17), metal=0.9, smooth=0.35)
         at.add("steel", _noise(128, (175, 178, 182), 6, 18), metal=1.0, smooth=0.6)
@@ -598,6 +605,8 @@ class Library:
         at.add("signs", _signs(), smooth=0.3, span=2)
         prints = _trade_prints()
         prints.paste(_town_art(tex_dir, 0, 1, (0.1, 0.06, 1.0, 0.96)), (0, 0))                # B2516: a painted chestnut in place of a cartoon horse
+        for k, name in ((1, "20_ribbon"), (2, "21_bread"), (3, "22_flowers")):                 # B2569: and real ribbons, bread and flowers, painted
+            prints.paste(_still_life(name, k), ((k % 2) * 256, (k // 2) * 256))
         at.add("prints", prints, smooth=0.35)
         for b in range(0, len(SIGN_ORDER), BOARD_ROWS):
             sheet = _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS])
@@ -674,7 +683,8 @@ class Library:
                         elif "_nor" in b:
                             nor = p
             ck = f"{key}:{k}"
-            self.atlas.add(ck, Image.open(diff) if diff else _flat((180, 180, 180)), Image.open(nor) if nor else None, metal, smooth)
+            pic = Image.open(diff) if diff else _flat((180, 180, 180))
+            self.atlas.add(ck, gp.dull_reds(pic) if key == "enamel" else pic, Image.open(nor) if nor else None, metal, smooth)
             cells.append(ck)
         n = sum(len(p.vertices) - 2 for p in me.polygons)
         if me.shape_keys:
@@ -1347,15 +1357,52 @@ class Goods:
             pts.append(Vector((x, y, z)) + side * math.sin(a) * 0.06 + Vector((0, 0, -math.cos(a) * 0.065)) + d * 0.01)
         self.tube(pts, 0.009, cell, sides=4)
 
-    def carrot_bunch(self, x, y, z, rz, n=5):
-        for k in range(n):
-            a = rz + (k - n / 2) * 0.18
-            dvec = Vector((math.cos(a), math.sin(a), 0))
-            b = Vector((x, y, z + 0.02))
-            self.lathe(b, [(0.0, 0.0), (0.016, 0.03), (0.012, 0.1), (0.0, 0.17)], "carrot", sides=6)
-            self.lathe(b + Vector((0, 0, -0.0)), [(0.0, 0.0), (0.01, -0.01), (0.0, -0.08)], "leafy", sides=4)
-            x += dvec.x * 0.02
-            y += dvec.y * 0.02
+    def carrot(self, crown, way, length, r):
+        """One carrot lying along `way` from its crown, with a few thin leaf stalks trailing the other way (B2568: they were orange spikes)."""
+        way = Vector(way).normalized()
+        side = way.cross(Vector((0, 0, 1))).normalized()
+        up = side.cross(way)
+        prof = ((0.0, 0.4), (0.08, 0.95), (0.35, 0.95), (0.75, 0.55), (1.0, 0.07))
+        bend = self.rnd.uniform(-0.012, 0.012)
+        rings = []
+        for t, w in prof:
+            c = Vector(crown) + way * (t * length) + side * (bend * math.sin(t * math.pi))
+            rings.append([self.bm.verts.new(c + (side * math.cos(a) + up * math.sin(a)) * r * w) for a in [k * math.pi / 3 for k in range(6)]])
+        for i in range(len(prof) - 1):
+            v0, v1 = prof[i][0], prof[i + 1][0]
+            for k in range(6):
+                k2 = (k + 1) % 6
+                self._face([rings[i][k2], rings[i][k], rings[i + 1][k], rings[i + 1][k2]], "carrot",
+                           [((k + 1) / 6, v0), (k / 6, v0), (k / 6, v1), ((k + 1) / 6, v1)], smooth=True)
+        self._face(rings[0], "carrot", [(0.5, 0.01)] * 6)
+        for k in (-1, 0, 1):
+            tip = Vector(crown) - way * self.rnd.uniform(0.05, 0.085) + side * (k * 0.018) + Vector((0, 0, self.rnd.uniform(-0.004, 0.012)))
+            self.tube([Vector(crown), tip], 0.0035, "leafy", sides=3)
+
+    def salt_block(self, c, size, rz, white=False):
+        """A pressed salt block: eased edges all around and the round dish in its top that the press leaves (B2568: it was a plain box)."""
+        R = Matrix.Rotation(rz, 3, 'Z')
+        c, hx, hy, h = Vector(c), size[0] / 2, size[1] / 2, size[2]
+        e, n = 0.012, 4
+        self.sub = (0.52, 0.02, 0.98, 0.98) if white else (0.02, 0.02, 0.48, 0.98)
+
+        def ring(ins, z, rnd):
+            out = []
+            for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+                for first in ((0, 1) if sx * sy > 0 else (1, 0)):
+                    out.append(self.bm.verts.new(c + R @ Vector((sx * (hx - ins - (rnd if first else 0)), sy * (hy - ins - (0 if first else rnd)), z))))
+            return out
+
+        def dish(rad, z):
+            return [self.bm.verts.new(c + R @ Vector((rad * math.cos(a), rad * math.sin(a), z))) for a in [math.pi / 8 + k * math.pi / 4 for k in range(8)]]
+        rr = [ring(e, 0.0, e), ring(0.0, e, e), ring(0.0, h - e, e), ring(e, h, e), dish(hx * 0.5, h), dish(hx * 0.3, h - 0.014)]
+        vs = [0.0, 0.05, 0.62, 0.68, 0.85, 0.95]
+        for i in range(len(rr) - 1):
+            for k in range(8):
+                k2 = (k + 1) % 8
+                self._face([rr[i][k], rr[i][k2], rr[i + 1][k2], rr[i + 1][k]], "lick", [(k / 8, vs[i]), ((k + 1) / 8, vs[i]), ((k + 1) / 8, vs[i + 1]), (k / 8, vs[i + 1])])
+        self._face(rr[-1], "lick", [(0.5 + 0.2 * math.cos(k * math.pi / 4), 0.5 + 0.2 * math.sin(k * math.pi / 4)) for k in range(8)])
+        self.sub = None
 
     def trophy(self, x, y, z, s=1.0):
         prof = [(0.0, 0), (0.06, 0), (0.06, 0.03), (0.02, 0.04), (0.015, 0.1), (0.05, 0.12), (0.075, 0.2), (0.07, 0.21), (0.0, 0.2)]
@@ -1738,9 +1785,14 @@ def carrots():
         if hmax < 0.3:
             return 0
         q = p + u * 0.2
-        g.box((q.x, q.y, q.z + 0.04), (0.4, 0.3, 0.08), rz, "rack_wood")
-        for k in range(3):
-            g.carrot_bunch(q.x - 0.12 + k * 0.12, q.y, q.z + 0.08, rz)
+        g.box((q.x, q.y, q.z + 0.03), (0.4, 0.3, 0.06), rz, "rack_wood")       # the crate's floor, then its four low boards
+        for s_ in (-1, 1):
+            g.box(Vector((q.x, q.y, q.z + 0.05)) + n_ * (s_ * 0.143), (0.4, 0.014, 0.1), rz, "rack_wood")
+            g.box(Vector((q.x, q.y, q.z + 0.05)) + u * (s_ * 0.193), (0.014, 0.272, 0.1), rz, "rack_wood")
+        for row, (cnt, up) in enumerate(((6, 0.085), (5, 0.118))):        # B2568: a heap of them, tips to the front
+            for k in range(cnt):
+                c = Vector((q.x, q.y, q.z + up)) + u * ((k - (cnt - 1) / 2) * 0.058 + g.rnd.uniform(-0.006, 0.006)) - n_ * (0.07 + g.rnd.uniform(-0.01, 0.01))
+                g.carrot(c, n_ + u * g.rnd.uniform(-0.12, 0.12) + Vector((0, 0, g.rnd.uniform(-0.05, 0.03))), g.rnd.uniform(0.17, 0.2), g.rnd.uniform(0.022, 0.028))
         return 0.42
     return f
 
@@ -1748,8 +1800,8 @@ def carrots():
 def licks():
     def f(g, p, rz, n_, hmax, u):
         for k in range(2):
-            q = p + u * (0.1 + k * 0.22)
-            g.box((q.x, q.y, q.z + 0.07), (0.2, 0.2, 0.14), rz, "lick")
+            q = p + u * (0.1 + k * 0.23)
+            g.salt_block((q.x, q.y, q.z), (0.2, 0.2, 0.15), rz + g.rnd.uniform(-0.06, 0.06), white=int(abs(p.x * 7 + p.z * 3)) % 2 == 0)
         return 0.44
     return f
 

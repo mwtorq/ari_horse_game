@@ -16,6 +16,8 @@ namespace World
         public Texture2D fallLeaf;
         public Material grapeLeaf, bunch;     // the vine rows' own lobed leaves and hanging bunches (B2452); `leaf` is the creepers and bushes
         public Texture2D grapeFall;
+        public Material bloom;                // the lavender field and the roses at the row ends (B2560): in flower in summer,
+        public Texture2D bloomGreen, bloomBare;   // clipped and green in spring and fall, gray and bare in winter
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
@@ -23,7 +25,7 @@ namespace World
         const float Hidden = 1.1f;              // over any alpha: every pixel is clipped
 
         bool kept;
-        Texture leafMap, grapeMap;
+        Texture leafMap, grapeMap, bloomMap;
         Color grapeColor, leafColor, coreColor, coreFarColor;
         float leafCut, grapeCut, bunchCut, wanted;
         int shown = -1;
@@ -53,6 +55,7 @@ namespace World
                 leafCut = leaf.GetFloat(Cutoff);
                 coreColor = core.GetColor(BaseColor);
                 if (grapeLeaf != null) { grapeMap = grapeLeaf.GetTexture(BaseMap); grapeColor = grapeLeaf.GetColor(BaseColor); grapeCut = grapeLeaf.GetFloat(Cutoff); }
+                if (bloom != null) bloomMap = bloom.GetTexture(BaseMap);
                 if (bunch != null) bunchCut = bunch.GetFloat(Cutoff);
                 if (coreFar != null) coreFarColor = coreFar.GetColor(BaseColor);
             }
@@ -69,6 +72,8 @@ namespace World
                 grapeLeaf.SetFloat(Cutoff, winter ? Hidden : spring ? 0.7f : grapeCut);
             }
             if (bunch != null) bunch.SetFloat(Cutoff, spring || winter ? Hidden : bunchCut);
+            if (bloom != null)
+                bloom.SetTexture(BaseMap, winter && bloomBare != null ? bloomBare : (spring || fall) && bloomGreen != null ? bloomGreen : bloomMap);
             core.SetColor(BaseColor, fall ? new Color(0.27f, 0.17f, 0.05f) : coreColor);
             core.SetFloat(Cutoff, winter || spring ? Hidden : 0f);               // young vines are still thin: no dark middle
             if (coreFar != null)
@@ -89,6 +94,7 @@ namespace World
             if (leaf != null) { leaf.SetTexture(BaseMap, leafMap); leaf.SetColor(BaseColor, leafColor); leaf.SetFloat(Cutoff, leafCut); }
             if (grapeLeaf != null) { grapeLeaf.SetTexture(BaseMap, grapeMap); grapeLeaf.SetColor(BaseColor, grapeColor); grapeLeaf.SetFloat(Cutoff, grapeCut); }
             if (bunch != null) bunch.SetFloat(Cutoff, bunchCut);
+            if (bloom != null) bloom.SetTexture(BaseMap, bloomMap);
             if (core != null) { core.SetColor(BaseColor, coreColor); core.SetFloat(Cutoff, 0f); }
             if (coreFar != null) { coreFar.SetColor(BaseColor, coreFarColor); coreFar.SetFloat(Cutoff, 0f); }
             if (grape != null) grape.SetFloat(Cutoff, 0f);

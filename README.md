@@ -668,6 +668,9 @@ Each sport has a venue out in the countryside, with a host:
   - The department store sells shoes and boots in oxblood, saddle leather and canvas (B2563).
   - The arena cafe's lower wall is brick-red glazed tile (B2564).
   - Shop produce, signs and seed packets have natural, duller colors (B2566).
+  - Checkered floors in the diner, the shops and the city halls are honed cream and black marble with fine veins (B2567).
+  - The feed and treat shops sell crates of carrots with their tops on, and pressed red and white salt blocks (B2568).
+  - Shop walls hang small oil paintings of a show ribbon, fresh bread and a vase of garden flowers (B2569).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -985,6 +988,8 @@ Each sport has a venue out in the countryside, with a host:
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
+  - A rose bush stands at each end of every vine row, and beside the vines lies a lavender field with lanes wide enough to ride and a mowed hay meadow with its stacks (B2560).
+  - The lavender and the roses flower in summer, stand green in spring and fall, and go gray and bare in winter.
   - Seen from far off or from the air, the rows are as green as their leaves (B2433).
   - Up close the vines have broad, five-lobed grape leaves with toothed edges, gnarled bark trunks, and full bunches of dark grapes under the leaves, and single leaves lie in the lanes in fall.
   - The same vine and its bunches grow over the tasting room's arbor.
@@ -1184,6 +1189,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Mountain Hut has a hut keeper in a canvas vest and work boots.
   - Campers in jackets, flannel and denim shirts and boots stand by the campfires and wood piles at the Mountain Hut, Trapper's Cabin, the Ranger Station, Line Camp and the other camps.
   - The Line Camp's fire has canvas and wool bedrolls, a slatted crate, a coffee pot and a dutch oven beside it.
+  - Dry grass stands along the Line Camp's cabin, sheds, woodpile and corral rails (B2558).
   - Hard hats are only worn at the logging camp and in the city, and the build checks it.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
@@ -1560,6 +1566,7 @@ Use those only for testing a branch.
   - The end walls of the homes and the shops are closed all the way up under the roof (B2565).
   - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
   - Each has a made bed with a patchwork quilt, a table with a woven runner, ladder-back chairs with rush seats, a paneled wardrobe, an open shelf of books and crocks, and a striped or braided rag rug (B2522).
+  - The ranch house's outside doors have black iron carriage lanterns (B2552).
   - A lantern hangs under each village porch where the porch light shines at night, and lit windows show a room with a lamp, a picture and furniture behind the curtains (B2541).
   - The fireplace is a real recess with logs on irons, beside a woven basket of split wood.
   - You can sit on the bench by the door.
