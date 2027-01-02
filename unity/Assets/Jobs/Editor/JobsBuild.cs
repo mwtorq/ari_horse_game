@@ -45,7 +45,8 @@ namespace Jobs.EditorTools
                     ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
                     ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
-                    ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
+                    ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f),
+                    ("J:SaddleRack", 3.6f, 4.6f, 90f), ("J:FeedSacks", 7.4f, -6.6f, 0f) },      // a lesson saddle on its stand between the rails, feed by the grain barrels
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3073f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
@@ -60,7 +61,8 @@ namespace Jobs.EditorTools
             // Finn's Farrier (B1422), next door to Ida's: an anvil and the shoeing kit on the sidewalk, the rail for the horse.
             new Site { id = "farrier", name = "Finn's Farrier", x = 3322.4f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HitchRail", 2.9f, -5.8f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
-                    ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f) } },
+                    ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f),
+                    ("J:Bucket", 1.2f, -1.85f, 15f) } },      // the quench bucket beside the anvil
             new Site { id = "stadium", name = "City Stadium", x = 4046f, z = 3489f, face = 180f,      // the open corner left of the gate (B1586)
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
