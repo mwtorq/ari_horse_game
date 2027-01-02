@@ -29,6 +29,37 @@ namespace Ranch
         /// <summary>0 in open country, 1 among the city's buildings (eased by CityLife.CityLife, B2132): by day the light that
         /// sunlit walls, glass and pavement throw into a street's shade, and an eye that has got used to it.</summary>
         public static float StreetDay;
+        /// <summary>0 under a clear sky to 1 under a gray one: rain and snow bring their own clouds (set by Rider.SeasonFall, B2336).</summary>
+        public static float Overcast;
+        static readonly int OvercastId = Shader.PropertyToID("_Overcast");
+
+        /// <summary>A gray sky's light: a weaker sun with soft, pale shadows, and more light from all over the sky, grayer than a
+        /// blue one's. It snowed and rained out of a blue sky in hard sunshine before. Both skies draw the clouds from
+        /// _Overcast (Ranch/PhotoSky, Style/Sky). Public for the CI stills, which run no clock.</summary>
+        public static void CloudOver(Light light, float gray, float day)
+        {
+            gray = Mathf.Clamp01(gray);
+            Shader.SetGlobalFloat(OvercastId, gray);
+            if (gray <= 0f) return;
+            if (light != null)
+            {
+                light.intensity *= Mathf.Lerp(1f, 0.38f, gray);
+                // never bluer than red: blue light means the moon to the bright look
+                light.color = Color.Lerp(light.color, new Color(1f, 0.985f, 0.97f) * light.color.maxColorComponent, gray * 0.6f * day);
+                light.shadowStrength *= Mathf.Lerp(1f, 0.6f, gray);
+            }
+            float k = gray * day * (1f - Mathf.Clamp01(Mathf.Max(Indoor, Hall)));
+            Color Grayer(Color c, float more)
+            {
+                float mean = (c.r + c.g + c.b) / 3f;
+                return Color.Lerp(c, Color.Lerp(c, new Color(mean * 0.97f, mean, mean * 1.04f, c.a), 0.65f) * more, k);
+            }
+            RenderSettings.ambientSkyColor = Grayer(RenderSettings.ambientSkyColor, 1.16f);
+            RenderSettings.ambientEquatorColor = Grayer(RenderSettings.ambientEquatorColor, 1.14f);
+            RenderSettings.ambientGroundColor = Grayer(RenderSettings.ambientGroundColor, 1.08f);
+            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, new Color(0.69f, 0.72f, 0.76f), gray * 0.75f * day);
+        }
+
         /// <summary>A clear day's fill light in open country: from overhead, from the sides and off the ground (screen values).
         /// Set again in true color (B2314): sunlit grass had only 2.4 times the light of grass in shade, as on a hazy day, and
         /// everything looked flat. Now about 3.7 times, with a stronger sun (layout.json) and deeper shadows (DayShadow).</summary>

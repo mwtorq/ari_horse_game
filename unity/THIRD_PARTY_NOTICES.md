@@ -56,6 +56,7 @@ No attribution is required. It is recorded here for provenance.
 
 | Asset | Used as | Source |
 |---|---|---|
+| quarry_wall_02 (turned gray, saved as `town_quarry_diff.jpg` and `town_quarry_nor.jpg` by `Tools/world/make_quarry_face.py`) | the cut benches of the Old Quarry (`t_quarryface`) | [polyhaven.com/a/quarry_wall_02](https://polyhaven.com/a/quarry_wall_02) |
 | fern_02 (frond pictures only, saved as `world_fern_atlas.png` by `Tools/world/make_ferns.py`) | the sword ferns of the woods' floor (`wood_fern`, `t_woodfern`) | [polyhaven.com/a/fern_02](https://polyhaven.com/a/fern_02) |
 | island_tree_01 (leaf texture sheet only) | leaf cut-outs for the foliage atlases | [polyhaven.com/a/island_tree_01](https://polyhaven.com/a/island_tree_01) |
 | bark_brown_02 (textures, saved as `tree02_bark_*`; less green than the original) | `bark` material on the generated trees, `t_bark` | [polyhaven.com/a/bark_brown_02](https://polyhaven.com/a/bark_brown_02) |
@@ -338,6 +339,7 @@ The goods on the shelves, walls, tables and counters of every shop (`Assets/Worl
 
 The saddles on the racks and stands are cut from the paint horse's Western saddle (CC BY 4.0, credited above). Everything else (bridles, blankets, garments, hats, helmets, boots, books, feed sacks, jars, tins, seed packets, rosettes, jewelry, the painted trade boards and the cloth, leather and metal textures they use) is original procedural work in the script; the sack and board lettering is drawn with DejaVu Sans Bold and Caladea Bold (no font files in this repository). The leather, wool, hessian, hay and tack textures are the ranch's own (see above).
 
+The branching coral's picture (`mer_staghorn_diff.jpg`, `mer_staghorn_nor.jpg`) is original procedural work made by `Tools/world/make_staghorn_tex.py`.
 The sea city's column and wall pictures (`mer_column_diff.jpg`, `mer_column_nor.jpg`, `mer_wall_diff.jpg`, `mer_wall_nor.jpg`) are original procedural work made by `Tools/world/mer_growth.py`.
 
 The sunflowers' picture (`town_sunflower_diff.png`) is original procedural work made by `Tools/world/make_sunflower_sheet.py`.
