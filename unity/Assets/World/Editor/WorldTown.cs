@@ -1526,7 +1526,10 @@ namespace World.EditorTools
                 string key = "Veh_" + (city && (sp.name.EndsWith("_Optics") || sp.name.EndsWith("_Glass")) ? "Car" : kind) + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
                 if (!Mats.TryGetValue(key, out var m))
                 {
-                    m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = key };
+                    // Painted bodies mirror the street in their lacquer (B2371); the bright look drew them as it draws a horse's coat.
+                    var lacquer = sp.name.EndsWith("_Body") && !sp.transparent ? Shader.Find("CityLife/CarPaint") : null;
+                    if (sp.name.EndsWith("_Body") && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+                    m = new Material(lacquer != null ? lacquer : Shader.Find("Universal Render Pipeline/Lit")) { name = key };
                     var c = sp.color != null && sp.color.Length >= 3 ? new Color(sp.color[0], sp.color[1], sp.color[2], sp.color.Length > 3 ? sp.color[3] : 1f) : Color.white;
                     m.SetColor("_BaseColor", c);
                     Texture2D bt = null;
@@ -1534,7 +1537,7 @@ namespace World.EditorTools
                     if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(sp.baseMap.StartsWith("Assets/") ? sp.baseMap : texDir + sp.baseMap);
                     if (bt) m.SetTexture("_BaseMap", bt);
                     var ms = string.IsNullOrEmpty(sp.msMap) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.msMap);
-                    if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+                    if (ms) { m.SetTexture("_MetallicGlossMap", ms); if (lacquer != null) m.SetFloat("_HasMap", 1f); else m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
                     m.SetFloat("_Smoothness", Mathf.Clamp01(sp.smoothness));
                     m.SetFloat("_Metallic", sp.metallic);
                     if (sp.transparent)

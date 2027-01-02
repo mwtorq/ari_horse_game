@@ -4936,10 +4936,12 @@ namespace CityLife.EditorTools
             var go = new GameObject("CityBus_Body");
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = busMesh;
-            var body = new Material(lit) { name = "CityBus_Paint" };
+            var lacquer = Shader.Find("CityLife/CarPaint");                       // mirrors the street, as the cars do (B2371)
+            if (lacquer == null || !lacquer.isSupported) { Debug.LogWarning("[CityLife] bus paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+            var body = new Material(lacquer != null ? lacquer : lit) { name = "CityBus_Paint" };
             body.SetTexture("_BaseMap", col);
             body.SetColor("_BaseColor", paint);
-            body.SetFloat("_Smoothness", 0.55f);
+            body.SetFloat("_Smoothness", lacquer != null ? 0.78f : 0.55f);
             go.AddComponent<MeshRenderer>().sharedMaterials = new[] { body, busTrim, busGlassDay, busSign };
             return go;
         }
