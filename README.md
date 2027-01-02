@@ -2808,6 +2808,7 @@ Use those only for testing a branch.
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
+  - The derrick is weathered gray timber with pulleys, wire rope and a geared hand winch, and it holds a block of stone in chains (B2470).
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
   - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
