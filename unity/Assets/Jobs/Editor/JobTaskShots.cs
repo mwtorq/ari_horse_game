@@ -428,7 +428,7 @@ namespace Jobs.EditorTools
                                 fwd.Normalize();
                                 Stand(where, fwd);
                                 // What the work picks up shows in your hands (a box, a crate, a flake of hay), as it does in the game.
-                                bool picks = !string.IsNullOrEmpty(g.hold) && (g.move == "low" || g.move == "give");
+                                bool picks = !string.IsNullOrEmpty(g.hold) && (g.move == "low" || g.move == "give" || g.move == "scoop");      // the bucket you dip shows too (build 3770)
                                 // Handing over or loading what you brought (build 3765: the grape crate was missing from your hands at the cart).
                                 bool brings = !picks && g.move == "give" && g.hold == "" && !string.IsNullOrEmpty(had);
                                 var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : brings ? had : null, picks && g.move == "low");
@@ -451,8 +451,14 @@ namespace Jobs.EditorTools
                                 Vector3 lift = Vector3.up * (where.y + 1.5f - mid.y);
                                 var eyes = new[] { mid + right * 3.4f - fwd * 0.6f + lift, mid - right * 3.4f - fwd * 0.6f + lift,
                                     mid + right * 2.6f + fwd * 1.3f + lift, mid - right * 2.6f + fwd * 1.3f + lift,
+                                    mid - fwd * 2.2f + right * 2.2f + lift, mid - fwd * 2.2f - right * 2.2f + lift,
                                     mid - fwd * 3.0f + right * 0.8f + lift };
-                                Vector3 eye = eyes[4];
+                                // Hoof work is on the horse: the middle of the view is at his leg, inside his own collider, so every
+                                // eye failed the wall test and the still fell back to your back (build 3770: farrier 1 to 3 showed
+                                // her back with the held hoof hidden behind her). His colliders sit out the tests.
+                                var hoofCols = hoofHorse != null ? hoofHorse.GetComponentsInChildren<Collider>() : new Collider[0];
+                                foreach (var hc in hoofCols) hc.enabled = false;
+                                Vector3 eye = eyes[eyes.Length - 1];
                                 bool blockedA = true, blockedB = true;
                                 foreach (var e in eyes) if (!Physics.Linecast(e, mid)) { eye = e; blockedA = false; break; }
                                 // Your head and knees in sight too, not only your middle (build 3765: at the stadium stall the jars on
@@ -464,6 +470,7 @@ namespace Jobs.EditorTools
                                 // looked through the jars, so it fell back to one that hid you to the shoulders).
                                 if (blockedB) foreach (var e0 in eyes) { var e = e0 + Vector3.up * 1.1f; if (!Physics.Linecast(e, mid) && !InTheWay(e, mid) && !InTheWay(e, head) && !InTheWay(e, knees)) { eye = e; blockedB = false; break; } }
                                 if (blockedB) foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid)) { eye = e; blockedB = false; break; }
+                                foreach (var hc in hoofCols) hc.enabled = true;
                                 lampGo.transform.position = mid + (eye - mid).normalized * 1.6f + Vector3.up * 2.2f;
                                 cam.fieldOfView = 46f;
                                 cam.transform.position = eye;

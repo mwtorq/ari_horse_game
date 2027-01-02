@@ -75,7 +75,7 @@ namespace World.EditorTools
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
-            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.05f, 1.04f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.06f, 1.12f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls; B2403: less yellow
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             // B2322: the picture is tan itself (0.73, 0.70, 0.64), so a tint above 1 is what makes a pale or white painted wall.
             { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.79f, 0.90f, 0.81f)) },
@@ -88,7 +88,7 @@ namespace World.EditorTools
             { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.95f, 0.99f, 1.04f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.12f, 1.17f, 1.23f), 0.06f) },      // B2214: white plaster. B2319: cooler, as it still read tan; its glow never drew in a build
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.16f, 1.24f, 1.40f), 0.06f) },      // B2214: white plaster. B2319, B2403: cooler, as it still read yellow in build 3770; its glow never drew in a build
             { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(1.12f, 1.15f, 1.20f)) },     // B2326: the picture is tan (0.73), so 0.85 still drew a brown ceiling. B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
@@ -104,9 +104,10 @@ namespace World.EditorTools
             { "t_damask", new Spec(Tex + "town_damask_diff.jpg", null, C(0.82f, 0.74f, 0.74f), 0.12f) },       // B2150: silk on the opera foyer's wall
             { "t_linen", new Spec(Tex + "town_paint_diff.jpg", null, C(0.93f, 0.92f, 0.88f), 0.03f) },   // B2150: tablecloths
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
-            // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
-            // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
-            { "t_glowwash", new Spec(null, null, new Color(1f, 0.92f, 0.77f, 0.03f), 0f) },
+            // B1038 lamp-light fake: thin sheets on walls, floors and ceilings next to the city halls' lamps (build_landmarks
+            // glow()), so the light near a lamp shows whatever URP's per-object light limit. B2402: the World/LampWash shader
+            // brightens what is behind by 2.5% a sheet (0.17 as a screen color); as pale paint they were milky rings on dark things.
+            { "t_glowwash", new Spec(null, null, new Color(0.17f, 0.165f, 0.15f, 0.03f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.61f, 0.47f, 0.40f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.42f, 0.53f, 0.46f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.92f, 0.82f, 0.73f)) },   // aged brown timber; at 0.45 the lookout tower and every shed post were near black (B1984, build 3765)
@@ -1085,10 +1086,10 @@ namespace World.EditorTools
             // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
             // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
-            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling" || key == "t_acoustic"
+            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_hall_ceiling" || key == "t_acoustic"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
-            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "t_glowwash" ? "World/LampWash" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
                 : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "desert_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
             if (key == "c_shopglass" && (Shader.Find(look) == null || !Shader.Find(look).isSupported))
             {

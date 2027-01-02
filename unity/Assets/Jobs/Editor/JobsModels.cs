@@ -34,6 +34,8 @@ namespace Jobs.EditorTools
             ("stump", "wood_dark", Color.white, 0.1f, 0f),
             ("crate", "wood_crate", Color.white, 0.12f, 0f),
             ("endgrain", "wood_handle", new Color(0.8f, 0.72f, 0.6f), 0.1f, 0f),
+            ("bark", "bark", new Color(0.5f, 0.38f, 0.27f), 0.04f, 0f),          // the fallen branch (Poly Haven bark_brown_02, as on the generated trees)
+            ("leaf_dry", null, new Color(0.3f, 0.19f, 0.08f), 0.06f, 0f),
         };
 
         static Material Stuff(string name)

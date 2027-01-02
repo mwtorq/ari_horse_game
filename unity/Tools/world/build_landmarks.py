@@ -3346,7 +3346,7 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
 
 
 def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
-    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 3% each), largest first, so
+    """B1038 lamp-light fake: stacked thin sheets (t_glowwash, each brightens what is behind by about 2.5%, B2402), largest first, so
     a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
     axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
     n = int(round(layers * 1.5))                                         # B1038: half again as many, fainter
