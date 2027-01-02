@@ -14389,7 +14389,7 @@ def export_caves():
     clear()
     export(cave_mouth(open_back=True), "CaveMouthOpen", smooth=True)
     clear()
-    export(cave_mouth(open_back=True, rock="quarry_wall"), "CaveMouthOpenPale", smooth=True)      # Canyon Cave, in the desert hills
+    export(cave_mouth(open_back=True, rock="desert_wall"), "CaveMouthOpenPale", smooth=True)      # Canyon Cave, in the desert hills
     for k in range(1, 9):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454), 8 the Old Quarry's gallery (B1679)
         clear()
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)

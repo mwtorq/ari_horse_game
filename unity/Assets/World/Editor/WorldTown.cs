@@ -489,6 +489,7 @@ namespace World.EditorTools
             { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
             { "quarry_top", new Spec("Assets/World/Art/Textures/world_rock_diff.png", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the bench over its gallery: the same rock as the ground beside it (B1984)
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
+            { "desert_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.99f, 0.85f, 0.69f), 0.05f) },   // the Canyon Cave's mouth: the same beds as tan sandstone, like the hill it opens in (B1984: gray in the sand)
             { "t_quarryface", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the benches' cut faces (make_quarry_face.py, B1984)
             { "t_quarryface_old", new Spec(Tex + "town_quarry_old_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // faces cut long ago, stained by the weather
             { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
@@ -1088,7 +1089,7 @@ namespace World.EditorTools
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
             string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
-                : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
+                : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "desert_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
             if (key == "c_shopglass" && (Shader.Find(look) == null || !Shader.Find(look).isSupported))
             {
                 Debug.LogWarning("[World] shop glass FAIL: the CityLife/ShopGlass shader did not compile, plain clear glass instead");
@@ -1109,9 +1110,9 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
-            if ((key == "cave_wall" || key == "quarry_wall") && m.HasProperty("_FootMap"))
+            if ((key == "cave_wall" || key == "quarry_wall" || key == "desert_wall") && m.HasProperty("_FootMap"))
             {
-                var bed = Specs[key == "cave_wall" ? "cave_floor" : "quarry_floor"];       // the floor's gravel, banked against the walls (World/CaveRock, B1984)
+                var bed = Specs[key == "quarry_wall" ? "quarry_floor" : "cave_floor"];       // the floor's gravel, banked against the walls (World/CaveRock, B1984)
                 m.SetTexture("_FootMap", AssetDatabase.LoadAssetAtPath<Texture2D>(bed.tex));
                 m.SetColor("_SpecColor", bed.tint);
             }
@@ -2877,6 +2878,23 @@ namespace World.EditorTools
                 trunk.radius = palm ? 0.4f : 1.0f;
                 trunk.height = palm ? 4.4f : 2.2f;
                 return;
+            }
+            if (model == "MerStable")
+            {
+                // The pearls over the Kelp Stables' stalls light the stalls under them (B1984): one soft light for each pair.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var pearl = new GameObject("PearlLight");
+                    pearl.transform.SetParent(inst.transform, false);
+                    pearl.transform.localPosition = new Vector3(3.3f * side, 2.9f, 0.9f);
+                    var glow = pearl.AddComponent<Light>();
+                    glow.type = LightType.Point;
+                    glow.color = new Color(0.72f, 0.98f, 0.92f);
+                    glow.intensity = 1.6f;
+                    glow.range = 6.5f;
+                    glow.shadows = LightShadows.None;
+                    glow.renderMode = LightRenderMode.ForcePixel;
+                }
             }
             var cars = inst.transform.Find("ParkedCars");
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
