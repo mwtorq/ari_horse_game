@@ -4233,6 +4233,9 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_life.py"), OUT], check=True)
 # Sedge drifts, a second row of reeds and low willows over the two marshes' wet ground (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "marsh_growth.py"), OUT], check=True)
+# Woods of old and young trees, and shrubs, ferns and fallen trunks along their edges by the roads (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tree_ages.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_edges.py"), OUT], check=True)
 # Fallen blocks and red grit at the foot of the red cliffs (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wall_talus.py"), OUT], check=True)
 # Drifts of sagebrush around the desert places (B1984, build 3765).
