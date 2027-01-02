@@ -1,4 +1,4 @@
-"""The marshes' meadows (B1984, builds 3765 and 3766: reeds stood in a thin line round pools cut out of a lawn). Behind the
+"""The marshes' meadows (B1984, builds 3765 and 3766: reeds stood in a thin line around pools cut out of a lawn). Behind the
 waterline the reed beds get a second, lower row; tall sedge stands in drifts over the wet ground; and a few low willow
 thickets break the flat horizon. Walks, signs, the blind and the sand stay clear, and open turf is left between the
 drifts. Adds rows to props.json with "c": -11, which a second run finds: python3 -I marsh_growth.py <Assets/World/Data>
