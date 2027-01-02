@@ -2405,7 +2405,9 @@ Use those only for testing a branch.
   - On the 359 narrow sidewalks, where the shops reach almost to the curb, both lines fit between the shop fronts and the curb, and a child walks a step behind (B2368).
   - They slow down behind someone slower, step round anyone standing still, and wait for the light side by side at the curb, never inside each other (B2198).
   - Whoever stops for a bus waits at the curb beside the shelter (B2198).
+  - Other people wait on the benches of the bus shelters (B2383).
   - Pigeons feed on the city's brick squares: they walk with nodding heads, peck, step aside for people, and fly off to another square when you or your horse come close (B2372).
+  - Some of the people on the sidewalks walk a corgi, a Jack Russell or a Dalmatian on a leash, which trots to keep up and sits when they stop (B2379).
   - The plain city buildings are solid only where their walls stand, so nobody bumps into empty air under a fire escape and more sidewalks are free to walk (B2262).
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
@@ -2455,6 +2457,7 @@ Use those only for testing a branch.
     - Each sits at one end, so the other end is free for you.
     - Nobody new sits down on a bench or at a sidewalk cafe while it rains or snows (B2356).
   - Two benches on a brick strip face the city playground, where grown-ups sit and watch the children (B2351).
+  - People picnic on the lawns of Central Park and the small parks in fair weather, two to a plaid blanket with a wicker basket and sandwiches (B2377).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
