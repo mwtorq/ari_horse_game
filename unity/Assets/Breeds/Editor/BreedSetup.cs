@@ -514,9 +514,12 @@ namespace Breeds.EditorTools
         static Mesh HairStyle(Mesh src, SkinnedMeshRenderer smr, Transform tilt, BreedCatalog.Breed b, SkinnedMeshRenderer coat = null, Mesh coatMesh = null)
         {
             string mane = b.mane ?? "", tailCut = b.tail ?? "";
+            // A mane left long runs out at the withers too, so it does not bury the front of the saddle (B1984).
+            bool grown = mane == "" && smr.sharedMaterial != null && smr.sharedMaterial.name.StartsWith("horse_hair");
+            if (grown) mane = "grown";
             bool pulled = mane == "pulled", roached = mane == "roached", brush = mane == "brush", banged = tailCut == "banged", thin = tailCut == "thin";
             bool foal = mane == "foal" && coat != null && coatMesh != null;
-            if (!(pulled || roached || brush || banged || thin || foal)) return src;
+            if (!(pulled || grown || roached || brush || banged || thin || foal)) return src;
             if (smr.sharedMaterial == null || !smr.sharedMaterial.name.ToLowerInvariant().Contains("hair")) return src;
             string key = src.name + "_" + mane + "_" + tailCut;
             if (Meshes.TryGetValue(key, out var made) && made != null) return made;
@@ -545,7 +548,7 @@ namespace Breeds.EditorTools
             Vector3 side = smr.transform.InverseTransformDirection(tilt.right).normalized;
 
             var crest = new List<int>(); var crestN = new List<Vector3>(); var orig = (Vector3[])verts.Clone();
-            if (pulled || roached || brush || foal)
+            if (pulled || grown || roached || brush || foal)
             {
                 // Bone segments of the bones the mane hangs from (not its own strand bones), in mesh space.
                 var index = new Dictionary<Transform, int>();
@@ -588,8 +591,8 @@ namespace Breeds.EditorTools
                     }
                     foreach (var kv in topAt) { crest.Add(kv.Value); crestN.Add(segN[sg[kv.Value]]); }
                     float keep = roached ? 0.3f : 0.15f;   // under a brush, the old mane is cropped right down
-                    if (pulled) PullMane(src, verts, v => dom[v] >= 0 && dom[v] < bones.Length && bones[dom[v]] != null ? bones[dom[v]].name : "", segH, segA, segN, side);
-                    for (int v = 0; v < n && !foal && !pulled; v++)
+                    if (pulled || grown) PullMane(src, verts, v => dom[v] >= 0 && dom[v] < bones.Length && bones[dom[v]] != null ? bones[dom[v]].name : "", segH, segA, segN, side, pulled ? 0.55f : 1f);
+                    for (int v = 0; v < n && !foal && !pulled && !grown; v++)
                     {
                         if (cls[v] != 1) continue;
                         var tp = top[bin[v]];
@@ -653,14 +656,13 @@ namespace Breeds.EditorTools
         }
 
         /// <summary>
-        /// A pulled mane (B1984): each lock is shortened as one piece toward its own root, and toward the withers the locks get
+        /// A pulled mane, or (keep 1) one left long (B1984): each lock is shortened as one piece toward its own root, and toward the withers the locks get
         /// shorter still and lie close, so the mane runs out there. Shortened point by point, the locks behind the ears,
         /// which hang partly from the head, were torn into a loose tuft, and the mane ended in a lump. Same maths as
         /// pull_mane in Tools/blender/breed_preview.py.
         /// </summary>
-        static void PullMane(Mesh src, Vector3[] verts, System.Func<int, string> bone, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side)
+        static void PullMane(Mesh src, Vector3[] verts, System.Func<int, string> bone, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, float keep)
         {
-            const float keep = 0.55f;
             int n = verts.Length;
             // The locks: points joined by triangles, or lying on the same spot (the importer splits points at seams).
             var par = new int[n];
@@ -748,12 +750,13 @@ namespace Breeds.EditorTools
                         foreach (var p in w.at)
                             if ((p - l.mid).sqrMagnitude < best) { best = (p - l.mid).sqrMagnitude; nrm = w.nrm; root = w.root; }
                 }
-                float x = (last - Vector3.Dot(root, way)) / L, t = Mathf.SmoothStep(0f, 1f, x / 0.28f), k = Mathf.Clamp01(x / 0.06f);
+                float x = (last - Vector3.Dot(root, way)) / L, t = Mathf.SmoothStep(0f, 1f, x / (keep < 1f ? 0.28f : 0.75f)), k = Mathf.Clamp01(x / 0.06f);
+                float down = 1f - Mathf.SmoothStep(0f, 1f, x / 0.55f);
                 float across = keep * (0.35f + 0.65f * t) * k, along = (0.3f + 0.7f * t) * k;
                 foreach (int v in l.v)
                 {
                     Vector3 d = verts[v] - root, flat = Vector3.Dot(d, nrm) * nrm + Vector3.Dot(d, side) * side;
-                    verts[v] = root - nrm * (0.035f * L * (1f - t)) + flat * across + (d - flat) * along;     // near the withers, down onto the skin
+                    verts[v] = root - nrm * (0.035f * L * down) + flat * across + (d - flat) * along;     // near the withers, down onto the skin
                 }
             }
             Debug.Log($"[Breeds] pulled mane: {whole.Count} locks shortened of {locks.Count} pieces on {src.name}");

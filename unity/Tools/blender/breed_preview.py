@@ -63,6 +63,7 @@ def hair_style(o, b, arm):
     tail: "banged" (cut square above the hocks), "thin" (sparse, narrow below the dock).
     The rest pose grazes, so the mane is measured from the neck bones (its crest is "up" from the bone line)."""
     mane, tail = b.get("mane", ""), b.get("tail", "")
+    if not mane and b.get("model") == "PaintHorse": mane = "grown"         # full length, run out at the withers (B1984)
     if not (mane or tail) or not any("hair" in s.material.name for s in o.material_slots): return
     mw = o.matrix_world; inv = mw.inverted(); aw = arm.matrix_world
     gname = {g.index: g.name for g in o.vertex_groups}
@@ -76,7 +77,7 @@ def hair_style(o, b, arm):
     UP, SIDE = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
     def sstep(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
     m = np.where(cls == 1)[0]
-    if mane in ("pulled", "roached", "brush", "foal") and len(m):
+    if mane in ("pulled", "grown", "roached", "brush", "foal") and len(m):
         names = sorted({dom[i] for i in m if "Hair" not in dom[i]})
         segs = []
         for nm in names:
@@ -99,8 +100,8 @@ def hair_style(o, b, arm):
                     key[bk] = (hn[i], hs[i], i)
                 key.setdefault(("v", i), bk)
             crest = [(P[v[2]].copy(), segs[sg[v[2]]][3], v[2]) for kk, v in key.items() if kk[0] != "v"]
-            if mane == "pulled": pull_mane(o, P, dom, segs, sg, SIDE)
-            for i in m if mane != "pulled" else ():
+            if mane in ("pulled", "grown"): pull_mane(o, P, dom, segs, sg, SIDE, 0.55 if mane == "pulled" else 1.0)
+            for i in m if mane not in ("pulled", "grown") else ():
                 top, stop, _ = key[key[("v", i)]]
                 keep = 0.3 if mane == "roached" else 0.15
                 n2, s2 = top + (hn[i] - top) * keep, stop + (hs[i] - stop) * keep
@@ -164,10 +165,11 @@ def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
             # A loose piece of a lock goes with the lock it lies on.
             near = min(whole, key=lambda w: float(((w[3] - at) ** 2).sum(1).min())); nrm, root = near[1], near[2]
         x = (last - root @ way) / L
-        t = min(1.0, max(0.0, x / 0.28)); t = t * t * (3 - 2 * t); k = min(1.0, max(0.0, x / 0.06))
+        t = min(1.0, max(0.0, x / (0.28 if keep < 1 else 0.75))); t = t * t * (3 - 2 * t); k = min(1.0, max(0.0, x / 0.06))
+        down = min(1.0, max(0.0, x / 0.55)); down = 1 - down * down * (3 - 2 * down)
         across, along = keep * (0.35 + 0.65 * t) * k, (0.3 + 0.7 * t) * k
         d = P[v] - root; flat = np.outer(d @ nrm, nrm) + np.outer(d @ SIDE, SIDE)
-        P[v] = root - nrm * (0.035 * L * (1 - t)) + flat * across + (d - flat) * along       # and down onto the skin
+        P[v] = root - nrm * (0.035 * L * down) + flat * across + (d - flat) * along       # and down onto the skin
 
 
 def crest_line(crest):
