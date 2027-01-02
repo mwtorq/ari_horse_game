@@ -116,8 +116,11 @@ Shader "Ranch/Tuft"
             TuftVaryings TuftVertex(Attributes input)
             {
                 TuftVaryings o;
-                o.lit = LitPassVertex(input);
                 UNITY_SETUP_INSTANCE_ID(input);
+                // A grassed mound (cutoff 0: the wine cellar's hill, WorldTown) is this lawn's ground on a model. Its blades stand
+                // up whatever the slope, so it is lit nearer to level ground: its far side was an emerald slab (build 3769).
+                if (_Cutoff < 0.01h) input.normalOS = normalize(lerp(input.normalOS, normalize(TransformWorldToObjectDir(float3(0.0, 1.0, 0.0))), 0.6));
+                o.lit = LitPassVertex(input);
                 o.tone = half3(1.0h, 1.0h, 1.0h);
                 o.at = float3(0.0, 0.0, 0.0);
                 if (_WorldFarGrainOn > 0.5h)
@@ -146,14 +149,14 @@ Shader "Ranch/Tuft"
             {
                 // The tufts used to stop all together along a ruler-straight line across the land (B1984, build 3766, the
                 // fall overlook and Saltmarsh). They now thin out in ragged patches over the last third of the way.
-                if (i.at.z > 0.0)
+                if (i.at.z > 0.0 && _Cutoff > 0.01h)
                 {
                     half patch = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, i.at.xy * (1.0 / 13.0), 1.0).g * 0.5h
                                + SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, i.at.xy * (1.0 / 61.0), 1.0).g * 0.5h;
                     clip(saturate((patch - 0.5h) * 2.2h + 0.5h) + 0.02h - half(i.at.z) * 1.03h);
                 }
                 // The picture holds two rows of tufts, each from foot to tip.
-                half up = half(frac(i.lit.uv.y * 2.0));
+                half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
                 tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
                 LitPassFragment(i.lit, outColor
             #ifdef _WRITE_RENDERING_LAYERS

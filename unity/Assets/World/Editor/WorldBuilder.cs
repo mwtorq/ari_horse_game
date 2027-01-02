@@ -1008,7 +1008,11 @@ namespace World.EditorTools
                 case "bark":
                     return RanchMat(key);
                 case "needle_cards":
-                    return Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
+                {
+                    var needles = Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
+                    if (needles != null && needles.HasProperty("_CNeedle")) needles.SetFloat("_CNeedle", 1f);      // near black beside leafy trees in true color (B1984, build 3769)
+                    return needles;
+                }
                 case "needle_cards_snow":                            // snow along the boughs (Tools/world/snow_pines.py, B1984)
                     return Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
                 case "needle_cards_snowfar":
@@ -1034,6 +1038,7 @@ namespace World.EditorTools
                     // whole card would take the full lift where a near tree lifts only its up-facing leaves: 0.45 of it.
                     var imp = Leafy(Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true));
                     if (imp != null && imp.HasProperty("_LiftScale")) imp.SetFloat("_LiftScale", 0.45f);
+                    if (imp != null && imp.HasProperty("_CNeedle")) imp.SetFloat("_CNeedle", 0.5f);      // only its dark pictures, the pines
                     return imp;
                 }
             }

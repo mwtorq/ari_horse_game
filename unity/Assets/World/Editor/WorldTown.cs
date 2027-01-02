@@ -106,8 +106,8 @@ namespace World.EditorTools
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
             { "t_glowwash", new Spec(null, null, new Color(1f, 0.92f, 0.77f, 0.03f), 0f) },
-            { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
-            { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
+            { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.61f, 0.47f, 0.40f), 0.12f) },
+            { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.42f, 0.53f, 0.46f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.72f, 0.62f, 0.53f)) },   // aged brown timber; at 0.45 the lookout tower and every shed post were near black (B1984, build 3765)
             { "t_roof_clay", new Spec(Tex + "town_roof_clay_diff.jpg", Tex + "town_roof_clay_nor.jpg", Color.white, 0.1f) },
             { "t_roof_slate", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.64f, 0.70f), 0.14f) },
@@ -1157,6 +1157,11 @@ namespace World.EditorTools
                     m.SetFloat("_CTopLift", 0.5f);         // the rows were already lightened for the view from the air
                 }
             }
+            if (key == "Garden_Lawn_turf")
+            {
+                var land = Shader.Find("Ranch/Tuft");         // the lawn's light and dark clumps on the cellar's hill; cutoff 0 says it is ground, not blades
+                if (land != null && !ShaderUtil.ShaderHasError(land)) { m.shader = land; m.SetFloat("_Cutoff", 0f); }
+            }
             if (key == "weeds_dry_turf")
             {
                 var tuft = Shader.Find("Ranch/Tuft");         // the lawn tufts' own shader, as RanchSceneBuilder gives them
@@ -1335,7 +1340,7 @@ namespace World.EditorTools
                         if (landmark) { insides.Add(ir); continue; }
                         var ilg = ir.gameObject.AddComponent<LODGroup>();
                         ilg.fadeMode = LODFadeMode.None;
-                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") || ir.name.StartsWith("CellarTurf") ? 0.22f : 0.07f, new Renderer[] { ir }) });
+                        ilg.SetLODs(new[] { new LOD(ir.name.StartsWith("VineFence") ? 0.22f : ir.name.StartsWith("CellarTurf") ? 0.14f : 0.07f, new Renderer[] { ir }) });
                         ilg.RecalculateBounds();
                     }
                     // Its far copy, <model>_Far (build_landmarks.make_far): the shell as one object without its small trim,
