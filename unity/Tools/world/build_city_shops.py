@@ -842,6 +842,18 @@ def _showcase(m, x, y, cols, w=1.3, dd=0.62, body="t_wood"):
     fl = FLOOR
     m.box(body, (x, y, fl + 0.43), (w, dd, 0.86))                                      # cabinet
     m.box("t_trim", (x, y, fl + 0.04), (w + 0.04, dd + 0.04, 0.08))                    # kick plinth
+    frame = {"t_wood": "t_wood_old", "t_wood_old": "t_wood"}.get(body, "t_trim")
+    for s_ in (-1, 1):                                                                 # B2537: framed panels all around (it was a plain box)
+        for axis, L, off in ((0, w, dd / 2), (1, dd, w / 2)):
+            n = 2 if L > 0.9 else 1
+            at = lambda t, zz, lw, lh, paint=frame: m.box(paint, (x + t, y + s_ * (off + 0.006), fl + zz) if axis == 0 else (x + s_ * (off + 0.006), y + t, fl + zz),
+                                             (lw, 0.014, lh) if axis == 0 else (0.014, lw, lh))
+            for zz, lh in ((0.13, 0.1), (0.8, 0.1)):
+                at(0.0, zz, L + 0.024, lh)
+            for k in range(n + 1):
+                at(-L / 2 + 0.035 + k * (L - 0.07) / n, 0.465, 0.07, 0.57)
+            for k in range(n):                                                         # the raised field in each panel
+                at(-L / 2 + 0.035 + (k + 0.5) * (L - 0.07) / n, 0.465, (L - 0.07) / n - 0.17, 0.47, body)
     m.box("g_gold", (x, y, fl + 0.87), (w + 0.02, dd + 0.02, 0.02))                    # brass rim
     m.box("t_pane", (x, y, fl + 1.18), (w, dd, 0.012))                                 # glass lid
     for sy in (-1, 1):
@@ -859,8 +871,8 @@ def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     if m is None or CUR.get("theme") != "jewelry":
         return _town_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL)
     S = shop_goods
-    S.fill_rows(g, rows, [S.ph("brass_a", 2), S.ph("brass_b", 2), S.ph("vase"), S.ph("clock"), S.jewelry_tray(), S.ph("watch", 3),
-                          S.ph("vase_old")], H)
+    S.fill_rows(g, rows, [S.ph("brass_a", 2), S.ph("brass_b", 2), S.pots(2), S.ph("clock"), S.jewelry_tray(), S.ph("watch", 3),
+                          S.pots(1)], H)
     for c in S._islands(hw, fl):
         top = _showcase(m, c.x, c.y, cols)
         g.box((top.x, top.y, top.z + 0.008), (1.24, 0.56, 0.016), 0.0, "velvet")
@@ -1084,7 +1096,10 @@ def _city_farrier(g, rows, hw, hd, fl, cols, H, WT, CEIL):
                 for k in range(5):
                     g.horseshoe(c.x - 0.5 + k * 0.15, c.y - 0.12, fl + z + 0.17, -math.pi / 2)
                 for k in range(2):                                               # cartons of shoes
-                    m.box("g_tan", (c.x + 0.25 + k * 0.3, c.y + 0.04, fl + z + 0.11), (0.26, 0.4, 0.2))
+                    v_ = (i + k + int(z * 2)) % 4                                      # B2538: printed cartons, two to a pile (they were blank tan boxes)
+                    for j in range(2):
+                        g.box((c.x + 0.25 + k * 0.3, c.y + 0.03 - 0.02 * j, fl + z + 0.075 + j * 0.122), (0.26, 0.36, 0.12), 0.03 * (j - k), g.lib.carton_cell,
+                              (v_ % 2 / 2 + 0.006, 0.506 - v_ // 2 / 2, v_ % 2 / 2 + 0.494, 0.994 - v_ // 2 / 2))
             cols.append((c.x, c.y, fl + 0.7, 1.3, 0.6, 1.4))
 
 
@@ -1196,7 +1211,7 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             a = k * 2 * math.pi / 7 + i
             x, y = c.x + math.cos(a) * (r0 - 0.16), c.y + math.sin(a) * (r0 - 0.16)
             if (i + k) % 3 == 2:
-                g.put(("vase", "bowl")[k % 2], x, y, fl + z0, a + math.pi / 2)
+                S.pot(g, x, y, fl + z0, (i + k) % 4, k + i, 0.9)
             else:
                 col, rib = papers[(i * 2 + k) % len(papers)]
                 gift_box(m, x, y, fl + z0, 0.16 + 0.04 * (k % 2), 0.1 + 0.05 * ((i + k) % 3), col, rib, a)
@@ -1206,8 +1221,11 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             if (i + k) % 2:
                 g.candle(x, y, fl + z1, 0.12 + 0.03 * (k % 3))
             else:
-                g.put(("bowl", "vase")[k % 2], x, y, fl + z1, a + math.pi / 2)           # B1368: no rough frames or brass
-        g.put(("vase", "statue", "horse_bust")[i % 3], c.x, c.y, fl + z2, 0.0)   # the top: one piece
+                S.pot(g, x, y, fl + z1, k + 1, k + 2 * i, 0.8)           # B1368: no rough frames or brass
+        if i % 3 == 0:
+            S.pot(g, c.x, c.y, fl + z2, 3, i // 3 + 1, 1.15)                # the top: one piece
+        else:
+            g.put(("statue", "horse_bust")[i % 3 - 1], c.x, c.y, fl + z2, 0.0)
         cols.append((c.x, c.y, fl + 0.6, 1.24, 1.24, 1.2))
 
 
