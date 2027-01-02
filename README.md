@@ -766,6 +766,7 @@ Each sport has a venue out in the countryside, with a host:
   - By day people sit on all five benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
   - The polo ponies wait saddled and bridled between chukkers.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
+  - The field is mowed in bands, one a little darker and the next a little paler.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
   - Each goal post stands in a weighted base and flies a club pennant.
   - Its turf is mowed short, without the tall clumps and wildflowers of the meadow around it, and worn to earth in both goal mouths and at the center spot.
@@ -779,6 +780,7 @@ Each sport has a venue out in the countryside, with a host:
   - Leafy evergreen shrubs grow along its house walls, and ten shade trees stand on and around the green.
   - Behind its houses hang two lines of washing and stand two outhouses, and a rain barrel stands at the tea room.
   - The bison have a hump that slopes back in a long line to the loins, a deep level belly, and heavy hindquarters and thighs.
+  - Their range has dry dust bowls where the herd rolls, with trodden lines between them, the salt and the trough.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
   - Its walls are one piece of old fieldstone from the water to the top, with moss climbing them in ragged patches, and its arch and coping are worn, lichened stones, each its own shape.
@@ -1751,6 +1753,7 @@ Use those only for testing a branch.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - A foal stands with all four hooves on the ground, its front legs as long as its hind legs need them to be.
   - A newborn's tail is a short brush that grows out as the foal does.
   - A young foal of any breed has soft, short tufts standing up along its neck instead of a grown horse's mane, and its breed's own mane comes in when it is nearly grown.
   - A newborn is narrow through the chest, short in the muzzle and neck, and has a soft matte coat without a grown horse's sheen; all of it grows out with the foal.
