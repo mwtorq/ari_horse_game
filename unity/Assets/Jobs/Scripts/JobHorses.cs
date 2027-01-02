@@ -27,6 +27,7 @@ namespace Jobs
             ("instructor", "Hanoverian", "Dutch Warmblood", 5.8f, 8f, 90f),    // and a warmblood at its second rail (5, 8), by the trough
             ("vetassist", "Shetland pony", "Welsh pony", 1.5f, 0.3f, 90f),    // the vet's second patient, a pony with a cut leg, by the shop front between the planter and the crates: at s 6.2 the street lamp, tree and trash can crowded him (build 3757; B1413)
             ("farrier", "Clydesdale", "Percheron", 2.3f, -5.3f, 90f),         // a Clydesdale waiting for new shoes at Finn's rail (2.9, -5.8), B1422; moved 1.3 m along so his front leg is clear of the street tree (build 3743)    // the vet's second patient, a pony with a cut leg, past the planters (B1413)
+            ("ranger", "Quarter Horse", "Mustang", 2.3f, -37.6f, 90f),       // Dale's horse at the ranger post's rail (3, -37), by the trough: the post read as a shed on an empty lawn (build 3770)
         };
 
         /// <summary>Polo ponies waiting between chukkers at the polo field's two hitch rails (B1984: the field read as an
@@ -110,7 +111,7 @@ namespace Jobs
             }
         }
 
-        /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient, 2 the police horse, 3 the delivery horse at Ida's, 4 and 5 the two at the Equestrian Center, 6 the pony patient at the vet, 7 the horse at the farrier's), or null when no herd horse fits.
+        /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient, 2 the police horse, 3 the delivery horse at Ida's, 4 and 5 the two at the Equestrian Center, 6 the pony patient at the vet, 8 Dale's horse at the park's ranger post, 7 the horse at the farrier's), or null when no herd horse fits.
         /// Also used by the editor stills (Jobs/Editor/JobsBuild.Shots), which remove it again.</summary>
         public static GameObject Make(int i)
         {
