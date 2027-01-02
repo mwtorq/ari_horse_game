@@ -847,7 +847,7 @@ Each sport has a venue out in the countryside, with a host:
   - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
-  - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a tufted tail.
+  - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a short tail that hangs close down the rump and ends in a switch of long dark hair.
   - Their wool lies in soft curls over the hump and hangs in long fringes from the chest and forelegs.
   - Up close they have dark open eyes, a bare black nose pad and nostrils.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
