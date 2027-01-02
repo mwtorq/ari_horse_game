@@ -337,6 +337,10 @@ namespace World.EditorTools
             { "g_gold", new Spec(Tex + "town_brass_diff.jpg", null, C(0.90f, 0.70f, 0.39f), 0.5f, 0.5f) },
             { "t_oxblood", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.42f, 0.10f, 0.09f), 0.3f) },   // B2199: the opera and concert hall doors' padding
             { "g_leather", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.36f, 0.205f, 0.11f), 0.3f) },   // B2096: grain and creases
+            // Preserves in glass jars at the fair tent (B1984, build 3769): dark and glossy, as fruit seen through glass.
+            { "t_jam_red", new Spec(null, null, C(0.30f, 0.03f, 0.05f), 0.8f) },
+            { "t_jam_honey", new Spec(null, null, C(0.58f, 0.32f, 0.05f), 0.8f) },
+            { "t_jam_peach", new Spec(null, null, C(0.66f, 0.30f, 0.09f), 0.78f) },
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
             { "t_bale", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(1.12f, 1.03f, 0.76f), 0.04f) },   // the stacked hay bales (B1984)
             { "t_laundryblue", new Spec(null, null, C(0.36f, 0.45f, 0.58f), 0.05f) },   // washed blue cotton on the homestead's line (B1984)
