@@ -158,6 +158,18 @@ def textures():
     # sea stone: gray-green, speckled, with pale crust
     save("dive_rock_diff", mix(mix((0.20, 0.23, 0.21), (0.46, 0.47, 0.41), f * 0.55 + g * 0.45), (0.70, 0.66, 0.55), np.clip((field(n, 14, 31) - 0.62) * 5, 0, 1) * 0.7))
     save("dive_rock_nor", normal_of(f * 0.7 + g * 0.5, 3.5))
+    # old concrete in the sea: gravel showing where the face has worn off, pits, a brown-green film, mauve and rusty crusts
+    fine, mid, film = field(n, 90, 41, 2), field(n, 46, 42, 1), field(n, 5, 43, 5)
+    gravel, bare = np.clip((mid - 0.60) * 7, 0, 1), np.clip((field(n, 7, 44, 4) - 0.46) * 5, 0, 1)
+    pit = np.clip((0.27 - field(n, 64, 45, 1)) * 8, 0, 1)
+    c = mix((0.33, 0.33, 0.29), (0.52, 0.51, 0.45), fine * 0.6 + f * 0.4)
+    c = mix(c, mix((0.26, 0.25, 0.23), (0.62, 0.58, 0.50), field(n, 30, 46, 1)), gravel * bare * 0.85)
+    c = mix(c, (0.10, 0.11, 0.08), pit * 0.8)
+    c = mix(c, (0.17, 0.20, 0.09), np.clip((film - 0.34) * 3.2, 0, 1) * (0.55 + 0.35 * fine))
+    for tint, seed, cut in (((0.47, 0.25, 0.33), 47, 0.64), ((0.50, 0.27, 0.10), 48, 0.71), ((0.60, 0.57, 0.47), 49, 0.68)):
+        c = mix(c, np.array(tint, np.float32) * (0.75 + 0.5 * fine[..., None]), np.clip((field(n, 9, seed, 5) - cut) * 11, 0, 1) * 0.85)
+    save("dive_concrete_diff", c)
+    save("dive_concrete_nor", normal_of(gravel * bare * 0.6 - pit * 0.9 + fine * 0.5 + f * 0.4, 3.0))
     # the buoy: weathered red and white bands (v), the flag: red with a white slash
     red, white = np.array((0.72, 0.07, 0.04)), np.array((0.88, 0.87, 0.83))
     c = np.where(((v > 0.34) & (v < 0.62))[..., None], white, red) * (0.84 + 0.2 * f)[..., None]
@@ -221,6 +233,8 @@ def materials():
     spec("dive_flag", "dive_flag_diff", smooth=0.1, cull="off")
     spec("dive_pole", color=(0.55, 0.56, 0.56), smooth=0.45, metal=0.6)
     spec("dive_rope", color=(0.42, 0.37, 0.27), smooth=0.05)
+    spec("dive_concrete", "dive_concrete_diff", "dive_concrete_nor", smooth=0.08)
+    spec("dive_rust", "dive_rock_diff", "dive_rock_nor", (0.95, 0.52, 0.30), 0.1)
 
 
 # ------------------------------------------------------------------ mesh helpers
@@ -734,6 +748,96 @@ def rope():
     return join([obj("rope", bm, "dive_rope")], "DiveRope")
 
 
+def mooring():
+    """The block that holds a dive buoy: old cast concrete, its edges worn round and one corner broken off, sunk crooked into
+    the sand and grown over, with a rusty ring on top and a few links of chain down its side (B1984: the rope ran into a bare
+    boulder). The origin is on the sand, under the ring."""
+    parts = []
+    bm = bmesh.new()
+    bm.loops.layers.uv.verify()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=17, use_grid_fill=True)
+    half = Vector((0.52, 0.47, 0.34))
+    for v in bm.verts:
+        q = Vector([v.co[k] * 2 for k in range(3)])
+        q = Vector([q[k] * (half[k] * (1 + (0.05 * (1 - q.z) if k < 2 else 0))) for k in range(3)])        # a mold leaves it wider below
+        r = 0.085 + 0.04 * noise.noise(q * 2.1)                                        # round the edges: clamp to the core, then out by r
+        core = Vector([max(-half[k] + r, min(half[k] - r, q[k])) for k in range(3)])
+        d = q - core
+        q = core + d.normalized() * r if d.length > r else q
+        chip = (q.x / half.x + q.y / half.y + q.z / half.z) - 2.15 + 0.25 * noise.noise(q * 6.0)
+        if chip > 0:                                                                    # the broken corner
+            q -= Vector((1, 1, 1)).normalized() * chip * 0.34
+        n = q.normalized()
+        q += n * (0.016 * noise.noise(q * 4.0 + Vector((3, 0, 0))) + 0.011 * noise.noise(q * 13.0) + 0.02 * max(0.0, noise.noise(q * 5.0 + Vector((0, 7, 0)))))
+        v.co = q
+    uv = bm.loops.layers.uv.active
+    bm.normal_update()
+    for f in bm.faces:
+        ax = max(range(3), key=lambda k: abs(f.normal[k]))
+        for l in f.loops:
+            c = l.vert.co
+            l[uv].uv = ((c.y if ax == 0 else c.x) / 1.5 + 0.31 * ax, (c.y if ax == 2 else c.z) / 1.5 + 0.17 * ax)
+    parts.append(put(obj("block", bm, "dive_concrete"), (0, 0, 0.17), (0.09, -0.06, 0.2)))
+
+    def link(at, rot, long=0.055, wide=0.034, thick=0.0095, n=18, m=7):
+        """One oval link of chain, or a ring when it is as long as it is wide."""
+        P, UV = [], []
+        for i in range(n + 1):
+            a = i / n * math.tau
+            c, o = Vector((math.cos(a) * wide, 0, math.sin(a) * long)), Vector((math.cos(a), 0, math.sin(a)))
+            k = thick * (1 + 0.25 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, at[0] * 30))))
+            P.append([c + (o * math.cos(j / m * math.tau) + Vector((0, 1, 0)) * math.sin(j / m * math.tau)) * k for j in range(m)])
+            UV.append([(j / m * 0.1, i / n * 0.6) for j in range(m)])
+        bm = bmesh.new()
+        grid(bm, P, UV, wrap=True)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        parts.append(put(obj("link", bm, "dive_rust"), at, rot))
+    link((0.0, 0.0, 0.575), (0.12, 0.0, 0.5), 0.095, 0.095, 0.014, 24, 8)
+    top = [(0.06, -0.05, 0.535), (0.10, -0.13, 0.527), (0.14, -0.215, 0.520), (0.175, -0.30, 0.510), (0.21, -0.385, 0.497)]
+    side = [(0.243, -0.475, 0.455), (0.262, -0.515, 0.375), (0.275, -0.53, 0.285), (0.285, -0.54, 0.195), (0.30, -0.56, 0.105)]
+    flat = [(0.33, -0.63, 0.03), (0.39, -0.70, 0.015), (0.47, -0.745, 0.008), (0.56, -0.765, -0.004)]
+    run = [Vector(p) for p in top + side + flat]
+    for k, p in enumerate(run):                                                        # each link lies along the run, every other one on edge
+        d = (run[min(k + 1, len(run) - 1)] - run[max(k - 1, 0)]).normalized()
+        q = d.to_track_quat('Z', 'Y').to_euler()
+        from mathutils import Euler
+        turned = (Euler(q).to_matrix() @ Euler((0, 0, math.pi / 2 * (k % 2) + 0.3)).to_matrix()).to_euler()
+        link(tuple(p), tuple(turned))
+    r = random.Random(1984)
+    block = parts[0].data
+    faces = [f for f in block.polygons if f.center.z > 0.1 and Vector((f.center.x - 0.2, f.center.y + 0.35)).length > 0.28]
+    bm = bmesh.new()                                                                   # barnacles in clumps, and tufts of weed that took hold on it
+    bm.loops.layers.uv.verify()
+    for k in range(13):
+        f = r.choice(faces)
+        across = f.normal.orthogonal().normalized()
+        for _ in range(r.randint(5, 16)):
+            c = f.center + (across * r.gauss(0, 0.045) + f.normal.cross(across) * r.gauss(0, 0.045))
+            g = min(faces, key=lambda e: (e.center - c).length_squared)
+            c, n, q = c + g.normal * (g.center - c).dot(g.normal), g.normal, r.uniform(0.007, 0.017)
+            a_ = n.orthogonal().normalized()
+            ring = lambda w, h: [bm.verts.new(c + n * h * q + (a_ * math.cos(t / 7 * math.tau) + n.cross(a_) * math.sin(t / 7 * math.tau)) * q * w * (1 + 0.12 * (t % 2))) for t in range(7)]
+            A, B, C = ring(1.0, -0.1), ring(0.5, 0.85), ring(0.34, 0.45)
+            for U, W in ((A, B), (B, C)):
+                for t in range(7):
+                    bm.faces.new((U[t], U[(t + 1) % 7], W[(t + 1) % 7], W[t]))
+    parts.append(obj("barnacles", bm, "dive_shell"))
+    bm = bmesh.new()
+    for k in range(17):
+        f = faces[(k * 61 + r.randrange(40)) % len(faces)]
+        across, size = f.normal.orthogonal().normalized(), r.uniform(0.7, 1.3)
+        for b in range(r.randint(12, 24)):
+            foot = f.center + (across * r.gauss(0, 0.028) + f.normal.cross(across) * r.gauss(0, 0.028)) * size - f.normal * 0.01
+            H, yaw = r.uniform(0.05, 0.16) * size, r.uniform(0, math.tau)
+            side = Vector((math.cos(yaw), math.sin(yaw), 0)) * 0.0045
+            lean = f.normal * r.uniform(0.3, 0.8) + Vector((0.35 + r.uniform(-0.3, 0.3), 0.15 + r.uniform(-0.3, 0.3), 0.5))
+            P = [[foot + lean * H * t + Vector((0, 0, -0.3 * H * t * t)) + side * w * (1 - 0.8 * t) for w in (-1, 1)] for t in (0, 0.4, 0.75, 1)]
+            grid(bm, P, [[(0.3, t), (0.7, t)] for t in (0, 0.4, 0.75, 1)])
+    parts.append(obj("weed", bm, "dive_grass"))
+    return join(parts, "DiveMooring")
+
+
 def seagrass():
     """A round patch of sea grass, thin at its edge, up to 45 cm tall."""
     r = random.Random(71)
@@ -891,6 +995,9 @@ for q in REEF:
     export(q)
 ROPE = rope()
 export(ROPE)
+MOORING = mooring()
+export(MOORING)
+MOORING.hide_render = True
 ROPE.hide_render = True
 json.dump({"materials": SPECS}, open(os.path.join(ASSETS, "Economy", "Art", "dive_materials.json"), "w"), indent=1)
 

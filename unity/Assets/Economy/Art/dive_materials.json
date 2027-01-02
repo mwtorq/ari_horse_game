@@ -451,6 +451,36 @@
    "emission": 0.0
   },
   {
+   "name": "dive_concrete",
+   "base": "Economy/Art/Textures/dive_concrete_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_concrete_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_rust",
+   "base": "Economy/Art/Textures/dive_rock_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_rock_nor.jpg",
+   "color": [
+    0.95,
+    0.52,
+    0.3
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
    "name": "dive_pot",
    "base": "Economy/Art/Textures/econ_stone_diff.jpg",
    "normal": "Economy/Art/Textures/econ_stone_nor.jpg",
