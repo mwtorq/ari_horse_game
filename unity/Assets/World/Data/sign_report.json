@@ -1408,7 +1408,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkPavilion",
@@ -1438,7 +1438,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkPavilion",
@@ -1448,7 +1448,7 @@
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_ParkPavilion",
