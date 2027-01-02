@@ -1525,6 +1525,14 @@ namespace World.EditorTools
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
+                    // Willow bushes and blackberry thickets (the 3 GB iPad, Jan 2, 2027: 69 bare willows round one winter brook were
+                    // 180,000 triangles): the full bush over 10% of the screen high, about 21 m on a phone, then the light copy.
+                    if (model == "BankWillow" || model == "BankWillowBare") KelpFar(inst, 0.10f, SmallCull(model));
+                    if (model == "Bramble") KelpFar(inst, 0.11f, SmallCull(model));
+                    // The Shell Theater (69,000 triangles) and the Kelp Stables (71,000): all their growth and carving to about 50 m, then
+                    // the same shells at about a sixth of that (build_town_art.py sea_far).
+                    if (model == "MerTheater") KelpFar(inst, 0.25f, 0.01f);
+                    if (model == "MerStable") KelpFar(inst, 0.18f, 0.01f);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 617 stretches of bedded rock. The near copy (27,000 triangles) is drawn while a
                     // wall is over half the screen high, the same rock thinned (CanyonWall_Mid, 7,000) down to 15%, its light
