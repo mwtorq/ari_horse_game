@@ -261,6 +261,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
             Debug.Log($"[CityLife] parking signs: {CurbSigns(cl, life.transform)}");
+            Debug.Log($"[CityLife] lamp baskets: {LampBaskets(cl, life.transform)}");
 
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
@@ -2041,6 +2042,93 @@ namespace CityLife.EditorTools
                 mr.receiveShadows = false;
             }
             Debug.Log($"[CityLife] parked cars far off: {spots.Length - unpainted} cards in {chunks.Count} meshes, {looks.Count} different cars");
+        }
+
+        /// <summary>
+        /// Flower baskets on the lamps between the city's corners (B2527, Tools/city/build_lamp_baskets.py): two to a lamp, on the ends
+        /// of its crossbar, on two lamps in three, red and white along one street and purple and white along the next. Their undersides
+        /// are 2 m over the sidewalk. The plants take the gardens' leaf sheet and turn with the seasons. A pool, as the sign lamps.
+        /// </summary>
+        static string LampBaskets(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/";
+            const int Pool = 12;
+            const float Shown = 55f;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Lamp_Baskets.fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Lamp_Baskets_col.jpg");
+            var sheet = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Garden_Leaf.png");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            MeshFilter Find(string name) => model != null ? model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == name) : null;
+            var lamps = root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("StreetLamp_Mid_")).ToArray();
+            if (picture == null || sheet == null || lit == null || Find("Basket_0_Hull") == null || Find("Basket_1_Hull") == null || Find("Basket_0_Leaves") == null || Find("Basket_1_Leaves") == null || lamps.Length == 0)
+            { Debug.LogWarning("[CityLife] lamp baskets FAIL: Lamp_Baskets files missing, or no lamps between the corners"); return "none"; }
+            var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
+            int odd = 0;
+            for (int k = 0; k < lamps.Length; k++)
+            {
+                if (k % 3 == 2) continue;
+                // The crossbar is the widest part of the lamp, and the streets run along x and z.
+                var parts = lamps[k].GetComponentsInChildren<MeshRenderer>(true);
+                if (parts.Length == 0) continue;
+                var box = parts[0].bounds;
+                foreach (var q in parts) box.Encapsulate(q.bounds);
+                if (Mathf.Abs(box.extents.x - box.extents.z) < 0.05f) { odd++; continue; }
+                bool alongX = box.extents.x > box.extents.z;
+                Vector3 p = lamps[k].position;
+                spots.Add(p); yaws.Add(alongX ? 0f : 90f);
+                // one color to a street: by the line the street runs on
+                sorts.Add(Mathf.Abs(Mathf.RoundToInt((alongX ? p.z - cl.center.y : p.x - cl.center.x) / Cell - 0.5f)) % 2);
+            }
+            if (spots.Count == 0) { Debug.LogWarning("[CityLife] lamp baskets FAIL: no lamp with a crossbar"); return "none"; }
+
+            var hull = new Material(lit) { name = "Lamp_Basket" };
+            hull.SetTexture("_BaseMap", picture); hull.SetFloat("_Smoothness", 0.12f);
+            var leaf = new Material(lit) { name = "Garden_Leaves_Lamp" };             // Seasons knows the gardens' leaves by the start of the name
+            leaf.SetTexture("_BaseMap", sheet); leaf.SetFloat("_Smoothness", 0.06f);
+            leaf.SetFloat("_Cull", 0f); leaf.doubleSidedGI = true;
+            leaf.SetFloat("_AlphaClip", 1f); leaf.SetFloat("_Cutoff", 0.4f);
+            leaf.EnableKeyword("_ALPHATEST_ON");
+            leaf.SetOverrideTag("RenderType", "TransparentCutout");
+            leaf.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+
+            var holder = new GameObject("Lamp baskets").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var pool = new List<GameObject>(); var poolSorts = new List<int>();
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
+            for (int k = 0; k < Pool; k++)
+            {
+                var at = new GameObject("LampBaskets_" + k).transform;
+                at.SetParent(holder, false);
+                var seen = new List<Renderer>();
+                foreach (var (part, look) in new[] { ("Hull", hull), ("Leaves", leaf) })
+                {
+                    var go = UnityEngine.Object.Instantiate(Find($"Basket_{k % 2}_{part}").gameObject, at);
+                    go.name = part;
+                    go.transform.localPosition = Vector3.zero;
+                    var mr = go.GetComponent<MeshRenderer>();
+                    mr.sharedMaterial = look;
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    seen.Add(mr);
+                }
+                var lods = at.gameObject.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.01f, seen.ToArray()) });
+                lods.RecalculateBounds();
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, lods.size / (Shown * view)), seen.ToArray()) });
+                size = Mathf.Max(size, lods.size);
+                at.gameObject.SetActive(false);
+                pool.Add(at.gameObject); poolSorts.Add(k % 2);
+            }
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = spots.ToArray(); mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(0.5f, 0.2f, 0.2f), pool.Count).ToArray();
+            mover.indoors = true;                                                       // they hang over the walk: nothing there to test for
+            mover.placeSorts = sorts.ToArray(); mover.poolSorts = poolSorts.ToArray();
+            mover.lodSize = size; mover.lodEnd = size / (Shown * view);
+            return $"{spots.Count} of {lamps.Length} lamps{(odd > 0 ? $", {odd} whose crossbar was not found" : "")}, a pool of {pool.Count}";
         }
 
         /// <summary>
