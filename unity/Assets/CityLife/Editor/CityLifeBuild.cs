@@ -718,7 +718,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals, {driven} with a driver");
+            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals, {driven} with a driver, {passengers} passengers");
             if (driven < list.Count) Debug.LogWarning($"[CityLife] car drivers FAIL: {list.Count - driven} cars have nobody at the wheel");
             return list.ToArray();
         }
@@ -1145,6 +1145,7 @@ namespace CityLife.EditorTools
 
         static readonly string[] DriverNames = { "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_02" };
         static MeshFilter[] driverParts;
+        static int passengers;
         static Material taxiDoor, taxiRoof, clearGlass;
         static readonly Dictionary<string, Material> driverLook = new Dictionary<string, Material>();
 
@@ -1158,6 +1159,9 @@ namespace CityLife.EditorTools
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Car_Drivers.fbx");
                 driverParts = model != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+                var riders = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Car_Passengers.fbx");
+                if (riders != null) driverParts = driverParts.Concat(riders.GetComponentsInChildren<MeshFilter>(true)).ToArray();
+                else Debug.LogWarning("[CityLife] car passengers FAIL: no Car_Passengers.fbx");
                 var signs = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Taxi_Signs.png");
                 var lit = Shader.Find("Universal Render Pipeline/Lit");
                 if (signs != null && lit != null)
@@ -1192,31 +1196,54 @@ namespace CityLife.EditorTools
                 return mr;
             }
             if (taxi) { Part(car, "Taxi_Doors", taxiDoor); Part(car, "Taxi_Roof", taxiRoof); }
-            string who = DriverNames[(k * 3 + k / 4) % DriverNames.Length];
-            var person = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{who}.prefab");
-            if (person == null) return false;
-            var seat = new GameObject("Driver").transform;
-            seat.SetParent(car, false);
+            int drives = (k * 3 + k / 4) % DriverNames.Length;
             // The people were posed for the SUV. The pickup's cab is 23.5 cm farther forward and the heavy-duty one's is higher
             // too; the lower cars seat them lower and farther back, under the roof, and the minivan well forward (B2170).
             // What sinks under the cabin's floor there is out of sight.
             string kind = make.Split('_')[0];
-            seat.localPosition = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : kind == "VehTruck" ? new Vector3(0f, 0f, 0.235f)
+            Vector3 front = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : kind == "VehTruck" ? new Vector3(0f, 0f, 0.235f)
                                : kind == "VehSedan" || kind == "VehWagon" ? new Vector3(0f, -0.285f, -0.18f) : kind == "VehHatch" ? new Vector3(0.04f, -0.3f, -0.1f)
                                : kind == "VehVan" ? new Vector3(0.02f, 0.03f, 0.48f) : Vector3.zero;
-            var shown = new List<Renderer>();
-            foreach (string part in new[] { "body", "head", "opacity" })
+            bool Seat(string role, string who, Vector3 at, float far)
             {
-                string key = who + "_" + part;
-                if (!driverLook.TryGetValue(key, out var mat))
-                    driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + part));
-                var mr = Part(seat, "Driver_" + key, mat);
-                if (mr != null) shown.Add(mr);
+                var person = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{who}.prefab");
+                if (person == null) return false;
+                var seat = new GameObject(role == "Driver" ? role : "Passenger").transform;
+                seat.SetParent(car, false);
+                seat.localPosition = at;
+                var shown = new List<Renderer>();
+                foreach (string part in new[] { "body", "head", "opacity" })
+                {
+                    string key = who + "_" + part;
+                    if (!driverLook.TryGetValue(key, out var mat))
+                        driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + part));
+                    var mr = Part(seat, role + "_" + key, mat);
+                    if (mr != null) shown.Add(mr);
+                }
+                if (shown.Count < 2) { UnityEngine.Object.DestroyImmediate(seat.gameObject); return false; }      // a body and a head at least
+                var lod = seat.gameObject.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(far, shown.ToArray()) });
+                lod.RecalculateBounds();
+                return true;
             }
-            if (shown.Count < 2) { UnityEngine.Object.DestroyImmediate(seat.gameObject); return false; }      // a body and a head at least
-            var lod = seat.gameObject.AddComponent<LODGroup>();
-            lod.SetLODs(new[] { new LOD(0.011f, shown.ToArray()) });
-            lod.RecalculateBounds();
+            if (!Seat("Driver", DriverNames[drives], front, 0.011f)) return false;
+            // About two cars in three carry somebody else too (B2510): a grown-up beside the driver, children in the back, and a cab's fare
+            // in the back. Every car had its driver alone in it. The bodies were made in the SUV's front passenger seat; the back
+            // seat is this far behind the front one (measured in the models), and the right side is where they already sit.
+            float back = kind == "VehVan" ? 1.2f : kind == "VehTruck" ? 0.6f : kind == "VehSedan" || kind == "VehWagon" ? 0.88f : 0.8f;
+            bool low = kind == "VehSedan" || kind == "VehWagon" || kind == "VehHatch";
+            Vector3 rear = front - Vector3.forward * back, child = rear + Vector3.up * (low ? 0.07f : 0f), left = Vector3.left * 0.84f;
+            string other = DriverNames[(drives + 1 + k % 3) % DriverNames.Length];
+            int load = (k * 5 + k / 3) % 6;
+            int wanted = 0, seated = 0;
+            void Ride(string who, Vector3 at) { wanted++; if (Seat("Rider", who, at, 0.016f)) seated++; }
+            if (taxi) { if (load != 0) Ride(other, rear); }
+            else if (heavy) { if (k % 2 == 1) Ride(other, front); }
+            else if (load == 1 || load == 4) Ride(other, front);
+            else if (load == 2) { Ride(other, front); Ride("Female_Child_01", child); }
+            else if (load == 3) { Ride("Male_Child_02", child); if (kind != "VehTruck") Ride("Female_Child_01", child + left); }
+            passengers += seated;
+            if (seated < wanted) Debug.LogWarning($"[CityLife] car passengers FAIL: {wanted - seated} missing in {make}");
             // Glass a little clearer than the parked cars', or nobody could be seen behind it.
             foreach (var r in car.GetComponentsInChildren<Renderer>(true))
             {
@@ -6568,6 +6595,7 @@ namespace CityLife.EditorTools
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
                 CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
+                if (child) CityCarryBuild.Treat(go, list.Count(o => o.child));
                 if (!child && w.push == null) CityCarryBuild.Umbrella(go, list.Count);      // for the rain (B2503)
                 go.SetActive(false);
                 list.Add(w);
@@ -6647,15 +6675,15 @@ namespace CityLife.EditorTools
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
                     // At the playground: two on the swings, two on the seesaw and one on the slide, moved by CityPlay;
-                    // one digs in the sandbox and the grown-up watches.
-                    if (si == 0 && play != null && child && k < 5)
+                    // one kneels in the sandbox and digs (B2511), and the grown-up watches.
+                    if (si == 0 && play != null && child && k < 6)
                     {
                         if (w != null) UnityEngine.Object.DestroyImmediate(w);
                         w = null;
                         var an = go.GetComponent<Animator>();
                         an.applyRootMotion = false;
                         an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else play.slideKid = an;
+                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else if (k == 4) play.slideKid = an; else play.digKid = an;
                     }
                     if (si == 1 && play != null && child)
                     {
@@ -6679,6 +6707,7 @@ namespace CityLife.EditorTools
             }
             if (play != null) CityPlayground.Solid(play.transform);
             if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
+            if (play != null && (play.digKid == null || play.digShovel == null)) Debug.LogWarning("[CityLife] sandbox FAIL: nobody digs in it");
             if (play != null && catchKids.Count == 2)
             {
                 // The ball: dull red rubber, as school playgrounds have.
@@ -7225,6 +7254,7 @@ namespace CityLife.EditorTools
                         foreach (var a in play.swingKids) playing.Add(a);
                         foreach (var a in play.seesawKids) playing.Add(a);
                         if (play.slideKid != null) playing.Add(play.slideKid);
+                        if (play.digKid != null) playing.Add(play.digKid);
                         foreach (var a in play.catchKids) playing.Add(a);
                     }
                     float k = 0f;
@@ -7435,7 +7465,10 @@ namespace CityLife.EditorTools
                 if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
                 if (anim.TryGetComponent(out CityShovel shovel)) shovel.Place();
                 if (anim.TryGetComponent(out CityUmbrella umbrella)) umbrella.Place(CityLife.Raining);
+                if (anim.TryGetComponent(out People.RestingEyelids lids)) lids.ApplyNow();
+                if (anim.TryGetComponent(out People.LivelyFace face)) face.ApplyNow();
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
+                if (anim.TryGetComponent(out CityBalloon balloon)) balloon.Place();
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
                     if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;
@@ -7520,6 +7553,8 @@ namespace CityLife.EditorTools
 
         internal static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
         {
+            if (anim.TryGetComponent(out People.RestingEyelids lids)) lids.ApplyNow();         // stills have no player loop to do it (B2509)
+            if (anim.TryGetComponent(out People.LivelyFace face)) face.ApplyNow();
             foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;
