@@ -1238,10 +1238,67 @@ def _shutter(m, paint, c, size, facing):
             m.own_uv[f] = {v: ((v.co.x - c[0]) / size[0] * (0.999 if flat else 0.1) + 0.5, (v.co.z - c[2]) / size[2] * 0.999 + 0.5) for v in f.verts}
 
 
+def _snowsheet(m, at, wide, long, deep, seed, clear=()):
+    """Snow lying on a roof (B1984: the winter roofs were bare gray boards). at(u, v) gives the roof's own surface and its up
+    direction for u along the eave and v from the front eave to the back, both in meters. Wind has laid it in soft waves, it rolls
+    over the edges, the eave line wanders, and it has melted back around what is listed in clear (u, v, radius)."""
+    from mathutils import noise
+    nu, nv = max(6, int(wide / 0.36)), max(4, int(long / 0.34))
+    rows = []
+    for j in range(nv + 1):
+        row = []
+        for i in range(nu + 1):
+            fu, fv = i / nu, j / nv
+            u, v = -wide / 2 + wide * fu, long * fv
+            edge = min(v, long - v)
+            if edge < 0.01:                                                      # the eave line comes and goes
+                v += (1 if v < long / 2 else -1) * (0.12 + 0.13 * noise.noise(Vector((u * 0.9, seed * 5.3, v))))
+            rim = min(1.0, min(edge, u + wide / 2, wide / 2 - u) / 0.34)
+            h_ = deep * (1 + 0.38 * noise.noise(Vector((u * 0.42, v * 0.75, seed * 3.7))) + 0.16 * noise.noise(Vector((u * 1.3, v * 1.9, seed * 1.9))))
+            h_ *= 0.30 + 0.70 * math.sin(rim * math.pi / 2)
+            for cu, cv, r in clear:
+                h_ -= 1.3 * deep * max(0.0, 1 - math.hypot(u - cu, v - cv) / (r * (1 + 0.25 * noise.noise(Vector((u * 2, v * 2, seed))))))
+            p, n = at(u, v)
+            row.append((p, n, max(-0.03, h_)))
+        rows.append(row)
+    bm = m.bm
+    top = [[bm.verts.new(p + n * h_) for p, n, h_ in row] for row in rows]
+    fs = []
+    for a, b in zip(top, top[1:]):
+        for i in range(nu):
+            fs.append(bm.faces.new((a[i], a[i + 1], b[i + 1], b[i])))
+    ring = [(0, i) for i in range(nu)] + [(j, nu) for j in range(nv)] + [(nv, i) for i in range(nu, 0, -1)] + [(j, 0) for j in range(nv, 0, -1)]
+    low = {k: bm.verts.new(rows[k[0]][k[1]][0] - rows[k[0]][k[1]][1] * 0.02) for k in ring}
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        fs.append(bm.faces.new((low[a], low[b], top[b[0]][b[1]], top[a[0]][a[1]])))
+    for f in fs:
+        f.normal_update()
+        f.smooth = True
+    for f in fs[:nu * nv]:
+        if f.normal.z < 0:
+            f.normal_flip()
+    m._tag(fs, "t_snow_pack")
+
+
+def _icicles(m, a, b, seed):
+    """Icicles in uneven clusters along an eave from a to b."""
+    import random
+    rnd = random.Random(seed)
+    a, b = Vector(a), Vector(b)
+    L, q = (b - a).length, 0.0
+    while q < L:
+        q += rnd.uniform(0.07, 0.24) if rnd.random() < 0.8 else rnd.uniform(0.5, 1.5)
+        if q < L:
+            long = rnd.uniform(0.07, 0.2) if rnd.random() < 0.75 else rnd.uniform(0.2, 0.42)
+            m.cyl("t_ice", a + (b - a) * (q / L) - Vector((0, 0, long)), 0.002, long, sides=6, r1=0.010 + 0.035 * long, smooth=True)
+
+
 def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None, city=None, adobe=None):
     """A country-town house: painted lap siding, white trim, brick footing and chimney (B198). With shop=True the ground floor is a hollow room with an open doorway, see-through
     shop windows, a counter, shelves and goods (theme); returns (object, collider boxes) instead of the object."""
     m = Mesh(name)
+    snowy = roof == "t_snow"                    # dark shingles under a blanket of snow (B1984)
+    roof = "t_roof_slate" if snowy else roof
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
     seat0 = len(_SEAT_LOG)                      # B1444: sit points this house logs slide back with it (see BK below)
@@ -1352,6 +1409,17 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             cz = eave + rise / 2 - ov * math.tan(pitch) / 2 + 0.1
             m.box(roof, (0, cy, cz), (w + 0.9, slope_len, 0.16), rot=(-sgn * pitch, 0, 0))
         m.box(roof, (0, 0, eave + rise + 0.13), (w + 0.95, 0.3, 0.12))            # ridge cap
+        if snowy:                                                                 # one blanket over the ridge, from eave to eave
+            half = slope_len
+            def over(u, v, c_=math.cos(pitch), s_=math.sin(pitch)):
+                t_ = v - half                                                       # along the slope from the ridge
+                z_ = eave + rise + 0.19 - abs(t_) * s_
+                return Vector((u, t_ * c_, z_)), Vector((0, (1 if t_ > 0 else -1) * s_ * min(1, abs(t_) / 0.3), c_)).normalized()
+            hole = [] if store else [(hw * 0.55 * (1 if seed % 2 else -1), half + hd * 0.3 / math.cos(pitch), 0.95)]
+            _snowsheet(m, over, w + 0.98, 2 * half + 0.06, 0.24, seed, hole)
+            ez = eave - ov * math.tan(pitch) + 0.03
+            for sgn in (-1, 1):
+                _icicles(m, (-hw - 0.4, sgn * (hd + ov + 0.02), ez), (hw + 0.4, sgn * (hd + ov + 0.02), ez), seed * 7 + sgn)
         # chimney (homes only)
         cx = hw * 0.55 * (1 if seed % 2 else -1)
         if not store:
@@ -1502,6 +1570,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             for k in range(6):                                                     # B1984: lapped courses on rafters, trim at the eave, brackets on the posts (it was one thin board on bare sticks)
                 y_ = -hd - 0.75 + (k - 2.5) * 0.262
                 m.box(roof, (0, y_, 3.04 + (y_ + hd + 0.75) * math.tan(slope_)), (pw + 0.3, 0.32, 0.035), rot=(slope_ - 0.07, 0, 0))
+            if snowy:
+                _snowsheet(m, lambda u, v: (Vector((u, -hd - 1.56 + v, 3.065 + (v - 0.81) * math.tan(slope_))), Vector((0, -math.sin(slope_), math.cos(slope_)))), pw + 0.34, 1.52, 0.17, seed + 50)
+                _icicles(m, (-pw / 2, -hd - 1.59, 2.84), (pw / 2, -hd - 1.59, 2.84), seed * 7 + 3)
             m.box("t_trim", (0, -hd - 1.565, 2.82), (pw + 0.32, 0.03, 0.15))
             for k in range(9):
                 x = (pw - 0.1) * (k / 8 - 0.5)
@@ -6636,6 +6707,25 @@ def _rope_coil(m, c, r_in, r_out, r=0.016, layers=3, turns=5):
     m.rope(pts, r, sides=6)
 
 
+def c_hutsnow():
+    """Snow for the Trapper's Cabin (B1984: its roofs were bare in the deepest snow of the map): laid over c_mountainhut's two roofs,
+    melted around the chimney, with icicles. Stands at the cabin's own place and turn; nothing solid."""
+    m = Mesh("HutSnow")
+    rn, rs, hy = 3.72, 3.0, 4.0
+    tl, half = math.atan2(rs, rn), math.hypot(rn, rs) + 0.06
+    def over(u, v):
+        t = v - half
+        return Vector((u, t * math.cos(tl), hy + rs + 0.10 - abs(t) * math.sin(tl))), Vector((0, (1 if t > 0 else -1) * math.sin(tl) * min(1, abs(t) / 0.3), math.cos(tl))).normalized()
+    _snowsheet(m, over, 9.3, 2 * half, 0.30, 61, [(3.0, half + 2.0 / math.cos(tl), 1.25)])
+    ps = math.radians(12)
+    _snowsheet(m, lambda u, v: (Vector((u, -5.58 + v, 4.02 + (-5.58 + v + 4.25) * math.tan(ps))), Vector((0, -math.sin(ps), math.cos(ps)))), 8.66, 2.45, 0.22, 62)
+    _icicles(m, (-4.5, rn + 0.08, hy + 0.03), (4.5, rn + 0.08, hy + 0.03), 63)
+    _icicles(m, (-4.2, -5.60, 3.66), (4.2, -5.60, 3.66), 64)
+    for k, x in enumerate((-4.3, 4.3)):                                          # drifts against the end walls
+        _blob(m, "t_snow_pack", (x * 1.06, 0.4, -0.1), (0.9, 2.9, 0.62), 65 + k, sub=3, rough=0.2, freq=1.1)
+    return m.finish()
+
+
 def c_mountainhut():
     """A log cabin for the hills and the range: round logs notched at the corners with their ends showing, on a stone
     footing, a slate roof, a stone chimney, shuttered windows, and a porch under its own shed roof up three steps.
@@ -6675,7 +6765,8 @@ def c_mountainhut():
         for sx in (-1, 1):
             zz = z_ + (0 if k % 2 else 0.14)
             wall_log((sx * 3.85, -3.3, zz), (sx * 3.85, 3.3, zz), k + (80 if sx < 0 else 100))
-    _prism(m, "t_wood_old", (0, 0, 3.96), 7.9, 5.9, 2.39)                         # boarded gables (B1984), under lapped shingle courses on rafters
+    m.box("t_wood_old", (0, 0, 4.26), (7.9, 5.9, 0.6))                            # the walls go up to the roof: sky showed between gable and shingles
+    _prism(m, "t_wood_old", (0, 0, 4.56), 7.9, 5.9, 2.39)                         # boarded gables (B1984), under lapped shingle courses on rafters
     rn_, rs_, hy = 3.72, 3.0, 4.0
     tl_ = math.atan2(rs_, rn_)
     for sy in (-1, 1):
@@ -9139,9 +9230,9 @@ def c_wagonwreck():
     return m.finish()
 
 
-COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse),
+COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("DesertStreetEnd", lambda: desert_street_end()), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
@@ -13820,6 +13911,39 @@ def campfire():
             co = base.data.vertices[base.data.loops[li].vertex_index].co
             uvl[li].uv = ((co.x + 0.6 * co.z) / 0.45, (co.y - 0.6 * co.z) / 0.45)
     return [base] + flames + smoke + sparks
+
+
+def desert_street_end():
+    """Where the village's packed earth street gives out (B1984: it was cut off square, like a mat): a tongue 8 m long that narrows,
+    wanders and goes under the sand. Starts at x = 0 with the street's own edge and runs toward +x."""
+    from mathutils import noise
+    m = Mesh("DesertStreetEnd")
+    L, n, q = 8.0, 34, 2 * math.pi / 10.0
+    wide = lambda s_: 3.6 + 0.16 * math.sin(q * 10 + s_) + 0.11 * math.sin(q * 25 + 2.1 * s_)
+    rows = []
+    for a in range(n + 1):
+        x, f = L * a / n, a / n
+        row = []
+        for b in range(25):
+            v = -1 + b / 12.0
+            w = wide(-1 if v < 0 else 1) * (1 - 0.55 * f ** 1.6) + 0.5 * f * noise.noise(Vector((x * 0.5, 3.0 if v < 0 else 9.0, 0)))
+            y = v * (w + 0.5)
+            rim = max(0.0, abs(y) - (w - 0.6)) / 1.1
+            z = 0.031 - 0.115 * rim ** 1.4 - 0.11 * max(0.0, math.hypot(f, 0.55 * y / w) - 0.35) ** 1.5 - 0.10 * max(0.0, f - 0.8) + 0.05 * f * noise.noise(Vector((x * 0.9, y * 0.9, 5.0))) + 0.016 * f * noise.noise(Vector((x * 2.6, y * 2.6, 1.0)))
+            row.append(m.bm.verts.new((x, y, z)))
+        rows.append(row)
+    def uv(v):
+        x, y = v.co.x + 5.0, v.co.y
+        return ((x + 0.35 * math.sin(q * x + 1.3 * y) + 0.16 * math.sin(q * 3 * x - 2.1 * y)) / 2.5, (y + 0.30 * math.sin(q * 2 * x + 0.9 * y)) / 2.5)
+    fs = []
+    for a, b in zip(rows, rows[1:]):
+        for k in range(24):
+            f = m.bm.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
+            f.smooth = True
+            m.own_uv[f] = {v: uv(v) for v in f.verts}
+            fs.append(f)
+    m._tag(fs, "t_street_dirt")
+    return m.finish(recalc=False)
 
 
 def desert_street(name, edged=True):
