@@ -808,6 +808,33 @@ namespace Jobs.EditorTools
 
         static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();
 
+        /// <summary>For the site stills: shows the actor of a stop (the kitten you feed) posed at a place, as baked copies.
+        /// Returns what to pass to <see cref="HideActor"/> after the picture.</summary>
+        internal static List<GameObject> ShowActor(string key, Vector3 pos, float yaw)
+        {
+            var list = new List<GameObject>();
+            var root = GameObject.Find(RootName);
+            var reg = root != null ? root.GetComponent<JobActors>() : null;
+            var a = reg != null ? reg.Get(key) : null;
+            if (a == null) return list;
+            a.gameObject.SetActive(true);
+            pos.y = JobHorses.Ground(pos);
+            a.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            list.AddRange(Bake(a));
+            return list;
+        }
+
+        internal static void HideActor(string key, List<GameObject> baked)
+        {
+            foreach (var b in baked) { if (b == null) continue; var mf = b.GetComponent<MeshFilter>(); if (mf != null) UnityEngine.Object.DestroyImmediate(mf.sharedMesh); UnityEngine.Object.DestroyImmediate(b); }
+            foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            hidden.Clear();
+            var root = GameObject.Find(RootName);
+            var reg = root != null ? root.GetComponent<JobActors>() : null;
+            var a = reg != null ? reg.Get(key) : null;
+            if (a != null) a.gameObject.SetActive(false);
+        }
+
         /// <summary>Poses every animator of an actor (Idle, RideSit for the cyclist, the cat's clip) and renders baked copies.</summary>
         static List<GameObject> Bake(JobActor a)
         {

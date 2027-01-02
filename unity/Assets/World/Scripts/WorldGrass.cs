@@ -29,6 +29,7 @@ namespace World
         public int grain = -1;                   // the prototype that stands close together over the wheat fields, or -1 for none (B1984)
         public int fern = -1;                    // the prototype that stands in drifts on the woods' floor, or -1 for none (B1984)
         public int dry = -1;                     // the prototype that covers dry ground, or -1 for none (B1984)
+        public int seed = -1;                    // the prototype that stands in flower over the meadows, or -1 for none (B1984)
         public float[] wheat;                    // the wheat fields, five numbers each: x, z, half length, half width, angle (Tools/world/farm_fields.py)
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
@@ -80,7 +81,7 @@ namespace World
         // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
         // of rows at a time (B2042), so these hold one band, not the whole tile.
         const int Band = 32;
-        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf, fernBuf, dryBuf;
+        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf, fernBuf, dryBuf, seedBuf;
         static float[,] waterBuf, middleBuf;          // the water's height beside each cell, and how far off its middle is
 
         void Start()
@@ -277,6 +278,7 @@ namespace World
                 grainBuf = new int[Band, n];
                 fernBuf = new int[Band, n];
                 dryBuf = new int[Band, n];
+                seedBuf = new int[Band, n];
                 waterBuf = new float[Band, n];
                 middleBuf = new float[Band, n];
             }
@@ -316,7 +318,7 @@ namespace World
                         wheat[i + 1] + reach > corner.z && wheat[i + 1] - reach < corner.z + size.z) plots.Add(i);
                 }
             bool sown = plots.Count > 0, woods = fern >= 0 && fern < prototypes.Length && forest >= 0, ferny = false,
-                parched = dry >= 0 && dry < prototypes.Length, drying = false;
+                parched = dry >= 0 && dry < prototypes.Length, drying = false, heads = seed >= 0 && seed < prototypes.Length, seeding = false;
             // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
             const int Strip = 16;
             float[,,] a = null;
@@ -354,6 +356,7 @@ namespace World
                     if (sown) grainBuf[b, c] = 0;
                     if (woods) fernBuf[b, c] = 0;
                     if (parched) dryBuf[b, c] = 0;
+                    if (heads) seedBuf[b, c] = 0;
                     if (rowPlates.Count > 0 || rowEdges.Count > 0)
                     {
                         float cx = corner.x + (c + 0.5f) * size.x / n;
@@ -487,6 +490,18 @@ namespace World
                         dryBuf[b, c] = Mathf.RoundToInt(countScale * straw * (5f + 4f * rnd) * (0.4f + 1.1f * drift));
                         drying |= dryBuf[b, c] > 0;
                     }
+                    // Every blade of the open land was one of two heights, so wide country read as a lawn (B1984, build 3770, Fern
+                    // River and Copper Pond). Where the ground is painted meadow, grass in flower stands knee high in drifts of its
+                    // own, in place of as many tufts of long grass. Lawns, yards and towns are painted grass and get none.
+                    if (heads && m > 0.2f)
+                    {
+                        float stand = Mathf.PerlinNoise(gx * 0.031f + 823.9f, cz * 0.031f + 47.3f) * 0.62f + Mathf.PerlinNoise(gx * 0.19f + 331.7f, cz * 0.19f + 512.1f) * 0.38f;
+                        stand = Mathf.Clamp01((stand - 0.47f) * 5f) * Mathf.Clamp01((m - 0.2f) / 0.14f) * green;
+                        int q = Mathf.FloorToInt(countScale * stand * 2.6f + ((h >> 16) & 0xFF) / 256f * Mathf.Clamp01(stand * 4f));
+                        seedBuf[b, c] = q;
+                        tall[b, c] = Mathf.Max(0, tall[b, c] - q);
+                        seeding |= q > 0;
+                    }
                     bloom[b, c] = rnd > 1f - 0.45f * flowers ? Mathf.RoundToInt(green * m * 3f) : 0;
                     // A mowed field or green keeps its short lawn and grows no hand-high clumps or flowers (B1984: the
                     // polo field read as rough pasture).
@@ -494,7 +509,7 @@ namespace World
                     {
                         float mx = corner.x + (c + 0.5f) * size.x / n;
                         for (int i = 0; i < rowMowed.Count; i++)
-                            if (mx > rowMowed[i].x && mx < rowMowed[i].z) { tall[b, c] = bloom[b, c] = 0; if (parched) dryBuf[b, c] = 0; break; }
+                            if (mx > rowMowed[i].x && mx < rowMowed[i].z) { tall[b, c] = bloom[b, c] = 0; if (parched) dryBuf[b, c] = 0; if (heads) seedBuf[b, c] = 0; break; }
                     }
                 }
               }
@@ -505,6 +520,7 @@ namespace World
               if (sown && rows == grainBuf.GetLength(0)) td.SetDetailLayer(0, r0, grain, grainBuf);
               if (ferny && rows == fernBuf.GetLength(0)) td.SetDetailLayer(0, r0, fern, fernBuf);
               if (drying && rows == dryBuf.GetLength(0)) td.SetDetailLayer(0, r0, dry, dryBuf);
+              if (seeding && rows == seedBuf.GetLength(0)) td.SetDetailLayer(0, r0, seed, seedBuf);
               yield return null;
               // The land can be unloaded or its cover given back while the player rides on (B540): then there is nothing
               // to finish.

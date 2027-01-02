@@ -392,6 +392,7 @@ namespace Breeds.EditorTools
         /// <summary>Points of the eye's glass by their place in its picture, and how much deeper each lies, as a share of the eye's size.</summary>
         static readonly Vector3[] EyeDeep =
         {
+            new Vector3(0.9326f, 0.1453f, 0.15f),
             new Vector3(0.9412f, 0.1421f, 0.2f), new Vector3(0.9251f, 0.1506f, 0.18f), new Vector3(0.9404f, 0.1384f, 0.17f),
             new Vector3(0.9307f, 0.1419f, 0.2f), new Vector3(0.9192f, 0.1578f, 0.118f), new Vector3(0.9208f, 0.1463f, 0.118f),
             new Vector3(0.9223f, 0.1479f, 0.118f), new Vector3(0.9158f, 0.1559f, 0.118f), new Vector3(0.9138f, 0.1547f, 0.118f),
@@ -422,6 +423,131 @@ namespace Breeds.EditorTools
             if (moved < 2 * EyeDeep.Length) Debug.LogWarning("[Breeds] eyes under the brow: some points were not found");
         }
 
+        /// <summary>The model's file keeps hard creases at some 430 points (down the throat, over the hocks and knees, round the
+        /// brow, cheek and nostrils), which drew a sharp line of shade across a round horse (B1984). Every point gets one normal, the
+        /// middle of those that meet there, except the edge of the sole. Sides that face away from each other, such as the two faces
+        /// of an ear's rim, stay apart. Same as soft_normals in Tools/blender/breed_preview.py.</summary>
+        static void SoftCreases(Mesh mesh, Transform[] bones, BoneWeight[] weights)
+        {
+            var verts = mesh.vertices; var normals = mesh.normals; var tangents = mesh.tangents;
+            if (normals.Length != verts.Length || weights.Length != verts.Length) return;
+            float same = mesh.bounds.size.magnitude * 2e-5f;
+            var soft = (Vector3[])normals.Clone();
+            int made = 0;
+            foreach (var spot in Enumerable.Range(0, verts.Length).GroupBy(v => (Mathf.RoundToInt(verts[v].x / same), Mathf.RoundToInt(verts[v].y / same), Mathf.RoundToInt(verts[v].z / same))))
+            {
+                var at = spot.ToArray();
+                int bone = weights[at[0]].boneIndex0;
+                if (at.Length < 2 || bone < 0 || bone >= bones.Length || bones[bone] == null || bones[bone].name.Contains("_Toe_")) continue;
+                var own = new List<Vector3>();
+                foreach (int v in at) if (!own.Any(m => Vector3.Dot(m, normals[v]) > 0.999f)) own.Add(normals[v].normalized);
+                if (own.Count < 2) continue;
+                made++;
+                foreach (int v in at)
+                {
+                    Vector3 mid = Vector3.zero;
+                    foreach (var m in own) if (Vector3.Dot(m, normals[v]) > -0.17f) mid += m;
+                    if (mid.sqrMagnitude > 1e-6f) soft[v] = mid.normalized;
+                }
+            }
+            mesh.normals = soft;
+            if (tangents.Length == verts.Length)
+            {
+                for (int v = 0; v < verts.Length; v++)
+                {
+                    Vector3 t = tangents[v];
+                    t -= Vector3.Dot(t, soft[v]) * soft[v];
+                    if (t.sqrMagnitude < 1e-6f) continue;
+                    t.Normalize();
+                    tangents[v] = new Vector4(t.x, t.y, t.z, tangents[v].w);
+                }
+                mesh.tangents = tangents;
+            }
+            Debug.Log($"[Breeds] soft creases: {made} points of {mesh.name}");
+        }
+
+        [System.Serializable] class FaceHair { public float[] corners; public int root; public float[] points; public float half; }
+        [System.Serializable] class FaceHairFile { public int steps; public float[] dark; public FaceHair[] hairs; }
+
+        /// <summary>Eyelashes on the upper lids, and the long feeler hairs on the lips, chin and nostrils (B1984), which the model
+        /// lacks. They are part of the coat's own mesh, so they cost no draw call, blink with the lid and take every breed's shape.
+        /// Made by Tools/blender/make_face_hairs.py: each hair names the three corners of the coat triangle it grows from by their
+        /// places in the coat picture, and its points by how far they lie along and off that triangle, which holds whatever way the
+        /// importer turns the model. Same as face_hairs in Tools/blender/breed_preview.py.</summary>
+        static bool FaceHairs(Mesh mesh)
+        {
+            const string data = "Assets/Ranch/Data/horse_face_hairs.json";
+            if (!File.Exists(Path.GetFullPath(data))) { Debug.LogWarning("[Breeds] no " + data); return false; }
+            var file = JsonUtility.FromJson<FaceHairFile>(File.ReadAllText(Path.GetFullPath(data)));
+            var verts = mesh.vertices.ToList(); var normals = mesh.normals.ToList(); var tangents = mesh.tangents.ToList();
+            var uv = mesh.uv.ToList(); var weights = mesh.boneWeights.ToList();
+            int n = verts.Count, steps = file.steps, grown = 0;
+            if (normals.Count != n || uv.Count != n || weights.Count != n) return false;
+            bool bent = tangents.Count == n;
+            var tris = mesh.GetTriangles(0).ToList();
+            int Corner(float u, float v)
+            {
+                int best = -1; float near = 3e-4f * 3e-4f;
+                for (int i = 0; i < n; i++)
+                {
+                    float du = uv[i].x - u, dv = uv[i].y - v, d = du * du + dv * dv;
+                    if (d < near) { near = d; best = i; }
+                }
+                return best;
+            }
+            float[] taper = { 1f, 0.95f, 0.7f, 0.12f };
+            var dark = new Vector2(file.dark[0], file.dark[1]);
+            foreach (var h in file.hairs)
+            {
+                var at = new[] { Corner(h.corners[0], h.corners[1]), Corner(h.corners[2], h.corners[3]), Corner(h.corners[4], h.corners[5]) };
+                if (at.Any(i => i < 0)) continue;
+                Vector3 a = verts[at[0]], e1 = verts[at[1]] - a, e2 = verts[at[2]] - a;
+                float unit = e1.magnitude;                                 // a lid's triangles are too small to multiply out as they are
+                if (unit <= 0f) continue;
+                Vector3 face = Vector3.Cross(e1 / unit, e2 / unit);
+                float size = Mathf.Sqrt(face.magnitude) * unit;
+                if (size <= 0f) continue;
+                face.Normalize();
+                if (Vector3.Dot(face, normals[at[0]] + normals[at[1]] + normals[at[2]]) < 0f) face = -face;      // the importer mirrors the model
+                var line = new Vector3[steps];
+                for (int s = 0; s < steps; s++) line[s] = a + e1 * h.points[s * 3] + e2 * h.points[s * 3 + 1] + face * (h.points[s * 3 + 2] * size);
+                int first = verts.Count;
+                // Lit as if they faced the way they stand out. Lit as the lid's own skin, the lashes caught the sky and looked white.
+                Vector3 facing = ((line[steps - 1] - line[0]) / size).normalized, flat = e1 / size;
+                flat = (flat - Vector3.Dot(flat, facing) * facing).normalized;
+                for (int s = 0; s < steps; s++)
+                {
+                    Vector3 d = (line[Mathf.Min(steps - 1, s + 1)] - line[Mathf.Max(0, s - 1)]) / size;
+                    d.Normalize();
+                    Vector3 w = Vector3.Cross(d, face);
+                    if (w.magnitude < 0.05f) w = Vector3.Cross(d, e1 / size);
+                    w = w.normalized * (h.half * size * taper[Mathf.Min(s, taper.Length - 1)]);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        verts.Add(line[s] + w * k);
+                        normals.Add(facing);
+                        if (bent) tangents.Add(new Vector4(flat.x, flat.y, flat.z, 1f));
+                        uv.Add(dark);
+                        weights.Add(weights[at[h.root]]);
+                    }
+                    if (s == 0) continue;
+                    int q = first + 2 * s - 2;
+                    tris.AddRange(new[] { q, q + 1, q + 3, q, q + 3, q + 2, q, q + 3, q + 1, q, q + 2, q + 3 });      // seen from both sides
+                }
+                grown++;
+            }
+            if (grown < file.hairs.Length) Debug.LogWarning($"[Breeds] face hairs: {file.hairs.Length - grown} of {file.hairs.Length} found no place on {mesh.name}");
+            if (grown == 0) return false;
+            mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
+            if (bent) mesh.SetTangents(tangents);
+            mesh.SetUVs(0, uv);
+            mesh.boneWeights = weights.ToArray();
+            mesh.SetTriangles(tris, 0);
+            Debug.Log($"[Breeds] face hairs: {grown} lashes and feelers on {mesh.name}, {verts.Count - n} points");
+            return true;
+        }
+
         /// <summary>A copy of the skinned mesh with the four breed blend shapes, made once per model mesh.</summary>
         static Mesh BreedMesh(SkinnedMeshRenderer smr, BreedCatalog.Rig rig, Transform tilt, SkinnedMeshRenderer hide = null)
         {
@@ -449,6 +575,17 @@ namespace Breeds.EditorTools
             {
                 SeatEyes(src, smr, verts, weights);
                 mesh.vertices = verts;
+            }
+
+            if (rig.model == "PaintHorse" && smr.sharedMaterial != null && smr.sharedMaterial.name.StartsWith("horse_coat"))
+            {
+                SoftCreases(mesh, bones, weights);
+                if (FaceHairs(mesh))
+                {
+                    verts = mesh.vertices;
+                    weights = mesh.boneWeights;
+                    n = verts.Length;
+                }
             }
 
             // Bone segments in mesh space: from the bone to its first skinned child (or on along its parent's line).
