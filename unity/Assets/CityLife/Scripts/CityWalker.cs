@@ -486,7 +486,9 @@ namespace CityLife
                     Vector3 right = new Vector3(f.z, 0f, -f.x);
                     bool rightFree = !People.BodyAhead.Touching(chest, (f + right).normalized, 0.28f, transform, 0.6f);
                     bool leftFree = !People.BodyAhead.Touching(chest, (f - right).normalized, 0.28f, transform, 0.6f);
-                    if (asideWant == 0f || !(asideWant > 0f ? rightFree : leftFree))
+                    // Between the shops and the curb a lamp post is passed on the street side: there is no room by the wall (B2368).
+                    if (!cross && !via && !detour && life.WallBeside(from, to) > 0f) asideWant = life.ShopsOnRight(from, to) ? -0.8f : 0.8f;
+                    else if (asideWant == 0f || !(asideWant > 0f ? rightFree : leftFree))
                         asideWant = rightFree ? 0.8f : leftFree ? -0.8f : 0f;
                     asideUntil = Time.time + 1.5f;
                 }

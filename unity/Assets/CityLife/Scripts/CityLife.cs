@@ -212,8 +212,7 @@ namespace CityLife
             Map();
             a = CornerPos(c0); b = CornerPos(c1);
             Vector3 d = Flat(b - a).normalized;
-            Vector2 into = cornerIn[c0] + cornerIn[c1];
-            bool shops = into.x * d.z - into.y * d.x > 0f;                  // the block is on the right
+            bool shops = ShopsOnRight(c0, c1);
             bool wide = false;
             foreach (int e in walkAdj[c0]) if (!walkCross[e] && OtherCorner(e, c0) == c1) { wide = e < walkWide.Length && walkWide[e]; break; }
             if (wide)
@@ -233,6 +232,14 @@ namespace CityLife
             float near = Mathf.Min(8.27f, wall - 0.3f), keep = shops ? near : Mathf.Max(7.25f, Mathf.Min(7.49f, near - 0.5f));
             bool alongX = Mathf.Abs(d.x) > Mathf.Abs(d.z);
             a = FromStreet(a, alongX, keep, keep); b = FromStreet(b, alongX, keep, keep);
+        }
+
+        /// <summary>Whether the block is on the right of someone walking from corner c0 to c1.</summary>
+        public bool ShopsOnRight(int c0, int c1)
+        {
+            Vector3 d = CornerPos(c1) - CornerPos(c0);
+            Vector2 into = cornerIn[c0] + cornerIn[c1];
+            return into.x * d.z - into.y * d.x > 0f;
         }
 
         /// <summary>How far from the street's middle the wall beside this narrow sidewalk piece stands (B2368); 0 where there is room.</summary>
