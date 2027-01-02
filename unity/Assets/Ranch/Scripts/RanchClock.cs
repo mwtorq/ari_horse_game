@@ -44,8 +44,10 @@ namespace Ranch
         /// <summary>The fill light inside a hall, day and night: lamplight bounced off pale floors and walls.</summary>
         // A little warm, not orange, with less on the floor and more on the ceiling (B2182): pale floors glared, cream walls turned
         // mustard yellow and white ceilings read as brown, where in a lit room the floor throws its light up at the ceiling.
-        public static readonly Color HallSky = new Color(0.62f, 0.57f, 0.48f), HallSide = new Color(0.57f, 0.525f, 0.445f),
-            HallGround = new Color(0.54f, 0.495f, 0.42f);
+        // B2306: whiter, and most of it on the ceiling, now that the lamps light the floor (WorldTown.HallLampPower). The old
+        // colors were set from pictures that drew this fill about half again too bright and everything a little more yellow.
+        public static readonly Color HallSky = new Color(0.58f, 0.56f, 0.52f), HallSide = new Color(0.62f, 0.60f, 0.56f),
+            HallGround = new Color(0.74f, 0.71f, 0.66f);
 
         /// <summary>User, Dec 26, 2026, B1755: "make days last 48 real minutes, not 24". Anything that turns real time
         /// into game time uses this or SecondsPerHour, never a number of its own.</summary>
