@@ -191,7 +191,12 @@ Shader "Style/Sky"
                 sky = lerp(sky, _Zenith.rgb, smoothstep(0.22, 0.95, up));
 
                 // Sunset: when the sun's light turns orange, the low sky goes peach and pink, as drawn skies do
-                half warm = saturate(((_MainLightColor.r - _MainLightColor.b) / max(_MainLightColor.r, 1e-3) - 0.12) * 1.6);   // daylight is a little warm already
+                // (the share of blue as a picture holds it: in linear light plain daylight counted as a third of a sunset, and noon clouds blushed)
+                float blue = saturate(_MainLightColor.b / max(_MainLightColor.r, 1e-3));
+            #ifndef UNITY_COLORSPACE_GAMMA
+                blue = pow(blue, 0.4545);
+            #endif
+                half warm = saturate((0.88 - blue) * 1.6);   // daylight is a little warm already
                 half low = 1.0 - smoothstep(0.0, 0.45, up);
                 sky = lerp(sky, lerp(half3(0.62, 0.62, 0.86), half3(1.0, 0.70, 0.56), low), warm * (0.35 + 0.5 * low));
 
