@@ -894,6 +894,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
   - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
   - The Trapper’s Cabin and Mountain Hut have a braided rag rug woven in narrow bands (B1984).
+  - Trapper’s Cabin has snow on both roofs, icicles, stacked firewood, a shed and a sleigh, and the Mountain Hut has firewood and a hitching rail (B2366).
+  - The Three Windmills have a wagon, oak barrels, a trough and ground worn to their doors (B2366).
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
@@ -2583,7 +2585,9 @@ Use those only for testing a branch.
 - **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and an adobe village on the desert sand with Diego's Trading Post.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
   - Both are laid out along streets like the small towns: the winter village's homes face one snowy street, with the store and a campfire common halfway.
+  - Deep soft snow lies over the shingles of Winter Village's roofs, with icicles on the eaves (B2366).
   - In the desert village a packed dirt main street runs on from the road, with a cross street halfway and lamps at the intersection.
+  - Its streets run out into the sand instead of stopping, and no yard wall blocks a side street (B2366).
   - Its streets are one sheet of earth that thins out over the sand, edged with single field stones and worn by wheels and hooves.
   - Its homes are earthen, with rounded corners, flat roofs, round roof beams that poke through the walls, painted shutters and a pole shade over the porch, and some have a second story with a roof terrace and a ladder.
     - The streets are packed earth a shade darker than the sand, with ragged edges, two broken wheel ruts, hoof-worn patches and wandering, broken rows of edging stones, and the cross street ends at the last lots.
