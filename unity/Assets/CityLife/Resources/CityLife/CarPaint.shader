@@ -100,6 +100,10 @@ Shader "CityLife/CarPaint"
                 return o;
             }
 
+            #include "StreetMirror.hlsl"
+
+            half _CityGlow;                                     // 1 on the city's streets after dark (B2432), set by the day clock
+
             // What the lacquer mirrors along r: p is the place on the car, soft how much the gloss blurs it.
             half3 Street(float3 r, float3 p, half soft, half3 sunDir, half3 sunColor)
             {
@@ -165,6 +169,7 @@ Shader "CityLife/CarPaint"
                 }
                 half3 mirror = lerp(bounce.xxx, max(albedo, bounce.xxx), metal) * (coat * _Lacquer);
                 half3 seen = Street(reflect(-V, N), i.positionWS, saturate(0.8h - gloss) * 0.3h, sun.direction, sun.color);
+                if (_CityGlow > 0.01h) seen += LitStreet(reflect(-V, N), i.positionWS, UNITY_MATRIX_M._m13, (_Glass > 0.5h ? 0.05h : 0.11h + 0.2h * saturate(1.0h - gloss) + 0.12h * metal).xx) * _CityGlow;      // B2502
 
                 half3 col = albedo * light * (1.0h - 0.85h * metal) * (1.0h - bounce * coat * 0.8h);
                 col += seen * mirror + glint * (mirror * 8.0h);

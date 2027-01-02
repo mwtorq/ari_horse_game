@@ -23,7 +23,8 @@ def blocks(x, z, cam):
     _, cx, cz, dx, dz, L = cam
     rx, rz = x - cx, z - cz
     f, sd = rx * dx + rz * dz, rx * dz - rz * dx
-    return (f > -2.5) & (f < min(L - 4, 18)) & (np.abs(sd) < (9.0 if cam[0] in OPEN else 2.6) + 0.14 * np.maximum(f, 0))
+    pond = cam[0].startswith("world-water")                                      # these cameras stand 3.4 m up, in among the crowns
+    return (f > (-5.5 if pond else -2.5)) & (f < min(L - 4, 18)) & (np.abs(sd) < (9.0 if cam[0] in OPEN else 6.0 if pond else 2.6) + 0.14 * np.maximum(f, 0))
 
 
 moved = []

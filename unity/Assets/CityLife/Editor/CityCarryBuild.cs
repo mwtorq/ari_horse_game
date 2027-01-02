@@ -94,6 +94,34 @@ namespace CityLife.EditorTools
             return cart;
         }
 
+        static readonly string[] Cloths = { "black", "navy", "black", "wine", "black", "green", "navy" };
+
+        /// <summary>An umbrella (B2503, Tools/city/build_umbrella.py), put away until it rains. Every other one or so is black.</summary>
+        public static void Umbrella(GameObject go, int which)
+        {
+            const string art = "Assets/CityLife/Art/Umbrella";
+            string kind = "Umbrella_" + Cloths[which % Cloths.Length];
+            if (!made.TryGetValue(kind, out var m) || m.mesh == null)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+                MeshFilter part = null;
+                if (model != null) foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == kind) part = f;
+                if (part == null || picture == null) { Debug.LogWarning("[CityLife] umbrellas FAIL: no " + kind + " or Umbrella_col.jpg"); return; }
+                var one = new Mesh { name = "City_" + kind };
+                one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = part.transform.localToWorldMatrix } }, true, true);
+                var look = Mat("Umbrella", Color.white, 0.42f);               // wet cloth
+                look.SetTexture("_BaseMap", picture);
+                made[kind] = m = (one, new[] { look });
+            }
+            var item = new GameObject(kind) { layer = go.layer };
+            item.transform.SetParent(go.transform, false);
+            item.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+            item.AddComponent<MeshRenderer>().sharedMaterials = m.mats;
+            item.SetActive(false);
+            go.AddComponent<CityUmbrella>().item = item.transform;
+        }
+
         static CityStroller Pushed(GameObject go, string fabric)
         {
             var cart = Stroller(go.transform, fabric, go.layer, out Transform rear, out Transform front);

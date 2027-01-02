@@ -334,7 +334,7 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
-ONE_SIDED = ("t_shade", "t_wallstain", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
+ONE_SIDED = ("t_lampglow", "t_shade", "t_wallstain", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
@@ -14382,18 +14382,49 @@ def mer_theater():
             a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
             seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
     import mer_room_art as soft
-    rim = soft.shell_wall(m, ("m_growth",) * 3, 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7, ribs=17, deep=0.30)   # one great scallop behind the stage
+    rim = soft.shell_wall(m, ("m_growth",) * 3, 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7, ribs=17, deep=0.30, foot=0.60)   # one great scallop behind the stage
     for k in range(7):                                                                         # pearls along its rim
         p = rim((k + 0.5) / 7)
         m.cyl("m_shell", (p.x, p.y, p.z - 0.12), 0.07, 0.16, sides=10, r1=0.15)
         _ball(m, "m_glow", (p.x, p.y, p.z + 0.17), 0.17)
-    for sgn in (-1, 1):                                                                        # an end wall with a scroll closes the tiers on each side
-        a = half[0] + sgn * half[1]
-        _bar(m, "m_shell", soft.wing(m, a, -sgn, 5.75, 11.25, 0.62, 2.05), 0.13, 8)
-    import random                                                                              # B1984: what the sea grows round it
+    import random
+    stone = random.Random("theater ends")
+    for sgn in (-1, 1):                                                                        # B1984: the tiers end in a wall of worn blocks that steps up with them
+        a = half[0] + sgn * half[1]                                                            # (one straight ramp with a pipe along it, before)
+        o, t = Vector((math.cos(a), math.sin(a), 0)), Vector((math.sin(a), -math.cos(a), 0)) * sgn
+        def block(mat, r0, r1, z0, z1, w0, w1, worn):
+            j = [stone.uniform(-0.012, 0.012) for _ in range(3)]
+            pts = [o * r + t * (w + j[0]) + Vector((0, 0, z)) for w in (w0, w1) for r, z in ((r0, z0), (r1, z0), (r1, z1 + j[1]), (r0, z1 + j[2]))]
+            _old_stone(m, mat, pts, stone.random() * 90, worn=worn, size=3.0)
+        for k in range(4):
+            r0, r1, top = 5.8 + 1.3 * k + (0.06 if k else 0), 7.16 + 1.3 * k, 0.45 * (k + 1) + 0.02
+            n = k + 1
+            for c in range(n):
+                z0, z1, x = -0.25 if c == 0 else 0.47 * c - 0.03, 0.45 * (c + 1) + 0.02, r0
+                while x < r1 - 0.01:
+                    e = x + stone.uniform(0.38, 0.8)
+                    e = r1 if r1 - e < 0.3 else e
+                    block("m_growth", x + 0.006, e - 0.006, z0, z1, 0.0, 0.34, 0.022)
+                    x = e
+            x = r0 - 0.05
+            while x < r1 - 0.01:                                                               # its coping, a hand wider than the wall
+                e = x + stone.uniform(0.55, 0.85)
+                e = r1 + 0.01 if r1 - e < 0.35 else e
+                block("m_shell", x + 0.005, e - 0.005, top, top + 0.15, -0.05, 0.39, 0.03)
+                x = e
+    # B1984: what the sea grows round it
     import mer_growth
     wild = random.Random("mer theater outside")
-    mer_growth.barnacles(m, wild, (0, 0, 0.0), lambda z: 3.66 if z > 0.6 else 4.43, 2.2, clumps=30, each=8, skip=(math.radians(90), 2.0), spread=0.03)
+    for k in range(34):                                                                        # barnacles in clumps on the shell's back, most of them low
+        u, v = wild.uniform(0.04, 0.96), 0.02 + 0.75 * wild.random() ** 1.9
+        for q in range(wild.randint(4, 11)):
+            p = rim.back(min(0.99, max(0.01, u + wild.gauss(0, 0.016))), min(0.97, max(0.01, v + wild.gauss(0, 0.022))))
+            mer_growth.barnacle(m, wild, p - p.normalized() * 0.004, Vector((p.x, p.y, 0)).normalized(), wild.uniform(0.016, 0.046))
+    for k in range(13):                                                                        # kelp that took hold on its steps and hangs down its back
+        p = rim.back(wild.uniform(0.06, 0.94), wild.choice((0.47, 0.66, 0.82, 0.94)) - 0.01)
+        face = Vector((p.x, p.y, 0)).normalized()
+        for q in range(wild.randint(1, 3)):
+            soft.strand(m, p + Vector((-face.y, face.x, 0)) * wild.gauss(0, 0.1) + face * 0.03, face, wild.uniform(0.35, 1.0), wild, blades=6, size=0.85)
     for k in range(46):
         a = half[0] + half[1] + 0.1 + (2 * math.pi - 2 * half[1] - 0.2) * (k + wild.uniform(0, 0.9)) / 46
         if wild.random() < 0.75:
@@ -15100,6 +15131,37 @@ def beach_rock():
     _blob(m, "t_beachrock", (0, 0, 0.2), (0.95, 0.72, 0.56), 1, sub=4, rough=0.5, freq=1.7)
     _blob(m, "t_beachrock", (0.85, 0.35, 0.05), (0.45, 0.38, 0.3), 2, sub=3, rough=0.5, freq=1.9)
     _blob(m, "t_beachrock", (-0.7, -0.5, 0.02), (0.3, 0.36, 0.24), 3, sub=3, rough=0.5, freq=1.9)
+    return m.finish()
+
+
+def snow_rocks():
+    """Gray rock standing out of the snow (B1984, the tundra: smooth white ground from hill to hill): a split block and two smaller
+    ones, snow lying thick on their tops and blown into a drift on the far side."""
+    m = Mesh("SnowRocks")
+    _slab(m, "rock_face", (0, 0, 0.30), (1.15, 0.80, 0.74), 5, sub=3, rough=0.42, freq=1.5)
+    _slab(m, "rock_face", (1.22, 0.42, 0.10), (0.62, 0.52, 0.40), 8, sub=3, rough=0.42, freq=1.6)
+    _slab(m, "rock_face", (-1.05, -0.62, 0.04), (0.44, 0.38, 0.27), 11, sub=2, rough=0.40, freq=1.6)
+    bm = m.bm
+    bm.normal_update()
+    from mathutils import noise
+    top = {f for f in bm.faces if f.normal.z > 0.52 + 0.3 * noise.noise(f.calc_center_median() * 2.1) and f.calc_center_median().z > 0.12}
+    for _ in range(2):
+        top = {f for f in bm.faces if sum(l.link_loop_radial_next.face in top for l in f.loops) + (f in top) >= 2}
+    twin, skin = {}, []
+    for f in top:
+        for v in f.verts:
+            if v not in twin:
+                inner = all(g in top for g in v.link_faces)
+                lift = 0.11 * (1 + 0.5 * noise.noise(v.co * 1.7)) if inner else -0.02
+                twin[v] = (v.co + v.normal * lift * 0.35 + Vector((0, 0, lift * 0.75)))
+    made = {v: bm.verts.new(c) for v, c in twin.items()}
+    for f in top:
+        skin.append(bm.faces.new([made[v] for v in f.verts]))
+    for f in skin:
+        f.smooth = True
+    m._tag(skin, "t_snow_pack")
+    _blob(m, "t_snow_pack", (0.25, 0.85, -0.10), (1.75, 0.85, 0.34), 21, sub=3, rough=0.22, freq=1.2)
+    _blob(m, "t_snow_pack", (-1.0, -0.15, -0.08), (0.95, 0.60, 0.20), 23, sub=2, rough=0.22, freq=1.3)
     return m.finish()
 
 
@@ -16548,7 +16610,7 @@ def main():
                              ("BeachUmbrellaRed", lambda: beach_umbrella("BeachUmbrellaRed", "t_red"), False),
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False),                       # Driftwood is build_driftwood.py's
-                             ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
+                             ("BeachRock", beach_rock, True), ("SnowRocks", snow_rocks, True), ("DuneGrass", dune_grass, False),
                              ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("GableTrellis", gable_trellis, False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
                              ("GardenBedGreens", lambda: garden_bed("GardenBedGreens", 8, (("cabbage", 3), ("chard", 5), ("strawberry", 5))), False), ("BerryRow", berry_row, False), ("PicketGate", picket_gate, False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()

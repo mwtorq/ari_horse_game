@@ -374,6 +374,24 @@ namespace Economy.EditorTools
             };
             for (int i = 0; i < views.Count; i++)
                 views[i] = (views[i].name, city + views[i].eye + Vector3.up * (floor - city.y), city + views[i].at + Vector3.up * (floor - city.y));
+            // The garden's merperson is moved to open water when the scene is built, and hovered just outside that picture
+            // (build 3770): look at where they really are, from the first clear side.
+            var garden = UnityEngine.Object.FindObjectsByType<People.MerWander>(FindObjectsSortMode.InstanceID)
+                .Where(w => (w.transform.position - views[2].at).magnitude < 16f).OrderBy(w => (w.transform.position - views[2].at).sqrMagnitude).FirstOrDefault();
+            if (garden != null)
+            {
+                var own = garden.GetComponent<Collider>();
+                Vector3 mid = garden.transform.position + Vector3.up * 0.75f;
+                Vector3 front = garden.transform.forward;
+                for (int k = 0; k < 15; k++)
+                {
+                    Vector3 eye = mid + Quaternion.Euler(0f, (k % 2 == 0 ? 1f : -1f) * 24f * ((k + 1) / 2), 0f) * front * 3.9f + Vector3.up * 0.35f;
+                    if (Physics.CheckSphere(eye, 0.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.SphereCastAll(eye, 0.45f, (mid - eye).normalized, 3.9f, ~0, QueryTriggerInteraction.Ignore).Any(h => h.collider != own)) continue;
+                    views[2] = ("garden", eye, mid);
+                    break;
+                }
+            }
             var reef = UnityEngine.Object.FindObjectsByType<DiveSite>(FindObjectsSortMode.InstanceID).FirstOrDefault(s => s.visitor != null);
             if (reef != null)
             {
