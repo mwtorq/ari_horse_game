@@ -42,7 +42,7 @@ namespace Jobs.EditorTools
             new Site { id = "equestrian", name = "Equestrian Center", x = 2865f, z = 3582f, face = 90f,
                 grounds = Rect.MinMaxRect(2861f, 3563f, 2945f, 3622f),
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayBig", 6.5f, -10f, 0f), ("Barrel", 4.4f, -6f, 0f),
-                    ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
+                    ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:WheelbarrowMuck", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
                     ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
                     ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f),

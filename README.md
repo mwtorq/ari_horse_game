@@ -1094,8 +1094,9 @@ Each sport has a venue out in the countryside, with a host:
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
   - City walkers hold their coffee in front of them with their fingers and thumb around the cup, and carry bags and briefcases by the handles.
+  - Now and then someone with a coffee lifts it for a sip, tipping the cup to their lips and lowering it again as they walk.
   - Their fingertips close too, round a cup, a bag's handles, the bus's poles and the playground's chains (B2315).
-  - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
+  - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid, dark red printed bands and a ribbed cardboard sleeve with a horseshoe on it.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the people on the town square are counted too when look-alikes are spread apart, so no two of the same body stand near each other (B992);
@@ -1639,7 +1640,7 @@ Use those only for testing a branch.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
-  - Small things around the yard look used and real: the wash rack's posts are single beams, the hand pump stands on a concrete slab, the water trough has a rolled rim, old tires in the junk piles have tread, and a dirty stall shows damp, trodden straw under the droppings (B1984).
+  - Small things around the yard look used and real: the wash rack's posts are single beams, the hand pump stands on a concrete slab, the water trough has a rolled rim, old tires in the junk piles have tread, and a dirty stall shows damp, trodden straw under the droppings, lying on that stall's own bed (B1984).
   - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
@@ -1847,6 +1848,8 @@ Use those only for testing a branch.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
   - The rails around the tracks and rings run with the slope of the ground and meet on their posts.
   - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
+  - The track rails, ring boards and show jumps are old boards with white and colored paint flaking off them, and the jump poles rest in galvanized cups (B2473, B2475).
+  - Country post-and-rail fences are weathered gray wood with worn posts (B2474).
   - The jump ring's rails meet on their corner posts, with an open gate at its way in.
   - Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
@@ -2312,7 +2315,7 @@ Use those only for testing a branch.
   - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
   - The fan stall sells real-looking goods: folded and hanging team jerseys, ball caps and soccer balls, and the hay bales at the workplaces are pressed flakes tied with twine (B1984).
     - Ida's Horse Feed has a pallet of feed sacks stacked out front.
-    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
+    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels and a wheelbarrow heaped with the stalls' muck, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
     - Wooden mounting blocks stand by the rails at the Equestrian Center and the Police Station.
     - The stadium stall has a FAN SHOP sandwich board out front and keeps boxes of stock behind its counter, and Ridge Vineyard has a wheelbarrow by the rows and a second cask by the winery door.
     - The Police Station's forecourt has a black saddle set out on its stand by the rail.
@@ -2603,6 +2606,7 @@ Use those only for testing a branch.
     - Posters show on both sides of the end walls, and the stop sign hangs beside its pole (B2235).
   - After dark the shops in the city's buildings are lit inside, their signs glow, and warm light from the windows falls on the sidewalk (B2161).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
+  - The City Horse Market's poster at each end of a shelter shows a chestnut horse before an evening pasture, lit from behind like a light box (B2477).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).
     - The lamp really lights the bench and the people waiting under it at night (B2223).
   - The shelters are solid: you walk around their glass, posts, bench and stop sign, and they stand only out in the open on the sidewalk, never under a building's roof (B2034).
@@ -2672,6 +2676,8 @@ Use those only for testing a branch.
   - From the sidewalk at night the riders sit inside the bus under its lit ceiling and slide behind the window posts as it passes (B2348).
   - After dark the windows are lit from inside and show the same seats, riders and driver, and the amber route sign over the windshield reads "12 City Loop".
   - The route sign is made of round amber lamps you can pick out close up, 128 across and 16 high, as on a real bus (B2462).
+  - Five small amber marker lamps sit over the route sign, with more at the sides and red ones at the back, and all of them light up after dark (B2477).
+  - At night the light from a bus's windows and doors falls on the street and sidewalk beside it as it goes by (B2477).
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
 - **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
