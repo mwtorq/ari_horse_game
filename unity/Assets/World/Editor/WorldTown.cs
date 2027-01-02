@@ -125,6 +125,7 @@ namespace World.EditorTools
             { "t_veneer", new Spec(Tex + "town_veneer_diff.jpg", null, C(0.76f, 0.70f, 0.66f), 0.3f) },
             { "t_veneer_dark", new Spec(Tex + "town_veneer_diff.jpg", null, C(0.60f, 0.53f, 0.49f), 0.3f) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.92f, 0.90f, 0.88f)) },
+            { "t_wood_weathered", new Spec(Tex + "town_wood_weathered_diff.jpg", Tex + "town_wood_nor.jpg", Color.white, 0.02f) },   // silver-gray boards: the Ridge winery's upper story, vine posts and fence (B2442)
             { "t_wood_gray", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.0f, 0.97f, 0.92f), 0.02f) },   // sun-grayed barn boards (Ridge winery's upper story)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
             { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
@@ -436,9 +437,14 @@ namespace World.EditorTools
             { "t_litglass_ember", new Spec(null, null, C(0.74f, 0.18f, 0.09f), 0.1f) },
             { "t_litglass_window", new Spec(null, null, C(0.98f, 0.8f, 0.52f), 0.1f) },
             { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
-            { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
-            { "t_moss", new Spec(null, null, C(0.30f, 0.38f, 0.17f), 0.04f) },                    // moss at old headstones' feet (B1021)
-            { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
+            { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.35f, 0f, 1.15f) },   // Hillside Chapel leaded glass, brighter than the wall around it: lit from outside (B1021, B2435)
+            { "t_hoop", new Spec(Tex + "town_iron_diff.jpg", null, C(1.0f, 0.90f, 0.80f), 0.06f) },     // barrel hoops and cellar fittings: dull, a little rusty, no sky shine indoors (B2437)
+            { "t_hose", new Spec(null, null, C(0.13f, 0.20f, 0.14f), 0.2f) },                      // the winery's rubber hose (B2437)
+            { "t_sack", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.74f, 0.71f, 0.63f), 0.04f) },   // filled cloth sacks (B2437)
+            { "t_lead", new Spec(null, null, C(0.36f, 0.37f, 0.38f), 0.15f) },                     // lead rolls on the chapel spire's hips (B2435)
+            { "t_lichen_rust", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(1.22f, 0.92f, 0.50f), 0.04f) },   // orange lichen on the Standing Stones (B2436)
+            { "t_moss", new Spec(Tex + "town_moss_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },                    // moss at old headstones' feet (B1021)
+            { "t_lichen", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(1.28f, 1.30f, 0.95f), 0.04f) },                  // pale lichen spots on them
             // Build 3748 (world-ridge-vineyard-over, both looks): the vine block drew as one near-black slab, under half as
             // light as the lawn beside it (41, 59, 30 against 120, 146, 71). Leaves and the hedge inside are 1.4 times
             // lighter, the sunlit yellow-green of vine leaves; World.VineSeasons takes it back out of its spring tint.
@@ -450,7 +456,7 @@ namespace World.EditorTools
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
             { "t_vinecore_far", new Spec(null, null, C(0.33f, 0.45f, 0.15f), 0.08f) },              // and in the rows' far copies, where it stands for most of the leaves: the field drew as a dark slab from the air (B2433)
             { "t_grape", new Spec(null, null, C(0.27f, 0.14f, 0.33f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
-            { "t_vinegrape", new Spec(null, null, C(0.24f, 0.12f, 0.29f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
+            { "t_vinegrape", new Spec(null, null, C(0.21f, 0.125f, 0.235f), 0.3f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_sunflower", new Spec(Tex + "town_sunflower_diff.png", null, C(1f, 1f, 1f), 0.10f) },       // Sunflower Fields, whole plants on one picture (B1984, Tools/world/make_sunflower_sheet.py)
             { "t_sunleaf", new Spec(null, null, C(0.33f, 0.46f, 0.20f), 0.10f) },                 // Sunflower Fields stems and leaves (B1984)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)

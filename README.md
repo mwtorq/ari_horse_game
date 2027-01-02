@@ -887,6 +887,7 @@ Each sport has a venue out in the countryside, with a host:
   - Leafy bushes grow along the back and end walls of the farm buildings.
   - Bushes also grow along the side walls of the winery and the Hillside Chapel, a creeper climbs the chapel's back corner, and brambles have grown up against the Standing Stones.
   - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
+  - Lichen in pale and orange patches and cushions of moss grow on the Standing Stones' own rock, and the fallen stone has the most.
   - Long grass grows against the headstones and the Standing Stones, which are wedged with packing stones; one grave has a jar of flowers, and the churchyard cross is a wheel cross on worn steps.
   - The headstones have worn, rounded edges, the old round-topped ones lean back where the ground has settled, and clipped bushes grow along the churchyard fence.
   - A roofed lych gate on four oak posts stands in the churchyard fence toward the lane, high enough to ride through, with a low stone wall each side.
@@ -900,6 +901,10 @@ Each sport has a venue out in the countryside, with a host:
   - The farm buildings have gutters and downspouts; the barn's back has battens, a cross-braced sliding hay door and louvered vents, and the tin roofs have standing seams with a few rusty sheets.
   - Behind the winery a lean-to shelters stacked barrels and picking bins, with a rain barrel under the downspout and a weathervane on the ridge.
   - Inside the Hillside Chapel the pews face the altar and you can sit in them, with hymnals in the racks; the chancel has a rail with turned balusters, a paneled reredos, an open Bible and flowers on the altar, tall candle stands, a rug and wall sconces.
+  - Each of the chapel's side windows is one leaded picture with a cross, a vine leaf and a star in a ruby and blue border, in an oak casing.
+  - The pews have ends cut in a curve from upright boards, the hymnals have cloth covers and cream pages, and the spire is laid in twenty courses of slate with lead on its edges.
+  - In the winery and the wine cellar the oak barrels have heads set down inside raised rims, and the winery has open shelves of bottles behind its counter.
+  - The winery's upper story is upright boards weathered to silver gray, like the vineyard's posts, fence and gate.
   - The vines follow the year: small bright leaves in spring, full green rows with dark bunches in summer, gold and rust leaves in fall, and bare trunks and wires in winter.
   - Pick grapes along the rows in summer and fall; a picked vine bears again a game week later, and the farm shop, the Market Hall's fruit stand, Frank, Mary and Gus buy them.
   - The farm shop sells grape juice, cheese and grapes, bread with grape jelly, a grapevine wreath and a little oak barrel.
