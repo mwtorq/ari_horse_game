@@ -1,6 +1,13 @@
 # Everything merged, newest day first
 
-Updated Jan 1, 2027, 5:13 AM Central. Each link has the full description of the change.
+Updated Jan 2, 2027, 5:08 AM Central. Each link has the full description of the change.
+
+## Jan 1, 2027
+
+- [#1474](https://github.com/mwtorq/ari_horse_game/pull/1474) Ranch house rooms, foals, real-size tree leaves, city streets and gardens, merfolk and sea city, canyon rock, Ridge Vineyard, desert and winter villages, fall and winter trees, clouds, bright look (into `ongoing`)
+- [#1480](https://github.com/mwtorq/ari_horse_game/pull/1480) Rule: GitHub links on project pages open in the GitHub app (into `ongoing`)
+- [#1479](https://github.com/mwtorq/ari_horse_game/pull/1479) Rule: every PR, build and run mention links to it (into `ongoing`)
+- [#1478](https://github.com/mwtorq/ari_horse_game/pull/1478) Daily archive: every prompt and decision through Jan 1, with a fresh page to resume from (into `main`)
 
 ## Dec 31, 2026
 

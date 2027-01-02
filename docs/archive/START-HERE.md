@@ -1,6 +1,6 @@
 # Start here: pick up A Horse Chapter where it left off
 
-Updated Jan 1, 2027, 5:13 AM Central. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
+Updated Jan 2, 2027, 5:08 AM Central. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
 
 This page is enough to resume the work in a new session, with any assistant. It gives the state of the game, what is
 unfinished, and where every prompt, instruction and decision is kept.
@@ -23,34 +23,27 @@ To give this to a new assistant, paste: "Read docs/archive/START-HERE.md in the 
 
 ## Where the code stands
 
-- `ongoing` is the working branch, at `d715b321`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
+- `ongoing` is the working branch, at `a398ca56`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
 - Latest download: [unity-dev-latest](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest), build 3749 ([run 53094358217](https://github.com/mwtorq/ari_horse_game/actions/runs/53094358217)).
 - Builds run on GitHub Actions only, from `.github/workflows/build.yml`. There is no Mac.
 
 ## What was happening
 
-Written Jan 1, 2027, about 5:30 AM Central.
+Written Jan 2, 2027, about 5:20 AM Central.
 
-- The latest merged game work is PR 1473, merged Dec 31 at 8:25 PM Central: finer sunlight under the sea, sea city cornices, rock spires and the Stone Arch in scanned rock, date palms at the oasis, meadow brook banks, and the Ridge yard's well, press and lych gate.
-- PR 1475 (MAIN, merged Dec 31 at 8:27 PM Central) put PRs 1464 to 1473 on `main`. After it, PR 1476 (into `ongoing`) and PR 1477 (MAIN, into `main`) let Android builds on thread branches start from the saved import; both merged Dec 31 at 11:26 PM Central. The count toward the next MAIN pull request is 1 of 10 (PR 1476).
-- Build 3739 (run 53075608910) made the downloads for iPhone and iPad, Android and Windows with PRs 1464 to 1473. Build 3749 (run 53094358217) made newer downloads that only add the build cache fix, so nothing in the game changed.
-- One pull request is open: PR 1474, a draft into `ongoing`, the one pull request for everything in flight:
-  - Android frame rate (the user: "Android 3736 is unplayable", 13 frames a second or less even when cool): the phone steps down sooner and holds a steady 30, townsfolk check their path 5 times a second, far townsfolk update less, walls are made solid off the main thread, far buildings and landmarks switch to lighter copies, and the Memory page gains a "Busiest scripts" line.
-  - The test APK with these fixes is build 3751 (run 53100176625), in the preview download, ready Jan 1 at 2:00 AM Central. The performance thread wants one picture of the Memory page in the city from it.
-  - Realism toward 85%: canyon rock walls, merfolk tails and skin (the user: "Work on merfolk"), parked cars, traffic signals and double yellow lines in the city, sidewalk joints, desert village yards and plaster, winter breath, the bright look at night and in the pines, grass with no repeat grid.
-  - The opening story: the white ground in the farm photos (the ranch's land now loads for them) and "Hello, farmname" breaking mid-word (it now shrinks to fit on whole words).
-- Where the 85% work stands, from stills build 3748 (run 53092573598): 33 of 45 rows are at 85% or above. The lowest are forests from the air at 65, and country places, city street life and bright-style pines at 76. The page "Below 85% realism" is the accurate source; the rider stays below 85% by the user's choice.
-- The realism pass may use at most 35% of the weekly Fable limit (the user: "Do not allow Fable usage to exceed 35% for the week", "In this pass"). At the user's word the threads ran at extra high effort, then went back to Fable at high effort ("Go down to Fable high").
-- Two cards were waiting on the user when this was written: whether to move all the realism and Android threads to Opus now that the 35% Fable cap is reached (most of those threads are paused for it), and whether to run one more stills build on PR 1474.
-- New rules and decisions from Dec 31 and Jan 1:
-  - Keep working without stopping, but never start a build of any kind without asking first.
-  - The idle check keeps running until every row reaches 85%, and waiting on stills is not a reason to stop. Both are in the project instructions.
-  - Call the Android build "the Android APK", never by the name of the user's phone.
-  - Everyone who moves on their own stops short of walls; city walkers and pets step around them. Teleports land on a clear spot.
-  - The City Pool is open in spring and summer and covered in fall and winter, and you can swim to its bottom with Down and Up buttons.
-  - You can sit at a piano and play it. Closed places show shut doors. A jury box has 14 seats. An American library desk says CIRCULATION.
-  - All city stables share one box-stall design with opening doors, like the horse market's.
-  - The user's pages are pinned and, in the Claude Duet app, are under Library.
+- The latest merged game work is PR 1474, merged Jan 1 at 11:45 PM Central. It is the large realism and Android pull request: ranch house rooms, foals, real-size tree leaves, city streets and gardens, merfolk and the sea city, canyon rock, Ridge Vineyard, desert and winter villages, fall and winter trees, clouds, the bright look, and the Android frame rate fixes.
+- PRs 1479 and 1480 (merged Jan 1 morning) are rules only: every mention of a PR, build or run links to it, and GitHub links on the project pages open in the GitHub app. A further rule from the user: always link to the threads you name.
+- The count toward the next MAIN pull request is 4 of 10 (PRs 1476, 1479, 1480 and 1474).
+- The download build of PR 1474, build 3771 (run 53255935881), failed one placement check: the snow bank by the mountain hut sits up to 31 cm above the ground. So the current downloads are still from build 3759 (run 53149885302), which plays like build 3739 (PRs 1464 to 1473).
+- A card was waiting on the user when this was written: whether to open a small one-line fix pull request for the snow bank, so the merged work gets its download, or to wait for PR 1481.
+- One pull request is open: PR 1481, a draft into `ongoing`, collecting the next round: uneven tree crowns, layered sandstone canyons, quarry and cave rock, greener vine rows, mirrored ponds and sea surface, hanging willows, carriages at Central Park, storm drains and parking lines, job props, horse eyes, a smoother gallop, coats, and children playing catch.
+- The 85% realism pass continues on Opus (the user picked "Switch all to Opus" once the 35% Fable cap was reached). Several stills builds on the realism branch failed on Jan 1 (builds 3764 to 3767 and 3770); the "Below 85% realism" page is the source for the current readings.
+- New asks and decisions from Jan 1:
+  - The "Which save?" screen gets a "use latest" button, and saves are ordered by play time, not by the last date opened on a device.
+  - The Below 85% realism page is in bullets, not a wall of text.
+  - The Build progress page shows how long each step took in earlier runs of the same build type, durations as 0:00, and times like 5:07:12a with no leading zero on the hour; the Builds page uses the same times.
+  - The user works in the Claude Duet app now and chose to leave the threads as they are.
+  - When the Android lag fix is ready, build its APK and send it to Firebase, to the user's group only.
 - The user tests each download on iPhone, iPad, Android and PC, and reports problems in short messages, often with a screenshot. Each batch of reports becomes one pull request.
 - Every build goes to a Firebase group with only the user in it. Other testers get a build, with an email, only when a pull request in it has the `notify testers` label. Add that label only when the user asks.
 - This archive is rebuilt every day at 5 AM Central until the user says otherwise, and each run covers everything since the run before it, whenever that was.
@@ -58,16 +51,97 @@ Written Jan 1, 2027, about 5:30 AM Central.
 
 ### Open pull requests
 
-- [#1474](https://github.com/mwtorq/ari_horse_game/pull/1474) City street details, parked cars, paving and benches, canyon rock walls, merfolk bodies, marsh water, Polo Field, Ridge vineyard alleys and fence, desert village yards, winter breath, bright look at night and in the pines (into `ongoing`)
+- [#1481](https://github.com/mwtorq/ari_horse_game/pull/1481) Uneven tree crowns, layered sandstone canyons, quarry and cave rock, greener vine rows, mirrored ponds and sea surface, hanging willows, city carriages, storm drains and parking lines, job props, horse eyes (into `ongoing`)
 
 ### In `ongoing`, not yet in `main`
 
+- [#1474](https://github.com/mwtorq/ari_horse_game/pull/1474) Ranch house rooms, foals, real-size tree leaves, city streets and gardens, merfolk and sea city, canyon rock, Ridge Vineyard, desert and winter villages, fall and winter trees, clouds, bright look
 - [#1476](https://github.com/mwtorq/ari_horse_game/pull/1476) Thread-branch Android builds start warm (Android Library shared through main's cache)
+- [#1479](https://github.com/mwtorq/ari_horse_game/pull/1479) Rule: every PR, build and run mention links to it
+- [#1480](https://github.com/mwtorq/ari_horse_game/pull/1480) Rule: GitHub links on project pages open in the GitHub app
 
 ## Not finished
 
-20 backlog items are open, planned or in progress. Details are in [the backlog](decisions/request-backlog.md) under each ID.
+98 backlog items are open, planned or in progress. Details are in [the backlog](decisions/request-backlog.md) under each ID.
 
+- **B2062** A failed build lists every scene check that failed, not only the first (in progress: built, first used in the next stills build)
+- **B2105** A raised bar of pavers ran across the sidewalks and the city streets, and buses drove through it (in progress: fixed on PR 1474, not yet seen in Unity)
+- **B2151** The ranch house rooms looked drawn: dark ceilings, a tablecloth half off the table, black bars for coat pegs, a blank clock, a black sofa (in progress: rebuilt on PR 1474, not yet seen in Unity)
+- **B2160** Trees far off changed shape and leaf size as you rode up to them, and their crowns looked lumpy (in progress: rebaked on PR 1474, not yet seen in Unity)
+- **B2185** Wildflowers in the everyday look were flat pink and white blobs, in every season (in progress: redrawn on PR 1474, not yet seen in Unity)
+- **B2204** Open land was lit as if it were all level: a flat bright green past the grass blades, brighter still at sunset, and streaked ledges on slopes (in progress: fixed on PR 1474, not yet seen in Unity)
+- **B2205** Winter trees were a pole with a ball of wire round it, and lost their branches a little way off (in progress: rebuilt on PR 1474, not yet seen in Unity)
+- **B2206** Pines were seven-sided posts set on the ground, in front of a flat green wall (in progress: rebuilt on PR 1474, not yet seen in Unity)
+- **B2208** The ranch house roof looked like speckled granite and the house stood on a band of dark dirt (in progress: fixed on PR 1474, not yet seen in Unity)
+- **B2209** Paved streets in the towns stopped dead in a straight line across the dirt (in progress: fixed on PR 1474, not yet seen in Unity)
+- **B2213** A black horse up close looked like gray plastic, with soft light painted on and no hair (in progress: repainted on PR 1474, not yet seen in Unity)
+- **B2216** Horses and people outdoors looked as if they hung a little over the ground (in progress: built on PR 1474, not yet seen in Unity)
+- **B2218** The windows of the towns' houses and stores were flat black holes in the wall (in progress: drawn on PR 1474, not yet seen in Unity)
+- **B2220** Eastfield Orchard looked like a wild wood, with no rows and no fruit (in progress: built on PR 1474, not yet seen in Unity)
+- **B2221** Trees in the distance read as rows of one round, lime-green ball, and training grounds stills showed trainers with their arms out (in progress: built on PR 1474, not yet seen in Unity)
+- **B2224** The training tracks were one even sheet of brown dirt, and the rail at the way in ended in the air without a post (in progress: built on PR 1474, not yet seen in Unity)
+- **B2227** The mountains at the edge of the world were a row of needles of one size, ropes were square bars, and the backs of road signs were flat black (in progress: built on PR 1474, not yet seen in Unity)
+- **B2228** In the Dark Forest near and far trees lay on each other like one dark curtain (in progress: built on PR 1474, not yet seen in Unity)
+- **B2231** Pines in the snow country were bare and green, small spruces stood in the canyons like Christmas trees, and brooks began in open grass (in progress: built on PR 1474, not yet seen in Unity)
+- **B2240** The log cabins and the lighthouse keeper's cottage were nearly bare inside, the Stone Arch was thin, and parts of some models could not be seen from one side (in progress: built on PR 1474, not yet seen in Unity)
+- **B2244** The Ridge Vineyard rooms and the Line Camp read about 74% real: stiff bunks, two-color paintings, plain bottles and bedrolls (in progress: built on PR 1474, not yet seen in Unity)
+- **B2246** The Desert Village's streets were square tiles with stacked curb blocks, wheel tracks in small towns wriggled like cracks, and wooden posts read as stacked blocks with green flecks (in progress: built on PR 1474, not yet seen in Unity)
+- **B2248** The harbor's lobster pots were loose sticks in the air, its rowboats and blue drums looked plastic, the log camp's logs were ten-sided rods, and rust, galvanized iron, leather and canvas were flat colors (in progress: built on PR 1474, not yet seen in Unity)
+- **B2252** About 110 country models looked at one by one; the Gem Mine, silos, yuccas, brook stones, Juniper Junction and many town goods still read as plain blocks (in progress: built on PR 1474, not yet seen in Unity)
+- **B2254** The Covered Bridge, the marsh bird blind, the cross-country brush fences and the outhouses read as plain blocks; the blind's roof did not meet its walls and the outhouses' front corners flickered (in progress: built on PR 1474, not yet seen in Unity)
+- **B2255** The lighthouse, the harbor's net sheds and the village houses' shutters and porches read as plain shapes, and every shingle roof had broad stripes (in progress: built on PR 1474, not yet seen in Unity)
+- **B2258** The mountain huts were plain from outside, and 21 homesteads and the six big farms stood on bare, even lawn (in progress: built on PR 1474, not yet seen in Unity)
+- **B2259** The country shops had blank back walls and flat shutters, and West Range Ranch stood on bare ground (in progress: built on PR 1474, not yet seen in Unity)
+- **B2264** A picture run took all 355 stills and was then marked failed: packing the iPhone project after them ran out of memory (in progress: built on PR 1474, not yet run)
+- **B2265** In the bright look the lawn from about 90 to 250 m was one flat green, with no clumps of light and dark (in progress: built on PR 1474, not yet seen in Unity)
+- **B2270** People standing in the sun looked as if they hung in the air: their legs cast no shadow, only their chest did (in progress: built on PR 1474, not yet seen in Unity)
+- **B2272** In winter the dry grass stood as solid brown wedges in even rows, and far bare trees broke into dark flecks (in progress: built on PR 1474, not yet seen in Unity)
+- **B2276** The ranch house rooms were bare painted walls, the rugs read as floor tile and the bed was one blank white sheet (in progress: built on PR 1474, seen only in a Blender preview)
+- **B2280** Trees 30 to 150 m away looked dabbed on with a brush: each leaf card was one flat color from there (in progress: built on PR 1474, seen only in a Blender preview)
+- **B2282** A ring of bare, mown-looking ground up to 4 m wide lay round the ranch house (in progress: built on PR 1474, not yet seen in Unity)
+- **B2283** The paved town street narrowed to a point like a spearhead where it meets the dirt road (in progress: built on PR 1474, seen only in a Blender preview)
+- **B2284** Apples hang in the air beside the trees at Eastfield Orchard (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2285** Country roads and the ranch's lanes are one flat brown from edge to edge (in progress: built on PR 1474, not seen in Unity yet)
+- **B2286** The rails round the training tracks go up a slope like stairs (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2288** Build 3767 (run 53213956020) failed: the Line Camp's new thick bedrolls let feet sink in, and its pictures were not drawn because a check stops the run first (in progress: fixed on PR 1474, not yet run)
+- **B2289** The ranch house's porch boards look purple and its shutters near black in true color (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2290** Brown leather, stall name boards, garden soil and manure are near black in true color (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2291** Woods were rows of equal trees, the Castle Ruins' yard was bare, and bare lawn and far hills wore a pale blue film (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2294** Snow country and the deserts ended in a cut line, and ponds were exact ovals (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2297** Farm plots lay over each other at odd angles, villages and farms stood on exact round level discs, and five brooks ran ditch-straight (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2300** At night in the country the sky is black with its clouds cut out of it, and the ground is nearly black (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2301** Dirt lanes and yards in the bright look are pink, and noon clouds blush (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2309** In winter the dry grass in the snow ends along a line, with clean white ground behind it (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2310** Bare winter trees far off break up into specks, and every leaf edge is a staircase (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2312** From a hilltop or the air trees stand on bright grass with no shade under them, like green domes (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2314** Open country looks flat, as on a hazy day (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2320** Wide views go to flat gray-blue bands of haze; in the brighter look far trees are mint green and the desert village's street is orange (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2324** Ranch house rooms are flat: walls and ceilings are one even color from corner to corner (in progress: fixed on PR 1474, seen only in a Blender preview)
+- **B2329** The orchard's trees show only a dozen small, dark apples each (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2330** In night pictures the far lawn and the lane glow gray beside dark grass (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2331** Fountain water is flat, bright blue, like enamel (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2332** In the brighter look trees seen from above are smooth lime-green domes (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2336** It snows and rains out of a blue sky in hard sunshine (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2338** Fence rails, gates and posts are bare while the roofs and the ground lie under snow (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2342** At night fireflies are big pale disks, and lit windows are flat cream cards in the bright look (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2344** The flowering bushes by the porch stay in green leaf with pink flowers in the snow (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2346** The rail beside the way into the training farm's jump ring and 46 country paddocks ends in the air with no post (in progress: fixed on PR 1474, not seen in Unity yet)
+- **B2355** Country places look bare: canyon slopes, the Old Quarry, sea harbors, river banks, open country, snowy roads, the sea city's ground and cave columns (in progress: built on PR 1474, not seen in Unity yet)
+- **B2366** Winter Village roofs, desert village streets, Trapper's Cabin, the Three Windmills and the Mountain Hut look bare or unfinished (in progress: built on PR 1474, not seen in Unity yet)
+- **B2367** Ranch house doors are flat green slabs, white trim has wallboard grooves across it, and ground floor windows run up past the ceiling (in progress: built on PR 1474, seen only in a Blender preview)
+- **B2389** Ranch fence posts, pickets and gate uprights show their wood grain sideways and read as stacks of cut stone (in progress: built on PR 1474, seen only in a Blender preview)
+- **B2404** In the bright look glowing white, yellow and green dots hang over the desert, the lanes and the trees by day (in progress: built on PR 1474, not seen in Unity yet)
+- **B2414** In the bright look shade is pale, dry grass is gray or violet, and city halls are about half as bright in the everyday look as in their pictures (in progress: built on PR 1474, not seen in Unity yet)
+- **B2417** The Dark Forest's pine boughs look like giant ferns, with black slabs between the trees (in progress: built on PR 1474, not seen in Unity yet)
+- **B2418** From a hilltop the haze stands as a flat gray wall at the horizon, with the clouds cut off along its top (in progress: built on PR 1474, not seen in Unity yet)
+- **B2426** The harrow's lines run over patches of grass inside the training rings (in progress: built on PR 1474, not seen in Unity yet)
+- **B2422** Snowy pines stand gray-beige on white ground round the Winter Village (in progress: built on PR 1474, not seen in Unity yet)
+- **B2378** Desert Falls is one smooth red slope, two brooks meet their lake 4 to 6 m too low so water edges hang in the air, snow ends in a line, and blue steel drums stand at old farms (in progress: built on PR 1474, not seen in Unity yet)
+- **B2382** The lighthouse room, Juniper Junction's depot and the sea city's rooms look bare or toylike: glowing tubes for lanterns, wiry kelp, a plain counter (in progress: built on PR 1474, seen only in Blender previews)
+- **B2051** The opening's farm photos show white ground instead of grass (in progress: fix built, not yet on a device)
+- **B2052** The "Hello, farm name" card never splits the farm's name mid-word (in progress: fix built, not yet on a device)
+- **B2084** Window glass within 3 cm in front of a solid wall on other landmarks (the Liberty Tower fault, B2079) (found, fix waiting until a still shows it on another landmark (audit thread's call): a scan of all 55 landmark models finds such glass in 41, on outside walls...)
+- **B2112** Link every PR, build and run everywhere (in progress: the In progress, Backlog and Design decisions pages now link every PR number, build number and run ID (linkify.py runs on each rebuild); CLAUDE.md...)
 - **B2036** The 85% realism pass resumes on Fable, capped at 35% of the weekly Fable limit (in progress: with the thread "Find everything below 80% realism"; budgeted at about 350 thread-minutes of Fable (half the estimated 35%), then Opus; stills...)
 - **B2005** Championship notice hides while the three-dot menu is open (in progress: built in the thread "Fix fonts and buttons" (commit bf9d05d53, going into draft PR 1467), not yet in a build)
 - **B2006** Stray dot below the World map's "Go to my ranch" (in progress: built in the thread "Fix fonts and buttons" (a city job's mark was drawn even when its place lay outside the zoomed map; job marks now show only...)
@@ -89,240 +163,51 @@ Written Jan 1, 2027, about 5:30 AM Central.
 - **B671** Small towns at 60%: lanes are plain dirt (in progress (world map thread, Dec 23))
 - **B171** Keep expanding the world, adding features and improving it (after the gate and townsfolk fixes) (in progress (world map thread): pass 3 first landmarks built (gem mine with timber headframe on the city road, cave mouth in the NW with a walk-in tunnel, NE...)
 
-1260 more are built and wait for the user to check them in the game. The newest 40:
+1559 more are built and wait for the user to check them in the game. The newest 40:
 
-- **B2040** Thread-branch Android builds start warm (Android Library kept in main's cache scope)
-- **B2035** City walkers and pets stop short of you and your horse
-- **B2034** Bus shelters are solid and stand only in the open
-- **B2033** Penguin cove ice reaches out past the glass, and the "ice is slippery" warning shows in the aquarium walkway
-- **B2032** Library desk says LOANS, a British term, and the QUIET PLEASE banner covers the PUBLIC LIBRARY board
-- **B2031** Floating signs: library section signs hang in the air over the stacks
-- **B2030** Map trip to the library lands the player inside a person
-- **B2029** Courthouse portrait floats in the air
-- **B2028** Courthouse jury box shows only six seats
-- **B2027** Courthouse JUDGE plaque cut off, and its flags are flat squares
-- **B2026** Sit at the bandshell piano and play real piano music
-- **B2025** City Pool opens in spring and summer, covered and closed in fall and winter
-- **B2024** Down and Up buttons in the City Pool to swim to the bottom
-- **B2023** You walk on the City Pool's water instead of swimming
-- **B2022** Bank doorway stands open while the bank is closed
-- **B2021** Pets keep off the City Pool's water slide
-- **B2020** City Pool NO RUNNING sign floats
-- **B2019** City Pool slide not lined up with its platform
-- **B2018** Stall doors don't open at the Equestrian Center, the City Horse Market and the City Arena stables
-- **B2017** City street life raised again toward 85%: worn crosswalks
-- **B2016** Equestrian Center stable doorway leads into a stall
-- **B2015** Danny the stablehand walks into the barn's back wall
-- **B2014** Equestrian Center stall gate floating, and the stalls don't read as stalls
-- **B2013** Post Office doorway flickers
-- **B2012** Gold bars float in the Post Office counter windows
-- **B2011** Post Office LETTERS sign sits off to the side of its window
-- **B2010** Park bench still has a floating bar underneath
-- **B2009** A falling leaf near the camera shows as a glowing yellow disk
-- **B2008** Jumping up onto the ledge at the foot of the ranch house wall
-- **B2004** Map trip into the city shows 10 seconds or more of black screen
-- **B2002** Ranch house mudroom ceiling sits right on the door and window, with beams over them
-- **B2001** Below 85% realism page gets the same header as the other pages
-- **B2000** Background voices play at the ranch late at night
-- **B1999** Gate sounds are too loud when walking past many stalls
-- **B1998** Majestic Cinema boards show the film playing on each screen
-- **B1997** Horse market sales keep a horse out after the people leave at night
-- **B1996** A bar floats overhead above the stands
-- **B1995** Benches have a floating piece underneath
-- **B1994** An unexplained dark board stands in the hall
-- **B1993** Something blocks walking into the bunkhouse
+- **B2421** Lawns seen from a height show no dark crackle
+- **B2419** Bright look: woods far up a hillside are no longer lime dots
+- **B2416** The lawn's grass could grow through the wood chips of the Central Park playground
+- **B2415** Trees on moonlit nights are as gray as the grass
+- **B2413** Bright look: red, rust, late-green and blossom trees are shaded as leaves
+- **B2412** The grass of the city's parks glared yellow-green by day
+- **B2411** Small faults in the city halls (build 3770): the hotel bar's floor has no boards, orange brick in Union Station's main doorway, a tan sheet for the Concert Hall piano's top, rusty doors on the rink lockers, and a museum sign too small for its words
+- **B2410** Dark wood, leather and the shade under bar stools read purple or blue in the city halls and shops: indoors they mirrored the blue sky (build 3770)
+- **B2409** Meadow ground as calm as the grass on it
+- **B2408** At night the lamps of cars, buses and traffic signals were flat disks
+- **B2407** Long picture runs hit their time limit: share the pictures between machines
+- **B2406** The city's roadway at night was darker than the sky above it, and big lit windows were blank white cards
+- **B2405** Bright look's fall grass is dry straw, not gray
+- **B2403** White ceilings and the undersides of beams read yellow or tan in the city halls and the shops (build 3770)
+- **B2402** The light painted beside the city halls' lamps shows as milky rings and steps on dark walls and blue carpets (opera foyer, mall, clothes and shoe stores; build 3770)
+- **B2401** Old Quarry walls are cut stone, not blue pleats and brickwork
+- **B2400** No glowing squares among far trees by day
+- **B2399** No dark dashes under far trees in the haze
+- **B2398** A parked bicycle had one dark bar on the ground under it
+- **B2397** The cut stone of the city's shops, towers and landmarks turned olive green in the shade
+- **B2396** Tree trunks are weathered gray-brown bark, not near black
+- **B2395** Every curb in the city shows the same row of parked cars
+- **B2394** The city's building fronts have no color or movement above the awnings
+- **B2393** A strip of the side rooms' molding runs across the front walls of the four tower lobbies, those walls are bare, and the hospital's wall clock is two black bars on white
+- **B2392** Bicycles stand in the city's racks but nobody rides one
+- **B2391** Grass and ground are shaded right under a horse
+- **B2390** Nothing in the city's streets moves but people, animals and traffic
+- **B2388** The city's walls are flat above the third floor
+- **B2387** The city has few small children and nobody with a baby
+- **B2386** City Hall's records room is bare: black blocks for cabinets in the middle of the floor and shop goods on its shelves
+- **B2385** The TV Tower's elevator core is bare plaster between the doors and the monitors
+- **B2384** The city's big brick squares are wide and empty
+- **B2383** Nobody sits on the benches of the bus shelters
+- **B2381** The cathedral's two side arms are bare stone with a black block and two park benches
+- **B2380** Old snow lies in patches on the dirt lanes in winter
+- **B2379** Nobody in the city walks a dog
+- **B2377** The lawns of the city's parks are empty grass
+- **B2376** The Courthouse's floor squares read bright blue, City Hall's side walls are bare, the library desk's signs are crammed on their plates, and the arena scoreboard's underside is a gold slab
+- **B2375** The city's shop windows look like open holes: the glass mirrors nothing
+- **B2374** The city farrier's and feed store's floors are nearly black outdoor concrete, and the jeweler's runner is one flat red strip
 
 ## The user's last three days of messages
 
-- Dec 29, 12:10 PM: Resume previous and add: / Illegible items outside Mark’s / People still standing at counter of shops when closed / Text on buttons wrapped and not legible / Fences on the farm are somewhat randomly positioned.  They should be laid out in paddocks and pasture areas with gates. / Should not step on dogs/cats while they are out with you / [IMG_0731.png] [IMG_0732.png] [IMG_0733.png] [IMG_0734.png] [
-- Dec 29, 12:11 PM: Previous and new in one pr
-- Dec 29, 12:14 PM: In iPad instructions: / Note as “iPad/iPhone” instead of just iPad / Say I instead of we
-- Dec 29, 12:15 PM: Good
-- Dec 29, 12:20 PM: What are you doing?
-- Dec 29, 12:20 PM: So why are you spinning?
-- Dec 29, 12:21 PM: Why is the pets thread shown working?
-- Dec 29, 12:21 PM: Still shows working
-- Dec 29, 12:32 PM: Merged
-- Dec 29, 12:44 PM: Merged
-- Dec 29, 12:44 PM: Cancel check build
-- Dec 29, 12:50 PM: Add instruction page, like iPad/iPhone one, for Firebase Android
-- Dec 29, 12:53 PM: If android won’t install unknown apps - also add instructions on turning off Auto Blocker for 30 mins (default) if necessary
-- Dec 29, 12:54 PM: Also include links to what the two qr represents - in both docs
-- Dec 29, 12:56 PM: Qr1 and link go to iOS install
-- Dec 29, 12:56 PM: For android
-- Dec 29, 12:56 PM: Get it
-- Dec 29, 12:59 PM: [Firebase invite link] / Same url
-- Dec 29, 12:59 PM: It opens to ios install
-- Dec 29, 1:00 PM: [Card pick] "Send 3630 to testers" (question: Send Android build 3630 to all testers when it finishes?)
-- Dec 29, 1:31 PM: [Screenshot_20261229_133100_Brave.jpg]
-- Dec 29, 2:02 PM: Mark’s wheelbarrow still wrong [IMG_0736.png]
-- Dec 29, 2:03 PM: Can talk to shopfolk in back of their store [IMG_0737.png]
-- Dec 29, 2:05 PM: Sit shows up from outside store, takes you inside, then standup takes you back outside [IMG_0738.png]
-- Dec 29, 2:06 PM: Can walk through stool [IMG_0739.png]
-- Dec 29, 2:08 PM: chest too / Pets also pass through it [IMG_0740.png]
-- Dec 29, 2:08 PM: Shop doors [IMG_0741.png]
-- Dec 29, 2:10 PM: Pets pass through horse legs [IMG_0742.png]
-- Dec 29, 2:12 PM: Can’t enter clocktower [IMG_0743.png]
-- Dec 29, 2:12 PM: Go up stairs to top
-- Dec 29, 2:13 PM: Cannot ride horse into clock tower
-- Dec 29, 2:13 PM: Correct
-- Dec 29, 2:13 PM: Try to make clothing seasonally accurate / It is fall [IMG_0744.png]
-- Dec 29, 2:14 PM: Leaves gather randomly on the ground in fall
-- Dec 29, 2:19 PM: Horse can’t be easily straightened [IMG_0745.png]
-- Dec 29, 2:20 PM: Farms around the game world should have named horses in their barn stalls
-- Dec 29, 2:20 PM: Random breeds, etc
-- Dec 29, 2:21 PM: Add a negotiate button to try to buy a horse from them or sell one of yours to them / Go back and forth on price, manually entering prices and based on game economics, offer accepted, countered, or rejected
-- Dec 29, 2:24 PM: Add two more farms at various places on the map - one owned by Maxenne and one owned by Alexis
-- Dec 29, 2:25 PM: Add a store in Wild Oaks owned by Ethan
-- Dec 29, 2:25 PM: And a store in Wild Oaks owned by Elise
-- Dec 29, 2:27 PM: “Wild herd” for just one herd? [IMG_0746.png]
-- Dec 29, 2:28 PM: Probably can’t fit it for all - probably just the horseshoes
-- Dec 29, 2:34 PM: Inside quarry / Also water should be better drawn in caves/quarry/mine [IMG_0747.png]
-- Dec 29, 2:37 PM: Proper apostrophes / Alexis’ Farm, for example
-- Dec 29, 2:40 PM: Should be able to go through a bush but more realistically than this [IMG_0748.png]
-- Dec 29, 2:41 PM: That’s me in another bush [IMG_0749.png]
-- Dec 29, 2:43 PM: Doorway flickering [IMG_0750.png]
-- Dec 29, 2:44 PM: Rack with boots in a side room / Should there be a door outside here? [IMG_0751.png]
-- Dec 29, 2:48 PM: Kick things up to use Fable where appropriate til Thurs
-- Dec 29, 2:49 PM: What else sits unworked or incomplete in backlog?
-- Dec 29, 2:50 PM: Adjust weekly history archive to be daily at 5am until further notice
-- Dec 29, 2:50 PM: Adjust weekly history archive to be daily at 5am until further notice
-- Dec 29, 2:52 PM: Complete backlog items: / Next round of iPad and iPhone memory savings / Five city buildings / More life in sea city / Cave interiors / Sounds
-- Dec 29, 2:52 PM: But separate threads? / All things being worked right now should land in one pr
-- Dec 29, 2:53 PM: Run daily archive now
-- Dec 29, 2:53 PM: Spread it across appropriate threads
-- Dec 29, 2:53 PM: Run daily archive now
-- Dec 29, 2:54 PM: No matter its timing, archive should always be since last archive run
-- Dec 29, 2:57 PM: Farmstand should reflect the items for sale [IMG_0752.png] [IMG_0753.png]
-- Dec 29, 2:59 PM: Negotiation work?
-- Dec 29, 3:01 PM: No pr yet?
-- Dec 29, 3:02 PM: Wake up time becomes 6am instead of 6:30am
-- Dec 29, 3:34 PM: Almost done?
-- Dec 29, 3:41 PM: Waiting for the work to complete
-- Dec 29, 3:48 PM: Merged
-- Dec 29, 3:49 PM: Notify testers
-- Dec 29, 3:49 PM: Notes since when?
-- Dec 29, 3:50 PM: This should be sending notes since the last time notify testers was flagged yes!
-- Dec 29, 3:50 PM: So 3635 goes back to which build?
-- Dec 29, 3:51 PM: Good
-- Dec 29, 3:52 PM: How long til iOS ipa done for 3635?
-- Dec 29, 3:53 PM: Why is it doing that?
-- Dec 29, 3:57 PM: Your estimating has been way off.  This was estimated significantly higher than the actual effort.  It is good things are taking less effort, but the estimates are proving worthless.  Reexamine your past efforts to come up with a better way of estimating.
-- Dec 29, 3:59 PM: Note I am now on an Ultra license, not Max
-- Dec 29, 4:01 PM: Build 3630 - fences/gates by barn are good / Estimate changes are good
-- Dec 29, 4:01 PM: [IMG_0754.jpeg]
-- Dec 29, 4:02 PM: But you aren’t doing anything now, so 4:16 shouldn’t be much different
-- Dec 29, 4:04 PM: Merged
-- Dec 29, 4:06 PM: Status?
-- Dec 29, 4:10 PM: Resume
-- Dec 29, 4:11 PM: Is this done?
-- Dec 29, 4:11 PM: Resume
-- Dec 29, 4:11 PM: Status?
-- Dec 29, 4:12 PM: Status?
-- Dec 29, 4:13 PM: Resume
-- Dec 29, 4:14 PM: Resume
-- Dec 29, 4:18 PM: Estimate stuff in that thread
-- Dec 29, 4:18 PM: Not what I meant
-- Dec 29, 4:18 PM: I meant: there is estimate stuff in the estimate thread
-- Dec 29, 4:20 PM: 3635 pc failed
-- Dec 29, 4:21 PM: Cancel 3635
-- Dec 29, 4:22 PM: Merge 1419?
-- Dec 29, 4:22 PM: Conflicts
-- Dec 29, 4:26 PM: Other work in flight going into a separate pr?
-- Dec 29, 4:35 PM: Check build
-- Dec 29, 5:12 PM: 3640 3641 failures
-- Dec 29, 5:12 PM: So merge 1419?
-- Dec 29, 5:13 PM: Merged
-- Dec 29, 5:13 PM: 1420 status?
-- Dec 29, 5:20 PM: Estimate thread thinks it has a basis for better estimates now
-- Dec 29, 5:21 PM: So what’s running?
-- Dec 29, 5:22 PM: 3643 3644
-- Dec 29, 5:24 PM: 1420 merge after 3644?
-- Dec 29, 5:30 PM: I’ll look
-- Dec 29, 6:01 PM: Cinema audience, cloud import good
-- Dec 29, 6:08 PM: For when you are monitoring builds, create a new artifact that realtime documents the progress of each of those builds.  Limited need to historic record - this is mostly for realtime visibility to progress. / Document time and detail of steps completed or in progress.
-- Dec 29, 6:08 PM: Limited need for historic record I mean
-- Dec 29, 6:09 PM: Put as much step detail in as you can derive
-- Dec 29, 6:09 PM: 1420 merged
-- Dec 29, 6:11 PM: How did you derive this detail - this is regarding your comment you cannot read GitHub?
-- Dec 29, 6:11 PM: Okay
-- Dec 29, 6:14 PM: You said it would take 25 minutes
-- Dec 29, 6:14 PM: Merged
-- Dec 29, 6:38 PM: Walls not solid [IMG_0758.png] [IMG_0759.png]
-- Dec 29, 6:38 PM: Also was able to walk through that chest
-- Dec 29, 6:40 PM: Leaves accumulate in build 3643
-- Dec 29, 6:40 PM: ?
-- Dec 29, 6:40 PM: Asking if that was in 3643
-- Dec 29, 6:42 PM: Yes, I see accumulation [IMG_0760.png]
-- Dec 29, 6:52 PM: 1422 merged
-- Dec 29, 6:58 PM: Approving or, no check build
-- Dec 29, 6:58 PM: Or
-- Dec 29, 6:58 PM: Pr
-- Dec 29, 6:59 PM: Merged
-- Dec 29, 7:01 PM: Do not show canceled builds on build progress / When waiting, show blocker build
-- Dec 29, 8:09 PM: All 3 merged
-- Dec 29, 8:42 PM: Pr merged
-- Dec 29, 8:46 PM: Merged
-- Dec 29, 8:52 PM: Talk to Juan and get a response when he isn’t there and shop is closed l [IMG_0761.png]
-- Dec 29, 8:55 PM: Trash can in wall [IMG_0762.png]
-- Dec 29, 9:04 PM: Trash can fix?
-- Dec 29, 9:05 PM: Combine 1430 1431 1432
-- Dec 29, 9:06 PM: Button overlay [IMG_0763.png]
-- Dec 29, 9:07 PM: I will merge as is
-- Dec 29, 9:08 PM: Waiting
-- Dec 29, 9:12 PM: You said 9:20
-- Dec 29, 9:12 PM: Bad estimate
-- Dec 29, 9:13 PM: Merged
-- Dec 29, 9:19 PM: 1434 merged
-- Dec 29, 9:51 PM: 3680 fail
-- Dec 29, 9:52 PM: Crowd?
-- Dec 29, 9:53 PM: Signs mispositioned [1798602781978.jpeg]
-- Dec 29, 9:58 PM: What else is incomplete in backlog?
-- Dec 29, 10:00 PM: Night voices is fine / City people yes
-- Dec 29, 10:02 PM: 35 mins?
-- Dec 29, 10:03 PM: I didn't say it was too high.  I just asked.  Now you're flip-flopping.
-- Dec 29, 10:04 PM: But you've been overestimating.
-- Dec 29, 10:05 PM: Single open pr
-- Dec 29, 10:06 PM: Tundra looks better
-- Dec 29, 10:06 PM: Make estimates log an artifact
-- Dec 29, 10:08 PM: Are you using this data to further tweak future estimates?
-- Dec 29, 10:10 PM: 1440 merged
-- Dec 29, 10:11 PM: Merged
-- Dec 29, 10:13 PM: B171 and b124 seem done
-- Dec 29, 10:15 PM: B12 and b344 also done
-- Dec 29, 10:18 PM: Yes
-- Dec 29, 10:29 PM: Text bleeding through wall at Ethan's [1000052505.jpg]
-- Dec 29, 10:31 PM: Text behind Juan's [1000052507.jpg]
-- Dec 29, 10:33 PM: Merged
-- Dec 29, 10:37 PM: Works
-- Dec 29, 10:41 PM: City Horse Market took a few seconds to teleport to / Slow/choppy walking once there / Plus attached / Android 3675 [1000052509.jpg]
-- Dec 29, 10:41 PM: Game froze up for the choppyness
-- Dec 29, 10:41 PM: Attached was me walking through a horse
-- Dec 30, 2:02 AM: Leaves falling inside house [IMG_0764.png]
-- Dec 30, 2:08 AM: What is this wheelbarrow looking thing? [IMG_0765.png]
-- Dec 30, 2:08 AM: One pr for this stuff
-- Dec 30, 2:09 AM: What about 1445?
-- Dec 30, 2:09 AM: Another wheelbarrow looking thing [IMG_0766.png]
-- Dec 30, 2:11 AM: Floating shelves? [IMG_0767.png]
-- Dec 30, 2:11 AM: So no 1446?
-- Dec 30, 2:14 AM: What is this opening? [IMG_0768.png]
-- Dec 30, 2:15 AM: Says all horses are supposed to be bought at market office.  This is the office.  How? [IMG_0769.png]
-- Dec 30, 2:15 AM: Sale ring inaccessible [IMG_0770.png]
-- Dec 30, 2:16 AM: What about that opening?
-- Dec 30, 2:17 AM: Another blocked entrance [IMG_0771.png]
-- Dec 30, 2:17 AM: [IMG_0772.png]
-- Dec 30, 2:18 AM: Trailer decals extend beyond [IMG_0773.png]
-- Dec 30, 2:19 AM: Sign illegible [IMG_0774.png]
-- Dec 30, 2:20 AM: Bunkhouse sign [IMG_0775.png]
-- Dec 30, 2:21 AM: Road lane ends in dirt [IMG_0776.png]
-- Dec 30, 2:22 AM: Jobs sign at grocery store / Open sign [IMG_0777.png]
-- Dec 30, 2:23 AM: Sign [IMG_0778.png]
-- Dec 30, 2:23 AM: Grocery aisle signs [IMG_0779.png]
-- Dec 30, 2:25 AM: Something blocking me from walking in street near city market [IMG_0780.png]
-- Dec 30, 2:37 AM: Check build
-- Dec 30, 2:50 AM: Waiting on what?
-- Dec 30, 3:19 AM: Done
-- Dec 30, 3:19 AM: 1445 merged
 - Dec 30, 7:32 AM: Open/closed signs l [IMG_0781.png]
 - Dec 30, 8:57 AM: Merged
 - Dec 30, 10:29 AM: Line up fence closer to end of barn [IMG_0786.png]
@@ -581,10 +466,71 @@ Written Jan 1, 2027, about 5:30 AM Central.
 - Dec 31, 11:25 PM: (card pick: Merge the cache fix first, on "Start a new Android test APK build now? Options: Rerun with a longer limit; Rerun as is; Merge the cache fix first; Wait")
 - Dec 31, 11:26 PM: Did 1476 first / Both done
 - Dec 31, 11:27 PM: Yes
+- Jan 1, 6:51 AM: (card pick: Switch all to Opus)
+- Jan 1, 6:52 AM: 85% status?
+- Jan 1, 6:52 AM: Opus
+- Jan 1, 6:53 AM: All same pr?
+- Jan 1, 6:55 AM: Below 85% realism artifact has a wall of text at top?  Make bullets.
+- Jan 1, 6:55 AM: (picture)
+- Jan 1, 7:06 AM: Was unplayable for 30 secs or so then settled down (picture)
+- Jan 1, 7:07 AM: Need a "use latest" button so its easier to just use the latest profile variant (picture)
+- Jan 1, 7:08 AM: The date is misleading because it updates as soon as you enter the game on a different device, I think
+- Jan 1, 7:08 AM: So it should be by play time I suspect
+- Jan 1, 7:13 AM: (card pick: Build it now, Android build with the slow-start fix sent to Firebase)
+- Jan 1, 7:22 AM: Stills
+- Jan 1, 7:40 AM: > . It's the first button on Which save?, and it names / Every reference to any PR or build or run should have a link to it.  Rule.
+- Jan 1, 7:41 AM: But in your response here you didn't link to pr!
+- Jan 1, 7:41 AM: No link to build!
+- Jan 1, 7:55 AM: 1979 merged
+- Jan 1, 7:55 AM: 1479
+- Jan 1, 8:05 AM: What are these timestamps on estimates artifact?  Times here haven't happened yet. (picture)
+- Jan 1, 8:08 AM: Links in artifacts should open in github app, like the links you post here in chat
+- Jan 1, 8:09 AM: All artifact github links open in github app.  Rule.
+- Jan 1, 8:10 AM: Are the artifacts updated yet with the gh app link rule?
+- Jan 1, 8:11 AM: Not opening in gh app
+- Jan 1, 8:11 AM: 1480 merged
+- Jan 1, 8:11 AM: (picture)
+- Jan 1, 8:13 AM: Github.com is already on supported links
+- Jan 1, 8:14 AM: Why are artifacts different from chat?
+- Jan 1, 8:18 AM: I'm working in Duet now
+- Jan 1, 8:18 AM: Move the threads to duet
+- Jan 1, 8:19 AM: Leave it be
+- Jan 1, 8:23 AM: Build progress not showing how long each step took in each previous run of the build type anymore.  Put back.
+- Jan 1, 8:30 AM: 3755 not in firebase yet?
+- Jan 1, 8:32 AM: Can you show me your internal thoughts when you're working on something rather than just the "working" blurb?
+- Jan 1, 8:33 AM: Flagged??
+- Jan 1, 8:33 AM: ??
+- Jan 1, 8:33 AM: What is happening?
+- Jan 1, 8:33 AM: Unflag!
+- Jan 1, 8:34 AM: Can you respond now?
+- Jan 1, 8:34 AM: What?
+- Jan 1, 8:35 AM: Restarted
+- Jan 1, 8:38 AM: Unresponsiveness still not fixed (picture)
+- Jan 1, 8:41 AM: Cut?
+- Jan 1, 8:41 AM: When ready, build apk and upload to firebass
+- Jan 1, 8:44 AM: Got it. As soon as the Performance and device heat thread says the Android lag fix is ready, I'll build its APK and send it to Firebase, to your group only with no tester emails. I'll post the build link and its time when it starts. / ^ always link to the threads you reference
+- Jan 1, 8:47 AM: 85% analysis from stills?
+- Jan 1, 8:57 AM: On build progress page, show min/sec as 00:00 instead of 00 mins 00 secs
+- Jan 1, 9:01 AM: Show timestamps on build progress as 00:00:00a or p, not " AM"
+- Jan 1, 9:02 AM: No leading zero though
+- Jan 1, 9:02 AM: For hour
+- Jan 1, 9:03 AM: Same timestamp stuff on builds page
+- Jan 1, 10:41 AM: (card pick: Run it now, one more stills build of PR 1474)
+- Jan 1, 2:51 PM: Merge pr yet?
+- Jan 1, 2:53 PM: (card pick: yes, run one stills build to score today's fixes)
+- Jan 1, 4:54 PM: 3766 failrd
+- Jan 1, 5:06 PM: (card pick: Run the short one, one short picture build of about 108 stills to check the color setting fix)
+- Jan 1, 6:02 PM: 3767 failed
+- Jan 1, 8:23 PM: (picture)
+- Jan 1, 8:24 PM: (card pick: yes, run one stills build of everything fixed since 6:10 PM)
+- Jan 1, 11:11 PM: 3770 failed
+- Jan 1, 11:40 PM: We need to get the pr merged.  It is huge.
+- Jan 1, 11:45 PM: Mrgd
 
 ## The full record
 
-- **Prompts**: 2746 messages, word for word, one file per day.
+- **Prompts**: 2806 messages, word for word, one file per day.
+  - [Fri, Jan 1](prompts/2027-01-01.md): 60 messages
   - [Thu, Dec 31](prompts/2026-12-31.md): 162 messages
   - [Wed, Dec 30](prompts/2026-12-30.md): 121 messages
   - [Tue, Dec 29](prompts/2026-12-29.md): 164 messages
