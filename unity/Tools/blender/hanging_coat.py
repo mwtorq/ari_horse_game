@@ -190,3 +190,17 @@ def hung_coat(name, cloth, lining, button, long=1.05, chest=0.275, sleeve=0.58, 
     bm.to_mesh(o2.data)
     bm.free()
     return o2
+
+
+if __name__ == "__main__":                                                        # python3 Tools/blender/hanging_coat.py: the two coats the towns' models hang up (build_town_art.py's _hung_coat)
+    import json, os
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    shapes = []
+    for s, l in ((3, 1.10), (8, 0.92)):
+        o = hung_coat("coat", "cloth", "lining", "button", long=l, chest=0.26, wall=0.08, seed=s, tris=1700)
+        uv = o.data.uv_layers.active.data
+        shapes.append({"long": l, "wide": 0.52, "at": [[round(c, 4) for c in v.co] for v in o.data.vertices],
+                       "faces": [[p.material_index] + list(p.vertices) for p in o.data.polygons],
+                       "uv": [[round(c, 3) for i in p.loop_indices for c in uv[i].uv] for p in o.data.polygons]})
+        print("RESULT", len(o.data.polygons))
+    json.dump(shapes, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../world/hung_coats.json"), "w"), separators=(",", ":"))
