@@ -336,7 +336,7 @@ def crest_line(crest):
 
 def foal_fuzz(o, arm, crest, gname, mane, cls, standing=False):
     """A young foal's mane (B1984): no long hair yet, only soft short tufts standing up along the crest, uneven and
-    leaning every way. The grown mane is taken off; the forelock is drawn in to a small tuft. Cards use the hair
+    leaning every way. The grown mane and forelock are taken off; the tufts run on between the ears. Cards use the hair
     picture's block of short tufts (roots at u 0.985, tips at u 0.815, v 0.65 to 0.95). Same maths as
     BreedSetup.FoalFuzz. standing: the Fjord's grown mane, cut to stand up, with its long forelock."""
     crest, sm, cum = crest_line(crest)
@@ -346,16 +346,18 @@ def foal_fuzz(o, arm, crest, gname, mane, cls, standing=False):
             was, old = sm.copy(), up.copy(); sm[1:-1, 0] = (was[:-2, 0] + was[2:, 0]) / 2
             up[1:-1] = old[:-2] + old[1:-1] + old[2:]; up /= np.linalg.norm(up, axis=1, keepdims=True)
         crest = [(c[0], u, c[2]) for c, u in zip(crest, up)]
-        brow = np.mean([np.array(o.matrix_world @ v.co) for v, k in zip(o.data.vertices, cls) if k == 0], axis=0)
-        first = np.linalg.norm(sm[0] - brow) < np.linalg.norm(sm[-1] - brow); a, c = (0, len(sm) // 5) if first else (last, last - len(sm) // 5)
-        d = sm[a] - sm[c]; sm[a] = sm[a] + d / np.linalg.norm(d) * .1 * np.linalg.norm(sm[0] - sm[-1])
-        cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(sm, axis=0), axis=1))])
+    # Start at the poll: a little ahead of the old crest, and for a foal on between the ears, in place of a forelock.
+    last = len(sm) - 1
+    brow = np.mean([np.array(o.matrix_world @ v.co) for v, k in zip(o.data.vertices, cls) if k == 0], axis=0)
+    first = np.linalg.norm(sm[0] - brow) < np.linalg.norm(sm[-1] - brow); a, c = (0, len(sm) // 5) if first else (last, last - len(sm) // 5)
+    d = sm[a] - sm[c]; sm[a] = sm[a] + d / np.linalg.norm(d) * (.1 if standing else .14) * np.linalg.norm(sm[0] - sm[-1])
+    cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(sm, axis=0), axis=1))])
     L = cum[-1]
-    gone = set(int(i) for i in mane)
+    gone = set(int(i) for i in mane) | (set() if standing else set(i for i in range(len(cls)) if cls[i] == 0))
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
-    N, SHEETS = (150, 7) if standing else (80, 5)
-    H = (0.11 if standing else 0.07) * L; loose = .25 if standing else 1; W = 0.03 * L; SIDE = np.array([1.0, 0.0, 0.0])
+    N, SHEETS = (150, 7) if standing else (120, 5)
+    H = (0.11 if standing else 0.062) * L; loose = .25 if standing else .7; W = (.03 if standing else .024) * L; SIDE = np.array([1.0, 0.0, 0.0])
     # The tufts grow from the skin: the top of the coat under each step of the crest, with that skin's own weights.
     # The hair's own crest sits above the skin, and short hair rooted there shows daylight under it.
     coat = next(c for c in bpy.data.objects if c.type == 'MESH' and c.parent == o.parent and c.vertex_groups and c.data.materials and "coat" in c.data.materials[0].name)
@@ -380,6 +382,8 @@ def foal_fuzz(o, arm, crest, gname, mane, cls, standing=False):
         gs = [(cg[g.group], g.weight) for g in coat.data.vertices[k].groups if cg.get(g.group) in known]
         tot = sum(w for _, w in gs); return [(n, w / tot) for n, w in gs] if tot > 0 else []
     rnd = Lcg(7)
+    def fade(u):            # u: 0 at the withers, 1 at the poll. A foal's mane runs out at the withers and is short between the ears
+        x = min(1, u / .45); return (.22 + .78 * x * x * (3 - 2 * x)) * (1 - .62 * max(0, (u - .6) / .4) ** 1.5)
     verts, faces, uvs, groups = [], [], [], []
     for j in range(N):
         for sheet in range(SHEETS):
@@ -389,25 +393,26 @@ def foal_fuzz(o, arm, crest, gname, mane, cls, standing=False):
             if k is None: continue
             nrm = crest[int(np.argmin(np.abs(cum - t * L)))][1]; a = along(t * L)
             s = (sheet - (SHEETS - 1) * 0.5) / ((SHEETS - 1) * 0.5)
-            h = H * (0.5 + 0.5 * math.sqrt(math.sin(math.pi * t))) * (0.9 + 0.2 * rnd()) if standing else H * (0.5 + 0.5 * math.sin(math.pi * t)) * (0.65 + 0.7 * rnd())
-            root = b - nrm * (0.3 * h + 0.006 * L * abs(s)) + SIDE * s * (0.02 if standing else 0.014) * L
+            h = H * (0.5 + 0.5 * math.sqrt(math.sin(math.pi * t))) * (0.9 + 0.2 * rnd()) if standing else H * fade(1 - t if first else t) * (0.75 + 0.5 * rnd())
+            u = 1 - t if first else t; deep = 0.3 * h if standing else 0.3 * H + 0.03 * L * max(0, (u - .7) / .3)      # the poll falls away between the ears
+            root = b - nrm * (deep + 0.006 * L * abs(s)) + SIDE * s * (0.02 if standing else 0.014) * L
             tip = b + nrm * h * (1 - 0.25 * abs(s)) + SIDE * h * ((0.12 if standing else 0.55) * s + 0.5 * loose * (rnd() - 0.5)) + a * h * 0.9 * loose * (rnd() - 0.5)
             w = a * W * 0.5 * (0.7 + 0.6 * rnd()) + SIDE * W * 0.3 * (rnd() - 0.5)
             v0 = 0.65 + 0.23 * rnd(); i0 = len(verts)
             verts += [root - w, root + w, tip + w * 0.7, tip - w * 0.7]; groups += [weights(k)] * 4
             uvs += [(0.985, v0), (0.985, v0 + 0.07), (0.815, v0 + 0.07), (0.815, v0)]
             faces += [(i0, i0 + 1, i0 + 2, i0 + 3)]
-    # The grown mane goes, and the forelock is drawn in toward the poll.
+    # The grown mane goes, and a foal's forelock with it; a standing mane's forelock is drawn in a little toward the poll.
     ends = (sm[0], sm[-1])
     lock = [i for i in range(len(cls)) if cls[i] == 0]
-    if lock:
+    if lock and standing:
         mw = o.matrix_world; inv = mw.inverted()
         LP = {i: np.array(mw @ o.data.vertices[i].co) for i in lock}
         mean = sum(LP.values()) / len(LP)
         poll = min(ends, key=lambda e: np.linalg.norm(e - mean))
         near = sorted(lock, key=lambda i: np.linalg.norm(LP[i] - poll))[:max(1, len(lock) // 10)]
         at = sum(LP[i] for i in near) / len(near)
-        for i in lock: bm.verts[i].co = inv @ Vector(tuple(at + (LP[i] - at) * (0.9 if standing else 0.4)))
+        for i in lock: bm.verts[i].co = inv @ Vector(tuple(at + (LP[i] - at) * 0.9))
     bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context='VERTS')
     bm.to_mesh(o.data); bm.free()
     me = bpy.data.meshes.new("FoalFuzz"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()

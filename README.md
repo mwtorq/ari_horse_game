@@ -443,6 +443,11 @@ Each sport has a venue out in the countryside, with a host:
   - The City Parking Garage's columns are painted to the ceiling, with striped rubber guards on their corners at street level.
   - The City Hospital's front desk has a phone, flowers, leaflets, pens, hand cleanser and a sign-in board.
   - The Convention Center's front wall has felt sound panels and travel and fair posters.
+  - The Post Office has paneled lower walls, oak door casings and a clock that shows clear above its counter sign.
+  - The Police Station's cell has a striped mattress, a soft pillow and blanket, and a high barred window of glass blocks.
+  - The Majestic Cinema has dark red and blue seats and a framed film board by its doors.
+  - The Art Gallery hangs pictures on its front wall too, the department store's columns have oak casings, and a porter's cart waits by the Crown Hotel's reception.
+  - The office tower lobbies have raised plaster frames above their paneling, and the Riverside Apartments' front walls are paneled and hung with paintings.
   - Cafe tables in the city are set with coffee, cake, a menu and flowers.
   - The Sports Center's court has a blue apron, lit boards behind the hoops and a stand at each end.
   - The Science Center has a walk of the planets, from the sun to Neptune, inlaid in its floor.
@@ -827,6 +832,7 @@ Each sport has a venue out in the countryside, with a host:
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a tufted tail.
+  - Their wool lies in soft curls over the hump and hangs in long fringes from the chest and forelegs.
   - Up close they have dark open eyes, a bare black nose pad and nostrils.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
   - Leafy evergreen shrubs grow along its house walls, and ten shade trees stand on and around the green.
@@ -881,6 +887,8 @@ Each sport has a venue out in the countryside, with a host:
   - Pools in the caves, the Old Quarry and the Gem Mine mirror the lantern-lit rock around them (B1984).
   - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
+  - Fern River glides in long smooth reaches that mirror the trees, between banks of dark earth and sedge with sand bars here and there.
+  - The brooks have the same dark earth banks.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - Ponds and lakes have coves, points and muddy rims.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
@@ -1105,6 +1113,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the bright style, city and background people's faces and hair take the same soft light as their bodies, so a face no longer has a hard edge between light and shade, and their hair has no pale rim.
   - Skin takes a little less direct sun, so the sunlit side of a pale face keeps its color, and the light along a person's outline is fainter, so a dark jacket no longer sparkles.
   - Your rider's and the merfolk's light skin is warmer and less pale, so a face in sunlight no longer looks chalk white.
+  - Under water the merfolk keep a warm skin and clear brown eyes.
   - The 18 named townsfolk (the shopkeepers, show hosts, farm owners and stablehands) now stand on the same photo-scanned models as the city people, each on a model nobody else in the game wears, so their faces and hair look as real as a passer-by's.
   - Each keeps their name, role, place and hours, and some wear different clothes than before.
   - Long and bobbed hair falls in separate locks with darker gaps between them.
@@ -1842,6 +1851,8 @@ Use those only for testing a branch.
   - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
   - A lying horse of any breed rests its folded legs and its belly in the straw, which is darker where its body and legs keep the light off it.
   - Horses and foals standing in a stall have soft shade under their hooves where they meet the straw.
+  - The barn's stalls are built of flat sawn boards on square posts, with a cap rail along the top and gates of the same wood.
+  - Every stall has a black water bucket hanging by its wire handle from a hook.
   - Out on the grass and the lanes, the ground right under a horse's body is shaded too, so it stands in the lawn and not on top of it (B2391).
   - Out of doors too, every horse and person near you stands in soft shade, under each hoof and shoe and under a horse's belly, so nobody looks as if they hang over the grass.
   - If you sleep through it, the foal is standing beside its mother in the morning.
@@ -1852,6 +1863,7 @@ Use those only for testing a branch.
   - A foal stands with all four hooves on the ground, its front legs as long as its hind legs need them to be.
   - A newborn's tail is a short brush that grows out as the foal does.
   - A young foal of any breed has soft, short tufts standing up along its neck instead of a grown horse's mane, and its breed's own mane comes in when it is nearly grown.
+  - The tufts are finest at the withers, tallest halfway up the neck, and run on short and soft between the ears.
   - A newborn is narrow through the chest, short in the muzzle and neck, and has a soft matte coat without a grown horse's sheen; all of it grows out with the foal.
   - Its body is its own shape, not a small grown horse: legs nearly as long as its mother's, a short back, a tucked-up belly, a thin neck, slim legs on small hooves and a domed forehead.
   - The mare and her newborn lie as horses do, over on one hip, with their front knees bent and every hoof tucked in beside them.
@@ -2226,6 +2238,8 @@ Use those only for testing a branch.
   - the wide ones carry a third display table) and depths (9 to 12 m),
   - each laid out differently (counter, tables, shelves, wall colors, floors, some with corner stockrooms or stoves;
   - all four walls finished inside, two hanging enamel lamps with a rolled rim and a lit inside over the display tables, and printed signs: OPEN by the door, a sale or new-arrivals board hung over a table, a wall calendar;
+  - paneled counters on a dark toe, country chairs with splayed legs and bowed slats, and tables with an apron and tapered legs (B2456);
+  - padded leather booths with paneled wooden backs in Leo's Diner, and bridles shown on carved wooden heads in the tack shops (B2456);
   - floors show a worn trail of foot traffic from the door to the counter, counters are scuffed at the foot and carry a brass cash register, shelf edges carry little price tags, a wall clock hangs behind the counter and every other shop has a ceiling fan, a cork bulletin board with pinned notices hangs by the door, and every other wall picture is a print of the shop's own trade (hung big at eye height where a wall is open, larger above the goods where shelves fill it: a horse's head or a show ribbon in horse shops, bread and wheat in food shops, a bouquet in flower and gift shops),
   - and the lamps of the deeper shops reach all the way to the back shelves, and each shop has its own small clutter such as a broom, a plant, boots, crates of stock),
   - with its own goods on the shelves, walls, tables, counter, porch and in the front windows.
@@ -2289,9 +2303,9 @@ Use those only for testing a branch.
     - Ida's Horse Feed has a pallet of feed sacks stacked out front.
     - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
     - Wooden mounting blocks stand by the rails at the Equestrian Center and the Police Station.
-    - The stadium stall keeps boxes of stock behind its counter, and Ridge Vineyard has a wheelbarrow by the rows and a second cask by the winery door.
+    - The stadium stall has a FAN SHOP sandwich board out front and keeps boxes of stock behind its counter, and Ridge Vineyard has a wheelbarrow by the rows and a second cask by the winery door.
     - The Police Station's forecourt has a black saddle set out on its stand by the rail.
-    - Vera's Vet Clinic keeps a bale of hay and a water bucket out for its patients, and the pony rides have a saddle on a stand and a bucket by the plaza's trough.
+    - Vera's Vet Clinic keeps a bale of hay and a water bucket out for its patients, and the pony rides have a saddle on a stand, a bucket by the plaza's trough and a chalked sandwich board: PONY RIDES for kids, ask Theo.
   - Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, or when shifts start.
   - Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   - Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
@@ -2509,6 +2523,7 @@ Use those only for testing a branch.
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - They hold on with closed fists around the swing chains, the seesaw handles and the ladder rails, and the climber goes up rung by rung with opposite hands and feet.
   - The playground has a green steel swing set with linked chains and rubber belt seats, a slide tower with a blue roof, railings, a ladder and a molded yellow chute, a red seesaw with saddle seats, handles and tire bumpers, and a sandbox of weathered timbers (B2219).
+    - The swing seats hang in a deep curve from steel triangles on the chains and close around the children's hips.
   - The slide tower's blue panel holds a tic-tac-toe game of nine yellow blocks on steel rods.
   - A pail, a shovel and two sand castles lie in the sandbox.
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
@@ -2518,6 +2533,7 @@ Use those only for testing a branch.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
   - A margin of trodden earth runs around the pad where feet have worn the grass away, and a trash can stands beside it (B1986).
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
+  - Children who share a build have their own hair color, clothes and headscarf, so no two at the playground look like twins.
   - Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   - About one city rider in four is a mounted police officer on patrol (one at a time, and too busy on duty to stop and chat).
     - The officer rides a bay or brown horse wherever the breed has one (B2211).
@@ -2541,6 +2557,7 @@ Use those only for testing a branch.
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).
   - Red and white flowers grow around the shrub in each planter and change with the seasons (B2233).
   - Steel bike racks stand at the curb where there is room for the bicycles locked to them (B2226).
+    - Each bicycle is tied to its hoop with a cable lock through the rear wheel.
   - The bicycles have black tires, steel rims and spokes, a leather saddle and a black basket, with only the frame and fenders painted (B2263).
   - The racks are mottled gray galvanized steel (B2234).
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).

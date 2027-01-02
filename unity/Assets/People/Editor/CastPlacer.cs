@@ -716,8 +716,8 @@ namespace People.EditorTools
             return false;
         }
 
-        /// <summary>Swaps each body material of a placed person for its outfit variant (PeopleBuilder makes them as
-        /// Generated/Materials/&lt;material&gt;__&lt;variant&gt;.mat). False when the body has no such variant.</summary>
+        /// <summary>Swaps the body material of a placed person, and a child's head (hair color, headscarf; B2455), for its outfit
+        /// variant (PeopleBuilder makes them as Generated/Materials/&lt;material&gt;__&lt;variant&gt;.mat). False when the body has no such variant.</summary>
         internal static bool Outfit(GameObject go, string variant)
         {
             bool any = false;
@@ -726,7 +726,7 @@ namespace People.EditorTools
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
-                    if (mats[i] == null || !mats[i].name.EndsWith("_body")) continue;
+                    if (mats[i] == null || !mats[i].name.EndsWith("_body") && !mats[i].name.EndsWith("_head")) continue;
                     var v = AssetDatabase.LoadAssetAtPath<Material>($"{PeopleBuilder.Root}/Generated/Materials/{mats[i].name}__{variant}.mat");
                     if (v != null) { mats[i] = v; any = true; }
                 }

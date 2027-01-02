@@ -1742,8 +1742,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         front = lay.get("front", "t_wood_old")
         solid(front, (cmid, cy, FLOOR + 0.48), (cw, 0.62, 0.96))
         m.box("t_wood", (cmid, cy, FLOOR + 0.99), (cw + 0.3, 0.8, 0.06))
-        if front not in ("t_wood_old", "t_wood"):                                                      # painted counters get a wood kick board
-            m.box("t_wood_old", (cmid, cy - 0.315, FLOOR + 0.07), (cw, 0.012, 0.14))
+        _counter_front(m, cmid, cy - 0.31, cw, front)
         if cret:                                                                                       # L-shaped: a leg back toward the wall shelves
             rx = (cx0 + 0.31) if cret < 0 else (cx1 - 0.31)
             solid(front, (rx, cy + 0.31 + 0.85, FLOOR + 0.48), (0.62, 1.7, 0.96))
@@ -1885,7 +1884,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         y0, y1 = -hd + WT + 0.02, 2.3 + BK - 0.33
         m.poly("t_floor_wear", [(-1.05, y0, FLOOR + 0.006), (1.05, y0, FLOOR + 0.006), (1.05, y1, FLOOR + 0.006), (-1.05, y1, FLOOR + 0.006)])
         # and boot scuffs along the foot of the counter front, fading out by knee height
-        kx0, kx1, ky = lay.get("x0", -2.2), lay.get("x1", 2.2), 2.3 + BK - 0.327
+        kx0, kx1, ky = lay.get("x0", -2.2), lay.get("x1", 2.2), 2.3 + BK - 0.341
         m.poly("t_floor_wear", [(kx0, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.5), (kx0, ky, FLOOR + 0.5)])
     if shop:                                    # shade in the corners and under the furniture, as in the city's halls (B2340)
         inner = [(-hw + WT, hw - WT, -hd + WT, hd - WT, FLOOR, CEIL)]
@@ -1923,6 +1922,52 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         cols = [(c[0], c[1] + BK) + tuple(c[2:]) for c in cols]
         _SEAT_LOG[seat0:] = [(t[0], t[1] + BK) + tuple(t[2:]) for t in _SEAT_LOG[seat0:]]
     return ob, cols
+
+
+def _padding(m, mat, c, size):
+    """Upholstery: a box whose every edge and corner is rounded (B2456)."""
+    w, d, h = size
+    r = 0.47 * min(size)
+    loops = []
+    for a, zc in ((-60, -1), (0, -1), (0, 1), (60, 1)):
+        rr, zz = max(0.004, r * math.cos(math.radians(a))), zc * (h / 2 - r) + r * math.sin(math.radians(a))
+        loops.append([m.bm.verts.new((c[0] + sx * (w / 2 - r) + rr * math.cos(t), c[1] + sy * (d / 2 - r) + rr * math.sin(t), c[2] + zz))
+                      for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for t in (math.radians(90 * q + 45 * j) for j in range(3))])
+    slot, n = m.slot(mat), len(loops[0])
+    for q, smooth in [(loops[0][::-1], False), (loops[-1], False)] + [((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]), True)
+                                                                      for lo, hi in zip(loops, loops[1:]) for i in range(n)]:
+        f = m.bm.faces.new(q)
+        f.material_index, f.smooth = slot, smooth
+        f.normal_update()
+
+
+def _counter_front(m, x, y, w, paint, h=0.96):
+    """A joiner's front on a shop counter facing -y (B2456: it was one bare sheet): a dark toe, stiles and rails, and raised panels with
+    sloping edges between them, so that the light picks out each one. y = the counter's face, paint = the counter's own material."""
+    frame = "t_wood_old" if paint == "t_wood" else paint
+    panel = "t_wood" if paint == "t_wood_old" else paint
+    z = FLOOR
+    m.box("g_black", (x, y - 0.004, z + 0.045), (w, 0.01, 0.09))
+    m.box(frame, (x, y - 0.014, z + 0.15), (w, 0.028, 0.12))                                  # the rails
+    m.box(frame, (x, y - 0.014, z + h - 0.055), (w, 0.028, 0.11))
+    m.box("t_wood", (x, y - 0.024, z + h - 0.014), (w + 0.04, 0.05, 0.028))                   # a molding under the top
+    n = max(3, round(w / 0.72))
+    step = (w - 0.09) / n
+    for k in range(n + 1):
+        m.box(frame, (x - w / 2 + 0.045 + k * step, y - 0.014, z + (0.21 + h - 0.11) / 2), (0.09, 0.028, h - 0.32))
+    slot = m.slot(panel)
+    for k in range(n):
+        u, a, z0, z1 = x - w / 2 + 0.045 + (k + 0.5) * step, (step - 0.09) / 2 - 0.018, z + 0.228, z + h - 0.128
+        out = [(u - a, z0), (u + a, z0), (u + a, z1), (u - a, z1)]
+        e = 0.055
+        inn = [(u - a + e, z0 + e), (u + a - e, z0 + e), (u + a - e, z1 - e), (u - a + e, z1 - e)]
+        loops = [[m.bm.verts.new((px, yy, pz)) for px, pz in lp] for lp, yy in ((out, y + 0.004), (out, y - 0.003), (inn, y - 0.024))]
+        faces = [loops[0][::-1], loops[2]] + [[lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]] for lo, hi in zip(loops, loops[1:]) for i in range(4)]
+        for q in faces:
+            f = m.bm.faces.new(q)
+            f.material_index = slot
+            f.normal_update()
+        m.box("g_black", (u, y - 0.001, (z0 + z1) / 2), (2 * a + 0.036, 0.003, z1 - z0 + 0.036))        # the dark joint round the panel
 
 
 HOME_ART = []     # (x, y, z, tile of town_art_diff) of each picture in the home being built
@@ -11549,15 +11594,23 @@ def c_bankgravel():
 def c_pologoal():
     """A polo goal post: a tall padded post in the club's colors, 3 m; place two, 7.3 m apart."""
     m = Mesh("PoloGoal")
-    m.cyl("t_white", (0, 0, 0), 0.16, 3.0, sides=12)
+    m.cyl("t_white", (0, 0, 0), 0.16, 3.0, sides=28)
     for k in range(3):
-        m.cyl("t_red", (0, 0, 0.5 + 0.9 * k), 0.17, 0.35, sides=12)
-    m.cyl("t_white", (0, 0, 3.0), 0.2, 0.08, sides=12)
+        m.cyl("t_red", (0, 0, 0.5 + 0.9 * k), 0.163, 0.35, sides=28)
+    m.cyl("t_white", (0, 0, 3.0), 0.165, 0.07, sides=28, r1=0.11)
     # B1984: a weighted base the padded post stands in, a thin staff on top and a club pennant
-    m.cyl("t_wood", (0, 0, 0), 0.3, 0.1, sides=12, r1=0.24)
+    m.cyl("t_wood", (0, 0, 0), 0.3, 0.1, sides=24, r1=0.24)
     m.cyl("t_white", (0, 0, 3.08), 0.02, 0.75, sides=6)
-    m.box("t_red", (0.21, 0, 3.66), (0.4, 0.012, 0.26))
-    m.box("t_white", (0.21, 0, 3.66), (0.41, 0.014, 0.07))
+    at = lambda u, v: (0.02 + 0.40 * u, 0.035 * math.sin(u * 7.0 + v * 1.2) * u ** 0.5, 3.79 - 0.26 * v - 0.11 * u * u - 0.025 * math.sin(u * 7.0))      # cloth, lifting and sagging in a light wind: a board stood there (build 3770)
+    for a in range(8):
+        for b in range(5):
+            quad = [at(a / 8, b / 5), at((a + 1) / 8, b / 5), at((a + 1) / 8, (b + 1) / 5), at(a / 8, (b + 1) / 5)]
+            m.poly("t_white" if b == 2 else "t_red", quad)
+            m.poly("t_white" if b == 2 else "t_red", [(x, y + 0.003, z) for x, y, z in reversed(quad)])
+    for k in range(9):                                                        # the pad's cover is laced up one side, with a strap above and below each band
+        m.beam("t_rope", (-0.02, -0.166, 0.36 + 0.3 * k), (0.02, -0.166, 0.44 + 0.3 * k), 0.008)
+    for z in (0.31, 1.40, 2.30, 2.96):
+        m.cyl("t_wood", (0, 0, z), 0.166, 0.025, sides=28)
     return m.finish()
 
 

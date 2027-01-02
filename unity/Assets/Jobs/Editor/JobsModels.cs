@@ -41,6 +41,8 @@ namespace Jobs.EditorTools
             ("pallet", "wood_crate", new Color(0.85f, 0.78f, 0.66f), 0.08f, 0f),
             ("saddle", "leather", new Color(0.32f, 0.3f, 0.28f), 0.3f, 0f),        // the police saddle's black leather, oiled
             ("pad", "cloth", new Color(0.12f, 0.15f, 0.34f), 0.05f, 0f),           // its navy saddle pad
+            ("chalkboard", null, new Color(0.07f, 0.09f, 0.08f), 0.08f, 0f),        // the pony rides' sandwich board (before "chalk")
+            ("chalk", null, new Color(0.82f, 0.82f, 0.78f), 0.02f, 0f),
             ("rubber", null, new Color(0.05f, 0.05f, 0.05f), 0.15f, 0f),            // the mounting block's tread mats
             ("galv", "galv", Color.white, 0.4f, 0.75f),                             // the galvanized pail
             ("water", null, new Color(0.16f, 0.25f, 0.3f), 0.92f, 0f),

@@ -2,7 +2,7 @@
 
     python3 -I unity/Tools/city/build_curb_kit.py [texture size] [samples]        (Blender's bpy module; about half a minute)
 
-Writes unity/Assets/CityLife/Art/Curb_Kit.fbx (Curb_Planter, Curb_Planter_Far, Curb_Bike, Curb_Bike_Far, each standing on y = 0 at its own
+Writes unity/Assets/CityLife/Art/Curb_Kit.fbx (Curb_Planter, Curb_Planter_Far, Curb_Bike, Curb_Bike_Far, Curb_Rack, Curb_Lock, each standing on y = 0 at its own
 middle; the bicycle lies along x with its front toward +x), Curb_Kit_col.jpg (color with soft shade baked in) and Curb_Leaf.png
 (boxwood sprigs with a cut-out edge, which build_pocket_gardens.py puts on Garden_Leaf.png; the planter shows that one). Materials by name: Curb_Kit, Curb_Leaf, and Curb_Paint for the bicycle's painted frame.
 """
@@ -23,7 +23,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
 rnd = random.Random(2120)
-SPOT = {'Planter': 0.0, 'Planter_Far': 4.0, 'Bike': 8.0, 'Bike_Far': 12.0, 'Rack': 16.0}
+SPOT = {'Planter': 0.0, 'Planter_Far': 4.0, 'Bike': 8.0, 'Bike_Far': 12.0, 'Rack': 16.0, 'Lock': 20.0}
 made, at = [], 0.0
 
 
@@ -249,6 +249,17 @@ for hx in (-0.8, 0.0, 0.8):
     for sx in (-0.3, 0.3):
         tube('chain', [(hx + sx, 0.0, 0), (hx + sx, 0.010, 0)], 0.062, 14)                     # the foot plate and its bolts
         for k in range(4): tube('steel', [(hx + sx + 0.045 * math.cos(0.8 + k * 1.571), 0.008, 0.045 * math.sin(0.8 + k * 1.571)), (hx + sx + 0.045 * math.cos(0.8 + k * 1.571), 0.018, 0.045 * math.sin(0.8 + k * 1.571))], 0.008, 6)
+
+# A cable lock (B2457): one loop, level, round a hoop's post, the rear wheel's rim and the two stays, at its own height. Its middle is
+# over (0, 0); the barrel that closes it is on the hoop's side (+z). CityLifeBuild puts it 29 cm behind the bicycle's middle.
+at = SPOT['Lock']; loop = []
+for k in range(33):
+    q = math.pi / 2 + 0.34 + (2 * math.pi - 0.68) * k / 32; c, s_ = math.cos(q), math.sin(q)
+    loop.append((math.copysign(abs(c) ** 0.55, c) * 0.1025, 0.580 + 0.006 * math.sin(3 * q + 0.5) - 0.010 * (s_ + 1) * 0.5, math.copysign(abs(s_) ** 0.55, s_) * 0.14))
+tube('black', loop, 0.0068, 8)
+a_, b_ = Vector(loop[0]), Vector(loop[-1]); d_ = (b_ - a_).normalized()
+tube('zinc', [a_ - d_ * 0.014, a_ + d_ * 0.002], 0.0105, 10); tube('zinc', [b_ - d_ * 0.002, b_ + d_ * 0.014], 0.0105, 10)
+tube('black', [a_, a_ + (b_ - a_) * 0.5, b_], 0.0145, 12); tube('steel', [a_ + (b_ - a_) * 0.34, a_ + (b_ - a_) * 0.48], 0.0152, 12)
 
 # ------------------------------------------------------------------ boxwood sprigs, four on a sheet
 S = 1024

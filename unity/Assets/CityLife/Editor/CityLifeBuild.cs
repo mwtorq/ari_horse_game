@@ -2607,7 +2607,7 @@ namespace CityLife.EditorTools
                                     var bike = new GameObject("StreetBike_" + bikes).transform;
                                     bike.SetParent(holder, false);
                                     bike.SetPositionAndRotation(c + rot * new Vector3(end * 0.8f + 0.05f, 0f, -end * 0.17f), rot);
-                                    if (!CurbKit("Bike", bike, paint)) { UnityEngine.Object.DestroyImmediate(bike.gameObject); continue; }
+                                    if (!CurbKit("Bike", bike, paint, end)) { UnityEngine.Object.DestroyImmediate(bike.gameObject); continue; }
                                     Box(bike, new Vector3(0.02f, 0.52f, 0f), new Vector3(1.7f, 1.0f, 0.12f));
                                     propFeet.Add(("Bike", bike.position, rot));
                                     bikes++;
@@ -4692,7 +4692,7 @@ namespace CityLife.EditorTools
 
         /// <summary>The planter, bike rack and bicycle of Curb_Kit.fbx (B2120, Tools/city/build_curb_kit.py) under a prop, with a light far
         /// copy. False when the kit has no such part: the older model is used then.</summary>
-        static bool CurbKit(string kind, Transform at, int paint)
+        static bool CurbKit(string kind, Transform at, int paint, int side = 0)
         {
             if (curbParts == null)
             {
@@ -4739,8 +4739,19 @@ namespace CityLife.EditorTools
                 steps = new[] { new LOD(0.05f, new[] { Part("Curb_Planter", true, curbMat), Part("Curb_Planter_Leaves", true, curbLeaf) }),
                                 new LOD(0.012f, new[] { Part("Curb_Planter_Far", false, curbMat), Part("Curb_Planter_Far_Leaves", false, curbLeaf) }) };
             else if (kind == "Bike")
-                steps = new[] { new LOD(0.10f, new[] { Part("Curb_Bike", true, curbMat, curbPaint[paint % curbPaint.Length]) }),
+            {
+                // A cable lock holds it to the hoop's post beside its rear wheel (B2457): side is where the hoop stands.
+                var tie = side != 0 ? Part("Curb_Lock", false, curbMat) : null;
+                if (tie != null)
+                {
+                    tie.transform.localPosition = new Vector3(-0.2925f, 0f, side * 0.08f);
+                    tie.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 0f : 180f, 0f) * tie.transform.localRotation;
+                }
+                else if (side != 0) Debug.LogWarning("[CityLife] bicycle locks FAIL: no Curb_Lock in Curb_Kit.fbx");
+                var near = Part("Curb_Bike", true, curbMat, curbPaint[paint % curbPaint.Length]);
+                steps = new[] { new LOD(0.10f, tie != null ? new[] { near, tie } : new[] { near }),
                                 new LOD(0.022f, new[] { Part("Curb_Bike_Far", false, curbMat, curbPaint[paint % curbPaint.Length]) }) };
+            }
             else if (kind == "Prop_Rack")
                 steps = new[] { new LOD(0.03f, new[] { Part("Curb_Rack", true, curbMat) }) };
             else return false;
@@ -6166,7 +6177,10 @@ namespace CityLife.EditorTools
                     float yaw = Mathf.Atan2(c.x - p.x, c.z - p.z) * Mathf.Rad2Deg + (float)rnd.NextDouble() * 60f - 30f;
                     go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
                     go.transform.localScale = Vector3.one * (1f + ((float)rnd.NextDouble() * 2f - 1f) * (child ? 0.06f : 0.045f));
-                    if (placed % 3 == 1) People.EditorTools.CastPlacer.Outfit(go, "v" + (1 + placed % 2));
+                    // Each of those who share a body has other clothes, and children other hair or another headscarf (B2455): all eight
+                    // at the playground and beside it look different.
+                    int look = (child ? (kid - 1) / KidBodies.Length : (grown - 1) / ParentBodies.Length) % 3;
+                    if (look > 0) People.EditorTools.CastPlacer.Outfit(go, "v" + look);
                     var tint = go.AddComponent<People.PersonTint>();
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();

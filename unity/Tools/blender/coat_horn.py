@@ -23,6 +23,8 @@ def main(only):
         b = os.path.basename(p); im = Image.open(p); note = im.info.get("comment", b"")
         if only and b not in only or b"+horn" in note or b"soles" not in note or im.mode != "RGB": continue
         a = np.asarray(im, np.float32).copy(); n = a.shape[0]; k = n / 1000; rng = np.random.default_rng(5)
+        ins = np.asarray(Image.open(os.path.join(HERE, "data", "paint_coat_seams.png")).convert("L").resize((n, n), Image.BILINEAR)) > 128
+        lab = nd.label(ins)[0]; near_ = nd.distance_transform_edt(lab == 0, return_distances=False, return_indices=True); piece = lab[near_[0], near_[1]]      # each gap goes to the piece beside it
         for g, (x0, y0, x1, y1) in enumerate(BOX, 1):
             s = np.s_[int(y0 * n / 1024):int(y1 * n / 1024), int(x0 * n / 1024):int(x1 * n / 1024)]; q = a[s]
             yy, xx = np.mgrid[s]; px, py = (xx + .5) / k, (yy + .5) / k
@@ -45,7 +47,8 @@ def main(only):
             m = step(d + .35 * fringe, -.2, 2.0)[..., None]                                        # hair tips over the horn
             inner = nd.distance_transform_edt(~wall, return_distances=False, return_indices=True); horn = np.where(wall[..., None], horn, horn[inner[0], inner[1]])
             out = hair * (1 - m) + horn * m
-            use = ((d > -9) & (end > .3) & (d < 62)).astype(np.float32)[..., None]
+            own = piece[s]; main_ = np.bincount(own[wall & (d < 12)]).argmax()                      # the line runs on past the hoof, over the inside of the forearm: never paint there
+            use = ((d > -9) & (end > .3) & (d < 62) & (own == main_)).astype(np.float32)[..., None]
             a[s] = q * (1 - use) + out * use
         Image.fromarray((a + .5).clip(0, 255).astype(np.uint8)).save(p, quality=93, comment=note + b"+horn"); done += 1
     print(done, "pictures")
