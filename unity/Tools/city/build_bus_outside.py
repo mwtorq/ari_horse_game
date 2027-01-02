@@ -37,7 +37,7 @@ ARCH, WELL = 0.645, 0.80                                                # a whee
 # Bus_Windows.jpg: two rows for the sides (seen from the curb side, then from the street side), then the windshield, the
 # back window and the route sign. Each side row shows y 0.4 to 3.0 over the whole length.
 ATW, ATH, ROW, LOW = 2048, 1024, 384, 256
-SIGN = (640, 800, 1024, 128)
+SIGN = (1024, 768, 1024, 128)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -192,8 +192,10 @@ def side_uv(row):
     return lambda p: ((p.z + 6) / 12, 1 - (row * ROW + (3.0 - p.y) / 2.6 * ROW) / ATH)
 
 
-def end_uv(x0, flip):
-    return lambda p: ((x0 + ((SIDE - p.x) if flip else (p.x + SIDE)) / 2.5 * 246) / ATW, 1 - (2 * ROW + (3.0 - p.y) / 2.6 * LOW) / ATH)
+def end_uv(name, flip):
+    """The windshield and the back window: each pane has its own picture, to its edges (ENDS in build_bus_windows.py, B2345)."""
+    (x, y, px, py), (mid, wide, high) = {'front': ((0, 2 * ROW, 460, 250), (2.08, 2.1, 1.14)), 'back': ((468, 2 * ROW, 548, 231), (2.3, 1.9, 0.8))}[name]
+    return lambda p: ((x + 4 + ((wide / 2 - p.x) if flip else (p.x + wide / 2)) / wide * (px - 8)) / ATW, 1 - (y + 4 + (mid + high / 2 - p.y) / high * (py - 8)) / ATH)
 
 
 def pane(c, n, w, h, uv, edge=0.035):
@@ -279,7 +281,7 @@ for z0, z1 in DOORS:                                                            
         box('black', (SIDE + 0.01, 1.46, (a + b) / 2), (0.03, 0.05, b - a - 0.07))
 # Front: windshield, route sign, lamps, grille, bumper, wipers.
 framed(lambda a, b: (0, 0, 1) if a is None else (a, b, 6.0), [NOSE_REGION], [(-1.05, 1.05, 1.51, 2.65), (-0.85, 0.85, 2.72375, 2.93625)])
-quad('glass', (0, 2.08, 6.0), (0, 0, 1), (0, 1, 0), 2.1, 1.14, end_uv(0, True), glass)
+quad('glass', (0, 2.08, 6.0), (0, 0, 1), (0, 1, 0), 2.1, 1.14, end_uv('front', True), glass)
 box('black', (0, 2.08, 6.008), (0.03, 1.14, 0.024))
 sx, sy, sw, sh = SIGN
 quad('glass', (0, 2.83, 6.0), (0, 0, 1), (0, 1, 0), 1.7, 0.2125, lambda p: ((sx + (0.85 - p.x) / 1.7 * sw) / ATW, 1 - (sy + (2.83 + 0.10625 - p.y) / 0.2125 * sh) / ATH), signs)
@@ -338,7 +340,7 @@ for y in (0.84, 1.10):
 for sd in (-1, 1):
     tube('dark', bend([(sd * 0.3, 0.60, 6.10), (sd * 0.3, 0.64, Z0), (sd * 0.3, 1.27, Z0 + 0.02)], 0.03), 0.015, 8)
 framed(lambda a, b: (0, 0, -1) if a is None else (a, b, -6.0), [TAIL_REGION], [(-0.95, 0.95, 1.9, 2.7)])
-quad('glass', (0, 2.3, -6.0), (0, 0, -1), (0, 1, 0), 1.9, 0.8, end_uv(300, False), glass)
+quad('glass', (0, 2.3, -6.0), (0, 0, -1), (0, 1, 0), 1.9, 0.8, end_uv('back', False), glass)
 quad('black', (0, 1.2, -6.014), (0, 0, -1), (0, 1, 0), 1.7, 0.72)
 for k in range(8): box('dark', (0, 0.9 + 0.085 * k, -6.02), (1.6, 0.03, 0.026))
 box('dark', (0, 0.5, -6.03), (2.46, 0.27, 0.2), 0.05, 3)

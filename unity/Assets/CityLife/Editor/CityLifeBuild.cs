@@ -690,23 +690,53 @@ namespace CityLife.EditorTools
         static Mesh BusBeams()
         {
             const int Sides = 16;
-            var v = new List<Vector3>(); var t = new List<int>();
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             foreach (float x in new[] { -0.805f, -0.635f, 0.635f, 0.805f })
             {
                 int at = v.Count;
                 var mid = new Vector3(x, 0.99f, 6.0295f);
-                v.Add(mid);
+                v.Add(mid); uv.Add(new Vector2(0.5f, 0.5f));
                 for (int k = 0; k < Sides; k++)
                 {
                     float q = Mathf.PI * 2f * k / Sides;
                     v.Add(mid + new Vector3(Mathf.Cos(q), Mathf.Sin(q), 0f) * 0.068f);
+                    uv.Add(new Vector2(0.5f + Mathf.Cos(q) * 0.49f, 0.5f + Mathf.Sin(q) * 0.49f));
                     t.AddRange(new[] { at, at + 1 + k, at + 1 + (k + 1) % Sides });           // seen from ahead of the bus
                 }
             }
             var mesh = new Mesh { name = "CityBus_Beams" };
-            mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>A lit sealed-beam headlamp seen from ahead (B2345): the white-hot bulb, its light spread in the reflector, the fluted
+        /// glass and a darker rim. Each beam was one flat cream disc.</summary>
+        static Texture2D BeamPicture()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Bus_Beam.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int N = 64;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float a = (x + 0.5f) / N * 2f - 1f, b = (y + 0.5f) / N * 2f - 1f, d = Mathf.Sqrt(a * a + b * b);
+                        float flute = 0.90f + 0.10f * Mathf.Cos(a * 30f);
+                        float k = (0.50f + 0.50f * Mathf.Exp(-d * d * 7f)) * Mathf.Lerp(flute, 1f, Mathf.Exp(-d * d * 12f));
+                        k *= Mathf.Lerp(1f, 0.42f, Mathf.InverseLerp(0.80f, 0.97f, d));
+                        px[y * N + x] = new Color(k, k * Mathf.Lerp(0.93f, 1f, k), k * Mathf.Lerp(0.78f, 1f, k), 1f);
+                    }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti) { ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         /// <summary>Head and tail lamps (B1054), switched on after dark by CityCar. They were glowing cards at the corners of
@@ -723,7 +753,9 @@ namespace CityLife.EditorTools
                 if (busHead == null)
                 {
                     busHead = new Material(unlit) { name = "CityBus_HeadLamp" };
-                    busHead.SetColor("_BaseColor", new Color(1f, 0.95f, 0.82f));
+                    busHead.SetColor("_BaseColor", new Color(1.9f, 1.8f, 1.56f));     // as bright as the cars' lamps, so they glare a little
+                    var beam = BeamPicture();
+                    if (beam != null) busHead.SetTexture("_BaseMap", beam);
                     busTail = new Material(unlit) { name = "CityBus_TailLamp" };
                     busTail.SetColor("_BaseColor", new Color(0.85f, 0.05f, 0.04f));
                 }
