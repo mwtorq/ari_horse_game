@@ -705,6 +705,7 @@ namespace CityLife.EditorTools
                 CleanWheels(go.transform);
                 if (rs.Length > 0) Plates(go.transform, rs, k);
                 if (AtTheWheel(go.transform, k, model, hauls)) driven++;
+                if (model.EndsWith("_taxi") && car.lamps != null) CabLight(go.transform, car.lamps.transform);
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
                 UnderBody(go.transform, new Vector3(0f, 0.04f, 0f), truck ? new Vector2(1.9f, 5.2f) : new Vector2(1.8f, 4.5f));
                 car.engine = Engine(go);
@@ -1227,6 +1228,60 @@ namespace CityLife.EditorTools
                 r.sharedMaterial = clearGlass;
             }
             return true;
+        }
+
+        static Material cabLight;
+        static Mesh cabGlow;
+
+        /// <summary>The cab's roof sign lit from inside after dark (B2486): its own plastic faces again, 1.5 mm out, in the
+        /// picture of the lit sign (Tools/city/build_car_drivers.py), with a small warm halo ahead and behind. It lives under
+        /// the car's lamps, so it is on with them. The sign kept its faint daytime glow all night and stood there dark.</summary>
+        static void CabLight(Transform car, Transform root)
+        {
+            var roof = car.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Taxi_Roof");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Taxi_Light.png");
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (roof == null || picture == null || unlit == null) { Debug.LogWarning("[CityLife] cab light FAIL: the roof sign, Taxi_Light.png or the Unlit shader is missing"); return; }
+            if (cabLight == null)
+            {
+                cabLight = new Material(unlit) { name = "CityCab_RoofLight" };
+                cabLight.SetTexture("_BaseMap", picture);
+                cabLight.SetColor("_BaseColor", new Color(1.15f, 1.12f, 1.05f));
+            }
+            var from = roof.sharedMesh;
+            var to = root.worldToLocalMatrix * roof.transform.localToWorldMatrix;
+            var uv = from.uv;
+            var v = from.vertices.Select(q => to.MultiplyPoint3x4(q)).ToArray();
+            var n = from.normals.Select(q => to.MultiplyVector(q).normalized).ToArray();
+            var tri = new List<int>();
+            var all = from.triangles;
+            for (int i = 0; i < all.Length; i += 3)                                    // not the dark base under it
+                if (uv[all[i]].x > 0.255f && uv[all[i + 1]].x > 0.255f && uv[all[i + 2]].x > 0.255f) tri.AddRange(new[] { all[i], all[i + 1], all[i + 2] });
+            if (tri.Count == 0) { Debug.LogWarning("[CityLife] cab light FAIL: no lit face found on the roof sign"); return; }
+            var box = new Bounds(v[tri[0]], Vector3.zero);
+            foreach (int i in tri) box.Encapsulate(v[i]);
+            var mesh = new Mesh { name = "Taxi_RoofLight" };
+            mesh.vertices = v.Select((q, i) => q + n[i] * 0.0015f).ToArray();
+            mesh.normals = n; mesh.uv = uv; mesh.triangles = tri.ToArray();
+            mesh.RecalculateBounds();
+            OnBus(root, "CabLight", Vector3.zero, mesh, cabLight);
+            if (glareMat == null) return;
+            if (cabGlow == null)
+            {
+                var at = new List<Vector3>(); var way = new List<Vector3>(); var corner = new List<Vector2>(); var kind = new List<Vector2>(); var t = new List<int>();
+                foreach (float end in new[] { 1f, -1f })
+                {
+                    int k = at.Count;
+                    foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                    { at.Add(box.center + Vector3.forward * (end * box.extents.z)); way.Add(Vector3.forward * end); corner.Add(c); kind.Add(new Vector2(0.42f, 4f)); }
+                    t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                }
+                cabGlow = new Mesh { name = "Taxi_RoofGlow" };
+                cabGlow.SetVertices(at); cabGlow.SetNormals(way); cabGlow.SetUVs(0, corner); cabGlow.SetUVs(1, kind); cabGlow.SetTriangles(t, 0);
+                cabGlow.RecalculateBounds();
+                var wide = cabGlow.bounds; wide.Expand(1.6f); cabGlow.bounds = wide;     // the shader spreads the points out
+            }
+            OnBus(root, "CabGlow", Vector3.zero, cabGlow, glareMat);
         }
 
         static Material plateMat;
