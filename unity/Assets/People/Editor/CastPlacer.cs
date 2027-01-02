@@ -382,6 +382,7 @@ namespace People.EditorTools
                 switch (p.m)
                 {
                     case "FairTent": n = 2 + (rnd.NextDouble() < 0.5 ? 1 : 0); ring = 5.5f; kind = "fair"; break;
+                    case "FairWagon": n = 2; ring = 2.6f; kind = "fair"; break;                 // at its counter (B1984)
                     case "Grandstand": n = Near("PoloGoal", p, 160f) ? 5 : 3; ring = 9f; kind = "fair"; break;   // the rest of a match's crowd sits on the benches (B1984)
                     case "LogPile": n = 1; ring = 3.5f; kind = "logger"; break;
                     case "Sawmill": n = 2; ring = 8f; kind = "logger"; break;
@@ -400,6 +401,18 @@ namespace People.EditorTools
                         var q = new Vector3(p.x, 0f, p.z) + Quaternion.Euler(0f, p.r, 0f) * loc;
                         list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_07" : "Background_Male_Adult_08", place = kind,
                             x = q.x, z = q.z, yaw = p.r + (float)(rnd.NextDouble() * 50 - 25), wander = 2f, role = "background", kind = kind });
+                    }
+                    continue;
+                }
+                if (p.m == "FairWagon")
+                {
+                    // Its open side is the model's -y, local +z in Unity: customers stand out from the counter and look at it.
+                    for (int k = 0; k < n; k++)
+                    {
+                        var loc = new Vector3(-0.9f + 1.8f * k, 0f, ring + 0.5f * k);
+                        var q = new Vector3(p.x, 0f, p.z) + Quaternion.Euler(0f, p.r, 0f) * loc;
+                        list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_07" : "Background_Male_Adult_08", place = kind,
+                            x = q.x, z = q.z, yaw = p.r + 180f + 14f - 28f * k, wander = 0f, role = "background", kind = kind });
                     }
                     continue;
                 }

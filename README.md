@@ -167,6 +167,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - fuss over a horse with a wash, a brush and new tack
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
+- After dark the country has a real night sky: a deep blue that lightens toward the horizon, soft clouds lit by the moon, hundreds of stars from faint to bright, and the moon itself.
+  - By moonlight the lanes, fences and barns stay easy to make out.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
   - In winter the leafy trees stand bare, with limbs and branches that carry fine twigs, near and far.
@@ -242,7 +244,8 @@ Each sport has a venue out in the countryside, with a host:
   - The two flank fins are fans of fine rays with a scalloped edge that hang down and out from the tail like a fish's pelvic fins, and all the fins let the water's light through.
   - Each flank fin grows along the tail and follows it as it narrows.
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
-  - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
+  - The tail does not end in a belt line: its scales climb onto the hips and the small of the back in a few tongues, smaller toward their tips, and sit low on the belly.
+  - Their hands float loosely, with the fingers curled and the thumb beside the hand.
   - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
@@ -709,7 +712,7 @@ Each sport has a venue out in the countryside, with a host:
   - The keeper's cottage beside it has an iron range, a laid table with two chairs to sit on, an iron bed and shelves.
   - The tower is chipped, rain-streaked painted brick with a railed gallery and a glazed lantern room that holds its lens.
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
-  - Driftwood Cove's sand holds what the last high tide left, broken lines of drying kelp, shells and pebbles, with beach grass thick where the sand meets the lawn.
+  - Driftwood Cove's sand holds what the last high tide left, curving, broken lines of drying kelp, with scattered cockles, scallops, razor shells and pebbles between them and beach grass thick where the sand meets the lawn.
   - Every beach is trodden dry sand with fine grain, small hollows and a few shell chips.
   - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
   - Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
@@ -791,6 +794,7 @@ Each sport has a venue out in the countryside, with a host:
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - Fern River's banks are grown over with beds of reeds and cattails, mossy stones and willow bushes, with open shore between them and at every crossing.
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
+  - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - Ponds and lakes have coves, points and muddy rims.
