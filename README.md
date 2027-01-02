@@ -214,6 +214,9 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
+  - Long dark eyelashes hang from the upper lid and blink with it.
+  - A few long whiskers grow from the lips, chin and nostrils.
+  - The neck, hocks, knees and face are rounded, with no hard line of shade down the throat.
   - The Fjord's mane stands up thick from the whole length of its neck, cut in a curve and longest in the middle.
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
@@ -440,6 +443,11 @@ Each sport has a venue out in the countryside, with a host:
   - The City Parking Garage's columns are painted to the ceiling, with striped rubber guards on their corners at street level.
   - The City Hospital's front desk has a phone, flowers, leaflets, pens, hand cleanser and a sign-in board.
   - The Convention Center's front wall has felt sound panels and travel and fair posters.
+  - The Post Office has paneled lower walls, oak door casings and a clock that shows clear above its counter sign.
+  - The Police Station's cell has a striped mattress, a soft pillow and blanket, and a high barred window of glass blocks.
+  - The Majestic Cinema has dark red and blue seats and a framed film board by its doors.
+  - The Art Gallery hangs pictures on its front wall too, the department store's columns have oak casings, and a porter's cart waits by the Crown Hotel's reception.
+  - The office tower lobbies have raised plaster frames above their paneling, and the Riverside Apartments' front walls are paneled and hung with paintings.
   - Cafe tables in the city are set with coffee, cake, a menu and flowers.
   - The Sports Center's court has a blue apron, lit boards behind the hoops and a stand at each end.
   - The Science Center has a walk of the planets, from the sun to Neptune, inlaid in its floor.
@@ -789,6 +797,7 @@ Each sport has a venue out in the countryside, with a host:
   - Up close the leaves show their veins, the petals are ribbed and orange at the root, and the seed disc is a spiral of small florets.
   - Leaves catch the sun from above, on the sunflowers, the blackberry thickets, the river willows, the forest ferns and the sea's kelp alike.
   - No two sides of a tree are the same: crowns have bays, shoulders and boughs that reach out, near and far, in every season.
+  - Meadow grass in flower stands knee high in drifts over the open country, green in spring and summer and straw-colored in fall and winter.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
   - The fair stalls there and at the shows are real canvas: the walls hang in folds, the roof sags a little, and the edge is cut in round scallops.
   - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
@@ -888,6 +897,12 @@ Each sport has a venue out in the countryside, with a host:
   - Pale sandy washes cross the floor of the red canyons.
   - At Hidden Falls moss follows the wet ledges and ferns hang beside the water.
   - Mesa Tank is a working stock pond with a windpump, a stone tank, a salt lick and ground trampled by stock.
+  - Snowmelt Pond is frozen along its shore, with a shelf of broken ice around open water, last summer's dead reeds and bare willows.
+  - Juniper Junction has a freight yard behind its station, with a loaded wagon, barrels, cordwood, a hitching rail, a trough and shade trees.
+  - Juniper Pond's shore greens along the water with sedge, bunch grass and willows.
+  - The Polo Field is mowed in bands, and its chalk lines run uneven, as a line marker leaves them.
+  - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
+  - Barn lanterns with a flame behind glass light the Gem Mine, the caves, the desert homes, the rail station and the camp tents.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
@@ -900,6 +915,8 @@ Each sport has a venue out in the countryside, with a host:
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
   - Seen from far off or from the air, the rows are as green as their leaves (B2433).
+  - Up close the vines have broad, five-lobed grape leaves with toothed edges, gnarled bark trunks, and full bunches of dark grapes under the leaves, and single leaves lie in the lanes in fall.
+  - The same vine and its bunches grow over the tasting room's arbor.
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
   - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
   - In the bright style the rows are lit like the trees, green on top and softly shaded below (B2249).
@@ -1013,6 +1030,7 @@ Each sport has a venue out in the countryside, with a host:
   - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
   - Footprints lead through the snow between the houses of Winter Village (B2099).
   - Smoke rises from the chimneys of Winter Village and the mountain huts all year, and from country homes while winter snow lies.
+  - Snow has drifted against Winter Village's houses and lies on their window sills.
   - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
@@ -2508,6 +2526,7 @@ Use those only for testing a branch.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
   - A margin of trodden earth runs around the pad where feet have worn the grass away, and a trash can stands beside it (B1986).
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
+  - Children who share a build have their own hair color, clothes and headscarf, so no two at the playground look like twins.
   - Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   - About one city rider in four is a mounted police officer on patrol (one at a time, and too busy on duty to stop and chat).
     - The officer rides a bay or brown horse wherever the breed has one (B2211).
@@ -2590,6 +2609,7 @@ Use those only for testing a branch.
     - The side windows show clear glass all the way along, with seams between the body panels and road dirt low on the sides and behind the wheels (B2108).
     - Buses and cars have soft shade under them on the road (B2108).
     - The road is dark right under them and a softer ring of shade lies beside them, so they stand on the street in a tower's shadow too (B2321).
+    - The people on the city's sidewalks have soft shade where each foot meets the ground, even where a building keeps the sun off.
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
@@ -2597,6 +2617,7 @@ Use those only for testing a branch.
   - Headlights, tail lights and signals shine softly on the asphalt at night, and more in the rain.
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
+    - The street lights over the crossings light the road and sidewalks all the way to the middle of the block, so the street between two lamps is no longer black.
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Steam drifts up from some of the manhole covers (B2390).
   - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
@@ -2761,6 +2782,7 @@ Use those only for testing a branch.
 - **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
   - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
   - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
+  - Each face shows broad split planes, level beds, drill lines and dark cracks (B2454).
   - The top of the quarry's wall runs down evenly with the hill, and the edge of the pit is bare dusty stone (B2429).
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.

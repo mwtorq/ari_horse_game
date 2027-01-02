@@ -14,6 +14,8 @@ namespace World
         public Material coreFar;              // the middle of the rows' far copies, as light as the leaves it stands for
         public Material fallen;               // fallen leaves in the alleys: there only in fall
         public Texture2D fallLeaf;
+        public Material grapeLeaf, bunch;     // the vine rows' own lobed leaves and hanging bunches (B2452); `leaf` is the creepers and bushes
+        public Texture2D grapeFall;
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
@@ -21,9 +23,9 @@ namespace World
         const float Hidden = 1.1f;              // over any alpha: every pixel is clipped
 
         bool kept;
-        Texture leafMap;
-        Color leafColor, coreColor, coreFarColor;
-        float leafCut, wanted;
+        Texture leafMap, grapeMap;
+        Color grapeColor, leafColor, coreColor, coreFarColor;
+        float leafCut, grapeCut, bunchCut, wanted;
         int shown = -1;
         float checkAt;
 
@@ -50,6 +52,8 @@ namespace World
                 leafColor = leaf.GetColor(BaseColor);
                 leafCut = leaf.GetFloat(Cutoff);
                 coreColor = core.GetColor(BaseColor);
+                if (grapeLeaf != null) { grapeMap = grapeLeaf.GetTexture(BaseMap); grapeColor = grapeLeaf.GetColor(BaseColor); grapeCut = grapeLeaf.GetFloat(Cutoff); }
+                if (bunch != null) bunchCut = bunch.GetFloat(Cutoff);
                 if (coreFar != null) coreFarColor = coreFar.GetColor(BaseColor);
             }
             shown = (int)s;
@@ -58,6 +62,13 @@ namespace World
             leaf.SetColor(BaseColor, spring ? leafColor * new Color(1.14f, 1.175f, 0.95f) : fall ? Color.white : leafColor);
             wanted = winter ? Hidden : spring ? 0.7f : leafCut;                         // young leaves are smaller
             leaf.SetFloat(Cutoff, wanted);
+            if (grapeLeaf != null)
+            {
+                grapeLeaf.SetTexture(BaseMap, fall && grapeFall != null ? grapeFall : grapeMap);
+                grapeLeaf.SetColor(BaseColor, spring ? grapeColor * new Color(1.14f, 1.175f, 0.95f) : fall ? Color.white : grapeColor);
+                grapeLeaf.SetFloat(Cutoff, winter ? Hidden : spring ? 0.7f : grapeCut);
+            }
+            if (bunch != null) bunch.SetFloat(Cutoff, spring || winter ? Hidden : bunchCut);
             core.SetColor(BaseColor, fall ? new Color(0.27f, 0.17f, 0.05f) : coreColor);
             core.SetFloat(Cutoff, winter || spring ? Hidden : 0f);               // young vines are still thin: no dark middle
             if (coreFar != null)
@@ -76,6 +87,8 @@ namespace World
             kept = false;
             shown = -1;
             if (leaf != null) { leaf.SetTexture(BaseMap, leafMap); leaf.SetColor(BaseColor, leafColor); leaf.SetFloat(Cutoff, leafCut); }
+            if (grapeLeaf != null) { grapeLeaf.SetTexture(BaseMap, grapeMap); grapeLeaf.SetColor(BaseColor, grapeColor); grapeLeaf.SetFloat(Cutoff, grapeCut); }
+            if (bunch != null) bunch.SetFloat(Cutoff, bunchCut);
             if (core != null) { core.SetColor(BaseColor, coreColor); core.SetFloat(Cutoff, 0f); }
             if (coreFar != null) { coreFar.SetColor(BaseColor, coreFarColor); coreFar.SetFloat(Cutoff, 0f); }
             if (grape != null) grape.SetFloat(Cutoff, 0f);

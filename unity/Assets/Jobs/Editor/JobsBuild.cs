@@ -84,7 +84,7 @@ namespace Jobs.EditorTools
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
                     ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f),
                     ("FlowerPot", 1.2f, 3.6f, 0f), ("FlowerPot", 1.2f, -10.4f, 0f), ("R:H_wooden_crate_01", 1.25f, -3.2f, 25f),
-                    ("J:HayBale", 1.1f, -5.6f, 3f), ("J:Bucket", 1.55f, -7.0f, 30f) } },      // hay and a water bucket for the patients (build 3743: a bare front)
+                    ("J:HayBale", 1.05f, -6.0f, 3f), ("J:Bucket", 1.6f, -6.75f, 30f) } },      // hay and a water bucket for the patients (build 3743: a bare front)
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3408f, face = 180f,       // the forecourt, between the porch and the sidewalk (B1586)
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("Planter", 2.5f, 3f, 0f),

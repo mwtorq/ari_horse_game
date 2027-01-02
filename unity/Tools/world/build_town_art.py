@@ -330,7 +330,7 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
-ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_willow")
+ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
@@ -1214,9 +1214,7 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
     lx_ = 1.42                                                                    # a tin lantern on an iron bracket
     m.beam("t_iron", (lx_, -hd, 2.5), (lx_, -hd - 0.32, 2.5), 0.025)
     m.beam("t_iron", (lx_, -hd - 0.32, 2.5), (lx_, -hd - 0.32, 2.38), 0.015)
-    m.box("t_iron", (lx_, -hd - 0.32, 2.365), (0.16, 0.16, 0.03))
-    m.box("lamp_glass", (lx_, -hd - 0.32, 2.25), (0.13, 0.13, 0.2))
-    m.cyl("t_iron", (lx_, -hd - 0.32, 2.12), 0.09, 0.03, sides=8)
+    _lantern(m, (lx_, -hd - 0.32, 2.03), hung=True, size=1.05)
     ox_, oy_ = hw - 1.5, hd + 1.15                                                # the beehive oven (horno) out back
     solid(wall, (ox_, oy_, 0.25), (1.5, 1.5, 0.5))
     m.cyl(wall, (ox_, oy_, 0.5), 0.72, 0.55, sides=16, r1=0.62)
@@ -1459,6 +1457,20 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             ez = eave - ov * math.tan(pitch) + 0.03
             for sgn in (-1, 1):
                 _icicles(m, (-hw - 0.4, sgn * (hd + ov + 0.02), ez), (hw + 0.4, sgn * (hd + ov + 0.02), ez), seed * 7 + sgn)
+            # Wind leaves it against the walls (B1984: they rose out of a level field): long low drifts, uneven, none by the front door.
+            import random as _rd
+            dr, had = _rd.Random(900 + seed), set(m.bm.verts)
+            for sgn in (-1, 1):
+                for q_ in range(4):
+                    _blob(m, "t_snow_pack", (sgn * (hw + 0.1), -hd + d * (q_ + 0.5 + dr.uniform(-0.2, 0.2)) / 4, -0.06), (dr.uniform(0.45, 0.8), d / 8 * dr.uniform(1.1, 1.6), dr.uniform(0.26, 0.5)), 40 + q_ + 7 * sgn + seed, sub=2, rough=0.18, freq=1.0)
+            for q_ in range(4):
+                _blob(m, "t_snow_pack", (-hw + w * (q_ + 0.5 + dr.uniform(-0.2, 0.2)) / 4, hd + 0.1, -0.06), (w / 8 * dr.uniform(1.1, 1.6), dr.uniform(0.5, 0.9), dr.uniform(0.3, 0.6)), 70 + q_ + seed, sub=2, rough=0.18, freq=1.0)
+            for v_ in m.bm.verts:                                                  # nothing of it comes through into the room
+                if v_ not in had and abs(v_.co.x) < hw - 0.02 and abs(v_.co.y) < hd - 0.02:
+                    if hw - abs(v_.co.x) < hd - v_.co.y:
+                        v_.co.x = math.copysign(hw - 0.02, v_.co.x)
+                    else:
+                        v_.co.y = hd - 0.02
         # chimney (homes only)
         cx = hw * 0.55 * (1 if seed % 2 else -1)
         if not store:
@@ -1509,6 +1521,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box("t_trim", (x, yy + facing * 0.04, z), (0.05, 0.05, wh))
                 m.box("t_trim", (x, yy + facing * 0.04, z + wh * 0.1), (ww, 0.05, 0.05))
                 m.box("t_trim", (x, yy + facing * 0.1, z - wh / 2 - 0.08), (ww + 0.3, 0.18, 0.08))     # sill
+                if snowy:
+                    _blob(m, "t_snow_pack", (x, yy + facing * 0.11, z - wh / 2 - 0.05), (ww / 2 + 0.11, 0.085, 0.07), int(x * 9 + z * 5) + 300, sub=1, rough=0.14, freq=1.5)
                 if shut and shutters:
                     for dx in (-1, 1):
                         _shutter(m, shutters, (x + dx * (ww / 2 + 0.28), yy + facing * 0.04, z), (0.48, 0.05, wh + 0.05), facing)
@@ -2401,9 +2415,7 @@ def clock_tower():
     for x, y, z in TOWER_LAMPS:
         sx = 1 if x > 0 else -1
         n.box("t_iron", (sx * (R - 0.06), y, z + 0.2), (0.12, 0.05, 0.05))
-        n.box("t_iron", (sx * (R - 0.14), y, z + 0.17), (0.2, 0.2, 0.03))
-        n.box("t_iron", (sx * (R - 0.14), y, z - 0.13), (0.18, 0.18, 0.03))
-        n.box("t_litglass_amber", (sx * (R - 0.14), y, z + 0.02), (0.13, 0.13, 0.27))
+        _lantern(n, (sx * (R - 0.14), y, z - 0.18), hung=True, size=1.15, turn=math.pi / 2)
     # slate spire and finial
     m.cyl("t_roof_slate", (0, 0, H + 4.3), (B + 0.6) / math.sqrt(2), 4.6, sides=4, r1=0.05,
           rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
@@ -3823,15 +3835,10 @@ def cave_system(k):
         dx, dy = dx / dl, dy / dl
         t.cyl("t_iron", (x, y, z - 0.1), 0.055, 2.55, sides=8)
         t.cyl("t_iron", (x, y, z - 0.1), 0.12, 0.12, sides=8, r1=0.07)           # foot
-        t.beam("t_iron", (x, y, z + 2.38), (x + dx * 0.5, y + dy * 0.5, z + 2.38), 0.04)  # arm
-        hx, hy, hz = x + dx * 0.46, y + dy * 0.46, z + 2.02
-        t.cyl("t_iron", (hx, hy, hz + 0.3), 0.012, 0.08, sides=4)                  # hook
-        t.cyl("t_iron", (hx, hy, hz + 0.2), 0.15, 0.11, sides=8, r1=0.03)         # cap
-        t.cyl("lamp_bulb", (hx, hy, hz - 0.06), 0.105, 0.26, sides=8, r1=0.11)    # glass
-        t.cyl("t_iron", (hx, hy, hz - 0.11), 0.13, 0.05, sides=8)                 # base
-        for q in range(4):
-            a = math.radians(45 + 90 * q)
-            t.cyl("t_iron", (hx + 0.112 * math.cos(a), hy + 0.112 * math.sin(a), hz - 0.07), 0.012, 0.28, sides=4)
+        bow = [(0.0, 2.05), (0.06, 2.22), (0.17, 2.36), (0.31, 2.43), (0.43, 2.41), (0.47, 2.33)]                # a bent iron arm, and a barn lantern on its hook
+        for (u, h), (v, k_) in zip(bow, bow[1:]):
+            t.beam("t_iron", (x + dx * u, y + dy * u, z + h), (x + dx * v, y + dy * v, z + k_), 0.026)
+        _lantern(t, (x + dx * 0.46, y + dy * 0.46, z + 1.89), hung=True, size=1.3, turn=math.atan2(dy, dx))
     for (x, y, z, size, tilt, turn) in L["crystals"]:
         # A quartz cluster (B1923: the old ones were a few tall plain shards): a lumpy bed of the cave's rock, two or three
         # big points leaning apart, a ring of smaller ones round them and a crust of little ones on the bed, each
@@ -6980,10 +6987,10 @@ def _letters(m, mat, text, x, y, z, h, w=None):
     return x
 
 
-def _lantern(m, c, hung=False):
+def _lantern(m, c, hung=False, size=1.0, turn=0.0):
     """A lit barn lantern standing at c (B1984: they were plain glowing tubes): oil tank, burner, glass globe with the flame's
-    light in it, two guard wires, chimney with its cap, and the bail handle, up when it hangs. 0.33 m high."""
-    c = Vector(c)
+    light in it, two guard wires, chimney with its cap, and the bail handle, up when it hangs. 0.33 m high at size 1."""
+    at, c, had = Vector(c), Vector((0, 0, 0)), set(m.bm.verts)
     _round(m, "t_iron", c, [(0.075, 0.0), (0.082, 0.012), (0.082, 0.05), (0.055, 0.066), (0.036, 0.072), (0.036, 0.088), (0.05, 0.094)], 14, base="t_iron", lid="t_iron")
     _round(m, "lamp_bulb", c + Vector((0, 0, 0.094)), [(0.036, 0.0), (0.056, 0.03), (0.058, 0.06), (0.046, 0.10), (0.034, 0.118)], 14, lid="lamp_bulb")
     _round(m, "t_iron", c + Vector((0, 0, 0.21)), [(0.046, 0.0), (0.05, 0.012), (0.032, 0.022), (0.032, 0.046), (0.05, 0.052), (0.03, 0.072)], 14, base="t_iron", lid="t_iron")
@@ -6997,6 +7004,7 @@ def _lantern(m, c, hung=False):
     for (a, u), (b, w) in zip(arc, arc[1:]):
         q = (lambda a_, u_: Vector((a_, 0, 0.17 + u_ * 1.45))) if hung else (lambda a_, u_: Vector((a_, 0.09 * u_ / 0.11, 0.17 - 0.07 * u_ / 0.11)))
         m.beam("t_iron", c + q(a, u), c + q(b, w), 0.005)
+    bmesh.ops.transform(m.bm, matrix=Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Scale(size, 4), verts=[v for v in m.bm.verts if v not in had])
 
 
 def _rope_coil(m, c, r_in, r_out, r=0.016, layers=3, turns=5):
@@ -8386,9 +8394,7 @@ def c_railstation():
     m.box("t_sign", (0, 2.89, 3.6), (4.0, 0.08, 0.6))
     for x in (-3.1, 3.1):                                                         # lanterns on brackets by the door
         m.beam("t_iron", (x, 2.96, 3.05), (x, 2.62, 3.1), 0.025)
-        _round(m, "t_iron", (x, 2.62, 2.96), [(0.11, 0.0), (0.03, 0.08), (0.015, 0.13)], 12, base="t_iron")
-        m.cyl("lamp_bulb", (x, 2.62, 2.80), 0.055, 0.15, sides=10)
-        _round(m, "t_iron", (x, 2.62, 2.77), [(0.06, 0.0), (0.07, 0.03)], 12, base="t_iron")
+        _lantern(m, (x, 2.62, 2.75), hung=True)
     # a baggage wagon at the far end of the platform, loaded; milk cans and a mail sack waiting by the wall
     bx, by = -8.9, 2.1
     m.box("t_wood_old", (bx, by, P + 0.62), (2.1, 0.95, 0.07))
@@ -10735,9 +10741,7 @@ def c_campyardkit():
     px, py = -2.8, 0.6
     m.cyl("t_wood_old", (px, py, 0), 0.07, 1.9, sides=8)
     m.box("t_iron", (px + 0.16, py, 1.78), (0.32, 0.02, 0.02))
-    m.cyl("t_iron", (px + 0.3, py, 1.5), 0.06, 0.05, sides=8)
-    m.cyl("lamp_glass", (px + 0.3, py, 1.55), 0.05, 0.14, sides=8)
-    m.cyl("t_iron", (px + 0.3, py, 1.69), 0.065, 0.05, sides=8, r1=0.02)
+    _lantern(m, (px + 0.3, py, 1.44), hung=True)
     lean = Matrix.Translation((px + 0.32, py - 0.1, 0.0)) @ Matrix.Rotation(math.radians(-14), 4, 'Y')
     R_ = 0.62
     for k in range(12):                                                           # rim in 12 felloes, 12 spokes, hub
@@ -11550,13 +11554,29 @@ def c_pologoal():
 
 def c_pololines():
     """The polo field's chalk: back lines, the center line with its T, and the 30, 40 and 60 yard lines from each end,
-    for a field 98 m wide with its goals 240 m apart (B1984: the field was an unmarked lawn). Lies 3 cm over flat ground."""
+    for a field 98 m wide with its goals 240 m apart (B1984: the field was an unmarked lawn; then the lines were hard white bars:
+    chalk from a line marker runs uneven in width, thin here and there, scuffed out where the ponies cross). 3 cm over flat ground."""
     m = Mesh("PoloLines")
+    import random
+    rnd = random.Random(1118)
+
+    def line(ax, ay, bx, by):
+        n = max(2, int(math.hypot(bx - ax, by - ay) / 0.8))
+        ux, uy = (bx - ax) / math.hypot(bx - ax, by - ay), (by - ay) / math.hypot(bx - ax, by - ay)
+        w, rows = 0.085, []
+        for k in range(n + 1):
+            w = min(0.11, max(0.045, w + rnd.uniform(-0.022, 0.022)))
+            e = rnd.uniform(-0.012, 0.012)
+            x, y = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+            rows.append(((x - uy * (w + e), y + ux * (w + e), 0.035), (x + uy * (w - e), y - ux * (w - e), 0.035)))
+        for (a, b), (c, d) in zip(rows, rows[1:]):
+            if rnd.random() > 0.05:
+                m.poly("t_chalk", [b, d, c, a])
     for y in (0.0, 120.0, -120.0, 92.6, -92.6, 83.4, -83.4, 65.1, -65.1):
-        m.box("t_white", (0, y, 0.03), (98.0, 0.22, 0.02))
-    m.box("t_white", (0, 0, 0.03), (0.22, 6.0, 0.02))
+        line(-49.0, y, 49.0, y)
+    line(0, -3.0, 0, 3.0)
     for sx in (-49.0, 49.0):
-        m.box("t_white", (sx, 0, 0.03), (0.22, 240.2, 0.02))
+        line(sx, -120.1, sx, 120.1)
     return m.finish()
 
 
@@ -11633,7 +11653,12 @@ def c_reedbed():
     return m.finish()
 
 
-def c_bankwillow():
+def c_bankwillowbare():
+    """The same willow bush in snow country: no leaves, a haze of thin bare twigs (B1984: leafy green willows stood in deep snow)."""
+    return c_bankwillow(bare=True)
+
+
+def c_bankwillow(bare=False):
     """A willow bush for a river bank, about 2.9 m high and 3.8 m across: thin stems from one foot, arching out every way,
     with leafy twigs hanging and standing off them (B1984). The twigs are cut-out cards (t_willowleaf, make_willow_tex.py)
     that take the light of the whole bush, not of each flat card: single leaves cut from sheets read as a few big dark
@@ -11651,6 +11676,19 @@ def c_bankwillow():
 
     def twig(p, d, ln, w, droop, mat=1):
         """A card hanging from p in the direction d, in two lengths, the second bent down; its picture starts at p."""
+        if bare:                                                                  # a thin twig in place of the leaves
+            o, e = d.orthogonal().normalized(), (d + Vector((0, 0, 0.35))).normalized()
+            foot = [bm.verts.new(p + (Matrix.Rotation(h, 3, d) @ o) * 0.006) for h in (0, 2.0944, 4.18879)]
+            top = bm.verts.new(p + e * ln * rnd.uniform(0.7, 1.1))
+            for v in foot:
+                v[soft] = (v.co - p).normalized()
+            top[soft] = e
+            for h in range(3):
+                f = bm.faces.new((foot[h], foot[(h + 1) % 3], top))
+                f.material_index, f.smooth = 0, True
+                for l, c in zip(f.loops, ((h / 3, 0), ((h + 1) / 3, 0), (h / 3, 0.5))):
+                    l[uv].uv = c
+            return
         x = d.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.3, 1.0))))
         x = (x if x.length > 1e-3 else d.orthogonal()).normalized() * w * 0.5
         u0, flip = rnd.randrange(4) * 0.25, rnd.random() < 0.5
@@ -11705,15 +11743,103 @@ def c_bankwillow():
             p = p + dr * (ln / n)
     order = [v[soft].copy() for v in bm.verts]
     bm.verts.layers.float_vector.remove(soft)
-    me = bpy.data.meshes.new("BankWillow")
+    name = "BankWillowBare" if bare else "BankWillow"
+    me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
-    for mat in ("t_bark", "t_willowleaf"):
+    for mat in ("t_bark",) if bare else ("t_bark", "t_willowleaf"):
         me.materials.append(bpy.data.materials.get(mat) or bpy.data.materials.new(mat))
     me.normals_split_custom_set([order[l.vertex_index] for l in me.loops])
-    ob = bpy.data.objects.new("BankWillow", me)
+    ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     return ob
+
+
+def c_reedswinter():
+    """Last summer's reeds standing dead in a frozen shore, about 1.6 m across (B1984: the pond in the snow had green ones): straw
+    blades, many snapped and hanging, and a few cattails gone to seed on dry stalks, with a collar of snow at their foot."""
+    import random
+    rnd = random.Random(1202)
+    m = Mesh("ReedsWinter")
+    tufts = [(rnd.uniform(0, 2 * math.pi), 0.62 * math.sqrt(rnd.random())) for _ in range(8)]
+    for k in range(46):
+        ta, tr = tufts[k % 8]
+        px, py = tr * math.cos(ta) + rnd.gauss(0, 0.07), tr * math.sin(ta) + rnd.gauss(0, 0.07)
+        broken = k % 3 == 0
+        _reed_blade(m, "t_reed_dead", px, py, rnd.uniform(0.5, 0.95) if broken else rnd.uniform(0.8, 1.6), rnd.uniform(0.014, 0.024),
+                    rnd.uniform(0, 2 * math.pi), rnd.uniform(0.05, 0.3), rnd.uniform(1.3, 2.3) if broken else rnd.uniform(0.1, 0.9), rnd.uniform(-0.8, 0.8))
+    for k in range(5):
+        a, rr = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.1, 0.6)
+        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.1, 1.6), rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), stalk="t_reed_dead")
+    for k, (ta, tr) in enumerate(tufts):
+        _blob(m, "t_snow", (tr * math.cos(ta), tr * math.sin(ta), 0.0), (0.24, 0.2, 0.07), 1202 + k, sub=2, rough=0.25, freq=2.0)
+    return m.finish()
+
+
+def c_snowmeltice():
+    """The ice along Snowmelt Pond's shore (B1984: a blue summer pond lay in deep snow): a thin shelf that follows the water's
+    own edge, 1 to 4 m wide and broken toward the open water, snow blown onto its back, and floes that have come loose.
+    The origin is the middle of the pond at the water's surface. Cut from props.json and height.bin: rebuild it if that pond changes."""
+    import json as _json
+    from mathutils import noise
+    import random
+    rnd = random.Random(1203)
+    import zlib
+    import numpy as np
+    data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "World", "Data")
+    with open(os.path.join(data, "props.json"), encoding="utf-8") as fh:
+        rivers = _json.load(fh)["rivers"]
+    with open(os.path.join(data, "height.bin"), "rb") as fh:
+        H = (np.cumsum(np.frombuffer(zlib.decompress(fh.read()), "<u2").reshape(3841, 3841).astype(np.int64), axis=1) & 0xFFFF) / 65535.0 * 700.0 - 60.0
+    cx, cz = SNOWMELT
+    water = next(r["flat"][1] for r in rivers if len(r["flat"]) < 240 and math.hypot(r["flat"][len(r["flat"]) // 8 * 4] - cx, r["flat"][len(r["flat"]) // 8 * 4 + 2] - cz) < 9)
+
+    def ground(x, z):
+        fx, fz = (x + 4500) / 2.34375, (z + 4500) / 2.34375
+        i, j = int(fz), int(fx)
+        u, v = fx - j, fz - i
+        return float((H[i, j] * (1 - u) + H[i, j + 1] * u) * (1 - v) + (H[i + 1, j] * (1 - u) + H[i + 1, j + 1] * u) * v)
+
+    def shore(a):
+        """How far the water's edge is from the middle, in the direction a (Unity x and z): where the ground comes up through it."""
+        r = 3.0
+        while r < 45 and ground(cx + r * math.cos(a), cz + r * math.sin(a)) < water:
+            r += 0.1
+        return r
+
+    m = Mesh("SnowmeltIce")
+    N, TOP = 220, 0.035
+    rows = []
+    for i in range(N):
+        a = math.tau * i / N
+        u = Vector((math.cos(a), math.sin(a), 0))
+        out = shore(a) + 1.2                                                      # its back is under the snow of the bank
+        wide = 3.4 + 1.9 * noise.noise(u * 2.3 + Vector((5, 1, 0))) + 0.9 * noise.noise(u * 9.0) + 0.5 * noise.noise(u * 27.0)
+        inner = out - 1.2 - max(0.6, wide)
+        snow = inner + (out - inner) * (0.45 + 0.35 * noise.noise(u * 6.0 + Vector((0, 9, 3))))
+        at = lambda r, z: m.bm.verts.new((-r * math.cos(a), -r * math.sin(a), z))      # Blender x = -Unity x, y = -z
+        rows.append([at(inner + 0.02, -0.03), at(inner, TOP), at(snow, TOP), at(snow + 0.35, TOP + 0.03), at(out, TOP + 0.05)])
+    for i in range(N):
+        a, b = rows[i], rows[(i + 1) % N]
+        for k in range(4):
+            fc = m.bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+            if k and fc.normal.z < 0 or not k:
+                fc.normal_update()
+            if k and fc.normal.z < 0:
+                fc.normal_flip()
+            m._tag([fc], "t_lake_ice" if k < 2 else "t_snow")
+    for k in range(13):                                                           # floes
+        a = rnd.uniform(0, math.tau)
+        r = (shore(a) - 4.5) * rnd.uniform(0.45, 1.0)
+        c, size, q = (-r * math.cos(a), -r * math.sin(a)), rnd.uniform(0.35, 1.3), rnd.randint(5, 8)
+        ring = [(c[0] + size * rnd.uniform(0.7, 1.1) * math.cos(math.tau * j / q), c[1] + size * rnd.uniform(0.6, 1.0) * math.sin(math.tau * j / q)) for j in range(q)]
+        top = [m.bm.verts.new((x, y, TOP - 0.008)) for x, y in ring]
+        low = [m.bm.verts.new((x, y, -0.05)) for x, y in ring]
+        m._tag([m.bm.faces.new(top)] + [m.bm.faces.new((low[j], low[(j + 1) % q], top[(j + 1) % q], top[j])) for j in range(q)], "t_lake_ice")
+    return m.finish()
+
+
+SNOWMELT = (2573.0, -3386.0)
 
 
 def c_reedbelt():
@@ -12482,7 +12608,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("CampTripod", c_camptripod), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -14633,8 +14759,7 @@ def camp_tent():
         m.beam("t_wood", (x_ + math.copysign(0.9, x_), 0, -0.05), (x_ + math.copysign(0.9, x_), 0, 0.12), 0.03)
     m.box("t_wood_old", (0.2, -0.0, 0.03), (1.6, 0.7, 0.06))                    # bedroll inside
     m.box("t_red", (-0.55, 0.0, 0.085), (0.9, 0.62, 0.05))                        # its blanket, showing at the door
-    m.cyl("t_iron", (-L / 2 - 0.3, 0.55, 0.0), 0.07, 0.2, sides=8)                # a lantern by the door
-    m.cyl("t_glass", (-L / 2 - 0.3, 0.55, 0.05), 0.075, 0.1, sides=8)
+    _lantern(m, (-L / 2 - 0.3, 0.55, 0.0))                                        # a lantern by the door
     for k in (0, 1):                                                              # a pair of boots
         m.box("t_leather", (-L / 2 - 0.25, -0.5 - 0.14 * k, 0.13), (0.11, 0.1, 0.26), rot=(0, 0.1 * k, 0))
         m.box("t_leather", (-L / 2 - 0.33, -0.5 - 0.14 * k, 0.045), (0.26, 0.1, 0.09))

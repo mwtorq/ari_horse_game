@@ -1019,6 +1019,23 @@ def winery(G):
     return ob, cols
 
 
+def _limb(m, mat, pts, rng, sides=6):
+    """A gnarled stem through pts (x, y, z, radius), its rings knobby and each turned a little (B2452: trunks were square beams)."""
+    P, rings, turn = [Vector(p[:3]) for p in pts], [], rng.uniform(0, 6.283)
+    for i, p in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        u = d.cross(Vector((1, 0, 0)) if abs(d.x) < 0.9 else Vector((0, 1, 0))).normalized()
+        v = d.cross(u)
+        turn += rng.uniform(-0.15, 0.35)
+        r = pts[i][3]
+        rings.append([m.bm.verts.new(p + (u * math.cos(turn + 6.2832 * k / sides) + v * math.sin(turn + 6.2832 * k / sides)) * r * rng.uniform(0.78, 1.25)) for k in range(sides)])
+    fs = [m.bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k])) for a, b in zip(rings, rings[1:]) for k in range(sides)]
+    fs.append(m.bm.faces.new(rings[-1]))
+    for f in fs:
+        f.smooth = True
+    m._tag(fs, mat)
+
+
 def vine_row(G, name, seed):
     """20 m of trellised grapevine: posts every 5 m (sunk half a meter so slopes don't show daylight under them),
     three wires, a gnarled trunk every 1.25 m with its arms along the low wire, a leafy hedge over the wires and
@@ -1041,16 +1058,17 @@ def vine_row(G, name, seed):
     while y < Lh:
         top = Vector((rng.uniform(-0.04, 0.04), y, 0.78))
         mid = Vector((rng.uniform(-0.07, 0.07), y + rng.uniform(-0.08, 0.08), 0.4))
-        m.beam("t_timber", (top.x * 0.3, y, -0.6), mid, 0.075)
-        m.beam("t_timber", mid, top, 0.06)
+        foot, lean = (top.x * 0.3, y + rng.uniform(-0.05, 0.05)), rng.uniform(-0.05, 0.05)
+        _limb(m, "t_bark", [(foot[0], foot[1], -0.6, 0.05), (foot[0], foot[1], -0.02, 0.055), (foot[0] + 0.02, foot[1] + lean, 0.1, 0.038), (mid.x - 0.02, mid.y - lean, 0.27, 0.04),
+                            (mid.x, mid.y, 0.44, 0.032), (top.x + 0.01, top.y + lean * 0.5, 0.62, 0.036), (top.x, top.y, 0.79, 0.046), (top.x, top.y, 0.86, 0.02)], rng)
         for s in (-1, 1):                                                                  # cordon arms
-            m.beam("t_timber", top, (top.x + rng.uniform(-0.03, 0.03), y + s * 0.6, 0.8), 0.04)
+            _limb(m, "t_bark", [(top.x, top.y, 0.79, 0.028), (top.x + rng.uniform(-0.02, 0.02), y + s * 0.22, 0.825, 0.021), (top.x, y + s * 0.42, 0.80, 0.019), (rng.uniform(-0.02, 0.02), y + s * 0.64, 0.805, 0.012)], rng, 5)
         if k % 2 == 0:                                                                     # weeds the hoe missed at the trunk
             _tuft(m, rng.uniform(-0.12, 0.12), y + rng.uniform(-0.3, 0.3), rng, rng.uniform(0.14, 0.28))
         y += 1.25
         k += 1
     cards = []                                                                             # leaf sprays on cut-out cards over the hedge
-    li = m.slot("t_vineleaf")
+    li = m.slot("t_vineleaf_grape")
     y = -Lh + 0.2
     while y < Lh - 0.1:                                                                    # the row's middle: more leaves. It was solid green lumps, and up close they read as eggs (build 3757)
         for zc in (1.08, 1.42, 1.7):
@@ -1074,19 +1092,23 @@ def vine_row(G, name, seed):
                 f.material_index = li
                 cards.append((rng.randrange(4), rng.random() < 0.5))
         y += 0.3
-    for _ in range(14):                                                                    # grape bunches under the leaves
-        gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
-        gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
-        for dz, r, n_ in ((0.0, 0.034, 3), (-0.055, 0.03, 2), (-0.105, 0.026, 1)):        # a hanging cone of berries, not two balls
-            for j in range(n_):
-                q = rng.uniform(0, 2 * math.pi)
-                d = 0.03 if n_ > 1 else 0.0
-                _blob(m, "t_vinegrape", (gx + d * math.cos(q), gy + d * math.sin(q), 0.97 + dz + rng.uniform(-0.01, 0.01)), (r, r, r * 1.15), rng, jitter=0.12, subdiv=0)
+    bunches, bi = [], m.slot("t_vinebunch")                                                # full bunches under the leaves, on two crossed pictures (B2452: six lumps each)
+    for k in range(34):
+        gy, side = -Lh + 0.5 + (2 * Lh - 1.0) * (k + rng.uniform(0.1, 0.9)) / 34, 1 if k % 2 else -1
+        gx, top, hb, q = side * rng.uniform(0.20, 0.33), rng.uniform(0.74, 0.92), rng.uniform(0.19, 0.25), rng.uniform(-0.5, 0.5)
+        for t in (q, q + math.pi / 2):
+            u = Vector((math.sin(t), math.cos(t), 0)) * hb / 4
+            m.bm.faces.new([m.bm.verts.new(Vector((gx, gy, z_)) + a * u) for a, z_ in ((-1, top - hb), (1, top - hb), (1, top), (-1, top))]).material_index = bi
+            bunches.append(rng.randrange(2) * 0.5)
     sticks(m)
     ob = m.finish()
     me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
-    leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
+    leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf_grape"][0]
     uvl = me.uv_layers[0].data
+    hung = [i for i, mm in enumerate(me.materials) if mm.name == "t_vinebunch"][0]
+    for p, u0 in zip([p for p in me.polygons if p.material_index == hung], bunches):
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = (u0 + a * 0.5, b)
     k = 0
     for p in me.polygons:
         if p.material_index != leaf:
@@ -1161,7 +1183,7 @@ def _vine_row_far(G, name, seed):
     for e in (-1, 1):
         m.box("t_wood_gray", (0, e * 9.94, 0.6), (0.12, 0.12, 2.24))
     m.box("t_vinecore_far", (0, 0, 1.28), (0.22, 19.7, 0.94))                  # from afar the middle stands for most of the leaves, so it has their color
-    li = m.slot("t_vineleaf")
+    li = m.slot("t_vineleaf_grape")
     cards = []
     y = -10.1
     while y < 9.6:                                                                          # shaggy: sprays lean out, overlap and vary in height
@@ -1179,7 +1201,7 @@ def _vine_row_far(G, name, seed):
         y += 0.7
     sticks(m)
     ob = m.finish()
-    _cards_uv(ob, cards)
+    _cards_uv(ob, cards, "t_vineleaf_grape")
     return ob
 
 
@@ -1609,7 +1631,7 @@ def export_ridge(G):
             for o_ in (ob if isinstance(ob, list) else [ob]):
                 soften(o_, angle=70.0)
                 if name.startswith("VineRow") and not o_.name.endswith("_Alley"):
-                    leaf_light(o_)
+                    leaf_light(o_, "t_vineleaf_grape")
         for o_ in (ob if isinstance(ob, list) else [ob]):
             if o_.name.startswith("CellarTurf"):                                # grass takes the light from above, as the lawn's own tufts do
                 o_.data.normals_split_custom_set([(0.0, 0.0, 1.0)] * len(o_.data.loops))
