@@ -315,13 +315,15 @@ for sd in (-1, 1):
     box('amber', (sd * 0.955, 0.99, 6.0), (0.10, 0.17, 0.04), 0.02)
     tube('black', [(sd * 0.56, 1.475, 6.012), (sd * 0.56, 1.49, 6.03), (sd * 0.30, 1.80, 6.026)], 0.010, 6)               # the wiper's arm
     tube('black', [(sd * 0.56, 1.475, 6.0), (sd * 0.56, 1.475, 6.034)], 0.022, 8); tube('black', [(sd * 0.47, 1.545, 6.012), (sd * 0.13, 2.055, 6.012)], 0.012, 6)      # its pivot and the blade
-    box('amber', (sd * 0.78, 3.065, 5.955), (0.09, 0.035, 0.04), 0.008)
-    box('amber', (sd * 0.3, 3.085, 5.94), (0.09, 0.035, 0.04), 0.008)
     # Back: tail lamps and brake lights.
     box('red', (sd * 0.99, 1.27, -5.995), (0.15, 0.3, 0.04), 0.02)
     box('amber', (sd * 0.99, 1.6, -5.995), (0.15, 0.2, 0.04), 0.02)
     box('lamp', (sd * 0.99, 1.0, -5.995), (0.15, 0.13, 0.04), 0.02)
     box('red', (sd * 0.85, 2.96, -5.99), (0.22, 0.06, 0.03), 0.01)
+# The amber marker lamps over the route sign, three together and one near each corner (B2477: four were sunk in the roof's curve, out of
+# sight). CityLifeBuild.MarkerLamps lights them after dark: same places there.
+for x in (-0.92, -0.165, 0.0, 0.165, 0.92):
+    box('black', (x, 3.055, 5.997), (0.122, 0.052, 0.034), 0.008); box('amber', (x, 3.055, 6.002), (0.096, 0.034, 0.036), 0.008)
 # The bumper in three parts with gaps between them, a rubber strip along it, towing eyes and a plate with its number.
 box('dark', (0, 0.5, 6.03), (1.56, 0.27, 0.2), 0.03, 3)
 for sd in (-1, 1):

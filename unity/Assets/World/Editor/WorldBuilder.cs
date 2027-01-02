@@ -2093,7 +2093,7 @@ namespace World.EditorTools
                     ("world-cave-cliff", new Vector2(-1211.6f, 1433.3f), new Vector2(-1196.4f, 1440.9f), 1.8f),
                     ("world-cave-hill", new Vector2(263.5f, 1597.8f), new Vector2(246.9f, 1601.7f), 1.8f),
                     // the Gem Mine (B1454): its timbered adit in the hill behind the yard, a drift inside, the first stope
-                    ("world-gem-mine", new Vector2(2722.7f, 2674.4f), new Vector2(2701.0f, 2689.8f), 1.8f),
+                    ("world-gem-mine", new Vector2(2724.0f, 2664.5f), new Vector2(2701.0f, 2689.8f), 1.8f),
                     ("world-gem-mine-inside", new Vector2(2695.4f, 2696.9f), new Vector2(2683.4f, 2709.0f), 1041.95f),
                     ("world-gem-mine-stope", new Vector2(2686.7f, 2707.9f), new Vector2(2673.5f, 2716.2f), 1041.65f),
                     ("world-homestead", new Vector2(50.0f, 1238.0f), new Vector2(61.0f, 1268.0f), 2.2f),   // Miller Homestead; the old spot looked at a brook where a homestead stood before the map moved (B1984)
