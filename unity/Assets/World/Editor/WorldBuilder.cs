@@ -1703,7 +1703,7 @@ namespace World.EditorTools
                     ("world-canal-air", new Vector2(3080f, 3190f), new Vector2(3080f, 3276f), 45f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
-                    ("world-mer-garden", new Vector2(-2339f, 2544f), new Vector2(-2356.6f, 2556.6f), 2.4f),            // reef fish over the Coral Garden (B1569)
+                    ("world-mer-garden-fish", new Vector2(-2339f, 2544f), new Vector2(-2356.6f, 2556.6f), 2.4f),            // reef fish over the Coral Garden (B1569)
                     ("world-mer-rocks", new Vector2(-2333f, 2468f), new Vector2(-2340f, 2461.5f), 1.6f),        // scanned boulders (B686)
                     ("world-mer-rocks-flat", new Vector2(-2313f, 2532f), new Vector2(-2320.3f, 2538.5f), 1.6f),
                     ("world-mer-room-pearl", new Vector2(-2300.0f, 2527.2f), new Vector2(-2300.0f, 2533.0f), 1.7f),
@@ -1913,6 +1913,12 @@ namespace World.EditorTools
                     ("world-lm-inside-police-cell", new Vector2(3236.0f, 3427.8f), new Vector2(3242.0f, 3437.0f), 1.7f),
                     ("world-lm-inside-police-squad", new Vector2(3222.0f, 3427.8f), new Vector2(3213.0f, 3436.0f), 1.8f),
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
+                    // Landmark outsides, from the sidewalk at eye height; the camera looks 9 m up at the far point (below)
+                    ("world-lm-out-city-hall", new Vector2(3432.0f, 3453.0f), new Vector2(3450.0f, 3503.0f), 1.7f),      // B2464
+                    ("world-lm-out-courthouse", new Vector2(3504.0f, 3526.5f), new Vector2(3525.0f, 3570.0f), 1.7f),     // B2464
+                    ("world-lm-out-post-office-back", new Vector2(3286.0f, 3024.5f), new Vector2(3309.0f, 3055.0f), 1.7f),   // B2469
+                    ("world-lm-out-garage", new Vector2(3652.0f, 3172.0f), new Vector2(3676.0f, 3132.0f), 1.7f),         // B2469
+                    ("world-lm-out-horse-market", new Vector2(3058.0f, 2940.0f), new Vector2(3095.0f, 2916.0f), 1.7f),   // B2480
                     ("world-lm-quad-university", new Vector2(3790.0f, 3943.0f), new Vector2(3777.0f, 4009.0f), 1.9f),   // B1535
                     ("world-lm-inside-garage", new Vector2(3669.0f, 3144.0f), new Vector2(3686.0f, 3134.0f), 2.0f),   // B1533
                     ("world-city-zoo-gate", new Vector2(2673.0f, 3829.0f), new Vector2(2673.0f, 3905.0f), 16.0f),   // B1545: over the gate
@@ -2006,7 +2012,7 @@ namespace World.EditorTools
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3854.0f), new Vector2(-2798.0f, 3876.0f), 1.9f),
                     ("world-seabed-hawk", new Vector2(-3873.0f, 3946.0f), new Vector2(-3852.0f, 3934.0f), 2.2f),   // nearer the tower and its camp
                     ("world-seabed-hawk-waymark", new Vector2(-3846.0f, 3929.0f), new Vector2(-3840.0f, 3922.0f), 1.8f),   // the stacked stones up close (B1984)
-                    ("world-seabed-flats", new Vector2(-2990.0f, 446.0f), new Vector2(-2974.0f, 466.0f), 1.8f),   // Wild Horse Flats: the well, wind pump and camp, never pictured before (B1984)
+                    ("world-seabed-flats-well", new Vector2(-2990.0f, 446.0f), new Vector2(-2974.0f, 466.0f), 1.8f),   // Wild Horse Flats: the well, wind pump and camp from the other side (B1984)
                     ("world-new-igloos", new Vector2(2995.0f, -2659.0f), new Vector2(3002.0f, -2679.0f), 1.8f),   // 20 m off, not 40: the snow blocks could not be seen (build 3738)
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
@@ -2146,6 +2152,7 @@ namespace World.EditorTools
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    if (v.name.StartsWith("world-lm-out-")) q.y = GroundAt(v.to.x, v.to.y) + 9f;   // up at the building, not down at its step
                     if (v.name.StartsWith("world-jump-ring-course-"))
                     {
                         bool laid = global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)));

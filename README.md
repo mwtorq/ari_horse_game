@@ -622,6 +622,12 @@ Each sport has a venue out in the countryside, with a host:
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.
   - Landmark doorways no longer flicker where stone, brick, plaster and door frames met in one plane.
+  - Inside and outside nearly every city landmark, paneling, trim and tiles no longer share a surface with the piece beside them, so they don't flicker as you walk past (B2463).
+  - The domes of the Courthouse, Public Library, Opera House and Observatory are old copper gone gray green, and City Hall and the Grand Theater are pale ocher plaster (B2464).
+  - The Post Office has a loading dock at the back with three roller doors, steps and canopies, and the parking garage and the City Stadium's piers are clean gray concrete (B2469).
+  - At the City Horse Market, the stable barns have green shingle roofs and the bunkhouse a red one (B2480).
+  - The City Horse Market's sale hall and barns shut their doors after hours, and its bunkhouse stays open (B2485).
+  - The flags at the Post Office, the Police Station and the observation tower ripple, and the City Zoo's wall has printed banners of its zebras, penguins, macaws and bison (B2464).
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
   - Their elevators have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the elevators.
@@ -980,10 +986,12 @@ Each sport has a venue out in the countryside, with a host:
   - Red rock walls in beds and fallen rocks cover the canyon's long slopes, the overlook and the Stone Arch (B2355).
   - Ledges, loose stones, yuccas and dry grass break up the slope under the canyon lookout, and the mouth of the Canyon Cave is tan sandstone like the hill around it (B2355).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
+  - The sawmill's timbers and floor are weathered gray, its iron roof and engine house are sheets of different ages, and the sawn lumber is pale new pine (B2481).
   - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
   - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
   - The County Fair’s stalls have guy ropes, a scalloped valance, bunting, a cloth-skirted counter with jars, pies and apples, and crates and a barrel behind (B1984).
   - The fair tent's counter and the popcorn wagon's shelf, steps and roof show their wood grain and sheet metal.
+  - The fair tents are dyed canvas, with cloth all around the counter and slatted crates behind it (B2483).
   - The wagon wrecks have spoked wheels with iron tires, loose and missing boards, rags of canvas on the hoops and a split barrel (B1984).
   - The desert village’s street has water troughs, hitching rails, barrels, a parked chuck wagon, hay and a stone well beside it, and its packed earth no longer shows its grain in rows (B1984).
   - Its adobe homes show wear: ragged patches of bare mud brick with shaded joints where the plaster fell, earth splashed unevenly up the foot of the walls and rain stains that thin out under the roof spouts.
@@ -1013,6 +1021,7 @@ Each sport has a venue out in the countryside, with a host:
   - The lookout stands in an open snowy clearing, so trees don't hide the sky to the north.
   - Climb the tower's stairs to an open deck with a roofed bench, the best seat for watching them.
   - The timber lookout towers at the Hilltop Lookout, the ranger station and Hawk Ridge Overlook can be climbed the same way, with railings all around the top.
+  - The towers are weathered gray timber, and the shelter on top has barred windows with sills (B2482).
   - Reach the lookout after 6 PM and the game tells you whether to expect them tonight and about when, or how many nights to wait.
 - every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
@@ -1319,8 +1328,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Seahorses hover and sway in the Coral Garden.
   - The silvery schools that were there before still circle over the city.
   - The sea life is drawn and moved only while you are in or near the sea city, so it costs nothing anywhere else.
-  - Its round windows are glowing pearl panes in shell frames with scallop ribs.
-  - The street lamps and the lanterns under the arches are pearls held in shell lanterns.
+  - Its round windows are glazed with sheets of thin oyster shell, grown over at the rim, in shell frames with scallop ribs, and the lamplight shows through them.
+  - The street lamps and the lanterns under the arches are glowing white pearls held in shell lanterns.
   - The stones of its round walls run around the building, with no strip that repeats.
 - In the new style the tundra's snow lies in soft, pale drifts with wide blue-shaded hollows.
 - Work on the drawn style goes on (B449).
@@ -1747,6 +1756,7 @@ Use those only for testing a branch.
   - Beside Frank, one Sell harvest button sells every garden crop you carry.
   - Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
+  - It has flat, twisted blades, spoked cast wheels, a wooden roller and turned wooden grips (B1984).
   - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot at your own ranch, and Mow shows only while you stand on grass (B1837).
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
@@ -1950,6 +1960,7 @@ Use those only for testing a branch.
 - **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - The trailer has rounded tread-plate fenders, a tread-plate stone guard on the nose, a rub rail and reflectors, cam-bar latches and barred windows on the rear doors, a cleated rubber ramp, and padded stalls with butt bars behind it.
   - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
+  - Its tack room door sits on the straight side behind the rounded nose, each side has one pressed steel fender, and the wheels have hand holes, lug nuts and ribbed tires (B1984).
   - A truck and trailer you already own become the heavy-duty one at no cost (B1979).
   - It costs 1,800 coins (B1980).
   - The six trailers parked at the City Horse Market each stand hitched to a heavy-duty pickup (B1979).
