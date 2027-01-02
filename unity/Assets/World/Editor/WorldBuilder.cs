@@ -865,7 +865,29 @@ namespace World.EditorTools
                     g.sizes = g.sizes.Append(new Vector4(0.9f, 1.15f, 0.68f, 0.8f)).ToArray();          // StyleLook draws it a third taller, as it does the grass: to the hip
                 }
             }
+            var stones = Stones();
+            if (stones != null)
+            {
+                g.stones = g.prototypes.Length;
+                g.prototypes = g.prototypes.Append(stones).ToArray();
+                g.sizes = g.sizes.Append(new Vector4(0.7f, 1.8f, 0.55f, 1.4f)).ToArray();          // StyleLook draws everything here a third taller
+            }
             return g;
+        }
+
+        /// <summary>A handful of loose stones, strewn over dry ground by WorldGrass (Tools/world/make_ground_stones.py, B1984).</summary>
+        static GameObject Stones()
+        {
+            var mesh = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/GroundStones.fbx")?.GetComponentInChildren<MeshFilter>(true);
+            if (mesh == null) { Debug.LogError("[World] GroundStones is missing: the desert's floor stays bare"); return null; }
+            var go = new GameObject("GroundStones");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Cutout("ground_stones", Art + "/Textures/world_stones_red.png", 0f, Color.white, false);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Gen}/Prefabs/GroundStones.prefab");
+            UnityEngine.Object.DestroyImmediate(go);
+            return prefab;
         }
 
         /// <summary>The wheat fields as Tools/world/farm_fields.py lays them: x, z, half length, half width and angle of each.</summary>
@@ -1983,7 +2005,7 @@ namespace World.EditorTools
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
                     ("world-new-canyon-camp", new Vector2(514.5f, -3556.0f), new Vector2(507.0f, -3543.0f), 1.7f),   // from the road beside the camp, looking across the fire to the three tents on their terrace (B1984: the old spot had the fire's flame in front of the middle tent). Build 3737 looked down on the camp from a rim 25 m above; an earlier spot looked into a rock wall
-                    ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
+                    ("world-new-canyon-shade", new Vector2(342.2f, -3466.4f), new Vector2(283.0f, -3482.0f), 2.0f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
                     ("world-new-falls", new Vector2(1118.5f, -3951.5f), new Vector2(1138.0f, -3975.0f), 1.7f),   // from the bank, over the reeds (B1984, build 3756); from the pool's far shore, facing the fall, where a rider arrives: it looked down on the rock from a slope beside it (build 3738). Was:   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
                     ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)

@@ -9634,33 +9634,57 @@ def c_redboulders():
     import random as _r
     rng = _r.Random(3761)
     m = Mesh("RedBoulders")
-    _slab(m, "t_redrock_bed", (0, 0, 0.3), (1.0, 0.78, 0.6), 41, sub=5, rough=0.34, freq=1.4)
+    _slab(m, "t_redrock_bed", (0, 0, 0.3), (1.0, 0.78, 0.6), 41, sub=6, rough=0.34, freq=1.4)
     for k in range(5):
         a = rng.uniform(0, 6.283)
         d = rng.uniform(1.2, 2.6)
         r = rng.uniform(0.28, 0.62)
         _slab(m, "t_redrock_bed", (d * math.cos(a), d * math.sin(a), r * 0.3), (r, r * rng.uniform(0.65, 0.95), r * rng.uniform(0.5, 0.75)),
-              50 + k, sub=4, rough=0.38, freq=1.5)
+              50 + k, sub=5, rough=0.38, freq=1.5)
     ob = m.finish()
     _ledges(ob, 41, 0.6, 0.4)
-    decimate(ob, 1100.0 / len(ob.data.polygons))
-    soften(ob, 45.0)
-    _box_uv(ob, 3.0)
-    return ob
+    return _near_and_far(ob, "RedBoulders", 5200, 900)
+
+
+def _near_and_far(ob, name, near, far):
+    """A rock worn by _ledges() at two weights: near triangles for one you stand beside, and <name>_Far with far triangles
+    for the rest. In one copy of 1,100 triangles the blocks, set out at up to twice their size, showed flat faces 2 m
+    across (B1984, Jan 2, 2027, by the canyon camp)."""
+    # The worn surface folds over itself at the deep joints, which left torn slivers: drawn again as one skin, worn a little smooth.
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    mats = [mt for mt in ob.data.materials]
+    skin = ob.modifiers.new("skin", 'REMESH')
+    skin.mode, skin.voxel_size = 'VOXEL', 0.02
+    bpy.ops.object.modifier_apply(modifier="skin")
+    wear = ob.modifiers.new("wear", 'SMOOTH')
+    wear.factor, wear.iterations = 0.35, 1
+    bpy.ops.object.modifier_apply(modifier="wear")
+    tri = ob.modifiers.new("tri", 'TRIANGULATE')
+    bpy.ops.object.modifier_apply(modifier="tri")
+    ob.data.materials.clear()
+    for mt in mats:
+        ob.data.materials.append(mt)
+    if not ob.data.uv_layers:
+        ob.data.uv_layers.new(name="UVMap")                                           # the new skin has none
+    decimate(ob, near / len(ob.data.polygons))
+    lite = far_join([ob], name, far / len(ob.data.polygons))
+    for o in (ob, lite):
+        soften(o, 42.0 if o is ob else 50.0)
+        _box_uv(o, 2.2)
+    return [ob, lite]
 
 
 def c_redslab():
     """One long block that came off a red cliff in a piece and lies tipped in the ground, with two chips beside it."""
     m = Mesh("RedSlab")
-    _slab(m, "t_redrock_bed", (0, 0, 0.4), (1.6, 0.9, 0.68), 73, sub=5, rough=0.32, freq=1.3)
+    _slab(m, "t_redrock_bed", (0, 0, 0.4), (1.6, 0.9, 0.68), 73, sub=6, rough=0.32, freq=1.3)
     _slab(m, "t_redrock_bed", (1.9, 0.7, 0.14), (0.5, 0.38, 0.3), 74, sub=4, rough=0.38, freq=1.5)
     _slab(m, "t_redrock_bed", (-1.5, -1.0, 0.1), (0.36, 0.3, 0.24), 75, sub=4, rough=0.38, freq=1.5)
     ob = m.finish()
     _ledges(ob, 73, 0.7, 0.45)
-    decimate(ob, 800.0 / len(ob.data.polygons))
-    soften(ob, 45.0)
-    _box_uv(ob, 3.0)
-    return ob
+    return _near_and_far(ob, "RedSlab", 3600, 650)
 
 
 def _ledges(ob, seed=1984, size=1.0, deep=1.0):
