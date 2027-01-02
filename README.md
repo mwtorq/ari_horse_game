@@ -2855,6 +2855,7 @@ Use those only for testing a branch.
   - Air conditioners stand in some of the apartment windows, each with a grille and a bracket (B2388).
   - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
   - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
+  - Each pane also mirrors the houses across the street and the line of their roofs, a little out of true from its neighbor (B2553).
   - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
   - Their brick is laid in small, straight courses with a row of header bricks every sixth course, so it still looks like brick from the sidewalk (B2197).
   - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.
