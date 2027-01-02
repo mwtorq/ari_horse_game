@@ -203,6 +203,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
   - Along the top of the neck the mane is one even line of fine hair combed over to its side, so it also looks right from the far side.
+  - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
+  - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
