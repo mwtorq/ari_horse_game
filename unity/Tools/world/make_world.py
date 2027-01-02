@@ -4247,7 +4247,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # Drifts of sagebrush around the desert places (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sage_flats.py"), OUT], check=True)
 # B1984: and, thinner, over the whole dry country: brush in the low ground, junipers over the red hills
-subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dry_country_scrub.py"), OUT], check=True)
 # The slope over each cave's mouth closed again: the sky showed through the last of its openings (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_caps.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_thresholds.py"), OUT], check=True)
@@ -4316,6 +4316,9 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "polo_turf.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "log_benches.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "juniper_shore.py"), OUT], check=True)
+# The red country's edge thins out, the sandy patches fray, and the Oasis is green only by its water (B1984).
+for _tool in ("red_rim.py", "patch_edges.py", "oasis_dry.py"):
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), _tool), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_depth.py"), OUT], check=True)
 # The map screen's painting, from the finished land (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_ground.py"), OUT], check=True)
