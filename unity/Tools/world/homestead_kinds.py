@@ -5,6 +5,7 @@ stumps) and a flower grower's (berry rows and sunflowers). The dry country has a
 country its woodpiles and a sleigh. The houses wear all eight paints, and the name board and the barrels stand in
 different places. All have shade trees at the front, a trough and hay in the paddock and pots by the steps.
 
+The six big farms, copies of each other too, get the same treatment beside their houses; their paint is in WorldTown.FarmPaint.cs.
 Placed once (marker -33), on the level yard, clear of the lane, the paths, the door and the strip beside the house where the
 build stands the stall and the hitching rail (WorldTown.Lodging.cs). After homestead_yards.py:
 python3 -I homestead_kinds.py <Assets/World/Data>
@@ -52,8 +53,11 @@ BIG = {"HomesteadShed": 5.5, "Silo": 3.6, "Windmill": 4.5, "ranch:Barn": 14.0, "
 stands = [(q["x"], q["z"]) for key in ("people", "markers") for q in data.get(key) or []]
 homes = [q for q in json.load(open(at("world.json"), encoding="utf-8"))["placeList"] if q["name"].startswith("home_")]
 new, trees, painted, tally = [], [], 0, {}
-for n_, q in enumerate(homes):
-    house = min((p for p in props if re.fullmatch(r"House\d", p["m"])), key=lambda p: math.hypot(p["x"] - q["x"], p["z"] - q["z"]))
+farms = [p for p in props if p["m"] == "ranch:House"]
+FARMS = ("flowers", "orchard", "garden", "wood", "hay", "garden")                             # Heather's, Arianna's, Liz's, Willow's, Maxenne's, Alexis'
+for n_, q in enumerate(homes + farms):
+    farm = n_ >= len(homes)
+    house = q if farm else min((p for p in props if re.fullmatch(r"House\d", p["m"])), key=lambda p: math.hypot(p["x"] - q["x"], p["z"] - q["z"]))
     if math.hypot(house["x"] - q["x"], house["z"] - q["z"]) > 8:
         continue
     yaw = math.radians(house["r"])
@@ -62,17 +66,21 @@ for n_, q in enumerate(homes):
     i, j = int((q["z"] + 4500) / D), int((q["x"] + 4500) / D)
     lay = splat[i - 9:i + 10, j - 9:j + 10].mean((0, 1))
     kind = "snow" if lay[8] > 90 else "desert" if lay[5] + lay[9] > 50 else ("garden", "hay", "flowers", "wood", "orchard")[n_ % 5]
+    if farm:
+        n_ -= len(homes)
+        kind = FARMS[n_ % 6]
     tally[kind] = tally.get(kind, 0) + 1
     near = [p for p in props if math.hypot(p["x"] - q["x"], p["z"] - q["z"]) < 60]
     local = [(p, *(lambda dx, dz: (dx * math.cos(yaw) - dz * math.sin(yaw), dx * math.sin(yaw) + dz * math.cos(yaw)))(p["x"] - q["x"], p["z"] - q["z"])) for p in near]
     put = []
     # eight paints instead of four, the name board on either side of the path, the barrels by the porch, the shed or the back door
-    house["m"] = "House%d" % (1 + (n_ * 3 + n_ // 8) % 8)
+    if not farm:
+        house["m"] = "House%d" % (1 + (n_ * 3 + n_ // 8) % 8)
     for p, px, pz in local:
-        if p["m"] == "FarmSign" and math.hypot(px - 4.5, pz - 14) < 1.5 and n_ % 3 == 1:
+        if p["m"] == "FarmSign" and not farm and math.hypot(px - 4.5, pz - 14) < 1.5 and n_ % 3 == 1:
             p["x"], p["z"] = (round(v, 3) for v in spot(-4.7, 13.6))
             p["y"] = round(ground(p["x"], p["z"]), 3)
-    kegs = [p for p, px, pz in local if p["m"] in ("Barrel", "OakBarrel") and math.hypot(px - 6, pz - 4.3) < 1.5]
+    kegs = [p for p, px, pz in local if not farm and p["m"] in ("Barrel", "OakBarrel") and math.hypot(px - 6, pz - 4.3) < 1.5]
     for k, p in enumerate(kegs):
         if n_ % 3:
             x, z = ((6.2, -5.6 - 0.75 * k), (-6.3 - 0.1 * k, -5.0 - 0.8 * k))[n_ % 3 - 1]
@@ -82,11 +90,15 @@ for n_, q in enumerate(homes):
 
     def free(x, z, r, paddock=False, slack=0.0):
         """x right of the door, z out of it, from the yard's middle."""
-        if not paddock and -34.5 < x < -9.5 + r and -20.5 - r < z < 8.5 + r:
+        if farm and (x < -11.5 + r or (z > 10.5 - r and x < 38) or z < -25 + r or (x < 12.5 + r and -6.5 - r < z < 11)):
+            return False                                                                      # a big farm: barn and lane left, paddocks before and behind, the house
+        if farm:
+            pass
+        elif not paddock and -34.5 < x < -9.5 + r and -20.5 - r < z < 8.5 + r:
             return False                                                                      # the paddock
-        if abs(x) < 17.5 + r and 2.5 - r < z < 11.0 + r:
+        elif abs(x) < 17.5 + r and 2.5 - r < z < 11.0 + r:
             return False                                                                      # the front path, the stall and the rail
-        if abs(x) < 7.0 + r and -9.0 - r < z < 9.0 + r:
+        elif abs(x) < 7.0 + r and -9.0 - r < z < 9.0 + r:
             return False                                                                      # the house
         wx, wz = spot(x, z)
         if to_lane(wx, wz) < r + 4.5 or any(math.hypot(a - wx, b - wz) < r + 1.5 for a, b in stands):
@@ -151,9 +163,10 @@ for n_, q in enumerate(homes):
         splat[i0:i1, j0:j1][on] = np.clip(out, 0, 255).astype(np.uint8)[on]
         painted += int(on.sum())
 
-    BACK = [(x, z) for z in (-17, -19, -21, -24, -27) for x in (0, 3, -2, 6, 9, -4, 12)]
-    FRONT = [(s * x, z) for z in (16.5, 18, 20) for x in (15, 18, 21, 24, 12) for s in ((1, -1) if n_ % 2 else (-1, 1))]
-    SIDE = [(x, z) for x in (17, 20, 23, 26) for z in (-17, -20, 14, 17, -24)]
+    YARD = [(x, z) for z in (-4, 0, -8, 3, -12, -16) for x in (20, 23, 26, 30, 34)]
+    BACK = YARD if farm else [(x, z) for z in (-17, -19, -21, -24, -27) for x in (0, 3, -2, 6, 9, -4, 12)]
+    FRONT = YARD if farm else [(s * x, z) for z in (16.5, 18, 20) for x in (15, 18, 21, 24, 12) for s in ((1, -1) if n_ % 2 else (-1, 1))]
+    SIDE = YARD if farm else [(x, z) for x in (17, 20, 23, 26) for z in (-17, -20, 14, 17, -24)]
     if kind == "garden":
         where = block(10.5, 8.6, (FRONT + SIDE + BACK) if n_ % 2 else (SIDE + FRONT + BACK))
         if where:
@@ -218,6 +231,26 @@ for n_, q in enumerate(homes):
     elif kind == "snow":
         scatter("SnowWoodpile", 7.5, 14, -14, -3, 2, turn=90)
         scatter("Sleigh", 9, 22, 12, 20)
+    if farm:
+        # what the kinds above set before or behind a homestead goes beside a farm's house
+        {"garden": lambda: (any(p["m"] == "StoneWell" and math.hypot(p["x"] - q["x"], p["z"] - q["z"]) < 60 for p in new) or scatter("StoneWell", 14, 40, -22, 7), scatter("Bench", 14, 30, -16, 7, turn=90), scatter("Sunflower", 14, 40, -23, 6, 2, turn=90)),
+         "orchard": lambda: scatter("PicnicTable", 14, 38, -20, 7),
+         "hay": lambda: (scatter("HayStack", 14, 42, -23, 6, 5), scatter("WagonWreck", 16, 40, -22, 5)),
+         "wood": lambda: (scatter("LogPile", 15, 40, -22, 5), scatter("StoneWell", 14, 36, -22, 6), scatter("XcCordwood", 14, 24, -20, 4, 2, turn=0), scatter("Stumps", 16, 42, -22, 5)),
+         "flowers": lambda: (scatter("Sunflower", 15, 40, -23, 6, 4, turn=90), scatter("Bench", 14, 30, -16, 7, turn=90))}[kind]()
+        want = (1, 2, 1, 4, 3, 2)[n_ % 6]
+        for _ in range(140):
+            if want <= 0:
+                break
+            x, z = rng.uniform(-9, 44), rng.uniform(-23, 9)
+            if (x > 17 or z < -15) and free(x, z, 3.4, slack=0.6):
+                wx, wz = spot(x, z)
+                trees.append((wx, wz, rng.choice((0, 1, 2)), rng.uniform(0.75, 1.15), rng.uniform(0, 360)))
+                put.append((x, z, 6.0))
+                want -= 1
+        for a in (-1, 1):
+            add("FlowerPot", a * 1.7, 8.6, rng.uniform(0, 360), rng.uniform(.95, 1.15))
+        continue
     # the paddock in use: a trough by the fence nearest the yard, hay thrown down, the ground trodden around them
     for _ in range(12):
         tx, tz = rng.uniform(-15.0, -13.7), rng.uniform(-14, 2)

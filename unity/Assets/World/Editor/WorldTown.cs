@@ -891,6 +891,7 @@ namespace World.EditorTools
                     try { global::Ranch.EditorTools.RanchSceneBuilder.BuildFarmHouseInside(h); }
                     catch (Exception e) { Debug.LogError("[World] farmhouse rooms failed: " + e); }
                 }
+                if (p.m == "ranch:Barn" || p.m == "ranch:House") PaintFarm(h, p, file.props);      // B1984: six farms, six paints
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 if (p.m == "Bison")
                 {
