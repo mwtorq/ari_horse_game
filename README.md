@@ -466,6 +466,7 @@ Each sport has a venue out in the countryside, with a host:
   - The grass of the city parks stops at the curb, clear of the road.
   - Each of the city's small parks has brick walks from its four sides to a garden with clipped hedges and flowers in the middle, benches beside the walks and shade trees on its lawns (B2241).
   - Central Park has a round brick plaza around its fountain, where the benches and lamps stand, and edged brick walks from it to the park's four corners, the pavilion, the bandshell and the playground (B2273).
+  - The lawns of Central Park and the small parks show the mower's stripes, dry patches and clover, bare earth around the trees, and the short cuts people have trodden across Central Park's grass (B2484).
   - Every street around a small park, Central Park and the canal is paved across its full width, with a curb and a sidewalk along the lawn.
     - Cars, buses and riders use these streets too, with parked cars, crosswalks and traffic signals, and people walk around the parks and along the canal's quays (B2245).
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
@@ -1641,6 +1642,9 @@ Use those only for testing a branch.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
   - Small things around the yard look used and real: the wash rack's posts are single beams, the hand pump stands on a concrete slab, the water trough has a rolled rim, old tires in the junk piles have tread, and a dirty stall shows damp, trodden straw under the droppings, lying on that stall's own bed (B1984).
+  - The wheelbarrow is a pressed steel tray on ash handles with a ribbed tire, and its load is muck with droppings and straw (B1984).
+  - The auto-care machine is a ribbed zinc hopper with a sight window, a gear motor and a molded water tank, and each stall gets a zinc feed pan and an iron drinking bowl (B1984).
+  - The stall name plates are brushed brass on one board (B1984).
   - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
@@ -2497,6 +2501,7 @@ Use those only for testing a branch.
   - Children are home by 7 PM, and the stablehands keep working hours.
 - **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars, yellow cabs and pickups (the parked-car models in all their paints), up to 32 walkers on the sidewalks and one or two riders on horseback.
   - Every car in traffic has a driver with both hands on the wheel, and the yellow cabs carry a roof sign and "CITY CAB" on their doors (B2141).
+  - After dark a cab's roof sign is lit from inside, with a small warm halo (B2486).
   - Sedans, hatchbacks, minivans and wagons share the streets, the curbs and the City Parking Garage with the SUVs, pickups and cabs, 13 paints among them (B2170).
   - The city's shopping street has working signals, worn crosswalks, clipped planters, mailboxes and newspaper boxes like every other downtown street (B2238).
   - Street corners are rounded, with a curb ramp and a yellow raised-dot pad at each crosswalk, and the worn yellow center lines end at the stop lines (B2172).
@@ -2643,6 +2648,7 @@ Use those only for testing a branch.
   - Headlights, tail lights and signals shine softly on the asphalt at night, and more in the rain.
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
+    - The street lamps also light the foot of the city's buildings, warm at the sidewalk and fading out a few floors up, all the way down each street (B2479).
     - The street lights over the crossings light the road and sidewalks all the way to the middle of the block, so the street between two lamps is no longer black.
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Steam drifts up from some of the manhole covers (B2390).

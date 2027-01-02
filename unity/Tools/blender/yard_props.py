@@ -288,7 +288,7 @@ def door(ob):
 
 
 MODELS = (("WashRack", (beams,)), ("JunkPileA", (tires, planks)), ("JunkPileB", (tires, planks)), ("JunkPileC", (tires, planks)), ("StallMuck", (soiled,)),
-          ("WheelbarrowMuck", (soiled,)), ("BarnRooms", (soiled, beams)), ("WaterPump", (slab,)), ("WaterTrough", (rim,)), ("LeanToDoor", (door,)))
+          ("BarnRooms", (soiled, beams)), ("WaterPump", (slab,)), ("WaterTrough", (rim,)), ("LeanToDoor", (door,)))
 
 
 def dress(name, obs):
