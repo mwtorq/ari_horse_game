@@ -1832,7 +1832,7 @@ Use those only for testing a branch.
   - Single fallen leaves of oak, maple and beech lie on the fall ground: layers deep on the forest floor, and a few blown across the straw-colored meadows.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
-  - Horses stand in the snow instead of on top of it: each hoof has broken through into a shaded hole, with the snow it pushed out lying around it in an uneven collar.
+  - Horses stand in the snow instead of on top of it: each hoof has broken through into a shaded hole, with the snow it pushed out lying around it in a soft, uneven collar.
   - That pushed-up snow is low, white and grainy like the snow around it, pale blue on its shaded side.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.

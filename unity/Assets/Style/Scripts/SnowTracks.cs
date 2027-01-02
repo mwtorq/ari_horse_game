@@ -34,11 +34,11 @@ namespace Style
         // the snow it pushed out lies around it in a low uneven collar that runs out into the smooth snow. One mesh of
         // these for the hooves nearest the camera, shaded here by the sun's direction. The shader writes no
         // depth, so each collar is built from its far side to its near side: the near rim covers the hoof and the far rim.
-        const int Feet = 40, Sides = 18, Rings = 6;
+        const int Feet = 40, Sides = 28, Rings = 8;          // fewer made sharp little peaks
         const float FeetReach = 28f;
-        static readonly float[] RingAt = { 0.048f, 0.066f, 0.088f, 0.118f, 0.165f, 0.235f };      // meters from the middle of the hoof
-        static readonly float[] RingUp = { 0.018f, 0.048f, 0.057f, 0.038f, 0.015f, 0.002f };
-        static readonly float[] RingSeen = { 1f, 1f, 0.95f, 0.72f, 0.32f, 0f };
+        static readonly float[] RingAt = { 0.048f, 0.060f, 0.074f, 0.092f, 0.116f, 0.147f, 0.188f, 0.242f };      // meters from the middle of the hoof
+        static readonly float[] RingUp = { 0.016f, 0.040f, 0.052f, 0.050f, 0.037f, 0.021f, 0.009f, 0.001f };
+        static readonly float[] RingSeen = { 1f, 1f, 1f, 0.93f, 0.74f, 0.46f, 0.19f, 0f };
         Mesh feetMesh;
         GameObject feetGo;
         readonly Vector3[] feetVerts = new Vector3[Feet * Sides * Rings];
@@ -211,9 +211,9 @@ namespace Style
                 {
                     // Lumps that stay put on the ground while the camera turns around them, no two hooves alike.
                     float wide = 1f + 0.16f * Mathf.Sin(a * 3f + at.x * 41f) + 0.10f * Mathf.Sin(a * 5f + at.z * 37f);
-                    float r = RingAt[q] * size * (q > 1 ? wide : 1f);
+                    float r = RingAt[q] * size * Mathf.Lerp(1f, wide, (q - 1) / 3f);
                     float x = at.x + c * r, z = at.z + s * r;
-                    float lump = 1f + 0.27f * Mathf.Sin(a * 2f + at.x * 29f + at.z * 31f) + 0.16f * Mathf.Sin(x * 61f) * Mathf.Sin(z * 57f);
+                    float lump = 1f + 0.24f * Mathf.Sin(a * 2f + at.x * 29f + at.z * 31f) + 0.12f * Mathf.Sin(x * 47f) * Mathf.Sin(z * 43f);
                     heights[k * Rings + q] = RingUp[q] * size * lump;
                     verts[first + k * Rings + q] = new Vector3(x, at.y + heights[k * Rings + q], z);
                 }
@@ -228,7 +228,7 @@ namespace Style
                     up = (up.y < 0f ? -up : up).normalized;
                     // As bright as level snow where it lies level, a cool gray on the side away from the sun, darkest in the hole.
                     float lit = Mathf.Clamp(Vector3.Dot(up, light) / Mathf.Max(0.25f, light.y), 0f, 1.06f);
-                    float deep = q == 0 ? 0.45f : q == 1 ? 0.8f : 1f;
+                    float deep = q == 0 ? 0.45f : q == 1 ? 0.74f : q == 2 ? 0.94f : 1f;
                     // Snow lights itself from all sides, so its shaded side is a pale blue, never a gray or tan band (build 3765).
                     float red = Mathf.Lerp(0.80f, 0.985f, lit) * deep, green = Mathf.Lerp(0.86f, 0.99f, lit) * Mathf.Lerp(deep, 1f, 0.06f), blue = Mathf.Lerp(0.95f, 1f, lit) * Mathf.Lerp(deep, 1f, 0.16f);
                     var col = new Color(red, green, blue).linear;       // a mesh's colors are used as they are, a material's are not
