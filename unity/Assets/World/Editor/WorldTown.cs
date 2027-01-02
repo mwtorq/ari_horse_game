@@ -1526,9 +1526,9 @@ namespace World.EditorTools
                 string key = "Veh_" + (city && (sp.name.EndsWith("_Optics") || sp.name.EndsWith("_Glass")) ? "Car" : kind) + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
                 if (!Mats.TryGetValue(key, out var m))
                 {
-                    // Painted bodies mirror the street in their lacquer (B2371); the bright look drew them as it draws a horse's coat.
-                    var lacquer = sp.name.EndsWith("_Body") && !sp.transparent ? Shader.Find("CityLife/CarPaint") : null;
-                    if (sp.name.EndsWith("_Body") && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+                    // Painted bodies, wheel rims and lamps mirror the street (B2371); the bright look drew them as it draws a horse's coat.
+                    var lacquer = !sp.transparent ? Shader.Find("CityLife/CarPaint") : null;
+                    if (!sp.transparent && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
                     m = new Material(lacquer != null ? lacquer : Shader.Find("Universal Render Pipeline/Lit")) { name = key };
                     var c = sp.color != null && sp.color.Length >= 3 ? new Color(sp.color[0], sp.color[1], sp.color[2], sp.color.Length > 3 ? sp.color[3] : 1f) : Color.white;
                     m.SetColor("_BaseColor", c);
