@@ -795,6 +795,7 @@ def export(obs, name, smooth=False):
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
                              object_types={'MESH', 'EMPTY'}, mesh_smooth_type='EDGE' if smooth else 'FACE', use_mesh_modifiers=True,
                              path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../blender"))); import turn_faces; turn_faces.after(os.path.join(MODELS, name + ".fbx"), sheets=name == "Sleigh")   # no face left pointing inward (B2565)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs if o.type == 'MESH')
     print("RESULT model", name, "tris", tris)
 

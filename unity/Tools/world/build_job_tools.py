@@ -1329,6 +1329,7 @@ for b in BUILDERS:
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, o.name + ".fbx"), use_selection=True, apply_scale_options='FBX_SCALE_ALL',
                              bake_space_transform=True, object_types={'MESH'}, mesh_smooth_type='EDGE', path_mode='STRIP',
                              embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../blender"))); import turn_faces; turn_faces.after(os.path.join(OUT, o.name + ".fbx"))   # no face left pointing inward (B2565)
     print("RESULT", o.name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons), "size", tuple(round(d, 3) for d in o.dimensions))
 
 ONLY = ARGS[2].split(",") if len(ARGS) > 2 else None        # preview only these models

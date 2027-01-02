@@ -93,6 +93,7 @@ def export(ob):
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
                              object_types={'MESH'}, mesh_smooth_type='FACE', use_mesh_modifiers=True,
                              path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "."))); import turn_faces; turn_faces.after(os.path.join(MODELS, ob.name + ".fbx"))   # no face left pointing inward (B2565)
     ob.data.calc_loop_triangles()
     print("RESULT export", ob.name, "tris", len(ob.data.loop_triangles))
 
