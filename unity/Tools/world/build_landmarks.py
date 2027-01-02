@@ -15872,6 +15872,72 @@ def stair_side(m, x0, sx, y, z, run, h, land):
     bay(run + 0.06, run + land - 0.08, True)
 
 
+def council_desk(m, x, y, z, rot, k):
+    """A council member's desk on the horseshoe (B2295), turned to the middle of the room with the chair behind it: a paneled
+    front, a leather writing pad, a name board, a microphone and papers. They were square tables set crooked to the curve, and the
+    council sat with its back to the public."""
+    c, s = math.cos(rot), math.sin(rot)
+    def bx(mat, u, v, h, size, tilt=0.0):                                   # u along the desk, v toward the room's middle
+        m.box(mat, (x + u * c + v * s, y + u * s - v * c, z + h), size, rot=(tilt, 0, rot))
+    bx("t_wood", 0, 0, 0.752, (1.36, 0.66, 0.045))
+    bx("t_wood_old", 0, 0, 0.72, (1.32, 0.62, 0.03))
+    bx("t_wood_old", 0, 0.27, 0.36, (1.28, 0.035, 0.7))
+    bx("t_wood_old", 0, 0.295, 0.06, (1.3, 0.03, 0.12))
+    for q in (-1, 0, 1):
+        bx("t_wood", q * 0.41, 0.291, 0.42, (0.34, 0.012, 0.5))
+        bx("t_wood", q * 0.41, 0.297, 0.42, (0.26, 0.018, 0.42))
+    for e in (-1, 1):
+        bx("t_wood_old", e * 0.63, 0.0, 0.36, (0.035, 0.56, 0.72))
+    bx("g_leather", 0, -0.08, 0.778, (0.56, 0.36, 0.008))
+    bx("t_white", -0.06 + 0.03 * (k % 3), -0.08, 0.785, (0.21, 0.28, 0.008))
+    bx("t_wood_old", 0, 0.25, 0.81, (0.42, 0.05, 0.075))
+    bx("g_gold", 0, 0.277, 0.812, (0.36, 0.006, 0.045))
+    mu, mv = 0.4, 0.14
+    px, py = x + mu * c + mv * s, y + mu * s - mv * c
+    m.cyl("t_iron", (px, py, z + 0.774), 0.055, 0.022, sides=14)
+    tip = (px - 0.1 * c - 0.16 * s, py - 0.1 * s + 0.16 * c, z + 1.06)
+    rod(m, "t_iron", (px, py, z + 0.79), tip, 0.007, sides=6)
+    rod(m, "t_iron", tip, (tip[0] - 0.02 * s, tip[1] + 0.02 * c, tip[2] + 0.055), 0.016, sides=8)
+    m.cyl("t_pane", (x - 0.48 * c + 0.1 * s, y - 0.48 * s - 0.1 * c, z + 0.775), 0.032, 0.11, sides=12, r1=0.036)
+    chair(m, x - 0.62 * s, y + 0.62 * c, z, rot=rot, mat="g_leather")
+
+
+def council_floor(m, x, z):
+    """The middle of the council chamber (B2295; it was 12 m of bare carpet): the clerk's table, a lectern for whoever speaks, and a
+    turned rail with a gap between them and the public's pews."""
+    table(m, x, 3.3, z, w=1.9, d=0.85, top="t_wood", legs="t_wood")
+    chair(m, x, 4.1, z, rot=0.0, mat="g_leather")
+    bankers_lamp(m, x - 0.6, 3.35, z + 0.76)
+    for q, (u, mt) in enumerate(((0.1, "t_white"), (0.5, "t_white"), (0.72, "g_leather"))):
+        m.box(mt, (x + u, 3.25 + 0.04 * q, z + 0.77 + 0.012 * (q == 2)), (0.22, 0.3, 0.012 + 0.024 * (q == 2)), rot=(0, 0, 0.1 * q))
+    ly = -0.6
+    m.box("t_wood_old", (x, ly, z + 0.05), (0.66, 0.54, 0.1))
+    m.box("t_wood", (x, ly + 0.17, z + 0.58), (0.54, 0.05, 0.98))                                  # its front faces the council
+    m.box("t_wood_old", (x, ly + 0.2, z + 0.6), (0.38, 0.02, 0.7))
+    for e in (-1, 1):
+        m.box("t_wood", (x + e * 0.25, ly, z + 0.58), (0.045, 0.38, 0.98))
+    m.box("t_wood_old", (x, ly + 0.0, z + 0.7), (0.47, 0.34, 0.025))
+    m.box("t_wood", (x, ly - 0.02, z + 1.12), (0.64, 0.5, 0.035), rot=(math.radians(16), 0, 0))
+    m.box("t_wood_old", (x, ly - 0.25, z + 1.07), (0.64, 0.025, 0.055), rot=(math.radians(16), 0, 0))
+    m.box("t_white", (x - 0.02, ly - 0.03, z + 1.142), (0.3, 0.3, 0.006), rot=(math.radians(16), 0, 0.03))
+    rod(m, "t_iron", (x + 0.2, ly + 0.17, z + 1.17), (x + 0.06, ly + 0.0, z + 1.42), 0.008, sides=6)
+    rod(m, "t_iron", (x + 0.06, ly, z + 1.42), (x + 0.045, ly - 0.03, z + 1.475), 0.018, sides=8)
+    ry, hw, gap = -4.1, 5.2, 0.85
+    for sg in (-1, 1):
+        ua, ub = gap, hw
+        mid, ln = x + sg * (ua + ub) / 2, ub - ua
+        m.box("t_wood_old", (mid, ry, z + 0.9), (ln, 0.13, 0.06))
+        m.box("t_wood_old", (mid, ry, z + 0.13), (ln, 0.09, 0.09))
+        n = int(ln / 0.19)
+        for q in range(n + 1):
+            u = x + sg * (ua + 0.08 + (ln - 0.16) * q / n)
+            m.cyl("t_wood", (u, ry, z + 0.17), 0.028, 0.35, sides=8, r1=0.017)
+            m.cyl("t_wood", (u, ry, z + 0.52), 0.017, 0.35, sides=8, r1=0.028)
+        for u in (ua, ub):
+            m.box("t_wood_old", (x + sg * u, ry, z + 0.5), (0.13, 0.13, 1.0))
+            m.box("t_wood", (x + sg * u, ry, z + 1.02), (0.18, 0.18, 0.05))
+
+
 def lounger(m, x, y, z, cloth):
     """A slatted wooden sun lounger on four legs with a raised back and a cushion, its foot toward +y; you can sit on
     it (B1517)."""
@@ -19506,13 +19572,24 @@ def city_hall_in(m):
     for k in range(4):                                                    # past mayors on the gallery wall
         painting(m, -5.4 + k * 3.6, y1, F + 4.2, 1.0, 1.3, axis='x', sgn=-1, seed=8 + 3 * k)
     # the council chamber (west): a horseshoe of desks round the mayor's bench, seats for the public
-    m.box("t_wood", (-(x1 - 2.0), 9.0, F + 0.3), (3.6, 1.0, 0.6))
-    m.box("t_wood", (-(x1 - 3.0), 9.0, F + 0.9), (3.0, 0.8, 1.0))
+    bx_, by_, bz_ = -(x1 + RX) / 2, y1 - 2.35, F + 0.24                     # B2295: the mayor's bench, in the middle of the dais (two bare boxes stood off to one side)
+    m.box("t_wood_old", (bx_, by_, bz_ + 0.5), (4.0, 0.7, 1.0))
+    counter_front(m, bx_, by_ - 0.35, bz_, 4.0, 1.0)
+    m.box("t_wood", (bx_, by_ - 0.02, bz_ + 1.025), (4.16, 0.86, 0.05))
+    m.box("t_wood_old", (bx_, by_ - 0.3, bz_ + 1.12), (4.0, 0.06, 0.14))
+    for q in (-1, 0, 1):
+        m.box("g_leather", (bx_ + q * 1.25, by_ + 0.08, bz_ + 1.054), (0.56, 0.4, 0.008))
+        m.box("t_white", (bx_ + q * 1.25 + 0.03, by_ + 0.08, bz_ + 1.062), (0.21, 0.28, 0.008))
+        rod(m, "t_iron", (bx_ + q * 1.25 + 0.36, by_ - 0.1, bz_ + 1.05), (bx_ + q * 1.25 + 0.26, by_ + 0.04, bz_ + 1.34), 0.007, sides=6)
+        chair(m, bx_ + q * 1.25, by_ + 0.85, bz_, rot=0.0, mat="g_leather")
+    m.cyl("t_wood_old", (bx_ + 0.5, by_ + 0.1, bz_ + 1.05), 0.06, 0.022, sides=16)           # the gavel on its block
+    rod(m, "t_wood", (bx_ + 0.43, by_ + 0.1, bz_ + 1.1), (bx_ + 0.55, by_ + 0.1, bz_ + 1.1), 0.026, sides=12)
+    rod(m, "t_wood", (bx_ + 0.49, by_ + 0.1, bz_ + 1.1), (bx_ + 0.52, by_ + 0.33, bz_ + 1.068), 0.009, sides=8)
     for k in range(7):
         a = math.pi * (0.1 + 0.8 * k / 6)
         cx_, cy_ = -(x1 + RX) / 2 + math.cos(a) * 4.2, 3.0 + math.sin(a) * 3.0
-        table(m, cx_, cy_, F, w=1.4, d=0.6, top="t_wood", legs="t_wood")
-        chair(m, cx_ - math.cos(a) * 0.6, cy_ - math.sin(a) * 0.6, F, rot=a + math.pi / 2, mat="g_leather")
+        council_desk(m, cx_, cy_, F, math.atan2(math.sin(a) / 3.0, math.cos(a) / 4.2) - math.pi / 2, k)
+    council_floor(m, -(x1 + RX) / 2, F)
     pews(m, -(x1 - 1.0), -(RX + 1.0), y0 + 1.5, 4, F, step=1.1)
     cs = -(x1 + RX) / 2                                                       # B1656: a carved seal on walnut (it was a board)
     m.box("t_wood_old", (cs, y1 - 0.06, F + 3.6), (4.0, 0.06, 2.6))
