@@ -915,6 +915,7 @@ Each sport has a venue out in the countryside, with a host:
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Here and there along the wide rivers a bank tree has come down, its root plate torn up with the soil still in it, its trunk in the current and its bare limbs above the water.
   - Fern River glides in long smooth reaches that mirror the trees, between banks of dark earth and sedge with sand bars here and there.
+  - Damp, dark earth lies around the ponds at the waterline, with the grass thinning out toward it.
   - The brooks have the same dark earth banks.
   - Groups of old and young trees stand on the banks of Copper Pond, which lay bare in its meadow.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.

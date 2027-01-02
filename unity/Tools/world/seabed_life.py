@@ -1024,7 +1024,40 @@ for rv in data.get("rivers", []):
         if not np.array_equal(new, cell):
             splat[i, j] = new
             earth += 1
+# The ponds' rims too: in places the lawn ran straight into the water in one line, in others a pale ring lay around it. Damp dark earth
+# from under the water to a foot or so above it, wider and narrower as the bank flattens, grass showing through at its upper edge.
+rims = 0
+for rv in data.get("rivers", []):
+    f = np.array(rv["flat"], np.float64).reshape(-1, 4)
+    if len(f) < 9 or f[0, 1] < 0.6 or f[:, 3].max() < 7 or np.hypot(np.diff(f[:, 0]), np.diff(f[:, 2])).sum() >= 130:
+        continue
+    wy, reach = float(f[0, 1]), float(f[:, 3].max()) + 9.0
+    for i in range(int((f[:, 2].min() - reach + HALF) / DS), int((f[:, 2].max() + reach + HALF) / DS) + 1):
+        for j in range(int((f[:, 0].min() - reach + HALF) / DS), int((f[:, 0].max() + reach + HALF) / DS) + 1):
+            if not (0 <= i < S and 0 <= j < S):
+                continue
+            x, z = (j + 0.5) * DS - HALF, (i + 0.5) * DS - HALF
+            if (np.hypot(f[:, 0] - x, f[:, 2] - z) - f[:, 3]).min() > 9.0:
+                continue
+            up = ground(x, z) - wy
+            wet = min(1.0, max(0.0, (0.62 + 0.22 * math.sin(x * 0.31 + 1.7 * math.sin(z * 0.23)) - up) / 0.5)) * min(1.0, max(0.0, (up + 2.2) / 0.8))
+            cell = splat[i, j].astype(int)
+            if wet < 0.05 or cell[5] > 30 or cell[7] > 60 or cell[8] > 30 or cell[9] > 30 or np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() < 6:
+                continue
+            soft = cell[0] + cell[1] + cell[2] + cell[3] + cell[6]
+            give = int(0.9 * wet * soft)                                            # what the earth takes over, from each in its share
+            if give < 12 or cell[4] > 0.6 * (soft + cell[4]) * wet:
+                continue
+            new = cell.copy()
+            for q in (0, 1, 2, 3, 6):
+                new[q] = cell[q] - int(round(give * cell[q] / soft))
+            new[2] += int(0.24 * give)
+            new[4] += cell[[0, 1, 2, 3, 4, 6]].sum() - new[[0, 1, 2, 3, 4, 6]].sum()
+            splat[i, j] = np.clip(new, 0, 255)
+            rims += 1
+print("seabed life: dark earth around the ponds, %d cells changed" % rims)
+earth += rims
 if earth:
     open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-print("seabed life: dark earth on the banks of the river and the brooks, %d cells changed" % earth)
+print("seabed life: dark earth on the banks of the river and the brooks, %d cells changed" % (earth - rims))
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))
