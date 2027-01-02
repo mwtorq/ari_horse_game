@@ -300,6 +300,7 @@ Each sport has a venue out in the countryside, with a host:
   - Shoulder-length hair ends in loose, uneven locks that float a little in the water.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
   - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
+  - The long loose hair of five of them ends in single wet tips of different lengths.
   - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
   - No pale skin shows through the crown of their hair, and they float with a calm, slight smile.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
@@ -2086,6 +2087,7 @@ Use those only for testing a branch.
   - Its seat sweeps up into a thin curved cantle, and two stuffed panels show under it with a gap along the horse's spine.
   - Saddles and bridles take the shape of the horse under them, so a wide Quarter Horse or draft horse no longer shows through the Western saddle's leg pieces.
   - The Western saddle's belly straps lie on the coat and move with it as the horse walks, turns or grazes.
+  - Its stirrup flaps lie whole over the woven blanket on every breed, where the blanket used to cut through the back edge of the right one.
   - The edge of the saddle pad stands just clear of the coat all the way around.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
