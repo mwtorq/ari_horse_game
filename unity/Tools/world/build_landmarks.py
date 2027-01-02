@@ -912,6 +912,10 @@ def stair(m, x, y, z0, z1, w=2.0, axis='y', sgn=1, mat="t_wood", rail="t_iron"):
         c = (x + o, y, z0 + h / 2) if axis == 'x' else (x, y + o, z0 + h / 2)
         s = (run, w, h) if axis == 'x' else (w, run, h)
         m.box(mat, c, s)
+        # B2439: a tread with a lip over each riser (the flight was one stack of plain blocks)
+        o -= sgn * 0.015
+        m.box({"t_wood_old": "t_wood", "t_wood": "t_wood_old"}.get(mat, "t_trim"), (x + o, y, z0 + h - 0.014) if axis == 'x' else (x, y + o, z0 + h - 0.014),
+              (run + 0.03, w + 0.03, 0.036) if axis == 'x' else (w + 0.03, run + 0.03, 0.036))
     L = n * run
     for sd in (-1, 1):
         e = sd * (w / 2 - 0.06)
@@ -5370,6 +5374,7 @@ def concert_foyer(m, x0, x1, y0, y1, z):
     for k in range(39):
         m.box("t_iron", (-11.4 + k * 0.5, y1 - 2.58, BZ + 0.5), (0.03, 0.03, 0.9))
     top = stair(m, 9.0, y0 + 0.9, z, BZ - 0.0, w=1.6, axis='y', sgn=1)
+    stair_side(m, y0 + 0.9, 1, 8.2, z, top[1] - y0 - 0.9, BZ - z, 0, axis='y', trim="t_wood_old", panel="t_wood")      # B2439: its side was a blank sheet
     for x in (-8.0, -5.0, -2.0, 1.0, 4.0):                               # balcony seats and little tables
         cafe_set(m, x, y1 - 1.3, BZ)
     # the bar (left room)
@@ -6063,9 +6068,9 @@ def floor_arrow(m, x, y, z, dx, dy, L=2.6, mat="t_white"):
     """A painted traffic arrow on a floor at z, centered at (x, y), pointing along (dx, dy)."""
     tx, ty = x + dx * L / 2, y + dy * L / 2
     m.box(mat, (x - dx * 0.38, y - dy * 0.38, z + 0.006), (L - 0.8 if dx else 0.2, L - 0.8 if dy else 0.2, 0.012))
-    for q in range(6):                                                    # the head, in narrowing strips
-        w, o = 0.95 - q * 0.16, 0.75 - q * 0.13
-        m.box(mat, (tx - dx * o, ty - dy * o, z + 0.006), (0.13 if dx else w, 0.13 if dy else w, 0.012))
+    hd = [(tx, ty), (tx - dx * 0.82 - dy * 0.475, ty - dy * 0.82 + dx * 0.475), (tx - dx * 0.82 + dy * 0.475, ty - dy * 0.82 - dx * 0.475)]
+    up, lo = ([m.bm.verts.new((a, b, z + o)) for a, b in hd] for o in (0.0118, 0.0))           # B2439: a clean triangle (its edges were steps)
+    m._tag([m.bm.faces.new(up), m.bm.faces.new(lo[::-1])] + [m.bm.faces.new((lo[q], lo[(q + 1) % 3], up[(q + 1) % 3], up[q])) for q in range(3)], mat)
 
 
 def garage_dress(m, w, d, lv, lanes):
@@ -6173,7 +6178,7 @@ def parking_garage(m):
                 if cx - sx / 2 + 0.1 < x < cx + sx / 2 - 0.1:
                     m.box("t_ceiling", (x, cy, z - 0.125), (0.16, sy, 0.25))
         for y, bx, bw in ((-9.5, 0, w - 0.8), (-18.6, 0, w - 0.8), (18.6, -4.4, w - 9.6)):
-            m.box("c_concrete", (bx, y, z - 0.16), (bw, 0.45, 0.34))
+            m.box("t_ceiling", (bx, y, z - 0.16), (bw, 0.45, 0.34))      # B2439: painted with the deck (bare ones read as dark blocks)
         for i in range(5):
             for j in (-12.0, 14.0):
                 if j > 0 and i == 4:
@@ -6186,6 +6191,12 @@ def parking_garage(m):
                 if x > w / 2 - 9 and y > d / 2 - 9:
                     continue
                 m.box("t_white", (x, y, z - 2.0), (0.72, 0.72, 1.6))
+                m.box("t_ceiling", (x, y, z - 0.58), (0.72, 0.72, 1.15))      # B2439: painted to the top (the bare upper part read as black)
+                if k == 1:                                                    # rubber corner guards at the street level
+                    for ex in (-1, 1):
+                        for ey in (-1, 1):
+                            for q in range(4):
+                                m.box("g_black" if q % 2 else "t_paint_yellow", (x + ex * 0.345, y + ey * 0.345, z - 2.68 + q * 0.24), (0.06, 0.06, 0.24))
                 m.box(LEVEL[k - 1], (x, y, z - 1.35), (0.73, 0.73, 0.4))
     m.box("c_concrete", (w / 2 - 5, d / 2 - 5, (3.5 + lv * 3.2 + 4) / 2), (7.0, 7.0, lv * 3.2 + 4 - 3.5))  # core above
     m.box("t_glass", (w / 2 - 5, d / 2 - 8.55, (3.8 + lv * 3.2 + 3) / 2), (4.0, 0.1, lv * 3.2 + 3 - 3.8))
@@ -6199,7 +6210,7 @@ def parking_garage(m):
          floor="c_pave", ceil="c_concrete", T=0.3, cx=w / 2 - 5, cy=d / 2 - 5, top=0.3, base="c_concrete",
          lamps=[(w / 2 - 5, d / 2 - 5, 2.4), (0, -12, 2.5), (-15, -12, 2.5), (15, -12, 2.5), (-15, 14, 2.5), (5, 14, 2.5)])
     cx_, cy_ = w / 2 - 5, d / 2 - 5
-    for mt, zc, hz, o in (("t_white", 1.19, 1.6, 0.012), ("t_blue", 1.84, 0.4, 0.02), ("g_black", 0.37, 0.14, 0.024)):    # B2123: painted like the columns (it was bare block)
+    for mt, zc, hz, o in (("t_white", 1.19, 1.6, 0.012), ("t_ceiling", 2.62, 1.16, 0.012), ("t_blue", 1.84, 0.4, 0.02), ("g_black", 0.37, 0.14, 0.024)):    # B2123: painted like the columns (it was bare block)
         for sx in (-1, 1):
             m.box(mt, (cx_ + sx * 2.25, cy_ - 3.5 - o / 2, zc), (2.5 + o, o, hz))
             m.box(mt, (cx_ + sx * (3.5 + o / 2), cy_, zc), (o, 7.0, hz))
@@ -13963,6 +13974,27 @@ def lm_hospital_in(m):
     m.box("t_vinyl", ((x0 + x1) / 2, (y0 + y1) / 2, 0.014), (x1 - x0, y1 - y0, 0.028))   # pale vinyl tiles
     # inside: reception and waiting room, a pharmacy, then a ward of beds behind curtains and an exam room
     desk(m, 18.0, -9.5, 0.0, w=4.0, d=0.8, h=1.1, mat="t_white", top="t_wood", screens=2)
+    # B2439: what a hospital's front desk has on it (it was a bare top): a phone, pens, hand cleanser, flowers, leaflets, a sign-in board
+    m.box("g_black", (18.0, -9.42, 1.19), (0.2, 0.22, 0.05), rot=(math.radians(8), 0, 0.2))
+    m.box("t_steel", (18.03, -9.43, 1.222), (0.09, 0.07, 0.008), rot=(math.radians(8), 0, 0.2))
+    m.box("g_black", (17.93, -9.42, 1.235), (0.05, 0.22, 0.035), rot=(math.radians(8), 0, 0.2))
+    m.cyl("t_wall_blue", (18.42, -9.3, 1.16), 0.035, 0.1, sides=16)
+    for q in range(4):
+        rod(m, ("g_black", "t_red", "t_blue", "g_gold")[q], (18.42, -9.3, 1.2), (18.42 + 0.025 * math.cos(q * 1.7), -9.3 + 0.025 * math.sin(q * 1.7), 1.32), 0.005, sides=6)
+    m.cyl("t_wall_sage", (16.95, -9.72, 1.16), 0.036, 0.15, sides=16)
+    m.cyl("t_white", (16.95, -9.72, 1.31), 0.012, 0.05, sides=10)
+    m.box("t_white", (16.95, -9.745, 1.362), (0.03, 0.08, 0.016))
+    smooth_lathe(m, "t_wall_blue", [((19.7, -9.5, 1.16 + 0.26 * q), r_) for q, r_ in ((0, 0.05), (0.3, 0.085), (0.6, 0.07), (0.85, 0.045), (1.0, 0.055))], sides=20)
+    for q in range(9):
+        a, ln = q * 2.4, 0.06 + 0.09 * ((q * 5) % 9) / 9
+        tip = (19.7 + ln * math.cos(a), -9.5 + ln * math.sin(a), 1.62 + 0.1 * math.sin(q * 1.9))
+        rod(m, "t_green", (19.7, -9.5, 1.38), tip, 0.005, sides=6)
+        ball(m, ("g_cream", "t_paint_yellow", "t_red")[q % 3], *tip, 0.04, sides=12)
+    for q in range(3):
+        m.box("t_steel", (18.75 + q * 0.16, -9.76, 1.19), (0.13, 0.07, 0.05))
+        m.box(("t_wall_blue", "t_wall_sage", "g_cream")[q], (18.75 + q * 0.16, -9.755, 1.27), (0.11, 0.025, 0.21), rot=(math.radians(-10), 0, 0))
+    m.box("t_wood", (17.45, -9.74, 1.17), (0.24, 0.32, 0.012), rot=(0, 0, -0.15))
+    m.box("t_white", (17.45, -9.75, 1.178), (0.21, 0.27, 0.006), rot=(0, 0, -0.15))
     for r in range(2):
         for k in range(6):
             waiting_chair(m, 8.0 + k * 0.62, -12.5 + r * 1.6, 0.03, rot=math.pi if r == 0 else 0.0, mat=("t_blue", "t_wall_sage")[k % 3 == 2])
@@ -15905,6 +15937,7 @@ def lm_opera_in(m):
         for k in range(20):
             top = Z + 0.18 * (k + 1)
             m.box("t_velvet_red", (xf + sx * ((k + 0.5) * 0.3 - 0.004), BY, top - 0.085), (0.308, 1.25, 0.186))
+            m.box("t_velvet_red", (xf + sx * ((k + 0.5) * 0.3 - 0.02), BY, top - 0.015), (0.338, 1.26, 0.048))      # B2439: over the tread's lip
             m.beam("g_gold", (xf + sx * (k * 0.3 - 0.016), BY - 0.66, top - 0.172), (xf + sx * (k * 0.3 - 0.016), BY + 0.66, top - 0.172), 0.014)
     m.box("t_wood", (0, y1 - 1.2, Z + 3.45), (22.4, 2.4, 0.3))                 # balcony along the back wall
     m.box("t_white", (0, y1 - 1.2, Z + 3.25), (22.4, 2.4, 0.1))
@@ -16073,21 +16106,23 @@ def justice(m, x, y, z):
         oval(W, (x + e * 0.11, y - 0.35, z + 0.025), 0.045, 0.1, 0.035, n=7, sides=14)
 
 
-def stair_side(m, x0, sx, y, z, run, h, land):
+def stair_side(m, x0, sx, y, z, run, h, land, axis='x', trim="t_trim", panel="t_plaster"):
     """The open side of a masonry stair facing -y (B2293): a base, a sloping molding under the steps, and raised panels that grow
-    with the climb. x0 = the foot, sx = the way it rises, run x h = the flight, land = the landing's length past the top."""
+    with the climb. x0 = the foot, sx = the way it rises, run x h = the flight, land = the landing's length past the top. axis 'y': the flight rises
+    along y from x0 and its side faces -x at x = y (B2439)."""
     def plate(mat, pts, t):
-        a = [m.bm.verts.new((x0 + sx * u, y + 0.01, z + v)) for u, v in pts]
-        b_ = [m.bm.verts.new((x0 + sx * u, y - t, z + v)) for u, v in pts]
+        at = (lambda u, o_, v: (x0 + sx * u, y + o_, z + v)) if axis == 'x' else (lambda u, o_, v: (y + o_, x0 + sx * u, z + v))
+        a = [m.bm.verts.new(at(u, 0.01, v)) for u, v in pts]
+        b_ = [m.bm.verts.new(at(u, -t, v)) for u, v in pts]
         n = len(pts)
-        o = 1 if sx > 0 else -1
+        o = 1 if (sx > 0) == (axis == 'x') else -1
         fs = [b_[::o], a[::-o]] + [[a[i], a[(i + 1) % n], b_[(i + 1) % n], b_[i]][::o] for i in range(n)]
         m._tag([m.bm.faces.new(f) for f in fs], mat)
     k = h / run
-    plate("t_trim", [(0, 0), (run + land, 0), (run + land, 0.14), (0.14 / k, 0.14)], 0.03)
-    plate("t_trim", [(0.34 / k, 0.14), (run, h - 0.2), (run + land, h - 0.2), (run + land, h - 0.03), (run + 0.02, h - 0.03), (0.17 / k, 0.14)], 0.025)
+    plate(trim, [(0, 0), (run + land, 0), (run + land, 0.14), (0.14 / k, 0.14)], 0.03)
+    plate(trim, [(0.34 / k, 0.14), (run, h - 0.2), (run + land, h - 0.2), (run + land, h - 0.03), (run + 0.02, h - 0.03), (0.17 / k, 0.14)], 0.025)
     def bay(a, c, flat=False):
-        for inset, t, mat in ((0.0, 0.012, "t_trim"), (0.06, 0.024, "t_plaster")):
+        for inset, t, mat in ((0.0, 0.012, trim), (0.06, 0.024, panel)):
             u0, u1 = a + inset, c - inset
             top = (lambda u: h - 0.36 - inset) if flat else (lambda u: u * k - 0.36 - inset * 1.25)
             plate(mat, [(u0, 0.26 + inset), (u1, 0.26 + inset), (u1, top(u1)), (u0, max(0.265 + inset, top(u0)))], t)
@@ -16679,6 +16714,16 @@ def lm_convention_in(m):
             m.box("t_steel", (s_ * u, y1 - 0.05, 6.3), (5.2, 0.08, 5.0))
             for q in range(4):
                 m.box(("t_porch_slate", "t_wall_night", "t_porch_slate", "t_wall_sage")[(q + g) % 4], (s_ * (u - 1.9 + q * 1.267), y1 - 0.105, 6.3), (1.235, 0.05, 4.9))
+    # B2439: the front wall had nothing on it from the floor to the trusses: the slate lower wall, felt panels and show posters go on
+    for a_, b_ in spans(x0, x1, [(dx, dw + 0.5) for dx, dw, _ in doors]):
+        m.box("t_porch_slate", ((a_ + b_) / 2, y0 + 0.06, 1.4), (b_ - a_, 0.06, 2.8))
+        m.box("t_trim", ((a_ + b_) / 2, y0 + 0.08, 2.84), (b_ - a_, 0.1, 0.1))
+    for g, u in enumerate((-22.6, -15.6, -5.0, 5.0, 15.6, 22.6)):
+        m.box("t_steel", (u, y0 + 0.05, 6.9), (5.2, 0.08, 5.0))
+        for q in range(4):
+            m.box(("t_porch_slate", "t_wall_night", "t_porch_slate", "t_wall_sage")[(q + g) % 4], (u - 1.9 + q * 1.267, y0 + 0.105, 6.9), (1.235, 0.05, 4.9))
+        for e in (-1, 1):
+            poster(m, u + e * (1.1 if abs(u) > 6 else 0.9), y0 + 0.09, 1.75, ("travel", "fair")[(g + (e > 0)) % 2], g + e, h=1.6)
     return 56, 56, 14.2
 
 
@@ -20525,8 +20570,8 @@ def arena_hall_in(m):
         for k in range(4):
             y = y0 + 1.9 + k * 3.7
             m.box("t_wood_old", (xe - sx * 0.45 if sx > 0 else xe + 0.45, y - 0.6, 0.3), (0.7, 1.2, 0.6))
-        for k in range(3):                                                # saddle racks between the stall fronts
-            y = y0 + 3.75 + k * 3.7
+        for k in range(3):                                                # saddle racks on the stalls' fixed fronts, clear of the doors' swing (B2438)
+            y = y0 + 1.25 + (k + (sx > 0)) * 3.7
             m.box("t_wood", (xs + sx * 0.0 - sx * 0.25, y, 1.3), (0.4, 0.12, 0.1))
             # B2438: the saddles the horses wear, on forms over the rack's arm (B1284's were rods and boards)
             m.box("t_wood", (xs - sx * 0.4, y, 1.3), (0.8, 0.1, 0.1))
@@ -20993,7 +21038,19 @@ def old_town_in(m):
             chair(m, -5.0 + k * 3.0 + math.cos(a) * 0.8, -2.6 + (k % 2) * 3.0 + math.sin(a) * 0.8, F, rot=a - math.pi / 2)
     for k in range(5):
         m.cyl("g_gold", (x0 + 0.03, 2.0 + k * 0.5, F + 2.6), 0.12, 0.02, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    stair(m, x1 - 1.0, y0 + 0.6, F, F + BAYm, w=1.2, axis='y', sgn=1, mat="t_wood_old", rail="t_wood")
+    _, sy1 = stair(m, x1 - 1.0, y0 + 0.6, F, F + BAYm, w=1.2, axis='y', sgn=1, mat="t_wood_old", rail="t_wood")
+    # B2439: panels under the stairs, a turned post at their foot, and raised oak panels round the room (the stairs' side was a blank
+    # sheet, and the wainscot was floor boards on the wall)
+    stair_side(m, y0 + 0.6, 1, x1 - 1.6, F, sy1 - y0 - 0.6, BAYm, 0, axis='y', trim="t_wood", panel="t_wood")
+    m.box("t_wood", (x1 - 1.54, y0 + 0.66, F + 0.6), (0.11, 0.11, 1.2))
+    smooth_lathe(m, "t_wood", [((x1 - 1.54, y0 + 0.66, F + 1.2 + q * 0.03), r_) for q, r_ in enumerate((0.03, 0.05, 0.065, 0.065, 0.05, 0.02))], sides=16)
+    for xw, fc, a, b in ((x0 + 0.06, 0.0, y0, fy - 1.0), (x0 + 0.06, 0.0, fy + 1.0, y1), (x1 - 0.06, math.pi, sy1, y1)):
+        dado_panels(m, "t_wood", xw, (a + b) / 2, b - a - 0.1, F + 0.14, F + 1.3, fc, step=0.8)
+    for a, b in ((x0, -0.5), (6.5, x1)):
+        dado_panels(m, "t_wood", (a + b) / 2, y1 - 0.06, b - a - 0.1, F + 0.14, F + 1.3, -math.pi / 2, step=0.8)
+    for a, b in spans(x0, x1, [(dx, dw) for dx, dw, _ in doors]):
+        if b - a > 0.5:
+            dado_panels(m, "t_wood", (a + b) / 2, y0 + 0.06, b - a - 0.1, F + 0.14, F + 1.3, math.pi / 2, step=0.8)
     # realism pass: the tavern's sign over the bar, ceiling beams, lanterns, barrels, a horseshoe over the
     # fireplace, logs, mugs on the bar, candles on the tables, a painting and a rug by the fire
     m.box("t_wood_old", (3.0, y1 - 0.06, F + 3.3), (5.2, 0.06, 0.65))      # B1271: a green board, readable gilt letters
