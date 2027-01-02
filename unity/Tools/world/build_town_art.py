@@ -4640,6 +4640,12 @@ def cave_system(k):
                     best = h_[3]
             return best
 
+        def floor_at(ox, oy, guess):
+            """How high the cave's floor really is here: near a wall it lies up to 0.9 m off the height it has on average, and the
+            flowstone's foot and the fallen rocks hung over it (B1984, Jan 2, 2027)."""
+            hits = [h_[0].z for h_ in (b_.ray_cast(Vector((ox, oy, guess + 1.3)), Vector((0, 0, -1)), 3.5) for b_ in skins) if h_[0]]
+            return max(hits) if hits else guess
+
         def flowstone(x, y, tx, ty, nx, ny, w, fz, hgt):
             wide_, tall_ = rf.uniform(2.4, 4.6), min(hgt * 0.74, rf.uniform(4.0, 7.0))
             nc, nr = max(9, int(wide_ / 0.2)), max(11, int(tall_ / 0.19))
@@ -4670,7 +4676,7 @@ def cave_system(k):
                     a_ = -1 + 2 * c_ / nc
                     al = a_ * wide_ / 2 + 0.06 * noise.noise(seed + Vector((a_ * 9, v_ * 20, 0)))
                     ox, oy = x + tx * al + nx * start, y + ty * al + ny * start
-                    d_ = wall_hit(ox, oy, z_, nx, ny)
+                    d_ = wall_hit(ox, oy, max(z_, fz + 0.3), nx, ny)          # from over the floor: lower, it ran into the floor or under it
                     if d_ is None and sheet(al, v_) <= 0:
                         d_ = w
                     if d_ is None or d_ > w * 0.7 + 2.4:
@@ -4694,8 +4700,17 @@ def cave_system(k):
                     out_ = env * (0.10 + 0.20 * rib + 0.17 * lip + 0.13 * noise.noise(seed + Vector((al * 1.3, z_ * 1.1, 0))) + 0.42 * math.exp(-max(0.0, z_ - fz) / 0.28))
                     d_ = min(d_, smooth[r_][c_]) + 0.07 * (1 - env) - out_ if env > 0.05 else d_ + 0.1
                     seen = any(grid[i][j][4] > 0 for i in range(max(0, r_ - 1), min(nr, r_ + 1) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1))
+                    grid[r_][c_].append(d_)
                     row.append(bm.verts.new((ox + nx * d_, oy + ny * d_, z_)) if seen else None)
                 V.append(row)
+            if min(start + q_[7] for row in grid for q_ in row if q_[4] > 0.05 and q_[2] < fz + 3.0) < 1.5:       # a rider's room in the middle of the passage
+                for v_ in [v_ for row in V for v_ in row if v_]:
+                    bm.verts.remove(v_)
+                return False
+            far_out = []                                           # how far off the wall each row stands on the whole: column by column the picture ran aslant
+            for row in grid:
+                own = [q_[7] for q_ in row if q_[4] > 0.05]
+                far_out.append(sum(own) / len(own) if own else far_out[-1] if far_out else 0.0)
             faces = []
             flip = (tx * ny - ty * nx) > 0                       # so that it faces the passage
             for r_ in range(nr):
@@ -4705,8 +4720,19 @@ def cave_system(k):
                     q_ = [(r_, c_), (r_, c_ + 1), (r_ + 1, c_ + 1), (r_ + 1, c_)]
                     f = bm.faces.new([V[i][j] for i, j in (q_ if flip else q_[::-1])])
                     f.smooth = True
-                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + grid[i][j][2] * 0.5) for i, j in q_}
+                    # measured along the stone: by height alone its foot, which runs out flat, drew the picture out like planks
+                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + (grid[i][j][2] + far_out[i]) * 0.5) for i, j in q_}
                     faces.append(f)
+            hem = [None if v_ is None else bm.verts.new((v_.co.x - nx * 0.06, v_.co.y - ny * 0.06, v_.co.z - 0.75)) for v_ in V[0]]      # on down into the floor, which dips out there: daylight showed under it
+            for c_ in range(nc):
+                if max(grid[0][c_][4], grid[0][c_ + 1][4]) <= 0 or None in (hem[c_], hem[c_ + 1], V[0][c_], V[0][c_ + 1]):
+                    continue
+                ring_ = [hem[c_], hem[c_ + 1], V[0][c_ + 1], V[0][c_]]
+                f = bm.faces.new(ring_ if flip else ring_[::-1])
+                f.smooth = True
+                v0 = [u0 + (grid[0][j][2] + far_out[0]) * 0.5 for j in (c_, c_ + 1)]
+                t.own_uv[f] = dict(zip(ring_, [(u0 + grid[0][j][5] * 0.75, v0[j - c_] - 0.38 * (k_ < 2)) for k_, j in enumerate((c_, c_ + 1, c_ + 1, c_))]))
+                faces.append(f)
             t._tag(faces, DRIP)
             return True
 
@@ -4728,7 +4754,8 @@ def cave_system(k):
                 here = min(ALL, key=lambda s_: (s_[0] - px) ** 2 + (s_[1] - py) ** 2)[2] + 0.2
                 if not free(px, py, 0.9):
                     continue
-                if n_flow < 14 and dice < (0.44 if w > 9.0 else 0.16):
+                here = floor_at(px - nx * 0.5, py - ny * 0.5, here)
+                if n_flow < 11 and dice < (0.44 if w > 9.0 else 0.16):
                     if flowstone(x, y, tx, ty, nx, ny, far_, here, hgt):
                         taken.append((px, py, 1.5))
                         n_flow += 1
@@ -4744,7 +4771,7 @@ def cave_system(k):
                         out_ = min(out_, max(0.0, far_ - 1.5 - r))               # 1.6 m clear on either side of the middle for a rider
                         sx, sy, h = px - nx * (out_ - 0.3) + tx * al, py - ny * (out_ - 0.3) + ty * al, r * rf.uniform(0.55, 0.9)
                         # on the floor, or on the stones that already lie there
-                        on = max([here - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
+                        on = max([floor_at(sx, sy, here) - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
                         stone(sx, sy, on + h * 0.1, r, h, 2 if r > 0.3 else 1)
                         lie.append((sx, sy, r, on + h * 0.62))
                     taken.append((px, py, 1.6))
@@ -14919,7 +14946,7 @@ def mer_stable():
     # wall, bridles on pegs, and a lantern over each stall's front.
     lived = random.Random("mer stable stalls")
     for x in (-4.95, -1.65, 1.65, 4.95):
-        for _ in range(230):                                                                  # cut weed strewn over the tiles, deeper at the back
+        for _ in range(190):                                                                  # cut weed strewn over the tiles, deeper at the back
             px, py = x + lived.uniform(-1.42, 1.42), 2.1 - 2.6 * lived.random() ** 1.7
             a, ln, w = lived.uniform(0, math.tau), lived.uniform(0.14, 0.34), lived.uniform(0.016, 0.032)
             f, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
@@ -14964,14 +14991,63 @@ def mer_stable():
     for k in range(70):                                                                       # weed rooted between the roof tiles, thick near the ribs
         x = wild.choice((-6.9, -3.3, 0.0, 3.3, 6.9)) + wild.gauss(0, 0.5) if k % 3 else wild.uniform(-6.7, 6.7)
         x, a = max(-6.8, min(6.8, x)), math.pi * min(0.97, max(0.04, wild.gauss(0.34, 0.2)))
-        soft.grass(m, "m_seagrass", (x, 0.35 - 3.24 * math.cos(a), 3.59 + 1.75 * math.sin(a)), wild, n=12, h=wild.uniform(0.1, 0.34), spread=wild.uniform(0.06, 0.16), wide=0.014)
+        soft.grass(m, "m_seagrass", (x, 0.35 - 3.24 * math.cos(a), 3.59 + 1.75 * math.sin(a)), wild, n=7, h=wild.uniform(0.1, 0.34), spread=wild.uniform(0.06, 0.16), wide=0.018)
     for k in range(60):                                                                       # and along the plinth, all around
         x, y = (wild.uniform(-7.0, 7.0), wild.choice((-3.05, 3.65, 3.5))) if k % 4 else (wild.choice((-7.05, 7.05)), wild.uniform(-3.0, 3.5))
-        soft.grass(m, "m_seagrass", (x, y, 0.0), wild, n=14, h=wild.uniform(0.16, 0.6), spread=wild.uniform(0.08, 0.2), wide=0.016)
+        soft.grass(m, "m_seagrass", (x, y, 0.0), wild, n=9, h=wild.uniform(0.16, 0.6), spread=wild.uniform(0.08, 0.2), wide=0.021)
     for k in range(12):                                                                       # stones fallen from it
         x, y, r = wild.uniform(-7.4, 7.4), wild.choice((-3.4, 4.0)) + wild.uniform(-0.3, 0.3), wild.uniform(0.09, 0.26)
         if y > 0 or abs(abs(x) % 3.3) < 0.75 or abs(abs(x) % 3.3) > 2.55:                      # never in a stall's way in
             _slab(m, "m_reefrock", (x, y, r * 0.3), (r * 1.3, r, r * 0.7), 760 + k, sub=3, rough=0.26, freq=1.3)
+    # The yard (B1984, build 3770: the stalls opened straight onto bare sand): old slabs the mer-horses come and go over, sand drifted
+    # in from its edges, two mooring posts with a ring each in line with the partitions, and the day's kelp in baskets.
+    yard = random.Random("mer stable yard")
+    x = -6.9
+    while x < 6.8:
+        x1 = min(6.9, x + yard.uniform(0.7, 1.25))
+        y = -3.36
+        while y > -8.9:
+            y1 = y - yard.uniform(0.75, 1.5)
+            cx, cy = (x + x1) / 2, (y + y1) / 2
+            d = 0.16 + 0.5 * max(0.0, (-cy - 4.6) / 4.0) ** 1.6 + 0.30 * max(0.0, abs(cx) / 6.9 - 0.45) + 0.20 * math.sin(cx * 0.9 + 1.3 * math.sin(cy)) + yard.uniform(-0.05, 0.05)
+            top = 0.055 - 0.13 * max(0.0, d)
+            if top > -0.02 and yard.random() > 0.05:
+                tip = (yard.gauss(0, 0.008), yard.gauss(0, 0.008)) if yard.random() < 0.85 else (yard.uniform(-0.04, 0.04), yard.uniform(-0.04, 0.04))
+                _paver(m, yard, x, x1, y1, y, top, tip, "m_paving_old" if yard.random() < 0.3 else "m_paving")
+                if yard.random() < 0.16:
+                    soft.grass(m, "m_seagrass", (x, y1, 0.0), yard, n=7, h=yard.uniform(0.12, 0.3), spread=0.09, wide=0.016)
+            y = y1
+        x = x1
+    for sx in (-3.3, 3.3):
+        m.cyl("m_stone", (sx, -5.9, -0.05), 0.24, 0.17, sides=16, r1=0.21)
+        m.cyl("m_column", (sx, -5.9, 0.12), 0.155, 0.92, sides=16, r1=0.125)
+        m.cyl("m_shell", (sx, -5.9, 1.04), 0.17, 0.07, sides=16, r1=0.15)
+        _ball(m, "m_shell", (sx, -5.9, 1.14), 0.115)
+        ring = [Vector((sx + 0.085 * math.sin(math.tau * k / 14), -6.065, 0.80 + 0.085 * math.cos(math.tau * k / 14))) for k in range(15)]
+        for a, b in zip(ring, ring[1:]):
+            m.beam("t_bronze", a, b, 0.018)
+        m.beam("t_bronze", (sx, -6.0, 0.89), (sx, -6.085, 0.885), 0.03)
+        for k in range(3):                                                                    # a rope made fast round it, its end on the slabs
+            hoop = [Vector((sx + 0.155 * math.cos(math.tau * v / 10), -5.9 + 0.155 * math.sin(math.tau * v / 10), 0.50 + 0.026 * (k + v / 10))) for v in range(11)]
+            for a, b in zip(hoop, hoop[1:]):
+                m.beam("t_rope", a, b, 0.024)
+        tail = [Vector((sx + 0.15, -5.95, 0.5)), Vector((sx + 0.21, -6.0, 0.28)), Vector((sx + 0.26, -6.08, 0.09)), Vector((sx + 0.42, -6.22, 0.075)), Vector((sx + 0.60, -6.14, 0.075)), Vector((sx + 0.66, -5.98, 0.075))]
+        for a, b in zip(tail, tail[1:]):
+            m.beam("t_rope", a, b, 0.024)
+    for bx, by, r in ((-6.35, -3.95, 0.30), (-6.0, -4.65, 0.25), (6.35, -4.1, 0.28)):                      # baskets woven of weed stalks, heaped with cut kelp
+        m.cyl("t_wicker", (bx, by, 0.0), r * 0.80, 0.46, sides=20, r1=r)
+        hoop = [Vector((bx + r * math.cos(math.tau * v / 20), by + r * math.sin(math.tau * v / 20), 0.46 + 0.008 * (-1) ** v)) for v in range(21)]
+        for a, b in zip(hoop, hoop[1:]):
+            m.beam("t_wicker", a, b, 0.045)
+        m.cyl("m_kelp", (bx, by, 0.44), r * 0.94, 0.12, sides=14, r1=r * 0.42)
+        for k in range(6):
+            a = math.tau * k / 6 + yard.uniform(-0.3, 0.3)
+            soft.strand(m, (bx + r * 0.6 * math.cos(a), by + r * 0.6 * math.sin(a), 0.53), (math.cos(a), math.sin(a), 0), yard.uniform(0.16, 0.36), yard, blades=3, size=0.8)
+        for k in range(26):                                                                    # cut blades lying every way over the heap
+            a, d, ln = yard.uniform(0, math.tau), r * 0.62 * math.sqrt(yard.random()), yard.uniform(0.14, 0.28)
+            f, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)) * yard.uniform(0.018, 0.034)
+            c = Vector((bx + d * math.cos(a * 3.1), by + d * math.sin(a * 3.1), 0.60 - 0.10 * (d / r) ** 2 + yard.uniform(0, 0.02)))
+            m.poly("m_kelpleaf", [c - f * ln / 2 - Vector((0, 0, 0.05)), c - t, c + f * ln / 2 - Vector((0, 0, 0.06)), c + t])
     for x in (-5.9, -4.0, -2.6, -0.7, 0.7, 2.6, 4.0, 5.9):                                    # kelp hung from the lintel
         soft.strand(m, (x, -2.66, 3.82), (0, -1, 0), 0.55 + 0.25 * rnd.random(), rnd, blades=6)
     ob = m.finish()
@@ -15309,6 +15385,32 @@ def giant_clam(m, z_lip, r=2.0, gape=56, folds=6):
     sheet(rows, "m_reef_rose", True)
 
 
+def _paver(m, rnd, x0, x1, y0, y1, top, tip, mat):
+    """One worn paving slab on the sea floor, its top at `top` and tipped by `tip`, its corners rounded and its edges worn down."""
+    bm = m.bm
+    g = 0.012
+    xs, ys = (x0 + g, x1 - g), (y0 + g, y1 - g)
+    n = [Vector((xs[a] + rnd.uniform(-0.02, 0.02), ys[b] + rnd.uniform(-0.02, 0.02), 0)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    mid = Vector(((x0 + x1) / 2, (y0 + y1) / 2, 0))
+    ring = []                                                        # the corners worn round and the edges worn down
+    for k in range(4):
+        a, b, c = n[k - 1], n[k], n[(k + 1) % 4]
+        r = rnd.uniform(0.03, 0.11)
+        ring += [b + (a - b).normalized() * r, b + (c - b).normalized() * r]
+    z = lambda q, d=0.0: top + tip[0] * (q.x - mid.x) + tip[1] * (q.y - mid.y) - d
+    low = [bm.verts.new((q.x, q.y, -0.16)) for q in ring]
+    rim = [bm.verts.new((q.x, q.y, z(q, 0.022))) for q in ring]
+    face = []
+    for q in ring:
+        w = q + (mid - q).normalized() * 0.035
+        face.append(bm.verts.new((w.x, w.y, z(w))))
+    fs = [bm.faces.new(face)]
+    for k in range(8):
+        j = (k + 1) % 8
+        fs += [bm.faces.new((low[k], low[j], rim[j], rim[k])), bm.faces.new((rim[k], rim[j], face[j], face[k]))]
+    m._tag(fs, mat)
+
+
 def mer_paving():
     """The processional way to the plaza (B1984, build 3769: the arches and columns stood on bare sand): worn slabs laid in courses
     between low curbs, some sunk or tipped, and sand drifted over a good part of them. 60 m long, along x; z = 0 is the sand."""
@@ -15323,30 +15425,7 @@ def mer_paving():
         a = math.sin(x * 0.31 + 1.2 * math.sin(y * 0.7)) + 0.8 * math.sin(x * 0.13 + y * 0.55 + 2.0) + 0.45 * math.sin(x * 0.9 - y * 1.1)
         return max(0.0, min(1.0, 0.34 + 0.30 * a + 0.16 * (abs(y) / wide) ** 2))
 
-    def slab(x0, x1, y0, y1, top, tip, mat):
-        bm = m.bm
-        g = 0.012
-        xs, ys = (x0 + g, x1 - g), (y0 + g, y1 - g)
-        n = [Vector((xs[a] + rnd.uniform(-0.02, 0.02), ys[b] + rnd.uniform(-0.02, 0.02), 0)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
-        mid = Vector(((x0 + x1) / 2, (y0 + y1) / 2, 0))
-        ring = []                                                        # the corners worn round and the edges worn down
-        for k in range(4):
-            a, b, c = n[k - 1], n[k], n[(k + 1) % 4]
-            r = rnd.uniform(0.03, 0.11)
-            ring += [b + (a - b).normalized() * r, b + (c - b).normalized() * r]
-        z = lambda q, d=0.0: top + tip[0] * (q.x - mid.x) + tip[1] * (q.y - mid.y) - d
-        low = [bm.verts.new((q.x, q.y, -0.16)) for q in ring]
-        rim = [bm.verts.new((q.x, q.y, z(q, 0.022))) for q in ring]
-        face = []
-        for q in ring:
-            w = q + (mid - q).normalized() * 0.035
-            face.append(bm.verts.new((w.x, w.y, z(w))))
-        fs = [bm.faces.new(face)]
-        for k in range(8):
-            j = (k + 1) % 8
-            fs += [bm.faces.new((low[k], low[j], rim[j], rim[k])), bm.faces.new((rim[k], rim[j], face[j], face[k]))]
-        m._tag(fs, mat)
-
+    slab = lambda *a: _paver(m, rnd, *a)
     piers = [(-46 + d, s * 3.0) for d in (22, 44, 66) for s in (-1, 1)]
     weeds = []
     x = -long / 2
@@ -17327,7 +17406,7 @@ def export_mer():
             mer_tiles.lay(ob)
         mer_growth.stain(ob)
         soften(ob, recalc=name in ("MerArch", "MerStable"))
-        far = sea_far(ob, 6500, 7, 1) if name == "MerTheater" else sea_far(ob, 6500, 9, 2) if name == "MerStable" else None
+        far = sea_far(ob, 6500, 7, 1) if name == "MerTheater" else sea_far(ob, 7500, 9, 2) if name == "MerStable" else None
         export([ob] + [o for o in (goods, far) if o is not None], name, smooth=True)
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []

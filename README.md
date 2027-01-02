@@ -312,6 +312,7 @@ Each sport has a venue out in the countryside, with a host:
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
   - The Kelp Stables' walls and floor and the dome rooms' paving are old gray stone.
+  - In front of the stalls is a yard of worn stone slabs half under the sand, with two mooring posts and baskets of freshly cut kelp.
   - Each of its stalls has cut weed on the floor, a rope net of kelp, a bridle on a shell peg and a pearl lantern.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
@@ -1178,6 +1179,7 @@ Each sport has a venue out in the countryside, with a host:
   - Merfolk blink, look calm on their own, and smile when they swim over to you.
   - A merman or mermaid at rest floats in a long, lazy S, the tail out to one side and trailing behind, and no two rest quite alike.
   - The tail's scales run on over the root of the tail fin and thin out into its rays.
+  - Every tail is marked like a living fish's, with a dark back, darker clouds and freckles down its sides, a paler front and a pearly scale here and there.
   - The mermaids' tops are soft cloth that drapes loosely in fine gathers, with a stitched hem and a row of small shell beads along the upper edge.
   - Their fingers curl loosely, and their tail fins are thin and softly ruffled.
   - They swim with their arms along their hips, each at their own rhythm.
@@ -1361,6 +1363,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Stones, tube sponges, small corals and weed gather at the feet of the big rocks, columns and arches, and here and there on the open sand.
   - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
   - The rock it grows on, and the rock of the dive reefs, is weathered stone with olive turf, ragged patches of pink crust algae and a little orange crust sponge.
+  - The dive reefs' table corals have finely pitted plates with a fringe of small fingers, and round-lobed bush corals and ragged-edged crusts grow between them.
   - Its kelp is giant kelp, with a long narrow blade on a small float at every joint of the stem, all streaming with the same current.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
 - The sea city is full of sea life: schools of painted reef fish, each school one kind, swim over the Coral Garden, around the plaza's giant clam, between the domes and over the coral and kelp fields.
@@ -2604,6 +2607,7 @@ Use those only for testing a branch.
   - The paint, chrome and windows of cars, trucks and buses mirror the sky, the buildings and the road, by day and by night (B2371).
   - At night their paint, chrome and windows mirror the lit windows and shops of the street they are on, which slide along the hood as they drive (B2502).
   - The glass of the city's shop windows mirrors the buildings across the street, faintly from the front and strongly along the sidewalk (B2375).
+  - The windows of the city's apartment houses and offices mirror the houses across the street, a little bent and different from pane to pane (B2543).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers in everyday and office clothes go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
@@ -2749,6 +2753,7 @@ Use those only for testing a branch.
   - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
   - The lit lamp of each traffic signal has a soft glow of its own color after dark.
   - Headlights, tail lights and signals shine softly on the asphalt at night, and more in the rain.
+  - Their shine spreads and fades toward you, and comes and goes with the road's rough and smooth patches (B2547).
   - The traffic goes on far down every avenue, in step with the signals, and after dark it is a line of headlights coming and tail lights going (B2514).
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
