@@ -217,7 +217,11 @@ namespace Rider
             static readonly List<Material> autumn = new List<Material>();
 
             /// <summary>Leaf cards of the broadleaf trees (shared by the ranch and the world).</summary>
-            static bool IsLeaf(string n) => n.StartsWith("leaf_cards");
+            static bool IsLeaf(string n) => n.StartsWith("leaf_cards") || IsBloom(n);
+            /// <summary>The flowering bushes by the porch (ShrubBloom). Their sheet is laid out like the trees', so they turn and go
+            /// bare with them (B2344): they stood in full green leaf with pink flowers in the snow (build 3769). In spring and summer they
+            /// keep their own flowers.</summary>
+            static bool IsBloom(string n) => n.StartsWith("bloom_cards");
             /// <summary>A leaf material's own color under this season's picture. The city's street trees ("leaf_cards_street",
             /// <see cref="StreetLeafTint"/>) take their duller green only with green leaves: fall gold, blossom and snow keep their own colors.</summary>
             static Color LeafOwn(Material m, Color own, bool green) =>
@@ -339,7 +343,7 @@ namespace Rider
                 for (int i = 0; i < shared.Length; i++)
                 {
                     var m = shared[i];
-                    if (m == null || !IsLeaf(m.name) || !mats.ContainsKey(m)) continue;
+                    if (m == null || !IsLeaf(m.name) || !mats.ContainsKey(m) || (v == Variant.Blossom && IsBloom(m.name))) continue;
                     if (!any && !swapped.ContainsKey(r)) swapped[r] = (Material[])shared.Clone();
                     shared[i] = VariantOf(m, v);
                     any = true;
@@ -553,6 +557,12 @@ namespace Rider
                     var k = mats[m];
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
+                    if (IsBloom(m.name) && (s == Season.Spring || s == Season.Summer))
+                    {
+                        if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, k.map);
+                        if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, k.color);
+                        continue;
+                    }
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : springLeaves != null ? springLeaves : k.map);
                     Color c = s == Season.Spring ? (springLeaves != null ? Color.white : new Color(1.06f, 1.16f, 0.8f)) :     // the picture holds the young leaves' color (blossom_leaves.py); without it, a fresh lime
                               s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :

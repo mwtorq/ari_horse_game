@@ -1017,7 +1017,7 @@ namespace Style
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseMap)) continue;
-                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !IsTownLeaf(kv.Value.Name(m))) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !kv.Value.Name(m).StartsWith("bloom_cards") && !IsTownLeaf(kv.Value.Name(m))) continue;
                 var map = m.GetTexture(BaseMap);
                 bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red") || map.name.Contains("vine_leaf_fall"));      // gold and scarlet; late-green trees stay cool
                 bool bare = map != null && map.name.Contains("winter");
@@ -1031,7 +1031,7 @@ namespace Style
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseColor)) continue;
-                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn")) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !kv.Value.Name(m).StartsWith("bloom_cards")) continue;
                 Color now = m.GetColor(BaseColor);
                 bool had = winterCrowns.TryGetValue(m, out var w);
                 if (winter)

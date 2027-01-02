@@ -1557,6 +1557,7 @@ Use those only for testing a branch.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   - In winter snow lies in uneven caps on fence rails, gates, posts and hitching rails.
+  - The flowering bushes by the porch turn gold in fall, stand bare in winter and flower again in spring.
   - The flakes are 2 to 4 cm across, white against the trees and barns and smaller the farther off they fall.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
   - Falling leaves drift down only beyond you, never right in front of the camera (B2009).
