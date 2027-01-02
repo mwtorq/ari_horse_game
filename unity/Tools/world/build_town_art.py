@@ -1212,9 +1212,7 @@ def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
     lx_ = 1.42                                                                    # a tin lantern on an iron bracket
     m.beam("t_iron", (lx_, -hd, 2.5), (lx_, -hd - 0.32, 2.5), 0.025)
     m.beam("t_iron", (lx_, -hd - 0.32, 2.5), (lx_, -hd - 0.32, 2.38), 0.015)
-    m.box("t_iron", (lx_, -hd - 0.32, 2.365), (0.16, 0.16, 0.03))
-    m.box("lamp_glass", (lx_, -hd - 0.32, 2.25), (0.13, 0.13, 0.2))
-    m.cyl("t_iron", (lx_, -hd - 0.32, 2.12), 0.09, 0.03, sides=8)
+    _lantern(m, (lx_, -hd - 0.32, 2.03), hung=True, size=1.05)
     ox_, oy_ = hw - 1.5, hd + 1.15                                                # the beehive oven (horno) out back
     solid(wall, (ox_, oy_, 0.25), (1.5, 1.5, 0.5))
     m.cyl(wall, (ox_, oy_, 0.5), 0.72, 0.55, sides=16, r1=0.62)
@@ -2399,9 +2397,7 @@ def clock_tower():
     for x, y, z in TOWER_LAMPS:
         sx = 1 if x > 0 else -1
         n.box("t_iron", (sx * (R - 0.06), y, z + 0.2), (0.12, 0.05, 0.05))
-        n.box("t_iron", (sx * (R - 0.14), y, z + 0.17), (0.2, 0.2, 0.03))
-        n.box("t_iron", (sx * (R - 0.14), y, z - 0.13), (0.18, 0.18, 0.03))
-        n.box("t_litglass_amber", (sx * (R - 0.14), y, z + 0.02), (0.13, 0.13, 0.27))
+        _lantern(n, (sx * (R - 0.14), y, z - 0.18), hung=True, size=1.15, turn=math.pi / 2)
     # slate spire and finial
     m.cyl("t_roof_slate", (0, 0, H + 4.3), (B + 0.6) / math.sqrt(2), 4.6, sides=4, r1=0.05,
           rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
@@ -3821,15 +3817,10 @@ def cave_system(k):
         dx, dy = dx / dl, dy / dl
         t.cyl("t_iron", (x, y, z - 0.1), 0.055, 2.55, sides=8)
         t.cyl("t_iron", (x, y, z - 0.1), 0.12, 0.12, sides=8, r1=0.07)           # foot
-        t.beam("t_iron", (x, y, z + 2.38), (x + dx * 0.5, y + dy * 0.5, z + 2.38), 0.04)  # arm
-        hx, hy, hz = x + dx * 0.46, y + dy * 0.46, z + 2.02
-        t.cyl("t_iron", (hx, hy, hz + 0.3), 0.012, 0.08, sides=4)                  # hook
-        t.cyl("t_iron", (hx, hy, hz + 0.2), 0.15, 0.11, sides=8, r1=0.03)         # cap
-        t.cyl("lamp_bulb", (hx, hy, hz - 0.06), 0.105, 0.26, sides=8, r1=0.11)    # glass
-        t.cyl("t_iron", (hx, hy, hz - 0.11), 0.13, 0.05, sides=8)                 # base
-        for q in range(4):
-            a = math.radians(45 + 90 * q)
-            t.cyl("t_iron", (hx + 0.112 * math.cos(a), hy + 0.112 * math.sin(a), hz - 0.07), 0.012, 0.28, sides=4)
+        bow = [(0.0, 2.05), (0.06, 2.22), (0.17, 2.36), (0.31, 2.43), (0.43, 2.41), (0.47, 2.33)]                # a bent iron arm, and a barn lantern on its hook
+        for (u, h), (v, k_) in zip(bow, bow[1:]):
+            t.beam("t_iron", (x + dx * u, y + dy * u, z + h), (x + dx * v, y + dy * v, z + k_), 0.026)
+        _lantern(t, (x + dx * 0.46, y + dy * 0.46, z + 1.89), hung=True, size=1.3, turn=math.atan2(dy, dx))
     for (x, y, z, size, tilt, turn) in L["crystals"]:
         # A quartz cluster (B1923: the old ones were a few tall plain shards): a lumpy bed of the cave's rock, two or three
         # big points leaning apart, a ring of smaller ones round them and a crust of little ones on the bed, each
@@ -6978,10 +6969,10 @@ def _letters(m, mat, text, x, y, z, h, w=None):
     return x
 
 
-def _lantern(m, c, hung=False):
+def _lantern(m, c, hung=False, size=1.0, turn=0.0):
     """A lit barn lantern standing at c (B1984: they were plain glowing tubes): oil tank, burner, glass globe with the flame's
-    light in it, two guard wires, chimney with its cap, and the bail handle, up when it hangs. 0.33 m high."""
-    c = Vector(c)
+    light in it, two guard wires, chimney with its cap, and the bail handle, up when it hangs. 0.33 m high at size 1."""
+    at, c, had = Vector(c), Vector((0, 0, 0)), set(m.bm.verts)
     _round(m, "t_iron", c, [(0.075, 0.0), (0.082, 0.012), (0.082, 0.05), (0.055, 0.066), (0.036, 0.072), (0.036, 0.088), (0.05, 0.094)], 14, base="t_iron", lid="t_iron")
     _round(m, "lamp_bulb", c + Vector((0, 0, 0.094)), [(0.036, 0.0), (0.056, 0.03), (0.058, 0.06), (0.046, 0.10), (0.034, 0.118)], 14, lid="lamp_bulb")
     _round(m, "t_iron", c + Vector((0, 0, 0.21)), [(0.046, 0.0), (0.05, 0.012), (0.032, 0.022), (0.032, 0.046), (0.05, 0.052), (0.03, 0.072)], 14, base="t_iron", lid="t_iron")
@@ -6995,6 +6986,7 @@ def _lantern(m, c, hung=False):
     for (a, u), (b, w) in zip(arc, arc[1:]):
         q = (lambda a_, u_: Vector((a_, 0, 0.17 + u_ * 1.45))) if hung else (lambda a_, u_: Vector((a_, 0.09 * u_ / 0.11, 0.17 - 0.07 * u_ / 0.11)))
         m.beam("t_iron", c + q(a, u), c + q(b, w), 0.005)
+    bmesh.ops.transform(m.bm, matrix=Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Scale(size, 4), verts=[v for v in m.bm.verts if v not in had])
 
 
 def _rope_coil(m, c, r_in, r_out, r=0.016, layers=3, turns=5):
@@ -8384,9 +8376,7 @@ def c_railstation():
     m.box("t_sign", (0, 2.89, 3.6), (4.0, 0.08, 0.6))
     for x in (-3.1, 3.1):                                                         # lanterns on brackets by the door
         m.beam("t_iron", (x, 2.96, 3.05), (x, 2.62, 3.1), 0.025)
-        _round(m, "t_iron", (x, 2.62, 2.96), [(0.11, 0.0), (0.03, 0.08), (0.015, 0.13)], 12, base="t_iron")
-        m.cyl("lamp_bulb", (x, 2.62, 2.80), 0.055, 0.15, sides=10)
-        _round(m, "t_iron", (x, 2.62, 2.77), [(0.06, 0.0), (0.07, 0.03)], 12, base="t_iron")
+        _lantern(m, (x, 2.62, 2.75), hung=True)
     # a baggage wagon at the far end of the platform, loaded; milk cans and a mail sack waiting by the wall
     bx, by = -8.9, 2.1
     m.box("t_wood_old", (bx, by, P + 0.62), (2.1, 0.95, 0.07))
@@ -10733,9 +10723,7 @@ def c_campyardkit():
     px, py = -2.8, 0.6
     m.cyl("t_wood_old", (px, py, 0), 0.07, 1.9, sides=8)
     m.box("t_iron", (px + 0.16, py, 1.78), (0.32, 0.02, 0.02))
-    m.cyl("t_iron", (px + 0.3, py, 1.5), 0.06, 0.05, sides=8)
-    m.cyl("lamp_glass", (px + 0.3, py, 1.55), 0.05, 0.14, sides=8)
-    m.cyl("t_iron", (px + 0.3, py, 1.69), 0.065, 0.05, sides=8, r1=0.02)
+    _lantern(m, (px + 0.3, py, 1.44), hung=True)
     lean = Matrix.Translation((px + 0.32, py - 0.1, 0.0)) @ Matrix.Rotation(math.radians(-14), 4, 'Y')
     R_ = 0.62
     for k in range(12):                                                           # rim in 12 felloes, 12 spokes, hub
@@ -14541,8 +14529,7 @@ def camp_tent():
         m.beam("t_wood", (x_ + math.copysign(0.9, x_), 0, -0.05), (x_ + math.copysign(0.9, x_), 0, 0.12), 0.03)
     m.box("t_wood_old", (0.2, -0.0, 0.03), (1.6, 0.7, 0.06))                    # bedroll inside
     m.box("t_red", (-0.55, 0.0, 0.085), (0.9, 0.62, 0.05))                        # its blanket, showing at the door
-    m.cyl("t_iron", (-L / 2 - 0.3, 0.55, 0.0), 0.07, 0.2, sides=8)                # a lantern by the door
-    m.cyl("t_glass", (-L / 2 - 0.3, 0.55, 0.05), 0.075, 0.1, sides=8)
+    _lantern(m, (-L / 2 - 0.3, 0.55, 0.0))                                        # a lantern by the door
     for k in (0, 1):                                                              # a pair of boots
         m.box("t_leather", (-L / 2 - 0.25, -0.5 - 0.14 * k, 0.13), (0.11, 0.1, 0.26), rot=(0, 0.1 * k, 0))
         m.box("t_leather", (-L / 2 - 0.33, -0.5 - 0.14 * k, 0.045), (0.26, 0.1, 0.09))
