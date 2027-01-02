@@ -748,7 +748,7 @@ void SplatmapFragment(
     // green, but not red rock, keeps less blue and a little less light, so it reads as dry brown soil.
     half earth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h) * smoothstep(1.45h, 1.28h, seen.r / max(seen.g, 0.02h))
         * step(seen.b, seen.g + 0.03h) * (1.0h - snow) * (1.0h - grassy);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.92h, 0.93h, 0.70h), earth);      // from (168,141,127) in build 3769 to about (162,137,108)
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.92h, 0.93h, 0.82h), earth);      // with the browner picture (B2311): from (168,141,127) in build 3769 to about (160,139,102)
     // Night (build 3738, style-lane-night, 74%): under the blue moon the lane came out near-black maroon beside bright
     // teal grass, the wrong way around: dry dirt is the palest thing in a field by moonlight. At night earth is
     // lifted and cooled to a pale gray-brown.

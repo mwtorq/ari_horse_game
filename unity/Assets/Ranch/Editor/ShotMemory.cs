@@ -60,7 +60,7 @@ namespace Ranch.EditorTools
                 rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
                 { name = $"Still canvas {width}x{height}", hideFlags = HideFlags.HideAndDontSave };
                 // A camera that draws into a texture also takes its samples to a pixel, and this had one: every edge, leaf and
-                // wire in the stills was a staircase, where a phone draws up to four (B2310).
+                // wire in the stills was a staircase, where a phone draws up to four (B2305, B2310).
                 rt.antiAliasing = Samples(rt, urp.msaaSampleCount);
                 canvases[k] = rt;
             }
