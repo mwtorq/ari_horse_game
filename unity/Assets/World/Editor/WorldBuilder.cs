@@ -1703,7 +1703,7 @@ namespace World.EditorTools
                     ("world-canal-air", new Vector2(3080f, 3190f), new Vector2(3080f, 3276f), 45f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
-                    ("world-mer-garden", new Vector2(-2339f, 2544f), new Vector2(-2356.6f, 2556.6f), 2.4f),            // reef fish over the Coral Garden (B1569)
+                    ("world-mer-garden-fish", new Vector2(-2339f, 2544f), new Vector2(-2356.6f, 2556.6f), 2.4f),            // reef fish over the Coral Garden (B1569)
                     ("world-mer-rocks", new Vector2(-2333f, 2468f), new Vector2(-2340f, 2461.5f), 1.6f),        // scanned boulders (B686)
                     ("world-mer-rocks-flat", new Vector2(-2313f, 2532f), new Vector2(-2320.3f, 2538.5f), 1.6f),
                     ("world-mer-room-pearl", new Vector2(-2300.0f, 2527.2f), new Vector2(-2300.0f, 2533.0f), 1.7f),
@@ -2006,7 +2006,7 @@ namespace World.EditorTools
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3854.0f), new Vector2(-2798.0f, 3876.0f), 1.9f),
                     ("world-seabed-hawk", new Vector2(-3873.0f, 3946.0f), new Vector2(-3852.0f, 3934.0f), 2.2f),   // nearer the tower and its camp
                     ("world-seabed-hawk-waymark", new Vector2(-3846.0f, 3929.0f), new Vector2(-3840.0f, 3922.0f), 1.8f),   // the stacked stones up close (B1984)
-                    ("world-seabed-flats", new Vector2(-2990.0f, 446.0f), new Vector2(-2974.0f, 466.0f), 1.8f),   // Wild Horse Flats: the well, wind pump and camp, never pictured before (B1984)
+                    ("world-seabed-flats-well", new Vector2(-2990.0f, 446.0f), new Vector2(-2974.0f, 466.0f), 1.8f),   // Wild Horse Flats: the well, wind pump and camp from the other side (B1984)
                     ("world-new-igloos", new Vector2(2995.0f, -2659.0f), new Vector2(3002.0f, -2679.0f), 1.8f),   // 20 m off, not 40: the snow blocks could not be seen (build 3738)
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),

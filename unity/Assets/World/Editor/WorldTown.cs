@@ -269,7 +269,8 @@ namespace World.EditorTools
             { "m_paving", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.84f, 0.92f, 0.84f), 0.1f) },      // the worn slabs of the sea city's processional way (B1984)
             { "m_paving_old", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.90f, 0.90f, 0.84f), 0.12f) },      // the same, grown over
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.76f, 0.88f, 0.84f), 0.26f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
-            { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
+            { "m_glow", new Spec(null, null, C(0.97f, 0.97f, 0.90f), 0.6f, 0f, 1f) },      // B1984: pearl white, drawn by World/Pearl; the sea around it adds the blue
+            { "m_seapane", new Spec(Tex + "mer_pane_diff.jpg", null, C(1f, 1f, 0.96f), 0.5f, 0f, 1f) },      // windows of thin oyster shell with the lamplight behind: drawn unlit (make_seapane_tex.py)
             { "m_quartz", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.96f, 0.98f, 1.0f), 0.9f, 0f, 0.05f) },   // clear quartz with milky veils: glassy, and hardly any light of its own (B1923; at 0.22 it drew as flat white paper in the dark, build 3769)
             { "m_quartz_root", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.74f, 0.72f, 0.68f), 0.5f) },   // the cloudy, stained root of a quartz point
             { "m_fish", new Spec(null, null, C(0.70f, 0.78f, 0.80f), 0.8f, 0.6f) },          // silvery fish in the sea city (B670)  // cave crystals (B524)
@@ -1139,9 +1140,9 @@ namespace World.EditorTools
             // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_hall_ceiling" || key == "t_acoustic"
-                || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
+                || key == "m_seapane" || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
-            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "t_glowwash" ? "World/LampWash" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "m_glow" ? "World/Pearl" : key == "t_glowwash" ? "World/LampWash" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
                 : key == "t_chimneysmoke" ? "World/ChimneySmoke"
                 : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "desert_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
             if (key == "c_shopglass" && (Shader.Find(look) == null || !Shader.Find(look).isSupported))
@@ -1879,6 +1880,7 @@ namespace World.EditorTools
         /// AddColliders, one body box keeps riders from passing through it (B1117).</summary>
         static void AddGrazer(GameObject inst, Vector3 size)
         {
+            if (size.z > 2f) inst.transform.localScale = Vector3.Scale(inst.transform.localScale, new Vector3(1f, 1f, 1.14f));   // the bison: made from a horse, it stood as tall as it was long; a bull is longer (B1984)
             inst.AddComponent<WorldGraze>();
             var body = inst.AddComponent<BoxCollider>();
             body.center = new Vector3(0f, size.y / 2f + 0.15f, 0f);
@@ -2981,7 +2983,7 @@ namespace World.EditorTools
                     pearl.transform.localPosition = new Vector3(3.3f * side, 2.9f, 0.9f);
                     var glow = pearl.AddComponent<Light>();
                     glow.type = LightType.Point;
-                    glow.color = new Color(0.72f, 0.98f, 0.92f);
+                    glow.color = new Color(0.94f, 0.97f, 0.88f);
                     glow.intensity = 1.6f;
                     glow.range = 6.5f;
                     glow.shadows = LightShadows.None;

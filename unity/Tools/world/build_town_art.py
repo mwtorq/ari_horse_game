@@ -13046,7 +13046,9 @@ def _porthole(m, a, z, r, d_out, d_in=None, lean=0.0):
         for k in range(n):
             F.add(m.bm.faces.new((rings[4][k], rings[4][(k + 1) % n], tip)))
             F.add(m.bm.faces.new((rings[0][(k + 1) % n], rings[0][k], back)))
-        m._tag(F, "m_glow")
+        m._tag(F, "m_seapane")                                    # sheets of thin oyster shell, one picture over the whole disc (make_seapane_tex.py, B1984)
+        for f in F:
+            m.own_uv[f] = {v: (0.5 + 0.499 * (v.co - c).dot(across) / r, 0.5 + 0.499 * (v.co - c).dot(up) / r) for v in f.verts}
         _bar(m, "m_shell", [P(TAU_ * k / n, r * 1.10, 0.03) for k in range(n)], r * 0.19, 8, closed=True)
         for k in range(5):                                        # ribs, following the pane's swell
             q = math.radians(30 + 30 * k)

@@ -1317,8 +1317,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Seahorses hover and sway in the Coral Garden.
   - The silvery schools that were there before still circle over the city.
   - The sea life is drawn and moved only while you are in or near the sea city, so it costs nothing anywhere else.
-  - Its round windows are glowing pearl panes in shell frames with scallop ribs.
-  - The street lamps and the lanterns under the arches are pearls held in shell lanterns.
+  - Its round windows are glazed with sheets of thin oyster shell, grown over at the rim, in shell frames with scallop ribs, and the lamplight shows through them.
+  - The street lamps and the lanterns under the arches are glowing white pearls held in shell lanterns.
   - The stones of its round walls run around the building, with no strip that repeats.
 - In the new style the tundra's snow lies in soft, pale drifts with wide blue-shaded hollows.
 - Work on the drawn style goes on (B449).
