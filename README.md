@@ -212,6 +212,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
   - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
   - Under its locks the mane has a close layer of hair, so no bare neck shows where two locks part.
+  - The mane lies on the neck all the way to the withers, in front of the saddle, and stays on it when the horse raises, lowers or turns its neck.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
@@ -2800,6 +2801,7 @@ Use those only for testing a branch.
   - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
   - Horse-drawn carriages wait at the curb beside Central Park from 9 AM to 9 PM in dry weather, their lamps lit after dark, each with a horse in harness and a driver in a top hat (B2430).
   - You can sit on a carriage's passenger seats from the sidewalk (B2430).
+  - From down the street, carriages, parked and ridden bicycles and street repairs keep the parts they have up close, such as spokes, fenders, baskets, both barricade boards and the wheelbarrow (B2570, B2571).
   - After dark the city's lights glow in the haze over its streets, and only the brightest stars show there (B2432).
   - After dark, three small lamps on curved arms light the name board over each shop window on the city's side streets.
   - The shops' light shows through their striped canvas awnings at night.
