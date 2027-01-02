@@ -179,6 +179,11 @@ namespace World.EditorTools
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
             { "t_garment", new Spec(Tex + "town_garment_diff.jpg", null, Color.white, 0.03f) },          // B2507: woven cloth with shaded folds on the stores' clothes (Tools/world/make_garment_tex.py)
             { "t_cloth_sage", new Spec(Tex + "town_garment_diff.jpg", null, C(0.70f, 0.83f, 0.76f), 0.03f) },   // B2524: hospital curtains, the pale column tinted
+            { "t_denim", new Spec(Tex + "town_garment_diff.jpg", null, C(0.27f, 0.36f, 0.50f), 0.03f) },       // B2573: jeans and felt hats at the mall, the pale column dyed
+            { "t_denim_dark", new Spec(Tex + "town_garment_diff.jpg", null, C(0.17f, 0.21f, 0.30f), 0.03f) },
+            { "t_denim_pale", new Spec(Tex + "town_garment_diff.jpg", null, C(0.50f, 0.61f, 0.75f), 0.03f) },
+            { "t_felt_brown", new Spec(Tex + "town_garment_diff.jpg", null, C(0.42f, 0.29f, 0.20f), 0.03f) },
+            { "t_felt_wine", new Spec(Tex + "town_garment_diff.jpg", null, C(0.46f, 0.18f, 0.18f), 0.03f) },
             { "t_cloth_sky", new Spec(Tex + "town_garment_diff.jpg", null, C(0.62f, 0.77f, 0.95f), 0.03f) },
             { "t_cloth_velvet", new Spec(Tex + "town_garment_diff.jpg", null, C(0.74f, 0.58f, 0.66f), 0.05f) },   // and the cinema's, as deep as its padded walls
             { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
@@ -393,6 +398,8 @@ namespace World.EditorTools
             { "g_clay", new Spec(Tex + "town_clay_diff.jpg", null, C(1f, 1f, 1f), 0.1f) },   // terra-cotta with lime bloom (make_plain_surfaces.py, B1984)
             { "g_orange", new Spec(Tex + "town_paint_diff.jpg", null, C(0.80f, 0.43f, 0.13f), 0.16f) },
             { "g_gold", new Spec(Tex + "town_brass_diff.jpg", null, C(0.90f, 0.70f, 0.39f), 0.5f, 0.5f) },
+            { "t_hide", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.72f, 0.52f, 0.33f), 0.25f) },     // B2573: tan boots
+            { "t_leather_black", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.12f, 0.11f, 0.105f), 0.35f) },
             { "t_oxblood", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.37f, 0.15f, 0.13f), 0.3f) },   // B2199: the opera and concert hall doors' padding
             { "g_leather", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.36f, 0.205f, 0.11f), 0.3f) },   // B2096: grain and creases
             // Preserves in glass jars at the fair tent (B1984, build 3769): dark and glossy, as fruit seen through glass.

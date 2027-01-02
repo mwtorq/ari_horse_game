@@ -118,6 +118,10 @@ def floor_shade(m, name, halls, cars=()):
             if min(hu, hv) < 0.06 or (max(hu, hv) > 3.0 and min(hu, hv) < 0.14):
                 continue                                                 # paneling: the wall's own corner shade is there
             found.append((hu * hv, cx, cy, c, s, hu, hv, under, high))
+        # B2576: a rug laid on a raised floor can top out just where the shade lies, and the two flicker: lie over it then
+        tops = [max(p[2] for p in ps) - z0 for mt, ps, part in parts if z1 > z0 and mt.startswith(("t_persian", "t_weave"))
+                and x0 < ps[0][0] < x1 and y0 < ps[0][1] < y1]
+        lie = max([0.07] + [t + 0.005 for t in tops if 0.066 < t < 0.1])
         kept = []
         for a, cx, cy, c, s, hu, hv, under, high in sorted(found, reverse=True):
             inside = False
@@ -135,7 +139,7 @@ def floor_shade(m, name, halls, cars=()):
             back = min(hu, hv, 0.34)
             us = [(-hu - out, 1.0), (-hu + back, core), (hu - back, core), (hu + out, 1.0)]
             vs = [(-hv - out, 1.0), (-hv + back, core), (hv - back, core), (hv + out, 1.0)]
-            z = z0 + 0.07
+            z = z0 + lie
             for i in range(3):
                 for j in range(3):
                     if us[i + 1][0] - us[i][0] < 0.01 or vs[j + 1][0] - vs[j][0] < 0.01:

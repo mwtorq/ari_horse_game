@@ -43,3 +43,7 @@
 | B2567 | Checkered floors in the diner, shops and some city halls look like blurry felt squares in eight colors | built, not yet seen in Unity: honed cream and black marble tiles with fine veins and thin grout |
 | B2568 | Carrots at the treat shop are orange spikes, salt blocks are plain pink boxes, and the enamel pots seem to glow | built, not yet seen in Unity: crates of carrots with tops, pressed salt blocks with a dish, a brick-red pattern on the pots; six shops rebuilt |
 | B2569 | Shop pictures of a ribbon, bread and flowers are flat cartoons | built, not yet seen in Unity: small oil paintings made from our own models and the shops' free goods scans |
+| B2573 | Mall clothes look like painted toys: some jeans wear a rusty drum's paint, boots and hats are flat red, tan and black | built, not yet seen in Unity: denim in three washes, grained leather boots, felt hats |
+| B2574 | The pictures in the office towers and the apartment lobby are flat cartoon shapes | built, not yet seen in Unity: brushed paintings, one of a horse in blues from the game's own picture |
+| B2575 | The arena cafe's counter is a wall of pure red boards | built, not yet seen in Unity: paneled oak |
+| B2576 | Flicker where two surfaces share one place: the Aquarium's roof, the Market Hall's awnings, the Lantern District's beams, a University rug | built, not yet seen in Unity: moved a few millimeters apart; the Lantern District's brick foot also has real bricks in place of specks |
