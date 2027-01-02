@@ -128,14 +128,18 @@ namespace CityLife.EditorTools
                 CityLifeBuild.CleanWheels(truck.transform);
                 CityLifeBuild.Plates(truck.transform, truck.GetComponentsInChildren<Renderer>(true), k + 1);
                 CityLifeBuild.UnderBody(truck.transform, new Vector3(0f, 0.04f, Middle), new Vector2(2.1f, HalfLong * 2f - 0.3f));
+                var things = new List<GameObject>();
                 foreach (int side in new[] { -1, 1 })                                   // both sides at one beat: the hazard lights
                 {
                     var lamp = CityLifeBuild.TurnLamps(truck.transform, side, 0.2f + k * 0.45f);
-                    if (lamp != null) { lamp.SetActive(true); blink++; }
+                    if (lamp != null) { lamp.SetActive(true); blink++; things.Add(lamp); }
                 }
                 truck.transform.localPosition = new Vector3(0f, 0f, Ahead);
 
-                var load = Object.Instantiate(goods.gameObject, site.transform);
+                var unloading = new GameObject("Unloading");
+                unloading.transform.SetParent(site.transform, false);
+                things.Insert(0, unloading);
+                var load = Object.Instantiate(goods.gameObject, unloading.transform);
                 load.name = "Cartons";
                 load.transform.localPosition = new Vector3(0.05f, 0f, -3.15f);
                 load.GetComponent<MeshRenderer>().sharedMaterial = BoxLook();
@@ -151,9 +155,10 @@ namespace CityLife.EditorTools
                 Solid(new Vector3(0f, 2.05f, Ahead - 2.39f), new Vector3(2.4f, 2.14f, 4.3f));          // the box, the cab, and what is under the box
                 Solid(new Vector3(0f, 1.08f, Ahead + 1.33f), new Vector3(1.94f, 1.72f, 2.78f));
                 Solid(new Vector3(0f, 0.6f, Ahead - 2.39f), new Vector3(2.2f, 0.8f, 4.5f));
-                Solid(new Vector3(0.05f, 0.5f, -3.25f), new Vector3(1.3f, 1.0f, 0.95f));
+                var stack = unloading.AddComponent<BoxCollider>(); stack.center = new Vector3(0.05f, 0.5f, -3.25f); stack.size = new Vector3(1.3f, 1.0f, 0.95f);
 
                 var crew = site.AddComponent<CityCrew>();
+                crew.things = things.ToArray();
                 Animator Person(string who, Vector3 spot, float yaw)
                 {
                     var body = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{who}.prefab");
