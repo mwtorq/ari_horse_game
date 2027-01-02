@@ -1534,8 +1534,8 @@ namespace World.EditorTools
                 if (!Mats.TryGetValue(key, out var m))
                 {
                     // Painted bodies, wheel rims and lamps mirror the street (B2371); the bright look drew them as it draws a horse's coat.
-                    var lacquer = !sp.transparent ? Shader.Find("CityLife/CarPaint") : null;
-                    if (!sp.transparent && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+                    var lacquer = !sp.transparent || sp.name.EndsWith("_Glass") ? Shader.Find("CityLife/CarPaint") : null;
+                    if ((!sp.transparent || sp.name.EndsWith("_Glass")) && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
                     m = new Material(lacquer != null ? lacquer : Shader.Find("Universal Render Pipeline/Lit")) { name = key };
                     var c = sp.color != null && sp.color.Length >= 3 ? new Color(sp.color[0], sp.color[1], sp.color[2], sp.color.Length > 3 ? sp.color[3] : 1f) : Color.white;
                     m.SetColor("_BaseColor", c);
@@ -1550,9 +1550,10 @@ namespace World.EditorTools
                     if (sp.transparent)
                     {
                         m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
-                        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        m.SetFloat("_SrcBlend", (float)(lacquer != null ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.SrcAlpha));
                         m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                        m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                        m.SetFloat("_ZWrite", 0f);
+                        if (lacquer != null) m.SetFloat("_Glass", 1f); else m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                         m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
                     }
                     m.enableInstancing = true;
