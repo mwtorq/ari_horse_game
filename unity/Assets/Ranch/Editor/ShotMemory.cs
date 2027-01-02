@@ -59,6 +59,12 @@ namespace Ranch.EditorTools
             {
                 rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
                 { name = $"Still canvas {width}x{height}", hideFlags = HideFlags.HideAndDontSave };
+                // A camera that draws into a texture also takes the texture's edge smoothing in place of the game's (B2305):
+                // with none, the stills had dashed white lines along sills, gutters and wires that no phone shows.
+                var ask = rt.descriptor;
+                ask.msaaSamples = Mathf.Clamp(urp.msaaSampleCount, 1, 4);
+                rt.antiAliasing = Mathf.Max(1, SystemInfo.GetRenderTextureSupportedMSAASampleCount(ask));
+                Debug.Log($"[Stills] {width}x{height}: {rt.antiAliasing} samples a pixel (the game asks for {urp.msaaSampleCount})");
                 canvases[k] = rt;
             }
             if (!rt.IsCreated()) rt.Create();
