@@ -174,6 +174,9 @@ namespace World.EditorTools
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
             { "t_garment", new Spec(Tex + "town_garment_diff.jpg", null, Color.white, 0.03f) },          // B2507: woven cloth with shaded folds on the stores' clothes (Tools/world/make_garment_tex.py)
+            { "t_cloth_sage", new Spec(Tex + "town_garment_diff.jpg", null, C(0.70f, 0.83f, 0.76f), 0.03f) },   // B2524: hospital curtains, the pale column tinted
+            { "t_cloth_sky", new Spec(Tex + "town_garment_diff.jpg", null, C(0.62f, 0.77f, 0.95f), 0.03f) },
+            { "t_cloth_velvet", new Spec(Tex + "town_garment_diff.jpg", null, C(0.74f, 0.58f, 0.66f), 0.05f) },   // and the cinema's, as deep as its padded walls
             { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
@@ -198,6 +201,8 @@ namespace World.EditorTools
             { "t_tile_white", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(1f, 0.99f, 0.95f), 0.6f) },    // and the fire station's
             { "t_tile_blue", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.30f, 0.47f), 0.55f) },    // B2506: the lower walls of the Sports Center and the Science Center
             { "t_tile_red", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.58f, 0.18f, 0.155f), 0.55f) },
+            { "t_tile_sage", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.56f, 0.64f, 0.545f), 0.5f) },    // B2526: the hospital's lower walls
+            { "t_concrete_pale", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(1.58f, 1.62f, 1.84f), 0.08f) },    // B2525: the parking garage's painted decks and beams
             { "t_granite", new Spec(Tex + "town_granite_diff.jpg", null, Color.white, 0.6f) },    // B2110: a bar's polished top (make_surface_tex.py; 1 m to a tile)
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },

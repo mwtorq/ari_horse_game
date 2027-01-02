@@ -20,3 +20,6 @@
 | B2508 | Folded clothes on the stores' tables and shelves are hard-edged blocks | built, not yet seen in Unity: piles with rolled edges and a shadow under each garment |
 | B2516 | Framed pictures in the shops are flat cartoons (a red barn, a horse's head), and every cash register is bright yellow (shops 82 to 84% on build 3770) | built, not yet seen in Unity: the game's own oil paintings in those frames, and aged brass |
 | B2517 | Hung clothes in the shops are flat boards, and folded ones are sharp blocks with their plaid squeezed to fit | built, not yet seen in Unity: rounded clothes, rolled edges with a dark crease between garments, and plaid at its true size |
+| B2524 | Curtains and flags in the city halls are one flat color, and the hospital's ward curtains are rows of posts | built, not yet seen in Unity: pleated woven cloth with the fold shade in its picture, and no second back on the cinema's and the mayor's curtains |
+| B2525 | The parking garage's ceiling looks like lavender plaster | built, not yet seen in Unity: pale concrete deck, ribs and beams |
+| B2526 | The hospital's and the Arena Cafe's lower walls are flat sage and red paint | built, not yet seen in Unity: glazed tile |
