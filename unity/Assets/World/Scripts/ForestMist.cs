@@ -21,7 +21,7 @@ namespace World
 
         const float From = 7f, To = 175f;                       // the haze under thick pines, in meters
         const float RoofLow = 11f, RoofHigh = 20f;              // over the ground: under the boughs, and out on top of them
-        static readonly Color Under = new Color(0.50f, 0.53f, 0.43f);        // of the open air's haze
+        static readonly Color UnderHue = new Color(0.50f, 0.53f, 0.43f);        // of the open air's haze
 
         readonly List<Terrain> lands = new List<Terrain>();
         Camera last;
@@ -53,7 +53,7 @@ namespace World
             start = RenderSettings.fogStartDistance;
             end = RenderSettings.fogEndDistance;
             set = true;
-            RenderSettings.fogColor = Color.Lerp(color, new Color(color.r * Under.r, color.g * Under.g, color.b * Under.b, color.a), a);
+            RenderSettings.fogColor = Color.Lerp(color, new Color(color.r * UnderHue.r, color.g * UnderHue.g, color.b * UnderHue.b, color.a), a);
             // by parts, not by meters: halfway in, the haze is well on its way and the change is even as you ride in
             RenderSettings.fogStartDistance = Mathf.Min(start, Mathf.Exp(Mathf.Lerp(Mathf.Log(Mathf.Max(1f, start)), Mathf.Log(From), a)));
             RenderSettings.fogEndDistance = Mathf.Min(end, Mathf.Exp(Mathf.Lerp(Mathf.Log(Mathf.Max(2f, end)), Mathf.Log(To), a)));
@@ -68,6 +68,13 @@ namespace World
             RenderSettings.fogColor = color;
             RenderSettings.fogStartDistance = start;
             RenderSettings.fogEndDistance = end;
+        }
+
+        /// <summary>How deep under thick pines a spot is, 0 to 1. The day clock lifts the shade there by it (RanchClock.WoodDay).</summary>
+        public float Under(Vector3 p)
+        {
+            float pines = Thick(p.x, p.z);
+            return pines <= 0f ? 0f : pines * UnderRoof(p);
         }
 
         float Amount(Camera cam)
