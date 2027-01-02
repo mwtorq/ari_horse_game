@@ -2445,6 +2445,7 @@ Use those only for testing a branch.
     - Each sits at one end, so the other end is free for you.
     - Nobody new sits down on a bench or at a sidewalk cafe while it rains or snows (B2356).
   - Two benches on a brick strip face the city playground, where grown-ups sit and watch the children (B2351).
+  - People picnic on the lawns of Central Park and the small parks in fair weather, two to a plaid blanket with a wicker basket and sandwiches (B2377).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
