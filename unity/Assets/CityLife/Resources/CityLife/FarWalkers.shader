@@ -3,13 +3,14 @@
 // (front, half front, side, half back, back) of eight steps each. The mesh has four points at the middle of each person's block or
 // stretch: uv = the corner, uv1 = half the block's width and w 1 for a loop, or the way along the stretch and its length, uv2 = speed
 // (m/s, under 0 the other way round), where they start (m), how far beside the line they keep, and body + rank: the
-// hour's share of the crowd (_CityFarCrowd) is out, the lowest ranks first.
+// hour's share of the crowd (_CityFarCrowd) is out, the lowest ranks first. Each of them comes and goes at a distance of their own
+// (B2353), so that no line runs across the street where people end, and stands in the shade of the buildings like everyone else.
 Shader "CityLife/FarWalkers"
 {
     Properties
     {
         _BaseMap ("Sheet", 2D) = "black" {}
-        _Shown ("Fades in from, to, out from, to (m)", Vector) = (94, 106, 440, 520)
+        _Shown ("The nearest and the last to come in, out from, to (m)", Vector) = (62, 94, 440, 520)
     }
     SubShader
     {
@@ -25,6 +26,7 @@ Shader "CityLife/FarWalkers"
             #pragma fragment frag
             #pragma target 3.5
             #pragma multi_compile_fog
+            #pragma multi_compile_vertex _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -91,8 +93,13 @@ Shader "CityLife/FarWalkers"
                 float3 at = foot + across * ((v.uv.x - 0.5) * 1.25) + stem * (v.uv.y * 2.0 - 0.02);
                 o.positionCS = TransformWorldToHClip(at);
                 Light sun = GetMainLight();
-                o.light = sun.color * (saturate(dot(normalize(half3(d.x, 1.1, d.y)), sun.direction)) * 0.8) + SkyLight(half3(0.0, 1.0, 0.0));
-                o.look = float2(smoothstep(_Shown.x, _Shown.y, away) * (1.0 - smoothstep(_Shown.z, _Shown.w, away)), ComputeFogFactor(o.positionCS.z));
+                half shade = 1.0h;
+                #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
+                float3 chest = foot + float3(0.0, 1.3, 0.0);
+                shade = lerp(MainLightRealtimeShadow(TransformWorldToShadowCoord(chest)), 1.0h, GetMainLightShadowFade(chest));
+                #endif
+                o.light = sun.color * (shade * saturate(dot(normalize(half3(d.x, 1.1, d.y)), sun.direction)) * 0.8) + SkyLight(half3(0.0, 1.0, 0.0));
+                o.look = float2(smoothstep(0.0, 7.0, away - lerp(_Shown.x, _Shown.y, frac(v.who.y * 0.618034))) * (1.0 - smoothstep(_Shown.z, _Shown.w, away)), ComputeFogFactor(o.positionCS.z));
                 float crowd = _CityFarCrowd > 0.5 ? _CityFarCrowd - 1.0 : 1.0;
                 if (o.look.x <= 0.0 || rank > crowd) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
                 return o;

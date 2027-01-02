@@ -3016,7 +3016,7 @@ namespace CityLife.EditorTools
 
         /// <summary>
         /// People in the far streets (B2196): the 32 walkers stay within 110 m of you, so from a tower or down a long street the
-        /// city was deserted. From about 100 m on, every sidewalk has people on it: cards of 2 triangles with the crowd's own
+        /// city was deserted. From 62 to 101 m on, each at a distance of their own (B2353), every sidewalk has people on it: cards of 2 triangles with the crowd's own
         /// bodies in eight steps of a walk (Tools/city/bake_far_walkers.py), which CityLife/FarWalkers walks round their block,
         /// or up and down where a block's sidewalk is not open all the way round. Nothing of this runs on the processor, and nobody
         /// can be met there: the real walkers take over as you come near. About one in six is a child.
@@ -3037,7 +3037,7 @@ namespace CityLife.EditorTools
             if (shader == null || !shader.isSupported || picture == null) { Debug.LogWarning("[CityLife] far walkers FAIL: the shader or the sheet is missing"); return "none"; }
             var mat = new Material(shader) { name = "City_FarWalkers" };
             mat.SetTexture("_BaseMap", picture);
-            mat.SetVector("_Shown", new Vector4(94f, 106f, 440f, 520f));
+            mat.SetVector("_Shown", new Vector4(62f, 94f, 440f, 520f));
             var bodies = Bodies.Distinct().Take(Rows).ToArray();
             var kids = Enumerable.Range(0, bodies.Length).Where(b => bodies[b].Contains("_Child_")).ToArray();
             var grown = Enumerable.Range(0, bodies.Length).Except(kids).ToArray();
@@ -3085,7 +3085,7 @@ namespace CityLife.EditorTools
                     if (half > 20f && Mathf.Abs((x1 - x0) - (z1 - z0)) < 1.5f)
                     {
                         loops++;
-                        int n = 7 + rnd.Next(6);
+                        int n = 12 + rnd.Next(8);                                // 7 to 12 still left long empty sidewalks (B2353)
                         bool wide = kv.Value.All(e => cl.walkWide[e]);
                         for (int q = 0; q < n; q++)
                         {
@@ -3099,7 +3099,7 @@ namespace CityLife.EditorTools
                 {
                     cl.SidewalkLine(cl.walkA[e], cl.walkB[e], out Vector3 a, out Vector3 b0);
                     Vector3 ab = CityLife.Flat(b0 - a);
-                    int n = 1 + rnd.Next(2);
+                    int n = 2 + rnd.Next(2);
                     for (int q = 0; q < n; q++) Person(new Vector4(a.x, a.z, ab.x, ab.z), 0f, ab.magnitude);
                 }
             }
