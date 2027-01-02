@@ -1095,6 +1095,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In the ranch yard the grass starts right at the dirt, first as single tufts and then as full lawn.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
   - Near your feet grass clumps thin out blade by blade as they turn side-on, so none stands in the lawn as a flat green plank (B2361).
+  - In the everyday look each grass tuft shows its single light and dark blades up close (B2369).
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
@@ -1541,6 +1542,7 @@ Use those only for testing a branch.
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The living room has sprigged wallpaper over white boards, the kitchen and the hall have the same boards, an old photograph of a mare and foal hangs in two rooms, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
+  - Its doors are paneled with three small panes at the top, crown molding runs around every room, and the ground floor windows stop below the ceiling (B2367).
   - Daylight in its rooms fades away from the windows, and corners and the floor under the furniture lie in soft shade; the farmhouses are the same.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
   - Grass and wildflowers grow right up to its walls, porch and steps.
@@ -1926,6 +1928,7 @@ Use those only for testing a branch.
   - Its neck strap, its two forks and their rings lie on the outside of the neck on every breed, and bend with it at every gait (B1865).
   - Its leather matches the bridle, black with English and brown with Western, and the reins run through its two rings.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
+  - The blanket is hand-woven wool: ribs you can see, yarns dyed a little unevenly, and edges that step by whole yarns.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
   - The English saddle is worn brown leather, a little darker and lighter where it is handled, with waxed stitching around the flaps, the skirts, the knee rolls and the seat.
   - Its seat sweeps up into a thin curved cantle, and two stuffed panels show under it with a gap along the horse's spine.
