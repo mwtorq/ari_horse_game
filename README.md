@@ -333,6 +333,14 @@ Each sport has a venue out in the countryside, with a host:
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
   - Its fallen trunks lie across the slopes, flat on the ground from end to end and beside the standing trees (B2515).
   - Brook stones, boulders, fallen branches, ferns and bank willows all over the country lean with the slope they stand on, with no air under their low side (B2519).
+  - Far woods stand up as trees on a 3 GB iPad, where past 350 m they were flat paint on the ground.
+  - The desert's floor is strewn with broken stone and clumps of dry grass, and its canyon walls, spires, arch and hidden falls are weathered, bedded sandstone up close.
+  - Pale flowstone runs down the cave walls in rounded, dripping steps.
+  - Shade in the red canyon glows with light from the sunny sand and walls.
+  - Mountainsides keep the same stone from near to far.
+  - The Dark Forest is dim, but you can make out the bark and the needles underfoot by day.
+  - Winding dry washes cross the desert flats, with the brush along their banks.
+  - Hills carry straw-colored grass on their tops and sunny slopes and long green grass in the hollows.
   - The air under its boughs is damp and gray-green, so each row of trunks fades behind the one before.
   - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
