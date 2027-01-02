@@ -1244,6 +1244,13 @@ namespace World.EditorTools
                     if (key == "t_lake_ice") m.SetFloat("_Smoothness", 0.45f);   // without its mask the whole lake would shine like glass
                 }
             }
+            if (key == "c_fac_glass" || key == "c_fac_mirror")
+            {
+                // The glass towers mirror the houses across the street and the sky (B2553).
+                var tower = Shader.Find("World/CityGlass");
+                if (tower != null && !ShaderUtil.ShaderHasError(tower)) m.shader = tower;
+                else Debug.LogWarning("[World] glass towers FAIL: the World/CityGlass shader did not compile");
+            }
             if (key == "t_lake_ice")
             {
                 // Fine frost grain over the lake's picture, 5 m to a tile (URP Lit's detail map, doubled over the base

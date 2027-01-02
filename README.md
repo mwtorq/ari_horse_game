@@ -2613,6 +2613,7 @@ Use those only for testing a branch.
   - At night their paint, chrome and windows mirror the lit windows and shops of the street they are on, which slide along the hood as they drive (B2502).
   - By day you see the houses along the street in them, brick and stone with their windows, sliding past as they drive (B2548).
   - The glass of a lit bus mirrors the shops and windows across the street at night (B2548).
+  - By day a bus's tinted windows mirror the houses and the sky, with the riders dim behind them (B2551).
   - The glass of the city's shop windows mirrors the buildings across the street, faintly from the front and strongly along the sidewalk (B2375).
   - The windows of the city's apartment houses and offices mirror the houses across the street, a little bent and different from pane to pane (B2543).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
@@ -2906,6 +2907,7 @@ Use those only for testing a branch.
   - Air conditioners stand in some of the apartment windows, each with a grille and a bracket (B2388).
   - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
   - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
+  - Each pane also mirrors the houses across the street and the line of their roofs, a little out of true from its neighbor (B2553).
   - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
   - Their brick is laid in small, straight courses with a row of header bricks every sixth course, so it still looks like brick from the sidewalk (B2197).
   - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.
