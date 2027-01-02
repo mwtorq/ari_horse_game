@@ -93,13 +93,16 @@ namespace Economy.EditorTools
             }
             TightSpots(root);
             var cityFish = GameObject.Find("MerCity Fish");
-            var skin = cityFish != null ? cityFish.GetComponent<World.WorldFish>()?.material : null;
+            var school = cityFish != null ? cityFish.GetComponent<World.WorldFish>() : null;
+            var skin = school != null ? school.material : null;
             if (skin != null)
             {
                 var go = new GameObject("Ship Fish");
                 go.transform.SetParent(root, false);
                 var fish = go.AddComponent<World.WorldFish>();
                 fish.material = skin;
+                fish.kinds = school.kinds;
+                fish.skin = school.skin;
                 fish.center = root.position;
                 fish.radius = 24f;
                 fish.highSchools = 2;

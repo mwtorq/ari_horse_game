@@ -45,12 +45,13 @@ namespace Jobs.EditorTools
                     ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
                     ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
-                    ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
+                    ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f),
+                    ("J:SaddleRack", 3.6f, 4.6f, 90f), ("J:FeedSacks", 7.4f, -6.6f, 0f) },      // a lesson saddle on its stand between the rails, feed by the grain barrels
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3073f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
                     ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("TrashCan", 4f, 10.5f, 0f),
-                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f) },      // no horse-crossing road sign in the middle of a plaza (build 3743)
+                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("J:Bucket", 6.7f, -10.2f, 20f), ("J:SaddleRack", 4.6f, -12.4f, 90f) },      // no horse-crossing road sign in the middle of a plaza (build 3743)
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f),
@@ -60,7 +61,8 @@ namespace Jobs.EditorTools
             // Finn's Farrier (B1422), next door to Ida's: an anvil and the shoeing kit on the sidewalk, the rail for the horse.
             new Site { id = "farrier", name = "Finn's Farrier", x = 3322.4f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HitchRail", 2.9f, -5.8f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
-                    ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f) } },
+                    ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f),
+                    ("J:Bucket", 1.2f, -1.85f, 15f) } },      // the quench bucket beside the anvil
             new Site { id = "stadium", name = "City Stadium", x = 4046f, z = 3489f, face = 180f,      // the open corner left of the gate (B1586)
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
@@ -79,7 +81,8 @@ namespace Jobs.EditorTools
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
                     ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f),
-                    ("FlowerPot", 1.2f, 3.6f, 0f), ("FlowerPot", 1.2f, -10.4f, 0f), ("R:H_wooden_crate_01", 1.25f, -3.2f, 25f) } },
+                    ("FlowerPot", 1.2f, 3.6f, 0f), ("FlowerPot", 1.2f, -10.4f, 0f), ("R:H_wooden_crate_01", 1.25f, -3.2f, 25f),
+                    ("J:HayBale", 1.1f, -5.6f, 3f), ("J:Bucket", 1.55f, -7.0f, 30f) } },      // hay and a water bucket for the patients (build 3743: a bare front)
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3408f, face = 180f,       // the forecourt, between the porch and the sidewalk (B1586)
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("Planter", 2.5f, 3f, 0f),
@@ -150,6 +153,9 @@ namespace Jobs.EditorTools
                                 if (rs.Length > 0)
                                 {
                                     var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds);
+                                    // Set down on the ground, whatever the model's origin (a bucket's is at its grip, a bale's in its middle).
+                                    go.transform.position += Vector3.up * (at.y - bb.min.y);
+                                    bb.center += Vector3.up * (at.y - bb.min.y);
                                     var box = go.AddComponent<BoxCollider>();
                                     box.center = go.transform.InverseTransformPoint(bb.center);
                                     box.size = Quaternion.Inverse(go.transform.rotation) * bb.size;

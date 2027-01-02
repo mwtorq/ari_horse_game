@@ -67,6 +67,21 @@ half WorldLeafFall(float2 at)
 
 static half worldLeafShare = 1.0h;        // how much of their color the grass takes: real tufts at your feet little, as the leaves lie between the blades
 
+// From a hilltop or the air the whole prairie was one green with the same small ripple from the sea to the hills (B1984, build
+// 3770, world-seabed-air, world-new-northwest-air). Real open land lies in broad tracts a few hundred meters across: damp
+// ground stays deep green, and dry rises go pale with seed heads. It comes in between 60 and 300 m off, so the lawn at your
+// feet keeps the color of its tufts.
+half3 WorldMeadowZones(float3 p, half wide)
+{
+    half away = smoothstep(60.0, 300.0, distance(p, _WorldSpaceCameraPos));
+    half tract = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz / 5300.0, 1.0).g - 0.5h;
+    half part = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.zx / 1900.0, 1.0).g - 0.5h;
+    half k = tract * 1.3h + part * 0.9h + (wide - 0.5h) * 0.5h;
+    half3 tone = lerp(half3(1.0h, 1.0h, 1.0h), half3(1.38h, 1.12h, 1.0h), smoothstep(0.0h, 0.26h, k));
+    tone *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.66h, 0.80h, 0.80h), smoothstep(0.0h, 0.26h, -k));
+    return lerp(half3(1.0h, 1.0h, 1.0h), tone, away);
+}
+
 half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
 {
     // Seen from a rider's height a far field is so foreshortened that the picture blurred to one flat color (build 3765,
@@ -84,7 +99,7 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
     hue *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.82h, 1.0h, 0.82h), _WorldFallGreen * smoothstep(-0.1h, 0.28h, (0.5h - wide) * 1.4h - clump * 0.5h));
     half leaves = WorldLeafFall(p.xz);                                       // straw turns rust and gold under them, more here, less there
     hue *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.30h, 0.90h, 0.60h), worldLeafShare * leaves * saturate(0.62h + 0.5h * tuft + 0.3h * clump));
-    return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
+    return hue * WorldMeadowZones(p, wide) * ((1.0h + n) * WORLD_TUFT_DEEP);
 }
 
 // The shade of trees past the reach of the real shadows (B2312): WorldTreeShade.cs draws every crown of the land into one

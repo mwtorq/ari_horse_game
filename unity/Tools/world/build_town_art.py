@@ -49,7 +49,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -362,6 +362,7 @@ class Mesh:
 
     def __init__(self, name):
         self.name, self.bm, self.mats = name, bmesh.new(), []
+        self.faced = {}                                            # face -> the way it must look: pieces of finished models, already one-sided the right way (B2425)
         self.front = set()                                         # faces that must look toward -y, however loose: painted words
         self.own_uv = OwnUV()                                      # face -> {vert: uv}, for ropes, rugs, pictures and books
 
@@ -585,11 +586,14 @@ class Mesh:
             faces[i].normal_flip()
         for i in sheets:
             f = faces[i]
-            if self.mats[f.material_index].startswith(ONE_SIDED):
+            if self.mats[f.material_index].startswith(ONE_SIDED) or f in self.faced:
                 continue
             g = bm.faces.new([bm.verts.new(v.co) for v in reversed(f.verts)])
             g.material_index, g.smooth = f.material_index, f.smooth
         bm.normal_update()
+        for f, n in self.faced.items():
+            if f.is_valid and f.normal.dot(n) < 0:
+                f.normal_flip()
         return len(flips), len(sheets)
 
     def finish(self, recalc=True):
@@ -1239,6 +1243,36 @@ def _shutter(m, paint, c, size, facing):
         for f in set(m.bm.faces) - before:
             flat = abs((f.verts[1].co - f.verts[0].co).cross(f.verts[2].co - f.verts[1].co).normalized().y) > 0.9
             m.own_uv[f] = {v: ((v.co.x - c[0]) / size[0] * (0.999 if flat else 0.1) + 0.5, (v.co.z - c[2]) / size[2] * 0.999 + 0.5) for v in f.verts}
+
+
+def _chimney_smoke(name, shift):
+    """Smoke for a chimney (B1984): sixteen cards, half a meter square, stacked up to 8 m over the pot. The World/ChimneySmoke
+    shader moves each one; the specks at the corners keep the space the smoke drifts in from being cut off at the edge of the
+    picture. shift 2 marks a chimney that smokes only in winter."""
+    m = Mesh(name)
+    def face(pts, uvs):
+        f = m.bm.faces.new([m.bm.verts.new(p) for p in pts])
+        m._tag([f], "t_chimneysmoke")
+        m.own_uv[f] = dict(zip(f.verts, uvs))
+    for k in range(16):
+        z = (k + 0.5) * 0.5
+        face([(-0.25, 0, z - 0.25), (0.25, 0, z - 0.25), (0.25, 0, z + 0.25), (-0.25, 0, z + 0.25)],
+             [(shift, 0), (shift + 1, 0), (shift + 1, 1), (shift, 1)])
+    for x in (-6, 6):
+        for y in (-6, 6):
+            for z in (-0.5, 6):
+                face([(x, y, z), (x + 0.01, y, z), (x, y, z + 0.01)], [(5, 5)] * 3)
+    return m.finish()
+
+
+def c_chimneysmoke():
+    """Smoke over a chimney of the snow country, all year."""
+    return _chimney_smoke("ChimneySmoke", 0)
+
+
+def c_chimneysmokewinter():
+    """Smoke over a chimney of the green country, only while snow lies."""
+    return _chimney_smoke("ChimneySmokeWinter", 2)
 
 
 def _snowsheet(m, at, wide, long, deep, seed, clear=()):
@@ -3261,14 +3295,14 @@ def mine_shed():
     for sy in (-1, 1):                                                            # upright boards, none quite flush, battens over the joints
         for k in range(32):
             x = -4 + 8.0 * (k + 0.5) / 32
-            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (x, sy * (2.47 + rnd.uniform(0, 0.012)), 1.94 + rnd.uniform(-0.03, 0.02)), (0.244, 0.05, 2.9))
+            m.box("t_wood_gray" if rnd.random() < 0.86 else "t_wood_old", (x, sy * (2.47 + rnd.uniform(0, 0.012)), 1.94 + rnd.uniform(-0.03, 0.02)), (0.244, 0.05, 2.9))
             if k:
                 m.box("t_wood_old", (x - 0.125, sy * 2.515, 1.95), (0.045, 0.025, 2.9))
     for sx in (-1, 1):
         for k in range(20):
             y = -2.5 + 5.0 * (k + 0.5) / 20
             top = 4.52 - abs(y) * 0.431                                           # up to the slope of the roof
-            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, (0.48 + top) / 2), (0.05, 0.244, top - 0.48))
+            m.box("t_wood_gray" if rnd.random() < 0.86 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, (0.48 + top) / 2), (0.05, 0.244, top - 0.48))
         for y in (-2.5, 2.5):
             m.box("t_timber", (sx * 4.0, y, 1.92), (0.17, 0.17, 2.96))            # corner posts
     slope = math.atan2(1.25, 2.9)
@@ -9590,7 +9624,7 @@ def c_wagonwreck():
 
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("DesertStreetEnd", lambda: desert_street_end()), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("ChimneySmoke", c_chimneysmoke), ("ChimneySmokeWinter", c_chimneysmokewinter), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
@@ -9982,7 +10016,7 @@ def c_boardwalk():
     n = int(L / 0.2)
     for i in range(n):
         y = -L / 2 + (i + 0.5) * L / n
-        m.box("t_wood_old", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
+        m.box("t_wood_gray", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
     for x in (-half + 0.1, half - 0.1):
         m.box("t_timber", (x, 0, -0.14), (0.12, L, 0.16))                         # stringers
     for y in (-L / 2 + 0.2, L / 2 - 0.2):
@@ -9990,8 +10024,8 @@ def c_boardwalk():
             m.cyl("t_timber", (x, y, -2.0), 0.08, 2.0 + 0.95, sides=7)            # posts, down into the mud, up as rail posts
         m.box("t_timber", (0, y, -0.28), (2 * half + 0.1, 0.12, 0.14))
     for x in (-half + 0.08, half - 0.08):
-        m.box("t_wood", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
-        m.box("t_wood", (x, 0, 0.45), (0.05, L, 0.08))
+        m.box("t_wood_gray", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
+        m.box("t_wood_gray", (x, 0, 0.45), (0.05, L, 0.08))
     return m.finish()
 
 
@@ -13325,7 +13359,9 @@ def pier():
     n = int(L / 0.24)
     for i in range(n):
         y = 2.0 - (i + 0.5) * (L + 2.0) / n
-        m.box("t_wood_old", (rnd.uniform(-0.03, 0.03), y, top - 0.03), (2 * half + rnd.uniform(0.0, 0.12), (L + 2.0) / n - 0.012, 0.06))
+        new = rnd.random() < 0.07                                                # a board replaced now and then is still brown
+        m.box("t_wood_old" if new else "t_wood_gray", (rnd.uniform(-0.03, 0.03), y, top - 0.03 + rnd.uniform(-0.004, 0.004)),
+              (2 * half + rnd.uniform(0.0, 0.12), (L + 2.0) / n - rnd.uniform(0.010, 0.022), 0.06), rot=(0, rnd.uniform(-0.002, 0.002), rnd.uniform(-0.003, 0.003)))
     for x in (-half + 0.12, 0.0, half - 0.12):
         m.box("t_timber", (x, -L / 2 + 1.0, top - 0.16), (0.14, L + 2.0, 0.2))
     for i in range(8):
@@ -13338,7 +13374,7 @@ def pier():
     # landward ramp: 6.5 m long, from the deck down into the sand
     for i in range(24):
         t = (i + 0.5) / 24
-        m.box("t_wood_old", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
+        m.box("t_wood_gray", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
     for x in (-half + 0.12, half - 0.12):
         m.beam("t_timber", (x, 2.0, top - 0.17), (x, 8.5, top - 1.12), 0.14, 0.2)
     # Rope rails between the tall posts, a hand rope and a knee rope on both sides (B1677, user: "Westport Harbor, you can
