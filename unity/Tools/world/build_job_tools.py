@@ -37,10 +37,10 @@ TEX = {"wood": ("wood_handle", 0.3), "crate": ("wood_crate", 0.45), "wood_dark":
        # the fan stall's goods (B1984): the weave of cloth.jpg under each team color
        "jersey_in": ("cloth", 0.05), "jersey_navy": ("cloth", 0.05), "jersey_red": ("cloth", 0.05), "trim_gold": ("cloth", 0.05), "trim_white": ("cloth", 0.05),
        "iron": ("steel", 0.22), "stump": ("wood_dark", 0.5), "endgrain": ("wood_handle", 0.5),
-       "bark": ("bark", 0.5)}        # Poly Haven bark_brown_02 (CC0), the generated trees' bark
+       "bark": ("bark", 0.5), "sack": ("cloth", 0.03), "sack_print": ("cloth", 0.03), "pallet": ("wood_crate", 0.45)}        # Poly Haven bark_brown_02 (CC0), the generated trees' bark
 # Stuff that wears another's texture under a color of its own (the picture times this color).
 TINT = {"hay_dark": (0.72, 0.74, 0.62, 1), "jersey_in": (0.16, 0.16, 0.2, 1), "jersey_navy": (0.1, 0.14, 0.34, 1), "jersey_red": (0.66, 0.1, 0.1, 1), "trim_gold": (0.95, 0.72, 0.16, 1),
-        "trim_white": (0.95, 0.94, 0.9, 1), "iron": (0.3, 0.3, 0.32, 1), "endgrain": (0.8, 0.72, 0.6, 1), "bark": (0.5, 0.38, 0.27, 1)}
+        "trim_white": (0.95, 0.94, 0.9, 1), "iron": (0.3, 0.3, 0.32, 1), "endgrain": (0.8, 0.72, 0.6, 1), "bark": (0.5, 0.38, 0.27, 1), "sack": (0.86, 0.83, 0.74, 1), "sack_print": (0.2, 0.38, 0.2, 1), "pallet": (0.85, 0.78, 0.66, 1)}
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
 PREVIEW = ARGS[1] if len(ARGS) > 1 else None
@@ -54,6 +54,7 @@ COLORS = {
     "jersey_in": (0.1, 0.1, 0.12, 1), "jersey_navy": (0.09, 0.12, 0.3, 1), "jersey_red": (0.6, 0.09, 0.09, 1), "trim_gold": (0.86, 0.65, 0.14, 1), "trim_white": (0.86, 0.85, 0.81, 1),
     "iron": (0.13, 0.13, 0.14, 1), "stump": (0.3, 0.2, 0.12, 1), "endgrain": (0.5, 0.38, 0.24, 1),
     "bark": (0.3, 0.23, 0.16, 1), "leaf_dry": (0.34, 0.22, 0.09, 1),
+    "sack": (0.78, 0.75, 0.66, 1), "sack_print": (0.18, 0.34, 0.18, 1), "pallet": (0.55, 0.45, 0.32, 1),
     "ball_white": (0.86, 0.86, 0.84, 1), "ball_black": (0.06, 0.06, 0.07, 1), "ball_gold": (0.86, 0.66, 0.16, 1),
 }
 MATS = {}
@@ -1069,8 +1070,67 @@ def fallen_branch():
     return m.done()
 
 
+def _sack(m, c, yaw, rnd):
+    """A 50 lb feed sack of woven plastic lying flat, 86 x 46 cm and 15 cm thick, filled soft: the top bulges and the
+    sewn ends pinch flat, with the brand's green band printed across its middle. c is its bottom middle."""
+    L, W, T = 0.43, 0.23, 0.15
+    ca, sa = math.cos(yaw), math.sin(yaw)
+    def P(x, y, z):
+        return c + Vector((x * ca - y * sa, x * sa + y * ca, z))
+    rows = []
+    nx = 9
+    for i in range(nx + 1):
+        u = -1 + 2 * i / nx
+        pinch = max(0.0, (abs(u) - 0.82) / 0.18)              # the sewn ends flatten to a seam
+        th = T * (1 - 0.85 * pinch) * (1 + 0.04 * rnd.uniform(-1, 1))
+        w = W * (1 + 0.05 * (1 - u * u)) * (1 - 0.06 * pinch)
+        ring = []
+        for k in range(14):
+            a = 2 * math.pi * k / 14
+            ca_, sa_ = math.cos(a), math.sin(a)
+            y = w * (abs(ca_) ** 0.35) * (1 if ca_ >= 0 else -1)
+            z = th * 0.5 + th * 0.5 * (abs(sa_) ** 0.5) * (1 if sa_ >= 0 else -1) * (1.0 if sa_ >= 0 else 0.9)
+            if sa_ < 0:
+                z = max(0.004, z * 0.5)                      # flat where it lies
+            ring.append(P(u * L, y, z))
+        rows.append(ring)
+    # the print band across the middle, in its own material: split the loft in three
+    third = [rows[:4], rows[3:7], rows[6:]]
+    m.loft(third[0], "sack", caps=True)
+    m.loft(third[1], "sack_print", caps=False)
+    m.loft(third[2], "sack", caps=True)
+    for sx in (-1, 1):                                     # the stitched seams
+        m.tube([P(sx * L * 0.985, -W * 0.95, T * 0.08), P(sx * L * 0.985, W * 0.95, T * 0.08)], 0.006, "sack", 5, caps=True)
+
+
+def feed_sacks():
+    """Ten feed sacks on a wooden pallet, stacked crosswise in layers as a store sets them out, 120 x 100 cm and about
+    80 cm high; origin on the ground under the pallet's middle."""
+    m = Model("FeedSacks")
+    rnd = random.Random(31)
+    # the pallet: three runners and top boards
+    for y in (-0.45, 0.0, 0.45):
+        m.box(Vector((0, y, 0.045)), (1.2, 0.09, 0.09), "pallet", 0.004)
+    for k in range(7):
+        x = -0.55 + k * (1.1 / 6)
+        m.box(Vector((x, 0, 0.102)), (0.13, 1.0, 0.022), "pallet", 0.003)
+    z = 0.113
+    for yaw in (0.0, 90.0, 0.0, 90.0, None):
+        # each layer is two rows of sacks lying side by side, turned across the layer below
+        if yaw == 0.0:
+            for sy in (-0.24, 0.24):
+                _sack(m, Vector((rnd.uniform(-0.03, 0.03), sy + rnd.uniform(-0.02, 0.02), z)), math.radians(rnd.uniform(-3, 3)), rnd)
+        elif yaw == 90.0:
+            for sx in (-0.25, 0.25):
+                _sack(m, Vector((sx + rnd.uniform(-0.02, 0.02), rnd.uniform(-0.03, 0.03), z)), math.radians(90 + rnd.uniform(-3, 3)), rnd)
+        else:
+            _sack(m, Vector((0.05, 0.08, z)), math.radians(14), rnd)    # one more laid on top, a little askew
+        z += 0.13
+    return m.done()
+
+
 BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
-            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch]
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch, feed_sacks]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -1111,7 +1171,7 @@ if PREVIEW:
     sc.render.resolution_x, sc.render.resolution_y = 640, 480
     # How each lies or stands for its picture: rotation, and how high its origin is over the floor.
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
-           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
+           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "FeedSacks": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
            "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
            "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11), "Anvil": ((0, 0, 0), 0.0)}
     for o in objs:
