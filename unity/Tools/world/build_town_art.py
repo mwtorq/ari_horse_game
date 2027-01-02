@@ -9210,7 +9210,7 @@ def c_wagonwreck():
     return m.finish()
 
 
-COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse),
+COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("DesertStreetEnd", lambda: desert_street_end()), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
@@ -13891,6 +13891,39 @@ def campfire():
             co = base.data.vertices[base.data.loops[li].vertex_index].co
             uvl[li].uv = ((co.x + 0.6 * co.z) / 0.45, (co.y - 0.6 * co.z) / 0.45)
     return [base] + flames + smoke + sparks
+
+
+def desert_street_end():
+    """Where the village's packed earth street gives out (B1984: it was cut off square, like a mat): a tongue 8 m long that narrows,
+    wanders and goes under the sand. Starts at x = 0 with the street's own edge and runs toward +x."""
+    from mathutils import noise
+    m = Mesh("DesertStreetEnd")
+    L, n, q = 8.0, 34, 2 * math.pi / 10.0
+    wide = lambda s_: 3.6 + 0.16 * math.sin(q * 10 + s_) + 0.11 * math.sin(q * 25 + 2.1 * s_)
+    rows = []
+    for a in range(n + 1):
+        x, f = L * a / n, a / n
+        row = []
+        for b in range(25):
+            v = -1 + b / 12.0
+            w = wide(-1 if v < 0 else 1) * (1 - 0.55 * f ** 1.6) + 0.5 * f * noise.noise(Vector((x * 0.5, 3.0 if v < 0 else 9.0, 0)))
+            y = v * (w + 0.5)
+            rim = max(0.0, abs(y) - (w - 0.6)) / 1.1
+            z = 0.031 - 0.115 * rim ** 1.4 - 0.11 * max(0.0, math.hypot(f, 0.55 * y / w) - 0.35) ** 1.5 - 0.10 * max(0.0, f - 0.8) + 0.05 * f * noise.noise(Vector((x * 0.9, y * 0.9, 5.0))) + 0.016 * f * noise.noise(Vector((x * 2.6, y * 2.6, 1.0)))
+            row.append(m.bm.verts.new((x, y, z)))
+        rows.append(row)
+    def uv(v):
+        x, y = v.co.x + 5.0, v.co.y
+        return ((x + 0.35 * math.sin(q * x + 1.3 * y) + 0.16 * math.sin(q * 3 * x - 2.1 * y)) / 2.5, (y + 0.30 * math.sin(q * 2 * x + 0.9 * y)) / 2.5)
+    fs = []
+    for a, b in zip(rows, rows[1:]):
+        for k in range(24):
+            f = m.bm.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
+            f.smooth = True
+            m.own_uv[f] = {v: uv(v) for v in f.verts}
+            fs.append(f)
+    m._tag(fs, "t_street_dirt")
+    return m.finish(recalc=False)
 
 
 def desert_street(name, edged=True):
