@@ -3458,6 +3458,10 @@ def cave_system(k):
         big = max(r_ for _c, r_ in rings)
         turns, u0 = max(1, round(6.283 * big * 0.6 / 0.8)), rs.uniform(0, 1)
         loops, along, last = [], 0.0, None
+        # B1984: as plain turned shapes they read as wooden posts. Lumps that wander around and up it, and on the thick ones
+        # the tiers of old flows: each swells toward its lower lip and is undercut there.
+        seed = Vector((rs.uniform(0, 90), rs.uniform(0, 90), rs.uniform(0, 90)))
+        tier, tall = rs.uniform(0.42, 0.62), big > 0.3
         for ri, (c_, r_) in enumerate(rings):
             along += 0.0 if last is None else (c_ - last).length
             last = c_
@@ -3467,7 +3471,12 @@ def cave_system(k):
             row = []
             for i in range(sides):
                 a_ = 6.2832 * i / sides
-                k_ = 1 + flute * math.sin(n1 * a_ + ph + 0.5 * along) + 0.6 * flute * math.sin((2 * n1 + 1) * a_ + 2 * ph - 0.4 * along) + rs.uniform(-0.03, 0.03)
+                k_ = 1 + flute * math.sin(n1 * a_ + ph + 0.5 * along) + 0.6 * flute * math.sin((2 * n1 + 1) * a_ + 2 * ph - 0.4 * along) 
+                d_ = Vector((math.cos(a_), math.sin(a_), 0.0))
+                k_ += 0.34 * noise.noise(seed + d_ * 1.1 + Vector((0, 0, c_.z * 1.25))) + 0.16 * noise.noise(seed * 2 + d_ * 2.4 + Vector((0, 0, c_.z * 3.1)))
+                if tall:
+                    w_ = (c_.z + 0.5 * noise.noise(seed + d_ * 0.9 + Vector((0, 0, c_.z * 0.3)))) / tier
+                    k_ += 0.17 * ((1 - w_ % 1.0) ** 0.7 * min(1.0, (w_ % 1.0) * 5.0) - 0.45)
                 row.append(bm.verts.new((c_.x + r_ * k_ * math.cos(a_), c_.y + r_ * k_ * math.sin(a_), c_.z)))
             loops.append((row, along))
         faces = []
@@ -3490,14 +3499,15 @@ def cave_system(k):
         for _ in range((n + 1) * 3):
             rnd.uniform(0, 1)
         sgn = -1 if down else 1
-        m_n, sd = max(7, n + 2), 14 if r > 0.16 else 9
+        m_n, sd = max(8, int(h_ / 0.17)) if r > 0.12 else max(7, n + 2), 14 if r > 0.16 else 9
         cx, cy, wob = 0.0, 0.0, rs.uniform(0, 6.283)
         rings = []
         for i in range(m_n + 1):
             f = i / m_n
             cx += (0.05 * math.cos(wob + 5 * f) + rs.uniform(-0.03, 0.03)) * r
             cy += (0.05 * math.sin(wob + 4 * f) + rs.uniform(-0.03, 0.03)) * r
-            rr = r * (0.62 * (1 - f) ** 0.62 + 0.5 * (1 - f) ** 5) * (1 + 0.1 * math.sin(wob + 17 * f) + rs.uniform(-lump, lump) * 0.5) + 0.02
+            body = 0.62 * (1 - f) ** 0.62 if down else 0.80 * (1 - f ** 2.4) ** 0.62          # what grows from the floor is stout and round-topped
+            rr = r * (body + 0.5 * (1 - f) ** 5) * (1 + 0.1 * math.sin(wob + 17 * f) + rs.uniform(-lump, lump) * 0.5) + 0.02
             rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
         drip(rings, sd, tip=True)
 
@@ -3651,7 +3661,7 @@ def cave_system(k):
                             rnd.uniform(0, 1)
                         # slim at the waist, spreading smoothly into the floor and the roof, with a few soft swellings
                         wob, lean = rs.uniform(0, 6.283), rs.uniform(-0.5, 0.5)
-                        nq = max(14, int(hh / 0.28))
+                        nq = max(18, int(hh / 0.15))
                         for q in range(nq + 1):
                             f = q / nq
                             up_, dn_ = hh * f, hh * (1 - f)
@@ -3660,7 +3670,13 @@ def cave_system(k):
                             rr = r * (0.56 + 0.5 * abs(f - waist) ** 1.3 + 0.95 * math.exp(-up_ / 0.42) + 0.3 * math.exp(-up_ / 1.3)
                                       + 1.0 * math.exp(-dn_ / 0.55) + 0.05 * math.sin(wob + 13 * f) + 0.04 * math.sin(2 * wob + 29 * f))
                             rings.append((Vector((px + cx, py + cy, fz - 0.3 + hh * f)), rr))
-                        drip(rings, 18, tip=False, flute=0.085)
+                        drip(rings, 20, tip=False, flute=0.085)
+                        for q in range(rs.randint(2, 4)):       # smaller ones grown together with its foot
+                            a = rs.uniform(0, 6.283)
+                            hq = rs.uniform(0.35, 1.1)
+                            kept = rnd.getstate()                  # (they draw nothing from the dice that place the rest)
+                            spire("cave_wall", (px + r * 1.35 * math.cos(a), py + r * 1.35 * math.sin(a), fz - 0.2), 0.12 + 0.11 * hq, hq + 0.2, n=4, sides=7)
+                            rnd.setstate(kept)
                         taken.append((px, py, r + 0.6))
                         n_col += 1
                 if rnd.random() < (0.42 if wide else 0.14):               # fallen blocks at the foot of the wall
