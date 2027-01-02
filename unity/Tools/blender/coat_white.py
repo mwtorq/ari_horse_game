@@ -2,7 +2,7 @@
 gray with a touch of lilac, and the grays and the Lipizzaner had the same lilac; the other pintos were at 229, which is one
 flat patch in the sun. White hair gives back about half of the light, which is 190 to 200 here. This brings all of them to one
 warm white and keeps the strokes and hollows; black, brown, gray socks, hooves, the eye and the mouth stay. A finished picture
-carries "+white" in its note and is skipped. Run last, after coat_joins.py, from unity/:
+carries "+white" in its note and is skipped. Run after coat_joins.py and before coat_nostrils.py, from unity/:
 python3 Tools/blender/coat_white.py"""
 import os, sys
 import numpy as np

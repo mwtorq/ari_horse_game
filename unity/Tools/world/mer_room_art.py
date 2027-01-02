@@ -23,12 +23,12 @@ def _faces(m, mat, quads):
     m._tag([m.bm.faces.new(q) for q in quads], mat)
 
 
-def blade(m, mat, base, out, length, width, droop, side=0.0, seg=4, ruffle=0.0, ph=0.0):
+def blade(m, mat, base, out, length, width, droop, side=0.0, seg=4, ruffle=0.0, ph=0.0, show=None):
     """One leaf: a strip creased down its middle that leaves base along out, bends over by droop (radians over its
-    length, negative bends up) and swings by side; ruffle waves its edges."""
+    length, negative bends up) and swings by side; ruffle waves its edges; show is the way its flat side looks (up if left out)."""
     out = Vector(out).normalized()
     p, d = Vector(base), out.copy()
-    across = d.cross(UP)
+    across = d.cross(Vector(show) if show is not None else UP)
     across = across.normalized() if across.length > 1e-3 else Vector((1, 0, 0))
     rows = []
     for i in range(seg + 1):
@@ -63,9 +63,10 @@ def strand(m, top, face, length, rnd, blades=9, size=1.0):
         s = 1 if k % 2 else -1
         p = at(t)
         out = across * s * rnd.uniform(0.75, 1.0) + face * rnd.uniform(0.1, 0.55) - UP * rnd.uniform(0.0, 0.3)
-        L = size * rnd.uniform(0.24, 0.36) * (1 - 0.25 * t)
-        blade(m, "m_kelpleaf", p, out, L, 0.055 * size, rnd.uniform(1.0, 1.5), side=rnd.uniform(-0.3, 0.3), ruffle=0.14, ph=rnd.uniform(0, 6))
-    blade(m, "m_kelpleaf", at(1.0), -UP + face * 0.2, 0.3 * size, 0.05 * size, 0.0, side=rnd.uniform(-0.4, 0.4), ruffle=0.16)
+        L = size * rnd.uniform(0.28, 0.42) * (1 - 0.25 * t)
+        blade(m, "m_kelpleaf", p, out, L, 0.085 * size, rnd.uniform(1.0, 1.5), side=rnd.uniform(-0.3, 0.3), ruffle=0.14, ph=rnd.uniform(0, 6),
+              show=face + UP * rnd.uniform(0.15, 0.6) + across * rnd.uniform(-0.4, 0.4))      # flat to the room: edge-on it was wire
+    blade(m, "m_kelpleaf", at(1.0), -UP + face * 0.2, 0.34 * size, 0.08 * size, 0.0, side=rnd.uniform(-0.4, 0.4), ruffle=0.16, show=face)
 
 
 def garland(m, top, face, rnd, lengths, gap=0.10, size=1.0):

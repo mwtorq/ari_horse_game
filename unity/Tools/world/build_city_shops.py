@@ -274,7 +274,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_terrazzo": 1.6, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"t_concrete_floor": 6.0, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_terrazzo": 1.6, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -869,8 +869,7 @@ def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         for k in range(3):
             g.necklace(top.x - 0.42 + k * 0.42, top.y + 0.17, top.z + 0.2, -math.pi / 2, ("gold", "silver")[k % 2], k % 4)
     y0, y1 = -hd + 0.5, hd - 3.7                                                         # red runner, door to counter
-    m.box("t_red", (0, (y0 + y1) / 2, fl + 0.012), (1.5, y1 - y0, 0.014))
-    m.box("g_gold", (0, (y0 + y1) / 2, fl + 0.011), (1.6, y1 - y0 + 0.1, 0.012))
+    rug(m, 0, (y0 + y1) / 2, 1.7, y1 - y0, fl + 0.006)                                    # B2374: woven, as the hotel's (it was one flat red strip)
     c1, c2 = S._corners(hw, hd, fl)
     for c in (c1, c2):
         x, y = c.x, c.y
@@ -1591,13 +1590,13 @@ def main():
             if theme == "grocery":                      # B1187: no rug down the supermarket aisle; B1360: pale vinyl floor
                 lay.update(rug=False, floor="t_terrazzo")
             if theme == "feed":                         # B1188: sealed concrete floor, no rug
-                lay.update(floor="c_concrete", rug=False)
+                lay.update(floor="t_concrete_floor", rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
                 lay.update(floor="t_wood_floor", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
                 lay.update(floor="t_wood_floor", wall="t_wall_gray", rug=False)
             if theme == "farrier":                      # B1100: sealed concrete floor, gray walls, no rug
-                lay.update(floor="c_concrete", wall="t_plaster", rug=False)
+                lay.update(floor="t_concrete_floor", wall="t_plaster", rug=False)
             if theme == "tack":                         # B1098: dark plank floor, sage walls, no rug
                 lay.update(floor="t_wood_floor", wall="t_wall_sage", rug=False)
             if theme == "bakery":                       # B1097: butter walls, no rug; B1361: warm oak floor

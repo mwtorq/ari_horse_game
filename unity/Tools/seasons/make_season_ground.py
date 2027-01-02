@@ -86,10 +86,11 @@ n = a.shape[0]
 # B1984: the patches were smooth white blobs with a hard rim (build 3708). A wider fade, a ragged fine edge, and
 # snow that never quite covers the dirt: trodden slush, not paint.
 # Build 3748: the patches came back in rows with every tile, like stepping stones up the lane. The snow is now a fine
-# dusting in the hollows, the same all over, with only a hint of broader drifts.
+# dusting in the hollows, the same all over, with only a hint of broader drifts. The real patches are laid over it by the
+# place in the world (WorldLaneSnow in WorldTerrainFar.hlsl, B2380), so the picture itself keeps only a faint frost.
 cov = tiling_noise(n, 44, 401) * 0.42 + tiling_noise(n, 110, 404) * 0.46 + tiling_noise(n, 9, 402) * 0.12
 cov = (cov - cov.mean()) / cov.std() * 0.15 + 0.50
-m = (np.clip((cov - 0.45) / 0.36, 0, 1) ** 1.3 * 0.64)[..., None]
+m = (np.clip((cov - 0.45) / 0.36, 0, 1) ** 1.3 * 0.30)[..., None]
 grain = tiling_noise(n, 160, 403)[..., None]                       # crusty grain, so the patches don't read as flat stone
 lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
 dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow

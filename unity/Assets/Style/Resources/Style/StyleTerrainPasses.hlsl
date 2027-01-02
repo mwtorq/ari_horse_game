@@ -640,6 +640,12 @@ void SplatmapFragment(
         farGrain = lerp(1.0h, dot(WorldTuftLook(inputData.positionWS, broad, stepX, stepY), half3(0.3h, 0.59h, 0.11h)), pastTufts);
     }
 #endif
+    // Old snow in loose patches on the winter lanes, the same as the everyday look's (B2380).
+#ifdef TERRAIN_SPLAT_BASEPASS
+    albedo = WorldLaneSnow(inputData.positionWS, inputData.normalWS.y, albedo, 1.0h);
+#else
+    albedo = WorldLaneSnow(inputData.positionWS, inputData.normalWS.y, albedo, alpha);
+#endif
     Light sun = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
     half ndl = dot(inputData.normalWS, sun.direction);
     half wrap = saturate((ndl + 0.55h) / 1.55h);
@@ -766,6 +772,7 @@ void SplatmapFragment(
     half clearEarth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h - 0.5h);
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.35h, 1.45h, 1.5h), max(earth, nightEarth) * clearEarth * moonlit);
     albedo *= WorldTreeShade(inputData.positionWS);           // trees past the real shadows stand in shade too
+    albedo *= WorldHorseShadeGround(inputData.positionWS);    // and the ground under a horse (B2391)
     half4 color = half4(StyleKnee(albedo * farGrain * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);

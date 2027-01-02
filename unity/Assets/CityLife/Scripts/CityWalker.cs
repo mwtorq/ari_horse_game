@@ -12,6 +12,8 @@ namespace CityLife
     public class CityWalker : MonoBehaviour
     {
         public bool child;
+        [Tooltip("The stroller this grown-up pushes (B2387), if any.")]
+        public CityStroller push;
         [System.NonSerialized] public CityLife life;
 
         static readonly int SpeedId = Animator.StringToHash("Speed"), WalkVarId = Animator.StringToHash("WalkVar"), IdleVarId = Animator.StringToHash("IdleVar");
@@ -60,6 +62,13 @@ namespace CityLife
         // the bus with them.
         [System.NonSerialized] public CityWalker leader, follower;
         public bool Stopped { get; private set; }
+        /// <summary>Has a dog on a leash at the right hand (CityDogs, B2379).</summary>
+        [System.NonSerialized] public bool dog;
+        /// <summary>How much farther ahead this walker reaches with a stroller than without.</summary>
+        float Front => push != null ? 0.9f : 0f;
+        /// <summary>On a sidewalk with no room for two side by side (B2368).</summary>
+        internal bool Narrow => !cross && !via && !detour && life != null && life.WallBeside(from, to) > 0f;
+        internal float GroundAt(Vector3 p) => Ground(p);
 
         public void Follow(CityWalker parent)
         {
@@ -157,13 +166,14 @@ namespace CityLife
         void Browse()
         {
             lookCheckAt = Time.time + 1.3f;
+            if (push != null) return;                                       // no turning to a friend or a window with the stroller in the way
             if (follower != null || leader != null) return;
             // Someone coming the other way, close by: now and then they know each other and stop to talk.
             if (Time.time >= chatAgainAt && hasTalk)
             {
                 foreach (var o in life.walkers)
                 {
-                    if (o == null || o == this || !o.gameObject.activeSelf || o.child || o.detour || o.cross || o.via || o.waiting) continue;
+                    if (o == null || o == this || !o.gameObject.activeSelf || o.child || o.push != null || o.detour || o.cross || o.via || o.waiting) continue;
                     if (o.chatWith != null || o.leader != null || o.follower != null || Time.time < o.chatAgainAt || Time.time < o.standUntil) continue;
                     Vector3 d = CityLife.Flat(o.transform.position - transform.position);
                     if (d.sqrMagnitude > 2.6f * 2.6f || d.sqrMagnitude < 0.5f) continue;
@@ -250,7 +260,7 @@ namespace CityLife
             {
                 int q = (first + k) % 9;
                 curbAcross = q % 3 == 0 ? 8.4f : q % 3 == 1 ? 9.1f : 7.75f;
-                curbBack = 7.6f + 0.8f * (q / 3);
+                curbBack = (push != null ? 8.5f : 7.6f) + 0.8f * (q / 3);   // a stroller's front wheels wait on the sidewalk too
                 if (!life.CrossingLine(from, to, curbAcross, curbBack, out Vector3 at, out _)) return;
                 bool free = !Physics.CheckSphere(at + Vector3.up * 1.05f, 0.28f, ~(1 << 2), QueryTriggerInteraction.Ignore);
                 foreach (var o in life.walkers)
@@ -320,6 +330,7 @@ namespace CityLife
                 Vector3 v = CityLife.Flat(o.pos - me);
                 float far = v.magnitude;
                 if (far < o.r + 0.7f && Vector3.Dot(v, f) > -0.1f * far) return true;
+                if (push != null && Vector3.Dot(v, f) > 0f && CityLife.Flat(o.pos - push.Middle).sqrMagnitude < (o.r + 0.6f) * (o.r + 0.6f)) return true;
             }
             return false;
         }
@@ -404,7 +415,7 @@ namespace CityLife
                 if (at >= 0 && at != lastStop)
                 {
                     lastStop = at;
-                    if (Random.value < 0.25f) ToShelter(at);
+                    if (Random.value < 0.25f && push == null) ToShelter(at);
                 }
             }
             blocked = SomeoneAgainst();
@@ -430,7 +441,7 @@ namespace CityLife
                 if (o.who == this || o.who is CityWalker) continue;
                 Vector3 v = CityLife.Flat(o.pos - transform.position);
                 float ahead = Vector3.Dot(v, f);
-                if (ahead > 0.2f && ahead < 1.4f + o.r && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.5f + o.r) { stop = true; break; }
+                if (ahead > 0.2f && ahead < 1.4f + Front + o.r && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.5f + o.r) { stop = true; break; }
             }
             // Nor into the camera behind the player: wait well short of it, where the camera doesn't see them.
             var view = Camera.main;
@@ -438,7 +449,7 @@ namespace CityLife
             {
                 Vector3 v = CityLife.Flat(view.transform.position - transform.position);
                 float ahead = Vector3.Dot(v, f);
-                bool inWay = ahead > -0.2f && ahead < 2.2f && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.8f;
+                bool inWay = ahead > -0.2f && ahead < 2.2f + Front && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.8f;
                 camWait = inWay ? camWait + dt : 0f;
                 if (inWay && camWait < 5f) stop = true;      // a player who stands still: after 5 s they pass (unseen as they do)
             }
@@ -452,13 +463,14 @@ namespace CityLife
         bool PassPeople(Vector3 f)
         {
             Vector3 right = new Vector3(f.z, 0f, -f.x);
-            CityWalker who = null; float near = 2.4f, lat = 0f;
+            CityWalker who = null; float near = 2.4f + Front, lat = 0f;
             foreach (var o in life.walkers)
             {
                 if (o == null || o == this || o == follower || o == leader || o == chatWith || !o.gameObject.activeSelf) continue;
                 Vector3 v = CityLife.Flat(o.transform.position - transform.position);
                 float ahead = Vector3.Dot(v, f), across = Vector3.Dot(v, right);
-                if (ahead < 0.05f || ahead > near || Mathf.Abs(across) > (follower != null && across > 0f ? 1.35f : 0.68f)) continue;
+                if (o.push != null && Vector3.Dot(f, CityLife.Flat(o.transform.forward)) < 0f) ahead -= o.Front;        // their stroller comes first
+                if (ahead < 0.05f || ahead > near || Mathf.Abs(across) > ((follower != null || dog) && across > 0f ? 1.35f : 0.68f)) continue;
                 near = ahead; who = o; lat = across;
             }
             float want = pace;
@@ -466,7 +478,7 @@ namespace CityLife
             if (who != null)
             {
                 bool same = Vector3.Dot(f, CityLife.Flat(who.transform.forward)) > 0.3f && !who.Stopped;
-                if (same) { if (near < 1.6f) want = Mathf.Min(pace, who.anim.speed * (near < 1f ? 0.7f : 0.95f)); }
+                if (same) { if (near < 1.6f + Front) want = Mathf.Min(pace, who.anim.speed * (near < 1f + Front ? 0.7f : 0.95f)); }
                 else { asideWant = Mathf.Clamp(aside + (lat > 0.02f ? -0.75f : 0.75f), -0.95f, 0.95f); asideUntil = Time.time + 1.6f; step = true; }
             }
             anim.speed = want;
@@ -481,11 +493,11 @@ namespace CityLife
                 Vector3 f = CityLife.Flat(b - a).normalized, chest = transform.position + Vector3.up * 1.0f;
                 if (f.sqrMagnitude > 0.5f && !farAway && !waiting && PassPeople(f)) { }
                 else
-                if (f.sqrMagnitude > 0.5f && People.BodyAhead.Touching(chest, f, 0.28f, transform, 0.45f))
+                if (f.sqrMagnitude > 0.5f && People.BodyAhead.Touching(chest, f, 0.28f, transform, 0.45f + Front))
                 {
                     Vector3 right = new Vector3(f.z, 0f, -f.x);
-                    bool rightFree = !People.BodyAhead.Touching(chest, (f + right).normalized, 0.28f, transform, 0.6f);
-                    bool leftFree = !People.BodyAhead.Touching(chest, (f - right).normalized, 0.28f, transform, 0.6f);
+                    bool rightFree = !People.BodyAhead.Touching(chest, (f + right).normalized, 0.28f, transform, 0.6f + 0.5f * Front);
+                    bool leftFree = !People.BodyAhead.Touching(chest, (f - right).normalized, 0.28f, transform, 0.6f + 0.5f * Front);
                     // Between the shops and the curb a lamp post is passed on the street side: there is no room by the wall (B2368).
                     if (!cross && !via && !detour && life.WallBeside(from, to) > 0f) asideWant = life.ShopsOnRight(from, to) ? -0.8f : 0.8f;
                     else if (asideWant == 0f || !(asideWant > 0f ? rightFree : leftFree))
@@ -568,7 +580,7 @@ namespace CityLife
             if (!snap)
             {
                 p.y = Mathf.Lerp(transform.position.y, p.y, 1f - Mathf.Exp(-12f * Time.deltaTime));
-                rot = Quaternion.RotateTowards(transform.rotation, rot, 220f * Time.deltaTime);
+                rot = Quaternion.RotateTowards(transform.rotation, rot, (push != null ? 95f : 220f) * Time.deltaTime);
             }
             transform.SetPositionAndRotation(p, rot);
         }
