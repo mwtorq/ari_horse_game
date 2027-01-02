@@ -441,6 +441,9 @@ namespace CityLife
             return v.z > 0f && v.z < far && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f;
         }
 
+        /// <summary>You are on your horse.</summary>
+        public bool OnHorse => player != null && player.Riding;
+
         public Vector3 PlayerPos
         {
             get

@@ -183,6 +183,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Spring rain falls in thin, faint streaks (B2358).
   - Trees in full flower are white and pale pink, up close and on the far hills (B2359).
   - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
+  - Frost lies on the grit and the leaves' rims of the ranch's dirt lanes too (B2373).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -2393,6 +2394,7 @@ Use those only for testing a branch.
   - On the 359 narrow sidewalks, where the shops reach almost to the curb, both lines fit between the shop fronts and the curb, and a child walks a step behind (B2368).
   - They slow down behind someone slower, step round anyone standing still, and wait for the light side by side at the curb, never inside each other (B2198).
   - Whoever stops for a bus waits at the curb beside the shelter (B2198).
+  - Pigeons feed on the city's brick squares: they walk with nodding heads, peck, step aside for people, and fly off to another square when you or your horse come close (B2372).
   - The plain city buildings are solid only where their walls stand, so nobody bumps into empty air under a fire escape and more sidewalks are free to walk (B2262).
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.

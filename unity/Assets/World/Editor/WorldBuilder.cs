@@ -3041,6 +3041,15 @@ namespace World.EditorTools
                         Indoors(cam, Path.Combine(dir, "world-shop-inside-hotel.png"), 1600, 900);
                     }
                 }
+                foreach (var home in new[] { "House2", "WinterHouse2", "DesertHouse2" })       // B2370: a village home's room, from just inside its door
+                {
+                    var at = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith(home) && (t.parent == null || !t.parent.name.StartsWith(home)));
+                    if (at == null) { Debug.LogWarning("[World] no home for the still: " + home); continue; }
+                    cam.transform.position = at.position + at.forward * 3.7f + at.right * 0.5f + Vector3.up * 1.8f;
+                    cam.transform.rotation = Quaternion.LookRotation(at.position - at.forward * 3f - at.right * 0.6f + Vector3.up * 1.1f - cam.transform.position);
+                    Indoors(cam, Path.Combine(dir, "world-home-inside-" + home.ToLowerInvariant() + ".png"), 1600, 900);
+                }
             }
             finally
             {
