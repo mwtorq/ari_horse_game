@@ -167,6 +167,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - fuss over a horse with a wash, a brush and new tack
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
+- Every tree on the land throws its shade on the grass, as far as you can see from a hilltop.
 - After dark the country has a real night sky: a deep blue that lightens toward the horizon, soft clouds lit by the moon, hundreds of stars from faint to bright, and the moon itself.
   - By moonlight the lanes, fences and barns stay easy to make out.
 - If you are still up at midnight, the day ends and you wake at home.
@@ -763,6 +764,7 @@ Each sport has a venue out in the countryside, with a host:
   - The bison have a hump that slopes back in a long line to the loins, a deep level belly, and heavy hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
+  - Its walls are one piece of old fieldstone from the water to the top, with moss climbing them in ragged patches, and its arch and coping are worn, lichened stones, each its own shape.
   - Reeds and cattails stand in clumps along Pine Brook's banks at the Old Stone Bridge, with stones at the waterline.
   - Where a river runs wide, as it does at the bridge, its surface slides by nearly smooth, and only the narrow brooks are rippled.
   - The road that fords the brook beside the Old Stone Bridge is a cart's width there, with grass on both sides of it.
@@ -901,7 +903,7 @@ Each sport has a venue out in the countryside, with a host:
   - Juniper Junction's depot has a plank platform with a baggage wagon and milk cans, and its railroad runs on broken stone.
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
-  - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250).
+  - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250, B2311).
   - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
   - The country roads and the lanes from your ranch have the same wheel ruts and hoof prints, deep in some stretches and faint in others.
   - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
@@ -2377,6 +2379,7 @@ Use those only for testing a branch.
   - The racks are mottled gray galvanized steel (B2234).
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
+  - The sunny side of a street stands out bright against its shade, and both are easy to see (B2302).
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
   - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
@@ -2424,6 +2427,8 @@ Use those only for testing a branch.
     - Buses and cars have soft shade under them on the road (B2108).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
+    - The light picks out the stones of the asphalt (B2304).
+    - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
   - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).

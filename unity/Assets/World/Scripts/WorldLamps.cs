@@ -86,7 +86,7 @@ namespace World
             if (resort) Sort(eye);
 
             haloMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 1f * night));
-            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.42f * night));
+            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.13f * night));      // in true color 0.42 hid the paving under a flat beige patch (B2304)
             for (int k = 0; k < lights.Length; k++)
             {
                 int i = k < order.Length ? order[k] : -1;

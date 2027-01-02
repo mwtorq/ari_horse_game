@@ -1691,16 +1691,18 @@ namespace World.EditorTools
         static Material LampGlowMaterial()
         {
             const int N = 64;
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "LampGlow", wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[N * N];
+            // Half floats (B2304): light is added in true color, where the faintest step of an 8-bit picture already shows
+            // against the night as the hard edge of a disc.
+            var tex = new Texture2D(N, N, TextureFormat.RGBAHalf, true) { name = "LampGlow", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[N * N];
             for (int y = 0; y < N; y++)
                 for (int x = 0; x < N; x++)
                 {
                     float d = Mathf.Clamp01(Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(N / 2f, N / 2f)) / (N / 2f));
-                    float a = Mathf.Pow(1f - d, 2.2f);
-                    px[y * N + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                    float a = Mathf.Pow(1f - d, 5f);                     // bright at the lamp, gone well before the edge
+                    px[y * N + x] = new Color(1f, 1f, 1f, a);
                 }
-            tex.SetPixels32(px); tex.Apply();
+            tex.SetPixels(px); tex.Apply();
             Directory.CreateDirectory($"{Gen}/Materials");
             AssetDatabase.CreateAsset(tex, $"{Gen}/Materials/LampGlow.asset");
             var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "LampGlow" };
