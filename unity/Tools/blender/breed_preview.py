@@ -491,13 +491,17 @@ def fit_straps(o, file="Assets/Ranch/Data/western_straps.json"):
     print("straps fitted", n)
 
 
-def saddle_blanket(arm, file="Assets/Ranch/Data/tack_sets.json"):
-    """The woven blanket that the game always puts under the Western saddle (RanchSceneBuilder.Tack.cs)."""
-    d = json.load(open(file)); m = next(x for x in d["meshes"] if x["name"] == "Blanket"); V = np.array(m["v"]).reshape(-1, 3); U = np.array(m["uv"]).reshape(-1, 2); T = np.array(m["subs"][0]["t"]).reshape(-1, 3)
-    me = bpy.data.meshes.new("Blanket"); me.from_pydata([tuple(p) for p in V], [], [tuple(int(i) for i in t) for t in T]); uv = me.uv_layers.new()
+def worn(arm, name, file="Assets/Ranch/Data/tack_sets.json"):
+    """A piece of tack that the game makes itself (RanchSceneBuilder.Tack.cs): the woven blanket it always puts under the
+    Western saddle, or the English set (TACK=english)."""
+    d = json.load(open(file)); m = next(x for x in d["meshes"] if x["name"] == name); V = np.array(m["v"]).reshape(-1, 3); U = np.array(m["uv"]).reshape(-1, 2); F, mi = [], []
+    me = bpy.data.meshes.new(name); own = {"tack_pad": "tack_pad_navy", "bridle": "tack_english_black"}
+    for k, sub in enumerate(m["subs"]):
+        T = np.array(sub["t"]).reshape(-1, 3); F += [tuple(int(i) for i in t) for t in T]; mi += [k] * len(T); nm = own.get(sub["mat"], sub["mat"]); me.materials.append(material(nm, None, tuple(MATS[nm]["color"][:3])))
+    me.from_pydata([tuple(p) for p in V], [], F); uv = me.uv_layers.new()
     for l in me.loops: uv.data[l.index].uv = U[l.vertex_index]
-    for p in me.polygons: p.use_smooth = True
-    o = bpy.data.objects.new("Blanket", me); bpy.context.scene.collection.objects.link(o); me.materials.append(material("tack_blanket"))
+    for p, k in zip(me.polygons, mi): p.use_smooth = True; p.material_index = k
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     for i in range(len(V)):
         for b, w in zip(m["b"][4 * i:4 * i + 4], m["w"][4 * i:4 * i + 4]):
             if w > 0: (o.vertex_groups.get(d["bones"][b]) or o.vertex_groups.new(name=d["bones"][b])).add([i], w, 'ADD')
@@ -874,7 +878,7 @@ def place(spec_name, x, y=0.0):
     if foal:
         b = dict(b, mane="foal", tail="foal", feather=0)
         for k in ("wide", "deep", "neck", "legs"): b[k] = 1 + (b.get(k, 1.0) - 1) * FOAL["breed"]
-    b = dict(b); b.setdefault("noTack", os.environ.get("TACK") != "1")
+    b = dict(b); b.setdefault("noTack", os.environ.get("TACK") not in ("1", "english"))
     for o in new:
         if o.type == 'MESH':
             if b.get("noTack") and (o.name in ("AkhalSaddle", "AkhalBridle") or (o.data.materials and o.data.materials[0].name.split(".")[0] in ("horse_tack", "horse_shoe"))):
@@ -904,7 +908,10 @@ def place(spec_name, x, y=0.0):
     if model == "PaintHorse" and not b["noTack"] and not foal:
         for o in new:
             if o.type == 'MESH' and o.data.materials and "horse_tack" in o.data.materials[0].name and len(o.data.vertices) > 4000: fit_straps(o)
-        new.append(saddle_blanket(arm))
+        english = os.environ.get("TACK") == "english"
+        for o in new:
+            if english and o.type == 'MESH' and o.data.materials and "horse_tack" in o.data.materials[0].name: o.hide_render = True
+        new += [worn(arm, n) for n in (("SaddleEnglish", "Pad", "BridleEnglish", "BridleBands", "BootsEnglish") if english else ("Blanket",))]
     for o in new:
         if o.type == 'MESH' and o.vertex_groups and "tack" in o.data.materials[0].name: follow_hide(o, was, moved)
         elif o.name in MANE: follow_hide(o, was, moved, MANE[o.name])
