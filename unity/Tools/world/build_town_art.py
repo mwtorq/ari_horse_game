@@ -11191,35 +11191,26 @@ def c_saltpatch():
 
 
 def c_fernpatch():
-    """A drift of wood ferns for the forest floor, 3 m across: five crowns of fronds that rise and bow over, each frond a
-    rib with narrowing pairs of leaflets, and a few of last year's brown ones on the ground (B1984)."""
+    """A drift of sword ferns for the forest floor, 3 m across: five plants of real fronds (fern_art.py, make_ferns.py), the
+    same as WorldGrass.cs grows over the rest of the woods (B1984)."""
     import random
+    import fern_art
     rnd = random.Random(3767)
     m = Mesh("FernPatch")
-    for cx, cy, size in ((0.0, 0.0, 1.0), (0.95, 0.35, 0.8), (-0.75, 0.7, 0.9), (-0.5, -0.85, 0.7), (0.7, -0.75, 0.55)):
-        root = Vector((cx, cy, 0))
-        for k in range(10):
-            dead = k == 9
-            a = 2 * math.pi * k / 9 + rnd.uniform(-0.25, 0.25)
-            f, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
-            reach, rise = size * rnd.uniform(0.5, 0.75), size * (0.12 if dead else rnd.uniform(0.42, 0.66))
-            at = lambda u: root + f * (0.03 + reach * u) + Vector((0, 0, -0.10 + (0.10 + rise) * math.sin(math.pi * min(1.0, 0.70 * u)) - (0.02 * u if dead else 0)))
-            faces = []
-            for j in range(4):                                            # the rib
-                p, q = at(j / 4), at((j + 1) / 4)
-                w = 0.007 * (1 - j / 4) + 0.002
-                faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - side * w, p + side * w, q + side * w * 0.8, q - side * w * 0.8)]))
-            n = 10
-            for j in range(2, n):                                         # leaflet pairs, longest a third of the way out
-                u = (j + 0.5) / n
-                long_ = 0.18 * math.sin(math.pi * min(1.0, 0.22 + 0.8 * u)) * (reach / 0.65) + 0.012
-                p, d = at(u), (at(min(1.0, u + 0.05)) - at(u - 0.05)).normalized()
-                half = reach / n * 0.5
-                for sgn in (-1, 1):
-                    out = (side * sgn + d * 0.45).normalized()
-                    tip = p + out * long_ + Vector((0, 0, -0.18 * long_ + rnd.uniform(-0.012, 0.012)))
-                    faces.append(m.bm.faces.new([m.bm.verts.new(v) for v in (p - d * half, tip, p + out * long_ * 0.45 + d * half, p + d * half)]))
-            m._tag(faces, "t_bunchgrass" if dead else "t_fern")
+    for cx, cy, size in ((0.0, 0.0, 1.0), (0.95, 0.35, 0.85), (-0.75, 0.7, 0.95), (-0.5, -0.85, 0.75), (0.7, -0.75, 0.6)):
+        V, F, U, _ = fern_art.plant(rnd, size=size)
+        vs = [m.bm.verts.new(v + Vector((cx, cy, 0))) for v in V]
+        fs = []
+        for f in F:
+            face = m.bm.faces.new([vs[k] for k in f])
+            face.smooth = True
+            if face.normal.length == 0:
+                face.normal_update()
+            if face.normal.z < 0:                                                # lit from above, whichever way it was laid
+                face.normal_flip()
+            m.own_uv[face] = {vs[k]: U[k] for k in f}
+            fs.append(face)
+        m._tag(fs, "t_woodfern")
     return m.finish(recalc=False)
 
 
