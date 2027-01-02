@@ -44,7 +44,7 @@ namespace CameraView
             low = pine ? 1.0f : 1.6f; high = pine ? 16f : 13f; r = pine ? 3.4f : 6.8f; cone = pine;
         }
 
-        static readonly HashSet<string> Kinds = new HashSet<string> { "TreeA", "TreeB", "TreeC", "TreeStreet", "TreePark", "TreeHero", "TreeFarA", "TreeFarB", "AutumnA", "PineA", "PineB" };
+        static readonly HashSet<string> Kinds = new HashSet<string> { "TreeA", "TreeB", "TreeC", "TreeStreet", "TreeHero", "TreeFarA", "TreeFarB", "AutumnA", "PineA", "PineB" };
         /// <summary>Trees placed as objects that were found (for the CI log).</summary>
         public static int Count { get; private set; }
 

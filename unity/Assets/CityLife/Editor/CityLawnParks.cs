@@ -208,21 +208,68 @@ namespace CityLife.EditorTools
             new[] { new Vector2(6f, 41f), new Vector2(20f, 48f), new Vector2(38f, 50f), new Vector2(50f, 54.5f) },                                       // the pavilion to the northeast walk
         };
 
-        static readonly List<Vector2> elmAt = new List<Vector2>();
-
-        /// <summary>Elms in place of Central Park's broad trees (B2540, Tools/city/build_park_elm.py), which were closed balls of leaves from the
-        /// playground and the plaza. Each stands where a tree of the world's own stood, which goes; where two stood closer than 6 m only
-        /// one comes back. A tree whose crown would touch a building or a lamp stays as it was, and so do the pines.</summary>
-        static string Elms(Transform holder)
+        /// <summary>The elm as a tree the ground can grow (B2540, Tools/city/build_park_elm.py): the whole one up close, the light one from
+        /// about 35 m, and far off the world's own flat picture of a broad tree. Each has the world's patch of shade for where the real
+        /// shadows stop (WorldBuilder.ShadeOf). Null when a part is missing.</summary>
+        static GameObject Elm()
         {
-            elmAt.Clear();
-            string near = global::World.EditorTools.WorldBuilder.RanchTree("TreePark"), far = global::World.EditorTools.WorldBuilder.RanchTree("TreeParkFar");
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(near) == null || AssetDatabase.LoadAssetAtPath<GameObject>(far) == null) { Debug.LogWarning("[CityLife] park elms FAIL: TreePark.fbx or TreeParkFar.fbx missing"); return "no elms"; }
-            const float NearTo = 34f, FarTo = 300f;
-            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
-            var shade = AssetDatabase.LoadAssetAtPath<Material>("Assets/World/Generated/Materials/TreeShade.mat");
-            var patch = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/World/Generated/Materials/TreeShade.asset");
+            const string Made = "Assets/World/Generated/";
+            string[] models = { global::World.EditorTools.WorldBuilder.RanchTree("TreePark"), global::World.EditorTools.WorldBuilder.RanchTree("TreeParkFar"), "Assets/World/Art/Models/Imp_TreeA.fbx" };
+            var shade = AssetDatabase.LoadAssetAtPath<Material>(Made + "Materials/TreeShade.mat");
+            var patch = AssetDatabase.LoadAssetAtPath<Mesh>(Made + "Materials/TreeShade.asset");
+            foreach (var m in models) if (AssetDatabase.LoadAssetAtPath<GameObject>(m) == null) { Debug.LogWarning("[CityLife] park elms FAIL: no " + m); return null; }
             if (shade == null || patch == null) Debug.LogWarning("[CityLife] park elms FAIL: no shade for the far ones");
+            var root = new GameObject("TreePark");
+            var from = new[] { 0.28f, 0.05f, 0.0006f };
+            var levels = new LOD[3];
+            for (int k = 0; k < 3; k++)
+            {
+                var model = global::World.EditorTools.WorldBuilder.TreeModel(models[k]);
+                model.name = "LOD" + k;
+                var level = new GameObject("Level" + k).transform;
+                level.SetParent(root.transform, false);
+                if (k == 2) level.localScale = new Vector3(0.9f, 0.83f, 0.9f);                // that picture is of a taller tree
+                model.transform.SetParent(level, false);
+                var seen = model.GetComponentsInChildren<Renderer>().ToList();
+                if (k == 2) foreach (var r in seen) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (shade != null && patch != null)
+                {
+                    var under = new GameObject("Shade" + k);
+                    under.transform.SetParent(root.transform, false);
+                    under.transform.localScale = new Vector3(4.9f, 7.6f, 3.2f);               // the crown's radius, its middle, half its height
+                    under.AddComponent<MeshFilter>().sharedMesh = patch;
+                    var ur = under.AddComponent<MeshRenderer>();
+                    ur.sharedMaterial = shade;
+                    ur.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    ur.receiveShadows = false;
+                    ur.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                    ur.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                    seen.Add(ur);
+                }
+                levels[k] = new LOD(from[k], seen.ToArray());
+            }
+            var lod = root.AddComponent<LODGroup>();
+            lod.fadeMode = LODFadeMode.None;
+            lod.SetLODs(levels);
+            lod.RecalculateBounds();
+            var trunk = root.AddComponent<CapsuleCollider>();
+            trunk.center = new Vector3(0f, 1.7f, 0f); trunk.height = 3.4f; trunk.radius = 0.32f;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, Made + "Prefabs/TreePark.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>Elms in place of the broad trees of Central Park and the small parks (B2540), which were closed balls of leaves from the
+        /// playground and the plaza. Each stands where a tree of the world's own stood; where two stood closer than 6 m only one comes back.
+        /// A tree whose crown would touch a building or a lamp stays as it was, and so do the pines. They are still the ground's trees, so
+        /// they draw in batches, turn with the seasons and are known to the camera.</summary>
+        static string Elms(IEnumerable<Vector3> parks, bool inCentral)
+        {
+            var elm = Elm();
+            if (elm == null) return "no elms";
+            var lawns = parks.Select(q => new Vector3(q.x, q.z, 27f)).ToList();                // x, z and half the side of each park
+            if (inCentral) lawns.Add(new Vector3(Central.x, Central.y, 66f));
+            var at = new List<Vector2>();
             int left = 0, thinned = 0;
             Physics.SyncTransforms();
             foreach (var land in UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -230,63 +277,37 @@ namespace CityLife.EditorTools
                 var td = land.terrainData;
                 if (td == null) continue;
                 Vector3 zero = land.transform.position, size = td.size;
-                if (Central.x + 66f < zero.x || Central.x - 66f > zero.x + size.x || Central.y + 66f < zero.z || Central.y - 66f > zero.z + size.z) continue;
-                var kinds = td.treePrototypes;
+                var here = lawns.Where(q => q.x + q.z > zero.x && q.x - q.z < zero.x + size.x && q.y + q.z > zero.z && q.y - q.z < zero.z + size.z).ToArray();
+                if (here.Length == 0) continue;
+                var kinds = td.treePrototypes.Where(k => k.prefab == null || k.prefab.name != "TreePark").ToArray();
                 var stay = new List<TreeInstance>();
-                bool changed = false;
+                int grew = 0;
                 foreach (var t in td.treeInstances)
                 {
                     float x = zero.x + t.position.x * size.x, z = zero.z + t.position.z * size.z;
                     string kind = t.prototypeIndex >= 0 && t.prototypeIndex < kinds.Length && kinds[t.prototypeIndex].prefab != null ? kinds[t.prototypeIndex].prefab.name : "";
-                    if (Mathf.Abs(x - Central.x) > 66f || Mathf.Abs(z - Central.y) > 66f || !(kind.StartsWith("Tree") || kind.StartsWith("Autumn"))) { stay.Add(t); continue; }
-                    if (elmAt.Any(e => (e - new Vector2(x, z)).sqrMagnitude < 36f)) { thinned++; changed = true; continue; }
-                    var at = new Vector3(x, zero.y + land.SampleHeight(new Vector3(x, 0f, z)), z);
-                    float grown = Mathf.Lerp(0.8f, 1.08f, Mathf.Repeat(x * 0.713f + z * 0.291f, 1f));
+                    if (!here.Any(q => Mathf.Abs(x - q.x) < q.z && Mathf.Abs(z - q.y) < q.z) || !(kind.StartsWith("Tree") || kind.StartsWith("Autumn"))) { stay.Add(t); continue; }
+                    if (at.Any(e => (e - new Vector2(x, z)).sqrMagnitude < 36f)) { thinned++; continue; }
+                    var foot = new Vector3(x, zero.y + land.SampleHeight(new Vector3(x, 0f, z)), z);
+                    float grown = Mathf.Lerp(0.78f, 1.08f, Mathf.Repeat(x * 0.713f + z * 0.291f, 1f));
                     // (the ground's own collider holds the old trees' trunks)
-                    if (Physics.OverlapBox(at + Vector3.up * (7.8f * grown), new Vector3(3.6f, 3.4f, 3.6f) * grown, Quaternion.identity, ~(1 << 2), QueryTriggerInteraction.Ignore).Any(c => !(c is TerrainCollider))) { stay.Add(t); left++; continue; }
-                    var tree = new GameObject("TreePark").transform;
-                    tree.SetParent(holder, false);
-                    tree.SetPositionAndRotation(at, Quaternion.Euler(0f, t.rotation * Mathf.Rad2Deg, 0f));
-                    tree.localScale = Vector3.one * grown;
-                    Renderer[] Grow(string path)
-                    {
-                        var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
-                        model.name = "Model";
-                        model.transform.SetParent(tree, false);
-                        return model.GetComponentsInChildren<Renderer>();
-                    }
-                    Renderer[] full = Grow(near), light = Grow(far);
-                    // The world's own patch of shade for trees past the real shadows' reach (WorldBuilder.ShadeOf): radius, middle, half height.
-                    if (shade != null && patch != null)
-                    {
-                        var under = new GameObject("Shade");
-                        under.transform.SetParent(tree, false);
-                        under.transform.localScale = new Vector3(4.9f, 7.6f, 3.2f);
-                        under.AddComponent<MeshFilter>().sharedMesh = patch;
-                        var ur = under.AddComponent<MeshRenderer>();
-                        ur.sharedMaterial = shade;
-                        ur.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                        ur.receiveShadows = false;
-                        light = light.Append(ur).ToArray();
-                    }
-                    var lod = tree.gameObject.AddComponent<LODGroup>();
-                    lod.fadeMode = LODFadeMode.None;
-                    lod.SetLODs(new[] { new LOD(0.2f, full), new LOD(0.02f, light) });
-                    lod.RecalculateBounds();
-                    float tall = lod.size * grown;
-                    lod.SetLODs(new[] { new LOD(Mathf.Min(0.9f, tall / (NearTo * view)), full), new LOD(tall / (FarTo * view), light) });
-                    var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
-                    trunk.center = new Vector3(0f, 1.7f, 0f); trunk.height = 3.4f; trunk.radius = 0.3f;
-                    elmAt.Add(new Vector2(x, z));
-                    changed = true;
+                    if (Physics.OverlapBox(foot + Vector3.up * (7.8f * grown), new Vector3(3.6f, 3.4f, 3.6f) * grown, Quaternion.identity, ~(1 << 2), QueryTriggerInteraction.Ignore).Any(c => !(c is TerrainCollider))) { stay.Add(t); left++; continue; }
+                    var e2 = t;
+                    e2.prototypeIndex = kinds.Length;
+                    e2.widthScale = grown * Mathf.Lerp(0.92f, 1.06f, Mathf.Repeat(x * 0.37f, 1f));
+                    e2.heightScale = grown;
+                    stay.Add(e2);
+                    at.Add(new Vector2(x, z));
+                    grew++;
                 }
-                if (!changed) continue;
-                td.SetTreeInstances(stay.ToArray(), false);
+                if (grew == 0) continue;
+                td.treePrototypes = kinds.Append(new TreePrototype { prefab = elm, bendFactor = 0f }).ToArray();
+                td.SetTreeInstances(stay.ToArray(), true);
                 EditorUtility.SetDirty(td);
                 land.Flush();
             }
-            if (elmAt.Count < 12) Debug.LogWarning($"[CityLife] park elms FAIL: only {elmAt.Count} elms in Central Park");
-            return $"{elmAt.Count} elms in Central Park ({thinned} close pairs thinned, {left} trees left as they were)";
+            if (at.Count < 60) Debug.LogWarning($"[CityLife] park elms FAIL: only {at.Count} elms in {lawns.Count} parks");
+            return $"{at.Count} elms in {lawns.Count} parks ({thinned} close pairs thinned, {left} trees left as they were)";
         }
 
         /// <summary>Stripes of the mower, dry patches and clover on every park's lawn, bare earth around its trees, and trodden short
@@ -305,7 +326,7 @@ namespace CityLife.EditorTools
             var dry = new Color(0.84f, 0.60f, 0.33f); var earth = new Color(0.30f, -0.17f, 0.20f);
             const float Lift = 0.014f;
 
-            var trees = new List<Vector2>(elmAt);
+            var trees = new List<Vector2>();
             foreach (var land in UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (land.terrainData == null) continue;
@@ -505,7 +526,7 @@ namespace CityLife.EditorTools
             }
             var grass = UnityEngine.Object.FindFirstObjectByType<global::World.WorldGrass>(FindObjectsInactive.Include);
             if (central != null) bare.AddRange(BuildCentral(holder, central.Value - Lawn, brick, stone));
-            string elms = central != null ? Elms(holder) : "none";
+            string elms = Elms(parks, central != null);
             string wear = Wear(holder, parks, central, grass);
             if (grass != null)
             {
