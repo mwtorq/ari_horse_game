@@ -146,7 +146,7 @@ namespace Pets.EditorTools
                 foreach (var trick in PetTricks.Of(new PetInfo { kind = Array.IndexOf(PetKinds.All, kind) }))
                     if (trick != "circle" && trick != "weave" && PetTricks.Find(trick) == null) { bad++; Debug.LogWarning($"[Pets] FAIL: {kind.name} has no movement for {trick}"); }
             Debug.Log($"[Pets] {bodies} kinds of pet, {bad} with something missing");
-            if (bent > 0 && Application.isBatchMode) EditorApplication.Exit(1);       // B1737: they would stand wrong in every pose
+            if (bent > 0 && Application.isBatchMode) global::World.EditorTools.SceneChecks.Fail();       // B1737: they would stand wrong in every pose
         }
 
         /// <summary>PetMotion turns the bones from where the file leaves them, so they must stand as the skin was bound to them. Files

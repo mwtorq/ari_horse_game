@@ -2342,7 +2342,12 @@ namespace World.EditorTools
                     {
                         var p = b.position + b.forward * (t * way);
                         float from = t <= -17f ? GroundAt(p.x, p.z) + 1.5f : y + 1.2f;
-                        if (!Physics.Raycast(new Vector3(p.x, from, p.z), Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) { why = $"no floor {t:F1} m along"; break; }
+                        // A foot is wider than the crack between two planks: the highest of three spots, 6 cm apart (a single ray
+                        // fell through a 1 cm crack of the covered bridge and called the next plank a step, build 3767).
+                        RaycastHit hit = default;
+                        foreach (float foot in new[] { 0f, -0.06f, 0.06f })
+                            if (Physics.Raycast(new Vector3(p.x, from, p.z) + b.forward * foot, Vector3.down, out RaycastHit on, 4f, ~0, QueryTriggerInteraction.Ignore) && (hit.collider == null || on.point.y > hit.point.y)) hit = on;
+                        if (hit.collider == null) { why = $"no floor {t:F1} m along"; break; }
                         if (t > -17f && hit.point.y - y > 0.31f) why = $"a step {hit.point.y - y:F2} m high {t:F1} m along";
                         else if (t > -17f && y - hit.point.y > 0.6f) why = $"a drop of {y - hit.point.y:F2} m {t:F1} m along";
                         y = hit.point.y;

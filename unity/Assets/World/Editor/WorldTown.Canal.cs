@@ -149,7 +149,7 @@ namespace World.EditorTools
                     if (bad > 0 && Application.isBatchMode)
                     {
                         Debug.LogError($"[World] canal check failed: {bad} ways into the canal (B1530)");
-                        EditorApplication.Exit(1);
+                        SceneChecks.Fail();
                     }
                 };
             }

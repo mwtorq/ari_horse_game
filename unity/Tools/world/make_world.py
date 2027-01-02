@@ -2646,7 +2646,7 @@ for ci_ in range(-14, 15):
         if math.hypot(ci_ - OLD_TOWN[0], cj_ - OLD_TOWN[1]) < 1.6:      # Old Town: a full row of low old buildings
             picks = [(sx * 15.0, sz * 15.0, LOW) for sx in (-1, 1) for sz in (-1, 1)]
         elif dc < 260 or (ci_ in (1, 2) and cj_ in (0, 1)):
-            picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
+            picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (14.0, 14.0, TALL)]
         elif dc < 620:
             picks = [(sx * 15.0, sz * 15.0, MID if rng_c.random() < 0.65 else LOW)
                      for sx in (-1, 1) for sz in (-1, 1) if rng_c.random() < 0.7]
@@ -3321,7 +3321,7 @@ put("ChuckWagon", *local(Lc, lf_, 6, 14), r=lf_ + 70, col=2)                # th
 put("SaddleShed", *local(Lc, lf_, -17, -10), r=lf_ + 90, col=2)              # tack lean-to by the woodpile
 for bx_, bz_ in ((1.0, 2.0), (1.9, 2.6)):                                    # water barrels by the door
     put("Barrel", *local(Lc, lf_, bx_, bz_), r=lf_ + 15 + 40 * bx_, col=1)
-put("CampKit", *local(Lc, lf_, -2, 13), r=lf_ + 30, s=1.15, col=2)                   # bedrolls, coffee pot and dutch oven round the fire
+put("CampKit", *local(Lc, lf_, -2, 13), r=lf_ + 30, s=1.15, col=2)                   # bedrolls, coffee pot and dutch oven round the fire; solid, or feet sink into the bedding
 _r87 = np.random.default_rng(8518)                                            # rough grass left standing along the corral
 for k_ in range(14):                                                          # rails and round the cabin, a second woodpile
     i_ = k_ % 4
