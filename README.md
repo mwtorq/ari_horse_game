@@ -2008,6 +2008,8 @@ Use those only for testing a branch.
   - The six trailers parked at the City Horse Market each stand hitched to a heavy-duty pickup (B1979).
   - Not every hauling truck has dual rear wheels: three of the market's six, one of the two in traffic and about half of those on the country roads have single rear wheels and no fender flares (B1979).
   - Two of the pickups in the city's traffic are heavy-duty ones hauling a horse trailer, which swings in behind the truck through every turn; the cars behind keep off the trailer (B1979).
+  - Delivery trucks with a big box and a roll-up door drive in the city's traffic and stop at the curb, in the colors of Hartwell's, Ridge Vineyard and a greengrocer (B2528).
+  - Some stand at the curb with their hazard lights blinking and a hand truck of cartons behind them, and by day two people talk there.
   - By day a heavy-duty pickup hauling a horse trailer drives the country roads now and then, on the right-hand side, and slows and waits behind you, your horses and the travelers on horseback (B1979).
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.
@@ -2608,6 +2610,7 @@ Use those only for testing a branch.
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   - Some of those children hold a red, yellow or blue balloon that bobs on its string as they walk, and others eat an ice cream cone (B2513).
+  - Now and then a child rides a kick scooter beside a grown-up, in a helmet, pushing off and gliding, with one foot down at the curb (B2530).
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - One kneels in the sandbox, digs with a blue shovel and tips the sand into a red pail (B2511).
   - A parent stands behind one of the swings and pushes the child, palms on the child's back at each turn (B2518).
@@ -2638,6 +2641,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - Parking signs stand on steel posts along the city's curbs: two-hour parking and street cleaning where cars park, no parking and loading zones where none may (B2521).
+  - A metal cabinet for the traffic signals stands near most crossings, some plain with stickers and some painted with horses in front of a sunset (B2529).
   - Flower baskets hang from two in three of the street lamps between the corners, red and white on one street, purple and white on the next, and turn with the seasons (B2527).
   - Fallen leaves and now and then a paper scrap lie in the gutters against the curbs (B2523).
   - On about one sidewalk in three it is trash day: tied black bags and a bundle of flattened boxes wait at the curb (B2488).
