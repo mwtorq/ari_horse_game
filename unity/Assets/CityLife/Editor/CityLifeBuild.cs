@@ -248,6 +248,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform, data.props.Where(p => p.m == "CanalEnd").Select(p => new Vector3(p.x, p.y, p.z)).ToArray())} in pits along the sidewalks and the canal");
+            Debug.Log($"[CityLife] flags: {Flags(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] open sidewalks: {OpenSidewalks(cl)}");
@@ -1536,6 +1537,8 @@ namespace CityLife.EditorTools
                     }
                     if (any) sides++;
                 }
+            string repairs = CityRepairBuild.Make(cl, root, spots, yaws);      // takes two places in a row here and there, before anything else knows of them
+            Debug.Log($"[CityLife] street repairs: {repairs}");
             parking.spots = spots.ToArray();
             parking.yaws = yaws.ToArray();
 
@@ -3571,6 +3574,74 @@ namespace CityLife.EditorTools
         }
 
         static readonly List<Vector3> covers = new List<Vector3>();
+
+        /// <summary>Flags on poles over the shops of about one brick or concrete building in four (B2394), on its front, between two windows
+        /// of the second floor: one over the middle or a pair. All the cloth is one mesh, which Flag.shader hangs and stirs, and all the
+        /// poles another. None where something else hangs or a street tree's crown would touch it.</summary>
+        static string Flags(CityLife cl, Transform root, Prop[] props)
+        {
+            var shader = Shader.Find("CityLife/Flag");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Street_Flag.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null || !shader.isSupported || picture == null || lit == null) { Debug.LogWarning("[CityLife] flags FAIL: the CityLife/Flag shader did not compile or Street_Flag.jpg is missing"); return "none"; }
+            const float Bay = 3.4f, Up = 4.9f, Heading = 0.98f;      // the poles lean out at 45 degrees; the cloth is 4 by 6 feet
+            const int Nu = 12, Nv = 12;
+            var trees = root.GetComponentsInChildren<Transform>(true).Where(t => t.name == "TreeStreet").Select(t => t.position).ToArray();
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var own = new List<Vector2>(); var tri = new List<int>();
+            CityPlayground.Kit metal = new CityPlayground.Kit(), iron = new CityPlayground.Kit(), gold = new CityPlayground.Kit();
+            int hung = 0, blocked = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays) || p.m.StartsWith("CityTower")) continue;
+                var rnd = new System.Random(Mathf.RoundToInt(p.x) * 7919 + Mathf.RoundToInt(p.z) * 104729);
+                if (rnd.NextDouble() > 0.27) continue;
+                var rot = Quaternion.Euler(0f, p.r, 0f);
+                Vector3 o = rot * Vector3.forward, a = rot * Vector3.right;
+                foreach (int step in rnd.NextDouble() < 0.35 ? new[] { -1, 1 } : new[] { 0 })
+                {
+                    Vector3 wall = new Vector3(p.x, p.y + Up, p.z) + o * (bays.y * Bay * 0.5f) + a * (step * Bay);
+                    Vector3 mid = wall + o * 0.95f + Vector3.up * 0.4f;
+                    Vector3 foot = wall + o * 1.2f; foot.y = cl.walkY;
+                    bool open = Ground(ref foot) && Mathf.Abs(foot.y - cl.walkY) < 0.25f && Clear(mid, new Vector3(0.6f, 1.05f, 0.65f), rot)
+                        && !trees.Any(t => CityLife.Flat(t - mid).sqrMagnitude < 2.7f * 2.7f);
+                    if (!open) { blocked++; continue; }
+                    Vector3 way = (o + Vector3.up).normalized, heel = wall + way * Heading;
+                    var mine = new Vector2((float)rnd.NextDouble(), 0f);
+                    int at = v.Count;
+                    for (int j = 0; j <= Nv; j++)
+                        for (int i = 0; i <= Nu; i++) { v.Add(heel); n.Add(o); uv.Add(new Vector2(i / (float)Nu, j / (float)Nv)); own.Add(mine); }
+                    for (int j = 0; j < Nv; j++)
+                        for (int i = 0; i < Nu; i++) { int q = at + j * (Nu + 1) + i; tri.AddRange(new[] { q, q + 1, q + Nu + 2, q, q + Nu + 2, q + Nu + 1 }); }
+                    iron.Box(wall + o * 0.012f, new Vector3(0.11f, 0.20f, 0.024f), rot);
+                    iron.Tube(new[] { wall, wall + way * 0.20f }, 0.024f, 10);
+                    metal.Tube(new[] { wall + way * 0.02f, wall + way * 2.12f }, 0.0145f, 8);
+                    // A gilt ball: three short rings round its middle.
+                    for (int b = 0; b < 5; b++)
+                    {
+                        float x = -0.036f + b * 0.018f;
+                        gold.Tube(new[] { wall + way * (2.145f + x - 0.009f), wall + way * (2.145f + x + 0.009f) }, Mathf.Sqrt(Mathf.Max(0.0002f, 0.0016f - x * x)), 12);
+                    }
+                    hung++;
+                }
+            }
+            if (hung == 0) { Debug.LogWarning("[CityLife] flags FAIL: no place for one"); return "none"; }
+            var mesh = new Mesh { name = "City_Flags", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, own); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateBounds();
+            var box = mesh.bounds; box.Expand(5f); mesh.bounds = box;                  // the cloth unfolds in the shader
+            var cloth = new Material(shader) { name = "City_Flags" };
+            cloth.SetTexture("_BaseMap", picture);
+            var holder = new GameObject("Flags") { layer = 2 }.transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            holder.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            holder.gameObject.AddComponent<MeshRenderer>().sharedMaterial = cloth;
+            Material Look(string name, Color c, float smooth, float metallic) { var m = new Material(lit) { name = name }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", metallic); return m; }
+            metal.Add(holder, "FlagPoles", Look("Flag_Pole", new Color(0.77f, 0.77f, 0.76f), 0.55f, 0.6f));
+            iron.Add(holder, "FlagBrackets", Look("Flag_Bracket", new Color(0.19f, 0.19f, 0.20f), 0.4f, 0f));
+            gold.Add(holder, "FlagBalls", Look("Flag_Ball", new Color(0.70f, 0.56f, 0.28f), 0.6f, 0.8f));
+            return $"{hung} over the shops, {blocked} places taken";
+        }
 
         /// <summary>Steam from about one manhole cover in nine (B2390), all in one mesh: see Steam.shader.</summary>
         static string Steam(Transform root)
@@ -5999,6 +6070,13 @@ namespace CityLife.EditorTools
                     }
                 }
                 PoseDogs(cl, c0, baked, hidden);
+                // The crews of the street repairs in sight (B2395).
+                foreach (var crew in cl.GetComponentsInChildren<CityCrew>())
+                {
+                    crew.Show(true);
+                    Bake(crew.digger, 0.35f, baked, hidden, "Listen");
+                    Bake(crew.other, 0.55f, baked, hidden, "Talk");
+                }
                 // The cafe's people around the crossing too: on benches, at a cafe table or a pretzel cart (B2384), until the next place needs them.
                 var around = new List<GameObject>(); var aroundSkins = new List<SkinnedMeshRenderer>();
                 var cafe = cl.GetComponentInChildren<CityCafe>(true);
@@ -6346,6 +6424,7 @@ namespace CityLife.EditorTools
                 Loose(anim);
                 var carry = anim.GetComponent<CityCarry>();
                 if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
+                if (anim.TryGetComponent(out CityShovel shovel)) shovel.Place();
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
