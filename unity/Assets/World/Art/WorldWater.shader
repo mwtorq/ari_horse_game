@@ -52,7 +52,7 @@ Shader "World/Water"
                 float _Fresh;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; float4 sky0 : TEXCOORD2; float4 sky1 : TEXCOORD3; float4 land : TEXCOORD4; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -60,6 +60,9 @@ Shader "World/Water"
                 half fogFactor : TEXCOORD1;
                 float freshDepth : TEXCOORD2;
                 float3 flow : TEXCOORD3;             // meters down a brook (0 on still water), across it (B1686), and its half width (B1984)
+                half4 sky0 : TEXCOORD4;              // how high the treetops around it reach: north, north-east, east, south-east
+                half4 sky1 : TEXCOORD5;              // and south, south-west, west, north-west (sine of the angle; WorldSkyline.cs)
+                half4 land : TEXCOORD6;              // and the bare land: north, east, south, west
             };
 
             Varyings vert(Attributes input)
@@ -78,6 +81,9 @@ Shader "World/Water"
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.freshDepth = input.uv.x;
                 o.flow = float3(input.uv.y, input.uv2.x, input.uv2.y);
+                o.sky0 = input.sky0;
+                o.sky1 = input.sky1;
+                o.land = input.land;
                 return o;
             }
 
@@ -213,15 +219,25 @@ Shader "World/Water"
                 half low = lerp(R.y, (half)saturate(V.y), 0.45h);
                 float2 way = R.xz / max(length(R.xz), 1e-4);
                 half row = SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, way * 0.33 + i.positionWS.xz * 0.0011, 4).x;
-                half tops = 0.05h + 0.42h * saturate((row - 0.36h) * 3.2h);
-                half bank = fresh * (1.0h - smoothstep(tops * 0.55h, tops * 1.35h, low));
-                // on a still pond the trees stand out sharper, crown by crown, with open sky in front of them
+                half shape = saturate((row - 0.36h) * 3.2h);
+                // on a still pond the outline is sharper, crown by crown
                 half crowns = SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, way * 1.7, 3).y;
-                half tree = (0.055h + 0.15h * saturate((row - 0.36h) * 3.2h)) * (0.7h + 0.6h * crowns);
-                bank = lerp(bank, 1.0h - smoothstep(tree * 0.75h, tree * 1.25h, low), pond);
+                shape = lerp(shape, saturate(shape * 0.5h + (crowns - 0.25h)), pond);
+                half4 to = half4(way.y, (way.x + way.y) * 0.7071h, way.x, (way.x - way.y) * 0.7071h), a8 = saturate(to), b8 = saturate(-to);
+                a8 *= a8; b8 *= b8; a8 *= a8; b8 *= b8; a8 *= a8; b8 *= b8;
+                half skyline = (dot(a8, i.sky0) + dot(b8, i.sky1)) / max(dot(a8 + b8, half4(1.0h, 1.0h, 1.0h, 1.0h)), 0.01h);
+                half4 c2 = saturate(half4(way.y, way.x, -way.y, -way.x));
+                half rise = dot(c2 * c2, i.land);
+                // The mesh knows what stands around it; water without that (a garden pond) takes a row of trees as before.
+                half known = step(0.001h, skyline + rise);
+                half tops = lerp(0.05h + 0.42h * shape, rise + max(skyline - rise, 0.0h) * (0.55h + 0.75h * shape), known);
+                half bank = fresh * (1.0h - smoothstep(tops * lerp(0.55h, 0.8h, known), tops * lerp(1.35h, 1.2h, known) + 0.01h, low));
                 // From far off a pond is a bright sliver of sky, not a dark disc (the oasis pond, B1984): the trees fade with distance.
-                bank *= lerp(0.35h, 0.45h, pond) + lerp(0.65h, 0.55h, pond) * saturate(1.25h - dist / lerp(160.0h, 220.0h, pond));
-                refl = lerp(refl, half3(0.045h, 0.065h, 0.022h) * lightIn, bank * lerp(0.85h, 0.94h, pond));
+                bank *= lerp(0.35h, 0.7h, known) + lerp(0.65h, 0.3h, known) * saturate(1.25h - dist / 160.0h);
+                // Nearest the far shore lies the mirrored bank itself, grass in the light; over it the dark trees.
+                half grass = known * (1.0h - smoothstep(rise * 0.7h, rise * 1.3h + 0.006h, low));
+                half3 mirrored = lerp(half3(0.045h, 0.065h, 0.022h), half3(0.105h, 0.135h, 0.05h), grass) * lightIn;
+                refl = lerp(refl, mirrored, bank * lerp(0.85h, 0.94h, pond));
                 // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
                 fres = max(fres, brook * lerp(0.10h, 0.07h, wide));      // 0.16 laid a blue film over the bed close by
                 half3 H = normalize(sun.direction + V);

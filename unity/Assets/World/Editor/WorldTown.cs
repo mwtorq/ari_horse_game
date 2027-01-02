@@ -256,16 +256,17 @@ namespace World.EditorTools
             { "lamp_panel", new Spec(null, null, C(1f, 0.98f, 0.92f), 0.3f, 0f, 2.2f) },   // B1093: lit ceiling panels in the big city stores
             // pass 3 landmarks: mine, cave mouth, city
             // the hidden mer-city
-            { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.82f, 0.85f, 0.78f), 0.12f) },      // old stone in its own gray: the water colors it (B1984, build 3770: turquoise walls under turquoise light)
+            { "m_stone", new Spec(Tex + "mer_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.94f, 0.94f, 0.84f), 0.14f) },      // B1984: the same walls after ages under water (make_sea_stone.py)
             { "m_shell", new Spec(Tex + "mer_tabby_diff.jpg", Tex + "mer_tabby_nor.jpg", C(0.96f, 0.93f, 0.90f), 0.22f) },      // B1984: lime with broken shell in it, rubbed smooth (make_tabby_tex.py); plain plaster left the dome rooms blank
             { "m_seashell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // the real little shells on the sand (build_mer_life.py)
             { "m_column", new Spec(Tex + "mer_column_diff.jpg", Tex + "mer_column_nor.jpg", C(0.96f, 0.95f, 0.90f), 0.16f) },      // B1984: columns the sea has grown over (Tools/world/mer_growth.py)
             { "m_growth", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.96f, 0.94f, 0.89f), 0.16f) },      // the same on broad round walls
             { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.74f, 0.83f, 0.80f), 0.16f) },
+            { "m_mosaic_old", new Spec(Tex + "mer_mosaic_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.94f, 0.93f, 0.84f), 0.14f) },      // the same out of doors in the sea, grown over
             { "m_paving", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.84f, 0.92f, 0.84f), 0.1f) },      // the worn slabs of the sea city's processional way (B1984)
             { "m_paving_old", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.90f, 0.90f, 0.84f), 0.12f) },      // the same, grown over
-            { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
+            { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.76f, 0.88f, 0.84f), 0.26f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
             { "m_quartz", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.96f, 0.98f, 1.0f), 0.9f, 0f, 0.05f) },   // clear quartz with milky veils: glassy, and hardly any light of its own (B1923; at 0.22 it drew as flat white paper in the dark, build 3769)
             { "m_quartz_root", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.74f, 0.72f, 0.68f), 0.5f) },   // the cloudy, stained root of a quartz point
@@ -634,6 +635,7 @@ namespace World.EditorTools
                 var v = new List<Vector3>();
                 var uv = new List<Vector2>();
                 var uv2 = new List<Vector2>();
+                List<Vector4> sky0 = new List<Vector4>(), sky1 = new List<Vector4>(), bank = new List<Vector4>();      // the treetops and the land around, for the water to mirror
                 var tri = new List<int>();
                 // A brook or river runs downhill along its strip; a pond, the lake and the canal lie still.
                 float along = 0f;
@@ -662,6 +664,8 @@ namespace World.EditorTools
                     // water out far from the bank, so a still strip has one every 4 m.
                     float l0 = BankAt(c, side, -w, 0f), l2 = Mathf.Max(l0, BankAt(c, side, -w, 0.2f)), l4 = Mathf.Max(l2, BankAt(c, side, -w, 0.4f));
                     float r0 = BankAt(c, side, w, 0f), r2 = Mathf.Min(r0, BankAt(c, side, w, 0.2f)), r4 = Mathf.Min(r2, BankAt(c, side, w, 0.4f));
+                    Vector4 around = default, behind = default, land = default;
+                    if (flows) WorldSkyline.Around(c, out around, out behind, out land);          // the same right across a river
                     var spread = new[] { -1f, l0, l2, l4, (l4 + r4) * 0.5f, r4, r2, r0, 1f };
                     for (int a1 = 0; a1 < Across; a1++)
                     {
@@ -671,6 +675,10 @@ namespace World.EditorTools
                         v.Add(q);
                         uv.Add(new Vector2(mid * Mathf.Clamp(deep / 0.4f, 0f, 1f) * (1f - 0.35f * o * o), flows ? 1f + along : 0f));
                         uv2.Add(new Vector2(w * o, w));        // y: half width, for how calm the water lies
+                        if (!flows) WorldSkyline.Around(q, out around, out behind, out land);
+                        sky0.Add(around);
+                        sky1.Add(behind);
+                        bank.Add(land);
                     }
                     if (i > 0)
                         for (int a1 = 0; a1 < Across - 1; a1++)
@@ -684,6 +692,9 @@ namespace World.EditorTools
                 mesh.SetVertices(v);
                 mesh.SetUVs(0, uv);
                 mesh.SetUVs(1, uv2);
+                mesh.SetUVs(2, sky0);
+                mesh.SetUVs(3, sky1);
+                mesh.SetUVs(4, bank);
                 mesh.SetTriangles(tri, 0);
                 mesh.RecalculateNormals();
                 var nrm = new Vector3[v.Count];
@@ -716,6 +727,7 @@ namespace World.EditorTools
                 }
                 n++;
             }
+            WorldSkyline.Clear();
             sea.river = pts.ToArray();
             Debug.Log($"[World] ponds that freeze in winter: {ponds}");
             Debug.Log($"[World] rivers: {n}, {pts.Count} points");
