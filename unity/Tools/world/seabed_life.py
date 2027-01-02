@@ -555,16 +555,35 @@ if "Driftwood" in like:
         global tide
         if any(math.hypot(q["x"] - x, q["z"] - z) < (gap + 1.7 if q["m"] in ("Driftwood", "Rowboat") else gap) for q in props):
             return
+        if model in ("SeaWrack", "ShellScatter") and abs((ground(x, z - 0.9) - ground(x, z + 0.9)) / 1.8 - 0.083) > 0.012:
+            return                                       # they are built for the beach's even slope, not for a dip or a step
         col, c = like.get(model, (0, -1))
         props.append({"m": model, "x": round(x, 3), "y": round(ground(x, z) - sunk, 3), "z": round(z, 3), "r": round(r % 360, 1), "s": [size, size, size],
                       "col": col, "c": c, "life": "seabed"})
         tide += 1
-    for want, x, far in ((0.62, COVE[0] - 52, 4.3), (1.05, COVE[0] - 47, 8.5)):        # the last tide's line, and an older one above it
+    # The last tide's line, a broken older one above it, and shells between them (build 3766: straight dashes in one row).
+    # A wash leaves its weed in shallow bays, so each line swings down the beach and back every 7 to 13 m.
+    def swing(x, seed):
+        rs, a, b = random.Random(seed), COVE[0] - 60, 0.0
+        while True:
+            b = a + rs.uniform(7, 13)
+            if x < b:
+                return rs.uniform(0.5, 1.1) * (math.sin(math.pi * (x - a) / (b - a)) - 0.5)
+            a = b
+            rs.random()
+    for want, x, far, seed, bare in ((0.50, COVE[0] - 52, 2.9, 3, 0.16), (1.02, COVE[0] - 47, 3.3, 8, 0.52)):
         while x < COVE[0] + 52:
-            z0, z1 = level(x - 1.5, want), level(x + 1.5, want)
-            if z0 and z1 and abs(z0 - z1) < 2.4:
-                put("SeaWrack", x, (z0 + z1) / 2 + rc.uniform(-0.15, 0.15), -math.degrees(math.atan2(z1 - z0, 3.0)) + 180 * rc.randrange(2), round(rc.uniform(0.85, 1.1), 2), 0.0, 1.5)
-            x += far * (rc.uniform(0.9, 1.15) if rc.random() < 0.7 else 2.2)
+            size = rc.uniform(0.62, 1.0)
+            z0, z1 = level(x - 1.2, want), level(x + 1.2, want)
+            if z0 and z1 and abs(z0 - z1) < 2.0:
+                z0, z1 = z0 + swing(x - 1.2, seed), z1 + swing(x + 1.2, seed)
+                put("SeaWrack", x, (z0 + z1) / 2 + rc.gauss(0, 0.12), -math.degrees(math.atan2(z1 - z0, 2.4)) + rc.uniform(-7, 7), round(size, 2), 0.008, 1.5)
+            x += far * size * rc.uniform(0.95, 1.25) + (rc.uniform(2.5, 7.0) if rc.random() < bare else 0)
+    for _ in range(150):
+        x, want = COVE[0] + rc.uniform(-54, 54), rc.choice((0.25, 0.42, 0.62, 0.72, 0.85, 1.05, 1.3, 1.6))
+        z = level(x, want)
+        if z and math.sin(x * 0.31) + math.sin(x * 0.13 + want * 4) > rc.uniform(-1.4, 0.9):
+            put("ShellScatter", x, z, rc.uniform(-14, 14), round(rc.uniform(0.75, 1.15), 2), 0.008, 1.3)
     raw_ = zlib.decompress(open(os.path.join(OUT, "splat.bin"), "rb").read())
     S_ = int(round((len(raw_) / 10) ** 0.5))
     sp_ = np.frombuffer(raw_, np.uint8).reshape(S_, S_, 10)
