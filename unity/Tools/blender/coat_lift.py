@@ -18,7 +18,7 @@ BROWN = np.array([1.0, 0.93, 0.88], np.float32)      # black hair is a very dark
 
 def lift(path):
     im = Image.open(path); note = im.info.get("comment", b"")
-    if note.endswith(b"+lift"): return False
+    if b"+lift" in note: return False
     a = np.asarray(im.convert("RGB"), np.float32) / 255
     v = a.max(-1)
     if (v < 0.25).mean() < 0.03: return False           # a pale coat with no black on it

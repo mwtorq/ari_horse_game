@@ -177,6 +177,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
   - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
+  - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -195,6 +196,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
+  - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
@@ -1350,6 +1352,7 @@ Use those only for testing a branch.
   - City streets have a solid double yellow center line, as American two-way streets do, in place of white dashes; it stops before each crossing (B2070).
   - Hoodoos, canyon walls and campfires cost far fewer draws on phones (B2069).
     - The scanned rock on a hoodoo or a canyon wall is one piece now: 2 draws in place of 30 on a hoodoo and 20 on a canyon wall, with the same look.
+    - A canyon wall between about 50 and 170 m off on a phone is a thinned copy of the same scanned rock, with a fifth of the triangles, and only its beds cast its shadow (B2042).
     - A hoodoo becomes a lighter copy past about 70 m, with a fifth of the triangles.
     - A campfire past about 30 m keeps its stone ring, embers, two moving flames and two smoke puffs: 11 draws in place of 33.
     - The seven Ridge farm buildings become a lighter copy past about 110 m: 7 to 12 draws in place of 26 to 65, with their bushes, creepers and arbor leaves still green and still turning with the seasons.

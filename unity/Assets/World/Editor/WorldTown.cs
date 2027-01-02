@@ -84,7 +84,7 @@ namespace World.EditorTools
             { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
             { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
             { "t_wall_blue", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.70f, 0.80f, 0.88f)) },
-            { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.84f, 0.72f, 0.66f)) },
+            { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.0f, 0.89f, 0.84f)) },
             { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.95f, 0.99f, 1.04f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
@@ -203,18 +203,18 @@ namespace World.EditorTools
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
             { "t_persian", new Spec(Tex + "town_persian_diff.jpg", null, Color.white, 0.04f) },     // B2256: woven hall carpets (make_carpet_tex.py)
-            { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.43f, 0.085f, 0.085f), 0.05f) },     // B1460: runner fields
-            { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.15f, 0.24f, 0.47f), 0.05f) },
+            { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.42f, 0.135f, 0.125f), 0.05f) },     // B1460: runner fields
+            { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.20f, 0.265f, 0.43f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.16f, 0.325f, 0.19f), 0.05f) },
             { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
             { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
             { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
-            { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.61f, 0.115f, 0.10f), 0.16f) },     // a touch duller than the 0.62 that read as a toy
+            { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.56f, 0.175f, 0.15f), 0.16f) },     // B2347: duller, and these three less pure: true color draws the low channels as nothing, which read as toys
             { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
-            { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.145f, 0.265f, 0.50f), 0.16f) },
-            { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.155f, 0.34f, 0.195f), 0.16f) },
+            { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.20f, 0.29f, 0.455f), 0.16f) },
+            { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.20f, 0.345f, 0.235f), 0.16f) },
             { "t_drum", new Spec(Tex + "town_drum_diff.jpg", null, C(1f, 1f, 1f), 0.25f, 0.15f) },   // dull blue paint chipped to rust (Tools/world/make_plain_surfaces.py, B1984)
             { "t_boatpaint", new Spec(Tex + "boat_paint_diff.jpg", null, C(1f, 1f, 1f), 0.14f) },   // the beach boats' lapped planks (Tools/world/make_boat_paint.py, B1984)
             { "t_logend", new Spec(Tex + "log_end_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },   // the sawn ends of logs (Tools/world/make_log_end.py, B1984)
@@ -1417,31 +1417,47 @@ namespace World.EditorTools
                     if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
-                    // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
-                    // than a quarter of the screen high; past that its light stand-in (CanyonWall_Far) is drawn, and
-                    // nothing once it is under 1%.
+                    // Canyon walls (B1984): 617 stretches of bedded rock. The scanned rock (34,000 triangles) is drawn while a
+                    // wall is over half the screen high, the same rock thinned (CanyonWall_Mid, 7,000) down to 15%, its light
+                    // stand-in (CanyonWall_Far, 1,340) past that, and nothing once it is under 1%. On a phone the steps come
+                    // about 50 m and 170 m off a middling wall. Until Jan 2, 2027 (B2042) the scanned rock was drawn to a
+                    // quarter of the screen: 14 to 31 such walls in a phone's view of the canyons, up to 1.2 million triangles
+                    // and nearly as many again for their shadows.
                     if (model == "CanyonWall")
                     {
                         var nearRs = new List<Renderer>();
                         var farRs = new List<Renderer>();
-                        var closeRs = new List<Renderer>();          // the same beds weathered and four times as fine, for a wall that fills the screen: within about 60 m, half that on a phone
+                        var midRs = new List<Renderer>();
+                        var closeRs = new List<Renderer>();          // the same beds weathered and four times as fine, for a wall taller than the screen: within about 20 m on a phone, two to three times that on a PC
                         foreach (var wr in inst.GetComponentsInChildren<MeshRenderer>(true))
-                            (wr.name.EndsWith("_Far") ? farRs : wr.name.EndsWith("_Close") ? closeRs : nearRs).Add(wr);
+                        {
+                            (wr.name.EndsWith("_Far") ? farRs : wr.name.EndsWith("_Mid") ? midRs : wr.name.EndsWith("_Close") ? closeRs : nearRs).Add(wr);
+                            // The beds cast the wall's shadow. The scanned sheets lie on them and would draw it a second time,
+                            // and the far stand-in is past a phone's shadows.
+                            if (wr.name.StartsWith("RedRock") || wr.name.EndsWith("_Far")) wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        }
                         if (nearRs.Count > 0 && farRs.Count > 0)
                         {
                             var wlg = inst.AddComponent<LODGroup>();
                             wlg.fadeMode = LODFadeMode.None;
                             if (closeRs.Count > 0) closeRs.AddRange(nearRs.Where(nr => nr.name.StartsWith("RedRock")));      // the scanned cladding stays on
-                            var near = new LOD(0.25f, nearRs.ToArray());
-                            var away = new LOD(0.01f, farRs.ToArray());
-                            wlg.SetLODs(closeRs.Count > 0 ? new[] { new LOD(0.95f, closeRs.ToArray()), near, away } : new[] { near, away });
+                            // A step can't be set past one screen high, and the weathered beds (93,000 triangles) should wait
+                            // for 1.3: so the wall counts as three quarters of its size, and the other steps are set higher to match.
+                            const float seen = 1f / 0.75f;
+                            var steps = new List<LOD>();
+                            if (closeRs.Count > 0) steps.Add(new LOD(0.975f, closeRs.ToArray()));
+                            steps.Add(new LOD(0.5f * seen, nearRs.ToArray()));
+                            if (midRs.Count > 0) steps.Add(new LOD(0.15f * seen, midRs.ToArray()));
+                            steps.Add(new LOD(0.01f * seen, farRs.ToArray()));
+                            wlg.SetLODs(steps.ToArray());
                             wlg.RecalculateBounds();
+                            wlg.size /= seen;
                         }
                         // Solid as drawn (build 3747 failed the sink check, B1758: 86 walls had rock beds over the ground
                         // and no collider). One mesh collider from the wall's own beds and fallen blocks, so nobody
                         // walks through the rock and whoever steps onto a bed stands on it. The scanned cladding and
                         // the far stand-in get none: 90 colliders in all, not 1,800.
-                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.EndsWith("_Close") && !wf.name.StartsWith("RedRock"));
+                        var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.EndsWith("_Close") && !wf.name.EndsWith("_Mid") && !wf.name.StartsWith("RedRock"));
                         if (wallCore == null) Debug.LogWarning("[World] CanyonWall has no bed mesh to make solid");
                         else if (wallCore.GetComponent<Collider>() == null)
                         {
