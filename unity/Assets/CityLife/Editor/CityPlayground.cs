@@ -698,7 +698,7 @@ namespace CityLife.EditorTools
                 kit.Tube(Bend(0.06f, new Vector3(hx, 0.03f, -0.13f), new Vector3(hx, 0.33f, -0.13f), new Vector3(hx, 0.33f, 0.13f), new Vector3(hx, 0.03f, 0.13f)), 0.018f);
                 var st = new GameObject("Play_SeesawSeat").transform;
                 st.SetParent(plank, false);
-                st.localPosition = new Vector3(x, 0.09f, 0f);
+                st.localPosition = new Vector3(x + Mathf.Sign(x) * 0.07f, 0.09f, 0f);      // the hip joints go here: well back, so the saddle is under the child and not behind
                 st.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sign(x), 0f, 0f), Vector3.up);
                 var hd = new GameObject("Play_SeesawHandle").transform;
                 hd.SetParent(plank, false);
