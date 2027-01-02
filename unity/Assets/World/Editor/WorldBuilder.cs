@@ -743,12 +743,23 @@ namespace World.EditorTools
                 if (grain != null)
                 {
                     g.grain = g.prototypes.Length;
+                    g.wheat = WheatFields();
                     g.prototypes = g.prototypes.Append(grain).ToArray();
                     g.sizes = g.sizes.Append(new Vector4(0.9f, 1.15f, 0.68f, 0.8f)).ToArray();          // StyleLook draws it a third taller, as it does the grass: to the hip
                 }
             }
             return g;
         }
+
+        /// <summary>The wheat fields as Tools/world/farm_fields.py lays them: x, z, half length, half width and angle of each.</summary>
+        static float[] WheatFields()
+        {
+            var file = JsonUtility.FromJson<FieldFile>(File.ReadAllText(Path.GetFullPath(Data + "/props.json")));
+            return (file.fields ?? new RimLine[0]).Where(f => f.flat != null && f.flat.Length == 6 && f.flat[5] == 1f)
+                .SelectMany(f => f.flat.Take(5)).ToArray();
+        }
+
+        [Serializable] class FieldFile { public RimLine[] fields; }
 
         /// <summary>A tuft of ripe wheat (B1984, Tools/world/make_grain.py) in the grass's own material with its own picture.</summary>
         static GameObject GrainTuft(GameObject grass)
@@ -1921,7 +1932,7 @@ namespace World.EditorTools
                     ("world-city-arena", new Vector2(3117.0f, 3676.0f), new Vector2(3117.0f, 3720.0f), 3.2f),          // B1674: the gateway,
                     ("world-city-arena-ring", new Vector2(3103.0f, 3724.0f), new Vector2(3127.0f, 3787.0f), 2.4f),     // the ring and its stands,
                     ("world-city-arena-air", new Vector2(3066.0f, 3676.0f), new Vector2(3117.0f, 3757.0f), 80.0f),     // and all of it
-                    ("world-farm-fields", new Vector2(330f, 330f), new Vector2(400f, 520f), 2.5f),
+                    ("world-farm-fields", new Vector2(961f, -537f), new Vector2(1020f, -470f), 2.2f),        // over the wheat beside the road (B1984)
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
                     ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),

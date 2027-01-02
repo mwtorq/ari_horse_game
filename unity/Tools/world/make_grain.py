@@ -55,9 +55,11 @@ s = Shape()
 for tile in range(2):
     left = tile * 1.06
     for n in range(128):
-        x, y = left + 0.045 + 0.91 * (n + rnd.random()) / 128, rnd.uniform(-0.2, 0.2)
-        tall = rnd.gauss(0.80, 0.055) - 0.05 * abs(x - left - 0.5)
-        lean, k = Vector((rnd.gauss(0, 0.045), rnd.gauss(0, 0.05), 0)), rnd.uniform(0.84, 1.12)
+        u = 2 * (n + rnd.random()) / 128 - 1
+        u *= 0.62 + 0.38 * abs(u) ** 0.7                                                                                # thinner toward its sides, which would stand as straight cuts
+        x, y = left + 0.5 + 0.40 * u, rnd.uniform(-0.2, 0.2)
+        tall = rnd.gauss(0.81, 0.055) - 0.13 * abs(u) ** 3
+        lean, k = Vector((rnd.gauss(0.075 * u * abs(u), 0.05), rnd.gauss(0, 0.05), 0)), rnd.uniform(0.84, 1.12)
         nod = rnd.choice([-1, 1]) * rnd.uniform(0.15, 1.25)                                                                 # how far the ripe ear hangs over
         pts = [Vector((x, y, 0)) + lean * (t ** 1.8) + Vector((0, 0, tall * t)) for t in np.linspace(0, 0.94, 13).tolist()]
         stem = lambda t, k=k: tone(tuple(a + (b - a) * min(1, t * 1.9) for a, b in zip(FOOT, STRAW)), k)

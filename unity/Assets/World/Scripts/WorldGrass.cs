@@ -27,6 +27,7 @@ namespace World
         public Vector4[] banks;                  // the middle of every river, brook and pond: x, water height, z, half width (B1984)
         public int sedge = -1;                   // the prototype that grows in clumps along their banks, or -1 for none
         public int grain = -1;                   // the prototype that stands close together over the wheat fields, or -1 for none (B1984)
+        public float[] wheat;                    // the wheat fields, five numbers each: x, z, half length, half width, angle (Tools/world/farm_fields.py)
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
         readonly List<Terrain> grown = new List<Terrain>();
@@ -301,7 +302,16 @@ namespace World
                 foreach (var q in banks)
                     if (q.x + q.w + BankReach > corner.x && q.x - q.w - BankReach < corner.x + size.x &&
                         q.z + q.w + BankReach > corner.z && q.z - q.w - BankReach < corner.z + size.z) shores.Add(q);
-            bool sown = grain >= 0 && grain < prototypes.Length && GrainStands && field >= 0;
+            var plots = new List<int>();                       // the wheat fields that reach into this tile
+            var rowPlots = new List<int>();
+            if (wheat != null && grain >= 0 && grain < prototypes.Length && GrainStands && field >= 0)
+                for (int i = 0; i + 4 < wheat.Length; i += 5)
+                {
+                    float reach = wheat[i + 2] + wheat[i + 3] + 2f;
+                    if (wheat[i] + reach > corner.x && wheat[i] - reach < corner.x + size.x &&
+                        wheat[i + 1] + reach > corner.z && wheat[i + 1] - reach < corner.z + size.z) plots.Add(i);
+                }
+            bool sown = plots.Count > 0;
             // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
             const int Strip = 16;
             float[,,] a = null;
@@ -332,6 +342,8 @@ namespace World
                 foreach (var e in edges) if (cz > e.y && cz < e.w) rowEdges.Add(e);
                 rowMowed.Clear();
                 foreach (var e in mowed) if (cz > e.y && cz < e.w) rowMowed.Add(e);
+                rowPlots.Clear();
+                foreach (int i in plots) if (Mathf.Abs(cz - wheat[i + 1]) < wheat[i + 2] + wheat[i + 3] + 2f) rowPlots.Add(i);
                 for (int c = 0; c < n; c++)
                 {
                     if (sown) grainBuf[b, c] = 0;
@@ -347,12 +359,23 @@ namespace World
                     }
                     int ci = Mathf.Min(ar - 1, c * ar / n);
                     float g = Weight(a, ri, ci, grass), m = Weight(a, ri, ci, meadow), f = Weight(a, ri, ci, field);
-                    // A wheat field is the field paint at full strength (Tools/world/farm_fields.py): the grain stands close
-                    // from edge to edge, with no grass between it, and a thin place here and there.
-                    if (sown && f > 0.84f)
+                    // In a wheat field the grain stands close from edge to edge, with no grass between it, and a thin place here
+                    // and there. The edge is the field's own line, not the ground paint's 2 m squares.
+                    float crop = 0f;
+                    if (rowPlots.Count > 0 && f > 0.2f)
                     {
-                        float thinner = Mathf.PerlinNoise(corner.x * 0.13f + (c + 0.5f) * size.x / n * 0.13f + 61.3f, cz * 0.13f + 18.7f);
-                        grainBuf[b, c] = Mathf.Max(1, Mathf.RoundToInt((thinner < 0.24f ? 3f : 5f) * size.x / n / 1.17f * Mathf.Max(0.6f, countScale)));
+                        float dx = corner.x + (c + 0.5f) * size.x / n;
+                        foreach (int i in rowPlots)
+                        {
+                            float ox = dx - wheat[i], oz = cz - wheat[i + 1], ca = Mathf.Cos(wheat[i + 4]), sa = Mathf.Sin(wheat[i + 4]);
+                            float within = Mathf.Min(wheat[i + 2] - Mathf.Abs(ox * ca + oz * sa), wheat[i + 3] - Mathf.Abs(oz * ca - ox * sa));
+                            crop = Mathf.Max(crop, Mathf.Clamp01(within * n / size.x + 0.5f));
+                        }
+                    }
+                    if (crop > 0.1f)
+                    {
+                        float thinner = Mathf.PerlinNoise((corner.x + (c + 0.5f) * size.x / n) * 0.13f + 661.3f, cz * 0.13f + 618.7f);
+                        grainBuf[b, c] = Mathf.Max(1, Mathf.RoundToInt(crop * (thinner < 0.24f ? 3f : 5f) * size.x / n / 1.17f * Mathf.Max(0.6f, countScale)));
                         lawn[b, c] = tall[b, c] = bloom[b, c] = sedgeBuf[b, c] = 0;
                         continue;
                     }

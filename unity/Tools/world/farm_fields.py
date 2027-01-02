@@ -226,7 +226,7 @@ for q in plots:
                                   "r": round(math.degrees(-q[4]) + float(rng.choice([0, 90, 180])) + rng.normal(0, 7), 1) % 360, "s": [round(float(rng.uniform(0.72, 0.9)), 2)] * 3, "col": 1, "c": -1})
             stacks += 1
 
-data["fields"] = [[round(float(v), 3) for v in q[:5]] + [q[5]] for q in plots]
+data["fields"] = [{"flat": [round(float(v), 3) for v in q[:5]] + [q[5]]} for q in plots]
 assert splat.astype(int).sum(-1).min() > 200
 open(at("splat.bin"), "wb").write(zlib.compress(splat.tobytes(), 9))
 open(at("trees.bin"), "wb").write(zlib.compress(T.astype("<f4").tobytes(), 9))
