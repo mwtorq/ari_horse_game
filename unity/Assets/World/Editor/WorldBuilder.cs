@@ -1008,7 +1008,11 @@ namespace World.EditorTools
                 case "bark":
                     return RanchMat(key);
                 case "needle_cards":
-                    return Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
+                {
+                    var needles = Leafy(Cutout("needle_cards", Art + "/Textures/world_needle_atlas.png", 0.4f, new Color(0.92f, 0.95f, 0.9f), true));
+                    if (needles != null && needles.HasProperty("_CNeedle")) needles.SetFloat("_CNeedle", 1f);      // near black beside leafy trees in true color (B1984, build 3769)
+                    return needles;
+                }
                 case "needle_cards_snow":                            // snow along the boughs (Tools/world/snow_pines.py, B1984)
                     return Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
                 case "needle_cards_snowfar":
@@ -1034,6 +1038,7 @@ namespace World.EditorTools
                     // whole card would take the full lift where a near tree lifts only its up-facing leaves: 0.45 of it.
                     var imp = Leafy(Cutout("impostor", Art + "/Textures/world_impostor_atlas.png", 0.45f, Color.white, true));
                     if (imp != null && imp.HasProperty("_LiftScale")) imp.SetFloat("_LiftScale", 0.45f);
+                    if (imp != null && imp.HasProperty("_CNeedle")) imp.SetFloat("_CNeedle", 0.5f);      // only its dark pictures, the pines
                     return imp;
                 }
             }
@@ -1465,6 +1470,9 @@ namespace World.EditorTools
             Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
             Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
             Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+            // B2306: a probe's light is used as it is, while the game turns these screen colors into real light first. Without this step
+            // every hall still up to build 3769 had about half again more fill light than a phone draws.
+            up = up.linear; side = side.linear; down = down.linear;
             var sh = new SphericalHarmonicsL2();
             sh.AddAmbientLight(side);
             sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);

@@ -32,10 +32,11 @@ float _WorldTuftEnd;                        // m from the eye where the grass tu
 
 // 1 on grass, green or dried to straw: little blue, and not much more red than green. 0 on dirt, sand, rock, snow and
 // the forest floor. From shares of the color, since each near pass holds only part of it.
+// The less red the color, the grayer it may be: fall's olive straw (red 1.2 of green) has as much blue as sand (1.4) has.
 half WorldGrassCover(half3 albedo)
 {
     half g = max(albedo.g, 0.0005h);
-    return smoothstep(0.58h, 0.68h, (g - albedo.b) / g) * smoothstep(1.95h, 1.7h, albedo.r / g);
+    return smoothstep(0.58h, 0.68h, (g - albedo.b) / g + 0.5h * max(0.0h, 1.45h - albedo.r / g)) * smoothstep(1.95h, 1.7h, albedo.r / g);
 }
 
 // 0 among the tufts, 1 past the last of them.
@@ -61,6 +62,28 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
     half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.45h, -0.42h, 0.42h);
     half3 hue = n < 0.0h ? 1.0h - n * half3(-0.12h, 0.03h, -0.06h) : 1.0h + n * half3(0.10h, 0.0h, -0.06h);
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
+}
+
+// Winter: dry grass stands through the snow on every lawn and field, and past the last tuft the field turned clean white
+// along a line (B2309, build 3769, style-winter-lane). The stalks go on to the horizon: seen from a saddle they stand one
+// behind the other and hide much of the snow, seen from a hilltop they hardly show. Returns what to multiply the ground by.
+half _WorldStubble;                         // 1 while winter's snow is on the ground (Rider.Seasons)
+half3 WorldStubbleLook(float3 p, half3 albedo, half level)
+{
+    half high = max(albedo.r, max(albedo.g, albedo.b)), low = min(albedo.r, min(albedo.g, albedo.b));
+    half snowy = _WorldStubble * _WorldFarGrainOn * smoothstep(0.76h, 0.88h, low / max(high, 0.0005h)) * smoothstep(0.80h, 0.95h, level);
+    half past = snowy * WorldPastTufts(p);
+    float2 dx = ddx(p.xz), dy = ddy(p.xz);
+    UNITY_BRANCH
+    if (past < 0.01h) return 1.0h;
+    dx *= min(1.0, 5.0 / max(length(dx), 0.001));
+    dy *= min(1.0, 5.0 / max(length(dy), 0.001));
+    half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0), dx / 61.0, dy / 61.0).g;
+    half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g;
+    half down = normalize(_WorldSpaceCameraPos - p).y;
+    half cover = 0.68h * (1.0h - exp(-0.05h / max(down, 0.012h)));
+    cover = saturate(cover * (0.35h + 0.75h * clump + 0.55h * tuft));
+    return lerp(1.0h, half3(0.42h, 0.37h, 0.31h), cover * past);
 }
 
 // The broad light and dark, repeated every 231 m: from above on level ground, from the nearer side on slopes. It was read
@@ -132,6 +155,7 @@ void WorldFarNormal(inout InputData inputData)
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
     WorldFarNormal(inputData);
+    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y);
     WorldFarGrain(inputData, albedo);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
 }
@@ -139,6 +163,7 @@ half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 
 half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 {
     WorldFarNormal(inputData);
+    surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y);
     WorldFarGrain(inputData, surfaceData.albedo);
     return UniversalFragmentPBR(inputData, surfaceData);
 }

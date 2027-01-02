@@ -10,7 +10,7 @@ place:
 - very strong orange and red calmed to the brown-red of real chestnuts and bays
 Black coats have their own script (black_coat_form.py). The leopard spots, the two soft pintos and the black pinto get only padding, shape, strokes and even joins.
 A finished picture carries the note "life" and is skipped, so run this after any script that writes a coat picture,
-then paint_hooves.py.   python3 Tools/blender/coat_life.py [picture ...]   (run from unity/)"""
+then paint_hooves.py and coat_lift.py.   python3 Tools/blender/coat_life.py [picture ...]   (run from unity/)"""
 import json, glob, os, sys
 import numpy as np
 from PIL import Image
@@ -65,7 +65,7 @@ def even_joins(a, white, skip):
 
 def life(path):
     im = Image.open(path).convert("RGB"); name = os.path.basename(path); n = im.size[0]
-    if im.info.get("comment") == b"life" or name in BLACK: return False
+    if im.info.get("comment", b"").split(b"+")[0] == b"life" or name in BLACK: return False
     marked = any(w in name for w in MARKED)
     a = np.asarray(im, np.float32) / 255
     up, hg, ao, cu, cov, iy, ix, far, head = maps(n)

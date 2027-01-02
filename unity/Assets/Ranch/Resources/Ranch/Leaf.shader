@@ -23,6 +23,7 @@ Shader "Ranch/Leaf"
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
         // style swaps its shader in (the style lifts far less). _LiftScale is shared on purpose.
         _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 0.8
+        _CNeedle ("Needles: light let in from the ground", Range(0, 1)) = 0
         _LiftScale ("Share of the lift this material takes (far-tree cards take less)", Range(0, 1)) = 1
     }
     SubShader
@@ -49,6 +50,7 @@ Shader "Ranch/Leaf"
             half _CShadowSoft;
             half _CPuff;
             half _CFlat;
+            half _CNeedle;
         CBUFFER_END
 
         // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
@@ -120,6 +122,26 @@ Shader "Ranch/Leaf"
             clip(c.a * _BaseColor.a - _Cutoff);
             return c;
         }
+
+        // Soft edges (B2310). Every leaf and twig was cut out whole pixel by whole pixel, so a bare tree far off broke up into
+        // specks (build 3769, winter). Where the picture is drawn with several samples to a pixel, as phones and tablets with
+        // 4 GB and up do, the leaf now covers its true share of them: a thin twig is a faint line and a leaf's rim is smooth.
+        // Once the card is smaller on screen than its picture, the picture's own average is the share. Elsewhere: as before.
+        half4 LeafSoft(float2 uv, out half share)
+        {
+            half4 c = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv, -1.0);
+            half a = c.a * _BaseColor.a;
+            share = 1.0h;
+            if (_AlphaToMaskAvailable < 0.5) { clip(a - _Cutoff); return c; }
+            uint wide, high;
+            _BaseMap.GetDimensions(wide, high);
+            float2 px = uv * float2(wide, high), sx = ddx(px), sy = ddy(px);
+            half small = saturate(0.5 * log2(max(max(dot(sx, sx), dot(sy, sy)), 1.0)) - 0.5);
+            half rim = saturate((a - _Cutoff) / max(fwidth(a), 0.0001h) + 0.5h);
+            share = lerp(rim, saturate((a - 0.06h) * 1.35h), small);
+            clip(share - 0.04h);
+            return c;
+        }
         ENDHLSL
 
         Pass
@@ -128,6 +150,7 @@ Shader "Ranch/Leaf"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
             ZWrite On
+            AlphaToMask On
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -212,7 +235,8 @@ Shader "Ranch/Leaf"
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.uv);
-                half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
+                half share;
+                half3 albedo = LeafSoft(i.uv, share).rgb * _BaseColor.rgb;
                 // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood. Less green than
                 // before (B2221): real leaves at a distance are olive and blue-green, and far woods read as one lime.
                 half pv = i.skyPatch.a;
@@ -267,6 +291,9 @@ Shader "Ranch/Leaf"
                 // summer and pure orange in fall. A real leaf has a waxy gray shine in the sun and never gets that light:
                 // the brighter it is the more it is held back, and a tenth of its color goes to a warm gray. Shade barely changes.
                 half bright = dot(lit, half3(0.2126h, 0.7152h, 0.0722h));
+                // The same color in shade too: the first stills in true (linear) color, build 3769, drew crowns with a
+                // quarter as much blue as green, lime beside the pines and pure orange in fall. Leaves have about 0.45.
+                lit = lerp(bright * half3(1.05h, 1.0h, 0.8h), lit, 0.87h);
                 // Snow on a pine's boughs is as white as the snow on the ground: only leaves are held back.
                 half leaf = 1.0h - 0.85h * smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
                 half sunny = saturate(bright * 4.0h);
@@ -275,13 +302,16 @@ Shader "Ranch/Leaf"
                 // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
                 // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the
                 // leaves they came out near black: build 3748's forests read as rows of dark cutouts (B1984).
-                half deep = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * high * (1.0h - _CFlat);     // not on a crown's core: its darkest gaps would turn the lightest
+                half dark = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * (1.0h - _CFlat), deep = dark * high;     // not on a crown's core: its darkest gaps would turn the lightest
                 // A far tree's picture already holds its own light and shade, so the sun's side counts less there.
                 half even = lerp(0.9h, 0.45h, saturate(_LiftScale * 2.0h - 1.0h));
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(4.6h, 3.3h, 2.3h), deep * lerp(wrap * shade, 1.0h, even));
+                // From the ground too, by half as much and in their own green: build 3769's quarry had pines at (17, 29, 14)
+                // beside leafy trees at (50, 73, 21). Spruce is darker than birch, but not black.
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.1h, 1.95h, 1.9h), dark * (1.0h - high) * _CNeedle);
 
                 lit = MixFog(lit, i.fogFactor);
-                return half4(lit, 1.0h);
+                return half4(lit, share);
             }
             ENDHLSL
         }

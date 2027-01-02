@@ -12,8 +12,9 @@ namespace Ranch.EditorTools
         /// the feet in them. As a rider would take up the leathers, each saddle copy has its stirrup side, from the
         /// skirt down, drawn up evenly: every point keeps its shape and moves up in proportion to how far down it is,
         /// so the iron rises StirrupLift and the fender just gets shorter (moving only the bottom bunched it up).
-        /// The cinch, just ahead of the fender, is left where it is.</summary>
-        const float StirrupLift = 0.2f, FenderHeight = 0.62f, IronReach = 0.15f, ReachFade = 0.05f;
+        /// The cinch, 14 cm ahead of the iron, is left where it is: the fender ends 6 cm ahead of the iron and flares 16 cm
+        /// behind it. (B1984: one reach both ways drew the cinch up as well, and it sank into the coat behind the elbow.)</summary>
+        const float StirrupLift = 0.2f, FenderHeight = 0.62f, IronReach = 0.19f, ReachFade = 0.03f, AheadReach = 0.08f, AheadFade = 0.03f;
 
         static void ShortenStirrups()
         {
@@ -131,8 +132,8 @@ namespace Ranch.EditorTools
                 if (above >= FenderHeight) continue;
                 // Evenly drawn up from the top of the fender: the iron (at the bottom) the whole lift, the top none.
                 float share = 1f - Mathf.Max(0f, above) / FenderHeight;
-                float along = Mathf.Abs(Vector3.Dot(world[i] - o, ahead) - fore[k]);
-                float near = 1f - Mathf.Clamp01((along - IronReach) / ReachFade);
+                float along = Vector3.Dot(world[i] - o, ahead) - fore[k];
+                float near = 1f - Mathf.Clamp01(along > 0f ? (along - AheadReach) / AheadFade : (-along - IronReach) / ReachFade);
                 share *= near;
                 if (share <= 0.001f) continue;
                 var inv = skin[i].inverse;
