@@ -53,7 +53,7 @@ def obj(bm, material, closed=True):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     elif material in SHEETS:
         leaves_up(bm, bm.faces)
-    elif material == "m_shell":                             # an open shell is seen from above: face down, nothing showed
+    elif material == "m_seashell":                             # an open shell is seen from above: face down, nothing showed
         bm.normal_update()
         bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.z < 0])
     me = bpy.data.meshes.new(material)
@@ -330,7 +330,7 @@ def meadow():
         s, c0 = Vector((-on.y, on.x, 0)), Vector((math.cos(a) * d, math.sin(a) * d, q * 0.35))
         P = [[c0 + on * L * (x - 0.5) + (s * math.cos(j / 5 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 5 * math.tau)) * q * g for j in range(5)] for x, g in ((0, 0.5), (0.5, 1.0), (0.94, 0.8))]
         grid(bits, P, [[(j / 5, x * L * 3) for j in range(5)] for x in (0, 0.5, 0.94)], wrap=True, tip=c0 + on * L * 0.54)
-    return join([obj(grass, "m_seagrass", closed=False), obj(bits, "m_shell")], "SeaMeadow")
+    return join([obj(grass, "m_seagrass", closed=False), obj(bits, "m_seashell")], "SeaMeadow")
 
 
 def litter():
@@ -355,7 +355,7 @@ def litter():
             c0 = at + Vector((0, 0, q * 0.4))
             P = [[c0 + on * L * (x - 0.5) + (s * math.cos(j / 5 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 5 * math.tau)) * q * g for j in range(5)] for x, g in ((0, 0.5), (0.5, 1.0), (0.94, 0.8))]
             grid(bits, P, [[(j / 5, x * L * 3) for j in range(5)] for x in (0, 0.5, 0.94)], wrap=True, tip=c0 + on * L * 0.54)
-    return join([obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False), obj(bits, "m_shell")], "SeaLitter")
+    return join([obj(stone, "m_reefrock"), obj(shell, "m_seashell", closed=False), obj(bits, "m_seashell")], "SeaLitter")
 
 
 def outcrop():
@@ -474,7 +474,7 @@ def wrack():
             q = r.uniform(0.018, 0.038)
             P = [[at + (on * math.cos(j / 8 * math.pi) + s * math.sin(j / 8 * math.pi) * 1.15) * q * t + Vector((0, 0, q * 0.42 * (1 - t * t) + 0.003 * (j % 2) * t)) for j in range(9)] for t in (0.08, 0.55, 1.0)]
             grid(shell, P, [[(j / 8, t) for j in range(9)] for t in (0.08, 0.55, 1.0)])
-    return lay(join([obj(strap, "c_wrack", closed=False), obj(stem, "c_wrack"), obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False)], "SeaWrack"), bow=0.11)
+    return lay(join([obj(strap, "c_wrack", closed=False), obj(stem, "c_wrack"), obj(stone, "m_reefrock"), obj(shell, "m_seashell", closed=False)], "SeaWrack"), bow=0.11)
 
 
 def scatter():
@@ -504,7 +504,7 @@ def scatter():
             P = [[at + on * L * (t - 0.5) + s * (0.25 * L * math.sin(2.6 * t) + e * g * (0.35 + math.sin(math.pi * t))) + Vector((0, 0, 0.004 + 0.012 * math.sin(math.pi * t) + 0.004 * e)) for e in (-1, 1)] for t in (0, 0.33, 0.67, 1)]
             up = (P[1][0] - P[0][0]).cross(P[0][1] - P[0][0]).z
             grid(strap, P if up < 0 else [row[::-1] for row in P], [[(0.25, t), (0.75, t)] for t in (0, 0.33, 0.67, 1)])
-    return lay(join([obj(strap, "c_wrack", closed=False), obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False)], "ShellScatter"))
+    return lay(join([obj(strap, "c_wrack", closed=False), obj(stone, "m_reefrock"), obj(shell, "m_seashell", closed=False)], "ShellScatter"))
 
 
 def export(o, *more):

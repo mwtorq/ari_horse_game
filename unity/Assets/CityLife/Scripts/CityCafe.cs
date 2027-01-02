@@ -70,7 +70,7 @@ namespace CityLife
             first = false;
             lastMe = me;
             float hour = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 12f;
-            bool open = hour >= Open && hour < Close;
+            bool open = hour >= Open && hour < Close && Ranch.RanchClock.Overcast < 0.4f;          // nobody sits out in the rain or snow (B2356)
             int cap = lowMemory || DeviceFit.HeatGuard.Lighter ? (guests.Length + 1) / 2 : guests.Length;
             int free = 0;
             for (int k = 0; k < guests.Length; k++)

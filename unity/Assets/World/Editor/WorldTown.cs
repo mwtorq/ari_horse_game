@@ -255,7 +255,8 @@ namespace World.EditorTools
             // pass 3 landmarks: mine, cave mouth, city
             // the hidden mer-city
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
-            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // B1984: 0.62 gave the pale stone a wet plastic shine
+            { "m_shell", new Spec(Tex + "mer_tabby_diff.jpg", Tex + "mer_tabby_nor.jpg", C(0.96f, 0.93f, 0.90f), 0.22f) },      // B1984: lime with broken shell in it, rubbed smooth (make_tabby_tex.py); plain plaster left the dome rooms blank
+            { "m_seashell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // the real little shells on the sand (build_mer_life.py)
             { "m_column", new Spec(Tex + "mer_column_diff.jpg", Tex + "mer_column_nor.jpg", C(0.96f, 0.95f, 0.90f), 0.16f) },      // B1984: columns the sea has grown over (Tools/world/mer_growth.py)
             { "m_growth", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.96f, 0.94f, 0.89f), 0.16f) },      // the same on broad round walls
             { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
