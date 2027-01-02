@@ -50,7 +50,11 @@ namespace People
         bool canTalk, canTalkVar;
         float own, seed, s, l, j;
 
-        void Start() => Init();
+        void Start()
+        {
+            Init();
+            if (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200) activeDistance = Mathf.Min(activeDistance, 12f);      // the 9th gen iPad (B2042)
+        }
 
         void Init()
         {
@@ -120,7 +124,12 @@ namespace People
         {
             if (parts == null || parts.Length == 0) return;
             var cam = Camera.main;
-            if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            if (cam != null)
+            {
+                Vector3 to = transform.position - cam.transform.position;
+                float d = to.sqrMagnitude;
+                if (d > activeDistance * activeDistance || d > 9f && Vector3.Dot(to, cam.transform.forward) < 0f) return;       // too far off, or behind the camera
+            }
             Want(Time.time + seed, out float ws, out float wl, out float wj);
             s = Mathf.MoveTowards(s, ws, 1.6f * Time.deltaTime);
             l = Mathf.MoveTowards(l, wl, 3.5f * Time.deltaTime);

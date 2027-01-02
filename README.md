@@ -640,6 +640,10 @@ Each sport has a venue out in the countryside, with a host:
   - Folded clothes on the stores' tables and shelves lie in soft piles with rolled edges (B2508).
   - Small framed pictures in the shops are oil paintings of horses, hills and a cabin, and the cash registers are aged brass (B2516).
   - Shirts, jackets and jeans in the clothing, tack and general stores hang full and round, and folded ones keep the true size of their plaid (B2517).
+  - The fish markets lay out mackerel, trout, snapper, cod, striped bass and sea bream, each with its own scales, markings and fins (B2532).
+  - Jars, tins, bottles and cartons on every shop's shelves wear printed paper labels, and candies, pickles and peaches show through the glass (B2533).
+  - Bread has a browned crust (B2534).
+  - Cafe and diner tables in town have wooden tops on painted legs (B2535).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -847,6 +851,7 @@ Each sport has a venue out in the countryside, with a host:
   - On the polo field a few people stand along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
   - By day people sit on all five benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
   - The polo ponies wait saddled and bridled between chukkers.
+  - A rack of cane mallets with helmets, a pail of balls, a tack trunk and water buckets stands by the ponies behind the north goal, and another by the east benches.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - The field is mowed in bands, one a little darker and the next a little paler.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
@@ -917,6 +922,7 @@ Each sport has a venue out in the countryside, with a host:
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Here and there along the wide rivers a bank tree has come down, its root plate torn up with the soil still in it, its trunk in the current and its bare limbs above the water.
   - Fern River glides in long smooth reaches that mirror the trees, between banks of dark earth and sedge with sand bars here and there.
+  - Damp, dark earth lies around the ponds at the waterline, with the grass thinning out toward it.
   - The brooks have the same dark earth banks.
   - Groups of old and young trees stand on the banks of Copper Pond, which lay bare in its meadow.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
@@ -1072,6 +1078,7 @@ Each sport has a venue out in the countryside, with a host:
   - Snow has drifted against Winter Village's houses and lies on their window sills.
   - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
+  - Two white rocking chairs stand on its front porch, and you can sit in them.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
   - They are solid: nobody walks through the flowers or stands on a pot (B1896, B1897).
   - In front of it a trodden walk leads to the porch, wild blackberry thickets with red and black berries grow along the yard, and sheets, shirts and a patchwork quilt hang on the line.
@@ -1575,6 +1582,8 @@ Use those only for testing a branch.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
   - A building more than about 700 yards away (500 on Cooler or a warm device; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
   - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m.
+  - There, small things such as red stones, barrels and benches are drawn to about half as far as on other devices, where they are still about a hundredth of the screen high, and the far woods give their memory back when it runs short (B2531).
+  - The faces of background people move only near you and in front of you, and on a 3 GB device within about 13 yards.
   - On those, real buildings stand within about 220 yards (big landmarks up to 350), with simple shapes beyond, because the middle of the city held more buildings than a 9th-gen iPad has room for and closed the game at the Pet Adoption Center.
   - When memory still runs short, real buildings give way to simple shapes closer in, down to 120 yards, and come back once there is room.
   - The Windows PC version keeps its own frame limit on its Settings page.
@@ -2004,6 +2013,8 @@ Use those only for testing a branch.
   - The six trailers parked at the City Horse Market each stand hitched to a heavy-duty pickup (B1979).
   - Not every hauling truck has dual rear wheels: three of the market's six, one of the two in traffic and about half of those on the country roads have single rear wheels and no fender flares (B1979).
   - Two of the pickups in the city's traffic are heavy-duty ones hauling a horse trailer, which swings in behind the truck through every turn; the cars behind keep off the trailer (B1979).
+  - Delivery trucks with a big box and a roll-up door drive in the city's traffic and stop at the curb, in the colors of Hartwell's, Ridge Vineyard and a greengrocer (B2528).
+  - Some stand at the curb with their hazard lights blinking and a hand truck of cartons behind them, and by day two people talk there.
   - By day a heavy-duty pickup hauling a horse trailer drives the country roads now and then, on the right-hand side, and slows and waits behind you, your horses and the travelers on horseback (B1979).
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.
@@ -2604,6 +2615,7 @@ Use those only for testing a branch.
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   - Some of those children hold a red, yellow or blue balloon that bobs on its string as they walk, and others eat an ice cream cone (B2513).
+  - Now and then a child rides a kick scooter beside a grown-up, in a helmet, pushing off and gliding, with one foot down at the curb (B2530).
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - One kneels in the sandbox, digs with a blue shovel and tips the sand into a red pail (B2511).
   - A parent stands behind one of the swings and pushes the child, palms on the child's back at each turn (B2518).
@@ -2634,6 +2646,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - Parking signs stand on steel posts along the city's curbs: two-hour parking and street cleaning where cars park, no parking and loading zones where none may (B2521).
+  - A metal cabinet for the traffic signals stands near most crossings, some plain with stickers and some painted with horses in front of a sunset (B2529).
   - Flower baskets hang from two in three of the street lamps between the corners, red and white on one street, purple and white on the next, and turn with the seasons (B2527).
   - Fallen leaves and now and then a paper scrap lie in the gutters against the curbs (B2523).
   - On about one sidewalk in three it is trash day: tied black bags and a bundle of flattened boxes wait at the curb (B2488).
