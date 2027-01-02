@@ -93,6 +93,15 @@ def measure(bm, names, islands, kinds):
 def apart(bm, names, islands):
     """Where two materials share one plane (they would flicker), the trim, the stone or the lining comes 3 mm forward."""
     parts, moved = measure(bm, names, islands, FORWARD), 0
+    for kind, vs, lo, hi, part in parts:                    # a stall's bar that ends flush with the barn's old boards ends just inside them
+        if kind == "metal_dark" and len(part) == 6 and hi[0] - lo[0] > 1 and hi[1] - lo[1] < .04 and hi[2] - lo[2] < .04:
+            for end, inward in ((lo, .004), (hi, -.004)):
+                if abs(abs(end[0]) - 5.34) < .0012:
+                    for v in vs:
+                        if abs(v.co.x - end[0]) < .0005:
+                            v.co.x += inward
+                    end[0] += inward
+                    moved += 1
     for _ in range(4):
         again = 0
         for a in parts:
