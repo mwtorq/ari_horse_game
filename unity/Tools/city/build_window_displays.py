@@ -209,7 +209,7 @@ put_all("pot_enamel_01", (-0.3, -0.03, T), -35, 1.1, 460)
 put_all("wooden_lantern_01", (0.03, 0.06, T), 15, 1.0, 760)
 put_all("wooden_crate_02", (1.0, 0.03, 0), 90, 0.8, 460, only=["crate_02_crate"])
 put_all("wooden_crate_02", (1.0, 0.03, 0.345), 90, 0.8, 110, only=["lid"])
-L = 0.345 + 0.07 * 0.8
+L = 0.321                                                                # the boards inside the crate's upturned lid
 put_all("wicker_basket_01", (0.84, 0.02, L), 8, 1.15, 900)
 for j in range(9):
     a = j * 2.4; r = 0.11 * math.sqrt(j / 8)

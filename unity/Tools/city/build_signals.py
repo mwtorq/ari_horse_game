@@ -242,6 +242,7 @@ for yb in (PTOP - 0.1, PTOP - 0.98):
 head(PX, PTOP, 0, 0, False)
 
 # ------------------------------------------------------------------ walk heads for the two crosswalks at this corner
+for y in (2.24, 2.46): box('galv2', (-0.145, y, 0), (0.08, 0.04, 0.09), 0.004); box('galv2', (0.05, y, -0.135), (0.09, 0.04, 0.09), 0.004)     # the arms that hold the two walk heads to the pole
 walk_head((-0.27, 2.35, 0.0), 1, 3)      # faces -x: for people crossing along x
 walk_head((0.09, 2.35, -0.27), 0, 4)     # faces -z: for people crossing along z
 box('galv2', (0, 2.35, 0), (0.25, 0.08, 0.25), 0.01)

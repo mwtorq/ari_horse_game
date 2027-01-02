@@ -236,6 +236,9 @@ def truck(n):
         f0, f1 = sorted((s * 0.36, s * 0.44)); p.block((f0, 0.0, 0.66), (f1, Y1 - 0.02, 0.86), 'dark', 0.006)          # frame rails
     for y in (0.35, 1.2, 1.75, 3.15, 3.9): p.block((-HALF + 0.04, y, 0.86), (HALF - 0.04, y + 0.07, Z0), 'dark', 0.004)      # cross members
     p.block((-0.5, REAR - 0.07, 0.38), (0.5, REAR + 0.07, 0.52), 'dark', 0.03); p.block((-0.17, REAR - 0.19, 0.28), (0.17, REAR + 0.17, 0.60), 'dark', 0.07)
+    for s in (1, -1):                                                                          # the leaf springs between the axle and the frame
+        a, b = sorted((s * 0.365, s * 0.435)); p.block((a, REAR - 0.60, 0.53), (b, REAR + 0.60, 0.57), 'dark', 0.004); p.block((a, REAR - 0.06, 0.50), (b, REAR + 0.06, 0.60), 'dark', 0.004)
+        for y in (-0.60, 0.54): p.block((a, REAR + y, 0.53), (b, REAR + y + 0.06, 0.68), 'dark', 0.004)
     x0, y0, m = CELL['roof']
     p.face([Vector(v) for v in ((-HALF + .01, Y0, Z1 - 0.004), (HALF - .01, Y0, Z1 - 0.004), (HALF - .01, Y1, Z1 - 0.004), (-HALF + .01, Y1, Z1 - 0.004))], [(x0, y0), (x0 + m, y0), (x0 + m, y0 + m), (x0, y0 + m)])
     p.block((-HALF + 0.05, Y0 + 0.02, Z0), (HALF - 0.05, Y1 - 0.10, Z0 + 0.02), 'dark', 0)                                    # the floor, from below

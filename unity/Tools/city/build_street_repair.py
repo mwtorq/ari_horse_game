@@ -142,7 +142,9 @@ def guard(far=False):
     for y in (1.0, 0.56, 0.12):
         for a, b in (((-h, -h), (h, -h)), ((h, -h), (h, h)), ((h, h), (-h, h)), ((-h, h), (-h, -h))):
             tube(p, 'yellow', [(a[0], y, a[1]), (b[0], y, b[1])], 0.0155, 8 if not far else 4)
-    for s in (-1, 1): box(p, 'orange', (0, 0.78, s * (h + 0.018)), (0.62, 0.20, 0.006), 0.002, 1)
+    for s in (-1, 1):
+        box(p, 'orange', (0, 0.78, s * (h + 0.018)), (0.62, 0.20, 0.006), 0.002, 1)
+        for x in (-0.22, 0.22): box(p, 'steel', (x, 0.935, s * (h + 0.0175)), (0.022, 0.16, 0.004), 0.001, 1)      # the straps it hangs by from the top rail
     if far: lathe(p, 'iron', [(0.30, 0.014), (0.385, 0.022), (0.40, 0.002)], 14); lathe(p, 'hole', [(0, 0.014), (0.30, 0.014)], 14); return p
     lathe(p, 'iron', [(0.30, 0.014), (0.305, 0.022), (0.385, 0.022), (0.40, 0.002)], 32)
     lathe(p, 'hole', [(0, 0.014), (0.30, 0.014)], 32)
