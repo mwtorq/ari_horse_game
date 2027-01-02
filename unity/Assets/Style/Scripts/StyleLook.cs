@@ -561,7 +561,8 @@ namespace Style
             { "Town_lamp_glass", 1.6f },       // street lamp heads
             { "Town_lamp_bulb", 1.8f },        // bulbs: street lamps, cave lanterns, shop pendants, theater marquee
         };
-        static readonly Color GlowWarm = new Color(1f, 0.78f, 0.42f, 0f);
+        // True light, not a screen color: (1, 0.78, 0.42) drew every window the same pale cream card (build 3769).
+        static readonly Color GlowWarm = new Color(1f, 0.56f, 0.19f, 0f);
         static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
         static readonly Dictionary<Material, (Color emission, bool keyword, float gain)> glows =
             new Dictionary<Material, (Color, bool, float)>();
@@ -570,7 +571,7 @@ namespace Style
         // cold white and pale green (build 3748, style-yard-night). From outside at night the glass itself holds
         // more of the lamplight, so the windows read warm; by day, and from indoors, it is as clear as it was.
         static readonly Dictionary<Material, float> panes = new Dictionary<Material, float>();
-        const float PaneNight = 0.8f;          // 0.55 let the pale rooms through: white windows again (build 3756)
+        const float PaneNight = 0.6f;          // at 0.8 nothing of the room showed (build 3769); 0.55 was too clear only while the glow was pale
 
         /// <summary>Notes a window or lamp material (by its exact name) so SetGlow can light it.</summary>
         static void Glow(Material m)
