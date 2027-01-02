@@ -46,7 +46,7 @@ CLOCKS = []          # (model, centre, normal axis, radius) for the dial UVs
 # ------------------------------------------------------------------ parts
 def loading_bay(m, x, yb, w=9.0, h=5.0, z=0.0, stone="t_ashlar", door="t_green", sign="DELIVERIES", posts=True):
     """A shallow stone bay on a blank back wall that faces +y at yb (B1621): a roller door, a service door, a name board,
-    a rain pipe, two bins and a bollard each side of the lorry door."""
+    a rain pipe, two bins and a bollard each side of the truck door."""
     f = yb + 1.3
     m.box(stone, (x, yb + 0.6, z + h / 2), (w, 1.4, h))
     m.box("t_trim", (x, yb + 0.7, z + h + 0.12), (w + 0.4, 1.7, 0.26))
@@ -125,7 +125,7 @@ def steps(m, w, y_front, n, rise=0.18, run=0.38, mat="c_concrete"):
         m.box(mat, (0, y_front + k * run + (n - k) * run / 2 - run * n / 2, rise * (k + 0.5)), (w - k * 0.2, (n - k) * run, rise))
 
 
-def dome(m, c, r, h=None, mat="t_roof_green", sides=24, drum=0.0, lantern=True):
+def dome(m, c, r, h=None, mat="t_verdigris", sides=24, drum=0.0, lantern=True):
     cx, cy, cz = c
     if drum:
         m.cyl("t_stone", (cx, cy, cz), r * 1.02, drum, sides=sides)
@@ -528,7 +528,7 @@ def pendant(m, x, y, z_ceil, drop=2.2, shade="t_iron"):
 # B2150 (build 3757's rooms read as drawn, not real: every wall one even tone right into the corners): each hall, shop and
 # inner room gets soft corner shade, one see-through sheet along each edge with its darkness in a picture
 # (town_corner_diff.png, make_surface_tex.corner) instead of room_shade's stacked sheets. corner_uvs lays the picture on.
-from room_finish import CORNER, edge_shade, _runs, room_corners, _loose_parts, _tight_rect, floor_shade, joinery, corner_uvs  # noqa: E402
+from room_finish import lift_coplanar, CORNER, edge_shade, _runs, room_corners, _loose_parts, _tight_rect, floor_shade, joinery, corner_uvs  # noqa: E402
 PARTITIONS, SHADED = [], []
 
 
@@ -2769,7 +2769,8 @@ def post_office(m):
             tall_window(m, 'y', s_ * w / 2, s_, y, 2.95, 1.8, 2.5, hood="arch", bars=(3, 4))
             tall_window(m, 'y', s_ * w / 2, s_, y, 8.0, 1.8, 2.9, hood="flat", bars=(3, 5))
     for x in (-13.5, -9.0, -4.5, 0.0, 4.5, 9.0, 13.5):
-        tall_window(m, 'x', d / 2, 1, x, 2.95, 1.8, 2.5, hood="arch", bars=(3, 4))
+        if abs(x) not in (0.0, 9.0):                                      # the dock's doors stand there (B2469)
+            tall_window(m, 'x', d / 2, 1, x, 2.95, 1.8, 2.5, hood="arch", bars=(3, 4))
         tall_window(m, 'x', d / 2, 1, x, 8.0, 1.8, 2.9, hood="flat", bars=(3, 5))
     # the central bay (plaster, with a pediment and the clock) stands proud of the wall around the doors
     # B2013 (user, Dec 31, 2026: "Doorway flickering"): the bay used to reach 0.3 m into the brick wall, so in each door
@@ -2793,7 +2794,7 @@ def post_office(m):
     text(m, "POST OFFICE", 0, -d / 2 - 0.85, 7.0, 0.56, "t_white")
     for x in (-8, 8):                                                     # flagpoles and mailboxes out front
         m.cyl("t_iron", (x, -d / 2 - 4.5, 0), 0.08, 11.0, sides=8)
-        m.box("t_red", (x + 0.12, -d / 2 - 4.5, 9.6), (0.04, 2.2, 1.3))
+        stripe_flag(m, x, -d / 2 - 4.5, 10.3, ("t_blue", "t_white", "t_blue") if x < 0 else ("t_red", "t_white", "t_red"), yaw=0.3, w=2.3, d=1.4, pole=False)
         m.box("t_blue", (x * 0.55, -d / 2 - 4.2, 0.6), (0.6, 0.55, 1.2))
         m.cyl("t_blue", (x * 0.55, -d / 2 - 4.2, 1.2), 0.3, 0.55, sides=12, rot=RY(90) @ Matrix.Translation((0, 0, -0.275)))
     # ---- the public hall inside (B674 landmark interiors)
@@ -3055,10 +3056,24 @@ def post_office(m):
     forecourt(m, w, -d / 2 - 2.6)
     for k in range(14):                                                   # cornice brackets
         m.box("t_trim", (-w / 2 + 1.2 + k * (w - 2.4) / 13, -d / 2 - 0.3, h - 0.7), (0.25, 0.5, 0.5))
-    for k in range(3):                                                    # loading dock and mail vans' bays at the back
-        x = -8 + k * 8
-        m.box("c_concrete", (x, d / 2 + 1.5, 0.6), (6.5, 3.0, 1.2))
-        m.box("t_corr", (x, d / 2 + 0.05, 3.2), (4.0, 0.1, 3.8))
+    # the mail trucks' loading dock at the back (B2469): three flat sheets used to stand across the windows over three
+    # near-black blocks; now one concrete dock with steel edges, rubber bumpers and steps, and a roller door per bay
+    m.box("t_concrete_floor", (0, d / 2 + 1.65, 0.58), (23.4, 2.7, 1.16))
+    m.box("t_iron", (0, d / 2 + 3.0, 1.1), (23.44, 0.06, 0.2))
+    for k in range(5):
+        m.box("t_concrete_floor", (11.7 + 0.16 + k * 0.32, d / 2 + 2.3, (1.0 - k * 0.2) / 2), (0.32, 1.3, 1.0 - k * 0.2))
+    for y in (1.7, 2.9):
+        for px, pz in ((11.8, 1.16), (13.2, 0.3)):
+            m.cyl("t_iron", (px, d / 2 + y, pz), 0.025, 0.95, sides=8)
+        m.beam("t_iron", (11.8, d / 2 + y, 2.1), (13.2, d / 2 + y, 1.24), 0.05)
+    for x in (-9.0, 0.0, 9.0):
+        m.box("t_ashlar", (x, d / 2 + 0.11, 3.1), (4.7, 0.26, 3.9))
+        roller_door(m, x, d / 2 + 0.24, 3.6, 3.1, z=1.16)
+        for e in (-1, 1):
+            m.box("g_black", (x + e * 1.3, d / 2 + 3.1, 0.72), (0.34, 0.16, 0.56))
+            m.beam("t_iron", (x + e * 2.1, d / 2 + 0.06, 6.9), (x + e * 2.1, d / 2 + 2.3, 5.62), 0.05)
+        m.box("t_iron", (x, d / 2 + 1.25, 5.52), (4.9, 2.5, 0.16))
+        m.box("t_trim", (x, d / 2 + 2.52, 5.52), (4.96, 0.06, 0.24))
     return w, d, h + 6
 
 
@@ -7132,6 +7147,17 @@ def sports_center(m):
     return 126.0, 126.0, 21.5
 
 
+def print_panel(m, mat, x, y, z, w, h, cell):
+    """A printed picture on a wall, facing -y: cell = (u, v, width, height) of its place in the material's picture (B2464)."""
+    q = [m.bm.verts.new((x + a * w / 2, y, z + b * h / 2)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    f = m.bm.faces.new(q)
+    f.material_index = m.slot(mat)
+    f.normal_update()
+    u, v, uw, vh = cell
+    m.own_uv[f] = dict(zip(q, ((u, v), (u + uw, v), (u + uw, v + vh), (u, v + vh))))
+    m.faced[f] = Vector((0, -1, 0))
+
+
 def zoo_booth(m, bx, by, F=0.35):
     """B1276 (townsfolk thread: the booths were solid boxes): a hollow 3.4 x 3 m timber ticket booth on the paving
     (floor F), a ticket window with a counter and a glass screen toward the street (-y), a door at the back into the
@@ -7359,7 +7385,7 @@ def zoo(m):
             m.box("t_brick", (x, -62.45, 2.2), (0.7, 0.3, 4.4))
             m.box("t_trim", (x, -62.45, 4.45), (0.9, 0.5, 0.14))
             if k % 3 == 1:
-                m.box(("g_orange", "t_blue", "t_green")[(k // 3) % 3], (x + sgn * 1.8, -62.56, 2.2), (2.0, 0.05, 2.6))
+                print_panel(m, "t_zoobanner", x + sgn * 1.8, -62.57, 2.2, 2.0, 2.6, ((k // 3 * 2 + (sgn > 0)) % 4 / 4, 0.0, 0.25, 1.0))     # B2464: the zoo's animals (they were blank)
                 m.box("t_trim", (x + sgn * 1.8, -62.54, 2.2), (2.2, 0.04, 2.8))
     for s in (-1, 1):                                                      # side walls of the zoo
         m.box("t_brick", (s * 62.0, 0, 1.5), (1.0, 123.0, 3.0))
@@ -9992,13 +10018,13 @@ def opera_outside(m, Z):
             m.box("t_white", ((r + 0.05) * c, cy + (r + 0.05) * s_, z), (0.3, 1.3, 0.06), rot=(0, 0, a))
         m.box("t_white", ((r + 0.045) * c, cy + (r + 0.045) * s_, 13.6), (0.3, 0.06, 3.3), rot=(0, 0, a))
     zd, hd = z1 + 0.1, 7.4
-    _DOME(m, "t_roof_green", (0, cy, zd), r + 0.1, hd, segs=48, rings=12)
+    _DOME(m, "t_verdigris", (0, cy, zd), r + 0.1, hd, segs=48, rings=12)
     for k in range(24):
         a = 2 * math.pi * (k + 0.5) / 24
         p = [(math.cos(a) * (r + 0.13) * math.cos(t), cy + math.sin(a) * (r + 0.13) * math.cos(t), zd + (hd + 0.03) * math.sin(t))
              for t in (math.pi / 2 * q / 10 for q in range(10))]
         for u, v in zip(p, p[1:]):
-            m.beam("g_gold" if k % 3 == 0 else "t_roof_green", u, v, 0.16)
+            m.beam("g_gold" if k % 3 == 0 else "t_verdigris", u, v, 0.16)
     zt = zd + hd
     m.cyl("t_trim", (0, cy, zt - 0.35), 1.7, 0.5, sides=20)
     for k in range(8):
@@ -10452,7 +10478,7 @@ def pavilion_outside(m, w, d, HH):
         m.box(T_, (s * (w / 2 + 0.03), 0, zf + HH + 0.02), (0.16, d + 0.2, 0.56))
         m.box(T_, (0, s * (d / 2 + 0.03), zf + HH + 0.02), (w + 0.2, 0.16, 0.56))
         m.box(T_, (s * (w / 2 + 0.03), 0, zf + 0.14), (0.12, d + 0.1, 0.28))
-    for x in (-7.6, -4.2, 0.4, 7.6):                                       # the back (B1615: a blank wall)
+    for x in (-7.75, -4.1, 0.4, 7.6):                                       # the back (B1615: a blank wall)
         tall_window(m, 'x', d / 2, 1, x, zf + 1.1, 1.5, 1.9, trim=T_, bars=(3, 3))
         for e in (-1, 1):
             m.box("t_green", (x + e * 1.42, d / 2 + 0.07, zf + 2.05), (0.62, 0.08, 2.0))
@@ -10931,7 +10957,7 @@ def observatory_outside(m, w, d, h, F):
         c = (s * 11.6, 4.0)
         m.cyl(W_, (c[0], c[1], 9.7), 2.4, 1.7, sides=28)
         m.cyl(T_, (c[0], c[1], 11.3), 2.65, 0.25, sides=28)
-        _DOME(m, "t_roof_green", (c[0], c[1], 11.5), 2.45, 2.3, segs=28, rings=8)
+        _DOME(m, "t_verdigris", (c[0], c[1], 11.5), 2.45, 2.3, segs=28, rings=8)
         m.cyl(G, (c[0], c[1], 13.75), 0.08, 1.0, sides=8, r1=0.02)
         ball(m, G, c[0], c[1], 13.95, 0.18, sides=12)
         for k in range(8):
@@ -11913,19 +11939,19 @@ def courthouse_outside(m):
         m.cyl("t_trim", (8.0 * math.cos(a), 6 + 8.0 * math.sin(a), 18.45), 0.3, 4.0, sides=12, r1=0.26)
     m.cyl("t_trim", (0, 6, 22.4), 8.5, 0.5, sides=32)
     m.cyl("t_plaster", (0, 6, 22.9), 7.9, 0.5, sides=32)
-    _DOME(m, "t_roof_green", (0, 6, 23.3), 7.7, 7.0, segs=32, rings=10)
+    _DOME(m, "t_verdigris", (0, 6, 23.3), 7.7, 7.0, segs=32, rings=10)
     for k in range(16):
         a = 2 * math.pi * k / 16
         pts = [(7.75 * math.cos(t) * math.cos(a), 6 + 7.75 * math.cos(t) * math.sin(a), 23.3 + 7.05 * math.sin(t)) for t in [j * math.pi / 2 * 0.92 / 8 for j in range(9)]]
         for p, q in zip(pts, pts[1:]):
-            m.beam("t_roof_green", p, q, 0.16)
+            m.beam("t_verdigris", p, q, 0.16)
     m.cyl("t_trim", (0, 6, 30.0), 1.5, 0.3, sides=16)
     m.cyl("t_glass", (0, 6, 30.3), 0.95, 1.7, sides=12)
     for k in range(8):
         a = 2 * math.pi * k / 8
         m.cyl("t_trim", (1.15 * math.cos(a), 6 + 1.15 * math.sin(a), 30.3), 0.13, 1.7, sides=8)
     m.cyl("t_trim", (0, 6, 32.0), 1.45, 0.24, sides=16)
-    m.cyl("t_roof_green", (0, 6, 32.24), 1.3, 1.1, sides=16, r1=0.12)
+    m.cyl("t_verdigris", (0, 6, 32.24), 1.3, 1.1, sides=16, r1=0.12)
     m.cyl("g_gold", (0, 6, 33.3), 0.16, 0.5, sides=10, r1=0.02)
     grand_steps(m, 22.0, -12.0, 2.0, 10, "t_ashlar")
 
@@ -12008,7 +12034,7 @@ def library_outside(m):
         m.box("t_trim", (6.65 * math.cos(a), 3 + 6.65 * math.sin(a), Z + 13.55), (0.24, 1.8, 0.16), rot=(0, 0, a))
         m.box("t_trim", (6.65 * math.cos(a), 3 + 6.65 * math.sin(a), Z + 11.88), (0.24, 1.8, 0.16), rot=(0, 0, a))
     m.cyl("t_trim", (0, 3, Z + 13.9), 7.0, 0.34, sides=28)
-    _DOME(m, "t_roof_green", (0, 3, Z + 14.2), 6.6, 3.6, segs=28, rings=8)
+    _DOME(m, "t_verdigris", (0, 3, Z + 14.2), 6.6, 3.6, segs=28, rings=8)
     m.cyl("t_trim", (0, 3, Z + 17.6), 0.8, 0.5, sides=14)
     m.cyl("g_gold", (0, 3, Z + 18.1), 0.4, 0.7, sides=12, r1=0.03)
     grand_steps(m, 16.0, -11.75, 1.2, 7, "t_ashlar")
@@ -13003,7 +13029,7 @@ def lm_police_in(m):
         m.box("t_bronze", ((x0 + x1) / 2, min(q, y1 - 0.05), 0.0287), (x1 - x0, 0.014, 0.004))
     police_outside(m)                                                      # B1602
     _STEPS(m, "c_concrete", 0, -13, 12, 3)
-    _FLAG(m, -15, -12)
+    stripe_flag(m, -15, -12, 11.0, ("t_blue", "g_gold", "t_blue"), yaw=0.3, w=2.2, d=1.4)
     # inside: front desk behind glass, waiting chairs, a notice board, offices with desks, a holding cell
     m.box("t_wood", (0.0, -2.0, 0.55), (8.0, 0.8, 1.1))
     m.box("t_pane", (0.0, -2.0, 1.75), (8.0, 0.04, 1.3))
@@ -18314,9 +18340,9 @@ def lm_obstower_in(m):
         m.cyl("t_trim", (math.sin(a) * 2.6, math.cos(a) * 2.6, top + 14.15), 0.26, 3.4, sides=8)
     m.cyl("lamp_bulb", (0, 0, top + 14.15), 0.9, 2.6, sides=12)                 # the lantern burns after dark
     m.cyl("t_trim", (0, 0, top + 17.55), 3.2, 0.35, sides=20)
-    m.cyl("t_roof_green", (0, 0, top + 17.9), 3.0, 2.6, sides=20, r1=0.25)
+    m.cyl("t_verdigris", (0, 0, top + 17.9), 3.0, 2.6, sides=20, r1=0.25)
     m.cyl("t_iron", (0, 0, top + 20.3), 0.07, 8.0, sides=6)
-    m.box("t_red", (1.35, 0, top + 27.3), (2.5, 0.04, 1.4))
+    stripe_flag(m, 0.1, 0, top + 27.85, ("t_red", "t_white", "t_red"), w=2.5, d=1.4, pole=False)
     # a round glass ticket pavilion round the foot of the shaft (B760): tickets, lifts, a souvenir stand
     for k in range(20):
         a = 2 * math.pi * k / 20
@@ -19278,11 +19304,13 @@ def lm_university_in(m):
     return 134, 134, 43.0
 
 
-def stripe_flag(m, x, y, h, colors, z=0.0, yaw=0.0, w=2.6, d=1.6):
-    """A tapered flagpole with a gilt ball and a three-striped flag rippling in the breeze (B1555)."""
-    m.cyl("t_stone", (x, y, z), 0.45, 0.35, sides=8)
-    m.cyl("t_white", (x, y, z + 0.3), 0.085, h, sides=12, r1=0.05)
-    ball(m, "g_gold", x, y, z + h + 0.4, 0.13, sides=10)
+def stripe_flag(m, x, y, h, colors, z=0.0, yaw=0.0, w=2.6, d=1.6, pole=True):
+    """A tapered flagpole with a gilt ball and a three-striped flag rippling in the breeze (B1555). pole=False: the cloth alone,
+    its top edge at z + h + 0.15, for a pole that stands already (B2464)."""
+    if pole:
+        m.cyl("t_stone", (x, y, z), 0.45, 0.35, sides=8)
+        m.cyl("t_white", (x, y, z + 0.3), 0.085, h, sides=12, r1=0.05)
+        ball(m, "g_gold", x, y, z + h + 0.4, 0.13, sides=10)
     c, s = math.cos(yaw), math.sin(yaw)
     top, n = z + h + 0.15, 12
     for b, col in enumerate(colors):
@@ -22236,6 +22264,7 @@ def main():
         corner_uvs(ob)
         joinery(ob, name, () if name in BOARDED else ROOMS.get(name) or BY_HAND.get(name))
         fix_balls(ob)
+        lift_coplanar(ob)
         check_doorways(ob, name)
         BUILT.append(name)
         inside = None if name in OPEN_INSIDE else split_inside(ob, ROOMS.get(name))

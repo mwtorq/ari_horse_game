@@ -238,3 +238,64 @@ def corner_uvs(ob):
         q = min(near, key=lambda e: sum(min((v - w).length for w, _ in e[1]) for v in vs))[1]       # two sheets can share a center
         for li, v in zip(p.loop_indices, vs):
             uvl[li].uv = min(q, key=lambda e: (e[0] - v).length)[1]
+
+
+SHEETS_ = ("t_corner", "t_glowwash", "t_floor_wear", "t_shade", "t_pane", "t_tankglass")        # see-through sheets, laid off the surface already
+
+
+def lift_coplanar(ob, by=0.003):
+    """Two pieces whose faces lie in one plane and look the same way fight for it, and the surface flickers as you move (B2463). The
+    smaller face steps forward 3 mm, and a third on top of both steps forward again. Undersides are left: nobody sees them."""
+    me = ob.data
+    pts = [v.co.copy() for v in me.vertices]
+    skip = {i for i, mm in enumerate(me.materials) if mm and mm.name.split(".")[0] in SHEETS_}
+    planes = {}
+    for p in me.polygons:
+        if p.material_index in skip or p.area < 0.01:
+            continue
+        n = p.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        if abs(n[ax]) < 0.9999 or (ax == 2 and n.z < 0):
+            continue
+        a, b = [i for i in range(3) if i != ax]
+        vs = [pts[v] for v in p.vertices]
+        r = (min(v[a] for v in vs), max(v[a] for v in vs), min(v[b] for v in vs), max(v[b] for v in vs))
+        full = abs((r[1] - r[0]) * (r[3] - r[2]) - p.area) < 0.02 * p.area + 0.001
+        if not full and len(vs) > 4:
+            continue                                        # a disc or an odd shape: its box would say it overlaps when it does not
+        planes.setdefault((ax, n[ax] > 0), []).append((vs[0][ax], p.index, r, p.area, p.material_index, full))
+    step = {}
+    for (ax, up), L in planes.items():
+        L.sort()
+        i = 0
+        while i < len(L):
+            j = i + 1
+            while j < len(L) and L[j][0] - L[j - 1][0] < 0.0008:
+                j += 1
+            group = sorted(L[i:j], key=lambda t: -t[3])
+            i = j
+            if len(group) < 2 or len({t[4] for t in group}) < 2:
+                continue
+            cells, done = {}, {}
+            size = 2.0
+            for d, k, r, area, mat, full in group:
+                box = [(u, w) for u in range(int(r[0] // size), int(r[1] // size) + 1) for w in range(int(r[2] // size), int(r[3] // size) + 1)]
+                near = {t for c in box for t in cells.get(c, ())}
+                up_ = 0
+                for t in near:
+                    r2, mat2, full2, s2 = done[t]
+                    w, h = min(r[1], r2[1]) - max(r[0], r2[0]), min(r[3], r2[3]) - max(r[2], r2[2])
+                    if mat2 != mat and w > 0.01 and h > 0.01 and w * h > (0.002 if full and full2 else 0.03):
+                        up_ = max(up_, s2 + 1)
+                done[k] = (r, mat, full, min(up_, 4))
+                for c in box:
+                    cells.setdefault(c, []).append(k)
+                if up_:
+                    step[k] = (ax, 1 if up else -1, min(up_, 4))
+    moved = {}
+    for k, (ax, s, n) in step.items():
+        for v in me.polygons[k].vertices:
+            moved[v, ax, s] = max(moved.get((v, ax, s), 0), n)
+    for (v, ax, s), n in moved.items():
+        me.vertices[v].co[ax] += s * n * by
+    print("LIFTED %s %d faces" % (ob.name, len(step)))

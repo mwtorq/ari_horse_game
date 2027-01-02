@@ -622,6 +622,12 @@ Each sport has a venue out in the countryside, with a host:
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.
   - Landmark doorways no longer flicker where stone, brick, plaster and door frames met in one plane.
+  - Inside and outside nearly every city landmark, paneling, trim and tiles no longer share a surface with the piece beside them, so they don't flicker as you walk past (B2463).
+  - The domes of the Courthouse, Public Library, Opera House and Observatory are old copper gone gray green, and City Hall and the Grand Theater are pale ocher plaster (B2464).
+  - The Post Office has a loading dock at the back with three roller doors, steps and canopies, and the parking garage and the City Stadium's piers are clean gray concrete (B2469).
+  - At the City Horse Market, the stable barns have green shingle roofs and the bunkhouse a red one (B2480).
+  - The City Horse Market's sale hall and barns shut their doors after hours, and its bunkhouse stays open (B2485).
+  - The flags at the Post Office, the Police Station and the observation tower ripple, and the City Zoo's wall has printed banners of its zebras, penguins, macaws and bison (B2464).
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
   - Their elevators have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the elevators.
