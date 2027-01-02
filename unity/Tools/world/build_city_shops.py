@@ -1359,11 +1359,28 @@ def booth(m, g, x, y, fl, k):
     m.box("t_iron", (x, y, fl + 0.725), (0.74, 1.12, 0.012))                           # chrome edge
     for sx in (-1, 1):
         bx = x + sx * 0.72
-        m.box("t_wood_old", (bx, y, fl + 0.2), (0.5, 1.2, 0.4))                        # bench base
-        m.box("t_red", (bx, y, fl + 0.45), (0.5, 1.2, 0.1))                            # seat cushion
+        # B2456: padded leather with stitched channels (the benches were plain red slabs with black caps)
+        m.box("g_black", (bx + sx * 0.02, y, fl + 0.04), (0.42, 1.14, 0.08))           # toe
+        m.box("t_wood_old", (bx, y, fl + 0.22), (0.5, 1.2, 0.28))                      # bench base
         seats_along(bx - sx * 0.04, y - 0.4, bx - sx * 0.04, y + 0.4, fl + 0.5, -sx, 0.0, 0.45, 0.5, each=0.6)   # B1444
-        m.box("t_red", (bx + sx * 0.2, y, fl + 0.85), (0.14, 1.2, 0.7))                # high back
-        m.box("t_iron", (bx + sx * 0.2, y, fl + 1.21), (0.16, 1.22, 0.03))
+        pad = _ns["_padding"]
+        for e in (-0.3, 0.3):
+            pad(m, "t_oxblood", (bx - sx * 0.02, y + e, fl + 0.43), (0.5, 0.596, 0.14))                      # two seat cushions
+        m.box("t_wood_old", (bx + sx * 0.235, y, fl + 0.75), (0.05, 1.2, 0.8))                               # the back's wooden shell
+        m.box("t_wood", (bx + sx * 0.262, y, fl + 0.74), (0.012, 1.02, 0.6))                                 # with a panel on its outside
+        slot, cols_ = m.slot("t_oxblood"), []                                                                 # upright channels: one scalloped sheet
+        for k_ in range(8 * 4 + 1):
+            fx = bx + sx * (0.165 - 0.045 * abs(math.sin(math.pi * k_ / 4)) ** 0.6)
+            cols_.append([m.bm.verts.new((fx, y - 0.598 + 1.196 * k_ / 32, fl + z_)) for z_ in (0.46, 1.19)])
+        for a_, b_ in zip(cols_, cols_[1:]):
+            q = (a_[0], a_[1], b_[1], b_[0])
+            f = m.bm.faces.new(q if sx > 0 else q[::-1])
+            f.material_index, f.smooth = slot, True
+            f.normal_update()
+            m.faced[f] = Vector((-sx, 0, 0))                                                                  # one-sided, facing the table
+        pad(m, "t_oxblood", (bx + sx * 0.2, y, fl + 1.2), (0.17, 1.22, 0.11))                                # a padded roll along the top
+        for e in (-1, 1):
+            m.box("t_wood_old", (bx + sx * 0.2, y + e * 0.606, fl + 0.65), (0.13, 0.02, 1.1))                # end boards
         for dy in (-0.25, 0.25):
             g.put("plate", x + sx * 0.2, y + dy, fl + 0.76, 0.0)
     g.put(("buns", "cake", "bowl")[k % 3], x - 0.2, y + 0.25, fl + 0.78, k)
@@ -1389,7 +1406,9 @@ def _city_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         x = k * 0.75
         m.cyl("t_iron", (x, y, fl), 0.2, 0.025, sides=12)
         m.cyl("t_iron", (x, y, fl), 0.035, 0.68, sides=8)
-        m.cyl("t_red", (x, y, fl + 0.68), 0.19, 0.08, sides=14)
+        m.cyl("t_steel", (x, y, fl + 0.665), 0.185, 0.03, sides=24)
+        m.cyl("t_oxblood", (x, y, fl + 0.69), 0.19, 0.05, sides=24)
+        m.cyl("t_oxblood", (x, y, fl + 0.74), 0.19, 0.02, sides=24, r1=0.165)
         seat_at(x, y, fl + 0.76, 0.0, 1.0, 0.38, 0.38, 0.76, False)              # facing the counter (B1908)
         cols.append((x, y, fl + 0.38, 0.38, 0.38, 0.76))
 
