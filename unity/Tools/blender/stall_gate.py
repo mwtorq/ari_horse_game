@@ -14,7 +14,28 @@ WIDE, THICK = .12, .05
 ROWS = (1.5, 2.5, 4.5, 6.5, 7.5, 9.5)            # boards of the stall_boards picture (20 cm each) without a joint
 
 
-def plank(g, a, b, across, size, edge=.003, cut=None):
+def _barn(rnd):
+    row, slide = rnd.choice(ROWS) * .2, rnd.random() * 2
+    return lambda along, over: ((along + slide) / 2, (row + over) / 2)
+
+
+def _town(rnd):
+    """town_wood_diff.jpg, 2 m wide: a board's middle and the joint it starts at, in 800ths of the picture."""
+    y, joint = rnd.choice(((55, 0), (155, 296), (248, 568), (508, 688), (679, 512), (418, 438)))
+    return lambda along, over: (joint / 800 + .01 + (along * .85) / 2, 1 - y / 800 + over / 2)
+
+
+def _gray(tile):
+    def make(rnd):
+        k, slide = (rnd.randrange(5) + .5) / 5, rnd.random()
+        return lambda along, over: (k + over / tile, along / tile + slide)
+    return make
+
+
+PICTURES = {"stall_boards": _barn, "t_wood": _town, "t_stallboard": _gray(1.0), "t_stallboard_new": _gray(1.0), "t_stallframe": _gray(2.0)}
+
+
+def plank(g, a, b, across, size, edge=.003, cut=None, mat="stall_boards"):
     """One sawn board from a to b. across: its wide direction; size: (width, thickness); cut: axis its ends are square to.
     Every face comes from the same board of the picture, so the edges match the front."""
     from mathutils import Vector
@@ -24,7 +45,7 @@ def plank(g, a, b, across, size, edge=.003, cut=None):
     w = Vector(across)
     w = (w - t * w.dot(t)).normalized()
     d = t.cross(w)
-    row, slide = g.rnd.choice(ROWS) * .2, g.rnd.random() * 2
+    pic = PICTURES[mat](g.rnd)
     sec = rect(size[0] / 2, size[1] / 2, edge)
 
     def ring(p):
@@ -37,14 +58,14 @@ def plank(g, a, b, across, size, edge=.003, cut=None):
             out.append(q)
         return out
     A, B = ring(a), ring(b)
-    spot = lambda q: ((q - a).dot(t) + slide, row + (q - a).dot(w) * .85 + (q - a).dot(d) * .2)
+    spot = lambda q: pic((q - a).dot(t), (q - a).dot(w) * .85 + (q - a).dot(d) * .2)
     n = len(sec)
     for j in range(n):
         k = (j + 1) % n
         pts = [A[j], A[k], B[k], B[j]]
-        g.face([g.bm.verts.new(p) for p in pts], "stall_boards", False, [(u / 2, v / 2) for u, v in map(spot, pts)])
+        g.face([g.bm.verts.new(p) for p in pts], mat, False, [spot(p) for p in pts])
     for pts in (A[::-1], B):                     # end grain: a short, squeezed piece of the same board
-        g.face([g.bm.verts.new(p) for p in pts], "stall_boards", False, [((slide + (p - a).dot(d) * .3) / 2, (row + (p - a).dot(w) * .85) / 2) for p in pts])
+        g.face([g.bm.verts.new(p) for p in pts], mat, False, [pic(.1 + (p - a).dot(d) * .3, (p - a).dot(w) * .85) for p in pts])
 
 
 def gate(g):
@@ -68,33 +89,44 @@ def gate(g):
         plank(g, (s * .0165, -inside[0], inside[2] + lift), (s * .0165, -inside[1], inside[3] - lift), (0, 0, 1), (2 * half, .012), .002, (0, 1, 0))
         for y, z in ((inside[0] + .05, inside[2] + lift + .05), (inside[0] + .05, inside[2] + lift + .01), (inside[1] - .05, inside[3] - lift - .05), (inside[1] - .05, inside[3] - lift - .01)):
             g.bolt((s * .0222, -y, z), (s, 0, 0), .005, iron)
-    # double strap hinges: a strap on each side of the rail, both closed around a pin at the post
     for z in (LOW + WIDE / 2, HIGH - WIDE / 2):
-        g.lathe([(0, -.03), (.017, -.03), (.019, -.028), (.019, .028), (.017, .03), (0, .03)], (0, -.021, z), (0, 0, 1), iron, 14)
-        g.lathe([(0, .03), (.008, .03), (.008, .046), (.005, .05), (0, .05)], (0, -.021, z), (0, 0, 1), iron, 10)
-        for s in (-1, 1):
-            path = [(s * .0165, -.021, z), (s * .0215, -.045, z), (s * .0275, -.075, z), (s * .0275, -.2, z), (s * .0275, -.33, z)]
-            size = [(.005, .05), (.005, .05), (.005, .048), (.005, .042), (.005, .036)]
-            for k in range(1, 6):                # a rounded tip
-                a = math.radians(18 * k)
-                path.append((s * .0275, -.33 - .018 * math.sin(a), z))
-                size.append((.005, max(.036 * math.cos(a), .004)))
-            g.sweep(path, size, iron, 10, 8)
-            for y in (.1, .19, .28):
-                g.bolt((s * .03, -y, z), (s, 0, 0), .0085, iron)
-    # a sliding bolt on the latch post, on each side
+        strap(g, z, THICK / 2, .021, .348, iron)
+    latch(g, G1, .95, THICK / 2, iron)
+
+
+def strap(g, z, face, eye, tip, iron, r=.019):
+    """A double strap hinge: a strap on each face of the leaf (face: half its thickness), both closed around a pin at the
+    post. eye and tip: how far along the leaf they lie."""
+    k = r / .019
+    g.lathe([(0, -.03), (r - .002, -.03), (r, -.028), (r, .028), (r - .002, .03), (0, .03)], (0, -eye, z), (0, 0, 1), iron, 14)
+    g.lathe([(0, .03), (.008 * k, .03), (.008 * k, .046), (.005 * k, .05), (0, .05)], (0, -eye, z), (0, 0, 1), iron, 10)
+    x, end = face + .0025, tip - .018
     for s in (-1, 1):
-        x, z = s * .0262, .95
-        g.box((x, -(G1 - .06), z), (.003, .09, .052), iron, .001)
-        g.rod((s * .0365, -(G1 - .0655), z), (0, 1, 0), .0065, .125, iron, 10, .0015)
-        for y in (G1 - .032, G1 - .088):         # the two loops the rod slides in
+        path = [(s * (r - .0025), -eye, z), (s * ((r + x) / 2 - .002), -eye - .024, z), (s * x, -eye - .054, z), (s * x, -(eye + end) / 2 - .025, z), (s * x, -end, z)]
+        size = [(.005, .05), (.005, .05), (.005, .048), (.005, .042), (.005, .036)]
+        for q in range(1, 6):                    # a rounded tip
+            a = math.radians(18 * q)
+            path.append((s * x, -end - .018 * math.sin(a), z))
+            size.append((.005, max(.036 * math.cos(a), .004)))
+        g.sweep(path, size, iron, 10, 8)
+        for q in (.24, .52, .8):
+            g.bolt((s * (x + .0025), -eye - (tip - eye) * q, z), (s, 0, 0), .0085, iron)
+
+
+def latch(g, end, z, face, iron):
+    """A sliding bolt at the free end of the leaf, on each face."""
+    for s in (-1, 1):
+        x = s * (face + .0012)
+        out = s * (face + .0115)
+        g.box((x, -(end - .06), z), (.003, .09, .052), iron, .001)
+        g.rod((out, -(end - .0655), z), (0, 1, 0), .0065, .125, iron, 10, .0015)
+        for y in (end - .032, end - .088):       # the two loops the rod slides in
             arc = [(x, -y, z - .015)] + [(x + s * (.008 + .0115 * math.sin(a)), -y, z - .015 * math.cos(a)) for a in (math.radians(36 * k + 18) for k in range(5))] + [(x, -y, z + .015)]
             g.sweep(arc, (.011, .0035), iron, 8, 4)
-        g.sweep([(s * .0365, -(G1 - .06), z), (s * .052, -(G1 - .06), z - .004), (s * .06, -(G1 - .06), z - .016), (s * .061, -(G1 - .06), z - .034)], (.009, .009), iron, 2, 8)
-        for y in (G1 - .02, G1 - .1):
+        g.sweep([(out, -(end - .06), z), (out + s * .0155, -(end - .06), z - .004), (out + s * .0235, -(end - .06), z - .016), (out + s * .0245, -(end - .06), z - .034)], (.009, .009), iron, 2, 8)
+        for y in (end - .02, end - .1):
             for h in (-.02, .02):
-                g.bolt((s * .0277, -y, z + h), (s, 0, 0), .0035, iron)
-
+                g.bolt((s * (face + .0027), -y, z + h), (s, 0, 0), .0035, iron)
 
 def dress(ob):
     from ranch_gear import Gear

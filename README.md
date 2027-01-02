@@ -640,6 +640,13 @@ Each sport has a venue out in the countryside, with a host:
   - Folded clothes on the stores' tables and shelves lie in soft piles with rolled edges (B2508).
   - Small framed pictures in the shops are oil paintings of horses, hills and a cabin, and the cash registers are aged brass (B2516).
   - Shirts, jackets and jeans in the clothing, tack and general stores hang full and round, and folded ones keep the true size of their plaid (B2517).
+  - The fish markets lay out mackerel, trout, snapper, cod, striped bass and sea bream, each with its own scales, markings and fins (B2532).
+  - Jars, tins, bottles and cartons on every shop's shelves wear printed paper labels, and candies, pickles and peaches show through the glass (B2533).
+  - Bread has a browned crust (B2534).
+  - Cafe and diner tables in town have wooden tops on painted legs (B2535).
+  - The glass cases in the jeweler's, the bakery and the cafe in the city stand on framed wooden cabinets (B2537).
+  - The city farrier store stacks its horseshoes in printed cartons by size (B2538).
+  - The gift shop and the jeweler's sell hand-thrown pots in green, blue and white, oxblood and ochre glazes (B2539).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -1522,6 +1529,9 @@ Use those only for testing a branch.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
   - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
+  - Each has a made bed with a patchwork quilt, a table with a woven runner, ladder-back chairs with rush seats, a paneled wardrobe, an open shelf of books and crocks, and a striped or braided rag rug (B2522).
+  - The fireplace is a real recess with logs on irons, beside a woven basket of split wood.
+  - You can sit on the bench by the door.
   - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.
   - Homesteads and the six big farms have yards: worn paths from the porch to the lane and the barn, shrubs along the walls, shade trees at the back and a clothesline behind about half of them.
     - The run-in sheds have the same lighter copy for far views.
@@ -1686,6 +1696,8 @@ Use those only for testing a branch.
   - Hay bales on the ranch and at Rosa's and Juan's barns are packed straw with soft corners, held by two sunk strings, with stalks sticking out of the ends (B1984).
   - Rope halters and coiled cotton lead ropes hang on wire hooks in the barn, on both barn wings and in the tack room, and a four-tined hay fork and a stitched corn broom lean in the barn's corner (B1984).
   - Every stall gate in your barns is a joined frame with upright boards, a diagonal brace, black strap hinges on pins and a sliding bolt (B1984).
+  - The stall doors of the City Horse Market, the Equestrian Center and the City Arena are welded steel frames around upright boards with round bars and a card holder, and the stall beside a place to stay has a braced timber gate (B1984).
+  - The box stalls of those city stables have straw on the floor, a rope hay net, a bucket of water on a hook and string-tied bales, and folded wool blankets hang over bars on some stall fronts (B1984).
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
   - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
@@ -2011,6 +2023,8 @@ Use those only for testing a branch.
   - The six trailers parked at the City Horse Market each stand hitched to a heavy-duty pickup (B1979).
   - Not every hauling truck has dual rear wheels: three of the market's six, one of the two in traffic and about half of those on the country roads have single rear wheels and no fender flares (B1979).
   - Two of the pickups in the city's traffic are heavy-duty ones hauling a horse trailer, which swings in behind the truck through every turn; the cars behind keep off the trailer (B1979).
+  - Delivery trucks with a big box and a roll-up door drive in the city's traffic and stop at the curb, in the colors of Hartwell's, Ridge Vineyard and a greengrocer (B2528).
+  - Some stand at the curb with their hazard lights blinking and a hand truck of cartons behind them, and by day two people talk there.
   - By day a heavy-duty pickup hauling a horse trailer drives the country roads now and then, on the right-hand side, and slows and waits behind you, your horses and the travelers on horseback (B1979).
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.
@@ -2604,6 +2618,7 @@ Use those only for testing a branch.
   - Whoever stops for a bus waits at the curb beside the shelter (B2198).
   - Other people wait on the benches of the bus shelters (B2383).
   - Pretzel carts stand under umbrellas on the brick squares, with a seller behind the glass case and often a customer in front (B2384).
+  - A street musician plays the guitar on a sidewalk from 10 AM to 8 PM in dry weather, with an open case for coins, and passersby stop to listen (B2536).
   - A mother and a father push a baby in a stroller along the sidewalks and over the crosswalks, and another stroller stands by the playground's benches (B2387).
   - Pigeons feed on the city's brick squares: they walk with nodding heads, peck, step aside for people, and fly off to another square when you or your horse come close (B2372).
   - Some of the people on the sidewalks walk a corgi, a Jack Russell or a Dalmatian on a leash, which trots to keep up and sits when they stop (B2379).
@@ -2611,6 +2626,7 @@ Use those only for testing a branch.
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   - Some of those children hold a red, yellow or blue balloon that bobs on its string as they walk, and others eat an ice cream cone (B2513).
+  - Now and then a child rides a kick scooter beside a grown-up, in a helmet, pushing off and gliding, with one foot down at the curb (B2530).
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - One kneels in the sandbox, digs with a blue shovel and tips the sand into a red pail (B2511).
   - A parent stands behind one of the swings and pushes the child, palms on the child's back at each turn (B2518).
@@ -2641,6 +2657,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - Parking signs stand on steel posts along the city's curbs: two-hour parking and street cleaning where cars park, no parking and loading zones where none may (B2521).
+  - A metal cabinet for the traffic signals stands near most crossings, some plain with stickers and some painted with horses in front of a sunset (B2529).
   - Flower baskets hang from two in three of the street lamps between the corners, red and white on one street, purple and white on the next, and turn with the seasons (B2527).
   - Fallen leaves and now and then a paper scrap lie in the gutters against the curbs (B2523).
   - On about one sidewalk in three it is trash day: tied black bags and a bundle of flattened boxes wait at the curb (B2488).
