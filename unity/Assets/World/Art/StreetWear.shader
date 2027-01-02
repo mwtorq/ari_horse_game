@@ -49,6 +49,11 @@ Shader "World/StreetWear"
                 half wear = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).r - 0.502h;
                 half show = i.color.a * (half)saturate((95.0 - i.fogDist.y) / 35.0);
                 half3 c = 0.5h + wear * 2.0h * i.color.rgb * show;
+            #ifndef UNITY_COLORSPACE_GAMMA
+                // The pictures and strengths were set by eye in display values. Since the game draws in true (linear) color, the
+                // ground's light is what gets multiplied, and a spot meant to halve it only took a quarter off (B2321).
+                c = 0.5h * pow(max(c * 2.0h, 0.001h), 2.2h);
+            #endif
                 c = MixFogColor(c, half3(0.5h, 0.5h, 0.5h), i.fogDist.x);         // in fog the ground is left as it is
                 return half4(c, 1.0h);
             }

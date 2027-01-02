@@ -24,16 +24,17 @@ r = np.hypot(P[:, 0] - axis[0], P[:, 1] - axis[1])
 az = np.arctan2(P[:, 1] - axis[1], P[:, 0] - axis[0])
 rng = np.random.default_rng(2219)
 spots = []
-for band in range(4):
-    lo, hi = top * (0.24 + 0.13 * band), top * (0.24 + 0.13 * (band + 1))
-    for k in range(10):
-        a0 = -math.pi + 2 * math.pi * (k + 0.5 * (band % 2)) / 10
-        inside = (P[:, 2] >= lo) & (P[:, 2] < hi) & (np.abs((az - a0 + math.pi) % (2 * math.pi) - math.pi) < math.pi / 10)
+SIDES = 16                                                                  # a tree in fruit, seen from the grass: about forty apples on the side you see
+for band in range(5):
+    lo, hi = top * (0.22 + 0.13 * band), top * (0.22 + 0.13 * (band + 1))
+    for k in range(SIDES):
+        a0 = -math.pi + 2 * math.pi * (k + 0.5 * (band % 2)) / SIDES
+        inside = (P[:, 2] >= lo) & (P[:, 2] < hi) & (np.abs((az - a0 + math.pi) % (2 * math.pi) - math.pi) < math.pi / SIDES)
         if inside.sum() < 3:
             continue
         i = np.where(inside)[0][np.argsort(-r[inside])[int(rng.integers(0, 3))]]
         out = np.array([math.cos(az[i]), math.sin(az[i])])
-        x, y, z = P[i, 0] + out[0] * 0.12, P[i, 1] + out[1] * 0.12, P[i, 2] - rng.uniform(0.0, 0.3)
+        x, y, z = P[i, 0] + out[0] * 0.2, P[i, 1] + out[1] * 0.2, P[i, 2] - rng.uniform(0.0, 0.3)
         spots.append([round(float(v), 3) for v in (-x, z, -y)])            # Blender to Unity
 json.dump({"apples": [v for s in spots for v in s]}, open("Assets/World/Data/orchard_apples.json", "w"))
 print("RESULT orchard apples", len(spots), "tree height %.1f" % top)
@@ -42,7 +43,7 @@ print("RESULT orchard apples", len(spots), "tree height %.1f" % top)
 W, H = 256, 128
 img = np.zeros((H, W, 3))
 v = np.linspace(1, 0, H)[:, None]
-for t, (base, blush, dot) in enumerate((((0.52, 0.10, 0.07), (0.66, 0.34, 0.12), (0.80, 0.55, 0.32)), ((0.66, 0.50, 0.16), (0.60, 0.20, 0.10), (0.78, 0.68, 0.40)))):
+for t, (base, blush, dot) in enumerate((((0.66, 0.11, 0.08), (0.74, 0.34, 0.12), (0.80, 0.55, 0.32)), ((0.74, 0.60, 0.20), (0.68, 0.22, 0.10), (0.78, 0.68, 0.40)))):
     u = np.arange(W // 2)[None, :] / (W // 2)
     k = np.array(Image.fromarray(np.uint8(rng.uniform(0, 255, (4, 64)))).resize((W // 2, H), Image.BICUBIC), float) / 255      # streaks from stem to eye
     k = np.clip((k - 0.45) * 2.2, 0, 1) * (0.35 if t == 0 else 0.55) + (0.5 * np.clip((v - 0.84) / 0.12, 0, 1))

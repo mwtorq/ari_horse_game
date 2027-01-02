@@ -811,7 +811,7 @@ Each sport has a venue out in the countryside, with a host:
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
   - Twisted junipers and real sagebrush grow in the red rock country and the desert.
   - Every tree has its own build, low and broad to tall and narrow, and its own shade of green, so a far hillside reads as a real wood.
-  - Eastfield Orchard stands in clear rows on its hillside, with apples in the leaves and under the trees, picking crates and ladders in summer and fall.
+  - Eastfield Orchard stands in clear rows on its hillside, with red and yellow apples all through the leaves and under the trees, picking crates and ladders in summer and fall.
 - **the east ridge** between Timber Pond and the Hilltop Lookout, on a lane over the ridge from the end of the east road to the logging camp: **Hillside Chapel**, a white clapboard country chapel with a bell tower and slate spire that you can walk into, with leaded-glass windows, wood paneling, pews, an altar and hanging lamps, and a churchyard of old headstones inside a white picket fence;
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
@@ -960,6 +960,7 @@ Each sport has a venue out in the countryside, with a host:
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
 - People walk the town and city sidewalks in natural curves with their feet planted, and neighbors stop to chat.
+  - Women walk upright, with the leg that carries them nearly straight (B2325).
   - Their feet, shins and arms point the way a real walker's do, standing, talking and sitting too.
   - They stand and walk with straight backs.
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
@@ -1509,6 +1510,7 @@ Use those only for testing a branch.
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The living room has sprigged wallpaper over white boards, the kitchen and the hall have the same boards, an old photograph of a mare and foal hangs in two rooms, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
+  - Daylight in its rooms fades away from the windows, and corners and the floor under the furniture lie in soft shade; the farmhouses are the same.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
   - Grass and wildflowers grow right up to its walls, porch and steps.
   - Soft shade lies on the floor under every piece of furniture.
@@ -2434,6 +2436,7 @@ Use those only for testing a branch.
     - By day a bus's windows keep the sky's reflection and a faint view of the seats and riders inside on its shaded side too (B2086).
     - The side windows show clear glass all the way along, with seams between the body panels and road dirt low on the sides and behind the wheels (B2108).
     - Buses and cars have soft shade under them on the road (B2108).
+    - The road is dark right under them and a softer ring of shade lies beside them, so they stand on the street in a tower's shadow too (B2321).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
     - The light picks out the stones of the asphalt (B2304).

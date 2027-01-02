@@ -17,7 +17,7 @@ namespace World.EditorTools
     public static class WorldOrchard
     {
         static readonly Vector2 Middle = new Vector2(2700f, -520f);        // make_world.py P["orchard"]; rows 7.5 m apart run along z
-        const float RowsX = 53.5f, RowsZ = 36.5f, Small = 0.56f, Apple = 0.043f;
+        const float RowsX = 53.5f, RowsZ = 36.5f, Small = 0.56f, Apple = 0.047f;
 
         [Serializable] class Spots { public float[] apples; }
 
@@ -79,7 +79,7 @@ namespace World.EditorTools
                     for (int c = rnd.NextDouble() < 0.45 ? 1 : 2; c > 0; c--)        // singly or in pairs, as they grow
                     {
                         var by = c == 1 ? Vector3.zero : new Vector3(R(-0.07f, 0.07f), R(-0.06f, 0.02f), R(-0.07f, 0.07f)).normalized * 0.085f;
-                        patch.Ball(spur + by, Apple * R(0.85f, 1.15f), turn * Quaternion.Euler(R(-25f, 25f), R(0f, 360f), R(-25f, 25f)), yellow);
+                        patch.Ball(spur + by, Apple * R(0.85f, 1.15f), turn * Quaternion.Euler(R(-25f, 25f), R(0f, 360f), R(-25f, 25f)), yellow, 3);
                         hung++;
                     }
                 }
@@ -170,28 +170,32 @@ namespace World.EditorTools
             readonly List<int> t = new List<int>();
             public Shape(Vector3 at) { this.at = at; }
 
-            /// <summary>An apple: five sides and four rings, drawn in at the stem and the eye. 40 triangles.</summary>
-            public void Ball(Vector3 c, float r, Quaternion turn, bool yellow)
+            /// <summary>An apple: five sides and four rings, drawn in at the stem and the eye, 40 triangles; with three rings it is the
+            /// plainer apple up in a tree, 20 triangles, so a tree can hold twice as many.</summary>
+            public void Ball(Vector3 c, float r, Quaternion turn, bool yellow, int rings = 4)
             {
                 const int Sides = 5;
                 int b = v.Count;
-                for (int ring = 0; ring < 5; ring++)
+                for (int ring = 0; ring <= rings; ring++)
                 {
-                    float a = Mathf.PI * ring / 4f, wide = ring == 0 || ring == 4 ? 0.12f : Mathf.Sin(a) * (ring == 1 ? 1.12f : ring == 3 ? 0.9f : 1f), high = Mathf.Cos(a) * (ring == 0 ? 0.78f : ring == 4 ? 0.88f : 0.95f);
+                    float a = Mathf.PI * ring / rings, high = Mathf.Cos(a) * (ring == 0 ? 0.78f : ring == rings ? 0.88f : 0.95f);
+                    float wide = ring == 0 || ring == rings ? (rings == 4 ? 0.12f : 0f) : Mathf.Sin(a) * (ring == 1 ? 1.12f : ring == 3 ? 0.9f : 1f);
                     for (int k = 0; k <= Sides; k++)
                     {
                         float q = 2f * Mathf.PI * k / Sides;
                         var p = new Vector3(Mathf.Cos(q) * wide, high, Mathf.Sin(q) * wide);
                         v.Add(c - at + turn * (p * r));
                         n.Add(turn * new Vector3(Mathf.Cos(q) * Mathf.Sin(a), Mathf.Cos(a), Mathf.Sin(q) * Mathf.Sin(a)).normalized);
-                        uv.Add(new Vector2((yellow ? 0.5f : 0f) + 0.01f + 0.48f * k / Sides, 1f - ring / 4f));
+                        uv.Add(new Vector2((yellow ? 0.5f : 0f) + 0.01f + 0.48f * k / Sides, 1f - ring / (float)rings));
                     }
                 }
-                for (int ring = 0; ring < 4; ring++)
+                for (int ring = 0; ring < rings; ring++)
                     for (int k = 0; k < Sides; k++)
                     {
                         int i = b + ring * (Sides + 1) + k, j = i + Sides + 1;
-                        Tri(i, i + 1, j); Tri(i + 1, j + 1, j);
+                        bool point = rings != 4;                            // both ends come to a point: one triangle a side there
+                        if (!point || ring > 0) Tri(i, i + 1, j);
+                        if (!point || ring < rings - 1) Tri(i + 1, j + 1, j);
                     }
             }
 
