@@ -1870,6 +1870,20 @@ namespace CityLife.EditorTools
             return $"{spots.Count} windows, {kinds.Length} displays, a pool of {pool.Count}";
         }
 
+        /// <summary>A material of CityLife/ShopSpill: lamplight that falls on the city's own paving and shows its bricks, squares and
+        /// joints (B2343).</summary>
+        static Material GroundLight(Shader shader, string name)
+        {
+            var m = new Material(shader) { name = name };
+            const string town = "Assets/World/Art/Textures/Town/";
+            var brick = AssetDatabase.LoadAssetAtPath<Texture2D>(town + "city_court_diff.jpg");
+            var pave = AssetDatabase.LoadAssetAtPath<Texture2D>(town + "city_pave_diff.jpg");
+            if (brick != null) m.SetTexture("_Brick", brick);
+            if (pave != null) m.SetTexture("_Pave", pave);
+            if (brick == null || pave == null) Debug.LogWarning("[CityLife] light on the paving FAIL: a paving picture is missing, so it stays plain");
+            return m;
+        }
+
         /// <summary>After dark the shop windows of the plain city buildings throw warm light on the sidewalk in front of them
         /// (B2161): a patch of CityLife/ShopSpill before every window that has paving outside, in one mesh for each 222 m of the
         /// city. Each is named NightGlow, so <see cref="CityLife.nightGlows"/> shows it from dusk to dawn only.</summary>
@@ -1878,7 +1892,7 @@ namespace CityLife.EditorTools
             var shader = Shader.Find("CityLife/ShopSpill");
             if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] shop window light FAIL: the CityLife/ShopSpill shader did not compile"); return 0; }
             const float Bay = 3.4f, Out = 3.3f;
-            var mat = new Material(shader) { name = "City_ShopSpill" };
+            var mat = GroundLight(shader, "City_ShopSpill");
             var holder = new GameObject("Shop window light").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -4483,7 +4497,7 @@ namespace CityLife.EditorTools
             ShelterLamp(shelter, unlit != null ? unlit : lit);
         }
 
-        static Material lampMat, glowMat;
+        static Material lampMat, glowMat, groundGlow;
 
         /// <summary>A lamp under the shelter roof (B2045: the shelter stood dark at night in build 3738, only its poster
         /// lit): a long diffuser along the front of the roof, and at night a soft pool of its light on the paving and the
@@ -4496,6 +4510,17 @@ namespace CityLife.EditorTools
                 lampMat.SetColor("_BaseColor", new Color(0.96f, 0.93f, 0.84f));
             }
             if (glowMat == null) glowMat = GlowMaterial(unlit);
+            if (groundGlow == null && glowMat != null)
+            {
+                var spill = Shader.Find("CityLife/ShopSpill");
+                if (spill != null && spill.isSupported)
+                {
+                    groundGlow = GroundLight(spill, "BusShelter_GroundGlow");
+                    groundGlow.SetTexture("_Shape", glowMat.GetTexture("_BaseMap"));
+                    groundGlow.SetFloat("_Pictured", 1f);
+                    groundGlow.SetColor("_Color", Color.white);
+                }
+            }
             GameObject Quad(string name, Vector3 c, Vector2 size, bool down, Material m)
             {
                 var v = new[] { new Vector3(-size.x, 0f, -size.y), new Vector3(size.x, 0f, -size.y), new Vector3(size.x, 0f, size.y), new Vector3(-size.x, 0f, size.y) };
@@ -4520,7 +4545,7 @@ namespace CityLife.EditorTools
             if (glowMat == null) return;
             // The pool of light on the sidewalk, from the back glass out to the curb (B2077: in build 3748 it was a
             // patch a meter wide, and the shelter itself stood dark).
-            Quad("NightGlow", new Vector3(0f, 0.025f, 0.75f), new Vector2(3.0f, 1.55f), false, glowMat).SetActive(false);
+            Quad("NightGlow", new Vector3(0f, 0.025f, 0.75f), new Vector2(3.0f, 1.55f), false, groundGlow != null ? groundGlow : glowMat).SetActive(false);
             // The lamp's light on the back glass: brightest under the lamp, fading down and toward the ends; seen from
             // both sides, as lit glass is.
             {
