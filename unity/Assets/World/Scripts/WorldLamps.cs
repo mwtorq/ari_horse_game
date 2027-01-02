@@ -34,7 +34,7 @@ namespace World
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
         static readonly Color Flood = new Color(0.96f, 0.98f, 1f);       // stadium floodlights: a clean white
         const float GlowOnly = 2f, PorchTo = 2.2f, TallFrom = 6f, FloodFrom = 10f;       // head heights that mark a rack's glow, a street light high over a crossing (B2210) and a floodlight
-        static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
+        static readonly Color Lamplight = new Color(1f, 0.56f, 0.20f);   // in true light (1, 0.7, 0.4 came out cream): a room lit by lamps, seen through the glass
         static readonly Color SignLight = new Color(1f, 0.90f, 0.74f);   // a warm floodlight on a painted board
         float windowsAt = -1f;
 

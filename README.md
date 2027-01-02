@@ -176,6 +176,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
   - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
   - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
+  - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -193,6 +194,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
   - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
+  - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
@@ -252,6 +254,7 @@ Each sport has a venue out in the countryside, with a host:
   - Their hands float loosely, with the fingers curled and the thumb beside the hand.
   - Their tail scales run on over the root of the tail fin, growing smaller and fainter, and the fin spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
+  - Shoulder-length hair ends in loose, uneven locks that float a little in the water.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
   - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
   - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
@@ -790,6 +793,7 @@ Each sport has a venue out in the countryside, with a host:
   - Homes glow warm, and offices are whiter and lit floor by floor.
   - The windows go dark one by one toward midnight, and only a few stay lit in the small hours.
   - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are brighter than open country.
+  - Homes glow in warm lamplight, a few only in the blue of a television, and offices in soft or cool white, floor by floor (B2339).
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
@@ -1552,12 +1556,14 @@ Use those only for testing a branch.
   - The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
+  - In winter snow lies in uneven caps on fence rails, gates, posts and hitching rails.
+  - The flowering bushes by the porch turn gold in fall, stand bare in winter and flower again in spring.
   - The flakes are 2 to 4 cm across, white against the trees and barns and smaller the farther off they fall.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
   - Falling leaves drift down only beyond you, never right in front of the camera (B2009).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   - On most cold mornings late in fall, white frost lies on the grass and the ground at dawn and melts off by mid-morning.
-  - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
+  - About one spring day in three brings rain showers that come and go through the day, and while rain or snow falls the sky is one gray sheet of cloud, the sun is soft and the distance gray.
   - Nothing falls indoors or under a roof.
   - In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.
   - The breath is a faint pale veil with a blue-gray underside, and it leaves a horse's nostril as a thin jet before it spreads into the cloud.
@@ -2361,6 +2367,7 @@ Use those only for testing a branch.
   - The playground has a green steel swing set with linked chains and rubber belt seats, a slide tower with a blue roof, railings, a ladder and a molded yellow chute, a red seesaw with saddle seats, handles and tire bumpers, and a sandbox of weathered timbers (B2219).
   - A pail, a shovel and two sand castles lie in the sandbox.
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
+    - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
   - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
   - A margin of trodden earth runs around the pad where feet have worn the grass away, and a trash can stands beside it (B1986).
@@ -2452,6 +2459,7 @@ Use those only for testing a branch.
   - The playground's paint is chipped in clusters, from pinheads up, with rust only in the biggest chips (B2200).
   - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
+    - They are about a meter wide with soft edges, and oil darkens the middle of the lane where cars wait at a crossing (B2335).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
     - It wears off in fine flecks that follow the stones of the road, most in the wheel paths, and the street's own asphalt shows through (B2278).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
@@ -2586,6 +2594,8 @@ Use those only for testing a branch.
     - A vein is worked out for two game days, then refills.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
 - **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
+  - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
+  - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.

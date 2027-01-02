@@ -48,7 +48,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"quarry_loose": 0.6, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -3894,13 +3894,72 @@ def mine_works(t, L, st, rnd):
         t.box("t_iron", (rx + 0.1, hy, fl + 1.5), (0.06, 0.62, 0.07))
 
 
+def hewn(m, mat, c, s, rnd, rot=(0, 0, 0), chip=0.05, rough=0.012, step=0.45):
+    """A block of quarried stone (B2333): a box with its edges chipped off unevenly and its faces a little rough, and its own
+    piece of the stone's picture, so a wall of them reads as separate stones. Same size as Mesh.box's."""
+    def cuts(h):
+        b = min(chip, h * 0.3)
+        n = max(1, round((2 * h - 2 * b) / step))
+        return [-h] + [-h + b + (2 * h - 2 * b) * k / n for k in range(n + 1)] + [h]
+    half = [v / 2 for v in s]
+    grid = [cuts(h) for h in half]
+    M = Matrix.Translation(Vector(c)) @ Matrix.Rotation(rot[2], 4, 'Z') @ Matrix.Rotation(rot[1], 4, 'Y') @ Matrix.Rotation(rot[0], 4, 'X')
+    made, faces = {}, []
+    def corner(ijk):
+        if ijk not in made:
+            p, ends = [grid[a][ijk[a]] for a in range(3)], [a for a in range(3) if ijk[a] in (0, len(grid[a]) - 1)]
+            if len(ends) > 1:                                          # an edge: knocked back, here a little and there a lot
+                k = rnd.uniform(0.12, 0.4) if rnd.random() < 0.72 else rnd.uniform(0.5, 1.0)
+                for a in ends:
+                    p[a] -= math.copysign(min(chip, half[a] * 0.3) * k, p[a])
+            else:
+                p[ends[0]] -= math.copysign(rnd.uniform(0, rough), p[ends[0]])
+            made[ijk] = m.bm.verts.new(M @ Vector(p))
+        return made[ijk]
+    du, dv = rnd.random(), rnd.random()
+    size = UVS.get(mat, 1.0)
+    for a in range(3):
+        b, d = (a + 1) % 3, (a + 2) % 3
+        for side in (0, len(grid[a]) - 1):
+            for i in range(len(grid[b]) - 1):
+                for j in range(len(grid[d]) - 1):
+                    q = []
+                    for (x, y) in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                        k = [0, 0, 0]
+                        k[a], k[b], k[d] = side, x, y
+                        q.append(tuple(k))
+                    if side == 0:
+                        q.reverse()
+                    f = m.bm.faces.new([corner(k) for k in q])
+                    u, v = (b, d) if d == 2 else (d, b) if b == 2 else (0, 1)      # upright on the sides
+                    m.own_uv[f] = {made[k]: (grid[u][k[u]] / size + du, grid[v][k[v]] / size + dv) for k in q}
+                    faces.append(f)
+    m._tag(faces, mat)
+
+
+def drill_marks(m, c, s, rnd, rot, sides=((0, -1), (1, 1)), gap=0.17):
+    """Half drill holes down the split faces of a block: short dark grooves from its top edge."""
+    M = Matrix.Translation(Vector(c)) @ Matrix.Rotation(rot, 4, 'Z')
+    for axis, sg in sides:
+        other, n = 1 - axis, int((s[1 - axis] - 0.24) / gap)
+        for k in range(n + 1):
+            long_ = rnd.uniform(0.2, 0.34) * min(1.0, s[2])
+            p = [0.0, 0.0, s[2] / 2 - 0.05 - long_ / 2]
+            p[axis], p[other] = sg * (s[axis] / 2 - 0.004), -n * gap / 2 + k * gap
+            d = [0.03, 0.03, long_]
+            d[axis] = 0.02
+            m.box("t_sawn_old", M @ Vector(p), d, rot=(0, 0, rot))
+
+
 def quarry_works(t, L, st, rnd):
     """The Old Quarry's gallery (B1679): a portal of cut stone set into the quarry face, a rock lid over the cutting behind
     it that lies level with the first bench, the mouth's own tunnel, rails with a flat car of sawn blocks, and in the
     sawing rooms stacked blocks, stone left standing in steps where it was cut out, a tripod hoist, wedges and tools.
     Model axes as in cave_system; the bench is 7 m over the floor."""
     # the portal: courses of big blocks either side of the opening (4.4 x 4.6), one great lintel, and blocks over it
+    import random
     course, y0 = 0.92, -0.35
+    chips = random.Random(2350)                                # the stones' own chance: the rooms' must stay as it is
     for r_ in range(-1, 8):
         z0 = r_ * course
         x = -7.2 + (0.0 if r_ % 2 else 0.55)
@@ -3915,16 +3974,18 @@ def quarry_works(t, L, st, rnd):
                     a = 2.3
                 else:
                     continue
-            if b - a < 0.15 or z0 + course > 7.3:
+            if b - a < 0.15:
                 continue
-            t.box("t_sawn" if rnd.random() < 0.75 else "t_sawn_old", ((a + b) / 2, y0 + 1.6 * rnd.uniform(-0.05, 0.05), z0 + course / 2),
-                  (b - a - 0.025, 1.3, course - 0.025))
+            luck, tall = (chips, 7.26 - z0) if r_ == 7 else (rnd, course)                            # the top course, lower than the rest
+            hewn(t, "t_sawn" if luck.random() < 0.75 else "t_sawn_old", ((a + b) / 2, y0 + 1.6 * luck.uniform(-0.05, 0.05), z0 + tall / 2),
+                 (b - a - 0.02, 1.3, tall - 0.02), chips, chip=0.06, rough=0.03, step=0.6)
     for (x0_, x1_, z0_, z1_) in ((-6.9, -2.35, -0.9, 7.2), (2.35, 6.9, -0.9, 7.2), (-2.4, 2.4, 5.0, 7.2)):      # solid stone behind the joints: daylight showed through them (build 3765)
         t.box("t_sawn_old", ((x0_ + x1_) / 2, y0 + 0.1, (z0_ + z1_) / 2), (x1_ - x0_, 1.0, z1_ - z0_))
-    t.box("t_sawn", (0, y0 - 0.12, 5.06), (6.2, 1.5, 0.92))                                     # the lintel
+    hewn(t, "t_sawn", (0, y0 - 0.12, 5.06), (6.2, 1.5, 0.92), chips, chip=0.07, rough=0.025, step=0.6)                                     # the lintel
     for sx in (-1, 1):                                                                             # its two bearing stones, and the jambs
-        t.box("t_sawn", (sx * 2.55, y0 - 0.1, 2.3), (0.6, 1.46, 4.62))
-        t.box("t_sawn", (sx * 2.75, y0 - 0.2, 0.2), (1.1, 1.7, 0.5))
+        for (z_, h_) in ((0.9, 1.5), (2.4, 1.5), (3.9, 1.42)):
+            hewn(t, "t_sawn", (sx * 2.55, y0 - 0.1, z_), (0.6, 1.46, h_ - 0.02), chips, chip=0.05, step=0.6)
+        hewn(t, "t_sawn", (sx * 2.75, y0 - 0.2, 0.2), (1.1, 1.7, 0.5), chips, chip=0.05, step=0.6)
     # the lid: the bench's rock over the cutting, a rough slab with its rim sunk into the ground beside it
     # Behind the cutting the next bench climbs, and the ground is open over the tunnel's first meters there, so the sky
     # showed through the hill (build 3765): the lid now climbs with it. Rows of (y, rock height at x -8, -4, 0, 4, 8).
@@ -4043,6 +4104,18 @@ def quarry_works(t, L, st, rnd):
         t.cyl("t_iron", (bx, by - 1.6, fl + z), 0.35, 0.05, sides=12)
 
 
+def _quarrybench(quarter):
+    """A quarter of the Old Quarry's benches in cut stone (quarry_bench.py, B1984). z = 0 is the yard's floor; the model
+    stands turned nowhere at the quarry's middle."""
+    import random
+    import quarry_bench
+    m = Mesh("QuarryBench%d" % (quarter + 1))
+    quarry_bench.bench(m, quarter, random.Random(3769 + quarter), Vector)
+    ob = m.finish(recalc=False)
+    _box_uv(ob, 6.5)
+    return ob
+
+
 def c_quarryblocks():
     """A stack of sawn stone blocks waiting for the derrick (B1679), about 2.6 m long, set 25 cm into the ground."""
     import random
@@ -4050,21 +4123,52 @@ def c_quarryblocks():
     m = Mesh("QuarryBlocks")
     for (x, y, z, sx, sy, sz) in ((-0.72, 0, -0.25, 1.35, 1.1, 1.05), (0.68, 0.06, -0.25, 1.3, 1.0, 1.05), (-0.1, 0.02, 0.8, 1.5, 0.95, 0.7),
                                   (0.35, 1.05, -0.25, 1.1, 0.8, 0.8), (-0.95, -0.98, -0.25, 0.8, 0.7, 0.65)):
-        m.box("t_sawn", (x, y, z + sz / 2), (sx, sy, sz - 0.01), rot=(0, 0, rnd.uniform(-0.06, 0.06)))
+        turn = rnd.uniform(-0.06, 0.06)
+        hewn(m, "t_sawn" if z < 0.5 and x < 0.6 else "t_sawn_old", (x, y, z + sz / 2), (sx, sy, sz - 0.01), rnd, rot=(0, 0, turn))
+        drill_marks(m, (x, y, z + sz / 2), (sx, sy, sz - 0.01), rnd, turn)
     for x in (-0.45, 0.3):                                             # laths between the courses
         m.box("t_wood_old", (x, 0.02, 0.8), (0.1, 1.15, 0.05))
+    return m.finish()
+
+
+def c_quarryrubble():
+    """Waste rock by a quarry face (B2333): broken angular blocks lying where they fell, in the quarry's own gray stone. As
+    wide as the BeachRock whose places it takes (brown, rounded by the sea); placed 1.9 to 3.9 times this size."""
+    import random
+    rnd = random.Random(2351)
+    m = Mesh("QuarryRubble")
+    spots = [(0.02, 0.0, 0.5), (-0.52, 0.12, 0.36), (0.55, -0.1, 0.38), (0.2, 0.46, 0.3), (-0.25, -0.44, 0.28), (0.86, 0.32, 0.17), (-0.86, -0.2, 0.18),
+             (0.5, -0.55, 0.16), (-0.5, 0.55, 0.15), (0.98, -0.3, 0.1), (-0.05, -0.72, 0.11), (-1.0, 0.25, 0.09), (0.62, 0.66, 0.12), (-0.72, -0.56, 0.1)]
+    for (x, y, r) in spots:
+        sx, sy, sz = r * rnd.uniform(0.85, 1.2), r * rnd.uniform(0.65, 0.95), r * rnd.uniform(0.6, 0.9)
+        M = Matrix.Translation((x, y, sz * 0.35)) @ Euler((rnd.uniform(-0.45, 0.45), rnd.uniform(-0.45, 0.45), rnd.uniform(0, 6.3))).to_matrix().to_4x4()
+        vs = []
+        for cx in (-1, 1):                                                 # a block with its corners broken off: three cuts at each
+            for cy in (-1, 1):
+                for cz in (-1, 1):
+                    for a in range(3):
+                        p = [cx * sx * rnd.uniform(0.86, 1.0), cy * sy * rnd.uniform(0.86, 1.0), cz * sz * rnd.uniform(0.86, 1.0)]
+                        p[a] *= rnd.uniform(0.45, 0.85)
+                        vs.append(m.bm.verts.new(M @ Vector(p)))
+        hull = bmesh.ops.convex_hull(m.bm, input=vs)
+        drop = list({g for g in hull["geom_interior"] + hull["geom_unused"] if isinstance(g, bmesh.types.BMVert)})
+        faces = [g for g in hull["geom"] if isinstance(g, bmesh.types.BMFace)]
+        m._tag(faces, "quarry_loose")
+        bmesh.ops.delete(m.bm, geom=drop, context='VERTS')
     return m.finish()
 
 
 def c_quarryderrick():
     """The quarry's timber derrick (B1679): a mast on a stone footing, stayed by two stiff legs, with its boom out over -y
     and a block of stone hanging from it, and a hand winch at the mast's foot. z = 0 is the ground."""
+    import random
+    rnd = random.Random(2350)
     m = Mesh("QuarryDerrick")
-    m.box("t_sawn", (0, 0, 0.1), (1.7, 1.7, 0.9))
+    hewn(m, "t_sawn", (0, 0, 0.1), (1.7, 1.7, 0.9), rnd)
     m.beam("t_timber", (0, 0, 0.5), (0, 0, 8.6), 0.42)
     for sx in (-1, 1):                                                 # stiff legs back to their own footings
         m.beam("t_timber", (sx * 0.1, 0.1, 8.1), (sx * 3.4, 4.6, 0.35), 0.28)
-        m.box("t_sawn", (sx * 3.4, 4.6, 0.05), (1.0, 1.0, 0.8))
+        hewn(m, "t_sawn", (sx * 3.4, 4.6, 0.05), (1.0, 1.0, 0.8), rnd)
         m.beam("t_timber", (sx * 0.15, 0.2, 0.85), (sx * 3.3, 4.4, 0.62), 0.22)
     tip = (0, -7.4, 7.0)
     m.beam("t_timber", (0, -0.2, 1.3), tip, 0.32)                       # the boom, its topping lift and the fall
@@ -4075,7 +4179,8 @@ def c_quarryderrick():
     m.box("t_iron", (0, -7.4, 3.1), (0.14, 0.14, 0.3))
     for sx in (-1, 1):
         m.beam("t_iron", (0, -7.4, 3.0), (sx * 0.55, -7.4, 2.3), 0.03)
-    m.box("t_sawn", (0, -7.4, 1.85), (1.25, 0.9, 0.9))
+    hewn(m, "t_sawn", (0, -7.4, 1.85), (1.25, 0.9, 0.9), rnd)
+    drill_marks(m, (0, -7.4, 1.85), (1.25, 0.9, 0.9), rnd, 0.0)
     for z in (2.6, 5.2, 7.8):                                          # iron bands on the mast
         m.box("t_iron", (0, 0, z), (0.48, 0.48, 0.12))
     for sx in (-1, 1):                                                 # the winch
@@ -11270,7 +11375,204 @@ def c_deadfall():
     return m.finish()
 
 
-SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+def c_fishingsloop():
+    """A small wooden fishing sloop at her mooring (B1984: the harbors had rowboats and no working boat): 7.4 m long, lapped
+    planks, a cuddy forward, an open well aft, mast with stays, the tan sail stowed along the boom. Bow toward -y; z = 0 is
+    the water."""
+    m = Mesh("FishingSloop")
+    bm = m.bm
+    NS, NJ, L = 22, 7, 3.7
+
+    def half(t):                                                                       # half the beam, t = 0 stern to 1 bow
+        return max(0.03, 1.22 * (1 - max(0.0, (t - 0.4) / 0.6) ** 2.4) * (0.72 + 0.28 * min(1.0, t / 0.4)))
+
+    sheer = lambda t: 0.62 + 0.34 * (t - 0.28) ** 2 * (1.9 if t > 0.28 else 0.8)
+    keel = lambda t: -0.52 + 0.62 * max(0.0, (t - 0.68) / 0.32) ** 2.4 + 0.25 * max(0.0, (0.2 - t) / 0.2) ** 1.5
+    lie = lambda t: L - 2 * L * t
+
+    def at(t, a, out=0.0):                                                             # a = 0 keel to 1 rail
+        w, lo, hi = half(t), keel(t), sheer(t)
+        g = a * math.pi / 2
+        return Vector(((w + out) * math.sin(g) ** 0.7, lie(t) - (0.16 * a * t if t > 0.9 else 0), lo + (hi - lo) * (1 - math.cos(g)) ** 1.05 - out * 0.3))
+
+    faces = []
+    for side in (-1, 1):
+        for k in range(NJ):
+            a1, a0 = 1 - k / NJ, 1 - (k + 1) / NJ
+            run = 0.0
+            row = (k + (2 if side > 0 else 0)) % 4
+            v1, v0 = 1 - row / 4, 1 - (row + 1) / 4
+            for i in range(NS):
+                t0, t1 = i / NS, (i + 1) / NS
+                q = [at(t0, a1, 0.002), at(t0, a0, 0.016), at(t1, a0, 0.016), at(t1, a1, 0.002)]
+                step = (q[2] - q[1]).length / 1.8
+                lap = [at(t0, a0, 0.016), at(t0, a0), at(t1, a0), at(t1, a0, 0.016)]
+                for quad, vv in ((q, (v1, v0, v0, v1)), (lap, (v0 + 0.01, v0 + 0.004, v0 + 0.004, v0 + 0.01))):
+                    vs = [bm.verts.new((c.x * side, c.y, c.z)) for c in quad]
+                    f = bm.faces.new(vs if side < 0 else vs[::-1])
+                    m.own_uv[f] = {v: (u + k * 0.31, w) for v, u, w in zip(vs, (run, run, run + step, run + step), vv)}
+                    faces.append(f)
+                run += step
+    stern = [at(0, k / NJ) for k in range(NJ + 1)]
+    f = bm.faces.new([bm.verts.new(c) for c in stern] + [bm.verts.new((-c.x, c.y, c.z)) for c in stern[:0:-1]])
+    faces.append(f)
+    bm.normal_update()
+    for f in faces:
+        c = f.calc_center_median()
+        if f.normal.dot(Vector((c.x, max(0.0, c.y - L + 0.05) * 30, c.z - 0.35))) < 0:
+            f.normal_flip()
+    m._tag(faces, "t_boatpaint")
+
+    def sheet(mat, pts, up=True):
+        f = bm.faces.new([bm.verts.new(c) for c in pts])
+        f.normal_update()
+        if (f.normal.z > 0) != up:
+            f.normal_flip()
+        m._tag([f], mat)
+    wellf, wella = 0.47, 0.06                                                          # the open well, from the cuddy back to the stern deck
+    for i in range(NS):                                                                # fore deck and stern deck, side decks along the well
+        t0, t1 = i / NS, (i + 1) / NS
+        z0, z1 = sheer(t0) - 0.05, sheer(t1) - 0.05
+        for side in (-1, 1):
+            w0, w1 = half(t0) - 0.01, half(t1) - 0.01
+            i0 = i1 = 0.0
+            if t1 <= wellf + 0.02 and t0 >= wella - 0.03:
+                i0, i1 = w0 - 0.26, w1 - 0.26
+                sheet("t_wood_gray", [(side * i0, lie(t0), 0.02), (0, lie(t0), 0.02), (0, lie(t1), 0.02), (side * i1, lie(t1), 0.02)])        # floor boards
+                f = bm.faces.new([bm.verts.new(c) for c in ((side * i0, lie(t0), 0.02), (side * i1, lie(t1), 0.02), (side * i1, lie(t1), z1), (side * i0, lie(t0), z0))])
+                f.normal_update()
+                if f.normal.x * side > 0:
+                    f.normal_flip()
+                m._tag([f], "t_wood_gray")
+            sheet("t_wood_gray", [(side * i0, lie(t0), z0), (side * w0, lie(t0), z0), (side * w1, lie(t1), z1), (side * i1, lie(t1), z1)])
+            a, b = Vector((side * half(t0), lie(t0), sheer(t0) + 0.02)), Vector((side * half(t1), lie(t1), sheer(t1) + 0.02))
+            m.beam("t_wood_old", a, b, 0.07, 0.05)                                     # the rail
+    za = sheer(wella)
+    first = [i / NS for i in range(NS) if (i + 1) / NS <= wellf + 0.02 and i / NS >= wella - 0.03]
+    ta, tb = first[0], first[-1] + 1 / NS
+    for t, face in ((ta, -1), (tb, 1)):                                                # the well's two ends
+        w = half(t) - 0.27
+        f = bm.faces.new([bm.verts.new(c) for c in ((-w, lie(t), 0.02), (w, lie(t), 0.02), (w, lie(t), sheer(t) - 0.05), (-w, lie(t), sheer(t) - 0.05))])
+        f.normal_update()
+        if f.normal.y * face < 0:
+            f.normal_flip()
+        m._tag([f], "t_wood_gray")
+    m.box("t_wood_gray", (0, lie(0.2), 0.34), (half(0.2) * 2 - 0.54, 0.3, 0.04))         # a plank across
+    y0, y1 = lie(tb) - 0.03, lie(0.74)                                                  # the cuddy: low cabin with a slid-back hatch and small ports
+    wb, wf, zb = half(tb) - 0.34, half(0.74) - 0.24, sheer(0.6) - 0.06
+    top = zb + 0.52
+    c8 = [(-wb, y0), (wb, y0), (wf, y1), (-wf, y1)]
+    for (xa, ya), (xb, yb) in zip(c8, c8[1:] + c8[:1]):
+        f = bm.faces.new([bm.verts.new(c) for c in ((xa, ya, zb - 0.05), (xb, yb, zb - 0.05), (xb * 0.94, yb, top), (xa * 0.94, ya, top))])
+        f.normal_update()
+        if f.normal.dot(Vector(((xa + xb) / 2, (ya + yb) / 2 - (y0 + y1) / 2, 0))) < 0:
+            f.normal_flip()
+        m._tag([f], "t_white")
+    for side in (-1, 1):
+        sheet("t_wood_gray", [(0, y0 + 0.05, top + 0.07), (side * (wb + 0.02), y0 + 0.05, top), (side * (wf + 0.02), y1 - 0.05, top), (0, y1 - 0.05, top + 0.07)])
+        for k in (0.3, 0.7):
+            x, y = wb + (wf - wb) * k, y0 + (y1 - y0) * k
+            m.box("t_iron", (side * x * 0.972, y, zb + 0.25), (0.03, 0.2, 0.14))
+    m.box("t_wood_old", (0, y0 - 0.28, top + 0.08), (0.62, 0.6, 0.05))                   # hatch
+    m.box("t_wood_old", (0, y0 + 0.012, zb + 0.2), (0.5, 0.02, 0.42))
+    my = lie(0.645)
+    zt = 7.3
+    m.beam("t_wood", (0, my, zb), (0, my + 0.12, zt), 0.13)                              # mast, raked a little
+    m.beam("t_wood", (0, my + 0.02, 1.62), (0, L - 0.15, 1.78), 0.085)                   # boom
+    rnd = __import__("random").Random(1561)
+    lump = [0.1 + 0.05 * rnd.random() for _ in range(13)]                                # the sail, rolled on it and lashed
+    ring = lambda k: [(math.cos(a * math.tau / 8) * lump[k] * (1 - 0.35 * k / 12), my + 0.1 + (L - 0.45 - my) * k / 12, 1.74 + 0.16 * k / 12 + math.sin(a * math.tau / 8) * lump[k] * 1.15 * (1 - 0.35 * k / 12)) for a in range(8)]
+    for k in range(12):
+        ra, rb = ring(k), ring(k + 1)
+        for a in range(8):
+            f = bm.faces.new([bm.verts.new(c) for c in (ra[a], ra[(a + 1) % 8], rb[(a + 1) % 8], rb[a])])
+            f.normal_update()
+            mid = Vector((0, f.calc_center_median().y, 1.82))
+            if f.normal.dot(f.calc_center_median() - mid) < 0:
+                f.normal_flip()
+            m._tag([f], "t_canvas_old")
+    for k in range(1, 12, 2):
+        y = my + 0.1 + (L - 0.45 - my) * k / 12
+        m.box("t_rope", (0, y, 1.74 + 0.16 * k / 12), (0.3 * (1 - 0.35 * k / 12), 0.03, 0.34 * (1 - 0.3 * k / 12)))
+    for a, b in (((0, my + 0.11, zt - 0.1), (0, -L + 0.1, sheer(1) + 0.03)), ((0, my + 0.11, zt - 0.1), (0, L - 0.05, sheer(0) + 0.03)),
+                 ((0, my + 0.1, zt - 0.9), (half(0.6) - 0.02, my + 0.35, sheer(0.6) + 0.03)), ((0, my + 0.1, zt - 0.9), (-half(0.6) + 0.02, my + 0.35, sheer(0.6) + 0.03)),
+                 ((0, my + 0.11, zt - 0.1), (0, L - 0.2, 1.8))):
+        m.beam("t_iron", a, b, 0.014)
+    m.beam("t_wood_old", (0, L + 0.05, sheer(0) + 0.1), (0, L - 0.9, sheer(0) + 0.28), 0.05)   # tiller
+    m.box("t_wood_old", (0, L + 0.07, 0.1), (0.05, 0.16, 1.15))                          # rudder
+    for x, y, z in ((0.34, lie(0.12), 0.13), (-0.3, lie(0.3), 0.13), (-0.28, lie(0.3), 0.37)):     # fish boxes in the well
+        for q in range(2):
+            m.box("t_wood_gray", (x, y - 0.17 + 0.34 * q, z), (0.55, 0.02, 0.22))
+            m.box("t_wood_gray", (x - 0.27 + 0.54 * q, y, z), (0.02, 0.34, 0.22))
+        m.box("t_wood_gray", (x, y, z - 0.09), (0.54, 0.34, 0.02))
+    return m.finish(recalc=False)
+
+
+def c_harborgear():
+    """What lies about on a working harbor's shore (B1984): a heap of net with its floats, coils of rope, stacked fish boxes,
+    oars on a trestle, buoys and a small anchor. About 4 m by 2.5 m, z = 0 is the ground."""
+    import random
+    rnd = random.Random(1984)
+    m = Mesh("HarborGear")
+    bm = m.bm
+    rows, sides = 6, 18                                                                  # the net: a slumped heap in folds
+    grid = []
+    for r in range(rows + 1):
+        q = r / rows
+        ring = []
+        for a in range(sides):
+            g = a * math.tau / sides
+            wob = 1 + 0.16 * math.sin(3 * g + 1.0) + 0.1 * math.sin(7 * g + r)
+            rad = 0.95 * (1 - q ** 1.6) * wob + 0.02
+            ring.append(bm.verts.new((-1.0 + rad * math.cos(g) * 1.15, 0.1 + rad * math.sin(g) * 0.85, -0.04 + 0.5 * q ** 0.8 + (0.05 * math.sin(5 * g + 2 * r) if 0 < r < rows else 0))))
+        grid.append(ring)
+    fs = []
+    for r in range(rows):
+        for a in range(sides):
+            fs.append(bm.faces.new((grid[r][a], grid[r][(a + 1) % sides], grid[r + 1][(a + 1) % sides], grid[r + 1][a])))
+    fs.append(bm.faces.new(grid[rows]))
+    bm.normal_update()
+    for f in fs:
+        f.smooth = True
+        if f.normal.dot(f.calc_center_median() - Vector((-1.0, 0.1, -0.4))) < 0:
+            f.normal_flip()
+    m._tag(fs, "t_net_heap")
+    for k in range(9):                                                                   # a line of cork floats over it
+        g = k / 8
+        m.cyl("t_cork", (-1.85 + 1.7 * g, 0.1 + 0.35 * math.sin(g * 7), 0.03 + 0.44 * math.sin(g * math.pi) ** 0.8), 0.045, 0.09, sides=8, rot=Matrix.Rotation(1.2 * g, 4, "Z") @ Matrix.Rotation(1.57, 4, "X"))
+    for cx, cy, rad, n in ((0.35, -0.75, 0.3, 4), (1.15, 0.85, 0.24, 3)):                 # coils of rope
+        pts = [Vector((cx + (rad - 0.012 * k / 10) * math.cos(k * math.tau / 12), cy + (rad - 0.012 * k / 10) * math.sin(k * math.tau / 12), 0.02 + 0.042 * k / 12)) for k in range(12 * n + 4)]
+        m.rope(pts, 0.026, sides=6)
+    for q, (x, y, z, r) in enumerate(((0.75, 0.1, 0.0, 0.05), (0.78, 0.12, 0.24, -0.08), (0.74, 0.08, 0.48, 0.1), (1.5, -0.05, 0.0, -0.25))):       # fish boxes
+        c, s_ = math.cos(r), math.sin(r)
+        for dx, dy, sx, sy in ((0, -0.2, 0.66, 0.02), (0, 0.2, 0.66, 0.02), (-0.33, 0, 0.02, 0.42), (0.33, 0, 0.02, 0.42)):
+            m.box("t_wood_gray", (x + dx * c - dy * s_, y + dx * s_ + dy * c, z + 0.12), (sx, sy, 0.23), rot=(0, 0, r))
+        m.box("t_wood_gray", (x, y, z + 0.02), (0.66, 0.4, 0.02), rot=(0, 0, r))
+    for x in (-0.55, 0.85):                                                               # oars across two trestles
+        for sgn in (-1, 1):
+            m.beam("t_wood_old", (x, -1.35 + sgn * 0.26, -0.05), (x, -1.35, 0.72), 0.05)
+        m.beam("t_wood_old", (x, -1.6, 0.68), (x, -1.1, 0.68), 0.05)
+    for y, t in ((-1.48, 0.0), (-1.34, 0.1), (-1.2, -0.06)):
+        m.beam("t_wood", (-1.3 + t, y, 0.735), (1.0 + t, y + 0.02, 0.735), 0.045)
+        m.box("t_wood", (1.3 + t, y + 0.02, 0.735), (0.66, 0.12, 0.022))
+    for x, y, r, mat in ((-0.15, 0.95, 0.19, "t_red"), (0.25, 1.1, 0.16, "t_white"), (-0.55, 1.15, 0.17, "t_red")):                   # buoys
+        b = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=r)
+        for v in b["verts"]:
+            v.co = Vector((v.co.x + x, v.co.y + y, v.co.z * 1.15 + r * 1.1))
+        m._tag({f for v in b["verts"] for f in v.link_faces}, mat)
+        for f in {f for v in b["verts"] for f in v.link_faces}:
+            f.smooth = True
+        m.beam("t_wood_old", (x, y, r * 2.1), (x + 0.04, y, r * 2.1 + 0.22), 0.025)
+    m.beam("t_iron", (1.75, -0.95, 0.06), (1.05, -0.55, 0.1), 0.05)                       # the anchor
+    m.beam("t_iron", (1.1, -0.85, 0.1), (1.0, -0.3, 0.1), 0.045)
+    for a in range(5):
+        g0, g1 = -1.1 + 0.44 * a, -1.1 + 0.44 * (a + 1)
+        p = lambda g: (1.75 + (0.36 * math.cos(g) - 0.36) * 0.868 - 0.36 * math.sin(g) * 0.496, -0.95 - (0.36 * math.cos(g) - 0.36) * 0.496 - 0.36 * math.sin(g) * 0.868, 0.06)
+        m.beam("t_iron", p(g0), p(g1), 0.055)
+    return m.finish(recalc=False)
+
+
+SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -12819,18 +13121,31 @@ COUNTRY_MODELS += LODGING_MODELS             # a full or --country-only build ma
 
 
 def water_trough():
-    """A plank horse trough on legs with water in it (B520), 2.0 x 0.6 m."""
+    """A plank horse trough on legs with water in it (B520), 2.0 x 0.6 m.
+    (B1984, build 3766: solid slabs with iron bars through them read as a planter box.) Three boards to a side with a
+    dark seam between them, the sides leaning out a little, a cap board round the rim, iron straps wrapped round the
+    outside only, corner posts standing proud, and the water a hand's width below the rim."""
     m = Mesh("WaterTrough")
     L, W, H = 2.0, 0.62, 0.62
-    m.box("t_wood_old", (0, 0, 0.16), (L, W, 0.06))
+    m.box("t_wood_old", (0, 0, 0.16), (L - 0.04, W - 0.06, 0.05))                          # the floor
+    lean = math.radians(4)
     for sgn in (-1, 1):
-        m.box("t_wood_old", (0, sgn * (W / 2 - 0.025), H / 2 + 0.08), (L, 0.05, H - 0.16))
-        m.box("t_wood_old", (sgn * (L / 2 - 0.025), 0, H / 2 + 0.08), (0.05, W, H - 0.16))
-        for y in (-1, 1):
-            m.box("t_wood_old", (sgn * (L / 2 - 0.12), y * (W / 2 - 0.08), 0.07), (0.1, 0.1, 0.14))
-    for x in (-0.6, 0.6):
-        m.box("t_iron", (x, 0, H / 2 + 0.08), (0.04, W + 0.02, H - 0.1))
-    m.box("t_water", (0, 0, H - 0.12), (L - 0.1, W - 0.1, 0.02))
+        for k in range(3):                                                                # side boards, a seam between each
+            z = 0.185 + 0.071 + k * 0.142
+            m.box("t_wood_old" if k != 1 else "t_wood", (0, sgn * (W / 2 - 0.05 + (z - 0.185) * math.tan(lean)), z),
+                  (L - 0.1, 0.045, 0.138), rot=(sgn * lean, 0, 0))
+        for k in range(3):                                                                # end boards
+            z = 0.185 + 0.071 + k * 0.142
+            m.box("t_wood_old" if k != 1 else "t_wood", (sgn * (L / 2 - 0.07), 0, z), (0.045, W - 0.08, 0.138))
+        m.box("t_wood", (0, sgn * (W / 2 - 0.02), H + 0.0), (L + 0.04, 0.09, 0.035))   # cap boards
+        m.box("t_wood", (sgn * (L / 2 - 0.04), 0, H + 0.0), (0.09, W + 0.08, 0.035))
+        for y in (-1, 1):                                                                  # corner posts down to the ground
+            m.box("t_wood_old", (sgn * (L / 2 - 0.05), y * (W / 2 - 0.02), H / 2), (0.08, 0.08, H))
+    for x in (-0.55, 0.55):                                                               # iron straps round the outside
+        for sgn in (-1, 1):
+            m.box("t_iron", (x, sgn * (W / 2 - 0.006), 0.4), (0.05, 0.008, 0.42), rot=(sgn * lean, 0, 0))
+        m.box("t_iron", (x, 0, 0.131), (0.05, W - 0.02, 0.008))
+    m.box("t_water", (0, 0, H - 0.1), (L - 0.16, W - 0.08, 0.02))
     return m.finish()
 
 

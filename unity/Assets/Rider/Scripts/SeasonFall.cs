@@ -100,6 +100,12 @@ namespace Rider
             return Mathf.Clamp01((w + 0.1f) * 2.5f);
         }
 
+        int grayDay = -1;
+
+        /// <summary>How gray the sky is with this much snow or rain falling: even flurries need clouds.</summary>
+        public static float Gray(float snow, float rain) =>
+            Mathf.Clamp01(Mathf.Max(snow <= 0f ? 0f : 0.55f + 0.5f * snow, rain * 2f));
+
         void LateUpdate()
         {
             if (mesh == null) return;
@@ -112,12 +118,14 @@ namespace Rider
             float leaves = season == Seasons.Season.Fall ? 1f : 0f;
             float rain = season == Seasons.Season.Spring && RanchClock.Instance != null
                 ? RainToday(RanchClock.Instance.day) * Shower(RanchClock.Instance.day, RanchClock.Instance.hour) * cloudy : 0f;
-            if (rain > 0f)
-            {
-                // a shower dims the sky a little, indoors too (it is the same sky through the window)
-                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * new Color(0.82f, 0.85f, 0.9f), rain);
-                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 0.88f, rain);
-            }
+            // Rain and snow come out of a gray sky (B2336). It draws over and clears in about half a minute, as the clock has set
+            // the light for this frame already; at the start of a day or a game it is there at once.
+            float gray = Gray(snow, rain);
+            var clock = RanchClock.Instance;
+            bool anew = clock != null && clock.day != grayDay;
+            if (anew) grayDay = clock.day;
+            RanchClock.Overcast = anew ? gray : Mathf.MoveTowards(RanchClock.Overcast, gray, Time.deltaTime / 30f);
+            RanchClock.CloudOver(clock != null ? clock.GetComponent<Light>() : null, RanchClock.Overcast, clock != null ? clock.Daylight : 1f);
             if (cam == null || (snow <= 0f && leaves <= 0f && rain <= 0.02f)) { go.SetActive(false); return; }
             if (Time.time >= roofCheckAt)
             {
