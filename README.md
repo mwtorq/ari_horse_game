@@ -865,6 +865,9 @@ Each sport has a venue out in the countryside, with a host:
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
   - Three of the drovers' horses stand and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
   - Every campfire in the open country has an iron tripod with a stew pot over it, and a coffee pot and tin cups on a block beside the stones (B1984).
+  - The fires burn on a heap of gray ash, with bark-covered sticks charred to black where they meet and coals glowing between them (B2541).
+  - Tents are sagging canvas with gathered door flaps, and you can see the bedroll inside (B2541).
+  - The log by each tent and the log at the cow camp are seats you can sit on (B2541).
   - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
@@ -1032,8 +1035,9 @@ Each sport has a venue out in the countryside, with a host:
     - Their shutters are upright boards with battens and worn paint, and the brick in each bare patch lies in courses behind a broken lip of plaster (B2492).
     - Each has an adobe bench along the porch wall that you can sit on, a clay water jar and a tin lantern by the door, and a beehive oven and a woodpile out back.
     - Their walls are hand-troweled mud plaster, with overlapping trowel swaths, hairline cracks, small pits and bits of straw, instead of smooth flat plaster.
-  - The lighthouse room’s stone dado is laid in three courses of blocks and its iron stair has ribbed treads on brackets, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
+  - The lighthouse room’s stone dado is laid in three courses of blocks, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
   - The lighthouse keeper's desk has a drawer, an open log book and a stool to sit on, and barn lanterns light the lighthouse, the huts, Trapper’s Cabin and the sawmill (B2382).
+  - The lighthouse stair is cast iron, with patterned wedge treads, slim balusters and one curved handrail, and oil cans and labeled tins stand on the shelf (B2542).
   - The Gem Mine’s spoil heaps are rough, lobed mounds of broken rock, and Ridge Vineyard’s yard is bare worn dirt, its vines stand in dark tilled earth, and drifts of meadow and dry grass run through its lawns (B1984).
   - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
   - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
@@ -1363,6 +1367,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Stones, tube sponges, small corals and weed gather at the feet of the big rocks, columns and arches, and here and there on the open sand.
   - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
   - The rock it grows on, and the rock of the dive reefs, is weathered stone with olive turf, ragged patches of pink crust algae and a little orange crust sponge.
+  - The dive reefs' table corals have finely pitted plates with a fringe of small fingers, and round-lobed bush corals and ragged-edged crusts grow between them.
   - Its kelp is giant kelp, with a long narrow blade on a small float at every joint of the stem, all streaming with the same current.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
 - The sea city is full of sea life: schools of painted reef fish, each school one kind, swim over the Coral Garden, around the plaza's giant clam, between the domes and over the coral and kelp fields.
@@ -1533,6 +1538,7 @@ Use those only for testing a branch.
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
   - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
   - Each has a made bed with a patchwork quilt, a table with a woven runner, ladder-back chairs with rush seats, a paneled wardrobe, an open shelf of books and crocks, and a striped or braided rag rug (B2522).
+  - A lantern hangs under each village porch where the porch light shines at night, and lit windows show a room with a lamp, a picture and furniture behind the curtains (B2541).
   - The fireplace is a real recess with logs on irons, beside a woven basket of split wood.
   - You can sit on the bench by the door.
   - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.
@@ -1719,6 +1725,7 @@ Use those only for testing a branch.
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
   - The two galvanized cans in the food room stand clear of the barn wall, and the saddles in the tack room sit on longer racks instead of reaching into the wall.
+  - Those saddles hang whole, with their stirrups and their cinch straps undone, on racks of two sloping boards that fit under them (B1984).
   - The build fails if anything in either room, on the floor or hung on a wall, passes through a wall.
   - The grain sacks are solid, and both rooms have clear glass windows with bars (B1871).
   - The lamps light each room from the moment you step up to its door (B1872).
@@ -2604,7 +2611,10 @@ Use those only for testing a branch.
   - Each plate sits flat on the car's own bumper, whatever the model (B2198).
   - The paint, chrome and windows of cars, trucks and buses mirror the sky, the buildings and the road, by day and by night (B2371).
   - At night their paint, chrome and windows mirror the lit windows and shops of the street they are on, which slide along the hood as they drive (B2502).
+  - By day you see the houses along the street in them, brick and stone with their windows, sliding past as they drive (B2548).
+  - The glass of a lit bus mirrors the shops and windows across the street at night (B2548).
   - The glass of the city's shop windows mirrors the buildings across the street, faintly from the front and strongly along the sidewalk (B2375).
+  - The windows of the city's apartment houses and offices mirror the houses across the street, a little bent and different from pane to pane (B2543).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers in everyday and office clothes go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
@@ -2635,6 +2645,7 @@ Use those only for testing a branch.
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - One kneels in the sandbox, digs with a blue shovel and tips the sand into a red pail (B2511).
   - A parent stands behind one of the swings and pushes the child, palms on the child's back at each turn (B2518).
+  - The parents at the playground wear jeans or long pants and flat shoes (B2549).
   - They hold on with closed fists around the swing chains, the seesaw handles and the ladder rails, and the climber goes up rung by rung with opposite hands and feet.
   - The playground has a green steel swing set with linked chains and rubber belt seats, a slide tower with a blue roof, railings, a ladder and a molded yellow chute, a red seesaw with saddle seats, handles and tire bumpers, and a sandbox of weathered timbers (B2219).
     - The swing seats hang in a deep curve from steel triangles on the chains and close around the children's hips.
@@ -2687,6 +2698,7 @@ Use those only for testing a branch.
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
   - The sunny side of a street stands out bright against its shade, and both are easy to see (B2302).
+  - Roads and sidewalks in the shade by day are gray, not blue (B2550).
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
   - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
@@ -2750,6 +2762,7 @@ Use those only for testing a branch.
   - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
   - The lit lamp of each traffic signal has a soft glow of its own color after dark.
   - Headlights, tail lights and signals shine softly on the asphalt at night, and more in the rain.
+  - Their shine spreads and fades toward you, and comes and goes with the road's rough and smooth patches (B2547).
   - The traffic goes on far down every avenue, in step with the signals, and after dark it is a line of headlights coming and tail lights going (B2514).
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).

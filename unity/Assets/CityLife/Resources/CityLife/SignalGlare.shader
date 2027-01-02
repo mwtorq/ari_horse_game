@@ -139,7 +139,7 @@ Shader "CityLife/SignalGlare"
                 float mirror = far * high / (high + eye);
                 float run = min(far * 0.92, mirror * 3.5);
                 float along = v.uv.y * 0.5 + 0.5, out_ = run * along;
-                float wide = 0.16 + (far - out_) * 0.016;                   // as wide to the eye all the way
+                float wide = 0.16 + (far - out_) * 0.016 * (1.0 + 1.5 * along);   // rough stones spread it more the nearer it comes (B2547)
                 float2 at = lamp.xz + to * out_ + float2(-to.y, to.x) * (v.uv.x * wide);
                 // asphalt shines only at a low angle
                 float low = 1.0 - saturate((high + eye) / sqrt(far * far + (high + eye) * (high + eye)) * 1.6);
@@ -157,7 +157,11 @@ Shader "CityLife/SignalGlare"
             {
                 float across = i.streak.x / max(i.streak.y, 1e-4);
                 float l = log(max(i.streak.z, 0.02));
-                float shape = exp(-across * across * 5.0) * saturate(1.0 - across * across) * exp(-l * l * 1.1) * saturate((1.0 - i.streak.w) * 5.0);
+                float edge = saturate(1.0 - across * across);
+                float shape = exp(-across * across * 3.0) * edge * edge / (1.0 + 1.5 * i.streak.w) * exp(-l * l * 1.1) * saturate((1.0 - i.streak.w) * 5.0);
+                // no road is equally smooth all over: the shine comes and goes along it (B2547)
+                float2 g = i.ground.xy;
+                shape *= 0.62 + 0.76 * (0.5 + 0.5 * sin(g.x * 1.7 + 1.4 * sin(g.y * 0.9)) * sin(g.y * 0.55 + 1.2 * sin(g.x * 1.1)));
                 // the stones catch it one by one close by, and melt together farther off
                 float2 cell = i.ground.xy * 55.0;
                 float2 id = floor(cell);
