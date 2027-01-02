@@ -251,6 +251,11 @@ Shader "Style/Leaf"
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                // A leaf smaller than a pixel can be drawn from a point off its own edge, where what its corners hand on runs past
+                // its range: below zero, the tone curve further down turned it into a glowing dot (build 3770, style-lane).
+                i.mass = clamp(i.mass, 0.7h, 1.25h);
+                i.skyPatch = half4(max(i.skyPatch.rgb, 0.0h), saturate(i.skyPatch.a));
+                i.fogFactor = max(i.fogFactor, 0.0h);
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.uv);
                 half share;
@@ -334,7 +339,7 @@ Shader "Style/Leaf"
                 half bright = dot(lit, weigh) * sqrt(0.13h / max(dot(albedo, weigh), 0.01h));
                 half knee = 0.5h * grass, room = max(0.5h * grass, 0.0001h);
                 half rolled = bright < knee ? bright : knee + room * (1.0h - exp(-(bright - knee) / room));
-                lit *= lerp(1.0h, rolled / max(bright, 0.0001h), seen);
+                lit *= lerp(1.0h, saturate(rolled / max(bright, 0.0001h)), seen);
 
                 lit = MixFog(StyleKnee(lit), i.fogFactor);
                 return half4(lit, share);

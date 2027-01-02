@@ -257,6 +257,11 @@ Shader "Ranch/Leaf"
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                // A leaf smaller than a pixel can be drawn from a point off its own edge, where what its corners hand on runs past
+                // its range: below zero, the tone curve further down turned it into a glowing dot (build 3770, style-lane).
+                i.mass = clamp(i.mass, 0.7h, 1.25h);
+                i.skyPatch = half4(max(i.skyPatch.rgb, 0.0h), saturate(i.skyPatch.a));
+                i.fogFactor = max(i.fogFactor, 0.0h);
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.uv);
                 half share;

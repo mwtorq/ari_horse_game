@@ -94,6 +94,7 @@ Shader "World/Vista Tree"
 
             half4 frag(Varyings i) : SV_Target
             {
+                i.look = half4(max(i.look.x, 0.0h), saturate(i.look.yz), max(i.look.w, 0.0h));       // a card smaller than a pixel can run past its corners' values
                 // no smaller than 12 pixels a tree, or its neighbors in the atlas would run in
                 float2 px = i.uv * _Atlas_TexelSize.zw, sx = ddx(px), sy = ddy(px);
                 float level = 0.5 * log2(max(max(dot(sx, sx), dot(sy, sy)), 1.0));
