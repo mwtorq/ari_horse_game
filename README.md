@@ -1619,6 +1619,8 @@ Use those only for testing a branch.
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
+  - The old barn's red paint has gone chalky and worn off board by board to gray wood, and its tack room door is as worn as the walls until you repair the barn.
+  - Its roof is sheets of ribbed iron, with the ribs running down the slope and rust running down them from the laps and nails.
 - **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
   - Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
   - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
