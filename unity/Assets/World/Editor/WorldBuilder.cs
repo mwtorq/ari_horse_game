@@ -1913,6 +1913,12 @@ namespace World.EditorTools
                     ("world-lm-inside-police-cell", new Vector2(3236.0f, 3427.8f), new Vector2(3242.0f, 3437.0f), 1.7f),
                     ("world-lm-inside-police-squad", new Vector2(3222.0f, 3427.8f), new Vector2(3213.0f, 3436.0f), 1.8f),
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
+                    // Landmark outsides, from the sidewalk at eye height; the camera looks 9 m up at the far point (below)
+                    ("world-lm-out-city-hall", new Vector2(3432.0f, 3453.0f), new Vector2(3450.0f, 3503.0f), 1.7f),      // B2464
+                    ("world-lm-out-courthouse", new Vector2(3504.0f, 3526.5f), new Vector2(3525.0f, 3570.0f), 1.7f),     // B2464
+                    ("world-lm-out-post-office-back", new Vector2(3286.0f, 3024.5f), new Vector2(3309.0f, 3055.0f), 1.7f),   // B2469
+                    ("world-lm-out-garage", new Vector2(3652.0f, 3172.0f), new Vector2(3676.0f, 3132.0f), 1.7f),         // B2469
+                    ("world-lm-out-horse-market", new Vector2(3058.0f, 2940.0f), new Vector2(3095.0f, 2916.0f), 1.7f),   // B2480
                     ("world-lm-quad-university", new Vector2(3790.0f, 3943.0f), new Vector2(3777.0f, 4009.0f), 1.9f),   // B1535
                     ("world-lm-inside-garage", new Vector2(3669.0f, 3144.0f), new Vector2(3686.0f, 3134.0f), 2.0f),   // B1533
                     ("world-city-zoo-gate", new Vector2(2673.0f, 3829.0f), new Vector2(2673.0f, 3905.0f), 16.0f),   // B1545: over the gate
@@ -2117,7 +2123,7 @@ namespace World.EditorTools
                     ("world-cave-inside-canyon", new Vector2(-2892.9f, -2938.7f), new Vector2(-2905.2f, -2930.3f), 1023.12f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2909.2f, -2940.1f), new Vector2(-2910.0f, -2959.5f), 1021.30f),
                     // Trapper's Cabin, walk-in now (B1437): from the trail, and inside at standing eye height (floor 1.26 m up)
-                    ("world-trapper-cabin", new Vector2(3887.4f, -2599.1f), new Vector2(3878.6f, -2590.8f), 2.0f),
+                    ("world-trapper-cabin", new Vector2(3891.0f, -2599.5f), new Vector2(3879.5f, -2592.0f), 2.0f),
                     ("world-trapper-cabin-inside", new Vector2(3879.9f, -2591.3f), new Vector2(3875.1f, -2590.3f), 1049.86f),
                     ("world-trapper-cabin-fire", new Vector2(3877.6f, -2592.4f), new Vector2(3879.0f, -2586.5f), 1049.76f),
                     // the lighthouse's tower room and the Juniper Junction depot's waiting room, walk-in now (B1438)
@@ -2146,6 +2152,7 @@ namespace World.EditorTools
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    if (v.name.StartsWith("world-lm-out-")) q.y = GroundAt(v.to.x, v.to.y) + 9f;   // up at the building, not down at its step
                     if (v.name.StartsWith("world-jump-ring-course-"))
                     {
                         bool laid = global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)));

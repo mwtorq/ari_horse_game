@@ -256,6 +256,98 @@ namespace CityLife.EditorTools
             foreach (var c in mr.GetComponents<Collider>()) UnityEngine.Object.DestroyImmediate(c);
         }
 
+        /// <summary>Dried mud on the foot of every painted post (B2487): the post's own faces again, cut off at 0.42 m and 1.5 mm out,
+        /// in a see-through picture of dust and spatter (Tools/city/make_play_mud.py). Rain throws earth up anything that stands
+        /// in wood chips; these posts went into them as clean as new.</summary>
+        static void Mud(Transform root, System.Func<float, float, float> chips, Material paint)
+        {
+            const float high = 0.42f;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Play_Mud.png");
+            if (tex == null) { Debug.LogWarning("[CityLife] playground FAIL: Play_Mud.png missing, no mud on the posts"); return; }
+            var kit = new Kit();
+            var cut = new List<(Vector3 p, Vector3 n, float u)>();
+            foreach (var mr in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (mr.sharedMaterial != paint || mr.transform.parent != root) continue;                // not on the plank and the seats, which move
+                var mesh = mr.GetComponent<MeshFilter>().sharedMesh;
+                var mv = mesh.vertices; var mn = mesh.normals; var mu = mesh.uv; var mt = mesh.triangles;
+                for (int i = 0; i < mt.Length; i += 3)
+                {
+                    if (mv[mt[i]].y > high && mv[mt[i + 1]].y > high && mv[mt[i + 2]].y > high) continue;
+                    cut.Clear();
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int a = mt[i + k], b = mt[i + (k + 1) % 3];
+                        if (mv[a].y <= high) cut.Add((mv[a], mn[a], mu[a].x));
+                        if (mv[a].y <= high == mv[b].y <= high) continue;
+                        float s = (high - mv[a].y) / (mv[b].y - mv[a].y);
+                        cut.Add((Vector3.Lerp(mv[a], mv[b], s), Vector3.Lerp(mn[a], mn[b], s).normalized, Mathf.Lerp(mu[a].x, mu[b].x, s)));
+                    }
+                    int first = kit.v.Count;
+                    foreach (var (p, n, u) in cut)
+                    {
+                        kit.v.Add(p + n * 0.0015f); kit.n.Add(n);
+                        kit.uv.Add(new Vector2(u * 0.28f, Mathf.Clamp((p.y - chips(p.x, p.z) - 0.02f) / high, 0.01f, 0.99f)));
+                    }
+                    for (int k = 2; k < cut.Count; k++) { kit.t.Add(first); kit.t.Add(first + k - 1); kit.t.Add(first + k); }
+                }
+            }
+            if (kit.v.Count == 0) { Debug.LogWarning("[CityLife] playground FAIL: no post found for the mud"); return; }
+            var mat = Mat("DriedMud", Color.white, 0.03f, 0f, tex);
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 40;
+            kit.Add(root, "Mud", mat);
+            root.Find("Play_Mud").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>Long grass along the outside of the timbers (B2498), where a mower can't reach: low clumps with gaps between them, in
+        /// the world's own long grass (its picture, light and seasons), standing on the lawn and not where brick meets the timbers.
+        /// The lawn stopped at the wood as if cut with a knife.</summary>
+        static void EdgeGrass(Transform root)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ranch/Generated/Prefabs/GrassTall.prefab");
+            var mat = prefab != null ? prefab.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null) : null;
+            if (mat == null) { Debug.LogWarning("[CityLife] playground FAIL: no GrassTall prefab, no grass along the timbers"); return; }
+            const float hx = 5.64f, hz = 4.84f;
+            var kit = new Kit();
+            var rnd = new System.Random(2498);
+            float Any(float a, float b) => a + (b - a) * (float)rnd.NextDouble();
+            for (int side = 0; side < 4; side++)
+            {
+                bool alongX = side < 2;
+                float way = side % 2 == 0 ? 1f : -1f, len = alongX ? hx : hz;
+                Vector3 along = alongX ? Vector3.right : Vector3.forward, away = (alongX ? Vector3.forward : Vector3.right) * way;
+                for (float at = -len; at < len; at += Any(0.10f, 0.20f))
+                {
+                    float thick = Mathf.PerlinNoise(at * 0.8f + side * 17.3f, side * 3.1f + 0.5f);          // clumps, and bare stretches between them
+                    float turn = Any(-20f, 20f), lean = Any(4f, 20f), high = Any(0.10f, 0.15f) + 0.10f * thick, wide = high * Any(1.5f, 2.1f), cell = rnd.Next(2) * 0.25f;
+                    bool flip = rnd.Next(2) == 0;
+                    Vector3 c = along * at + away * ((alongX ? hz : hx) + Any(0.05f, 0.11f));
+                    if (thick < Any(0.30f, 0.56f)) continue;
+                    if (!Physics.Raycast(root.position + c + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 1.2f, ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
+                    c.y = hit.point.y - root.position.y - 0.01f;
+                    Vector3 r = Quaternion.Euler(0f, turn, 0f) * along * (wide * 0.5f), up = Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, away)) * Vector3.up * high;
+                    int first = kit.v.Count;
+                    kit.v.Add(c - r); kit.v.Add(c + r); kit.v.Add(c + r + up); kit.v.Add(c - r + up);
+                    float u0 = 0.5f + cell + (flip ? 0.248f : 0.002f), u1 = 0.5f + cell + (flip ? 0.002f : 0.248f);      // the long grass's two pictures, top right of the sheet
+                    kit.uv.Add(new Vector2(u0, 0.502f)); kit.uv.Add(new Vector2(u1, 0.502f)); kit.uv.Add(new Vector2(u1, 0.998f)); kit.uv.Add(new Vector2(u0, 0.998f));
+                    for (int k = 0; k < 4; k++) kit.n.Add(Vector3.up);                                      // lit as the lawn is
+                    kit.t.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+                }
+            }
+            int cards = kit.v.Count / 4;
+            if (cards < 40) Debug.LogWarning($"[CityLife] playground FAIL: grass along the timbers found room for only {cards} clumps");
+            if (cards == 0) return;
+            kit.Add(root, "EdgeGrass", mat);
+            root.Find("Play_EdgeGrass").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Debug.Log($"[CityLife] playground: {cards} clumps of long grass along the timbers");
+        }
+
         const int ShadeW = 480, ShadeH = 424;
 
         /// <summary>How much of the sky the equipment hides from each spot of the ground, 0 to 1 (B2337): the sum over the triangles
@@ -710,6 +802,8 @@ namespace CityLife.EditorTools
             play.seesaw = plank; play.seesawSeats = sseats.ToArray(); play.seesawHandles = handles.ToArray();
             SpringHorse(kit, root, Chips, rubber, galv, worn);
             GroundShade(root, Chips);
+            Mud(root, Chips, green);
+            EdgeGrass(root);
             return play;
         }
 

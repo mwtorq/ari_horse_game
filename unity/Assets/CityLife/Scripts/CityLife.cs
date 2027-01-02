@@ -63,10 +63,15 @@ namespace CityLife
         /// the walking person for the first WalkTime of the green beside them (walkers start only while it shows).</summary>
         public const float AmberTime = 3f, WalkTime = 5f;
         public const float CarNear = 70f, CarFar = 240f, CarGone = 275f, CarAway = 150f;
-        /// <summary>Walkers come out on the streets you can look along: 70 to 110 m ahead, or 30 to 60 m off where you don't look.
+        /// <summary>Walkers come out on the streets you can look along: 66 to 100 m ahead, or 30 to 50 m off where you don't look.
         /// They go in past WalkGone when out of your sight, and past WalkAway behind the buildings. The same crowd was spread over
         /// every block within 110 m, so most of it walked where no one could see it (B2168).</summary>
-        public const float WalkNear = 30f, WalkFar = 110f, WalkSide = 60f, WalkGone = 90f, WalkAway = 50f;
+        public const float WalkNear = 30f, WalkFar = 100f, WalkSeen = 66f, WalkSide = 50f, WalkGone = 62f, WalkAway = 50f, WalkMost = 135f;
+        /// <summary>Those at your back go in past WalkBehind, and new ones come out there only while fewer than FewBehind are left; four
+        /// in five who come out are on their way toward you. About half the crowd used to walk behind you (B2501): about
+        /// twice as many of the same people are now within 60 m and in view.</summary>
+        public const float WalkBehind = 42f, WalkToward = 0.8f;
+        public const int FewBehind = 6;
         public const float RideNear = 80f, RideFar = 200f, RideGone = 270f;
         public const int MaxRiders = 2;
         public const float RideFrom = 7f, RideUntil = 19.5f;
@@ -585,15 +590,16 @@ namespace CityLife
                 if (c is CityCar mine && mine.ride != null) { out_++; continue; }       // the player's bus is never put away (B1547)
                 float d = Flat(c.transform.position - me).magnitude;
                 bool seen = Seen(cam, c.transform.position + Vector3.up, 200f);
-                float off = gone, away = c is CityWalker ? WalkAway : CarAway;
+                bool onFoot = c is CityWalker;
+                float off = onFoot && Behind(cam, me, c.transform.position) ? WalkBehind : gone, away = onFoot ? WalkAway : CarAway;
                 if (d > away && !SameStreet(c.transform.position, me))
                 {
-                    off = away;
+                    off = Mathf.Min(off, away);
                     // In front of the camera, but is a building between? Across a park or a plaza they stay.
                     if (seen && Physics.Linecast(me + Vector3.up * 1.7f, c.transform.position + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore)) seen = false;
                 }
                 bool over = out_ >= want || (c is CityWalker cw && cw.child && (Hour < 8f || Hour >= 19f));   // children are home by 7 PM
-                if ((!seen && (d > off || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
+                if ((!seen && (d > off || over)) || d > (onFoot ? WalkMost : gone * 1.5f) || i >= cap) { c.gameObject.SetActive(false); continue; }
                 out_++;
             }
             // Bring out at most two a tick, so a street fills over a few seconds rather than all at once.
@@ -644,9 +650,14 @@ namespace CityLife
         readonly List<int> walkHere = new List<int>();
         Vector3 here = new Vector3(1e6f, 0f, 1e6f);                     // where the player is
 
+        /// <summary>At your back: on the other side of you from where the camera looks.</summary>
+        static bool Behind(Camera cam, Vector3 me, Vector3 p) => cam != null && Vector3.Dot(Flat(cam.transform.forward), Flat(p - me)) < 0f;
+
         bool SpawnWalker(CityWalker w, Vector3 me, Camera cam)
         {
             if (walkA.Length == 0) return false;
+            int behind = 0;
+            foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Behind(cam, me, o.transform.position)) behind++;
             walkHere.Clear();
             for (int i = 0; i < walkA.Length; i++)
             {
@@ -665,10 +676,13 @@ namespace CityLife
                 Vector3 p = Vector3.Lerp(CornerPos(a), CornerPos(b), t);
                 float d = Flat(p - me).magnitude;
                 if (d < WalkNear || d > WalkFar) continue;
-                if (Seen(cam, p + Vector3.up, 200f) ? d < 70f : here && d > WalkSide) continue;
+                if (Seen(cam, p + Vector3.up, 200f) ? d < WalkSeen : here && d > WalkSide) continue;
+                if (behind >= FewBehind && Behind(cam, me, p)) continue;
                 bool crowded = false;
                 foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Flat(o.transform.position - p).sqrMagnitude < 9f) crowded = true;
                 if (crowded) continue;
+                bool toward = Vector3.Dot(Flat(CornerPos(b) - CornerPos(a)), Flat(me - p)) > 0f;
+                if (toward != rng.NextDouble() < WalkToward) { int x = a; a = b; b = x; t = 1f - t; }
                 if (w.child)
                 {
                     // Children are out only by day, and always with a parent (B1416).
