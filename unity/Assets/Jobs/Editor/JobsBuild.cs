@@ -426,7 +426,7 @@ namespace Jobs.EditorTools
                     string id = t.name.Replace("Job_", "");
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
                     if (id == "park") { eye = t.TransformPoint(new Vector3(-50f, 0f, 12f)); look = t.TransformPoint(new Vector3(-35f, 1.2f, 0f)); }      // the post: rail, trough, shed and Dale
-                    if (id == "stadium") { eye = t.TransformPoint(new Vector3(5f, 0f, 23f)); look = t.TransformPoint(new Vector3(14f, 1.3f, 13f)); }      // closer: from 30 m the stall was a small stripe in the stadium's shade (build 3757)
+                    if (id == "stadium") { eye = t.TransformPoint(new Vector3(9f, 0f, 20f)); look = t.TransformPoint(new Vector3(16f, 1.3f, 12.5f)); }      // closer again: at 13 m the front half of the frame was bare paving (build 3770)      // closer: from 30 m the stall was a small stripe in the stadium's shade (build 3757)
                     if (id == "equestrian") { eye = t.TransformPoint(new Vector3(20f, 0f, 14f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 6f)); }    // along the yard, inside the ring's fence
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
@@ -454,7 +454,7 @@ namespace Jobs.EditorTools
                     using (NearPeople(look, 90f)) using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
                     // The horses tied at the plaza, the vet, the police station, Ida's and the Equestrian Center are made near the player in the game (Jobs.JobHorses).
-                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : id == "farrier" ? Jobs.JobHorses.Make(7) : null;
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : id == "farrier" ? Jobs.JobHorses.Make(7) : id == "park" ? Jobs.JobHorses.Make(8) : null;
                     GameObject horse2 = id == "equestrian" ? Jobs.JobHorses.Make(5) : id == "vet" ? Jobs.JobHorses.Make(6) : null;
                     if (horse != null)
                     {
