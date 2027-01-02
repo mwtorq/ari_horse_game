@@ -1592,6 +1592,8 @@ namespace CityLife.EditorTools
                 }
             string repairs = CityRepairBuild.Make(cl, root, spots, yaws);      // takes two places in a row here and there, before anything else knows of them
             Debug.Log($"[CityLife] street repairs: {repairs}");
+            string carriages = CityCarriageBuild.Make(cl, root, spots, yaws);     // and two in a row beside Central Park
+            Debug.Log($"[CityLife] carriages: {carriages}");
             LaneMarks(cl, root, spots, yaws, halfLen);
             parking.spots = spots.ToArray();
             parking.yaws = yaws.ToArray();
@@ -3697,8 +3699,8 @@ namespace CityLife.EditorTools
             return $"a flock of {CityPigeons.Birds} ({mesh.triangles.Length / 3} triangles, one draw) with {spots.Count} places to feed, {benches} at benches and {courts} in the courts" + (spots.Count < 60 ? " (FAIL: too few)" : "");
         }
 
-        static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); Physics.SyncTransforms(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Pose(at); }
-        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Clear(); foreach (var p in cl.GetComponentsInChildren<CityDogs>(true)) p.Clear(); }
+        static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); Physics.SyncTransforms(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Pose(at); CityCarriageBuild.Pose(cl); }
+        static void ClearStreet(CityLife cl) { CityCarriageBuild.Clear(cl); foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Clear(); foreach (var p in cl.GetComponentsInChildren<CityDogs>(true)) p.Clear(); }
 
         /// <summary>Crosswalk paint in eight steps of wear, one row each, see-through where it is worn off (B2278;
         /// Tools/city/make_crosswalk_paint.py).</summary>
@@ -6084,6 +6086,7 @@ namespace CityLife.EditorTools
                     }
                 }
                 GardenShot(cl, cam, dir, render, mid);
+                CarriageShot(cl, cam, dir, render);
             }
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); cam.fieldOfView = keepFov; }
             SignalShots(cl, cam, dir, render, all, mid);
@@ -6105,6 +6108,25 @@ namespace CityLife.EditorTools
                 cam.transform.position = it.position + new Vector3(0.9f, 1.6f, out_ * 12.6f);
                 cam.transform.rotation = Quaternion.LookRotation(it.position + Vector3.up * 0.9f - cam.transform.position, Vector3.up);
                 cam.fieldOfView = 58f;
+                render(cam, path);
+            }
+            finally { ClearStreet(cl); }
+        }
+
+        /// <summary>city-life-carriage.png (B2430): a carriage waiting beside Central Park with its horse and driver, from the sidewalk ahead.</summary>
+        static void CarriageShot(CityLife cl, Camera cam, string dir, Action<Camera, string> render)
+        {
+            string path = Path.Combine(dir, "city-life-carriage.png");
+            if (!Ranch.EditorTools.ShotFilter.Draw(path)) return;
+            var places = CityCarriageBuild.Places(cl);
+            if (places == null || places.spots.Length == 0) { Debug.LogWarning("[CityLife] city-life-carriage: no carriage to show"); return; }
+            FillStreet(cl, places.spots[0]);
+            try
+            {
+                var turn = Quaternion.Euler(0f, places.yaws[0], 0f);
+                cam.transform.position = places.spots[0] + turn * new Vector3(4.6f, 1.75f, 6.4f);
+                cam.transform.rotation = Quaternion.LookRotation(places.spots[0] + turn * new Vector3(0.1f, 1.0f, 0.3f) - cam.transform.position, Vector3.up);
+                cam.fieldOfView = 50f;
                 render(cam, path);
             }
             finally { ClearStreet(cl); }
@@ -6658,7 +6680,7 @@ namespace CityLife.EditorTools
         /// <summary>Mid-stride for a still: the walk at <paramref name="at"/> of its cycle, then each skinned mesh baked
         /// into a plain mesh in its place (skinning only runs in the player loop, so a batch-mode editor would draw the
         /// bind pose), as the jobs thread does for its coworkers.</summary>
-        static void Bake(Animator anim, float at, List<GameObject> baked, List<SkinnedMeshRenderer> hidden, string state = "Walk")
+        internal static void Bake(Animator anim, float at, List<GameObject> baked, List<SkinnedMeshRenderer> hidden, string state = "Walk")
         {
             if (anim == null || anim.runtimeAnimatorController == null) return;
             try
@@ -6755,7 +6777,7 @@ namespace CityLife.EditorTools
             catch (Exception e) { Debug.LogWarning("[CityLife] playground pose skipped: " + e); }
         }
 
-        static void Unbake(List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        internal static void Unbake(List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
         {
             foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
             foreach (var smr in hidden) if (smr != null) smr.enabled = true;

@@ -2537,6 +2537,8 @@ Use those only for testing a branch.
   - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
   - American flags hang from poles over some of the shops and stir in the wind, with the sun shining through the cloth (B2394).
   - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
+  - Horse-drawn carriages wait at the curb beside Central Park by day in dry weather, each with a horse in harness and a driver in a top hat (B2430).
+  - You can sit on a carriage's passenger seats from the sidewalk (B2430).
     - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, and the wheel paths down each lane are worn darker (B2048).
   - Worn white lines mark the parking places along the curbs, and every bus stop has a painted box with BUS STOP in it.
