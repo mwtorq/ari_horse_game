@@ -785,11 +785,29 @@ def split_inside(ob, box, k):
     return cp
 
 
-def leaf_cards(G, name, spots, rng):
+def bunch_cards(G, name, spots, rng):
+    """Bunches of ripe grapes as two crossed pictures each (t_vinebunch, B2452). spots: (x, y, top z, height)."""
+    m = G["Mesh"](name)
+    li, cells = m.slot("t_vinebunch"), []
+    for x, y, z, h in spots:
+        q = rng.uniform(0, math.pi)
+        for t in (q, q + math.pi / 2):
+            c, s_ = math.cos(t) * h / 4, math.sin(t) * h / 4
+            m.bm.faces.new([m.bm.verts.new(v) for v in ((x - c, y - s_, z - h), (x + c, y + s_, z - h), (x + c, y + s_, z), (x - c, y - s_, z))]).material_index = li
+            cells.append(rng.randrange(2) * 0.5)
+    ob = m.finish(recalc=False)
+    uvl = ob.data.uv_layers[0].data
+    for p, u0 in zip(ob.data.polygons, cells):
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = (u0 + a * 0.5, b)
+    return ob
+
+
+def leaf_cards(G, name, spots, rng, mat="t_vineleaf"):
     """Vine leaf sprays as cut-out cards (the same material as the vine rows, so they turn with the seasons).
     spots: (point, card size, tilt from flat in degrees)."""
     m = G["Mesh"](name)
-    li = m.slot("t_vineleaf")
+    li = m.slot(mat)
     cards = []
     for sp in spots:
         c, sz, tilt = sp[:3]
@@ -1045,6 +1063,7 @@ def tasting(G):
     for x in xs:
         for k in range(9):
             spots.append(((x + rng.uniform(-0.12, 0.12), y0 + 0.25 + rng.uniform(-0.14, 0.12), 1.2 + k * 0.18), rng.uniform(0.3, 0.42), rng.uniform(55, 90)))
+    vines, spots = spots, []                                                          # the arbor is a grapevine; the creeper and bushes below are not
     # (Dec 31 evening, the bare yard) out in front of the shop: the farm's stone well under a shingled roof with a
     # windlass, rope and bucket; and a hitching rail with a plank water trough for visitors' horses
     m = B.m
@@ -1133,10 +1152,8 @@ def tasting(G):
     for x_ in (-2.6, -1.4, 0.1, 1.5, 2.7):
         shrub(B, spots, x_, hd + 0.65, rng.uniform(0.45, 0.62), rng.uniform(0.75, 1.05))
     ob, cols = B.done()
-    vm = Build(G, "ArborGrapes")
-    for k in range(34):
-        bunch(vm.m, (rng.uniform(-W / 2 + 0.3, W / 2 - 0.3), rng.uniform(y0 + 0.2, y1 - 0.5), 2.86), rng, 1.5, "t_vinegrape", 12)
-    return ob + [leaf_cards(G, "ArborLeaves", spots, rng), vm.m.finish()], cols
+    hung = [(rng.uniform(-W / 2 + 0.3, W / 2 - 0.3), rng.uniform(y0 + 0.2, y1 - 0.5), rng.uniform(2.84, 2.96), rng.uniform(0.2, 0.28)) for k in range(60)]
+    return ob + [leaf_cards(G, "ArborLeaves", vines, rng, "t_vineleaf_grape"), leaf_cards(G, "TastingCreeper", spots, rng), bunch_cards(G, "ArborGrapes", hung, rng)], cols
 
 
 def cellar(G):

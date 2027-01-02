@@ -272,7 +272,17 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] dogs on a leash: {Dogs(cl, life.transform)}");
             cl.bikes = CityBikeBuild.Make(life.transform, BikeColors());
             CafeGuests(cl, life.transform, world);
+            LampGround(cl);                                 // after every lamp is in its list
             int kids = PlayKids(world);
+            var footShade = Shader.Find("CityLife/FootShade");
+            if (footShade != null && footShade.isSupported)
+            {
+                var feet = new GameObject("City feet").AddComponent<CityFeet>();
+                feet.transform.SetParent(life.transform, false);
+                feet.life = cl;
+                feet.shade = new Material(footShade) { name = "City_FootShade" };
+            }
+            else Debug.LogWarning("[CityLife] shade under feet FAIL: the CityLife/FootShade shader did not compile");
             int moved = OffTheStreets(cl);
             BusRideShots.Check(cl);
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({greenStreets} of them round the {Green.Count} parks and canal blocks{(greenStreets < Green.Count * 2 ? " (FAIL: most should be open)" : "")}, {blockedStreets} streets blocked by buildings or joined blocks), " +
@@ -2341,6 +2351,19 @@ namespace CityLife.EditorTools
                     else { kit.t.AddRange(new[] { k, k + 3, k + 1, k, k + 2, k + 3 }); }
                 }
             }
+        }
+
+        /// <summary>Hands World.WorldLamps the shader that lights the ground under a lamp, and tells it which lamps stand on the city's
+        /// level streets, where that light may reach far (B2453). After every lamp is in its list.</summary>
+        static void LampGround(CityLife cl)
+        {
+            var lamps = UnityEngine.Object.FindFirstObjectByType<global::World.WorldLamps>(FindObjectsInactive.Include);
+            var shader = Shader.Find("CityLife/LampGround");
+            if (lamps == null || lamps.lamps == null || shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] lamp light on the ground FAIL: no WorldLamps or the CityLife/LampGround shader did not compile"); return; }
+            lamps.ground = shader;
+            lamps.level = lamps.lamps.Select(q => cl.InCity(q) && q.y > cl.roadY - 0.1f && q.y < cl.walkY + 0.1f).ToArray();
+            EditorUtility.SetDirty(lamps);
+            Debug.Log($"[CityLife] lamp light on the ground: {lamps.level.Count(l => l)} of {lamps.lamps.Length} lamps on level city streets");
         }
 
         /// <summary>A street lamp halfway along the downtown blocks (B2116). The world's own lamps stand on two corners of each block,
@@ -5720,6 +5743,7 @@ namespace CityLife.EditorTools
                 lampsType?.GetMethod("SetWindows")?.Invoke(lamps, new object[] { 1f });
                 if (lampsType?.GetMethod("Street")?.Invoke(lamps, null) is float street) Ranch.RanchClock.StreetGlow = street;
                 apply.Invoke(clock, null);                      // again, with the light of the lamps on the street (B2116)
+                lampsType?.GetMethod("Show")?.Invoke(lamps, new object[] { cam.transform.position, cam.transform.rotation, 1f, true });      // and the ground under the lamps by that light (B2453)
                 var glows = UnityEngine.Object.FindFirstObjectByType<CityLife>()?.nightGlows ?? new GameObject[0];
                 foreach (var g in glows) if (g != null) g.SetActive(true);
                 Render(render, cam, dir, "city-life-shelter-night.png");
@@ -6142,7 +6166,10 @@ namespace CityLife.EditorTools
                     float yaw = Mathf.Atan2(c.x - p.x, c.z - p.z) * Mathf.Rad2Deg + (float)rnd.NextDouble() * 60f - 30f;
                     go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
                     go.transform.localScale = Vector3.one * (1f + ((float)rnd.NextDouble() * 2f - 1f) * (child ? 0.06f : 0.045f));
-                    if (placed % 3 == 1) People.EditorTools.CastPlacer.Outfit(go, "v" + (1 + placed % 2));
+                    // Each of those who share a body has other clothes, and children other hair or another headscarf (B2455): all eight
+                    // at the playground and beside it look different.
+                    int look = (child ? (kid - 1) / KidBodies.Length : (grown - 1) / ParentBodies.Length) % 3;
+                    if (look > 0) People.EditorTools.CastPlacer.Outfit(go, "v" + look);
                     var tint = go.AddComponent<People.PersonTint>();
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
@@ -7017,7 +7044,10 @@ namespace CityLife.EditorTools
         {
             string path = Path.Combine(dir, name);
             if (!Ranch.EditorTools.ShotFilter.Draw(path)) return;
+            var feet = UnityEngine.Object.FindFirstObjectByType<CityFeet>(FindObjectsInactive.Include);
+            if (feet != null) feet.Pose(cam.transform.position);               // the shade under everyone's feet (B2451)
             render(cam, path);
+            if (feet != null) feet.Clear();
             Debug.Log("[CityLife] still " + name);
         }
 
