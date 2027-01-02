@@ -2857,29 +2857,83 @@ def clock_tower():
     return [ob, inside]
 
 
-def fountain(statue_path):
+def _fountain_water():
+    """Eight thin falls over the bowl's lip and their foam on the pool, for the World/FallWater shader (uv as in fall_water())."""
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+
+    def strip(part, rows):
+        made = [[(bm.verts.new(p), (4 * part + 2 + 0.98 * a, t)) for a, p in row] for t, row in rows]
+        for r0, r1 in zip(made, made[1:]):
+            for q in range(len(r0) - 1):
+                quad = [r0[q], r1[q], r1[q + 1], r0[q + 1]]
+                f = bm.faces.new([c[0] for c in quad])
+                for lp, c in zip(f.loops, quad):
+                    lp[uvl].uv = c[1]
+    for k in range(8):
+        g = math.tau * (k + 0.5) / 8
+        o, t = Vector((math.cos(g), math.sin(g), 0)), Vector((-math.sin(g), math.cos(g), 0))
+        wide = 0.17 + 0.03 * math.sin(k * 2.3)
+        rows = []
+        for j in range(9):
+            f = j / 8
+            drop = 1.22 * f ** 1.25
+            out = 1.47 + 0.05 * min(1, f * 5) + 0.26 * math.sqrt(drop / 1.22)
+            w = wide * (1 - 0.3 * f)
+            rows.append((drop, [(c / 2, o * out + t * (w * c / 2 + 0.012 * math.sin(9 * f + k)) + Vector((0, 0, 1.775 - drop))) for c in range(-2, 3)]))
+        strip(0, rows)
+        c0 = o * 1.80
+        strip(3, [(j / 3, [(a / 6, c0 + Vector((0.34 * j / 3 * math.cos(math.pi * a / 6), 0.34 * j / 3 * math.sin(math.pi * a / 6), 0.545))) for a in range(-6, 7)]) for j in range(4)])
+    me = bpy.data.meshes.new("FallWaterFountain")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(bpy.data.materials.get("t_fallwater") or bpy.data.materials.new("t_fallwater"))
+    ob = bpy.data.objects.new("FallWaterFountain", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def _fountain_base():
+    """The town fountain's stonework and water (B1984: eight crossing blocks made the rim, and black wedges showed where they met).
+    A rubble wall with true corners, a rim of cut stones with open joints and a worn round edge, a turned shaft and a shallow bowl."""
     m = Mesh("Fountain")
     R, n = 4.2, 8
-    ring_o = [(R * math.cos(2 * math.pi * (i + 0.5) / n), R * math.sin(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
+    cor = lambda r, i: Vector((r * math.cos(math.tau * (i + 0.5) / n), r * math.sin(math.tau * (i + 0.5) / n), 0))
+    half = math.cos(math.pi / n)
+
+    def sweep(mat, prof, i, s0, s1, ends=True, smooth=False):
+        """One stone of side i, from s0 to s1 along it, prof = [(distance of the side from the middle, z)], counterclockwise seen along it."""
+        loops = []
+        for s_ in (s0, s1):
+            loops.append([m.bm.verts.new(cor(d / half, i).lerp(cor(d / half, i + 1), s_) + Vector((0, 0, z))) for d, z in prof])
+        fs, k = [], len(prof)
+        for q in range(k):
+            f = m.bm.faces.new((loops[0][q], loops[1][q], loops[1][(q + 1) % k], loops[0][(q + 1) % k]))
+            fs.append(f)
+        if ends:
+            fs += [m.bm.faces.new(loops[0]), m.bm.faces.new(loops[1][::-1])]
+        m._tag(fs, mat)
+    O = R * half
     for i in range(n):
-        a, b = Vector((*ring_o[i], 0)), Vector((*ring_o[(i + 1) % n], 0))
-        mid = (a + b) / 2
-        L = (b - a).length
-        ang = math.atan2(b.y - a.y, b.x - a.x)
-        inward = Vector((-mid.x, -mid.y, 0)).normalized()
-        c = mid + inward * 0.22
-        m.box("t_stone", (c.x, c.y, 0.33), (L + 0.12, 0.45, 0.66), rot=(0, 0, ang))
-        cc = mid + inward * 0.18
-        m.box("t_stone", (cc.x, cc.y, 0.7), (L + 0.2, 0.62, 0.1), rot=(0, 0, ang))
-    m.cyl("t_stone", (0, 0, 0), R - 0.3, 0.15, sides=n)
-    m.cyl("t_water", (0, 0, 0.0), R - 0.35, 0.52, sides=n * 2)
-    m.cyl("t_stone", (0, 0, 0), 0.75, 0.25, sides=8)
-    m.cyl("t_stone", (0, 0, 0.25), 0.5, 1.15, sides=8, r1=0.42)
-    m.cyl("t_stone", (0, 0, 1.4), 0.5, 0.25, sides=12, r1=1.5)
-    m.cyl("t_stone", (0, 0, 1.65), 1.5, 0.12, sides=12)
-    m.cyl("t_water", (0, 0, 1.55), 1.38, 0.19, sides=12)
-    m.cyl("t_stone", (0, 0, 1.6), 0.55, 0.55, sides=8, r1=0.45)
-    ob = m.finish()
+        sweep("t_stone", [(O, -0.05), (O, 0.10), (O - 0.05, 0.15), (O - 0.05, 0.655), (O - 0.45, 0.655), (O - 0.45, -0.05)], i, 0.0, 1.0)
+        cuts = [0.0, 0.34 + 0.03 * math.sin(i * 2.1), 0.67 + 0.03 * math.sin(i * 3.7 + 1), 1.0]
+        for j, (s0, s1) in enumerate(zip(cuts, cuts[1:])):                                     # three cut stones to a side, a dark joint between
+            up = 0.006 * math.sin(i * 5.3 + j * 2.9)
+            o, q = O + 0.07 + 0.006 * math.sin(i * 1.7 + j * 4.1), O - 0.52
+            z0, z1 = 0.655, 0.765 + up
+            sweep("t_menhir", [(o - 0.02, z0), (o, z0 + 0.025), (o, z1 - 0.045), (o - 0.014, z1 - 0.014), (o - 0.045, z1), (q + 0.045, z1), (q + 0.014, z1 - 0.014), (q, z1 - 0.045), (q, z0)],
+                  i, s0 + 0.0022, s1 - 0.0022)
+    m.cyl("t_stone", (0, 0, 0), R - 0.3, 0.12, sides=n)
+    m.cyl("t_water", (0, 0, 0.0), (O - 0.47) / half, 0.52, sides=n, rot=Matrix.Rotation(math.pi / n, 4, 'Z'))
+    _round(m, "t_menhir", (0, 0, 0), [(0.86, 0.10), (0.86, 0.34), (0.82, 0.40), (0.56, 0.46), (0.47, 0.56), (0.40, 0.76), (0.37, 0.95), (0.40, 1.12), (0.49, 1.22), (0.52, 1.27), (0.50, 1.32),
+                                      (0.74, 1.38), (1.08, 1.49), (1.34, 1.63), (1.46, 1.72), (1.50, 1.755), (1.49, 1.785), (1.455, 1.795), (1.42, 1.78), (1.38, 1.72), (1.30, 1.66)], 48)
+    _round(m, "t_menhir", (0, 0, 0), [(0.60, 1.60), (0.60, 1.94), (0.56, 1.99), (0.46, 2.02), (0.44, 2.08), (0.50, 2.11), (0.50, 2.155)], 40, lid="t_menhir")
+    m.cyl("t_water", (0, 0, 1.60), 1.42, 0.165, sides=40)
+    return m.finish()
+
+
+def fountain(statue_path):
+    ob = _fountain_base()
     # bronze rearing horse (Poly Haven CC0), about 2.1 m tall on the plinth
     bpy.ops.import_scene.gltf(filepath=statue_path)
     st = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
@@ -2900,7 +2954,21 @@ def fountain(statue_path):
     for slot in st.material_slots:
         slot.material.name = "statue" if slot.material.name == "horse_statue_01" else "statue_base"
     st.name = "Statue"
-    return [ob, st]
+    return [ob, st, _fountain_water()]
+
+
+def c_fountain():
+    """The fountain again with the bronze horse taken from the model already built, for --country-only, which has no statue files."""
+    bpy.ops.import_scene.fbx(filepath=os.path.join(MODELS, "Fountain.fbx"))
+    st = next(o for o in bpy.context.selected_objects if o.name.startswith("Statue"))
+    for o in [o for o in bpy.context.selected_objects if o is not st]:
+        bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT')
+    st.select_set(True)
+    bpy.context.view_layer.objects.active = st
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    st.name = "Statue"
+    return [_fountain_base(), st, _fountain_water()]
 
 
 def plaza():
@@ -13858,6 +13926,140 @@ def c_porchchair():
     return m.finish()
 
 
+def c_marketstand(flowers=False):
+    """A farmer's stand for the small towns' squares (B1984: three towns had the same bare circle of cobbles): four poles and a striped
+    awning that sags, a plank table on trestles, and on it tilted boxes heaped with apples, carrots, potatoes and cabbages, or, for
+    `flowers`, pails of zinnias with loaves and jars of honey. 2.7 m along x; the seller stands behind (+y), the front is -y."""
+    import random
+    from mathutils import noise
+    rnd = random.Random(611 if flowers else 610)
+    name = "MarketStandB" if flowers else "MarketStand"
+    m = Mesh(name)
+    W, F, K = 1.34, -0.95, 0.62                                                       # half width, front poles, back poles
+    hf, hb = 2.08, 2.52
+    for x in (-W, W):
+        for y, h in ((F, hf), (K, hb)):
+            _tubes(m, "t_timber", [(x + rnd.uniform(-.01, .01), y, -0.04), (x, y, h * .5), (x, y, h)], 0.029, 9, 0.025)
+        m.beam("t_timber", (x, F - 0.1, hf - 0.012), (x, K + 0.06, hb + 0.02), 0.045, 0.045)
+        m.beam("t_timber", (x, K, 0.55), (x, K - 0.5, 0.06), 0.035, 0.035)
+    for y, h in ((F - 0.03, hf), (K, hb)):
+        _tubes(m, "t_timber", [(-W - 0.08, y, h), (0, y, h - 0.012), (W + 0.08, y, h)], 0.024, 9)
+    dye = "t_red" if flowers else "t_green"
+    stripe = [dye if k % 2 == 0 else "t_canvas" for k in range(11)]
+
+    def roof(u, v):
+        x = (-W - 0.1) + (2 * W + 0.2) * u
+        y = K + 0.06 + (F - 0.16 - K - 0.06) * v
+        sag = 0.06 * math.sin(math.pi * v) * (1 + 0.5 * math.sin(x * 2.4)) + 0.012 * noise.noise(Vector((x * 2.2, y * 2.6, 3.0)))
+        return (x, y, hb + 0.055 + (hf - hb) * (v * 1.04) - sag)
+    _cloth(m, stripe, roof, 3, 7)
+
+    def frill(u, v):
+        a = roof(u, 1.0)
+        return (a[0], a[1] - 0.012 - 0.014 * math.sin(a[0] * 10.0) * v, a[2] - v * (0.12 + 0.07 * abs(math.sin(math.pi * u * 11))))
+    _cloth(m, stripe, frill, 6, 2)
+    for k in range(5):                                                                # the table: five boards, their ends not quite in line
+        m.box("t_wood_old", (rnd.uniform(-.02, .02), -0.72 + 0.17 * k, 0.80), (2.5, 0.16, 0.032), rot=(0, 0, rnd.uniform(-.003, .003)))
+    for x in (-0.95, 0.95):
+        m.box("t_timber", (x, -0.38, 0.755), (0.07, 0.82, 0.06))
+        for sy in (-1, 1):
+            m.beam("t_timber", (x, -0.38 + 0.36 * sy, 0.0), (x, -0.38 + 0.13 * sy, 0.74), 0.055, 0.055)
+        m.beam("t_timber", (x, -0.67, 0.25), (x, -0.09, 0.25), 0.04, 0.04)
+    m.beam("t_timber", (-0.95, -0.38, 0.72), (0.95, -0.38, 0.25), 0.04, 0.03)
+
+    def ball(mat, c, r, squat=0.92, seg=9, turn=None):
+        q = bmesh.ops.create_uvsphere(m.bm, u_segments=seg, v_segments=6, radius=r)
+        R = Matrix.Rotation(rnd.uniform(0, 6.28), 3, 'Z') @ Matrix.Rotation(rnd.uniform(-.6, .6), 3, 'X')
+        for v in q["verts"]:
+            v.co.z *= squat
+            v.co = R @ v.co + Vector(c)
+        fs = {f for v in q["verts"] for f in v.link_faces}
+        for f in fs:
+            f.smooth = True
+        m._tag(fs, mat)
+
+    def box(x, y, z0, w, d, h, tip):
+        """A slatted box tipped toward the front; gives the point above its floor at (u, v, height)."""
+        R = Matrix.Rotation(tip, 3, 'X')
+        at = lambda u, v, q: Vector((x, y, z0)) + R @ Vector((u, v, q))
+        rot = (tip, 0, 0)
+        for s in (-1, 1):
+            for q in (0.045, 0.125):
+                m.box("t_wood", at(0, s * d / 2, q), (w, 0.014, 0.062), rot=rot)
+                m.box("t_wood", at(s * (w / 2 - 0.006), 0, q), (0.014, d - 0.02, 0.062), rot=rot)
+            for e in (-1, 1):
+                m.box("t_wood", at(s * (w / 2 - 0.025), e * (d / 2 - 0.02), 0.08), (0.03, 0.03, 0.17), rot=rot)
+        m.box("t_wood", at(0, 0, 0.012), (w - 0.02, d - 0.02, 0.014), rot=rot)
+        return at
+    places = []
+    tip, zb = math.radians(17), 0.872
+    for x in (-0.94, -0.32, 0.30, 0.92)[:2 if flowers else 4]:                         # the rail the boxes lean on
+        m.box("t_timber", (x, -0.40, 0.85), (0.5, 0.05, 0.07))
+    if not flowers:
+        for n, x in enumerate((-0.94, -0.32, 0.30, 0.92)):
+            at = box(x, -0.56, zb, 0.56, 0.44, 0.16, tip)
+            if n == 0:                                                                # red apples, a few still green
+                for i in range(6):
+                    for j in range(4):
+                        ball("t_red" if rnd.random() < .8 else "t_jam_red", at(-0.215 + 0.086 * i, -0.13 + 0.088 * j, 0.115 + rnd.uniform(0, .02)), 0.042)
+                for i in range(4):
+                    for j in range(2):
+                        ball("t_red", at(-0.13 + 0.088 * i, -0.05 + 0.09 * j, 0.175 + rnd.uniform(0, .015)), 0.042)
+            elif n == 1:                                                              # carrots laid side by side, their tops hanging over the back
+                for i in range(15):
+                    a, b = at(-0.22 + 0.031 * i, 0.12 + rnd.uniform(-.02, .02), 0.12 + 0.03 * (i % 3)), at(-0.22 + 0.031 * i + rnd.uniform(-.03, .03), -0.15 + rnd.uniform(-.02, .03), 0.115 + 0.03 * (i % 3))
+                    _tubes(m, "g_orange", [a, a.lerp(b, .3), a.lerp(b, .7), b], 0.021, 7, 0.005)
+                    for q in range(3):
+                        _tubes(m, "t_stalk", [a, a + Vector((rnd.uniform(-.03, .03), 0.06, 0.035)), a + Vector((rnd.uniform(-.06, .06), 0.15, rnd.uniform(0, .05)))], 0.005, 4, 0.003)
+            elif n == 2:                                                              # potatoes
+                for i in range(6):
+                    for j in range(5):
+                        _blob(m, "g_tan", at(-0.21 + 0.084 * i + rnd.uniform(-.01, .01), -0.16 + 0.078 * j, 0.105 + rnd.uniform(0, .045)), (0.05, 0.037, 0.034), 40 + i * 7 + j, sub=1, rough=0.25, freq=1.6)
+            else:
+                for i in range(3):
+                    for j in range(2):
+                        p_ = at(-0.17 + 0.17 * i, -0.10 + 0.19 * j, 0.03)
+                        places.append(("cabbage" if (i + j) % 2 else "lettuce", tuple(p_), 0.62))
+        for k, (x, s) in enumerate(((-1.0, .17), (-0.62, .14), (-0.27, .125))):           # pumpkins on the ground before the table
+            c = Vector((x, -1.05 + 0.05 * k, s * .74))
+            seg = 24
+            rings = []
+            for i in range(9):
+                f = math.pi * (i + .0) / 8
+                rr, zz = math.sin(f) * s, -math.cos(f) * s * .76
+                rings.append([m.bm.verts.new(c + Vector(((max(rr, .004) * (1 - .11 * abs(math.cos(4 * t)) ** 6)) * math.cos(t), max(rr, .004) * (1 - .11 * abs(math.cos(4 * t)) ** 6) * math.sin(t), zz - (0.02 if i in (0, 8) else 0) * (1 if i == 8 else -1)))) for t in (math.tau * q / seg for q in range(seg))])
+            fs = set()
+            for a, b in zip(rings, rings[1:]):
+                for q in range(seg):
+                    fs.add(m.bm.faces.new((a[q], a[(q + 1) % seg], b[(q + 1) % seg], b[q])))
+            for f in fs:
+                f.smooth = True
+            m._tag(fs, "g_orange")
+            _tubes(m, "t_stalk", [c + Vector((0, 0, s * .68)), c + Vector((.01, .01, s * .68 + .05)), c + Vector((.04, .01, s * .68 + .075))], 0.014, 6, 0.011)
+        for x, mat in ((0.62, "g_tan"), (1.0, "t_sack")):                              # sacks of meal behind and a basket of eggs
+            _blob(m, "t_sack", (x, 0.30, 0.25), (0.20, 0.17, 0.29), int(x * 10), sub=2, rough=0.14, freq=1.2)
+            _blob(m, "t_sack", (x, 0.30, 0.56), (0.055, 0.05, 0.07), int(x * 10) + 3, sub=1, rough=0.2)
+    else:
+        at = box(-0.94, -0.56, zb, 0.56, 0.44, 0.16, tip)                                 # round loaves
+        for i in range(3):
+            for j in range(2):
+                _blob(m, "t_crust", at(-0.18 + 0.18 * i, -0.10 + 0.20 * j, 0.13), (0.088, 0.088, 0.058), 60 + i * 3 + j, sub=2, rough=0.07, freq=2.0)
+        at = box(-0.32, -0.56, zb, 0.56, 0.44, 0.16, tip)                                 # long loaves
+        for i in range(5):
+            _blob(m, "t_crust", at(-0.2 + 0.1 * i, 0, 0.14 + .012 * (i % 2)), (0.045, 0.20, 0.042), 70 + i, sub=2, rough=0.08, freq=2.0)
+        for i in range(4):                                                             # jars of honey and jam
+            for j in range(2):
+                c, col = (0.12 + 0.115 * i, -0.62 + 0.13 * j, 0.816), ("t_jam_honey", "t_jam_red")[(i + j) % 2]
+                _lathe(m, col, c, [(0, 0.038), (0.01, 0.043), (0.085, 0.043), (0.1, 0.034), (0.108, 0.034)], sides=14)
+                _lathe(m, ("t_gingham", "t_weave_red")[j], c, [(0.104, 0.046), (0.112, 0.038), (0.118, 0.0)], sides=14)
+        for k, (x, y, z) in enumerate(((0.72, -0.5, 0.816), (1.03, -0.5, 0.816), (-0.95, -1.12, 0), (-0.60, -1.17, 0), (-0.25, -1.10, 0), (0.75, -1.14, 0), (1.10, -1.10, 0))):      # pails of cut flowers
+            r = 0.125 if z else 0.15
+            _lathe(m, "t_galv", (x, y, z), [(0, r * .76), (0.012, r * .78), (0.24, r), (0.255, r * 1.05), (0.262, r), (0.235, r * .93), (0.2, 0.0)], sides=18)
+            for a in (0.3 + k, 2.4 + k, 4.5 + k):
+                places.append(("zinnia", (x + r * .45 * math.cos(a), y + r * .45 * math.sin(a), z + 0.20), 0.8 + 0.1 * (k % 3)))
+    return [m.finish(recalc=False)] + (garden_plants(name, 612, places) if places else [])
+
+
 def c_polorack():
     """The players' end of a polo match (B1984: the field was posts on grass): a wooden rack with seven cane mallets hung by their
     heads, two helmets on its shelf, a pail of white balls, a tack trunk with leg wraps on its lid and two water buckets. 2.6 m along x, seen from -y."""
@@ -14533,7 +14735,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("RiverSnag", c_riversnag), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("PorchChair", c_porchchair), ("PoloRack", c_polorack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("Fountain", lambda: c_fountain()), ("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("RiverSnag", c_riversnag), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("PorchChair", c_porchchair), ("MarketStand", c_marketstand), ("MarketStandB", lambda: c_marketstand(True)), ("PoloRack", c_polorack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
