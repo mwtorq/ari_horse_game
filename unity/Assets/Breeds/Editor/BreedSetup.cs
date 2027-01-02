@@ -472,14 +472,24 @@ namespace Breeds.EditorTools
                         case 1:
                             float tz = Mathf.Clamp((Vector3.Dot(p, up) - midBody) / halfBody, -1f, 1f);
                             float tx = Mathf.Clamp01(Mathf.Abs(Vector3.Dot(p, side)) / maxSide);
-                            dWide[v] += w * ShapeStep * (1f - 0.65f * tz * tz) * Vector3.Dot(off, side) * side;
-                            // ... and eases off toward the breast and the flank, so the chest curves into the belly.
                             float ty = Mathf.Clamp01((Vector3.Dot(p, ahead) - rearBody) / bodyLen);
+                            dWide[v] += w * ShapeStep * (1f - 0.65f * tz * tz) * (1f - 0.3f * Mathf.SmoothStep(0f, 1f, (0.35f - ty) / 0.3f)) * Vector3.Dot(off, side) * side;
+                            // ... and eases off toward the breast and the flank, so the chest curves into the belly.
                             float ends = 1f - 0.7f * Mathf.SmoothStep(0f, 1f, (ty - 0.6f) / 0.4f) - 0.4f * Mathf.SmoothStep(0f, 1f, (0.25f - ty) / 0.25f);
                             dDeep[v] += w * ShapeStep * (1f - 0.55f * tx * tx) * ends * Mathf.Min(0f, Vector3.Dot(p, up) - spineUp) * up;
                             break;
                         case 2: dNeck[v] += w * ShapeStep * off; break;
-                        case 3: dLegs[v] += w * ShapeStep * off; break;
+                        case 3:
+                            // A wide breed is wide through the thigh as well, easing out toward the hock (B1984): with only the
+                            // barrel widened, the hips of a Clydesdale stood out as a corner over narrow thighs.
+                            var (hip, flat) = Haunch(bones[bi].name, u);
+                            dLegs[v] += w * ShapeStep * (off - flat * Vector3.Dot(off, side) * side);
+                            if (hip > 0f)
+                            {
+                                float across = Vector3.Dot(p, side), outer = Mathf.Sign(across) * (across - Vector3.Dot(h + ax * u, side));
+                                dWide[v] += w * ShapeStep * hip * Mathf.SmoothStep(0f, 1f, outer / (0.2f * maxSide)) * across * side;
+                            }
+                            break;
                     }
                 }
                 Add(bw.boneIndex0, bw.weight0); Add(bw.boneIndex1, bw.weight1); Add(bw.boneIndex2, bw.weight2); Add(bw.boneIndex3, bw.weight3);
@@ -503,6 +513,16 @@ namespace Breeds.EditorTools
             Meshes[key] = mesh;
             Debug.Log($"[Breeds] {path}: {n} vertices, blend shapes {string.Join(", ", Shapes)}");
             return mesh;
+        }
+
+        /// <summary>How much of the breed's width the outer side of a hind leg takes at <paramref name="u"/> along the bone, and
+        /// how much of the thick legs' own sideways growth it gives up for that. Same numbers as breed_preview.py.</summary>
+        static (float hip, float flat) Haunch(string bone, float u)
+        {
+            if (bone.Contains("Thing")) return (Mathf.Lerp(0.5f, 0.75f, u), 1f);      // the Paint model's name for the thigh
+            if (!bone.Contains("Calf")) return (0f, 0f);
+            float left = 1f - Mathf.SmoothStep(0f, 1f, u / 0.8f);
+            return (0.75f * left, left);
         }
 
         static readonly BreedCatalog.Breed LongMane = new BreedCatalog.Breed { name = "No breed" };
@@ -1143,6 +1163,9 @@ namespace Breeds.EditorTools
 
         static Material featherMat;
 
+        /// <summary>Feather strands to a square unit of leg, on a horse 1.6 units tall.</summary>
+        const float FeatherDensity = 5400f;
+
         /// <summary>
         /// Feathering: hair cards that hang from the coat around and behind the fetlocks down over the hooves, skinned
         /// like the coat under them and colored from the coat texture at their root (white socks, white feathers).
@@ -1162,50 +1185,148 @@ namespace Breeds.EditorTools
                 Vector3 up = coat.transform.InverseTransformDirection(tilt.up).normalized;
                 float lo = float.MaxValue, hi = float.MinValue;
                 foreach (var v in verts) { float h = Vector3.Dot(v, up); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
-                // Sizes below are for a horse 1.6 units tall, as in the Blender preview.
+                // Sizes below are for a horse 1.6 units tall, as in the Blender preview (feathers in breed_preview.py).
+                // Jan 1 (B1984): fine strands rooted all over the back and sides of the cannon and fetlock. They fall down over
+                // the joint to the top of the hoof without going into the leg and draw together into locks. The wide cards before them
+                // looked like cut paper, and a draft horse's thick legs had swallowed half of them: the strands are laid on the
+                // leg in the breed's own shape, and carry that shape's moves.
                 float k = (hi - lo) / 1.6f, f = b.feather;
-                // Dec 23: thin tapered strands that hang a short way from the back of the cannon and fetlock and stop
-                // above the hoof (the earlier wide cards ran to the ground and hid the legs in a white bell).
-                float top = (0.10f + 0.20f * f) * k, drop = (0.05f + 0.06f * f) * k, reach = (0.012f + 0.025f * f) * k;
-                float width = 0.009f * k, floorH = 0.06f * k;
+                float top = (0.12f + 0.20f * f) * k, length = (0.075f + 0.105f * f) * k, floorH = 0.05f * k;
                 Vector3 back = coat.transform.InverseTransformDirection(-tilt.forward).normalized;
+                Vector3 across = coat.transform.InverseTransformDirection(tilt.right).normalized;
                 bool Lower(int bi) => bi >= 0 && bi < bones.Length && bones[bi] != null && rig.feather.Any(x => bones[bi].name.Contains(x));
+                int kinds = src.blendShapeCount;
+                var moves = new Vector3[kinds][]; var much = new float[kinds];
+                var at = (Vector3[])verts.Clone();
+                for (int c = 0; c < kinds; c++)
+                {
+                    moves[c] = new Vector3[n];
+                    src.GetBlendShapeFrameVertices(c, 0, moves[c], null, null);
+                    much[c] = coat.GetBlendShapeWeight(c) / 100f;
+                    for (int v = 0; v < n; v++) at[v] += moves[c][v] * much[c];
+                }
                 var rng = new System.Random(7);
-                var cv = new List<Vector3>(); var cn = new List<Vector3>(); var cu = new List<Vector2>(); var cw = new List<BoneWeight>(); var tri = new List<int>();
+                float Rnd() => (float)rng.NextDouble();
+                float Ease(float x) => Mathf.SmoothStep(0f, 1f, x);
+                var low = new bool[n]; var leg = new int[n]; var onLeg = new List<int>[4];
+                for (int c = 0; c < 4; c++) onLeg[c] = new List<int>();
+                float backMin = float.MaxValue, backMax = float.MinValue;
                 for (int v = 0; v < n; v++)
                 {
-                    var w = weights[v];
-                    if (!Lower(w.boneIndex0) || w.weight0 < 0.3f) continue;   // weights come sorted, heaviest first
-                    float h = Vector3.Dot(verts[v], up) - lo;
-                    if (h < 0.08f * k || h > top) continue;
-                    Vector3 nh = normals[v] - Vector3.Dot(normals[v], up) * up;
-                    if (nh.magnitude < 0.2f) continue;
+                    low[v] = Lower(weights[v].boneIndex0) && Vector3.Dot(at[v], up) - lo < top + 0.08f * k;      // weights come sorted, heaviest first
+                    if (!low[v]) continue;
+                    backMin = Mathf.Min(backMin, Vector3.Dot(at[v], back)); backMax = Mathf.Max(backMax, Vector3.Dot(at[v], back));
+                }
+                for (int v = 0; v < n; v++)
+                {
+                    if (!low[v]) continue;
+                    leg[v] = (Vector3.Dot(at[v], across) > 0f ? 2 : 0) + (Vector3.Dot(at[v], back) > 0.5f * (backMin + backMax) ? 1 : 0);
+                    onLeg[leg[v]].Add(v);
+                }
+                const int Steps = 4;
+                float[] outward = { 0.34f, 0.20f, 0.05f, -0.02f }, pull = { 0f, 0f, 0.10f, 0.28f, 0.50f }, wide = { 0.8f, 1f, 0.95f, 0.7f, 0.12f }, mixed = { 0f, 0.15f, 0.35f, 0.5f, 0.5f };
+                var lines = new List<(Vector3[] line, int[] near, Vector3 n)>();
+                var ofLeg = new List<int>[4];
+                for (int c = 0; c < 4; c++) ofLeg[c] = new List<int>();
+                var tris = src.triangles;
+                for (int q = 0; q < tris.Length; q += 3)
+                {
+                    int i0 = tris[q], i1 = tris[q + 1], i2 = tris[q + 2];
+                    if (!low[i0] || !low[i1] || !low[i2]) continue;
+                    Vector3 e1 = at[i1] - at[i0], e2 = at[i2] - at[i0];
+                    Vector3 nh = normals[i0] + normals[i1] + normals[i2];
+                    nh -= Vector3.Dot(nh, up) * up;
+                    if (nh.magnitude < 0.3f) continue;
                     nh.Normalize();
                     float behind = Vector3.Dot(nh, back);
-                    if (behind < -0.2f || rng.NextDouble() > 0.35 + 0.65 * Mathf.Max(0f, behind)) continue;
-                    behind = Mathf.Max(0f, behind);
-                    Vector3 t = Vector3.Cross(nh, up).normalized * width * (0.7f + 0.6f * (float)rng.NextDouble());
-                    Vector3 root = verts[v] - nh * 0.003f * k;
-                    float tipH = Mathf.Max(floorH, h - drop * (0.6f + 0.6f * (float)rng.NextDouble()));
-                    Vector3 tip = verts[v] - (h - tipH) * up + nh * reach * (0.5f + 0.8f * behind + 0.3f * (float)rng.NextDouble());
-                    Vector3 mid = (root + tip) * 0.5f + nh * reach * 0.25f;
+                    float want = 0.5f * Vector3.Cross(e1, e2).magnitude / (k * k) * FeatherDensity * (0.10f + 0.90f * Ease(behind + 0.55f));
+                    for (int c = Mathf.FloorToInt(want + Rnd()); c > 0; c--)
+                    {
+                        float u = Rnd(), w = Rnd();
+                        if (u + w > 1f) { u = 1f - u; w = 1f - w; }
+                        Vector3 r = at[i0] + u * e1 + w * e2;
+                        float h = Vector3.Dot(r, up) - lo;
+                        int root = rng.Next(3) switch { 0 => i0, 1 => i1, _ => i2 };
+                        if (h < 0.075f * k || h > top - 0.05f * k * f * Rnd()) continue;
+                        float fall = length * (0.50f + 0.65f * Rnd()) * (0.5f + 0.5f * Ease((behind + 0.6f) / 1.2f)) / Steps;
+                        fall = Mathf.Min(fall, (h - floorH * (0.8f + 0.5f * Rnd())) / Steps);        // the hooves stay clear (user, B493)
+                        Vector3 sway = Vector3.Cross(nh, up) * (Rnd() - 0.5f) * 0.22f;
+                        var line = new Vector3[Steps + 1]; var near = new int[Steps + 1];
+                        Vector3 p = r - nh * 0.002f * k;
+                        line[0] = p; near[0] = root;
+                        for (int s = 1; s <= Steps; s++)
+                        {
+                            p += (nh * (outward[s - 1] * (0.6f + 0.5f * Mathf.Max(0f, behind))) + sway - up).normalized * fall;
+                            float ph = Vector3.Dot(p, up) - lo;
+                            if (ph < floorH) p += up * (0.85f * (floorH - ph));
+                            int close = root; float best = float.MaxValue;
+                            foreach (int o in onLeg[leg[i0]]) { float d = (at[o] - p).sqrMagnitude; if (d < best) { best = d; close = o; } }
+                            float gap = Vector3.Dot(p - at[close], normals[close]), need = (0.003f + 0.002f * s * (0.4f + 0.6f * Mathf.Max(0f, behind))) * k;
+                            if (gap < need) p += normals[close] * (need - gap);
+                            line[s] = p; near[s] = close;
+                        }
+                        ofLeg[leg[i0]].Add(lines.Count);
+                        lines.Add((line, near, nh));
+                    }
+                }
+                // Each strand leans toward the lock it belongs to: the nearest of every eighth strand.
+                foreach (var mine in ofLeg)
+                {
+                    if (mine.Count == 0) continue;
+                    var heads = mine.OrderBy(_ => rng.Next()).Take(Mathf.Max(1, mine.Count / 8)).ToArray();
+                    foreach (int i in mine)
+                    {
+                        int head = heads[0]; float best = float.MaxValue;
+                        foreach (int o in heads) { float d = (lines[o].line[0] - lines[i].line[0]).sqrMagnitude; if (d < best) { best = d; head = o; } }
+                        if (head == i) continue;
+                        for (int s = 2; s <= Steps; s++)
+                        {
+                            Vector3 g = lines[head].line[s] - lines[i].line[s];
+                            g -= 0.75f * Vector3.Dot(g, up) * up;
+                            lines[i].line[s] += g * pull[s];
+                        }
+                    }
+                }
+                var cv = new List<Vector3>(); var cn = new List<Vector3>(); var cu = new List<Vector2>(); var cw = new List<BoneWeight>(); var tri = new List<int>();
+                var like = new List<int>();       // the coat point each strand point moves with
+                var mix = new Dictionary<int, float>();
+                foreach (var (line, near, nh) in lines)
+                {
+                    Vector3 t = Vector3.Cross(nh, up).normalized;
+                    float w = 0.0028f * k * (0.75f + 0.5f * Rnd());
+                    Vector3 lean = (nh + t * ((Rnd() - 0.5f) * 0.9f)).normalized;      // the light breaks up over the hair
                     int i = cv.Count;
-                    cv.AddRange(new[] { root - t, root + t, mid - t * 0.8f, mid + t * 0.8f, tip - t * 0.15f, tip + t * 0.15f });
-                    for (int j = 0; j < 6; j++) { cn.Add(nh); cu.Add(uv[v]); cw.Add(w); }
-                    tri.AddRange(new[] { i, i + 1, i + 3, i, i + 3, i + 2, i + 2, i + 3, i + 5, i + 2, i + 5, i + 4 });
+                    for (int s = 0; s <= Steps; s++)
+                    {
+                        Vector3 rest = line[s];
+                        for (int c = 0; c < kinds; c++) rest -= moves[c][near[s]] * much[c];
+                        mix.Clear();
+                        Share(weights[near[0]], 1f - mixed[s], mix, _ => true); Share(weights[near[s]], mixed[s], mix, _ => true);
+                        var bw = Most(mix);
+                        for (int e = -1; e <= 1; e += 2)
+                        {
+                            cv.Add(rest + t * (e * w * wide[s])); cn.Add(lean); cu.Add(uv[near[0]]); cw.Add(bw); like.Add(near[s]);
+                        }
+                        if (s > 0) { int j = i + 2 * s; tri.AddRange(new[] { j - 2, j - 1, j + 1, j - 2, j + 1, j }); }
+                    }
                 }
                 if (cv.Count == 0) return;
                 mesh = new Mesh { name = key };
                 if (cv.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(cv); mesh.SetNormals(cn); mesh.SetUVs(0, cu); mesh.boneWeights = cw.ToArray(); mesh.SetTriangles(tri, 0);
                 mesh.bindposes = src.bindposes;
+                for (int c = 0; c < kinds; c++)
+                {
+                    var moved = like.Select(v => moves[c][v]).ToArray();
+                    if (moved.Any(m => m.sqrMagnitude > 1e-12f)) mesh.AddBlendShapeFrame(src.GetBlendShapeName(c), 100f, moved, null, null);      // the neck's shape moves no leg
+                }
                 mesh.RecalculateBounds();
                 Directory.CreateDirectory(Path.GetFullPath(Gen));
                 string path = $"{Gen}/{key}.asset";
                 AssetDatabase.DeleteAsset(path);
                 AssetDatabase.CreateAsset(mesh, path);
                 Meshes[key] = mesh;
-                Debug.Log($"[Breeds] {b.name} feathering: {tri.Count / 12} hair cards");
+                Debug.Log($"[Breeds] {b.name} feathering: {lines.Count} strands, {tri.Count / 3} triangles");
             }
             if (featherMat == null)
             {
@@ -1229,6 +1350,7 @@ namespace Breeds.EditorTools
             fr.bones = bones;
             fr.rootBone = coat.rootBone;
             fr.sharedMaterial = featherMat;
+            for (int c = 0; c < mesh.blendShapeCount; c++) fr.SetBlendShapeWeight(c, coat.GetBlendShapeWeight(coat.sharedMesh.GetBlendShapeIndex(mesh.GetBlendShapeName(c))));
             fr.localBounds = coat.localBounds;
             fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }

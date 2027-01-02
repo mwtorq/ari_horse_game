@@ -88,7 +88,7 @@ namespace Backlog
             for (int i = 0; i < limbs.Count; i++)
             {
                 float d = Off(p, limbs[i]);
-                light *= i == 0 ? 1f - 0.62f * (1f - Soft((d + 0.12f * size) / (0.36f * size))) : 1f - 0.30f * (1f - Soft((d + 0.01f * size) / (0.10f * size)));
+                light *= i == 0 ? 1f - 0.62f * (1f - Soft((d + 0.12f * size) / (0.36f * size))) : 1f - 0.42f * (1f - Soft((d + 0.01f * size) / (0.10f * size)));
             }
             return Mathf.Min(0.78f, 1f - light);
         }
