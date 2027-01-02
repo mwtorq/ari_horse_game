@@ -239,6 +239,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] shop window light: {ShopSpill(cl, life.transform, data.props)} patches on the sidewalks after dark");
             Debug.Log($"[CityLife] roof warning lights: {RoofLights(cl, life.transform, world, data.props)}");
             int props = StreetProps(cl, life.transform);
+            Debug.Log($"[CityLife] signal cabinets: {SignalCabinets(cl, life.transform)}");
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
@@ -2467,6 +2468,80 @@ namespace CityLife.EditorTools
                 }
             TrashDay(cl, holder, people);
             return made;
+        }
+
+        /// <summary>The traffic signals' control cabinets (B2529, Tools/city/build_signal_cabinet.py): one near each crossing, in line with the
+        /// hydrants and mailboxes, its door to the buildings so that whoever opens it sees the signals. About one in three is
+        /// painted with horses. Each is solid and drawn to about 75 m.</summary>
+        static string SignalCabinets(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/Signal_Cabinet";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var kinds = Enumerable.Range(0, 2).Select(k => model != null ? model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Cabinet_" + k) : null).ToArray();
+            if (kinds.Any(k => k == null) || col == null || lit == null) { Debug.LogWarning("[CityLife] signal cabinets FAIL: Signal_Cabinet files missing"); return "none"; }
+            var look = new Material(lit) { name = "Signal_Cabinet" };
+            look.SetTexture("_BaseMap", col); look.SetFloat("_Smoothness", 0.38f);
+            var holder = new GameObject("Signal cabinets").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(2529);
+            var done = new HashSet<int>();
+            int made = 0, painted = 0;
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
+            Physics.SyncTransforms();
+            foreach (int s in Enumerable.Range(0, cl.segA.Length).OrderBy(_ => rnd.Next()))
+                foreach (bool first in new[] { true, false })
+                {
+                    int node = first ? cl.segA[s] : cl.segB[s];
+                    if (done.Contains(node)) continue;
+                    Vector3 pa = cl.NodePos(node), pb = cl.NodePos(first ? cl.segB[s] : cl.segA[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized;
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Vector3 r = new Vector3(d.z, 0f, -d.x) * side;
+                        if (Beside(cl, s, r) != Walk.Wide) continue;
+                        bool placed = false;
+                        foreach (float from in new[] { 15.4f, 17.2f, 19f })                // past the curb ramps and the signal's pole
+                        {
+                            Vector3 c = pa + d * from + r * 9.45f;
+                            c.y = cl.walkY;
+                            var rot = Quaternion.LookRotation(r, Vector3.up);
+                            if (!Clear(c + Vector3.up * 1.1f, new Vector3(0.85f, 1.0f, 0.75f), rot)) continue;
+                            if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)) continue;
+                            if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
+                            bool paved = true;
+                            foreach (float e in new[] { -0.42f, 0.42f })
+                                paved &= Physics.Raycast(c + rot * new Vector3(e, 1f, 0f), Vector3.down, out RaycastHit hit, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - cl.walkY) < 0.03f;
+                            if (!paved) continue;
+                            int kind = rnd.NextDouble() < 0.34 ? 1 : 0;
+                            var at = new GameObject("StreetCabinet_" + made).transform;
+                            at.SetParent(holder, false);
+                            at.SetPositionAndRotation(c, rot);
+                            propFeet.Add(("Cabinet", c, rot));
+                            var go = UnityEngine.Object.Instantiate(kinds[kind].gameObject, at);
+                            go.name = "Model";
+                            go.transform.localPosition = Vector3.zero;
+                            var mr = go.GetComponent<MeshRenderer>();
+                            mr.sharedMaterial = look;
+                            var lod = at.gameObject.AddComponent<LODGroup>();
+                            lod.fadeMode = LODFadeMode.None;
+                            lod.SetLODs(new[] { new LOD(0.01f, new Renderer[] { mr }) });
+                            lod.RecalculateBounds();
+                            lod.SetLODs(new[] { new LOD(lod.size / (75f * view), new Renderer[] { mr }) });
+                            var solid = at.gameObject.AddComponent<BoxCollider>();
+                            solid.center = new Vector3(0f, 0.785f, 0f); solid.size = new Vector3(0.9f, 1.57f, 0.6f);
+                            Physics.SyncTransforms();
+                            made++; painted += kind; placed = true;
+                            break;
+                        }
+                        if (placed) { done.Add(node); break; }
+                    }
+                }
+            if (made == 0) Debug.LogWarning("[CityLife] signal cabinets FAIL: no place found");
+            return $"{made} at {cl.nodes.Length} crossings, {painted} of them painted";
         }
 
         /// <summary>Trash day (B2488, Tools/city/build_curb_trash.py): three tied black bags and a bundle of flattened boxes on about one
@@ -5254,6 +5329,7 @@ namespace CityLife.EditorTools
                     case "Prop_Hydrant": Foot(at, rot, 0, 0f, 0f, 0.33f, 0.33f); break;
                     case "Prop_Bin": Foot(at, rot, 0, 0f, 0f, 0.56f, 0.56f); break;
                     case "Trash": Foot(at, rot, 0, 0f, 0.05f, 1.0f, 0.62f); break;
+                    case "Cabinet": Foot(at, rot, 0, 0f, 0f, 0.74f, 0.52f); break;
                     case "Prop_Mailbox": Foot(at, rot, 0, 0f, 0f, 0.5f, 0.5f); break;
                     case "Prop_News": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.4f); break;
                     case "Prop_Bench": Foot(at, rot, 1, 0f, 0.02f, 1.02f, 0.5f); break;
