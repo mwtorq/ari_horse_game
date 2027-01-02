@@ -230,9 +230,9 @@
    "base": "Economy/Art/Textures/dive_sponge_diff.jpg",
    "normal": "Economy/Art/Textures/dive_sponge_nor.jpg",
    "color": [
-    0.86,
-    0.5,
-    0.24
+    0.94,
+    0.74,
+    0.36
    ],
    "smoothness": 0.08,
    "metallic": 0.0,
