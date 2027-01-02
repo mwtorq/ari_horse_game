@@ -538,6 +538,44 @@ if main is not None and len(main["flat"]) > 2000:
                                   "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
                     bars += 1
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+# Trees the river has brought down (B1984, Fern River): a root plate up the bank, the trunk in the current. One every few hundred
+# yards on either bank of the wide rivers, never where a road, a crossing, a dock or anything else stands, nor two near each other.
+rt_, snags = random.Random(2703), []
+stand_ = np.frombuffer(zlib.decompress(open(os.path.join(OUT, "trees.bin"), "rb").read()), "<f4").reshape(-1, 5)
+if main is not None:
+    firm = np.array([(p["x"], p["z"]) for p in props if p["m"] not in growth and p["m"] != "BankGravel"], np.float64)
+    for rv in data.get("rivers", []):
+        f = rv["flat"]
+        pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+        far = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            far.append(far[-1] + math.hypot(b[0] - a[0], b[2] - a[2]))
+        if far[-1] < 400 or sorted(q[3] for q in pts)[len(pts) // 2] < 7.5:
+            continue
+        run = rt_.uniform(60, 140)
+        while run < far[-1] - 40:
+            side, done = rt_.choice((-1, 1)), False
+            for step in range(24):                                                # walks on along the river until the bank suits
+                spot = at_bank(run + 4 * step, side)
+                if spot is None:
+                    continue
+                x, z, wy, tx, tz, nx, nz = spot
+                lie = [ground(x + nx * u, z + nz * u) - wy for u in (2.0, 2.9, -2.5, -5.5)]
+                mx, mz = x - 2 * nx, z - 2 * nz
+                if (not 0.30 < lie[0] < 0.85 or not 0.45 < lie[1] < 1.15 or lie[2] > -0.25 or lie[3] > -0.55 or np.hypot(firm[:, 0] - mx, firm[:, 1] - mz).min() < 9
+                        or np.hypot(lanes[:, 0] - mx, lanes[:, 1] - mz).min() < 16 or any(math.hypot(mx - q[0], mz - q[1]) < 120 for q in snags)
+                        or any(np.hypot(stand_[:, 0] - x - nx * u, stand_[:, 1] - z - nz * u).min() < 2.4 for u in (-2, 0, 2, 4))):
+                    continue
+                big = round(rt_.uniform(0.88, 1.12), 2)
+                # a few degrees downstream: the current has swung its top
+                props.append({"m": "RiverSnag", "x": round(x, 3), "y": round(wy + min(0.0, lie[1] - 0.73 * big), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(nz, nx)) + rt_.uniform(-18, 18)) % 360, 1),
+                              "s": [big, big, big], "col": 1, "c": -1, "life": "seabed"})
+                snags.append((mx, mz)); done = True
+                # nothing else of the bank's growth stands in it
+                props[:] = [p for p in props if p.get("life") != "seabed" or p["m"] not in growth and p["m"] != "BankGravel" or abs((p["x"] - x) * tx + (p["z"] - z) * tz) > 1.6 or not -7 < (p["x"] - x) * nx + (p["z"] - z) * nz < 4]
+                break
+            run += (4 * step if done else 0) + rt_.uniform(170, 380)
+print(f"seabed_life: {len(snags)} fallen trees along the wide rivers", snags[:40])
 # The rodeo's chutes at the arena's west end, their gates to the dirt and their walk along its fence (B1984).
 if "rodeo" in P:
     x, z = P["rodeo"][0] - 26.6, P["rodeo"][1]
