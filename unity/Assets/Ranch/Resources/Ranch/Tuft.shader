@@ -169,9 +169,9 @@ Shader "Ranch/Tuft"
                 // A tuft is a few flat cards, and one seen nearly from its edge squeezed all its blades into a green plank standing
                 // in the lawn (B2361, build 3769, season-horse-summer). It now loses blades one by one as it turns, and is
                 // gone before it is a plank; the tuft's other cards face you then. Near you only: far off a card is a few dots.
+                float3 face = cross(ddx(i.at.xyz), ddy(i.at.xyz));      // outside the test: a slope between pixels is undefined inside one on some phones
                 if (away > 0.0 && away < 25.0 && _Cutoff > 0.01h)
                 {
-                    float3 face = cross(ddx(i.at.xyz), ddy(i.at.xyz));
                     half facing = half(abs(dot(face, i.at.xyz)) / max(length(face) * away, 1e-12));
                     half blade = half(frac(sin(floor(i.lit.uv.x * 90.0) * 12.99) * 437.58));
                     clip(max(smoothstep(0.10h, 0.38h, facing), half(saturate(away * 0.1 - 1.5))) - 0.96h * blade - 0.02h);
