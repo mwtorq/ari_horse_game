@@ -389,6 +389,165 @@ namespace Breeds.EditorTools
             Debug.Log($"[Breeds] western straps fitted to the coat: {done} points of {smr.name} ({points} in the file, off by {best:0.00000} of its size)");
         }
 
+        /// <summary>Points of the eye's glass by their place in its picture, and how much deeper each lies, as a share of the eye's size.</summary>
+        static readonly Vector3[] EyeDeep =
+        {
+            new Vector3(0.9326f, 0.1453f, 0.15f),
+            new Vector3(0.9412f, 0.1421f, 0.2f), new Vector3(0.9251f, 0.1506f, 0.18f), new Vector3(0.9404f, 0.1384f, 0.17f),
+            new Vector3(0.9307f, 0.1419f, 0.2f), new Vector3(0.9192f, 0.1578f, 0.118f), new Vector3(0.9208f, 0.1463f, 0.118f),
+            new Vector3(0.9223f, 0.1479f, 0.118f), new Vector3(0.9158f, 0.1559f, 0.118f), new Vector3(0.9138f, 0.1547f, 0.118f),
+            new Vector3(0.9505f, 0.1376f, 0.118f), new Vector3(0.9507f, 0.1354f, 0.118f), new Vector3(0.9297f, 0.14f, 0.118f),
+            new Vector3(0.9399f, 0.1363f, 0.118f),
+        };
+
+        /// <summary>The glass of each eye is a whole ball, and as the eye turned in the horse's moves its upper front edge came out
+        /// through the brow as a brown patch (B1984). The points there, which never show between the lids, lie a little deeper.
+        /// Same as seat_eyes in Tools/blender/breed_preview.py.</summary>
+        static void SeatEyes(Mesh src, SkinnedMeshRenderer smr, Vector3[] verts, BoneWeight[] weights)
+        {
+            var uv = src.uv;
+            if (uv.Length != verts.Length) return;
+            int moved = 0;
+            foreach (var eye in Enumerable.Range(0, verts.Length).GroupBy(v => weights[v].boneIndex0).ToArray())
+            {
+                // The middle of the ball from its different places: the importer splits points at seams.
+                var spots = eye.Select(v => verts[v]).Distinct().ToArray();
+                Vector3 mid = Vector3.zero;
+                foreach (var p in spots) mid += p / spots.Length;
+                float size = spots.Average(p => (p - mid).magnitude);
+                foreach (int v in eye)
+                    foreach (var d in EyeDeep)
+                        if (Mathf.Abs(uv[v].x - d.x) < 2e-4f && Mathf.Abs(uv[v].y - d.y) < 2e-4f) { verts[v] -= (verts[v] - mid).normalized * (d.z * size); moved++; break; }
+            }
+            Debug.Log($"[Breeds] eyes under the brow: {moved} points on {smr.name}");
+            if (moved < 2 * EyeDeep.Length) Debug.LogWarning("[Breeds] eyes under the brow: some points were not found");
+        }
+
+        /// <summary>The model's file keeps hard creases at some 430 points (down the throat, over the hocks and knees, round the
+        /// brow, cheek and nostrils), which drew a sharp line of shade across a round horse (B1984). Every point gets one normal, the
+        /// middle of those that meet there, except the edge of the sole. Sides that face away from each other, such as the two faces
+        /// of an ear's rim, stay apart. Same as soft_normals in Tools/blender/breed_preview.py.</summary>
+        static void SoftCreases(Mesh mesh, Transform[] bones, BoneWeight[] weights)
+        {
+            var verts = mesh.vertices; var normals = mesh.normals; var tangents = mesh.tangents;
+            if (normals.Length != verts.Length || weights.Length != verts.Length) return;
+            float same = mesh.bounds.size.magnitude * 2e-5f;
+            var soft = (Vector3[])normals.Clone();
+            int made = 0;
+            foreach (var spot in Enumerable.Range(0, verts.Length).GroupBy(v => (Mathf.RoundToInt(verts[v].x / same), Mathf.RoundToInt(verts[v].y / same), Mathf.RoundToInt(verts[v].z / same))))
+            {
+                var at = spot.ToArray();
+                int bone = weights[at[0]].boneIndex0;
+                if (at.Length < 2 || bone < 0 || bone >= bones.Length || bones[bone] == null || bones[bone].name.Contains("_Toe_")) continue;
+                var own = new List<Vector3>();
+                foreach (int v in at) if (!own.Any(m => Vector3.Dot(m, normals[v]) > 0.999f)) own.Add(normals[v].normalized);
+                if (own.Count < 2) continue;
+                made++;
+                foreach (int v in at)
+                {
+                    Vector3 mid = Vector3.zero;
+                    foreach (var m in own) if (Vector3.Dot(m, normals[v]) > -0.17f) mid += m;
+                    if (mid.sqrMagnitude > 1e-6f) soft[v] = mid.normalized;
+                }
+            }
+            mesh.normals = soft;
+            if (tangents.Length == verts.Length)
+            {
+                for (int v = 0; v < verts.Length; v++)
+                {
+                    Vector3 t = tangents[v];
+                    t -= Vector3.Dot(t, soft[v]) * soft[v];
+                    if (t.sqrMagnitude < 1e-6f) continue;
+                    t.Normalize();
+                    tangents[v] = new Vector4(t.x, t.y, t.z, tangents[v].w);
+                }
+                mesh.tangents = tangents;
+            }
+            Debug.Log($"[Breeds] soft creases: {made} points of {mesh.name}");
+        }
+
+        [System.Serializable] class FaceHair { public float[] corners; public int root; public float[] points; public float half; }
+        [System.Serializable] class FaceHairFile { public int steps; public float[] dark; public FaceHair[] hairs; }
+
+        /// <summary>Eyelashes on the upper lids, and the long feeler hairs on the lips, chin and nostrils (B1984), which the model
+        /// lacks. They are part of the coat's own mesh, so they cost no draw call, blink with the lid and take every breed's shape.
+        /// Made by Tools/blender/make_face_hairs.py: each hair names the three corners of the coat triangle it grows from by their
+        /// places in the coat picture, and its points by how far they lie along and off that triangle, which holds whatever way the
+        /// importer turns the model. Same as face_hairs in Tools/blender/breed_preview.py.</summary>
+        static bool FaceHairs(Mesh mesh)
+        {
+            const string data = "Assets/Ranch/Data/horse_face_hairs.json";
+            if (!File.Exists(Path.GetFullPath(data))) { Debug.LogWarning("[Breeds] no " + data); return false; }
+            var file = JsonUtility.FromJson<FaceHairFile>(File.ReadAllText(Path.GetFullPath(data)));
+            var verts = mesh.vertices.ToList(); var normals = mesh.normals.ToList(); var tangents = mesh.tangents.ToList();
+            var uv = mesh.uv.ToList(); var weights = mesh.boneWeights.ToList();
+            int n = verts.Count, steps = file.steps, grown = 0;
+            if (normals.Count != n || uv.Count != n || weights.Count != n) return false;
+            bool bent = tangents.Count == n;
+            var tris = mesh.GetTriangles(0).ToList();
+            int Corner(float u, float v)
+            {
+                int best = -1; float near = 3e-4f * 3e-4f;
+                for (int i = 0; i < n; i++)
+                {
+                    float du = uv[i].x - u, dv = uv[i].y - v, d = du * du + dv * dv;
+                    if (d < near) { near = d; best = i; }
+                }
+                return best;
+            }
+            float[] taper = { 1f, 0.95f, 0.7f, 0.12f };
+            var dark = new Vector2(file.dark[0], file.dark[1]);
+            foreach (var h in file.hairs)
+            {
+                var at = new[] { Corner(h.corners[0], h.corners[1]), Corner(h.corners[2], h.corners[3]), Corner(h.corners[4], h.corners[5]) };
+                if (at.Any(i => i < 0)) continue;
+                Vector3 a = verts[at[0]], e1 = verts[at[1]] - a, e2 = verts[at[2]] - a;
+                float unit = e1.magnitude;                                 // a lid's triangles are too small to multiply out as they are
+                if (unit <= 0f) continue;
+                Vector3 face = Vector3.Cross(e1 / unit, e2 / unit);
+                float size = Mathf.Sqrt(face.magnitude) * unit;
+                if (size <= 0f) continue;
+                face.Normalize();
+                if (Vector3.Dot(face, normals[at[0]] + normals[at[1]] + normals[at[2]]) < 0f) face = -face;      // the importer mirrors the model
+                var line = new Vector3[steps];
+                for (int s = 0; s < steps; s++) line[s] = a + e1 * h.points[s * 3] + e2 * h.points[s * 3 + 1] + face * (h.points[s * 3 + 2] * size);
+                int first = verts.Count;
+                // Lit as if they faced the way they stand out. Lit as the lid's own skin, the lashes caught the sky and looked white.
+                Vector3 facing = ((line[steps - 1] - line[0]) / size).normalized, flat = e1 / size;
+                flat = (flat - Vector3.Dot(flat, facing) * facing).normalized;
+                for (int s = 0; s < steps; s++)
+                {
+                    Vector3 d = (line[Mathf.Min(steps - 1, s + 1)] - line[Mathf.Max(0, s - 1)]) / size;
+                    d.Normalize();
+                    Vector3 w = Vector3.Cross(d, face);
+                    if (w.magnitude < 0.05f) w = Vector3.Cross(d, e1 / size);
+                    w = w.normalized * (h.half * size * taper[Mathf.Min(s, taper.Length - 1)]);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        verts.Add(line[s] + w * k);
+                        normals.Add(facing);
+                        if (bent) tangents.Add(new Vector4(flat.x, flat.y, flat.z, 1f));
+                        uv.Add(dark);
+                        weights.Add(weights[at[h.root]]);
+                    }
+                    if (s == 0) continue;
+                    int q = first + 2 * s - 2;
+                    tris.AddRange(new[] { q, q + 1, q + 3, q, q + 3, q + 2, q, q + 3, q + 1, q, q + 2, q + 3 });      // seen from both sides
+                }
+                grown++;
+            }
+            if (grown < file.hairs.Length) Debug.LogWarning($"[Breeds] face hairs: {file.hairs.Length - grown} of {file.hairs.Length} found no place on {mesh.name}");
+            if (grown == 0) return false;
+            mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
+            if (bent) mesh.SetTangents(tangents);
+            mesh.SetUVs(0, uv);
+            mesh.boneWeights = weights.ToArray();
+            mesh.SetTriangles(tris, 0);
+            Debug.Log($"[Breeds] face hairs: {grown} lashes and feelers on {mesh.name}, {verts.Count - n} points");
+            return true;
+        }
+
         /// <summary>A copy of the skinned mesh with the four breed blend shapes, made once per model mesh.</summary>
         static Mesh BreedMesh(SkinnedMeshRenderer smr, BreedCatalog.Rig rig, Transform tilt, SkinnedMeshRenderer hide = null)
         {
@@ -411,6 +570,22 @@ namespace Breeds.EditorTools
                 FitStraps(smr, verts, weights);
                 mesh.vertices = verts;
                 mesh.boneWeights = weights;
+            }
+            if (rig.model == "PaintHorse" && smr.sharedMaterial != null && smr.sharedMaterial.name.StartsWith("horse_eye"))
+            {
+                SeatEyes(src, smr, verts, weights);
+                mesh.vertices = verts;
+            }
+
+            if (rig.model == "PaintHorse" && smr.sharedMaterial != null && smr.sharedMaterial.name.StartsWith("horse_coat"))
+            {
+                SoftCreases(mesh, bones, weights);
+                if (FaceHairs(mesh))
+                {
+                    verts = mesh.vertices;
+                    weights = mesh.boneWeights;
+                    n = verts.Length;
+                }
             }
 
             // Bone segments in mesh space: from the bone to its first skinned child (or on along its parent's line).
@@ -542,6 +717,7 @@ namespace Breeds.EditorTools
             if (grown) mane = "grown";
             bool pulled = mane == "pulled", roached = mane == "roached", brush = mane == "brush", banged = tailCut == "banged", thin = tailCut == "thin";
             bool foal = mane == "foal" && coat != null && coatMesh != null;
+            brush &= coat != null && coatMesh != null;
             if (!(pulled || grown || roached || brush || banged || thin || foal)) return src;
             if (smr.sharedMaterial == null || !smr.sharedMaterial.name.ToLowerInvariant().Contains("hair")) return src;
             string key = src.name + "_" + mane + "_" + tailCut;
@@ -610,14 +786,14 @@ namespace Breeds.EditorTools
                         }
                         sg[v] = k; hn[v] = Vector3.Dot(bq, segN[k]); hs[v] = Vector3.Dot(bq, side);
                         bin[v] = k * 12 + Mathf.Min(11, (int)(bu * 12f));
-                        // A foal's crest is read from hair on the neck's own bones, not from the grown mane's loose strands.
-                        bool loose = foal && Has(bones[dom[v]] != null ? bones[dom[v]].name : "", "Hair") && topAt.TryGetValue(bin[v], out int held) && !Has(bones[dom[held]] != null ? bones[dom[held]].name : "", "Hair");
+                        // A foal's crest, and the Fjord's, is read from hair on the neck's own bones, not from the grown mane's loose strands.
+                        bool loose = (foal || brush) && Has(bones[dom[v]] != null ? bones[dom[v]].name : "", "Hair") && topAt.TryGetValue(bin[v], out int held) && !Has(bones[dom[held]] != null ? bones[dom[held]].name : "", "Hair");
                         if (!top.TryGetValue(bin[v], out var tp) || hn[v] > tp.x && !loose) { top[bin[v]] = new Vector2(hn[v], hs[v]); topAt[bin[v]] = v; }
                     }
                     foreach (var kv in topAt) { crest.Add(kv.Value); crestN.Add(segN[sg[kv.Value]]); }
-                    float keep = roached ? 0.3f : 0.15f;   // under a brush, the old mane is cropped right down
+                    float keep = 0.3f;
                     if (pulled || grown) maned = PullMane(src, smr, verts, weights, coat, coatMesh, v => dom[v] >= 0 && dom[v] < bones.Length && bones[dom[v]] != null ? bones[dom[v]].name : "", segH, segA, segN, side, pulled ? 0.55f : 1f, comb);
-                    for (int v = 0; v < n && !foal && !pulled && !grown; v++)
+                    for (int v = 0; v < n && roached; v++)
                     {
                         if (cls[v] != 1) continue;
                         var tp = top[bin[v]];
@@ -664,9 +840,8 @@ namespace Breeds.EditorTools
                 }
             }
 
-            if (foal && crest.Count <= 2) return src;
-            var mesh = foal ? FoalFuzz(src, verts, orig, cls, crest, crestN, side, smr, coat, coatMesh)
-                : brush && crest.Count > 2 ? Brush(src, verts, orig, crest, crestN, side) : Object.Instantiate(src);
+            if ((foal || brush) && crest.Count <= 2) return src;
+            var mesh = foal || brush ? FoalFuzz(src, verts, orig, cls, crest, crestN, side, smr, coat, coatMesh, brush) : Object.Instantiate(src);
             if (mesh == null) return src;
             mesh.name = src.name + "_" + mane + "_" + tailCut;
             if (maned != null && comb.at.Count > 0)
@@ -697,7 +872,7 @@ namespace Breeds.EditorTools
                 mesh.SetTriangles(tris, 0);
                 maned = Join(maned, i => true);
             }
-            else if (!foal && !(brush && crest.Count > 2)) mesh.vertices = verts;
+            else if (!foal && !brush) mesh.vertices = verts;
             if (maned != null)
             {
                 mesh.boneWeights = weights;
@@ -1091,6 +1266,52 @@ namespace Breeds.EditorTools
                     comb.tri.AddRange(outward ? new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 } : new[] { i0, i0 + 3, i0 + 1, i0, i0 + 2, i0 + 3 });
                 }
             }
+
+            // The undercoat of the mane: close to the neck, under the locks, so no bare skin shows where two locks part. It is
+            // as long as the mane is there, and runs out at the withers with it.
+            var deep = new Vector3[S + 1]; var found = new float[S + 1];          // the length is x
+            var low = new float[m];
+            for (int i = 0; i < m; i++) low[i] = -Vector3.Dot(verts[hair[i]] - On(skin, at[i]), On(ups, at[i]));
+            for (int q = 0; q <= S; q++)
+            {
+                var on = new List<float>();
+                for (int i = 0; i < m; i++) if (Mathf.Abs(at[i] - q) < 3f && Vector3.Dot(verts[hair[i]] - On(skin, at[i]), side) * fall > 0f) on.Add(low[i]);
+                if (on.Count == 0) continue;
+                on.Sort();
+                float f = 0.85f * (on.Count - 1); int k = (int)f;
+                found[q] = Mathf.Clamp(Mathf.Lerp(on[k], on[Mathf.Min(on.Count - 1, k + 1)], f - k), 0f, 0.3f * L);
+            }
+            for (int q = 0; q <= S; q++) for (int i = Mathf.Max(0, q - 5); i <= Mathf.Min(S, q + 5); i++) deep[q].x = Mathf.Max(deep[q].x, found[i]);
+            Even(deep, 14);
+            float fullest = deep.Max(v => v.x);
+            for (int q = 0; q <= S; q++) deep[q].x = Mathf.Max(deep[q].x, 0.85f * fullest * Mathf.SmoothStep(0f, 1f, (float)q / S / 0.6f));
+            const int Under = 46;
+            for (int j = 0; j < Under; j++)
+            {
+                float x = (0.09f + 0.83f * (j + Rnd()) / Under) * S, size = On(deep, x).x * ((keep >= 1f ? 1.15f : 0.75f) + 0.40f * Rnd()), half = 0.020f * L * (0.75f + 0.5f * Rnd());
+                float lean = (Rnd() - 0.5f) * 0.10f, high0 = 0.002f + 0.0025f * Rnd(), strip = Rnd() < 0.5f ? 0.43f : 0.012f;
+                if (size < 0.02f * L) continue;
+                Vector3 p = On(skin, x), up = On(ups, x), down = (side * fall + way * lean).normalized;
+                int first = comb.at.Count;
+                for (int c = 0; c <= Steps; c++)
+                {
+                    float u = (float)c / Steps, off = Off(p, out var face, out int k);
+                    p += face * ((c == 0 ? -0.008f : high0) * L - off);
+                    down += way * (lean * 0.2f) - up * 0.25f; down = (down - face * Vector3.Dot(down, face)).normalized;
+                    Vector3 over = Vector3.Cross(face, down) * (half * (1f - 0.25f * u));
+                    for (int e = -1; e <= 1; e += 2)
+                    {
+                        comb.at.Add(p + over * e); comb.lit.Add(face); comb.coat.Add(k);
+                        comb.uv.Add(new Vector2(strip + 0.375f * u, e < 0 ? 0.702f : 0.818f));
+                    }
+                    p += down * (size / Steps);
+                    if (c == 0) continue;
+                    int i0 = first + 2 * c - 2;
+                    Vector3 o = comb.at[i0];
+                    bool outward = Vector3.Dot(Vector3.Cross(comb.at[i0 + 1] - o, comb.at[i0 + 3] - o), face) > 0f;
+                    comb.tri.AddRange(outward ? new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 } : new[] { i0, i0 + 3, i0 + 1, i0, i0 + 2, i0 + 3 });
+                }
+            }
         }
 
         /// <summary>Adds a point's bone weights, times a factor, to a list by bone.</summary>
@@ -1119,104 +1340,15 @@ namespace Breeds.EditorTools
         }
 
         /// <summary>
-        /// An upright, close-cropped mane (the Fjord's, Dec 24): rows of short hair cards standing up from the crest,
-        /// three sheets side by side, each card skinned and shaped (blend shapes) like the crest point under it.
-        /// Cards use the root end of the hair texture's second strip (u 0 to 0.4, v 0.68 to 0.83; roots at u 0).
-        /// Same maths as Tools/blender/breed_preview.py brush(). Returns a new mesh: the hair mesh plus the cards.
-        /// </summary>
-        static Mesh Brush(Mesh src, Vector3[] verts, Vector3[] orig, List<int> crest, List<Vector3> crestN, Vector3 side)
-        {
-            int n = verts.Length;
-            // Order the crest points along their main direction (poll to withers).
-            Vector3 mean = Vector3.zero;
-            foreach (int i in crest) mean += orig[i];
-            mean /= crest.Count;
-            Vector3 dir = Vector3.one.normalized;
-            for (int it = 0; it < 30; it++)
-            {
-                Vector3 nd = Vector3.zero;
-                foreach (int i in crest) { Vector3 d = orig[i] - mean; nd += d * Vector3.Dot(d, dir); }
-                if (nd.sqrMagnitude < 1e-12f) break;
-                dir = nd.normalized;
-            }
-            var order = Enumerable.Range(0, crest.Count).OrderBy(k => Vector3.Dot(orig[crest[k]] - mean, dir)).ToArray();
-            var pts = order.Select(k => orig[crest[k]]).ToArray();
-            var ids = order.Select(k => crest[k]).ToArray();
-            var nrms = order.Select(k => crestN[k]).ToArray();
-            int m = pts.Length;
-            var sm = (Vector3[])pts.Clone();
-            for (int i = 1; i < m - 1; i++) sm[i] = (pts[i - 1] + pts[i] + pts[i + 1]) / 3f;
-            var cum = new float[m];
-            for (int i = 1; i < m; i++) cum[i] = cum[i - 1] + (sm[i] - sm[i - 1]).magnitude;
-            float L = Mathf.Max(1e-5f, cum[m - 1]);
-            const int N = 18;
-            float H = 0.10f * L;
-            var baseP = new Vector3[N + 1]; var srcI = new int[N + 1]; var srcN = new Vector3[N + 1]; var at = new float[N + 1];
-            for (int j = 0; j <= N; j++)
-            {
-                float t = L * j / N; at[j] = t;
-                int k = 0;
-                while (k < m - 2 && cum[k + 1] < t) k++;
-                float f = Mathf.Clamp01((t - cum[k]) / Mathf.Max(1e-6f, cum[k + 1] - cum[k]));
-                baseP[j] = Vector3.Lerp(sm[k], sm[k + 1], f);
-                int best = 0; float bd = float.MaxValue;
-                for (int q = 0; q < m; q++) { float d = Mathf.Abs(cum[q] - t); if (d < bd) { bd = d; best = q; } }
-                srcI[j] = ids[best]; srcN[j] = nrms[best];
-            }
-            var nv = new List<Vector3>(verts); var src4 = new List<int>(); var uvs = new List<Vector2>(); var tri = new List<int>();
-            for (int j = 0; j < N; j++)
-                for (int sheet = -1; sheet <= 1; sheet++)
-                {
-                    int i0 = nv.Count;
-                    for (int e = 0; e < 2; e++)
-                    {
-                        int q = j + e;
-                        float h = H * (0.7f + 0.3f * Mathf.Sin(Mathf.PI * at[q] / L));
-                        Vector3 root = baseP[q] - srcN[q] * 0.15f * h + side * sheet * 0.012f * L;
-                        Vector3 tip = baseP[q] + srcN[q] * h + side * sheet * 0.35f * h;
-                        nv.Add(root); nv.Add(tip); src4.Add(srcI[q]); src4.Add(srcI[q]);
-                        uvs.Add(new Vector2(0f, e == 0 ? 0.68f : 0.83f)); uvs.Add(new Vector2(0.40f, e == 0 ? 0.68f : 0.83f));
-                    }
-                    // i0 root a, i0+1 tip a, i0+2 root b, i0+3 tip b; both windings, so the cards show from either side
-                    tri.AddRange(new[] { i0, i0 + 2, i0 + 3, i0, i0 + 3, i0 + 1, i0, i0 + 3, i0 + 2, i0, i0 + 1, i0 + 3 });
-                }
-            int total = nv.Count, extra = total - n;
-            T[] Grow<T>(T[] a) { if (a == null || a.Length != n) return null; var r = new T[total]; a.CopyTo(r, 0); for (int i = 0; i < extra; i++) r[n + i] = a[src4[i]]; return r; }
-            var mesh = new Mesh { indexFormat = total > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-            mesh.vertices = nv.ToArray();
-            var normals = Grow(src.normals); if (normals != null) mesh.normals = normals;
-            var tangents = Grow(src.tangents); if (tangents != null) mesh.tangents = tangents;
-            var uv = src.uv;
-            if (uv != null && uv.Length == n) { var u2 = new Vector2[total]; uv.CopyTo(u2, 0); for (int i = 0; i < extra; i++) u2[n + i] = uvs[i]; mesh.uv = u2; }
-            var colors = Grow(src.colors); if (colors != null) mesh.colors = colors;
-            mesh.boneWeights = Grow(src.boneWeights);
-            mesh.bindposes = src.bindposes;
-            mesh.subMeshCount = Mathf.Max(1, src.subMeshCount);
-            for (int sm2 = 0; sm2 < src.subMeshCount; sm2++)
-            {
-                var t = new List<int>(src.GetTriangles(sm2));
-                if (sm2 == 0) t.AddRange(tri);
-                mesh.SetTriangles(t, sm2);
-            }
-            var dv = new Vector3[n]; var dn = new Vector3[n]; var dt = new Vector3[n];
-            for (int b = 0; b < src.blendShapeCount; b++)
-                for (int f = 0; f < src.GetBlendShapeFrameCount(b); f++)
-                {
-                    src.GetBlendShapeFrameVertices(b, f, dv, dn, dt);
-                    mesh.AddBlendShapeFrame(src.GetBlendShapeName(b), src.GetBlendShapeFrameWeight(b, f), Grow(dv), Grow(dn), Grow(dt));
-                }
-            return mesh;
-        }
-
-        /// <summary>
         /// A young foal's mane (B1984): no long hair yet, only soft short tufts standing up along the crest, uneven and
-        /// leaning every way. The grown mane is taken off and the forelock is drawn in to a small tuft. The tufts grow
+        /// leaning every way. The grown mane and forelock are taken off, and the tufts run on between the ears. The tufts grow
         /// from the top of the coat under the crest, with that skin's own weights and breed shapes, because the hair's
         /// own crest sits above the skin and short hair rooted there shows daylight under it. Cards use the hair
         /// picture's block of short tufts (roots at u 0.985, tips at u 0.815, v 0.65 to 0.95). Same maths as
-        /// Tools/blender/breed_preview.py foal_fuzz(). Returns a new mesh, or null when the coat can't be matched.
+        /// Tools/blender/breed_preview.py foal_fuzz(). `standing` is the Fjord's grown mane, cut to stand: the same tufts,
+        /// taller, thicker and nearly straight up, with the long forelock left on. Returns a new mesh, or null when the coat can't be matched.
         /// </summary>
-        static Mesh FoalFuzz(Mesh src, Vector3[] verts, Vector3[] orig, int[] cls, List<int> crest, List<Vector3> crestN, Vector3 side, SkinnedMeshRenderer hair, SkinnedMeshRenderer coat, Mesh coatMesh)
+        static Mesh FoalFuzz(Mesh src, Vector3[] verts, Vector3[] orig, int[] cls, List<int> crest, List<Vector3> crestN, Vector3 side, SkinnedMeshRenderer hair, SkinnedMeshRenderer coat, Mesh coatMesh, bool standing = false)
         {
             int n = verts.Length;
             // The crest line, poll to withers or withers to poll, smoothed.
@@ -1237,6 +1369,22 @@ namespace Breeds.EditorTools
             int m = pts.Length;
             var sm = (Vector3[])pts.Clone();
             for (int i = 1; i < m - 1; i++) sm[i] = (pts[i - 1] + pts[i] + pts[i + 1]) / 3f;
+            if (standing)
+            {
+                // The crest wanders from side to side with the old mane's locks: a cut mane stands in one line, and starts at the poll.
+                for (int pass = 0; pass < 40; pass++)
+                {
+                    var was = (Vector3[])sm.Clone(); var up = (Vector3[])nrms.Clone();
+                    for (int i = 1; i < m - 1; i++) { sm[i] += side * Vector3.Dot((was[i - 1] + was[i + 1]) * 0.5f - was[i], side); nrms[i] = (up[i - 1] + up[i] + up[i + 1]).normalized; }
+                }
+            }
+            // Start at the poll: a little ahead of the old crest, and for a foal on between the ears, in place of a forelock.
+            Vector3 front = Vector3.zero; int fore = 0;
+            for (int v = 0; v < n; v++) if (cls[v] == 0) { front += orig[v]; fore++; }
+            front = fore > 0 ? front / fore : sm[0];
+            bool pollFirst = (sm[0] - front).sqrMagnitude < (sm[m - 1] - front).sqrMagnitude;
+            int pollAt = pollFirst ? 0 : m - 1, behind = pollFirst ? m / 5 : m - 1 - m / 5;
+            sm[pollAt] += (sm[pollAt] - sm[behind]).normalized * ((standing ? 0.1f : 0.14f) * (sm[0] - sm[m - 1]).magnitude);
             var cum = new float[m];
             for (int i = 1; i < m; i++) cum[i] = cum[i - 1] + (sm[i] - sm[i - 1]).magnitude;
             float L = Mathf.Max(1e-5f, cum[m - 1]);
@@ -1269,7 +1417,8 @@ namespace Breeds.EditorTools
             Matrix4x4 over = src.bindposes[toHair[shared]].inverse * coatBind[shared];
             for (int i = 0; i < coatVerts.Length; i++) coatVerts[i] = over.MultiplyPoint3x4(coatVerts[i]);
 
-            const int Steps = 60, Tufts = 80, Sheets = 5;
+            const int Steps = 60;
+            int Tufts = standing ? 150 : 120, Sheets = standing ? 7 : 5;
             var skinAt = new Vector3[Steps + 1]; var who = new int[Steps + 1];
             for (int q = 0; q <= Steps; q++)
             {
@@ -1297,7 +1446,9 @@ namespace Breeds.EditorTools
 
             int seed = 7;
             float Rnd() { seed = unchecked(seed * 1103515245 + 12345) & 0x7FFFFFFF; return (seed >> 8) % 10000 / 10000f; }
-            float H = 0.07f * L, W = 0.03f * L;
+            float H = (standing ? 0.11f : 0.062f) * L, W = (standing ? 0.03f : 0.024f) * L;
+            // A foal's mane runs out to nothing at the withers (u 0) and is short between the ears (u 1).
+            float Fade(float u) => (0.22f + 0.78f * Mathf.SmoothStep(0f, 1f, u / 0.45f)) * (1f - 0.62f * Mathf.Pow(Mathf.Max(0f, (u - 0.6f) / 0.4f), 1.5f));
             var nv = new List<Vector3>(verts); var nn = new List<Vector3>(); var from = new List<int>(); var uvs = new List<Vector2>(); var tri = new List<int>();
             for (int j = 0; j < Tufts; j++)
                 for (int sheet = 0; sheet < Sheets; sheet++)
@@ -1309,10 +1460,13 @@ namespace Breeds.EditorTools
                     if (k < 0) continue;
                     Vector3 nrm = Up(t * L), a = Along(t * L);
                     float s = (sheet - (Sheets - 1) * 0.5f) / ((Sheets - 1) * 0.5f);
-                    float h = H * (0.5f + 0.5f * Mathf.Sin(Mathf.PI * t)) * (0.65f + 0.7f * Rnd());
-                    Vector3 root = b - nrm * (0.3f * h + 0.006f * L * Mathf.Abs(s)) + side * (s * 0.014f * L);
-                    float lean = Rnd() - 0.5f, ahead = Rnd() - 0.5f;
-                    Vector3 tip = b + nrm * (h * (1f - 0.25f * Mathf.Abs(s))) + side * (h * (0.55f * s + 0.5f * lean)) + a * (h * 0.9f * ahead);
+                    float bow = Mathf.Sin(Mathf.PI * t);
+                    float h = standing ? H * (0.5f + 0.5f * Mathf.Sqrt(bow)) * (0.9f + 0.2f * Rnd()) : H * Fade(pollFirst ? 1f - t : t) * (0.75f + 0.5f * Rnd());
+                    // The poll falls away between the ears, so the roots go deeper there.
+                    float deep = standing ? 0.3f * h : 0.3f * H + 0.03f * L * Mathf.Max(0f, ((pollFirst ? 1f - t : t) - 0.7f) / 0.3f);
+                    Vector3 root = b - nrm * (deep + 0.006f * L * Mathf.Abs(s)) + side * (s * (standing ? 0.02f : 0.014f) * L);
+                    float loose = standing ? 0.25f : 0.7f, lean = (Rnd() - 0.5f) * loose, ahead = (Rnd() - 0.5f) * loose;
+                    Vector3 tip = b + nrm * (h * (1f - 0.25f * Mathf.Abs(s))) + side * (h * ((standing ? 0.12f : 0.55f) * s + 0.5f * lean)) + a * (h * 0.9f * ahead);
                     float wide = 0.7f + 0.6f * Rnd(), turn = Rnd() - 0.5f;
                     Vector3 w = a * (W * 0.5f * wide) + side * (W * 0.3f * turn);
                     float v0 = 0.65f + 0.23f * Rnd();
@@ -1326,9 +1480,9 @@ namespace Breeds.EditorTools
                 }
             if (tri.Count == 0) { Debug.LogWarning("[Breeds] foal mane: no coat under the crest"); return null; }
 
-            // The forelock, drawn in toward the poll.
+            // A standing mane's forelock, drawn in a little toward the poll. A foal has none.
             var lockV = Enumerable.Range(0, n).Where(v => cls[v] == 0).ToArray();
-            if (lockV.Length > 0)
+            if (standing && lockV.Length > 0)
             {
                 Vector3 mid = Vector3.zero;
                 foreach (int v in lockV) mid += orig[v];
@@ -1338,7 +1492,7 @@ namespace Breeds.EditorTools
                 Vector3 at = Vector3.zero;
                 foreach (int v in near) at += orig[v];
                 at /= near.Length;
-                foreach (int v in lockV) nv[v] = at + (orig[v] - at) * 0.4f;
+                foreach (int v in lockV) nv[v] = at + (orig[v] - at) * 0.9f;
             }
 
             int total = nv.Count, extra = total - n;
@@ -1367,10 +1521,11 @@ namespace Breeds.EditorTools
             mesh.subMeshCount = Mathf.Max(1, src.subMeshCount);
             for (int part = 0; part < src.subMeshCount; part++)
             {
-                // Everything but the grown mane.
+                // Everything but the grown mane, and a foal's forelock.
+                bool Off(int v) => cls[v] == 1 || (!standing && cls[v] == 0);
                 var old = src.GetTriangles(part); var kept = new List<int>(old.Length);
                 for (int i = 0; i + 2 < old.Length; i += 3)
-                    if (cls[old[i]] != 1 && cls[old[i + 1]] != 1 && cls[old[i + 2]] != 1) { kept.Add(old[i]); kept.Add(old[i + 1]); kept.Add(old[i + 2]); }
+                    if (!Off(old[i]) && !Off(old[i + 1]) && !Off(old[i + 2])) { kept.Add(old[i]); kept.Add(old[i + 1]); kept.Add(old[i + 2]); }
                 if (part == 0) kept.AddRange(tri);
                 mesh.SetTriangles(kept, part);
             }
@@ -1388,14 +1543,14 @@ namespace Breeds.EditorTools
                     mesh.AddBlendShapeFrame(shape, src.GetBlendShapeFrameWeight(b, f), Grow(dv, i => over.MultiplyVector(cv[from[i]])), null, null);
                 }
             }
-            Debug.Log($"[Breeds] foal mane: {tri.Count / 6} tufts on {src.name}");
+            Debug.Log($"[Breeds] {(standing ? "standing" : "foal")} mane: {tri.Count / 6} tufts on {src.name}");
             return mesh;
         }
 
         static Material featherMat;
 
         /// <summary>Feather strands to a square unit of leg, on a horse 1.6 units tall.</summary>
-        const float FeatherDensity = 5400f;
+        const float FeatherDensity = 8640f;
 
         /// <summary>
         /// Feathering: hair cards that hang from the coat around and behind the fetlocks down over the hooves, skinned
@@ -1455,7 +1610,7 @@ namespace Breeds.EditorTools
                     onLeg[leg[v]].Add(v);
                 }
                 const int Steps = 4;
-                float[] outward = { 0.34f, 0.20f, 0.05f, -0.02f }, pull = { 0f, 0f, 0.10f, 0.28f, 0.50f }, wide = { 0.8f, 1f, 0.95f, 0.7f, 0.12f }, mixed = { 0f, 0.15f, 0.35f, 0.5f, 0.5f };
+                float[] outward = { 0.34f, 0.20f, 0.05f, -0.02f }, pull = { 0f, 0f, 0.10f, 0.28f, 0.50f }, wide = { 0.15f, 0.9f, 1f, 0.7f, 0.08f }, mixed = { 0f, 0.15f, 0.35f, 0.5f, 0.5f };
                 var lines = new List<(Vector3[] line, int[] near, Vector3 n)>();
                 var ofLeg = new List<int>[4];
                 for (int c = 0; c < 4; c++) ofLeg[c] = new List<int>();
@@ -1470,7 +1625,7 @@ namespace Breeds.EditorTools
                     if (nh.magnitude < 0.3f) continue;
                     nh.Normalize();
                     float behind = Vector3.Dot(nh, back);
-                    float want = 0.5f * Vector3.Cross(e1, e2).magnitude / (k * k) * FeatherDensity * (0.10f + 0.90f * Ease(behind + 0.55f));
+                    float want = 0.5f * Vector3.Cross(e1, e2).magnitude / (k * k) * FeatherDensity * Ease((behind + 0.30f) / 0.9f);
                     for (int c = Mathf.FloorToInt(want + Rnd()); c > 0; c--)
                     {
                         float u = Rnd(), w = Rnd();
@@ -1524,7 +1679,7 @@ namespace Breeds.EditorTools
                 foreach (var (line, near, nh) in lines)
                 {
                     Vector3 t = Vector3.Cross(nh, up).normalized;
-                    float w = 0.0028f * k * (0.75f + 0.5f * Rnd());
+                    float w = 0.0017f * k * (0.7f + 0.6f * Rnd());
                     Vector3 lean = (nh + t * ((Rnd() - 0.5f) * 0.9f)).normalized;      // the light breaks up over the hair
                     int i = cv.Count;
                     for (int s = 0; s <= Steps; s++)

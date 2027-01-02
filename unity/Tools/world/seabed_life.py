@@ -362,6 +362,37 @@ if main is not None and len(main["flat"]) > 2000:
                             or any(math.hypot(q[0] - gx, q[1] - gz) < 3.6 for q in groves[-8:])):
                         continue
                     groves.append((gx, gz, kind if rg.random() < 0.8 else rg.choice(list(kin[:, 2])), min(1.890625, max(0.3125, size)), rg.randrange(360) + 0.5))
+    # A pond out in an open meadow was a plain hole in a lawn (Copper Pond, build 3770): three groups of trees on its bank. Most
+    # ponds lie among trees already, and the side its picture is taken from stays open.
+    rp = random.Random(2711)
+    lookouts = np.array([(1979.0, 430.5)])
+    for rv in data.get("rivers", []):
+        f = rv["flat"]
+        pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+        ln = sum(math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in zip(pts, pts[1:]))
+        if rv is main or ln >= 130 or len(pts) < 9 or max(q[3] for q in pts) < 14 or pts[0][1] < 0.6:
+            continue
+        cx, wy, cz = pts[len(pts) // 2][:3]
+        near = np.hypot(wild[:, 0] - cx, wild[:, 1] - cz)
+        kin = wild[np.argsort(near)[:9]]
+        if (near < ln / 2 + 25).sum() > 5 or np.sort(near)[8] > 420 or cz < -2300:
+            continue
+        th0 = rp.uniform(0, math.tau)
+        for g in range(3):
+            th, kind = th0 + g * rp.uniform(1.7, 2.3), rp.choice(list(kin[:, 2]))
+            for k in range(rp.choice((6, 8, 9))):
+                a = th + rp.uniform(-0.38, 0.38)
+                t = bank(cx, cz, math.cos(a), math.sin(a), wy, ln / 2 + 8)
+                if t is None:
+                    continue
+                t += 2.8 + 12 * rp.random() ** 1.5
+                gx, gz = cx + t * math.cos(a), cz + t * math.sin(a)
+                size = round(64 * float(rp.choice(list(kin[:, 3]))) * rp.choice((0.7, 1.0, 1.25, 1.5))) / 64
+                if (not green(gx, gz) or ground(gx, gz) < wy + 0.4 or np.hypot(lanes[:, 0] - gx, lanes[:, 1] - gz).min() < 11
+                        or np.hypot(still[:, 0] - gx, still[:, 1] - gz).min() < 9 or np.hypot(low[:, 0] - gx, low[:, 1] - gz).min() < 2
+                        or np.hypot(lookouts[:, 0] - gx, lookouts[:, 1] - gz).min() < 20 or any(math.hypot(q[0] - gx, q[1] - gz) < 4.5 for q in groves[-12:])):
+                    continue
+                groves.append((gx, gz, kind if rp.random() < 0.7 else rp.choice(list(kin[:, 2])), min(1.890625, max(0.3125, size)), rp.randrange(360) + 0.5))
     now = np.concatenate([wild, np.array(groves, "<f4").reshape(-1, 5)]).astype("<f4")
     if now.shape != had.shape or not np.array_equal(now, had):
         open(tp, "wb").write(zlib.compress(now.tobytes(), 9))
@@ -507,8 +538,126 @@ if main is not None and len(main["flat"]) > 2000:
                                   "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
                     bars += 1
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+# The rodeo's chutes at the arena's west end, their gates to the dirt and their walk along its fence (B1984).
+if "rodeo" in P:
+    x, z = P["rodeo"][0] - 26.6, P["rodeo"][1]
+    low_ = min(ground(x - u, z + v) for u in (0.8, 1.9, 3.0) for v in (-4.6, 0.0, 4.6))
+    props.append({"m": "RodeoChutes", "x": round(x, 3), "y": round(low_, 3), "z": round(z, 3), "r": 90.0, "s": [1, 1, 1], "col": 2, "c": -1, "life": "seabed"})
+# A stew pot on its tripod over every campfire of the open country, with the coffee beside it (B1984). Not where the cooking
+# side of the ring is already taken.
+fires = 0
+for p in [q for q in props if q["m"] == "Campfire"]:
+    sz = p["s"][0]
+    near_ = [q for q in props if q is not p and abs(q["x"] - p["x"]) < 4 and abs(q["z"] - p["z"]) < 4]
+    for turn in range(0, 360, 30):
+        w_ = math.radians(turn)                                                # the block stands 1.16 m out, at (-0.98, 0.62) of the model turned by w_ (Unity mirrors x)
+        bx, bz = -0.98 * math.cos(w_) + 0.62 * math.sin(w_), 0.98 * math.sin(w_) + 0.62 * math.cos(w_)
+        spots = [(p["x"] + k * bx, p["z"] + k * bz) for k in (1.0, 1.35)]
+        if all(math.hypot(q["x"] - x, q["z"] - z) > 1.15 for q in near_ for x, z in spots) and abs(ground(*spots[0]) - p["y"]) < 0.12:
+            props.append({"m": "CampTripod", "x": p["x"], "y": round(p["y"], 3), "z": p["z"], "r": float(turn), "s": [1, 1, 1], "col": 0, "c": -1, "life": "seabed"})
+            fires += 1
+            break
+print(f"seabed_life: {fires} stew pots over the campfires")
+# The ponds' open water (B1984): bare from bank to bank. Two drifts of water lilies lie in each pond's shallows and an old
+# tree has fallen in from one bank. Not in the desert or the snow country, where neither grows.
+rl, lilies, sunk = random.Random(2701), 0, 0
+for rv in data.get("rivers", []):
+    f = rv["flat"]
+    pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+    ln = sum(math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in zip(pts, pts[1:]))
+    if rv is main or pts[0][1] < 0.6 or ln >= 130 or len(pts) < 9 or max(q[3] for q in pts) < 7:
+        continue
+    cx, wy, cz = pts[len(pts) // 2][:3]
+    if cz < -2300 or ("oasis" in P and math.hypot(cx - P["oasis"][0], cz - P["oasis"][1]) < 12):
+        continue
+    th0, here = rl.uniform(0, math.tau), []
+    for drift in range(2):
+        th = th0 + drift * rl.uniform(2.2, 3.6)
+        for k in range(rl.choice((4, 5, 7))):
+            g = th + rl.gauss(0, 0.30)
+            t = bank(cx, cz, math.cos(g), math.sin(g), wy, ln / 2 + 8)
+            if t is None:
+                continue
+            t -= rl.uniform(2.4, 6.5)
+            x, z = cx + t * math.cos(g), cz + t * math.sin(g)
+            if t < 2 or any(math.hypot(x - q[0], z - q[1]) < 2.7 for q in here) or not all(wy - 1.5 < ground(x + 1.5 * math.cos(q), z + 1.5 * math.sin(q)) < wy - 0.10 for q in (0, 1.57, 3.14, 4.71)):
+                continue
+            size = round(rl.uniform(0.85, 1.25), 2)
+            props.append({"m": "LilyPads", "x": round(x, 3), "y": round(wy + 0.045, 3), "z": round(z, 3), "r": round(rl.uniform(0, 360), 1), "s": [size, size, size], "col": 0, "c": -1, "life": "seabed"})
+            here.append((x, z))
+    for k in range(12):
+        g = th0 + 1.4 + 0.5 * k
+        nx, nz = math.cos(g), math.sin(g)
+        t = bank(cx, cz, nx, nz, wy, ln / 2 + 8)
+        if t is None or t < 7:
+            continue
+        x, z = cx + nx * t, cz + nz * t
+        rise, drop = ground(x + 1.9 * nx, z + 1.9 * nz) - wy, wy - ground(x - 4.1 * nx, z - 4.1 * nz)
+        if not 0.12 < rise < 0.55 or not 0.25 < drop or not open_(x, z, 5.0) or any(math.hypot(x - 2 * nx - q[0], z - 2 * nz - q[1]) < 4.6 for q in here):
+            continue
+        props.append({"m": "PondLog", "x": round(x, 3), "y": round(wy + min(0.0, rise - 0.30), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(nz, nx))) % 360, 1), "s": [1, 1, 1], "col": 1, "c": -1, "life": "seabed"})
+        sunk += 1
+        break
+    lilies += len(here)
+print(f"seabed_life: {lilies} drifts of water lilies and {sunk} fallen trees in the ponds")
 print(f"seabed_life: {bars} gravel bars along Fern River and by the Old Stone Bridge")
 print(f"seabed_life: {shores} reeds, cattails, stones and willows around the ponds and along the brooks")
+# Fords (B1984, build 3770): where a road wades a brook or the river it ran into plain water and out again. Each ford now has
+# a line of stones along both edges of its track, closer downstream, and a depth post by the track on each bank. Found from
+# the roads and the water as they lie, so it follows both.
+flow_, fords, rf_ = [], 0, random.Random(1122)
+for rv in data.get("rivers") or []:
+    f = rv["flat"]
+    if len(f) // 4 > 60 and f[1] - f[-3] > 0.5:
+        flow_ += [(f[k], f[k + 1], f[k + 2], f[min(k + 4, len(f) - 4)] - f[max(k - 4, 0)], f[min(k + 6, len(f) - 2)] - f[max(k - 2, 2)]) for k in range(0, len(f), 4)]
+if flow_:
+    flow_ = np.array(flow_)
+    for road in json.load(open(os.path.join(OUT, "world.json"), encoding="utf-8"))["roads"]:
+        wade = []
+        for (ax, az), (bx, bz) in zip(road["pts"], road["pts"][1:]):
+            ln = math.hypot(bx - ax, bz - az)
+            for k in range(int(ln * 2)):
+                x, z = ax + (bx - ax) * k / (ln * 2), az + (bz - az) * k / (ln * 2)
+                d_ = np.hypot(flow_[:, 0] - x, flow_[:, 2] - z)
+                near_ = flow_[int(d_.argmin())]
+                deep = float(near_[1]) - ground(x, z) if d_.min() < 20 else -1
+                if deep > 0.02:
+                    if wade and math.hypot(wade[-1][0] - x, wade[-1][1] - z) > 1.5:
+                        wade.append(None)
+                    wade.append((x, z, deep, float(near_[1]), (bx - ax) / ln, (bz - az) / ln, float(near_[3]), float(near_[4])))
+        runs, run = [], []
+        for w_ in wade + [None]:
+            if w_ is None:
+                runs.append(run)
+                run = []
+            else:
+                run.append(w_)
+        for run in runs:
+            if len(run) < 8 or max(w_[2] for w_ in run) > 0.42:                # a splash, or a bridge over deep water
+                continue
+            ux, uz = run[len(run) // 2][4:6]
+            vx, vz = -uz, ux                                                     # to the side of the road
+            if vx * run[len(run) // 2][6] + vz * run[len(run) // 2][7] < 0:
+                vx, vz = -vx, -vz                                                # v points downstream
+            for side, gap, step in ((1, 1.3, 4.0), (-1, 1.5, 6.5)):
+                out_, at_ = road["w"] + gap, 2.0
+                while at_ < len(run) / 2 - 1.2:
+                    x0, z0, _, wy = run[int(at_ * 2)][:4]
+                    off = out_ + rf_.uniform(-0.15, 0.35)
+                    x, z = x0 + vx * side * off, z0 + vz * side * off
+                    if 0.06 < wy - ground(x, z) < 0.42:
+                        props.append({"m": "FordStones", "x": round(x, 3), "y": round(wy, 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(vz * side, vx * side)) + rf_.uniform(-9, 9)) % 360, 1),
+                                      "s": [1, 1, round(rf_.uniform(0.9, 1.08), 2)], "col": 0, "c": -1, "life": "seabed"})
+                    at_ += step * rf_.uniform(0.9, 1.15)
+            for end, way, side in ((run[0], -1, 1), (run[-1], 1, 1), (run[0], -1, -1), (run[-1], 1, -1)):
+                if side != (1 if way < 0 else -1):                               # one on each bank, on a rider's right
+                    continue
+                x, z = end[0] + ux * way * 0.7 + vx * side * (road["w"] + 0.5), end[1] + uz * way * 0.7 + vz * side * (road["w"] + 0.5)
+                if all(math.hypot(q["x"] - x, q["z"] - z) > 1.0 for q in props if abs(q["x"] - x) < 2):
+                    props.append({"m": "FordPost", "x": round(x, 3), "y": round(ground(x, z), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(uz, ux)) + rf_.uniform(-6, 6)) % 360, 1),
+                                  "s": [1, 1, 1], "col": 1, "c": -1, "life": "seabed"})
+            fords += 1
+print(f"seabed_life: {fords} fords lined with stones")
 # The oasis (B1984, build 3756): eight palms of one size stood evenly around the pool like lamp posts. Date palms grow
 # in clumps from one root, so most of them get grown neighbors leaning apart and young ones at their feet.
 rp, grove = random.Random(1985), 0
@@ -796,4 +945,41 @@ if stone:
     if cells:
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: the road's verge at the Old Stone Bridge, %d cells changed" % cells)
+# The river's and the brooks' banks are earth, not a beach (B1984, build 3770): pale sand ran along both sides of Fern River like a resort's shore, and along Pine Brook. The
+# sand stays as bars here and there; the rest is dark earth with the twigs and leaves the water leaves behind. Its mouth keeps its beach.
+sp = os.path.join(OUT, "splat.bin")
+raw = zlib.decompress(open(sp, "rb").read())
+S = int(round((len(raw) / 10) ** 0.5))
+splat = np.frombuffer(raw, np.uint8).reshape(S, S, 10).copy()
+DS, earth = 2 * HALF / S, 0
+for rv in data.get("rivers", []):
+    f = np.array(rv["flat"], np.float64).reshape(-1, 4)
+    if len(f) < 3 or np.hypot(np.diff(f[:, 0]), np.diff(f[:, 2])).sum() < 400:
+        continue
+    near_ = set()
+    for x, y, z, w in f[f[:, 1] > 2.5]:
+        reach = w + 9.0
+        for i in range(int((z - reach + HALF) / DS), int((z + reach + HALF) / DS) + 1):
+            for j in range(int((x - reach + HALF) / DS), int((x + reach + HALF) / DS) + 1):
+                if 0 <= i < S and 0 <= j < S and math.hypot((j + 0.5) * DS - HALF - x, (i + 0.5) * DS - HALF - z) < reach:
+                    near_.add((i, j))
+    for i, j in near_:
+        x, z = (j + 0.5) * DS - HALF, (i + 0.5) * DS - HALF
+        bar = math.sin(x * 0.071 + 1.3 * math.sin(z * 0.043)) * math.sin(z * 0.083 + 1.1 * math.sin(x * 0.037))       # where the river drops its sand
+        bar = 0.06 + 0.30 * min(1.0, max(0.0, bar * 2.2 - 0.5))
+        cell = splat[i, j].astype(int)
+        bare = cell[2] + cell[4] + cell[6]
+        if cell[5] > 30 or cell[7] > 60 or cell[8] > 30 or cell[9] > 30:                             # not in the desert, on rock or in the snow
+            continue
+        if bare < 30 or cell[2] + cell[6] < 0.3 * bare or np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() < 8:          # lawn, the woods' own floor, roads and fords
+            continue
+        new = cell.copy()                                               # a quarter dirt: less and ferns grow there, more keeps the sedge away
+        new[4], new[2] = int(0.68 * bare * (1 - bar)), int(0.26 * bare)
+        new[6] = bare - new[4] - new[2]
+        if not np.array_equal(new, cell):
+            splat[i, j] = new
+            earth += 1
+if earth:
+    open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+print("seabed life: dark earth on the banks of the river and the brooks, %d cells changed" % earth)
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))

@@ -206,7 +206,7 @@ def materials():
     spec("dive_reef_rose", "dive_reef_diff", "dive_reef_nor", (0.92, 0.45, 0.42), 0.12, emit=0.18)
     spec("dive_brain", "dive_brain_diff", "dive_brain_nor", (0.78, 0.66, 0.44), 0.12, emit=0.08)
     spec("dive_brain_green", "dive_brain_diff", "dive_brain_nor", (0.52, 0.64, 0.40), 0.12, emit=0.08)
-    spec("dive_sponge", "dive_sponge_diff", "dive_sponge_nor", (0.86, 0.50, 0.24), 0.08, emit=0.16, cull="off")
+    spec("dive_sponge", "dive_sponge_diff", "dive_sponge_nor", (0.94, 0.74, 0.36), 0.08, emit=0.16, cull="off")
     spec("dive_fan", "dive_redcoral_diff", color=(0.80, 0.42, 0.95), smooth=0.2, emit=0.20, cull="off")
     spec("dive_grass", "dive_weed_diff", color=(0.75, 0.82, 0.55), smooth=0.25, cull="off", emit=0.04)
     spec("dive_kelp", "dive_weed_diff", color=(1.45, 0.92, 0.42), smooth=0.3, cull="off", emit=0.05)
@@ -301,33 +301,45 @@ def crystal(base, d, length, radius, material):
 # ------------------------------------------------------------------ the finds
 
 def seaweed():
-    """A clump of broad ruffled weed, about 80 cm tall."""
-    out = []
-    for b in range(20):
-        a = b * 2.4
-        rr = 0.03 + 0.20 * rnd.random()
-        H, W = rnd.uniform(0.40, 0.92), rnd.uniform(0.05, 0.085)
-        lean, ph, tw = rnd.uniform(0.15, 0.55), rnd.uniform(0, 6.3), rnd.uniform(-1.6, 1.6)
-        P, UV = [], []
-        n = 18
+    """A clump of young sugar kelp, about 90 cm tall: olive ribbons two fingers wide with frilled edges, each on a short
+    stalk from one holdfast, rising, then bending over with the water at their own heights (B1984, build 3770: twenty
+    broad green leaves read as a garden hosta)."""
+    for _ in range(120):
+        rnd.random()                                        # the dice the old clump took, so everything made after it stays as it was
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world"))
+    from leaves_up import leaves_up
+    r = random.Random(1984)
+    bm = bmesh.new()
+    n = 15
+    for b in range(34):
+        a, young = b * 2.4 + r.uniform(-0.4, 0.4), b % 4 == 3
+        L, W = r.uniform(0.25, 0.42) if young else r.uniform(0.62, 1.15), r.uniform(0.010, 0.016) if young else r.uniform(0.019, 0.032)
+        tilt, bend = r.uniform(0.10, 0.55), r.uniform(0.9, 1.9)                  # how far it leans at its foot, and how much more by its tip
+        flow, ph, tw = math.atan2(0.3, 1) + r.uniform(-0.9, 0.9), r.uniform(0, 6.3), r.uniform(-1.4, 1.4)
+        c, P, UV = Vector((math.cos(a), math.sin(a), 0)) * 0.07 * r.random() + Vector((0, 0, -0.03)), [], []
         for k in range(n + 1):
             t = k / n
-            w = W * (math.sin(math.pi * min(1, t * 0.86 + 0.14)) ** 0.7 + 0.12 * (1 - t) + 0.05)
-            c = Vector((math.cos(a) * (rr + lean * t * t * H), math.sin(a) * (rr + lean * t * t * H), H * (t - 0.13 * t * t) - 0.03))
-            c += Vector((math.sin(t * 5 + ph), math.cos(t * 4 + ph), 0)) * 0.085 * t
-            ang = a + math.pi / 2 + tw * t
-            side = Vector((math.cos(ang), math.sin(ang), 0))
-            up = Vector((-side.y, side.x, 0))
-            row = []
-            for q in (-1, -0.5, 0, 0.5, 1):
-                ruffle = math.sin(t * 17 + ph + (2.0 if q > 0 else 0)) * 0.020 * abs(q) ** 2 * min(1, t * 4)
-                row.append(c + side * w * q + up * (ruffle - 0.012 * (1 - abs(q))))
-            P.append(row)
-            UV.append([(q / 2 + 0.5, t) for q in (-1, -0.5, 0, 0.5, 1)])
-        bm = bmesh.new()
+            way = a + (flow - a + math.pi) % math.tau * min(1, 1.3 * t) - math.pi * min(1, 1.3 * t)      # turns to the current on its way up
+            lean = tilt + bend * t * t + 0.28 * math.sin(6 * t + ph) * t
+            d = Vector((math.cos(way) * math.sin(lean), math.sin(way) * math.sin(lean), math.cos(lean)))
+            if k:
+                c = c + d * L / n
+            turn = way + math.pi / 2 + tw * t
+            side = Vector((math.cos(turn), math.sin(turn), 0))
+            side = (side - d * side.dot(d)).normalized()
+            up = side.cross(d)
+            w = W * (0.16 + 0.84 * min(1, max(0, t - 0.06) * 7) ** 0.8) * (1 - max(0, t - 0.55) / 0.45 * 0.8)
+            frill = [up * w * 0.75 * math.sin(k * 2.2 + ph + z) * min(1, 4 * t) for z in (0, 2.6)]
+            P.append([c - side * w + frill[0], c, c + side * w + frill[1]])
+            UV.append([(0.1, t), (0.5, t), (0.9, t)])
         grid(bm, P, UV)
-        out.append(obj("blade", bm, "dive_weed"))
-    return join(out, "DiveSeaweed")
+    o = obj("blades", bm, "dive_kelp")
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    leaves_up(bm, bm.faces)                                 # a single sheet whose face looks down is drawn near black
+    bm.to_mesh(o.data)
+    bm.free()
+    return join([o], "DiveSeaweed")
 
 
 def kelp(name, seed):
@@ -726,9 +738,9 @@ def seagrass():
     """A round patch of sea grass, thin at its edge, up to 45 cm tall."""
     r = random.Random(71)
     bm = bmesh.new()
-    for k in range(150):
+    for k in range(180):
         a, d = r.uniform(0, math.tau), 0.95 * math.sqrt(r.random())
-        H, w = r.uniform(0.20, 0.45) * (1.1 - 0.5 * d), r.uniform(0.006, 0.011)
+        H, w = r.uniform(0.22, 0.55) * (1.1 - 0.5 * d), r.uniform(0.0035, 0.0065)      # narrow ribbons (B1984: broad ones read as paper wedges)
         yaw, lean = r.uniform(0, math.tau), Vector((0.5 + r.uniform(-0.3, 0.3), 0.2 + r.uniform(-0.3, 0.3), 0))
         side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
         P, UV = [], []
@@ -768,22 +780,29 @@ def rubble():
 
 
 def sponge():
-    """Tube sponges: hollow pipes of different heights from one foot."""
-    r = random.Random(91)
+    """Tube sponges: a clump of soft, lumpy pipes, each swelling toward a rolled lip round a deep dark mouth, tall ones in the
+    middle and buds at the foot (B1984: seven straight rust-red pipes of one width read as a bundle of sticks)."""
+    r = random.Random(92)
     parts = []
-    for k in range(7):
-        a = k * 2.4
-        x, y, H, q = math.cos(a) * 0.07 * math.sqrt(k), math.sin(a) * 0.07 * math.sqrt(k), r.uniform(0.28, 0.62), r.uniform(0.045, 0.065)
-        lean = Vector((math.cos(a), math.sin(a), 0)) * r.uniform(0.05, 0.16)
+    for k in range(11):
+        a, big = k * 2.4 + r.uniform(-0.3, 0.3), k < 7
+        d = 0.060 * math.sqrt(k) if big else 0.17 + r.uniform(-0.02, 0.03)
+        x, y = math.cos(a) * d, math.sin(a) * d
+        H = r.uniform(0.34, 0.60) * (1 - 0.05 * k) if big else r.uniform(0.07, 0.16)
+        q = r.uniform(0.046, 0.064) if big else r.uniform(0.026, 0.038)
+        lean = Vector((math.cos(a), math.sin(a), 0)) * ((0.02 + 0.09 * d / 0.15) if big else 0.02) * r.uniform(0.7, 1.2)
+        sway = Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.04, 0.04) * (1.0 if big else 0.2)
         P, UV = [], []
-        for h, s in ((-0.05, 0.7), (0.15, 0.85), (0.5, 1.0), (0.85, 1.12), (0.97, 1.10), (1.0, 0.95), (0.96, 0.78), (0.6, 0.6)):
+        for h, w in ((-0.05, 0.95), (0.06, 0.72), (0.2, 0.74), (0.34, 0.86), (0.48, 0.90), (0.62, 1.0), (0.76, 1.10), (0.88, 1.17), (0.96, 1.14), (1.0, 1.0), (0.985, 0.84), (0.90, 0.72), (0.6, 0.60)):
             row = []
             for j in range(14):
                 b = j / 14 * math.tau
-                e = q * s * (1 + 0.14 * noise.noise(Vector((math.cos(b) * 1.5, math.sin(b) * 1.5, h * 4 + k * 7))))
-                row.append(Vector((x + math.cos(b) * e, y + math.sin(b) * e, h * H)) + lean * h * h)
+                n_ = noise.noise(Vector((math.cos(b) * 1.1, math.sin(b) * 1.1, h * H * 14 + k * 7)))
+                e = q * w * (1 + 0.24 * n_ + 0.10 * noise.noise(Vector((math.cos(b) * 3, math.sin(b) * 3, h * H * 34 + k * 5))))
+                lip = 0.010 * noise.noise(Vector((math.cos(b) * 1.3, math.sin(b) * 1.3, k * 3.1))) * (h > 0.8)
+                row.append(Vector((x + math.cos(b) * e, y + math.sin(b) * e, h * H + lip)) + lean * h * h + sway * math.sin(h * 2.6))
             P.append(row)
-            UV.append([(j / 14, h) for j in range(14)])
+            UV.append([(j / 14, h * H / 0.34) for j in range(14)])
         bm = bmesh.new()
         V = grid(bm, P, UV, wrap=True)
         bm.faces.new(V[-1])

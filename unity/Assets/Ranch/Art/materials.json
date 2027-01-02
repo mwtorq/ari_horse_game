@@ -533,14 +533,14 @@
   },
   {
    "name": "pump_pad",
-   "base": "Textures/stone_base_diff.jpg",
+   "base": "Assets/World/Art/Textures/Town/town_concrete_floor_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.9,
-    0.9,
-    0.88
+    0.84,
+    0.82,
+    0.78
    ],
    "smoothness": 0.1,
    "metallic": 0.0,
@@ -583,6 +583,40 @@
    "instancing": false
   },
   {
+   "name": "stall_boards",
+   "base": "Textures/stall_boards_diff.jpg",
+   "normal": "Textures/stall_boards_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "stall_bucket",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.055,
+    0.062,
+    0.07
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
    "name": "hay_twine",
    "base": "",
    "normal": "",
@@ -594,6 +628,40 @@
     0.12
    ],
    "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "hay_bale",
+   "base": "Textures/straw_bed_diff.jpg",
+   "normal": "Textures/straw_bed_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    0.95,
+    0.8
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "bale_string",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.5,
+    0.4,
+    0.27
+   ],
+   "smoothness": 0.1,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1384,16 +1452,16 @@
   },
   {
    "name": "br_handle",
-   "base": "",
+   "base": "Textures/br_ash_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.42,
-    0.27,
-    0.15
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.3,
+   "smoothness": 0.22,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1423,29 +1491,29 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.55,
-    0.12,
-    0.08
+    0.36,
+    0.06,
+    0.045
    ],
-   "smoothness": 0.4,
-   "metallic": 0.4,
+   "smoothness": 0.35,
+   "metallic": 0.2,
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
   },
   {
    "name": "br_galv",
-   "base": "",
+   "base": "Textures/br_galv_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.62,
-    0.64,
-    0.65
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.45,
-   "metallic": 0.75,
+   "smoothness": 0.38,
+   "metallic": 0.45,
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
@@ -1491,9 +1559,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.82,
-    0.82,
-    0.8
+    0.74,
+    0.74,
+    0.71
    ],
    "smoothness": 0.4,
    "metallic": 0.0,
@@ -1520,16 +1588,16 @@
   },
   {
    "name": "br_grain",
-   "base": "Textures/br_hessian_diff.jpg",
+   "base": "Textures/br_feed_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.85,
-    0.66,
-    0.36
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.1,
+   "smoothness": 0.08,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1542,11 +1610,11 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.88,
-    0.98,
-    1.05
+    1.0,
+    0.94,
+    0.78
    ],
-   "smoothness": 0.25,
+   "smoothness": 0.15,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1554,16 +1622,33 @@
   },
   {
    "name": "br_soiled",
-   "base": "Textures/hay_diff.jpg",
-   "normal": "",
+   "base": "Textures/straw_bed_diff.jpg",
+   "normal": "Textures/straw_bed_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.59,
-    0.59,
-    0.72
+    0.56,
+    0.52,
+    0.45
    ],
-   "smoothness": 0.05,
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "straw_damp",
+   "base": "Textures/straw_bed_diff.jpg",
+   "normal": "Textures/straw_bed_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.74,
+    0.7,
+    0.63
+   ],
+   "smoothness": 0.08,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1792,16 +1877,16 @@
   },
   {
    "name": "name_board",
-   "base": "Textures/planks_weathered_diff.jpg",
-   "normal": "Textures/planks_weathered_nor.jpg",
+   "base": "Textures/stall_boards_diff.jpg",
+   "normal": "Textures/stall_boards_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.92,
-    0.83,
-    0.73
+    0.72,
+    0.6,
+    0.5
    ],
-   "smoothness": 0.35,
+   "smoothness": 0.25,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1809,17 +1894,17 @@
   },
   {
    "name": "name_brass",
-   "base": "",
+   "base": "Textures/br_brass_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.8,
-    0.62,
-    0.32
+    0.78,
+    0.61,
+    0.34
    ],
-   "smoothness": 0.45,
-   "metallic": 0.35,
+   "smoothness": 0.42,
+   "metallic": 0.4,
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false

@@ -14,6 +14,7 @@ PREVIEW = sys.argv[2] if len(sys.argv) > 2 else None
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import straw_bed
+import stall_boards, barn_shell
 # The mesh helper, export and window of the barn's own builder.
 src = open(os.path.join(HERE, "build_env.py"), encoding="utf-8").read()
 sys.argv = [sys.argv[0], "--", ART]
@@ -178,6 +179,8 @@ objs = []
 for name, own in (("BarnWingA", False), ("BarnWingB", True)):
     ob, stalls, gates = wing(name, own)
     straw_bed.lay(ob, straw_bed.wing_beds(name))
+    stall_boards.dress(ob)
+    barn_shell.shell(ob)
     export([ob], name)
     objs.append(ob)
 with open(os.path.join(ART, "..", "Data", "barn_wing.json"), "w") as f:

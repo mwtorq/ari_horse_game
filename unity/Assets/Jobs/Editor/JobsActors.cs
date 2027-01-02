@@ -808,6 +808,33 @@ namespace Jobs.EditorTools
 
         static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();
 
+        /// <summary>For the site stills: shows the actor of a stop (the kitten you feed) posed at a place, as baked copies.
+        /// Returns what to pass to <see cref="HideActor"/> after the picture.</summary>
+        internal static List<GameObject> ShowActor(string key, Vector3 pos, float yaw)
+        {
+            var list = new List<GameObject>();
+            var root = GameObject.Find(RootName);
+            var reg = root != null ? root.GetComponent<JobActors>() : null;
+            var a = reg != null ? reg.Get(key) : null;
+            if (a == null) return list;
+            a.gameObject.SetActive(true);
+            pos.y = JobHorses.Ground(pos);
+            a.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            list.AddRange(Bake(a));
+            return list;
+        }
+
+        internal static void HideActor(string key, List<GameObject> baked)
+        {
+            foreach (var b in baked) { if (b == null) continue; var mf = b.GetComponent<MeshFilter>(); if (mf != null) UnityEngine.Object.DestroyImmediate(mf.sharedMesh); UnityEngine.Object.DestroyImmediate(b); }
+            foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            hidden.Clear();
+            var root = GameObject.Find(RootName);
+            var reg = root != null ? root.GetComponent<JobActors>() : null;
+            var a = reg != null ? reg.Get(key) : null;
+            if (a != null) a.gameObject.SetActive(false);
+        }
+
         /// <summary>Poses every animator of an actor (Idle, RideSit for the cyclist, the cat's clip) and renders baked copies.</summary>
         static List<GameObject> Bake(JobActor a)
         {
@@ -827,6 +854,9 @@ namespace Jobs.EditorTools
                     }
                     string state = a.riding && anim.HasState(0, Animator.StringToHash("RideSit")) ? "RideSit" : anim.HasState(0, Animator.StringToHash("Idle")) ? "Idle" : null;
                     float t0 = (0.25f + 0.31f * k++) % 1f;
+                    // The kitten sits up at the start of her grooming clip; a quarter in she crouches with a paw lifted to
+                    // her mouth, which read as a hunched lump on the sidewalk (build 3770).
+                    if (anim.runtimeAnimatorController.name.Contains("BarnCat")) t0 = 0.03f;
                     if (state != null) anim.Play(state, 0, t0); else anim.Play(0, 0, t0);
                     if (anim.layerCount > 1 && state == "Idle") { anim.SetLayerWeight(1, 0f); anim.Play("Idle", 1, t0); }
                     anim.Update(0f); anim.Update(0f);

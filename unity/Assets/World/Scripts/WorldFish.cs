@@ -5,7 +5,8 @@ namespace World
     /// <summary>
     /// Ambient life in the hidden mer-city (B670): small schools of silvery fish that circle slowly over the city,
     /// and a few low schools over the sea-floor places. One shared mesh, no shadows; nothing runs unless the camera
-    /// is near the city.
+    /// is near the city. With <see cref="kinds"/> set (B1984) they are the aquarium's painted reef fish instead: jacks in
+    /// the high schools, one kind of bright reef fish in each low one.
     /// </summary>
     public class WorldFish : MonoBehaviour
     {
@@ -15,23 +16,43 @@ namespace World
         public Vector3[] lowSpots;      // places on the floor that get a low school of their own
         public int highSchools = 7;     // schools circling over the whole place, from highY to 5 m above that
         public float highY = 10.5f;
+        /// <summary>Painted fish to use in place of the plain spindle: the first is the open-water kind, the others keep to the
+        /// bottom. Modeled 0.4 to 1 m long, nose along +z.</summary>
+        public Mesh[] kinds;
+        public Material skin;
+        public float lowOrbit = 4f, lowY = 2.2f;     // how wide and how high (at least) a low school circles its place
 
-        class School { public Vector3 c; public float orbit, speed, phase, y; public Transform[] fish; public Vector3[] offs; public float[] wag; }
+        class School { public Vector3 c; public float orbit, speed, phase, y, bob = 0.8f; public Transform[] fish; public Vector3[] offs; public float[] wag; }
         School[] schools;
         Mesh mesh;
         bool shown = true;
 
-        void Start()
+        void Start() => Hatch();
+
+        /// <summary>For stills taken in the editor, where nothing runs: puts the fish in the water as they are at time t.</summary>
+        public void Still(float t) { Hatch(); Swim(t); }
+
+        /// <summary>Takes them out again, so none are saved with the scene.</summary>
+        public void StillDone()
         {
-            mesh = FishMesh();
+            if (schools == null) return;
+            foreach (var sc in schools) foreach (var f in sc.fish) if (f != null) DestroyImmediate(f.gameObject);
+            schools = null;
+        }
+
+        void Hatch()
+        {
+            if (schools != null) return;
+            bool painted = kinds != null && kinds.Length > 0 && skin != null;
+            if (!painted && mesh == null) mesh = FishMesh();
             var rnd = new System.Random(23);
-            int n = highSchools + (lowSpots?.Length ?? 0);
+            int n = highSchools + (lowSpots?.Length ?? 0), first = Mathf.Abs(Mathf.RoundToInt(center.x)) % 7;      // other kinds at other places
             schools = new School[n];
             for (int s = 0; s < n; s++)
             {
                 var sc = new School();
                 bool low = s >= highSchools;
-                if (low) { sc.c = lowSpots[s - highSchools]; sc.y = 2.2f + (float)rnd.NextDouble() * 1.5f; sc.orbit = 4f + (float)rnd.NextDouble() * 3f; }
+                if (low) { sc.c = lowSpots[s - highSchools]; sc.y = lowY + (float)rnd.NextDouble() * (lowY * 0.68f); sc.orbit = lowOrbit * (1f + 0.75f * (float)rnd.NextDouble()); sc.bob = 0.3f; }
                 else
                 {
                     float a = (float)(rnd.NextDouble() * Mathf.PI * 2f), r = 15f + (float)rnd.NextDouble() * (radius - 30f);
@@ -41,21 +62,26 @@ namespace World
                 }
                 sc.speed = (0.12f + (float)rnd.NextDouble() * 0.12f) * (rnd.NextDouble() < 0.5 ? -1f : 1f);
                 sc.phase = (float)(rnd.NextDouble() * Mathf.PI * 2f);
-                int count = low ? 8 : 10 + rnd.Next(8);
+                int count = low ? (painted ? 7 + rnd.Next(4) : 8) : 10 + rnd.Next(8);
+                var body = !painted ? mesh : low && kinds.Length > 1 ? kinds[1 + (s - highSchools + first) % (kinds.Length - 1)] : kinds[0];
+                // a school is longer than it is wide, and swims close together
+                var spread = painted ? new Vector3(1.5f, low ? 0.7f : 1.1f, low ? 2.2f : 3.4f) : Vector3.one * 2.6f;
+                float length = painted ? Mathf.Max(body.bounds.size.z, 0.1f) : 1f;
                 sc.fish = new Transform[count]; sc.offs = new Vector3[count]; sc.wag = new float[count];
                 for (int i = 0; i < count; i++)
                 {
                     var go = new GameObject("Fish");
                     go.transform.SetParent(transform, false);
-                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshFilter>().sharedMesh = body;
                     var mr = go.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = material;
+                    mr.sharedMaterial = painted ? skin : material;
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     mr.receiveShadows = false;
                     float k = 0.8f + (float)rnd.NextDouble() * 0.5f;
+                    if (painted) k *= (low ? 0.20f : 0.30f) / length;           // 16 to 26 cm on the reef, 24 to 39 cm above it
                     go.transform.localScale = new Vector3(k, k, k);
                     sc.fish[i] = go.transform;
-                    sc.offs[i] = new Vector3((float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f) * 2.6f;
+                    sc.offs[i] = Vector3.Scale(new Vector3((float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f), spread);
                     sc.wag[i] = (float)rnd.NextDouble() * 6f;
                 }
                 schools[s] = sc;
@@ -72,12 +98,15 @@ namespace World
                 shown = near;
                 foreach (var sc in schools) foreach (var f in sc.fish) f.gameObject.SetActive(near);
             }
-            if (!near) return;
-            float t = Time.time;
+            if (near) Swim(Time.time);
+        }
+
+        void Swim(float t)
+        {
             foreach (var sc in schools)
             {
                 float a = sc.phase + t * sc.speed;
-                Vector3 mid = sc.c + new Vector3(Mathf.Cos(a) * sc.orbit, sc.y + Mathf.Sin(a * 2.3f) * 0.8f, Mathf.Sin(a) * sc.orbit);
+                Vector3 mid = sc.c + new Vector3(Mathf.Cos(a) * sc.orbit, sc.y + Mathf.Sin(a * 2.3f) * sc.bob, Mathf.Sin(a) * sc.orbit);
                 Vector3 dir = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a)) * Mathf.Sign(sc.speed);
                 var look = Quaternion.LookRotation(dir);
                 for (int i = 0; i < sc.fish.Length; i++)

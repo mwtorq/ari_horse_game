@@ -1126,7 +1126,7 @@ class Goods:
         out = Vector((math.cos(face), math.sin(face), 0)); across = Vector((out.y, -out.x, 0))
         o = Vector((x, y, z - 0.2))
         self.box(o + out * 0.015, (0.03, 0.36, 0.6), face, "rack_wood")
-        for part, cell in (("head", "felt_white"), ("eye", "felt_black"), ("bridle", leather), ("bit", "steel")):
+        for part, cell in (("head", "brush_wood"), ("eye", "felt_black"), ("bridle", leather), ("bit", "steel")):
             v = BRIDLE_BUST[part]["v"]; pts = [Vector(v[i:i + 3]) for i in range(0, len(v), 3)]
             vs = [self.bm.verts.new(o + across * p.x + out * (p.y + 0.03) + Vector((0, 0, p.z))) for p in pts]
             t = BRIDLE_BUST[part]["t"]
@@ -1909,13 +1909,100 @@ def _islands(hw, fl):
     return v[::-1] if LAYOUT.get("swap") else v
 
 
+BOARD = (0.40, 0.757, 0.985, 0.85)         # one clean board of the rack_wood picture, so that a small part shows grain and no board joints (B2456)
+
+
+def plank(g, c, size, rz=0.0, cell="rack_wood"):
+    """A piece of sawn wood whose grain runs along its longest side (B2456)."""
+    c, R = Vector(c), Matrix.Rotation(rz, 3, 'Z')
+    L = max(range(3), key=lambda i: size[i])
+    g.sub = BOARD if cell == "rack_wood" else None
+    for ax in range(3):
+        a, b = [i for i in range(3) if i != ax]
+        if b == L:
+            a, b = b, a                                                     # a: along the grain, or the face's longer side
+        for s in (-1, 1):
+            vs = []
+            for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                q = [0.0, 0.0, 0.0]
+                q[ax], q[a], q[b] = s * size[ax] / 2, u * size[a] / 2, v * size[b] / 2
+                vs.append((Vector(q), ((u + 1) / 2 * min(1.0, size[a] / 1.0), (v + 1) / 2 * min(1.0, size[b] / 0.16))))
+            n = (vs[1][0] - vs[0][0]).cross(vs[2][0] - vs[1][0])
+            if n[ax] * s < 0:
+                vs.reverse()
+            g._face([g.bm.verts.new(c + R @ q) for q, _ in vs], cell, [uv for _, uv in vs])
+    g.sub = None
+
+
+def chair(g, c, s):
+    """A country kitchen chair at floor point c, its back on the side s (-1 or 1) of x (B2456: it was a plank on four square sticks): a shaped
+    seat, splayed round legs with rungs, and a raked back of two posts and three bowed slats."""
+    P = lambda a, b, h: c + Vector((a * s, b, h))                           # a runs from the front edge of the seat to the back
+    def ring(ins, h):
+        pts = []
+        for ca, cb, a0 in ((0.205 - ins, 0.20 - ins, 0), (-0.205 + ins, 0.215 - ins, 90), (-0.205 + ins, -0.215 + ins, 180), (0.205 - ins, -0.20 + ins, 270)):
+            r = 0.05 - ins / 2
+            sa, sb = (1 if ca > 0 else -1), (1 if cb > 0 else -1)
+            for t in (0, 45, 90):
+                w = math.radians(a0 + t)
+                pts.append(P(ca - sa * r + r * math.cos(w), cb - sb * r + r * math.sin(w), h))
+        return pts if s > 0 else pts[::-1]
+    loops = [[g.bm.verts.new(p) for p in ring(i, h)] for i, h in ((0.018, 0.432), (0.0, 0.445), (0.0, 0.460), (0.012, 0.470))]
+    g.sub = BOARD
+    fl = lambda vs: [(0.5 + (v.co.y - c.y) * 1.2, 0.5 + (v.co.x - c.x) * 2.2) for v in vs]
+    g._face(loops[0][::-1], "rack_wood", fl(loops[0][::-1]))
+    g._face(loops[-1], "rack_wood", fl(loops[-1]))
+    n = len(loops[0])
+    for lo, hi in zip(loops, loops[1:]):
+        for k in range(n):
+            g._face([lo[k], lo[(k + 1) % n], hi[(k + 1) % n], hi[k]], "rack_wood", [(k / n, 0), ((k + 1) / n, 0), ((k + 1) / n, 0.2), (k / n, 0.2)], True)
+    g.sub = None
+    rod = lambda pts, r: g.tube(pts, r, "rack_wood", sides=7, sub=BOARD, caps=True)
+    for a, top in ((-0.15, 0.435), (0.165, 0.435)):
+        for b in (-0.155, 0.155):
+            rod([P(a * 1.22, b * 1.2, 0.0), P(a * 1.08, b * 1.08, 0.24), P(a, b, top)], 0.0165)
+    for b in (-0.18, 0.18):
+        rod([P(-0.17, b, 0.17), P(0.19, b, 0.17)], 0.0105)
+    rod([P(-0.168, -0.175, 0.23), P(-0.168, 0.175, 0.23)], 0.0105)
+    lean = lambda h: 0.172 + 0.075 * ((h - 0.46) / 0.5) ** 1.3 if h > 0.46 else 0.172
+    for b in (-0.175, 0.175):
+        rod([P(lean(h), b * (1 + 0.06 * (h - 0.46)), h) for h in (0.455, 0.62, 0.80, 0.97)], 0.0155)
+    for h, t in ((0.60, 0.055), (0.745, 0.06), (0.895, 0.085)):
+        cols_ = []
+        for i in range(7):
+            b = -0.175 + 0.35 * i / 6
+            bow = 0.028 * (1 - (b / 0.175) ** 2)
+            cols_.append([g.bm.verts.new(P(lean(h + dz) + bow + da, b, h + dz + (0.012 * (1 - (b / 0.175) ** 2) if dz > 0 else 0)))
+                          for da, dz in ((-0.007, -t / 2), (0.007, -t / 2), (0.007, t / 2), (-0.007, t / 2))])
+        g.sub = BOARD
+        for i in range(6):
+            for k in range(4):
+                q = [cols_[i][k], cols_[i][(k + 1) % 4], cols_[i + 1][(k + 1) % 4], cols_[i + 1][k]]
+                uv = [(i / 6 * 0.5, k % 2 * 0.5), (i / 6 * 0.5, (k + 1) % 2 * 0.5), ((i + 1) / 6 * 0.5, (k + 1) % 2 * 0.5), ((i + 1) / 6 * 0.5, k % 2 * 0.5)]
+                g._face(q if s < 0 else q[::-1], "rack_wood", uv if s < 0 else uv[::-1])
+        g.sub = None
+
+
 def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood"):
-    g.box((c.x, c.y, c.z + h - 0.025), (w, d, 0.05), rz, cell)
+    """A table with a thin overhanging top, an apron under it and legs that taper (B2456: it was a slab on four sticks)."""
     R = Matrix.Rotation(rz, 3, 'Z')
+    g.box((c.x, c.y, c.z + h - 0.016), (w, d, 0.032), rz, cell)
+    for s in (-1, 1):
+        q = c + R @ Vector((0, s * (d / 2 - 0.055), h - 0.077))
+        plank(g, q, (w - 0.14, 0.02, 0.09), rz, cell)
+        q = c + R @ Vector((s * (w / 2 - 0.055), 0, h - 0.077))
+        plank(g, q, (0.02, d - 0.14, 0.09), rz, cell)
+    g.sub = BOARD if cell == "rack_wood" else None
     for sx in (-1, 1):
         for sy in (-1, 1):
-            q = c + R @ Vector((sx * (w / 2 - 0.06), sy * (d / 2 - 0.06), 0))
-            g.box((q.x, q.y, q.z + (h - 0.05) / 2), (0.05, 0.05, h - 0.05), rz, cell)
+            lx, ly = sx * (w / 2 - 0.063), sy * (d / 2 - 0.063)
+            rings = [[g.bm.verts.new(c + R @ Vector((lx + px * r + sx * (0.029 - r), ly + py * r + sy * (0.029 - r), z)))
+                      for px, py in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for r, z in ((0.017, 0.0), (0.029, h - 0.13), (0.029, h - 0.032))]
+            g._face(rings[0][::-1], cell, [(0, 0), (0.05, 0), (0.05, 0.2), (0, 0.2)])
+            for (lo, hi), (v0, v1) in zip(zip(rings, rings[1:]), ((0.0, 0.8), (0.8, 1.0))):
+                for k in range(4):
+                    g._face([lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]], cell, [(v0, 0.1), (v0, 0.5), (v1, 0.5), (v1, 0.1)])
+    g.sub = None
     return c + Vector((0, 0, h))
 
 
@@ -2085,7 +2172,7 @@ def extras(g, theme, hw, hd, fl, WT, cols=None):
     k = CHALK_OF.get(theme, 0)
     cx0, cx1 = counter_span()
     g.panel("chalk", ((k % 2) / 2 + 0.01, 1 - (k // 2 + 1) / 2 + 0.01, (k % 2 + 1) / 2 - 0.01, 1 - (k // 2) / 2 - 0.01),
-            cx0 + 0.95, 2.3 + bk() - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
+            cx0 + 0.95, 2.3 + bk() - 0.34, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
     # bell and a ledger on the counter; a scale where goods are weighed
     top = fl + 1.02
     g.register(cx0 + 0.55, 2.3 + bk(), top)
@@ -2510,11 +2597,7 @@ def _dining(g, hw, fl, cols, food):
         top = table(g, c, w=0.9, d=0.9, h=0.76, cell="paint_white")
         for s in (-1, 1):
             ch = c + Vector((s * 0.7, 0, 0))
-            g.box(ch + Vector((0, 0, 0.45)), (0.42, 0.42, 0.04), 0.0, "rack_wood")
-            for dx in (-0.18, 0.18):
-                for dy in (-0.18, 0.18):
-                    g.box(ch + Vector((dx, dy, 0.22)), (0.035, 0.035, 0.44), 0.0, "rack_wood")
-            g.box(ch + Vector((s * 0.19, 0, 0.72)), (0.04, 0.42, 0.5), 0.0, "rack_wood")
+            chair(g, ch, s)
             SEAT(ch.x - s * 0.03, ch.y, fl + 0.47, -s, 0.0, 0.42, 0.42, 0.47)                # facing the table
             cols.append((ch.x, ch.y, fl + 0.235, 0.42, 0.42, 0.47))
             cols.append((ch.x + s * 0.19, ch.y, fl + 0.485, 0.05, 0.42, 0.97))

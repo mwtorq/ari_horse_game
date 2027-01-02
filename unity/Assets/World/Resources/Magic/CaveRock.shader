@@ -44,6 +44,8 @@ Shader "World/CaveRock"
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         _QueueOffset("Queue offset", Float) = 0.0
         [NoScaleOffset] _FootMap("Gravel at the foot", 2D) = "gray" {}
+        [NoScaleOffset] _RoofMap("Rock seen from below", 2D) = "gray" {}
+        [NoScaleOffset] _RoofBump("and its relief", 2D) = "bump" {}
     }
 
     SubShader
@@ -82,6 +84,8 @@ Shader "World/CaveRock"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             TEXTURE2D(_FootMap);
+            TEXTURE2D(_RoofMap);
+            TEXTURE2D(_RoofBump);
 
             static half3 rockColor = half3(0.5h, 0.5h, 0.5h);
 
@@ -115,14 +119,30 @@ Shader "World/CaveRock"
             }
 
             // One of the three cuts: the picture and its relief at uv, added by its weight.
-            void Cut(float2 uv, half w, half foot, inout half3 rock, inout half3 gravel, inout half2 bump)
+            void Cut(float2 uv, float2 row, half w, half foot, inout half3 rock, inout half3 gravel, inout half2 bump)
             {
                 float2 dx = ddx(uv), dy = ddy(uv);
+                uv += row;
                 UNITY_BRANCH
                 if (w > 0.02h)
                 {
                     rock += SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv, dx, dy).rgb * w;
                     bump = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uv, dx, dy)).xy * w;
+                    UNITY_BRANCH
+                    if (foot < 0.99h) gravel += SAMPLE_TEXTURE2D_GRAD(_FootMap, sampler_BaseMap, uv, dx, dy).rgb * w;
+                }
+            }
+
+            // The cut from above or below. The wall's picture is all level beds: flat on a roof they ran across the passage as
+            // rings, and its facets broke them into zigzags (build 3770). A roof is the bare underside of one bed instead.
+            void RoofCut(float2 uv, half w, half foot, inout half3 rock, inout half3 gravel, inout half2 bump)
+            {
+                float2 dx = ddx(uv), dy = ddy(uv);
+                UNITY_BRANCH
+                if (w > 0.02h)
+                {
+                    rock += SAMPLE_TEXTURE2D_GRAD(_RoofMap, sampler_BaseMap, uv, dx, dy).rgb * w;
+                    bump = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RoofBump, sampler_BumpMap, uv, dx, dy)).xy * w;
                     UNITY_BRANCH
                     if (foot < 0.99h) gravel += SAMPLE_TEXTURE2D_GRAD(_FootMap, sampler_BaseMap, uv, dx, dy).rgb * w;
                 }
@@ -137,18 +157,29 @@ Shader "World/CaveRock"
                 )
             {
                 half3 n = normalize(i.lit.normalWS.xyz);
-                half3 w = n * n;
+                // The cuts are picked mostly by the way each facet really faces: by the smoothed normal alone, an upright facet
+                // next to the roof took the roof's picture and pulled it into stripes.
+                float3 facet = cross(ddy(i.at), ddx(i.at));
+                facet *= rsqrt(max(dot(facet, facet), 1e-20));
+                half3 side = lerp(n, (half3)facet * (dot(facet, (float3)n) < 0.0 ? -1.0h : 1.0h), 0.6h);
+                half3 w = side * side;
                 w *= w;
-                w *= abs(n);                     // narrow blends, so two pictures seldom show at once
-                w.y *= 4.0h;                     // a sloping roof takes the picture from below: level beds cut by its facets drew as zigzags (build 3769)
+                w *= abs(side);                     // narrow blends, so two pictures seldom show at once
+                w.y *= 6.0h;                     // a sloping roof is seen from below: level beds cut by its facets drew as zigzags (build 3769)
                 w = max(w - 0.02h, 0.0h);
                 w /= max(w.x + w.y + w.z, 0.001h);
                 float3 p = i.at * 0.25;          // 4 m to a picture
                 half3 rock = 0, gravel = 0;
                 half2 bx = 0, by = 0, bz = 0;
-                Cut(p.zy, w.x, i.foot, rock, gravel, bx);
-                Cut(p.xz, w.y, i.foot, rock, gravel, by);
-                Cut(p.xy + float2(0.37, 0.0), w.z, i.foot, rock, gravel, bz);
+                // A chamber's wall is four pictures long and two high, and showed it: the same pale blocks every 4 m, one row over
+                // the other. Each row is set along from the one under it, at the picture's own bed line, and broad stains cross them all.
+                float2 row = float2(frac(floor(p.y) * 0.381966), 0.0);
+                Cut(p.zy, row, w.x, i.foot, rock, gravel, bx);
+                RoofCut(p.xz, w.y, i.foot, rock, gravel, by);
+                Cut(p.xy + float2(0.37, 0.0), row, w.z, i.foot, rock, gravel, bz);
+                half stain = SAMPLE_TEXTURE2D(_RoofMap, sampler_BaseMap, float2(p.x + p.z, p.y * 0.55 + (p.x - p.z) * 0.3) * 0.173).g;
+                half tone = SAMPLE_TEXTURE2D_LOD(_RoofMap, sampler_BaseMap, 0.0, 12.0).g;         // the picture's own middle
+                rock *= clamp(1.0h + (stain / max(tone, 0.01h) - 1.0h) * 0.75h, 0.62h, 1.3h);
                 // The gravel fills the rock's low, dark places first, so the line between them is broken like a real bank.
                 half high = dot(rock, half3(0.3h, 0.59h, 0.11h));
                 half bare = smoothstep(0.02h, 0.3h, i.foot - high * 1.1h);

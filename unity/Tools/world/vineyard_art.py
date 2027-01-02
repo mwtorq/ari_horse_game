@@ -26,6 +26,122 @@ def RZ(deg):
     return Matrix.Rotation(math.radians(deg), 4, 'Z')
 
 
+def skin(m, mat, rings, M, cap0=True, cap1=True):
+    """A smooth skin over rings of points (each the same count), placed by the matrix M."""
+    loops = [[m.bm.verts.new(M @ Vector(p)) for p in r] for r in rings]
+    n, fs = len(loops[0]), []
+    for a, b in zip(loops, loops[1:]):
+        for i in range(n):
+            f = m.bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+            f.smooth = True
+            fs.append(f)
+    if cap0:
+        fs.append(m.bm.faces.new(loops[0][::-1]))
+    if cap1:
+        fs.append(m.bm.faces.new(loops[-1]))
+    m._tag(fs, mat)
+
+
+def boot(m, x, y, z, yaw, mat="t_leather", tall=0.27, slouch=0.0):
+    """A worn work boot, its toe toward -y before the turn (B2444: a pair was four red-brown blocks): the foot and the
+    shaft are one skin with an open top, on a welted sole with a heel."""
+    M = Matrix.Translation((x, y, z)) @ RZ(yaw)
+    N = 14
+    # each ring leans from standing upright at the toe to lying level at the ankle: middle (y, z), its slope, half width, half height
+    secs = [(-0.172, 0.040, 90, 0.020, 0.018), (-0.160, 0.050, 88, 0.036, 0.032), (-0.125, 0.056, 84, 0.046, 0.040), (-0.080, 0.064, 74, 0.046, 0.048), (-0.040, 0.082, 58, 0.041, 0.058),
+            (-0.004, 0.104, 34, 0.038, 0.062), (0.018, 0.135, 12, 0.037, 0.056), (0.026, 0.175, 2, 0.041, 0.054), (0.028 + slouch * 0.3, 0.215, -2, 0.046, 0.056), (0.030 + slouch, tall, -3, 0.049, 0.058)]
+    rings = []
+    for cy, cz, lean, hw, hh in secs:
+        a = math.radians(lean)
+        r = []
+        for i in range(N):
+            t = 2 * math.pi * i / N
+            u, v = hw * math.cos(t), hh * math.sin(t)                                     # u across, v along the ring's other way
+            px, py, pz = u, cy + v * math.cos(a), cz + v * math.sin(a)
+            r.append((px, py, max(0.022, pz)))
+        rings.append(r)
+    inner = [(px * 0.9, (py - rings[-1][0][1]) * 0.9 + rings[-1][0][1], pz - 0.004) for px, py, pz in rings[-1]]
+    deep = [(px * 0.8, (py - rings[-1][0][1]) * 0.8 + rings[-1][0][1], pz - 0.09) for px, py, pz in rings[-1]]
+    skin(m, mat, rings + [inner], M, cap1=False)
+    skin(m, "g_black", [inner, deep], M, cap0=False)
+    out = [(0.0, -0.185), (0.03, -0.178), (0.048, -0.145), (0.051, -0.09), (0.041, -0.02), (0.04, 0.05), (0.03, 0.082), (0.0, 0.092)]
+    out = out + [(-a, b) for a, b in out[-2:0:-1]]
+    sole = [(0.0, 0.0)]
+    skin(m, "g_black", [[(a, b, 0.008 if b < -0.01 else 0.0) for a, b in out], [(a, b, 0.024) for a, b in out]], M)
+    for k in range(4):                                                                     # laces
+        q = k / 3
+        a, b = M @ Vector((-0.02, -0.06 + 0.075 * q, 0.118 + 0.075 * q)), M @ Vector((0.02, -0.06 + 0.075 * q, 0.118 + 0.075 * q))
+        m.beam("g_tan", a, b, 0.006)
+
+
+def sock(m, mat, x, y, z, h, yaw=0.0, band="t_red"):
+    """A wool sock pegged by its top edge: flat, its heel bent and its toe hanging."""
+    M = Matrix.Translation((x, y, z)) @ RZ(yaw)
+    path = [(0.0, 0.0, 0.050), (0.002, -0.14, 0.049), (0.0, -0.40, 0.044), (-0.004, -0.60, 0.043), (0.010, -0.74, 0.050), (0.042, -0.86, 0.050), (0.090, -0.96, 0.045), (0.135, -1.03, 0.038), (0.165, -1.07, 0.020)]
+    rings = []
+    for k, (px, pz, w) in enumerate(path):
+        q0, q1 = path[max(0, k - 1)], path[min(len(path) - 1, k + 1)]
+        d = Vector((q1[0] - q0[0], 0, (q1[1] - q0[1]) * h)).normalized()
+        s_ = Vector((-d.z, 0, d.x))
+        thin = 0.010 + 0.006 * (k > 2)
+        rings.append([Vector((px, 0, pz * h)) + s_ * (w * math.cos(2 * math.pi * i / 12)) + Vector((0, thin * math.sin(2 * math.pi * i / 12), 0)) for i in range(12)])
+    skin(m, band, rings[:2], M, cap1=False)
+    skin(m, mat, rings[1:], M, cap0=False)
+
+
+def guitar(m, x, y, z, lean, yaw=0.0):
+    """A flat-top guitar leaning against a wall behind it (+y): a waisted body with a pale top, dark sides, sound hole, bridge,
+    frets and strings. (x, y, z) is the floor under its lower edge."""
+    M = Matrix.Translation((x, y, z)) @ RZ(yaw) @ RX(-lean)
+    def w(t):                                                                              # half the body's width, t from its foot 0 to its shoulder 1
+        b = math.sqrt(max(0.0, 1 - ((t - 0.30) / 0.30) ** 2)) * 0.195 if t < 0.30 else 0.195 - 0.07 * math.sin(min(1.0, (t - 0.30) / 0.28) * math.pi / 2) ** 2
+        return b if t < 0.58 else (0.125 + 0.018 * math.sin((t - 0.58) / 0.2 * math.pi / 2) if t < 0.78 else 0.143 * math.sqrt(max(0.0, 1 - ((t - 0.78) / 0.22) ** 2)))
+    ts = [0.0, 0.015, 0.05, 0.11, 0.2, 0.3, 0.4, 0.5, 0.58, 0.68, 0.78, 0.87, 0.94, 0.98, 1.0]
+    H = 0.49
+    right = [(w(t), t * H) for t in ts]
+    out = right + [(-a, b) for a, b in right[-2:0:-1]]
+    rim = [(a * 1.012, 0, b) for a, b in out]
+    skin(m, "t_timber", [[(a, 0.10, b) for a, _, b in rim], [(a, 0.0, b) for a, _, b in rim]], M, cap0=True, cap1=False)
+    f = m.bm.faces.new([m.bm.verts.new(M @ Vector((a, -0.001, b))) for a, _, b in rim])
+    m._tag([f], "t_veneer")
+    def disc(mat, cz, r0, yy, n=24):
+        f2 = m.bm.faces.new([m.bm.verts.new(M @ Vector((r0 * math.cos(2 * math.pi * i / n), yy, cz + r0 * math.sin(2 * math.pi * i / n)))) for i in range(n)])
+        m._tag([f2], mat)
+    disc("t_timber", 0.315, 0.058, -0.0025); disc("g_black", 0.315, 0.047, -0.004)
+    def part(mat, c, s_):
+        r = bmesh.ops.create_cube(m.bm, size=1.0)
+        bmesh.ops.transform(m.bm, matrix=M @ Matrix.Translation(c) @ Matrix.Diagonal((*s_, 1)), verts=r["verts"])
+        m._tag({g for v in r["verts"] for g in v.link_faces}, mat)
+    part("t_timber", (0, -0.008, 0.15), (0.15, 0.014, 0.028))                                # bridge
+    part("t_timber", (0, 0.012, 0.67), (0.052, 0.026, 0.5)); part("g_black", (0, -0.007, 0.64), (0.05, 0.012, 0.56))   # neck and fingerboard
+    for k in range(13):
+        part("t_galv", (0, -0.0145, 0.92 - 0.5 * (1 - 0.9439 ** (k + 1))), (0.05, 0.003, 0.003))
+    part("t_timber", (0, 0.02, 0.985), (0.075, 0.018, 0.14))
+    for k in range(3):
+        for e in (-1, 1):
+            part("g_cream", (e * 0.05, 0.02, 0.945 + k * 0.038), (0.026, 0.01, 0.014))
+    for k in range(6):
+        part("t_galv", ((k - 2.5) * 0.0075, -0.0185, 0.535), (0.0016, 0.0016, 0.77))
+
+
+def trunk(B, x, y, F, w=1.0, d=0.46, h=0.47, mat="t_leather", fittings="g_gold"):
+    """A flat-topped steamer trunk or footlocker, front toward -y: hide or painted sides in oak slats, metal corners, a latch
+    and leather handles."""
+    m, box, f, lid = B.m, B.box, y - d / 2, h * 0.78
+    box(mat, (x, y, F + lid / 2 + 0.008), (w - 0.02, d - 0.02, lid - 0.012)); box(mat, (x, y, F + (lid + h) / 2), (w, d, h - lid - 0.008))
+    for z in (0.03, lid - 0.02, lid + 0.022, h - 0.012):
+        box("t_wood", (x, f - 0.002, F + z), (w, 0.014, 0.03))
+        for e in (-1, 1):
+            box("t_wood", (x + e * (w / 2 - 0.001), y, F + z), (0.016, d + 0.008, 0.03))
+    for e in (-0.3, 0.0, 0.3):
+        box("t_wood", (x + e * w, y, F + h + 0.003), (0.055, d, 0.014)); box("t_wood", (x + e * w, f + 0.004, F + lid / 2), (0.055, 0.014, lid - 0.06))
+    for ex in (-1, 1):
+        for z in (0.035, h - 0.02):
+            box(fittings, (x + ex * (w / 2 - 0.022), f + 0.012, F + z), (0.066, 0.046, 0.056))
+        m.beam("t_leather", (x + ex * (w / 2 + 0.014), y - 0.09, F + lid * 0.7), (x + ex * (w / 2 + 0.014), y + 0.09, F + lid * 0.7), 0.028, 0.014)
+    box(fittings, (x, f - 0.012, F + lid), (0.085, 0.012, 0.1)); box("g_black", (x, f - 0.019, F + lid - 0.02), (0.012, 0.004, 0.024))
+
+
 def blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
     soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_rug_rust", "t_vinegrape", "t_grape")   # leaves, moss, stones, cloth: no facets (B1984)
     if subdiv >= 2:                                                                     # fruit and loaves asked for round
@@ -312,23 +428,13 @@ class Build:
             self.m.beam("t_wood_old", (x + 0.2 * math.cos(q), y + 0.2 * math.sin(q), F), (x + 0.1 * math.cos(q), y + 0.1 * math.sin(q), F + h - 0.05), 0.035)
         self.G["seat_at"](x, y, F + h, fx, fy, 0.36, 0.36, h, back=False)
 
-    def barrel(self, base, rot=None, L=0.92, r=0.29, R=0.355, wood="t_wood", sides=16):
+    def barrel(self, base, rot=None, L=0.92, r=0.29, R=0.355, wood="t_wood", sides=20):
         """An oak barrel from its lower head at `base` along +Z (turned by rot): bulging staves, six iron hoops."""
         rot = rot or Matrix.Identity(4)
         off = lambda z: rot @ Matrix.Translation((0, 0, z))
-        prof = [(0.0, r), (0.18, r + (R - r) * 0.62), (0.38, R), (0.62, R), (0.82, r + (R - r) * 0.62), (1.0, r)]
-        for (a, ra), (b, rb) in zip(prof, prof[1:]):
-            self.kegs.cyl(wood, base, ra, (b - a) * L, sides=sides, r1=rb, cap=False, rot=off(a * L))
-        for a, s in ((0.03, 1), (0.955, -1)):                                          # heads, a little inside the rim
-            self.kegs.cyl("t_wood_old", base, r - 0.012, 0.012, sides=sides, rot=off(a * L))
-        for a in (0.0, 0.17, 0.33, 0.63, 0.79, 0.955):
-            def rad(u):
-                for (p, rp), (q, rq) in zip(prof, prof[1:]):
-                    if u <= q:
-                        return rp + (rq - rp) * (u - p) / (q - p)
-                return r
-            u1 = min(1.0, a + 0.045)
-            self.kegs.cyl("t_iron", base, rad(a) + 0.006, 0.045 * L, sides=sides, r1=rad(u1) + 0.006, cap=False, rot=off(a * L))
+        from ridge_art import keg
+        q = Vector(base)
+        keg(self.kegs, base, rot, L, r, R, wood=wood, head="t_wood_old" if wood == "t_wood" else "t_wood", sides=sides, k=(q.x * 3.7 + q.y * 1.9 + q.z * 5.3) % 2)
         M = off(L * 0.5)
         p = Vector(base) + (M @ Vector((0, 0, 0)))
         return p
@@ -336,7 +442,7 @@ class Build:
     def lying_barrel(self, x, y, z, toward, **k):
         """A barrel on its side, its axis along x, the head at x facing `toward` (+1 or -1); z is its middle height."""
         self.barrel((x, y, z), RY(-90 * toward), **k)
-        self.m.cyl("t_wood", (x - toward * 0.46, y, z + 0.35), 0.035, 0.03, sides=8)      # the bung on top
+        self.m.cyl("t_wood", (x - toward * 0.46, y, z + 0.345), 0.035, 0.03, sides=8)      # the bung on top
 
     def crate(self, x, y, z, w=0.6, d=0.42, h=0.3, yaw=0.0, grapes=True, mat="t_wood", fine=False):
         """A slatted crate, full of grapes or empty. fine: whole bunches on top and berries 4 cm across, for the crates a player
@@ -679,11 +785,29 @@ def split_inside(ob, box, k):
     return cp
 
 
-def leaf_cards(G, name, spots, rng):
+def bunch_cards(G, name, spots, rng):
+    """Bunches of ripe grapes as two crossed pictures each (t_vinebunch, B2452). spots: (x, y, top z, height)."""
+    m = G["Mesh"](name)
+    li, cells = m.slot("t_vinebunch"), []
+    for x, y, z, h in spots:
+        q = rng.uniform(0, math.pi)
+        for t in (q, q + math.pi / 2):
+            c, s_ = math.cos(t) * h / 4, math.sin(t) * h / 4
+            m.bm.faces.new([m.bm.verts.new(v) for v in ((x - c, y - s_, z - h), (x + c, y + s_, z - h), (x + c, y + s_, z), (x - c, y - s_, z))]).material_index = li
+            cells.append(rng.randrange(2) * 0.5)
+    ob = m.finish(recalc=False)
+    uvl = ob.data.uv_layers[0].data
+    for p, u0 in zip(ob.data.polygons, cells):
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = (u0 + a * 0.5, b)
+    return ob
+
+
+def leaf_cards(G, name, spots, rng, mat="t_vineleaf"):
     """Vine leaf sprays as cut-out cards (the same material as the vine rows, so they turn with the seasons).
     spots: (point, card size, tilt from flat in degrees)."""
     m = G["Mesh"](name)
-    li = m.slot("t_vineleaf")
+    li = m.slot(mat)
     cards = []
     for sp in spots:
         c, sz, tilt = sp[:3]
@@ -939,6 +1063,7 @@ def tasting(G):
     for x in xs:
         for k in range(9):
             spots.append(((x + rng.uniform(-0.12, 0.12), y0 + 0.25 + rng.uniform(-0.14, 0.12), 1.2 + k * 0.18), rng.uniform(0.3, 0.42), rng.uniform(55, 90)))
+    vines, spots = spots, []                                                          # the arbor is a grapevine; the creeper and bushes below are not
     # (Dec 31 evening, the bare yard) out in front of the shop: the farm's stone well under a shingled roof with a
     # windlass, rope and bucket; and a hitching rail with a plank water trough for visitors' horses
     m = B.m
@@ -1027,10 +1152,8 @@ def tasting(G):
     for x_ in (-2.6, -1.4, 0.1, 1.5, 2.7):
         shrub(B, spots, x_, hd + 0.65, rng.uniform(0.45, 0.62), rng.uniform(0.75, 1.05))
     ob, cols = B.done()
-    vm = Build(G, "ArborGrapes")
-    for k in range(34):
-        bunch(vm.m, (rng.uniform(-W / 2 + 0.3, W / 2 - 0.3), rng.uniform(y0 + 0.2, y1 - 0.5), 2.86), rng, 1.5, "t_vinegrape", 12)
-    return ob + [leaf_cards(G, "ArborLeaves", spots, rng), vm.m.finish()], cols
+    hung = [(rng.uniform(-W / 2 + 0.3, W / 2 - 0.3), rng.uniform(y0 + 0.2, y1 - 0.5), rng.uniform(2.84, 2.96), rng.uniform(0.2, 0.28)) for k in range(60)]
+    return ob + [leaf_cards(G, "ArborLeaves", vines, rng, "t_vineleaf_grape"), leaf_cards(G, "TastingCreeper", spots, rng), bunch_cards(G, "ArborGrapes", hung, rng)], cols
 
 
 def cellar(G):
@@ -1115,7 +1238,7 @@ def cellar(G):
         B.wall_lantern(s * 1.75, fy0, 2.45, 0, -0.26)
     B.col((0, (fy0 + fy1) / 2, 3.3), (2 * DR, 0.55, 1.0))
     # the end wall and the grassed mound over everything
-    strips("t_stone", -R - 0.02, R + 0.02, 16, lambda x, e: -0.1, lambda x: SP + math.sqrt(max(0.0, R * R - min(abs(x), R) ** 2)) + 0.05, Y1 - 0.02, Y1 + 0.3)
+    strips("t_stone", -R - 0.3, R + 0.3, 20, lambda x, e: -0.1, lambda x: SP + math.sqrt(max(0.0, (R + 0.3) ** 2 - x * x)) + 0.05, Y1 - 0.02, Y1 + 0.3)   # past the vault all around: grass showed in both corners (B2437)
     B.col((0, Y1 + 1.4, 1.9), (2 * R + 0.6, 2.8, 3.9))
     gx = sorted([-HW + 2 * HW * i / 24 for i in range(25) if abs(abs(-HW + 2 * HW * i / 24) - FW) > 0.45] + [-FW - 0.15, -FW + 0.15, FW - 0.15, FW + 0.15])
     gy = [fy0 - 3.0, fy0 - 2.0, fy0 - 1.0, fy0 + 0.1, fy0 + 0.42, fy1 + 0.8] + [fy1 + 0.8 + (13.0 - fy1 - 0.8) * j / 15 for j in range(1, 16)]
@@ -1170,7 +1293,7 @@ def cellar(G):
             p.flip()
         for li in p.loop_indices:
             c = me.vertices[me.loops[li].vertex_index].co
-            uvs[li].uv = (c.y / sc, R * math.atan2(c.z - SP, c.x) / sc)
+            uvs[li].uv = (c.y / sc, R * math.atan2(max(0.0, c.z - SP), c.x) / sc)               # a hair under the spring wrapped to -180 degrees and smeared the left wall (B2437)
     spots = []                                                                         # (toward 88%) creeper trailing over the coping
     for _ in range(150):
         x_ = B.rng.choice((-1, 1)) * B.rng.uniform(2.0, 4.7)
@@ -1376,18 +1499,16 @@ def barn(G):
     tractor(B, 0.0, -0.9)
     # (after build 3713: the front of the left bay was bare floor) straw bales stacked in steps, twine round each,
     # two loose ones pulled down, and swept straw on the floor
-    bw_, bd_, bh_ = 1.05, 0.5, 0.4
+    bw_, bd_, bh_, bale_ = 1.05, 0.5, 0.4, B.G["_bale"]                                    # the town's packed bales: soft corners, sunk twine, loose stalks (B2444)
     for kz, rows in enumerate((((0, 1, 2), (0, 1, 2), (0, 1, 2)), ((0, 1), (0, 1, 2)), ((0,), (0, 1)))):
         for ky, xs in enumerate(rows):
             for kx in xs:
                 c = (-6.2 + kx * (bw_ + 0.02) + B.rng.uniform(-0.03, 0.03), -3.0 + ky * (bd_ + 0.02) + (3 - len(rows)) * 0.5, F + bh_ / 2 + kz * bh_)
                 yw = B.rng.uniform(-0.04, 0.04)
-                B.box("t_hay", c, (bw_, bd_, bh_), rot=(0, 0, yw))
-                for tx_ in (-0.28, 0.28):
-                    B.box("t_rope", (c[0] + tx_, c[1], c[2]), (0.015, bd_ + 0.012, bh_ + 0.012), rot=(0, 0, yw))
+                bale_(m, (c[0], c[1], c[2] - bh_ / 2), (yw, 0), 7 + kz * 9 + ky * 3 + kx, L=bw_, W=bd_, H=bh_)
     B.col((-5.15, -2.25, F + 0.6), (3.2, 1.6, 1.2))
     for (lx_, ly_, yw) in ((-3.3, -2.9, 0.5), (-2.9, -1.9, -0.3)):
-        B.box("t_hay", (lx_, ly_, F + bh_ / 2), (bw_, bd_, bh_), rot=(0, 0, yw))
+        bale_(m, (lx_, ly_, F), (yw, 0), 51 + int(ly_ * 10), L=bw_, W=bd_, H=bh_)
         B.col((lx_, ly_, F + bh_ / 2), (0.9, 0.9, bh_))
     for q in range(26):
         B.box("t_hay", (B.rng.uniform(-6.4, -2.2), B.rng.uniform(-3.5, -0.9), F + 0.004), (B.rng.uniform(0.15, 0.5), B.rng.uniform(0.02, 0.05), 0.006), rot=(0, 0, B.rng.uniform(0, 3.1)))
@@ -1553,7 +1674,7 @@ def barn(G):
     m.beam("t_timber", (wx, wy - 1.3, 0.55), (wx, wy - 3.6, 0.3), 0.09)
     B.box("t_wood_old", (wx, wy - 3.55, 0.1), (0.3, 0.3, 0.3))
     for k, (ox, oy, oz) in enumerate(((-0.3, 1.2, 0), (0.25, 0.65, 0), (-0.3, 0.1, 0), (-0.05, 0.9, 1), (0.28, -0.45, 0))):
-        B.box("t_hay", (wx + ox * 1.0, wy + oy, bz + 0.24 + oz * 0.4), (1.05, 0.5, 0.4), rot=(0, 0, 0.06 * (k % 3 - 1) + (1.57 if k == 4 else 0)))
+        B.G["_bale"](m, (wx + ox * 1.0, wy + oy, bz + 0.04 + oz * 0.4), (0.06 * (k % 3 - 1) + (1.57 if k == 4 else 0), 0), 71 + k, L=1.05, W=0.5, H=0.4)
     for k in range(14):
         B.box("t_hay", (wx + rng.uniform(-0.8, 0.8), wy + rng.uniform(-1.8, 1.8), bz + 0.04), (rng.uniform(0.15, 0.4), 0.03, 0.006), rot=(0, 0, rng.uniform(0, 3)))
     B.col((wx, wy, 0.75), (2.1, 3.9, 1.5))
@@ -1621,7 +1742,7 @@ def bunkhouse(G):
             B.col((bx, by, F + 0.26), (1.02, 2.06, 0.52))
             B.col((bx, by, F + 1.8), (0.56, 1.9, 0.5))                                   # the upper bunk, clear of a sitter's head below
             G["seats_along"](bx - s * 0.43, by - 0.7, bx - s * 0.43, by + 0.4, F + 0.56, -s, 0, 0.45, 0.56, back=False)
-            B.box("t_leather", (bx, by - 0.55, F + 0.15), (0.7, 0.45, 0.28))              # a trunk under the bunk
+            trunk(B, bx, by - 0.55, F + 0.004, 0.7, 0.45, 0.28, ("t_green", "t_leather", "g_leather")[int(abs(bx * 7)) % 3], "t_hoop")              # a trunk under the bunk
             k += 1
     # table, benches, stove, washstand, pegs
     B.table(-0.1, 0.55, F, 2.2, 0.85)
@@ -1684,9 +1805,14 @@ def bunkhouse(G):
     for j, (c, w_, h_) in enumerate((("g_cream", 0.085, 0.34), ("g_cream", 0.085, 0.34), ("t_linen", 0.44, 0.50), ("g_tan", 0.085, 0.30), ("g_tan", 0.085, 0.30), ("t_linen", 0.40, 0.58))):
         wx_ = -3.72 + j * 0.42
         if w_ < 0.2:                                                                       # a sock, pegged by its top
-            G["_tube"](m, c, [(wx_, 1.2, F + 2.50), (wx_, 1.2, F + 2.50 - h_ * 0.62), (wx_ + 0.025, 1.2, F + 2.50 - h_ * 0.82), (wx_ + 0.10, 1.2, F + 2.50 - h_ * 0.95)], (0.042, 0.038, 0.042, 0.030), sides=8, flat=0.35)
+            sock(m, "t_wool_gray" if c == "g_cream" else "t_linen", wx_, 1.2, F + 2.51, h_ * 0.86, yaw=(-9, 6, 0, 12, -7, 0)[j], band="t_rug_rust" if c == "g_cream" else "t_blue")
         else:                                                                              # a towel folded over the line
-            G["_cloth"](m, [c], lambda u, v, x=wx_, w_=w_, h_=h_, j=j: (x + (u - 0.5) * w_ * (1 - 0.05 * v), 1.2 + 0.016 * v * math.sin(u * 11 + j) + 0.006, F + 2.505 - h_ * v - 0.012 * math.sin(u * math.pi) * (1 - v)), 14, 6, thick=0.008)
+            st = (0.0, 0.0, 0.06, 0.0, 0.0, -0.05)[j]                                         # its folds gather under the pegs and its hem hangs uneven
+            G["_cloth"](m, [c], lambda u, v, x=wx_, w_=w_, h_=h_, j=j, st=st: (x + (u - 0.5) * w_ * (1 - 0.10 * v), 1.2 + (0.008 + 0.034 * v) * math.sin(u * 15 + j * 2 + 1.2 * v) + 0.012 * math.sin(u * 6 + j) * v + 0.006,
+                        F + 2.505 - h_ * v * (1 + st * (u - 0.5) * 2) - 0.03 * math.sin(u * math.pi) * (1 - v) ** 2), 24, 9, thick=0.007)
+            for hv in (0.86, 0.91):                                                        # woven bands near the hem
+                G["_cloth"](m, ["t_rug_blue" if j == 2 else "t_rug_rust"], lambda u, v, x=wx_, w_=w_, h_=h_, j=j, st=st, hv=hv: (x + (u - 0.5) * w_ * (1 - 0.10 * (hv + v * 0.025)) * 1.002, 1.2 + (0.008 + 0.034 * (hv + v * 0.025)) * math.sin(u * 15 + j * 2 + 1.2 * (hv + v * 0.025)) + 0.012 * math.sin(u * 6 + j) * (hv + v * 0.025) + 0.006,
+                            F + 2.505 - h_ * (hv + v * 0.025) * (1 + st * (u - 0.5) * 2)), 24, 1, thick=0.0115)
         for e in (-0.38, 0.38):
             B.box("t_wood", (wx_ + e * w_, 1.2, F + 2.50), (0.012, 0.022, 0.06))
     for j, (x, c) in enumerate(((2.65, "t_leather"), (2.95, "t_blue"), (3.2, "g_tan"))):       # coats and a hat on pegs by the shelf
@@ -1696,9 +1822,7 @@ def bunkhouse(G):
         else:
             m.cyl(c, (x, iy - 0.07, F + 1.7), 0.19, 0.012, sides=20, rot=RX(80)); m.cyl(c, (x, iy - 0.07, F + 1.7), 0.1, 0.11, sides=16, r1=0.08, rot=RX(80))
     B.box("t_wood_old", (2.92, iy - 0.03, F + 1.78), (0.8, 0.03, 0.1))
-    B.box("t_leather", (0, iy - 0.27, F + 0.23), (1.0, 0.46, 0.46)); B.box("t_iron", (0, iy - 0.505, F + 0.3), (0.12, 0.012, 0.1))   # a trunk under the window
-    for e in (-0.42, 0.42):
-        B.box("t_timber", (e, iy - 0.27, F + 0.23), (0.05, 0.48, 0.48))
+    trunk(B, 0, iy - 0.27, F)                                                              # a steamer trunk under the window
     blob(m, "t_rug_rust", (0.1, iy - 0.27, F + 0.5), (0.36, 0.2, 0.06), B.rng, 0.15, 2)
     B.col((0, iy - 0.27, F + 0.25), (1.0, 0.48, 0.5))
     m.cyl("t_timber", (0, iy - 0.02, F + 2.55), 0.17, 0.05, sides=20, rot=RX(90)); m.cyl("g_cream", (0, iy - 0.075, F + 2.55), 0.14, 0.008, sides=20, rot=RX(90))   # wall clock
@@ -1710,10 +1834,7 @@ def bunkhouse(G):
     B.chair(-3.9, -2.2, F, -1, 0.2); B.col((-3.9, -2.2, F + 0.23), (0.44, 0.44, 0.46))        # a chair pulled up to the stove
     B.picture("x", iy, -2.95, F + 1.85, -1, 0.3, 0.38, art="g_tan", sky="g_cream")
     gx_, gy_ = -3.05, iy - 0.14                                                            # a guitar stood in the corner by the bunks
-    m.cyl("t_wood", (gx_, gy_ + 0.05, F + 0.2), 0.19, 0.09, sides=16, rot=RX(78))
-    m.cyl("t_wood", (gx_, gy_ + 0.02, F + 0.45), 0.14, 0.09, sides=16, rot=RX(78))
-    m.beam("t_timber", (gx_, gy_ - 0.02, F + 0.5), (gx_, gy_ + 0.1, F + 1.12), 0.045)
-    B.box("t_timber", (gx_, gy_ + 0.11, F + 1.17), (0.07, 0.03, 0.14))
+    guitar(m, gx_, gy_ - 0.16, F + 0.004, 9)
     for x in (-3.6, 3.6):
         B.curtains("x", -iy, x, 1.2, 1.05, 2.25, 1, "t_rug_rust")
     B.curtains("x", iy, 0, 1.1, 1.1, 2.2, -1, "t_rug_rust")
@@ -1721,7 +1842,7 @@ def bunkhouse(G):
         G["_rag_rug"](m, (sg * 4.45, 0.45, F + 0.002), 1.15, 0.46, rings=8)
         for j, bx in enumerate((sg * (ix - 0.55), sg * (ix - 2.05))):                       # boots at the foot of each bunk
             for e in (-0.1, 0.1):
-                B.box("t_leather", (bx + 0.3 + e, iy - 2.2, F + 0.1), (0.1, 0.26, 0.12)); B.box("t_leather", (bx + 0.3 + e, iy - 2.12, F + 0.22), (0.1, 0.11, 0.22))
+                boot(m, bx + 0.3 + e * 0.75, iy - 2.14 + 0.03 * (e > 0), F + 0.004, e * 90 + (j * 2 - 1) * 8, "t_leather" if (j + (sg > 0)) % 2 else "g_leather", slouch=0.012 * (1 if e > 0 else -1) * j)
             G["_cushion"](m, ("t_weave_blue", "g_tan", "t_weave_red", "t_linen")[(j + (sg > 0) * 2)], (bx - 0.1, iy - 1.45, F + 0.625), (0.34, 0.28, 0.06), rot=RZ(12))   # a folded shirt on the quilt
     B.box("t_wood_old", (1.95, -iy + 0.09, F + 1.62), (1.4, 0.18, 0.035))
     for b in (1.45, 2.45):
@@ -1999,7 +2120,7 @@ def vhouse(G):
         else:
             m.cyl("g_tan", (x, -iy + 0.07, F + 1.68), 0.17, 0.010, sides=24, rot=RX(-80)); m.cyl("g_tan", (x, -iy + 0.07, F + 1.68), 0.095, 0.11, sides=18, r1=0.075, rot=RX(-80))
     for e in (-0.1, 0.1):
-        B.box("t_leather", (-0.82 + e, -iy + 0.22, F + 0.07), (0.1, 0.26, 0.12)); B.box("t_leather", (-0.82 + e, -iy + 0.14, F + 0.2), (0.1, 0.11, 0.26))
+        boot(m, -0.82 + e * 0.95, -iy + 0.25, F + 0.004, 180 + (5 if e > 0 else -7), "g_leather", tall=0.31)
     for q in range(6):
         y_ = 1.6 + q * 0.25
         m.beam("t_rope", (-3.4, y_, ceil - 0.2), (-3.4, y_, ceil - 0.4), 0.008)

@@ -449,6 +449,10 @@ barn = m.finish()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import straw_bed
 straw_bed.lay(barn, straw_bed.barn_beds())
+import stall_boards, barn_shell, hay_bales
+stall_boards.dress(barn)
+barn_shell.shell(barn)
+hay_bales.bales(barn)
 export([barn], "Barn")
 with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
     _json.dump(_lean, f, indent=1)
@@ -467,7 +471,9 @@ g.beam("porch_wood", (-0.03, -(g0 + 0.1), 0.36), (-0.03, -(g1 - 0.1), 1.34), 0.0
 for z in (0.45, 1.25):
     g.box("metal_dark", (-0.035, -(g0 + 0.14), z), (0.02, 0.4, 0.05))                               # strap hinges
 g.box("metal_dark", (-0.04, -(g1 - 0.1), 0.95), (0.03, 0.16, 0.04))                                 # latch
-export([g.finish()], "StallGate")
+g = g.finish()
+stall_boards.dress(g)
+export([g], "StallGate")
 clear()
 
 # The house (walk-in, with rooms) is built by build_house.py.
@@ -790,6 +796,15 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         i = min(7, int(k))
         return tp[i].lerp(tp[i + 1], k - i), tr[i] + (tr[i + 1] - tr[i]) * (k - i)
 
+    form = random.Random(seed + 300)
+    waves = [(n, k, form.uniform(0, math.tau)) for n, k in ((2, 0.13), (3, 0.17), (5, 0.10))]
+
+    def grown(x, y):
+        """How far the crown has grown toward one side, about 0.62 to 1.18: no two sides of a tree get the same light. With one
+        reach and one roof all round, every tree was the same smooth dome and a far wood a row of balls (build 3770)."""
+        a = math.atan2(y, x)
+        return max(0.62, min(1.18 if name != "TreeHero" else 1.0, 0.97 + sum(k * math.sin(n * a + w) for n, k, w in waves)))
+
     def fit(c, r):
         """Keeps a leaf mass inside the crown's outline (B1984, build 3756): a dome, widest a third of the way up. Left to
         themselves the masses at the top all stood at one height and the low ones stuck out as a skirt, so from the
@@ -797,11 +812,14 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         h = max(0.0, min(1.0, (c.z - base) / crown_h))
         ax = Vector((top.x, top.y, 0)) * (c.z / height) ** 2
         off = Vector((c.x - ax.x, c.y - ax.y, 0))
-        wide = crown_r * (max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 if h > 0.34 else 0.78 + 0.22 * h / 0.34)
+        side = grown(off.x, off.y)
+        wide = crown_r * side * (max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 if h > 0.34 else 0.78 + 0.22 * h / 0.34)
         d = min(off.length, max(0.0, wide * 1.04 - r * 0.8)) * (1.0 if limbs else 0.84)   # few cards: a mass far out came loose
         if off.length > 1e-4:
             off = off.normalized() * d
-        roof = base + crown_h * (0.34 + 0.7 * max(0.0, 1 - ((d + r * 0.35) / (crown_r * 1.1)) ** 2) ** 0.8)
+        # the roof steps down between the leading boughs: full height over the strong sides, a shoulder over the weak ones
+        drop = min(1.0, d / (crown_r * 0.45)) * max(0.0, 1.06 - side) * 0.9
+        roof = base + crown_h * (0.34 + (0.7 - drop) * max(0.0, 1 - ((d + r * 0.35) / (crown_r * 1.1 * max(0.85, side))) ** 2) ** 0.8)
         return Vector((ax.x + off.x, ax.y + off.y, min(c.z, max(base + r * 0.5, roof - r * 0.9))))
 
     puffs, tubes = [], []
@@ -815,7 +833,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         reach = (crown_r * (1.0 - 0.45 * f) * r_.uniform(0.74, 1.05)) * 0.82
         rise = crown_h * (0.16 + 0.2 * f) * r_.uniform(0.8, 1.25)
         tip = root + Vector((math.cos(az) * reach, math.sin(az) * reach, rise))
-        pr = crown_r * r_.uniform(0.36, 0.5) * (1.0 - 0.15 * f)
+        pr = crown_r * r_.uniform(0.36, 0.5) * (1.0 - 0.15 * f) * (1.0 if name == "TreeHero" else 0.84)
         tip.z = min(tip.z, height - pr * 0.6)
         tip = fit(tip, pr)
         puffs.append((tip, pr))
@@ -832,7 +850,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     for i in range(7):                                         # the top and the heart of the crown, round the leader
         a = az + i * 2.399963
         k = crown_r * r_.uniform(0.15, 0.42) * (1 if i else 0)
-        pr = crown_r * r_.uniform(0.34, 0.46)
+        pr = crown_r * r_.uniform(0.34, 0.46) * (1.0 if name == "TreeHero" else 0.84)
         drop = pr * r_.uniform(0.75, 1.1) + (crown_h * 0.11 * (i - 2) if i > 2 else 0.0)
         lead = on_trunk(height - drop)[0]
         puffs.append((fit(Vector((lead.x + math.cos(a) * k, lead.y + math.sin(a) * k, height - drop)), pr), pr))
@@ -841,7 +859,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     edge = random.Random(seed + 500)                           # boughs that stand out a little, so no two sides have the same outline
     for i in range(6 if limbs else 0):
         a, h, pr = i * 2.399963 + edge.uniform(-0.5, 0.5), edge.uniform(0.2, 0.68), crown_r * edge.uniform(0.17, 0.26)
-        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95) * (0.84 if name == "TreeHero" else 1.0)   # by the house one bough hung loose in the sky (build 3765)
+        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95) * (0.84 if name in ("TreeHero", "TreeC") else min(1.0, grown(math.cos(a), math.sin(a)) + 0.04))   # by the house one bough hung loose in the sky (build 3765)
         z = base + crown_h * h
         puffs.append((Vector((top.x * (z / height) ** 2 + math.cos(a) * wide, top.y * (z / height) ** 2 + math.sin(a) * wide, z)), pr))
     if limbs:
@@ -914,7 +932,7 @@ make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(
 # trunk and narrow enough to stay over the sidewalk. The bigger trees, shrunk, hung over the road from head height.
 # It is now grown by Tools/city/build_street_tree.py (B2127), which reuses Raw, leaf_card and export_raw from this file.
 make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
-make_tree("TreeFarB",   64,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
+make_tree("TreeFarB",   78,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
 make_shrub("ShrubGreen", 5, 0.85, 1.1, "leaf_cards", 560)
 make_shrub("ShrubBloom", 8, 0.8, 1.0, "bloom_cards", 520)
 make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1), bend=0.45)

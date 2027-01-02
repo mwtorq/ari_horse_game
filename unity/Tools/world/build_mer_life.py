@@ -135,9 +135,9 @@ def boulder(bm, at, q, seed, on, rows=13, seg=26):
             n = Vector((x, y, z))
             z += 0.10 * noise.noise(n * 2.3 + Vector((seed, 9, 1))) + 0.045 * noise.noise(n * 5.5 + Vector((0, seed, 1)))
             c = Vector(at) + Vector((x, y, z)) * q * (1 + 0.16 * max(0.0, e - 0.8) / 0.2)
-            if e > 0.68:                                     # the skirt settles onto the stone, and its last ring goes under it
-                low = max(on(c.x, c.y) + (0.012 if i < rows - 1 else -0.03), at[2] - 0.30 * q)      # where the rock falls away it curls in under itself instead
-                c.z += (low - c.z) * ((e - 0.68) / 0.32) ** 1.4
+            if e > 0.55:                                     # the skirt settles onto the stone, and its last ring goes under it
+                low = max(on(c.x, c.y) + (0.012 if i < rows - 1 else -0.03), at[2] - 0.42 * q)      # where the rock falls away it curls in under itself instead
+                c.z += (low - c.z) * ((e - 0.55) / 0.45) ** 1.3
                 if low > on(c.x, c.y) + 0.02 and i == rows - 1:
                     c = Vector(at) + (c - Vector(at)) * 0.80
             row.append(c)
@@ -158,7 +158,7 @@ def boulder(bm, at, q, seed, on, rows=13, seg=26):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
 
 
-def knobby(bm, at, q, seed, knobs=15, fine=3):
+def knobby(bm, at, q, seed, knobs=15, fine=3, on=None):
     """A cauliflower coral: a dome all over blunt knobs (B1984, as on the dive reefs)."""
     r = random.Random(seed)
     b2 = bmesh.new()
@@ -168,12 +168,16 @@ def knobby(bm, at, q, seed, knobs=15, fine=3):
         z = 1 - 1.4 * (i + 0.5) / knobs
         a, k = i * 2.39996 + r.uniform(-0.25, 0.25), math.sqrt(max(0.0, 1 - z * z))
         pts.append((Vector((k * math.cos(a), k * math.sin(a), z)), r.uniform(0.75, 1.2)))
+    under = [v for v in b2.verts if v.co.normalized().z < -0.25]
     for v in b2.verts:
         d = v.co.normalized()
         k = max(w * math.exp(-max(0.0, 2 - 2 * d.dot(c)) / (2.5 / knobs)) for c, w in pts)
         v.co = Vector(at) + Vector((d.x, d.y, max(-0.3, d.z))) * q * (0.66 + 0.40 * min(1.0, k))
+        if on and d.z < 0.25:                                # its skirt settles onto the rock: cut off level, it stood clear of the stone in a jagged line
+            v.co.z += (max(on(v.co.x, v.co.y) - 0.02, at[2] - 0.22 * q) - v.co.z) * min(1.0, (0.25 - d.z) / 0.4)
     low = at[2] - 0.15 * q
-    bmesh.ops.delete(b2, geom=[v for v in b2.verts if v.co.z < low], context='VERTS')
+    under = [v for v in b2.verts if v.co.z < low] if not on else under
+    bmesh.ops.delete(b2, geom=under, context='VERTS')
     b2.normal_update()
     uv, V = bm.loops.layers.uv.verify(), {v: bm.verts.new(v.co) for v in b2.verts}
     for f in b2.faces:
@@ -201,23 +205,65 @@ def tuft(bm, r, at, size):
 
 
 def foot():
-    """The rock a coral head grows on, sunk 0.3 m into the sand: ledges, hollows and a living skin (B1984: it was a
-    smooth lump under a texture stretched to a blur)."""
+    """The rock a coral head grows on (B1984; build 3770: a coarse ball cut off in straight lines, its picture in patches, whose
+    rim hung over the sand): a low, broken table of old reef with lobes and gullies, whose sides run out under the sand, and
+    rubble that has come off it. One sheet from the middle outward, its picture laid by the length along it, so nothing shows a seam."""
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.0)
-    for v in bm.verts:
-        n = v.co.normalized()
-        k = 1 + 0.34 * noise.noise(n * 1.5 + Vector((4, 1, 7))) + 0.12 * noise.noise(n * 4.2) + 0.05 * noise.noise(n * 8.0) + 0.02 * noise.noise(n * 15.0)
-        z = n.z * k * 0.44 - 0.06
-        ledge = 0.028 * math.sin(z * 34 + 3 * noise.noise(n * 2.0)) * max(0.0, 1 - abs(n.z))
-        v.co = Vector((n.x * (k + ledge), n.y * (k + ledge) * 0.86, z))
-    bm.normal_update()
+    SEG, RINGS = 72, 30
+    P, UV = [], []
+    for i in range(RINGS + 1):
+        t = (i / RINGS) ** 0.85
+        row, tx = [], []
+        for j in range(SEG):
+            a = j / SEG * math.tau
+            k = Vector((math.cos(a), math.sin(a), 0))
+            R = 1.14 * (1 + 0.30 * noise.noise(k * 1.1 + Vector((4, 1, 7))) + 0.13 * noise.noise(k * 3.1 + Vector((1, 8, 2))))
+            x, y = k.x * R * t, k.y * R * t * 0.9
+            n = Vector((x, y, 0))
+            edge = 0.79 + 0.12 * noise.noise(k * 2.2 + Vector((9, 3, 5)))                 # where the table breaks off
+            fall = min(1.0, max(0.0, (t - edge) / (0.985 - edge)))
+            fall = fall * fall * (3 - 2 * fall)
+            top = 0.34 + 0.20 * noise.noise(n * 1.2 + Vector((2, 6, 1))) + 0.10 * noise.noise(n * 2.9 + Vector((5, 0, 3))) + 0.06 * noise.noise(n * 6.0) + 0.022 * noise.noise(n * 14.0)
+            gully = max(0.0, 0.10 - abs(noise.noise(n * 1.7 + Vector((8, 8, 0))))) * 1.1 * min(1.0, t * 2.5)
+            z = (top - gully) * (1 - fall) - 0.15 * fall + 0.05 * math.sin(fall * math.pi) * (1 + 2.2 * noise.noise(n * 4.5 + Vector((0, 4, 4))))
+            z += 0.025 * math.sin(z * 40 + 4 * noise.noise(n * 2.0)) * math.sin(fall * math.pi)        # beds in its broken side
+            knob = 0.10 * noise.noise(Vector((x, y, z)) * 4.6 + Vector((3, 3, 1))) + 0.045 * noise.noise(Vector((x, y, z)) * 11.0)      # its broken side stands out and back
+            c = Vector((x, y, z)) + k * knob * math.sin(fall * math.pi)
+            row.append(c)
+            far = (c - P[-1][j]).length * 1.4 + math.hypot(*UV[-1][j]) if P else 0.0
+            tx.append((far * math.cos(a), far * math.sin(a)))
+        P.append(row)
+        UV.append(tx)
+    grid(bm, P[1:], UV[1:], wrap=False)
     uv = bm.loops.layers.uv.verify()
-    for f in bm.faces:
-        a = max(range(3), key=lambda i: abs(f.normal[i]))
-        for l in f.loops:
-            c = [l.vert.co[i] for i in range(3) if i != a]
-            l[uv].uv = (c[0] * 1.4, c[1] * 1.4)
+    def add(pts, at):
+        f = bm.faces.new([bm.verts.new(q) for q in pts])
+        for l, q in zip(f.loops, at):
+            l[uv].uv = q
+    for i in range(1, RINGS):                                # the last column back to the first, its picture running straight on
+        idx = ((i, SEG - 1), (i, 0), (i + 1, 0), (i + 1, SEG - 1))
+        add([P[a][b] for a, b in idx], [UV[a][b] for a, b in idx])
+    for j in range(SEG):
+        k = (j + 1) % SEG
+        add([P[0][0], P[1][j], P[1][k]], [UV[0][0], UV[1][j], UV[1][k]])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
+    r = random.Random(41)
+    for q in range(13):                                      # rubble about its foot, half in the sand
+        a, size = q * 2.4 + r.uniform(-0.3, 0.3), r.uniform(0.035, 0.12)
+        k = Vector((math.cos(a), math.sin(a), 0))
+        R = 1.14 * (1 + 0.30 * noise.noise(k * 1.1 + Vector((4, 1, 7))) + 0.13 * noise.noise(k * 3.1 + Vector((1, 8, 2)))) * r.uniform(0.95, 1.16)
+        b2 = bmesh.new()
+        bmesh.ops.create_icosphere(b2, subdivisions=2, radius=1.0)
+        V = {}
+        for v in b2.verts:
+            n = v.co.normalized()
+            g = 1 + 0.45 * noise.noise(n * 1.4 + Vector((q * 3.1, 1, 7))) + 0.15 * noise.noise(n * 3.7 + Vector((q, 0, 0)))
+            V[v] = bm.verts.new(Vector((k.x * R, k.y * R * 0.9, 0)) + Vector((n.x * g, n.y * g * 0.8, n.z * g * 0.6)) * size)
+        for f in b2.faces:
+            add_ = bm.faces.new([V[v] for v in f.verts])
+            for l, v in zip(add_.loops, f.verts):
+                l[uv].uv = (v.co.x * size * 1.4 + q * 0.37, v.co.y * size * 1.4 + v.co.z * size * 0.9)
+        b2.free()
     return obj(bm, "m_reefrock")
 
 
@@ -233,11 +279,16 @@ def coral():
         return p.z if hit else -0.1
     staghorn(stag, r, (-0.14, 0.10, on(-0.14, 0.10) - 0.04), 8, 0.34, 0.030, 3, 1.15)
     staghorn(gold, r, (0.52, -0.40, on(0.52, -0.40) - 0.04), 6, 0.20, 0.022, 2, 1.25)
-    for k, (x, y, q) in enumerate(((0.66, 0.34, 0.30), (-0.66, -0.30, 0.25), (-0.22, -0.60, 0.17))):
+    for k, (x, y, q) in enumerate(((0.52, 0.28, 0.29), (-0.50, -0.20, 0.25), (-0.16, -0.46, 0.17))):
         boulder(brain, (x, y, on(x, y) - 0.10 * q), q, k * 3.1, on)
-    for k, (x, y, q, where) in enumerate(((0.16, -0.62, 0.17, ochre), (-0.52, 0.52, 0.22, rose), (-0.58, 0.02, 0.15, ochre))):
-        knobby(where, (x, y, on(x, y) - 0.02), q, 31 + k)
-    for x, y, q in ((0.30, -0.52, 0.24), (-0.05, -0.74, 0.2), (-0.72, 0.28, 0.24), (0.12, 0.66, 0.22), (0.86, -0.02, 0.2), (-0.34, -0.36, 0.2)):
+    for k, (x, y, q, where) in enumerate(((0.15, -0.48, 0.15, ochre), (-0.44, 0.44, 0.21, rose), (-0.60, 0.06, 0.13, ochre))):
+        knobby(where, (x, y, on(x, y) - 0.02), q, 31 + k, on=on)
+    for k in range(11):                                      # weed on the rock's sides, where it was bare stone
+        t = k * 2.4 + 0.5
+        x, y = math.cos(t) * r.uniform(0.84, 0.97), math.sin(t) * r.uniform(0.78, 0.87)
+        if on(x, y) > 0.03:
+            tuft(weed, r, (x, y, on(x, y) - 0.02), r.uniform(0.10, 0.17))
+    for x, y, q in ((0.30, -0.52, 0.24), (-0.05, -0.74, 0.2), (-0.72, 0.28, 0.24), (0.12, 0.66, 0.22), (0.86, -0.02, 0.2), (0.84, -0.34, 0.2)):
         tuft(weed, r, (x, y, on(x, y) - 0.02), q)
     return join([rock, obj(stag, "m_reef_stag"), obj(gold, "m_reef_staggold"), obj(rose, "m_reef_rose"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
 
@@ -313,8 +364,8 @@ def meadow():
     for k in range(54):                                     # shoots in tufts, as the real plant sends them up
         a, d = r.uniform(0, math.tau), 1.75 * r.random() ** 0.58
         mid, tall = Vector((math.cos(a) * d, math.sin(a) * d, 0)), r.uniform(0.34, 0.66) * (1.15 - 0.28 * d)
-        for j in range(5):
-            yaw, H, w = r.uniform(0, math.tau), tall * r.uniform(0.65, 1.1), r.uniform(0.016, 0.026)
+        for j in range(7):
+            yaw, H, w = r.uniform(0, math.tau), tall * r.uniform(0.65, 1.25), r.uniform(0.0075, 0.013)       # a blade is a ribbon 2 cm wide (5 cm read as paper wedges, build 3770)
             lean = Vector((0.55 + r.uniform(-0.35, 0.35), 0.2 + r.uniform(-0.35, 0.35), 0))
             side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
             at = mid + Vector((r.uniform(-0.09, 0.09), r.uniform(-0.09, 0.09), 0))
@@ -398,7 +449,7 @@ def outcrop():
         grid(ochre, P, [[(j / 7 * 0.5, i * 0.14 + k * 0.2) for j in range(7)] for i in range(6)], wrap=True, tip=Vector((x, y, z)) + lean * h * 0.55)
     staghorn(stag, r, (-0.10, 0.16, on(-0.10, 0.16) - 0.02), 5, 0.12, 0.012, 2, 1.15)
     for k, (x, y, q, where) in enumerate(((0.02, -0.16, 0.10, rose), (0.44, -0.18, 0.08, ochre), (-0.30, -0.20, 0.07, rose))):
-        knobby(where, (x, y, on(x, y) - 0.02), q, 51 + k, 11, 2)
+        knobby(where, (x, y, on(x, y) - 0.02), q, 51 + k, 11, 2, on=on)
     for x, y, q in ((-0.22, 0.02, 0.17), (0.56, -0.02, 0.15), (0.06, -0.52, 0.17), (-0.58, -0.02, 0.19), (0.20, 0.42, 0.20), (-0.34, 0.46, 0.15), (0.74, 0.28, 0.13)):
         tuft(weed, r, (x, y, on(x, y) - 0.02), q)
     return join([rock, obj(rose, "m_reef_rose"), obj(stag, "m_reef_stag"), obj(ochre, "m_reef_ochre"), obj(weed, "m_kelpleaf", closed=False)], "SeaOutcrop")
