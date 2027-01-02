@@ -337,6 +337,7 @@ namespace World.EditorTools
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
+            { "t_reed_dead", new Spec(null, null, C(0.63f, 0.54f, 0.37f), 0.05f) },   // last summer's reeds at a frozen shore (B1984)
             { "t_reed", new Spec(null, null, C(0.43f, 0.53f, 0.25f), 0.06f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
             { "t_willowleaf", new Spec(Tex + "willow_twig_atlas.png", null, C(1.15f, 1.15f, 1.05f), 0.08f) },     // leafy twigs of the willows along the water, cut out (B1984, Tools/world/make_willow_tex.py)
             // shop interiors (B172)
@@ -1235,7 +1236,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_reed_dead" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -2095,7 +2096,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
         /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>
@@ -2925,7 +2926,7 @@ namespace World.EditorTools
                 holder.AddComponent(jumpType);
                 return;
             }
-            if (model == "Palm" || model == "BankWillow")
+            if (model == "Palm" || model == "BankWillow" || model == "BankWillowBare")
             {
                 // Only what stops a horse is solid: a palm's leaning trunk and the thick middle of a willow bush. A box round
                 // the whole model was 7 m wide for a palm, and you walked into nothing under its leaves (B1984).

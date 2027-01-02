@@ -330,7 +330,7 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
-ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_willow")
+ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
@@ -11479,7 +11479,12 @@ def c_reedbed():
     return m.finish()
 
 
-def c_bankwillow():
+def c_bankwillowbare():
+    """The same willow bush in snow country: no leaves, a haze of thin bare twigs (B1984: leafy green willows stood in deep snow)."""
+    return c_bankwillow(bare=True)
+
+
+def c_bankwillow(bare=False):
     """A willow bush for a river bank, about 2.9 m high and 3.8 m across: thin stems from one foot, arching out every way,
     with leafy twigs hanging and standing off them (B1984). The twigs are cut-out cards (t_willowleaf, make_willow_tex.py)
     that take the light of the whole bush, not of each flat card: single leaves cut from sheets read as a few big dark
@@ -11497,6 +11502,19 @@ def c_bankwillow():
 
     def twig(p, d, ln, w, droop, mat=1):
         """A card hanging from p in the direction d, in two lengths, the second bent down; its picture starts at p."""
+        if bare:                                                                  # a thin twig in place of the leaves
+            o, e = d.orthogonal().normalized(), (d + Vector((0, 0, 0.35))).normalized()
+            foot = [bm.verts.new(p + (Matrix.Rotation(h, 3, d) @ o) * 0.006) for h in (0, 2.0944, 4.18879)]
+            top = bm.verts.new(p + e * ln * rnd.uniform(0.7, 1.1))
+            for v in foot:
+                v[soft] = (v.co - p).normalized()
+            top[soft] = e
+            for h in range(3):
+                f = bm.faces.new((foot[h], foot[(h + 1) % 3], top))
+                f.material_index, f.smooth = 0, True
+                for l, c in zip(f.loops, ((h / 3, 0), ((h + 1) / 3, 0), (h / 3, 0.5))):
+                    l[uv].uv = c
+            return
         x = d.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.3, 1.0))))
         x = (x if x.length > 1e-3 else d.orthogonal()).normalized() * w * 0.5
         u0, flip = rnd.randrange(4) * 0.25, rnd.random() < 0.5
@@ -11551,15 +11569,103 @@ def c_bankwillow():
             p = p + dr * (ln / n)
     order = [v[soft].copy() for v in bm.verts]
     bm.verts.layers.float_vector.remove(soft)
-    me = bpy.data.meshes.new("BankWillow")
+    name = "BankWillowBare" if bare else "BankWillow"
+    me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
-    for mat in ("t_bark", "t_willowleaf"):
+    for mat in ("t_bark",) if bare else ("t_bark", "t_willowleaf"):
         me.materials.append(bpy.data.materials.get(mat) or bpy.data.materials.new(mat))
     me.normals_split_custom_set([order[l.vertex_index] for l in me.loops])
-    ob = bpy.data.objects.new("BankWillow", me)
+    ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     return ob
+
+
+def c_reedswinter():
+    """Last summer's reeds standing dead in a frozen shore, about 1.6 m across (B1984: the pond in the snow had green ones): straw
+    blades, many snapped and hanging, and a few cattails gone to seed on dry stalks, with a collar of snow at their foot."""
+    import random
+    rnd = random.Random(1202)
+    m = Mesh("ReedsWinter")
+    tufts = [(rnd.uniform(0, 2 * math.pi), 0.62 * math.sqrt(rnd.random())) for _ in range(8)]
+    for k in range(46):
+        ta, tr = tufts[k % 8]
+        px, py = tr * math.cos(ta) + rnd.gauss(0, 0.07), tr * math.sin(ta) + rnd.gauss(0, 0.07)
+        broken = k % 3 == 0
+        _reed_blade(m, "t_reed_dead", px, py, rnd.uniform(0.5, 0.95) if broken else rnd.uniform(0.8, 1.6), rnd.uniform(0.014, 0.024),
+                    rnd.uniform(0, 2 * math.pi), rnd.uniform(0.05, 0.3), rnd.uniform(1.3, 2.3) if broken else rnd.uniform(0.1, 0.9), rnd.uniform(-0.8, 0.8))
+    for k in range(5):
+        a, rr = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.1, 0.6)
+        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.1, 1.6), rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), stalk="t_reed_dead")
+    for k, (ta, tr) in enumerate(tufts):
+        _blob(m, "t_snow", (tr * math.cos(ta), tr * math.sin(ta), 0.0), (0.24, 0.2, 0.07), 1202 + k, sub=2, rough=0.25, freq=2.0)
+    return m.finish()
+
+
+def c_snowmeltice():
+    """The ice along Snowmelt Pond's shore (B1984: a blue summer pond lay in deep snow): a thin shelf that follows the water's
+    own edge, 1 to 4 m wide and broken toward the open water, snow blown onto its back, and floes that have come loose.
+    The origin is the middle of the pond at the water's surface. Cut from props.json and height.bin: rebuild it if that pond changes."""
+    import json as _json
+    from mathutils import noise
+    import random
+    rnd = random.Random(1203)
+    import zlib
+    import numpy as np
+    data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "World", "Data")
+    with open(os.path.join(data, "props.json"), encoding="utf-8") as fh:
+        rivers = _json.load(fh)["rivers"]
+    with open(os.path.join(data, "height.bin"), "rb") as fh:
+        H = (np.cumsum(np.frombuffer(zlib.decompress(fh.read()), "<u2").reshape(3841, 3841).astype(np.int64), axis=1) & 0xFFFF) / 65535.0 * 700.0 - 60.0
+    cx, cz = SNOWMELT
+    water = next(r["flat"][1] for r in rivers if len(r["flat"]) < 240 and math.hypot(r["flat"][len(r["flat"]) // 8 * 4] - cx, r["flat"][len(r["flat"]) // 8 * 4 + 2] - cz) < 9)
+
+    def ground(x, z):
+        fx, fz = (x + 4500) / 2.34375, (z + 4500) / 2.34375
+        i, j = int(fz), int(fx)
+        u, v = fx - j, fz - i
+        return float((H[i, j] * (1 - u) + H[i, j + 1] * u) * (1 - v) + (H[i + 1, j] * (1 - u) + H[i + 1, j + 1] * u) * v)
+
+    def shore(a):
+        """How far the water's edge is from the middle, in the direction a (Unity x and z): where the ground comes up through it."""
+        r = 3.0
+        while r < 45 and ground(cx + r * math.cos(a), cz + r * math.sin(a)) < water:
+            r += 0.1
+        return r
+
+    m = Mesh("SnowmeltIce")
+    N, TOP = 220, 0.035
+    rows = []
+    for i in range(N):
+        a = math.tau * i / N
+        u = Vector((math.cos(a), math.sin(a), 0))
+        out = shore(a) + 1.2                                                      # its back is under the snow of the bank
+        wide = 3.4 + 1.9 * noise.noise(u * 2.3 + Vector((5, 1, 0))) + 0.9 * noise.noise(u * 9.0) + 0.5 * noise.noise(u * 27.0)
+        inner = out - 1.2 - max(0.6, wide)
+        snow = inner + (out - inner) * (0.45 + 0.35 * noise.noise(u * 6.0 + Vector((0, 9, 3))))
+        at = lambda r, z: m.bm.verts.new((-r * math.cos(a), -r * math.sin(a), z))      # Blender x = -Unity x, y = -z
+        rows.append([at(inner + 0.02, -0.03), at(inner, TOP), at(snow, TOP), at(snow + 0.35, TOP + 0.03), at(out, TOP + 0.05)])
+    for i in range(N):
+        a, b = rows[i], rows[(i + 1) % N]
+        for k in range(4):
+            fc = m.bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+            if k and fc.normal.z < 0 or not k:
+                fc.normal_update()
+            if k and fc.normal.z < 0:
+                fc.normal_flip()
+            m._tag([fc], "t_lake_ice" if k < 2 else "t_snow")
+    for k in range(13):                                                           # floes
+        a = rnd.uniform(0, math.tau)
+        r = (shore(a) - 4.5) * rnd.uniform(0.45, 1.0)
+        c, size, q = (-r * math.cos(a), -r * math.sin(a)), rnd.uniform(0.35, 1.3), rnd.randint(5, 8)
+        ring = [(c[0] + size * rnd.uniform(0.7, 1.1) * math.cos(math.tau * j / q), c[1] + size * rnd.uniform(0.6, 1.0) * math.sin(math.tau * j / q)) for j in range(q)]
+        top = [m.bm.verts.new((x, y, TOP - 0.008)) for x, y in ring]
+        low = [m.bm.verts.new((x, y, -0.05)) for x, y in ring]
+        m._tag([m.bm.faces.new(top)] + [m.bm.faces.new((low[j], low[(j + 1) % q], top[(j + 1) % q], top[j])) for j in range(q)], "t_lake_ice")
+    return m.finish()
+
+
+SNOWMELT = (2573.0, -3386.0)
 
 
 def c_reedbelt():
@@ -12328,7 +12434,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

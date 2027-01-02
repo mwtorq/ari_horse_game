@@ -1912,7 +1912,7 @@ namespace World.EditorTools
                     ("world-water-coyote-spring", new Vector2(-1490.5f, -2458.4f), new Vector2(-1479.0f, -2443.0f), 3.4f),
                     ("world-water-castle-pond", new Vector2(509.9f, 3162.5f), new Vector2(529.0f, 3188.0f), 3.4f),
                     ("world-water-black-pond", new Vector2(1295.5f, 1451.7f), new Vector2(1316.0f, 1479.0f), 3.4f),
-                    ("world-water-snowmelt-pond", new Vector2(2542.2f, -3424.4f), new Vector2(2571.0f, -3386.0f), 2.2f),
+                    ("world-water-snowmelt-pond", new Vector2(2556.0f, -3411.0f), new Vector2(2572.0f, -3386.0f), 2.2f),
                     ("world-water-fern-river", new Vector2(-897.7f, 2892.3f), new Vector2(-944.0f, 2903.0f), 2.0f),
                     ("world-water-calloway-brook", new Vector2(2216.8f, 1369.8f), new Vector2(2203.0f, 1324.3f), 2.0f),
                     ("world-water-orchard-brook", new Vector2(2895.8f, -1024.7f), new Vector2(2870.0f, -1064.6f), 2.0f),
