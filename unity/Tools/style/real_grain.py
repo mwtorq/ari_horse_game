@@ -55,7 +55,7 @@ LIST = {
     "shutter_worn_diff.jpg": ((91, 108, 96), 0.9, 0.95),
     "siding_worn_diff.jpg": ((180, 172, 155), 0.9, 0.95),
     "stone_base_diff.jpg": ((71, 53, 36), 0.9, 0.95),
-    "town_brick_diff.jpg": ((168, 116, 86), 0.9, 0.95),
+    "town_brick_diff.jpg": ((152, 108, 87), 0.9, 0.95),
     "town_cobble_diff.jpg": ((126, 114, 97), 0.9, 0.95),
     "town_wood_diff.jpg": ((121, 88, 57), 0.8, 0.9),
     "town_roof_clay_diff.jpg": ((145, 84, 54), 0.9, 0.95),
