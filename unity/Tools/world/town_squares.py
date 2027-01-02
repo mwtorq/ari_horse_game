@@ -26,7 +26,7 @@ def ground(x, z):
     return float((H[i, j] * (1 - u) + H[i, j + 1] * u) * (1 - v) + (H[i + 1, j] * (1 - u) + H[i + 1, j + 1] * u) * v)
 
 
-ROOM = {"MarketStand": 1.75, "MarketStandB": 1.75, "Planter": 0.8, "Bench": 0.95, "PicnicTable": 1.35, "TreeGrate": 0.9, "GrapeCrate": 0.4, "FlowerPot": 0.3}
+ROOM = {"MarketStand": 1.75, "MarketStandB": 1.75, "Planter": 0.8, "Bench": 0.95, "PicnicTable": 1.35, "TreeGrate": 0.9, "GrapeCrate": 0.4, "FlowerPot": 0.3, "HayStack": 2.0, "HayWagon": 2.6}
 stands = [(q["x"], q["z"]) for key in ("people", "markers") for q in data.get(key) or []]
 new, trees = [], []
 
