@@ -2562,6 +2562,7 @@ Use those only for testing a branch.
   - Red and white flowers grow around the shrub in each planter and change with the seasons (B2233).
   - Steel bike racks stand at the curb where there is room for the bicycles locked to them (B2226).
     - Each bicycle is tied to its hoop with a cable lock through the rear wheel.
+    - Two kinds stand there, a city bicycle with a basket and a trail bicycle with knobby tires and a water bottle, in six colors and parked facing either way (B2467).
   - The bicycles have black tires, steel rims and spokes, a leather saddle and a black basket, with only the frame and fenders painted (B2263).
   - The racks are mottled gray galvanized steel (B2234).
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
