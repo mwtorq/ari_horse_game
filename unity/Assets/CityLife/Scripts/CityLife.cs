@@ -492,14 +492,23 @@ namespace CityLife
 
         /// <summary>The film of water over the streets (B2504, CityLife/WetStreet), off while they are dry.</summary>
         public GameObject wetStreets;
+        /// <summary>How far off the film ends on a 3 GB device, in meters: it covers much of the screen.</summary>
+        const float WetReach = 60f;
         float wet = -1f, wetAt;
+        MeshRenderer[] wetParts;
         static readonly int WetId = Shader.PropertyToID("_CityWet");
 
         void Soak(float how)
         {
             wet = how;
-            Shader.SetGlobalVector(WetId, new Vector4(wet, Raining ? 1f : 0f, 0f, 0f));
-            if (wetStreets != null && wetStreets.activeSelf != wet > 0.01f) wetStreets.SetActive(wet > 0.01f);
+            Shader.SetGlobalVector(WetId, new Vector4(wet, Raining ? 1f : 0f, lowMemory ? WetReach : 0f, 0f));
+            if (wetStreets == null) return;
+            if (wetStreets.activeSelf != wet > 0.01f) wetStreets.SetActive(wet > 0.01f);
+            if (!lowMemory || wet <= 0.01f || viewer == null) return;
+            // On a 3 GB device only the squares the film reaches into are drawn.
+            wetParts ??= wetStreets.GetComponentsInChildren<MeshRenderer>(true);
+            Vector3 eye = viewer.transform.position;
+            foreach (var part in wetParts) if (part != null) part.enabled = part.bounds.SqrDistance(eye) < (WetReach + 20f) * (WetReach + 20f);
         }
 
         /// <summary>A shower wets the streets in half a minute; they dry in about three. Whoever arrives in the rain finds them wet.</summary>
