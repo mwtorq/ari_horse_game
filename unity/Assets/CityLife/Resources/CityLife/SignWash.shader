@@ -3,13 +3,16 @@
 // patch stands 8 cm off the wall before each board and makes what is behind it brighter by as much light as falls there, so the
 // board keeps its own paint and lettering and the stone beside the window its own grain. Worked out from the lamps' places
 // (uv: meters along the wall from the window's middle, and meters over the building's foot), so it needs no picture.
+// On the front, the shops' light also comes up through the canvas awnings and lies on their undersides (B2448): uv.z is then how
+// many times as bright the cloth gets, and 0 for a wall.
 // CityLife.nightGlows switches it on from dusk to dawn.
 Shader "CityLife/SignWash"
 {
     Properties
     {
         _Color ("Light", Color) = (1, 0.86, 0.66, 1)
-        _Strength ("Times as bright right under a lamp", Float) = 10
+        _Strength ("Times as bright: the stone under a lamp", Float) = 8
+        _Board ("Times as bright: the name board, which has its own paint lit already", Float) = 1.8
     }
     SubShader
     {
@@ -32,10 +35,11 @@ Shader "CityLife/SignWash"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half _Strength;
+                half _Board;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float fog : TEXCOORD1; };
+            struct Attributes { float4 positionOS : POSITION; float3 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 uv : TEXCOORD0; float fog : TEXCOORD1; };
 
             Varyings vert(Attributes v)
             {
@@ -58,11 +62,14 @@ Shader "CityLife/SignWash"
 
             half4 frag(Varyings i) : SV_Target
             {
-                float light = Lamp(i.uv, -1.65) + Lamp(i.uv, 0.0) + Lamp(i.uv, 1.65);
+                float light = Lamp(i.uv.xy, -1.65) + Lamp(i.uv.xy, 0.0) + Lamp(i.uv.xy, 1.65);
                 // The window itself is set back under the board and has its own light.
                 float pane = smoothstep(2.62, 2.50, abs(i.uv.x)) * smoothstep(2.89, 2.83, i.uv.y);
                 float ends = smoothstep(3.4, 3.0, abs(i.uv.x)) * smoothstep(1.3, 2.2, i.uv.y);
-                half3 c = _Color.rgb * (light * ends * (1.0 - pane) * _Strength);
+                float board = step(abs(i.uv.x), 2.35) * step(2.91, i.uv.y) * step(i.uv.y, 3.33);
+                light *= ends * (1.0 - pane) * lerp(_Strength, _Board, board);
+                float cloth = i.uv.z * (1.0 - 0.06 * i.uv.x * i.uv.x) * (1.0 - 0.35 * i.uv.y);     // uv.y: how far out from the wall, 0 to 1
+                half3 c = _Color.rgb * (i.uv.z > 0.0 ? cloth : light);
                 c = MixFogColor(c, half3(0, 0, 0), i.fog);
                 return half4(c, 1.0);
             }
