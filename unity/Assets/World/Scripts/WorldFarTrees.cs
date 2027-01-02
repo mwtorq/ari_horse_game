@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace World
 {
     /// <summary>
-    /// Trees past the last one a small device draws (B1984). A phone or tablet with 3 or 4 GB draws the land's own trees out to
+    /// Trees past the last one a small device draws (B1984). A tablet with 3 GB draws the land's own trees out to
     /// 350 m (Ranch.RanchBootstrap.FitTerrain), and past that a wood was paint on the ground: from the saddle every far
     /// wood lay flat. Here each piece of land's far trees are put into one mesh: the same crossed pictures the game's own far
     /// trees are, at the same spots, sizes and turns, with the same material, so the seasons and both looks dress
