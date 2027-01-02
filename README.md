@@ -180,6 +180,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
   - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
   - In the bright look fall lawns are dry straw in sun and shade (B2405).
+  - The ground between meadow grasses is as calm as the blades, with no lime specks (B2409).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).
   - Spring rain falls in thin, faint streaks (B2358).
