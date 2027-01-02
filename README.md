@@ -312,6 +312,7 @@ Each sport has a venue out in the countryside, with a host:
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
   - The Kelp Stables' walls and floor and the dome rooms' paving are old gray stone.
+  - In front of the stalls is a yard of worn stone slabs half under the sand, with two mooring posts and baskets of freshly cut kelp.
   - Each of its stalls has cut weed on the floor, a rope net of kelp, a bridle on a shell peg and a pearl lantern.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
@@ -1178,6 +1179,7 @@ Each sport has a venue out in the countryside, with a host:
   - Merfolk blink, look calm on their own, and smile when they swim over to you.
   - A merman or mermaid at rest floats in a long, lazy S, the tail out to one side and trailing behind, and no two rest quite alike.
   - The tail's scales run on over the root of the tail fin and thin out into its rays.
+  - Every tail is marked like a living fish's, with a dark back, darker clouds and freckles down its sides, a paler front and a pearly scale here and there.
   - The mermaids' tops are soft cloth that drapes loosely in fine gathers, with a stitched hem and a row of small shell beads along the upper edge.
   - Their fingers curl loosely, and their tail fins are thin and softly ruffled.
   - They swim with their arms along their hips, each at their own rhythm.
