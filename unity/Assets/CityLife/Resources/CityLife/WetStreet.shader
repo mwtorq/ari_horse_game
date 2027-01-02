@@ -27,6 +27,7 @@ Shader "CityLife/WetStreet"
             #pragma fragment frag
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "StreetMirror.hlsl"
 
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
