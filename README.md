@@ -828,6 +828,7 @@ Each sport has a venue out in the countryside, with a host:
   - The windows go dark one by one toward midnight, and only a few stay lit in the small hours.
   - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are brighter than open country.
   - Homes glow in warm lamplight, a few only in the blue of a television, and offices in soft or cool white, floor by floor (B2339).
+  - Behind the big panes at the foot of office towers and landmarks is one lit hall, with washed stone walls, columns, elevator doors, a desk and rows of ceiling lamps, dimmed in the small hours (B2466).
   - On a traffic signal only the lamp that is on glows after dark (B2341).
   - Light from shop windows and bus shelters falls on the bricks and sidewalk squares in front of them, joints and all (B2343).
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
