@@ -4922,6 +4922,7 @@ namespace CityLife.EditorTools
             if (icons != null) lampMat.SetTexture("_Icons", icons);
             var glareShader = Shader.Find("CityLife/SignalGlare");
             Material signalGlare = glareShader != null && glareShader.isSupported ? new Material(glareShader) { name = "City_Signal_Glare" } : null;
+            if (signalGlare != null) signalGlare.SetFloat("_RoadY", cl.roadY);                     // for their shine on the asphalt (B2428)
             if (signalGlare == null) Debug.LogWarning("[CityLife] signal glare FAIL: the CityLife/SignalGlare shader did not compile");
             // Street name blades on the mast arms, naming the street the drivers are about to cross (B2056).
             var nameSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Street_Names.png");
