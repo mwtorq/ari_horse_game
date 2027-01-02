@@ -269,6 +269,7 @@ namespace CityLife.EditorTools
             int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
             Debug.Log($"[CityLife] dogs on a leash: {Dogs(cl, life.transform)}");
+            cl.bikes = CityBikeBuild.Make(life.transform, BikeColors());
             CafeGuests(cl, life.transform, world);
             int kids = PlayKids(world);
             int moved = OffTheStreets(cl);
@@ -4226,6 +4227,21 @@ namespace CityLife.EditorTools
         static Material curbMat, curbLeaf;
         static Material[] curbPaint;
 
+        /// <summary>The colors of the bicycles in the racks and in the streets. Named enamel, not paint: the bright look draws a
+        /// material with "paint" in its name as a horse's coat.</summary>
+        internal static Material[] BikeColors()
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null || (curbPaint != null && curbPaint.Length > 0 && curbPaint[0] != null)) return curbPaint;
+            return curbPaint = new[] { new Color(0.15f, 0.34f, 0.39f), new Color(0.55f, 0.17f, 0.15f), new Color(0.74f, 0.71f, 0.63f), new Color(0.13f, 0.14f, 0.15f) }.Select((c, i) =>
+            {
+                var m = new Material(lit) { name = "Curb_Enamel_" + i };
+                m.SetColor("_BaseColor", c);
+                m.SetFloat("_Smoothness", 0.66f);
+                return m;
+            }).ToArray();
+        }
+
         /// <summary>The planter, bike rack and bicycle of Curb_Kit.fbx (B2120, Tools/city/build_curb_kit.py) under a prop, with a light far
         /// copy. False when the kit has no such part: the older model is used then.</summary>
         static bool CurbKit(string kind, Transform at, int paint)
@@ -4254,13 +4270,7 @@ namespace CityLife.EditorTools
                     curbLeaf.EnableKeyword("_ALPHATEST_ON");
                     curbLeaf.SetOverrideTag("RenderType", "TransparentCutout");
                     curbLeaf.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
-                    curbPaint = new[] { new Color(0.15f, 0.34f, 0.39f), new Color(0.55f, 0.17f, 0.15f), new Color(0.74f, 0.71f, 0.63f), new Color(0.13f, 0.14f, 0.15f) }.Select((c, i) =>
-                    {
-                        var m = new Material(lit) { name = "Curb_Paint_" + i };
-                        m.SetColor("_BaseColor", c);
-                        m.SetFloat("_Smoothness", 0.66f);
-                        return m;
-                    }).ToArray();
+                    BikeColors();
                 }
             }
             Renderer Part(string name, bool shadow, params Material[] mats)
@@ -5495,7 +5505,7 @@ namespace CityLife.EditorTools
         // ------------------------------------------------------------------ walkers
 
         /// <summary>A flat patch of soft shade from Sidewalk_Wear.png (cell 0 solid, 1 on legs, 2 round), hx by hz half size.</summary>
-        static Mesh ShadeMesh(string name, int cell, float hx, float hz)
+        internal static Mesh ShadeMesh(string name, int cell, float hx, float hz)
         {
             float y0 = cell * 0.25f + 0.002f, y1 = y0 + 0.246f;
             var mesh = new Mesh { name = name };
@@ -5509,7 +5519,7 @@ namespace CityLife.EditorTools
         }
 
         /// <summary>The patch under something that moves, a little above the ground it stands on.</summary>
-        static void UnderShade(Transform who, Mesh mesh, float up)
+        internal static void UnderShade(Transform who, Mesh mesh, float up)
         {
             if (wearMat == null) return;
             var go = new GameObject("UnderShade") { layer = 2 };
@@ -5885,6 +5895,7 @@ namespace CityLife.EditorTools
             var keep = new List<(Transform t, Vector3 p, Quaternion r, bool on)>();
             void Keep(Component c) => keep.Add((c.transform, c.transform.position, c.transform.rotation, c.gameObject.activeSelf));
             foreach (var c in cl.cars) if (c != null) Keep(c);
+            foreach (var b in cl.bikes) if (b != null) Keep(b);
             foreach (var w in cl.walkers) if (w != null) Keep(w);
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
             var baked = new List<GameObject>();
@@ -5916,6 +5927,19 @@ namespace CityLife.EditorTools
                         }
                         else car.Pose(cl, node, other, 6f + streets.IndexOf(s) * 5f);
                     }
+                }
+                // Two people on bicycles on the first street (B2392): one riding off, one coming in behind the mounted officer.
+                for (int k = 0; k < 2 && k < cl.bikes.Length && streets.Count > 0; k++)
+                {
+                    var bike = cl.bikes[k];
+                    if (bike == null) continue;
+                    int far = cl.Other(streets[0], node);
+                    bike.gameObject.SetActive(true);
+                    if (k == 0) bike.Pose(cl, node, far, 13f);
+                    else bike.Pose(cl, far, node, Vector3.Distance(cl.NodePos(far), cl.NodePos(node)) - 2f * CityLife.StopBack - 25f);
+                    var rider = bike.GetComponent<CityCyclist>();
+                    rider.Still(25f + 110f * k, 0f);
+                    BakeSkins(rider.GetComponentInChildren<Animator>(true), baked, hidden);
                 }
                 // Townsfolk placed by the people builder (shop staff, the city's standing cast) don't animate in the
                 // editor either: stand them in their idle so none shows the bind pose with arms held out.
