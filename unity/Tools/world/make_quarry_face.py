@@ -15,7 +15,36 @@ gray = a.mean(2, keepdims=True)
 a = gray + (a - gray) * 0.5                                                 # iron stain stays, as a tint
 a = a / a.mean((0, 1)) * np.array((172.0, 168.0, 158.0))
 m = a.mean()
-a = m + (a - m) * 1.15
+a = m + (a - m) * 0.62                                                       # (B2454) at 1.15 its grain was salt and pepper from across the pit, and the walls read as pebbled concrete
+
+
+def waves(n, across, down, rng):
+    """Smooth noise that tiles, its patches `across` by `down` parts of the picture, mean 0 and spread 1."""
+    fy, fx = np.fft.fftfreq(n)[:, None] * n, np.fft.rfftfreq(n)[None, :] * n
+    f = np.fft.irfft2(np.fft.rfft2(rng.normal(size=(n, n))) * np.exp(-((fx * across) ** 2 + (fy * down) ** 2) * 2.2), (n, n))
+    return (f - f.mean()) / f.std()
+
+
+def split(n, rng):
+    """What a split face shows from far (B2454): broad planes of a slightly different tone with crisp edges where the stone broke, beds
+    lying level, stretches of fine upright drill lines, and a few dark cracks. Around 1."""
+    sway = waves(n, 0.10, 0.06, rng) * 0.10
+    tone = np.zeros((n, n))
+    for across, down, steps, deep in ((0.34, 0.13, 3, 0.085), (0.13, 0.055, 4, 0.05)):
+        q = waves(n, across, down, rng) + sway
+        tone += deep * (np.floor(q * steps / 2.2) / steps * 2.2)
+    tone += 0.05 * waves(n, 0.9, 0.022, rng) + 0.03 * waves(n, 0.03, 0.02, rng)
+    x = np.arange(n)[None, :] / n
+    lines = np.exp(-(((x * 30 + 0.02 * waves(n, 0.2, 0.3, rng)) % 1 - 0.5) / 0.09) ** 2)     # 33 cm apart on a 10 m picture
+    tone -= 0.15 * lines * np.clip(waves(n, 0.16, 0.10, rng) - 0.25, 0, 1)
+    for _ in range(3):
+        c = np.abs(waves(n, 0.22, 0.09, rng))
+        slope = np.hypot(np.roll(c, 1, 0) - c, np.roll(c, 1, 1) - c) + 1e-6
+        tone -= 0.22 * np.exp(-(c / slope / 1.3) ** 2) * np.clip(waves(n, 0.10, 0.10, rng) - 0.1, 0, 1)
+    return 1 + np.clip(tone - tone.mean(), -0.42, 0.30)
+
+
+a = a * split(a.shape[0], np.random.default_rng(2453))[..., None]
 
 
 def lay(a, name):
