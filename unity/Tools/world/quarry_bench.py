@@ -71,6 +71,13 @@ def seeps(x, z):
     return math.sin(a * 3.0 + 0.9) + 0.7 * math.sin(a * 7.0 + 2.1)
 
 
+def weather(x, z, y, rnd):
+    """0 for stone cut lately, 1 for most faces, 2 for stone that has stood in the weather longest: high up, and in broad stretches."""
+    a = math.atan2(x - MIDDLE[0], z - MIDDLE[2] + 40.0)
+    v = (y - 55.0) / 45.0 + 0.5 * math.sin(a * 5.0 + y * 0.11) + 0.35 * math.sin(a * 13.0 - y * 0.23 + 1.0) + rnd.uniform(-0.15, 0.15)
+    return 0 if v < -0.45 else 2 if v > 0.42 else 1
+
+
 def blocks(shut):
     """Every block of the quarry: (x, z) of its two front corners, its out direction, foot, top, front, back, kind."""
     h = ground()
@@ -158,14 +165,14 @@ def blocks(shut):
                             foot = float(prof[a:b + 1][:, (t > 2.5) & (t < 6)].min())
                             if z0 < top - 0.25 and z1 > foot + 0.1:
                                 last = z1 >= min(high, top) - 0.05
-                                zt = [float(np.clip(behind[q] + 0.03, z0 + 0.15, z1 + 5.9 if z1 >= high - 0.05 and rises[a:b + 1].mean() > 0.7 else z1)) for q in (a, b)]      # the top runs with the hill (a cut less than 6 m higher has no band of its own; never up over a bench), no stairs on the skyline
+                                zt = [float(np.clip(behind[q] + 0.03, z0 + 0.15, z1 + 5.9 if z1 >= high - 0.05 and rises[a:b + 1].mean() > 0.35 else z1)) for q in (a, b)]      # the top runs with the hill (a cut less than 6 m higher has no band of its own; never up over a bench), no stairs on the skyline
                                 edge = far[a - at:b - at + 1]
                                 edge = np.minimum(edge, edge.min() + (0.9 if pit else 2.6))                                     # where the ground turns under a short one it would stand out free
                                 f = max(edge.max(), min(edge.max() + (0.0 if pit else 0.7), float(wide[a - at:b - at + 1].max()))) + (0.0 if pit else 0.15) + step * (0.12 if pit else 1.0)
                                 f += rnd.uniform(0.25, 0.6) if rnd.random() < 0.10 and not pit else rnd.uniform(0.0, 0.05)     # a few blocks were left standing
                                 here[a:b + 1] = True
                                 out.append(dict(a=p[a], b=p[b], n=n[mid], na=n[a], nb=n[b], z0=max(z0, foot - 0.4) if laid[a + 1:b].all() else min(z0, foot) - 0.4, z1=zt, f=f,
-                                                back=min(8.0, max(2.2, f - reach(a, b, min(zt) - 0.12) + 0.8)) if last or min(zt) < z1 - 0.01 else max(2.2, f + 0.8), drilled=rnd.random() < 0.5, old=seeps(x, z) + rnd.uniform(-0.55, 0.55) > 0.85))
+                                                back=min(8.0, max(2.2, f - reach(a, b, min(zt) - 0.12) + 0.8)) if last or min(zt) < z1 - 0.01 else max(2.2, f + 0.8), drilled=rnd.random() < 0.5, tone=weather(x, z, z0, rnd), foot=foot, old=seeps(x, z) + rnd.uniform(-0.55, 0.55) > 0.85))
                         a = b
                     laid = here
                 at = end
@@ -179,7 +186,14 @@ def bench(m, quarter, rnd, V):
             if math.hypot(x - cx, z - cz) < r:
                 return True
         return False
-    bm = m.bm
+    import bmesh
+    bm, h = m.bm, ground()
+
+    def H(x, z):
+        fx, fz = (x + 4500) / D, (z + 4500) / D
+        j, i = int(fx), int(fz)
+        a, b = fx - j, fz - i
+        return (h[i, j] * (1 - a) + h[i, j + 1] * a) * (1 - b) + (h[i + 1, j] * (1 - a) + h[i + 1, j + 1] * a) * b
     told = 0
     for o in blocks(shut):
         side = tuple(rnd.uniform(-0.03, 0.03) for _ in range(4))
@@ -203,7 +217,7 @@ def bench(m, quarter, rnd, V):
 
         def hi(u):
             return ha + (hb - ha) * u - 0.004
-        mat = "t_quarryface_old" if o["old"] else "t_quarryface"
+        mat = "t_quarryface_old" if o["old"] else ("t_quarryface_new", "t_quarryface", "t_quarryface_gray")[o["tone"]]
 
         def put(u, d, z):
             q = a + (b - a) * u + (ends[0] * (1 - u) + ends[1] * u) * d
@@ -241,4 +255,26 @@ def bench(m, quarter, rnd, V):
         quad(put(0, bk, lo), at(0, 0, e), at(0, 1, e), put(0, bk, hi(0) - sink))
         quad(put(0, bk, lo), put(1, bk, lo), put(1, bk, hi(1) - sink), put(0, bk, hi(0) - sink))
         quad(at(1, 0, e), put(1, bk, lo), put(1, bk, hi(1) - sink), at(1, 1, e))
+        # what fell from the face lies at its foot: split corners and chips, thickest close in; none where a ramp needs its width
+        if o["z0"] > o["foot"] + 0.2 or rnd.random() < 0.15:
+            continue
+        for _ in range(int(wide * rnd.uniform(0.8, 3.2))):
+            u = rnd.random()
+            r_, out = 0.07 + 0.55 * rnd.random() ** 3, 7.0 * rnd.random() ** 3
+            r_ *= 1.0 if out < 1.5 else 0.5
+            x, y = a + (b - a) * u + n * (o["f"] + r_ * 0.3 + out)
+            z = H(x, y)
+            if any(abs(H(x + n[0] * q + u_[0] * w, y + n[1] * q + u_[1] * w) - z) > 0.12 for q in (0.5, 2.0, 4.0, 6.0) for w in (-2.0, 2.0)):       # only on a wide, level floor
+                continue
+            turn, lean = rnd.uniform(0, 6.283), rnd.uniform(-0.35, 0.35)
+            sx, sy, sz = r_ * rnd.uniform(0.8, 1.3), r_ * rnd.uniform(0.6, 0.95), r_ * rnd.uniform(0.4, 0.8)
+            vs = []
+            for c in range(8):
+                p = [(1 if c >> q & 1 else -1) * (sx, sy, sz)[q] * rnd.uniform(0.55, 1.0) for q in range(3)]
+                p[2] += p[0] * lean
+                vs.append(bm.verts.new(V((-(x + p[0] * math.cos(turn) - p[1] * math.sin(turn) - MIDDLE[0]), -(y + p[0] * math.sin(turn) + p[1] * math.cos(turn) - MIDDLE[2]),
+                                          z + sz * 0.45 + p[2] - MIDDLE[1]))))
+            hull = bmesh.ops.convex_hull(bm, input=vs)
+            m._tag([g for g in hull["geom"] if isinstance(g, bmesh.types.BMFace)], "quarry_loose")
+            bmesh.ops.delete(bm, geom=list({g for g in hull["geom_interior"] + hull["geom_unused"] if isinstance(g, bmesh.types.BMVert)}), context="VERTS")
     print("quarry bench", quarter, told, "blocks")

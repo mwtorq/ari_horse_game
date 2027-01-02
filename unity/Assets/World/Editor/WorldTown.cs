@@ -166,6 +166,7 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
             { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
@@ -449,6 +450,7 @@ namespace World.EditorTools
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
             { "t_vinealley", new Spec(Tex + "vine_alley_atlas.png", null, C(1f, 1f, 1f), 0.03f) },     // the alley between two vine rows: wheel rut and mowed strip, cut out (Tools/world/vine_alley.py)
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
+            { "t_vinecore_far", new Spec(null, null, C(0.33f, 0.45f, 0.15f), 0.08f) },              // and in the rows' far copies, where it stands for most of the leaves: the field drew as a dark slab from the air (B2433)
             { "t_grape", new Spec(null, null, C(0.27f, 0.14f, 0.33f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.24f, 0.12f, 0.29f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_sunflower", new Spec(Tex + "town_sunflower_diff.png", null, C(1f, 1f, 1f), 0.10f) },       // Sunflower Fields, whole plants on one picture (B1984, Tools/world/make_sunflower_sheet.py)
@@ -467,6 +469,15 @@ namespace World.EditorTools
             { "x_coat", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
             { "x_coatswatch", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
             { "x_hair", new Spec(RanchTex + "horse_hair_cut.png", null, Color.white, 0.08f) },
+            // the saddle shops' saddles (B2425): the leather, quilting and woven blanket the horses wear
+            { "x_hide", new Spec(RanchTex + "tack_saddle_diff.jpg", null, Color.white, 0.34f) },
+            { "x_hidetan", new Spec(RanchTex + "tack_saddle_diff.jpg", null, C(1.55f, 1.6f, 1.6f), 0.3f) },
+            { "x_hideblack", new Spec(RanchTex + "tack_saddle_diff.jpg", null, C(0.36f, 0.46f, 0.62f), 0.36f) },
+            { "x_quilt", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", Color.white, 0.05f) },
+            { "x_quiltblue", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.17f, 0.26f, 0.42f), 0.05f) },
+            { "x_quiltred", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.47f, 0.16f, 0.17f), 0.05f) },
+            { "x_quiltgreen", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.18f, 0.32f, 0.22f), 0.05f) },
+            { "x_blanket", new Spec(RanchTex + "tack_blanket_diff.png", RanchTex + "tack_blanket_nor.png", Color.white, 0.03f) },
             { "x_tack", new Spec(RanchTex + "horse_tack_diff.jpg", RanchTex + "horse_tack_nor.jpg", Color.white, 0.25f) },
             { "x_shoe", new Spec(RanchTex + "horse_shoe_diff.jpg", null, Color.white, 0.4f) },
             { "x_eye", new Spec(null, null, C(0.06f, 0.045f, 0.035f), 0.85f) },
@@ -495,6 +506,8 @@ namespace World.EditorTools
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
             { "desert_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.99f, 0.85f, 0.69f), 0.05f) },   // the Canyon Cave's mouth: the same beds as tan sandstone, like the hill it opens in (B1984: gray in the sand)
             { "t_quarryface", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the benches' cut faces (make_quarry_face.py, B1984)
+            { "t_quarryface_new", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1.05f, 1.035f, 1.0f), 0.05f) },   // cut lately, deep in the pit
+            { "t_quarryface_gray", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(0.91f, 0.915f, 0.895f), 0.05f) },   // long in the weather, high on the wall
             { "t_quarryface_old", new Spec(Tex + "town_quarry_old_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // faces cut long ago, stained by the weather
             { "t_quarrytop", new Spec(Tex + "town_quarry_top_diff.jpg", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the blocks' tops: the floors' dust and chips (WorldQuarryStone), so no slab stands out of the ground
             { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
@@ -883,6 +896,7 @@ namespace World.EditorTools
             var vines = holder.gameObject.AddComponent<VineSeasons>();
             vines.leaf = Mat("t_vineleaf");
             vines.core = Mat("t_vinecore");
+            vines.coreFar = Mat("t_vinecore_far");
             vines.grape = Mat("t_vinegrape");
             vines.fallen = Mat("t_vinefall");
             vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
@@ -1015,6 +1029,7 @@ namespace World.EditorTools
                 foreach (var (deg, rad) in new[] { (45f, 80f), (135f, 80f), (225f, 80f), (315f, 88f) })   // make_world.MER_SPOTS
                     low.Add(new Vector3(file.sea.x + rad * Mathf.Cos(deg * Mathf.Deg2Rad), file.sea.y, file.sea.z + rad * Mathf.Sin(deg * Mathf.Deg2Rad)));
                 fish.lowSpots = low.ToArray();
+                PaintFish(fish);
                 AddSeaCityLife(parent, fish.center);
                 AddSeaCityCritters(parent, fish.center);
                 AddSeaCityGrowth(parent, fish.center);
@@ -1214,7 +1229,7 @@ namespace World.EditorTools
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
-            if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
+            if (key == "t_vinecore" || key == "t_vinecore_far" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
             {
                 m.SetFloat("_AlphaClip", 1f);
                 m.SetFloat("_Cutoff", 0f);
@@ -2261,6 +2276,21 @@ namespace World.EditorTools
             ts.wakeDistance = 150f;
             ts.spread = 2.2f;
             ts.hideAsleep = true;
+        }
+
+        /// <summary>The aquarium's painted reef fish for the schools in open water (B1984): plain gray spindles before.</summary>
+        static void PaintFish(WorldFish fish)
+        {
+            var proto = PrefabFor("Swimmers");
+            if (proto == null) return;
+            var parts = new Dictionary<string, MeshFilter>();
+            foreach (var mf in proto.GetComponentsInChildren<MeshFilter>(true)) parts[mf.name] = mf;
+            var kinds = new List<Mesh>();
+            foreach (string kind in new[] { "Swim_jack", "Swim_yellowtang", "Swim_bluetang", "Swim_parrot", "Swim_butterfly", "Swim_gramma", "Swim_idol" })
+                if (parts.TryGetValue(kind, out var mf) && mf.sharedMesh != null) kinds.Add(mf.sharedMesh);
+            if (kinds.Count == 0) { Debug.LogWarning("[World] no reef fish in Swimmers.fbx: the sea's schools stay plain"); return; }
+            fish.kinds = kinds.ToArray();
+            fish.skin = Mat("t_fishskin");
         }
 
         /// <summary>The sea city's turtles, crabs, sea stars and seahorses (B1569): copies of SeaCritters.fbx

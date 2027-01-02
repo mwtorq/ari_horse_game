@@ -912,7 +912,8 @@ namespace World.EditorTools
             // The TerrainData must be an asset before its layers and splat weights are set (see RanchSceneBuilder).
             AssetDatabase.CreateAsset(td, $"{Gen}/Tiles/T{tx:D2}_{tz:D2}.asset");
 
-            // Beach sand turns to the rippled sea bed from 2 to 5 m under the sea.
+            // Beach sand turns to the rippled sea bed from 2 to 5 m under the sea. Near the water it is that darker sand already,
+            // as damp as the waves leave it, up to the tide line (B1984, build 3770: the beach was dry right into the sea).
             int beach = Array.IndexOf(meta.layers, "beach");
             var wet = new float[sres, sres];
             bool sea = false;
@@ -921,7 +922,7 @@ namespace World.EditorTools
                     for (int c = 0; c < sres; c++)
                     {
                         float y = meta.floor + meta.heightScale * h[Mathf.RoundToInt((r + 0.5f) / sres * res), Mathf.RoundToInt((c + 0.5f) / sres * res)];
-                        wet[r, c] = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, -5f, y));
+                        wet[r, c] = Mathf.Max(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, -5f, y)), 0.8f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 0.15f, y)));
                         sea |= wet[r, c] > 0.05f;
                     }
 
@@ -2139,6 +2140,7 @@ namespace World.EditorTools
                     // below the surface, the same underwater light the game switches to at run time
                     var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
                     if (seaLook != null) { seaLook.Apply(cam, true); global::Style.SeaRays.Show(cam, 30f, true); }
+                    var schools = seaLook != null ? new FishForStills() : null;
                     int keepLimit = QualitySettings.globalTextureMipmapLimit;
                     if (v.name.EndsWith("-lowmem")) QualitySettings.globalTextureMipmapLimit = 3;   // B1453: as RanchMemory sheds
                     // B1464: skinning doesn't run in the batch-mode editor, so people near the camera stood in the bind
@@ -2184,6 +2186,7 @@ namespace World.EditorTools
                         RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; HallLight.Mirror(false);
                     }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
+                    schools?.Dispose();
                     if (seaLook != null) { global::Style.SeaRays.Show(cam, 0f, false); global::Style.SeaRays.Drop(); seaLook.Apply(cam, false); }
                     foreach (var t in near) WorldGrass.Clear(t);
                 }

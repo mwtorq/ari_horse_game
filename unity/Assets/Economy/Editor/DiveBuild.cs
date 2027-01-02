@@ -44,9 +44,8 @@ namespace Economy.EditorTools
         {
             var places = world.Find("Places") ?? GameObject.Find("World")?.transform.Find("Places");
             if (places == null) { Debug.LogWarning("[Economy] no World/Places for the dive sites"); return; }
-            Material fishSkin = null;
             var cityFish = GameObject.Find("MerCity Fish");
-            if (cityFish != null) fishSkin = cityFish.GetComponent<World.WorldFish>()?.material;
+            var school = cityFish != null ? cityFish.GetComponent<World.WorldFish>() : null;
             int finds = 0, props = 0;
             BuildDiveKit();
             for (int i = 0; i < DiveGear.Places.Length; i++)
@@ -107,10 +106,12 @@ namespace Economy.EditorTools
                 // (B1984, build 3769). Its own dice, so the rest of the site keeps its places.
                 var hers = new System.Random(7100 + i);
                 float hx = cx - 9.4f, hz = cz + 12.6f;
+                var heads = new List<Vector3>();
                 if (TerrainAt(hx, hz) != null && Slope(hx, hz) < 20f && Clear(hx, hz, Ground(hx, hz))
                     && DiveProp(i % 2 == 0 ? "DiveReef2" : "DiveReef1", new Vector3(hx, Ground(hx, hz) - 0.22f, hz), 40f + 70f * i, 1.05f, life, true))
                 {
                     taken.Add(new Vector3(hx, 3.4f, hz));
+                    heads.Add(new Vector3(hx, Ground(hx, hz), hz));
                     props++;
                     for (int k = 0; k < 20; k++)
                     {
@@ -126,6 +127,7 @@ namespace Economy.EditorTools
                 {
                     if (!Find(5.5f + 3f * g, 11f + 5f * g, 3.4f, out Vector3 mid)) continue;
                     float size = 1.15f - 0.15f * g;
+                    heads.Add(mid);
                     if (DiveProp(g == 1 ? "DiveReef2" : "DiveReef1", mid - Vector3.up * 0.22f, (float)rng.NextDouble() * 360f, size, life, true)) props++;
                     for (int k = 0; k < 12; k++)                // grass, rubble and sponges at its foot
                     {
@@ -230,17 +232,21 @@ namespace Economy.EditorTools
                 var guest = People.EditorTools.CastPlacer.PlaceMer("Mer_" + Visitors[i % Visitors.Length], new Vector3(cx - 6f, Ground(cx - 6f, cz + 7f) + 2.6f, cz + 7f), 200f, root, 11f, 1.4f);
                 site.visitor = guest;
 
-                if (fishSkin != null)
+                if (school != null)
                 {
                     var fishGo = new GameObject("Dive Fish");
                     fishGo.transform.SetParent(root, false);
                     var fish = fishGo.AddComponent<World.WorldFish>();
-                    fish.material = fishSkin;
+                    fish.material = school.material;
+                    fish.kinds = school.kinds;
+                    fish.skin = school.skin;
                     fish.center = new Vector3(cx, bed, cz);
                     fish.radius = 45f;
                     fish.highSchools = 2;
                     fish.highY = 4.5f;
-                    fish.lowSpots = new[] { new Vector3(cx + 8f, Ground(cx + 8f, cz + 6f), cz + 6f), new Vector3(cx - 14f, Ground(cx - 14f, cz - 9f), cz - 9f) };
+                    fish.lowSpots = heads.ToArray();             // a school of reef fish over each coral head, where real ones keep (B1984)
+                    fish.lowOrbit = 1.6f;
+                    fish.lowY = 2.1f;
                 }
                 Debug.Log($"[Economy] dive site {DiveTitles[i]} at ({cx}, {cz}), {-bed:F0} m down");
             }
@@ -416,6 +422,7 @@ namespace Economy.EditorTools
                 }
             }
             using var posed = People.EditorTools.PeopleShots.PoseForStills(true);
+            using var fish = new World.EditorTools.FishForStills();
             var done = new HashSet<string>();
             int n = 0;
             foreach (var site in UnityEngine.Object.FindObjectsByType<DiveSite>(FindObjectsSortMode.InstanceID))

@@ -839,7 +839,7 @@ namespace Style
                         keep.cutoff = m.GetFloat(Cutoff);
                         m.shader = leafShader;
                         m.renderQueue = keep.queue;
-                        m.SetFloat(LeafFlat, 1f);
+                        m.SetFloat(LeafFlat, m.name.StartsWith("Town_t_vinecore_far") ? 0f : 1f);      // a far row's middle takes the sun like the leaves it stands for (B2433)
                         m.SetFloat(LeafPuff, 0f);
                     }
                 }
