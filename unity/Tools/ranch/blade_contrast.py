@@ -11,6 +11,7 @@ from PIL import Image, PngImagePlugin
 from scipy import ndimage
 
 SHEETS = {"Assets/Ranch/Art/Textures/ground_tuft_atlas.png": 2.0,
+          "Assets/Style/Resources/Style/Tex/ground_tuft_atlas.png": 1.5,
           "Assets/Rider/Resources/Seasons/ground_tuft_fall_atlas.png": 1.8,
           "Assets/Rider/Resources/Seasons/ground_tuft_frost_atlas.png": 1.0}
 WIDE = 5.0                                                                  # pixels: about three blades
