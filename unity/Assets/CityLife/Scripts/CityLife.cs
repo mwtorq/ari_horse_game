@@ -476,8 +476,11 @@ namespace CityLife
         {
             var s = World.WorldCrowd.Share(Mathf.Repeat(h, 24f));
             float day = Mathf.Lerp(s.x, s.y, 0.6f);
-            float night = cars ? 0.18f : 0.08f;
-            return Mathf.Clamp01(Mathf.Max(night, cars ? 0.35f + day * 0.65f : 0.2f + day * 0.8f));
+            // A city's evening goes on after the towns have gone home (B2520): still thinner by the hour, but at 10 PM only eight people
+            // and six cars were out. From 6 PM it falls evenly to what the night has always had.
+            float late = Mathf.Repeat(h - 18f, 24f);
+            float evening = late > 9f ? 0f : cars ? Mathf.Lerp(0.80f, 0.35f, late / 9f) : Mathf.Lerp(0.65f, 0.2f, late / 9f);
+            return Mathf.Clamp01(Mathf.Max(evening, cars ? 0.35f + day * 0.65f : 0.2f + day * 0.8f));
         }
 
         // ------------------------------------------------------------------ rain (B2503)
