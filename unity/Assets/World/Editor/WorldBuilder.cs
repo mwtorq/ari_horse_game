@@ -113,6 +113,8 @@ namespace World.EditorTools
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
             var protos = meta.protos.Append(SageKind).Append(JuniperKind).Append("PineASnow").Append("PineBSnow").Select(MakeTreePrefab).ToArray();
 
+            WorldSkyline.Plant(trees, protos, meta.half);          // what the ponds and rivers mirror (B1984)
+
             var terrainMat = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
             // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
             // terrain's normal map, and needs this switch for it. A material made in code leaves it off, and the

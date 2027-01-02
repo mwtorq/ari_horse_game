@@ -633,6 +633,7 @@ namespace World.EditorTools
                 var v = new List<Vector3>();
                 var uv = new List<Vector2>();
                 var uv2 = new List<Vector2>();
+                List<Vector4> sky0 = new List<Vector4>(), sky1 = new List<Vector4>(), bank = new List<Vector4>();      // the treetops and the land around, for the water to mirror
                 var tri = new List<int>();
                 // A brook or river runs downhill along its strip; a pond, the lake and the canal lie still.
                 float along = 0f;
@@ -661,6 +662,8 @@ namespace World.EditorTools
                     // water out far from the bank, so a still strip has one every 4 m.
                     float l0 = BankAt(c, side, -w, 0f), l2 = Mathf.Max(l0, BankAt(c, side, -w, 0.2f)), l4 = Mathf.Max(l2, BankAt(c, side, -w, 0.4f));
                     float r0 = BankAt(c, side, w, 0f), r2 = Mathf.Min(r0, BankAt(c, side, w, 0.2f)), r4 = Mathf.Min(r2, BankAt(c, side, w, 0.4f));
+                    Vector4 around = default, behind = default, land = default;
+                    if (flows) WorldSkyline.Around(c, out around, out behind, out land);          // the same right across a river
                     var spread = new[] { -1f, l0, l2, l4, (l4 + r4) * 0.5f, r4, r2, r0, 1f };
                     for (int a1 = 0; a1 < Across; a1++)
                     {
@@ -670,6 +673,10 @@ namespace World.EditorTools
                         v.Add(q);
                         uv.Add(new Vector2(mid * Mathf.Clamp(deep / 0.4f, 0f, 1f) * (1f - 0.35f * o * o), flows ? 1f + along : 0f));
                         uv2.Add(new Vector2(w * o, w));        // y: half width, for how calm the water lies
+                        if (!flows) WorldSkyline.Around(q, out around, out behind, out land);
+                        sky0.Add(around);
+                        sky1.Add(behind);
+                        bank.Add(land);
                     }
                     if (i > 0)
                         for (int a1 = 0; a1 < Across - 1; a1++)
@@ -683,6 +690,9 @@ namespace World.EditorTools
                 mesh.SetVertices(v);
                 mesh.SetUVs(0, uv);
                 mesh.SetUVs(1, uv2);
+                mesh.SetUVs(2, sky0);
+                mesh.SetUVs(3, sky1);
+                mesh.SetUVs(4, bank);
                 mesh.SetTriangles(tri, 0);
                 mesh.RecalculateNormals();
                 var nrm = new Vector3[v.Count];
@@ -715,6 +725,7 @@ namespace World.EditorTools
                 }
                 n++;
             }
+            WorldSkyline.Clear();
             sea.river = pts.ToArray();
             Debug.Log($"[World] ponds that freeze in winter: {ponds}");
             Debug.Log($"[World] rivers: {n}, {pts.Count} points");
