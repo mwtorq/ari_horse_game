@@ -1163,7 +1163,7 @@ namespace Style
         static Texture2D SeaStone(string material)
         {
             string n = material.StartsWith("Town_m_stone") ? "mer_stone" : material.StartsWith("Town_m_mosaic") ? "mer_mosaic"
-                : material.StartsWith("Town_m_shell") ? "mer_shell" : null;
+                : material.StartsWith("Town_m_shell") || material.StartsWith("Town_m_seashell") ? "mer_shell" : null;
             if (n == null) return null;
             if (!painted.TryGetValue(n, out var copy)) { copy = Resources.Load<Texture2D>("Style/Tex/" + n); painted[n] = copy; }
             return copy;

@@ -1133,6 +1133,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea floor shows soft sand ripples.
 - Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
 - The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
+  - The rooms' walls, benches and stair treads are of lime with broken oyster shell in it, rubbed smooth, as old seaside houses were built.
   - Inside every dome, strings of small pearls loop under the cornice, kelp garlands hang beside the windows and a branching coral stands in a stone urn each side of the door (B1984).
   - The garlands are strands of real kelp shape, with long ruffled blades that curl off a swaying stem.
   - The shell bed has a ribbed scallop headboard, a filled mattress, two soft pillows and a woven blanket that hangs over its sides in folds.
