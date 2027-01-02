@@ -1111,11 +1111,19 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
+            if (m.HasProperty("_RoofMap"))          // the gravel floor is its own picture from above
+            {
+                if (t != null) m.SetTexture("_RoofMap", t);
+                if (n != null) m.SetTexture("_RoofBump", n);
+            }
             if ((key == "cave_wall" || key == "quarry_wall" || key == "desert_wall") && m.HasProperty("_FootMap"))
             {
                 var bed = Specs[key == "quarry_wall" ? "quarry_floor" : "cave_floor"];       // the floor's gravel, banked against the walls (World/CaveRock, B1984)
                 m.SetTexture("_FootMap", AssetDatabase.LoadAssetAtPath<Texture2D>(bed.tex));
                 m.SetColor("_SpecColor", bed.tint);
+                // What a roof shows: the underside of a bed, no beds on edge (Tools/world/make_cave_roof.py).
+                m.SetTexture("_RoofMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + (key == "cave_wall" ? "cave_roof_diff.jpg" : "quarry_roof_diff.jpg")));
+                m.SetTexture("_RoofBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "rock_boulder_dry_nor.jpg"));
             }
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
@@ -1434,7 +1442,7 @@ namespace World.EditorTools
                     if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
-                    // Canyon walls (B1984): 617 stretches of bedded rock. The scanned rock (34,000 triangles) is drawn while a
+                    // Canyon walls (B1984): 617 stretches of bedded rock. The near copy (27,000 triangles) is drawn while a
                     // wall is over half the screen high, the same rock thinned (CanyonWall_Mid, 7,000) down to 15%, its light
                     // stand-in (CanyonWall_Far, 1,340) past that, and nothing once it is under 1%. On a phone the steps come
                     // about 50 m and 170 m off a middling wall. Until Jan 2, 2027 (B2042) the scanned rock was drawn to a
@@ -1449,15 +1457,13 @@ namespace World.EditorTools
                         foreach (var wr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             (wr.name.EndsWith("_Far") ? farRs : wr.name.EndsWith("_Mid") ? midRs : wr.name.EndsWith("_Close") ? closeRs : nearRs).Add(wr);
-                            // The beds cast the wall's shadow. The scanned sheets lie on them and would draw it a second time,
-                            // and the far stand-in is past a phone's shadows.
-                            if (wr.name.StartsWith("RedRock") || wr.name.EndsWith("_Far")) wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            // The far stand-in is past a phone's shadows.
+                            if (wr.name.EndsWith("_Far")) wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                         }
                         if (nearRs.Count > 0 && farRs.Count > 0)
                         {
                             var wlg = inst.AddComponent<LODGroup>();
                             wlg.fadeMode = LODFadeMode.None;
-                            if (closeRs.Count > 0) closeRs.AddRange(nearRs.Where(nr => nr.name.StartsWith("RedRock")));      // the scanned cladding stays on
                             // A step can't be set past one screen high, and the weathered beds (93,000 triangles) should wait
                             // for 1.3: so the wall counts as three quarters of its size, and the other steps are set higher to match.
                             const float seen = 1f / 0.75f;
@@ -1472,8 +1478,7 @@ namespace World.EditorTools
                         }
                         // Solid as drawn (build 3747 failed the sink check, B1758: 86 walls had rock beds over the ground
                         // and no collider). One mesh collider from the wall's own beds and fallen blocks, so nobody
-                        // walks through the rock and whoever steps onto a bed stands on it. The scanned cladding and
-                        // the far stand-in get none: 90 colliders in all, not 1,800.
+                        // walks through the rock and whoever steps onto a bed stands on it. The other copies get none.
                         var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.EndsWith("_Close") && !wf.name.EndsWith("_Mid") && !wf.name.StartsWith("RedRock"));
                         if (wallCore == null) Debug.LogWarning("[World] CanyonWall has no bed mesh to make solid");
                         else if (wallCore.GetComponent<Collider>() == null)

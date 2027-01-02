@@ -8734,8 +8734,8 @@ def c_rockarch():
     return ob
 
 def c_hoodoo():
-    """A red rock spire with a harder cap stone, 10 m tall. A slim turned core clad in scanned rock, tier on tier, so it
-    is weathered stone with ledges and never a chess piece off a lathe (B1984, build 3729)."""
+    """A red rock spire with a harder cap stone, 10 m tall. Beds of sandstone, hard over soft, broken into
+    ledges and blocks by _ledges(), so it is weathered stone and never a chess piece off a lathe (B1984, builds 3729, 3770)."""
     m = Mesh("Hoodoo")
     # second pass (build 3738 read 80: a thin scaly post): a stouter shaft on a wide skirt of fallen rock, clad in bigger sheets
     # third pass (build 3748 read 81: square flaps of scan stood off a smooth post, and its cap was a box): the shaft is
@@ -8748,25 +8748,17 @@ def c_hoodoo():
         z = 0.5 + 0.68 * k
         r = (2.75 - 0.27 * k if k < 5 else 1.55 - 0.085 * (k - 5)) * (1.06 if k % 2 == 0 else 0.84)
         _blob(m, "t_redrock_bed", (0.03 * k + rng.uniform(-0.14, 0.14), 0.1 + rng.uniform(-0.14, 0.14), z), (r, r * rng.uniform(0.86, 1.0), rng.uniform(0.46, 0.6)),
-              30 + k, sub=3, rough=0.3, freq=1.9)
+              30 + k, sub=6, rough=0.3, freq=1.9)
     for x, y, z, r, h, seed in ((0.35, 0.1, 8.25, 1.75, 0.55, 51), (0.5, 0.2, 8.95, 2.15, 0.62, 52), (0.15, 0.0, 9.55, 1.6, 0.5, 53)):
-        _blob(m, "t_redrock_bed", (x, y, z), (r, r * 0.88, h), seed, sub=3, rough=0.34, freq=1.7)
+        _blob(m, "t_redrock_bed", (x, y, z), (r, r * 0.88, h), seed, sub=6, rough=0.34, freq=1.7)
     for q, (a_, d_, r_) in enumerate(((0.4, 3.0, 1.5), (1.7, 3.3, 1.2), (2.9, 2.9, 1.6), (4.1, 3.4, 1.1), (5.3, 3.1, 1.4), (0.0, 4.4, 0.7), (3.5, 4.5, 0.6))):
-        _blob(m, "t_redrock_bed", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=3, rough=0.45, freq=1.7)
-    spots = []
-    for tier, (z, rad, sc, cx) in enumerate(((0.9, 2.9, 0.9, 0.05), (2.7, 2.3, 0.78, 0.15), (4.4, 1.7, 0.62, 0.25), (6.0, 1.3, 0.52, 0.3),
-                                             (7.3, 1.35, 0.5, 0.3), (8.7, 2.4, 0.7, 0.33))):
-        n = 5 if tier in (0, 5) else 4
-        for q in range(n):
-            a = math.radians(360.0 * q / n + 37 * tier)
-            spots.append(((cx + rad * math.sin(a) * 0.72, 0.05 - rad * math.cos(a) * 0.72, z), (42 + 3 * ((q + tier) % 3), 0, math.degrees(a)), (sc, sc * 1.1, sc * (0.8 if tier == 5 else 1.0))))
-    for q in range(3):                                                            # fallen pieces at its foot
-        a = 0.9 + 2.2 * q
-        spots.append(((4.3 * math.cos(a), 4.0 * math.sin(a), 0.1), (30, 0, 70.0 * q), (0.4, 0.44, 0.4)))
+        _blob(m, "t_redrock_bed", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=6, rough=0.45, freq=1.7)
     ob = m.finish()
+    _ledges(ob, 3762, 0.62)
+    decimate(ob, 18000.0 / len(ob.data.polygons))
+    soften(ob, 55.0)
     _box_uv(ob, 3.5)
-    # scanned rock on the lower shaft and the foot only: round the thin neck and the cap its square cuts stood off as flaps
-    return _red_sheets(ob, [p for p in spots if p[0][2] < 5.0], lift=0.45, size=3.5)
+    return [ob]
 
 
 def _box_uv(ob, size, only=None):
@@ -8790,14 +8782,17 @@ def c_redboulders():
     import random as _r
     rng = _r.Random(3761)
     m = Mesh("RedBoulders")
-    _blob(m, "t_redrock_bed", (0, 0, 0.32), (1.05, 0.8, 0.62), 41, sub=3, rough=0.42, freq=1.5)
+    _slab(m, "t_redrock_bed", (0, 0, 0.3), (1.0, 0.78, 0.6), 41, sub=5, rough=0.34, freq=1.4)
     for k in range(5):
         a = rng.uniform(0, 6.283)
         d = rng.uniform(1.2, 2.6)
         r = rng.uniform(0.28, 0.62)
-        _blob(m, "t_redrock_bed", (d * math.cos(a), d * math.sin(a), r * 0.3), (r, r * rng.uniform(0.65, 0.95), r * rng.uniform(0.5, 0.75)),
-              50 + k, sub=2, rough=0.46, freq=1.7)
+        _slab(m, "t_redrock_bed", (d * math.cos(a), d * math.sin(a), r * 0.3), (r, r * rng.uniform(0.65, 0.95), r * rng.uniform(0.5, 0.75)),
+              50 + k, sub=4, rough=0.38, freq=1.5)
     ob = m.finish()
+    _ledges(ob, 41, 0.6, 0.4)
+    decimate(ob, 1100.0 / len(ob.data.polygons))
+    soften(ob, 45.0)
     _box_uv(ob, 3.0)
     return ob
 
@@ -8805,103 +8800,123 @@ def c_redboulders():
 def c_redslab():
     """One long block that came off a red cliff in a piece and lies tipped in the ground, with two chips beside it."""
     m = Mesh("RedSlab")
-    _blob(m, "t_redrock_bed", (0, 0, 0.42), (1.7, 0.95, 0.7), 73, sub=3, rough=0.38, freq=1.3)
-    _blob(m, "t_redrock_bed", (1.9, 0.7, 0.14), (0.5, 0.38, 0.3), 74, sub=2, rough=0.45, freq=1.8)
-    _blob(m, "t_redrock_bed", (-1.5, -1.0, 0.1), (0.36, 0.3, 0.24), 75, sub=2, rough=0.45, freq=1.8)
+    _slab(m, "t_redrock_bed", (0, 0, 0.4), (1.6, 0.9, 0.68), 73, sub=5, rough=0.32, freq=1.3)
+    _slab(m, "t_redrock_bed", (1.9, 0.7, 0.14), (0.5, 0.38, 0.3), 74, sub=4, rough=0.38, freq=1.5)
+    _slab(m, "t_redrock_bed", (-1.5, -1.0, 0.1), (0.36, 0.3, 0.24), 75, sub=4, rough=0.38, freq=1.5)
     ob = m.finish()
+    _ledges(ob, 73, 0.7, 0.45)
+    decimate(ob, 800.0 / len(ob.data.polygons))
+    soften(ob, 45.0)
     _box_uv(ob, 3.0)
     return ob
 
 
-def _weather(ob, seed=1984):
-    """Weathers a red rock model's surface for a close view (B1984): thin beds that stand out or are worn back, in
-    layers that dip a little, rounded lumps, cracks that run down across the beds, and grit."""
+def _ledges(ob, seed=1984, size=1.0, deep=1.0):
+    """Breaks the slabs of a close red rock wall into real sandstone (B1984, build 3770: the slabs over the canyon camp
+    were broad smooth facets): thin beds with hard upper lips and worn undersides, upright joints that split a bed into
+    blocks which stand a little proud of each other, and a rough broken face. Needs a fine mesh; thin it afterwards.
+    size scales the whole pattern: under 1 for a boulder, whose beds are thinner; deep is how far the steps go in."""
     from mathutils import noise
-    off = Vector((seed * 0.37, seed * 0.11, seed * 0.23))
+    import random as _r
+    dice = _r.Random(seed)
+    beds, z = [], -6.0                                                                 # where each thin bed starts, how thick it is, how far it stands out
+    while z < 18.0 / min(1.0, size):
+        t = dice.choice((0.16, 0.22, 0.3, 0.42, 0.6))
+        beds.append((z, t, dice.uniform(-0.15, 0.13)))
+        z += t
+    starts = [b[0] for b in beds]
+    from bisect import bisect_right
     me = ob.data
     nor = [v.normal.copy() for v in me.vertices]
     for v, n in zip(me.vertices, nor):
-        p = v.co + off
-        bed = v.co.z + 0.5 * noise.noise(p * 0.16) + 0.05 * v.co.x                 # how high in the layers this point lies
-        side = 1.0 - min(1.0, abs(n.z)) ** 2                                      # the beds show on the faces, not on top
-        thin = noise.noise(Vector((3.1, 7.7, bed * 3.4))) + 0.55 * noise.noise(Vector((1.3, 4.4, bed * 8.5)))
-        lump = noise.noise(p * 0.85) + 0.5 * noise.noise(p * 1.9)
-        crack = abs(noise.noise(Vector((p.x * 0.9, p.y * 0.9, p.z * 0.22))))
-        d = 0.17 * thin * side + 0.16 * lump + 0.05 * noise.noise(p * 4.5)
-        d -= 0.24 * max(0.0, 1.0 - crack / 0.07) * side
-        v.co += n * d
+        p = v.co / size
+        side = max(0.0, 1.0 - n.z * n.z) ** 0.7
+        h = p.z + 0.42 * noise.noise(p * 0.15) + 0.045 * p.x + 0.05 * noise.noise(p * 1.3)
+        k = max(0, bisect_right(starts, h) - 1)
+        z0, t, out = beds[k]
+        f = (h - z0) / t                                                              # 0 at the bed's foot, 1 at its lip
+        d = out * side
+        d -= 0.11 * side * max(0.0, 1.0 - f / 0.35) ** 1.5 * min(1.0, t / 0.3)        # the foot is worn back under the lip
+        # Blocks: along the face every bed is cut by joints of its own, and each block has its own small step.
+        run = (p.x * 0.96 + p.y * 0.28) / (0.5 + 2.1 * t) + 7.31 * k + 0.35 * noise.noise(p * 0.7 + Vector((k * 3.1, 0, 0)))
+        b = math.floor(run)
+        step = noise.noise(Vector((b * 1.37 + 0.31, k * 2.71 + 0.17, 5.5)))
+        edge = min(run - b, b + 1 - run)
+        d += 0.2 * step * side
+        d -= 0.13 * side * max(0.0, 1.0 - edge / 0.07)
+        # Long upright cracks through many beds, rounded lumps, grit.
+        crack = abs(noise.noise(Vector((p.x * 0.42 + 9.0, p.y * 0.42, p.z * 0.07))))
+        d -= 0.3 * side * max(0.0, 1.0 - crack / 0.045)
+        d += 0.13 * noise.noise(p * 0.8) + 0.05 * noise.noise(p * 2.6) + 0.028 * noise.noise(p * 6.5)
+        v.co += n * (d * size * deep)
     me.update()
 
 
 def c_canyonwall():
     """A stretch of red canyon wall, 26 m wide and 15 m high, to stand against the smooth slopes of the mesas: sandstone
-    in beds, each bed a broken course of slabs that stand proud or sit back, clad in scanned rock, with fallen blocks at
+    in beds, each bed a broken course of slabs that stand proud or sit back, with fallen blocks at
     its foot (B1984, build 3743: the cliffs were ramps with the rock picture stretched down them). It faces -y and its
     back is buried in the slope. A light stand-in of the beds alone (CanyonWall_Far) is drawn from far off.
     The rock is solid: WorldTown.cs gives each placed wall one mesh collider from this mesh's beds and blocks
     (build 3747 failed the sink check, B1758, on 86 walls placed without colliders).
-    The beds have their own material, t_redrock_bed, as light as the scanned sheets on them: in build 3748 they were
-    chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes.
-    CanyonWall_Close is the same beds four times as fine and weathered, drawn only for a wall that fills the screen
-    (build 3756, canyon camp: the wall over the tents was a few broad flat facets).
-    CanyonWall_Mid (B2042) is the near copy, scanned rock and all, thinned to under a quarter of its faces, for a wall
-    between the two: with 617 walls placed, a phone at the canyon camp had 14 near copies in view, 34,000 triangles
-    each. The beds alone at that distance read as a stack of pancakes again."""
+    The beds have their own material, t_redrock_bed, light and red: in build 3748 they were chocolate brown,
+    and a wall read as a stack of dark pancakes.
+    All the steps are one wall, cut very fine, broken into ledges, joints and blocks by _ledges() and then thinned
+    (build 3770: clad in sheets of scanned rock thinned to a few hundred faces, the walls over the canyon camp showed
+    broad flat facets, straight-cut edges and needles): CanyonWall_Close for a wall that fills the screen, CanyonWall,
+    which is also what makes it solid, and CanyonWall_Mid for one further off (B2042, 617 walls are placed)."""
     import random as _r
     out = []
-    for kind in ("CanyonWall", "CanyonWall_Far", "CanyonWall_Close"):
+    for kind in ("CanyonWall_Close", "CanyonWall_Far"):
         far, close = kind.endswith("_Far"), kind.endswith("_Close")
         rng = _r.Random(3747)
         m = Mesh(kind)
         # The core ends below the top bed (build 3748: seen from the overlook above it, a wall's top was one smooth
         # faceted dome), and the wall's top is capped with three more courses of slabs that step down into the slope.
-        _blob(m, "t_redrock_bed", (0, 3.4, 5.0), (13.5, 4.2, 8.3), 61, sub=2 if far else 4, rough=0.25, freq=1.2)
+        _blob(m, "t_redrock_bed", (0, 3.4, 5.0), (13.5, 4.2, 8.3), 61, sub=2 if far else 6, rough=0.25, freq=1.2)
         top = _r.Random(3760)                                                     # its own dice: the face keeps its layout
         for row in range(3):
             x = -13.0 + top.uniform(0, 2.5)
             while x < 12.0:
                 w = min(top.uniform(4.5, 8.0), (13.2 - x) / 1.06)
                 _blob(m, "t_redrock_bed", (x + w / 2, 2.6 + 2.3 * row + top.uniform(-0.4, 0.4), 13.3 - 0.75 * row + top.uniform(-0.25, 0.25)),
-                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 4 if close else 3, rough=0.34, freq=1.8)
+                      (w * 0.56, 1.9, top.uniform(0.8, 1.15)), 300 + 17 * row + int(x + 20), sub=1 if far else 5, rough=0.34, freq=1.8)
                 x += w * top.uniform(0.86, 1.0)
-        spots = []
-        for k in range(7):                                                        # the beds, bottom to top
-            z = 0.9 + 2.1 * k
-            proud = 1.5 if k % 2 == 0 else 0.5
+        # The beds, bottom to top: middle height, half its thickness, how far it stands out. Thick hard beds make the
+        # cliffs, thin soft ones between them are worn back. Seven alike read as a stack of pancakes from afar.
+        for k, (z, thick, proud) in enumerate(((0.7, 1.15, 1.3), (3.5, 1.9, 1.9), (5.9, 0.75, 0.3), (8.3, 2.0, 1.5), (10.7, 0.7, 0.1), (12.1, 1.0, 1.2), (13.6, 0.8, 0.5))):
             x = -13.0 + rng.uniform(0, 2.0)
             while x < 12.0:
-                w = min(rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)                 # a slab ends inside the wall's 26 m: one stood 7 m out of its end
+                w = min(rng.uniform(3.4, 7.5) if thick > 1.5 else rng.uniform(4.5, 8.5), (13.2 - x) / 1.06)    # a slab ends inside the wall's 26 m: one stood 7 m out of its end
                 y = -proud - rng.uniform(0, 0.9) + 0.18 * k
-                _blob(m, "t_redrock_bed", (x + w / 2, y + 1.6, z), (w * 0.56, 2.4, rng.uniform(0.85, 1.25)), 70 + 10 * k + int(x + 20),
-                      sub=1 if far else 4 if close else 3, rough=0.32, freq=1.8)
-                if not far and rng.random() < 0.62:
-                    sc = rng.uniform(1.0, 1.5)
-                    spots.append(((x + w / 2, y - 0.55, z + 0.2), (43 + rng.uniform(-5, 5), 0, rng.uniform(-9, 9)), (sc * 1.25, 1.3, sc * 0.8)))
+                _slab(m, "t_redrock_bed", (x + w / 2, y + 1.6, z + rng.uniform(-0.15, 0.15)), (w * 0.54, 2.3, thick * rng.uniform(0.95, 1.2)), 70 + 10 * k + int(x + 20),
+                      sub=2 if far and thick > 1.5 else 1 if far else 6)
                 x += w * rng.uniform(0.86, 1.0)
         for k in range(7):                                                        # blocks fallen from the face
             x = rng.uniform(-12, 12)
             r = rng.uniform(0.6, 1.5)
-            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 4 if close else 3, rough=0.45, freq=1.9)
+            _blob(m, "t_redrock_bed", (x, -2.6 - rng.uniform(0, 2.4), r * 0.35), (r, r * 0.8, r * 0.6), 160 + k, sub=1 if far else 5, rough=0.45, freq=1.9)
         # The beds turn back into the slope at both ends: seen from the side a wall ended in the smooth ball of its core
         # (build 3748, overlook and canyon camp).
         side = _r.Random(3761)
         for sx in (-1, 1):
-            for k in range(6):
-                _blob(m, "t_redrock_bed", (sx * (11.9 - side.uniform(0, 0.8)), 4.1 + side.uniform(-0.5, 0.5), 0.9 + 2.1 * k + side.uniform(-0.15, 0.15)),
-                      (side.uniform(1.3, 1.8), 4.3, side.uniform(1.15, 1.4)), 500 + 40 * sx + k, sub=1 if far else 4 if close else 3, rough=0.3, freq=1.8)
+            for k, (z, thick) in enumerate(((0.7, 1.2), (3.5, 1.9), (5.9, 0.85), (8.3, 2.0), (10.7, 0.85), (12.1, 1.0))):
+                _slab(m, "t_redrock_bed", (sx * (11.9 - side.uniform(0, 0.8) - (0.6 if thick < 0.9 else 0.0)), 4.1 + side.uniform(-0.5, 0.5), z + side.uniform(-0.15, 0.15)),
+                      (side.uniform(1.3, 1.8), 4.1, thick * side.uniform(1.0, 1.15)), 500 + 40 * sx + k, sub=1 if far else 6)
         ob = m.finish()
         if close:
-            _weather(ob)
-        if not far:
-            soften(ob, 62.0 if close else 50.0)
-        # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
-        # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
-        _box_uv(ob, 5.0)
-        out += _red_sheets(ob, spots, lift=0.8) if kind == "CanyonWall" else [ob]
-        if kind == "CanyonWall":
-            thin = far_join(out, kind, 0.2)
-            thin.name = thin.data.name = "CanyonWall_Mid"
-            out.append(thin)
+            _ledges(ob)
+            decimate(ob, min(1.0, 92000.0 / len(ob.data.polygons)))
+            near = far_join([ob], "CanyonWall", 27000.0 / len(ob.data.polygons))
+            mid = far_join([near], "CanyonWall", 7000.0 / 27000.0)
+            for o, name in ((near, "CanyonWall"), (mid, "CanyonWall_Mid")):
+                o.name = o.data.name = name
+        for o in ([near, mid, ob] if close else [ob]):
+            soften(o, 62.0 if o is ob and close else 50.0)
+            # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
+            # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
+            _box_uv(o, 5.0)
+            out.append(o)
     return out
 
 
@@ -13461,6 +13476,18 @@ def _heap(m, mat, c, rx, ry, h, seed, rings=9, seg=32, ragged=1.0):
         f.smooth = True
         m.own_uv[f] = {v: (v.co.x / sc, v.co.y / sc) for v in f.verts}
     m._tag(fs, mat)
+
+
+def _slab(m, mat, c, sz, seed, sub=3, rough=0.24, freq=1.7):
+    """A block of bedded rock: _blob() with upright faces and flat beds instead of a lens that tapers to an edge."""
+    from mathutils import noise
+    r = bmesh.ops.create_icosphere(m.bm, subdivisions=sub, radius=1.0)
+    for v in r["verts"]:
+        d = v.co.normalized()
+        e = d * (abs(d.x) ** 4 + abs(d.y) ** 4 + abs(d.z) ** 4) ** -0.25
+        k = 0.94 + rough * noise.noise(d * freq + Vector((seed * 7.3, seed * 1.9, seed * 4.1))) + rough * 0.45 * noise.noise(d * freq * 3.1 + Vector((seed, 0, 0)))
+        v.co = Vector((c[0] + e.x * k * sz[0], c[1] + e.y * k * sz[1], c[2] + e.z * k * sz[2]))
+    m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
 
 
 def _blob(m, mat, c, sz, seed, sub=3, rough=0.22, freq=1.1):
