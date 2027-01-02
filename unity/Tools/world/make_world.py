@@ -3336,6 +3336,14 @@ put("Outhouse", *local(Lc, lf_, -16, -20), r=lf_ + 20, col=2)                 # 
 put("Clothesline", *local(Lc, lf_, -7, -13), r=lf_ + 5, col=1)               # washing hung out to dry
 put("CampYardKit", *local(Lc, lf_, 12.5, 3.5), r=lf_ + 180, col=1)             # chopping block, washstand, saddle rack by the corral
 put("Barrel", *local(Lc, lf_, 16.6, 2.6), r=lf_ + 40, col=1)                   # a rain barrel by the washstand
+_r89 = np.random.default_rng(8519)                                            # dry grass that nobody treads, along the foot of the walls and
+for x0_, z0_, x1_, z1_, n_ in ((-10.9, 7.6, -10.9, 0.4, 6), (-10.4, -0.2, -1.6, -0.2, 9), (-1.1, 0.2, -1.1, 6.4, 4),      # rails (B2558): the cabin's back and sides,
+                               (-18.95, -12.4, -18.95, -7.6, 5), (-17.3, -20.9, -17.2, -19.2, 2), (-17.0, -21.3, -14.8, -21.2, 3),      # the saddle shed and the outhouse,
+                               (-16.6, -5.5, -13.2, -5.4, 3), (6.3, -18.45, 19.8, -18.45, 9), (20.45, -17.5, 20.45, -4.4, 8)):             # the woodpile and the far side of the corral
+    for k_ in range(n_):
+        t_ = (k_ + float(_r89.uniform(0.1, 0.9))) / n_
+        put("DuneGrass", *local(Lc, lf_, x0_ + (x1_ - x0_) * t_ + float(_r89.uniform(-0.22, 0.22)), z0_ + (z1_ - z0_) * t_ + float(_r89.uniform(-0.22, 0.22))),
+            r=float(_r89.uniform(0, 360)), s=float(_r89.uniform(0.65, 1.25)), col=0, dy=-0.03)
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
