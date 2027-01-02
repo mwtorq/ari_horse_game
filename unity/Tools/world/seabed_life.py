@@ -507,6 +507,63 @@ if main is not None and len(main["flat"]) > 2000:
                                   "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
                     bars += 1
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+# A stew pot on its tripod over every campfire of the open country, with the coffee beside it (B1984). Not where the cooking
+# side of the ring is already taken.
+fires = 0
+for p in [q for q in props if q["m"] == "Campfire"]:
+    sz = p["s"][0]
+    near_ = [q for q in props if q is not p and abs(q["x"] - p["x"]) < 4 and abs(q["z"] - p["z"]) < 4]
+    for turn in range(0, 360, 30):
+        w_ = math.radians(turn)                                                # the block stands 1.16 m out, at (-0.98, 0.62) of the model turned by w_ (Unity mirrors x)
+        bx, bz = -0.98 * math.cos(w_) + 0.62 * math.sin(w_), 0.98 * math.sin(w_) + 0.62 * math.cos(w_)
+        spots = [(p["x"] + k * bx, p["z"] + k * bz) for k in (1.0, 1.35)]
+        if all(math.hypot(q["x"] - x, q["z"] - z) > 1.15 for q in near_ for x, z in spots) and abs(ground(*spots[0]) - p["y"]) < 0.12:
+            props.append({"m": "CampTripod", "x": p["x"], "y": round(p["y"], 3), "z": p["z"], "r": float(turn), "s": [1, 1, 1], "col": 0, "c": -1, "life": "seabed"})
+            fires += 1
+            break
+print(f"seabed_life: {fires} stew pots over the campfires")
+# The ponds' open water (B1984): bare from bank to bank. Two drifts of water lilies lie in each pond's shallows and an old
+# tree has fallen in from one bank. Not in the desert or the snow country, where neither grows.
+rl, lilies, sunk = random.Random(2701), 0, 0
+for rv in data.get("rivers", []):
+    f = rv["flat"]
+    pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+    ln = sum(math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in zip(pts, pts[1:]))
+    if rv is main or pts[0][1] < 0.6 or ln >= 130 or len(pts) < 9 or max(q[3] for q in pts) < 7:
+        continue
+    cx, wy, cz = pts[len(pts) // 2][:3]
+    if cz < -2300 or ("oasis" in P and math.hypot(cx - P["oasis"][0], cz - P["oasis"][1]) < 12):
+        continue
+    th0, here = rl.uniform(0, math.tau), []
+    for drift in range(2):
+        th = th0 + drift * rl.uniform(2.2, 3.6)
+        for k in range(rl.choice((4, 5, 7))):
+            g = th + rl.gauss(0, 0.30)
+            t = bank(cx, cz, math.cos(g), math.sin(g), wy, ln / 2 + 8)
+            if t is None:
+                continue
+            t -= rl.uniform(2.4, 6.5)
+            x, z = cx + t * math.cos(g), cz + t * math.sin(g)
+            if t < 2 or any(math.hypot(x - q[0], z - q[1]) < 2.7 for q in here) or not all(wy - 1.5 < ground(x + 1.5 * math.cos(q), z + 1.5 * math.sin(q)) < wy - 0.10 for q in (0, 1.57, 3.14, 4.71)):
+                continue
+            size = round(rl.uniform(0.85, 1.25), 2)
+            props.append({"m": "LilyPads", "x": round(x, 3), "y": round(wy + 0.045, 3), "z": round(z, 3), "r": round(rl.uniform(0, 360), 1), "s": [size, size, size], "col": 0, "c": -1, "life": "seabed"})
+            here.append((x, z))
+    for k in range(12):
+        g = th0 + 1.4 + 0.5 * k
+        nx, nz = math.cos(g), math.sin(g)
+        t = bank(cx, cz, nx, nz, wy, ln / 2 + 8)
+        if t is None or t < 7:
+            continue
+        x, z = cx + nx * t, cz + nz * t
+        rise, drop = ground(x + 1.9 * nx, z + 1.9 * nz) - wy, wy - ground(x - 4.1 * nx, z - 4.1 * nz)
+        if not 0.12 < rise < 0.55 or not 0.25 < drop or not open_(x, z, 5.0) or any(math.hypot(x - 2 * nx - q[0], z - 2 * nz - q[1]) < 4.6 for q in here):
+            continue
+        props.append({"m": "PondLog", "x": round(x, 3), "y": round(wy + min(0.0, rise - 0.30), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(nz, nx))) % 360, 1), "s": [1, 1, 1], "col": 1, "c": -1, "life": "seabed"})
+        sunk += 1
+        break
+    lilies += len(here)
+print(f"seabed_life: {lilies} drifts of water lilies and {sunk} fallen trees in the ponds")
 print(f"seabed_life: {bars} gravel bars along Fern River and by the Old Stone Bridge")
 print(f"seabed_life: {shores} reeds, cattails, stones and willows around the ponds and along the brooks")
 # Fords (B1984, build 3770): where a road wades a brook or the river it ran into plain water and out again. Each ford now has

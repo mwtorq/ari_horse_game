@@ -548,7 +548,7 @@
    "hgt": 0.78,
    "turned": false,
    "blocked": false,
-   "contrast": 3.43
+   "contrast": 3.44
   },
   {
    "model": "LM_CityHall",
@@ -1498,7 +1498,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkingGarage",
@@ -1528,7 +1528,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkingGarage",
@@ -1578,7 +1578,7 @@
    "hgt": 4.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkingGarage",
@@ -1588,7 +1588,7 @@
    "hgt": 1.0,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkingGarage",
@@ -1598,7 +1598,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_PetCenter",

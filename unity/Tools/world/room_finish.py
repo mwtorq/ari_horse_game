@@ -158,6 +158,17 @@ def floor_shade(m, name, halls, cars=()):
 JOINERY = {"t_wood": "t_veneer", "t_wood_floor": "t_veneer", "t_wood_old": "t_veneer_dark", "t_wood_old_floor": "t_veneer_dark", "t_beam_dark": "t_veneer_dark"}
 
 
+def _broad_top(polys, pts, part):
+    """True when a part has a face to stand on over 2 m both ways: a floor or a stage. B2439: a low wainscot round three walls is as wide
+    as a floor but has none, and it kept floor boards on the wall."""
+    for k in part:
+        if polys[k].normal.z > 0.9:
+            vs = [pts[v] for v in polys[k].vertices]
+            if min(max(v[a] for v in vs) - min(v[a] for v in vs) for a in (0, 1)) > 2.0:
+                return True
+    return False
+
+
 def joinery(ob, name, rooms, boards=None):
     """boards(lo, hi): True for a part of the room that keeps its floor-board picture."""
     me = ob.data
@@ -171,7 +182,7 @@ def joinery(ob, name, rooms, boards=None):
         vs = {v for k in part for v in polys[k].vertices}
         lo, hi = [min(pts[v][k] for v in vs) for k in range(3)], [max(pts[v][k] for v in vs) for k in range(3)]
         if not any(x0 - 0.06 < lo[0] and hi[0] < x1 + 0.06 and y0 - 0.06 < lo[1] and hi[1] < y1 + 0.06 and z0 - 0.06 < lo[2] and hi[2] < z1 + 0.3
-                   and not (hi[2] < z0 + 1.3 and min(hi[0] - lo[0], hi[1] - lo[1]) > 2.4) for x0, x1, y0, y1, z0, z1 in rooms):
+                   and not (hi[2] < z0 + 1.3 and min(hi[0] - lo[0], hi[1] - lo[1]) > 2.4 and _broad_top(polys, pts, part)) for x0, x1, y0, y1, z0, z1 in rooms):
             continue                                                     # outside, or a floor or a stage: those are boards
         if boards and boards(lo, hi):
             continue

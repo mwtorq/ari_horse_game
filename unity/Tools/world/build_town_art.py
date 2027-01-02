@@ -49,7 +49,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_moss": 0.6, "quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_moss": 0.6, "t_sack": 0.8, "t_hoop": 0.5, "quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -448,6 +448,8 @@ class Mesh:
         bpy.context.scene.collection.objects.link(ob)
         dg = bpy.context.evaluated_depsgraph_get()
         me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        while me.uv_layers:                 # the words bring an empty picture layer of their own, which became the whole model's first (B2445)
+            me.uv_layers.remove(me.uv_layers[0])
         old = set(self.bm.faces)
         oldv = set(self.bm.verts)
         self.bm.from_mesh(me)
@@ -11383,6 +11385,121 @@ def c_fordpost():
     return m.finish()
 
 
+def c_lilypads():
+    """A drift of water lilies (B1984: the ponds' open water was bare), 3.4 m across, z = 0 at the water. Notched pads lie flat
+    on the surface, edge to edge in the middle and apart at the rim, young green ones, old bronze ones and a few yellowing,
+    with three white flowers and two buds standing among them. Everything wears one picture (make_lily_tex.py)."""
+    import random
+    rnd = random.Random(27)
+    m = Mesh("LilyPads")
+    S = "t_lily"
+
+    def put(pts, uvs):
+        vs = [m.bm.verts.new(p_) for p_ in pts]
+        f = m.bm.faces.new(vs)
+        m._tag([f], S)
+        m.own_uv[f] = dict(zip(vs, uvs))
+        return f
+
+    pads = []
+    for k in range(260):
+        if len(pads) >= 27:
+            break
+        a, d = rnd.uniform(0, math.tau), 1.72 * rnd.random() ** 0.62
+        x, y, r = d * math.cos(a), 0.8 * d * math.sin(a), rnd.uniform(0.11, 0.24)
+        if any(math.hypot(x - q[0], y - q[1]) < 0.90 * (r + q[2]) for q in pads):
+            continue
+        pads.append((x, y, r))
+        cu, cv = rnd.choices(((0.25, 0.75), (0.75, 0.75), (0.25, 0.25)), (0.60, 0.30, 0.10))[0]
+        turn, n, z = rnd.uniform(0, math.tau), 13, 0.004 + 0.0035 * (k % 3)
+        lift = rnd.uniform(0.0, 0.02) if rnd.random() < 0.8 else rnd.uniform(0.03, 0.07)            # a few curl up at one side
+        ring = lambda q, up: [(x + r * q * math.cos(turn + g) * (1 + 0.03 * math.sin(5 * g + k)), y + r * q * math.sin(turn + g), z + up * (0.35 + 0.65 * math.cos(g - 2.5) ** 2), g) for g in
+                              [0.26 + (math.tau - 0.52) * i / n for i in range(n + 1)]]
+        inner, outer = ring(0.72, 0.0), ring(1.0, lift)
+        uv = lambda q, g: (cu + 0.243 * q * math.cos(g), cv + 0.243 * q * math.sin(g))
+        mid = (x + 0.04 * r * math.cos(turn), y + 0.04 * r * math.sin(turn), z)
+        for i in range(n):
+            put([mid, inner[i][:3], inner[i + 1][:3]], [(cu, cv), uv(0.72, inner[i][3]), uv(0.72, inner[i + 1][3])])
+            put([inner[i][:3], outer[i][:3], outer[i + 1][:3], inner[i + 1][:3]], [uv(0.72, inner[i][3]), uv(1, outer[i][3]), uv(1, outer[i + 1][3]), uv(0.72, inner[i + 1][3])])
+    for k, open_ in enumerate((1.0, 1.0, 0.85, 0.25, 0.2)):                        # the flowers, then the buds
+        a = 1.26 * k + 0.5
+        x, y, z = 0.85 * math.cos(a), 0.66 * math.sin(a), 0.03 if open_ > 0.5 else 0.05
+        for row, (n, ln, tip) in enumerate(((8, 0.085, 0.35), (7, 0.07, 0.85), (5, 0.05, 1.2)) if open_ > 0.5 else ((5, 0.06, 1.45),)):
+            for i in range(n):
+                g = math.tau * (i + 0.5 * row) / n + k
+                up = tip + (1 - open_) * 0.5
+                out, side = Vector((math.cos(g) * math.cos(up), math.sin(g) * math.cos(up), math.sin(up))), Vector((-math.sin(g), math.cos(g), 0))
+                o = Vector((x, y, z + 0.004 * row))
+                w = 0.30 * ln
+                pts = [o + out * 0.008, o + out * ln * 0.55 - side * w, o + out * ln + Vector((0, 0, 0.012)), o + out * ln * 0.55 + side * w]
+                put(pts, [(0.72, 0.01), (0.62, 0.26), (0.72, 0.49), (0.82, 0.26)])
+        if open_ > 0.5:
+            put([(x + 0.018 * math.cos(math.tau * i / 7), y + 0.018 * math.sin(math.tau * i / 7), z + 0.035) for i in range(7)],
+                [(0.94 + 0.05 * math.cos(math.tau * i / 7), 0.06 + 0.05 * math.sin(math.tau * i / 7)) for i in range(7)])
+    return m.finish()
+
+
+def c_camptripod():
+    """What a drover's fire is for (B1984: the camps' fires had nothing cooking on them): a forged iron tripod 1.55 m high over
+    the fire ring, a lidded stew pot on its chain, and a coffee pot, two tin cups and a split-log block beside the stones."""
+    m = Mesh("CampTripod")
+    top = Vector((0, 0, 1.55))
+    for k in range(3):
+        a = math.tau * k / 3 + 0.5
+        foot = Vector((0.92 * math.cos(a), 0.92 * math.sin(a), -0.04))
+        m.beam("t_iron", foot, top + (top - foot).normalized() * 0.09, 0.013)
+    m.cyl("t_iron", (0, 0, 1.50), 0.035, 0.05, sides=10)
+    for k in range(9):                                                             # the chain, link by link
+        z = 1.47 - 0.055 * k
+        d = Vector((0.016, 0, 0)) if k % 2 else Vector((0, 0.016, 0))
+        m.beam("t_iron", (d.x, d.y, z), (d.x, d.y, z - 0.06), 0.004)
+        m.beam("t_iron", (-d.x, -d.y, z), (-d.x, -d.y, z - 0.06), 0.004)
+    z0 = 0.72                                                                      # the pot: round belly, rolled lip, lid and bail
+    m.lathe("t_iron", [(Vector((0, 0, z0)), 0.07), (Vector((0, 0, z0 + 0.02)), 0.12), (Vector((0, 0, z0 + 0.08)), 0.155), (Vector((0, 0, z0 + 0.14)), 0.16),
+                       (Vector((0, 0, z0 + 0.19)), 0.145), (Vector((0, 0, z0 + 0.20)), 0.158), (Vector((0, 0, z0 + 0.215)), 0.15), (Vector((0, 0, z0 + 0.235)), 0.07), (Vector((0, 0, z0 + 0.24)), 0.02)], sides=20, jitter=0.0, tip=True)
+    bail = [Vector((0.155 * math.cos(q), 0, z0 + 0.19 + 0.095 * math.sin(q))) for q in [math.pi * i / 8 for i in range(9)]]
+    for p_, q_ in zip(bail, bail[1:]):
+        m.beam("t_iron", p_, q_, 0.005)
+    bx, by = 0.98, -0.62
+    m.cyl("t_bark", (bx, by, -0.03), 0.17, 0.33, sides=14, r1=0.16)               # the block
+    m.cyl("t_logend", (bx, by, 0.30), 0.157, 0.006, sides=14)
+    m.lathe("t_iron", [(Vector((bx, by, 0.306)), 0.075), (Vector((bx, by, 0.33)), 0.078), (Vector((bx, by, 0.44)), 0.052), (Vector((bx, by, 0.465)), 0.054), (Vector((bx, by, 0.48)), 0.02)], sides=16, jitter=0.0, tip=True)
+    m.beam("t_iron", (bx + 0.055, by, 0.37), (bx + 0.115, by, 0.45), 0.012)        # spout
+    for p_, q_ in (((-0.055, 0.44), (-0.11, 0.43)), ((-0.11, 0.43), (-0.105, 0.35)), ((-0.105, 0.35), (-0.07, 0.34))):
+        m.beam("t_iron", (bx + p_[0], by, p_[1]), (bx + q_[0], by, q_[1]), 0.006)
+    for cx, cy in ((bx - 0.02, by + 0.115), (bx + 0.10, by - 0.09)):
+        m.cyl("t_iron", (cx, cy, 0.306), 0.032, 0.065, sides=12, r1=0.036)
+    return m.finish()
+
+
+def c_pondlog():
+    """An old tree that fell into a pond (B1984), 6 m along x, its root end up the bank at +x and its top under the water, z = 0
+    at the waterline: bark gone in strips and the wood silver above the water, broken limbs, moss where it stays damp."""
+    import random
+    rnd = random.Random(61)
+    m = Mesh("PondLog")
+    a, b = Vector((1.9, 0, 0.40)), Vector((-4.1, 0.25, -0.38))
+    _log(m, a, b, 0.24, seed=6, mat="t_driftwood", sides=13, taper=0.62, wander=0.12, ends=False, rough=0.09)
+    d = (b - a).normalized()
+    for t, az, ln, r in ((0.22, 0.6, 0.55, 0.055), (0.38, -0.9, 0.95, 0.06), (0.47, 0.35, 1.25, 0.065), (0.60, -0.3, 0.8, 0.05), (0.72, 0.9, 0.9, 0.045)):
+        c = a.lerp(b, t)
+        out = (d * 0.55 + Vector((0, math.sin(az), math.cos(az)))).normalized()
+        mid = c + out * ln * 0.55
+        tip = mid + (out + Vector((0.1, 0.25 * math.sin(7 * t), -0.15))).normalized() * ln * 0.45
+        m.beam("t_driftwood", c, mid, r)
+        m.beam("t_driftwood", mid, tip, r * 0.6)
+    for k in range(9):                                                            # the torn root plate at the top of the bank
+        g = math.tau * k / 9 + rnd.uniform(-0.2, 0.2)
+        out = (-d * rnd.uniform(0.2, 0.7) + Vector((0, math.cos(g), math.sin(g)))).normalized()
+        m.beam("t_driftwood", a + d * 0.1, a + out * rnd.uniform(0.35, 0.62), rnd.uniform(0.035, 0.07))
+    for k in range(7):
+        t = rnd.uniform(0.08, 0.55)
+        c, r = a.lerp(b, t), 0.24 * (1 - 0.38 * t)
+        g = math.pi / 2 + rnd.gauss(0, 0.5)
+        _blob(m, "t_moss", c + Vector((0, math.cos(g) * r * 0.85, math.sin(g) * r * 0.85)), (rnd.uniform(0.15, 0.38), rnd.uniform(0.08, 0.13), 0.06), 90 + k, sub=2, rough=0.35, freq=2.6)
+    return m.finish()
+
+
 def c_bankgravel():
     """A gravel bar at a river's edge (B1984, build 3766: Fern River met its bank in one ruled line), 3.4 m along y, z = 0 at the
     water, on a bank that rises 28 cm a meter toward +x. Cobbles lie in drifts that thin out at both ends, big ones apart, small
@@ -12365,7 +12482,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("CampTripod", c_camptripod), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

@@ -70,13 +70,15 @@ namespace Jobs.EditorTools
                     ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("HitchRail", 8f, 23f, 0f),
                     ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f),
                     ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f),
-                    ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f), ("FanRail", 13.2f, 23.8f, 0f) },      // the rail stands past the stall's end, clear of the bench and can at o 9
+                    ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f), ("FanRail", 13.2f, 23.8f, 0f),
+                    ("J:Crate", 10.9f, 21.4f, 90f), ("J:Crate", 10.9f, 21.95f, 84f) },      // the rail stands past the stall's end, clear of the bench and can at o 9
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             // The ranger's post on the open west lawn (B1984): at o 27-34 it stood in the Bandshell's audience rows.
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f, grounds = Rect.MinMaxRect(3644f, 3544f, 3774f, 3674f),
                 kit = new[] { ("HitchRail", 3f, -37f, 0f), ("WaterTrough", 3f, -33.5f, 0f), ("Bench", 2f, -46f, 180f),
                     ("TrashCan", 2f, -48.5f, 0f), ("HayStack", 5f, -30.5f, 0f), ("R:H_wooden_crate_01", 4.2f, -40.5f, 0f),
-                    ("HomesteadShed", -4f, -31f, 0f), ("LogPile", -3f, -24f, 90f), ("Barrel", -0.5f, -34.8f, 0f) },      // no road sign or jump log on a lawn (build 3757)
+                    ("HomesteadShed", -4f, -31f, 0f), ("LogPile", -3f, -24f, 90f), ("Barrel", -0.5f, -34.8f, 0f),
+                    ("J:SaddleRack", 0.9f, -36.2f, 90f) },      // no road sign or jump log on a lawn (build 3757)
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 1f, -40f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
@@ -93,7 +95,7 @@ namespace Jobs.EditorTools
             new Site { id = "vineyard", name = "Ridge Vineyard", x = 3415.5f, z = 330f, face = 270f,
                 kit = new[] { ("GrapeCrate", 6.3f, -8.1f, 15f), ("GrapeCrate", 5.6f, -8.3f, 100f), ("GrapeCrate", -40.0f, -10.6f, 90f),
                     ("GrapeCrate", -40.1f, -13.6f, 80f), ("GrapeCrate", -40.0f, -26.4f, 95f), ("OakBarrel", 1.2f, 4.9f, 0f),
-                    ("GrapeCrate", -9.3f, -2.2f, 0f) },      // on the winery's racking table, to sort (build 3757: you sorted at the air beside a cask)
+                    ("GrapeCrate", -9.3f, -2.2f, 0f), ("R:Wheelbarrow", -39.2f, -19.5f, 5f), ("OakBarrel", 1.9f, 5.7f, 30f) },      // on the winery's racking table, to sort (build 3757: you sorted at the air beside a cask)
                 coworker = ("Elena", "Background_Female_Adult_07", "vintner", 3f, 3f) },
         };
 

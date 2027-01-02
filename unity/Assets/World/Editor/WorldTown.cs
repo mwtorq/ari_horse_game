@@ -337,6 +337,7 @@ namespace World.EditorTools
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
+            { "t_lily", new Spec(Tex + "town_lily_diff.jpg", null, Color.white, 0.30f) },      // water lilies on the ponds (B1984, Tools/world/make_lily_tex.py)
             { "t_reed", new Spec(null, null, C(0.43f, 0.53f, 0.25f), 0.06f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
             { "t_willowleaf", new Spec(Tex + "willow_twig_atlas.png", null, C(1.15f, 1.15f, 1.05f), 0.08f) },     // leafy twigs of the willows along the water, cut out (B1984, Tools/world/make_willow_tex.py)
             // shop interiors (B172)
@@ -438,9 +439,16 @@ namespace World.EditorTools
             { "t_litglass_ember", new Spec(null, null, C(0.74f, 0.18f, 0.09f), 0.1f) },
             { "t_litglass_window", new Spec(null, null, C(0.98f, 0.8f, 0.52f), 0.1f) },
             { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
-            { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
+            { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.35f, 0f, 1.15f) },   // Hillside Chapel leaded glass, brighter than the wall around it: lit from outside (B1021, B2435)
+            { "t_wool_gray", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.52f, 0.50f, 0.46f), 0.03f) },   // knitted wool: the pickers' socks (B2444)
+            { "t_rune_worn", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(0.34f, 0.33f, 0.31f), 0.03f) },   // words cut in the churchyard's stones, in their own shade (B2445)
+            { "t_hoop", new Spec(Tex + "town_iron_diff.jpg", null, C(1.0f, 0.90f, 0.80f), 0.06f) },     // barrel hoops and cellar fittings: dull, a little rusty, no sky shine indoors (B2437)
+            { "t_hose", new Spec(null, null, C(0.13f, 0.20f, 0.14f), 0.2f) },                      // the winery's rubber hose (B2437)
+            { "t_sack", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.74f, 0.71f, 0.63f), 0.04f) },   // filled cloth sacks (B2437)
+            { "t_lead", new Spec(null, null, C(0.36f, 0.37f, 0.38f), 0.15f) },                     // lead rolls on the chapel spire's hips (B2435)
+            { "t_lichen_rust", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(1.22f, 0.92f, 0.50f), 0.04f) },   // orange lichen on the Standing Stones (B2436)
             { "t_moss", new Spec(Tex + "town_moss_diff.jpg", null, Color.white, 0.04f) },         // moss on headstones, logs and the wet rock at the falls (B1021; a real picture, B1984, make_moss.py)
-            { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
+            { "t_lichen", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(1.28f, 1.30f, 0.95f), 0.04f) },                  // pale lichen spots on them
             // Build 3748 (world-ridge-vineyard-over, both looks): the vine block drew as one near-black slab, under half as
             // light as the lawn beside it (41, 59, 30 against 120, 146, 71). Leaves and the hedge inside are 1.4 times
             // lighter, the sunlit yellow-green of vine leaves; World.VineSeasons takes it back out of its spring tint.
@@ -452,7 +460,7 @@ namespace World.EditorTools
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
             { "t_vinecore_far", new Spec(null, null, C(0.33f, 0.45f, 0.15f), 0.08f) },              // and in the rows' far copies, where it stands for most of the leaves: the field drew as a dark slab from the air (B2433)
             { "t_grape", new Spec(null, null, C(0.27f, 0.14f, 0.33f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
-            { "t_vinegrape", new Spec(null, null, C(0.24f, 0.12f, 0.29f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
+            { "t_vinegrape", new Spec(null, null, C(0.21f, 0.125f, 0.235f), 0.3f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_sunflower", new Spec(Tex + "town_sunflower_diff.png", null, C(1f, 1f, 1f), 0.10f) },       // Sunflower Fields, whole plants on one picture (B1984, Tools/world/make_sunflower_sheet.py)
             { "t_sunleaf", new Spec(null, null, C(0.33f, 0.46f, 0.20f), 0.10f) },                 // Sunflower Fields stems and leaves (B1984)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
@@ -743,6 +751,13 @@ namespace World.EditorTools
             }
             WorldSkyline.Clear();
             sea.river = pts.ToArray();
+            // The water lilies die back under the ice: each pond hides its own while it is frozen (B1984).
+            var lilies = parent.root.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.StartsWith("LilyPads") || (r.transform.parent != null && r.transform.parent.name.StartsWith("LilyPads"))).ToArray();
+            foreach (var wi in parent.GetComponentsInChildren<WorldIce>(true))
+            {
+                var over = wi.GetComponent<MeshRenderer>().bounds;
+                wi.lilies = lilies.Where(r => Mathf.Abs(r.transform.position.x - over.center.x) < over.extents.x + 3f && Mathf.Abs(r.transform.position.z - over.center.z) < over.extents.z + 3f).ToArray();
+            }
             Debug.Log($"[World] ponds that freeze in winter: {ponds}");
             Debug.Log($"[World] rivers: {n}, {pts.Count} points");
         }
@@ -1235,7 +1250,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_lily" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -2095,7 +2110,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
         /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>

@@ -35,6 +35,9 @@ namespace World
             Shader.SetGlobalFloat(SkyNoHDR, pipe != null && !pipe.supportsHDR ? 1f : 0f);
             Shader.SetGlobalFloat(TuftDrawn, Style.StyleLook.On ? 1f : 0f);          // the grass tufts' clumps (Ranch/Tuft.shader)
             UnderHorses(cameras);
+            // In the editor the first thing drawn is the ranch house, minutes before the world and its shade picture are made, so the
+            // picture is asked for again until it is there: every still up to build 3770 had no shade under far trees (B2312).
+            if (grain != null && shade == null && Application.isEditor && !Application.isPlaying) TreeShade(false);
             if (grain != null || missing) return;
             grain = Resources.Load<Texture2D>("Ground/far_grain");
             if (grain == null)
@@ -46,10 +49,16 @@ namespace World
             Shader.SetGlobalTexture(Grain, grain);
             Shader.SetGlobalFloat(On, 1f);
             // The shade under trees past the real shadows, drawn when the world is built (World/Editor/WorldTreeShade.cs, B2312).
+            TreeShade(true);
+        }
+
+        static void TreeShade(bool say)
+        {
             shade = Resources.Load<Texture2D>("WorldGround/tree_shade");
-            if (shade == null) { Debug.LogWarning("[World] far ground: no tree shade picture"); return; }
+            if (shade == null) { if (say) Debug.LogWarning("[World] far ground: no tree shade picture yet"); return; }
             Shader.SetGlobalTexture(Shade, shade);
             Shader.SetGlobalFloat(ShadeOn, 1f);
+            if (!say) Debug.Log("[World] far ground: tree shade picture found");
         }
 
         /// <summary>The ground and grass under a horse's body are shaded (WorldHorseShade in WorldTerrainFar.hlsl, B2391): hands

@@ -51,7 +51,8 @@ rig.animation_data.action = bpy.data.actions.new("BisonGraze")
 for f in range(LOOP[0], LOOP[1] + 1):
     for pb in rig.pose.bones:                                 # parents come before children in this list
         pb.rotation_mode = "QUATERNION"
-        pb.matrix = POSE[f][pb.name]
+        still = any(k in pb.name for k in ("UpperArm", "orearm", "Hand", "Toe", "Calf", "HorseLink", "Foot"))   # all four feet stay planted: the horse steps in this clip, and a bison that lifts a leg on the spot looks broken
+        pb.matrix = POSE[FRAME if still else f][pb.name]
         bpy.context.view_layer.update()
         for path in ("location", "rotation_quaternion", "scale"):
             pb.keyframe_insert(path, frame=f - LOOP[0] + 1)
@@ -215,7 +216,21 @@ for me in (coat, eye):
             hs2 = np.linspace(new[fore, 2].min(), new[fore, 2].max(), 12)
             for c_ in (0, 1):
                 mid2 = np.array([np.median(new[fore, c_][np.abs(new[fore, 2] - h) < 0.05]) for h in hs2])
-                new[:, c_] += (new[:, c_] - np.interp(new[:, 2], hs2, mid2)) * 0.55 * arm_w * (1 - smooth(0.42, 0.62, new[:, 2]))
+                new[:, c_] += (new[:, c_] - np.interp(new[:, 2], hs2, mid2)) * (0.6 if c_ == 0 else 0.95) * arm_w * (1 - smooth(0.42, 0.62, new[:, 2]))
+            # A horse spreads its forefeet to reach the grass; a bison, short in the leg and low in the head, stands square on
+            # them under the hump, its head ahead of its knees. Each foreleg is brought onto a line straight down from the elbow,
+            # and its hoof down onto the ground (B1984).
+            limb = ("UpperArm", "Forearm", "orearm", "Hand", "Toe_04")
+            own = [g.name for g in bpy.data.objects[nm_].vertex_groups if g.name.upper().startswith("BN" + sd.upper()) and any(k in g.name for k in limb)]
+            foot_w = bone_w(nm_, tuple(own))
+            hoof = (foot_w > 0.5) & (new[:, 2] < 0.1)
+            fx, fy = float(np.median(new[hoof, 0])), float(np.median(new[hoof, 1]))
+            to_x, to_y = HEAD0[0] + 0.01 + (0.27 if sd == "_L_" else -0.27), -0.42
+            hs2 = (0.0, 0.08, 0.34, 0.50, 0.62)                              # sole, fetlock, knee, forearm, elbow
+            new[:, 0] += foot_w * np.interp(new[:, 2], hs2, [(to_x - fx) * q for q in (1, 1, 0.55, 0.2, 0)])
+            new[:, 1] += foot_w * np.interp(new[:, 2], hs2, [(to_y - fy) * q for q in (1, 1, 1.05, 0.5, 0)])
+            new[:, 2] += foot_w * (float(new[bone_w(nm_, ("Foot", "Toe_2")) > 0.5, 2].min()) - float(new[hoof, 2].min())) * np.clip(1 - new[:, 2] / 0.4, 0, 1)
+            print("foreleg", sd, own, "hoof from", round(fx, 2), round(fy, 2), "to", round(to_x, 2), to_y)
             print("hind leg", sd, "shift", [round(float(q), 2) for q in shift])
     if me is coat:
         HEADPTS = new[reshape.head]
