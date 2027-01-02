@@ -180,6 +180,8 @@ def joinery(ob, name, rooms, boards=None):
         off = (n * 0.37 % 1.0, n * 0.61 % 1.0)
         for k in part:
             p = polys[k]
+            if p.normal.z > 0.9 and min(max(pts[v][a] for v in p.vertices) - min(pts[v][a] for v in p.vertices) for a in (0, 1)) > 2.0:
+                continue                                                 # B2411: a floor or stage whose corners touch the paneling keeps its boards
             g = long - p.normal * long.dot(p.normal)
             if g.length < 0.3:                                           # the piece's end: along the end's own long side
                 g = max(((Vector(pts[b]) - Vector(pts[a])) for a, b in p.edge_keys), key=lambda e: e.length)

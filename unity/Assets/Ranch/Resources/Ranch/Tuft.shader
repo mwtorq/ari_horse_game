@@ -201,7 +201,13 @@ Shader "Ranch/Tuft"
                 tuftTall = _Cutoff > 0.01h ? 0.28 : 1.0;
                 // The picture holds two rows of tufts, each from foot to tip.
                 half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
-                tuftTone = clamp(i.tone, 0.0h, 2.0h) * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
+                half shaded = lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up));      /* 0.72 drew a dark line under every tuft (build 3765) */
+                // Looked down on from a height, the dark foot of every card shows over the card in front of it, and the lawn was
+                // covered in short dark lines like cracked paint (B2421, build 3770, season-overlook-spring and -fall). From up there
+                // about half of the shade at the foot is taken back out.
+                half down = half(smoothstep(0.22, 0.5, -i.at.y / max(away, 0.01)) * saturate((away - 7.0) / 9.0));
+                shaded = lerp(shaded, lerp(1.08h, 0.96h, smoothstep(0.0h, 0.7h, up)), _Cutoff > 0.01h ? down : 0.0h);
+                tuftTone = clamp(i.tone, 0.0h, 2.0h) * shaded;
                 // From about 8 m off the blades are finer than the screen's dots and run together. Light and dark bundles of them,
                 // never finer than three dots, stand in for what is lost, two sizes melting into each other on the way.
                 float across = length(float2(ddx(i.lit.uv.x), ddy(i.lit.uv.x)));

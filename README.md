@@ -182,6 +182,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - In the bright look fall lawns are dry straw in sun and shade (B2405).
   - In the bright look scarlet, rust, late-green and blossoming trees show real leaves, like every other tree (B2413).
   - By moonlight trees lose most of their green, as the grass does (B2415).
+  - In the bright look woods far up a hillside are the same green as the trees near you (B2419).
+  - Lawns seen from a height are even grass, with no dark lines between the blades (B2421).
   - The ground between meadow grasses is as calm as the blades, with no lime specks (B2409).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).

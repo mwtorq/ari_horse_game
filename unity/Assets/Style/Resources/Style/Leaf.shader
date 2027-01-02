@@ -115,7 +115,10 @@ Shader "Style/Leaf"
         // below, a snowy card shows its needles; `white` comes back as the share of this spot that is snow.
         half3 SnowOnTop(half3 albedo, float3 fromEye, out half white)
         {
-            white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+            // On a snowy pine any light gray is snow and needles drawn in one spot, as far pines are: with the leaves' tints on it
+            // they stood gray-beige on white ground (build 3770, world-village-winter-air).
+            half pale = min(albedo.r, min(albedo.g, albedo.b));
+            white = _Snowy < 0.1h ? smoothstep(0.5h, 0.72h, pale) : smoothstep(0.06h, 0.42h, pale);
             if (_Snowy < 0.5h) return albedo;
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             face *= dot(face, fromEye) > 0.0 ? -1.0 : 1.0;                   // toward the eye
@@ -334,6 +337,11 @@ Shader "Style/Leaf"
                 half even = lerp(0.8h, 0.25h, saturate(_LiftScale * 2.0h - 1.0h));
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.05h, 2.15h, 1.3h), deep * lerp(wrap * shade, 1.0h, even));
                 half3 weigh = half3(0.2126h, 0.7152h, 0.0722h);
+                // A far tree is one picture facing straight up, so the sun lit all of it, where a crown of leaves has a shaded side and
+                // shade between its boughs: past about 300 m the woods on a hillside turned into lime dots (B2419, build 3770,
+                // world-ridge-farm-over-style). The dark pictures, the pines, have their own light above,
+                // and fall's gold and red ones already match the trees near you.
+                lit *= 1.0h - 0.38h * step(_LiftScale, 0.9h) * smoothstep(0.06h, 0.12h, dot(albedo, weigh)) * saturate((albedo.g - albedo.r) * 14.0h) * (1.0h - white);
                 half grass = 0.235h * dot(sun.color * saturate(sun.direction.y) + SampleSH(half3(0.0h, 1.0h, 0.0h)), weigh);
                 grass *= lerp(1.0h, 1.7h, saturate((lit.r - lit.g) / max(lit.r, 0.0001h) * 2.0h));
                 half bright = dot(lit, weigh) * sqrt(0.13h / max(dot(albedo, weigh), 0.01h));
