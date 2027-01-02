@@ -548,37 +548,37 @@
    "hgt": 0.78,
    "turned": false,
    "blocked": false,
-   "contrast": 4.76
+   "contrast": 3.43
   },
   {
    "model": "LM_CityHall",
    "text": "LICENSES",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_CityHall",
    "text": "PERMITS",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_CityHall",
    "text": "RECORDS",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_CityPool",
@@ -1798,7 +1798,7 @@
    "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_SportsCenter",
@@ -1808,7 +1808,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_SportsCenter",
@@ -1818,7 +1818,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_SportsCenter",
@@ -1828,7 +1828,7 @@
    "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_SportsCenter",
@@ -1838,7 +1838,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_SportsCenter",
@@ -1848,7 +1848,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_SportsCenter",
@@ -1858,7 +1858,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_SportsCenter",
@@ -1868,7 +1868,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_SportsCenter",
@@ -1878,7 +1878,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 13.64
+   "contrast": 8.84
   },
   {
    "model": "LM_SportsCenter",
@@ -1888,7 +1888,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 13.64
+   "contrast": 8.84
   },
   {
    "model": "LM_SportsCenter",
@@ -1898,7 +1898,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 13.64
+   "contrast": 8.84
   },
   {
    "model": "LM_SportsCenter",
@@ -1908,7 +1908,7 @@
    "hgt": 0.28,
    "turned": false,
    "blocked": false,
-   "contrast": 9.5
+   "contrast": 6.15
   },
   {
    "model": "LM_SportsCenter",
@@ -1918,7 +1918,7 @@
    "hgt": 0.9,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_SportsCenter",
@@ -1928,7 +1928,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_SportsCenter",
@@ -1938,7 +1938,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_SportsCenter",
@@ -1948,7 +1948,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_TVTower",
@@ -3013,12 +3013,12 @@
   {
    "model": "LmLibrary",
    "text": "CIRCULATION",
-   "ink": "g_black",
-   "back": "t_goldleaf",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 6.7
+   "contrast": 7.04
   },
   {
    "model": "LmLibrary",
@@ -3084,21 +3084,21 @@
    "model": "LmLibrary",
    "text": "PUBLIC LIBRARY",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "QUIET PLEASE",
-   "ink": "t_white",
+   "ink": "g_cream",
    "back": "t_beam_dark",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 13.43
+   "contrast": 8.5
   },
   {
    "model": "LmLibrary",
