@@ -7342,7 +7342,7 @@ namespace CityLife.EditorTools
             bool day = RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight && !global::Style.StyleLook.On
                        && Mathf.Abs(sky.r - Ranch.RanchClock.DaySky.r) + Mathf.Abs(sky.g - Ranch.RanchClock.DaySky.g) + Mathf.Abs(sky.b - Ranch.RanchClock.DaySky.b) < 0.02f;      // RanchSceneBuilder's day
             float red = cam != null ? Ranch.RanchClock.RedLand(cam.transform.position) : 0f;       // the red canyon's own day light (B1984)
-            var mist = cam != null ? UnityEngine.Object.FindFirstObjectByType<World.ForestMist>() : null;
+            var mist = cam != null ? UnityEngine.Object.FindFirstObjectByType<global::World.ForestMist>() : null;
             float wood = mist != null ? mist.Under(cam.transform.position) : 0f;                        // and the deep wood's
             if (day && k <= 0f && red + wood > 0f)
             {
