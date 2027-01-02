@@ -434,6 +434,10 @@ Each sport has a venue out in the countryside, with a host:
   - The mall's toy store has stuffed ponies, teddy bears and a toy train on its track.
   - Its shelves hold printed puzzle, train, paint and telescope boxes, beach balls and ring towers.
   - The mall's saddlery, the Police Station and the Convention Center show the same English and Western saddles your horses wear, on wooden stands.
+  - So do the racks in the City Arena's stables.
+  - Cafe tables in the city are set with coffee, cake, a menu and flowers.
+  - The Sports Center's court has a blue apron, lit boards behind the hoops and a stand at each end.
+  - The Science Center has a walk of the planets, from the sun to Neptune, inlaid in its floor.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
@@ -788,6 +792,7 @@ Each sport has a venue out in the countryside, with a host:
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
   - Ponds and rivers mirror the trees and banks that really stand around them.
+  - The water of every pond runs up under its bank.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
   - Wheat stands to the hip in fields beside the country roads: green in spring, gold in summer, and cut for fall and winter.
   - Other fields are stubble with hay stacks, and hedgerows run between them.
@@ -860,6 +865,8 @@ Each sport has a venue out in the countryside, with a host:
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
   - Small groves and lone field trees stand in the open country, along its roads, and on the steep green bluffs (B2355).
   - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
+  - Where a road fords a river or brook the water is clear enough to see the stony bed and breaks white in places, lines of stones edge the track, and a marked depth post stands on each bank (B1984).
+  - Pools in the caves, the Old Quarry and the Gem Mine mirror the lantern-lit rock around them (B1984).
   - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
@@ -868,6 +875,9 @@ Each sport has a venue out in the countryside, with a host:
 - The canyon country's cliffs are bedded rock walls.
   - The cliffs, rock spires and fallen blocks are layered sandstone with thick and thin beds, ledges and joints, and cave roofs are bare rock.
   - Gray rock caps the red mountains along a tilted seam.
+  - Pale sandy washes cross the floor of the red canyons.
+  - At Hidden Falls moss follows the wet ledges and ferns hang beside the water.
+  - Mesa Tank is a working stock pond with a windpump, a stone tank, a salt lick and ground trampled by stock.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
@@ -1198,6 +1208,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - A worn paved way runs under the arches, past fallen columns (B2355).
   - They have stood under the sea for ages: green and brown algae climb them from the foot, with mauve crusts, clumps of barnacles, sea grass around the base and kelp hanging from the capitals, and the arches, lamp posts and the Kelp Stables' columns match.
   - The dome houses sit under a carved cornice, with barnacles low on their walls, sea grass around the footing and kelp hanging under the eaves.
+  - Their footings are single worn slabs, weed grows along the cornice, and stones with sponges, coral and sea grass gather at the foot of every dome and tower, clear of the doors (B1984).
   - The Shell Theater's great shell and the three towers are crusted and mossy in the same way, and each tower's door posts hold up a stone lintel with a shell on it.
   - The plaza's giant clam has a crusted, mossy shell with a closed hinge at the back, and sea grass grows around its stone foot and along the edge of the paving.
   - The boulders on the sea floor wear olive algae, mauve and rust crusts and a dusting of sand, with small corals and tufts of weed standing on top.
@@ -2246,7 +2257,8 @@ Use those only for testing a branch.
   - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
   - The fan stall sells real-looking goods: folded and hanging team jerseys, ball caps and soccer balls, and the hay bales at the workplaces are pressed flakes tied with twine (B1984).
     - Ida's Horse Feed has a pallet of feed sacks stacked out front.
-    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels, and Finn's Farrier keeps a quench bucket beside the anvil.
+    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
+    - Wooden mounting blocks stand by the rails at the Equestrian Center and the Police Station.
     - The Police Station's forecourt has a black saddle set out on its stand by the rail.
     - Vera's Vet Clinic keeps a bale of hay and a water bucket out for its patients, and the pony rides have a saddle on a stand and a bucket by the plaza's trough.
   - Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, or when shifts start.
@@ -2256,6 +2268,7 @@ Use those only for testing a branch.
   - The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
   - Those marks show only inside the map picture, never on the gray bar below it (B2006).
   - Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, a patient stands tied outside Vera's Vet Clinic, a big Percheron police horse waits at the Police Station's rail, a Morgan waits for the next delivery at Ida's Horse Feed, and a Thoroughbred and a Hanoverian stand tied ready for lessons at the Equestrian Center.
+    - The horses waiting to be ridden wait saddled and bridled (the pony for rides, the police horse, the delivery horse, the warmblood and Dale's horse), while the patients, the horse being shod and the lesson horse you brush stand bare.
   - A workplace that is closed offers no job: its button gives way to "Jobs open at 8 AM" (that place's own opening time), and the Jobs page shows the same hour in place of Take job.
   - Hold up to three jobs and quit any time, and work as many shifts a day as fit in their hours.
   - Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.

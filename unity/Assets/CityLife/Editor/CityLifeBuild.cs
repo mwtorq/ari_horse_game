@@ -3739,9 +3739,9 @@ namespace CityLife.EditorTools
                 foreach (int step in rnd.NextDouble() < 0.35 ? new[] { -1, 1 } : new[] { 0 })
                 {
                     Vector3 wall = new Vector3(p.x, p.y + Up, p.z) + o * (bays.y * Bay * 0.5f) + a * (step * Bay);
-                    Vector3 mid = wall + o * 0.95f + Vector3.up * 0.4f;
+                    Vector3 mid = wall + o * 1.0f + Vector3.up * 0.4f;             // from 40 cm out: the building's solid box ends 30 cm out (B2441)
                     Vector3 foot = wall + o * 1.2f; foot.y = cl.walkY;
-                    bool open = Ground(ref foot) && Mathf.Abs(foot.y - cl.walkY) < 0.25f && Clear(mid, new Vector3(0.6f, 1.05f, 0.65f), rot)
+                    bool open = Ground(ref foot) && Mathf.Abs(foot.y - cl.walkY) < 0.25f && Clear(mid, new Vector3(0.6f, 1.05f, 0.6f), rot)
                         && !trees.Any(t => CityLife.Flat(t - mid).sqrMagnitude < 2.7f * 2.7f);
                     if (!open) { blocked++; continue; }
                     Vector3 way = (o + Vector3.up).normalized, heel = wall + way * Heading;

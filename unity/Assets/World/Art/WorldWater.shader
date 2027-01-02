@@ -52,14 +52,14 @@ Shader "World/Water"
                 float _Fresh;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; float4 sky0 : TEXCOORD2; float4 sky1 : TEXCOORD3; float4 land : TEXCOORD4; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float3 uv2 : TEXCOORD1; float4 sky0 : TEXCOORD2; float4 sky1 : TEXCOORD3; float4 land : TEXCOORD4; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
                 float freshDepth : TEXCOORD2;
-                float3 flow : TEXCOORD3;             // meters down a brook (0 on still water), across it (B1686), and its half width (B1984)
+                float4 flow : TEXCOORD3;             // meters down a brook (0 on still water), across it (B1686), its half width (B1984) and the real depth
                 half4 sky0 : TEXCOORD4;              // how high the treetops around it reach: north, north-east, east, south-east
                 half4 sky1 : TEXCOORD5;              // and south, south-west, west, north-west (sine of the angle; WorldSkyline.cs)
                 half4 land : TEXCOORD6;              // and the bare land: north, east, south, west
@@ -80,7 +80,7 @@ Shader "World/Water"
                 o.positionCS = TransformWorldToHClip(p.positionWS + eye / max(away, 1e-3) * near);
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.freshDepth = input.uv.x;
-                o.flow = float3(input.uv.y, input.uv2.x, input.uv2.y);
+                o.flow = float4(input.uv.y, input.uv2.x, input.uv2.y, input.uv2.z);
                 o.sky0 = input.sky0;
                 o.sky1 = input.sky1;
                 o.land = input.land;
@@ -278,6 +278,16 @@ Shader "World/Water"
                 half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
                 col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.08h * (1.0h - wide));      // a hint of current on a brook; on a wide river they read as lint on the water (build 3769)
                 alpha = max(alpha, streak * 0.35h * (1.0h - wide));
+                // A ford (B1984): where running water is shin deep from bank to bank its stony bed shows through, and it breaks white
+                // over the stones in short ragged streaks that hold their place while the water runs through them.
+                half ford = brook * (1.0h - smoothstep(0.33, 0.42, i.flow.w)) * (1.0h - smoothstep(0.60, 0.85, abs(i.flow.y) / max(i.flow.z, 0.1))) * smoothstep(0.02, 0.12, i.flow.w);
+                float2 rf = float2(i.flow.y * 0.42, i.flow.x * 0.16);
+                half hold = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, rf).x, race = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, rf * float2(2.3, 1.7) + float2(0.2, -_Time.y * 0.35)).y;
+                half patch = smoothstep(0.50h, 0.60h, SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, float2(i.flow.y * 0.085 + 0.37, i.flow.x * 0.055), 4).x);      // here and there, not all over
+                half white = patch * smoothstep(0.48h, 0.70h, hold) * smoothstep(0.38h, 0.62h, race) * ford * saturate(1.3h - dist / 120.0h);
+                alpha *= 1.0h - 0.35h * ford * (1.0h - fres);
+                col = lerp(col, half3(0.80h, 0.85h, 0.84h) * min(lightIn, half3(1.0h, 1.0h, 1.0h)), white * 0.75h);
+                alpha = max(alpha, white * 0.8h * edge);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }
