@@ -253,6 +253,10 @@ namespace World.EditorTools
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
             { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },
             { "g_clay", new Spec(null, null, C(0.62f, 0.33f, 0.20f), 0.1f) },
+            // Preserves in glass jars at the fair tent (B1984, build 3769): dark and glossy, as fruit seen through glass.
+            { "t_jam_red", new Spec(null, null, C(0.30f, 0.03f, 0.05f), 0.8f) },
+            { "t_jam_honey", new Spec(null, null, C(0.58f, 0.32f, 0.05f), 0.8f) },
+            { "t_jam_peach", new Spec(null, null, C(0.66f, 0.30f, 0.09f), 0.78f) },
             { "g_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
             { "g_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
             { "g_leather", new Spec(null, null, C(0.30f, 0.17f, 0.09f), 0.3f) },
