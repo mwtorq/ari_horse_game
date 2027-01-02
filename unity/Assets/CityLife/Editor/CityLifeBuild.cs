@@ -6479,6 +6479,7 @@ namespace CityLife.EditorTools
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
                 CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
+                if (!child && w.push == null) CityCarryBuild.Umbrella(go, list.Count);      // for the rain (B2503)
                 go.SetActive(false);
                 list.Add(w);
                 // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.
