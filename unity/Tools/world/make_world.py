@@ -4346,6 +4346,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # The red country's edge thins out, the sandy patches fray, the Oasis is green only by its water, the snow's edge frays, and trees stand along the world's edge (B1984).
 for _tool in ("red_rim.py", "patch_edges.py", "oasis_dry.py", "desert_scrub.py", "snow_edges.py", "rim_woods.py", "footing.py", "cave_dress.py", "town_sides.py", "mixed_woods.py", "leaf_floor.py", "tundra_cover.py", "dry_washes.py", "hill_grass.py", "wall_feet.py", "homestead_kinds.py", "chimney_smoke.py"):
     subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), _tool), OUT], check=True)
+# Red Bluffs: broken caprock over the walls, fallen rock at their foot, grass and sagebrush on the flat (B2578).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "red_bluffs.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_depth.py"), OUT], check=True)
 # The map screen's painting, from the finished land (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_ground.py"), OUT], check=True)
