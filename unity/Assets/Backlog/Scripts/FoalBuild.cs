@@ -117,7 +117,11 @@ namespace Backlog
             var all = GetComponentsInChildren<Transform>(true);
             string fore = rig.Bone("fore"), hind = rig.Bone("hind"), head = rig.Bone("head"), neck = rig.Bone("neck_base"), tailHair = rig.Bone("tail_hair");
             float ground = float.MaxValue;
-            foreach (var t in all) ground = Mathf.Min(ground, tilt.InverseTransformPoint(t.position).y);
+            // The ground is where the soles are. The rig's lowest bones end up to 10 cm under them: measured from those, a
+            // newborn was lifted 2 cm too high.
+            foreach (var t in all)
+                if (Ranch.RanchHoofIK.IsHoof(t, out _, out float sole)) ground = Mathf.Min(ground, tilt.InverseTransformPoint(t.position).y - sole);
+            if (ground == float.MaxValue) foreach (var t in all) ground = Mathf.Min(ground, tilt.InverseTransformPoint(t.position).y);
             float sum = 0f, foreSum = 0f, hindSum = 0f, foreToe = 0f, hindToe = 0f; int n = 0, nFore = 0, nHind = 0, nForeToe = 0, nHindToe = 0;
             foreach (var t in all)
             {
