@@ -32,13 +32,13 @@ namespace Style
         const float Near = 0.0015f;
 
         static readonly Color SunTint = new Color(1.04f, 0.985f, 0.88f, 1f);
-        const float SunGain = 1.06f;
-        const float ShadowGain = 0.64f;                                          // 0.85 becomes about 0.54
+        const float SunGain = 0.95f;                                             // of a sun that is 1.2 since B2314 (1.06 of 1.0 before)
+        const float ShadowGain = 0.63f;                                          // 0.95 becomes about 0.6
         public static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
         public static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
         public static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
         static readonly Color HazeTint = new Color(1.00f, 1.02f, 1.03f, 1f);      // pale sky blue; at 0.94, 1.03, 1.12 far land was flat powder blue (build 3756)
-        public const float HazeStart = 0.65f, HazeEnd = 0.78f;        // a little nearer than the everyday haze; at 0.45 and 0.55 half of a wide view was plain blue
+        public const float HazeStart = 0.8f, HazeEnd = 0.9f;          // a little nearer than the everyday haze; at 0.45 and 0.55 half of a wide view was plain blue
         const float ReflectionGain = 0.55f;
         const float SkyGain = 0.9f;
         static readonly Color SkyBlue = new Color(0.86f, 0.93f, 1.20f, 1f);
@@ -858,7 +858,9 @@ namespace Style
                     // grays stay as they are.
                     var paint = m.GetColor(BaseColor);
                     Color.RGBToHSV(paint, out float h, out float s, out float v);
-                    if (s > 0.08f)
+                    // earth is not paint: packed streets and mud walls keep their everyday color, or a desert street glowed orange (B2320)
+                    bool earth = m.name.StartsWith("Town_t_street_") || m.name.StartsWith("Town_t_earth") || m.name.StartsWith("Town_t_adobe");
+                    if (s > 0.08f && !earth)
                     {
                         // Saturation stays under 0.62 (0.72 before B2054): a deep red wall at full saturation sat on the edge of the color grade,
                         // which drew it in two flat steps (a dark oval across the red houses).
@@ -1004,7 +1006,7 @@ namespace Style
         // Fall (build 3748, style-fall-forest, 80%): the leaf shader's cool green underside tint turned the shaded half
         // of a gold or red crown olive green, so a fall crown read as orange paint over green blobs. A crown that
         // carries the autumn leaves takes a warm shade, a bare winter one a plain gray one; green crowns keep the shader's own.
-        static readonly Color LeafShadeGreen = new Color(0.74f, 0.92f, 0.84f, 1f), LeafShadeFall = new Color(0.90f, 0.76f, 0.70f, 1f),
+        static readonly Color LeafShadeGreen = new Color(0.78f, 0.90f, 0.70f, 1f), LeafShadeFall = new Color(0.90f, 0.76f, 0.70f, 1f),
             LeafShadeWinter = new Color(0.82f, 0.84f, 0.88f, 1f);      // bare twigs: the green shade drew them teal (build 3748, style-winter-forest)
 
         static void FallShade()

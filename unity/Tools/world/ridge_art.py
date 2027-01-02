@@ -912,11 +912,13 @@ def _vine_row_far(G, name, seed):
     three materials, so World.VineSeasons dresses it with the near row. WorldTown swaps it in by an LODGroup."""
     rng = random.Random(seed + 7)
     m = G["Mesh"](name)
+    # The posts end inside the leaves and the middle fills the row: from the air each post top was a dark dot, and the
+    # whole block read as black specks (B2308, build 3769, world-ridge-air).
     for k in range(-2, 2):
-        m.box("t_wood_old", (0, k * 5.0 + 2.5, 0.72), (0.085, 0.085, 2.45))
+        m.box("t_wood_old", (0, k * 5.0 + 2.5, 0.5), (0.085, 0.085, 2.0))
     for e in (-1, 1):
-        m.box("t_wood_old", (0, e * 9.94, 0.78), (0.12, 0.12, 2.6))
-    m.box("t_vinecore", (0, 0, 1.34), (0.2, 19.7, 0.6))
+        m.box("t_wood_old", (0, e * 9.94, 0.6), (0.12, 0.12, 2.24))
+    m.box("t_vinecore", (0, 0, 1.28), (0.22, 19.7, 0.94))
     li = m.slot("t_vineleaf")
     cards = []
     y = -10.1

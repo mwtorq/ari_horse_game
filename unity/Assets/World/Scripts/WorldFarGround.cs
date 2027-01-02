@@ -12,8 +12,9 @@ namespace World
     public static class WorldFarGround
     {
         static readonly int Grain = Shader.PropertyToID("_WorldFarGrain"), On = Shader.PropertyToID("_WorldFarGrainOn"),
-            SkyNoHDR = Shader.PropertyToID("_SkyNoHDR"), TuftDrawn = Shader.PropertyToID("_TuftDrawn");
-        static Texture2D grain;
+            SkyNoHDR = Shader.PropertyToID("_SkyNoHDR"), TuftDrawn = Shader.PropertyToID("_TuftDrawn"),
+            Shade = Shader.PropertyToID("_WorldTreeShade"), ShadeOn = Shader.PropertyToID("_WorldTreeShadeOn");
+        static Texture2D grain, shade;
         static bool missing;
 
 #if UNITY_EDITOR
@@ -42,6 +43,11 @@ namespace World
             }
             Shader.SetGlobalTexture(Grain, grain);
             Shader.SetGlobalFloat(On, 1f);
+            // The shade under trees past the real shadows, drawn when the world is built (World/Editor/WorldTreeShade.cs, B2312).
+            shade = Resources.Load<Texture2D>("WorldGround/tree_shade");
+            if (shade == null) { Debug.LogWarning("[World] far ground: no tree shade picture"); return; }
+            Shader.SetGlobalTexture(Shade, shade);
+            Shader.SetGlobalFloat(ShadeOn, 1f);
         }
     }
 }

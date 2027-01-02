@@ -186,9 +186,12 @@ namespace Rider.EditorTools
                     // a close match of the three-color light directly. (DynamicGI.UpdateEnvironment stalls a batch
                     // build.) The terrain itself takes no fill light in these stills in any season (B754).
                     var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
-                    sh.AddAmbientLight(RenderSettings.ambientEquatorColor);
-                    sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor - RenderSettings.ambientEquatorColor, 0.5f);
-                    sh.AddDirectionalLight(Vector3.down, RenderSettings.ambientGroundColor - RenderSettings.ambientEquatorColor, 0.5f);
+                    // The renderer wants light, not screen colors: handed over as they were, the stills through build 3769 had
+                    // about half again a phone's fill light (B2310).
+                    Color side = RenderSettings.ambientEquatorColor.linear;
+                    sh.AddAmbientLight(side);
+                    sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor.linear - side, 0.5f);
+                    sh.AddDirectionalLight(Vector3.down, RenderSettings.ambientGroundColor.linear - side, 0.5f);
                     RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom;
                     RenderSettings.ambientProbe = sh;
                     foreach (var v in views)
@@ -233,22 +236,33 @@ namespace Rider.EditorTools
         static void NightStill(Camera cam, Vector3 pos, Vector3 look, string dir, Action<Camera, string> render)
         {
             var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
-            var keep = new float[lights.Length];
+            var keep = new (float power, Color color, Quaternion turn)[lights.Length];
+            Material night = null;
             var sky = RenderSettings.skybox; var fog = RenderSettings.fogColor; var probe = RenderSettings.ambientProbe;
             var clear = cam.clearFlags; var back = cam.backgroundColor;
             try
             {
                 for (int i = 0; i < lights.Length; i++)
                 {
-                    keep[i] = lights[i].intensity;
-                    if (lights[i].type == LightType.Directional) lights[i].intensity *= 0.04f;
+                    keep[i] = (lights[i].intensity, lights[i].color, lights[i].transform.rotation);
+                    if (lights[i].type != LightType.Directional) continue;
+                    // the moon and the night the day clock makes (Ranch.RanchClock.Apply, B2300)
+                    lights[i].intensity = 0.19f;
+                    lights[i].color = new Color(0.62f, 0.72f, 1f);
+                    lights[i].transform.rotation = Quaternion.LookRotation(-new Vector3(0.45f, 0.75f, 0.35f));
                 }
-                RenderSettings.skybox = null;
-                cam.clearFlags = CameraClearFlags.SolidColor;
+                if (sky != null && sky.HasProperty("_Night"))
+                {
+                    night = new Material(sky);
+                    night.SetFloat("_Night", 1f);
+                    night.SetFloat("_Exposure", 0.035f * sky.GetFloat("_Exposure"));
+                }
+                RenderSettings.skybox = night;
+                cam.clearFlags = night != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
                 cam.backgroundColor = new Color(0.035f, 0.05f, 0.1f);
-                RenderSettings.fogColor = new Color(0.04f, 0.055f, 0.1f);
+                RenderSettings.fogColor = new Color(0.108f, 0.128f, 0.175f);
                 var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
-                sh.AddAmbientLight(new Color(0.06f, 0.08f, 0.14f));
+                sh.AddAmbientLight(new Color(0.085f, 0.108f, 0.165f).linear);
                 RenderSettings.ambientProbe = sh;
                 cam.transform.position = pos;
                 cam.transform.LookAt(look);
@@ -259,8 +273,9 @@ namespace Rider.EditorTools
             finally
             {
                 SeasonFireflies.Preview(null, false);
-                for (int i = 0; i < lights.Length; i++) if (lights[i] != null) lights[i].intensity = keep[i];
+                for (int i = 0; i < lights.Length; i++) if (lights[i] != null) { (lights[i].intensity, lights[i].color) = (keep[i].power, keep[i].color); lights[i].transform.rotation = keep[i].turn; }
                 RenderSettings.skybox = sky; RenderSettings.fogColor = fog; RenderSettings.ambientProbe = probe;
+                if (night != null) UnityEngine.Object.DestroyImmediate(night);
                 cam.clearFlags = clear; cam.backgroundColor = back;
             }
         }
