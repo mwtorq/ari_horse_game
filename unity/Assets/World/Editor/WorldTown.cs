@@ -439,6 +439,8 @@ namespace World.EditorTools
             { "t_litglass_window", new Spec(null, null, C(0.98f, 0.8f, 0.52f), 0.1f) },
             { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.35f, 0f, 1.15f) },   // Hillside Chapel leaded glass, brighter than the wall around it: lit from outside (B1021, B2435)
+            { "t_wool_gray", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.52f, 0.50f, 0.46f), 0.03f) },   // knitted wool: the pickers' socks (B2444)
+            { "t_rune_worn", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(0.34f, 0.33f, 0.31f), 0.03f) },   // words cut in the churchyard's stones, in their own shade (B2445)
             { "t_hoop", new Spec(Tex + "town_iron_diff.jpg", null, C(1.0f, 0.90f, 0.80f), 0.06f) },     // barrel hoops and cellar fittings: dull, a little rusty, no sky shine indoors (B2437)
             { "t_hose", new Spec(null, null, C(0.13f, 0.20f, 0.14f), 0.2f) },                      // the winery's rubber hose (B2437)
             { "t_sack", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.74f, 0.71f, 0.63f), 0.04f) },   // filled cloth sacks (B2437)

@@ -300,7 +300,7 @@ def patch(m, tree, o, d, size, rng, mat, lift=0.004, dome=0.0, n=11):
         lp = []
         for i in range(n):
             t = 2 * math.pi * i / n
-            k = size * f_ * (1 + 0.22 * math.sin(2 * t + ph[0]) + 0.16 * math.sin(3 * t + ph[1]) + 0.1 * math.sin(5 * t + ph[2]))
+            k = size * f_ * (1 + 0.22 * math.sin(2 * t + ph[0]) + 0.16 * math.sin(3 * t + ph[1]) + (0.1 * math.sin(5 * t + ph[2]) if n > 14 else 0.0))
             q = on(p + a * (k * math.cos(t) * st) + b * (k * math.sin(t) / st), up)
             if q is None:
                 return False
@@ -1202,13 +1202,35 @@ def _worn(m, mat, c, s, rng, bev=0.025, rough=0.006):
     m._tag(fs, mat)
 
 
+def _headstone(m, top, hw, t, rng):
+    """An upright headstone cut from one slab, t thick and hw half wide: its top follows the points `top` from right to left, every
+    edge is worn off a little, and the sides waver by a few millimeters (B2445: the rounded top was a disc set into a box, with
+    its rim showing across the face)."""
+    sides = [(hw, 0.84 * k / 6 - 0.15 * (k == 0)) for k in range(6)]
+    out = [(a + rng.uniform(-0.003, 0.003), b + rng.uniform(-0.002, 0.002)) for a, b in sides + list(top) + [(-a, b) for a, b in reversed(sides)]]
+    cz = 0.5
+    def ring(y, inset):
+        r = []
+        for a, b in out:
+            d = math.hypot(a, b - cz) or 1.0
+            r.append(m.bm.verts.new((a - a / d * inset, y, b - (b - cz) / d * inset)))
+        return r
+    rings = [ring(-t / 2, 0.014), ring(-t / 2 + 0.004, 0.005), ring(-t / 2 + 0.014, 0.0), ring(t / 2 - 0.014, 0.0), ring(t / 2 - 0.004, 0.005), ring(t / 2, 0.014)]
+    fs, n = [], len(out)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            f = m.bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+            f.smooth = True
+            fs.append(f)
+    m._tag(fs + [m.bm.faces.new(rings[0][::-1]), m.bm.faces.new(rings[-1])], "t_menhir")
+
+
 def grave(G, kind):
     Mesh = G["Mesh"]
     m = Mesh("Grave" + kind)
     wrng = random.Random({"Round": 41, "Cross": 42, "Slab": 43}[kind])
     if kind == "Round":                                                                     # rounded-top headstone, worn edges
-        _worn(m, "t_menhir", (0, 0, 0.42), (0.62, 0.12, 0.84), wrng)
-        m.cyl("t_menhir", (0, 0.06, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # flush with the slab (it sat behind and above)
+        _headstone(m, [(0.31 * math.cos(math.pi * i / 22), 0.84 + 0.31 * math.sin(math.pi * i / 22)) for i in range(23)], 0.31, 0.12, wrng)
         _worn(m, "t_menhir", (0, 0, 0.04), (0.78, 0.26, 0.1), wrng, 0.02)
     elif kind == "Cross":
         _worn(m, "t_menhir", (0, 0, 0.06), (0.74, 0.56, 0.14), wrng, 0.02)               # two worn steps under the plinth
@@ -1218,9 +1240,7 @@ def grave(G, kind):
         m.box("t_menhir", (0, 0, 1.15), (0.56, 0.105, 0.13))                           # a hair thinner than the post: no z-fight
         m.cyl("t_menhir", (0, 0.05, 1.15), 0.2, 0.1, sides=16, cap=False, rot=Matrix.Rotation(math.radians(90), 4, "X"))   # the ring of an old wheel cross
     else:                                                                                    # a slab with a low curb
-        _worn(m, "t_menhir", (0, 0, 0.5), (0.55, 0.1, 1.0), wrng, 0.02)
-        _prism = G["_prism"]
-        _prism(m, "t_menhir", (0, 0, 1.0), 0.55, 0.1, 0.16)
+        _headstone(m, [(0.275, 0.98), (0.25, 1.0), (0.225, 1.005)] + [(0.21 * math.cos(math.pi * i / 14), 1.005 + 0.15 * math.sin(math.pi * i / 14)) for i in range(15)] + [(-0.225, 1.005), (-0.25, 1.0), (-0.275, 0.98)], 0.275, 0.1, wrng)
         m.box("t_menhir", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
         m.box("g_soil", (0, 1.0, 0.125), (0.56, 1.66, 0.02))                                # a planted grave bed in the curb
         frng = random.Random(1029)
@@ -1242,18 +1262,23 @@ def grave(G, kind):
         m.cyl("t_glass", (0.2, -0.24, 0.0), 0.045, 0.14, sides=8)
         for k in range(6):
             m.beam("g_leaf", (0.2, -0.24, 0.1), (0.2 + rng.uniform(-0.07, 0.07), -0.24 + rng.uniform(-0.07, 0.07), 0.3 + rng.uniform(0, 0.06)), 0.008)
-            _blob(m, ("t_white", "t_petal", "t_red")[k % 3], (0.2 + rng.uniform(-0.07, 0.07), -0.24 + rng.uniform(-0.07, 0.07), 0.33 + rng.uniform(0, 0.05)), (0.03, 0.03, 0.025), rng, jitter=0.2, subdiv=0)
+            _blob(m, ("t_white", "t_petal", "t_red")[k % 3], (0.2 + rng.uniform(-0.07, 0.07), -0.24 + rng.uniform(-0.07, 0.07), 0.33 + rng.uniform(0, 0.05)), (0.027, 0.027, 0.021), rng, jitter=0.22, subdiv=2)
     if kind != "Cross":
         fy = 0.06 if kind == "Round" else 0.05
-        for k in range(5):                                                                  # small ragged patches, not round dots
-            sy = rng.choice((-1, 1))
-            lx, lz = rng.uniform(-0.2, 0.2), rng.uniform(0.25, 0.8)
-            for j in range(5):
-                m.cyl("t_lichen", (lx + rng.uniform(-0.04, 0.04), fy + 0.004 if sy > 0 else -fy, lz + rng.uniform(-0.04, 0.04)),
-                      rng.uniform(0.012, 0.03), 0.004, sides=6, rot=Matrix.Rotation(math.radians(90), 4, "X"))
-        for j, (lw, lz) in enumerate(((0.3, 0.78), (0.22, 0.7), (0.34, 0.58), (0.26, 0.5), (0.18, 0.42))):   # a worn inscription, front only
-            for q in range(int(lw / 0.045)):                                               # letters worn to short dark cuts
-                m.box("g_soil", (-lw / 2 + q * 0.045 + rng.uniform(-0.006, 0.006), -fy - 0.0005, lz), (rng.uniform(0.014, 0.03), 0.003, 0.02 if j == 0 else 0.013))
+        # (B2445: rows of short dashes read as dotted lines) a few words cut in the stone, as on a country grave, and lichen on its skin
+        words = (("AT REST", 0.80, 0.085), ("IN GOD'S", 0.655, 0.058), ("KEEPING", 0.58, 0.058)) if kind == "Round" else (("IN LOVING", 0.86, 0.066), ("MEMORY", 0.775, 0.066), ("BELOVED OF ALL", 0.60, 0.04))
+        for w_, z_, h_ in words:
+            m.text("t_rune_worn", w_, (0, -fy - 0.0025, z_), h_)
+        zb = 0.725 if kind == "Round" else 0.69
+        for e in (-1, 1):                                                                   # a cut rule with a small leaf in the middle
+            m.box("t_rune_worn", (e * 0.1, -fy - 0.0015, zb), (0.12, 0.002, 0.005))
+            m.box("t_rune_worn", (e * 0.016, -fy - 0.0015, zb), (0.022, 0.002, 0.009), rot=(0, e * 0.6, 0))
+        from mathutils.bvhtree import BVHTree
+        bvh = BVHTree.FromBMesh(m.bm)
+        for k in range(9):
+            sy, lx, lz = rng.choice((-1, 1)), rng.uniform(-0.27, 0.27), rng.choice((rng.uniform(0.15, 0.5), rng.uniform(0.9, 1.08)))
+            for j in range(rng.randint(2, 6)):
+                patch(m, bvh, (lx + rng.uniform(-0.05, 0.05), sy * 2, lz + rng.uniform(-0.05, 0.05)), (0, -sy, 0), rng.uniform(0.006, 0.022), rng, "t_lichen" if k % 4 else "t_lichen_rust", 0.002, n=12)
     if kind == "Round":                                                                     # settled over the years: leans back and a little aside
         R = Matrix.Rotation(math.radians(-4.5), 3, 'X') @ Matrix.Rotation(math.radians(2.0), 3, 'Y')
         for v in m.bm.verts:
