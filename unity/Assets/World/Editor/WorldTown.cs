@@ -439,7 +439,7 @@ namespace World.EditorTools
             { "t_litglass_window", new Spec(null, null, C(0.98f, 0.8f, 0.52f), 0.1f) },
             { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
-            { "t_moss", new Spec(null, null, C(0.30f, 0.38f, 0.17f), 0.04f) },                    // moss at old headstones' feet (B1021)
+            { "t_moss", new Spec(Tex + "town_moss_diff.jpg", null, Color.white, 0.04f) },         // moss on headstones, logs and the wet rock at the falls (B1021; a real picture, B1984, make_moss.py)
             { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             // Build 3748 (world-ridge-vineyard-over, both looks): the vine block drew as one near-black slab, under half as
             // light as the lawn beside it (41, 59, 30 against 120, 146, 71). Leaves and the hedge inside are 1.4 times
