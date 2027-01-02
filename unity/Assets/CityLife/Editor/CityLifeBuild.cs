@@ -5635,11 +5635,17 @@ namespace CityLife.EditorTools
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 anim.applyRootMotion = false;
                 anim.Rebind();
+                // Half walk the usual way, a third stroll and the rest step out, as CityWalker picks them in the game (B2325).
+                bool walks = state == "Walk";
+                float pick = Mathf.Repeat(at * 7.31f + 0.17f, 1f);
+                int style = !walks || pick < 0.5f ? 0 : pick < 0.8f ? 1 : 2;
+                if (style > 0 && !anim.HasState(0, Animator.StringToHash("Walk" + (style + 1)))) style = 0;
+                if (style > 0) state = "Walk" + (style + 1);
                 foreach (var p in anim.parameters)
                 {
-                    if (p.name == "Speed") anim.SetFloat("Speed", state == "Walk" ? 1.15f : 0f);
-                    else if (p.name == "WalkVar") anim.SetInteger("WalkVar", 0);
-                    else if (p.name == "Talking") anim.SetBool("Talking", state != "Walk");
+                    if (p.name == "Speed") anim.SetFloat("Speed", walks ? 1.15f : 0f);
+                    else if (p.name == "WalkVar") anim.SetInteger("WalkVar", style);
+                    else if (p.name == "Talking") anim.SetBool("Talking", !walks);
                 }
                 var keep = anim.transform.position; var keepR = anim.transform.rotation;
                 anim.Play(state, 0, at);
