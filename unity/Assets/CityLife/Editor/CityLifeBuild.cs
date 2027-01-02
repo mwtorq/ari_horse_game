@@ -260,6 +260,8 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
+            Debug.Log($"[CityLife] parking signs: {CurbSigns(cl, life.transform)}");
+            Debug.Log($"[CityLife] lamp baskets: {LampBaskets(cl, life.transform)}");
 
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
@@ -2040,6 +2042,186 @@ namespace CityLife.EditorTools
                 mr.receiveShadows = false;
             }
             Debug.Log($"[CityLife] parked cars far off: {spots.Length - unpainted} cards in {chunks.Count} meshes, {looks.Count} different cars");
+        }
+
+        /// <summary>
+        /// Flower baskets on the lamps between the city's corners (B2527, Tools/city/build_lamp_baskets.py): two to a lamp, on the ends
+        /// of its crossbar, on two lamps in three, red and white along one street and purple and white along the next. Their undersides
+        /// are 2 m over the sidewalk. The plants take the gardens' leaf sheet and turn with the seasons. A pool, as the sign lamps.
+        /// </summary>
+        static string LampBaskets(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/";
+            const int Pool = 12;
+            const float Shown = 55f;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Lamp_Baskets.fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Lamp_Baskets_col.jpg");
+            var sheet = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Garden_Leaf.png");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            MeshFilter Find(string name) => model != null ? model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == name) : null;
+            var lamps = root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("StreetLamp_Mid_")).ToArray();
+            if (picture == null || sheet == null || lit == null || Find("Basket_0_Hull") == null || Find("Basket_1_Hull") == null || Find("Basket_0_Leaves") == null || Find("Basket_1_Leaves") == null || lamps.Length == 0)
+            { Debug.LogWarning("[CityLife] lamp baskets FAIL: Lamp_Baskets files missing, or no lamps between the corners"); return "none"; }
+            var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
+            int odd = 0;
+            for (int k = 0; k < lamps.Length; k++)
+            {
+                if (k % 3 == 2) continue;
+                // The crossbar is the widest part of the lamp, and the streets run along x and z.
+                var parts = lamps[k].GetComponentsInChildren<MeshRenderer>(true);
+                if (parts.Length == 0) continue;
+                var box = parts[0].bounds;
+                foreach (var q in parts) box.Encapsulate(q.bounds);
+                if (Mathf.Abs(box.extents.x - box.extents.z) < 0.05f) { odd++; continue; }
+                bool alongX = box.extents.x > box.extents.z;
+                Vector3 p = lamps[k].position;
+                spots.Add(p); yaws.Add(alongX ? 0f : 90f);
+                // one color to a street: by the line the street runs on
+                sorts.Add(Mathf.Abs(Mathf.RoundToInt((alongX ? p.z - cl.center.y : p.x - cl.center.x) / Cell - 0.5f)) % 2);
+            }
+            if (spots.Count == 0) { Debug.LogWarning("[CityLife] lamp baskets FAIL: no lamp with a crossbar"); return "none"; }
+
+            var hull = new Material(lit) { name = "Lamp_Basket" };
+            hull.SetTexture("_BaseMap", picture); hull.SetFloat("_Smoothness", 0.12f);
+            var leaf = new Material(lit) { name = "Garden_Leaves_Lamp" };             // Seasons knows the gardens' leaves by the start of the name
+            leaf.SetTexture("_BaseMap", sheet); leaf.SetFloat("_Smoothness", 0.06f);
+            leaf.SetFloat("_Cull", 0f); leaf.doubleSidedGI = true;
+            leaf.SetFloat("_AlphaClip", 1f); leaf.SetFloat("_Cutoff", 0.4f);
+            leaf.EnableKeyword("_ALPHATEST_ON");
+            leaf.SetOverrideTag("RenderType", "TransparentCutout");
+            leaf.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+
+            var holder = new GameObject("Lamp baskets").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var pool = new List<GameObject>(); var poolSorts = new List<int>();
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
+            for (int k = 0; k < Pool; k++)
+            {
+                var at = new GameObject("LampBaskets_" + k).transform;
+                at.SetParent(holder, false);
+                var seen = new List<Renderer>();
+                foreach (var (part, look) in new[] { ("Hull", hull), ("Leaves", leaf) })
+                {
+                    var go = UnityEngine.Object.Instantiate(Find($"Basket_{k % 2}_{part}").gameObject, at);
+                    go.name = part;
+                    go.transform.localPosition = Vector3.zero;
+                    var mr = go.GetComponent<MeshRenderer>();
+                    mr.sharedMaterial = look;
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    seen.Add(mr);
+                }
+                var lods = at.gameObject.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.01f, seen.ToArray()) });
+                lods.RecalculateBounds();
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, lods.size / (Shown * view)), seen.ToArray()) });
+                size = Mathf.Max(size, lods.size);
+                at.gameObject.SetActive(false);
+                pool.Add(at.gameObject); poolSorts.Add(k % 2);
+            }
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = spots.ToArray(); mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(0.5f, 0.2f, 0.2f), pool.Count).ToArray();
+            mover.indoors = true;                                                       // they hang over the walk: nothing there to test for
+            mover.placeSorts = sorts.ToArray(); mover.poolSorts = poolSorts.ToArray();
+            mover.lodSize = size; mover.lodEnd = size / (Shown * view);
+            return $"{spots.Count} of {lamps.Length} lamps{(odd > 0 ? $", {odd} whose crossbar was not found" : "")}, a pool of {pool.Count}";
+        }
+
+        /// <summary>
+        /// Parking signs along the curbs (B2521, Tools/city/build_curb_signs.py): two steel posts to a sidewalk, just behind the
+        /// curb and outside the walkers' line, their plates turned toward the traffic that comes. Where cars park, a post allows two
+        /// hours, or keeps the curb clear for the street sweeper; where none may, it says so or keeps the place for trucks. Every
+        /// place has its own sign, out of a pool that a <see cref="CityParking"/> moves to the posts round you.
+        /// </summary>
+        static string CurbSigns(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/Curb_Signs";
+            const float Shown = 50f, Out = 7.22f;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var kinds = model != null ? Enumerable.Range(0, 4).Select(k => model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Curb_Sign_" + k)).ToArray() : new MeshFilter[1];
+            if (kinds.Any(k => k == null) || col == null || lit == null) { Debug.LogWarning("[CityLife] parking signs FAIL: Curb_Signs files missing"); return "none"; }
+            var parked = cl.GetComponentsInChildren<CityParking>(true).FirstOrDefault(q => q.farCopies && q.anySort);
+            if (parked == null) { Debug.LogWarning("[CityLife] parking signs FAIL: no parked cars to go by"); return "none"; }
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
+            var rnd = new System.Random(2521);
+            int left = 0;
+            Physics.SyncTransforms();
+            for (int s = 0; s < cl.segA.Length; s++)
+                foreach (int side in new[] { -1, 1 })
+                    foreach (int half in new[] { -1, 1 })
+                    {
+                        double along = rnd.NextDouble(), pick = rnd.NextDouble(), turn = rnd.NextDouble();
+                        Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                        Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                        if (Beside(cl, s, r) != Walk.Wide) continue;                     // on a narrow one people walk nearer the curb
+                        bool put = false;
+                        for (int k = 0; k < 4 && !put; k++)
+                        {
+                            Vector3 c = (pa + pb) * 0.5f + d * (half * (float)(7.0 + (along * 12.0 + k * 3.0) % 12.0)) + r * Out;
+                            c.y = cl.walkY;
+                            if (!Clear(c + Vector3.up * 1.45f, new Vector3(0.18f, 1.2f, 0.18f), Quaternion.LookRotation(d))) continue;
+                            if (!Physics.Raycast(c + Vector3.up * 0.2f, Vector3.down, out RaycastHit floor, 1f, ~(1 << 2), QueryTriggerInteraction.Ignore) || Mathf.Abs(floor.point.y - cl.walkY) > 0.04f) continue;
+                            if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 100f)) continue;
+                            if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 1.5f)) continue;
+                            bool cars = parked.spots.Any(q => CityLife.Flat(q - c).sqrMagnitude < 25f);
+                            // The traffic on this side goes along d * side: the plates face it, turned a third of the way to the street.
+                            Vector3 face = -d * (side * 0.82f) - r * 0.57f;
+                            spots.Add(c);
+                            yaws.Add(Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg + (float)(turn * 16.0 - 8.0));
+                            sorts.Add(cars ? (pick < 0.6 ? 0 : 1) : pick < 0.7 ? 2 : 3);
+                            put = true;
+                        }
+                        if (!put) left++;
+                    }
+            if (spots.Count < 40) Debug.LogWarning($"[CityLife] parking signs FAIL: room for only {spots.Count}");
+            if (spots.Count == 0) return "none";
+
+            var mat = new Material(lit) { name = "Curb_Signs" };
+            mat.SetTexture("_BaseMap", col); mat.SetFloat("_Smoothness", 0.42f);
+            var holder = new GameObject("Parking signs").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            // the sorts mixed through the pool, as a 3 GB device uses only its first half
+            int[] pattern = { 0, 1, 2, 0, 1, 2, 0, 3 };
+            var pool = new List<GameObject>(); var poolSorts = new List<int>();
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
+            for (int k = 0; k < 24; k++)
+            {
+                int kind = pattern[k % pattern.Length];
+                var at = new GameObject("ParkingSign_" + k).transform;
+                at.SetParent(holder, false);
+                var go = UnityEngine.Object.Instantiate(kinds[kind].gameObject, at);
+                go.name = kinds[kind].name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                var post = at.gameObject.AddComponent<CapsuleCollider>();
+                post.center = new Vector3(0f, 1.38f, 0f); post.height = 2.76f; post.radius = 0.04f;
+                var lods = at.gameObject.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.05f, new Renderer[] { mr }) });
+                lods.RecalculateBounds();
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, lods.size / (Shown * view)), new Renderer[] { mr }) });
+                size = Mathf.Max(size, lods.size);
+                at.gameObject.SetActive(false);
+                pool.Add(at.gameObject); poolSorts.Add(kind);
+            }
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = spots.ToArray(); mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(0.1f, 1.1f, 0.1f), pool.Count).ToArray();
+            mover.placeSorts = sorts.ToArray(); mover.poolSorts = poolSorts.ToArray();
+            mover.lodSize = size; mover.lodEnd = size / (Shown * view);
+            return $"{spots.Count} posts ({string.Join(", ", Enumerable.Range(0, 4).Select(k => sorts.Count(q => q == k)))} of the four kinds), {left} places had no room, a pool of {pool.Count}";
         }
 
         /// <summary>
@@ -4675,7 +4857,61 @@ namespace CityLife.EditorTools
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.layer = 2;
             Drains(cl, root, drains);
+            GutterLeaves(cl, root, mat);
             return count;
+        }
+
+        /// <summary>Fallen leaves and now and then a paper scrap against the curbs (B2523, Tools/city/make_gutter_leaves.py): the streets
+        /// were swept clean from end to end. Flat strips 1.6 m long, six to eleven to a gutter, in the same way over the asphalt as the
+        /// street's dirt and just above it; one mesh for the whole city.</summary>
+        static void GutterLeaves(CityLife cl, Transform root, Material dirt)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Gutter_Leaves.png");
+            if (tex == null) { Debug.LogWarning("[CityLife] gutter leaves FAIL: Gutter_Leaves.png missing"); return; }
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            var rnd = new System.Random(2523);
+            for (int s = 0; s < cl.segA.Length; s++)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    float from = 12f, room = CityLife.Flat(pb - pa).magnitude - 2f * from;
+                    int strips = 6 + rnd.Next(6);
+                    for (int k = 0; k < strips && room > 10f; k++)
+                    {
+                        // each in its own stretch of the gutter, so that no two lie on one another
+                        float at = from + room * (k + 0.18f + 0.64f * (float)rnd.NextDouble()) / strips, pick = (float)rnd.NextDouble();
+                        int row = pick < 0.40f ? 0 : pick < 0.58f ? 1 : pick < 0.70f ? 2 : 3;
+                        bool flip = rnd.Next(2) == 0;
+                        Vector3 c = pa + d * at; c.y = cl.roadY + 0.009f;
+                        int o = v.Count;
+                        for (int q = 0; q < 4; q++)
+                        {
+                            bool far = q == 1 || q == 2, curb = q >= 2;                     // the strip's top edge lies against the curb
+                            v.Add(c + d * (far ? 0.8f : -0.8f) + r * (curb ? 6.985f : 6.585f));
+                            n.Add(Vector3.up);
+                            uv.Add(new Vector2(far != flip ? 1f : 0f, 1f - (row + (curb ? 0.004f : 0.996f)) * 0.25f));
+                        }
+                        // seen from above, whichever side of the street it is on
+                        if (Vector3.Cross(v[o + 1] - v[o], v[o + 2] - v[o]).y > 0f) t.AddRange(new[] { o, o + 1, o + 2, o, o + 2, o + 3 });
+                        else t.AddRange(new[] { o, o + 2, o + 1, o, o + 3, o + 2 });
+                    }
+                }
+            var mesh = new Mesh { name = "City_GutterLeaves" };
+            if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var mat = new Material(dirt) { name = "City_GutterLeaves" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.renderQueue = dirt.renderQueue + 1;
+            var go = new GameObject("Gutter leaves") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Debug.Log($"[CityLife] gutter leaves: {v.Count / 4} strips");
         }
 
         /// <summary>A storm drain of cast iron at each place in the gutter (B2420): a slotted grate 1 m long, and where there is a

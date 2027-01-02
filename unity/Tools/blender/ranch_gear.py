@@ -65,8 +65,8 @@ class Gear:
         prof = [(0, -h), (r - e, -h)] + ([(r, -h + e), (r, h - e)] if e else [(r, h)]) + [(r - e, h), (0, h)]
         return self.lathe(prof if e else [(0, -h), (r, -h), (r, h), (0, h)], at, axis, mat, seg, True)
 
-    def sweep(self, pts, size, mat, power=8, n=16, along=None, ends=True, one=None):
-        """one: a single place in the picture for the whole bar. A bar along points. size: (width, height) or one for each point; power 2 is round, 8 a bar with soft corners."""
+    def sweep(self, pts, size, mat, power=8, n=16, along=None, ends=True, one=None, rope=0):
+        """rope: pictures to the meter along a rope, whose picture goes once around it. one: a single place in the picture for the whole bar. A bar along points. size: (width, height) or one for each point; power 2 is round, 8 a bar with soft corners."""
         from mathutils import Vector
         P = [Vector(p) for p in pts]
         sizes = size if isinstance(size, list) else [size] * len(P)
@@ -91,6 +91,8 @@ class Gear:
         if along:                                       # wood: the picture's grain runs up, a quarter meter wide
             o = self.rnd.random()
             uvs = lambda i, j: [(o + j / n * .55, o + lens[i]), (o + (j + 1) / n * .55, o + lens[i]), (o + (j + 1) / n * .55, o + lens[i + 1]), (o + j / n * .55, o + lens[i + 1])]
+        elif rope:
+            uvs = lambda i, j: [(j / n, lens[i] * rope), ((j + 1) / n, lens[i] * rope), ((j + 1) / n, lens[i + 1] * rope), (j / n, lens[i + 1] * rope)]
         else:
             uvs = (lambda i, j: [one] * 4) if one else None
         self.rings(rows, mat, uvs=uvs)

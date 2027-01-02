@@ -15,7 +15,7 @@ namespace World
             SkyNoHDR = Shader.PropertyToID("_SkyNoHDR"), TuftDrawn = Shader.PropertyToID("_TuftDrawn"),
             Under = Shader.PropertyToID("_WorldHorseUnder"), UnderOn = Shader.PropertyToID("_WorldHorseUnderOn"),
             Shade = Shader.PropertyToID("_WorldTreeShade"), ShadeOn = Shader.PropertyToID("_WorldTreeShadeOn"),
-            TreesEnd = Shader.PropertyToID("_WorldTreesEnd");
+            TreesEndId = Shader.PropertyToID("_WorldTreesEnd");
         static Texture2D grain, shade;
         static bool missing;
 
@@ -65,6 +65,9 @@ namespace World
 
         static float treesAt = -1f;
 
+        /// <summary>Where the last of the land's own trees is drawn (m); World.WorldFarTrees stands pictures up past it.</summary>
+        public static float TreesEnd { get; private set; }
+
         /// <summary>Tells the far ground where the last trees are drawn, so woods past that show as treetops on the ground
         /// (WorldFarWoods in WorldTerrainFar.hlsl, B1984). Looked up once a second: a warm or full device draws them nearer.</summary>
         static void FarWoods()
@@ -75,7 +78,8 @@ namespace World
             float end = 0f;
             foreach (var t in Terrain.activeTerrains)
                 if (t != null) end = Mathf.Max(end, t.treeDistance);
-            Shader.SetGlobalFloat(TreesEnd, end);
+            TreesEnd = end;
+            Shader.SetGlobalFloat(TreesEndId, end);
         }
 
         /// <summary>The ground and grass under a horse's body are shaded (WorldHorseShade in WorldTerrainFar.hlsl, B2391): hands
