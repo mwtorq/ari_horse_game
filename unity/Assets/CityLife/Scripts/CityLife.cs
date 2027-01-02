@@ -720,7 +720,7 @@ namespace CityLife
             foreach (var w in walkers)
             {
                 if (on >= wantOn) break;
-                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip) continue;
+                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip || w.push != null) continue;      // a stroller (B2387) goes past the bus
                 if (Flat(w.transform.position - mid).magnitude > (w.WaitingForBus ? 11f : 8f)) continue;
                 // Not through the shelter: someone with a solid between them and the door lets this one go (B2198).
                 Vector3 door = on % 2 == 0 ? front : rear;
@@ -749,7 +749,7 @@ namespace CityLife
             for (int k = 0, n = 0; k < walkers.Length && n < off && k < walkerCap; k++)
             {
                 var w = walkers[k];
-                if (w == null || w.gameObject.activeSelf || w.child) continue;
+                if (w == null || w.gameObject.activeSelf || w.child || w.push != null) continue;
                 w.gameObject.SetActive(true);
                 // From the back door away behind the shelter, from the front door away ahead of it, never through it (B2198).
                 bool atFront = n % 2 == 1;

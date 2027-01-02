@@ -197,7 +197,7 @@ namespace CityLife
             return best;
         }
 
-        static bool Fits(CityWalker w) => w != null && !w.child && w.gameObject.activeInHierarchy && !w.dog && w.leader == null && w.follower == null
+        static bool Fits(CityWalker w) => w != null && !w.child && w.push == null && w.gameObject.activeInHierarchy && !w.dog && w.leader == null && w.follower == null
             && !w.OnBusTrip && !w.Chatting && !w.WaitingForBus && w.GetComponent<CityCarry>() == null;
 
         void Take(Dog d, CityWalker who)
