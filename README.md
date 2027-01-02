@@ -2627,6 +2627,9 @@ Use those only for testing a branch.
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
+  - Parking signs stand on steel posts along the city's curbs: two-hour parking and street cleaning where cars park, no parking and loading zones where none may (B2521).
+  - Flower baskets hang from two in three of the street lamps between the corners, red and white on one street, purple and white on the next, and turn with the seasons (B2527).
+  - Fallen leaves and now and then a paper scrap lie in the gutters against the curbs (B2523).
   - On about one sidewalk in three it is trash day: tied black bags and a bundle of flattened boxes wait at the curb (B2488).
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
   - About one sidewalk square in eleven was poured at another time and is a shade paler or darker than its neighbors (B2253).
