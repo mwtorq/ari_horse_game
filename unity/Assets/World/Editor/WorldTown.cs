@@ -193,8 +193,8 @@ namespace World.EditorTools
             { "t_filmtitle_b", new Spec(Tex + "town_filmtitles_diff.jpg", null, Color.white, 0.1f) },    // B1715: the posters of the two cinema films
             // B1806: the cinema's audience; "skin" in the name makes the style light it like the townsfolk
             { "t_crowd_skin", new Spec(Tex + "town_moviegoers_diff.jpg", null, Color.white, 0.08f) },
-            { "t_velvet_red", new Spec(null, null, C(0.40f, 0.05f, 0.06f), 0.05f) },    // B1715: cinema curtains and wall panels
-            { "t_velvet_blue", new Spec(null, null, C(0.07f, 0.11f, 0.30f), 0.05f) },
+            { "t_velvet_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.52f, 0.17f, 0.155f), 0.05f) },    // B1715, B2364: woven, and not pure red: cinema curtains and wall panels
+            { "t_velvet_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.20f, 0.26f, 0.48f), 0.05f) },
             { "t_modern", new Spec(Tex + "town_modern_diff.jpg", null, Color.white, 0.1f) },    // B1712: modern paintings in the office towers
             { "t_marble_cream", new Spec(Tex + "town_marble_cream_diff.jpg", null, C(0.84f, 0.82f, 0.80f), 0.5f) },    // B1713: City Hall's and the department store's floor
             { "t_marble_blue", new Spec(Tex + "town_marble_blue_diff.jpg", null, Color.white, 0.5f) },    // B1713: the Courthouse's floor
@@ -403,7 +403,7 @@ namespace World.EditorTools
             { "t_pooltile", new Spec(Tex + "town_pooltile_diff.jpg", null, Color.white, 0.55f) },  // B1809: the City Pool's small blue tiles
             { "t_poolwater", new Spec(null, null, new Color(0.42f, 0.72f, 0.78f, 0.2f), 0.8f) },  // shallow clear water
             { "t_tankcase", new Spec(null, null, C(0.075f, 0.13f, 0.2f), 0.22f) },  // the dark blue casing round the tanks
-            { "t_aquafloor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, C(0.33f, 0.42f, 0.47f), 0.45f) },  // B2128: polished blue-gray concrete in 2 m bays (the sidewalk slabs read as black boards)
+            { "t_aquafloor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, C(0.52f, 0.62f, 0.67f), 0.45f) },  // B2364: lighter, it came out near black in linear color; B2128: polished blue-gray concrete in 2 m bays (the sidewalk slabs read as black boards)
             { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.44f, 0.40f, 0.36f), 0.1f) },  // live rock, a little rosy
             { "t_reefsand", new Spec(Tex + "town_reefsand_diff.jpg", null, Color.white, 0.08f) },
             { "t_bone", new Spec(null, null, C(0.79f, 0.71f, 0.56f), 0.2f) },  // whale bone and the dinosaur, old ivory (B2169: it read as white plastic)
@@ -1526,7 +1526,10 @@ namespace World.EditorTools
                 string key = "Veh_" + (city && (sp.name.EndsWith("_Optics") || sp.name.EndsWith("_Glass")) ? "Car" : kind) + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
                 if (!Mats.TryGetValue(key, out var m))
                 {
-                    m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = key };
+                    // Painted bodies mirror the street in their lacquer (B2371); the bright look drew them as it draws a horse's coat.
+                    var lacquer = sp.name.EndsWith("_Body") && !sp.transparent ? Shader.Find("CityLife/CarPaint") : null;
+                    if (sp.name.EndsWith("_Body") && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+                    m = new Material(lacquer != null ? lacquer : Shader.Find("Universal Render Pipeline/Lit")) { name = key };
                     var c = sp.color != null && sp.color.Length >= 3 ? new Color(sp.color[0], sp.color[1], sp.color[2], sp.color.Length > 3 ? sp.color[3] : 1f) : Color.white;
                     m.SetColor("_BaseColor", c);
                     Texture2D bt = null;
@@ -1534,7 +1537,7 @@ namespace World.EditorTools
                     if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(sp.baseMap.StartsWith("Assets/") ? sp.baseMap : texDir + sp.baseMap);
                     if (bt) m.SetTexture("_BaseMap", bt);
                     var ms = string.IsNullOrEmpty(sp.msMap) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.msMap);
-                    if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+                    if (ms) { m.SetTexture("_MetallicGlossMap", ms); if (lacquer != null) m.SetFloat("_HasMap", 1f); else m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
                     m.SetFloat("_Smoothness", Mathf.Clamp01(sp.smoothness));
                     m.SetFloat("_Metallic", sp.metallic);
                     if (sp.transparent)

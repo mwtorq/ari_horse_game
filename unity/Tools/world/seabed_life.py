@@ -620,6 +620,11 @@ if "huntclub" in P:
         w = np.maximum(w, top * np.clip(1.0 - np.hypot((xx - gx) / rx, (zz - gz) / rz), 0, 1) ** 0.7)
     lawn = np.zeros((i1 - i0, j1 - j0, LAYERS), np.float64)
     lawn[..., 0] = 255 * (1 - w)                     # layer 0 is "grass", the short lawn
+    # mowed up one band and down the next, 12 m each, as the rollers leave it: one band a little darker, one a little paler
+    up = np.where((np.abs(xx) < 49) & (np.abs(zz) < 120.5), np.clip(np.sin(zz / 12.0 * math.pi) * 3.0, -1, 1), 0.0)
+    for k, share in ((1, 0.90 * np.maximum(up, 0)), (3, 0.26 * np.maximum(-up, 0))):       # "meadow" is the darker turf, "field" the paler
+        lawn[..., k] = 255 * (1 - w) * share
+        lawn[..., 0] -= lawn[..., k]
     lawn[..., 2] = 255 * w                           # layer 2 is "path", worn earth
     before = splat[i0:i1, j0:j1].copy()
     splat[i0:i1, j0:j1] = np.round(lawn).astype(np.uint8)
@@ -687,7 +692,11 @@ WORN = {
     "sunflowers": [("rect", -60, -38, 60, 38, 0.74)],
     "picnic": [("disc", 2, -2, 5.5, 0.55), ("disc", -10, 0, 2.2, 0.4), ("disc", 8, 6, 2.2, 0.4), ("disc", 0, -12, 2.2, 0.4),
                ("disc", 14, -8, 2.2, 0.4), ("disc", -20, 12.5, 4.6, 0.5)],
-    "bisonranch": [("disc", 36, 24, 5.5, 0.65), ("disc", -20, 41, 2.8, 0.5), ("disc", 1, 39, 2.8, 0.5), ("rect", -47, -27, -23, -21, 0.5)],
+    "bisonranch": [("disc", 36, 24, 5.5, 0.65), ("disc", -20, 41, 2.8, 0.5), ("disc", 1, 39, 2.8, 0.5), ("rect", -47, -27, -23, -21, 0.5),
+                   # the herd rolls in the same dry bowls year after year, and walks the same lines between them, the salt and the trough (B1984: the range read as a lawn)
+                   ("disc", 9, 35, 3.6, 0.9), ("disc", -11, 51, 4.2, 0.92), ("disc", -33, 36, 3.4, 0.88), ("disc", 18, 61, 3.0, 0.85), ("disc", -40, 60, 3.2, 0.88), ("disc", -3, 25, 2.6, 0.8),
+                   ("seg", 34, 26, 9, 35, 1.0, 0.55), ("seg", 9, 35, 1, 39, 0.9, 0.5), ("seg", 1, 39, -11, 51, 0.9, 0.5), ("seg", -11, 51, -20, 41, 0.9, 0.5), ("seg", -20, 41, -33, 36, 0.9, 0.5),
+                   ("seg", -47.5, 17, 27, 17, 1.0, 0.45), ("seg", -47.5, 17, -47.5, 67, 1.0, 0.45)],
     "huntclub": [("disc", -30, 134.5, 5.5, 0.55), ("disc", -52, 136, 3.6, 0.5), ("disc", -78, 24, 4.2, 0.5), ("disc", -78, -24, 4.2, 0.5),
                  ("disc", -80, 0, 3.8, 0.55)],
 }

@@ -524,30 +524,29 @@ def hay_wad():
 
 # ---------------------------------------------------------------- lunch bag: the folded top at the origin, the bag hanging below
 def lunch_bag():
+    """A brown paper lunch sack, 20 x 12 cm and 25 cm tall, origin at its top: the sides pleated in by their gussets,
+    soft creases, and the top rolled down twice toward the front (build 3766: a pinched, torn-looking fold)."""
     m = Model("LunchBag")
     Wd, Dp, Hh = 0.1, 0.06, 0.25
     rings = []
-    for i in range(15):
-        t = i / 14                     # 0 the bottom, 1 the fold
-        z = -Hh + Hh * t
-        close = max(0.0, (t - 0.55) / 0.45) ** 1.6          # the top comes together
-        d = Dp * (1 - 0.86 * close)
-        w = Wd * (1 + 0.02 * math.sin(t * 9) + 0.05 * close)
-        gus = Dp * 0.55 * close + 0.004 * (1 if t > 0.05 else 0)      # the side gussets fold in
-        wob = 0.003 * math.sin(t * 13)
-        rings.append([Vector((-w, -d, z)), Vector((0, -d - 0.004 * (1 - close) + wob, z)), Vector((w, -d, z)), Vector((w - gus, 0, z)),
-                      Vector((w, d, z)), Vector((0, d + 0.004 * (1 - close) - wob, z)), Vector((-w, d, z)), Vector((-w + gus, 0, z))])
-    # The top is pressed flat and folded over toward the front.
-    last = rings[-1]
-    for ang, rise in ((35, 0.012), (80, 0.02), (130, 0.022), (165, 0.016)):
-        ra = math.radians(ang)
-        c = Vector((0, -0.016 * (1 - math.cos(ra)) - 0.003, rise * math.sin(ra) * 0.6 + 0.004 * math.sin(ra)))
-        ring = []
-        for p in last:
-            thick = p.y                      # which sheet of the flattened top this point is on
-            ring.append(Vector((p.x, c.y + thick * math.cos(ra) * 0.5, c.z + thick * math.sin(ra) * 0.5 - 0.0)))
-        rings.append(ring)
-    m.loft(rings, "paper")
+    for i in range(13):
+        t = i / 12                     # 0 the bottom, 1 the top
+        z = -Hh + (Hh - 0.03) * t
+        gus = 0.004 + 0.012 * min(1.0, t * 3)                   # the side gussets fold in
+        wob = 0.0025 * math.sin(t * 11 + 0.6)
+        w = Wd * (1 + 0.012 * math.sin(t * 7))
+        rings.append([Vector((-w, -Dp, z)), Vector((0, -Dp - 0.003 + wob, z)), Vector((w, -Dp, z)), Vector((w - gus, 0, z)),
+                      Vector((w, Dp, z)), Vector((0, Dp + 0.003 - wob, z)), Vector((-w, Dp, z)), Vector((-w + gus, 0, z))])
+    # the top pressed flat: the sheets come together over 3 cm
+    for k, t in enumerate((0.35, 0.7, 1.0)):
+        z = -0.03 + 0.03 * t
+        d = Dp * (1 - 0.82 * t)
+        rings.append([Vector((-Wd, -d, z)), Vector((0, -d, z)), Vector((Wd, -d, z)), Vector((Wd - 0.016 * (1 - t), 0, z)),
+                      Vector((Wd, d, z)), Vector((0, d, z)), Vector((-Wd, d, z)), Vector((-Wd + 0.016 * (1 - t), 0, z))])
+    m.loft(rings, "paper", caps=True)
+    # rolled down twice toward the front, lying on the front face under the flat top
+    for k, (y, z, r) in enumerate(((-0.014, -0.004, 0.011), (-0.026, -0.022, 0.0115))):
+        m.tube([Vector((x, y, z)) for x in (-Wd * 1.01, -Wd * 0.5, 0.0, Wd * 0.5, Wd * 1.01)], r, "paper", 10, caps=True)
     return m.done()
 
 
@@ -853,8 +852,17 @@ def _cap(name, body, trim):
     m.lathe(prof, body, n=24)
     for k in range(6):                            # panel seams
         a = math.pi / 6 + k * math.pi / 3
-        m.tube([Vector((R * 1.004 * math.cos(t) * math.cos(a), R * 1.004 * math.cos(t) * math.sin(a), 0.004 + HT * math.sin(t) ** 0.9 + 0.0005)) for t in [math.pi / 2 * i / 9 for i in range(1, 10)]], 0.0014, trim, 4, caps=False)
-    m.lathe([(0.0, 0.0), (0.011, 0.001), (0.011, 0.005), (0.0, 0.007)], trim, n=10, origin=Vector((0, 0, HT + 0.002)), caps=False)
+        m.tube([Vector((R * 1.004 * math.cos(t) * math.cos(a), R * 1.004 * math.cos(t) * math.sin(a), 0.004 + HT * math.sin(t) ** 0.9 + 0.0005)) for t in [math.pi / 2 * i / 9 for i in range(1, 10)]], 0.0011, body, 4, caps=False)      # stitched in the cap's own color (build 3766: gold piping read as a toy)
+    m.lathe([(0.0, 0.0), (0.011, 0.001), (0.011, 0.005), (0.0, 0.007)], body, n=10, origin=Vector((0, 0, HT + 0.002)), caps=False)
+    # the team's letter embroidered on the front: a raised "C" in the trim color, lying on the crown
+    def on_crown(az, el, lift=0.0015):
+        rr_ = R * math.cos(el) + lift
+        return Vector((rr_ * math.cos(az), rr_ * math.sin(az), 0.004 + HT * math.sin(el) ** 0.9 + lift))
+    letter = []
+    for k in range(15):
+        q = math.radians(50 + 260 * k / 14)                  # the open side of the C toward the wearer's right
+        letter.append(on_crown(-math.pi / 2 + 0.2 * math.cos(q), 0.5 + 0.26 * math.sin(q)))
+    m.tube(letter, 0.0032, trim, 6, caps=True)
     # the bill: a curved plate out of the front, bowed down at its sides
     rows = []
     for j in range(9):
