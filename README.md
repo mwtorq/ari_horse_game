@@ -910,6 +910,7 @@ Each sport has a venue out in the countryside, with a host:
   - Pools in the caves, the Old Quarry and the Gem Mine mirror the lantern-lit rock around them (B1984).
   - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
+  - Here and there along the wide rivers a bank tree has come down, its root plate torn up with the soil still in it, its trunk in the current and its bare limbs above the water.
   - Fern River glides in long smooth reaches that mirror the trees, between banks of dark earth and sedge with sand bars here and there.
   - The brooks have the same dark earth banks.
   - Groups of old and young trees stand on the banks of Copper Pond, which lay bare in its meadow.
@@ -1109,7 +1110,7 @@ Each sport has a venue out in the countryside, with a host:
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
-| Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian, Nerissa, Proteus, Naia, Galene | Underwater city | Merfolk: up to three at a time swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian, Nerissa, Proteus, Naia, Galene | Underwater city | Merfolk: up to three at a time swim over and hover face to face in front of you when you come near, each in their own place and their own pose, one hand moving with the water |
 | Melia, Glaucus, Lorelei, Finn, Isla, Morgan | The six dive reefs | Merfolk visiting the reefs, one at each, once you have found the sea city |
 
 - Each named person has a favor for you every day.
@@ -1149,6 +1150,7 @@ Each sport has a venue out in the countryside, with a host:
   - Skin takes a little less direct sun, so the sunlit side of a pale face keeps its color, and the light along a person's outline is fainter, so a dark jacket no longer sparkles.
   - Your rider's and the merfolk's light skin is warmer and less pale, so a face in sunlight no longer looks chalk white.
   - Under water the merfolk keep a warm skin and clear brown eyes.
+  - Each of the eight merfolk bodies floats in its own way, with one arm moving with the water, the other hanging by the hip, and the chest turned a little over the tail.
   - The 18 named townsfolk (the shopkeepers, show hosts, farm owners and stablehands) now stand on the same photo-scanned models as the city people, each on a model nobody else in the game wears, so their faces and hair look as real as a passer-by's.
   - Each keeps their name, role, place and hours, and some wear different clothes than before.
   - Long and bobbed hair falls in separate locks with darker gaps between them.

@@ -565,13 +565,14 @@ def finger_axes(arm):
     return axes
 
 
-def relaxed_hands(axes, amount, sway, ph):
-    """Loosely curled fingers, more toward the little finger, that open and close a little with the water."""
+def relaxed_hands(axes, amount, sway, ph, open_=''):
+    """Loosely curled fingers, more toward the little finger, that open and close a little with the water.
+    The hand `open_` is the one that sculls: its fingers lie straighter."""
     r = {}
     for side in 'lr':
         axis = axes[side]
         for i, (f, deg) in enumerate(FINGER_CURL):
-            d = deg * amount + sway * math.sin(ph - 0.5 * i + (0.8 if side == 'r' else 0))
+            d = deg * amount * (0.55 if side == open_ else 1) + sway * math.sin(ph - 0.5 * i + (0.8 if side == 'r' else 0))
             for joint, k in (('01', 1.0), ('02', 1.2), ('03', 0.7)):
                 r[f'{f}_{joint}_{side}'] = (axis, d * k)
         # B2050: the rest hand holds its thumb out at 50 degrees, which reads as a claw on a hand that only floats
@@ -579,10 +580,13 @@ def relaxed_hands(axes, amount, sway, ph):
     return r
 
 
-# How each body rests: lean of the back (degrees), how near the left and right upper arm hang, and the bend of the left and right
-# elbow (lower numbers lift the hand). Eight people who float alike, arm for arm, look like one doll in eight colors.
-LOOSE = {'Marina': (3, 18, 16, -4, 6), 'Nereus': (-3, 15, 18, 6, -12), 'Coralyn': (-4, 17, 19, 4, -30), 'Caspian': (4, 17, 14, -18, 8),
-         'Delphine': (2, 19, 17, -34, 4), 'Ondine': (-3, 16, 18, 2, -8), 'Thalassa': (4, 19, 16, -22, 2), 'Triton': (-4, 14, 17, 8, -24)}
+# How each body rests (degrees): the lean of the back, the turn of the chest, then for the left and right arm how near the upper arm
+# hangs to the ribs, how far the elbow goes forward, the bend of the elbow, and how far the forearm turns in across the body.
+# Eight people who float alike, arm for arm, look like one doll in eight colors, and two arms at one height look like a doll's.
+REST = {'Marina': (4, 7, (8, 10, 18, 8), (25, -6, 4, 14)), 'Nereus': (-4, -6, (25, -4, 2, 14), (10, 12, 14, 10)),
+        'Coralyn': (-5, -8, (22, 2, 12, 30), (6, 6, 26, 14)), 'Caspian': (5, 8, (16, 14, 20, 36), (26, -8, 2, 12)),
+        'Delphine': (4, 9, (14, 10, 22, 30), (18, 4, 18, 30)), 'Ondine': (-4, -5, (2, 2, 8, 4), (26, -4, 8, 16)),
+        'Thalassa': (5, 6, (20, 8, 26, 42), (6, 2, 12, 6)), 'Triton': (-5, -9, (24, -8, 4, 10), (18, 14, 28, 34))}
 
 
 # How the tail rests, bone by bone down from the hips (degrees): out to one side and back again, knees forward and the stalk behind, and a slow turn
@@ -591,7 +595,7 @@ REST_BACK = (-7, -2, 6, 9, 7, 5)
 REST_TURN = (4, 4, 3, 3, 2, 0)
 
 
-def make_mer_actions(arm, tail, F, loose=(3, 18, 16, -4, 6)):
+def make_mer_actions(arm, tail, F, rest=REST['Marina']):
     axes = finger_axes(arm)
     sweep = 19 if F else 26                  # how far the swimming arms close: the hands pass 2 to 5 cm outside the hips
     arm.animation_data_create()
@@ -603,16 +607,21 @@ def make_mer_actions(arm, tail, F, loose=(3, 18, 16, -4, 6)):
         # B2050: both arms hung straight and moved as one, like a doll's. The elbows now bend so the forearms float forward,
         # and the right arm sculls a beat behind the left; the head turns a little as the body sways.
         pr = ph + 1.4
-        # the upper arms hang close to the ribs with the elbows a little forward, and the forearms turn in, so the hands rest in
-        # front of the hips instead of reaching out at whoever looks; each body leans its own way (`loose`)
-        lean, near, far, fl, fr_ = loose
+        # each body rests its own way (`rest`): one arm sculls out to the side or in front, the other hangs by the hip. The chest turns
+        # a little over the hips, the shoulder of the working arm rides higher, and that arm moves more than the one at rest
+        lean, turn, (nl, ol, bl, il), (nr, or_, br, ir) = rest
         hip = 1 if lean > 0 else -1
-        r = {'upperarm_l': [(Y, near + 3 * math.sin(ph)), (X, -8)], 'upperarm_r': [(Y, -far - 3 * math.sin(pr)), (X, -4)],
-             'lowerarm_l': [(X, fl + 7 * math.sin(ph + 1)), (Z, -12)], 'lowerarm_r': [(X, fr_ + 7 * math.sin(pr + 1)), (Z, 10)],
-             'hand_l': [(Y, 8 * math.sin(ph + 2)), (X, 12)], 'hand_r': [(Y, -8 * math.sin(pr + 2)), (X, 10)],
-             'spine_01': (Y, lean), 'neck_01': (Y, -0.7 * lean),
-             'spine_02': (X, -1.5 * math.sin(ph)), 'head': [(X, 2 * math.sin(ph + 0.5)), (Z, 5 * math.sin(ph - 0.9))],
-             'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 1.5, 3, ph)}
+        wl, wr = (1.5, 0.6) if nl < nr else (0.6, 1.5)
+        r = {'clavicle_l': (Y, -3.5 * (wl - 0.6) - 1.5 * wl * math.sin(ph - 0.3)), 'clavicle_r': (Y, 3.5 * (wr - 0.6) + 1.5 * wr * math.sin(pr - 0.3)),
+             'upperarm_l': [(Y, nl + 4 * wl * math.sin(ph)), (X, -ol - 3 * wl * math.sin(ph + 0.8))],
+             'upperarm_r': [(Y, -nr - 4 * wr * math.sin(pr)), (X, -or_ - 3 * wr * math.sin(pr + 0.8))],
+             'lowerarm_l': [(X, -bl + 7 * wl * math.sin(ph - 0.8)), (Z, -il - 6 * wl * math.sin(ph - 0.5))],
+             'lowerarm_r': [(X, -br + 7 * wr * math.sin(pr - 0.8)), (Z, ir + 6 * wr * math.sin(pr - 0.5))],
+             'hand_l': [(Y, 9 * wl * math.sin(ph - 1.6)), (X, 12 - 6 * wl + 6 * wl * math.sin(ph - 1.8))],
+             'hand_r': [(Y, -9 * wr * math.sin(pr - 1.6)), (X, 12 - 6 * wr + 6 * wr * math.sin(pr - 1.8))],
+             'spine_01': [(Y, lean), (Z, 0.4 * turn)], 'spine_03': (Z, 0.6 * turn + 1.5 * math.sin(ph - 0.5)), 'neck_01': [(Y, -0.7 * lean), (Z, -0.5 * turn)],
+             'spine_02': (X, -1.5 * math.sin(ph)), 'head': [(X, 2 * math.sin(ph + 0.5)), (Z, -0.4 * turn + 4 * math.sin(ph - 0.9))],
+             'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 1.5, 3, ph, 'l' if wl > wr else 'r')}
         for k, n in enumerate(tail):
             # B2050: from the front the tail hung as straight as a plumb line, and every body was its own mirror picture. It now
             # lies in a long, lazy S to one side, trails back below the knees, turns a little, and the beat runs down it slantwise
@@ -959,7 +968,7 @@ for name, c in CAST.items():
     # the brows lie close enough to the lids to be pulled down with them, so they only follow the smile
     on = pc.add_face_shapes([body, lashes], face_world, face) + pc.add_face_shapes([brows], face_world, {'Face_Smile': face['Face_Smile']})
     print(f'RESULT face shapes on {on} meshes')
-    make_mer_actions(arm, tail_names, F, LOOSE[name])
+    make_mer_actions(arm, tail_names, F, REST[name])
     meshes = [body, eyes, cornea, brows, lashes, tail, fluke, fins] + list(objs.values())
     fbx = os.path.join(MODELS, f'Mer_{name}.fbx')
     tris = pc.export_fbx(fbx, [arm] + meshes)
