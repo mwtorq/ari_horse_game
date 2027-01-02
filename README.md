@@ -853,6 +853,7 @@ Each sport has a venue out in the countryside, with a host:
   - The red and white flags at the trail's start and on the Cross Country Course are cloth that hangs in folds from its staff.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
+  - Reeds and cattails come up in fans of leaves from a mat of last year's straw, with a few leaves folded over.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
   - Ponds and rivers mirror the trees and banks that really stand around them.
   - The water of every pond runs up under its bank.
