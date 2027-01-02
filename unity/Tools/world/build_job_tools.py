@@ -54,7 +54,7 @@ COLORS = {
     "jersey_in": (0.1, 0.1, 0.12, 1), "jersey_navy": (0.09, 0.12, 0.3, 1), "jersey_red": (0.6, 0.09, 0.09, 1), "trim_gold": (0.86, 0.65, 0.14, 1), "trim_white": (0.86, 0.85, 0.81, 1),
     "iron": (0.13, 0.13, 0.14, 1), "stump": (0.3, 0.2, 0.12, 1), "endgrain": (0.5, 0.38, 0.24, 1),
     "bark": (0.3, 0.23, 0.16, 1), "leaf_dry": (0.34, 0.22, 0.09, 1),
-    "sack": (0.78, 0.75, 0.66, 1), "saddle": (0.05, 0.045, 0.04, 1), "pad": (0.08, 0.1, 0.22, 1), "sack_print": (0.18, 0.34, 0.18, 1), "pallet": (0.55, 0.45, 0.32, 1),
+    "rubber": (0.05, 0.05, 0.05, 1), "sack": (0.78, 0.75, 0.66, 1), "saddle": (0.05, 0.045, 0.04, 1), "pad": (0.08, 0.1, 0.22, 1), "sack_print": (0.18, 0.34, 0.18, 1), "pallet": (0.55, 0.45, 0.32, 1),
     "ball_white": (0.86, 0.86, 0.84, 1), "ball_black": (0.06, 0.06, 0.07, 1), "ball_gold": (0.86, 0.66, 0.16, 1),
 }
 MATS = {}
@@ -1189,8 +1189,60 @@ def saddle_rack():
     return m.done()
 
 
+def shoeing_box():
+    """A farrier's shoeing box, 56 x 30 cm and 24 cm to the top of its handle: an open wooden tray with slanted ends and a
+    round handle rail, the tools standing in it (nippers, a rasp, a driving hammer, a hoof knife) and a row of steel
+    shoes hung on the rail. Origin on the ground under its middle, long along x."""
+    m = Model("ShoeingBox")
+    L, W, H = 0.28, 0.15, 0.12
+    m.box(Vector((0, 0, 0.012)), (2 * L - 0.04, 2 * W - 0.034, 0.018), "wood_dark", 0.002)          # the floor, between the sides
+    for sy in (-1, 1):
+        m.box(Vector((0, sy * (W - 0.008), H / 2 + 0.003)), (2 * L - 0.038, 0.016, H), "wood_dark", 0.002)  # the sides, between the ends
+    for sx in (-1, 1):                                                                           # the ends rise to hold the rail
+        m.box(Vector((sx * (L - 0.009), 0, 0.12)), (0.018, 2 * W, 0.22), "wood_dark", 0.002)
+    m.tube([Vector((-L + 0.02, 0, 0.21)), Vector((L - 0.02, 0, 0.21))], 0.014, "wood", 8)       # the handle rail
+    m.box(Vector((0, 0, 0.07)), (2 * L - 0.02, 0.012, 0.1), "wood_dark", 0.001)                  # the divider
+    # the shoes hung on the rail
+    for k in range(4):
+        x = -0.17 + k * 0.05
+        pts = [Vector((x + 0.036 * math.cos(a), 0.016, 0.135 + 0.05 * math.sin(a))) for a in [math.radians(-30 + 240 * i / 10) for i in range(11)]]
+        m.tube(pts, 0.006, "iron", 5, flat=(1.0, 1.6, X))
+    # the tools standing in the tray
+    m.tube([Vector((0.12, -0.07, 0.03)), Vector((0.13, -0.07, 0.3))], 0.011, "wood", 6)          # the hammer's handle
+    m.box(Vector((0.13, -0.07, 0.31)), (0.1, 0.025, 0.025), "steel", 0.003)
+    m.tube([Vector((0.02, -0.08, 0.03)), Vector((0.0, -0.09, 0.32))], 0.006, "steel", 5)        # the nippers' jaws up, handles down
+    m.tube([Vector((0.04, -0.08, 0.03)), Vector((0.035, -0.09, 0.3))], 0.006, "steel", 5)
+    m.box(Vector((0.017, -0.09, 0.33)), (0.045, 0.02, 0.03), "steel", 0.004)
+    m.box(Vector((-0.1, -0.08, 0.2)), (0.05, 0.01, 0.34), "steel", 0.002)                      # the rasp
+    m.box(Vector((-0.1, -0.08, 0.02)), (0.028, 0.026, 0.06), "wood", 0.004)
+    m.tube([Vector((-0.2, 0.07, 0.03)), Vector((-0.2, 0.075, 0.16))], 0.01, "wood", 6)         # the hoof knife
+    m.box(Vector((-0.2, 0.075, 0.2)), (0.012, 0.018, 0.08), "steel", 0.002)
+    m.lathe([(0.035, 0.0), (0.035, 0.05), (0.0, 0.05)], "galv", n=14, origin=Vector((0.15, 0.08, 0.02)), caps=True)      # a tin of nails
+    return m.done()
+
+
+def mounting_block():
+    """A wooden three-step mounting block, 75 cm long, 50 cm wide and 60 cm tall, as a yard keeps by the rails:
+    stringers, treads with a little overhang and a worn rubber top, the risers open. Origin on the ground under its middle,
+    the steps climbing toward +x."""
+    m = Model("MountingBlock")
+    D, W = 0.375, 0.25
+    for sy in (-1, 1):                                                                           # the stepped side boards
+        for k in range(3):
+            x0 = -D + k * 0.25
+            m.box(Vector((x0 + (2 * D - k * 0.25) / 2, sy * (W - 0.012 - 0.001 * k), k * 0.2 + 0.1)), (2 * D - k * 0.25, 0.024, 0.2), "crate", 0.003)
+    for k in range(3):
+        x = -D + 0.125 + k * 0.25
+        z = (k + 1) * 0.2
+        m.box(Vector((x + 0.005, 0, z - 0.012)), (0.27, 2 * W + 0.02, 0.024), "crate", 0.003)      # the tread, overhanging
+        m.box(Vector((x + 0.005, 0, z + 0.002)), (0.24, 2 * W - 0.04, 0.006), "rubber", 0.002)     # its black rubber mat
+        m.box(Vector((x - 0.115, 0, z / 2)), (0.022, 2 * W - 0.05, z - 0.02), "crate", 0.002)     # the riser
+    m.box(Vector((D - 0.012, 0, 0.3)), (0.024, 2 * W - 0.05, 0.6), "crate", 0.002)                 # the back
+    return m.done()
+
+
 BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
-            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch, feed_sacks, saddle_rack]
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch, feed_sacks, saddle_rack, shoeing_box, mounting_block]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -1231,7 +1283,7 @@ if PREVIEW:
     sc.render.resolution_x, sc.render.resolution_y = 640, 480
     # How each lies or stands for its picture: rotation, and how high its origin is over the floor.
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
-           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "FeedSacks": ((0, 0, 0), 0.0), "SaddleRack": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
+           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "FeedSacks": ((0, 0, 0), 0.0), "SaddleRack": ((0, 0, 0), 0.0), "ShoeingBox": ((0, 0, 0), 0.0), "MountingBlock": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
            "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
            "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11), "Anvil": ((0, 0, 0), 0.0)}
     for o in objs:
