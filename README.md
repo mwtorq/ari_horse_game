@@ -427,6 +427,8 @@ Each sport has a venue out in the countryside, with a host:
   - Printed posters and playbills hang in the Opera House, the Grand Theater, the Concert Hall, Union Station and the Ferris wheel's ticket booth.
   - City Hall has a carved seal in the council chamber, flags hanging in folds, draped curtains in the mayor's office and named counters for permits, licenses and records.
   - The mall's toy store has stuffed ponies, teddy bears and a toy train on its track.
+  - Its shelves hold printed puzzle, train, paint and telescope boxes, beach balls and ring towers.
+  - The mall's saddlery, the Police Station and the Convention Center show the same English and Western saddles your horses wear, on wooden stands.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
@@ -592,6 +594,7 @@ Each sport has a venue out in the countryside, with a host:
     - Its hall portraits hang flat on the plaster above the paneling.
   - The library's desk reads CIRCULATION, a small QUIET PLEASE sign stands on it, and the section signs stand on top of the stacks.
   - The Opera House's doors to the main floor are signed ORCHESTRA.
+  - The Opera House foyer has red silk walls, arched windows, an ivory and gold balcony front, and red carpet with brass rods on both stairs.
     - Each has board partitions with an iron cap, posts, a kick board with bars above, and a hinged door on strap hinges with a latch and a name plate.
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.

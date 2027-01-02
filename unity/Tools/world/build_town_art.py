@@ -362,6 +362,7 @@ class Mesh:
 
     def __init__(self, name):
         self.name, self.bm, self.mats = name, bmesh.new(), []
+        self.faced = {}                                            # face -> the way it must look: pieces of finished models, already one-sided the right way (B2425)
         self.front = set()                                         # faces that must look toward -y, however loose: painted words
         self.own_uv = OwnUV()                                      # face -> {vert: uv}, for ropes, rugs, pictures and books
 
@@ -585,11 +586,14 @@ class Mesh:
             faces[i].normal_flip()
         for i in sheets:
             f = faces[i]
-            if self.mats[f.material_index].startswith(ONE_SIDED):
+            if self.mats[f.material_index].startswith(ONE_SIDED) or f in self.faced:
                 continue
             g = bm.faces.new([bm.verts.new(v.co) for v in reversed(f.verts)])
             g.material_index, g.smooth = f.material_index, f.smooth
         bm.normal_update()
+        for f, n in self.faced.items():
+            if f.is_valid and f.normal.dot(n) < 0:
+                f.normal_flip()
         return len(flips), len(sheets)
 
     def finish(self, recalc=True):
