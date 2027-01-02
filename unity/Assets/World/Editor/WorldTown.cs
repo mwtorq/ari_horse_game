@@ -1014,6 +1014,7 @@ namespace World.EditorTools
                 foreach (var (deg, rad) in new[] { (45f, 80f), (135f, 80f), (225f, 80f), (315f, 88f) })   // make_world.MER_SPOTS
                     low.Add(new Vector3(file.sea.x + rad * Mathf.Cos(deg * Mathf.Deg2Rad), file.sea.y, file.sea.z + rad * Mathf.Sin(deg * Mathf.Deg2Rad)));
                 fish.lowSpots = low.ToArray();
+                PaintFish(fish);
                 AddSeaCityLife(parent, fish.center);
                 AddSeaCityCritters(parent, fish.center);
                 AddSeaCityGrowth(parent, fish.center);
@@ -2259,6 +2260,21 @@ namespace World.EditorTools
             ts.wakeDistance = 150f;
             ts.spread = 2.2f;
             ts.hideAsleep = true;
+        }
+
+        /// <summary>The aquarium's painted reef fish for the schools in open water (B1984): plain gray spindles before.</summary>
+        static void PaintFish(WorldFish fish)
+        {
+            var proto = PrefabFor("Swimmers");
+            if (proto == null) return;
+            var parts = new Dictionary<string, MeshFilter>();
+            foreach (var mf in proto.GetComponentsInChildren<MeshFilter>(true)) parts[mf.name] = mf;
+            var kinds = new List<Mesh>();
+            foreach (string kind in new[] { "Swim_jack", "Swim_yellowtang", "Swim_bluetang", "Swim_parrot", "Swim_butterfly", "Swim_gramma", "Swim_idol" })
+                if (parts.TryGetValue(kind, out var mf) && mf.sharedMesh != null) kinds.Add(mf.sharedMesh);
+            if (kinds.Count == 0) { Debug.LogWarning("[World] no reef fish in Swimmers.fbx: the sea's schools stay plain"); return; }
+            fish.kinds = kinds.ToArray();
+            fish.skin = Mat("t_fishskin");
         }
 
         /// <summary>The sea city's turtles, crabs, sea stars and seahorses (B1569): copies of SeaCritters.fbx

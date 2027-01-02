@@ -250,6 +250,22 @@ Shader "World/Water"
                 half alpha = saturate(lerp(0.45h, 0.62h, brook) + depth / 3.0h);
                 alpha = lerp(alpha, saturate(0.3h + depth / 1.5h), marsh);      // the mud shows through the marsh's shallows
                 alpha = max(alpha, fres);
+                // Small waves wash up the sea's beaches (B1984, build 3770: the sea met the sand like a lake): a thin line of foam
+                // runs in and back with lace behind it, out of step along the shore, and low rollers come in over the shallows.
+                // Not in the marshes and not far off, where the lines would shimmer.
+                half surf = (1.0h - fresh) * (1.0h - saturate(marsh * 3.0h)) * (1.0h - smoothstep(150.0, 420.0, dist)) * (1.0h - step(1.9, depth));
+                half along = SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.0061, 3).x;
+                half lace = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.11 + float2(_Time.y * 0.01, 0.0)).x * 0.5h
+                          + SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.29 + float2(-_Time.y * 0.02, 0.3)).y * 0.5h;
+                float front = 0.16 + 0.12 * sin(_Time.y * 0.6 + along * 25.0), past = depth - front;
+                half wash = exp(-past * past * 400.0) * (0.35h + 0.65h * smoothstep(0.40h, 0.52h, lace));
+                half trail = smoothstep(0.0, 0.04, past) * (1.0h - smoothstep(0.1, 0.75, past)) * smoothstep(0.47h, 0.62h, lace);
+                float beat = frac(_Time.y * 0.06 + along * 3.0), off = (depth - 1.5 + 1.15 * beat) / (0.05 + 0.10 * beat);
+                half roll = exp(-off * off) * sin(3.1416 * beat) * smoothstep(0.40h, 0.60h, lace);
+                half foam = saturate(wash * 0.9h + trail * 0.45h + roll * 0.7h) * surf;
+                col = lerp(col, half3(0.83h, 0.87h, 0.85h) * min(lightIn, half3(1.0h, 1.0h, 1.0h)), foam);
+                alpha = max(alpha, foam);
+                edge *= lerp(1.0h, smoothstep(-0.05, 0.02, past), surf);      // the water ends at the wave's front
                 alpha *= edge;
                 // A river ends where it meets the sea: its strip ran on under the sea's surface in the Saltmarsh and showed
                 // as a second, darker sheet with a straight edge (B1984). It fades out as it comes down to sea level.
