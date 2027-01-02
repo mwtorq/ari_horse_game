@@ -103,7 +103,7 @@ namespace Style
         // The Ridge's vines and creepers and Willowmere's shrubs: leaf cards too, on town models. Shaded as town paint (Style/Toon)
         // a vine row was split into near-black and pale patches like camouflage (build 3765, world-ridge-vineyard-over-style).
         // Their cut-out stays as it is: World.VineSeasons sets it, and puts it back when anything else moves it.
-        static bool IsTownLeaf(string n) => n.StartsWith("Town_t_vineleaf") || n.StartsWith("Town_t_shrubleaf");
+        static bool IsTownLeaf(string n) => n.StartsWith("Town_t_vineleaf") || n.StartsWith("Town_t_shrubleaf") || n.StartsWith("Town_t_willowleaf");
         const float TownLeafPuff = 0.02f;       // small cards close together: the trees' 14 cm would pull a row apart
         const float LeafCutoffGain = 0.72f;
         const float CorePull = -0.22f;
