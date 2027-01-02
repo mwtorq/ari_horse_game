@@ -2387,6 +2387,7 @@ Use those only for testing a branch.
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
+  - Boys in the city and the towns come in six outfits instead of two, and four of the grown-ups have two more outfits each, so people in the same clothes no longer stand side by side as often (B2313).
   - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
   - Each street tree's crown is one full egg shape of leaves, as a young linden's is (B2229).
   - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
