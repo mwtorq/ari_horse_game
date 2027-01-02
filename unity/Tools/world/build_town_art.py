@@ -7453,6 +7453,7 @@ def c_fairtent():
         m.cyl(col_, (x, -2.2, 1.175), 0.066, 0.022, sides=28, r1=0.052, smooth=True)                # the shoulder
         m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
         m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
+        m.text("t_iron", ("JAM", "HONEY", "PEACH")[k % 3], (x, -2.2 - 0.0685, 1.106), 0.022)      # written on the label, facing the fans
         m.cyl("t_canvas", (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
         m.cyl("t_canvas", (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
         m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
@@ -10513,6 +10514,37 @@ def c_brookstones():
     return ob
 
 
+def c_bankgravel():
+    """A gravel bar at a river's edge (B1984, build 3766: Fern River met its bank in one ruled line), 3.4 m along y, z = 0 at the
+    water, on a bank that rises 28 cm a meter toward +x. Cobbles lie in drifts that thin out at both ends, big ones apart, small
+    ones by the dozen, half sunk, wet up to a hand above the water, with a few sticks the river left along its high mark."""
+    import random
+    rnd = random.Random(1984)
+    m = Mesh("BankGravel")
+    for k in range(84):
+        y = max(-1.8, min(1.8, rnd.gauss(-0.4 if k % 3 else 0.9, 0.8)))
+        edge = 0.9 * math.sin(y * 1.5 + 0.6) * 0.35                                  # the drift's own line wanders
+        x = edge + rnd.gauss(0.22, 0.44) * (1 - 0.14 * abs(y))
+        q = rnd.uniform(0.13, 0.22) if k < 6 else rnd.uniform(0.07, 0.14) if k < 30 else rnd.uniform(0.035, 0.07)
+        wet = x < 0.32 + rnd.uniform(-0.12, 0.1)
+        _blob(m, "t_wetrock" if wet else "t_lichenrock", (x, y, 0.28 * x + q * 0.06), (q * rnd.uniform(1.0, 1.45), q * rnd.uniform(0.8, 1.2), q * rnd.uniform(0.5, 0.75)),
+              200 + k, sub=3 if k < 6 else 2 if k < 30 else 1, rough=0.24, freq=1.2)
+    for k in range(2):                                                            # drift sticks at the high mark, lying along the bank
+        y, x = rnd.uniform(-1.3, 1.3), rnd.uniform(0.75, 1.15)
+        a, ln, rr = rnd.uniform(-0.45, 0.45), rnd.uniform(0.35, 0.8), rnd.uniform(0.009, 0.017)
+        d = Vector((math.sin(a), math.cos(a), 0.28 * math.sin(a)))
+        c = Vector((x, y, 0.28 * x + rr))
+        bend = Vector((0.05, 0, 0.03)) * ln
+        rings = [[m.bm.verts.new(c + d * ln * t + bend * (1 - 4 * t * t) + Vector((w * math.cos(math.tau * j / 4), 0, w * math.sin(math.tau * j / 4)))) for j in range(4)]
+                 for t, w in ((-0.5, rr), (0.0, rr * 0.85), (0.5, rr * 0.3))]
+        m._tag([m.bm.faces.new((a_[j], a_[(j + 1) % 4], b_[(j + 1) % 4], b_[j])) for a_, b_ in zip(rings, rings[1:]) for j in range(4)], "c_driftwood")
+    ob = m.finish()
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    _box_uv(ob, 0.8)
+    return ob
+
+
 def c_pologoal():
     """A polo goal post: a tall padded post in the club's colors, 3 m; place two, 7.3 m apart."""
     m = Mesh("PoloGoal")
@@ -11181,7 +11213,7 @@ def c_deadfall():
     return m.finish()
 
 
-SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

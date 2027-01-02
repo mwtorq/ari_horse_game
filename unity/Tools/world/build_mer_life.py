@@ -52,6 +52,9 @@ def obj(bm, material, closed=True):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     elif material in SHEETS:
         leaves_up(bm, bm.faces)
+    elif material == "m_shell":                             # an open shell is seen from above: face down, nothing showed
+        bm.normal_update()
+        bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.z < 0])
     me = bpy.data.meshes.new(material)
     bm.to_mesh(me)
     bm.free()
@@ -405,9 +408,21 @@ def lighter(o, share):
     return f
 
 
+BEACH = 0.083                                               # how steeply Driftwood Cove's sand rises, in meters a meter
+
+
+def lay(o, bow=0.0):
+    """Bends a flat strip into an arc and tips it to the beach's slope, so that it lies on the sand along both edges."""
+    for v in o.data.vertices:
+        v.co.y += bow * (v.co.x ** 2 - 1.6)
+        v.co.z += BEACH * v.co.y
+    return o
+
+
 def wrack():
     """What a high tide leaves along a beach, a strip 4 m long and about a meter wide: dried kelp straps in heaps, their
-    stems, shells, pebbles and bits of stick (B1984: Driftwood Cove's clean, bare sand). It lies flat, along x."""
+    stems, shells, pebbles and bits of stick (B1984: Driftwood Cove's clean, bare sand). It lies along x, bowed down the
+    beach in the middle as the last wash left it, on sand that rises toward +y (see lay())."""
     r = random.Random(87)
     strap, stem, stone, shell = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
     heaps = [(-1.6, 0.05, 0.30), (-0.75, -0.08, 0.5), (0.3, 0.06, 0.38), (1.15, -0.02, 0.55), (1.75, 0.08, 0.26)]
@@ -449,7 +464,37 @@ def wrack():
             q = r.uniform(0.018, 0.038)
             P = [[at + (on * math.cos(j / 8 * math.pi) + s * math.sin(j / 8 * math.pi) * 1.15) * q * t + Vector((0, 0, q * 0.42 * (1 - t * t) + 0.003 * (j % 2) * t)) for j in range(9)] for t in (0.08, 0.55, 1.0)]
             grid(shell, P, [[(j / 8, t) for j in range(9)] for t in (0.08, 0.55, 1.0)])
-    return join([obj(strap, "c_wrack", closed=False), obj(stem, "c_wrack"), obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False)], "SeaWrack")
+    return lay(join([obj(strap, "c_wrack", closed=False), obj(stem, "c_wrack"), obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False)], "SeaWrack"), bow=0.11)
+
+
+def scatter():
+    """Shells, pebbles and scraps of weed as the wash drops them over bare sand, 3.4 m by 2 m, thickest in the middle
+    (B1984: between its lines of weed the cove's beach was empty). It lies on the beach's slope, as wrack() does."""
+    r = random.Random(1444)
+    strap, stone, shell = bmesh.new(), bmesh.new(), bmesh.new()
+    for k in range(64):
+        at = Vector((max(-1.7, min(1.7, r.gauss(0, 0.75))), max(-1, min(1, r.gauss(0, 0.42))), 0))
+        yaw = r.uniform(0, math.tau)
+        on = Vector((math.cos(yaw), math.sin(yaw), 0))
+        s = Vector((-on.y, on.x, 0))
+        if k % 8 < 3:                                       # pebbles
+            q, g = r.uniform(0.010, 0.030), r.uniform(0.6, 0.95)
+            P = [[at + Vector((0, 0, q * 0.3 * z)) + (on * math.cos(j / 6 * math.tau) + s * math.sin(j / 6 * math.tau) * g) * q * v for j in range(6)] for z, v in ((-1, 1.0), (0.6, 0.95), (1.5, 0.55))]
+            grid(stone, P, [[(j / 6, i * 0.3) for j in range(6)] for i in range(3)], wrap=True, tip=at + Vector((0, 0, q * 0.52)))
+        elif k % 8 < 6:                                     # cockles and scallops, domed, with a ribbed edge
+            q = r.uniform(0.016, 0.046)
+            P = [[at + (on * math.cos(j / 10 * math.pi) + s * math.sin(j / 10 * math.pi) * 1.15) * q * t + Vector((0, 0, q * 0.42 * (1 - t * t) + 0.07 * q * (j % 2) * t)) for j in range(11)] for t in (0.08, 0.55, 1.0)]
+            grid(shell, P, [[(j / 10, t) for j in range(11)] for t in (0.08, 0.55, 1.0)])
+        elif k % 8 == 6:                                    # razor shells, half a tube
+            q, g = r.uniform(0.045, 0.075), r.uniform(0.008, 0.011)
+            P = [[at + on * q * t + s * g * math.cos(j / 4 * math.pi) + Vector((0, 0, g * 0.8 * math.sin(j / 4 * math.pi))) for j in range(5)] for t in (-1, 1)]
+            grid(shell, P, [[(j / 4, t) for j in range(5)] for t in (0, 1)])
+        else:                                               # a scrap of kelp
+            L, g = r.uniform(0.10, 0.26), r.uniform(0.010, 0.022)
+            P = [[at + on * L * (t - 0.5) + s * (0.25 * L * math.sin(2.6 * t) + e * g * (0.35 + math.sin(math.pi * t))) + Vector((0, 0, 0.004 + 0.012 * math.sin(math.pi * t) + 0.004 * e)) for e in (-1, 1)] for t in (0, 0.33, 0.67, 1)]
+            up = (P[1][0] - P[0][0]).cross(P[0][1] - P[0][0]).z
+            grid(strap, P if up < 0 else [row[::-1] for row in P], [[(0.25, t), (0.75, t)] for t in (0, 0.33, 0.67, 1)])
+    return lay(join([obj(strap, "c_wrack", closed=False), obj(stone, "m_reefrock"), obj(shell, "m_shell", closed=False)], "ShellScatter"))
 
 
 def export(o, *more):
@@ -500,13 +545,14 @@ def preview(c, k):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-C, K, F, M, L, O, W = coral(), kelp(), kelp(far=True), meadow(), litter(), outcrop(), wrack()
+C, K, F, M, L, O, W, T = coral(), kelp(), kelp(far=True), meadow(), litter(), outcrop(), wrack(), scatter()
 export(C)
 export(K, F)
 export(M)
 export(L)
 export(O, lighter(O, 0.2))
 export(W)
+export(T)
 if PREVIEW:
     F.hide_render = True
     M.location = (0.6, -1.5, 0)

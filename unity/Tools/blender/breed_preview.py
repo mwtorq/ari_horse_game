@@ -129,6 +129,9 @@ def hair_style(o, b, arm):
         return foal_fuzz(o, arm, crest, gname, m, cls)
 
 
+MANE = {}        # the mane points of each hair mesh: in a breed's shape they go where the coat under them goes
+
+
 def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
     """A pulled mane (B1984): each lock is shortened as one piece toward its own root. Shortened point by point, the locks
     behind the ears, which hang partly from the head, were torn into a loose tuft. Same maths as BreedSetup.PullMane."""
@@ -157,7 +160,15 @@ def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
     small = lambda c: np.ptp(P[c[0]] @ SIDE) < (0.07 if c[3] else 0.1) * L
     whole = [(c[0], c[1], c[2], P[c[0]].copy()) for c in cut if not small(c)]
     fall = np.sign(sum((w[3].mean(0) - w[2]) @ SIDE for w in whole))       # the side the mane hangs on
-    for c in cut:
+    hide = next(c for c in bpy.data.objects if c.type == 'MESH' and c.parent == o.parent and c.vertex_groups and c.data.materials and "coat" in c.data.materials[0].name)
+    from mathutils import kdtree
+    hw = hide.matrix_world; hn = hw.inverted().transposed().to_3x3()
+    CP = [hw @ v.co for v in hide.data.vertices]; CN = [(hn @ v.normal).normalized() for v in hide.data.vertices]
+    tree = kdtree.KDTree(len(CP))
+    for i, p in enumerate(CP): tree.insert(p, i)
+    tree.balance()
+    MANE[o.name] = {int(i) for c in cut for i in c[0]}
+    for nth, c in enumerate(cut):
         v, nrm, root = c[0], c[1], c[2]
         if small(c):
             at = P[v].mean(0)
@@ -165,11 +176,33 @@ def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
             # A loose piece of a lock goes with the lock it lies on.
             near = min(whole, key=lambda w: float(((w[3] - at) ** 2).sum(1).min())); nrm, root = near[1], near[2]
         x = (last - root @ way) / L
-        t = min(1.0, max(0.0, x / (0.28 if keep < 1 else 0.75))); t = t * t * (3 - 2 * t); k = min(1.0, max(0.0, x / 0.06))
+        t = min(1.0, max(0.0, x / (0.28 if keep < 1 else 0.75))); t = t * t * (3 - 2 * t); k = min(1.0, max(0.0, (x - 0.06) / 0.1))
         down = min(1.0, max(0.0, x / 0.55)); down = 1 - down * down * (3 - 2 * down)
         across, along = keep * (0.35 + 0.65 * t) * k, (0.3 + 0.7 * t) * k
         d = P[v] - root; flat = np.outer(d @ nrm, nrm) + np.outer(d @ SIDE, SIDE)
+        top = v[np.argsort(-(P[v] @ nrm))[:max(1, len(v) // 6)]]
         P[v] = root - nrm * (0.035 * L * down) + flat * across + (d - flat) * along       # and down onto the skin
+        # The loose strand bones carry a lock's end a hand's width from its root. The shorter a lock, the more all of it
+        # goes with the bones its root hangs on.
+        loose = min(1.0, max(0.0, x / 0.75)); loose = (loose * loose * (3 - 2 * loose)) ** 2 * keep
+        if loose < 0.999:
+            gn = {g.index: g.name for g in o.vertex_groups}; held = {}
+            for i in top:
+                for g in o.data.vertices[int(i)].groups:
+                    if "Hair" not in gn[g.group]: held[gn[g.group]] = held.get(gn[g.group], 0) + g.weight
+            if held:
+                all_ = sum(held.values())
+                for i in v:
+                    mix = {n_: w / all_ * (1 - loose) for n_, w in held.items()}
+                    for g in o.data.vertices[int(i)].groups: mix[gn[g.group]] = mix.get(gn[g.group], 0) + g.weight * loose
+                    for n_, w in mix.items(): o.vertex_groups[n_].add([int(i)], w, 'REPLACE')
+        # A shortened lock can cut through the neck: every point of it stays outside the coat.
+        clear = (0.004 + 0.008 * ((nth * 7) % 11) / 10) * L
+        for i in v:
+            at = Vector(P[i]); near = tree.find_n(at, 4); ws = [1 / (q * q + 1e-8) for _, _, q in near]
+            n_ = sum((CN[k] * w for (_, k, _), w in zip(near, ws)), Vector()).normalized()
+            out = sum((at - CP[k]).dot(n_) * w for (_, k, _), w in zip(near, ws)) / sum(ws)
+            if out < clear: P[i] = np.array(at + n_ * (clear - out))
 
 
 def crest_line(crest):
@@ -317,7 +350,7 @@ def brush(o, arm, crest, gname):
     return ob
 
 
-def follow_hide(o, was, moved):
+def follow_hide(o, was, moved, only=None):
     """Tack goes where the coat under it goes, the same maths as BreedSetup.FollowHide. was and moved: the coat's points
     before the breed's shape and how far each went."""
     from mathutils import kdtree
@@ -325,6 +358,7 @@ def follow_hide(o, was, moved):
     for i, p in enumerate(was): t.insert(p, i)
     t.balance(); mw = o.matrix_world; inv = mw.inverted()
     for v in o.data.vertices:
+        if only is not None and v.index not in only: continue
         p = mw @ v.co; near = t.find_n(p, 6); least = near[0][2] ** 2 * .05 + 1e-10; w = [1 / (d * d + least) for _, _, d in near]
         v.co = inv @ (p + sum((moved[i] * k for (_, i, _), k in zip(near, w)), Vector()) / sum(w))
 
@@ -569,11 +603,14 @@ def place(spec_name, x, y=0.0):
             if extra: o_extra.append(extra)
         if o.type == 'MESH' and o.vertex_groups and "tack" not in o.data.materials[0].name:
             if "coat" in o.data.materials[0].name: was = [o.matrix_world @ v.co for v in o.data.vertices]; hide = o
+            keep = {i: o.data.vertices[i].co.copy() for i in MANE.get(o.name, ())}
             shape_mesh(o, arm, b, RIGS[model])
+            for i, co in keep.items(): o.data.vertices[i].co = co
         if foal and o.type == 'MESH' and o.vertex_groups: foal_shape(o, arm, RIGS[model])
     moved = [hide.matrix_world @ v.co - p for v, p in zip(hide.data.vertices, was)]
     for o in new:
         if o.type == 'MESH' and o.vertex_groups and "tack" in o.data.materials[0].name: follow_hide(o, was, moved)
+        elif o.name in MANE: follow_hide(o, was, moved, MANE[o.name])
     for ob in o_extra:
         shape_mesh(ob, arm, b, RIGS[model]); new.append(ob)
         if foal: foal_shape(ob, arm, RIGS[model])
