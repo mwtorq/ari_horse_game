@@ -6707,6 +6707,25 @@ def _rope_coil(m, c, r_in, r_out, r=0.016, layers=3, turns=5):
     m.rope(pts, r, sides=6)
 
 
+def c_hutsnow():
+    """Snow for the Trapper's Cabin (B1984: its roofs were bare in the deepest snow of the map): laid over c_mountainhut's two roofs,
+    melted around the chimney, with icicles. Stands at the cabin's own place and turn; nothing solid."""
+    m = Mesh("HutSnow")
+    rn, rs, hy = 3.72, 3.0, 4.0
+    tl, half = math.atan2(rs, rn), math.hypot(rn, rs) + 0.06
+    def over(u, v):
+        t = v - half
+        return Vector((u, t * math.cos(tl), hy + rs + 0.10 - abs(t) * math.sin(tl))), Vector((0, (1 if t > 0 else -1) * math.sin(tl) * min(1, abs(t) / 0.3), math.cos(tl))).normalized()
+    _snowsheet(m, over, 9.3, 2 * half, 0.30, 61, [(3.0, half + 2.0 / math.cos(tl), 1.25)])
+    ps = math.radians(12)
+    _snowsheet(m, lambda u, v: (Vector((u, -5.58 + v, 4.02 + (-5.58 + v + 4.25) * math.tan(ps))), Vector((0, -math.sin(ps), math.cos(ps)))), 8.66, 2.45, 0.22, 62)
+    _icicles(m, (-4.5, rn + 0.08, hy + 0.03), (4.5, rn + 0.08, hy + 0.03), 63)
+    _icicles(m, (-4.2, -5.60, 3.66), (4.2, -5.60, 3.66), 64)
+    for k, x in enumerate((-4.3, 4.3)):                                          # drifts against the end walls
+        _blob(m, "t_snow_pack", (x * 1.06, 0.4, -0.1), (0.9, 2.9, 0.62), 65 + k, sub=3, rough=0.2, freq=1.1)
+    return m.finish()
+
+
 def c_mountainhut():
     """A log cabin for the hills and the range: round logs notched at the corners with their ends showing, on a stone
     footing, a slate roof, a stone chimney, shuttered windows, and a porch under its own shed roof up three steps.
@@ -6746,7 +6765,8 @@ def c_mountainhut():
         for sx in (-1, 1):
             zz = z_ + (0 if k % 2 else 0.14)
             wall_log((sx * 3.85, -3.3, zz), (sx * 3.85, 3.3, zz), k + (80 if sx < 0 else 100))
-    _prism(m, "t_wood_old", (0, 0, 3.96), 7.9, 5.9, 2.39)                         # boarded gables (B1984), under lapped shingle courses on rafters
+    m.box("t_wood_old", (0, 0, 4.26), (7.9, 5.9, 0.6))                            # the walls go up to the roof: sky showed between gable and shingles
+    _prism(m, "t_wood_old", (0, 0, 4.56), 7.9, 5.9, 2.39)                         # boarded gables (B1984), under lapped shingle courses on rafters
     rn_, rs_, hy = 3.72, 3.0, 4.0
     tl_ = math.atan2(rs_, rn_)
     for sy in (-1, 1):
@@ -9212,7 +9232,7 @@ def c_wagonwreck():
 
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("DesertStreetEnd", lambda: desert_street_end()), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
