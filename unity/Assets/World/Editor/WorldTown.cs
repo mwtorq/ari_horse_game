@@ -75,7 +75,7 @@ namespace World.EditorTools
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
-            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.06f, 1.12f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls; B2403: less yellow
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.06f, 1.09f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls; B2403: less yellow
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             // B2322: the picture is tan itself (0.73, 0.70, 0.64), so a tint above 1 is what makes a pale or white painted wall.
             { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.79f, 0.90f, 0.81f)) },
@@ -451,7 +451,7 @@ namespace World.EditorTools
             { "t_sunflower", new Spec(Tex + "town_sunflower_diff.png", null, C(1f, 1f, 1f), 0.10f) },       // Sunflower Fields, whole plants on one picture (B1984, Tools/world/make_sunflower_sheet.py)
             { "t_sunleaf", new Spec(null, null, C(0.33f, 0.46f, 0.20f), 0.10f) },                 // Sunflower Fields stems and leaves (B1984)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
-            { "t_seedhead", new Spec(null, null, C(0.32f, 0.21f, 0.11f), 0.1f) },                 // and their seed heads
+            { "t_seedhead", new Spec(Tex + "town_seedhead_diff.jpg", null, Color.white, 0.05f) },      // the velvet heads of the cattails (B1984, Tools/world/make_seedhead_tex.py)
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
             { "b_bison", new Spec(Tex + "town_bison_diff.jpg", Tex + "town_bison_nor.jpg", Color.white, 0.0f) },   // the Bison Ranch herd (B1117): its own painted fur, tan wool in front, near-black head and legs (B1984, Tools/world/bison_fur.py)
             { "b_bisonfur", new Spec(Tex + "bisonfur_atlas.png", null, Color.white, 0.0f) },   // the woolly tufts of its cape
@@ -1213,6 +1213,11 @@ namespace World.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (key == "t_corner" || key == "t_shade")
+            {
+                m.SetFloat("_EnvironmentReflections", 0f);   // B2410: it mirrored the sky, so the shade under the bar stools was blue
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             }
             if (key == "t_corner")
             {

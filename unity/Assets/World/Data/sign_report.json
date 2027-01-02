@@ -628,7 +628,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 3.05
+   "contrast": 3.09
   },
   {
    "model": "LM_ConcertHall",
@@ -638,7 +638,7 @@
    "hgt": 0.85,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LM_ConcertHall",
@@ -648,7 +648,7 @@
    "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LM_DeptStore",
@@ -1388,17 +1388,17 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 5.0
+   "contrast": 4.8
   },
   {
    "model": "LM_OldTownHall",
    "text": "THE OLD HORSESHOE",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkPavilion",
@@ -3528,17 +3528,17 @@
    "hgt": 0.74,
    "turned": false,
    "blocked": false,
-   "contrast": 10.21
+   "contrast": 9.1
   },
   {
    "model": "LmMuseum",
    "text": "GIFT SHOP",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LmMuseum",
@@ -3728,7 +3728,7 @@
    "hgt": 1.1,
    "turned": false,
    "blocked": false,
-   "contrast": 7.64
+   "contrast": 10.33
   },
   {
    "model": "LmOpera",
@@ -4158,7 +4158,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.09
+   "contrast": 10.33
   },
   {
    "model": "LmStation",
@@ -4168,7 +4168,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.09
+   "contrast": 10.33
   },
   {
    "model": "LmStation",
@@ -4178,7 +4178,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.09
+   "contrast": 10.33
   },
   {
    "model": "LmStation",
@@ -4188,7 +4188,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.09
+   "contrast": 10.33
   },
   {
    "model": "LmStation",
@@ -4198,7 +4198,7 @@
    "hgt": 0.82,
    "turned": false,
    "blocked": false,
-   "contrast": 9.05
+   "contrast": 9.1
   },
   {
    "model": "LmStation",

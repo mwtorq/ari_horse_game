@@ -334,7 +334,7 @@ namespace Training.EditorTools
                     Vector3 w = At(t, p.x, p.y) + Vector3.up * WearLift;
                     v.Add(t.InverseTransformPoint(w));
                     uv.Add(pic);
-                    col.Add(new Color(0.5f, 0.5f, 0.5f, strong));
+                    col.Add(new Color(0.5f, 0.5f, 0.5f, strong * Dirt(w)));      // the harrow leaves no furrows in the grass along the rails (build 3770)
                 }
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
@@ -358,6 +358,27 @@ namespace Training.EditorTools
             mr.receiveShadows = false;
             mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        }
+
+        /// <summary>How much of the ground at a spot is painted dirt: 0 where grass shows through it, 1 on bare footing.</summary>
+        static float Dirt(Vector3 w)
+        {
+            foreach (var t in terrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 o = t.transform.position, s = t.terrainData.size;
+                float u = (w.x - o.x) / s.x, v = (w.z - o.z) / s.z;
+                if (u < 0f || v < 0f || u >= 1f || v >= 1f) continue;
+                int dirt = PathLayer(t.terrainData), res = t.terrainData.alphamapResolution;
+                if (dirt < 0) return 1f;
+                // between the centers of four cells, as the ground itself is drawn
+                float x = Mathf.Clamp(u * res - 0.5f, 0f, res - 1.001f), z = Mathf.Clamp(v * res - 0.5f, 0f, res - 1.001f);
+                int i = Mathf.Min((int)x, res - 2), j = Mathf.Min((int)z, res - 2);
+                var a = t.terrainData.GetAlphamaps(i, j, 2, 2);
+                float share = Mathf.Lerp(Mathf.Lerp(a[0, 0, dirt], a[0, 1, dirt], x - i), Mathf.Lerp(a[1, 0, dirt], a[1, 1, dirt], x - i), z - j);
+                return Mathf.SmoothStep(0f, 1f, (share - 0.45f) / 0.35f);
+            }
+            return 1f;
         }
 
         static Vector2 XZ(Transform t, float lx, float lz)
@@ -469,7 +490,7 @@ namespace Training.EditorTools
                 float jump = Mathf.Min(Mathf.Min(lp.x - jx0, jx1 - lp.x), Mathf.Min(lp.z - z0, z1 - lp.z));
                 float dress = Mathf.Min(Mathf.Min(lp.x - dx0, dx1 - lp.x), Mathf.Min(lp.z - z0, z1 - lp.z));
                 float lane = Mathf.Min(Mathf.Min(lp.x + 2.4f, 2.4f - lp.x), Mathf.Min(lp.z + 30f, 19f - lp.z));
-                return Mathf.Max(jump, Mathf.Max(dress, lane));
+                return Mathf.Max(jump + 0.7f, Mathf.Max(dress + 0.7f, lane));      // the rings' footing runs to their rails; the grass came a stride inside them (build 3770)
             }, 4f);
 
             WearRect(t, "JumpRing", jx0 + 0.5f, jx1 - 0.5f, z0 + 0.5f, z1 - 0.5f);
@@ -556,11 +577,15 @@ namespace Training.EditorTools
                     cam.transform.LookAt(look);
                     // "Before" hides the rails, rings, shed and people. The dirt footing and the cleared trees are
                     // part of the saved terrain and show in both frames.
-                    root.SetActive(false);
-                    render(cam, Path.Combine(dir, $"training-{v.Item1}-before.png"));
-                    root.SetActive(true);
-                    // standing easy, as in the game: unposed, a person in a still holds both arms out
-                    using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"training-{v.Item1}-after.png"));
+                    // with the grass blades grown round the spot, as in the game: the lawns here were flat paint (build 3770)
+                    using (Jobs.EditorTools.JobsBuild.NearPeople(look, 90f))
+                    {
+                        root.SetActive(false);
+                        try { render(cam, Path.Combine(dir, $"training-{v.Item1}-before.png")); }
+                        finally { root.SetActive(true); }
+                        // standing easy, as in the game: unposed, a person in a still holds both arms out
+                        using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"training-{v.Item1}-after.png"));
+                    }
                 }
             }
             finally

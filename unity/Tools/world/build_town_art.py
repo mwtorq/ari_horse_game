@@ -3043,17 +3043,15 @@ def homestead_shed():
             y_, r_ = -1.7 + k * 0.36 + row * 0.18, 0.165 + rnd.uniform(-0.02, 0.014)
             _log(m, (W / 2 + 0.20 + rnd.uniform(-0.03, 0.03), y_, 0.17 + row * 0.31), (W / 2 + 0.90 + rnd.uniform(-0.03, 0.03), y_, 0.17 + row * 0.31), r_, seed=row * 9 + k, wander=0.0, taper=0.97, sides=9)
     # straw bedding, a hay rack on the back wall and tied bales inside
-    m.box("t_hay", (-0.9, 0.2, 0.015), (4.6, 3.6, 0.03))
+    m.box("t_bale", (-0.9, 0.2, 0.015), (4.6, 3.6, 0.03))
     for k in range(9):                                                                      # the rack: slats leaning out from the wall
         x = -2.9 + k * 0.3
         m.beam("t_wood_old", (x, Dp / 2 - 0.16, 0.95), (x, Dp / 2 - 0.55, 1.65), 0.04)
     m.box("t_wood_old", (-1.7, Dp / 2 - 0.55, 1.65), (2.6, 0.06, 0.08))
     m.box("t_wood_old", (-1.7, Dp / 2 - 0.2, 0.93), (2.6, 0.12, 0.06))
-    m.prism("t_hay", [(Dp / 2 - 0.16, 1.0), (Dp / 2 - 0.5, 1.62), (Dp / 2 - 0.16, 1.62)], 'x', -2.95, -0.45)
-    for x, y, z in ((1.6, 1.3, 0.3), (2.5, 1.3, 0.3), (2.05, 1.3, 0.9), (1.7, 0.4, 0.3)):
-        m.box("t_hay", (x, y, z), (0.85, 0.5, 0.58))
-        for dx in (-0.2, 0.2):
-            m.box("t_rope", (x + dx, y, z), (0.02, 0.52, 0.6))                              # its two strings
+    m.prism("t_bale", [(Dp / 2 - 0.16, 1.0), (Dp / 2 - 0.5, 1.62), (Dp / 2 - 0.16, 1.62)], 'x', -2.95, -0.45)
+    for k, (x, y, z, a_) in enumerate(((1.55, 1.3, 0.02, 0.02), (2.6, 1.28, 0.02, -0.03), (2.05, 1.31, 0.385, 0.05), (1.7, 0.45, 0.02, -0.16))):
+        _bale(m, (x, y, z), (a_, 0.0), 80 + k)                                              # B1984: they were smooth boxes
     # a bucket and a halter on the front posts, a fork against the left wall
     _round(m, "t_galv", (0.0, -Dp / 2 - 0.2, 1.05), [(0.14, 0.0), (0.17, 0.29), (0.178, 0.3), (0.162, 0.3), (0.135, 0.02)], 18, lid="t_galv", base="t_galv")
     m.beam("t_iron", (0.0, -Dp / 2 - 0.1, 1.5), (0.0, -Dp / 2 - 0.2, 1.35), 0.015)
@@ -10397,12 +10395,30 @@ def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4, z=0.0
 
 
 def _cattail(m, x, y, h_, lx, ly, stalk="g_leaf"):
-    """A cattail's round stalk, its brown velvet head and the thin dry spike above it."""
-    top = Vector((x + lx, y + ly, h_))
-    m.beam(stalk, (x, y, -0.05), tuple(top), 0.011)
-    for z0, ln_, r0, r1 in ((-0.02, 0.03, 0.009, 0.019), (0.01, 0.15, 0.019, 0.019), (0.16, 0.03, 0.019, 0.008)):   # rounded ends
-        m.cyl("t_seedhead", (top.x, top.y, h_ + z0), r0, ln_, sides=7, r1=r1)
-    m.cyl("t_dunegrass", (top.x, top.y, h_ + 0.18), 0.004, 0.13, sides=3)
+    """A cattail's round stalk, its brown velvet head and the thin dry spike above it, all along the stalk's own lean (B1984:
+    the heads were six-sided flat-shaded pencils standing straight up on leaning stalks). Its picture (make_seedhead_tex.py)
+    runs once around and once from the head's foot to its top."""
+    foot, top = Vector((x, y, -0.05)), Vector((x + lx, y + ly, h_))
+    up = (top - foot).normalized()
+    e0 = up.orthogonal().normalized(); e1 = up.cross(e0)
+    size = 0.86 + 0.32 * abs(math.sin(x * 53.1 + y * 91.7 + h_ * 17.3))                          # no two heads alike
+    def turned(mat, prof, n):
+        rings = [[m.bm.verts.new(top + up * z + (e0 * math.cos(math.tau * k / n) + e1 * math.sin(math.tau * k / n)) * r) for k in range(n)] for z, r in prof]
+        z0, z1, fs = prof[0][0], prof[-1][0], set()
+        for (a, (za, _)), (b, (zb, _)) in zip(zip(rings, prof), zip(rings[1:], prof[1:])):
+            va, vb = 0.01 + 0.98 * (za - z0) / (z1 - z0), 0.01 + 0.98 * (zb - z0) / (z1 - z0)
+            for k in range(n):
+                q = (k + 1) % n
+                f = m.bm.faces.new((a[k], a[q], b[q], b[k]))
+                f.smooth = True
+                m.own_uv[f] = {a[k]: (k / n, va), a[q]: ((k + 1) / n, va), b[q]: ((k + 1) / n, vb), b[k]: (k / n, vb)}
+                fs.add(f)
+        m._tag(fs, mat)
+    ln = h_ + 0.05
+    turned(stalk, [(-ln, 0.0075), (-0.02, 0.0048)], 5)
+    r_, l_ = 0.0165 * size, 0.19 * size
+    turned("t_seedhead", [(-0.024, 0.004), (-0.018, r_ * 0.66), (-0.004, r_ * 0.95), (l_ * 0.45, r_), (l_ * 0.86, r_ * 0.94), (l_ * 0.97, r_ * 0.62), (l_ + 0.004, 0.003)], 10)
+    turned("t_dunegrass", [(l_, 0.0036), (l_ + 0.05, 0.0042), (l_ + 0.14 * size, 0.0008)], 4)
 
 
 def c_cattails():
@@ -11549,6 +11565,48 @@ def _bale(m, c, rot, seed, L=1.0, W=0.47, H=0.37):
         m.poly("t_stalk", [p + a, p - a, e])
 
 
+def c_logbench():
+    """A log seat for a campfire (B1984: the cattle camp had a city park bench): half a log, flat side up and worn pale, on
+    two short rounds. 1.7 m along x, its seat 0.44 m high. Named a bench, so it can be sat on."""
+    from mathutils import noise
+    m = Mesh("LogBench")
+    n, seg, R = 9, 10, 0.19
+    rows = []
+    for i in range(n + 1):
+        x = -0.85 + 1.7 * i / n
+        dy = 0.02 * math.sin(x * 2.1)
+        row = []
+        for k in range(seg + 1):
+            a = math.pi + math.pi * k / seg
+            q = R * (1 + 0.10 * noise.noise(Vector((x * 2.3, math.cos(a) * 1.7, math.sin(a) * 1.7))))
+            row.append(m.bm.verts.new((x, dy + q * math.cos(a), 0.44 + q * math.sin(a) * 0.95)))
+        rows.append(row)
+    bark = set()
+    for a, b in zip(rows, rows[1:]):
+        for k in range(seg):
+            f = m.bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+            f.smooth = True
+            bark.add(f)
+    m._tag(bark, "t_bark")
+    top = set()
+    for a, b in zip(rows, rows[1:]):                                                # the hewn top, its edges its own so they stay crisp
+        v = [m.bm.verts.new(q.co + Vector((0, 0, 0.004 * math.sin(q.co.x * 9)))) for q in (a[0], a[seg], b[seg], b[0])]
+        top.add(m.bm.faces.new(v[::-1] if (v[1].co - v[0].co).cross(v[2].co - v[1].co).z < 0 else v))
+    m._tag(top, "t_wood_old")
+    ends = set()
+    for row, out in ((rows[0], -1), (rows[-1], 1)):
+        v = [m.bm.verts.new(q.co) for q in row]
+        f = m.bm.faces.new(v)
+        f.normal_update()
+        if f.normal.x * out < 0:
+            f.normal_flip()
+        ends.add(f)
+    m._tag(ends, "t_wood_old")
+    for x in (-0.52, 0.52):
+        _log(m, (x, -0.24, 0.125), (x + 0.02, 0.24, 0.125), 0.135, seed=int(x * 10) + 31, wander=0.0, taper=0.98, sides=10)
+    return m.finish()
+
+
 def c_haystack():
     """A stack of small square bales: six on the ground, four on them, one on the top and one pulled off and leaning on the
     end, with loose hay trodden around the foot (B1984: the old stack was plain boxes, which read as orange planks from 20 m).
@@ -12085,7 +12143,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -13690,32 +13748,28 @@ def lodging_stall():
     bank((0.7, -hd), (hw + 0.1, -hd), (0, -1))
     bank((-0.7, -hd), (0.7, -hd), (0, -1), wide=(0.9, 1.3), high=(0.03, 0.05), step=0.35)      # trodden bare in front of the gate
     # straw bedding: a low, uneven layer, a little thicker by the walls
-    m.box("t_hay", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
+    m.box("t_bale", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
     for k in range(10):
         x = rnd.uniform(-hw + 0.4, hw - 0.4)
         y = rnd.uniform(-hd + 0.4, hd - 0.4)
-        m.box("t_hay", (x, y, 0.06), (rnd.uniform(0.5, 1.0), rnd.uniform(0.4, 0.9), 0.05), rot=(0, 0, rnd.uniform(0, 3.1)))
+        m.box("t_bale", (x, y, 0.06), (rnd.uniform(0.5, 1.0), rnd.uniform(0.4, 0.9), 0.05), rot=(0, 0, rnd.uniform(0, 3.1)))
     for sx in (-1, 1):
-        m.box("t_hay", (sx * (hw - 0.3), 0, 0.08), (0.35, D - 0.5, 0.1))
+        m.box("t_bale", (sx * (hw - 0.3), 0, 0.08), (0.35, D - 0.5, 0.1))
     # corner hay rack (back left, as you look in) with hay in it, and a water bucket on a hook (back right)
     rx, ry = hw - 0.42, hd - 0.42
     m.box("t_iron", (rx, ry, 1.25), (0.62, 0.62, 0.04), rot=(0, 0, math.radians(45)))
     for k in range(7):
         a = -0.3 + k * 0.1
         m.beam("t_iron", (rx + a * 0.7 - 0.2, ry - a * 0.7 - 0.2, 1.25), (rx + a * 0.7 + 0.05, ry - a * 0.7 + 0.05, 1.75), 0.02)
-    m.box("t_hay", (rx + 0.08, ry + 0.08, 1.5), (0.5, 0.5, 0.42), rot=(0, 0, math.radians(45)))
+    _blob(m, "t_bale", (rx + 0.02, ry + 0.02, 1.49), (0.27, 0.27, 0.23), 5, sub=3, rough=0.5, freq=2.6)
     m.cyl("t_iron", (-hw + 0.3, hd - 0.28, 0.72), 0.17, 0.32, sides=12, r1=0.2)
     m.cyl("t_water", (-hw + 0.3, hd - 0.28, 0.99), 0.18, 0.02, sides=12)
     m.box("t_iron", (-hw + 0.3, hd - 0.1, 1.08), (0.05, 0.05, 0.12))
     # a bale of hay and a pitchfork against the outside of the right wall (Unity -x side)
-    bc = (hw + 0.45, -0.6, 0.29)
-    m.box("t_hay", bc, (0.42, 0.95, 0.58))                                                  # a bale with worn, rounded edges:
-    m.box("t_hay", bc, (0.5, 0.95, 0.46))                                                   # three overlapping boxes chamfer it
-    m.box("t_hay", (bc[0], bc[1], bc[2]), (0.47, 0.97, 0.53))
-    for y in (-0.85, -0.35):
-        m.box("t_rope", (bc[0], y, bc[2]), (0.505, 0.018, 0.012 + 0.585))
+    bc = (hw + 0.46, -0.6, 0.0)
+    _bale(m, (bc[0], bc[1], 0.0), (math.pi / 2 + 0.05, 0.0), 90)                             # B1984: three overlapping boxes read as a yellow crate
     for k in range(6):                                                                       # loose straw at its foot
-        m.box("t_hay", (bc[0] + rnd.uniform(-0.35, 0.35), bc[1] + rnd.uniform(-0.6, 0.6), 0.015), (rnd.uniform(0.15, 0.3), rnd.uniform(0.05, 0.12), 0.02), rot=(0, 0, rnd.uniform(0, 3.1)))
+        m.box("t_bale", (bc[0] + rnd.uniform(-0.35, 0.35), bc[1] + rnd.uniform(-0.6, 0.6), 0.004), (rnd.uniform(0.15, 0.3), rnd.uniform(0.05, 0.12), 0.008), rot=(0, 0, rnd.uniform(0, 3.1)))
     m.beam("t_stallframe", (hw + 0.2, 0.6, 0.0), (hw + 0.12, 0.75, 1.45), 0.035)
     m.box("t_iron", (hw + 0.2, 0.6, 0.12), (0.03, 0.22, 0.22))
     return m.finish()

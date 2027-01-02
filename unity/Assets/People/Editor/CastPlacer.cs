@@ -204,7 +204,11 @@ namespace People.EditorTools
                 // Open ground = the top surface is level and within 0.6 m of the land (a road, a plaza, a porch step),
                 // not a roof, a shed or a log pile standing over it.
                 if (top.normal.y < 0.8f) return false;
-                return float.IsNegativeInfinity(ground) || top.point.y - ground < 0.6f;
+                if (!float.IsNegativeInfinity(ground) && top.point.y - ground >= 0.6f) return false;
+                // not on a seat, and not with a leg in one beside it (the log seats round a campfire, B1984)
+                if (!(top.collider is TerrainCollider) && top.collider.name.ToLowerInvariant().Contains("bench")) return false;
+                var feet = new Vector3(px, top.point.y, pz);
+                return !Physics.CheckCapsule(feet + Vector3.up * 0.47f, feet + Vector3.up * 1.5f, 0.27f, ~0, QueryTriggerInteraction.Ignore);
             }
             if (Clear(x, z)) return true;
             foreach (float r in new[] { 2.5f, 5f })
