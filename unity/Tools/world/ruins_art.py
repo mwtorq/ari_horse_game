@@ -13,7 +13,7 @@ import math, random
 import bmesh
 from mathutils import Matrix, Vector, noise
 
-RUIN_MODELS = ["RuinWall", "RuinWallB", "RuinWallC", "RuinTower"]
+RUIN_MODELS = ["RuinWall", "RuinWallB", "RuinWallC", "RuinTower", "RuinRubble", "RuinBlocks"]
 GROUND = 0.3
 STEP = 0.28                                                                        # mesh spacing along and up a wall
 UV_M = {"t_stone": 3.0, "t_stone_moss": 3.0, "t_stone_stained": 3.0, "t_menhir": 2.2}
@@ -369,5 +369,31 @@ def tower(G):
     return _finish(m, cards, 4)
 
 
+def rubble(G, name, seed, heaps, loose, reach):
+    """Stones out of the walls, sunk in the turf with grass grown up between them: heaps as (x, y, stones, spread), and
+    single blocks thrown wider, the farther the smaller."""
+    m, rng = G["Mesh"](name), random.Random(seed)
+    for x, y, n, sp in heaps:
+        _rubble(m, x, y, n, sp, rng)
+    tufts = []
+    for k in range(loose):
+        a, r = rng.uniform(0, 2 * math.pi), reach * rng.uniform(0.3, 1.0)
+        big = 1.25 - 0.6 * r / reach
+        s = [big * rng.uniform(0.4, 0.95), big * rng.uniform(0.32, 0.6), big * rng.uniform(0.28, 0.46)]
+        x, y = r * math.cos(a), r * math.sin(a)
+        _stone(m, (x, y, GROUND + s[2] * rng.uniform(-0.05, 0.22)), s, rng, yaw=rng.uniform(0, 3.1), tilt=0.35)
+        for _ in range(3):
+            q = rng.uniform(0, 2 * math.pi)
+            tufts.append((x + 0.5 * s[0] * math.cos(q) * 1.15, y + 0.5 * s[1] * math.sin(q) * 1.3, GROUND, rng.uniform(0.18, 0.42)))
+    for x, y, n, sp in heaps:
+        for _ in range(n):
+            q, r = rng.uniform(0, 2 * math.pi), sp * rng.uniform(0.5, 1.2)
+            tufts.append((x + r * math.cos(q), y + r * math.sin(q), GROUND, rng.uniform(0.2, 0.5)))
+    _tufts(m, rng, tufts, _flat)
+    return _finish(m, [], seed)
+
+
 def models(G):
-    return [("RuinWall", lambda: wall_gate(G)), ("RuinWallB", lambda: wall_tall(G)), ("RuinWallC", lambda: wall_fallen(G)), ("RuinTower", lambda: tower(G))]
+    return [("RuinRubble", lambda: rubble(G, "RuinRubble", 1561, [(0.0, 0.0, 15, 1.35), (1.7, 0.7, 7, 0.8)], 7, 3.4)),
+            ("RuinBlocks", lambda: rubble(G, "RuinBlocks", 1562, [], 9, 3.2)),
+            ("RuinWall", lambda: wall_gate(G)), ("RuinWallB", lambda: wall_tall(G)), ("RuinWallC", lambda: wall_fallen(G)), ("RuinTower", lambda: tower(G))]
