@@ -7960,8 +7960,13 @@ def c_fairtent():
         m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
         m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
         m.text("t_iron", ("JAM", "HONEY", "PEACH")[k % 3], (x, -2.2 - 0.0685, 1.106), 0.022)      # written on the label, facing the fans
-        m.cyl("t_canvas", (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
-        m.cyl("t_canvas", (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
+        cap_ = ("t_weave_red", "t_gingham", "t_weave_blue", "t_gingham", "t_weave_red", "t_weave_blue")[k]    # woven cloth, not plain white (build 3770: white caps read as plastic lids)
+        m.cyl(cap_, (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
+        m.cyl(cap_, (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
+        for q in range(11):                                                       # gathered into soft folds under the string
+            a_ = 2 * math.pi * (q + 0.37 * k) / 11
+            m.box(cap_, (x + 0.067 * math.cos(a_), -2.2 + 0.067 * math.sin(a_), 1.2 - 0.002 * (q % 3)), (0.008, 0.012, 0.026 + 0.004 * (q % 2)),
+                  rot=(0, math.radians(-24), a_))
         m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
     for k in range(3):                                                            # pies cooling on the counter
         x = -0.6 + 0.55 * k

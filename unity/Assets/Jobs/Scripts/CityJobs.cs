@@ -171,10 +171,10 @@ namespace Jobs
                         L.At(3.6f, -5.7f).Do("scoop", 2.5f, "Scooping grain into a bucket", 0.8f).Look(4.4f, -6f).Hold("bucket"),
                         L.At(7f, 3f).Say("Pour the lesson horse his grain").Do("pour", 2.4f, "Pouring the grain", 0.75f).Look(5.9f, 3.6f),
                         L.At(7f, 9f).Say("And the warmblood his").Do("pour", 2.4f, "Pouring the grain", 0.75f).Look(5.9f, 9.6f).Hold("") } },
-                    new Step("Fill the water buckets") { act = "Dip a bucket", o = 5f, s = 11.5f, legs = new[] {
-                        L.At(6.3f, 11.5f).Do("scoop", 2.5f, "Filling the bucket at the trough", 0.6f).Look(5f, 11.5f).Hold("bucket"),
+                    new Step("Fill the water buckets") { act = "Dip a bucket", o = 5f, s = 11.5f, legs = new[] {      // at the trough's near side: from o 6.3 your hands dipped into the air a meter short of it (build 3770)
+                        L.At(5.85f, 11.5f).Do("scoop", 2.5f, "Filling the bucket at the trough", 0.6f).Look(5f, 11.5f).Hold("bucket"),
                         L.At(7f, 9f).Say("Water the warmblood").Do("pour", 2.8f, "Filling his water bucket", 0.75f).Look(5.9f, 9.6f),
-                        L.At(6.3f, 11.5f).Say("Fill the bucket again").Do("scoop", 2.5f, "Filling the bucket at the trough", 0.6f).Look(5f, 11.5f),
+                        L.At(5.85f, 11.5f).Say("Fill the bucket again").Do("scoop", 2.5f, "Filling the bucket at the trough", 0.6f).Look(5f, 11.5f),
                         L.At(7f, 3f).Say("Water the lesson horse").Do("pour", 2.8f, "Filling his water bucket", 0.75f).Look(5.9f, 3.6f).Hold("") } },
                     new Step("Brush the lesson horse") { act = "Take the brush", o = 5.8f, s = 2f, legs = new[] {
                         L.At(7f, 2.7f).Say("Brush his neck and shoulder").Do("brush", 4f, "Brushing his neck", 1.25f).Look(5.8f, 2.7f),
