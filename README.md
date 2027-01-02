@@ -224,6 +224,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - The gray Arabian's fine freckles run from its body down its legs, with no dark patches or line at the hind legs.
   - Gypsy Vanners have white lower legs, white feathering and pale hooves under their brown or black patches.
   - Black and white horses have clean white hair with no dark smudges.
+  - Palominos, duns and buckskins are a warm gold with no green tint.
   - On the Saddlebred and Tennessee Walking Horse pintos, the brown of the thigh runs down to a ragged edge at the hock.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
