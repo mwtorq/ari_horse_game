@@ -2542,6 +2542,7 @@ Use those only for testing a branch.
   - You can sit on a carriage's passenger seats from the sidewalk (B2430).
   - After dark the city's lights glow in the haze over its streets, and only the brightest stars show there (B2432).
   - After dark, three small lamps on curved arms light the name board over each shop window on the city's side streets.
+  - The shops' light shows through their striped canvas awnings at night.
     - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, and the wheel paths down each lane are worn darker (B2048).
   - Worn white lines mark the parking places along the curbs, and every bus stop has a painted box with BUS STOP in it.

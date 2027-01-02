@@ -2128,7 +2128,7 @@ namespace CityLife.EditorTools
             var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<int> t)>();
             var hits = new RaycastHit[32];
             int made = 0;
-            var signs = new List<(Vector3 at, Quaternion rot)>();
+            var signs = new List<(Vector3 at, Quaternion rot)>(); var awnings = new List<(Vector3 at, Quaternion rot)>();
             foreach (var p in props)
             {
                 if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
@@ -2153,7 +2153,7 @@ namespace CityLife.EditorTools
                         }
                         if (!paved || blocked) continue;
                         // The name boards on the three sides without awnings get lamps (B2443).
-                        if (side > 0) signs.Add((new Vector3(p.x, p.y, p.z) + o * (face - 0.02f) + a * (-along * 0.5f + Bay + w * 2f * Bay), rot));
+                        (side > 0 ? signs : awnings).Add((new Vector3(p.x, p.y, p.z) + o * (face - 0.02f) + a * (-along * 0.5f + Bay + w * 2f * Bay), rot));
                         var key = new Vector2Int(Mathf.FloorToInt((foot.x - cl.center.x) / 222f), Mathf.FloorToInt((foot.z - cl.center.y) / 222f));
                         if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
                         // Three strips out from the wall, so the picture does not bend where the patch widens.
@@ -2188,15 +2188,15 @@ namespace CityLife.EditorTools
                 glows.Add(go);
             }
             cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
-            Debug.Log($"[CityLife] lamps over the shop signs: {SignLamps(cl, holder, signs)}");
+            Debug.Log($"[CityLife] lamps over the shop signs: {SignLamps(cl, holder, signs, awnings)}");
             return made;
         }
 
         /// <summary>Three small lamps on curved arms over the name board of each shop window (B2443), on the sides of the plain city
         /// buildings that have no awnings. The boards were nearly black at night. Their light on the boards is CityLife/SignWash, one
         /// mesh for each 222 m, on from dusk to dawn; the lamps themselves are a pool of 12 sets that a <see cref="CityParking"/>
-        /// moves to the boards near you. Each place is the wall's face at the window's middle, at the building's foot.</summary>
-        static string SignLamps(CityLife cl, Transform root, List<(Vector3 at, Quaternion rot)> signs)
+        /// moves to the boards near you. The canvas awnings on the front get the shop's light the same way (B2448). Each place is the wall's face at the window's middle, at the building's foot.</summary>
+        static string SignLamps(CityLife cl, Transform root, List<(Vector3 at, Quaternion rot)> signs, List<(Vector3 at, Quaternion rot)> awnings)
         {
             const int Pool = 12;
             const float Shown = 36f, Top = 3.365f, Wide = 1.65f;                 // the arms start between the board and the header's top edge
@@ -2207,16 +2207,33 @@ namespace CityLife.EditorTools
 
             var wash = new Material(shader) { name = "City_SignWash" };
             var glows = new List<GameObject>();
-            foreach (var patch in signs.GroupBy(q => new Vector2Int(Mathf.FloorToInt((q.at.x - cl.center.x) / 222f), Mathf.FloorToInt((q.at.z - cl.center.y) / 222f))))
+            foreach (var patch in signs.Select(q => (q.at, q.rot, cloth: false)).Concat(awnings.Select(q => (q.at, q.rot, cloth: true)))
+                         .GroupBy(q => new Vector2Int(Mathf.FloorToInt((q.at.x - cl.center.x) / 222f), Mathf.FloorToInt((q.at.z - cl.center.y) / 222f))))
             {
-                var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+                var v = new List<Vector3>(); var uv = new List<Vector3>(); var t = new List<int>();
                 foreach (var q in patch)
                 {
-                    Vector3 o = q.rot * Vector3.forward * 0.08f, a = q.rot * Vector3.right;
-                    int at = v.Count;
-                    foreach (var c in new[] { new Vector2(-3.4f, 1.3f), new Vector2(3.4f, 1.3f), new Vector2(3.4f, 3.4f), new Vector2(-3.4f, 3.4f) })
-                    { v.Add(q.at + o + a * c.x + Vector3.up * c.y); uv.Add(c); }
-                    t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });              // faces out from the wall
+                    Vector3 o = q.rot * Vector3.forward, a = q.rot * Vector3.right;
+                    // Four corners by how far along, how far up and how far out, in the order that faces the one who looks at it.
+                    void Card(float wide, float y0, float out0, float y1, float out1, float v0, float v1, float times, bool flip = false)
+                    {
+                        int at = v.Count;
+                        foreach (var (x, y, z, k) in new[] { (-wide, y0, out0, v0), (wide, y0, out0, v0), (wide, y1, out1, v1), (-wide, y1, out1, v1) })
+                        { v.Add(q.at + o * z + a * x + Vector3.up * y); uv.Add(new Vector3(x, k, times)); }
+                        t.AddRange(flip ? new[] { at, at + 2, at + 1, at, at + 3, at + 2 } : new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+                    }
+                    if (!q.cloth) { Card(3.4f, 1.3f, 0.08f, 3.4f, 0.08f, 1.3f, 3.4f, 0f); continue; }
+                    // The awning's shape is _city_awning's in build_town_art.py: 1.42 m out, 3.44 m high at the wall and 2.92 at its front bar.
+                    Card(2.63f, 2.932f, 1.455f, 3.465f, 0.02f, 1f, 0f, 4f);                           // the top, over the cloth
+                    Card(2.60f, 2.83f, 1.40f, 3.35f, 0.02f, 1f, 0f, 9f, true);                        // the underside, below where it sags
+                    Card(2.63f, 2.735f, 1.455f, 2.932f, 1.455f, 1f, 1f, 5f);                          // the hanging edge
+                    foreach (float end in new[] { -2.65f, 2.65f })                                    // and its two ends
+                    {
+                        int at = v.Count;
+                        foreach (var (y, z) in new[] { (2.88f, 0.02f), (2.88f, 1.42f), (2.93f, 1.42f), (3.45f, 0.02f) })
+                        { v.Add(q.at + o * z + a * end + Vector3.up * y); uv.Add(new Vector3(0f, z / 1.42f, 4f)); }
+                        t.AddRange(end < 0f ? new[] { at, at + 1, at + 2, at, at + 2, at + 3 } : new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+                    }
                 }
                 var mesh = new Mesh { name = "City_SignWash_" + patch.Key.x + "_" + patch.Key.y };
                 mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
@@ -2296,7 +2313,7 @@ namespace CityLife.EditorTools
             mover.indoors = true;
             mover.lodSize = size; mover.lodEnd = size / (Shown * view);
             cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
-            return $"{signs.Count} name boards lit, {each} triangles a set, a pool of {pool.Count}";
+            return $"{signs.Count} name boards and {awnings.Count} awnings lit, {each} triangles a set, a pool of {pool.Count}";
         }
 
         /// <summary>A round body turned about an axis from a point: each of the profile's points is how wide and how far along.</summary>
