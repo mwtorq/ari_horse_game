@@ -278,6 +278,39 @@ namespace Training.EditorTools
             }
         }
 
+        static int vergeAt;
+
+        /// <summary>The grass left standing under a length of rail (B2579), a little to the left of the way from a to b: 3 m strips that
+        /// run with the ground, every fourth one with wildflowers, now and then one missing. Nothing to bump into, and not drawn
+        /// from farther than about 90 m.</summary>
+        static void Verge(Transform parent, Vector2 a, Vector2 b, float left = 0.22f)
+        {
+            vergeAt++;
+            if (vergeAt % 9 == 5) return;
+            Vector2 u = (b - a).normalized, off = new Vector2(-u.y, u.x) * left;
+            bool turned = vergeAt % 2 == 0;
+            var go = Rail(vergeAt % 4 == 0 ? "RailGrassB" : "RailGrass", 3f, (turned ? b : a) + off, (turned ? a : b) + off, parent);
+            if (go == null) return;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+            var drawn = go.GetComponentsInChildren<MeshRenderer>(true);
+            foreach (var r in drawn) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (go.GetComponentInChildren<LODGroup>(true) != null) return;
+            var lod = go.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(0.03f, drawn) });
+            lod.RecalculateBounds();
+        }
+
+        static void VergeLine(Transform parent, Vector2 a, Vector2 b, float gapFrom = -1f, float gapTo = -1f)
+        {
+            float len = Vector2.Distance(a, b);
+            int n = Mathf.Max(1, Mathf.RoundToInt(len / 3f));
+            for (int i = 0; i < n; i++)
+            {
+                float mid = (i + 0.5f) * len / n;
+                if (gapFrom < 0f || mid < gapFrom || mid > gapTo) Verge(parent, Vector2.Lerp(a, b, (float)i / n), Vector2.Lerp(a, b, (i + 1f) / n));
+            }
+        }
+
         // ------------------------------------------------------------------ harrowed footing (B2224)
 
         const float WearAcross = 8f, WearAlong = 16f, WearLift = 0.025f;
@@ -441,6 +474,7 @@ namespace Training.EditorTools
                     if (outer && Mathf.Abs(Mathf.DeltaAngle(mid, 180f)) < 9f) continue;                  // the gap
                     Vector2 p0 = XZ(t, a * Mathf.Cos(a0), b * Mathf.Sin(a0)), p1 = XZ(t, a * Mathf.Cos(a1), b * Mathf.Sin(a1));
                     Rail("TrackRail", 3f, p0, p1, rails);
+                    if (outer) Verge(rails, p1, p0); else Verge(rails, p0, p1);                            // on the lawn's side of both rails
                 }
             }
 
@@ -506,6 +540,10 @@ namespace Training.EditorTools
             Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z1), XZ(t, jx1, z1));
             Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z1), XZ(t, jx1, z0), 14f, 20f);
             Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z0), XZ(t, jx0, z0));
+            VergeLine(jumpRing, XZ(t, jx0, z0), XZ(t, jx0, z1));                                          // the same way around: the lawn is on the left
+            VergeLine(jumpRing, XZ(t, jx0, z1), XZ(t, jx1, z1));
+            VergeLine(jumpRing, XZ(t, jx1, z1), XZ(t, jx1, z0), 13f, 23.5f);                              // not where the gate swings
+            VergeLine(jumpRing, XZ(t, jx1, z0), XZ(t, jx0, z0));
             // The gap is the one length in the middle. The rail after it has no post of its own there: the open gate brings it.
             {
                 int n = Mathf.RoundToInt((z1 - z0) / 3f);
@@ -525,6 +563,19 @@ namespace Training.EditorTools
             Line(dressRing, "ArenaBoard", 2f, XZ(t, dx1, z0), XZ(t, dx1, z1));
             Line(dressRing, "ArenaBoard", 2f, XZ(t, dx1, z1), XZ(t, dx0, z1));
             Line(dressRing, "ArenaBoard", 2f, XZ(t, dx0, z1), XZ(t, dx0, z0), 15.4f, 18.6f);
+
+            VergeLine(dressRing, XZ(t, dx1, z0), XZ(t, dx0, z0));
+            VergeLine(dressRing, XZ(t, dx1, z1), XZ(t, dx1, z0));
+            VergeLine(dressRing, XZ(t, dx0, z1), XZ(t, dx1, z1));
+            VergeLine(dressRing, XZ(t, dx0, z0), XZ(t, dx0, z1), 14.5f, 19.5f);
+
+            // A used yard (B2579): a rail to tie up at and barrels by the shed, and a bench to watch a lesson from.
+            Town("HitchRail", At(t, 7.4f, 24.2f), 0f, t);
+            Town("Barrel", At(t, -5.5f, 24.6f), 20f, t);
+            Town("Barrel", At(t, -6.2f, 24.9f), 75f, t);
+            Town("Bench", At(t, -3.9f, 9.6f), 90f, t);
+            Town("YardShrubB", At(t, -5.3f, 27.4f), 90f, t);
+            Town("YardShrubA", At(t, -5.2f, 29.4f), 40f, t);
 
             // Yard: shed, water, hay, and the trainer where the two gates meet.
             Town("HomesteadShed", At(t, 0f, 27f), 180f, t, 1f, true);

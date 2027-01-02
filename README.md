@@ -972,6 +972,7 @@ Each sport has a venue out in the countryside, with a host:
   - Juniper Pond's shore greens along the water with sedge, bunch grass and willows.
   - The Polo Field is mowed in bands, and its chalk lines run uneven, as a line marker leaves them.
   - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
+  - At Red Bluffs broken ledges of caprock climb from the walls to the rim, fallen blocks lie at their foot, and bunch grass, yucca and sagebrush stand on the flat in front.
   - Line Camp's saddle shed is gray boards, with Western saddles and woven blankets on its racks and a tin bucket (B2490).
   - The log cabin at Mountain Hut, the Ranger Station, Line Camp and Trapper's Cabin has weathered logs with drying cracks, a porch of gray boards, plank steps on laid stone and a half-log bench (B2512).
   - Inside it, a plank door stands on ledges and strap hinges, a boarded bunk and a strapped chest line the walls, and split firewood fills the wood box.
@@ -1962,6 +1963,7 @@ Use those only for testing a branch.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
   - The rails around the tracks and rings run with the slope of the ground and meet on their posts.
   - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
+  - Long grass and wildflowers grow under the rails where the mower can't reach, and the training farm's yard has a hitching rail, barrels and a bench to watch a lesson from.
   - The track rails, ring boards and show jumps are old boards with white and colored paint flaking off them, and the jump poles rest in galvanized cups (B2473, B2475).
   - Country post-and-rail fences are weathered gray wood with worn posts (B2474).
   - The jump ring's rails meet on their corner posts, with an open gate at its way in.

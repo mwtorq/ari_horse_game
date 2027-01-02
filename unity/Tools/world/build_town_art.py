@@ -3427,6 +3427,36 @@ def track_drag():
     return m.finish()
 
 
+def rail_grass(name, seed, flowers):
+    """3 m of the grass a mower cannot reach under a fence (B2579): knee-high tufts of the lawn's own picture in two loose rows,
+    thick at some posts and thin between, with a few wildflowers. Runs along x; weeds_dry_turf, so it follows the seasons."""
+    import random
+    rng, m, cells = random.Random(seed), Mesh(name), []
+    li = m.slot("weeds_dry_turf")
+    n = 15
+    for k in range(n + flowers):
+        flower = k >= n
+        x = rng.uniform(-1.3, 1.3) if flower else -1.5 + 3.0 * (k + rng.uniform(0.1, 0.9)) / n
+        y, big = rng.gauss(0, 0.13), rng.uniform(0.72, 1.18) * (1.0 + 0.22 * math.sin(x * 2.3 + seed))
+        w, h = (0.46, 0.50) if flower else (0.62 * big, 0.40 * big)
+        cell = rng.randrange(4)
+        a = rng.uniform(-0.5, 0.5)
+        for t in (a, a + 1.5):
+            if t != a and not flower and k % 3 == 1:
+                continue
+            c, q = math.cos(t) * w / 2, math.sin(t) * w / 2
+            f = m.bm.faces.new([m.bm.verts.new(v) for v in ((x - c, y - q, -0.05), (x + c, y + q, -0.05), (x + c, y + q, h), (x - c, y - q, h))])
+            f.material_index = li
+            cells.append((cell, flower, rng.random() < 0.5))
+    ob = m.finish(recalc=False)
+    uvl = ob.data.uv_layers[0].data
+    for p, (cell, flower, flip) in zip(ob.data.polygons, cells):
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = ((cell + 0.01 + (1 - a if flip else a) * 0.98) / 4, (0.0 if flower else 0.5) + b * 0.495)
+    ob.data.normals_split_custom_set([(0.0, 0.0, 1.0)] * len(ob.data.loops))                # lit from above, as the lawn's tufts are
+    return ob
+
+
 def arena_letter():
     m = Mesh("ArenaLetter")
     # the board stands on top of its post: the letter is on both sides, and the post used to run up over it at the back (B1879)
@@ -3560,7 +3590,7 @@ def jump(name, oxer):
     return m.finish()
 
 
-TRACK_MODELS = [("FenceRail", fence_rail), ("FenceRailPost", fence_rail_post), ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("TrackGate", track_gate),
+TRACK_MODELS = [("RailGrass", lambda: rail_grass("RailGrass", 1, 0)), ("RailGrassB", lambda: rail_grass("RailGrassB", 2, 4)), ("FenceRail", fence_rail), ("FenceRailPost", fence_rail_post), ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("TrackGate", track_gate),
                 ("TrackPole", track_pole), ("JumpVertical", lambda: jump("JumpVertical", False)), ("JumpOxer", lambda: jump("JumpOxer", True)),
                 ("Signpost", lambda: signpost()), ("HomesteadShed", lambda: homestead_shed_pair()), ("Mailbox", lambda: mailbox()), ("ChuckWagon", lambda: c_chuckwagon()), ("FarmSign", lambda: flat_sign("FarmSign", 2.3, 0.56, True))]
 
@@ -10235,6 +10265,17 @@ def c_redslab():
     return _near_and_far(ob, "RedSlab", 3600, 650)
 
 
+def c_redcap():
+    """A broken ledge of caprock (B2578): one thick bed and a shorter one on its back, lying level. About a thousand lie over the walls
+    at Red Bluffs, some 12 m up, so it is lighter than the blocks on the ground."""
+    m = Mesh("RedCap")
+    _slab(m, "t_redrock_bed", (0, 0, 0.42), (1.75, 1.0, 0.6), 83, sub=5, rough=0.3, freq=1.2)
+    _slab(m, "t_redrock_bed", (-0.5, -0.5, 1.02), (0.95, 0.62, 0.3), 84, sub=4, rough=0.34, freq=1.4)
+    ob = m.finish()
+    _ledges(ob, 83, 0.7, 0.45)
+    return _near_and_far(ob, "RedCap", 1500, 260)
+
+
 def _ledges(ob, seed=1984, size=1.0, deep=1.0):
     """Breaks the slabs of a close red rock wall into real sandstone (B1984, build 3770: the slabs over the canyon camp
     were broad smooth facets): thin beds with hard upper lips and worn undersides, upright joints that split a bed into
@@ -11098,7 +11139,7 @@ COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("Des
                   ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("ChimneySmoke", c_chimneysmoke), ("ChimneySmokeWinter", c_chimneysmokewinter), ("FairTent", c_fairtent), ("FairTentPlain", lambda: c_fairtent(True)), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
-                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
+                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("RedCap", c_redcap), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
                   ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("PalmYoung", c_palmyoung), ("StoneWell", c_stonewell),
                   ("WagonWreck", c_wagonwreck)]
 
@@ -11112,7 +11153,7 @@ def export_country():
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
         if name == "Hoodoo":                                             # a light copy for far views (B2069); CanyonWall brings its own
             made = made + [far_join(made, name, 0.2)]
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "Cairn", "Waterfall", "Igloo", "Palm", "PalmYoung", "BluffLedge", "BrookStones", "AdobeWall"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "CanyonWall", "RedBoulders", "RedSlab", "RedCap", "Cairn", "Waterfall", "Igloo", "Palm", "PalmYoung", "BluffLedge", "BrookStones", "AdobeWall"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
