@@ -45,6 +45,7 @@ Shader "Style/Sky"
                 half _StyleLDR;                 // 1 where the picture is cut off at 1 (3 GB devices): set by Style.StyleLook
                 float _Scale;
                 float _Drift;
+                half _Overcast;                 // 0 clear to 1 gray, while rain or snow falls (RanchClock.CloudOver)
                 float _AuroraOut;               // 0 to 1 while the northern lights are out (World.WorldAurora, B1689)
                 float4 _MainLightPosition;      // set by the render pipeline: direction to the sun
                 half4 _MainLightColor;          // and its color (the game's clock turns it orange at sunset, blue at night)
@@ -183,6 +184,25 @@ Shader "Style/Sky"
                 return saturate(1.0 - away * away) * (0.06 + 0.94 * power * power * power * power);
             }
 
+            float Noise3(float3 p)
+            {
+                float3 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float4 a = float4(Hash3(i), Hash3(i + float3(1, 0, 0)), Hash3(i + float3(0, 1, 0)), Hash3(i + float3(1, 1, 0)));
+                return lerp(lerp(a.x, a.y, f.x), lerp(a.z, a.w, f.x), f.y);
+            }
+
+            // A gray sky, as the everyday look has it (PhotoSky, B2336).
+            half3 GraySky(float3 d)
+            {
+                float2 lie = d.xz / (max(d.y, 0.0) + 0.16);
+                half folds = Noise3(float3(lie * 0.9, 3.0)) * 0.55 + Noise3(float3(lie * 2.3 + 7.0, 9.0)) * 0.30 + Noise3(float3(lie * 5.9, 21.0)) * 0.15;
+                folds = lerp(0.5, folds, smoothstep(0.0, 0.18, d.y));
+                half toSun = saturate(dot(d, _MainLightPosition.xyz));
+                half3 gray = lerp(half3(0.36, 0.40, 0.46), half3(0.64, 0.68, 0.74), smoothstep(0.25, 0.75, folds));
+                return gray * (1.0 + 0.25 * toSun * toSun * toSun) * lerp(1.06, 0.88, saturate(d.y));
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 float3 d = normalize(i.dir);
@@ -249,6 +269,7 @@ Shader "Style/Sky"
                     half star = Stars(d, 46.0, 0.30, 0.0019) + 0.55 * Stars(d.zxy + 0.37, 90.0, 0.22, 0.0014);
                     sky += half3(0.85, 0.90, 1.0) * (star * night * (1.0 - max(e1, e2)) * 1.1);
                 }
+                if (_Overcast > 0.01) sky = lerp(sky, GraySky(d) * lerp(1.0, 0.09, night), _Overcast * 0.95);
                 // The land and sea fade into the haze, so the sky does too at the horizon: it stayed pale cream behind blue
                 // haze, a hard line right across every wide view (build 3756). Same step as the everyday sky (PhotoSky).
                 sky = lerp(sky, unity_FogColor.rgb, 1.0 - smoothstep(-0.006, 0.085, d.y));
