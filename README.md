@@ -1717,6 +1717,7 @@ Use those only for testing a branch.
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
   - The two galvanized cans in the food room stand clear of the barn wall, and the saddles in the tack room sit on longer racks instead of reaching into the wall.
+  - Those saddles hang whole, with their stirrups and their cinch straps undone, on racks of two sloping boards that fit under them (B1984).
   - The build fails if anything in either room, on the floor or hung on a wall, passes through a wall.
   - The grain sacks are solid, and both rooms have clear glass windows with bars (B1871).
   - The lamps light each room from the moment you step up to its door (B1872).
