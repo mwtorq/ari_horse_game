@@ -4032,13 +4032,13 @@ namespace CityLife.EditorTools
             // The shade at a thing's foot: which patch (0 solid, 1 on legs at its two ends, 2 a round foot), its middle in
             // the thing's own space, and half its width and depth.
             int feet = 0;
-            void Foot(Vector3 at, Quaternion rot, int cell, float cx, float cz, float hx, float hz)
+            void Foot(Vector3 at, Quaternion rot, int cell, float cx, float cz, float hx, float hz, byte show = 255)
             {
                 Vector3 P(float x, float z) { var p = at + rot * new Vector3(cx + x, 0f, cz + z); p.y = cl.walkY + 0.0195f; return p; }
                 float y0 = cell * 0.25f + 0.002f, y1 = y0 + 0.246f;
                 Quad(new[] { P(-hx, -hz), P(hx, -hz), P(hx, hz), P(-hx, hz) },
                      new[] { new Vector2(0.505f, y0), new Vector2(0.999f, y0), new Vector2(0.999f, y1), new Vector2(0.505f, y1) },
-                     new byte[] { 255, 255, 255, 255 });
+                     new[] { show, show, show, show });
                 feet++;
             }
             foreach (var (kind, at, rot) in propFeet)
@@ -4061,9 +4061,9 @@ namespace CityLife.EditorTools
                         foreach (float px in new[] { -1.95f, 1.95f }) { Foot(at, rot, 2, px, 0.65f, 0.24f, 0.24f); Foot(at, rot, 2, px, -0.71f, 0.24f, 0.24f); }
                         Foot(at, rot, 2, 2.5f, 1f, 0.24f, 0.24f);
                         break;
-                    case "Bike":                                    // under the wheels, and a fainter strip between them
-                        Foot(at, rot, 0, 0.03f, 0f, 0.85f, 0.2f);
-                        Foot(at, rot, 2, -0.5f, 0f, 0.24f, 0.14f); Foot(at, rot, 2, 0.56f, 0f, 0.24f, 0.14f);
+                    case "Bike":                                    // where the tires touch, and hardly any between them: it was one dark bar (B2398)
+                        Foot(at, rot, 0, 0.03f, 0f, 0.95f, 0.34f, 56);
+                        Foot(at, rot, 2, -0.5f, 0f, 0.26f, 0.09f); Foot(at, rot, 2, 0.56f, 0f, 0.26f, 0.09f);
                         break;
                     case "Prop_Rack":
                         foreach (float hx in new[] { -0.8f, 0f, 0.8f })
