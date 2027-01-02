@@ -785,6 +785,7 @@ namespace Jobs.EditorTools
                     if (relax != null) relax.ApplyNow();
                     if (a.riding) a.ApplyPose();          // feet on the pedals, hands on the grips
                     else if (a.work != null) a.WorkPose(0.3f);      // a picker's hands at the vine
+                    var animal = new List<GameObject>();
                     foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                     {
                         if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
@@ -797,15 +798,17 @@ namespace Jobs.EditorTools
                         go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
                         smr.enabled = false; hidden.Add(smr);
                         list.Add(go);
-                        // A scaled animal model (the kitten) stands on its lowest point in the pose shown, whatever its clip does.
-                        if (!a.riding && smr.transform.lossyScale.x < 0.5f)
-                        {
-                            float lo = float.MaxValue;
-                            foreach (var v in mesh.vertices) lo = Mathf.Min(lo, go.transform.TransformPoint(v).y);
-                            float off = lo - a.transform.position.y;
-                            if (lo < float.MaxValue && Mathf.Abs(off) < 0.5f) go.transform.position -= Vector3.up * off;
-                            Debug.Log($"[Jobs] actor still {a.name}: baked {smr.name} lowest point {off:F3} m off the ground");
-                        }
+                        if (!a.riding && smr.transform.lossyScale.x < 0.5f) animal.Add(go);
+                    }
+                    // A scaled animal model (the kitten) stands on its lowest point in the pose shown, whatever its clip does:
+                    // all its parts together (build 3769: each part was set down on its own, and her whiskers lay on the ground).
+                    if (animal.Count > 0)
+                    {
+                        float lo = float.MaxValue;
+                        foreach (var go in animal) foreach (var v in go.GetComponent<MeshFilter>().sharedMesh.vertices) lo = Mathf.Min(lo, go.transform.TransformPoint(v).y);
+                        float off = lo - a.transform.position.y;
+                        if (lo < float.MaxValue && Mathf.Abs(off) < 0.5f) foreach (var go in animal) go.transform.position -= Vector3.up * off;
+                        Debug.Log($"[Jobs] actor still {a.name}: lowest point {off:F3} m off the ground");
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("[Jobs] actor pose skipped: " + e.Message); }

@@ -645,6 +645,7 @@ namespace Rider
                 // ground already dressed bakes its own from that the first time it is drawn.
                 if (ground.Count > 0)
                     foreach (var td in fresh) if (td != null) td.SetBaseMapDirty();
+                Shader.SetGlobalFloat("_WorldStubble", s == Season.Winter ? 1f : 0f);       // dry grass past the last tuft (B2309)
                 // Winter (B436): ground cover sinks into the snow by a quarter of its height, so a grass edge beside a path
                 // reads as a low drift rather than a white wall.
                 foreach (var td in fresh) if (td != null) SetDrift(td, s == Season.Winter);

@@ -143,7 +143,10 @@ Shader "World/Water"
                 // The haze color is the color of the sky low down and follows the hour and the weather: water mirrors at
                 // least that, a little bluer higher up. The open sea takes less of it and keeps its darker horizon.
                 half3 haze = unity_FogColor.rgb * lerp(half3(1.0h, 1.0h, 1.0h), half3(0.35h, 0.60h, 0.95h), saturate(R.y));
-                refl = max(refl, haze * lerp(0.38h, 0.60h, max(step(0.5h, _Fresh), marsh)));
+                refl = max(refl, haze * lerp(0.38h, 0.60h, marsh));
+                // Fresh water takes the sky from the haze alone (build 3769, the first in linear color): where the scene's picture
+                // was the brighter of the two in red only, thin pink rings lay on the river at the Old Stone Bridge.
+                refl = lerp(refl, haze * 1.05h, step(0.5h, _Fresh));
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
                 half fresh = step(0.5, _Fresh);
@@ -154,15 +157,20 @@ Shader "World/Water"
                 body = lerp(body, half3(0.045h, 0.058h, 0.036h) * lightIn, fresh * 0.6h * saturate(depth));
                 // A brook (B1984): flag for the running-water terms below.
                 half brook = step(0.5, i.flow.x) * fresh;
-                // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
-                // the sky, so it mirrors a dark green band instead of a pale sky.
-                // The band is placed by the flat surface's own reflected ray, so it is one soft band and not speckled by the ripples.
-                half bank = fresh * saturate(1.0h - reflect(-V, float3(0, 1, 0)).y * 8.0h);
-                // From far off a pond is a bright sliver of sky, not a dark disc (the oasis pond, B1984): the bank band fades with distance.
-                bank *= saturate(1.25h - dist / 110.0h);
-                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
+                // Ponds and rivers lie in land: a low reflected ray meets the trees and grass of the banks, not the sky. Their
+                // outline rises and falls with the direction you look in, as a row of trees does, with the sky in the gaps
+                // between them, and the ripples draw it out toward you (B1984, build 3769: one even sheet of navy).
+                // Half of it goes by the flat surface's own ray, so it stays in soft bands and not in speckles.
+                half low = lerp(R.y, (half)saturate(V.y), 0.45h);
+                float2 way = R.xz / max(length(R.xz), 1e-4);
+                half row = SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, way * 0.33 + i.positionWS.xz * 0.0011, 4).x;
+                half tops = 0.05h + 0.42h * saturate((row - 0.36h) * 3.2h);
+                half bank = fresh * (1.0h - smoothstep(tops * 0.55h, tops * 1.35h, low));
+                // From far off a pond is a bright sliver of sky, not a dark disc (the oasis pond, B1984): the trees fade with distance.
+                bank *= 0.35h + 0.65h * saturate(1.25h - dist / 160.0h);
+                refl = lerp(refl, half3(0.045h, 0.065h, 0.022h) * lightIn, bank * 0.85h);
                 // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
-                fres = max(fres, brook * 0.16h);
+                fres = max(fres, brook * lerp(0.10h, 0.07h, wide));      // 0.16 laid a blue film over the bed close by
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), lerp(350.0h, 220.0h, brook)) * _Glint;
 
@@ -180,10 +188,10 @@ Shader "World/Water"
                 // Running water (B1686): pale streaks drawn out along a brook, carried down it at walking pace, in two
                 // layers of different speeds so they never repeat in step.
                 half runs = step(0.5, i.flow.x) * step(0.5, _Fresh) * saturate(1.0h - dist / 90.0h);
-                float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.11);
+                float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.045);
                 half s1 = Ripple(fl - float2(0.0, _Time.y * 0.12)).x, s2 = Ripple(fl * float2(1.7, 1.9) + float2(0.37, -_Time.y * 0.29)).y;
                 half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
-                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * lerp(0.10h, 0.0h, wide));      // fourth pass: the streaks are a hint of current, not white dashes
+                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.08h * (1.0h - wide));      // a hint of current on a brook; on a wide river they read as lint on the water (build 3769)
                 alpha = max(alpha, streak * 0.35h * (1.0h - wide));
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);

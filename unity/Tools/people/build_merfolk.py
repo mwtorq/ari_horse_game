@@ -148,8 +148,10 @@ def build_tail(body, z_top, z_cut, length, F):
             bulge = 1 + 0.10 * math.sin(math.pi * min(s / 0.4, 1.0)) - 0.05 * math.exp(-((s - 0.52) / 0.09) ** 2)
             a = (a0 + 0.006) * shape * bulge * (0.96 if F else 1.0)
             b = (b0 + 0.006) * (1 - 0.70 * (0.4 * s + 0.6 * ease)) * bulge
-            close = 1 - 0.94 * max(0.0, (s - 0.875) / 0.125) ** 0.85      # closes softly inside the root of the fluke
-            a *= close; b *= close
+            # closes inside the root of the fluke, flat before it is narrow: closed evenly, its tip stood out of the thinning
+            # sleeve as a dark, sharp V (B2050, build 3769)
+            q = max(0.0, (s - 0.875) / 0.125)
+            a *= 1 - 0.94 * q ** 0.85; b *= 1 - 0.97 * q ** 0.38
             ccx = cx
             cc = cy - 0.075 * math.sin(math.pi * min(s / 0.75, 1.0)) + 0.06 * max(0.0, (s - 0.55) / 0.45) ** 1.5   # a relaxed S: knees forward, the stalk trailing back
         if z < z_cut: build_tail.back.append((z, ccx, cc + b, a, cc))
@@ -359,15 +361,23 @@ def hip_scales(body, tail, seed):
     made = 0
     # Row 1 is the tail's own second row: its scales lie across the edge, half on the tail and half on the skin, so no
     # hem line shows. Row 0 sits just above the edge; rows -1, -2 .. climb the skin, thinning out.
-    for r, (chance, size) in zip((-1, 0, 1, 2, 3, 4, 5), ((1.0, 1.0), (0.94, 1.0), (0.66, 0.92), (0.40, 0.8), (0.22, 0.68), (0.10, 0.56), (0.04, 0.48))):
+    # They climb as a few tongues, low on the belly and high over the hips, and each sits on one below it: scales scattered
+    # by chance read as confetti on the skin (B2050, build 3766).
+    waves = [(rng.uniform(0, 2 * math.pi), a, k) for k, a in ((3, 0.5), (5, 0.55), (8, 0.5), (13, 0.35))]
+    laid = set()
+    for r in (-1, 0, 1, 2, 3, 4, 5):
         row = -r; tex_row = row if r <= 0 else (2 if r % 2 == 0 else 1)
         for c in range(SCALE_ACROSS):
             u0 = (c + 0.5 - 0.5 * (row % 2)) / SCALE_ACROSS
             side = math.sin(2 * math.pi * u0) ** 2                       # 1 over the hips, 0 in front and behind
             front = math.exp(-((u0 % 1.0 - 0.5) / 0.09) ** 2)            # the belly keeps fewer
             spine = abs((u0 + 0.5) % 1.0 - 0.5) < 0.04 and r <= 3        # always covered: the skin picture has a dark line there
-            if rng.random() > chance * (1.0 if r <= 0 else 0.62 + 0.38 * side) * (1 - 0.45 * front * (r > 0)) and not spine: continue
-            sz = (1.0 if spine else size) * rng.uniform(0.9, 1.0)
+            climb = 1.0 + 2.1 * side - 0.7 * front + sum(a * math.sin(k * 2 * math.pi * u0 + o) for o, a, k in waves) + rng.uniform(-0.35, 0.35)
+            at = round(u0 * SCALE_ACROSS * 2) % (2 * SCALE_ACROSS)
+            under = [(r - 1, (at + d) % (2 * SCALE_ACROSS)) in laid for d in (-1, 1)]
+            if r > 0 and not spine and (r > climb or not (all(under) or any(under) and rng.random() < 0.6)): continue
+            laid.add((r, at))
+            sz = (1.0 if spine or r <= 0 else min(1.0, 0.66 + 0.17 * (climb - r))) * rng.uniform(0.94, 1.0)
             tcol = round(u0 * SCALE_ACROSS - 0.5 + 0.5 * (tex_row % 2))
             pts = []
             for fx, fy in [(0.0, 0.78)] + SCALE_EDGE:
@@ -534,6 +544,9 @@ X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 FINGER_CURL = (('index', 10), ('middle', 15), ('ring', 20), ('pinky', 24), ('thumb', 6))
 
 
+THUMB_IN = 24
+
+
 def finger_axes(arm):
     """Per side, the armature-space axis that curls straight fingers toward the palm (thumb side = palm side)."""
     B, axes = arm.data.bones, {}
@@ -543,18 +556,23 @@ def finger_axes(arm):
         palm = along.cross(across).normalized()
         mid = (B[f'index_01_{side}'].head_local + B[f'hand_{side}'].head_local) / 2
         if palm.dot(B[f'thumb_03_{side}'].tail_local - mid) < 0: palm = -palm
+        thumb = (B[f'thumb_03_{side}'].tail_local - B[f'thumb_01_{side}'].head_local).normalized()
         axes[side] = along.cross(palm).normalized()
+        axes[side + 'thumb'] = thumb.cross(along).normalized()      # swings the thumb in beside the hand
     return axes
 
 
 def relaxed_hands(axes, amount, sway, ph):
     """Loosely curled fingers, more toward the little finger, that open and close a little with the water."""
     r = {}
-    for side, axis in axes.items():
+    for side in 'lr':
+        axis = axes[side]
         for i, (f, deg) in enumerate(FINGER_CURL):
             d = deg * amount + sway * math.sin(ph - 0.5 * i + (0.8 if side == 'r' else 0))
             for joint, k in (('01', 1.0), ('02', 1.2), ('03', 0.7)):
                 r[f'{f}_{joint}_{side}'] = (axis, d * k)
+        # B2050: the rest hand holds its thumb out at 50 degrees, which reads as a claw on a hand that only floats
+        r[f'thumb_01_{side}'] = [(axes[side + 'thumb'], THUMB_IN), (axis, 4 * amount)]
     return r
 
 
@@ -905,7 +923,7 @@ for name, c in CAST.items():
     fc = f'Mer_{name}_Fin_col.png'
     mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)), root=bot_c,
            path_nor=os.path.join(TEX, 'Mer_Fin_nor.png') if name == 'Marina' else None)
-    setm(fluke, f'M_{name}_Fin', {'base': fc, 'normal': 'Mer_Fin_nor.png', 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.9], 'doubleSided': True, 'smoothness': 0.25})   # B2050: fins let the water's light through
+    setm(fluke, f'M_{name}_Fin', {'base': fc, 'normal': 'Mer_Fin_nor.png', 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 1], 'doubleSided': True, 'smoothness': 0.25})   # B2050: fins let the water's light through, by their picture's alpha
     fins.data.materials.clear(); fins.data.materials.append(bpy.data.materials[f'M_{name}_Fin'])
     smooth_back(body, z_top)
     pc.limit_tris(body, 14000)

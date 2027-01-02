@@ -167,10 +167,13 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - fuss over a horse with a wash, a brush and new tack
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
+- After dark the country has a real night sky: a deep blue that lightens toward the horizon, soft clouds lit by the moon, hundreds of stars from faint to bright, and the moon itself.
+  - By moonlight the lanes, fences and barns stay easy to make out.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
   - In winter the leafy trees stand bare, with limbs and branches that carry fine twigs, near and far.
   - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
+  - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -242,8 +245,9 @@ Each sport has a venue out in the countryside, with a host:
   - The two flank fins are fans of fine rays with a scalloped edge that hang down and out from the tail like a fish's pelvic fins, and all the fins let the water's light through.
   - Each flank fin grows along the tail and follows it as it narrows.
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
-  - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
-  - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
+  - The tail does not end in a belt line: its scales climb onto the hips and the small of the back in a few tongues, smaller toward their tips, and sit low on the belly.
+  - Their hands float loosely, with the fingers curled and the thumb beside the hand.
+  - Their tail scales run on over the root of the tail fin, growing smaller and fainter, and the fin spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
   - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
@@ -477,6 +481,7 @@ Each sport has a venue out in the countryside, with a host:
   - City Hall's council chamber has paneled desks facing the public, the mayor's bench on its dais, a clerk's table, a lectern and a rail in front of the pews.
   - The Science Center's long wall has big models of an atom, a magnet, a prism, planets, a wave and gears, each over the exhibit it explains.
   - Westgate Mall's floor has marble bands with rose diamonds and brass edges along the shops and around the fountain.
+  - City halls are lit from their lamps down, with pools of light on the floor, shaded columns and pale ceilings, and the public halls have oak benches with leather seats.
   - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
@@ -790,6 +795,7 @@ Each sport has a venue out in the countryside, with a host:
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - Fern River's banks are grown over with beds of reeds and cattails, mossy stones and willow bushes, with open shore between them and at every crossing.
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
+  - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - Ponds and lakes have coves, points and muddy rims.
@@ -1089,10 +1095,12 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Paths are a clear sand color that no longer washes out to white in full sun on a device, and in fall and winter the inside of tree crowns turns golden brown with the leaves.
 - Fall leaves are painted in rust, orange and gold, and fallen leaves lie on the fall ground.
 - In winter the ground is under snow, with wind ripples, soft drifts, cool gray-blue shade and dry stems standing out of it.
+  - The dry stems go on across the fields to the horizon.
   - Bare rock takes the snow too: it lies in the hollows and on the ledges of every cliff and steep slope, with wet stone showing on the knobs, so the tundra's hills stand white instead of gray (B687).
   - The winter haze is pale, close to white with a little blue, so far snow hills fade into bright distance.
 - Horses and people tromp through the snow: each step leaves a print that fades after a few seconds and kicks up a puff of snow.
 - In winter the broadleaf trees stand bare, near and far, with a little snow along their level branches.
+  - Far off their twigs fade to a soft gray-brown haze against the sky.
 - Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.
 - With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins.
 - The sea city's columns are carved like real stone: a molded round base, a fluted shaft that narrows toward the top, and a flared capital.
@@ -1104,6 +1112,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Sunlight through the waves draws a soft net of bright lines that drifts over the sand, the rocks, the domes and everyone swimming there, in the everyday look as well as the bright one.
   - Faint shafts of daylight slant down through the water in the everyday look, and go out at night.
   - Giant kelp rises from a knot of roots on the sea floor, its stems bend lazily, and its long leaves roll and droop as they stream.
+  - The dive reefs and the Sunken Ship have the same kind of kelp, and a coral head stands behind the merman or mermaid who visits each reef.
 - Boulders and smaller stones, from real scanned rocks, lie in a broken ring around its plaza and out across the sea floor, clear of the way in from the cave and the paths to the dome doors.
 - Its arches are smooth curved bands with a keystone.
 - In the middle of its plaza an open giant clam, with deep folds, a wavy lip and a soft rose mantle, holds a glowing pearl.
@@ -1618,6 +1627,9 @@ Use those only for testing a branch.
   - Every breed, Nana's starter horse included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   - Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   - Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
+  - The feathering falls in soft locks from the cannon over the fetlock, in the color of the leg it grows from, and leaves the hoof clear.
+  - Seen from behind, the hips of a broad breed run smoothly into broad thighs.
+  - Black legs, manes and tails are a soft black that still shows the shape of the leg and the locks of hair.
   - The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a head in proportion and a full mane;
   - the Icelandic and Fjord are shorter-legged and deeper than the riding horses;
   - the Falabella is a true miniature, a small horse in true proportion, on a deep, round little body and short legs;

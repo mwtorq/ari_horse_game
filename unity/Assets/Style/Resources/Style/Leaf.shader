@@ -133,6 +133,26 @@ Shader "Style/Leaf"
             clip(c.a * _BaseColor.a - _Cutoff);
             return c;
         }
+
+        // Soft edges (B2310). Every leaf and twig was cut out whole pixel by whole pixel, so a bare tree far off broke up into
+        // specks (build 3769, winter). Where the picture is drawn with several samples to a pixel, as phones and tablets with
+        // 4 GB and up do, the leaf now covers its true share of them: a thin twig is a faint line and a leaf's rim is smooth.
+        // Once the card is smaller on screen than its picture, the picture's own average is the share. Elsewhere: as before.
+        half4 LeafSoft(float2 uv, out half share)
+        {
+            half4 c = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv, -1.0);
+            half a = c.a * _BaseColor.a;
+            share = 1.0h;
+            if (_AlphaToMaskAvailable < 0.5) { clip(a - _Cutoff); return c; }
+            uint wide, high;
+            _BaseMap.GetDimensions(wide, high);
+            float2 px = uv * float2(wide, high), sx = ddx(px), sy = ddy(px);
+            half small = saturate(0.5 * log2(max(max(dot(sx, sx), dot(sy, sy)), 1.0)) - 0.5);
+            half rim = saturate((a - _Cutoff) / max(fwidth(a), 0.0001h) + 0.5h);
+            share = lerp(rim, saturate((a - 0.06h) * 1.35h), small);
+            clip(share - 0.04h);
+            return c;
+        }
         ENDHLSL
 
         Pass
@@ -141,6 +161,7 @@ Shader "Style/Leaf"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
             ZWrite On
+            AlphaToMask On
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -223,8 +244,9 @@ Shader "Style/Leaf"
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.uv);
+                half share;
                 half white;
-                half3 albedo = SnowOnTop(LeafSample(i.uv).rgb * _BaseColor.rgb, i.fromEye, white);
+                half3 albedo = SnowOnTop(LeafSoft(i.uv, share).rgb * _BaseColor.rgb, i.fromEye, white);
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
                 // `high` is 1 from well above the leaves, `seen` also when looking down at them; both are 0 from the ground.
                 // A bush under a rider's eyes counts as seen but not as high, so it keeps the ground's own look.
@@ -306,7 +328,7 @@ Shader "Style/Leaf"
                 lit *= lerp(1.0h, rolled / max(bright, 0.0001h), seen);
 
                 lit = MixFog(StyleKnee(lit), i.fogFactor);
-                return half4(lit, 1.0h);
+                return half4(lit, share);
             }
             ENDHLSL
         }

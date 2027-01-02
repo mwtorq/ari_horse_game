@@ -7456,7 +7456,7 @@ def c_fairtent():
         # (build 3766: straight-sided tubs with flat white lids read as paint pots.) A preserve jar: a body that rounds in
         # at the shoulder to a threaded neck, a paper label round its middle, and a gingham-like cloth cap puffed over the
         # lid, tied on with string, its skirt hanging loose.
-        col_ = ("t_red", "t_paint_yellow", "g_orange")[k % 3]
+        col_ = ("t_jam_red", "t_jam_honey", "t_jam_peach")[k % 3]      # deep, glassy preserves (build 3769, linear color: paint colors read as plastic tubs)
         m.cyl(col_, (x, -2.2, 1.045), 0.062, 0.012, sides=28, r1=0.066, smooth=True)                # the rounded foot
         m.cyl(col_, (x, -2.2, 1.057), 0.066, 0.118, sides=28, smooth=True)                          # round, not eight-sided (build 3757)
         m.cyl(col_, (x, -2.2, 1.175), 0.066, 0.022, sides=28, r1=0.052, smooth=True)                # the shoulder

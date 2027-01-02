@@ -15,7 +15,7 @@ changes almost nothing.
 The black pinto (horse_coat_piebald.jpg) is left as it is: the shaded parts of its white hair are as dark as black
 hair here and broke up into speckles, and its white breaks up the black anyway.
 
-Run it again after coat_variants.py, breed_coats.py or traveler_marks.py rewrite a black coat.
+Run it again after coat_variants.py, breed_coats.py or traveler_marks.py rewrite a black coat, and coat_lift.py after it.
 """
 import os, sys
 
@@ -88,8 +88,9 @@ def form(path, model, depth, hue):
     n = im.size[0]
     a = was = np.asarray(im, np.float32) / 255.0
     strokes = hair(n)
-    if im.info.get("comment") in (b"hair", b"hair2"):
-        a = a / (strokes if im.info["comment"] == b"hair" else 1 + HAIR * (strokes - 1))[..., None]
+    note = im.info.get("comment", b"").split(b"+")[0]        # "+lift": coat_lift.py ran on it
+    if note in (b"hair", b"hair2"):
+        a = a / (strokes if note == b"hair" else 1 + HAIR * (strokes - 1))[..., None]
     strokes = 1 + HAIR * (strokes - 1)
     v, lo = a.max(-1), a.min(-1)
     up = np.asarray(Image.open(os.path.join(HERE, "data", model + "_coat_up.png")).convert("L").resize((n, n), Image.BILINEAR), np.float32) / 255.0
