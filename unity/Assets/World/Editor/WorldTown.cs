@@ -60,8 +60,8 @@ namespace World.EditorTools
             { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
             // earthen desert homes (B1658): hand-troweled mud plaster with its swaths, hairline cracks, pits and straw
             // (B2057, Tools/world/make_adobe_plaster.py), in place of the smooth plaster that read as flat boxes
-            { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.61f, 0.43f)) },
-            { "t_adobe_rose", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.79f, 0.54f, 0.41f)) },
+            { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.65f, 0.50f)) },
+            { "t_adobe_rose", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.77f, 0.57f, 0.46f)) },
             // country-town look (B198): painted lap siding in five colors, brick, white trim, shingle roofs
             { "t_siding", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.95f, 0.94f, 0.90f), 0.1f) },
             { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
@@ -75,19 +75,20 @@ namespace World.EditorTools
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
-            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.05f, 1.04f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
-            { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.74f, 0.82f, 0.70f)) },
-            { "t_wall_butter", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.96f, 0.92f, 0.82f)) },
+            // B2322: the picture is tan itself (0.73, 0.70, 0.64), so a tint above 1 is what makes a pale or white painted wall.
+            { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.79f, 0.90f, 0.81f)) },
+            { "t_wall_butter", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.13f, 1.12f, 1.06f)) },
             { "t_wall_court", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
             { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
             { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
             { "t_wall_blue", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.70f, 0.80f, 0.88f)) },
             { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.84f, 0.72f, 0.66f)) },
-            { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.80f, 0.80f, 0.78f)) },
+            { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.95f, 0.99f, 1.04f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1f, 0.985f, 0.95f), 0.06f, 0f, 0.68f) },      // B2214: white plaster (it read tan)
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.12f, 1.17f, 1.23f), 0.06f) },      // B2214: white plaster. B2319: cooler, as it still read tan; its glow never drew in a build
             { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.85f, 0.84f, 0.815f)) },     // B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
@@ -125,9 +126,9 @@ namespace World.EditorTools
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.92f, 0.90f, 0.88f)) },
             { "t_wood_gray", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.0f, 0.97f, 0.92f), 0.02f) },   // sun-grayed barn boards (Ridge winery's upper story)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
-            { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
-            { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.94f, 0.91f, 0.88f)) },   // B2319: lighter, a waxed floor that shows its boards under the hall lamps
             { "t_bronze", new Spec(null, null, C(0.36f, 0.25f, 0.14f), 0.55f, 0.85f) },
             { "t_white", new Spec(Tex + "town_paint_diff.jpg", null, C(0.96f, 0.96f, 0.94f), 0.12f) },   // B2096: paint and cloth have a fine surface (make_surface_tex.py); each tint is the color over the tile's mean, 0.93
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
@@ -259,8 +260,8 @@ namespace World.EditorTools
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
-            { "m_quartz", new Spec(null, null, C(0.80f, 0.85f, 0.86f), 0.93f, 0f, 0.22f) },   // clear quartz: glassy, with only a little glow, so the facets catch the lanterns (B1923)
-            { "m_quartz_root", new Spec(null, null, C(0.52f, 0.53f, 0.52f), 0.55f) },            // the cloudy root of a quartz point
+            { "m_quartz", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.96f, 0.98f, 1.0f), 0.9f, 0f, 0.05f) },   // clear quartz with milky veils: glassy, and hardly any light of its own (B1923; at 0.22 it drew as flat white paper in the dark, build 3769)
+            { "m_quartz_root", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.74f, 0.72f, 0.68f), 0.5f) },   // the cloudy, stained root of a quartz point
             { "m_fish", new Spec(null, null, C(0.70f, 0.78f, 0.80f), 0.8f, 0.6f) },          // silvery fish in the sea city (B670)  // cave crystals (B524)
             { "m_kelp", new Spec(null, null, C(0.26f, 0.38f, 0.15f), 0.25f) },
             // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
@@ -272,7 +273,7 @@ namespace World.EditorTools
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
-            { "m_seagrass", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.75f, 0.82f, 0.55f), 0.25f) },       // the sea grass between the sea city's buildings (B1984)
+            { "m_seagrass", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.82f, 0.88f, 0.55f), 0.04f) },       // the sea grass between the sea city's buildings (B1984)
             { "m_silk", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.34f, 0.56f, 0.52f), 0.1f) },             // B1984: the sea city's woven cloth (Tools/world/mer_room_art.py): blankets and cushions
             { "m_silk_pale", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.93f, 0.91f, 0.84f), 0.1f) },       // pillows, sheets
             { "m_silk_rose", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.74f, 0.42f, 0.38f), 0.1f) },
@@ -319,6 +320,7 @@ namespace World.EditorTools
             { "t_glasswort", new Spec(null, null, C(0.36f, 0.45f, 0.22f), 0.22f) },   // the Saltmarsh's fleshy glasswort, its red tips and sea lavender (B1984)
             { "t_glasswort_red", new Spec(null, null, C(0.62f, 0.30f, 0.22f), 0.22f) },
             { "t_sealavender", new Spec(null, null, C(0.70f, 0.62f, 0.74f), 0.05f) },
+            { "t_woodfern", new Spec("Assets/World/Art/Textures/world_fern_atlas.png", null, Color.white, 0.04f) },   // sword ferns on the forest floor, real fronds (B1984, Tools/world/make_ferns.py)
             { "t_fern", new Spec(null, null, C(0.20f, 0.33f, 0.12f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
             { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
             { "t_datepalm", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
@@ -357,8 +359,8 @@ namespace World.EditorTools
             { "t_yard", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.80f, 0.75f, 0.66f), 0.03f) },
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             // the desert village's streets (B1479): packed earth darker than the sand round it, darker still in the wheel ruts
-            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.74f, 0.62f), 0.03f) },   // packed earth a shade under the sand; less green in it, as the bright look turned it lemon yellow (B1984, build 3713)
-            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.82f, 0.67f, 0.56f), 0.03f) },
+            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.82f, 0.79f, 0.75f), 0.03f) },   // packed earth a shade under the sand, of the same yellow: redder, it lay on the desert like an orange carpet (build 3769), as the bright look turned it lemon yellow (B1984, build 3713)
+            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.75f, 0.71f, 0.67f), 0.03f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.86f, 0.80f), 0.03f) },
             { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)
@@ -1136,7 +1138,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;

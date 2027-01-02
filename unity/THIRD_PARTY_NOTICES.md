@@ -56,6 +56,7 @@ No attribution is required. It is recorded here for provenance.
 
 | Asset | Used as | Source |
 |---|---|---|
+| fern_02 (frond pictures only, saved as `world_fern_atlas.png` by `Tools/world/make_ferns.py`) | the sword ferns of the woods' floor (`wood_fern`, `t_woodfern`) | [polyhaven.com/a/fern_02](https://polyhaven.com/a/fern_02) |
 | island_tree_01 (leaf texture sheet only) | leaf cut-outs for the foliage atlases | [polyhaven.com/a/island_tree_01](https://polyhaven.com/a/island_tree_01) |
 | bark_brown_02 (textures, saved as `tree02_bark_*`; less green than the original) | `bark` material on the generated trees, `t_bark` | [polyhaven.com/a/bark_brown_02](https://polyhaven.com/a/bark_brown_02) |
 | kloofendal_48d_partly_cloudy_puresky (2K HDRI) | sky and reflections, as `sky_farm_2k.hdr` (clear-sky blue lightened by `Tools/blender/prep_sky.py`; `sky_farm_reflect.hdr` is a smaller copy without the sun, by `Tools/blender/prep_reflection.py`) | [polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) |

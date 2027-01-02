@@ -106,6 +106,55 @@ namespace Ranch.EditorTools
         /// lamps and doors, with the wall colors dealt out differently at each farm. No bed to sleep in: that is yours.</summary>
         public static void BuildFarmHouseInside(Transform house) => BuildHouseInside(house, false);
 
+        /// <summary>The rooms' daylight (B2324): walls, ceilings and floors darken away from the windows, in the corners and under the
+        /// furniture. The game's fill light is the same everywhere in a room, so they were flat areas of one color. The model is the
+        /// rooms' surfaces once more, a hair in front of the real ones, with the shade baked by Tools/blender/build_house_shade.py;
+        /// every house has the same rooms, so they share it. False when the model or its picture is missing.</summary>
+        static bool BuildRoomShade(Transform inside)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/House/Textures/house_shade.png");
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (tex == null || shader == null || !File.Exists(Path.GetFullPath($"{Art}/Models/HouseShade.fbx")))
+            {
+                Debug.LogWarning("[Ranch] no room shade: picture, model or shader missing");
+                return false;
+            }
+            if (!Materials.TryGetValue("house_shade", out var mat) || mat == null)
+            {
+                mat = ShadeMaterial("house_shade", shader, tex, Color.white);   // black picture, its alpha is the shade
+            }
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("HouseShade"), inside);
+            inst.transform.localPosition = Vector3.zero;
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            return true;
+        }
+
+        /// <summary>An unlit see-through material for baked shade, drawn before the window glass.</summary>
+        static Material ShadeMaterial(string name, Shader shader, Texture2D tex, Color tint)
+        {
+            var mat = new Material(shader) { name = name };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", tint);
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)RenderQueue.Transparent - 10;
+            AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/{name}.mat");
+            Materials[name] = mat;
+            return mat;
+        }
+
         /// <summary>Soft shade on the floor under every piece of furniture that stands on it (B2151, build 3765: room lamps
         /// cast no shadows, so chairs and tables seemed to hover). One mesh and one draw call for the whole house; every house
         /// has the same rooms, so they share it.</summary>
@@ -116,21 +165,7 @@ namespace Ranch.EditorTools
             if (tex == null || shader == null) { Debug.LogWarning("[Ranch] no furniture shade: picture or shader missing"); return; }
             if (!Materials.TryGetValue("furniture_shade", out var mat) || mat == null)
             {
-                mat = new Material(shader) { name = "furniture_shade" };
-                mat.SetTexture("_BaseMap", tex);
-                mat.SetColor("_BaseColor", new Color(0.05f, 0.035f, 0.02f, 0.62f));
-                mat.SetFloat("_Surface", 1f);
-                mat.SetFloat("_Blend", 0f);
-                mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-                mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-                mat.SetFloat("_ZWrite", 0f);
-                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                mat.SetOverrideTag("RenderType", "Transparent");
-                mat.renderQueue = (int)RenderQueue.Transparent - 10;       // before the window glass
-                AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/furniture_shade.mat");
-                Materials["furniture_shade"] = mat;
+                mat = ShadeMaterial("furniture_shade", shader, tex, new Color(0.05f, 0.035f, 0.02f, 0.62f));
             }
             string meshPath = $"{Gen}/FurnitureShade.asset";
             var mesh = farmHouses > 0 ? AssetDatabase.LoadAssetAtPath<Mesh>(meshPath) : null;
@@ -258,7 +293,7 @@ namespace Ranch.EditorTools
                 props++;
             }
 
-            BuildFurnitureShade(inside, data, sizes);
+            if (!BuildRoomShade(inside)) BuildFurnitureShade(inside, data, sizes);
 
             var lights = new GameObject("HouseLamps").transform;
             lights.SetParent(inside, false);
@@ -437,6 +472,7 @@ namespace Ranch.EditorTools
                 (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = keep;
                 if (room) Ranch.RanchClock.RoomLight(1f, Color.white);
                 for (int i = 0; i < lamps.Length; i++) lamps[i].intensity = full[i] * own.dayLampLevel;
+                ShotMemory.MatchFill();
                 Vector3 p = house.TransformPoint(new Vector3(-s.pos.x, s.pos.z, -s.pos.y));
                 Vector3 t = house.TransformPoint(new Vector3(-s.target.x, s.target.z, -s.target.y));
                 go.transform.SetPositionAndRotation(p, Quaternion.LookRotation(t - p, Vector3.up));

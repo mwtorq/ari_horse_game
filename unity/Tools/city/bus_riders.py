@@ -59,7 +59,7 @@ class Body:
             for j, suf in enumerate(('', '1', '2')):
                 b = q + 'Finger' + f + suf; pb = s.arm.pose.bones.get(s.pre + b)
                 if pb is None: continue
-                end = s.pos(q + 'Finger' + f + '12'[j]) if j < 2 else s.arm.matrix_world @ pb.tail
+                end = s.pos(q + 'Finger' + f + '12'[j]) if j < 2 else s.arm.matrix_world @ (pb.matrix.translation + pb.matrix.col[0].xyz.normalized() * 0.02)   # along the bone, as CityCarry.Tip (the importer's tail points aside)
                 an = math.radians(bends[j]); s.turn(b, (end - s.arm.matrix_world @ pb.head).rotation_difference(d * math.cos(an) + palm * math.sin(an)).to_matrix())
 
 

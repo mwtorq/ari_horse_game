@@ -192,6 +192,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
   - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
   - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
+  - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
@@ -810,7 +811,7 @@ Each sport has a venue out in the countryside, with a host:
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
   - Twisted junipers and real sagebrush grow in the red rock country and the desert.
   - Every tree has its own build, low and broad to tall and narrow, and its own shade of green, so a far hillside reads as a real wood.
-  - Eastfield Orchard stands in clear rows on its hillside, with apples in the leaves and under the trees, picking crates and ladders in summer and fall.
+  - Eastfield Orchard stands in clear rows on its hillside, with red and yellow apples all through the leaves and under the trees, picking crates and ladders in summer and fall.
 - **the east ridge** between Timber Pond and the Hilltop Lookout, on a lane over the ridge from the end of the east road to the logging camp: **Hillside Chapel**, a white clapboard country chapel with a bell tower and slate spire that you can walk into, with leaded-glass windows, wood paneling, pews, an altar and hanging lamps, and a churchyard of old headstones inside a white picket fence;
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
@@ -959,11 +960,13 @@ Each sport has a venue out in the countryside, with a host:
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
 - People walk the town and city sidewalks in natural curves with their feet planted, and neighbors stop to chat.
+  - Women walk upright, with the leg that carries them nearly straight (B2325).
   - Their feet, shins and arms point the way a real walker's do, standing, talking and sitting too.
   - They stand and walk with straight backs.
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
   - City walkers hold their coffee in front of them with their fingers and thumb around the cup, and carry bags and briefcases by the handles.
+  - Their fingertips close too, round a cup, a bag's handles, the bus's poles and the playground's chains (B2315).
   - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
@@ -1058,6 +1061,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In winter its snow is white with wind ripples and a few dry stems, and brown leaves and twigs lie on it under the trees.
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
+  - Packed dirt streets and mud walls keep their natural brown, and far trees are leaf green.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
   - Every leafy tree you walk or ride up to is a full tree with leaf-sized leaves.
   - From a distance whole twigs in a crown catch the sun while others lie in shade, so trees across the yard still look leafy.
@@ -1507,6 +1511,7 @@ Use those only for testing a branch.
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The living room has sprigged wallpaper over white boards, the kitchen and the hall have the same boards, an old photograph of a mare and foal hangs in two rooms, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
+  - Daylight in its rooms fades away from the windows, and corners and the floor under the furniture lie in soft shade; the farmhouses are the same.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.
   - Grass and wildflowers grow right up to its walls, porch and steps.
   - Soft shade lies on the floor under every piece of furniture.
@@ -1545,6 +1550,7 @@ Use those only for testing a branch.
   - The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
+  - The flakes are 2 to 4 cm across, white against the trees and barns and smaller the farther off they fall.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
   - Falling leaves drift down only beyond you, never right in front of the camera (B2009).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
@@ -1552,7 +1558,7 @@ Use those only for testing a branch.
   - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   - Nothing falls indoors or under a roof.
   - In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.
-  - The breath is brighter than the snow behind it and leaves a horse's nostril as a thin jet before it spreads into the cloud.
+  - The breath is a faint pale veil with a blue-gray underside, and it leaves a horse's nostril as a thin jet before it spreads into the cloud.
   - A horse at a canter or gallop blows a cloud with every stride, bigger when it works hard, streaming back past its head, and it keeps breathing fast for a while after you pull up.
   - Each breath widens from the nose into a soft cone of vapor that thins as it drifts, never a thin feather or a string of beads.
   - The cloud is torn into billows that rise slowly, as vapor is.
@@ -2392,7 +2398,8 @@ Use those only for testing a branch.
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
   - Boys in the city and the towns come in six outfits instead of two, and four of the grown-ups have two more outfits each, so people in the same clothes no longer stand side by side as often (B2313).
   - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
-  - Each street tree's crown is one full egg shape of leaves, as a young linden's is (B2229).
+  - Each street tree's crown is an egg shape of leaves, as a young linden's is, with boughs that stand out and bays between them (B2229, B2317).
+  - Street trees differ in height by up to a third.
   - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
   - The backs and open sides of the Main Street stores, which the bus drives past, have a stone base, steel windows with blinds and grilles, service and delivery doors under lamps, vents, gas meters and downpipes (B2122).
   - The shrubs beside the benches are clipped boxwoods of real leafy sprigs in weathered concrete tubs (B2120).
@@ -2430,6 +2437,7 @@ Use those only for testing a branch.
     - By day a bus's windows keep the sky's reflection and a faint view of the seats and riders inside on its shaded side too (B2086).
     - The side windows show clear glass all the way along, with seams between the body panels and road dirt low on the sides and behind the wheels (B2108).
     - Buses and cars have soft shade under them on the road (B2108).
+    - The road is dark right under them and a softer ring of shade lies beside them, so they stand on the street in a tower's shadow too (B2321).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
     - The light picks out the stones of the asphalt (B2304).

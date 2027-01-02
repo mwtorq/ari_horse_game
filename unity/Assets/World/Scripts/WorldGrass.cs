@@ -27,6 +27,7 @@ namespace World
         public Vector4[] banks;                  // the middle of every river, brook and pond: x, water height, z, half width (B1984)
         public int sedge = -1;                   // the prototype that grows in clumps along their banks, or -1 for none
         public int grain = -1;                   // the prototype that stands close together over the wheat fields, or -1 for none (B1984)
+        public int fern = -1;                    // the prototype that stands in drifts on the woods' floor, or -1 for none (B1984)
         public float[] wheat;                    // the wheat fields, five numbers each: x, z, half length, half width, angle (Tools/world/farm_fields.py)
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
@@ -78,7 +79,7 @@ namespace World
         // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
         // of rows at a time (B2042), so these hold one band, not the whole tile.
         const int Band = 32;
-        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf;
+        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf, fernBuf;
         static float[,] waterBuf, middleBuf;          // the water's height beside each cell, and how far off its middle is
 
         void Start()
@@ -273,6 +274,7 @@ namespace World
                 bloomBuf = new int[Band, n];
                 sedgeBuf = new int[Band, n];
                 grainBuf = new int[Band, n];
+                fernBuf = new int[Band, n];
                 waterBuf = new float[Band, n];
                 middleBuf = new float[Band, n];
             }
@@ -311,7 +313,7 @@ namespace World
                     if (wheat[i] + reach > corner.x && wheat[i] - reach < corner.x + size.x &&
                         wheat[i + 1] + reach > corner.z && wheat[i + 1] - reach < corner.z + size.z) plots.Add(i);
                 }
-            bool sown = plots.Count > 0;
+            bool sown = plots.Count > 0, woods = fern >= 0 && fern < prototypes.Length && forest >= 0, ferny = false;
             // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
             const int Strip = 16;
             float[,,] a = null;
@@ -347,6 +349,7 @@ namespace World
                 for (int c = 0; c < n; c++)
                 {
                     if (sown) grainBuf[b, c] = 0;
+                    if (woods) fernBuf[b, c] = 0;
                     if (rowPlates.Count > 0 || rowEdges.Count > 0)
                     {
                         float cx = corner.x + (c + 0.5f) * size.x / n;
@@ -359,6 +362,16 @@ namespace World
                     }
                     int ci = Mathf.Min(ar - 1, c * ar / n);
                     float g = Weight(a, ri, ci, grass), m = Weight(a, ri, ci, meadow), f = Weight(a, ri, ci, field);
+                    // Under the trees, where no grass grows, sword ferns stand in drifts with bare needles between them: the dark
+                    // forest's floor was empty from trunk to trunk (B1984, build 3769).
+                    if (woods && Weight(a, ri, ci, forest) > 0.5f && Weight(a, ri, ci, path) < 0.12f && Weight(a, ri, ci, rock) + Weight(a, ri, ci, snow) < 0.25f)
+                    {
+                        float fx = corner.x + (c + 0.5f) * size.x / n;
+                        float stand = Mathf.PerlinNoise(fx * 0.055f + 318.3f, cz * 0.055f + 774.1f) * 0.65f + Mathf.PerlinNoise(fx * 0.21f + 91.7f, cz * 0.21f + 43.9f) * 0.35f;
+                        uint q = (uint)(r * 39916801) ^ (uint)(c * 86028121);
+                        q ^= q >> 13; q *= 0x5bd1e995; q ^= q >> 15;
+                        if ((q & 0xFFFF) / 65535f < Mathf.Clamp01((stand - 0.47f) * 5f) * 0.6f * Mathf.Max(0.6f, countScale)) { fernBuf[b, c] = 1; ferny = true; }
+                    }
                     // In a wheat field the grain stands close from edge to edge, with no grass between it, and a thin place here
                     // and there. The edge is the field's own line, not the ground paint's 2 m squares.
                     float crop = 0f;
@@ -421,6 +434,7 @@ namespace World
                             float above = corner.y + td.GetInterpolatedHeight((c + 0.5f) / n, (r + 0.5f) / n) - water;
                             if (above < 0.42f) sedgeBuf[b, c] = Sedge(corner.x + (c + 0.5f) * size.x / n, cz, above,
                                 Weight(a, ri, ci, path), Weight(a, ri, ci, sand) + Weight(a, ri, ci, beach) + Weight(a, ri, ci, rock), Weight(a, ri, ci, snow));
+                            if (above < 0.05f && woods) fernBuf[b, c] = 0;
                             if (above < -0.1f) { lawn[b, c] = tall[b, c] = bloom[b, c] = 0; continue; }
                         }
                     }
@@ -463,6 +477,7 @@ namespace World
               if (prototypes.Length > 2) td.SetDetailLayer(0, r0, 2, bloom);
               if (shores.Count > 0 && rows == sedgeBuf.GetLength(0)) td.SetDetailLayer(0, r0, sedge, sedgeBuf);
               if (sown && rows == grainBuf.GetLength(0)) td.SetDetailLayer(0, r0, grain, grainBuf);
+              if (ferny && rows == fernBuf.GetLength(0)) td.SetDetailLayer(0, r0, fern, fernBuf);
               yield return null;
               // The land can be unloaded or its cover given back while the player rides on (B540): then there is nothing
               // to finish.

@@ -14,7 +14,7 @@ Shader "Style/Leaf"
         _Cull ("Cull", Float) = 0
         _Wrap ("Light wrap", Range(0, 1)) = 0.55
         _TopTint ("Top tint", Color) = (1.10, 1.08, 0.86, 1)
-        _ShadeTint ("Underside tint", Color) = (0.74, 0.92, 0.84, 1)
+        _ShadeTint ("Underside tint", Color) = (0.78, 0.90, 0.70, 1)
         _Glow ("Back light glow", Range(0, 2)) = 0.5
         _ShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.6
         _Puff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0.14

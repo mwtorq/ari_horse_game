@@ -112,6 +112,7 @@ namespace CityLife
             guests[k].enabled = true;
             guests[k].gameObject.SetActive(true);
             guests[k].Update(0f);
+            if (guests[k].TryGetComponent(out People.RelaxedPose loose)) loose.ApplyNow();   // stills have no player loop to do it (B2315)
             Pose(k, Time.time);
         }
 

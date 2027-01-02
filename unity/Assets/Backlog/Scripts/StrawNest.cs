@@ -156,7 +156,7 @@ namespace Backlog
                 }
             if (tris.Count == 0) return;
 
-            // Loose straws across the bank; the same for the same horse place, so a still can be taken twice.
+            // Loose straws across the bank, in a middling tone of the bed (its palest straw stood out like white sticks, build 3769); the same for the same horse place, so a still can be taken twice.
             var rnd = new System.Random(7);
             float Any(float lo, float hi) => lo + (hi - lo) * (float)rnd.NextDouble();
             for (int made = 0, tries = 0; made < Loose && tries < 2000; tries++)
@@ -169,7 +169,7 @@ namespace Backlog
                 int k = at.Count;
                 at.Add(c - d * reach + w); at.Add(c - d * reach - w);
                 at.Add(c + d * reach + Vector3.up * tip - w); at.Add(c + d * reach + Vector3.up * tip + w);
-                for (int q = 0; q < 4; q++) { up.Add(h + 0.038f); uv.Add(new Vector2(0.28f + 0.003f * (q % 2), 0.739f)); }
+                for (int q = 0; q < 4; q++) { up.Add(h + 0.038f); uv.Add(new Vector2(0.064f + 0.003f * (q % 2), 0.5654f)); }
                 // Wound to face up: w lies to the left of d seen from above.
                 tris.Add(k); tris.Add(k + 3); tris.Add(k + 2);
                 tris.Add(k); tris.Add(k + 2); tris.Add(k + 1);

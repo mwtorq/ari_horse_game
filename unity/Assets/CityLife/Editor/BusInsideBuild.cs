@@ -211,6 +211,7 @@ namespace CityLife.EditorTools
                 p.body.gameObject.SetActive(true);
                 p.body.Rebind();
                 p.body.Update(0f); p.body.Update(0.4f);
+                CityLifeBuild.Loose(p.body);
             }
             inside.PosePeople(3f);
             foreach (var p in inside.people)

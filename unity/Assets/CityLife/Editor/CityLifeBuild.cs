@@ -584,7 +584,6 @@ namespace CityLife.EditorTools
         {
             brakeCars = 0; turnCars = 0; int driven = 0;
             poolMesh = null; poolMat = null;
-            Mesh carShade = null, truckShade = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
             {
@@ -641,7 +640,7 @@ namespace CityLife.EditorTools
                 if (rs.Length > 0) Plates(go.transform, rs, k);
                 if (AtTheWheel(go.transform, k, model, hauls)) driven++;
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
-                UnderShade(go.transform, truck ? truckShade ??= ShadeMesh("CityTruck_UnderShade", 0, 1.2f, 3.0f) : carShade ??= ShadeMesh("CityCar_UnderShade", 0, 1.15f, 2.6f), 0.04f);
+                UnderBody(go.transform, new Vector3(0f, 0.04f, 0f), truck ? new Vector2(1.9f, 5.2f) : new Vector2(1.8f, 4.5f));
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -1113,7 +1112,6 @@ namespace CityLife.EditorTools
         static CityCar[] BuildBuses(Transform root)
         {
             var list = new List<CityCar>();
-            var busShade = ShadeMesh("CityBus_UnderShade", 0, 1.5f, 6.5f);
             string[] paints = { "t_blue", "t_red", "t_green" };
             Color[] fallback = { new Color(0.16f, 0.3f, 0.6f), new Color(0.62f, 0.12f, 0.1f), new Color(0.15f, 0.42f, 0.24f) };
             for (int k = 0; k < BusPool; k++)
@@ -1199,7 +1197,7 @@ namespace CityLife.EditorTools
                     car.turnRight = BusGlowLamps(go.transform, "TurnRight", true, 1, 0.61f);
                 }
                 car.engine = Engine(go);
-                UnderShade(go.transform, busShade, 0.04f);
+                UnderBody(go.transform, new Vector3(0f, 0.04f, 0f), new Vector2(2.5f, 12.1f));
                 if (car.engine != null) { car.engine.maxDistance = 55f; }
                 car.body = bodyGo.GetComponent<MeshRenderer>();
                 var slots = car.body.sharedMaterials;
@@ -1455,12 +1453,6 @@ namespace CityLife.EditorTools
             parking.yaws = yaws.ToArray();
 
             // ---- the pool
-            var quad = new Mesh { name = "ParkedCar_UnderShadow" };
-            quad.SetVertices(new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) });
-            quad.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) });
-            quad.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
-            quad.RecalculateNormals(); quad.RecalculateBounds();
-            var shadeMat = new Material(shade) { name = "ParkedCar_UnderShadow" };
             var cars = new List<GameObject>(); var halves = new List<Vector3>();
             float lodSize = 0f;
             int kinds = 0;
@@ -1503,17 +1495,7 @@ namespace CityLife.EditorTools
                     r.sharedMaterials = shared;
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;      // the dark patch below stands in
                 }
-                var under = new GameObject("UnderShadow");
-                under.transform.SetParent(car.transform, false);
-                under.transform.localPosition = new Vector3(mid.x, 0.035f, mid.z);
-                under.transform.localScale = new Vector3(box.size.x + 0.5f, 1f, box.size.z + 0.5f);
-                under.AddComponent<MeshFilter>().sharedMesh = quad;
-                var ur = under.AddComponent<MeshRenderer>();
-                ur.sharedMaterial = shadeMat;
-                ur.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                ur.receiveShadows = false;
-                ur.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-                under.layer = 2;
+                var ur = UnderBody(car.transform, new Vector3(mid.x, 0.035f, mid.z), new Vector2(box.size.x - 0.15f, box.size.z - 0.1f));
                 nearR.Add(ur); farR.Add(ur);
                 // Full model to about 15 m, the light copy to about 45 m (at a 60 degree view and LOD bias 1; 45 m asked
                 // by the performance thread), then the cards of FarCars. A LOD's screen height is measured against the group's size.
@@ -2420,7 +2402,7 @@ namespace CityLife.EditorTools
                 model.transform.SetParent(tree, false);
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.Euler(0f, turn * 360f, 0f) * model.transform.localRotation;
-                model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, size);
+                model.transform.localScale *= Mathf.Lerp(0.86f, 1.14f, size);   // no two of a height side by side (B2317)
                 var seen = model.GetComponentsInChildren<Renderer>();
                 StreetLeaves(seen);
                 var lod = tree.gameObject.AddComponent<LODGroup>();
@@ -2857,7 +2839,10 @@ namespace CityLife.EditorTools
                 var levels = lod.GetLODs();
                 levels[levels.Length - 1].screenRelativeTransitionHeight = lod.size / (StreetTreeTo * wide);
                 lod.SetLODs(levels);
-                Card(At(tree.position), tree.position, 0.96f, 2);
+                // As tall as the real one (the model is 7.28 m from its root to its top), so no tree changes size where the card takes over.
+                var leafy = crown.GetComponentInChildren<Renderer>();
+                float tall = leafy != null ? Mathf.Clamp(leafy.bounds.size.y / 7.28f, 0.8f, 1.2f) : 0.96f;
+                Card(At(tree.position), tree.position, tall, 2);
                 lined++;
             }
 
@@ -4910,6 +4895,36 @@ namespace CityLife.EditorTools
             mr.receiveShadows = false;
         }
 
+        static Mesh underQuad;
+        static Material underMat;
+
+        /// <summary>The shade under a car or a bus and the soft ring of it on the road beside it (B2065, B2321), body wide and long.</summary>
+        static Renderer UnderBody(Transform who, Vector3 at, Vector2 body)
+        {
+            var shader = Shader.Find("CityLife/UnderShadow");
+            if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] shade under cars FAIL: the CityLife/UnderShadow shader did not compile"); return null; }
+            if (underQuad == null)
+            {
+                underQuad = new Mesh { name = "Car_UnderShadow" };
+                underQuad.SetVertices(new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) });
+                underQuad.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) });
+                underQuad.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+                underQuad.RecalculateNormals(); underQuad.RecalculateBounds();
+            }
+            if (underMat == null) underMat = new Material(shader) { name = "Car_UnderShadow" };
+            var go = new GameObject("UnderShadow") { layer = 2 };
+            go.transform.SetParent(who, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = new Vector3(body.x + 1.8f, 1f, body.y + 1.8f);      // the shader's ring is 0.9 m wide
+            go.AddComponent<MeshFilter>().sharedMesh = underQuad;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = underMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            return mr;
+        }
+
         static CityWalker[] BuildWalkers(Transform root)
         {
             People.EditorTools.PeopleBuilder.EnsureBuilt();
@@ -5620,17 +5635,24 @@ namespace CityLife.EditorTools
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 anim.applyRootMotion = false;
                 anim.Rebind();
+                // Half walk the usual way, a third stroll and the rest step out, as CityWalker picks them in the game (B2325).
+                bool walks = state == "Walk";
+                float pick = Mathf.Repeat(at * 7.31f + 0.17f, 1f);
+                int style = !walks || pick < 0.5f ? 0 : pick < 0.8f ? 1 : 2;
+                if (style > 0 && !anim.HasState(0, Animator.StringToHash("Walk" + (style + 1)))) style = 0;
+                if (style > 0) state = "Walk" + (style + 1);
                 foreach (var p in anim.parameters)
                 {
-                    if (p.name == "Speed") anim.SetFloat("Speed", state == "Walk" ? 1.15f : 0f);
-                    else if (p.name == "WalkVar") anim.SetInteger("WalkVar", 0);
-                    else if (p.name == "Talking") anim.SetBool("Talking", state != "Walk");
+                    if (p.name == "Speed") anim.SetFloat("Speed", walks ? 1.15f : 0f);
+                    else if (p.name == "WalkVar") anim.SetInteger("WalkVar", style);
+                    else if (p.name == "Talking") anim.SetBool("Talking", !walks);
                 }
                 var keep = anim.transform.position; var keepR = anim.transform.rotation;
                 anim.Play(state, 0, at);
                 anim.Update(0f);
                 anim.Update(0f);
                 anim.transform.SetPositionAndRotation(keep, keepR);
+                Loose(anim);
                 var carry = anim.GetComponent<CityCarry>();
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -5682,6 +5704,7 @@ namespace CityLife.EditorTools
                     a.Rebind();
                     a.Update(0f);
                     a.Update(0.5f);
+                    Loose(a);
                 }
                 play.Step(t, true);
                 // Walking needs its clip: the slide child's walk is sampled after Pose has set Speed.
@@ -5692,6 +5715,7 @@ namespace CityLife.EditorTools
                     play.slideKid.Play("Walk", 0, 0.3f);
                     play.slideKid.Update(0f);
                     tr.SetPositionAndRotation(p, r);
+                    Loose(play.slideKid);
                 }
                 foreach (var a in kids) if (a != null) BakeSkins(a, baked, hidden);
             }
@@ -5703,6 +5727,14 @@ namespace CityLife.EditorTools
             foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
             foreach (var smr in hidden) if (smr != null) smr.enabled = true;
             baked.Clear(); hidden.Clear();
+        }
+
+        /// <summary>The loose hands and level head the game gives every frame, once for a still: there is no player loop here,
+        /// so without this the clip's fingers stand stiff and spread (B2315). Before any pose that closes a hand on something.</summary>
+        internal static void Loose(Animator anim)
+        {
+            var relax = anim != null ? anim.GetComponent<People.RelaxedPose>() : null;
+            if (relax != null) relax.ApplyNow();
         }
 
         internal static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
