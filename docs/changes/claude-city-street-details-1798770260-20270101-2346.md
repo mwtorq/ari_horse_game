@@ -1,0 +1,3 @@
+## backlog: Open
+| B2420 | Storm drains in the city's gutters looked like black holes, above all at night | Built, not yet seen in Unity | City traffic thread | Jan 1, 2027 | Seen in build 3770's night pictures. A cast-iron grate with a frame and slots that takes the lamps' light, and an iron inlet in the curb beside it. Preview: storm-drains-before-after-b2420.jpg. |
+| B2423 | The city's wide streets had no paint but the yellow line and the crosswalks | Built, not yet seen in Unity | City traffic thread | Jan 1, 2027 | White lines along the parking places with a tick between one place and the next, and a box with BUS STOP at every stop. Preview: street-marks-before-after-b2423.jpg. |
