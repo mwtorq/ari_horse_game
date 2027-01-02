@@ -726,9 +726,9 @@ def seagrass():
     """A round patch of sea grass, thin at its edge, up to 45 cm tall."""
     r = random.Random(71)
     bm = bmesh.new()
-    for k in range(150):
+    for k in range(180):
         a, d = r.uniform(0, math.tau), 0.95 * math.sqrt(r.random())
-        H, w = r.uniform(0.20, 0.45) * (1.1 - 0.5 * d), r.uniform(0.006, 0.011)
+        H, w = r.uniform(0.22, 0.55) * (1.1 - 0.5 * d), r.uniform(0.0035, 0.0065)      # narrow ribbons (B1984: broad ones read as paper wedges)
         yaw, lean = r.uniform(0, math.tau), Vector((0.5 + r.uniform(-0.3, 0.3), 0.2 + r.uniform(-0.3, 0.3), 0))
         side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
         P, UV = [], []

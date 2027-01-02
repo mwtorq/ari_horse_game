@@ -50,7 +50,7 @@ def lay(ob, foot=3.65, r=4.9, h=4.2):
     return laid
 
 
-def wrap(ob, scale={"m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0}):
+def wrap(ob, scale={"m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_mosaic_old": 3.0}):
     """Run the stone round the building's curved walls in one piece. The flat mapping of build_town_art.py starts again
     on every facet, so each facet of a round wall showed the same strip of stones. `scale` is meters per repeat (UVS)."""
     me = ob.data
@@ -107,8 +107,16 @@ def texture(folder, n=1024):
     shade = shade * (1 - 0.65 * low)
     hue = np.stack([0.80 + 0.12 * (tone - 0.5) + 0.12 * (cloud - 0.5), np.full_like(tone, 0.97), 0.94 - 0.10 * (tone - 0.5)], -1)
     rgb = shade[..., None] * hue
-    moss = np.clip((grime - 0.60) * 4, 0, 1)[..., None] * 0.45
-    rgb = rgb * (1 - moss) + np.array([0.30, 0.36, 0.22]) * moss * (0.7 + 0.6 * shade[..., None])
+    # Build 3770: smooth blue-green tiles in broad daylight colors. Old tiles: duller, each worn its own way, an olive film
+    # caught under every row and spread over whole patches of roof, fine grit, and here and there a pale chipped edge.
+    fine = rng.random((n, n)).astype(np.float32)
+    fine = np.asarray(Image.fromarray((fine * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1))) / 255.0
+    fine = (fine - fine.mean()) / fine.std()
+    rgb = (rgb * 0.72 + rgb.mean(-1, keepdims=True) * 0.28 * np.array([1.04, 1.0, 0.94])) * (0.94 + 0.05 * fine[..., None])
+    patch = wavy(8, 6) * 0.55 + wavy(16, 7) * 0.3 + wavy(64, 8) * 0.15
+    moss = np.clip((grime - 0.56) * 3, 0, 1) * 0.45 + np.clip((patch - 0.48) * 3.2, 0, 1) * 0.5 + 0.5 * low * (0.4 + patch)
+    moss = np.clip(moss + 0.05 * fine * (moss > 0.05), 0, 0.85)[..., None]
+    rgb = rgb * (1 - moss) + np.array([0.27, 0.32, 0.19]) * moss * (0.7 + 0.6 * shade[..., None])
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).save(os.path.join(folder, "mer_scale_diff.jpg"), quality=90)
     e = height + 0.05 * grime
     gx, gy = (np.roll(e, -1, 1) - np.roll(e, 1, 1)) * 6, (np.roll(e, 1, 0) - np.roll(e, -1, 0)) * 6

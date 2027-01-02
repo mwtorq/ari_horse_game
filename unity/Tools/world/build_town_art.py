@@ -56,7 +56,7 @@ UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_q
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_stone": 4.0, "c_setts": 3.0, "c_line": 1.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
-       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "m_paving": 2.2, "m_paving_old": 2.2, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
+       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "m_mosaic_old": 3.0, "m_paving": 2.2, "m_paving_old": 2.2, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
 # ------------------------------------------------------------------ textures
@@ -11206,6 +11206,21 @@ def c_stonebridge():
     return ob
 
 
+def _wet_foot(m, line, tilt, seed):
+    """Cuts the stone made last (every face still in the dry picture and not cut yet) at its waterline, `line` above z = 0 and a
+    little askew, and gives the part below the same picture wet: dark and shiny, the line the water leaves on any stone (B1984)."""
+    import random
+    rnd = random.Random(seed)
+    no = Vector((rnd.uniform(-tilt, tilt), rnd.uniform(-tilt, tilt), 1)).normalized()
+    fs = m.last_blob
+    vs = {v for f in fs for v in f.verts}
+    mid = sum((v.co for v in vs), Vector()) / len(vs)
+    co = Vector((mid.x, mid.y, line))
+    geom = list(fs) + list({e for f in fs for e in f.edges}) + list(vs)
+    out = bmesh.ops.bisect_plane(m.bm, geom=geom, plane_co=co, plane_no=no, dist=0.002)
+    m._tag({f for f in out["geom"] if isinstance(f, bmesh.types.BMFace) and (f.calc_center_median() - co).dot(no) < 0}, "t_lichenrock_wet")
+
+
 def c_brookstones():
     """A run of stones at a brook's edge (B1686), 4.2 m along y and about a meter wide, z = 0 at the water: big ones half in
     the bank (+x is the bank's side), small ones trailing into the water. Worn round by the water, lichen on the dry ones
@@ -11218,11 +11233,13 @@ def c_brookstones():
         r_ = rnd.uniform(0.34, 0.5) if big else rnd.uniform(0.12, 0.26)
         x = rnd.uniform(0.15, 0.55) if big else rnd.uniform(-0.7, 0.35)
         dry = big or k % 3 == 0
-        _blob(m, "t_lichenrock" if dry else "t_wetrock", (x, -2.0 + 0.4 * k + rnd.uniform(-0.15, 0.15), 0.02 + (0.05 if big else -0.03)),
+        _blob(m, "t_lichenrock" if dry else "t_lichenrock_wet", (x, -2.0 + 0.4 * k + rnd.uniform(-0.15, 0.15), 0.02 + (0.05 if big else -0.03)),
               (r_ * rnd.uniform(0.9, 1.3), r_, r_ * rnd.uniform(0.5, 0.7)), 60 + k, sub=3 if k == 5 else 2, rough=0.34 if big else 0.24, freq=1.25)
+        if dry:
+            _wet_foot(m, 0.085 if big else 0.05, 0.12, 300 + k)
     for k in range(9):                                                            # cobbles between them
         q = rnd.uniform(0.05, 0.10)
-        _blob(m, "t_wetrock", (rnd.uniform(-0.75, 0.15), rnd.uniform(-2.0, 2.0), -0.01), (q * 1.3, q, q * 0.65), 90 + k, sub=1, rough=0.15, freq=1.2)
+        _blob(m, "t_lichenrock_wet", (rnd.uniform(-0.75, 0.15), rnd.uniform(-2.0, 2.0), -0.01), (q * 1.3, q, q * 0.65), 90 + k, sub=1, rough=0.15, freq=1.2)
     ob = m.finish()
     for poly in ob.data.polygons:
         poly.use_smooth = True
@@ -11243,8 +11260,10 @@ def c_bankgravel():
         x = edge + rnd.gauss(0.22, 0.44) * (1 - 0.14 * abs(y))
         q = rnd.uniform(0.13, 0.22) if k < 6 else rnd.uniform(0.07, 0.14) if k < 30 else rnd.uniform(0.035, 0.07)
         wet = x < 0.32 + rnd.uniform(-0.12, 0.1)
-        _blob(m, "t_wetrock" if wet else "t_lichenrock", (x, y, 0.28 * x + q * 0.06), (q * rnd.uniform(1.0, 1.45), q * rnd.uniform(0.8, 1.2), q * rnd.uniform(0.5, 0.75)),
+        _blob(m, "t_lichenrock_wet" if wet else "t_lichenrock", (x, y, 0.28 * x + q * 0.06), (q * rnd.uniform(1.0, 1.45), q * rnd.uniform(0.8, 1.2), q * rnd.uniform(0.5, 0.75)),
               200 + k, sub=3 if k < 6 else 2 if k < 30 else 1, rough=0.24, freq=1.2)
+        if k < 6 and not wet:
+            _wet_foot(m, 0.28 * x + q * 0.04, 0.2, 300 + k)                       # damp where it sits in the gravel
     for k in range(2):                                                            # drift sticks at the high mark, lying along the bank
         y, x = rnd.uniform(-1.3, 1.3), rnd.uniform(0.75, 1.15)
         a, ln, rr = rnd.uniform(-0.45, 0.45), rnd.uniform(0.35, 0.8), rnd.uniform(0.009, 0.017)
@@ -12803,7 +12822,7 @@ def mer_stable():
     import mer_room_art as soft
     rnd = random.Random("mer stable")
     m = Mesh("MerStable")
-    m.box("m_mosaic", (0, 0.3, 0.07), (13.4, 6.0, 0.14))
+    m.box("m_mosaic_old", (0, 0.3, 0.07), (13.4, 6.0, 0.14))
     m.box("m_stone", (0, 3.1, 1.85), (13.4, 0.45, 3.7))                                       # back wall
     for x in (-6.6, -3.3, 0.0, 3.3, 6.6):
         m.prism("m_stone", [(2.9, 0.1), (2.9, 1.48), (0.4, 1.46), (-0.3, 1.38), (-0.72, 1.18), (-0.88, 0.95), (-0.88, 0.1)], 'x', x - 0.12, x + 0.12)   # stall partitions, each with a rounded coping and a post
@@ -12815,7 +12834,7 @@ def mer_stable():
         m.cyl("m_shell", (x, -2.4, 3.55), 0.36, 0.25, sides=14, r1=0.26)
         m.cyl("m_stone", (x, -2.4, 0.14), 0.42, 0.16, sides=14)                               # B1984: each column on a base of two drums,
         m.cyl("m_shell", (x, -2.4, 0.30), 0.34, 0.12, sides=14, r1=0.27)                      # with a band under its capital
-        m.cyl("m_mosaic", (x, -2.4, 3.36), 0.285, 0.08, sides=14)
+        m.cyl("m_mosaic_old", (x, -2.4, 3.36), 0.285, 0.08, sides=14)
     m.box("m_stone", (0, 0.3, 0.03), (14.0, 6.6, 0.06))                                       # a stone plinth a step wider than the floor
     m.box("m_stone", (0, -2.4, 3.9), (13.6, 0.5, 0.2))                                        # the lintel the vault springs from
     for x in (-4.95, -1.65, 1.65, 4.95):                                                      # troughs of kelp, one per stall
@@ -12869,6 +12888,18 @@ def mer_stable():
     for sx in (-1, 1):
         soft.scallop(m, "m_shell", (sx * 6.62, 0.35, 3.62), (sx, 0, 0), 2.95, 0.20, ribs=15, squash=0.50)         # a scallop fills each end of the vault
     soft.scallop(m, "m_shell", (0, -2.66, 4.0), (0, -1, 0), 1.05, 0.14, ribs=11)                # and one stands over the middle
+    wild = random.Random("mer stable outside")                                                 # B1984, build 3770: the roof and the walls stood clean, as if built today
+    for k in range(70):                                                                       # weed rooted between the roof tiles, thick near the ribs
+        x = wild.choice((-6.9, -3.3, 0.0, 3.3, 6.9)) + wild.gauss(0, 0.5) if k % 3 else wild.uniform(-6.7, 6.7)
+        x, a = max(-6.8, min(6.8, x)), math.pi * min(0.97, max(0.04, wild.gauss(0.34, 0.2)))
+        soft.grass(m, "m_seagrass", (x, 0.35 - 3.24 * math.cos(a), 3.59 + 1.75 * math.sin(a)), wild, n=12, h=wild.uniform(0.1, 0.34), spread=wild.uniform(0.06, 0.16), wide=0.014)
+    for k in range(60):                                                                       # and along the plinth, all around
+        x, y = (wild.uniform(-7.0, 7.0), wild.choice((-3.05, 3.65, 3.5))) if k % 4 else (wild.choice((-7.05, 7.05)), wild.uniform(-3.0, 3.5))
+        soft.grass(m, "m_seagrass", (x, y, 0.0), wild, n=14, h=wild.uniform(0.16, 0.6), spread=wild.uniform(0.08, 0.2), wide=0.016)
+    for k in range(12):                                                                       # stones fallen from it
+        x, y, r = wild.uniform(-7.4, 7.4), wild.choice((-3.4, 4.0)) + wild.uniform(-0.3, 0.3), wild.uniform(0.09, 0.26)
+        if y > 0 or abs(abs(x) % 3.3) < 0.75 or abs(abs(x) % 3.3) > 2.55:                      # never in a stall's way in
+            _slab(m, "m_reefrock", (x, y, r * 0.3), (r * 1.3, r, r * 0.7), 760 + k, sub=3, rough=0.26, freq=1.3)
     for x in (-5.9, -4.0, -2.6, -0.7, 0.7, 2.6, 4.0, 5.9):                                    # kelp hung from the lintel
         soft.strand(m, (x, -2.66, 3.82), (0, -1, 0), 0.55 + 0.25 * rnd.random(), rnd, blades=6)
     ob = m.finish()
@@ -12884,14 +12915,14 @@ def mer_stable():
 def mer_theater():
     """Shell Theater (B529): four curved tiers of seats round a tiled stage, a fan of tall shells behind it."""
     m = Mesh("MerTheater")
-    m.cyl("m_mosaic", (0, 0, 0), 4.2, 0.5, sides=40)                                         # the stage
+    m.cyl("m_mosaic_old", (0, 0, 0), 4.2, 0.5, sides=40)                                         # the stage
     m.cyl("m_growth", (0, 0, 0), 4.45, 0.36, sides=40)
     m.cyl("m_stone", (0, 0, 0), 4.75, 0.2, sides=40)                                         # B1984: a lower step around the stage
     half = (math.radians(270), math.radians(70))                                               # seats round the back (+y)
     for k in range(4):
         _ring(m, "m_stone" if k % 2 == 0 else "m_shell", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1),
               gap=half, segs=28)
-        _ring(m, "m_mosaic", (0, 0, 0), 5.97 + 1.3 * k, 6.12 + 1.3 * k, 0.45 * (k + 1) - 0.09, 0.45 * (k + 1) + 0.015,   # B1984: a tiled nosing along
+        _ring(m, "m_mosaic_old", (0, 0, 0), 5.97 + 1.3 * k, 6.12 + 1.3 * k, 0.45 * (k + 1) - 0.09, 0.45 * (k + 1) + 0.015,   # B1984: a tiled nosing along
               gap=half, segs=28)                                                               # each tier's front edge
         r_ = 6.35 + 1.3 * k                                                                    # B1444: places along each tier
         n_ = int((2 * math.pi - 2 * half[1]) * r_ / 1.1)
@@ -12899,7 +12930,7 @@ def mer_theater():
             a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
             seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
     import mer_room_art as soft
-    rim = soft.shell_wall(m, ("m_growth", "m_mosaic", "m_growth"), 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7)   # one great scallop behind the stage
+    rim = soft.shell_wall(m, ("m_growth",) * 3, 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7, ribs=17, deep=0.30)   # one great scallop behind the stage
     for k in range(7):                                                                         # pearls along its rim
         p = rim((k + 0.5) / 7)
         m.cyl("m_shell", (p.x, p.y, p.z - 0.12), 0.07, 0.16, sides=10, r1=0.15)
@@ -12915,6 +12946,15 @@ def mer_theater():
         a = half[0] + half[1] + 0.1 + (2 * math.pi - 2 * half[1] - 0.2) * (k + wild.uniform(0, 0.9)) / 46
         if wild.random() < 0.75:
             soft.grass(m, "m_seagrass", (11.4 * math.cos(a), 11.4 * math.sin(a), 0.0), wild, n=10, h=wild.uniform(0.35, 0.75), spread=0.16)
+    for sgn in (-1, 1):                                                                        # weed and fallen stones along the foot of the end walls
+        a = half[0] + sgn * half[1]
+        t, n = Vector((math.cos(a), math.sin(a), 0)), Vector((math.sin(a), -math.cos(a), 0)) * sgn * -1
+        for k in range(26):
+            p = t * wild.uniform(5.7, 11.3) - n * wild.choice((0.24, 0.3, 0.42))
+            soft.grass(m, "m_seagrass", (p.x, p.y, 0.0), wild, n=13, h=wild.uniform(0.2, 0.62), spread=wild.uniform(0.08, 0.2), wide=0.016)
+        for k in range(7):
+            p, r = t * wild.uniform(6.0, 11.2) - n * wild.uniform(0.35, 0.95), wild.uniform(0.1, 0.27)
+            _slab(m, "m_reefrock", (p.x, p.y, r * 0.3), (r * 1.3, r, r * 0.7), 700 + k + 20 * sgn, sub=3, rough=0.26, freq=1.3)
     for k in range(20):
         a = math.radians(200 + 140 * (k + wild.uniform(0, 0.9)) / 20)
         soft.grass(m, "m_seagrass", (4.95 * math.cos(a), 4.95 * math.sin(a), 0.0), wild, n=9, h=wild.uniform(0.25, 0.5), spread=0.12)
@@ -13550,7 +13590,8 @@ def _blob(m, mat, c, sz, seed, sub=3, rough=0.22, freq=1.1):
         k = 1 + rough * noise.noise(d * freq + Vector((seed * 7.3, seed * 1.9, seed * 4.1))) \
             + rough * 0.4 * noise.noise(d * freq * 3.1 + Vector((seed, 0, 0)))
         v.co = Vector((c[0] + d.x * k * sz[0], c[1] + d.y * k * sz[1], c[2] + d.z * k * sz[2]))
-    m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
+    m.last_blob = {f for v in r["verts"] for f in v.link_faces}
+    m._tag(m.last_blob, mat)
 
 
 def beach_rock():
