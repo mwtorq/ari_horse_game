@@ -3291,14 +3291,14 @@ def mine_shed():
     for sy in (-1, 1):                                                            # upright boards, none quite flush, battens over the joints
         for k in range(32):
             x = -4 + 8.0 * (k + 0.5) / 32
-            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (x, sy * (2.47 + rnd.uniform(0, 0.012)), 1.94 + rnd.uniform(-0.03, 0.02)), (0.244, 0.05, 2.9))
+            m.box("t_wood_gray" if rnd.random() < 0.86 else "t_wood_old", (x, sy * (2.47 + rnd.uniform(0, 0.012)), 1.94 + rnd.uniform(-0.03, 0.02)), (0.244, 0.05, 2.9))
             if k:
                 m.box("t_wood_old", (x - 0.125, sy * 2.515, 1.95), (0.045, 0.025, 2.9))
     for sx in (-1, 1):
         for k in range(20):
             y = -2.5 + 5.0 * (k + 0.5) / 20
             top = 4.52 - abs(y) * 0.431                                           # up to the slope of the roof
-            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, (0.48 + top) / 2), (0.05, 0.244, top - 0.48))
+            m.box("t_wood_gray" if rnd.random() < 0.86 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, (0.48 + top) / 2), (0.05, 0.244, top - 0.48))
         for y in (-2.5, 2.5):
             m.box("t_timber", (sx * 4.0, y, 1.92), (0.17, 0.17, 2.96))            # corner posts
     slope = math.atan2(1.25, 2.9)
@@ -10012,7 +10012,7 @@ def c_boardwalk():
     n = int(L / 0.2)
     for i in range(n):
         y = -L / 2 + (i + 0.5) * L / n
-        m.box("t_wood_old", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
+        m.box("t_wood_gray", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
     for x in (-half + 0.1, half - 0.1):
         m.box("t_timber", (x, 0, -0.14), (0.12, L, 0.16))                         # stringers
     for y in (-L / 2 + 0.2, L / 2 - 0.2):
@@ -10020,8 +10020,8 @@ def c_boardwalk():
             m.cyl("t_timber", (x, y, -2.0), 0.08, 2.0 + 0.95, sides=7)            # posts, down into the mud, up as rail posts
         m.box("t_timber", (0, y, -0.28), (2 * half + 0.1, 0.12, 0.14))
     for x in (-half + 0.08, half - 0.08):
-        m.box("t_wood", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
-        m.box("t_wood", (x, 0, 0.45), (0.05, L, 0.08))
+        m.box("t_wood_gray", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
+        m.box("t_wood_gray", (x, 0, 0.45), (0.05, L, 0.08))
     return m.finish()
 
 
@@ -13355,7 +13355,9 @@ def pier():
     n = int(L / 0.24)
     for i in range(n):
         y = 2.0 - (i + 0.5) * (L + 2.0) / n
-        m.box("t_wood_old", (rnd.uniform(-0.03, 0.03), y, top - 0.03), (2 * half + rnd.uniform(0.0, 0.12), (L + 2.0) / n - 0.012, 0.06))
+        new = rnd.random() < 0.07                                                # a board replaced now and then is still brown
+        m.box("t_wood_old" if new else "t_wood_gray", (rnd.uniform(-0.03, 0.03), y, top - 0.03 + rnd.uniform(-0.004, 0.004)),
+              (2 * half + rnd.uniform(0.0, 0.12), (L + 2.0) / n - rnd.uniform(0.010, 0.022), 0.06), rot=(0, rnd.uniform(-0.002, 0.002), rnd.uniform(-0.003, 0.003)))
     for x in (-half + 0.12, 0.0, half - 0.12):
         m.box("t_timber", (x, -L / 2 + 1.0, top - 0.16), (0.14, L + 2.0, 0.2))
     for i in range(8):
@@ -13368,7 +13370,7 @@ def pier():
     # landward ramp: 6.5 m long, from the deck down into the sand
     for i in range(24):
         t = (i + 0.5) / 24
-        m.box("t_wood_old", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
+        m.box("t_wood_gray", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
     for x in (-half + 0.12, half - 0.12):
         m.beam("t_timber", (x, 2.0, top - 0.17), (x, 8.5, top - 1.12), 0.14, 0.2)
     # Rope rails between the tall posts, a hand rope and a knee rope on both sides (B1677, user: "Westport Harbor, you can

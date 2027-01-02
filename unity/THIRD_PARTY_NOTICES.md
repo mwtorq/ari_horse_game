@@ -57,6 +57,7 @@ No attribution is required. It is recorded here for provenance.
 | Asset | Used as | Source |
 |---|---|---|
 | quarry_wall_02 (turned gray, saved as `town_quarry_diff.jpg`, `town_quarry_old_diff.jpg` and `town_quarry_nor.jpg` by `Tools/world/make_quarry_face.py`) | the cut benches of the Old Quarry (`t_quarryface`; their tops, `town_quarry_top_diff.jpg`, come from the game's own ground picture `world_rock_diff.png`) | [polyhaven.com/a/quarry_wall_02](https://polyhaven.com/a/quarry_wall_02) |
+| old_planks_02 (turned sideways and bleached gray, saved as `town_wood_gray_diff.jpg` and `town_wood_gray_nor.jpg` by `Tools/world/make_gray_planks.py`) | sun-silvered boards of piers, boardwalks, boats and old sheds (`t_wood_gray`) | [polyhaven.com/a/old_planks_02](https://polyhaven.com/a/old_planks_02) |
 | fern_02 (frond pictures only, saved as `world_fern_atlas.png` by `Tools/world/make_ferns.py`) | the sword ferns of the woods' floor (`wood_fern`, `t_woodfern`) | [polyhaven.com/a/fern_02](https://polyhaven.com/a/fern_02) |
 | island_tree_01 (leaf texture sheet only) | leaf cut-outs for the foliage atlases | [polyhaven.com/a/island_tree_01](https://polyhaven.com/a/island_tree_01) |
 | bark_brown_02 (textures, saved as `tree02_bark_*`; less green than the original) | `bark` material on the generated trees, `t_bark`, and the city jobs' fallen branch (`Jobs/Resources/JobTools/Tex/bark.jpg`, a 512 px copy) | [polyhaven.com/a/bark_brown_02](https://polyhaven.com/a/bark_brown_02) |
