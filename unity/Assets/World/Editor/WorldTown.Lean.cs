@@ -15,7 +15,7 @@ namespace World.EditorTools
         static readonly Dictionary<string, (float lean, float drop)> Leaners = new Dictionary<string, (float, float)>
         {
             { "BrookStones", (1f, 0.35f) }, { "RedBoulders", (1f, 0.6f) }, { "RedSlab", (1f, 0.6f) }, { "BeachRock", (1f, 0.35f) }, { "SnowRocks", (1f, 0.35f) },
-            { "DeadFall", (1f, 0.2f) }, { "BankGravel", (1f, 0.1f) }, { "FernPatch", (1f, 0.12f) }, { "MarramClump", (1f, 0.15f) }, { "SaltPatch", (1f, 0.1f) },
+            { "DeadFall", (1f, 0.2f) }, { "BankGravel", (1f, 0.1f) }, { "FernPatch", (1f, 0.12f) }, { "MarramClump", (1f, 0.15f) }, { "SaltPatch", (1f, 0.1f) }, { "Driftwood", (1f, 0.25f) },
             { "BankWillow", (0.35f, 0.3f) }, { "Cairn", (0f, 0.3f) },
         };
         const float SteepestLean = 0.8f;                                            // rise over run: about 39 degrees
@@ -59,7 +59,7 @@ namespace World.EditorTools
         static void LieOnSlope(Transform h, string model, GameObject prefab)
         {
             if (!Leaners.TryGetValue(model, out var how)) return;
-            var feet = Feet(model, prefab);
+            var feet = Feet(prefab.name, prefab);                                     // by shape: driftwood comes in three
             if (feet.Length == 0) return;
             Air(h, feet, out float before, out float least);
             if (least > 0.12f) return;                                              // it stands on something else: a ledge, a cave's floor
