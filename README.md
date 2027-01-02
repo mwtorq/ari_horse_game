@@ -638,6 +638,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Sports Center's lobby has a speckled stone floor with the City Gallopers' crest set in it inside a blue and brass ring (B2506).
   - Clothes in the department store and the mall are woven cloth with shaded folds, and the shop dresses have a collar, buttons and a belt buckle (B2507).
   - Folded clothes on the stores' tables and shelves lie in soft piles with rolled edges (B2508).
+  - Small framed pictures in the shops are oil paintings of horses, hills and a cabin, and the cash registers are aged brass (B2516).
+  - Shirts, jackets and jeans in the clothing, tack and general stores hang full and round, and folded ones keep the true size of their plaid (B2517).
   - The flags at the Post Office, the Police Station and the observation tower ripple, and the City Zoo's wall has printed banners of its zebras, penguins, macaws and bison (B2464).
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
@@ -929,6 +931,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Polo Field is mowed in bands, and its chalk lines run uneven, as a line marker leaves them.
   - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
   - Line Camp's saddle shed is gray boards, with Western saddles and woven blankets on its racks and a tin bucket (B2490).
+  - The log cabin at Mountain Hut, the Ranger Station, Line Camp and Trapper's Cabin has weathered logs with drying cracks, a porch of gray boards, plank steps on laid stone and a half-log bench (B2512).
+  - Inside it, a plank door stands on ledges and strap hinges, a boarded bunk and a strapped chest line the walls, and split firewood fills the wood box.
   - The chuck wagons have iron-tired wheels, canvas laced over bent bows, a cook's box of drawers and shelves with tins and cups, a water barrel on a shelf, and a coffee pot and dutch oven on the let-down table (B2500).
   - Barn lanterns with a flame behind glass light the Gem Mine, the caves, the desert homes, the rail station and the camp tents.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
@@ -2105,6 +2109,8 @@ Use those only for testing a branch.
   - The Western saddle's belly straps lie on the coat and move with it as the horse walks, turns or grazes.
   - Its stirrup flaps lie whole over the woven blanket on every breed, where the blanket used to cut through the back edge of the right one.
   - The edge of the saddle pad stands just clear of the coat all the way around.
+  - The rope halter is a real one: braided rope, doubled over the nose and up the cheeks, tied in knots at the nose, the cheeks, the throat and the chin, with a loop for the lead and a loose end on the near side.
+    - It lies on the head of every breed and turns with it when the horse grazes.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
@@ -2408,6 +2414,8 @@ Use those only for testing a branch.
     - A tour stop counts only when your tourists have reached it too.
     - When fewer horses are free, the tour starts with a smaller group and the rest join behind you as you ride.
   - As a **horse cart driver** you sit on the front bench of your own two-wheeled cart with the reins in your hands, and your horse pulls it in harness.
+    - The harness is black leather with stitched edges and steel buckles: a breast collar, a padded back strap with rings for the reins, a girth, a strap along the spine to the tail, and a wide strap behind the thighs that holds the cart back.
+    - Its straps lie on the coat of a pony or a draft horse at a walk and a trot, and leather loops hold the cart's shafts.
     - Buy the cart at Mark's Equipment for 300 coins, and the job is unlocked.
     - Each shift has four rides: help your passenger up onto the back bench, drive to where they are going, and help them down; the next one waits by that door.
     - A ride pays 2 coins for every 100 yards along the streets, and at least 5, on top of the shift's pay.
@@ -2619,6 +2627,9 @@ Use those only for testing a branch.
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
+  - Parking signs stand on steel posts along the city's curbs: two-hour parking and street cleaning where cars park, no parking and loading zones where none may (B2521).
+  - Flower baskets hang from two in three of the street lamps between the corners, red and white on one street, purple and white on the next, and turn with the seasons (B2527).
+  - Fallen leaves and now and then a paper scrap lie in the gutters against the curbs (B2523).
   - On about one sidewalk in three it is trash day: tied black bags and a bundle of flattened boxes wait at the curb (B2488).
   - The sidewalks are poured concrete slabs with a brushed face, smooth troweled edges and narrow worn joints, each slab a slightly different shade with faint old stains (B2047, B2143).
   - About one sidewalk square in eleven was poured at another time and is a shade paler or darker than its neighbors (B2253).

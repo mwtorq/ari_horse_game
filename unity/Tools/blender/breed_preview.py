@@ -462,17 +462,23 @@ class Lcg:
 OUT_FLAP = 0.2        # the stirrup flaps go out a little farther than the coat, or a wide barrel comes through them
 
 
+EVEN = .14        # BreedSetup.Even: how far along the harness the breed's moves are evened out, m
 def follow_hide(o, was, moved, only=None):
     """Tack goes where the coat under it goes, the same maths as BreedSetup.FollowHide. was and moved: the coat's points
     before the breed's shape and how far each went."""
     from mathutils import kdtree
     t = kdtree.KDTree(len(was))
     for i, p in enumerate(was): t.insert(p, i)
-    t.balance(); mw = o.matrix_world; inv = mw.inverted()
+    t.balance(); mw = o.matrix_world; inv = mw.inverted(); rest = np.array([tuple(mw @ v.co) for v in o.data.vertices])
     for v in o.data.vertices:
         if only is not None and v.index not in only: continue
         p = mw @ v.co; near = t.find_n(p, 6); least = near[0][2] ** 2 * .05 + 1e-10; w = [1 / (d * d + least) for _, _, d in near]
         v.co = inv @ (p + sum((moved[i] * k for (_, i, _), k in zip(near, w)), Vector()) / sum(w) * (1 + OUT_FLAP * sum(g.weight for g in v.groups if "Stirrup" in o.vertex_groups[g.group].name)))
+    if o.name.startswith("Harness") and not os.environ.get("UNEVEN"):          # BreedSetup.EvenMoves
+        e = np.array([tuple(mw @ v.co) for v in o.data.vertices]); m = e - rest; out = m.copy()
+        for i in range(len(e)):
+            d = ((rest - rest[i]) ** 2).sum(1); k = d < EVEN ** 2; w = np.exp(-d[k] / (EVEN / 2) ** 2); out[i] = (m[k] * w[:, None]).sum(0) / w.sum()
+        for v, p in zip(o.data.vertices, rest + out): v.co = inv @ Vector(p)
 
 
 def fit_straps(o, file="Assets/Ranch/Data/western_straps.json"):
