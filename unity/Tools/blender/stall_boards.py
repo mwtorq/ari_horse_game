@@ -185,7 +185,11 @@ def dress(ob):
     return count, len(caps), len(tubs)
 
 
-def relay(art):
+BARNS = ("Barn", "BarnOpen", "BarnRundown", "BarnRundownOpen", "BarnWingA", "BarnWingB")
+
+
+def relay(art, work=dress, words="wood parts %d, cap rails %d, buckets %d", models=BARNS + ("StallGate", "StallGateBroken")):
+    """Opens each model, lets `work` change it, and saves it again."""
     import bpy
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, here)
@@ -193,7 +197,7 @@ def relay(art):
     sys.argv = [sys.argv[0], "--", art]
     g = {"__file__": os.path.join(here, "build_env.py")}
     exec(compile(src.split("# ------------------------------------------------------------------ barn\n")[0], "build_env.py", "exec"), g)
-    for name in ("Barn", "BarnOpen", "BarnRundown", "BarnRundownOpen", "BarnWingA", "BarnWingB", "StallGate", "StallGateBroken"):
+    for name in models:
         g["clear"]()
         for mt in list(bpy.data.materials):
             bpy.data.materials.remove(mt)
@@ -204,8 +208,8 @@ def relay(art):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         if ob.data.has_custom_normals:
             bpy.ops.mesh.customdata_custom_splitnormals_clear()
-        done = dress(ob)
-        print("RESULT", name, "already dressed" if done is None else "wood parts %d, cap rails %d, buckets %d" % done)
+        done = work(ob)
+        print("RESULT", name, "has it already" if done is None else words % done)
         if done is not None:
             g["export"]([ob], name)
 

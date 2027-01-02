@@ -1977,7 +1977,7 @@ namespace World.EditorTools
                     ("world-west-spring-pond", new Vector2(-3751.0f, -1646.0f), new Vector2(-3800.0f, -1638.0f), 1.7f),
                     ("world-west-spring", new Vector2(-3735.0f, -1702.0f), new Vector2(-3780.0f, -1640.0f), 2.0f),
                     ("world-west-windpump-base", new Vector2(-3750.0f, -1691.0f), new Vector2(-3740.0f, -1683.0f), 1.8f),
-                    ("world-west-bluffs", new Vector2(-3690.0f, -2110.0f), new Vector2(-3640.0f, -2262.0f), 2.2f),
+                    ("world-west-bluffs", new Vector2(-3684.0f, -2136.0f), new Vector2(-3646.0f, -2222.0f), 2.2f),
                     ("world-west-air", new Vector2(-2900.0f, -1900.0f), new Vector2(-3700.0f, -1000.0f), 260.0f),
                     // the old sea bed's landmarks (B1113-B1119)
                     ("world-seabed-air", new Vector2(-1700.0f, 0.0f), new Vector2(-2600.0f, 700.0f), 200.0f),

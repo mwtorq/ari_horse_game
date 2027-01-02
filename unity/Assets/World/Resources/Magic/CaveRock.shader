@@ -119,9 +119,10 @@ Shader "World/CaveRock"
             }
 
             // One of the three cuts: the picture and its relief at uv, added by its weight.
-            void Cut(float2 uv, half w, half foot, inout half3 rock, inout half3 gravel, inout half2 bump)
+            void Cut(float2 uv, float2 row, half w, half foot, inout half3 rock, inout half3 gravel, inout half2 bump)
             {
                 float2 dx = ddx(uv), dy = ddy(uv);
+                uv += row;
                 UNITY_BRANCH
                 if (w > 0.02h)
                 {
@@ -170,9 +171,15 @@ Shader "World/CaveRock"
                 float3 p = i.at * 0.25;          // 4 m to a picture
                 half3 rock = 0, gravel = 0;
                 half2 bx = 0, by = 0, bz = 0;
-                Cut(p.zy, w.x, i.foot, rock, gravel, bx);
+                // A chamber's wall is four pictures long and two high, and showed it: the same pale blocks every 4 m, one row over
+                // the other. Each row is set along from the one under it, at the picture's own bed line, and broad stains cross them all.
+                float2 row = float2(frac(floor(p.y) * 0.381966), 0.0);
+                Cut(p.zy, row, w.x, i.foot, rock, gravel, bx);
                 RoofCut(p.xz, w.y, i.foot, rock, gravel, by);
-                Cut(p.xy + float2(0.37, 0.0), w.z, i.foot, rock, gravel, bz);
+                Cut(p.xy + float2(0.37, 0.0), row, w.z, i.foot, rock, gravel, bz);
+                half stain = SAMPLE_TEXTURE2D(_RoofMap, sampler_BaseMap, float2(p.x + p.z, p.y * 0.55 + (p.x - p.z) * 0.3) * 0.173).g;
+                half tone = SAMPLE_TEXTURE2D_LOD(_RoofMap, sampler_BaseMap, 0.0, 12.0).g;         // the picture's own middle
+                rock *= clamp(1.0h + (stain / max(tone, 0.01h) - 1.0h) * 0.75h, 0.62h, 1.3h);
                 // The gravel fills the rock's low, dark places first, so the line between them is broken like a real bank.
                 half high = dot(rock, half3(0.3h, 0.59h, 0.11h));
                 half bare = smoothstep(0.02h, 0.3h, i.foot - high * 1.1h);
