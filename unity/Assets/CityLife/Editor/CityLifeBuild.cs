@@ -243,6 +243,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
             Debug.Log($"[CityLife] curb ramps: {CurbRamps(cl, life.transform, world)}");
             Debug.Log($"[CityLife] street details: {StreetDetails(cl, life.transform)} manhole covers, utility hatches and stains");
+            Debug.Log($"[CityLife] steam: {Steam(life.transform)}");
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
@@ -3568,6 +3569,41 @@ namespace CityLife.EditorTools
             return tex;
         }
 
+        static readonly List<Vector3> covers = new List<Vector3>();
+
+        /// <summary>Steam from about one manhole cover in nine (B2390), all in one mesh: see Steam.shader.</summary>
+        static string Steam(Transform root)
+        {
+            var shader = Shader.Find("CityLife/Steam");
+            var clumps = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Steam_Noise.png");
+            if (shader == null || clumps == null || covers.Count == 0) { Debug.LogWarning("[CityLife] steam FAIL: no shader, picture or manhole covers"); return "none"; }
+            var rnd = new System.Random(2390);
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var own = new List<Vector2>(); var t = new List<int>();
+            foreach (var c in covers)
+            {
+                if (rnd.NextDouble() > 0.115) continue;
+                int at = v.Count;
+                var mine = new Vector2(3.0f + 1.2f * (float)rnd.NextDouble(), (float)rnd.NextDouble());
+                foreach (var q in new[] { new Vector2(-1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-1f, 1f) }) { v.Add(c); uv.Add(q); own.Add(mine); }
+                t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+            }
+            var mesh = new Mesh { name = "City_Steam" };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, own); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var b = mesh.bounds; b.Expand(new Vector3(6f, 10f, 6f)); mesh.bounds = b;                  // the cards unfold in the shader
+            var mat = new Material(shader) { name = "City_Steam" };
+            mat.SetTexture("_Noise", clumps);
+            var go = new GameObject("Steam") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            return $"{v.Count / 4} of {covers.Count} manhole covers";
+        }
+
         /// <summary>The small things a real street has (B2037): iron manhole covers in the lanes, steel utility hatches in
         /// the sidewalk and dark stains here and there on both. Flat cut-out pieces of one generated texture, 1 cm over the
         /// surface, in one mesh for the whole city; nothing solid, nothing to trip on.</summary>
@@ -3590,6 +3626,7 @@ namespace CityLife.EditorTools
             }
             var rnd = new System.Random(2036);
             int count = 0;
+            covers.Clear();
             for (int s = 0; s < cl.segA.Length; s++)
             {
                 Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
@@ -3602,6 +3639,7 @@ namespace CityLife.EditorTools
                     Vector3 c = mid + d * (float)(rnd.NextDouble() * 36.0 - 18.0) + r * (CityLife.LaneOff * (rnd.Next(2) == 0 ? -1f : 1f) + (float)(rnd.NextDouble() - 0.5));
                     c.y = cl.roadY + 0.012f;
                     Piece(c, turn, 0.8f, 0); count++;
+                    covers.Add(c);
                 }
                 // A stain on the asphalt where cars wait, now and then.
                 if (rnd.NextDouble() < 0.6)

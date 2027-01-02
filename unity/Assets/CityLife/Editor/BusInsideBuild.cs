@@ -32,6 +32,7 @@ namespace CityLife.EditorTools
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
             if (assetPath.EndsWith("/Garden_Hedge.jpg")) ti.wrapMode = TextureWrapMode.Repeat;      // B2155
+            if (assetPath.EndsWith("/Steam_Noise.png")) { ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Repeat; }      // amounts, not a color (B2390)
             if (assetPath.EndsWith("/Garden_Hedge_nor.jpg")) { ti.textureType = TextureImporterType.NormalMap; ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 1024; }      // B2215
             if (assetPath.EndsWith("/Curb_Leaf.png") || assetPath.EndsWith("/Garden_Leaf.png"))
             {
