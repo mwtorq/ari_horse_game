@@ -753,6 +753,11 @@ namespace World.EditorTools
                 if (pl.name == "blackberry") areas.Add(new Vector4(pl.x - 9f, pl.z - 12f, pl.x + 14f, pl.z + 9f));   // the homestead's yard is kept short (B1984)
                 if (pl.name == "cattlecamp") areas.Add(new Vector4(pl.x - 32f, pl.z - 26f, pl.x + 40f, pl.z + 14f));   // trampled camp ground: no tall grass or flowers between the tents, the fire and the pen (build 3748)
             }
+            // The city's parks are mown (B1984): short grass with no hip-high clumps between the benches and the swings.
+            string json = Path.GetFullPath(Data + "/props.json");
+            if (File.Exists(json))
+                foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
+                    if (p.m == "CityLawnBlock" || p.m == "CityLawnCorner") areas.Add(new Vector4(p.x - 37.4f, p.z - 37.4f, p.x + 37.4f, p.z + 37.4f));
             return areas.ToArray();
         }
 
