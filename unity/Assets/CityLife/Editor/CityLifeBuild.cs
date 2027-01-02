@@ -2144,7 +2144,87 @@ namespace CityLife.EditorTools
                     if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
                     if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
                 }
+            TrashDay(cl, holder, people);
             return made;
+        }
+
+        /// <summary>Trash day (B2488, Tools/city/build_curb_trash.py): three tied black bags and a bundle of flattened boxes on about one
+        /// city sidewalk in three, in line with the hydrants and mailboxes, behind the walkers and never by a park, a bus stop,
+        /// a door or a landmark's people. Each pile is solid and drawn to about 65 m.</summary>
+        static void TrashDay(CityLife cl, Transform holder, Vector3[] people)
+        {
+            const string art = "Assets/CityLife/Art/Curb_Trash";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            var nor = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_nor.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var parts = model != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+            var near = parts.FirstOrDefault(f => f.name == "Curb_Trash"); var far = parts.FirstOrDefault(f => f.name == "Curb_Trash_Far");
+            if (near == null || far == null || col == null || nor == null || lit == null) { Debug.LogWarning("[CityLife] trash day FAIL: Curb_Trash files missing"); return; }
+            Material Made(string name, float smooth)
+            {
+                var m = new Material(lit) { name = name };
+                m.SetTexture("_BaseMap", col); m.SetFloat("_Smoothness", smooth);
+                m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP");
+                return m;
+            }
+            Material plastic = Made("Trash_Plastic", 0.62f), cardboard = Made("Trash_Cardboard", 0.08f);
+            Renderer Part(MeshFilter part, Transform at, bool shadow)
+            {
+                var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+                go.name = part.name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                // the boxes stand in front of the bags: of the model's two pieces, theirs is the one farther ahead
+                var mesh = part.sharedMesh; var to = part.transform.localToWorldMatrix;
+                float Ahead(int k) => to.MultiplyPoint3x4(mesh.GetSubMesh(k).bounds.center).z;
+                if (mesh.subMeshCount != 2) Debug.LogWarning($"[CityLife] trash day FAIL: {part.name} has {mesh.subMeshCount} pieces, not 2");
+                bool boxesFirst = mesh.subMeshCount > 1 && Ahead(0) > Ahead(1);
+                mr.sharedMaterials = Enumerable.Range(0, mesh.subMeshCount).Select(k => k == 0 == boxesFirst ? cardboard : plastic).ToArray();
+                mr.shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            var rnd = new System.Random(2488);
+            int piles = 0;
+            Physics.SyncTransforms();
+            for (int s = 0; s < cl.segA.Length; s++)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    double pick = rnd.NextDouble(), along = rnd.NextDouble(), turn = rnd.NextDouble();
+                    if (pick > 0.36) continue;
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    if (Beside(cl, s, r) != Walk.Wide) continue;
+                    for (int k = 0; k < 5; k++)
+                    {
+                        float at = (float)((along + k * 0.2) % 1.0) * 40f - 20f;
+                        Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * at + r * 9.5f;
+                        c.y = cl.walkY;
+                        var rot = Quaternion.LookRotation(-r, Vector3.up) * Quaternion.Euler(0f, (float)(turn * 24.0 - 12.0), 0f);
+                        if (!Clear(c + Vector3.up * 1.1f, new Vector3(1.05f, 1.0f, 0.8f), rot)) continue;
+                        if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 81f)) continue;
+                        if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 9f)) continue;
+                        // on the paving with both ends, and not where a block's sidewalk gives way to a landmark's own ground
+                        bool paved = true;
+                        foreach (float e in new[] { -0.7f, 0.7f })
+                            paved &= Physics.Raycast(c + rot * new Vector3(e, 1f, 0f), Vector3.down, out RaycastHit hit, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - cl.walkY) < 0.04f;
+                        if (!paved) continue;
+                        var pile = new GameObject("StreetTrash_" + piles).transform;
+                        pile.SetParent(holder, false);
+                        pile.SetPositionAndRotation(c, rot);
+                        propFeet.Add(("Trash", c, rot));
+                        var group = pile.gameObject.AddComponent<LODGroup>();
+                        group.fadeMode = LODFadeMode.None;
+                        group.SetLODs(new[] { new LOD(0.07f, new[] { Part(near, pile, true) }), new LOD(0.018f, new[] { Part(far, pile, false) }) });
+                        group.RecalculateBounds();
+                        var solid = pile.gameObject.AddComponent<BoxCollider>();
+                        solid.center = new Vector3(0f, 0.28f, 0.05f); solid.size = new Vector3(1.4f, 0.56f, 0.8f);
+                        Physics.SyncTransforms();
+                        piles++;
+                        break;
+                    }
+                }
+            Debug.Log($"[CityLife] trash day: {piles} piles of bags and boxes at the curb");
         }
 
         // Window bays along the two sides of each plain city building's ground floor (build_town_art.py CITY_MODELS).
@@ -4575,6 +4655,7 @@ namespace CityLife.EditorTools
                 {
                     case "Prop_Hydrant": Foot(at, rot, 0, 0f, 0f, 0.33f, 0.33f); break;
                     case "Prop_Bin": Foot(at, rot, 0, 0f, 0f, 0.56f, 0.56f); break;
+                    case "Trash": Foot(at, rot, 0, 0f, 0.05f, 1.0f, 0.62f); break;
                     case "Prop_Mailbox": Foot(at, rot, 0, 0f, 0f, 0.5f, 0.5f); break;
                     case "Prop_News": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.4f); break;
                     case "Prop_Bench": Foot(at, rot, 1, 0f, 0.02f, 1.02f, 0.5f); break;

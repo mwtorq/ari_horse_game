@@ -56,7 +56,7 @@ namespace World.EditorTools
             { "seed_packets", new Spec(Tex + "seed_packets_diff.jpg", null, Color.white, 0.3f) },
             { "pg_goods", new Spec(Tex + "goods_atlas_diff.jpg", Tex + "goods_atlas_nor.jpg", Color.white, 1f) },
             { "t_plaster", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
-            { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.95f, 0.80f, 0.55f)) },
+            { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.15f, 1.07f, 0.92f)) },   // B2464: the picture is tan already, and the old tint drew City Hall and the Grand Theater in mustard
             { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
             // earthen desert homes (B1658): hand-troweled mud plaster with its swaths, hairline cracks, pits and straw
             // (B2057, Tools/world/make_adobe_plaster.py), in place of the smooth plaster that read as flat boxes
@@ -109,7 +109,9 @@ namespace World.EditorTools
             // brightens what is behind by 2.5% a sheet (0.17 as a screen color); as pale paint they were milky rings on dark things.
             { "t_glowwash", new Spec(null, null, new Color(0.17f, 0.165f, 0.15f, 0.03f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.61f, 0.47f, 0.40f), 0.12f) },
-            { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.42f, 0.53f, 0.46f), 0.12f) },
+            { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.75f, 0.64f), 0.12f) },   // B2464: read as black
+            { "t_verdigris", new Spec(Tex + "town_verdigris_diff.jpg", null, Color.white, 0.14f) },   // B2464: the domes' old copper (make_zoo_banners.py)
+            { "t_zoobanner", new Spec(Tex + "town_zoo_diff.jpg", null, Color.white, 0.1f) },   // B2464: the zoo wall's printed banners
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.92f, 0.82f, 0.73f)) },   // aged brown timber; at 0.45 the lookout tower and every shed post were near black (B1984, build 3765)
             { "t_roof_clay", new Spec(Tex + "town_roof_clay_diff.jpg", Tex + "town_roof_clay_nor.jpg", Color.white, 0.1f) },
             { "t_roof_slate", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.64f, 0.70f), 0.14f) },
@@ -243,7 +245,8 @@ namespace World.EditorTools
             { "t_lichenrock", new Spec(Tex + "lichen_rock_diff.jpg", null, C(1f, 1f, 1f), 0.06f) },   // dry brook stones
             { "t_lichenrock_wet", new Spec(Tex + "lichen_rock_diff.jpg", null, C(0.50f, 0.52f, 0.47f), 0.5f) },   // the same stone below its waterline (B1984)
             { "t_wetrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.42f, 0.46f, 0.47f), 0.42f) },   // and wet ones
-            { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // a circular saw's plate, bright from use
+            { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // the bright line wheels keep clean on a rail
+            { "t_saw", new Spec(Tex + "town_saw_diff.jpg", null, Color.white, 0.5f, 0.55f) },   // a circular saw's plate, bright at the rim from use, brown at the middle (B2481, make_mill_tex.py)
             { "t_net_heap", new Spec(Tex + "town_net_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },   // fishing net in a heap (Tools/world/make_net.py, B1984)
             { "t_cork", new Spec(null, null, C(0.60f, 0.43f, 0.28f), 0.05f) },                 // the floats of a net
             { "t_netcord", new Spec(null, null, C(0.33f, 0.30f, 0.24f), 0.08f) },   // tarred twine on the lobster pots
@@ -317,6 +320,8 @@ namespace World.EditorTools
             { "t_adobe_joint", new Spec(null, null, C(0.36f, 0.25f, 0.16f), 0.04f) },      // the shaded mud joints between bare adobe bricks (B2075)
             { "t_galv", new Spec(Tex + "town_galv_diff.jpg", null, C(1f, 1f, 1f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.17f, 0.22f, 0.19f), 0.9f) },           // dark still water in a stock tank
+            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.57f, 0.10f, 0.095f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
+            { "t_lumber", new Spec(Tex + "town_lumber_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.05f) },   // fresh-sawn pine (B2481, make_mill_tex.py)
             { "t_canvas", new Spec(Tex + "town_canvas_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "t_canvas_old", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.95f, 0.87f, 0.73f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
@@ -550,6 +555,7 @@ namespace World.EditorTools
             { "c_patch", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.52f, 0.52f, 0.55f), 0.16f) },   // patched asphalt (B521)
             { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
+            { "t_concrete_wall", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(1.24f, 1.25f, 1.36f), 0.1f) },   // B2469: the landmarks' parapets, ramps and steps: clean gray; the street concrete above reads near black and green on a big wall
             { "c_curb", new Spec(Tex + "city_curb_diff.jpg", Tex + "city_curb_nor.jpg", Color.white, 0.08f) },   // B2154: c_concrete on the city's ground blocks
             { "c_setts", new Spec(Tex + "city_setts_diff.jpg", Tex + "city_setts_nor.jpg", Color.white, 0.1f) },   // B2237: t_cobble on the city's ground blocks, cut granite along the curb
             { "c_court", new Spec(Tex + "city_court_diff.jpg", Tex + "city_court_nor.jpg", Color.white, 0.1f) },   // B2173: the brick paving inside the blocks, behind the sidewalk
@@ -557,6 +563,7 @@ namespace World.EditorTools
             { "c_awning", new Spec(Tex + "city_awning_diff.jpg", null, Color.white, 0.04f) },   // B2179: the city shops' canvas awnings
             { "c_line", new Spec(Tex + "city_line_diff.jpg", null, Color.white, 0.1f) },   // B2172: the streets' yellow center lines, worn (t_paint_yellow on the city's ground blocks)
             { "c_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.08f) },
+            { "t_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(1.16f, 1.17f, 1.26f), 0.08f) },   // B2469: the stadium's piers, weathered gray and not black green
             { "c_plinth", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.48f, 0.46f), 0.08f) },   // B1093
             { "c_roof", new Spec(Tex + "city_roof_diff.jpg", Tex + "city_roof_nor.jpg", Color.white, 0.08f) },   // B2188: rolled tar roofing with seams
         };
@@ -1376,6 +1383,8 @@ namespace World.EditorTools
                             if (key == "t_tankglass" && CityStone(model)) key = "c_shopglass";   // B2375: shop windows mirror the street, an aquarium's tanks don't
                             if (key == "c_fac_brick" && model == "CityMid2") key = "c_fac_brown";
                             if (key == "c_concrete" && CityStone(model)) key = "c_stone";   // B2187: cut stone on the city's shop floors and trim
+                            if (key == "c_concrete_worn" && (model.StartsWith("LM_") || model.StartsWith("Lm"))) key = "t_concrete_worn";   // B2469
+                            if (key == "c_concrete" && (model.StartsWith("LM_") || model.StartsWith("Lm"))) key = "t_concrete_wall";   // B2469
                             if (key == "c_concrete" && (CityGround(model) || model == "CityBlockPool")) key = "c_curb";   // B2154: the curb, not the shops' wall concrete
                             if (key == "t_cobble" && (CityGround(model) || model == "CityBlockPool")) key = "c_setts";   // B2237: cut granite by the curb, not the villages' field stones
                             if (key == "t_paint_yellow" && (CityGround(model) || model == "CityBlockPool")) key = "c_line";
