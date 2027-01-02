@@ -147,7 +147,7 @@ namespace World.EditorTools
             { "t_houseglass", new Spec(Tex + "town_house_glass_diff.jpg", Tex + "town_house_glass_nor.jpg", Color.white, 1f) },   // B2218: t_glass on the towns' houses and stores, with curtains (Tools/world/make_house_glass.py)
             { "t_iron", new Spec(Tex + "town_iron_diff.jpg", null, Color.white, 0.32f, 0.2f) },   // cast iron in old black paint (make_plain_surfaces.py, B1984): one flat near-black mirrored the sky and drew navy blue
             { "t_sea_chart", new Spec(Tex + "town_sea_chart_diff.jpg", null, Color.white, 0.06f) },   // the lighthouse keeper's chart of the coast (make_sea_chart.py)
-            { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.21f, 0.47f, 0.55f), 0.92f) },   // B2096: ripples; it was one flat blue
+            { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.25f, 0.42f, 0.45f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
             { "t_fallwater", new Spec(Tex + "falls_mask.png", null, C(0.93f, 0.96f, 0.97f)) },                                     // the hidden waterfall's sheet, mist and foam: the World/FallWater shader (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
