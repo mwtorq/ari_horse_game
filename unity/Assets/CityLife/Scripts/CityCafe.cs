@@ -104,16 +104,16 @@ namespace CityLife
         /// <summary>The free chair nearest you where nobody would see a guest appear.</summary>
         int Nearest(Vector3 me, Camera cam, bool fresh, int k)
         {
-            int best = -1; float bestD = (Shown + 10f) * (Shown + 10f);
+            int best = -1; float most = (Shown + 10f) * (Shown + 10f), bestD = most;
             for (int i = 0; i < chairs.Length; i++)
             {
                 var c = chairs[i];
                 if (!There(i) || c.takenBy != null || !Suits(k, i)) continue;
                 Vector3 p = c.transform.position;
                 float d2 = CityLife.Flat(p - me).sqrMagnitude;
-                if (d2 >= bestD || d2 < 9f) continue;                                          // never beside you, or onto the chair you sit on
+                if (d2 >= most || d2 * First(i) >= bestD || d2 < 9f) continue;                                          // never beside you, or onto the chair you sit on
                 if (!fresh && d2 < Shown * Shown && CityLife.Seen(cam, p, Shown + 10f)) continue;
-                best = i; bestD = d2;
+                best = i; bestD = d2 * First(i);
             }
             return best;
         }
@@ -121,8 +121,10 @@ namespace CityLife
         bool OnBench(int c) => c < benchBack.Length && benchBack[c] != Vector2.zero;
         bool OnLawn(int c) => c < picnic.Length && picnic[c] != 0 && picnic[c] < 3;
         bool AtCart(int c) => c < picnic.Length && picnic[c] >= 3;
-        /// <summary>Whether this guest may take this place.</summary>
-        bool Suits(int k, int c) => !(k < skirts.Length && skirts[k] && (OnBench(c) || OnLawn(c))) && !(k < suits.Length && suits[k] && AtCart(c) && picnic[c] == 3);
+        /// <summary>Whether this guest may take this place. A customer comes only to a cart with its seller, whose place is the one before.</summary>
+        bool Suits(int k, int c) => !(k < skirts.Length && skirts[k] && (OnBench(c) || OnLawn(c))) && !(k < suits.Length && suits[k] && AtCart(c) && picnic[c] == 3) && !(c > 0 && AtCart(c) && picnic[c] == 4 && (chairs[c - 1] == null || chairs[c - 1].takenBy == null));
+        /// <summary>A pretzel cart's seller comes before guests who only sit about, so that few carts stand alone.</summary>
+        float First(int c) => AtCart(c) && picnic[c] == 3 ? 0.2f : 1f;
         /// <summary>The place is loaded and showing (the SeatSpot of a picnic or a pretzel cart is always switched off).</summary>
         bool There(int c) => chairs[c] != null && (OnLawn(c) || AtCart(c) ? chairs[c].gameObject.activeInHierarchy : chairs[c].isActiveAndEnabled);
 
@@ -371,7 +373,7 @@ namespace CityLife
                 {
                     if (chairs[i] == null || chairs[i].takenBy != null || !Suits(k, i)) continue;
                     float q = (chairs[i].transform.position - at).sqrMagnitude;
-                    if (q < d) { d = q; best = i; }
+                    if (q < 30f * 30f && q * First(i) < d) { d = q * First(i); best = i; }
                 }
                 if (best < 0 || guests[k] == null) continue;
                 guests[k].gameObject.SetActive(true);
