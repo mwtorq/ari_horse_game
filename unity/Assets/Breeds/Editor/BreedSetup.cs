@@ -798,19 +798,20 @@ namespace Breeds.EditorTools
             {
                 nth++;
                 Vector3 nrm = l.nrm, root = l.root;
+                bool fringe = false;
                 if (l.wide < (l.neck ? 0.07f : 0.1f) * L)
                 {
-                    if ((Vector3.Dot(l.mid, side) - middle) * fall < 0.03f * L) continue;      // the short fringe along the crest, or the forelock
+                    if ((Vector3.Dot(l.mid, side) - middle) * fall < 0.03f * L) fringe = true;      // the short fringe along the crest, or the forelock
                     // A loose piece of a lock goes with the lock it lies on.
                     float best = float.MaxValue;
-                    foreach (var w in whole)
+                    if (!fringe) foreach (var w in whole)
                         foreach (var p in w.at)
                             if ((p - l.mid).sqrMagnitude < best) { best = (p - l.mid).sqrMagnitude; nrm = w.nrm; root = w.root; }
                 }
                 float x = (last - Vector3.Dot(root, way)) / L, t = Mathf.SmoothStep(0f, 1f, x / (keep < 1f ? 0.28f : 0.75f)), k = Mathf.Clamp01((x - 0.06f) / 0.1f);
                 float down = 1f - Mathf.SmoothStep(0f, 1f, x / 0.55f);
                 float across = keep * (0.35f + 0.65f * t) * k, along = (0.3f + 0.7f * t) * k;
-                foreach (int v in l.v)
+                if (!fringe) foreach (int v in l.v)
                 {
                     Vector3 d = verts[v] - root, flat = Vector3.Dot(d, nrm) * nrm + Vector3.Dot(d, side) * side;
                     verts[v] = root - nrm * (0.035f * L * down) + flat * across + (d - flat) * along;     // near the withers, down onto the skin
@@ -819,7 +820,7 @@ namespace Breeds.EditorTools
                 // it goes with the bones its root hangs on.
                 float loose = Mathf.SmoothStep(0f, 1f, x / 0.75f);
                 loose *= loose * keep;
-                if (loose < 0.999f)
+                if (!fringe && loose < 0.999f)
                 {
                     var held = new Dictionary<int, float>();
                     foreach (int v in l.top) Share(weights[v], 1f, held, i => !Is(smr.bones[i] != null ? smr.bones[i].name : "", "Hair"));
@@ -838,6 +839,10 @@ namespace Breeds.EditorTools
                 float clear = (0.004f + 0.0008f * (nth * 7 % 11)) * L;
                 foreach (int v in l.v)
                 {
+                    // The fringe ran on past the last lock and stood up on the withers as a loose curl (B1984, build 3769):
+                    // over its last hand's width it sinks into the coat.
+                    float stands = fringe ? Mathf.Clamp01(((last - Vector3.Dot(verts[v], way)) / L - 0.10f) / 0.08f) : 1f;
+                    if (fringe && stands >= 1f) continue;
                     const int Near = 4;
                     var best = new int[Near]; var dist = new float[Near];
                     for (int i = 0; i < Near; i++) dist[i] = float.MaxValue;
@@ -855,7 +860,8 @@ namespace Breeds.EditorTools
                     face.Normalize();
                     for (int i = 0; i < Near; i++) over += Vector3.Dot(verts[v] - skinAt[best[i]], face) / (dist[i] + least);
                     over /= sum;
-                    if (over < clear) { verts[v] += face * (clear - over); lifted++; }
+                    if (fringe) verts[v] += face * ((1f - stands) * (-0.03f * L - Mathf.Max(over, 0f)));
+                    else if (over < clear) { verts[v] += face * (clear - over); lifted++; }
                 }
             }
             Debug.Log($"[Breeds] pulled mane: {whole.Count} locks shortened of {locks.Count} pieces, {lifted} points lifted off the coat on {src.name}");

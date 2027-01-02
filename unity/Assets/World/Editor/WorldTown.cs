@@ -75,19 +75,20 @@ namespace World.EditorTools
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
-            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.05f, 1.04f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
-            { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.74f, 0.82f, 0.70f)) },
-            { "t_wall_butter", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.96f, 0.92f, 0.82f)) },
+            // B2322: the picture is tan itself (0.73, 0.70, 0.64), so a tint above 1 is what makes a pale or white painted wall.
+            { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.79f, 0.90f, 0.81f)) },
+            { "t_wall_butter", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.13f, 1.12f, 1.06f)) },
             { "t_wall_court", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
             { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
             { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
             { "t_wall_blue", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.70f, 0.80f, 0.88f)) },
             { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.84f, 0.72f, 0.66f)) },
-            { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.80f, 0.80f, 0.78f)) },
+            { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.95f, 0.99f, 1.04f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.97f, 0.98f, 1f), 0.06f) },      // B2214: white plaster. B2319: cooler, as it still read tan; its glow never drew in a build
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.12f, 1.17f, 1.23f), 0.06f) },      // B2214: white plaster. B2319: cooler, as it still read tan; its glow never drew in a build
             { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.85f, 0.84f, 0.815f)) },     // B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
@@ -146,7 +147,7 @@ namespace World.EditorTools
             { "t_houseglass", new Spec(Tex + "town_house_glass_diff.jpg", Tex + "town_house_glass_nor.jpg", Color.white, 1f) },   // B2218: t_glass on the towns' houses and stores, with curtains (Tools/world/make_house_glass.py)
             { "t_iron", new Spec(Tex + "town_iron_diff.jpg", null, Color.white, 0.32f, 0.2f) },   // cast iron in old black paint (make_plain_surfaces.py, B1984): one flat near-black mirrored the sky and drew navy blue
             { "t_sea_chart", new Spec(Tex + "town_sea_chart_diff.jpg", null, Color.white, 0.06f) },   // the lighthouse keeper's chart of the coast (make_sea_chart.py)
-            { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.21f, 0.47f, 0.55f), 0.92f) },   // B2096: ripples; it was one flat blue
+            { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.25f, 0.42f, 0.45f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
             { "t_fallwater", new Spec(Tex + "falls_mask.png", null, C(0.93f, 0.96f, 0.97f)) },                                     // the hidden waterfall's sheet, mist and foam: the World/FallWater shader (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
@@ -208,7 +209,7 @@ namespace World.EditorTools
             { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
             { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
-            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", C(0.94f, 0.96f, 1f), 0.06f) },   // B1466: dressed stone liners
+            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.61f, 0.115f, 0.10f), 0.16f) },     // a touch duller than the 0.62 that read as a toy
             { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
@@ -266,8 +267,9 @@ namespace World.EditorTools
             // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
             // swallows red, so the corals give some of their own color back
             { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.97f, 0.47f, 0.42f), 0.12f, 0f, 0.46f) },
-            { "m_reef_tip", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1.1f, 0.82f, 0.74f), 0.12f, 0f, 0.4f) },       // the pale growing ends of the branch corals (B1984)
             { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.62f, 0.30f), 0.12f, 0f, 0.24f) },
+            { "m_reef_stag", new Spec(Tex + "mer_staghorn_diff.jpg", Tex + "mer_staghorn_nor.jpg", C(1f, 0.66f, 0.64f), 0.12f, 0f, 0.42f) },      // the sea city's branching corals (make_staghorn_tex.py, B1984)
+            { "m_reef_staggold", new Spec(Tex + "mer_staghorn_diff.jpg", Tex + "mer_staghorn_nor.jpg", C(1f, 0.82f, 0.56f), 0.12f, 0f, 0.28f) },
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
@@ -1409,7 +1411,7 @@ namespace World.EditorTools
                     }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
-                    if (model == "Coral") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, 0.028f);
+                    if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
@@ -2020,16 +2022,16 @@ namespace World.EditorTools
             model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
-        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it.</summary>
-        static void KelpFar(GameObject inst)
+        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>
+        static void KelpFar(GameObject inst, float near = 0.30f, float gone = 0.04f)
         {
             if (inst.GetComponentInChildren<LODGroup>(true) != null) return;
             var all = inst.GetComponentsInChildren<Renderer>(true);
             var far = all.Where(r => r.name.EndsWith("_Far")).ToArray();
-            if (far.Length == 0) { Cull(inst, 0.04f); return; }
+            if (far.Length == 0) { Cull(inst, gone); return; }
             var lods = inst.AddComponent<LODGroup>();
             lods.fadeMode = LODFadeMode.None;
-            lods.SetLODs(new[] { new LOD(0.30f, all.Except(far).ToArray()), new LOD(0.04f, far) });
+            lods.SetLODs(new[] { new LOD(near, all.Except(far).ToArray()), new LOD(gone, far) });
             lods.RecalculateBounds();
         }
 
@@ -2304,9 +2306,7 @@ namespace World.EditorTools
                     float turn = R(0f, 360f);
                     g.transform.localRotation = Quaternion.Euler(0f, tall ? Stream(turn) : turn, 0f);
                     g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
-                    var mr = g.GetComponentInChildren<MeshRenderer>(true);
-                    if (tall) KelpFar(g);
-                    else if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, 0.028f);
+                    if (tall) KelpFar(g); else KelpFar(g, 0.22f, 0.028f);
                     n++;
                 }
             }

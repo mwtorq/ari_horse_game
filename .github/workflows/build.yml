@@ -436,6 +436,17 @@ jobs:
       - name: Start the memory log
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
 
+      # The machine has no graphics chip, and its software driver rounds colors to 8 bits while it blends them. In the last
+      # color step, which works in true color, that left about seven tones in the dark, so night stills broke into red, green
+      # and black patches that phones do not show (B2323). This setting turns the shortcut off. The builder takes an image of
+      # this name that is already here, so it gets one with the setting; if this step fails it pulls the usual one.
+      - name: Exact color blending in the stills (B2323)
+        if: needs.plan.outputs.shots != 'none'
+        continue-on-error: true
+        env:
+          IMAGE: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-ios-4
+        run: printf 'FROM %s\nENV GALLIVM_PERF=no_aos_sampling\n' "$IMAGE" | docker build -t "$IMAGE" -
+
       # Every script's Update, LateUpdate and OnGUI gets a clock in this build's copy of the sources, so the Memory page can
       # name the script that is slow, uses up memory or holds the game up (B2042). Nothing of it is committed.
       - name: Put a clock around every script (B2042)

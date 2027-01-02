@@ -339,6 +339,7 @@ The goods on the shelves, walls, tables and counters of every shop (`Assets/Worl
 
 The saddles on the racks and stands are cut from the paint horse's Western saddle (CC BY 4.0, credited above). Everything else (bridles, blankets, garments, hats, helmets, boots, books, feed sacks, jars, tins, seed packets, rosettes, jewelry, the painted trade boards and the cloth, leather and metal textures they use) is original procedural work in the script; the sack and board lettering is drawn with DejaVu Sans Bold and Caladea Bold (no font files in this repository). The leather, wool, hessian, hay and tack textures are the ranch's own (see above).
 
+The branching coral's picture (`mer_staghorn_diff.jpg`, `mer_staghorn_nor.jpg`) is original procedural work made by `Tools/world/make_staghorn_tex.py`.
 The sea city's column and wall pictures (`mer_column_diff.jpg`, `mer_column_nor.jpg`, `mer_wall_diff.jpg`, `mer_wall_nor.jpg`) are original procedural work made by `Tools/world/mer_growth.py`.
 
 The sunflowers' picture (`town_sunflower_diff.png`) is original procedural work made by `Tools/world/make_sunflower_sheet.py`.
