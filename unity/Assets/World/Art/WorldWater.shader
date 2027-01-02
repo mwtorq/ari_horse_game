@@ -153,6 +153,8 @@ Shader "World/Water"
                 // A pond is only a meter or two deep, so it reaches its deep color much sooner than the sea.
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
                 body = lerp(body, half3(0.20h, 0.24h, 0.17h) * lightIn, marsh * 0.85h);
+                // Looked down into, a river or a pond is olive and brown from the earth and leaves in it, not the sea's navy (build 3769).
+                body = lerp(body, half3(0.045h, 0.058h, 0.036h) * lightIn, fresh * 0.6h * saturate(depth));
                 // A brook (B1984): flag for the running-water terms below.
                 half brook = step(0.5, i.flow.x) * fresh;
                 // Ponds and rivers lie in land: a low reflected ray meets the trees and grass of the banks, not the sky. Their

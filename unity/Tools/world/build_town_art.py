@@ -5614,8 +5614,11 @@ def c_lighthouse():
     F = 1.2                                                                       # the tower room's floor
     m.cyl("t_stone", (0, 0, 0), 4.4, F, sides=24)                                 # rock-built footing
     DOOR = -math.pi / 2                                                           # the door faces -y, the path
-    _ring_wall(m, "t_whitebrick", (0, 0), 3.25, 0.3, F, 4.6, gap=(DOOR, 1.3), n=72)
-    m.box("t_whitebrick", (0, -3.25, 4.07), (1.9, 0.32, 1.06))                    # over the doorway
+    # one smooth wall, its brick running on around it (build 3769: 72 panels all wore the same patch of brick, and a flat slab
+    # stood out of the curve over the door)
+    laps = round(math.tau * 3.4 / UVS.get("t_whitebrick", 1.0))
+    _round_lining(m, "t_whitebrick", (0, 0), 3.4, 3.1, F, 3.54, gap=(DOOR, 0.235), turns=laps)
+    _round_lining(m, "t_whitebrick", (0, 0), 3.4, 3.1, 3.54, 4.6, turns=laps)
     # B1984: the tower in painted masonry, round and smooth, with a corbeled crown, a railed gallery and a glazed lantern room
     at = lambda z: 3.4 - (3.4 - 2.3) * (z - 4.6) / 15.6
     TS = 48
@@ -5741,14 +5744,17 @@ def c_lighthouse():
     m.cyl("t_iron", (0, 0.4, F), 0.09, 3.4, sides=10)                             # the stair's center post
     for k in range(9):                                                            # iron treads winding round it, from the back
         a = math.radians(20 + 34 * k)
-        m.box("t_iron", (0.95 * math.cos(a), 0.4 + 0.95 * math.sin(a), F + 0.25 + 0.32 * k), (1.7, 0.42, 0.05), rot=(0, 0, a))
-        ca, sa = math.cos(a), math.sin(a)                                         # each tread: a nosing bar along its front edge and a bracket up from the post
+        ca, sa = math.cos(a), math.sin(a)
+        zt_ = F + 0.25 + 0.32 * k                                                 # wedge-shaped, as treads around a post are: narrow at it, deep at the rail
+        plate = [(0.08, -0.10), (1.80, -0.21), (1.80, 0.36), (0.08, 0.10)]
+        lo_, hi_ = [[m.bm.verts.new((u * ca - v * sa, 0.4 + u * sa + v * ca, zt_ + dz)) for u, v in plate] for dz in (-0.02, 0.02)]
+        m._tag({m.bm.faces.new(hi_), m.bm.faces.new(lo_[::-1])} | {m.bm.faces.new((lo_[i], lo_[(i + 1) % 4], hi_[(i + 1) % 4], hi_[i])) for i in range(4)}, "t_iron")                                         # each tread: a nosing bar along its front edge and a bracket up from the post
         z_ = F + 0.25 + 0.32 * k
         m.beam("t_iron", (0.12 * ca + 0.2 * sa, 0.4 + 0.12 * sa - 0.2 * ca, z_ + 0.02), (1.78 * ca + 0.2 * sa, 0.4 + 1.78 * sa - 0.2 * ca, z_ + 0.02), 0.035, 0.07)
         m.beam("t_iron", (0.1 * ca, 0.4 + 0.1 * sa, z_ - 0.32), (0.9 * ca, 0.4 + 0.9 * sa, z_ - 0.03), 0.03, 0.05)
-        for j in range(5):                                                        # raised ribs across the plate, so it reads as cast iron
-            r_ = 0.35 + 0.3 * j
-            m.box("t_iron", (r_ * ca, 0.4 + r_ * sa, z_ + 0.028), (0.02, 0.4, 0.008), rot=(0, 0, a))
+        for j in range(9):                                                        # raised ribs across the plate, so it reads as cast iron
+            r_ = 0.28 + 0.17 * j
+            m.box("t_iron", (r_ * ca - 0.07 * r_ / 1.8 * sa, 0.4 + r_ * sa + 0.07 * r_ / 1.8 * ca, z_ + 0.022), (0.022, 0.16 + 0.33 * r_ / 1.8, 0.008), rot=(0, 0, a))
     m.box("c_dark", (0, 0.4, 4.53), (1.2, 1.2, 0.06))                             # the hatch up into the tower
     tread = [(math.radians(20 + 34 * k), F + 0.25 + 0.32 * k) for k in range(9)]
     for (a0_, z0_), (a1_, z1_) in zip(tread, tread[1:]):                         # outer stringer and hand rail joining the treads
@@ -5760,17 +5766,20 @@ def c_lighthouse():
         m.cyl("t_iron", (1.78 * math.cos(a_), 0.4 + 1.78 * math.sin(a_), z_), 0.02, 0.9, sides=6)
     _round_lining(m, "t_stone", (0, 0), 3.0, 3.1, F, F + 0.96, gap=(DOOR, 0.275))      # a rubble dado around the room in one piece (B1984)
     _round_lining(m, "t_wood", (0, 0), 2.97, 3.08, F + 0.95, F + 1.03, gap=(DOOR, 0.275))
-    m.box("t_wood", (-3.04, -0.4, F + 1.75), (0.04, 1.1, 0.8))                    # a sea chart in a frame
-    m.box("g_cream", (-3.01, -0.4, F + 1.75), (0.02, 0.96, 0.66))
-    coast = ((-0.44, 0.10), (-0.30, 0.16), (-0.18, 0.08), (-0.06, 0.12), (0.08, 0.02), (0.20, 0.06), (0.32, -0.08), (0.44, -0.04))
-    for (y0_, z0_), (y1_, z1_) in zip(coast, coast[1:]):                          # an inked coastline, soundings and a compass rose
-        m.beam("t_timber", (-2.998, -0.4 + y0_, F + 1.75 + z0_), (-2.998, -0.4 + y1_, F + 1.75 + z1_), 0.008)
-    for y_, z_ in ((-0.3, -0.05), (-0.2, -0.18), (-0.05, -0.08), (0.08, -0.2), (0.02, 0.22), (0.3, 0.2)):
-        m.box("t_timber", (-2.998, -0.4 + y_, F + 1.75 + z_), (0.004, 0.02, 0.012))
-    for a_ in (0, 45, 90, 135):
-        r_ = 0.07 if a_ % 90 == 0 else 0.04
-        dy, dz = r_ * math.cos(math.radians(a_)), r_ * math.sin(math.radians(a_))
-        m.beam("t_red", (-2.996, -0.12 - dy, F + 1.55 - dz), (-2.996, -0.12 + dy, F + 1.55 + dz), 0.007)
+    sx_, sy_, sr_ = on_wall(188, 2.985)                                            # the coast's own sea chart, framed, hung flat on the round wall (B1984: half of it was inside the plaster)
+    along, inward = Vector((math.cos(sr_), math.sin(sr_), 0)), Vector((-math.cos(sr_ - math.pi / 2), -math.sin(sr_ - math.pi / 2), 0))
+    hang = lambda u, z, d: Vector((sx_, sy_, F + 1.78)) + along * u + Vector((0, 0, z)) + inward * d
+    m.box("t_wood_old", hang(0, 0, 0), (1.06, 0.02, 0.73), rot=(0, 0, sr_))
+    sheet_ = m.bm.faces.new([m.bm.verts.new(hang(u, z, 0.014)) for u, z in ((-0.5, -0.344), (0.5, -0.344), (0.5, 0.344), (-0.5, 0.344))])
+    sheet_.normal_update()
+    flip_ = sheet_.normal.dot(inward) < 0
+    if flip_:
+        sheet_.normal_flip()
+    m._tag({sheet_}, "t_sea_chart")
+    right_ = along.dot(Vector((-inward.y, inward.x, 0)))                          # +1 when `along` runs to the right as you face the chart
+    m.own_uv[sheet_] = {v: ((0.5 + right_ * (v.co - hang(0, 0, 0.014)).dot(along)), (v.co.z - F - 1.78 + 0.344) / 0.688) for v in sheet_.verts}
+    for u, z, w_, h_ in ((-0.535, 0, 0.07, 0.83), (0.535, 0, 0.07, 0.83), (0, 0.38, 1.0, 0.07), (0, -0.38, 1.0, 0.07)):
+        m.box("t_wood", hang(u, z, 0.022), (w_, 0.045, h_), rot=(0, 0, sr_))
     bx_, by_, br_ = on_wall(-15, 3.04)                                             # the barometer: a turned oak back, brass bezel, white dial and blue steel hands
     n_ = Vector((-math.cos(br_ - math.pi / 2), -math.sin(br_ - math.pi / 2), 0))  # out of the wall, into the room
     r_ax = Vector((-n_.y, n_.x, 0))
@@ -6424,12 +6433,12 @@ def _hung_coat(m, mat, peg, yaw, long=1.05, wide=0.44, seed=0):
     _tube(m, mat, [M @ Vector((0.075 * math.cos(a), 0.058 * math.sin(a), -0.035 + 0.008 * math.sin(a))) for a in [math.tau * k / 12 for k in range(12)]], 0.017, sides=6, closed=True)   # the collar, turned down
 
 
-def _round_lining(m, mat, c, r0, r1, z0, z1, gap=None, seg=72):
+def _round_lining(m, mat, c, r0, r1, z0, z1, gap=None, seg=72, turns=None):
     """A round room's lining in one smooth piece, its picture running on around it: from r0 (the face you see) out to r1.
     gap = (angle, half width in radians) leaves the doorway."""
     a0, a1 = (gap[0] + gap[1], gap[0] + math.tau - gap[1]) if gap else (0.0, math.tau)
     sc = UVS.get(mat, 1.0)
-    turns = max(1, round(math.tau * r0 / sc)) if gap is None else math.tau * r0 / sc
+    turns = turns or (max(1, round(math.tau * r0 / sc)) if gap is None else math.tau * r0 / sc)
     col = []
     for i in range(seg + 1):
         a = a0 + (a1 - a0) * i / seg
@@ -10421,15 +10430,42 @@ def c_sunflower():
     return [_sunflower_rows("Sunflower", False), _sunflower_rows("Sunflower_Far", True)]
 
 
+def _old_stone(m, mat, pts, seed, worn=0.02, size=1.15):
+    """One dressed stone from its eight corners (four near, four far, in the same order round), with its edges worn round and
+    its faces out of true, and its own part of the rock's picture, so that two side by side never read as one slab."""
+    from mathutils import noise
+    vs = [m.bm.verts.new(p_) for p_ in pts]
+    for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+        m.bm.faces.new([vs[k] for k in q])
+    mid = sum((v.co for v in vs), Vector()) / 8
+    fs = list({f for v in vs for f in v.link_faces})
+    bmesh.ops.recalc_face_normals(m.bm, faces=fs)
+    r = bmesh.ops.bevel(m.bm, geom=list({e for f in fs for e in f.edges}), offset=worn, offset_type='OFFSET', segments=1, affect='EDGES', clamp_overlap=True)
+    fs = list({f for v in r["verts"] for f in v.link_faces} | {f for f in fs if f.is_valid})
+    for v in {v for f in fs for v in f.verts}:
+        v.co += noise.noise_vector(v.co * 2.3 + Vector((seed * 3.7, seed, 0))) * worn * 0.9
+    m._tag(fs, mat)
+    du, dv = (seed * 0.377) % 1, (seed * 0.619) % 1
+    for f in fs:
+        f.normal_update()
+        ax = max(range(3), key=lambda a: abs(f.normal[a]))
+        m.own_uv[f] = {v: (((v.co.x if ax else v.co.y) - (mid.x if ax else mid.y)) / size + du, ((v.co.y if ax == 2 else v.co.z) - (mid.y if ax == 2 else mid.z)) / size + dv) for v in f.verts}
+
+
 def c_stonebridge():
     """The Old Stone Bridge: a weathered fieldstone arch bridge over Pine Brook, 22 m long along y, that people and
     horses cross (user, Dec 26: "Old Stone Bridge cannot be accessed"; B1683: it was two broken halves with a deck at
     chest height). z = 0 is the brook's surface. The brook runs in a little valley, so the deck rises only gently, to
-    2.55 m over the water in the middle, and both its ends run down into the banks: there is no step anywhere."""
+    2.55 m over the water in the middle, and both its ends run down into the banks: there is no step anywhere.
+    B1984: each face is one wall from the water to the parapet's top under one picture, with moss climbing it in a ragged
+    line; it was a row of boxes, mossy ones next to clean ones, under a ring of plain slate. The ring, the coping and the
+    posts' caps are worn stones, each its own."""
     import random
+    from mathutils import noise
     rnd = random.Random(1683)
     m = Mesh("StoneBridgeRuin")
     END, W, SPAN, SPRING, RISE, FOOT = 11.0, 2.05, 2.9, -0.35, 2.3, -1.1     # half length, half width, the arch, the footing
+    RAIL, THICK, PAR = 0.77, 0.42, 8.6                                       # the parapet: height, thickness, half length
 
     def deck(t):
         return 2.55 - 0.0095 * t * t
@@ -10437,16 +10473,31 @@ def c_stonebridge():
     def under(t):
         return SPRING + RISE * math.sqrt(max(0.0, 1 - (t / SPAN) ** 2)) if abs(t) < SPAN else FOOT
 
-    ts = sorted({round(-END + 0.5 * k, 3) for k in range(45)} | {round(SPAN * math.sin(math.radians(a)), 3) for a in range(-90, 91, 10)})
+    def moss(t, sx):                                               # how high the moss has climbed here
+        n_ = noise.noise(Vector((t * 0.42, sx * 9.0, 1.7))) * 1.5 + noise.noise(Vector((t * 1.9, sx * 5.0, 4.2))) * 0.7
+        return 0.45 + 0.10 * abs(t) + n_
+
+    ts = sorted({round(-END + 0.5 * k, 3) for k in range(45)} | {round(SPAN * math.sin(math.radians(a)), 3) for a in range(-90, 91, 10)} | {-PAR, PAR})
     for t0, t1 in zip(ts, ts[1:]):
         arch = abs(t0 + t1) / 2 < SPAN
         u0, u1 = (under(t0), under(t1)) if arch else (FOOT, FOOT)
         if arch:                                                   # at the springing the arch starts on the pier's face
             u0, u1 = max(u0, SPRING), max(u1, SPRING)
         m.poly("t_cobble", [(-W, t0, deck(t0)), (W, t0, deck(t0)), (W, t1, deck(t1)), (-W, t1, deck(t1))])
+        rail = abs(t0 + t1) / 2 < PAR
         for sx in (-1, 1):
-            q = [(sx * W, t0, u0), (sx * W, t1, u1), (sx * W, t1, deck(t1)), (sx * W, t0, deck(t0))]
-            m.poly("t_stone_moss" if abs(t0) > 5.5 else "t_stone", q if sx > 0 else q[::-1])
+            def side(mat, a0, b0, b1, a1, x_=W, out=1):            # bottom at t0, bottom at t1, top at t1, top at t0
+                q = [(sx * x_, t0, a0), (sx * x_, t1, b0), (sx * x_, t1, b1), (sx * x_, t0, a1)]
+                if b1 - b0 > 0.004 or a1 - a0 > 0.004:
+                    m.poly(mat, q if sx * out > 0 else q[::-1])
+            e0, e1 = (deck(t0) + RAIL, deck(t1) + RAIL) if rail else (deck(t0), deck(t1))
+            g0, g1 = min(max(moss(t0, sx), u0), e0), min(max(moss(t1, sx), u1), e1)
+            side("t_stone_moss", u0, u1, g1, g0)
+            side("t_stone", g0, g1, e1, e0)
+            if rail:
+                side("t_stone", deck(t0), deck(t1), e1, e0, W - THICK, -1)
+                q = [(sx * W, t0, e0), (sx * W, t1, e1), (sx * (W - THICK), t1, e1), (sx * (W - THICK), t0, e0)]
+                m.poly("t_stone_moss", q if sx > 0 else q[::-1])
         if arch:
             m.poly("t_stone_stained", [(-W, t1, u1), (W, t1, u1), (W, t0, u0), (-W, t0, u0)])
     for sy in (-1, 1):                                             # the piers' faces under the arch, down to the bed
@@ -10454,40 +10505,42 @@ def c_stonebridge():
         m.poly("t_stone_moss", q[::-1] if sy < 0 else q)
         q = [(-W, sy * END, FOOT), (W, sy * END, FOOT), (W, sy * END, deck(END)), (-W, sy * END, deck(END))]
         m.poly("t_stone", q if sy < 0 else q[::-1])
+    seed = 0
     for sx in (-1, 1):
-        for k in range(15):                                        # the ring of dressed wedge stones round the arch, side by side
-            big = 0.62 if k == 7 else rnd.uniform(0.44, 0.52)      # the keystone stands taller
+        cuts = [0.0]                                               # the ring of wedge stones round the arch, no two the same width
+        while len(cuts) < 18:
+            cuts.append(cuts[-1] + rnd.uniform(0.8, 1.2))
+        cuts = [math.pi * c_ / cuts[-1] for c_ in cuts]
+        for k, (a0, a1) in enumerate(zip(cuts, cuts[1:])):
+            big, proud = 0.60 if k == 8 else rnd.uniform(0.36, 0.50), rnd.uniform(0.025, 0.055)
             ring = []
-            for a, out in ((math.pi * k / 15 + 0.006, 0), (math.pi * (k + 1) / 15 - 0.006, 0), (math.pi * (k + 1) / 15 - 0.006, big), (math.pi * k / 15 + 0.006, big)):
+            for a, out in ((a0 + 0.004, -0.012), (a1 - 0.004, -0.012), (a1 - 0.004, big), (a0 + 0.004, big * rnd.uniform(0.94, 1.04))):
                 ny, nz = math.cos(a) / SPAN, math.sin(a) / RISE    # out from the arch
                 n_ = math.hypot(ny, nz)
                 ring.append((SPAN * math.cos(a) + out * ny / n_, SPRING + RISE * math.sin(a) + out * nz / n_))
-            mat = "t_sawn_old" if k % 3 == 1 else "t_sawn"
-            face, back = [[(sx * (W + d_), y, z) for y, z in ring] for d_ in (0.05, -0.05)]
-            m.poly(mat, face[::-1] if sx > 0 else face)
-            for q in range(4):
-                side = [face[q], back[q], back[(q + 1) % 4], face[(q + 1) % 4]]
-                m.poly(mat, side[::-1] if sx > 0 else side)
-        # the parapet, a wall 0.42 m thick on the deck's edge, coped with rough stones, some lost long ago
-        x = sx * (W - 0.17)
-        y = -8.6
-        while y < 8.6:
-            ln = min(rnd.uniform(0.7, 1.05), 8.6 - y)
-            if ln < 0.3:
-                break
-            c = y + ln / 2
-            slope = math.atan2(deck(y + ln) - deck(y), ln)
-            m.box("t_stone_moss" if rnd.random() < 0.35 else "t_stone", (x, c, deck(c) + 0.34), (0.42 + rnd.uniform(0.0, 0.03), ln + 0.08, 0.86), rot=(slope, 0, 0))
-            if rnd.random() > 0.12:
-                m.box("t_stone_stained", (x + rnd.uniform(-0.02, 0.02), c, deck(c) + 0.84), (0.54, ln - 0.03, 0.17 + rnd.uniform(-0.02, 0.03)),
-                      rot=(slope + rnd.uniform(-0.02, 0.02), rnd.uniform(-0.03, 0.03), rnd.uniform(-0.04, 0.04)))
+            seed += 1
+            _old_stone(m, "t_lichenrock", [(sx * (W + d_), y, z) for d_ in (proud, -0.16) for y, z in ring], seed)
+        y = -PAR + 0.06                                            # the parapet's coping of rough stones, a few lost long ago
+        while y < PAR - 0.3:
+            ln = min(rnd.uniform(0.5, 1.05), PAR - 0.06 - y)
+            if rnd.random() > 0.07:
+                hi, o0, o1, lift = rnd.uniform(0.12, 0.17), rnd.uniform(0.04, 0.08), rnd.uniform(0.04, 0.08), rnd.uniform(-0.012, 0.012)
+                lo = lambda y_: deck(y_) + RAIL - 0.02
+                seed += 1
+                _old_stone(m, "t_lichenrock", [(sx * x_, y_, z_) for y_, e_ in ((y + 0.006, lift), (y + ln - 0.006, -lift)) for x_, z_ in
+                                               ((W + o0, lo(y_)), (W + o0 - 0.015, lo(y_) + hi + e_), (W - THICK - o1 + 0.015, lo(y_) + hi + e_), (W - THICK - o1, lo(y_)))], seed, worn=0.026)
             y += ln
         for sy in (-1, 1):                                         # a square post at each end of it
-            m.box("t_stone", (x, sy * 8.75, deck(8.75) + 0.3), (0.62, 0.62, 1.7))
-            m.box("t_stone_stained", (x, sy * 8.75, deck(8.75) + 1.22), (0.76, 0.76, 0.16))
+            x, y_, h_ = sx * (W - 0.17), sy * 8.75, 0.31
+            m.box("t_stone", (x, y_, deck(8.75) + 0.3), (2 * h_, 2 * h_, 1.7))
+            seed += 1
+            _old_stone(m, "t_lichenrock", [(x + dx * 0.385, y_ + dy * 0.385, deck(8.75) + z_) for z_ in (1.13, 1.31) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], seed, worn=0.03)
         for sy, r_ in ((-1, 0.55), (1, 0.42)):                     # stones that have rolled down to the brook's edge
-            _blob(m, "t_stone_moss", (sx * (W + 0.8), sy * 2.6, 0.0), (r_, r_ * 0.8, r_ * 0.7), 40 + sx + sy, sub=3, rough=0.4, freq=1.6)
-    return m.finish(recalc=False)
+            _blob(m, "t_lichenrock", (sx * (W + 0.8), sy * 2.6, 0.0), (r_, r_ * 0.8, r_ * 0.7), 40 + sx + sy, sub=3, rough=0.4, freq=1.6)
+    ob = m.finish(recalc=False)
+    for mat in ("t_stone", "t_stone_moss"):                        # one picture across the whole wall: its stones run on through the moss line
+        _box_uv(ob, 3.0, only=mat)
+    return ob
 
 
 def c_brookstones():

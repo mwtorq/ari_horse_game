@@ -53,7 +53,7 @@ def save(a, name):
 
 
 near = np.asarray(Image.open(os.path.join(TEX, "world_needle_atlas.png")).convert("RGBA")).astype(np.float64)
-save(snowy(near, 15, 0.42, 0.8), "world_needle_snow_atlas.png")
+save(snowy(near, 26, 0.62, 0.8), "world_needle_snow_atlas.png")
 far = np.asarray(Image.open(os.path.join(TEX, "world_impostor_atlas.png")).convert("RGBA")).astype(np.float64)
 c = far.shape[0] // 4
 part = far[c:, c:3 * c].copy()                                      # rows 2 to 4, columns 2 and 3
@@ -62,6 +62,6 @@ done = np.zeros_like(part)
 for i in (0, 2):
     for j in (0, 1):
         t = part[i * c:(i + 1) * c, j * c:(j + 1) * c]
-        done[i * c:(i + 1) * c, j * c:(j + 1) * c] = snowy(t, 13, 0.42 if i == 0 else 0.58, 0.0, 0.55 if i == 0 else 0.15, i == 0)
+        done[i * c:(i + 1) * c, j * c:(j + 1) * c] = snowy(t, 15, 0.52 if i == 0 else 0.66, 0.0, 0.55 if i == 0 else 0.15, i == 0)
 im = Image.fromarray(np.clip(np.round(done), 0, 255).astype(np.uint8), "RGBA").resize((1024, 1024), Image.LANCZOS)
 im.save(os.path.join(TEX, "world_impostor_snow_atlas.png"), optimize=True)

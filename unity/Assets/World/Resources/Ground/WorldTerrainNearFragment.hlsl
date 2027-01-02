@@ -42,7 +42,9 @@ void WorldSplatFragment(
     }
     if (lie.y < 0.62h)
     {
-        float2 side = abs(lie.x) > abs(lie.z) ? p.zy : p.xy;
+        // The quarry is cut at exactly 45 degrees to the map, where "the wider side" came out by chance from one pixel to the
+        // next and the face drew as specks (build 3769): the turn from one side to the other lies at 52 degrees instead.
+        float2 side = abs(lie.x) > abs(lie.z) * 1.27h ? p.zy : p.xy;
         side = side / 600.0 + push;
         IN.uvSplat01 = side.xyxy * float4(_Splat0_ST.xy, _Splat1_ST.xy);
         IN.uvSplat23 = side.xyxy * float4(_Splat2_ST.xy, _Splat3_ST.xy);
@@ -85,7 +87,7 @@ void WorldSplatFragment(
 
     half4 maskSmoothness = half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a);
     defaultSmoothness = lerp(defaultSmoothness, maskSmoothness, hasMask);
-    half smoothness = dot(splatControl, defaultSmoothness);
+    half smoothness = min(dot(splatControl, defaultSmoothness), 0.3h);      // snow is the smoothest (0.28): nothing here is ever wet
 
     half4 maskMetallic = half4(masks[0].r, masks[1].r, masks[2].r, masks[3].r);
     defaultMetallic = lerp(defaultMetallic, maskMetallic, hasMask);

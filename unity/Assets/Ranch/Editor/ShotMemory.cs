@@ -59,16 +59,43 @@ namespace Ranch.EditorTools
             {
                 rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
                 { name = $"Still canvas {width}x{height}", hideFlags = HideFlags.HideAndDontSave };
-                // A camera that draws into a texture also takes the texture's edge smoothing in place of the game's (B2305):
-                // with none, the stills had dashed white lines along sills, gutters and wires that no phone shows.
-                var ask = rt.descriptor;
-                ask.msaaSamples = Mathf.Clamp(urp.msaaSampleCount, 1, 4);
-                rt.antiAliasing = Mathf.Max(1, SystemInfo.GetRenderTextureSupportedMSAASampleCount(ask));
-                Debug.Log($"[Stills] {width}x{height}: {rt.antiAliasing} samples a pixel (the game asks for {urp.msaaSampleCount})");
+                // A camera that draws into a texture also takes its samples to a pixel, and this had one: every edge, leaf and
+                // wire in the stills was a staircase, where a phone draws up to four (B2305, B2310).
+                rt.antiAliasing = Samples(rt, urp.msaaSampleCount);
                 canvases[k] = rt;
             }
             if (!rt.IsCreated()) rt.Create();
             return rt;
+        }
+
+        static int samples;                  // 0 until asked: samples to a pixel this machine draws the stills with
+        static bool proven;
+
+        static int Samples(RenderTexture rt, int wanted)
+        {
+            if (samples > 0) return samples;
+            var d = rt.descriptor;
+            d.msaaSamples = Mathf.Max(1, wanted);
+            samples = Mathf.Max(1, SystemInfo.GetRenderTextureSupportedMSAASampleCount(d));
+            Debug.Log($"[Ranch] stills are drawn with {samples} samples to a pixel (the game asks for {wanted})");
+            return samples;
+        }
+
+        /// <summary>True when a picture is one flat color: the sign that this machine's driver cannot draw with several samples.</summary>
+        static bool Flat(RenderTexture rt)
+        {
+            var small = RenderTexture.GetTemporary(64, 36, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var back = new Texture2D(64, 36, TextureFormat.RGB24, false);
+            var was = RenderTexture.active;
+            Graphics.Blit(rt, small);
+            RenderTexture.active = small;
+            back.ReadPixels(new Rect(0, 0, 64, 36), 0, 0);
+            RenderTexture.active = was;
+            int low = 765, high = 0;
+            foreach (var c in back.GetPixels32()) { int v = c.r + c.g + c.b; low = Mathf.Min(low, v); high = Mathf.Max(high, v); }
+            UnityEngine.Object.DestroyImmediate(back);
+            RenderTexture.ReleaseTemporary(small);
+            return high - low < 6;
         }
 
         /// <summary>The finished still, ready to be read back: the canvas copied into the 8-bit target (sRGB on the way in).</summary>
@@ -77,6 +104,18 @@ namespace Ranch.EditorTools
             if (shade != null) UnityEngine.Object.DestroyImmediate(shade);
             var rt = Target(canvas.width, canvas.height);
             if (canvas != rt) Graphics.Blit(canvas, rt);
+            if (canvas != rt && samples > 1 && !proven)
+            {
+                // The first picture tells: a blank one means the driver can't, and the rest are drawn with one sample as before.
+                proven = true;
+                if (Flat(rt))
+                {
+                    Debug.LogWarning($"[Ranch] the first still came out blank with {samples} samples to a pixel: the rest are drawn with one");
+                    samples = 1;
+                    foreach (var c in canvases.Values)
+                        if (c != null) { c.Release(); c.antiAliasing = 1; }
+                }
+            }
             return rt;
         }
 
