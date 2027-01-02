@@ -7017,7 +7017,7 @@ namespace CityLife.EditorTools
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
                 CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
-                if (child) CityCarryBuild.Treat(go, list.Count(o => o.child));
+                if (child) { CityCarryBuild.Treat(go, list.Count(o => o.child)); CityCarryBuild.Scooter(go, list.Count(o => o.child)); }
                 if (!child && w.push == null) CityCarryBuild.Umbrella(go, list.Count);      // for the rain (B2503)
                 go.SetActive(false);
                 list.Add(w);
@@ -7898,6 +7898,7 @@ namespace CityLife.EditorTools
                 Loose(anim);
                 var carry = anim.GetComponent<CityCarry>();
                 if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
+                if (anim.TryGetComponent(out CityScooter scooter) && scooter.Ready) scooter.Place();
                 if (anim.TryGetComponent(out CityShovel shovel)) shovel.Place();
                 if (anim.TryGetComponent(out CityUmbrella umbrella)) umbrella.Place(CityLife.Raining);
                 if (anim.TryGetComponent(out People.RestingEyelids lids)) lids.ApplyNow();

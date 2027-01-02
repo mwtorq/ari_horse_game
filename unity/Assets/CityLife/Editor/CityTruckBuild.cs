@@ -115,7 +115,7 @@ namespace CityLife.EditorTools
                 truck.transform.localPosition = Vector3.zero;
                 truck.transform.localRotation = Quaternion.identity;
                 foreach (var c in truck.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
-                if (!Convert(truck.transform, 1 + k)) return "none";
+                if (!Convert(truck.transform, 1 + k)) { Object.DestroyImmediate(holder.gameObject); return "none"; }
                 CityLifeBuild.CleanWheels(truck.transform);
                 CityLifeBuild.Plates(truck.transform, truck.GetComponentsInChildren<Renderer>(true), k + 1);
                 CityLifeBuild.UnderBody(truck.transform, new Vector3(0f, 0.04f, Middle), new Vector2(2.1f, HalfLong * 2f - 0.3f));
