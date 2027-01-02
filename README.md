@@ -1111,6 +1111,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
   - Near your feet grass clumps thin out blade by blade as they turn side-on, so none stands in the lawn as a flat green plank (B2361).
   - In the everyday look each grass tuft shows its single light and dark blades up close (B2369).
+  - Tree trunks in the everyday look are weathered gray-brown bark with dark furrows, near and far (B2396).
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
@@ -2514,6 +2515,8 @@ Use those only for testing a branch.
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
+  - Steam drifts up from some of the manhole covers (B2390).
+  - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
   - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).
   - The cracks and tar seams in the streets are thin, broken and worn gray by tires, and the gum on the sidewalks is small and faint (B2200).

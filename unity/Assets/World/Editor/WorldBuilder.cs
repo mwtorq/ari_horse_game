@@ -621,7 +621,7 @@ namespace World.EditorTools
         static float[] treeData;
         static WorldGrass grassGrower;
 
-        [Serializable] class PlateAt { public string m; public float x, z, r; }
+        [Serializable] class PlateAt { public string m; public float x, z, r; public float[] s; }
         [Serializable] class PlateFile { public PlateAt[] props; }
 
         /// <summary>The centers of the city's street plates and canal blocks, so the parks' grass doesn't grow through the road or the quays.</summary>
@@ -643,7 +643,9 @@ namespace World.EditorTools
             string json = Path.GetFullPath(Data + "/props.json");
             var strips = new List<Vector4>();
             if (!File.Exists(json)) return strips.ToArray();
-            foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
+            var placed = JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props;
+            AddFloors(placed, strips);
+            foreach (var p in placed)
             {
                 if (p.m == "CityRoadSide" || p.m == "CityRoadCorner")          // the outer half of a street on the city's edge (B1957)
                 {
@@ -679,6 +681,64 @@ namespace World.EditorTools
                 }
             }
             return strips.ToArray();
+        }
+
+        [Serializable] class FloorBoxes { public string m; public float[] b; }
+        [Serializable] class FloorFile { public FloorBoxes[] models; }
+
+        /// <summary>Buildings without boxes in colliders.json: their own floor as x0, z0, x1, z1.</summary>
+        static readonly Dictionary<string, Vector4> PlainFloors = new Dictionary<string, Vector4>
+        {
+            { "ranch:Barn", new Vector4(-9.9f, -7.5f, 5.3f, 5.7f) }, { "ranch:House", new Vector4(-6.8f, -3.6f, 10.3f, 6.6f) },
+            { "HomesteadShed", new Vector4(-4.1f, -2.8f, 3.3f, 3.7f) }, { "MineShed", new Vector4(-3.9f, -2.4f, 7.0f, 2.7f) },
+        };
+
+        /// <summary>The floors of the houses, shops, barns and sheds, as strips x0, z0, x1, z1 (B1984): a floor is a hand above the
+        /// ground, so the lawn under a house came up through the boards.</summary>
+        static void AddFloors(PlateAt[] props, List<Vector4> strips)
+        {
+            const float Room = 0.6f, Step = 1f;           // a tuft stands up to half a cell from its cell's middle
+            var floors = new Dictionary<string, List<Vector4>>();
+            foreach (var f in PlainFloors) floors[f.Key] = new List<Vector4> { f.Value };
+            string boxes = Path.GetFullPath(Data + "/colliders.json");
+            if (File.Exists(boxes))
+                foreach (var set in JsonUtility.FromJson<FloorFile>(File.ReadAllText(boxes)).models ?? new FloorBoxes[0])
+                    for (int i = 0; set.b != null && i + 5 < set.b.Length; i += 6)
+                    {
+                        float top = set.b[i + 1] + set.b[i + 4] / 2f, under = set.b[i + 1] - set.b[i + 4] / 2f, w = set.b[i + 3], d = set.b[i + 5];
+                        if (top < 0.02f || top > 0.7f || under > 0.12f || w < 1.4f || d < 1.4f || w * d < 5f) continue;
+                        if (!floors.TryGetValue(set.m, out var list)) floors[set.m] = list = new List<Vector4>();
+                        list.Add(new Vector4(set.b[i] - w / 2f, set.b[i + 2] - d / 2f, set.b[i] + w / 2f, set.b[i + 2] + d / 2f));
+                    }
+            int before = strips.Count;
+            foreach (var p in props)
+            {
+                if (!floors.TryGetValue(p.m, out var list)) continue;
+                float sx = p.s != null && p.s.Length == 3 ? p.s[0] : 1f, sz = p.s != null && p.s.Length == 3 ? p.s[2] : 1f;
+                float c = Mathf.Cos(p.r * Mathf.Deg2Rad), s = Mathf.Sin(p.r * Mathf.Deg2Rad);
+                foreach (var f in list)
+                {
+                    float mx = (f.x + f.z) / 2f * sx, mz = (f.y + f.w) / 2f * sz, hx = (f.z - f.x) / 2f * sx + Room, hz = (f.w - f.y) / 2f * sz + Room;
+                    float cx = p.x + mx * c + mz * s, cz = p.z - mx * s + mz * c;
+                    float tall = Mathf.Abs(hx * s) + Mathf.Abs(hz * c);
+                    for (float z = -tall; z < tall; z += Step)        // a turned floor becomes strips a meter deep
+                    {
+                        float x0 = float.MaxValue, x1 = float.MinValue;
+                        for (int k = 0; k <= 4; k++)
+                        {
+                            float dz = Mathf.Min(z + Step * k / 4f, tall), lo = -100f, hi = 100f;
+                            // inside the floor: |x c - z s| < hx and |x s + z c| < hz
+                            if (Mathf.Abs(c) > 0.001f) { float u = dz * s / c, v = hx / Mathf.Abs(c); lo = Mathf.Max(lo, u - v); hi = Mathf.Min(hi, u + v); }
+                            if (Mathf.Abs(s) > 0.001f) { float u = -dz * c / s, v = hz / Mathf.Abs(s); lo = Mathf.Max(lo, u - v); hi = Mathf.Min(hi, u + v); }
+                            if (lo > hi) continue;
+                            x0 = Mathf.Min(x0, lo);
+                            x1 = Mathf.Max(x1, hi);
+                        }
+                        if (x0 < x1) strips.Add(new Vector4(cx + x0, cz + z, cx + x1, cz + Mathf.Min(z + Step, tall)));
+                    }
+                }
+            }
+            Debug.Log($"[World] grass kept from under the floors of buildings: {strips.Count - before} strips");
         }
 
         /// <summary>Ground that is kept mowed (B1984): the polo field inside its fence and Willowmere's green. The same
@@ -1553,10 +1613,10 @@ namespace World.EditorTools
                     ("world-dock-gull-head", new Vector2(-1702.9f, 3162.2f), new Vector2(-1721.3f, 3148.3f), 4.2f),
                     ("world-lake-arrival", new Vector2(48.0f, 2756.0f), new Vector2(-150.0f, 2750.0f), 1.7f),
                     ("world-smalltown-pine", new Vector2(163.2f, 1114.7f), new Vector2(131.5f, 1084.3f), 1.7f),
-                    ("world-smalltown-copper", new Vector2(1681.7f, 1066.0f), new Vector2(1709.2f, 1054.0f), 1.7f),
-                    ("world-smalltown-maple", new Vector2(1740.4f, -1276.9f), new Vector2(1758.3f, -1252.8f), 1.7f),
-                    ("world-smalltown-dry", new Vector2(-315.9f, -1206.3f), new Vector2(-336.6f, -1184.6f), 1.7f),
-                    ("world-smalltown-bluebell", new Vector2(-568.3f, 1684.1f), new Vector2(-558.4f, 1712.4f), 1.7f),
+                    ("world-smalltown-copper", new Vector2(1684.2f, 1071.7f), new Vector2(1711.2f, 1058.5f), 1.7f),
+                    ("world-smalltown-maple", new Vector2(1735.4f, -1273.2f), new Vector2(1754.3f, -1249.8f), 1.7f),
+                    ("world-smalltown-dry", new Vector2(-320.4f, -1210.6f), new Vector2(-340.2f, -1188.0f), 1.7f),
+                    ("world-smalltown-bluebell", new Vector2(-574.2f, 1686.1f), new Vector2(-563.1f, 1714.0f), 1.7f),
                     ("world-city-corner", new Vector2(3328.0f, 3235.5f), new Vector2(3347.0f, 3245.0f), 1.7f),
                     ("world-town-top", new Vector2(441f, 31f), new Vector2(440f, 30f), 140f),
                     ("world-farm-heather", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
