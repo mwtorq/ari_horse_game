@@ -21,7 +21,7 @@ namespace World
         public float countScale = 1f;            // scales the instances per cell
         public int maxGrown = 4;                 // tiles grown at one time (four meet at a corner)
         public Vector2[] streetPlates;           // centers (x, z) of the city's street plates: nothing grows through them
-        public Vector4[] streetEdges;            // the street and sidewalk round each city lawn, as x0, z0, x1, z1 (B1867)
+        public Vector4[] streetEdges;            // where nothing grows, as x0, z0, x1, z1: city streets and sidewalks (B1867), floors of buildings (B1984)
         public float streetPlateHalf = 37.4f;    // a plate is 74 m square
         public Vector4[] mowedAreas;              // mowed ground as x0, z0, x1, z1: short lawn only, no tall grass or flowers (B1984)
         public Vector4[] banks;                  // the middle of every river, brook and pond: x, water height, z, half width (B1984)
