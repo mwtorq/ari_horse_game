@@ -5201,19 +5201,23 @@ namespace CityLife.EditorTools
             var cl = cam != null ? UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include) : null;
             float k = cl != null && cl.nodes.Length > 0 ? cl.DayFill(cam.transform.position) : 0f;
             bool day = RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight && !global::Style.StyleLook.On
-                       && Mathf.Abs(sky.r - 0.52f) + Mathf.Abs(sky.g - 0.60f) + Mathf.Abs(sky.b - 0.74f) < 0.02f;      // RanchSceneBuilder's day
+                       && Mathf.Abs(sky.r - Ranch.RanchClock.DaySky.r) + Mathf.Abs(sky.g - Ranch.RanchClock.DaySky.g) + Mathf.Abs(sky.b - Ranch.RanchClock.DaySky.b) < 0.02f;      // RanchSceneBuilder's day
             if (k <= 0f || !day) return () => { };
             RenderSettings.ambientSkyColor = sky * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySky, k);
             RenderSettings.ambientEquatorColor = side * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySide, k);
             RenderSettings.ambientGroundColor = ground * Color.Lerp(Color.white, Ranch.RanchClock.StreetDayGround, k);
             var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
             var sun = clock != null ? clock.GetComponent<Light>() : null;
-            float power = sun != null ? sun.intensity : 0f;
-            if (sun != null) sun.intensity = power * Mathf.Lerp(1f, Ranch.RanchClock.StreetDaySun, k);                        // B2302
+            float power = sun != null ? sun.intensity : 0f, shadow = sun != null ? sun.shadowStrength : 0f;
+            if (sun != null)
+            {
+                sun.intensity = power * Mathf.Lerp(1f, Ranch.RanchClock.StreetDaySun, k);                        // B2302
+                sun.shadowStrength = Mathf.Lerp(shadow, Ranch.RanchClock.StreetShadow, k);
+            }
             return () =>
             {
                 RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = side; RenderSettings.ambientGroundColor = ground;
-                if (sun != null) sun.intensity = power;
+                if (sun != null) { sun.intensity = power; sun.shadowStrength = shadow; }
             };
         }
 

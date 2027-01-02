@@ -797,7 +797,7 @@ namespace Ranch.EditorTools
             light.color = new Color(sun.color[0], sun.color[1], sun.color[2]);
             light.intensity = sun.intensity;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = 0.85f;
+            light.shadowStrength = RanchClock.DayShadow;
             go.transform.rotation = Quaternion.LookRotation(B2U(sun.dir[0], sun.dir[1], sun.dir[2]).normalized);
             RenderSettings.sun = light;
 
@@ -823,9 +823,9 @@ namespace Ranch.EditorTools
             RenderSettings.ambientMode = AmbientMode.Trilight;
             // Sun and fill are balanced so sunlit white paint lands just under clipping before the Neutral tonemap.
             // (The first M1 render used a sun of 2.4 with a bright fill, which washed the whole frame out.)
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.74f);
-            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.47f, 0.44f);
-            RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.18f);
+            RenderSettings.ambientSkyColor = RanchClock.DaySky;
+            RenderSettings.ambientEquatorColor = RanchClock.DaySide;
+            RenderSettings.ambientGroundColor = RanchClock.DayGround;
             if (cube)
             {
                 RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
@@ -838,8 +838,11 @@ namespace Ranch.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.72f, 0.83f, 0.95f);
-            RenderSettings.fogStartDistance = 150f;
-            RenderSettings.fogEndDistance = 1400f;
+            // Mixed in true color the same haze covers dark woods and hills about twice as thickly as it did on a screen's own
+            // numbers, and wide views went to flat gray bands from 400 m out (B2320, build 3769). So it starts later: about as
+            // much as before at every distance to the eye, and all of it still where the view ends.
+            RenderSettings.fogStartDistance = 420f;
+            RenderSettings.fogEndDistance = 1500f;
         }
 
         static void BuildCamera(CameraSpec c)
