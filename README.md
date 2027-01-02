@@ -722,6 +722,7 @@ Each sport has a venue out in the countryside, with a host:
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
+  - Woods mix old and young trees, with shrubs, ferns and fallen trunks along their edges by the roads.
   - Hay stacks everywhere in the country are stacked square bales with soft corners, sunk twine and loose stalks, one pulled off and leaning on the end.
   - The Rodeo Grounds have a second stand and two show tents, the Cattle Drive Camp a wind pump and another tent, Hawk Ridge a ranger's tent, and the flats a herder's tent by the well.
   - The rodeo's grandstands are covered wooden bleachers, with a tin roof on posts and rafters, a board-and-batten back wall, aisle stairs with a handrail at both ends and a capped front rail.
@@ -751,6 +752,7 @@ Each sport has a venue out in the countryside, with a host:
   - The road that fords the brook beside the Old Stone Bridge is a cart's width there, with grass on both sides of it.
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   - castle ruins on a foothill: a ring of broken stone walls, mossy and grown with ivy and grass, around a grassy court, with an arched gateway you can ride through, a pointed window, arrow slits, and two shattered round towers with the foot of a stair inside
+    - Fallen wall stones, shrubs and trodden ground lie in and around the ruins.
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
