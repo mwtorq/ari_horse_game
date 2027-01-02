@@ -213,6 +213,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
   - Under its locks the mane has a close layer of hair, so no bare neck shows where two locks part.
   - The mane lies on the neck all the way to the withers, in front of the saddle, and stays on it when the horse raises, lowers or turns its neck.
+  - Seen from the front, the chest and throat are one smooth shape, with no straight line down the middle.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
@@ -1839,7 +1840,7 @@ Use those only for testing a branch.
   - Single fallen leaves of oak, maple and beech lie on the fall ground: layers deep on the forest floor, and a few blown across the straw-colored meadows.
   - Far trees on the horizon change with the seasons too.
   - In winter, footprints and hoof prints show in the snow, in both looks.
-  - Horses stand in the snow instead of on top of it: each hoof has broken through into a shaded hole, with the snow it pushed out lying around it in an uneven collar.
+  - Horses stand in the snow instead of on top of it: each hoof has broken through into a shaded hole, with the snow it pushed out lying around it in a soft, uneven collar.
   - That pushed-up snow is low, white and grainy like the snow around it, pale blue on its shaded side.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
