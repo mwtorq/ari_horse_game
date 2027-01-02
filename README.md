@@ -2534,6 +2534,7 @@ Use those only for testing a branch.
   - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
     - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, and the wheel paths down each lane are worn darker (B2048).
+  - Worn white lines mark the parking places along the curbs, and every bus stop has a painted box with BUS STOP in it.
   - Cast-iron storm drains sit at the curb: a slotted grate in the gutter and an iron inlet in the curb's face, and the street lamps light them at night.
   - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).
   - The cracks and tar seams in the streets are thin, broken and worn gray by tires, and the gum on the sidewalks is small and faint (B2200).

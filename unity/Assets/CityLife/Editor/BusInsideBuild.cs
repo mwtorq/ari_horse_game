@@ -50,6 +50,7 @@ namespace CityLife.EditorTools
             if (assetPath.EndsWith("/Drain_Grate_nor.jpg")) ti.textureType = TextureImporterType.NormalMap;      // B2420
             if (assetPath.EndsWith("/Shelter_Glass.png")) ti.alphaIsTransparency = true;      // B2235
             if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
+            if (assetPath.EndsWith("/Road_Marks.png")) { ti.alphaIsTransparency = true; ti.anisoLevel = 9; ti.maxTextureSize = 1024; }      // B2423
             if (assetPath.EndsWith("/Crosswalk_Paint.png")) { ti.alphaIsTransparency = true; ti.anisoLevel = 9; ti.maxTextureSize = 2048; }      // B2278: see-through where worn, seen far down the street
             if (assetPath.EndsWith("/Sidewalk_Wear.png") || assetPath.EndsWith("/Street_Cracks.png"))      // B2125
             {

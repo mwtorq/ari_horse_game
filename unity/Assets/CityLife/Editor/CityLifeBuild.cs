@@ -1592,6 +1592,7 @@ namespace CityLife.EditorTools
                 }
             string repairs = CityRepairBuild.Make(cl, root, spots, yaws);      // takes two places in a row here and there, before anything else knows of them
             Debug.Log($"[CityLife] street repairs: {repairs}");
+            LaneMarks(cl, root, spots, yaws, halfLen);
             parking.spots = spots.ToArray();
             parking.yaws = yaws.ToArray();
 
@@ -1666,6 +1667,89 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] parked cars: {spots.Count} places along {sides} curbs ({ruled} ruled out by bus stops, hydrants, hitch rails or the world's own parked cars, " +
                       $"{noWalk} with no sidewalk beside them, {blocked} with something standing there), a pool of {cars.Count} cars and pickups " +
                       $"(full model to about 15 m, light copy to about 45 m, no shadows past the full model, one script for all)");
+        }
+
+        /// <summary>The white paint of the curb lanes (B2423): a line along the street side of the parking places with a tick to the
+        /// gutter between one place and the next, and at every bus stop a 28 m box with BUS STOP in it, read by whoever drives up.
+        /// The roads were 14 m of bare asphalt with a double yellow line. Picture: Tools/city/make_road_marks.py; the crosswalks' own
+        /// kind of material, so cracks, oil and the cars' shade lie over it. Lines stand 4.74 m from the street's middle: a
+        /// parked car's mirrors end at 4.74 m and city bicycles run at 4.1 m.</summary>
+        static void LaneMarks(CityLife cl, Transform root, List<Vector3> spots, List<float> yaws, float halfLen)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Road_Marks.png");
+            var walks = root.Find("Crosswalks");
+            if (tex == null || walks == null) { Debug.LogWarning("[CityLife] lane marks FAIL: Road_Marks.png or the crosswalks' paint missing"); return; }
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            var rnd = new System.Random(2423);
+            const float Edge = 4.74f, Gutter = 6.62f;                          // from the street's middle
+            // along: the picture's u (a line) or v (a word) axis; the other axis is a quarter turn to its right
+            void Quad(Vector3 mid, Vector3 right, Vector3 up, float u0, float v0, float u1, float v1)
+            {
+                int i = v.Count;
+                mid.y = cl.roadY + 0.03f;
+                v.Add(mid - right - up); v.Add(mid - right + up); v.Add(mid + right + up); v.Add(mid + right - up);
+                uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u0, v1)); uv.Add(new Vector2(u1, v1)); uv.Add(new Vector2(u1, v0));
+                for (int q = 0; q < 4; q++) n.Add(Vector3.up);
+                t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+            }
+            void Line(Vector3 a, Vector3 b, int worn)
+            {
+                Vector3 d = CityLife.Flat(b - a); float len = d.magnitude; d /= len;
+                Vector3 left = new Vector3(-d.z, 0f, d.x) * 0.08f;
+                int pieces = Mathf.Max(1, Mathf.CeilToInt(len / 4f));
+                float each = len / pieces, u = each / 4f;
+                for (int q = 0; q < pieces; q++)
+                {
+                    float row = Mathf.Clamp(worn + rnd.Next(-1, 2), 0, 7), u0 = (float)rnd.NextDouble() * (1f - u);
+                    Quad(a + d * (each * (q + 0.5f)), d * (each * 0.5f), left, u0, 0.5f + row / 16f + 0.002f, u0 + u, 0.5f + (row + 1f) / 16f - 0.002f);
+                }
+            }
+            int runs = 0, ticks = 0, boxes = 0;
+            for (int i = 0; i < spots.Count;)
+            {
+                Vector3 d = Quaternion.Euler(0f, yaws[i], 0f) * Vector3.forward, r = new Vector3(d.z, 0f, -d.x);
+                Vector3 line = -r * (ParkOff - Edge), curb = r * (Gutter - ParkOff);
+                int j = i + 1;
+                while (j < spots.Count && Mathf.Abs(Mathf.DeltaAngle(yaws[j], yaws[i])) < 1f && Vector3.Distance(spots[j], spots[j - 1]) < 2f * halfLen + 2f
+                       && Mathf.Abs(Vector3.Dot(spots[j] - spots[i], r)) < 0.1f && Vector3.Dot(spots[j] - spots[j - 1], d) > 0f) j++;
+                int worn = 1 + rnd.Next(5);
+                Vector3 first = spots[i] - d * (halfLen + 0.55f), last = spots[j - 1] + d * (halfLen + 0.55f);
+                Line(first + line - d * 0.05f, last + line + d * 0.05f, worn);
+                Line(first + line, first + curb, worn); Line(last + line, last + curb, worn); ticks += 2;
+                for (int k = i + 1; k < j; k++) { Vector3 mid = (spots[k - 1] + spots[k]) * 0.5f; Line(mid + line, mid + curb, worn); ticks++; }
+                runs++;
+                i = j;
+            }
+            for (int i = 0; i < cl.busStops.Length; i++)
+            {
+                // the stop's point is 7.2 m from the street's middle, on the curb
+                Vector3 d = new Vector3(cl.busStopDir[i].x, 0f, cl.busStopDir[i].y), r = new Vector3(d.z, 0f, -d.x);
+                Vector3 mid = new Vector3(cl.busStops[i].x, 0f, cl.busStops[i].y) - r * 7.2f;
+                int worn = 2 + rnd.Next(4);
+                Vector3 a = mid - d * 17f, b = mid + d * 11f;
+                Line(a + r * Edge - d * 0.05f, b + r * Edge + d * 0.05f, worn);
+                Line(a + r * Edge, a + r * Gutter, worn); Line(b + r * Edge, b + r * Gutter, worn);
+                Vector3 lane = mid + r * 5.72f;
+                Quad(lane - d * 14f, r * 0.84f, d * 1.2f, 0f, 0f, 0.5f, 0.5f);          // BUS, then STOP past it, as a driver comes to them
+                Quad(lane - d * 9.8f, r * 0.84f, d * 1.2f, 0.5f, 0f, 1f, 0.5f);
+                boxes++;
+            }
+            if (v.Count == 0) return;
+            var mesh = new Mesh { name = "City_LaneMarks", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Lane marks");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.layer = 2;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            var mat = new Material(walks.GetComponent<MeshRenderer>().sharedMaterial) { name = "City_Lane_Marks" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Debug.Log($"[CityLife] lane marks: {runs} runs of parking places with {ticks} ticks, {boxes} bus stop boxes, {t.Count / 3} triangles");
         }
 
         // ------------------------------------------------------------------ hitch rails (B1163)
