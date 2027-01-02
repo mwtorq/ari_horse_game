@@ -332,7 +332,7 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
-ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
+ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_lampglow", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
