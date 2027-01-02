@@ -2451,6 +2451,17 @@ namespace CityLife.EditorTools
                 backs.Add(own ? new Vector2(0.225f, 0.475f) : new Vector2(0.275f, 0.445f));       // where a hand lies on the top of each kind's back
             }
             int onBenches = chairs.Count - tables;
+            // Waiting for the bus (B2383): somebody on the bench of one shelter in three, two people in the next, and nobody in the third.
+            int stop = 0;
+            foreach (var shelter in root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("BusShelter_") && t.gameObject.activeSelf && t.parent != null && t.parent.name == "Bus shelters"))
+            {
+                int kind = stop++ % 3;
+                var seats = shelter.GetComponentsInChildren<global::World.SeatSpot>(true).OrderBy(s => s.transform.localPosition.x).ToArray();
+                if (kind == 2 || seats.Length < 3) continue;
+                foreach (int k in kind == 0 ? new[] { stop % 2 * 2 } : new[] { 0, 2 }) { chairs.Add(seats[k]); backs.Add(new Vector2(-1f, 0f)); }
+            }
+            int inShelters = chairs.Count - tables - onBenches;
+            if (inShelters == 0) Debug.LogWarning("[CityLife] cafe guests FAIL: no shelter bench to wait on");
             var lawn = chairs.Select(_ => 0).ToList();
             foreach (var (spot, way) in Picnics(cl, root)) { chairs.Add(spot); backs.Add(Vector2.zero); lawn.Add(way); }
             cafe.chairs = chairs.ToArray();
@@ -2485,7 +2496,7 @@ namespace CityLife.EditorTools
             cafe.guests = guests.ToArray();
             cafe.skirts = guests.Select(g => InSkirts.Any(b => g.name.EndsWith(b))).ToArray();
             if (guests.Count == 0 || chairs.Count == 0) Debug.LogWarning($"[CityLife] cafe guests FAIL: {guests.Count} guests, {chairs.Count} chairs");
-            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {tables} chairs, {onBenches} benches and {chairs.Count - tables - onBenches} places on picnic blankets");
+            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {tables} chairs, {onBenches} benches, {inShelters} places in bus shelters and {chairs.Count - tables - onBenches - inShelters} on picnic blankets");
         }
 
         /// <summary>Picnic blankets on the parks' lawns (B2377, Tools/city/build_picnic.py), with two places each for the cafe's
@@ -5953,8 +5964,18 @@ namespace CityLife.EditorTools
                     // From the street, ahead of the bus: a wall on the sidewalk hid the shelter from the old spot (B1986).
                     cam.transform.position = curb - r * 4.4f + d * 11.5f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
                     cam.transform.LookAt(curb + r * 0.4f + d * 0.5f + Vector3.up * 1.4f);
+                    // Somebody waiting on the shelter's bench, as in the game (B2383); the same people sit by the playground further on.
+                    var waiters = new List<GameObject>(); var skins = new List<SkinnedMeshRenderer>();
+                    var inShelter = cl.GetComponentInChildren<CityCafe>(true);
+                    if (inShelter != null)
+                    {
+                        inShelter.FillAround(curb);
+                        foreach (var g in inShelter.guests) if (g != null && g.gameObject.activeSelf) BakeSkins(g, waiters, skins);
+                    }
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus, c0, streets.Count > 0 ? CityLife.Flat(cl.NodePos(cl.Other(streets[0], node)) - cl.NodePos(node)).normalized : d);
+                    Unbake(waiters, skins);
+                    if (inShelter != null) inShelter.ClearAll();
                     BusStreetCrowd(cl, curb, d, baked, hidden);
                     PoseCast(curb, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);

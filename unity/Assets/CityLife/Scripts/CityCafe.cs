@@ -14,6 +14,7 @@ namespace CityLife
     /// The same pool rests on the city's benches (B2351; every one stood empty): along the sidewalks, in the parks, around
     /// the Central Park fountain and beside the playground, where they watch the children. One sits at an end of a bench,
     /// so the other end is free for you.
+    /// It waits for the bus on the shelters' benches too (B2383).
     /// And it picnics on the parks' lawns (B2377), two to a blanket: the blanket is there while somebody is on it. A place on a
     /// blanket is no seat, so its SeatSpot stays switched off and the Sit button never offers it.
     /// </summary>
@@ -25,7 +26,7 @@ namespace CityLife
         public global::World.SeatSpot[] chairs = new global::World.SeatSpot[0];
         [Tooltip("The pool, switched off until a chair near you takes one.")]
         public Animator[] guests = new Animator[0];
-        [Tooltip("For a place on a bench: how far behind it, and over it, a hand lies on the top of the bench's back. Zero for a cafe chair.")]
+        [Tooltip("For a place on a bench: how far behind it, and over it, a hand lies on the top of the bench's back; below zero for a bus shelter's bench, with the glass right behind. Zero for a cafe chair.")]
         public Vector2[] benchBack = new Vector2[0];
         [Tooltip("For a place on a picnic blanket: 1 sits with the knees drawn up, 2 leans back on the hands; minus when the blanket's middle is on the sitter's left. Zero for a seat.")]
         public int[] picnic = new int[0];
@@ -233,13 +234,14 @@ namespace CityLife
             Transform thigh = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg), other = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             Transform shin = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg), spine = a.GetBoneTransform(HumanBodyBones.Spine), chest = a.GetBoneTransform(HumanBodyBones.Chest);
             if (thigh == null || other == null || shin == null) return;
-            int way = c % 3;
+            bool glass = benchBack[c].x < 0f;                                                       // a bus shelter: no back to lay an arm along, and less room to lean
+            int way = glass ? c % 2 : c % 3;
             // The free end of the bench, where the arm lies along the back: +1 on the sitter's right.
             var bench = chairs[c].model;
             float free = bench != null && Vector3.Dot(bench.position - seat, r) < 0f ? -1f : 1f;
-            Vector3 hip = seat + up * (0.095f * s) - f * 0.05f;
+            Vector3 hip = seat + up * (0.095f * s) - f * (glass ? -0.02f : 0.05f);
             tr.position += hip - (thigh.position + other.position) * 0.5f;
-            float lean = way == 1 ? 24f : way == 0 ? -8f : -9f;                                     // + is forward
+            float lean = way == 1 ? 24f : way == 0 ? (glass ? -3f : -8f) : -9f;                                     // + is forward
             if (spine != null) spine.rotation = Quaternion.AngleAxis(chest != null ? lean * 0.6f : lean, r) * spine.rotation;
             if (chest != null) chest.rotation = Quaternion.AngleAxis(lean * 0.4f, r) * chest.rotation;
             float thighLong = Vector3.Distance(thigh.position, shin.position);
