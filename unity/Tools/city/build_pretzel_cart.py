@@ -132,6 +132,7 @@ def pretzel_flat(to, x, y, z, turn):
         for v in o.data.vertices:
             a, b, c = -v.co.x, v.co.z, -v.co.y                                       # laid on its back
             v.co = U(x + a * math.cos(q) + b * math.sin(q), y + c, z - a * math.sin(q) + b * math.cos(q))
+    for o in new: o.data.flip_normals()                                                  # the turn mirrors them (B2559)
     to += new
 
 

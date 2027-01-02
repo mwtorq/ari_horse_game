@@ -2,11 +2,14 @@
 
 town_market_diff.jpg: 4 x 4 cells, each the skin of one thing, around it from left to right and from its foot up (wrapped() in
 build_landmarks.py lays it on). town_bottles_diff.jpg: eight bottles side by side, each all the way around with its label in the middle.
+town_packs_diff.jpg: twelve printed packages and four labeled tins for the halls' shelves (B2561).
 python3 -I make_market_tex.py <Assets/World/Art>
 """
 import math
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -161,7 +164,8 @@ def sheet():
     out = np.zeros((4 * S, 4 * S, 3), np.float32)
     for k, c in enumerate(cells):
         out[(k // 4) * S:(k // 4 + 1) * S, (k % 4) * S:(k % 4 + 1) * S] = c
-    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "town_market_diff.jpg"), quality=90)
+    import goods_pictures as gp
+    gp.calm(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))).save(os.path.join(OUT, "town_market_diff.jpg"), quality=90)
 
 
 BOTTLES = (                      # glass, lit glass, share filled, paper, ink, name, cap
@@ -212,5 +216,97 @@ def bottles():
     im.save(os.path.join(OUT, "town_bottles_diff.jpg"), quality=90)
 
 
+PACKS = (                        # name, small words, board, ink, panel, picture
+    ("TEA", "ENGLISH BREAKFAST", (52, 78, 66), (214, 190, 132), (226, 218, 194), "leaf"),
+    ("COCOA", "RICH AND DARK", (92, 58, 44), (226, 204, 160), (222, 200, 168), "cup"),
+    ("COOKIES", "BUTTER SHORTBREAD", (150, 62, 54), (236, 222, 192), (228, 214, 184), "cookie"),
+    ("PUZZLE", "500 PIECES", (70, 98, 128), (232, 224, 204), (176, 196, 200), "hills"),
+    ("SOAP", "LAVENDER", (164, 150, 176), (74, 62, 92), (232, 226, 224), "leaf"),
+    ("CANDLE", "BEESWAX", (214, 184, 122), (104, 70, 42), (238, 226, 196), "candle"),
+    ("CARAMELS", "SEA SALT", (196, 142, 84), (78, 48, 34), (236, 220, 190), "sweet"),
+    ("CARDS", "VIEWS OF THE CITY", (226, 218, 200), (62, 84, 110), (160, 186, 196), "skyline"),
+    ("PONY", "WOODEN TOY", (104, 126, 94), (236, 226, 200), (226, 212, 176), "horse"),
+    ("GRANOLA", "OATS AND HONEY", (222, 206, 172), (124, 74, 42), (206, 168, 108), "wheat"),
+    ("MUG", "HAND PAINTED", (186, 196, 192), (54, 76, 82), (236, 232, 222), "cup"),
+    ("COFFEE", "WHOLE BEAN", (70, 60, 56), (210, 168, 104), (222, 206, 176), "bean"),
+)
+TINS = (("JAM", "STRAWBERRY", (152, 46, 46)), ("MARMALADE", "ORANGE", (206, 132, 56)), ("PICKLES", "DILL", (124, 136, 74)), ("FUDGE", "CHOCOLATE", (84, 54, 42)))
+
+
+def picture(d, kind, x0, y0, x1, y1, c):
+    """A small drawing in a package's window."""
+    import goods_pictures as gp
+    cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, (y1 - y0) * 0.36
+    dk = tuple(int(v * 0.6) for v in c)
+    if kind in ("leaf", "wheat", "horse"):
+        gp._motif(d, kind, cx, cy, r, c)
+    elif kind == "cup":
+        d.polygon([(cx - r, cy - 0.5 * r), (cx + 0.7 * r, cy - 0.5 * r), (cx + 0.5 * r, cy + 0.8 * r), (cx - 0.8 * r, cy + 0.8 * r)], fill=c, outline=dk)
+        d.arc([cx + 0.3 * r, cy - 0.4 * r, cx + 1.2 * r, cy + 0.5 * r], 270, 100, fill=c, width=9)
+        for k in (-0.5, 0.0):
+            d.arc([cx + k * r, cy - 1.3 * r, cx + (k + 0.4) * r, cy - 0.6 * r], 90, 300, fill=dk, width=4)
+    elif kind in ("cookie", "bean", "sweet"):
+        for k, (dx, dy) in enumerate(((-0.9, 0.3), (0.0, -0.35), (0.9, 0.3), (0.05, 0.6))):
+            e = 0.62 * r
+            d.ellipse([cx + dx * r - e, cy + dy * r - e * (0.7 if kind == "bean" else 1), cx + dx * r + e, cy + dy * r + e * (0.7 if kind == "bean" else 1)], fill=tuple(int(v * (0.9 + 0.07 * k)) for v in c), outline=dk, width=3)
+            if kind == "bean":
+                d.arc([cx + dx * r - e, cy + dy * r - e * 0.3, cx + dx * r + e, cy + dy * r + e * 0.5], 190, 350, fill=dk, width=4)
+            elif kind == "cookie":
+                for q in range(5):
+                    a = q * 1.26 + k
+                    px, py = cx + dx * r + e * 0.5 * math.cos(a), cy + dy * r + e * 0.5 * math.sin(a)
+                    d.ellipse([px - 4, py - 4, px + 4, py + 4], fill=dk)
+    elif kind == "candle":
+        d.rectangle([cx - 0.35 * r, cy - 0.3 * r, cx + 0.35 * r, cy + r], fill=c, outline=dk)
+        d.polygon([(cx, cy - 1.2 * r), (cx + 0.2 * r, cy - 0.6 * r), (cx, cy - 0.4 * r), (cx - 0.2 * r, cy - 0.6 * r)], fill=(224, 158, 70))
+    else:                                                                        # hills or a skyline
+        d.ellipse([x1 - 90, y0 + 16, x1 - 50, y0 + 56], fill=(232, 210, 150))
+        if kind == "skyline":
+            for k in range(11):
+                h = (0.3, 0.55, 0.42, 0.8, 0.5, 0.66, 0.36, 0.72, 0.46, 0.6, 0.34)[k] * (y1 - y0)
+                d.rectangle([x0 + k * (x1 - x0) / 11, y1 - h, x0 + (k + 0.86) * (x1 - x0) / 11, y1], fill=(88, 104, 120) if k % 2 else (114, 128, 138))
+        else:
+            for k, g in enumerate(((132, 152, 128), (104, 130, 92), (82, 106, 68))):
+                d.polygon([(x0, y1)] + [(x0 + (x1 - x0) * q / 16, y0 + (y1 - y0) * (0.42 + 0.18 * k + 0.09 * math.sin(q * 0.6 + k * 2))) for q in range(17)] + [(x1, y1)], fill=g)
+
+
+def packs():
+    """town_packs_diff.jpg: twelve package fronts, four across, and a last row of four tins whose label goes around twice."""
+    import goods_pictures as gp
+    im, B = Image.new("RGB", (4 * S, 4 * S)), 2 * S
+    for k, (name, sub, board, ink, panel, kind) in enumerate(PACKS):
+        c = Image.new("RGB", (B, B), board)
+        d = ImageDraw.Draw(c)
+        d.rectangle([24, 24, B - 25, B - 25], outline=ink, width=5)
+        gp._word(d, name, FONT, B / 2, 104, B * 0.74, 78, ink)
+        gp._word(d, sub, FONT, B / 2, 172, B * 0.7, 26, ink)
+        x0, y0, x1, y1 = 76, 214, B - 77, B - 96
+        d.rectangle([x0, y0, x1, y1], fill=panel)
+        if kind in ("hills", "skyline"):
+            picture(d, kind, x0, y0, x1, y1, ink)
+        else:
+            picture(d, kind, x0, y0, x1, y1, tuple(int(0.55 * a + 0.45 * b) for a, b in zip(board, (176, 112, 62))))
+        d.rectangle([x0, y0, x1, y1], outline=ink, width=4)
+        d.line([(150, B - 60), (B - 151, B - 60)], fill=ink, width=5)
+        a = np.asarray(c, np.float32) * (1 + 0.025 * noise(200 + k, 90, w=B, h=B) + 0.012 * noise(230 + k, 3, w=B, h=B))[..., None]
+        a[:10], a[-10:], a[:, :10], a[:, -10:] = a[:10] * 0.8, a[-10:] * 0.8, a[:, :10] * 0.88, a[:, -10:] * 0.88           # worn, shaded edges
+        im.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((S, S), Image.LANCZOS), ((k % 4) * S, (k // 4) * S))
+    for k, (name, sub, body) in enumerate(TINS):
+        c = Image.new("RGB", (B, B), body)
+        d = ImageDraw.Draw(c)
+        for e in (0, 1):                                                         # letters are squeezed across, since half the strip is half the way around
+            q = Image.new("RGB", (340, 300), (230, 220, 196))
+            t = ImageDraw.Draw(q)
+            t.rectangle([10, 10, 329, 289], outline=body, width=6)
+            gp._word(t, name, FONT, 170, 92, 280, 70, tuple(int(v * 0.7) for v in body))
+            gp._word(t, sub, FONT, 170, 164, 230, 30, (74, 62, 52))
+            t.ellipse([140, 200, 200, 260], fill=body)
+            c.paste(q.resize((176, 300), Image.LANCZOS), (40 + e * B // 2, 120))
+        a = np.asarray(c, np.float32) * (1 + 0.16 * np.cos(4 * np.pi * (np.arange(B) / B - 0.25)))[None, :, None]
+        im.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((S, S), Image.LANCZOS), (k * S, 3 * S))
+    gp.calm(im).save(os.path.join(OUT, "town_packs_diff.jpg"), quality=90)
+
+
 sheet()
 bottles()
+packs()

@@ -16,6 +16,15 @@ def _img(a):
     return Image.fromarray((np.clip(a, 0, 255) + 0.5).astype(np.uint8))
 
 
+def calm(im, least=0.30):
+    """A picture with its pure paints made duller (B2566): true color draws a very low channel as nothing, so tomatoes, lemons and
+    signs came out neon. Lifts the lowest channel to at least this share of the highest, keeping the brightness and the hue."""
+    a = np.asarray(im.convert("RGB"), np.float32)
+    hi, lo = a.max(-1, keepdims=True), a.min(-1, keepdims=True)
+    t = np.maximum(lo, least * hi * np.clip((hi - 60) / 60, 0, 1))
+    return _img(hi - (hi - a) * (hi - t) / np.maximum(hi - lo, 1e-3))
+
+
 def _cloud(w, h, blur, seed):
     n = Image.fromarray((np.random.default_rng(seed).random((h, w)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
     a = np.asarray(n, np.float32)

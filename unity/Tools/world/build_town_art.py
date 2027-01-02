@@ -13235,7 +13235,7 @@ def c_pologoal():
         m.beam("t_rope", (-0.02, -0.166, 0.36 + 0.3 * k), (0.02, -0.166, 0.44 + 0.3 * k), 0.008)
     for z in (0.31, 1.40, 2.30, 2.96):
         m.cyl("t_wood", (0, 0, z), 0.166, 0.025, sides=28)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def c_pololines():
@@ -13814,7 +13814,7 @@ def c_rodeochutes():
             c = [Vector((x + 0.17 * math.cos(a), y - 0.07 - 0.02 * j, 1.72 + 0.20 * math.sin(a) - 0.01 * j)) for a in (math.tau * q / 12 for q in range(13))]
             for p, q in zip(c, c[1:]):
                 m.beam("t_rope", p, q, 0.022)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def _tubes(m, mat, pts, r, sides=8, r1=None):
@@ -13964,7 +13964,7 @@ def c_logbench():
     m._tag(ends, "t_wood_old")
     for x in (-0.52, 0.52):
         _log(m, (x, -0.24, 0.125), (x + 0.02, 0.24, 0.125), 0.135, seed=int(x * 10) + 31, wander=0.0, taper=0.98, sides=10)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def c_haystack():

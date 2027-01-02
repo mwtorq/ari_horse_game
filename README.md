@@ -662,6 +662,11 @@ Each sport has a venue out in the countryside, with a host:
   - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
   - Both side galleries of the aquarium have the same fins, tile and floor waves (B2555).
   - The park cafe's shelves hold glass syrup bottles and jars of stacked cookies (B2556).
+  - Shelves in the city's gift shops, cafes and lobbies hold printed packages, labeled tins and glass bottles (B2561).
+  - Plain carpets and runners in the city have woven borders (B2562).
+  - The department store sells shoes and boots in oxblood, saddle leather and canvas (B2563).
+  - The arena cafe's lower wall is brick-red glazed tile (B2564).
+  - Shop produce, signs and seed packets have natural, duller colors (B2566).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -2753,6 +2758,7 @@ Use those only for testing a branch.
   - Street trees stand in pits of bare earth along the sidewalks on most blocks (B1986).
   - Every street has a painted crosswalk of white bars where it meets a crossing, under the line people cross on and ahead of where cars stop (B1986).
   - Every crossing has traffic signals: a galvanized pole on the corner for each street coming in, with a mast arm over the lane and a signal head facing the drivers, a second head on the pole, walk heads toward both crosswalks and push buttons (B2056).
+  - From far down the street the whole pole, its arm and its signal heads still stand, just with fewer faces (B2559).
     - The lamps change with the same light cycle the cars obey: green, amber for its last few seconds, then red.
     - The walk heads show the walking person at the start of the green beside them, then a flashing orange hand, then a steady hand.
     - People wait at the curb until the walking person shows, and cars stop with their front at a painted stop line behind the crosswalk, where they used to stop over it.
