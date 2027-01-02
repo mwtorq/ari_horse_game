@@ -360,7 +360,7 @@ jobs:
     if: needs.plan.outputs.unity == 'true'
     runs-on: ubuntu-latest
     # 120 minutes (95 until build 3765 ran out of it while packaging, Jan 1, 2027: 40 min to import and set out the world, 30 for 340 stills, 10 to get ready, 12 to package), or 125 for [shots: all]: about 1,100 stills take near 60 minutes plus 15 for import and build (B1123).
-    timeout-minutes: 170         # long stills runs since Jan 1, 2027: each still is drawn with four samples a pixel (B2305, B2310)
+    timeout-minutes: 250         # long stills runs since Jan 1, 2027: each still is drawn with four samples a pixel (B2305, B2310)
     # One iOS export per branch at a time; the one in flight always finishes, only the newest waiting builds.
     concurrency:
       group: build-ios-${{ github.ref }}
@@ -455,7 +455,7 @@ jobs:
       # Exports take 20-30 min; past 70 the step has hung or is swapping, so stop it before the 75-minute job limit
       # and print the memory log (B1120). [shots: all] renders about 1,100 stills, so it gets 110 (B1123).
       - name: Generate scene and export Xcode project
-        timeout-minutes: 160
+        timeout-minutes: 235      # build 3770 drew its last of 388 stills 27 seconds before the old limit of 160
         uses: game-ci/unity-builder@v6
         env:
           UNITY_SERIAL: ${{ steps.serial.outputs.serial }}

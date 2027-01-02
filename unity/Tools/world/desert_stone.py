@@ -25,6 +25,17 @@ while True:                       # the new sand can bring a few more cells at t
     w[:, RED] = rock * 38 // 100
     w[:, SAND] += rock - w[:, ROCK] - w[:, RED]
     part[on] = np.clip(w, 0, 255).astype(np.uint8)
+# The same gray rock in the middle of the red country (the redrock edge of the map) becomes red rock.
+reds = (uniform_filter(S[..., RED].astype(np.float32), 45) > 45) & (S[..., SNOW] == 0)
+for _ in range(3):                # out to the faint rim around each patch
+    gray = S[..., ROCK] > 40
+    on = gray & reds & (uniform_filter((S[..., ROCK] > 90).astype(np.float32), 9) > 0)
+    w = S[on].astype(np.int32)
+    w[:, RED], w[:, ROCK] = np.minimum(w[:, RED] + w[:, ROCK] - w[:, ROCK] // 8, 255), w[:, ROCK] // 8
+    S[on] = w.astype(np.uint8)
+    done += int(on.sum())
+    if not on.any():
+        break
 if done:
     open(path, "wb").write(zlib.compress(S.tobytes(), 9))
-print("desert stone: %d cells of gray rock turned to tan sandstone" % done)
+print("desert stone: %d cells of gray rock turned to tan or red sandstone" % done)
