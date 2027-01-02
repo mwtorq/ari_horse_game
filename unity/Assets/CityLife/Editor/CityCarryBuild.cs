@@ -188,6 +188,49 @@ namespace CityLife.EditorTools
             return s;
         }
 
+        /// <summary>A kick scooter and a helmet for the city's n-th child (B2530, Tools/city/build_kick_scooter.py), if that is one who rides:
+        /// a boy early in the pool and a girl, both with nothing in hand (<see cref="Treats"/>).</summary>
+        public static void Scooter(GameObject go, int which)
+        {
+            if (which != 1 && which != 6) return;
+            const string art = "Assets/CityLife/Art/Kick_Scooter";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.png");
+            if (model == null || picture == null) { Debug.LogWarning("[CityLife] scooters FAIL: Kick_Scooter.fbx or Kick_Scooter_col.png is missing"); return; }
+            bool girl = go.name.Contains("Female");
+            Transform Piece(string name, Transform under)
+            {
+                if (!made.TryGetValue(name, out var m) || m.mesh == null)
+                {
+                    MeshFilter part = null;
+                    foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == name) part = f;
+                    if (part == null) { Debug.LogWarning("[CityLife] scooters FAIL: no " + name); return null; }
+                    var one = new Mesh { name = "City_" + name };
+                    one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = part.transform.localToWorldMatrix } }, true, true);
+                    var look = Mat("Scooter", Color.white, 0.55f);
+                    look.SetTexture("_BaseMap", picture);
+                    made[name] = m = (one, new[] { look });
+                }
+                var g = new GameObject(name) { layer = go.layer };
+                g.transform.SetParent(under, false);
+                g.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+                g.AddComponent<MeshRenderer>().sharedMaterials = m.mats;
+                return g.transform;
+            }
+            var s = go.AddComponent<CityScooter>();
+            s.board = Piece(girl ? "Scooter_1" : "Scooter_0", go.transform);
+            var helmet = Piece(girl ? "Helmet_Female" : "Helmet_Male", go.transform);                 // made for the head as the body stands in its model, which is how it stands now
+            Transform head = null;
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith(" Head")) head = t;
+            if (s.board == null || helmet == null || head == null) { Debug.LogWarning("[CityLife] scooters FAIL: parts missing"); return; }
+            float scale = Mathf.Max(0.01f, go.transform.lossyScale.y), high = (head.position.y - go.transform.position.y) / scale, should = girl ? 1.249f : 1.254f;
+            if (Mathf.Abs(high - should) > 0.02f) Debug.LogWarning($"[CityLife] scooters FAIL: the head of {go.name} is {high:0.000} m up, its helmet was made for {should:0.000}");
+            helmet.SetParent(head, true);
+            s.board.localScale = Vector3.one / scale;                                   // children differ in height, scooters don't
+            if (!s.Fit()) { Debug.LogWarning("[CityLife] scooters FAIL: joints missing on " + go.name); return; }
+            s.Place();
+        }
+
         static (Mesh, Material[]) Model(string kind)
         {
             if (made.TryGetValue(kind, out var m) && m.mesh != null) return m;

@@ -50,6 +50,31 @@ namespace World.EditorTools
             return leaf;
         }
 
+        static readonly Dictionary<int, Mesh> nearGateMesh = new Dictionary<int, Mesh>();
+
+        /// <summary>The same door as it looks up close (B1984): StallDoor.fbx (Tools/blender/town_stall_gates.py), a welded steel
+        /// frame around upright boards with round bars, a sliding bolt and a card holder, made for a 1.33 m place and stretched
+        /// to this one. Its materials come in the order of its parts. Null while the model is missing.</summary>
+        static Mesh NearGateLeaf(float length, out Material[] mats)
+        {
+            mats = null;
+            var prefab = PrefabFor("StallDoor");
+            var mf = prefab != null ? prefab.GetComponentInChildren<MeshFilter>(true) : null;
+            if (mf == null || mf.sharedMesh == null) return null;
+            mats = mf.GetComponent<MeshRenderer>().sharedMaterials;
+            int key = Mathf.RoundToInt(length * 100f);
+            if (nearGateMesh.TryGetValue(key, out var have) && have != null) return have;
+            var at = Matrix4x4.Scale(new Vector3(1f, 1f, length / 1.33f)) * prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var sub = new List<CombineInstance>();
+            for (int i = 0; i < mf.sharedMesh.subMeshCount; i++) sub.Add(new CombineInstance { mesh = mf.sharedMesh, subMeshIndex = i, transform = at });
+            var leaf = new Mesh { name = "Stall Door " + key };
+            leaf.CombineMeshes(sub.ToArray(), false, true);
+            leaf.RecalculateBounds();
+            Debug.Log($"[World] stall door {length:0.00} m: {leaf.subMeshCount} materials, {leaf.vertexCount} points, {leaf.bounds.min:0.00} to {leaf.bounds.max:0.00}");
+            nearGateMesh[key] = leaf;
+            return leaf;
+        }
+
         static void AddStallGates(GameObject inst, string model)
         {
             if (!ModelGates.TryGetValue(model, out var g)) return;
@@ -65,7 +90,22 @@ namespace World.EditorTools
                 go.transform.localPosition = hinge;
                 go.transform.localRotation = Quaternion.LookRotation(along, Vector3.up);
                 go.AddComponent<MeshFilter>().sharedMesh = GateLeaf(length);
-                go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+                var far = go.AddComponent<MeshRenderer>();
+                far.sharedMaterials = mats;
+                var near = NearGateLeaf(length, out var nearMats);
+                if (near != null)
+                {
+                    // the real door within about 20 m, the plain one beyond it, and none once it is a few pixels high
+                    var close = new GameObject("StallGate Near");
+                    close.transform.SetParent(go.transform, false);
+                    close.AddComponent<MeshFilter>().sharedMesh = near;
+                    var nearDraw = close.AddComponent<MeshRenderer>();
+                    nearDraw.sharedMaterials = nearMats;
+                    var lod = go.AddComponent<LODGroup>();
+                    lod.fadeMode = LODFadeMode.None;
+                    lod.SetLODs(new[] { new LOD(0.1f, new Renderer[] { nearDraw }), new LOD(0.012f, new Renderer[] { far }) });
+                    lod.RecalculateBounds();
+                }
                 var box = go.AddComponent<BoxCollider>();                                 // long side along z: a stall gate
                 box.center = new Vector3(0f, 1.15f, length * 0.5f);
                 box.size = new Vector3(0.07f, 2.25f, length - 0.02f);

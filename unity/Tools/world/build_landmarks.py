@@ -22,7 +22,7 @@ exec(compile(_src, "build_town_art.py", "exec"), _ns)
 _ns["ROUND"] = True            # B2169: posts, stools, cups and plinths with ten sides or more are shaded round
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_tile_blue": 1.6, "t_tile_red": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.6, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
+_ns["UVS"].update({"t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_tile_blue": 1.6, "t_tile_sage": 1.6, "t_concrete_pale": 5.0, "t_tile_red": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.6, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 _ns["UVS"].update({"c_concrete_worn": 4.0})        # weathered concrete on landmarks, at the plain concrete's scale
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
@@ -371,6 +371,13 @@ OPEN_INSIDE = {"LM_Carousel", "LmConservatory"}    # seen whole from outside (an
 GATES = {}                 # B2018: stall doors hung in the game (Ranch.RanchGate), per model: (hinge xyz, along xy, length, aisle xy)
 
 
+# B1984: what hangs in a box stall is not baked into the landmark either: town_stall_kit.kit() lists its hay net, bucket,
+# blanket and bales, main() writes the list into landmarks.json as "kitFlat", and WorldTown.StallKit.cs puts the models there.
+KITS = {}
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender"))
+import town_stall_kit
+
+
 def stall_gate(name, hinge, along, length, aisle):
     """A stall door the game hangs and swings (B2018) instead of one baked into the model: hinge (x, y, z) on its post,
     along = the way the shut leaf runs from the hinge, aisle = the side the stall opens onto."""
@@ -390,7 +397,7 @@ def box_stalls(m, name, fx, ox, edges, dw=1.35, blankets=True, bale=True, hold=(
         sa, sb = edges[k], edges[k + 1]
         sl, sy = sb - sa, (sa + sb) / 2
         mids.append(sy)
-        m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))            # straw bedding
+        m.box("t_bale", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))           # straw bedding
         if k:
             m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
             m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
@@ -403,16 +410,7 @@ def box_stalls(m, name, fx, ox, edges, dw=1.35, blankets=True, bale=True, hold=(
         hinge = sb - 0.12                                          # the door hangs on the next post
         m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
         stall_gate(name, (fx, hinge - 0.07, 0.0), (0.0, -1.0), dw - 0.02, (-sx, 0.0))
-        m.cyl("t_blue", (ox - sx * 0.19, sa + 0.45, 0.85), 0.17, 0.3, sides=10)        # bucket on a wall hook
-        m.box("t_iron", (ox - sx * 0.03, sa + 0.45, 1.2), (0.06, 0.03, 0.1))
-        m.box("t_iron", (ox - sx * 0.1, sa + 0.45, 1.17), (0.16, 0.02, 0.02))
-        m.cyl("t_hay", (ox - sx * 0.3, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)    # hay net tied to a wall ring
-        m.box("g_black", (ox - sx * 0.16, sb - 0.6, 1.81), (0.3, 0.03, 0.03))
-        if bale and k not in hold:
-            m.box("t_hay", (ox - sx * 0.9, sy + 0.1, 0.36), (1.0, min(1.2, sl - 1.6), 0.6))
-        if blankets and k % 4 == 1:                                # a blanket over the fixed front (the door swings)
-            m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, (fixed_a + fixed_b) / 2, 1.85),
-                  (0.06, (fixed_b - fixed_a) * 0.7, 0.55))
+        KITS.setdefault(name, []).extend(town_stall_kit.kit(fx, ox, sa, sb, k, dw, blankets, bale and k not in hold))
     m.box("t_wood_old", (fx, edges[-1] - 0.06, 1.15), (0.16, 0.16, 2.3))
     return mids
 
@@ -5646,6 +5644,9 @@ def _rings(m, mat, loops, smooth=True):
 
 
 GARMENT = {n: k for k, n in enumerate(("t_red", "t_blue", "t_plaster_rose", "t_green", "g_tan", "g_cream", "t_white", "g_black"))}
+GARMENT.update({"t_velvet_red": 0, "t_velvet_blue": 1, "t_wall_blue": 5, "t_wall_sage": 5})          # B2524: curtains
+GARMENT_SLOT = {"t_wall_blue": "t_cloth_sky", "t_wall_sage": "t_cloth_sage",          # pale hospital cloth: the cream column, tinted
+                "t_velvet_red": "t_cloth_velvet", "t_velvet_blue": "t_cloth_velvet"}
 
 
 def in_cloth(m, loops, mat, lit):
@@ -5660,7 +5661,7 @@ def in_cloth(m, loops, mat, lit):
         for i, v in enumerate(lp):
             t = min(1.0, max(0.0, lit(i / n, j / top, v.co)))
             uv[v] = ((k + 0.08 + 0.84 * t) / 8, (v.co.z + 0.3 * (v.co.x + v.co.y)) / 1.28)
-    slot = m.slot("t_garment")
+    slot = m.slot(GARMENT_SLOT.get(mat, "t_garment"))
     for f in {f for lp in loops for v in lp for f in v.link_faces}:
         f.material_index = slot
         m.own_uv[f] = {v: uv[v] for v in f.verts}
@@ -5779,9 +5780,31 @@ def drape(m, mat, x, y, z0, z1, w, side):
                 f = m.bm.faces.new(q if (side < 0) != bool(flip) else q[::-1])
                 f.material_index, f.smooth = sl, True
                 f.normal_update()
+                m.faced[f] = f.normal.copy()                                  # both sides are laid here: no second back, which lost the cloth's picture
+                if mat in GARMENT:                                            # B2524: woven cloth, dark in its folds (they read as flat red sheets by indoor light)
+                    f.material_index = m.slot(GARMENT_SLOT.get(mat, "t_garment"))
+                    lit = lambda j: (GARMENT[mat] + 0.1 + 0.8 * (0.5 + 0.5 * math.cos(j * 2 * math.pi / 5))) / 8
+                    m.own_uv[f] = {v: (lit(j), (v.co.z + 0.3 * v.co.x) / 1.28) for v, j in ((lo[k], k), (lo[k + 1], k + 1), (hi[k + 1], k + 1), (hi[k], k))}
     tie = row(0.36)
     a, b = tie[0], tie[-1]
     m.beam("g_gold", (a[0] + side * 0.02, y - 0.1, a[2] + 0.05), (b[0] - side * 0.015, y - 0.115, b[2] - 0.02), 0.03)
+
+
+def hung_cloth(m, mat, a, b, z0, z1, fold=0.118, deep=0.045):
+    """A curtain hung from a rail between two floor points, in even pleats that open a little toward the hem (B2524)."""
+    a, b = Vector((*a, 0)), Vector((*b, 0))
+    L, along = (b - a).length, (b - a).normalized()
+    out = Vector((-along.y, along.x, 0))
+    n = max(2, round(L / fold)) * 6
+    def loop(z, d):
+        mid = [a + along * (L * k / n) + out * (d * math.cos(2 * math.pi * k / 6)) for k in range(n + 1)]
+        return [p + out * 0.006 + Vector((0, 0, z)) for p in mid[::-1]] + [p - out * 0.006 + Vector((0, 0, z)) for p in mid]
+    N = 2 * (n + 1)
+    def lit(t, h, co):
+        i = round(t * N)
+        k, s_ = (n - i, 1) if i <= n else (i - n - 1, -1)
+        return 0.5 + 0.5 * s_ * math.cos(2 * math.pi * k / 6)
+    in_cloth(m, _rings(m, mat, [loop(z0, deep), loop((z0 + z1) / 2, deep * 0.85), loop(z1, deep * 0.55)]), mat, lit)
 
 
 def parade_flag(m, x, y, z, mat, second="g_gold", h=2.5):
@@ -5793,7 +5816,7 @@ def parade_flag(m, x, y, z, mat, second="g_gold", h=2.5):
         return [(x + off + r * (1.0 + 0.24 * math.cos(6 * a)) * math.cos(a), y + 0.62 * r * (1.0 + 0.24 * math.cos(6 * a)) * math.sin(a), z + zz) for a in [2 * math.pi * k / 36 for k in range(36)]]
     top = h - 0.06
     secs = [(0.62, 0.2, 0.09), (0.95, 0.185, 0.08), (1.4, 0.15, 0.06), (1.9, 0.1, 0.03), (top - 0.12, 0.055, 0.01), (top, 0.03, 0.0)]
-    _rings(m, mat, [ring(zz, r, o) for zz, r, o in secs])
+    in_cloth(m, _rings(m, mat, [ring(zz, r, o) for zz, r, o in secs]), mat, lambda a, h, co: 0.5 + 0.5 * math.cos(12 * math.pi * a))      # B2524
     _rings(m, second, [ring(0.575, 0.198, 0.09), ring(0.65, 0.206, 0.089)])    # the fringe
     _rings(m, second, [ring(1.2, 0.172, 0.068), ring(1.36, 0.159, 0.062)])     # a band across the folds
 
@@ -6281,13 +6304,13 @@ def parking_garage(m):
         z, hx = k * 3.2 - 0.01, LANES[(k - 1) % 2]
         for (cx, cy, sx, sy) in ((0, (-d / 2 - 3.0) / 2, w - 0.8, d / 2 - 3.8), (-4.3, (d / 2 + 9.9) / 2, w - 9.4, d / 2 - 10.7),
                                  ((-w / 2 + hx - 4.0) / 2, 3.45, hx - 4.4 + w / 2, 12.9), ((w / 2 + hx + 4.0) / 2, 3.45, w / 2 - hx - 4.4, 12.9)):
-            m.box("t_ceiling", (cx, cy, z), (sx, sy, 0.02))
+            m.box("t_concrete_pale", (cx, cy, z), (sx, sy, 0.02))
             for q in range(-12, 13):                                      # B2279: a precast deck's ribs (it was one flat sheet)
                 x = q * 2.0 - 1.0
                 if cx - sx / 2 + 0.1 < x < cx + sx / 2 - 0.1:
-                    m.box("t_ceiling", (x, cy, z - 0.125), (0.16, sy, 0.25))
+                    m.box("t_concrete_pale", (x, cy, z - 0.125), (0.16, sy, 0.25))
         for y, bx, bw in ((-9.5, 0, w - 0.8), (-18.6, 0, w - 0.8), (18.6, -4.4, w - 9.6)):
-            m.box("t_ceiling", (bx, y, z - 0.16), (bw, 0.45, 0.34))      # B2439: painted with the deck (bare ones read as dark blocks)
+            m.box("t_concrete_pale", (bx, y, z - 0.16), (bw, 0.45, 0.34))      # B2439: painted with the deck (bare ones read as dark blocks)
         for i in range(5):
             for j in (-12.0, 14.0):
                 if j > 0 and i == 4:
@@ -6300,7 +6323,7 @@ def parking_garage(m):
                 if x > w / 2 - 9 and y > d / 2 - 9:
                     continue
                 m.box("t_white", (x, y, z - 2.0), (0.72, 0.72, 1.6))
-                m.box("t_ceiling", (x, y, z - 0.58), (0.72, 0.72, 1.15))      # B2439: painted to the top (the bare upper part read as black)
+                m.box("t_concrete_pale", (x, y, z - 0.58), (0.72, 0.72, 1.15))      # B2439: painted to the top (the bare upper part read as black)
                 if k == 1:                                                    # rubber corner guards at the street level
                     for ex in (-1, 1):
                         for ey in (-1, 1):
@@ -6319,7 +6342,7 @@ def parking_garage(m):
          floor="c_pave", ceil="c_concrete", T=0.3, cx=w / 2 - 5, cy=d / 2 - 5, top=0.3, base="c_concrete",
          lamps=[(w / 2 - 5, d / 2 - 5, 2.4), (0, -12, 2.5), (-15, -12, 2.5), (15, -12, 2.5), (-15, 14, 2.5), (5, 14, 2.5)])
     cx_, cy_ = w / 2 - 5, d / 2 - 5
-    for mt, zc, hz, o in (("t_white", 1.19, 1.6, 0.012), ("t_ceiling", 2.62, 1.16, 0.012), ("t_blue", 1.84, 0.4, 0.02), ("g_black", 0.37, 0.14, 0.024)):    # B2123: painted like the columns (it was bare block)
+    for mt, zc, hz, o in (("t_white", 1.19, 1.6, 0.012), ("t_concrete_pale", 2.62, 1.16, 0.012), ("t_blue", 1.84, 0.4, 0.02), ("g_black", 0.37, 0.14, 0.024)):    # B2123: painted like the columns (it was bare block)
         for sx in (-1, 1):
             m.box(mt, (cx_ + sx * 2.25, cy_ - 3.5 - o / 2, zc), (2.5 + o, o, hz))
             m.box(mt, (cx_ + sx * (3.5 + o / 2), cy_, zc), (o, 7.0, hz))
@@ -13992,8 +14015,8 @@ def exam_room(m, x0, x1, y0, y1):
     """The hospital's exam room beyond its couch, cabinet and sink (B1650): a sage dado, a doctor's desk with a stool, a
     column scale, an eye chart, a lit X-ray viewer, an exam lamp, a pressure gauge and a folding screen."""
     for xw, sg in ((x0, 1), (x1, -1)):
-        m.box("t_wall_sage", (xw + sg * 0.045, (y0 + y1) / 2, 0.6), (0.03, y1 - y0 - 0.1, 1.2))
-    m.box("t_wall_sage", ((x0 + x1) / 2, y1 - 0.045, 0.6), (x1 - x0 - 0.2, 0.03, 1.2))
+        m.box("t_tile_sage", (xw + sg * 0.045, (y0 + y1) / 2, 0.6), (0.03, y1 - y0 - 0.1, 1.2))
+    m.box("t_tile_sage", ((x0 + x1) / 2, y1 - 0.045, 0.6), (x1 - x0 - 0.2, 0.03, 1.2))
     m.box("t_wood", ((x0 + x1) / 2, y1 - 0.06, 1.22), (x1 - x0 - 0.2, 0.05, 0.07))
     dx, dy = x0 + 2.6, y1 - 0.5                                               # the desk under the X-ray viewer
     m.box("t_wood", (dx, dy, 0.74), (1.7, 0.75, 0.05))
@@ -14167,18 +14190,16 @@ def lm_hospital_in(m):
             for u in (-1.0, 1.0):
                 m.cyl("t_steel", (bx + u, ty, 2.5), 0.02, 2.08, sides=8)
             cloth = "t_wall_blue" if k % 2 else "t_wall_sage"
-            for q in range(11):                                                            # heavy cloth in deep folds
-                px, py = xw - sx * (0.17 + q * 0.084), ty + (0.022 if q % 2 else -0.022)
-                m.cyl(cloth, (px, py, 0.3), 0.066, 2.1, sides=12, r1=0.05)
+            hung_cloth(m, cloth, (xw - sx * 0.12, ty), (xw - sx * 1.06, ty), 0.3, 2.4)        # B2524: one pleated cloth (it was a row of posts)
+            for q in range(11):
+                px, py = xw - sx * (0.17 + q * 0.084), ty
                 m.cyl("t_steel", (px, ty, 2.39), 0.009, 0.09, sides=6)                     # its hook on the rail
-            m.box(cloth, (xw - sx * 0.59, ty, 2.37), (0.93, 0.06, 0.09))                   # the stitched top band
             fx = bx - sx * 1.22                                                            # B2251: the track turns across the foot of the bed, its curtain half drawn
             m.box("t_steel", (fx, by, 2.5), (0.05, 1.85, 0.06))
             for q in range(10):
-                px, py = fx + (0.022 if q % 2 else -0.022), ty + 0.06 + q * 0.082
-                m.cyl(cloth, (px, py, 0.3), 0.064, 2.1, sides=12, r1=0.05)
+                px, py = fx, ty + 0.06 + q * 0.082
                 m.cyl("t_steel", (fx, py, 2.39), 0.009, 0.09, sides=6)
-            m.box(cloth, (fx, ty + 0.43, 2.37), (0.06, 0.86, 0.09))
+            hung_cloth(m, cloth, (fx, ty + 0.02), (fx, ty + 0.86), 0.3, 2.4)
             if k % 2:
                 chair(m, bx - sx * 0.1, by + 0.9, 0.0, rot=-sx * math.pi / 2, mat="t_blue")
             else:                                                                          # drip stand
@@ -14202,11 +14223,11 @@ def lm_hospital_in(m):
     linen_cart(m, 12.6, 7.85, 0.026)
     wheelchair(m, 17.2, 6.9, 0.03)
     for sx, xw in ((-1, x0), (1, x1)):                                                     # sage dado round the ward
-        m.box("t_wall_sage", (xw - sx * 0.012, 4.0, 0.6), (0.024, 8.8, 1.2))
+        m.box("t_tile_sage", (xw - sx * 0.012, 4.0, 0.6), (0.024, 8.8, 1.2))
     for yw, sg, gap in ((-0.4, 1, ((8.9, 11.1), (17.9, 20.1))), (8.4, -1, ((13.9, 16.1),))):
         a = x0
         for ga, gb in tuple(gap) + ((x1, x1),):
-            m.box("t_wall_sage", ((a + ga) / 2, yw + sg * 0.012, 0.6), (ga - a, 0.024, 1.2))
+            m.box("t_tile_sage", ((a + ga) / 2, yw + sg * 0.012, 0.6), (ga - a, 0.024, 1.2))
             m.box("t_wood", ((a + ga) / 2, yw + sg * 0.03, 1.22), (ga - a, 0.05, 0.07))
             a = gb
     # B2281: the wall across from the beds was bare paint over its dado: an oak handrail on steel brackets, the nurses' duty board,
@@ -14287,9 +14308,9 @@ def lm_hospital_in(m):
         pendant(m, x, y, 4.6, drop=0.4, shade="t_white")
     # lobby detail (realism pass): a sage wainscot, signs, a TV and magazines, vending, wheelchairs, IV stands
     for sx, xx in ((-1, x0), (1, x1)):
-        m.box("t_wall_sage", (xx - sx * 0.04, -8.0, 0.6), (0.03, 13.0, 1.2))
+        m.box("t_tile_sage", (xx - sx * 0.04, -8.0, 0.6), (0.03, 13.0, 1.2))
     for ua, ub in spans(6.5, 23.5, wall_doors('x', y0)):                      # B1452: not across the doors
-        m.box("t_wall_sage", ((ua + ub) / 2, y0 + 0.04, 0.6), (ub - ua, 0.03, 1.2))
+        m.box("t_tile_sage", ((ua + ub) / 2, y0 + 0.04, 0.6), (ub - ua, 0.03, 1.2))
     for (x, y, s, word) in ((18.0, y0 + 0.06, 1, "RECEPTION"), (x1 - 0.06, -3.5, 0, "PHARMACY"), (10.0, -0.62, 0, "WARD")):
         if s:
             m.box("t_blue", (x, y + 0.04, 3.4), (3.0, 0.04, 0.5)); text(m, word, x, y + 0.07, 3.4, 0.26, "t_white", depth=0.01)
@@ -20380,7 +20401,7 @@ def arena_cafe(m, xa, xb, y0, y1, HH):
     fl = 0.05
     for axis, at, sgn, a0, a1 in (('x', y0, 1, xa, xb), ('x', y1, -1, xa, xb), ('y', xa, 1, y0, y1), ('y', xb, -1, y0, y1)):
         for ua, ub in spans(a0, a1, wall_doors(axis, at)):
-            for mat, off, dep, za, zb in (("t_plaster", 0.05, 0.02, fl, HH), ("t_siding_red", 0.07, 0.03, fl, 1.15),
+            for mat, off, dep, za, zb in (("t_plaster", 0.05, 0.02, fl, HH), ("t_tile_red", 0.07, 0.03, fl, 1.15),
                                           ("t_white", 0.09, 0.07, 1.15, 1.22), ("t_white", 0.08, 0.05, fl, 0.2),
                                           ("t_white", 0.08, 0.05, HH - 0.14, HH)):
                 c = ((ua + ub) / 2, at + sgn * off) if axis == 'x' else (at + sgn * off, (ua + ub) / 2)
@@ -20411,11 +20432,6 @@ def arena_cafe(m, xa, xb, y0, y1, HH):
     # panels on the red dado, bigger pictures, prints by the door, tack on the walls and something on every table
     m.box("t_floor_check", ((xa + xb) / 2, (4.35 + y1) / 2, 0.055), (xb - xa, y1 - 4.35, 0.012))
     m.box("g_gold", ((xa + xb) / 2, 4.35, 0.056), (xb - xa, 0.04, 0.016))
-    for axis, at, face, a0, a1 in (('x', y0, math.pi / 2, xa, xb), ('x', y1, -math.pi / 2, xa, xb), ('y', xa, 0.0, y0, y1), ('y', xb, math.pi, y0, y1)):
-        for ua, ub in spans(a0, a1, wall_doors(axis, at)):
-            off = 0.086 * (1 if face in (0.0, math.pi / 2) else -1)
-            px, py = ((ua + ub) / 2, at + off) if axis == 'x' else (at + off, (ua + ub) / 2)
-            dado_panels(m, "t_red", px, py, ub - ua - 0.1, 0.22, 1.13, face, step=0.9)
     for k, (px, py) in enumerate(((5.0, -3.0), (8.0, -3.0), (11.0, -3.0), (6.2, 0.9), (10.4, 0.9), (4.9, -6.0))):
         table_dressing(m, px, py, 0.0, k)
     for k, py in enumerate((-6.3, -4.5, -2.7)):                            # show posters down the stable side, a wreath of horseshoes between
@@ -22355,6 +22371,9 @@ def main():
         if GATES.get(name):                                    # B2018: Blender -> Unity local (-x, z, -y)
             out[name]["gatesFlat"] = [round(v, 3) for (hx, hy, hz), (ax, ay), ln, (ox, oy) in GATES[name]
                                       for v in (-hx, hz, -hy, -ax, -ay, ln, -ox, -oy)]
+        out[name].pop("kitFlat", None)
+        if KITS.get(name):                                     # B1984: x, y, z, the way out of the wall, which model
+            out[name]["kitFlat"] = [round(v, 3) for x, y, z, ax, ay, which in KITS[name] for v in (-x, z, -y, -ax, -ay, which)]
         out[name].pop("carsFlat", None)
         if CARS.get(name):
             out[name]["carsFlat"] = [round(v, 3) for x, y, z, model, yaw in CARS[name] for v in (-x, z, -y, yaw, model)]

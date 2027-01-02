@@ -584,9 +584,10 @@ solid = [o for o in solid if o is not None]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hay_bales
 rooms = [join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")]
-import yard_props, ranch_gear
+import yard_props, ranch_gear, hung_gear
 hay_bales.litter(rooms[1])
 yard_props.dress("BarnRooms", rooms)
+hung_gear.dress(rooms[1], "BarnRooms")                    # a knotted halter and a coiled lead rope (B1984)
 for b in bales:
     hay_bales.bales(b)                                     # packed straw in place of the boxes (B1984)
 export(rooms + bales, "BarnRooms")
@@ -748,6 +749,10 @@ spec("tack_pad_navy", base="Textures/br_hessian_diff.jpg", color=(0.16, 0.19, 0.
 spec("tack_pad_burgundy", base="Textures/br_hessian_diff.jpg", color=(0.55, 0.1, 0.14), smooth_=0.08, cull="off")
 spec("tack_halter_red", "Textures/tack_rope_diff.png", "Textures/tack_rope_nor.png", color=(0.74, 0.09, 0.075), smooth_=0.08, cull="off")
 spec("tack_strap", "Textures/tack_strap_diff.png", "Textures/tack_strap_nor.png", smooth_=0.24, cull="off")
+spec("rope_blue", "Textures/tack_rope_diff.png", "Textures/tack_rope_nor.png", color=(0.16, 0.27, 0.52), smooth_=0.08)
+spec("lead_rope", "Textures/tack_rope_diff.png", "Textures/tack_rope_nor.png", color=(1.0, 0.92, 0.74), smooth_=0.08)
+spec("rope_brass", color=(0.72, 0.6, 0.36), smooth_=0.55, metal=0.8)
+spec("broom_corn", "Textures/broom_corn_diff.png", smooth_=0.08)             # hung_gear.py texture
 mj["materials"] = list(M.values())
 json.dump(mj, open(mj_path, "w"), indent=1)
 print("RESULT materials", len(M))

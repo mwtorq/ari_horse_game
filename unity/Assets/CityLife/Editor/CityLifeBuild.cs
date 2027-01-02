@@ -239,6 +239,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] shop window light: {ShopSpill(cl, life.transform, data.props)} patches on the sidewalks after dark");
             Debug.Log($"[CityLife] roof warning lights: {RoofLights(cl, life.transform, world, data.props)}");
             int props = StreetProps(cl, life.transform);
+            Debug.Log($"[CityLife] signal cabinets: {SignalCabinets(cl, life.transform)}");
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
@@ -255,6 +256,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] open sidewalks: {OpenSidewalks(cl)}");
             Debug.Log($"[CityLife] people far off: {FarWalkers(cl, life.transform)}");
+            Debug.Log($"[CityLife] street musician: {CityBuskerBuild.Make(cl, life.transform, (s, r) => Beside(cl, s, r) == Walk.Wide)}");
             Debug.Log($"[CityLife] pretzel carts: {PretzelCarts(cl, life.transform)}");       // before the pigeons, which keep clear of them
             Debug.Log($"[CityLife] pigeons: {Pigeons(cl, life.transform)}");
             Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
@@ -521,7 +523,7 @@ namespace CityLife.EditorTools
         /// <summary>Turn signals (B2060): the model's lamp glass on one side (right when <paramref name="side"/> is 1, left
         /// when -1), front and back, drawn by the same shader in its amber mode, which lights only the amber of the lamp
         /// texture and blinks it (each car at its own beat, <paramref name="beat"/>). Off until CityCar is about to turn.</summary>
-        static GameObject TurnLamps(Transform car, int side, float beat) => LampCopy(car, side > 0 ? "TurnRight" : "TurnLeft", true, side, beat);
+        internal static GameObject TurnLamps(Transform car, int side, float beat) => LampCopy(car, side > 0 ? "TurnRight" : "TurnLeft", true, side, beat);
 
         static GameObject LampCopy(Transform car, string name, bool amber, int side, float beat)
         {
@@ -663,7 +665,9 @@ namespace CityLife.EditorTools
                 // trailers, incorporate more heavy duty trucks hauling them").
                 bool hauls = truck && (k == 5 || k == 11);
                 // One has dual rear wheels, the other single ones (user: "Not all trucks should be dually").
-                string model = (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "Veh") + paint;
+                // Two more are delivery trucks (B2528): the heavy-duty one's cab with a box behind it.
+                bool boxed = k == 2 || k == 8;
+                string model = boxed ? "VehTruckHD_white" : (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "Veh") + paint;
                 var prefab = VehicleModel(model);
                 if (prefab == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
@@ -672,6 +676,7 @@ namespace CityLife.EditorTools
                 go.transform.localPosition = new Vector3(k * 7f, 0f, 0f);
                 go.transform.localRotation = Quaternion.identity;
                 foreach (var c in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                if (boxed) boxed = CityTruckBuild.Convert(go.transform, k == 2 ? 0 : 2);
                 var car = go.AddComponent<CityCar>();
                 var wheels = go.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Wheel_")).OrderBy(t => t.name, StringComparer.Ordinal).ToList();
                 car.wheels = wheels.ToArray();
@@ -708,10 +713,19 @@ namespace CityLife.EditorTools
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 CleanWheels(go.transform);
                 if (rs.Length > 0) Plates(go.transform, rs, k);
-                if (AtTheWheel(go.transform, k, model, hauls)) driven++;
+                if (AtTheWheel(go.transform, k, model, model.StartsWith("VehTruckH"))) driven++;
                 if (model.EndsWith("_taxi") && car.lamps != null) CabLight(go.transform, car.lamps.transform);
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
-                UnderBody(go.transform, new Vector3(0f, 0.04f, 0f), truck ? new Vector2(1.9f, 5.2f) : new Vector2(1.8f, 4.5f));
+                UnderBody(go.transform, new Vector3(0f, 0.04f, boxed ? CityTruckBuild.Middle : 0f), boxed ? new Vector2(2.1f, CityTruckBuild.HalfLong * 2f - 0.3f) : truck ? new Vector2(1.9f, 5.2f) : new Vector2(1.8f, 4.5f));
+                if (boxed)
+                {
+                    // Longer than the clamps above allow, and its middle is not the cab's: everything moves so the car's own point is in the middle.
+                    car.halfWidth = CityTruckBuild.HalfWide + 0.05f; car.halfLength = CityTruckBuild.HalfLong; car.wheelbase = 4.24f;
+                    Vector3 shift = Vector3.back * CityTruckBuild.Middle;
+                    foreach (Transform t in go.transform) t.localPosition += shift;
+                    var solid = go.GetComponent<BoxCollider>();
+                    if (solid != null) { solid.center = new Vector3(0f, 1.75f, 0f); solid.size = new Vector3(2.4f, 2.8f, CityTruckBuild.HalfLong * 2f); }
+                }
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -1110,7 +1124,7 @@ namespace CityLife.EditorTools
 
         /// <summary>The car pack's body meshes carry little slivers of painted metal inside the wheels' spokes, which stood
         /// still while the wheels turned (B2141). Traffic and parked cars share one copy of each body without them.</summary>
-        static void CleanWheels(Transform car)
+        internal static void CleanWheels(Transform car)
         {
             var hubs = car.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Wheel_")).Select(r => car.InverseTransformPoint(r.bounds.center)).ToList();
             if (hubs.Count == 0) return;
@@ -1320,7 +1334,7 @@ namespace CityLife.EditorTools
         /// <summary>License plates front and back (B2049), one of four invented plates from CityLife/Art/Car_Plates.png
         /// (Tools/city/make_plates.py). Each is a 30 x 15 cm card set 5 mm off the body where the body's own surface is
         /// at plate height in the middle of the bumper, so it never floats off the car or sinks into it.</summary>
-        static void Plates(Transform car, Renderer[] body, int k)
+        internal static void Plates(Transform car, Renderer[] body, int k)
         {
             if (plateMat == null)
             {
@@ -1784,6 +1798,8 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street repairs: {repairs}");
             string carriages = CityCarriageBuild.Make(cl, root, spots, yaws);     // and two in a row beside Central Park
             Debug.Log($"[CityLife] carriages: {carriages}");
+            string trucks = CityTruckBuild.Make(cl, root, spots, yaws);          // and two in a row for a delivery truck (B2528)
+            Debug.Log($"[CityLife] delivery trucks: {trucks}");
             LaneMarks(cl, root, spots, yaws, halfLen);
             parking.spots = spots.ToArray();
             parking.yaws = yaws.ToArray();
@@ -2453,6 +2469,80 @@ namespace CityLife.EditorTools
                 }
             TrashDay(cl, holder, people);
             return made;
+        }
+
+        /// <summary>The traffic signals' control cabinets (B2529, Tools/city/build_signal_cabinet.py): one near each crossing, in line with the
+        /// hydrants and mailboxes, its door to the buildings so that whoever opens it sees the signals. About one in three is
+        /// painted with horses. Each is solid and drawn to about 75 m.</summary>
+        static string SignalCabinets(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/Signal_Cabinet";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var kinds = Enumerable.Range(0, 2).Select(k => model != null ? model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Cabinet_" + k) : null).ToArray();
+            if (kinds.Any(k => k == null) || col == null || lit == null) { Debug.LogWarning("[CityLife] signal cabinets FAIL: Signal_Cabinet files missing"); return "none"; }
+            var look = new Material(lit) { name = "Signal_Cabinet" };
+            look.SetTexture("_BaseMap", col); look.SetFloat("_Smoothness", 0.38f);
+            var holder = new GameObject("Signal cabinets").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(2529);
+            var done = new HashSet<int>();
+            int made = 0, painted = 0;
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
+            Physics.SyncTransforms();
+            foreach (int s in Enumerable.Range(0, cl.segA.Length).OrderBy(_ => rnd.Next()))
+                foreach (bool first in new[] { true, false })
+                {
+                    int node = first ? cl.segA[s] : cl.segB[s];
+                    if (done.Contains(node)) continue;
+                    Vector3 pa = cl.NodePos(node), pb = cl.NodePos(first ? cl.segB[s] : cl.segA[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized;
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Vector3 r = new Vector3(d.z, 0f, -d.x) * side;
+                        if (Beside(cl, s, r) != Walk.Wide) continue;
+                        bool placed = false;
+                        foreach (float from in new[] { 15.4f, 17.2f, 19f })                // past the curb ramps and the signal's pole
+                        {
+                            Vector3 c = pa + d * from + r * 9.45f;
+                            c.y = cl.walkY;
+                            var rot = Quaternion.LookRotation(r, Vector3.up);
+                            if (!Clear(c + Vector3.up * 1.1f, new Vector3(0.85f, 1.0f, 0.75f), rot)) continue;
+                            if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)) continue;
+                            if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
+                            bool paved = true;
+                            foreach (float e in new[] { -0.42f, 0.42f })
+                                paved &= Physics.Raycast(c + rot * new Vector3(e, 1f, 0f), Vector3.down, out RaycastHit hit, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - cl.walkY) < 0.03f;
+                            if (!paved) continue;
+                            int kind = rnd.NextDouble() < 0.34 ? 1 : 0;
+                            var at = new GameObject("StreetCabinet_" + made).transform;
+                            at.SetParent(holder, false);
+                            at.SetPositionAndRotation(c, rot);
+                            propFeet.Add(("Cabinet", c, rot));
+                            var go = UnityEngine.Object.Instantiate(kinds[kind].gameObject, at);
+                            go.name = "Model";
+                            go.transform.localPosition = Vector3.zero;
+                            var mr = go.GetComponent<MeshRenderer>();
+                            mr.sharedMaterial = look;
+                            var lod = at.gameObject.AddComponent<LODGroup>();
+                            lod.fadeMode = LODFadeMode.None;
+                            lod.SetLODs(new[] { new LOD(0.01f, new Renderer[] { mr }) });
+                            lod.RecalculateBounds();
+                            lod.SetLODs(new[] { new LOD(lod.size / (75f * view), new Renderer[] { mr }) });
+                            var solid = at.gameObject.AddComponent<BoxCollider>();
+                            solid.center = new Vector3(0f, 0.785f, 0f); solid.size = new Vector3(0.9f, 1.57f, 0.6f);
+                            Physics.SyncTransforms();
+                            made++; painted += kind; placed = true;
+                            break;
+                        }
+                        if (placed) { done.Add(node); break; }
+                    }
+                }
+            if (made == 0) Debug.LogWarning("[CityLife] signal cabinets FAIL: no place found");
+            return $"{made} at {cl.nodes.Length} crossings, {painted} of them painted";
         }
 
         /// <summary>Trash day (B2488, Tools/city/build_curb_trash.py): three tied black bags and a bundle of flattened boxes on about one
@@ -5240,6 +5330,7 @@ namespace CityLife.EditorTools
                     case "Prop_Hydrant": Foot(at, rot, 0, 0f, 0f, 0.33f, 0.33f); break;
                     case "Prop_Bin": Foot(at, rot, 0, 0f, 0f, 0.56f, 0.56f); break;
                     case "Trash": Foot(at, rot, 0, 0f, 0.05f, 1.0f, 0.62f); break;
+                    case "Cabinet": Foot(at, rot, 0, 0f, 0f, 0.74f, 0.52f); break;
                     case "Prop_Mailbox": Foot(at, rot, 0, 0f, 0f, 0.5f, 0.5f); break;
                     case "Prop_News": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.4f); break;
                     case "Prop_Bench": Foot(at, rot, 1, 0f, 0.02f, 1.02f, 0.5f); break;
@@ -6808,7 +6899,7 @@ namespace CityLife.EditorTools
             return n;
         }
 
-        static GameObject VehicleModel(string model)
+        internal static GameObject VehicleModel(string model)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(VehPrefabs + model + ".prefab");
             if (prefab != null) return prefab;
@@ -6858,7 +6949,7 @@ namespace CityLife.EditorTools
         static Material underMat;
 
         /// <summary>The shade under a car or a bus and the soft ring of it on the road beside it (B2065, B2321), body wide and long.</summary>
-        static Renderer UnderBody(Transform who, Vector3 at, Vector2 body)
+        internal static Renderer UnderBody(Transform who, Vector3 at, Vector2 body)
         {
             var shader = Shader.Find("CityLife/UnderShadow");
             if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] shade under cars FAIL: the CityLife/UnderShadow shader did not compile"); return null; }
@@ -6927,7 +7018,7 @@ namespace CityLife.EditorTools
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
                 CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
-                if (child) CityCarryBuild.Treat(go, list.Count(o => o.child));
+                if (child) { CityCarryBuild.Treat(go, list.Count(o => o.child)); CityCarryBuild.Scooter(go, list.Count(o => o.child)); }
                 if (!child && w.push == null) CityCarryBuild.Umbrella(go, list.Count);      // for the rain (B2503)
                 go.SetActive(false);
                 list.Add(w);
@@ -7397,6 +7488,12 @@ namespace CityLife.EditorTools
                     Bake(crew.digger, 0.35f, baked, hidden, "Listen");
                     Bake(crew.other, 0.55f, baked, hidden, "Talk");
                 }
+                foreach (var b in cl.GetComponentsInChildren<CityBusker>())                // and the musician (B2536)
+                {
+                    if (!b.Ready) continue;
+                    b.Show(true); b.Place();
+                    BakeSkins(b.player.GetComponent<Animator>(), baked, hidden);
+                }
                 // The cafe's people around the crossing too: on benches, at a cafe table or a pretzel cart (B2384), until the next place needs them.
                 var around = new List<GameObject>(); var aroundSkins = new List<SkinnedMeshRenderer>();
                 var cafe = cl.GetComponentInChildren<CityCafe>(true);
@@ -7808,6 +7905,7 @@ namespace CityLife.EditorTools
                 Loose(anim);
                 var carry = anim.GetComponent<CityCarry>();
                 if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
+                if (anim.TryGetComponent(out CityScooter scooter) && scooter.Ready) scooter.Place();
                 if (anim.TryGetComponent(out CityShovel shovel)) shovel.Place();
                 if (anim.TryGetComponent(out CityUmbrella umbrella)) umbrella.Place(CityLife.Raining);
                 if (anim.TryGetComponent(out People.RestingEyelids lids)) lids.ApplyNow();
