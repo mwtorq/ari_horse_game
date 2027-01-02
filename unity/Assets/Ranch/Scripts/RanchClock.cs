@@ -29,8 +29,20 @@ namespace Ranch
         /// <summary>0 in open country, 1 among the city's buildings (eased by CityLife.CityLife, B2132): by day the light that
         /// sunlit walls, glass and pavement throw into a street's shade, and an eye that has got used to it.</summary>
         public static float StreetDay;
-        /// <summary>How much more fill light a city street has by day (about twice as much light; these are screen values).</summary>
-        public static readonly Color StreetDaySky = new Color(1.38f, 1.38f, 1.34f), StreetDaySide = new Color(1.45f, 1.42f, 1.36f), StreetDayGround = new Color(1.46f, 1.42f, 1.36f);
+        /// <summary>A clear day's fill light in open country: from overhead, from the sides and off the ground (screen values).
+        /// Set again in true color (B2314): sunlit grass had only 2.4 times the light of grass in shade, as on a hazy day, and
+        /// everything looked flat. Now about 3.7 times, with a stronger sun (layout.json) and deeper shadows (DayShadow).</summary>
+        public static readonly Color DaySky = new Color(0.483f, 0.557f, 0.687f), DaySide = new Color(0.409f, 0.437f, 0.409f), DayGround = new Color(0.24f, 0.24f, 0.18f);
+        /// <summary>How much of the sun a shadow takes away by day, in open country and on a city street.</summary>
+        public const float DayShadow = 0.95f, StreetShadow = 0.85f;
+        /// <summary>How much more fill light a city street has by day (about a third to a half more light; these are screen values).
+        /// It was twice as much, set from pictures drawn in the wrong color space: in true color a sunlit street came out only 1.7
+        /// times as bright as its shade, and the city looked overcast under a blue sky (B2302).</summary>
+        public static readonly Color StreetDaySky = new Color(1.24f, 1.24f, 1.22f), StreetDaySide = new Color(1.29f, 1.28f, 1.25f), StreetDayGround = new Color(1.25f, 1.23f, 1.20f);
+        /// <summary>How much stronger the sun is there (B2302): an eye, or a camera, set for a street that is mostly in shade sees
+        /// its sunny side bright. With the fill above, sunlit pavement has about 2.5 times the light of pavement in shade, and the
+        /// shade is as light as it was.</summary>
+        public const float StreetDaySun = 1.58f;          // times open country's, which is 1.2 itself (B2314)
         static readonly Color StreetSky = new Color(0.215f, 0.205f, 0.235f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
         static readonly Color HomeSky = new Color(0.30f, 0.25f, 0.19f), HomeSide = new Color(0.27f, 0.22f, 0.165f), HomeGround = new Color(0.19f, 0.155f, 0.12f);
         /// <summary>Daylight in a room of the house (B2151): it comes in at the windows, lands on the floor and is thrown back up at
@@ -234,7 +246,7 @@ namespace Ranch
                 transform.rotation = Quaternion.LookRotation(-toSun, Vector3.up);
                 sun.intensity = baseIntensity * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, 8f, elevation));
                 sun.color = Color.Lerp(baseColor, new Color(1f, 0.6f, 0.36f), lowSun * 0.85f);
-                sun.shadowStrength = 0.85f;
+                sun.shadowStrength = DayShadow;
             }
             else
             {
@@ -267,6 +279,11 @@ namespace Ranch
                 RenderSettings.ambientSkyColor *= Color.Lerp(Color.white, StreetDaySky, fill);
                 RenderSettings.ambientEquatorColor *= Color.Lerp(Color.white, StreetDaySide, fill);
                 RenderSettings.ambientGroundColor *= Color.Lerp(Color.white, StreetDayGround, fill);
+                if (elevation > -1.5f)
+                {
+                    sun.intensity *= Mathf.Lerp(1f, StreetDaySun, fill);
+                    sun.shadowStrength = Mathf.Lerp(DayShadow, StreetShadow, fill);
+                }
             }
             if (StreetGlow > 0f)
             {

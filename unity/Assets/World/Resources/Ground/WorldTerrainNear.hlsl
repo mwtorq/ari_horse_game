@@ -24,7 +24,7 @@ half3 WorldGroundTone(float3 p, half3 albedo, half3 n)
     float2 dx = ddx(p.xz), dy = ddy(p.xz);
     UNITY_BRANCH
     if (grass > 0.01h) tone = lerp(tone, WorldTuftLook(p, wide, dx, dy), grass);
-    return tone;
+    return tone * WorldStubbleLook(p, albedo, up) * WorldTreeShade(p);
 }
 
 half4 WorldNearGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)

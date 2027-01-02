@@ -37,7 +37,7 @@ namespace Style
         const int Feet = 40, Sides = 18, Rings = 6;
         const float FeetReach = 28f;
         static readonly float[] RingAt = { 0.048f, 0.066f, 0.088f, 0.118f, 0.165f, 0.235f };      // meters from the middle of the hoof
-        static readonly float[] RingUp = { 0.014f, 0.036f, 0.042f, 0.029f, 0.012f, 0.002f };
+        static readonly float[] RingUp = { 0.018f, 0.048f, 0.057f, 0.038f, 0.015f, 0.002f };
         static readonly float[] RingSeen = { 1f, 1f, 0.95f, 0.72f, 0.32f, 0f };
         Mesh feetMesh;
         GameObject feetGo;
@@ -230,7 +230,9 @@ namespace Style
                     float deep = q == 0 ? 0.45f : q == 1 ? 0.8f : 1f;
                     // Snow lights itself from all sides, so its shaded side is a pale blue, never a gray or tan band (build 3765).
                     float red = Mathf.Lerp(0.80f, 0.985f, lit) * deep, green = Mathf.Lerp(0.86f, 0.99f, lit) * Mathf.Lerp(deep, 1f, 0.06f), blue = Mathf.Lerp(0.95f, 1f, lit) * Mathf.Lerp(deep, 1f, 0.16f);
-                    cols[i] = new Color(red, green, blue, RingSeen[q]);
+                    var col = new Color(red, green, blue).linear;       // a mesh's colors are used as they are, a material's are not
+                    col.a = RingSeen[q];
+                    cols[i] = col;
                 }
         }
 

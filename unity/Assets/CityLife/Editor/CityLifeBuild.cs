@@ -824,6 +824,9 @@ namespace CityLife.EditorTools
             var shader = Shader.Find("CityLife/LightPool");
             if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] headlight pools FAIL: the CityLife/LightPool shader did not compile"); return null; }
             poolMat = new Material(shader) { name = "CityCar_HeadlightPool" };
+            var asphalt = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/World/Art/Textures/Town/city_asphalt_diff.jpg");
+            if (asphalt != null) poolMat.SetTexture("_Road", asphalt);                       // the stones it lights (B2304)
+            else Debug.LogWarning("[CityLife] headlight pools: the asphalt picture is missing, so they stay plain");
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             const int rows = 6;
             for (int k = 0; k <= rows; k++)
@@ -5195,12 +5198,24 @@ namespace CityLife.EditorTools
             var cl = cam != null ? UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include) : null;
             float k = cl != null && cl.nodes.Length > 0 ? cl.DayFill(cam.transform.position) : 0f;
             bool day = RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight && !global::Style.StyleLook.On
-                       && Mathf.Abs(sky.r - 0.52f) + Mathf.Abs(sky.g - 0.60f) + Mathf.Abs(sky.b - 0.74f) < 0.02f;      // RanchSceneBuilder's day
+                       && Mathf.Abs(sky.r - Ranch.RanchClock.DaySky.r) + Mathf.Abs(sky.g - Ranch.RanchClock.DaySky.g) + Mathf.Abs(sky.b - Ranch.RanchClock.DaySky.b) < 0.02f;      // RanchSceneBuilder's day
             if (k <= 0f || !day) return () => { };
             RenderSettings.ambientSkyColor = sky * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySky, k);
             RenderSettings.ambientEquatorColor = side * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySide, k);
             RenderSettings.ambientGroundColor = ground * Color.Lerp(Color.white, Ranch.RanchClock.StreetDayGround, k);
-            return () => { RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = side; RenderSettings.ambientGroundColor = ground; };
+            var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
+            var sun = clock != null ? clock.GetComponent<Light>() : null;
+            float power = sun != null ? sun.intensity : 0f, shadow = sun != null ? sun.shadowStrength : 0f;
+            if (sun != null)
+            {
+                sun.intensity = power * Mathf.Lerp(1f, Ranch.RanchClock.StreetDaySun, k);                        // B2302
+                sun.shadowStrength = Mathf.Lerp(shadow, Ranch.RanchClock.StreetShadow, k);
+            }
+            return () =>
+            {
+                RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = side; RenderSettings.ambientGroundColor = ground;
+                if (sun != null) { sun.intensity = power; sun.shadowStrength = shadow; }
+            };
         }
 
         public static void Shots(string dir, Action<Camera, string> render)

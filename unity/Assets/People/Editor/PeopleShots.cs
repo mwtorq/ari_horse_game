@@ -434,12 +434,12 @@ namespace People.EditorTools
             var (ambMode, ambSky, ambEq, ambGround) = (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
-            // The game's own daylight (RanchSceneBuilder.BuildLighting: sun 1.0 warm, three-colour sky fill, Neutral
+            // The game's own daylight (RanchSceneBuilder.BuildLighting: sun 1.2 warm, three-colour sky fill, Neutral
             // tonemap), so these stills show skin the way it reads in play, not under the brighter probe light.
-            sun.intensity = 1f; sun.color = new Color(1f, 0.955f, 0.87f);
+            sun.intensity = 1.2f; sun.color = new Color(1f, 0.955f, 0.87f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.74f);
-            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.47f, 0.44f);
+            RenderSettings.ambientSkyColor = Ranch.RanchClock.DaySky;
+            RenderSettings.ambientEquatorColor = Ranch.RanchClock.DaySide;
             RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.18f);
             var volGo = new GameObject("Sunlit tonemap");
             var vol = volGo.AddComponent<UnityEngine.Rendering.Volume>();

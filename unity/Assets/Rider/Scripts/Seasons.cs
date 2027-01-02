@@ -129,13 +129,13 @@ namespace Rider
             // the far hill), so it steps down: 0.2 of a stop and a smaller bounce. Until then the old values stay.
             bool lit = GroundTakesFill();
             SnowVolume().weight = s == Season.Winter ? day : 0f;
-            snowExposure.postExposure.Override(lit ? 0.2f : 0.4f);
+            snowExposure.postExposure.Override(lit ? 0.05f : 0.4f);          // 0.2 until the sun itself grew stronger (B2314)
             if (s != Season.Winter) return;
             float outside = day * (1f - Mathf.Clamp01(Ranch.RanchClock.Indoor));          // a room has its own light (B2151)
             // Far snow (B687): the haze is the sky's mid blue, so distant white hills sank to a flat blue-gray. Over snow
             // the haze is lit from below too: paler and nearly white, with a little blue left for distance.
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Color.Lerp(RenderSettings.fogColor, WinterHaze, 0.6f), day);
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.3f : 1.55f), outside);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.18f : 1.55f), outside);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * (lit ? 1.15f : 1.35f), outside);
             RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), lit ? 0.5f : 0.7f), outside);
         }
@@ -203,6 +203,7 @@ namespace Rider
         {
             static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
             static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+            static readonly int FallGreen = Shader.PropertyToID("_WorldFallGreen");
 
             class MatKeep { public Texture map; public Color color; }
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
@@ -593,6 +594,7 @@ namespace Rider
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
+                Shader.SetGlobalFloat(FallGreen, s == Season.Fall ? 1f : 0f);                  // green patches left in the straw (WorldTerrainFar.hlsl)
                 World.WorldGrass.SetGrain(s == Season.Spring || s == Season.Summer);          // cut before fall (B1984)
                 foreach (var m in flowers)
                 {
@@ -645,6 +647,7 @@ namespace Rider
                 // ground already dressed bakes its own from that the first time it is drawn.
                 if (ground.Count > 0)
                     foreach (var td in fresh) if (td != null) td.SetBaseMapDirty();
+                Shader.SetGlobalFloat("_WorldStubble", s == Season.Winter ? 1f : 0f);       // dry grass past the last tuft (B2309)
                 // Winter (B436): ground cover sinks into the snow by a quarter of its height, so a grass edge beside a path
                 // reads as a low drift rather than a white wall.
                 foreach (var td in fresh) if (td != null) SetDrift(td, s == Season.Winter);
@@ -716,6 +719,7 @@ namespace Rider
             {
                 Unswap();
                 variantSeason = -1;
+                Shader.SetGlobalFloat(FallGreen, 0f);
                 seenLand.Clear(); seenKinds.Clear(); seen.Clear(); seenLayers.Clear();
                 foreach (var kv in variantMats)
                     if (kv.Value != null) Object.DestroyImmediate(kv.Value);

@@ -167,12 +167,15 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - fuss over a horse with a wash, a brush and new tack
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
+- Every tree on the land throws its shade on the grass, as far as you can see from a hilltop.
 - After dark the country has a real night sky: a deep blue that lightens toward the horizon, soft clouds lit by the moon, hundreds of stars from faint to bright, and the moon itself.
   - By moonlight the lanes, fences and barns stay easy to make out.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
   - In winter the leafy trees stand bare, with limbs and branches that carry fine twigs, near and far.
   - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
+  - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
+  - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -246,7 +249,7 @@ Each sport has a venue out in the countryside, with a host:
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
   - The tail does not end in a belt line: its scales climb onto the hips and the small of the back in a few tongues, smaller toward their tips, and sit low on the belly.
   - Their hands float loosely, with the fingers curled and the thumb beside the hand.
-  - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
+  - Their tail scales run on over the root of the tail fin, growing smaller and fainter, and the fin spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
   - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
@@ -725,6 +728,7 @@ Each sport has a venue out in the countryside, with a host:
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
   - Sunflower Fields is a planted field: drilled rows fill it, every head faces the lane you ride in by, and two riding alleys cross it over dark worked soil.
   - The sunflowers are drawn as the plant grows: a round stem that bends over at the neck, heart-shaped leaves folded along the midrib, a seed disc in a green cup, and pointed petals that curl a little.
+  - Broad, wavy leaves climb their stalks to just under the bloom.
   - Up close the leaves show their veins, the petals are ribbed and orange at the root, and the seed disc is a spiral of small florets.
   - Leaves catch the sun from above, on the sunflowers, the blackberry thickets, the river willows, the forest ferns and the sea's kelp alike.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
@@ -762,6 +766,7 @@ Each sport has a venue out in the countryside, with a host:
   - The bison have a hump that slopes back in a long line to the loins, a deep level belly, and heavy hindquarters and thighs.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
+  - Its walls are one piece of old fieldstone from the water to the top, with moss climbing them in ragged patches, and its arch and coping are worn, lichened stones, each its own shape.
   - Reeds and cattails stand in clumps along Pine Brook's banks at the Old Stone Bridge, with stones at the waterline.
   - Where a river runs wide, as it does at the bridge, its surface slides by nearly smooth, and only the narrow brooks are rippled.
   - The road that fords the brook beside the Old Stone Bridge is a cart's width there, with grass on both sides of it.
@@ -900,7 +905,7 @@ Each sport has a venue out in the countryside, with a host:
   - Juniper Junction's depot has a plank platform with a baggage wagon and milk cans, and its railroad runs on broken stone.
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
-  - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250).
+  - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250, B2311).
   - Those dirt streets are worn by use, with wheel tracks down the middle and hoof prints along the sides (B2099).
   - The country roads and the lanes from your ranch have the same wheel ruts and hoof prints, deep in some stretches and faint in others.
   - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
@@ -987,6 +992,7 @@ Each sport has a venue out in the countryside, with a host:
   - Long and bobbed hair falls in separate locks with darker gaps between them.
   - Your rider's hair and the merfolk's have the same soft, matte look.
   - Merfolk blink, look calm on their own, and smile when they swim over to you.
+  - A merman or mermaid at rest floats in a long, lazy S, the tail out to one side and trailing behind, and no two rest quite alike.
   - The mermaids' tops are soft cloth that drapes loosely in fine gathers, with a stitched hem and a row of small shell beads along the upper edge.
   - Their fingers curl loosely, and their tail fins are thin and softly ruffled.
   - They swim with their arms along their hips, each at their own rhythm.
@@ -1094,10 +1100,12 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Paths are a clear sand color that no longer washes out to white in full sun on a device, and in fall and winter the inside of tree crowns turns golden brown with the leaves.
 - Fall leaves are painted in rust, orange and gold, and fallen leaves lie on the fall ground.
 - In winter the ground is under snow, with wind ripples, soft drifts, cool gray-blue shade and dry stems standing out of it.
+  - The dry stems go on across the fields to the horizon.
   - Bare rock takes the snow too: it lies in the hollows and on the ledges of every cliff and steep slope, with wet stone showing on the knobs, so the tundra's hills stand white instead of gray (B687).
   - The winter haze is pale, close to white with a little blue, so far snow hills fade into bright distance.
 - Horses and people tromp through the snow: each step leaves a print that fades after a few seconds and kicks up a puff of snow.
 - In winter the broadleaf trees stand bare, near and far, with a little snow along their level branches.
+  - Far off their twigs fade to a soft gray-brown haze against the sky.
 - Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.
 - With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins.
 - The sea city's columns are carved like real stone: a molded round base, a fluted shaft that narrows toward the top, and a flared capital.
@@ -1109,6 +1117,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Sunlight through the waves draws a soft net of bright lines that drifts over the sand, the rocks, the domes and everyone swimming there, in the everyday look as well as the bright one.
   - Faint shafts of daylight slant down through the water in the everyday look, and go out at night.
   - Giant kelp rises from a knot of roots on the sea floor, its stems bend lazily, and its long leaves roll and droop as they stream.
+  - The dive reefs and the Sunken Ship have the same kind of kelp, and a coral head stands behind the merman or mermaid who visits each reef.
 - Boulders and smaller stones, from real scanned rocks, lie in a broken ring around its plaza and out across the sea floor, clear of the way in from the cave and the paths to the dome doors.
 - Its arches are smooth curved bands with a keystone.
 - In the middle of its plaza an open giant clam, with deep folds, a wavy lip and a soft rose mantle, holds a glowing pearl.
@@ -1623,6 +1632,9 @@ Use those only for testing a branch.
   - Every breed, Nana's starter horse included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   - Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   - Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
+  - The feathering falls in soft locks from the cannon over the fetlock, in the color of the leg it grows from, and leaves the hoof clear.
+  - Seen from behind, the hips of a broad breed run smoothly into broad thighs.
+  - Black legs, manes and tails are a soft black that still shows the shape of the leg and the locks of hair.
   - The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a head in proportion and a full mane;
   - the Icelandic and Fjord are shorter-legged and deeper than the riding horses;
   - the Falabella is a true miniature, a small horse in true proportion, on a deep, round little body and short legs;
@@ -2370,12 +2382,14 @@ Use those only for testing a branch.
   - The racks are mottled gray galvanized steel (B2234).
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
+  - The sunny side of a street stands out bright against its shade, and both are easy to see (B2302).
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
   - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
+  - Boys in the city and the towns come in six outfits instead of two, and four of the grown-ups have two more outfits each, so people in the same clothes no longer stand side by side as often (B2313).
   - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
   - Each street tree's crown is one full egg shape of leaves, as a young linden's is (B2229).
   - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
@@ -2417,6 +2431,8 @@ Use those only for testing a branch.
     - Buses and cars have soft shade under them on the road (B2108).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
+    - The light picks out the stones of the asphalt (B2304).
+    - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
   - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).

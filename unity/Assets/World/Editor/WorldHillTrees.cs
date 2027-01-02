@@ -23,7 +23,7 @@ namespace World.EditorTools
         static float[] HillTrees(float[] trees, byte[] splat, Vector2[] placed)
         {
             const float cityFloor = 34.9f;
-            int path = Array.IndexOf(meta.layers, "path"), L = meta.layers.Length, cells = meta.tiles * meta.splatRes;
+            int path = Array.IndexOf(meta.layers, "path"), rock = Array.IndexOf(meta.layers, "rock"), L = meta.layers.Length, cells = meta.tiles * meta.splatRes;
             int pineA = Array.IndexOf(meta.protos, "PineA"), pineB = Array.IndexOf(meta.protos, "PineB");
             int[] broad = { Array.IndexOf(meta.protos, "TreeFarA"), Array.IndexOf(meta.protos, "TreeC"), Array.IndexOf(meta.protos, "TreeA") };
             var rnd = new System.Random(1556);
@@ -52,7 +52,12 @@ namespace World.EditorTools
                         int c = Mathf.Clamp((int)((px + meta.half) / (2f * meta.half) * cells), 0, cells - 1), r = Mathf.Clamp((int)((pz + meta.half) / (2f * meta.half) * cells), 0, cells - 1);
                         if (splat[(r * cells + c) * L + path] > 25) continue;
                         if (keep.Any(p => (p.x - px) * (p.x - px) + (p.y - pz) * (p.y - pz) < 14f * 14f)) continue;
-                        bool leafy = y < 120f && kind > 0.78;
+                        // The Old Quarry's cut benches (B1984, build 3769): bright round trees stood along its rock faces. Nothing
+                        // but a few pines grows there, and broadleaf trees want soil, not rock, anywhere on the mountain.
+                        bool rocky = splat[(r * cells + c) * L + rock] > 90;
+                        float pit = Vector2.Distance(new Vector2(px, pz), new Vector2(1722f, 3800f));
+                        if (pit < 150f && rocky && (slope > 0.7f || kind > 0.3)) continue;
+                        bool leafy = y < 120f && kind > 0.78 && !rocky && pit > 150f;
                         made.Add(px);
                         made.Add(pz);
                         made.Add(leafy ? broad[(int)(kind * 1000) % broad.Length] : kind < 0.45 ? pineA : pineB);

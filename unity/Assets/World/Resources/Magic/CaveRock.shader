@@ -140,6 +140,7 @@ Shader "World/CaveRock"
                 half3 w = n * n;
                 w *= w;
                 w *= abs(n);                     // narrow blends, so two pictures seldom show at once
+                w.y *= 4.0h;                     // a sloping roof takes the picture from below: level beds cut by its facets drew as zigzags (build 3769)
                 w = max(w - 0.02h, 0.0h);
                 w /= max(w.x + w.y + w.z, 0.001h);
                 float3 p = i.at * 0.25;          // 4 m to a picture

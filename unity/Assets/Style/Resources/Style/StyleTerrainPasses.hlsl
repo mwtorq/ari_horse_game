@@ -712,6 +712,7 @@ void SplatmapFragment(
     half drift = half(sin(sp.x * 0.045 + sin(sp.y * 0.031) * 1.7) * sin(sp.y * 0.052 + sin(sp.x * 0.027) * 1.3)
         + 0.5 * sin((sp.x + sp.y) * 0.11 + sin(sp.x * 0.07) * 0.8));
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.88h, 0.93h, 1.0h), tundra * smoothstep(0.15h, 0.85h, drift));
+    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y);          // winter's dry grass past the last tuft
     // Grass ground is lit like the tufts that stand on it. The tufts take the sun plainly and the ground took it wrapped
     // round, so past the last tufts a meadow turned a step lighter along a straight line: 1.3 times by day and 2.3
     // times at sunset (build 3748, style-hills and style-lane-sunset). By moonlight the two already match.
@@ -721,7 +722,7 @@ void SplatmapFragment(
         * (1.0h - cliff) * (1.0h - snow);
     // Build 3765: 1.2 times by day and 1.8 at sunset, because the slope this is worked out from was wrong there
     // (WorldGroundNormal.hlsl). With a true slope no fitted numbers are needed: it is the tufts' own sum.
-    half3 tuftLight = (sun.color * (saturate(ndl) * sun.shadowAttenuation) + inputData.bakedGI * occlusion + lamps) * 0.95h;
+    half3 tuftLight = (sun.color * (saturate(ndl) * sun.shadowAttenuation) + inputData.bakedGI * occlusion + lamps) * 1.06h;      // 0.95 drew it a fifth darker than the tufts in true color (build 3769)
     light = lerp(light, tuftLight, grassy);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);
@@ -747,7 +748,7 @@ void SplatmapFragment(
     // green, but not red rock, keeps less blue and a little less light, so it reads as dry brown soil.
     half earth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h) * smoothstep(1.45h, 1.28h, seen.r / max(seen.g, 0.02h))
         * step(seen.b, seen.g + 0.03h) * (1.0h - snow) * (1.0h - grassy);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.92h, 0.93h, 0.70h), earth);      // from (168,141,127) in build 3769 to about (162,137,108)
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.92h, 0.93h, 0.82h), earth);      // with the browner picture (B2311): from (168,141,127) in build 3769 to about (160,139,102)
     // Night (build 3738, style-lane-night, 74%): under the blue moon the lane came out near-black maroon beside bright
     // teal grass, the wrong way around: dry dirt is the palest thing in a field by moonlight. At night earth is
     // lifted and cooled to a pale gray-brown.
@@ -764,6 +765,7 @@ void SplatmapFragment(
     // The lane's own picture is the roads' dirt now, half again as light as it was, so the lift is smaller (was 1.9, 2.25, 1.9).
     half clearEarth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h - 0.5h);
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.35h, 1.45h, 1.5h), max(earth, nightEarth) * clearEarth * moonlit);
+    albedo *= WorldTreeShade(inputData.positionWS);           // trees past the real shadows stand in shade too
     half4 color = half4(StyleKnee(albedo * farGrain * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
