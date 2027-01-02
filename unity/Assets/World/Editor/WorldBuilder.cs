@@ -1015,7 +1015,11 @@ namespace World.EditorTools
                     return needles;
                 }
                 case "needle_cards_snow":                            // snow along the boughs (Tools/world/snow_pines.py, B1984)
-                    return Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
+                {
+                    var sn = Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
+                    if (sn != null && sn.HasProperty("_Snowy")) sn.SetFloat("_Snowy", 1f);      // none on a bough's underside
+                    return sn;
+                }
                 case "needle_cards_snowfar":
                 {
                     // the two pines' far pictures only: columns 2 and 3, rows 2 to 4 of the far trees' atlas

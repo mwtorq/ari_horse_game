@@ -28,21 +28,21 @@ def slide(a, by):
 
 wander = gaussian_filter(rng.standard_normal(H), 70, mode="wrap")
 wander = wander / wander.std() * 4
-ribs = slide(0.7 * noise(110, 15) + 0.6 * noise(45, 6) + 0.35 * noise(16, 2.5) + 0.3 * noise(9, 9), wander)
+ribs = slide(0.8 * noise(190, 17) + 0.55 * noise(120, 7) + 0.25 * noise(60, 2.5) + 0.22 * noise(13, 11), wander)
 folds = noise(3, 26) * np.clip(0.6 + 0.5 * noise(60, 40), 0, 1.4)            # the small terraces a slow film leaves
 grain = noise(0.8, 0.8)
-rock = np.asarray(Image.open(os.path.join(OUT, "cave_rock_diff.jpg")).convert("L").resize((W, W), Image.LANCZOS), float)
-rock = np.vstack([rock, np.roll(rock, 190, 1)])                              # the cave's own stone shows in the fine grain
-rock = rock / gaussian_filter(rock, 9, mode="wrap") - 1
+rock = np.asarray(Image.open(os.path.join(OUT, "rock_boulder_dry_diff.jpg")).convert("L").resize((W, W), Image.LANCZOS), float)
+rock = np.vstack([rock, np.roll(rock, 190, 1)])                              # an even stone for the fine grain: the walls' own has level beds, which drew it as woven sacking (build 3769)
+rock = rock / gaussian_filter(rock, 14, mode="wrap") - 1
 rock = np.clip(rock / rock.std(), -2.5, 2.5)
-height = ribs + 0.16 * folds + 0.05 * grain + 0.16 * rock
+height = ribs + 0.07 * folds + 0.03 * grain + 0.12 * rock
 
 low = np.clip(0.42 - 0.3 * ribs, 0, 1)[..., None]                            # how deep in a hollow
-pale, rust, dirt = np.array((168., 152., 128.)), np.array((124., 101., 76.)), np.array((98., 84., 68.))
+pale, rust, dirt = np.array((196., 181., 154.)), np.array((142., 112., 80.)), np.array((112., 94., 74.))
 c = pale * (1 - low) + rust * low
 stain = np.clip(0.55 * slide(noise(170, 24), wander) - 0.25, 0, 0.8)[..., None]
 c = c * (1 - stain) + dirt * stain
-c *= (1 + 0.045 * folds + 0.03 * grain + 0.09 * rock + 0.06 * noise(30, 20))[..., None]
+c *= (1 + 0.02 * folds + 0.02 * grain + 0.085 * rock + 0.05 * noise(30, 20))[..., None]
 Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "town_dripstone_diff.jpg"), quality=90)
 
 h = height * 3.2
