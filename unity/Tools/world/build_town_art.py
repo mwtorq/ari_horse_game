@@ -6019,10 +6019,15 @@ def _city_trim(m, facade, w, d, z0, floors, low, mid=False):
         for side, L in sides:
             n = int(round(L / BAY))
             for k in range(1, n):
-                put("t_white", side, -L / 2 + k * BAY, 0.10, (z0 + top) / 2, 0.07, top - z0 - 0.4)
+                put("t_white", side, -L / 2 + k * BAY, 0.10, (z0 + top) / 2, 0.07, top - z0)
+            # the glass stands on a metal sill along the top of the stone, and the bars stand on it (B2554)
+            put("t_white", side, 0, 0.15, z0 + 0.06, L + (0.30 if side.endswith("y") else -0.05), 0.12)
             if low:
                 for f in range(1, 4):
                     put("t_white", side, 0, 0.06, z0 + f * BAY - 0.04, L + (0.11 if side.endswith("y") else -0.05), 0.08)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.box("t_white", (sx * w / 2, sy * d / 2, (z0 + top) / 2), (0.14, 0.14, top - z0))
         return
     wf, hf = CITY_WINDOW[facade]
     ww, foot = wf * BAY, BAY * (1 - (1 - hf) * 0.42 - hf)                  # the window's width, and its foot above the floor line
