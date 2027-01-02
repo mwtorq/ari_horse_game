@@ -802,6 +802,8 @@ Each sport has a venue out in the countryside, with a host:
   - The fair stalls there and at the shows are real canvas: the walls hang in folds, the roof sags a little, and the edge is cut in round scallops.
   - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
   - The Endurance Trail's start has a striped tent, flags beside the trail, hay, firewood and a bench, and its sign and water trough stand beside the trail.
+  - The waymarks along the trail, on the flats and at Hawk Ridge are stacked by hand from about sixty fieldstones each, a few gone over with lichen and a few rolled off.
+  - The red and white flags at the trail's start and on the Cross Country Course are cloth that hangs in folds from its staff.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
@@ -1637,6 +1639,7 @@ Use those only for testing a branch.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
+  - Small things around the yard look used and real: the wash rack's posts are single beams, the hand pump stands on a concrete slab, the water trough has a rolled rim, old tires in the junk piles have tread, and a dirty stall shows damp, trodden straw under the droppings (B1984).
   - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
@@ -2809,11 +2812,13 @@ Use those only for testing a branch.
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
+  - The derrick is weathered gray timber with pulleys, wire rope and a geared hand winch, and it holds a block of stone in chains (B2470).
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
   - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
   - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
   - The gallery's walls are the quarry's own pale bedded stone (B1923).
+  - Rough rock closes in around the arch where the gallery's entrance meets its tunnel (B2471).
     - A flat car stands on the rails in each sawing room, with flanged wheels on the rail heads, a plank deck and a quarried block roped down on two bearers, drill marks along its split faces.
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.
   - Without one, the button at a vein says **Need a pickaxe** and tells you where to buy one.

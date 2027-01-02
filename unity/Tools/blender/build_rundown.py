@@ -14,7 +14,7 @@ from mathutils import Vector, Matrix
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import board_grain
-import stall_boards, barn_shell, paint_barn_worn
+import stall_boards, barn_shell, paint_barn_worn, yard_props
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ART = os.path.abspath(argv[-1])
@@ -377,7 +377,9 @@ def junk(name, parts):
     m = Mesh(name)
     for p in parts:
         p(m)
-    export(m.finish()); clear()
+    pile = m.finish()
+    yard_props.dress(name, [pile])
+    export(pile); clear()
 
 
 def lying_barrel(m, c, rz):
