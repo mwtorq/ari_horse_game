@@ -206,7 +206,7 @@ def materials():
     spec("dive_reef_rose", "dive_reef_diff", "dive_reef_nor", (0.92, 0.45, 0.42), 0.12, emit=0.18)
     spec("dive_brain", "dive_brain_diff", "dive_brain_nor", (0.78, 0.66, 0.44), 0.12, emit=0.08)
     spec("dive_brain_green", "dive_brain_diff", "dive_brain_nor", (0.52, 0.64, 0.40), 0.12, emit=0.08)
-    spec("dive_sponge", "dive_sponge_diff", "dive_sponge_nor", (0.86, 0.50, 0.24), 0.08, emit=0.16, cull="off")
+    spec("dive_sponge", "dive_sponge_diff", "dive_sponge_nor", (0.94, 0.74, 0.36), 0.08, emit=0.16, cull="off")
     spec("dive_fan", "dive_redcoral_diff", color=(0.80, 0.42, 0.95), smooth=0.2, emit=0.20, cull="off")
     spec("dive_grass", "dive_weed_diff", color=(0.75, 0.82, 0.55), smooth=0.25, cull="off", emit=0.04)
     spec("dive_kelp", "dive_weed_diff", color=(1.45, 0.92, 0.42), smooth=0.3, cull="off", emit=0.05)
@@ -780,22 +780,29 @@ def rubble():
 
 
 def sponge():
-    """Tube sponges: hollow pipes of different heights from one foot."""
-    r = random.Random(91)
+    """Tube sponges: a clump of soft, lumpy pipes, each swelling toward a rolled lip round a deep dark mouth, tall ones in the
+    middle and buds at the foot (B1984: seven straight rust-red pipes of one width read as a bundle of sticks)."""
+    r = random.Random(92)
     parts = []
-    for k in range(7):
-        a = k * 2.4
-        x, y, H, q = math.cos(a) * 0.07 * math.sqrt(k), math.sin(a) * 0.07 * math.sqrt(k), r.uniform(0.28, 0.62), r.uniform(0.045, 0.065)
-        lean = Vector((math.cos(a), math.sin(a), 0)) * r.uniform(0.05, 0.16)
+    for k in range(11):
+        a, big = k * 2.4 + r.uniform(-0.3, 0.3), k < 7
+        d = 0.060 * math.sqrt(k) if big else 0.17 + r.uniform(-0.02, 0.03)
+        x, y = math.cos(a) * d, math.sin(a) * d
+        H = r.uniform(0.34, 0.60) * (1 - 0.05 * k) if big else r.uniform(0.07, 0.16)
+        q = r.uniform(0.046, 0.064) if big else r.uniform(0.026, 0.038)
+        lean = Vector((math.cos(a), math.sin(a), 0)) * ((0.02 + 0.09 * d / 0.15) if big else 0.02) * r.uniform(0.7, 1.2)
+        sway = Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.04, 0.04) * (1.0 if big else 0.2)
         P, UV = [], []
-        for h, s in ((-0.05, 0.7), (0.15, 0.85), (0.5, 1.0), (0.85, 1.12), (0.97, 1.10), (1.0, 0.95), (0.96, 0.78), (0.6, 0.6)):
+        for h, w in ((-0.05, 0.95), (0.06, 0.72), (0.2, 0.74), (0.34, 0.86), (0.48, 0.90), (0.62, 1.0), (0.76, 1.10), (0.88, 1.17), (0.96, 1.14), (1.0, 1.0), (0.985, 0.84), (0.90, 0.72), (0.6, 0.60)):
             row = []
             for j in range(14):
                 b = j / 14 * math.tau
-                e = q * s * (1 + 0.14 * noise.noise(Vector((math.cos(b) * 1.5, math.sin(b) * 1.5, h * 4 + k * 7))))
-                row.append(Vector((x + math.cos(b) * e, y + math.sin(b) * e, h * H)) + lean * h * h)
+                n_ = noise.noise(Vector((math.cos(b) * 1.1, math.sin(b) * 1.1, h * H * 14 + k * 7)))
+                e = q * w * (1 + 0.24 * n_ + 0.10 * noise.noise(Vector((math.cos(b) * 3, math.sin(b) * 3, h * H * 34 + k * 5))))
+                lip = 0.010 * noise.noise(Vector((math.cos(b) * 1.3, math.sin(b) * 1.3, k * 3.1))) * (h > 0.8)
+                row.append(Vector((x + math.cos(b) * e, y + math.sin(b) * e, h * H + lip)) + lean * h * h + sway * math.sin(h * 2.6))
             P.append(row)
-            UV.append([(j / 14, h) for j in range(14)])
+            UV.append([(j / 14, h * H / 0.34) for j in range(14)])
         bm = bmesh.new()
         V = grid(bm, P, UV, wrap=True)
         bm.faces.new(V[-1])

@@ -1268,6 +1268,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea city's columns are carved like real stone: a molded round base, a fluted shaft that narrows toward the top, and a flared capital.
   - A worn paved way runs under the arches, past fallen columns (B2355).
   - They have stood under the sea for ages: green and brown algae climb them from the foot, with mauve crusts, clumps of barnacles, sea grass around the base and kelp hanging from the capitals, and the arches, lamp posts and the Kelp Stables' columns match.
+  - The broken ones end in a jagged, slanted break grown over with weed and crusts, and the fallen pieces beside them have snapped ends too.
   - The dome houses sit under a carved cornice, with barnacles low on their walls, sea grass around the footing and kelp hanging under the eaves.
   - Their footings are single worn slabs, weed grows along the cornice, and stones with sponges, coral and sea grass gather at the foot of every dome and tower, clear of the doors (B1984).
   - The Shell Theater's great shell and the three towers are crusted and mossy in the same way, and each tower's door posts hold up a stone lintel with a shell on it.
@@ -2099,6 +2100,7 @@ Use those only for testing a branch.
   - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
   - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
+  - The tube sponges are soft ochre pipes with rolled lips, tall ones in the middle of each clump and small buds at its foot.
   - A school of painted reef fish circles each coral head, silver jacks pass overhead, and the seaweed you gather grows in clumps of olive, frilled ribbons.
   - Close to each buoy rope rise three coral heads, big rocks with staghorn, table and brain coral, sponges, sea fans and patches of colored coral growing all over them.
   - The table corals are thin, dished plates with ragged rims, and little branches stand up all over them.
@@ -2566,6 +2568,7 @@ Use those only for testing a branch.
   - The slide tower, the slide, the seesaw's frame, the spring horse and the swings' legs are solid, so you ride and walk around them (B2468).
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
   - Dried mud and spatter climb the foot of the steel posts, as rain throws it up from the wood chips (B2487).
+  - Long grass stands in loose clumps along the outside of the timbers, where a mower can't reach (B2498).
   - On the lawn beside the playground, two children throw a red ball to each other.
     - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
   - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
@@ -2629,6 +2632,8 @@ Use those only for testing a branch.
     - The glass catches the sky in slanting bands and has thick green edges, rows of white dots and a little street dirt (B2235).
     - Posters show on both sides of the end walls, and the stop sign hangs beside its pole (B2235).
   - After dark the shops in the city's buildings are lit inside, their signs glow, and warm light from the windows falls on the sidewalk (B2161).
+  - About one shop window in three has a neon sign at night: a horseshoe, a cowboy boot, a hat or a coffee cup, by what the shop sells (B2493).
+  - Red warning lights blink slowly on the roofs and spires of the city's tallest buildings at night (B2494).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
   - The City Horse Market's poster at each end of a shelter shows a chestnut horse before an evening pasture, lit from behind like a light box (B2477).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).

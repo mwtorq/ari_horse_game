@@ -305,6 +305,49 @@ namespace CityLife.EditorTools
             root.Find("Play_Mud").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
+        /// <summary>Long grass along the outside of the timbers (B2498), where a mower can't reach: low clumps with gaps between them, in
+        /// the world's own long grass (its picture, light and seasons), standing on the lawn and not where brick meets the timbers.
+        /// The lawn stopped at the wood as if cut with a knife.</summary>
+        static void EdgeGrass(Transform root)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ranch/Generated/Prefabs/GrassTall.prefab");
+            var mat = prefab != null ? prefab.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null) : null;
+            if (mat == null) { Debug.LogWarning("[CityLife] playground FAIL: no GrassTall prefab, no grass along the timbers"); return; }
+            const float hx = 5.64f, hz = 4.84f;
+            var kit = new Kit();
+            var rnd = new System.Random(2498);
+            float Any(float a, float b) => a + (b - a) * (float)rnd.NextDouble();
+            for (int side = 0; side < 4; side++)
+            {
+                bool alongX = side < 2;
+                float way = side % 2 == 0 ? 1f : -1f, len = alongX ? hx : hz;
+                Vector3 along = alongX ? Vector3.right : Vector3.forward, away = (alongX ? Vector3.forward : Vector3.right) * way;
+                for (float at = -len; at < len; at += Any(0.10f, 0.20f))
+                {
+                    float thick = Mathf.PerlinNoise(at * 0.8f + side * 17.3f, side * 3.1f + 0.5f);          // clumps, and bare stretches between them
+                    float turn = Any(-20f, 20f), lean = Any(4f, 20f), high = Any(0.10f, 0.15f) + 0.10f * thick, wide = high * Any(1.5f, 2.1f), cell = rnd.Next(2) * 0.25f;
+                    bool flip = rnd.Next(2) == 0;
+                    Vector3 c = along * at + away * ((alongX ? hz : hx) + Any(0.05f, 0.11f));
+                    if (thick < Any(0.30f, 0.56f)) continue;
+                    if (!Physics.Raycast(root.position + c + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 1.2f, ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
+                    c.y = hit.point.y - root.position.y - 0.01f;
+                    Vector3 r = Quaternion.Euler(0f, turn, 0f) * along * (wide * 0.5f), up = Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, away)) * Vector3.up * high;
+                    int first = kit.v.Count;
+                    kit.v.Add(c - r); kit.v.Add(c + r); kit.v.Add(c + r + up); kit.v.Add(c - r + up);
+                    float u0 = 0.5f + cell + (flip ? 0.248f : 0.002f), u1 = 0.5f + cell + (flip ? 0.002f : 0.248f);      // the long grass's two pictures, top right of the sheet
+                    kit.uv.Add(new Vector2(u0, 0.502f)); kit.uv.Add(new Vector2(u1, 0.502f)); kit.uv.Add(new Vector2(u1, 0.998f)); kit.uv.Add(new Vector2(u0, 0.998f));
+                    for (int k = 0; k < 4; k++) kit.n.Add(Vector3.up);                                      // lit as the lawn is
+                    kit.t.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+                }
+            }
+            int cards = kit.v.Count / 4;
+            if (cards < 40) Debug.LogWarning($"[CityLife] playground FAIL: grass along the timbers found room for only {cards} clumps");
+            if (cards == 0) return;
+            kit.Add(root, "EdgeGrass", mat);
+            root.Find("Play_EdgeGrass").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Debug.Log($"[CityLife] playground: {cards} clumps of long grass along the timbers");
+        }
+
         const int ShadeW = 480, ShadeH = 424;
 
         /// <summary>How much of the sky the equipment hides from each spot of the ground, 0 to 1 (B2337): the sum over the triangles
@@ -760,6 +803,7 @@ namespace CityLife.EditorTools
             SpringHorse(kit, root, Chips, rubber, galv, worn);
             GroundShade(root, Chips);
             Mud(root, Chips, green);
+            EdgeGrass(root);
             return play;
         }
 
