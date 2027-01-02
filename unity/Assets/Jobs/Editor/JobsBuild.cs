@@ -427,13 +427,15 @@ namespace Jobs.EditorTools
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
                     if (id == "park") { eye = t.TransformPoint(new Vector3(-50f, 0f, 12f)); look = t.TransformPoint(new Vector3(-35f, 1.2f, 0f)); }      // the post: rail, trough, shed and Dale
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(9f, 0f, 20f)); look = t.TransformPoint(new Vector3(16f, 1.3f, 12.5f)); }      // closer again: at 13 m the front half of the frame was bare paving (build 3770)      // closer: from 30 m the stall was a small stripe in the stadium's shade (build 3757)
-                    if (id == "equestrian") { eye = t.TransformPoint(new Vector3(20f, 0f, 14f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 6f)); }    // along the yard, inside the ring's fence
+                    if (id == "equestrian") { eye = t.TransformPoint(new Vector3(13f, 0f, 11f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 5f)); }     // closer along the yard: at 23 m the horses were small over a bare yard (build 3743)
+                    if (id == "plaza") { eye = t.TransformPoint(new Vector3(4f, 0f, 12f)); look = t.TransformPoint(new Vector3(-2f, 1.1f, 5f)); }     // the pony, the rail and the coworkers, not the paving
+                    if (id == "police") { eye = t.TransformPoint(new Vector3(-6f, 0f, 12f)); look = t.TransformPoint(new Vector3(3f, 1.2f, 5f)); }   // across the forecourt to the rail and the horse    // along the yard, inside the ring's fence
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
-                    if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
+                    if (id == "feed") { eye = t.TransformPoint(new Vector3(-3f, 0f, 9.5f)); look = t.TransformPoint(new Vector3(2f, 1f, 3f)); }    // from the near lane, at an angle: from across the street half the frame was asphalt (build 3743)    // across the street: the whole front, rail to wheelbarrow
                     else if (id == "farrier") { eye = t.TransformPoint(new Vector3(3.5f, 0f, 8f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }     // under the street trees' crowns
-                    else if (id == "vineyard") { eye = t.TransformPoint(new Vector3(-13f, 0f, 14f)); look = t.TransformPoint(new Vector3(0f, 1.2f, 2f)); }
+                    else if (id == "vineyard") { eye = t.TransformPoint(new Vector3(-9f, 0f, 10f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 2f)); }     // closer to the cart and the winery door
                     else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
-                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" || id == "vineyard" || id == "park" || id == "stadium" ? 1.8f : 3.2f);
+                    eye.y = Ground(eye.x, eye.z) + 1.8f;      // at a person's eye height everywhere: from 3.2 m the places read as seen from a drone (build 3743)
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
