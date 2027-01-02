@@ -299,6 +299,7 @@ Each sport has a venue out in the countryside, with a host:
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
+  - The Kelp Stables' walls and floor and the dome rooms' paving are old gray stone.
   - Each of its stalls has cut weed on the floor, a rope net of kelp, a bridle on a shell peg and a pearl lantern.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
@@ -768,6 +769,7 @@ Each sport has a venue out in the countryside, with a host:
   - Broad, wavy leaves climb their stalks to just under the bloom.
   - Up close the leaves show their veins, the petals are ribbed and orange at the root, and the seed disc is a spiral of small florets.
   - Leaves catch the sun from above, on the sunflowers, the blackberry thickets, the river willows, the forest ferns and the sea's kelp alike.
+  - No two sides of a tree are the same: crowns have bays, shoulders and boughs that reach out, near and far, in every season.
   - The landmarks on the old sea floor look used: a windpump, salt licks and scattered rock at Wild Horse Flats, a fire ring and firewood at Picnic Meadow and Hawk Ridge, a chuck wagon at Cattle Drive Camp, and hay, barrels, benches and hitching rails where riders stop.
   - The fair stalls there and at the shows are real canvas: the walls hang in folds, the roof sags a little, and the edge is cut in round scallops.
   - Picnic Meadow has three trestle tables with benches to sit on, and two picnics laid out on checked blankets with a wicker basket, a loaf, apples and a jug.
@@ -775,6 +777,7 @@ Each sport has a venue out in the countryside, with a host:
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
+  - Ponds and rivers mirror the trees and banks that really stand around them.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
   - Wheat stands to the hip in fields beside the country roads: green in spring, gold in summer, and cut for fall and winter.
   - Other fields are stubble with hay stacks, and hedgerows run between them.
@@ -847,11 +850,13 @@ Each sport has a venue out in the countryside, with a host:
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
   - Small groves and lone field trees stand in the open country, along its roads, and on the steep green bluffs (B2355).
   - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
+  - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - Ponds and lakes have coves, points and muddy rims.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
 - The canyon country's cliffs are bedded rock walls.
+  - The cliffs, rock spires and fallen blocks are layered sandstone with thick and thin beds, ledges and joints, and cave roofs are bare rock.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
@@ -1173,6 +1178,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - In winter the broadleaf trees stand bare, near and far, with a little snow along their level branches.
   - Far off their twigs fade to a soft gray-brown haze against the sky.
 - Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.
+  - Look up from under the sea and the water grows lighter toward the surface, with the sky showing through the waves near the top.
 - With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins.
 - The sea city's columns are carved like real stone: a molded round base, a fluted shaft that narrows toward the top, and a flared capital.
   - A worn paved way runs under the arches, past fallen columns (B2355).
@@ -2224,6 +2230,8 @@ Use those only for testing a branch.
   - The Equestrian Center's hay, rails, wash rack and lesson horses stand in its own yard between the stable and the outdoor ring, its practice jumps stand inside the fenced ring, and the riding lessons move on into the indoor arena.
   - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
   - The fan stall sells real-looking goods: folded and hanging team jerseys, ball caps and soccer balls, and the hay bales at the workplaces are pressed flakes tied with twine (B1984).
+    - Ida's Horse Feed has a pallet of feed sacks stacked out front.
+    - The Police Station's forecourt has a black saddle set out on its stand by the rail.
   - Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, or when shifts start.
   - Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   - Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
@@ -2534,6 +2542,7 @@ Use those only for testing a branch.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
   - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
   - The lit lamp of each traffic signal has a soft glow of its own color after dark.
+  - Headlights, tail lights and signals shine softly on the asphalt at night, and more in the rain.
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
@@ -2541,6 +2550,8 @@ Use those only for testing a branch.
   - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
   - American flags hang from poles over some of the shops and stir in the wind, with the sun shining through the cloth (B2394).
   - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
+  - Horse-drawn carriages wait at the curb beside Central Park by day in dry weather, each with a horse in harness and a driver in a top hat (B2430).
+  - You can sit on a carriage's passenger seats from the sidewalk (B2430).
     - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, and the wheel paths down each lane are worn darker (B2048).
   - Worn white lines mark the parking places along the curbs, and every bus stop has a painted box with BUS STOP in it.
@@ -2695,6 +2706,7 @@ Use those only for testing a branch.
 - **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
   - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
   - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
+  - The top of the quarry's wall runs down evenly with the hill, and the edge of the pit is bare dusty stone (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.

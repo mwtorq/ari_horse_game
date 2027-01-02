@@ -273,7 +273,7 @@ half3 WorldQuarryStone(float3 p, half3 lie, half3 albedo)
     float run = along / 3.7 + uneven * 0.05 + frac(bed * 0.618), block = floor(run);
     float chance = frac(sin(block * 12.99 + bed * 78.23) * 437.58);
     float wideStep = length(float2(dax, day)), tallStep = length(float2(dx.y, dy.y));
-    half tone = 1.0h + (chance - 0.5) * 0.45h;
+    half tone = 1.0h + (chance - 0.5) * 0.22h;
     half worn = smoothstep(0.30h, 0.62h, rough.g);                          // a cut shows in places and is lost in others: unbroken lines looked like brickwork
     tone *= 1.0h - 0.46h * worn * WorldSeam(up, 0.02, tallStep / 2.33);
     tone *= 1.0h - 0.42h * worn * WorldSeam(run, 0.011, wideStep / 3.7) * step(0.45, chance);

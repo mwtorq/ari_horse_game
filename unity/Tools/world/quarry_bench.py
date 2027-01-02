@@ -60,8 +60,15 @@ def even(line, step):
     for _ in range(3):
         p[1:-1] = p[1:-1] * 0.5 + (p[:-2] + p[2:]) * 0.25
     s = np.concatenate(([0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))))
-    t = np.arange(0, s[-1], step)
+    t = np.append(np.arange(0, s[-1] - step * 0.5, step), s[-1])                         # to its very end, or a ring stands open
     return np.stack((np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])), 1)
+
+
+def seeps(x, z):
+    """Where water comes out of the hill: a few wide stretches, the same on every bench from top to bottom, thinning out at their
+    sides. Chosen block by block, dark and pale faces stood like a checkerboard."""
+    a = math.atan2(x - MIDDLE[0], z - MIDDLE[2] + 40.0)
+    return math.sin(a * 3.0 + 0.9) + 0.7 * math.sin(a * 7.0 + 2.1)
 
 
 def blocks(shut):
@@ -83,14 +90,32 @@ def blocks(shut):
                 continue
             d = np.gradient(p, axis=0)
             k = np.ones(13) / 13
-            d = np.stack([np.convolve(np.pad(d[:, q], 6, mode="edge"), k, "valid") for q in (0, 1)], 1)
+            turn = "wrap" if math.hypot(*(p[0] - p[-1])) < 0.6 else "edge"                     # a ring closes on itself: else its two ends stood open like a wedge
+            d = np.stack([np.convolve(np.pad(d[:, q], 6, mode=turn), k, "valid") for q in (0, 1)], 1)
             d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6)[:, None]
+            if turn == "wrap":
+                d[0] = d[-1] = (d[0] + d[-1]) / 2
             n = np.stack((d[:, 1], -d[:, 0]), 1)
             if np.mean(H(*(p + n * 2).T) - H(*(p - n * 2).T)) > 0:
                 n = -n
             prof = H(p[:, 0:1] + n[:, 0:1] * t, p[:, 1:2] + n[:, 1:2] * t)                    # from behind the face out
-            reach = lambda a, b, z: max(float(t[np.nonzero(row > z)[0].max()]) if (row > z).any() else -9.0 for row in prof[a:b + 1:2])
+            reach = lambda a, b, z: min(float(t[np.nonzero(row > z)[0].max()]) if (row > z).any() else -9.0 for row in prof[a:b + 1])
             steep = (prof[:, (t > 3.0) & (t < 4.5)].mean(1) < (low + high) / 2.0 - 2.4) & (prof[:, (t < -3.0) & (t > -4.5)].mean(1) > (low + high) / 2.0 + 2.4)
+            behind = prof[:, (t < -3.5) & (t > -6)].max(1)                                     # the ground over the face, evened along it
+            rises = prof[:, (t < -2.0) & (t > -3.2)].max(1) > high + 0.15                         # no bench behind the edge: the cut goes on up
+            lip = np.where(rises, behind, np.minimum(behind, prof[:, (t < -1.4) & (t > -2.6)].max(1)))        # a ramp may run along the top
+            behind = lip
+            behind = np.convolve(np.pad(behind, 8, mode="edge"), np.ones(17) / 17, "valid")
+            behind = np.where(rises, behind, np.minimum(behind, lip + 0.1))
+            falls = prof[:, :-3] - prof[:, 3:] > 0.2                                           # where the ground still drops, 60 cm by 60 cm
+            base = np.array([t[np.argmax(~row[t[:-3] >= 0]) + np.count_nonzero(t < 0)] for row in falls])      # the foot of the face itself, not of a ramp along it
+            # in the pit, a ramp runs along the foot (the ground drops again within 5 m, or climbs along the face): these faces must leave it its width
+            ramp = np.array([row[(t > f_ + 0.4) & (t < f_ + 5.0)].min() < row[np.searchsorted(t, min(f_ + 0.4, 8.8))] - 1.2 if f_ < 7 else False for row, f_ in zip(prof, base)])
+            stand = np.array([row[np.searchsorted(t, min(f_ + 0.8, 8.8))] for row, f_ in zip(prof, base)])
+            climb = np.abs(np.roll(stand, -8) - np.roll(stand, 8)) > 0.22
+            ramp = (ramp | climb) & (high < 42.5)
+            ramp = np.convolve(np.pad(ramp.astype(float), 6, mode="edge"), np.ones(13), "valid") > 0.5
+            near = lambda a, b: any(shut(*p[q], n[q]) for q in range(a, b + 1, 2))
             at = 0
             while at < len(p) - 8:                                                           # stretches of 14 to 34 m between faults, each cut back as one face
                 size = int(rnd.uniform(56, 136))
@@ -100,43 +125,49 @@ def blocks(shut):
                 count = rnd.choice((1, 2, 2)) if high - low < 9 else rnd.choice((2, 3))
                 beds = [rnd.uniform(0.8, 1.9) for _ in range(count)]
                 beds = [low + (high - low) * sum(beds[:q]) / sum(beds) for q in range(count + 1)]
-                old, cut = rnd.random() < 0.3, rnd.uniform(0.0, 0.5)
+                cut = rnd.uniform(0.0, 0.5)
+                laid = np.zeros(len(p), bool)                                                 # where the bed below has its faces
                 for c in range(count):
+                    here = np.zeros(len(p), bool)
                     z0, z1 = beds[c], beds[c + 1]
                     # how far out the ground comes along the stretch, evened so that the whole bed is one plane and still covers it
-                    far = np.array([float(t[np.nonzero(row > z0 + 0.15)[0].max()]) if (row > z0 + 0.15).any() else -9.0 for row in prof[at:end + 1]])
+                    far = []
+                    for row, foot_ in zip(prof[at:end + 1], base[at:end + 1]):                                               # where a ramp or a heap comes up in front, the bed stands on that
+                        over = np.nonzero((row > max(z0 + 0.15, row[(t > 2.5) & (t < 6)].min() + 0.5)) & (t < 5.0))[0]
+                        far.append(min(float(t[over.max()]), foot_ + 0.25) if len(over) else -9.0)
+                    far = np.array(far)
                     w = 10
                     wide = np.lib.stride_tricks.sliding_window_view(np.pad(far, w, mode="edge"), 2 * w + 1).max(1)
                     wide = np.convolve(np.pad(wide, w, mode="edge"), np.ones(2 * w + 1) / (2 * w + 1), "valid")
-                    step = cut + (count - 1 - c) * rnd.uniform(0.02, 0.22)                     # the lower beds stand a little farther out
+                    step = (cut + (count - 1 - c) * rnd.uniform(0.02, 0.22))                     # the lower beds stand a little farther out
                     a = at
                     while a < end:
-                        b = min(end, a + int(rnd.uniform(16, 44)))
+                        b = min(end, a + int(rnd.uniform(24, 72)))
                         if end - b < 10:
                             b = end
                         while b - a > 7:                                                      # a long face only where the bench runs straight
                             q = p[a:b + 1] - p[a]
                             u = q[-1] / max(1e-6, math.hypot(*q[-1]))
-                            if np.abs(q[:, 0] * u[1] - q[:, 1] * u[0]).max() < 0.28:
+                            if np.abs(q[:, 0] * u[1] - q[:, 1] * u[0]).max() < (0.2 if ramp[a:b + 1].any() else 0.4) and np.ptp(far[a - at:b - at + 1]) < (0.9 if ramp[a:b + 1].any() else 2.6) and not near(a, b):
                                 break
                             b -= 2
-                        mid = (a + b) // 2
+                        mid, pit = (a + b) // 2, ramp[a:b + 1].any()
                         x, z = p[mid]
-                        if steep[a:b + 1].mean() > 0.6 and not shut(x, z, n[mid]):
-                            top = float(np.percentile(prof[a:b + 1][:, (t < -3.5) & (t > -6)].max(1), 12))                 # the ground behind
+                        if steep[a:b + 1].mean() > 0.6 and not near(a, b):
+                            top = float(behind[a:b + 1].max())
                             foot = float(prof[a:b + 1][:, (t > 2.5) & (t < 6)].min())
                             if z0 < top - 0.25 and z1 > foot + 0.1:
                                 last = z1 >= min(high, top) - 0.05
-                                zt = min(z1, top + 0.05) if top < high + 1.5 else z1
+                                zt = [float(np.clip(behind[q] + 0.03, z0 + 0.15, z1 + 5.9 if z1 >= high - 0.05 and rises[a:b + 1].mean() > 0.7 else z1)) for q in (a, b)]      # the top runs with the hill (a cut less than 6 m higher has no band of its own; never up over a bench), no stairs on the skyline
                                 edge = far[a - at:b - at + 1]
-                                if edge.max() - edge.min() > 2.6 or edge.max() > 4.5:                         # the ground turns under it: it would stand out free
-                                    a = b
-                                    continue
-                                f = max(edge.max(), min(edge.max() + 0.7, float(wide[a - at:b - at + 1].max()))) + 0.15 + step
-                                f += rnd.uniform(0.25, 0.6) if rnd.random() < 0.10 else rnd.uniform(0.0, 0.05)     # a few blocks were left standing
-                                out.append(dict(a=p[a], b=p[b], n=n[mid], z0=max(z0, foot - 0.4) if c else min(z0, foot) - 0.4, z1=zt + (rnd.uniform(0.0, 0.03) if last else 0), f=f,
-                                                back=min(5.0, max(2.2, f - reach(a, b, zt - 0.12) + 0.8)) if last else 2.2, drilled=rnd.random() < 0.5, old=old))
+                                edge = np.minimum(edge, edge.min() + (0.9 if pit else 2.6))                                     # where the ground turns under a short one it would stand out free
+                                f = max(edge.max(), min(edge.max() + (0.0 if pit else 0.7), float(wide[a - at:b - at + 1].max()))) + (0.0 if pit else 0.15) + step * (0.12 if pit else 1.0)
+                                f += rnd.uniform(0.25, 0.6) if rnd.random() < 0.10 and not pit else rnd.uniform(0.0, 0.05)     # a few blocks were left standing
+                                here[a:b + 1] = True
+                                out.append(dict(a=p[a], b=p[b], n=n[mid], na=n[a], nb=n[b], z0=max(z0, foot - 0.4) if laid[a + 1:b].all() else min(z0, foot) - 0.4, z1=zt, f=f,
+                                                back=min(8.0, max(2.2, f - reach(a, b, min(zt) - 0.12) + 0.8)) if last or min(zt) < z1 - 0.01 else max(2.2, f + 0.8), drilled=rnd.random() < 0.5, old=seeps(x, z) + rnd.uniform(-0.55, 0.55) > 0.85))
                         a = b
+                    laid = here
                 at = end
     return out
 
@@ -152,7 +183,7 @@ def bench(m, quarter, rnd, V):
     told = 0
     for o in blocks(shut):
         side = tuple(rnd.uniform(-0.03, 0.03) for _ in range(4))
-        e = rnd.uniform(0.015, 0.04) if rnd.random() < 0.8 else rnd.uniform(0.06, 0.16)
+        e = rnd.uniform(0.01, 0.03) if rnd.random() < 0.85 else rnd.uniform(0.05, 0.14)
         mx, mz = (o["a"] + o["b"]) / 2
         if (mx > MIDDLE[0]) + 2 * (mz > MIDDLE[2]) != quarter:
             continue
@@ -164,26 +195,33 @@ def bench(m, quarter, rnd, V):
         n = n - u_ * n.dot(u_)
         n /= math.hypot(*n)
         a, b = a + u_ * 0.006, b - u_ * 0.006
-        lo, hi = o["z0"], o["z1"] - 0.004
+        lo, (ha, hb) = o["z0"], o["z1"]
+        ends = []
+        for w in (o["na"], o["nb"]):                                                          # each end is cut toward the next block, so no wedge stands open between them
+            w = np.array(w) / max(0.8, float(np.dot(w, n)))
+            ends.append(w)
+
+        def hi(u):
+            return ha + (hb - ha) * u - 0.004
         mat = "t_quarryface_old" if o["old"] else "t_quarryface"
 
         def put(u, d, z):
-            q = a + (b - a) * u + n * d
+            q = a + (b - a) * u + (ends[0] * (1 - u) + ends[1] * u) * d
             return V((-(q[0] - MIDDLE[0]), -(q[1] - MIDDLE[2]), z - MIDDLE[1]))
 
         def at(u, v, d=0.0):                                                                  # a point of the front, d behind it
-            return put(u, o["f"] + (side[0] * (1 - u) + side[1] * u) * (1 - v) + (side[2] * (1 - u) + side[3] * u) * v - d, lo + (hi - lo) * v)
+            return put(u, o["f"] + (side[0] * (1 - u) + side[1] * u) * (1 - v) + (side[2] * (1 - u) + side[3] * u) * v - d, lo + (hi(u) - lo) * v)
 
         def quad(*q):
             f = bm.faces.new([bm.verts.new(c) for c in q])
             f.normal_update()
             if f.normal.dot(f.calc_center_median() - heart) < 0:
                 f.normal_flip()
-            m._tag([f], mat if abs(f.normal.z) < 0.7 else "t_quarryface")          # seepage runs down the faces, not across the tops
-        heart = put(0.5, o["f"] - o["back"] * 0.5, (lo + hi) / 2)
-        eu, ev = e / wide, min(0.2, e / (hi - lo))
+            m._tag([f], mat if abs(f.normal.z) < 0.7 else "t_quarrytop")           # the tops are the bench's own trodden dust and chips
+        heart = put(0.5, o["f"] - o["back"] * 0.5, (lo + hi(0.5)) / 2)
+        eu, ev = e / wide, min(0.2, e / (min(ha, hb) - lo))
         stop = 1 - ev
-        if o["drilled"] and hi - lo > 0.8 and wide > 1.2:                                     # half holes 30 cm apart, from the top down to where the stone broke
+        if o["drilled"] and min(ha, hb) - lo > 0.8 and wide > 1.2:                                     # half holes 30 cm apart, from the top down to where the stone broke
             stop = rnd.uniform(0.05, 0.6)
             k_ = max(3, int(wide / 0.34))
             cuts = [(eu, 0.0)]
@@ -198,9 +236,9 @@ def bench(m, quarter, rnd, V):
         quad(at(eu, 1 - ev), at(1 - eu, 1 - ev), at(1, 1, e), at(0, 1, e))
         quad(at(0, 0, e), at(eu, ev), at(eu, 1 - ev), at(0, 1, e))
         quad(at(1 - eu, ev), at(1, 0, e), at(1, 1, e), at(1 - eu, 1 - ev))
-        bk = o["f"] - o["back"]
-        quad(at(0, 1, e), at(1, 1, e), put(1, bk, hi), put(0, bk, hi))
-        quad(put(0, bk, lo), at(0, 0, e), at(0, 1, e), put(0, bk, hi))
-        quad(put(0, bk, lo), put(1, bk, lo), put(1, bk, hi), put(0, bk, hi))
-        quad(at(1, 0, e), put(1, bk, lo), put(1, bk, hi), at(1, 1, e))
+        bk, sink = o["f"] - o["back"], 0.03 * o["back"]
+        quad(at(0, 1, e), at(1, 1, e), put(1, bk, hi(1) - sink), put(0, bk, hi(0) - sink))                     # the back edge goes under the ground, so no slab's outline shows
+        quad(put(0, bk, lo), at(0, 0, e), at(0, 1, e), put(0, bk, hi(0) - sink))
+        quad(put(0, bk, lo), put(1, bk, lo), put(1, bk, hi(1) - sink), put(0, bk, hi(0) - sink))
+        quad(at(1, 0, e), put(1, bk, lo), put(1, bk, hi(1) - sink), at(1, 1, e))
     print("quarry bench", quarter, told, "blocks")
