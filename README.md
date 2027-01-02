@@ -246,6 +246,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs, gathered together, kick out behind with the hooves up near hip height.
 - When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 - Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
+  - The rail stands clear of the front path wherever there is room for it (B1984).
 - When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
 - In the morning it is still there, tied at the rail or looking out over the stall's hinged gate, which swings open when you lead it out.
 
@@ -813,6 +814,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its turf is mowed short, without the tall clumps and wildflowers of the meadow around it, and worn to earth in both goal mouths and at the center spot.
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
   - Three of the drovers' horses stand and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
+  - Every campfire in the open country has an iron tripod with a stew pot over it, and a coffee pot and tin cups on a block beside the stones (B1984).
   - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.

@@ -11437,6 +11437,39 @@ def c_lilypads():
     return m.finish()
 
 
+def c_camptripod():
+    """What a drover's fire is for (B1984: the camps' fires had nothing cooking on them): a forged iron tripod 1.55 m high over
+    the fire ring, a lidded stew pot on its chain, and a coffee pot, two tin cups and a split-log block beside the stones."""
+    m = Mesh("CampTripod")
+    top = Vector((0, 0, 1.55))
+    for k in range(3):
+        a = math.tau * k / 3 + 0.5
+        foot = Vector((0.92 * math.cos(a), 0.92 * math.sin(a), -0.04))
+        m.beam("t_iron", foot, top + (top - foot).normalized() * 0.09, 0.013)
+    m.cyl("t_iron", (0, 0, 1.50), 0.035, 0.05, sides=10)
+    for k in range(9):                                                             # the chain, link by link
+        z = 1.47 - 0.055 * k
+        d = Vector((0.016, 0, 0)) if k % 2 else Vector((0, 0.016, 0))
+        m.beam("t_iron", (d.x, d.y, z), (d.x, d.y, z - 0.06), 0.004)
+        m.beam("t_iron", (-d.x, -d.y, z), (-d.x, -d.y, z - 0.06), 0.004)
+    z0 = 0.72                                                                      # the pot: round belly, rolled lip, lid and bail
+    m.lathe("t_iron", [(Vector((0, 0, z0)), 0.07), (Vector((0, 0, z0 + 0.02)), 0.12), (Vector((0, 0, z0 + 0.08)), 0.155), (Vector((0, 0, z0 + 0.14)), 0.16),
+                       (Vector((0, 0, z0 + 0.19)), 0.145), (Vector((0, 0, z0 + 0.20)), 0.158), (Vector((0, 0, z0 + 0.215)), 0.15), (Vector((0, 0, z0 + 0.235)), 0.07), (Vector((0, 0, z0 + 0.24)), 0.02)], sides=20, jitter=0.0, tip=True)
+    bail = [Vector((0.155 * math.cos(q), 0, z0 + 0.19 + 0.095 * math.sin(q))) for q in [math.pi * i / 8 for i in range(9)]]
+    for p_, q_ in zip(bail, bail[1:]):
+        m.beam("t_iron", p_, q_, 0.005)
+    bx, by = 0.98, -0.62
+    m.cyl("t_bark", (bx, by, -0.03), 0.17, 0.33, sides=14, r1=0.16)               # the block
+    m.cyl("t_logend", (bx, by, 0.30), 0.157, 0.006, sides=14)
+    m.lathe("t_iron", [(Vector((bx, by, 0.306)), 0.075), (Vector((bx, by, 0.33)), 0.078), (Vector((bx, by, 0.44)), 0.052), (Vector((bx, by, 0.465)), 0.054), (Vector((bx, by, 0.48)), 0.02)], sides=16, jitter=0.0, tip=True)
+    m.beam("t_iron", (bx + 0.055, by, 0.37), (bx + 0.115, by, 0.45), 0.012)        # spout
+    for p_, q_ in (((-0.055, 0.44), (-0.11, 0.43)), ((-0.11, 0.43), (-0.105, 0.35)), ((-0.105, 0.35), (-0.07, 0.34))):
+        m.beam("t_iron", (bx + p_[0], by, p_[1]), (bx + q_[0], by, q_[1]), 0.006)
+    for cx, cy in ((bx - 0.02, by + 0.115), (bx + 0.10, by - 0.09)):
+        m.cyl("t_iron", (cx, cy, 0.306), 0.032, 0.065, sides=12, r1=0.036)
+    return m.finish()
+
+
 def c_pondlog():
     """An old tree that fell into a pond (B1984), 6 m along x, its root end up the bank at +x and its top under the water, z = 0
     at the waterline: bark gone in strips and the wood silver above the water, broken limbs, moss where it stays damp."""
@@ -12447,7 +12480,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("CampTripod", c_camptripod), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
