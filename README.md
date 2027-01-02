@@ -842,6 +842,7 @@ Each sport has a venue out in the countryside, with a host:
   - On the polo field a few people stand along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
   - By day people sit on all five benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
   - The polo ponies wait saddled and bridled between chukkers.
+  - A rack of cane mallets with helmets, a pail of balls, a tack trunk and water buckets stands by the ponies behind the north goal, and another by the east benches.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - The field is mowed in bands, one a little darker and the next a little paler.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
@@ -1065,6 +1066,7 @@ Each sport has a venue out in the countryside, with a host:
   - Snow has drifted against Winter Village's houses and lies on their window sills.
   - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
+  - Two white rocking chairs stand on its front porch, and you can sit in them.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
   - They are solid: nobody walks through the flowers or stands on a pot (B1896, B1897).
   - In front of it a trodden walk leads to the porch, wild blackberry thickets with red and black berries grow along the yard, and sheets, shirts and a patchwork quilt hang on the line.

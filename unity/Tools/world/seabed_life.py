@@ -39,6 +39,8 @@ for p in props:
     like.setdefault(p["m"], (p.get("col", 0), p.get("c", -1)))
 like.setdefault("OakBarrel", like.get("Barrel", (1, -1)))
 like.setdefault("PoloScore", (1, -1))            # a box collider, as the goals have
+like.setdefault("PorchChair", (1, -1))
+like.setdefault("PoloRack", (1, -1))
 like.setdefault("YardShrubA", (1, -1))           # Willowmere's shrubs (build_yard_shrubs.py): a box, so nobody rides through them
 like.setdefault("YardShrubB", (1, -1))
 like.setdefault("PoloLines", (0, -1))            # new with this pass: flat chalk, nothing to bump into
@@ -66,6 +68,7 @@ ADD = [
     ("huntclub", "HitchRail", -78, 24, 0, 1.0, 0.0), ("huntclub", "HitchRail", -78, -24, 0, 1.0, 0.0), ("huntclub", "WaterTrough", -80, 0, 90, 1.0, 0.0),
     ("huntclub", "HayStack", -82, 34, 40, 0.9, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
     ("huntclub", "PoloLines", 0, 0, 0, 1.0, 0.0),
+    ("huntclub", "PoloRack", -32.6, 134.2, 82, 1.0, 0.0), ("huntclub", "PoloRack", 57.0, 21.5, 270, 1.0, 0.0),       # the players' mallets, balls and trunk: by the ponies behind the north goal, and by the east benches
     ("huntclub", "PoloScore", 54, 60, 0, 1.0, 0.0), ("huntclub", "PoloScore", 54, -60, 0, 1.0, 0.0),   # scoreboards outside the east rail                       # chalk lines on the mown field
 ]
 # Willowmere (B1984, fifth pass: the village read as four bare houses on a lawn): each house gets its mailbox at the
@@ -135,7 +138,9 @@ ADD += [("blackberry", "YardShrubA", 5.7, -6.2, 30, 1.0, 0.03), ("blackberry", "
         ("blackberry", "Bramble", 7.2, -19.5, 45, 1.05, 0.02), ("blackberry", "LogPile", 6.6, 0.5, 90, 0.45, 0.0),
         # pots by the steps, and the well with a bench in the shade of a tree (set below)
         ("blackberry", "FlowerPot", 1.75, -7.5, 0, 1.0, 0.0), ("blackberry", "FlowerPot", -1.75, -7.5, 70, 0.95, 0.0),
-        ("blackberry", "StoneWell", 9.8, -8.6, 25, 0.9, 0.0), ("blackberry", "Bench", 13.6, -4.6, 205, 1.0, 0.0)]
+        ("blackberry", "StoneWell", 9.8, -8.6, 25, 0.9, 0.0), ("blackberry", "PorchChair", 2.15, -5.75, 189, 1.0, -0.09), ("blackberry", "PorchChair", 3.35, -5.75, 172, 1.0, -0.09),
+        # two rockers on the porch, whose floor is 9 cm up
+        ("blackberry", "Bench", 13.6, -4.6, 205, 1.0, 0.0)]
 # Hawk Ridge read as a lawn with a tower on it (B1984): a ledge of bedrock breaks out of the grass beside the tower, with
 # blackberry growing in its lee.
 ADD += [("hawkridge", "BeachRock", -7.0, 13.0, 20, 2.6, 0.45), ("hawkridge", "BeachRock", -4.0, 15.0, 110, 3.3, 0.6), ("hawkridge", "BeachRock", -0.9, 12.6, 200, 2.4, 0.4),
@@ -171,6 +176,8 @@ for place, model, dx, dz, turn, size, sunk in ADD:
         far = 3.4 if p["m"] in ("FenceRail", "Bison", "PicketFence") else 2.6
         if model.startswith("YardShrub"):            # they stand close to a house and to each other
             far = 1.3
+        if model == "PorchChair":
+            far = 1.1
         if abs(p["x"] - x) < far and abs(p["z"] - z) < far:
             clear = False
             break

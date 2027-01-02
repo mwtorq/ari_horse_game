@@ -13113,6 +13113,114 @@ def c_rodeochutes():
     return m.finish()
 
 
+def _tubes(m, mat, pts, r, sides=8, r1=None):
+    """A round bar through the points, thinning evenly to r1: bent wood, cane and handles."""
+    pts = [Vector(p) for p in pts]
+    n, fs, loops, up = len(pts), [], [], None
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
+        up = (up - d * up.dot(d)).normalized() if up is not None else d.orthogonal().normalized()
+        side, q = d.cross(up), r + ((r1 if r1 is not None else r) - r) * i / max(1, n - 1)
+        loops.append([m.bm.verts.new(p + (up * math.cos(g) + side * math.sin(g)) * q) for g in (math.tau * k / sides for k in range(sides))])
+    for a, b in zip(loops, loops[1:]):
+        for k in range(sides):
+            f = m.bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+            f.smooth = True
+            fs.append(f)
+    fs += [m.bm.faces.new(loops[0][::-1]), m.bm.faces.new(loops[-1])]
+    m._tag(fs, mat)
+
+
+def c_porchchair():
+    """A porch rocker (B1984, Blackberry Homestead's bare porch): turned posts, a slatted back that leans, a slatted seat hollowed a
+    little and bent runners, in old white paint. It faces -y, its runners on z = 0, the seat 0.43 m up. Named a chair, to be sat on."""
+    m = Mesh("PorchChair")
+    W, D = 0.27, 0.24
+    for sx in (-1, 1):
+        x = sx * W
+        run = [(x, -0.46 + 0.92 * k / 10, 0.022 + 0.30 * (k / 5 - 1) ** 2 * (0.26 if k < 5 else 0.34)) for k in range(11)]
+        _tubes(m, "t_white", run, 0.019, 8)
+        _tubes(m, "t_white", [(x, -D, 0.04), (x, -D, 0.2), (x, -D, 0.42), (x, -D, 0.64)], 0.019, 9)                         # front post up to the arm
+        _tubes(m, "t_white", [(x, D - 0.03, 0.045), (x, D, 0.42), (x * 0.99, D + 0.09, 0.80), (x * 0.97, D + 0.17, 1.12)], 0.020, 9, 0.015)       # back post, leaning
+        m.box("t_white", (x, -0.02, 0.655), (0.075, 0.60, 0.022))                                                     # the flat arm
+        _tubes(m, "t_white", [(x, -D, 0.16), (x, D - 0.02, 0.16)], 0.011, 7)
+        _tubes(m, "t_white", [(x, -D, 0.27), (x, D - 0.02, 0.27)], 0.011, 7)
+        _tubes(m, "t_white", [(x, -D, 0.405), (x, D, 0.405)], 0.016, 7)
+    for y, z in ((-D, 0.14), (-D, 0.25), (-D, 0.405), (D - 0.02, 0.20), (D, 0.405)):
+        _tubes(m, "t_white", [(-W, y, z), (W, y, z)], 0.012 if z < 0.4 else 0.016, 7)
+    for k in range(7):                                                            # seat slats, side to side, dipping in the middle
+        y = -D - 0.01 + 0.49 * k / 6
+        m.box("t_white", (0, y, 0.428 - 0.012 * math.sin(math.pi * k / 6)), (2 * W + 0.03, 0.062, 0.014))
+    for k in range(7):                                                            # back slats between two rails
+        x = -0.21 + 0.42 * k / 6
+        _tubes(m, "t_white", [(x, D + 0.045, 0.56), (x, D + 0.075, 0.80), (x, D + 0.150, 1.05)], 0.010, 6)
+    for z, y, h in ((0.555, D + 0.040, 0.05), (1.075, D + 0.158, 0.09)):
+        m.beam("t_white", (-W * 0.98, y, z), (W * 0.98, y, z), h, 0.02)
+    return m.finish()
+
+
+def c_polorack():
+    """The players' end of a polo match (B1984: the field was posts on grass): a wooden rack with seven cane mallets hung by their
+    heads, two helmets on its shelf, a pail of white balls, a tack trunk with leg wraps on its lid and two water buckets. 2.6 m along x, seen from -y."""
+    import random
+    rnd = random.Random(1874)
+    m = Mesh("PoloRack")
+    for sx in (-1, 1):                                                            # A-frame ends
+        x = sx * 1.05
+        for sy in (-1, 1):
+            m.beam("t_wood_old", (x, sy * 0.42, 0.0), (x, sy * 0.035, 1.52), 0.07, 0.045)
+        m.beam("t_wood_old", (x, -0.33, 0.34), (x, 0.33, 0.34), 0.07, 0.025)
+    m.beam("t_wood_old", (-1.18, 0.0, 1.50), (1.18, 0.0, 1.50), 0.09, 0.05)
+    for y in (-0.10, 0.10):
+        m.beam("t_wood_old", (-1.12, y, 1.345), (1.12, y, 1.345), 0.045, 0.03)        # the heads rest across these two rails
+    m.box("t_wood_old", (0, 0.0, 0.37), (2.16, 0.52, 0.025))                         # the shelf
+    for k in range(7):                                                            # head up on the rails, cane hanging down, grip at the foot
+        x = -0.84 + 0.28 * k + rnd.uniform(-0.02, 0.02)
+        lean, tip = rnd.uniform(-0.03, 0.03), rnd.uniform(0.44, 0.50)
+        m.cyl("t_wood", (x, 0.115, 1.394), 0.026, 0.23, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Rotation(rnd.uniform(-0.1, 0.1), 4, 'Y'), smooth=True)
+        _tubes(m, "g_tan", [(x, 0, 1.39), (x + lean * 0.5, 0.004, 1.0), (x + lean, 0.0, tip + 0.2)], 0.0085, 7, 0.0105)
+        _tubes(m, ("t_leather", "t_red", "t_blue")[k % 3], [(x + lean, 0, tip + 0.21), (x + lean * 1.1, 0, tip)], 0.0155, 8)      # wrapped grip
+        for z in (1.36, 1.335):
+            _tubes(m, ("t_red", "t_blue", "t_white")[k % 3], [(x + 0.001, 0, z + 0.006), (x + 0.001, 0, z - 0.006)], 0.0125, 7)           # bands of tape under the head
+    for x, mat in ((-0.62, "t_white"), (-0.18, "t_blue")):                           # helmets: a round crown, a turned brim with a longer peak in front
+        r = bmesh.ops.create_uvsphere(m.bm, u_segments=18, v_segments=10, radius=1.0)
+        for v in r["verts"]:
+            c = v.co.copy()
+            low = max(0.0, -c.z)
+            v.co = Vector((x + c.x * 0.115, -0.02 + c.y * 0.145 - (0.055 if c.y < 0 else 0.0) * (1 - min(1, abs(c.z) * 2.2)) * (c.y < -0.3), 0.455 + max(c.z * 0.125, -0.045 - 0.01 * low)))
+        fs = {f for v in r["verts"] for f in v.link_faces}
+        for f in fs:
+            f.smooth = True
+        m._tag(fs, mat)
+        m.cyl(mat, (x, -0.03, 0.408), 0.138, 0.012, sides=20, r1=0.132, smooth=True)
+    def pail(x, y, z0, mat, r=0.15, h=0.27, full=None):
+        m.lathe(mat, [((x, y, z0), r * 0.78), ((x, y, z0 + h), r), ((x, y, z0 + h), r * 0.95), ((x, y, z0 + 0.03), r * 0.74)], sides=20)
+        _tubes(m, "t_iron", [(x - r, y, z0 + h - 0.02), (x - r * 0.8, y + 0.1, z0 + h + 0.015), (x, y + r + 0.02, z0 + h + 0.02), (x + r * 0.8, y + 0.1, z0 + h + 0.015), (x + r, y, z0 + h - 0.02)], 0.004, 5)
+        if full:
+            m.cyl(full, (x, y, z0 + h - 0.06), r * 0.9, 0.01, sides=20)
+    pail(0.42, 0.02, 0.383, "t_galv", 0.17, 0.22)
+    for k in range(11):                                                           # the balls, heaped in the pail, and three that rolled off
+        g = k * 2.4
+        q = 0.0 if k == 0 else 0.085 if k < 6 else 0.10
+        c = (0.42 + q * math.cos(g), 0.02 + q * math.sin(g), 0.383 + (0.255 if k == 0 else 0.20 if k < 6 else 0.15)) if k < 9 else ((0.72, 0.1, 0.383 + 0.041) if k == 9 else (0.35, -0.62, 0.04))
+        _blob(m, "t_white", c, (0.041, 0.041, 0.041), 7 + k, sub=2, rough=0.0)
+        for f in m.last_blob:
+            f.smooth = True
+    m.box("t_green", (1.62, 0.02, 0.27), (0.74, 0.44, 0.42))                         # the tack trunk, its lid proud of it, brass at the corners
+    m.box("t_green", (1.62, 0.02, 0.50), (0.78, 0.48, 0.05))
+    m.box("t_wood_old", (1.62, 0.02, 0.03), (0.70, 0.40, 0.06))
+    for sx in (-1, 1):
+        for z in (0.09, 0.45):
+            m.box("g_gold", (1.62 + sx * 0.355, -0.195, z), (0.05, 0.03, 0.05))
+    m.box("g_gold", (1.62, -0.205, 0.445), (0.06, 0.02, 0.08))
+    for k in range(5):                                                            # rolled leg wraps on the lid
+        x = 1.38 + 0.115 * k
+        m.cyl("t_white" if k % 3 else "t_red", (x, 0.075 + 0.05 * (k % 2), 0.525 + 0.05), 0.05, 0.11, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Rotation(0.3 * (k - 2), 4, 'Y'), smooth=True)
+    pail(-1.50, -0.18, 0.0, "t_galv_old", 0.16, 0.29, "t_stockwater")
+    pail(-1.82, 0.10, 0.0, "t_galv_old", 0.16, 0.29)
+    return m.finish()
+
+
 def c_logbench():
     """A log seat for a campfire (B1984: the cattle camp had a city park bench): half a log, flat side up and worn pale, on
     two short rounds. 1.7 m along x, its seat 0.44 m high. Named a bench, so it can be sat on."""
@@ -13691,7 +13799,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("RiverSnag", c_riversnag), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("RiverSnag", c_riversnag), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("PorchChair", c_porchchair), ("PoloRack", c_polorack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
