@@ -739,8 +739,52 @@ namespace World.EditorTools
                 g.prototypes = g.prototypes.Append(g.prototypes[tallAt]).ToArray();
                 g.sizes = g.sizes.Append(new Vector4(1.0f, 1.7f, 1.05f, 2.2f)).ToArray();
                 g.banks = WorldTown.RiverMiddles();
+                var grain = GrainTuft(g.prototypes[tallAt]);
+                if (grain != null)
+                {
+                    g.grain = g.prototypes.Length;
+                    g.wheat = WheatFields();
+                    g.prototypes = g.prototypes.Append(grain).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.9f, 1.15f, 0.68f, 0.8f)).ToArray();          // StyleLook draws it a third taller, as it does the grass: to the hip
+                }
             }
             return g;
+        }
+
+        /// <summary>The wheat fields as Tools/world/farm_fields.py lays them: x, z, half length, half width and angle of each.</summary>
+        static float[] WheatFields()
+        {
+            var file = JsonUtility.FromJson<FieldFile>(File.ReadAllText(Path.GetFullPath(Data + "/props.json")));
+            return (file.fields ?? new RimLine[0]).Where(f => f.flat != null && f.flat.Length == 6 && f.flat[5] == 1f)
+                .SelectMany(f => f.flat.Take(5)).ToArray();
+        }
+
+        [Serializable] class FieldFile { public RimLine[] fields; }
+
+        /// <summary>A tuft of ripe wheat (B1984, Tools/world/make_grain.py) in the grass's own material with its own picture.</summary>
+        static GameObject GrainTuft(GameObject grass)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/FieldGrain.fbx");
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_grain_atlas.png");
+            var blades = grass.GetComponentInChildren<MeshRenderer>(true);
+            var mesh = src != null ? src.GetComponentInChildren<MeshFilter>(true) : null;
+            if (mesh == null || tex == null || blades == null)
+            {
+                Debug.LogError("[World] the wheat is missing: its fields stay bare");
+                return null;
+            }
+            var mat = new Material(blades.sharedMaterial) { name = "field_grain" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/field_grain.mat");
+            var go = new GameObject("FieldGrain");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Gen}/Prefabs/FieldGrain.prefab");
+            UnityEngine.Object.DestroyImmediate(go);
+            return prefab;
         }
 
         // ------------------------------------------------------------------ tiles
@@ -1888,7 +1932,7 @@ namespace World.EditorTools
                     ("world-city-arena", new Vector2(3117.0f, 3676.0f), new Vector2(3117.0f, 3720.0f), 3.2f),          // B1674: the gateway,
                     ("world-city-arena-ring", new Vector2(3103.0f, 3724.0f), new Vector2(3127.0f, 3787.0f), 2.4f),     // the ring and its stands,
                     ("world-city-arena-air", new Vector2(3066.0f, 3676.0f), new Vector2(3117.0f, 3757.0f), 80.0f),     // and all of it
-                    ("world-farm-fields", new Vector2(330f, 330f), new Vector2(400f, 520f), 2.5f),
+                    ("world-farm-fields", new Vector2(961f, -537f), new Vector2(1020f, -470f), 2.2f),        // over the wheat beside the road (B1984)
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
                     ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),

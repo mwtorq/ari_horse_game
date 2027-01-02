@@ -451,6 +451,50 @@ if main is not None and len(main["flat"]) > 2000:
                         x, z, wy, tx, tz, nx, nz = spot
                         shores += lay(x, z, wy, nx, nz, model)
                     run += along + rw.uniform(22, 62)
+# Gravel along the water (B1984, build 3766): between its reed beds Fern River met the bank in one ruled line. Bars of cobbles
+# and pebbles now lie along the open waterline, two to six together and then bare bank again, and on both sides of the Old
+# Stone Bridge. Only where the bank rises as the bar is built, clear of roads, crossings and everything placed.
+rv_, bars = random.Random(1991), 0
+if main is not None and len(main["flat"]) > 2000:
+    firm = np.array([(p["x"], p["z"]) for p in props if p["m"] not in growth], np.float64)
+    beds = np.array([(p["x"], p["z"]) for p in props if p["m"] in ("ReedBed", "BrookStones", "ReedBelt")], np.float64)
+    for rv in data.get("rivers", []):
+        f = rv["flat"]
+        pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+        far = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            far.append(far[-1] + math.hypot(b[0] - a[0], b[2] - a[2]))
+        wide = far[-1] > 400 and sorted(q[3] for q in pts)[len(pts) // 2] > 7.5         # Fern River, above and below Mirror Lake
+        if not wide and min(math.hypot(q[0] - BRIDGE[0], q[2] - BRIDGE[1]) for q in pts) > 40:
+            continue
+        for side in (-1, 1):
+            run = rv_.uniform(5, 40)
+            while run < far[-1] - 20:
+                for k in range(rv_.choice((2, 3, 4, 6))):
+                    spot = at_bank(run, side)
+                    run += rv_.uniform(2.6, 3.5)
+                    if spot is None:
+                        continue
+                    x, z, wy, tx, tz, nx, nz = spot
+                    rise = (ground(x + nx * 1.2, z + nz * 1.2) - ground(x - nx * 0.8, z - nz * 0.8)) / 2.0
+                    by = math.hypot(x - BRIDGE[0], z - BRIDGE[1]) < 48
+                    if not wide and not by:
+                        continue
+                    if (not 0.13 < rise < 0.42 or np.hypot(firm[:, 0] - x, firm[:, 1] - z).min() < (3.4 if by else 6.5) or np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() < (4.5 if by else 7)
+                            or np.hypot(beds[:, 0] - x, beds[:, 1] - z).min() < (2.5 if by else 5.5)):
+                        continue
+                    big = round(rv_.uniform(0.9, 1.2), 2)
+                    # how the real ground lies against the bar's own slope, over its whole length: it is set down to the
+                    # lowest of it so that no stone hangs in the air, and left out where the bank is too uneven for that
+                    off = [ground(x + nx * u - nz * v, z + nz * u + nx * v) - (wy + 0.28 * u) for u in (-0.4, 0.1, 0.6, 1.0) for v in (-1.4, -0.5, 0.5, 1.4)]
+                    down = sorted(off)[3]
+                    if down < -0.14 or sorted(off)[-4] - down > (0.2 if by else 0.12):
+                        continue
+                    props.append({"m": "BankGravel", "x": round(x, 3), "y": round(wy + max(-0.14, min(0.06, down)), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(nz, nx)) + rv_.uniform(-3, 3)) % 360, 1),
+                                  "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
+                    bars += 1
+                run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+print(f"seabed_life: {bars} gravel bars along Fern River and by the Old Stone Bridge")
 print(f"seabed_life: {shores} reeds, cattails, stones and willows around the ponds and along the brooks")
 # The oasis (B1984, build 3756): eight palms of one size stood evenly around the pool like lamp posts. Date palms grow
 # in clumps from one root, so most of them get grown neighbors leaning apart and young ones at their feet.
