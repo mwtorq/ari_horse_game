@@ -89,7 +89,7 @@ namespace World.EditorTools
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
             { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.12f, 1.17f, 1.23f), 0.06f) },      // B2214: white plaster. B2319: cooler, as it still read tan; its glow never drew in a build
-            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.85f, 0.84f, 0.815f)) },     // B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
+            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(1.12f, 1.15f, 1.20f)) },     // B2326: the picture is tan (0.73), so 0.85 still drew a brown ceiling. B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
@@ -2775,7 +2775,9 @@ namespace World.EditorTools
                 var lamps = shop
                     // deeper rooms (B603) reach farther and burn a little brighter, so the back shelves and the door end
                     // are as well lit as in a 10 m shop; shallow rooms keep the 10 m values
-                    ? new[] { (new Vector3(-lampX, 2.0f, lz), LightType.Point, shopGlow, shopReach), (new Vector3(lampX, 2.0f, lz), LightType.Point, shopGlow, shopReach) }
+                    // B2327: they shine down out of their shades, like the halls' (B2306). As point lights they burned two bright patches
+                    // on the ceiling; the ceiling and upper walls have the indoor fill light (HallLight) instead.
+                    ? new[] { (new Vector3(-lampX, 2.4f, lz), LightType.Spot, shopGlow + 0.6f, shopReach), (new Vector3(lampX, 2.4f, lz), LightType.Spot, shopGlow + 0.6f, shopReach) }
                     : spire ? new[] { (new Vector3(0f, 2.6f, 0f), LightType.Point, 2.4f, 7f), (new Vector3(0f, 6.2f, 0f), LightType.Point, 2.2f, 6f) }
                     : mer ? new[] { (new Vector3(0f, 4.4f, 0f), LightType.Point, 3.4f, 11f), (new Vector3(0f, 1.9f, -2.2f), LightType.Point, 1.8f, 5f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
@@ -2788,9 +2790,9 @@ namespace World.EditorTools
                     if (type == LightType.Spot) lampGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // straight down
                     var lamp = lampGo.AddComponent<Light>();
                     lamp.type = type;
-                    if (type == LightType.Spot) { lamp.spotAngle = 150f; lamp.innerSpotAngle = 70f; }
+                    if (type == LightType.Spot) { lamp.spotAngle = 155f; lamp.innerSpotAngle = 40f; }
                     // the mer-city's rooms are lit by glowing pearls: cool sea-green, not lamp-warm (B528)
-                    lamp.color = !mer ? new Color(1f, 0.86f, 0.62f) : lampNo == 1 && !spire ? new Color(1f, 0.93f, 0.78f) : new Color(0.72f, 0.98f, 0.95f);
+                    lamp.color = shop ? new Color(1f, 0.93f, 0.82f) : !mer ? new Color(1f, 0.86f, 0.62f) : lampNo == 1 && !spire ? new Color(1f, 0.93f, 0.78f) : new Color(0.72f, 0.98f, 0.95f);
                     lampNo++;
                     if (mer) lamp.renderMode = LightRenderMode.ForcePixel;
                     lamp.intensity = intensity;

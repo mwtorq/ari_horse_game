@@ -1789,7 +1789,7 @@ ISLANDS = [             # two display tables on the shop floor; the 1.5 m aisle 
 ]
 WALLS = ["t_plaster", "t_wall_sage", "t_wall_butter", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_gray"]
 WAINSCOTS = ["t_wood", "t_trim", "t_wood_old", None, "t_wood", "t_trim"]      # None = plaster to the baseboard
-FLOORS = ["t_wood", "t_wood_old", "t_wood", "t_floor_check", "t_wood_old"]
+FLOORS = ["t_wood_floor", "t_wood_old_floor", "t_wood_floor", "t_floor_check", "t_wood_old_floor"]      # B2326: boards about 20 cm wide (t_wood draws them 45 cm)
 SHADES = ["t_green", "t_red", "t_white", "t_iron", "t_blue"]
 COUNTER_FRONTS = ["t_wood_old", "t_trim", "t_wood", "t_wood_old", "t_green", "t_blue"]
 TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet", "fish")                    # these lean to a tiled floor

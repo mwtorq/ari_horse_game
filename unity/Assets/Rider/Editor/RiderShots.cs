@@ -172,6 +172,8 @@ namespace Rider.EditorTools
             var gndA = RenderSettings.ambientGroundColor;
             var ambMode = RenderSettings.ambientMode;
             var ambProbe = RenderSettings.ambientProbe;
+            var sun = RenderSettings.sun;
+            var (sunPower, sunColor, sunShade) = sun != null ? (sun.intensity, sun.color, sun.shadowStrength) : (0f, Color.white, 0f);
             try
             {
                 foreach (Seasons.Season s in Enum.GetValues(typeof(Seasons.Season)))
@@ -181,6 +183,9 @@ namespace Rider.EditorTools
                     RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                     RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                     Seasons.Sky(s, 1f);                                  // the season's light, as in the game
+                    if (sun != null) { sun.intensity = sunPower; sun.color = sunColor; sun.shadowStrength = sunShade; }
+                    // winter's stills have snow in the air and spring's a shower, so they have the gray sky that goes with it (B2336)
+                    RanchClock.CloudOver(sun, SeasonFall.Gray(s == Seasons.Season.Winter ? 1f : 0f, s == Seasons.Season.Spring ? 0.9f : 0f), 1f);
                     // Edit mode does not rebuild the ambient light from the three colors by itself (the game does, every
                     // frame), so the stills showed every season under the scene's saved fill light. Hand the renderer
                     // a close match of the three-color light directly. (DynamicGI.UpdateEnvironment stalls a batch
@@ -223,6 +228,8 @@ namespace Rider.EditorTools
                 RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                 Seasons.Sky(Seasons.Season.Spring, 0f);                  // snow exposure off again
                 RenderSettings.ambientMode = ambMode; RenderSettings.ambientProbe = ambProbe;
+                if (sun != null) { sun.intensity = sunPower; sun.color = sunColor; sun.shadowStrength = sunShade; }
+                RanchClock.CloudOver(null, 0f, 1f);
                 SeasonFall.Preview(null, Seasons.Season.Spring);
                 SeasonBreath.Preview(null, Seasons.Season.Spring);
                 SeasonFireflies.Preview(null, false);
