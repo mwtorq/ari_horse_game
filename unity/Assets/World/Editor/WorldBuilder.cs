@@ -1927,7 +1927,7 @@ namespace World.EditorTools
                     ("world-water-orchard-brook", new Vector2(2895.8f, -1024.7f), new Vector2(2870.0f, -1064.6f), 2.0f),
                     ("world-water-fox-run", new Vector2(553.5f, -1606.5f), new Vector2(563.5f, -1584.0f), 2.0f),   // beside the brook: the old spot saw almost none of it
                     ("world-water-dry-creek-ford", new Vector2(-1231.5f, -1711.0f), new Vector2(-1244.3f, -1728.3f), 2.2f),
-                    ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
+                    ("world-water-pine-brook", new Vector2(-393.5f, 606.0f), new Vector2(-386.5f, 572.0f), 2.0f),   // from its bank: 35 m off, the picture was nearly all lawn
                     ("world-new-lighthouse", new Vector2(-3243.0f, 3262.0f), new Vector2(-3320.0f, 3300.0f), 2.0f),   // from the beach below it: a tree hid the tower from the old spot (B1984)
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
                     ("world-new-marsh", new Vector2(-1496.0f, 2940.0f), new Vector2(-1532.0f, 2908.0f), 2.0f),

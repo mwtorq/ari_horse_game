@@ -11540,15 +11540,23 @@ def c_bankgravel():
 def c_pologoal():
     """A polo goal post: a tall padded post in the club's colors, 3 m; place two, 7.3 m apart."""
     m = Mesh("PoloGoal")
-    m.cyl("t_white", (0, 0, 0), 0.16, 3.0, sides=12)
+    m.cyl("t_white", (0, 0, 0), 0.16, 3.0, sides=28)
     for k in range(3):
-        m.cyl("t_red", (0, 0, 0.5 + 0.9 * k), 0.17, 0.35, sides=12)
-    m.cyl("t_white", (0, 0, 3.0), 0.2, 0.08, sides=12)
+        m.cyl("t_red", (0, 0, 0.5 + 0.9 * k), 0.163, 0.35, sides=28)
+    m.cyl("t_white", (0, 0, 3.0), 0.165, 0.07, sides=28, r1=0.11)
     # B1984: a weighted base the padded post stands in, a thin staff on top and a club pennant
-    m.cyl("t_wood", (0, 0, 0), 0.3, 0.1, sides=12, r1=0.24)
+    m.cyl("t_wood", (0, 0, 0), 0.3, 0.1, sides=24, r1=0.24)
     m.cyl("t_white", (0, 0, 3.08), 0.02, 0.75, sides=6)
-    m.box("t_red", (0.21, 0, 3.66), (0.4, 0.012, 0.26))
-    m.box("t_white", (0.21, 0, 3.66), (0.41, 0.014, 0.07))
+    at = lambda u, v: (0.02 + 0.40 * u, 0.035 * math.sin(u * 7.0 + v * 1.2) * u ** 0.5, 3.79 - 0.26 * v - 0.11 * u * u - 0.025 * math.sin(u * 7.0))      # cloth, lifting and sagging in a light wind: a board stood there (build 3770)
+    for a in range(8):
+        for b in range(5):
+            quad = [at(a / 8, b / 5), at((a + 1) / 8, b / 5), at((a + 1) / 8, (b + 1) / 5), at(a / 8, (b + 1) / 5)]
+            m.poly("t_white" if b == 2 else "t_red", quad)
+            m.poly("t_white" if b == 2 else "t_red", [(x, y + 0.003, z) for x, y, z in reversed(quad)])
+    for k in range(9):                                                        # the pad's cover is laced up one side, with a strap above and below each band
+        m.beam("t_rope", (-0.02, -0.166, 0.36 + 0.3 * k), (0.02, -0.166, 0.44 + 0.3 * k), 0.008)
+    for z in (0.31, 1.40, 2.30, 2.96):
+        m.cyl("t_wood", (0, 0, z), 0.166, 0.025, sides=28)
     return m.finish()
 
 
