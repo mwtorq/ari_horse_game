@@ -2606,6 +2606,7 @@ Use those only for testing a branch.
   - Headlights, tail lights and signals shine softly on the asphalt at night, and more in the rain.
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
+    - The street lights over the crossings light the road and sidewalks all the way to the middle of the block, so the street between two lamps is no longer black.
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Steam drifts up from some of the manhole covers (B2390).
   - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
