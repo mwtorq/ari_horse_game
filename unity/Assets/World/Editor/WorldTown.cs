@@ -469,6 +469,8 @@ namespace World.EditorTools
             { "t_rune_worn", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(0.34f, 0.33f, 0.31f), 0.03f) },   // words cut in the churchyard's stones, in their own shade (B2445)
             { "t_hoop", new Spec(Tex + "town_iron_diff.jpg", null, C(1.0f, 0.90f, 0.80f), 0.06f) },     // barrel hoops and cellar fittings: dull, a little rusty, no sky shine indoors (B2437)
             { "t_hose", new Spec(null, null, C(0.13f, 0.20f, 0.14f), 0.2f) },                      // the winery's rubber hose (B2437)
+            { "t_stable_red", new Spec(RanchTex + "br_wool_red_diff.jpg", RanchTex + "br_wool_red_nor.jpg", Color.white, 0.04f) },   // folded wool blankets on the city stall fronts (B1984)
+            { "t_stable_navy", new Spec(RanchTex + "br_wool_navy_diff.jpg", RanchTex + "br_wool_navy_nor.jpg", Color.white, 0.04f) },
             { "t_sack", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.74f, 0.71f, 0.63f), 0.04f) },   // filled cloth sacks (B2437)
             { "t_lead", new Spec(null, null, C(0.36f, 0.37f, 0.38f), 0.15f) },                     // lead rolls on the chapel spire's hips (B2435)
             { "t_lichen_rust", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(1.22f, 0.92f, 0.50f), 0.04f) },   // orange lichen on the Standing Stones (B2436)
