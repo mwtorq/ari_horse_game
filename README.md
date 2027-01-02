@@ -2965,7 +2965,8 @@ Use those only for testing a branch.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Broad kelp leaves hang on the walls of its rooms, and the shrine's pearl lies in an open scallop shell (B2382).
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
-    - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
+    - One great ribbed scallop, with pearls along its chipped rim, curves behind the Shell Theater's stage, and a wall of worn stone blocks steps up with the seats at each end.
+    - Kelp and barnacles grow on the back of the shell.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
     - The pearls that hang over the stalls light them from inside.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
