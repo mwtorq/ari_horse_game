@@ -7,7 +7,7 @@ namespace People
     /// daylight the white of the eye shows above the iris and they look startled. The heads have no blend shapes;
     /// each upper lid is a face bone ("Bip01 LEyeBlinkTop", "Bip02 ..." on the children) parented to the head, and
     /// this turns it down a few degrees about the eyeball's center every frame after animation, so the lid rests
-    /// just over the top of the iris. Added by PeopleBuilder to every Background_* prefab.
+    /// just over the top of the iris. They blink too, every few seconds (B2509). Added by PeopleBuilder to every Background_* prefab.
     /// The clips key the lid bones every frame (at their bind pose); the offset is applied on top of whatever the
     /// animator wrote, and while the animator is culled and writes nothing it is not applied twice.
     /// </summary>
@@ -18,6 +18,7 @@ namespace People
         [Range(0f, 20f)] public float lower = 8f;
         [Tooltip("Nothing is done beyond this distance from the main camera: the lids are too small to see.")]
         public float activeDistance = 30f;
+        const float Shut = 46f, BlinkSeconds = 0.18f;          // degrees that close the eye (Blender, four children and four grown-ups)
 
         class Lid
         {
@@ -30,8 +31,9 @@ namespace People
         Lid[] lids;
         Transform lEye, rEye;
         float side = 1f;
+        float untilBlink, blink;
 
-        void Start() => Init();
+        void Start() { Init(); untilBlink = Random.Range(0f, 5f); }
 
         /// <summary>Lowers the lids once now, at any distance (editor stills: PeopleShots poses people without the
         /// player loop, so LateUpdate never runs). Call after posing the animator.</summary>
@@ -65,6 +67,10 @@ namespace People
             if (lids == null || lids.Length == 0 || lower <= 0f) return;
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            untilBlink -= Time.deltaTime;
+            float into = -untilBlink / BlinkSeconds;                       // 0 as the lids start down, 1 when they are open again
+            if (into >= 1f) { untilBlink = Random.value < 0.15f ? 0.12f : Random.Range(2f, 6.5f); into = 0f; }      // now and then twice in a row
+            blink = into <= 0f ? 0f : into < 0.35f ? into / 0.35f : (1f - into) / 0.65f;                           // quick to shut, slower to open
             Lower();
         }
 
@@ -73,7 +79,7 @@ namespace People
             if (lids.Length == 0 || lower <= 0f) return;
             var axis = (rEye.position - lEye.position) * side;
             if (axis.sqrMagnitude < 1e-8f) return;
-            var turn = Quaternion.AngleAxis(lower, axis.normalized);
+            var turn = Quaternion.AngleAxis(Mathf.Lerp(lower, Shut, blink), axis.normalized);
             foreach (var l in lids)
             {
                 var t = l.lid;
