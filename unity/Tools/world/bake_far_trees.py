@@ -205,6 +205,8 @@ for i, (name, model) in KINDS.items():
             mean = lambda f: (lambda q: q[q[..., 3] > 110][:, :3].mean(0))(np.asarray(Image.open(f).convert("RGBA"), np.float32))
             day = sheets["everyday"][y:y + T, x:x + T]
             aim = mean(leaves(i)) * day[(day[..., 3] > 110) & ~low][:, :3].mean() / mean(LOOKS["everyday"][1](i)).mean()
+            if leaves(i) == BLOOM:                                           # petals let light through and stand on the outside: a far tree in flower drew as brown as a dead one (build 3769)
+                aim = aim * (1.34, 1.28, 1.36) * (0.88 if i == 4 else 1.0)
         elif look == "bright":                                               # near and far leaves go through the same shader here, so the same color
             sheet = np.asarray(Image.open(leaves(i)).convert("RGBA"), np.float32)
             aim = sheet[sheet[..., 3] > 110][:, :3].mean(0)

@@ -177,7 +177,7 @@ namespace Rider
                 {
                     // a raindrop falls fast and a little slanted by the wind
                     p += new Vector3(t * 0.9f, -t * (7f + 1.5f * Mathf.Repeat(ph, 1f)), t * 0.3f);
-                    half = 0.012f;
+                    half = 0.0035f;
                     c = Drop;   // mid gray, so a streak shows on bright sky and dark trees alike
                 }
                 else
@@ -190,7 +190,7 @@ namespace Rider
                 }
                 Vector3 w = origin + new Vector3(Wrap(p.x - origin.x, Box.x), Wrap(p.y - origin.y, Box.y), Wrap(p.z - origin.z, Box.z));
                 if (!on) half = 0f;
-                else if (!leaf && !wet) half = Mathf.Max(half, 0.0016f * (w - eye.position).magnitude);   // a far flake still covers a dot of the picture
+                else if (!leaf) half = Mathf.Max(half, (wet ? 0.0009f : 0.0016f) * (w - eye.position).magnitude);   // a far flake or drop still covers a dot of the picture
                 // fade out near the box's edges, so the wrap-around never pops
                 Vector3 local = w - center;
                 float edge = Mathf.Clamp01(Mathf.Min(Box.x * 0.5f - Mathf.Abs(local.x), Box.z * 0.5f - Mathf.Abs(local.z), Box.y * 0.5f - Mathf.Abs(local.y)) / 2f);
@@ -203,11 +203,11 @@ namespace Rider
                 Vector3 r = right * half, u = up * half;
                 if (wet && !leaf)
                 {
-                    // a streak along the fall, turned to face the eye
+                    // a streak along the fall, turned to face the eye: a hair thick (2.4 cm before, white slivers like darts in build 3769)
                     Vector3 fall = new Vector3(0.12f, -1f, 0.04f).normalized;
                     Vector3 side = Vector3.Cross(fall, w - eye.position);
                     r = side.sqrMagnitude > 1e-6f ? side.normalized * half : right * half;
-                    u = fall * (on ? 0.15f + 0.08f * Mathf.Repeat(ph * 3.1f, 1f) : 0f);
+                    u = fall * (on ? 0.19f + 0.12f * Mathf.Repeat(ph * 3.1f, 1f) : 0f);
                 }
                 if (leaf)
                 {
