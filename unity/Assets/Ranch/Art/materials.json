@@ -533,14 +533,14 @@
   },
   {
    "name": "pump_pad",
-   "base": "Textures/stone_base_diff.jpg",
+   "base": "Assets/World/Art/Textures/Town/town_concrete_floor_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.9,
-    0.9,
-    0.88
+    0.84,
+    0.82,
+    0.78
    ],
    "smoothness": 0.1,
    "metallic": 0.0,
@@ -1622,14 +1622,14 @@
   },
   {
    "name": "br_soiled",
-   "base": "Textures/hay_diff.jpg",
-   "normal": "",
+   "base": "Textures/straw_bed_diff.jpg",
+   "normal": "Textures/straw_bed_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.59,
-    0.59,
-    0.72
+    0.55,
+    0.46,
+    0.36
    ],
    "smoothness": 0.05,
    "metallic": 0.0,

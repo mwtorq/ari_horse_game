@@ -190,6 +190,9 @@ bpy.context.view_layer.objects.active = objs[0]
 bpy.ops.object.join()
 rack = bpy.context.view_layer.objects.active
 rack.name = "WashRack"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import yard_props
+yard_props.dress("WashRack", [rack])
 if "--preview" not in argv:
     bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, "WashRack.fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, object_types={'MESH'},

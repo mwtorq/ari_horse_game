@@ -9336,11 +9336,34 @@ def c_canyonwall():
 
 
 def c_cairn():
-    """A waymark of stacked stones, 1.6 m."""
+    """A waymark of stacked fieldstones, 1.6 m (B1984: five jagged plates on a stick looked like a little fir tree): a rough cone
+    laid course by course, big flat stones at the foot, chinks between them, a long one set on top, some gone over with lichen."""
+    import random as _r
+    rng = _r.Random(77)
     m = Mesh("Cairn")
-    for k, (r, z) in enumerate(((0.62, 0.22), (0.5, 0.6), (0.4, 0.92), (0.3, 1.2), (0.2, 1.42))):
-        _blob(m, "t_beachrock", (0.05 * (k % 2), 0.04 * k, z), (r, r * 0.9, 0.24), 11 + k, sub=3, rough=0.4, freq=1.9)
-    return m.finish()
+    z, seed = -0.06, 500
+    _blob(m, "t_beachrock", (0, 0, 0.35), (0.40, 0.40, 0.50), 499, sub=2, rough=0.1)            # the dark heart of it, behind the chinks
+    _blob(m, "t_beachrock", (0, 0, 0.85), (0.17, 0.17, 0.45), 498, sub=1, rough=0.1)
+    for k, (n, r) in enumerate(((9, 0.61), (8, 0.55), (9, 0.49), (7, 0.43), (6, 0.37), (6, 0.315), (5, 0.26), (4, 0.20), (3, 0.14))):
+        h, turn = rng.uniform(0.145, 0.185) - 0.004 * k, rng.uniform(0, math.tau)
+        for q in range(n):
+            a = turn + math.tau * (q + rng.uniform(-0.12, 0.12)) / n
+            w = math.pi * r / n * rng.uniform(0.82, 1.30)                          # half its length along the course
+            deep, tall = rng.uniform(0.13, 0.19) - 0.008 * k, h * rng.uniform(0.44, 0.72)
+            c = Vector(((r - deep * 0.55 + rng.uniform(-0.04, 0.05)) * math.cos(a), (r - deep * 0.55) * math.sin(a), z + h / 2 + rng.uniform(-0.012, 0.012)))
+            seed += 1
+            _blob(m, "t_lichenrock" if rng.random() < 0.14 else "t_beachrock", (0, 0, 0), (1, 1, 1), seed, sub=2, rough=0.55, freq=1.7)
+            out, side, tip = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)), rng.uniform(-0.12, 0.12)
+            for v in {v for f in m.last_blob for v in f.verts}:
+                e = Vector([math.copysign(abs(u) ** 0.72, u) for u in v.co])                 # squarer than an egg: split stone, not pebbles
+                v.co = c + out * e.x * deep + side * e.y * w + Vector((0, 0, e.z * tall + e.y * w * tip))
+        z += h
+    _blob(m, "t_beachrock", (0.015, 0.0, z + 0.09), (0.115, 0.085, 0.15), 611, sub=2, rough=0.3, freq=1.6)
+    for q in range(7):                                                              # a few that rolled off
+        a, d = rng.uniform(0, math.tau), rng.uniform(0.72, 1.05)
+        u = rng.uniform(0.05, 0.11)
+        _blob(m, "t_beachrock", (d * math.cos(a), d * math.sin(a), u * 0.3), (u * 1.3, u, u * 0.7), 620 + q, sub=2, rough=0.3, freq=1.5)
+    return soften(m.finish(), 34.0)
 
 
 def c_waterfall():
@@ -11923,8 +11946,9 @@ def c_pologoal():
     for a in range(8):
         for b in range(5):
             quad = [at(a / 8, b / 5), at((a + 1) / 8, b / 5), at((a + 1) / 8, (b + 1) / 5), at(a / 8, (b + 1) / 5)]
-            m.poly("t_white" if b == 2 else "t_red", quad)
-            m.poly("t_white" if b == 2 else "t_red", [(x, y + 0.003, z) for x, y, z in reversed(quad)])
+            for t in ([quad[0], quad[1], quad[3]], [quad[1], quad[2], quad[3]]):        # split the same way on both sides, or they cut through each other
+                m.poly("t_white" if b == 2 else "t_red", t)
+                m.poly("t_white" if b == 2 else "t_red", [(x, y + 0.006, z) for x, y, z in reversed(t)])
     for k in range(9):                                                        # the pad's cover is laced up one side, with a strap above and below each band
         m.beam("t_rope", (-0.02, -0.166, 0.36 + 0.3 * k), (0.02, -0.166, 0.44 + 0.3 * k), 0.008)
     for z in (0.31, 1.40, 2.30, 2.96):
