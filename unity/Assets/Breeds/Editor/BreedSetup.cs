@@ -896,7 +896,21 @@ namespace Breeds.EditorTools
                 }
             }
             if (skinAt != null && comb != null)
-                CombOver(comb, verts, locks.SelectMany(l => l.v).ToArray(), locks.Where(l => l.neck).Select(l => l.root).ToArray(), skinAt, skinN, segH, segA, segN, side, way, last, L, middle, fall);
+            {
+                // Each coat point's strongest bone, and whether the hair has the bones it hangs on (not so for the ears).
+                var most = new string[skinAt.Length]; var hold = new bool[skinAt.Length];
+                var known = coat.bones.Select(t => t != null && System.Array.IndexOf(smr.bones, t) >= 0).ToArray();
+                var coatWeights = coatMesh.boneWeights;
+                for (int i = 0; i < most.Length; i++)
+                {
+                    var mix = new Dictionary<int, float>();
+                    Share(coatWeights[i], 1f, mix, b => b < known.Length);
+                    int top = -1; float held = 0f;
+                    foreach (var w in mix) { if (top < 0 || w.Value > mix[top]) top = w.Key; if (known[w.Key]) held += w.Value; }
+                    most[i] = top >= 0 && coat.bones[top] != null ? coat.bones[top].name : ""; hold[i] = held > 0.5f;
+                }
+                CombOver(comb, verts, locks.Select(l => l.v.ToArray()).ToList(), locks.Select(l => l.neck).ToArray(), locks.Where(l => l.neck).Select(l => l.root).ToArray(), skinAt, skinN, most, hold, segH, segA, segN, side, way, last, L, middle, fall, keep);
+            }
             Debug.Log($"[Breeds] pulled mane: {whole.Count} locks shortened of {locks.Count} pieces, {lifted} points lifted off the coat on {src.name}");
             return maned;
         }
@@ -915,9 +929,10 @@ namespace Breeds.EditorTools
         /// combed over them, its ends tucked under the locks. Cards use the hair picture's block of short tufts. Same maths
         /// as comb_over in Tools/blender/breed_preview.py.
         /// </summary>
-        static void CombOver(Comb comb, Vector3[] verts, int[] hair, Vector3[] roots, Vector3[] skinAt, Vector3[] skinN, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, Vector3 way, float last, float L, float middle, float fall)
+        static void CombOver(Comb comb, Vector3[] verts, List<int[]> locks, bool[] neck, Vector3[] roots, Vector3[] skinAt, Vector3[] skinN, string[] most, bool[] hold, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, Vector3 way, float last, float L, float middle, float fall, float keep)
         {
             const int S = 60, Cards = 120;
+            var hair = locks.SelectMany(l => l).ToArray();
             Vector3 Up(Vector3 p)
             {
                 float best = float.MaxValue; int k = 0;
@@ -943,9 +958,10 @@ namespace Breeds.EditorTools
                 foreach (float r in new[] { 0.03f, 0.05f, 0.08f })
                 {
                     float top = float.MinValue;
-                    foreach (var p in skinAt)
+                    for (int i = 0; i < skinAt.Length; i++)
                     {
-                        Vector3 d = p - b;
+                        if (!hold[i]) continue;
+                        Vector3 d = skinAt[i] - b;
                         if (Mathf.Abs(Vector3.Dot(d, a)) >= r * L || Mathf.Abs(Vector3.Dot(d, side)) >= r * L) continue;
                         float h = Vector3.Dot(d, nrm);
                         if (Mathf.Abs(h) < 0.2f * L) top = Mathf.Max(top, h);
@@ -996,7 +1012,7 @@ namespace Breeds.EditorTools
                 for (int i = 0; i < skinAt.Length; i++)
                 {
                     float d = (skinAt[i] - p).sqrMagnitude;
-                    if (d >= dist[Near - 1]) continue;
+                    if (!hold[i] || d >= dist[Near - 1]) continue;
                     int q = Near - 1;
                     while (q > 0 && dist[q - 1] > d) { dist[q] = dist[q - 1]; best[q] = best[q - 1]; q--; }
                     dist[q] = d; best[q] = i;
@@ -1014,7 +1030,7 @@ namespace Breeds.EditorTools
             float[] across = { -0.027f, -0.020f, -0.011f, -0.002f, 0.009f, 0.022f }, rise = { 0f, 0.45f, 0.85f, 1f, 0.85f, 0f }, along = { 0f, 0.2f, 0.42f, 0.62f, 0.82f, 1f };
             for (int j = 0; j < Cards; j++)
             {
-                float t = 0.15f + 0.85f * ((j + Rnd()) / Cards), f = t * S;
+                float t = 0.15f + 0.81f * ((j + Rnd()) / Cards), f = t * S;
                 int q = Mathf.Min(S - 1, (int)f);
                 Vector3 b = On(skin, f), nrm = On(ups, f), a = (skin[Mathf.Min(S, q + 2)] - skin[Mathf.Max(0, q - 1)]).normalized;
                 float h = On(line, f).x, thin = 0.25f + 0.75f * Mathf.SmoothStep(0f, 1f, (t - 0.15f) / 0.25f);       // the mane runs out on the withers
@@ -1036,6 +1052,61 @@ namespace Breeds.EditorTools
                     if (c == 0) continue;
                     int i0 = first + 2 * c - 2;
                     comb.tri.AddRange(new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 });       // the hair material shows both sides
+                }
+            }
+
+            // The forelock: the scraps between the ears go under the skin, and long hair from the poll falls over the forehead.
+            for (int l = 0; l < locks.Count; l++)
+            {
+                Vector3 mean = Vector3.zero;
+                foreach (int v in locks[l]) mean += verts[v];
+                if (neck[l] && (last - Vector3.Dot(mean / locks[l].Length, way)) / L < 0.93f) continue;
+                foreach (int v in locks[l]) { float off = Off(verts[v], out var face, out _); verts[v] += face * (-0.02f * L - Mathf.Max(off, 0f)); }
+            }
+            // The head is turned in the rest pose, so its middle comes from its own ears and eyes.
+            Vector3 Mean(string key, ref bool all)
+            {
+                Vector3 sum = Vector3.zero; int count = 0;
+                for (int i = 0; i < most.Length; i++) if (most[i].IndexOf(key, System.StringComparison.OrdinalIgnoreCase) >= 0) { sum += skinAt[i]; count++; }
+                all &= count > 0;
+                return sum / Mathf.Max(1, count);
+            }
+            bool head = true;
+            Vector3 earL = Mean("L_Ear", ref head), earR = Mean("R_Ear", ref head), eyeL = Mean("L_Eye", ref head), eyeR = Mean("R_Eye", ref head);
+            if (!head) { Debug.LogWarning("[Breeds] forelock: no ears or eyes on the coat"); return; }
+            const int Steps = 7, Forelock = 18;
+            Vector3 wayAcross = (earR - earL).normalized, mid = (earL + earR) / 2f, go = (eyeL + eyeR) / 2f - mid, at0 = mid - go.normalized * (0.05f * L);
+            var line2 = new Vector3[Steps + 1]; var faces = new Vector3[Steps + 1];
+            float longest = keep >= 1f ? 0.33f : 0.25f;
+            for (int c = 0; c <= Steps; c++)
+            {
+                float off = Off(at0, out var face, out _);
+                at0 += face * (0.006f * L - off); at0 += wayAcross * Vector3.Dot(mid - at0, wayAcross);
+                line2[c] = at0; faces[c] = face;
+                go = (go - face * Vector3.Dot(go, face)).normalized;
+                at0 += go * (longest * L / Steps);
+            }
+            for (int j = 0; j < Forelock; j++)
+            {
+                float s0 = 2f * (j + Rnd()) / Forelock - 1f, size = (0.55f + 0.45f * Rnd()) * (1f - 0.25f * Mathf.Abs(s0)), half = 0.011f * L * (0.7f + 0.6f * Rnd());
+                float bend = (Rnd() - 0.5f) * 0.045f - 0.018f * s0, loft = 0.004f + 0.012f * Rnd(), strip = Rnd() < 0.5f ? 0.43f : 0.012f;
+                int first = comb.at.Count;
+                for (int c = 0; c <= Steps; c++)
+                {
+                    float u = (float)c / Steps, f = u * size * Steps; int q = Mathf.Min(Steps - 1, (int)f);
+                    float s = s0 * (0.014f + 0.020f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f))) + bend * u * u;
+                    Vector3 p = Vector3.Lerp(line2[q], line2[q + 1], f - q) + wayAcross * (s * L);
+                    float off = Off(p, out var face, out int k);
+                    p += face * ((loft * (0.5f + Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f))) + 0.002f) * L - off);
+                    Vector3 lit = (face + wayAcross * (s * 12f)).normalized;
+                    for (int e = -1; e <= 1; e += 2)
+                    {
+                        comb.at.Add(p + wayAcross * (half * (1f - 0.35f * u) * e)); comb.lit.Add(lit); comb.coat.Add(k);
+                        comb.uv.Add(new Vector2(strip + 0.375f * u, e < 0 ? 0.702f : 0.818f));
+                    }
+                    if (c == 0) continue;
+                    int i0 = first + 2 * c - 2;
+                    comb.tri.AddRange(new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 });
                 }
             }
         }
