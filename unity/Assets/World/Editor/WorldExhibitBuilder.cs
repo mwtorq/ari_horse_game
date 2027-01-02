@@ -172,7 +172,7 @@ namespace World.EditorTools
                     cam.transform.SetPositionAndRotation(v.from, Quaternion.LookRotation(v.to - v.from));
                     HallFill(HallLight.Measure(v.from));
                     Render(cam, $"{dir}/world-exhibit-{v.name}.png", 1280, 720);
-                    RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe;
+                    RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe; HallLight.Mirror(false);
                 }
                 TowerNight(look, () =>
                 {
@@ -181,14 +181,14 @@ namespace World.EditorTools
                     cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(At(5f, 60f, 1.2f) - p));
                     HallFill(HallLight.Measure(p));
                     Render(cam, $"{dir}/world-exhibit-night.png", 1280, 720);
-                    RenderSettings.ambientMode = m0; RenderSettings.ambientProbe = p0;
+                    RenderSettings.ambientMode = m0; RenderSettings.ambientProbe = p0; HallLight.Mirror(false);
                 });
             }
             finally
             {
                 look.StillHide();
                 show.StillHide();
-                RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe;
+                RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe; HallLight.Mirror(false);
                 RenderSettings.fogStartDistance = fogFrom;
                 RenderSettings.fogEndDistance = fogTo;
                 global::Ranch.RanchMemory.CheckEnd();

@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 31, 2026 (through PR 1476): in active development.
+Status as of January 1, 2027 (through PR 1480): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -182,6 +182,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - In the bright look fall lawns are dry straw in sun and shade (B2405).
   - In the bright look scarlet, rust, late-green and blossoming trees show real leaves, like every other tree (B2413).
   - By moonlight trees lose most of their green, as the grass does (B2415).
+  - In the bright look woods far up a hillside are the same green as the trees near you (B2419).
+  - Lawns seen from a height are even grass, with no dark lines between the blades (B2421).
   - The ground between meadow grasses is as calm as the blades, with no lime specks (B2409).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).
@@ -217,6 +219,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Black legs on bays, buckskins and duns show tendon, joint and fine hair, and are still clearly black.
   - In open shade the folds of the flank, chest and elbow are dark, with no gray film over them.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
+  - The gray Arabian's fine freckles run from its body down its legs, with no dark patches or line at the hind legs.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
   - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
@@ -787,6 +790,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its turf is mowed short, without the tall clumps and wildflowers of the meadow around it, and worn to earth in both goal mouths and at the center spot.
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
   - Three of the drovers' horses stand and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
+  - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a tufted tail.
@@ -2236,6 +2240,7 @@ Use those only for testing a branch.
     - In the saddle your horse has to stand while you unload, talk or hand something over.
   - As park ranger you find a lost girl on the park loop, and she walks beside your horse until you reunite her with her mother.
   - You also ride beside a cyclist pedaling a green city bike until he slows down, check on a family's picnic, and get off to drag a fallen branch off the bridle path yourself.
+    - The ranger post by the park's shed has Dale's own horse tied at its rail beside the trough.
   - At the stadium you set out the caps and scarves, fold a jersey or pack a signed ball while the fan steps up to the counter and walks off with it, carry a box over to restock, and count the cash register.
   - The stable hand forks out a stall into the wheelbarrow, carries hay, grain and water to the two tied horses, brushes one and leads the other around the yard.
   - Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.

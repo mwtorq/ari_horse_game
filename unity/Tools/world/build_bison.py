@@ -122,7 +122,7 @@ def reshape(v):
     z = z - 0.085 * np.exp(-((f + 0.2) / 0.36) ** 2) * body * (1 - smooth(0.78, 1.05, z))
     x = x * (1 + 0.10 * np.exp(-((f + 0.15) / 0.4) ** 2) * body)
     # Shorter, stockier legs: squeeze everything below the belly line, and lower the body and head to match.
-    L, k = 0.8, 0.72
+    L, k = 0.8, 0.80                                         # 0.72 to build 3770: knee deep in the grass it stood on stumps
     headw = np.maximum(hw, smooth(0.75, 0.95, f))
     zl = np.where(z < L, z * k, z - L * (1 - k))
     z = headw * np.maximum(z - L * (1 - k), 0.05) + (1 - headw) * zl
@@ -194,17 +194,29 @@ for me in (coat, eye):
     we_ = bone_w(nm_, ("Ear",)) if me is coat else np.zeros(len(co))
     new = big_head(new, wh_, we_, np.sign(new[:, 0] - HEAD0[0]))
     if me is coat:
-        # The horse grazes with its hind feet well under it, and squeezed to a bison's short legs that read as a crouch
-        # (B1984, build 3765): each shank swings back under its own hock until it stands nearly upright.
+        # The horse grazes with its hind feet well under it, and squeezed to a bison's short legs that read as a crouch with the
+        # hocks thrown out behind (B1984, builds 3765 and 3770). Each hind leg is drawn straight: the middle of the leg, height
+        # by height, is brought onto a gentle line from the stifle to a foot just behind it, keeping a third of its bend.
         for sd in ("_L_", "_R_"):
-            shank = bone_w(nm_, tuple("BN" + sd + k for k in ("HorseLink", "Foot", "Toe_2")))
-            leg = shank > 0.5
-            hock = leg & (new[:, 2] > np.percentile(new[leg, 2], 88))
-            low = leg & (new[:, 2] < np.percentile(new[leg, 2], 40))
-            top, sole = float(np.median(new[hock, 2])), float(np.median(new[low, 2]))
-            swing = float(np.median(new[hock, 1]) - 0.05 - np.median(new[low, 1]))
-            new[:, 1] += shank * max(0.0, swing) * 0.8 * np.clip((top - new[:, 2]) / (top - sole), 0, 1.05)
-            print("hind shank", sd, "swings back", round(swing * 0.8, 3))
+            leg_w = bone_w(nm_, tuple("BN" + sd + k for k in ("Calf", "HorseLink", "Foot", "Toe_2")))
+            leg = leg_w > 0.6
+            zs, ys = new[leg, 2], new[leg, 1]
+            top, sole = float(np.percentile(zs, 97)), float(zs.min())
+            hs = np.linspace(sole + 0.02, top, 14)
+            mid = np.array([np.median(ys[np.abs(zs - h) < 0.05]) for h in hs])
+            mid = np.convolve(np.pad(mid, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+            line = mid[-1] + 0.10 * (hs[-1] - hs) / (hs[-1] - hs[0])
+            shift = (line - mid) * 0.68
+            shift *= np.clip((hs[-1] - hs) / 0.12, 0, 1)
+            new[:, 1] += leg_w * np.interp(new[:, 2], hs, shift)
+            # The forelegs carry the hump: thick from the knee down, each about its own middle, height by height.
+            arm_w = bone_w(nm_, ("BN_l_Forearm" if sd == "_L_" else "BN_R_Forearm", "BN" + sd + "Hand"))
+            fore = arm_w > 0.5
+            hs2 = np.linspace(new[fore, 2].min(), new[fore, 2].max(), 12)
+            for c_ in (0, 1):
+                mid2 = np.array([np.median(new[fore, c_][np.abs(new[fore, 2] - h) < 0.05]) for h in hs2])
+                new[:, c_] += (new[:, c_] - np.interp(new[:, 2], hs2, mid2)) * 0.55 * arm_w * (1 - smooth(0.42, 0.62, new[:, 2]))
+            print("hind leg", sd, "shift", [round(float(q), 2) for q in shift])
     if me is coat:
         HEADPTS = new[reshape.head]
         HEADAT = KDTree(len(new))
@@ -257,8 +269,11 @@ for fc in _fill:                                             # one spot of the n
                 lp[uvl].uv = other[uvl].uv
 print("holes closed", len(_fill))
 _soft = [vv for vv in bm.verts if vv.co.z > 0.34 and head_w(vv.co) < 0.1]
+_hocks = [vv for vv in bm.verts if vv.co.y > 0.2 and 0.13 < vv.co.z <= 0.6 and head_w(vv.co) < 0.1]      # the chestnuts and the point of the hock stood out as spikes
 for _ in range(5):
     bmesh.ops.smooth_vert(bm, verts=_soft, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+for _ in range(6):
+    bmesh.ops.smooth_vert(bm, verts=_hocks, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 bm.normal_update()
 # The shaggy cape: the front half's skin is pushed out into a thick coat of long fur (neck, hump, shoulders, upper
 # front legs, head), with a beard hanging under the chin. Its faces take the darker shag material, the hem ragged.
@@ -387,8 +402,12 @@ def crowded(p, gap):
     return any((p - q).length_squared < gap * gap for q in placed)
 
 
+from mathutils.bvhtree import BVHTree
+_hull = BVHTree.FromBMesh(bm)
 for fc in spots:
     c = fc.calc_center_median(); n = fc.normal.copy()
+    if _hull.ray_cast(c + n * 0.015, n, 0.22)[0] is not None:
+        continue                                             # in the fold behind the elbow: a lock there stuck out through the flank as a black spike
     w = cape_w(c)
     hw_ = head_w(c)
     mop = hw_ > 0.5 and n.y < 0.2 and c.z > 0.36               # dark curls over the forehead, from the horns to the eyes
