@@ -305,6 +305,27 @@ def comb_over(o, arm):
                 verts.append(p + ACROSS * w * e); norms.append(tuple(look)); groups.append([(m, w_ / tot) for m, w_ in gs])
                 uvs.append((strip + 0.375 * u, 0.702 if e < 0 else 0.818))
             if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n - 1, i0 + 2 * n + 1, i0 + 2 * n))
+    # The undercoat of the mane: close to the neck, under the locks, so no bare skin shows where two locks part. It is as
+    # long as the mane is there, and runs out at the withers with it.
+    deep = np.zeros(S + 1); H = ((P[hair] - base) * nr).sum(1); W = (P[hair] - base) @ SIDE * fall
+    for q in range(S + 1):
+        on = -H[(np.abs(X - q) < 3) & (W > 0)]
+        deep[q] = np.clip(np.percentile(on, 85), 0, 0.3 * L) if len(on) else 0
+    deep = even(np.array([deep[max(0, q - 5):q + 6].max() for q in range(S + 1)]), 14); r = np.clip(np.arange(S + 1) / S / 0.6, 0, 1); deep = np.maximum(deep, 0.85 * deep.max() * r * r * (3 - 2 * r))
+    for j in range(UNDER):
+        x = (0.09 + 0.83 * (j + rnd()) / UNDER) * S; q = min(S - 1, int(x)); g = x - q; up = ups[q] * (1 - g) + ups[q + 1] * g
+        size = (deep[q] * (1 - g) + deep[q + 1] * g) * ((1.15 if keep >= 1 else 0.75) + 0.40 * rnd()); wide = 0.020 * L * (0.75 + 0.5 * rnd()); lean = (rnd() - 0.5) * 0.10; high = 0.002 + 0.0025 * rnd(); strip = 0.43 if rnd() < 0.5 else 0.012
+        if size < 0.02 * L: continue
+        p = skin[q] * (1 - g) + skin[q + 1] * g; go = SIDE * fall + way * lean; go = go / np.linalg.norm(go); i0 = len(verts)
+        for n in range(STEPS + 1):
+            u = n / STEPS; d, face, k = out(p); p = p + face * ((-0.008 if n == 0 else high) * L - d)
+            go = go - up * 0.25 + way * lean * 0.2; go = go - face * (go @ face); go = go / np.linalg.norm(go); wid = np.cross(face, go); w = wide * (1 - 0.25 * u)
+            gs = [(cg[t.group], t.weight) for t in coat.data.vertices[k].groups if cg.get(t.group) in known]; tot = sum(w_ for _, w_ in gs) or 1
+            for e in (-1, 1):
+                verts.append(p + wid * w * e); norms.append(tuple(face)); groups.append([(m, w_ / tot) for m, w_ in gs])
+                uvs.append((strip + 0.375 * u, 0.702 if e < 0 else 0.818))
+            if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n, i0 + 2 * n + 1, i0 + 2 * n - 1))
+            p = p + go * size / STEPS
     me = bpy.data.meshes.new("CombOver"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()
     for poly in me.polygons: poly.use_smooth = True
     me.normals_split_custom_set_from_vertices(norms)
@@ -320,7 +341,7 @@ def comb_over(o, arm):
     return ob
 
 
-FORELOCK = 18
+FORELOCK, UNDER = 18, 46
 
 
 def crest_line(crest):

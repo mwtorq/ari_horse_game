@@ -300,11 +300,11 @@ bpy.ops.object.select_all(action='DESELECT')
 for o in items: o.select_set(True)
 bpy.context.view_layer.objects.active = items[0]
 CUP = 2.4                                                               # the small cup takes a bigger share of the picture, for its print
-for v in next(o for o in items if o.name == 'Carry_cup').data.vertices: v.co *= CUP
+for v in (v for o in items if o.name == 'Carry_cup' for v in o.data.vertices): v.co *= CUP
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=3.0 / SIZE, area_weight=0.0, correct_aspect=True)
 bpy.ops.object.mode_set(mode='OBJECT')
-for v in next(o for o in items if o.name == 'Carry_cup').data.vertices: v.co /= CUP
+for v in (v for o in items if o.name == 'Carry_cup' for v in o.data.vertices): v.co /= CUP
 for o in items: print('RESULT', o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'triangles')
 for o in items: o.location.x = 0                                        # the coordinates in the materials are each object's own
 w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True
