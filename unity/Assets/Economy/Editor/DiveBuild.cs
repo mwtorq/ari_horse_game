@@ -283,6 +283,15 @@ namespace Economy.EditorTools
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f) * go.transform.rotation);
             go.transform.localScale *= scale;
             NoShadow(go);
+            var all = go.GetComponentsInChildren<Renderer>(true);
+            var far = all.Where(x => x.name.EndsWith("_Far")).ToArray();
+            if (far.Length > 0 && go.GetComponentInChildren<LODGroup>(true) == null)      // the sea city's coral has a light copy for far off: never both at once
+            {
+                var lods = go.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.22f, all.Except(far).ToArray()), new LOD(0.028f, far) });
+                lods.RecalculateBounds();
+            }
             if (!solid) return true;
             var mf = go.GetComponentInChildren<MeshFilter>();        // so a diver bumps into the big ones
             if (mf == null || mf.sharedMesh == null) return true;

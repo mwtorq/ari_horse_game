@@ -267,8 +267,9 @@ namespace World.EditorTools
             // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
             // swallows red, so the corals give some of their own color back
             { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.97f, 0.47f, 0.42f), 0.12f, 0f, 0.46f) },
-            { "m_reef_tip", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1.1f, 0.82f, 0.74f), 0.12f, 0f, 0.4f) },       // the pale growing ends of the branch corals (B1984)
             { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.62f, 0.30f), 0.12f, 0f, 0.24f) },
+            { "m_reef_stag", new Spec(Tex + "mer_staghorn_diff.jpg", Tex + "mer_staghorn_nor.jpg", C(1f, 0.66f, 0.64f), 0.12f, 0f, 0.42f) },      // the sea city's branching corals (make_staghorn_tex.py, B1984)
+            { "m_reef_staggold", new Spec(Tex + "mer_staghorn_diff.jpg", Tex + "mer_staghorn_nor.jpg", C(1f, 0.82f, 0.56f), 0.12f, 0f, 0.28f) },
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
@@ -1409,7 +1410,7 @@ namespace World.EditorTools
                     }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
-                    if (model == "Coral") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, 0.028f);
+                    if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
@@ -2020,16 +2021,16 @@ namespace World.EditorTools
             model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
-        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it.</summary>
-        static void KelpFar(GameObject inst)
+        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>
+        static void KelpFar(GameObject inst, float near = 0.30f, float gone = 0.04f)
         {
             if (inst.GetComponentInChildren<LODGroup>(true) != null) return;
             var all = inst.GetComponentsInChildren<Renderer>(true);
             var far = all.Where(r => r.name.EndsWith("_Far")).ToArray();
-            if (far.Length == 0) { Cull(inst, 0.04f); return; }
+            if (far.Length == 0) { Cull(inst, gone); return; }
             var lods = inst.AddComponent<LODGroup>();
             lods.fadeMode = LODFadeMode.None;
-            lods.SetLODs(new[] { new LOD(0.30f, all.Except(far).ToArray()), new LOD(0.04f, far) });
+            lods.SetLODs(new[] { new LOD(near, all.Except(far).ToArray()), new LOD(gone, far) });
             lods.RecalculateBounds();
         }
 
@@ -2304,9 +2305,7 @@ namespace World.EditorTools
                     float turn = R(0f, 360f);
                     g.transform.localRotation = Quaternion.Euler(0f, tall ? Stream(turn) : turn, 0f);
                     g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
-                    var mr = g.GetComponentInChildren<MeshRenderer>(true);
-                    if (tall) KelpFar(g);
-                    else if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, 0.028f);
+                    if (tall) KelpFar(g); else KelpFar(g, 0.22f, 0.028f);
                     n++;
                 }
             }

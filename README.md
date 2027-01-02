@@ -962,6 +962,7 @@ Each sport has a venue out in the countryside, with a host:
 - Townsfolk, children and city crowds come and go with the time of day.
 - People walk the town and city sidewalks in natural curves with their feet planted, and neighbors stop to chat.
   - Women walk upright, with the leg that carries them nearly straight (B2325).
+  - Most people of the crowd have three sets of clothes, with every garment dyed whole (B2328).
   - Their feet, shins and arms point the way a real walker's do, standing, talking and sitting too.
   - They stand and walk with straight backs.
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
@@ -1162,7 +1163,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Plaster walls have a fine trowel grain and faint weather streaks, and brick and stone walls are a calmer, less orange color.
   - Painted houses, doors and shutters are a softer, weathered blue, red or green instead of bright toy colors.
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
-- The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
+- The sea city's coral grows as real reef coral: rose and golden branching colonies, and boulder corals with winding ridges, on a natural rock.
+  - The branches are slim and fork toward the light, rough with tiny cups, dark at the foot and pale at the growing tips, and the boulder corals spread low over the stone.
   - Its rocks have ledges and a living skin of pink crust and olive algae, with knobby corals and tufts of weed between the branches (B1984).
   - Meadows of sea grass, all leaning with one current and with broken coral lying in them, grow around the rocks, coral and kelp between the sea city's buildings (B1984).
   - Pebbles, ribbed shells and broken coral lie scattered over the open sand.
