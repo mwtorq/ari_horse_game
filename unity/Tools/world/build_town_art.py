@@ -16985,6 +16985,36 @@ def kept_goods(name):
     return goods
 
 
+WEEDS = ("m_seagrass", "m_kelpleaf", "m_kelpstem")                                      # single sheets that the sea city's buildings are grown with
+
+
+def sea_far(ob, tris, grass, kelp, out=("m_barnacle", "t_rope", "t_rope_laid", "t_bronze")):
+    """<model>_Far for a sea city building (the 3 GB iPad, Jan 2, 2027): the same walls, tiers and shell brought down to about `tris`
+    triangles, without the barnacles, the cordage and the kelp's thin stems, one blade of sea grass in `grass`
+    and one kelp leaf in `kelp`, broader by as much as the missing ones covered."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    used = {q.name.split(".")[0] for q in ob.data.materials}
+    name = ob.name
+    body = far_copy(ob, keep=0.0, fold={**{k: None for k in used if k in WEEDS or k in out}})
+    body.name = "SeaBody"
+    _lighter(body, tris)
+    weed = far_copy(ob, keep=0.0, fold={k: None for k in used if k not in WEEDS or k == "m_kelpstem"}, always={"m_seagrass": grass, "m_kelpleaf": kelp})
+    me = weed.data
+    co = np.array([v.co for v in me.vertices])
+    side, who = cKDTree(co).query(co, k=2)                                            # a blade's vertices stand in pairs across it
+    wide, slot = np.ones(len(co)), [q.name.split(".")[0] for q in me.materials]
+    for f in me.polygons:
+        wide[list(f.vertices)] = max(1.0, {"m_seagrass": min(grass * 0.7, 4.5), "m_kelpleaf": kelp * 0.8}[slot[f.material_index]])
+    near = (side[:, 1] < 0.05) & (side[:, 1] > 1e-4)
+    co[near] += ((co - co[who[:, 1]]) * 0.5 * (wide - 1)[:, None])[near]
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+    far = join_objects([body, weed], name + "_Far")
+    print("SEA FAR", name, sum(len(q.vertices) - 2 for q in far.data.polygons))
+    return far
+
+
 def export_mer():
     """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json.
     Its coral and kelp are build_mer_life.py's (B1569)."""
@@ -17016,7 +17046,8 @@ def export_mer():
             mer_tiles.lay(ob)
         mer_growth.stain(ob)
         soften(ob, recalc=name in ("MerArch", "MerStable"))
-        export([ob] + ([goods] if goods is not None else []), name, smooth=True)
+        far = sea_far(ob, 6500, 7, 1) if name == "MerTheater" else sea_far(ob, 6500, 9, 2) if name == "MerStable" else None
+        export([ob] + [o for o in (goods, far) if o is not None], name, smooth=True)
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
     keep = [e for e in old if not (e["m"].startswith("MerDome") or e["m"] == "MerSpire")]
