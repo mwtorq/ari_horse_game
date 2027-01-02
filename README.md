@@ -167,6 +167,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - fuss over a horse with a wash, a brush and new tack
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
+- Every tree on the land throws its shade on the grass, as far as you can see from a hilltop.
 - After dark the country has a real night sky: a deep blue that lightens toward the horizon, soft clouds lit by the moon, hundreds of stars from faint to bright, and the moon itself.
   - By moonlight the lanes, fences and barns stay easy to make out.
 - If you are still up at midnight, the day ends and you wake at home.

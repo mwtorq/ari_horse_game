@@ -64,6 +64,23 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
 }
 
+// The shade of trees past the reach of the real shadows (B2312): WorldTreeShade.cs draws every crown of the land into one
+// picture. It is read toward the sun at two heights of a crown, so the shade falls away from the sun and grows longer as
+// the sun sinks, and it takes over just where the real shadows fade out. Returns what to multiply the ground by.
+TEXTURE2D(_WorldTreeShade); SAMPLER(sampler_WorldTreeShade);
+half _WorldTreeShadeOn;
+half3 WorldTreeShade(float3 p)
+{
+    half past = _WorldTreeShadeOn * GetMainLightShadowFade(p);
+    half power = saturate(dot(_MainLightColor.rgb, half3(0.3h, 0.59h, 0.11h)) * 1.3h);           // the moon throws hardly any
+    UNITY_BRANCH
+    if (past * power < 0.01h) return 1.0h;
+    float2 lean = _MainLightPosition.xz / max(_MainLightPosition.y, 0.3);
+    float2 low = (p.xz + lean * 2.6) / 9000.0 + 0.5, high = (p.xz + lean * 5.6) / 9000.0 + 0.5;
+    half s = 0.5h * (SAMPLE_TEXTURE2D(_WorldTreeShade, sampler_WorldTreeShade, low).r + SAMPLE_TEXTURE2D(_WorldTreeShade, sampler_WorldTreeShade, high).r);
+    return lerp(1.0h, half3(0.40h, 0.43h, 0.50h), s * past * power);
+}
+
 // Winter: dry grass stands through the snow on every lawn and field, and past the last tuft the field turned clean white
 // along a line (B2309, build 3769, style-winter-lane). The stalks go on to the horizon: seen from a saddle they stand one
 // behind the other and hide much of the snow, seen from a hilltop they hardly show. Returns what to multiply the ground by.
@@ -155,7 +172,7 @@ void WorldFarNormal(inout InputData inputData)
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
     WorldFarNormal(inputData);
-    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y);
+    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, albedo);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
 }
@@ -163,7 +180,7 @@ half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 
 half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 {
     WorldFarNormal(inputData);
-    surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y);
+    surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, surfaceData.albedo);
     return UniversalFragmentPBR(inputData, surfaceData);
 }
