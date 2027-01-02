@@ -865,6 +865,9 @@ Each sport has a venue out in the countryside, with a host:
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
   - Three of the drovers' horses stand and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
   - Every campfire in the open country has an iron tripod with a stew pot over it, and a coffee pot and tin cups on a block beside the stones (B1984).
+  - The fires burn on a heap of gray ash, with bark-covered sticks charred to black where they meet and coals glowing between them (B2541).
+  - Tents are sagging canvas with gathered door flaps, and you can see the bedroll inside (B2541).
+  - The log by each tent and the log at the cow camp are seats you can sit on (B2541).
   - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
@@ -1032,8 +1035,9 @@ Each sport has a venue out in the countryside, with a host:
     - Their shutters are upright boards with battens and worn paint, and the brick in each bare patch lies in courses behind a broken lip of plaster (B2492).
     - Each has an adobe bench along the porch wall that you can sit on, a clay water jar and a tin lantern by the door, and a beehive oven and a woodpile out back.
     - Their walls are hand-troweled mud plaster, with overlapping trowel swaths, hairline cracks, small pits and bits of straw, instead of smooth flat plaster.
-  - The lighthouse room’s stone dado is laid in three courses of blocks and its iron stair has ribbed treads on brackets, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
+  - The lighthouse room’s stone dado is laid in three courses of blocks, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
   - The lighthouse keeper's desk has a drawer, an open log book and a stool to sit on, and barn lanterns light the lighthouse, the huts, Trapper’s Cabin and the sawmill (B2382).
+  - The lighthouse stair is cast iron, with patterned wedge treads, slim balusters and one curved handrail, and oil cans and labeled tins stand on the shelf (B2542).
   - The Gem Mine’s spoil heaps are rough, lobed mounds of broken rock, and Ridge Vineyard’s yard is bare worn dirt, its vines stand in dark tilled earth, and drifts of meadow and dry grass run through its lawns (B1984).
   - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
   - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
@@ -1534,6 +1538,7 @@ Use those only for testing a branch.
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
   - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
   - Each has a made bed with a patchwork quilt, a table with a woven runner, ladder-back chairs with rush seats, a paneled wardrobe, an open shelf of books and crocks, and a striped or braided rag rug (B2522).
+  - A lantern hangs under each village porch where the porch light shines at night, and lit windows show a room with a lamp, a picture and furniture behind the curtains (B2541).
   - The fireplace is a real recess with logs on irons, beside a woven basket of split wood.
   - You can sit on the bench by the door.
   - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.

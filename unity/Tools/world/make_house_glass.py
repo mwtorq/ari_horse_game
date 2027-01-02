@@ -103,7 +103,60 @@ gy = (np.roll(wave, 1, 0) - np.roll(wave, -1, 0)) / (2 * px)
 nz = 1 / np.sqrt(1 + gx ** 2 + gy ** 2)
 nor = np.stack([-gx * nz, -gy * nz, nz], -1) * 0.5 + 0.5
 Image.fromarray(np.uint8(nor * 255 + 0.5)).resize((1024, 1024), Image.BOX).save(os.path.join(OUT, "town_house_glass_nor.jpg"), quality=93)
-room = np.clip(0.78 + 0.16 * noise(6, 0.35, 0.25), 0.45, 1.0)
-glow = room[..., None] * np.array([1.0, 0.94, 0.86]) * (1 - seen) + np.clip(cloth / np.maximum(seen, 1e-3) * 1.05, 0, 1) * seen * 0.9
+# After dark you look into the room behind each window (B2541: the glow was soft blotches, so a lit window read as a stain of light):
+# papered walls that fall off from a lamp, the ceiling's edge, a framed picture, a shelf or the top of a chair, all a little out of focus.
+tone = np.ones((N, N, 3)) * np.array([1.0, 0.93, 0.84])
+
+
+def put(mask, value, color=(1.0, 0.93, 0.84)):
+    """A thing in the room: its own brightness times the light that falls there."""
+    global thing, hue
+    thing = thing * (1 - mask) + value * mask
+    hue = hue * (1 - mask[..., None]) + np.array(color) * mask[..., None]
+
+
+thing, hue, light, own = np.ones((N, N)), tone.copy(), np.clip(0.66 + 0.10 * noise(6, 0.35, 0.25), 0.45, 0.9), np.zeros((N, N))
+for up, (v0, v1) in enumerate(((1.05, 2.45), (3.65, 5.05))):
+    for w_, (u0, u1) in enumerate(((-3.55, -1.95), (-0.55, 0.55), (1.95, 3.55))):
+        here = rect(u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0.02)
+        k = up * 3 + w_
+        wall = ((1.0, 0.92, 0.80), (0.93, 0.95, 0.84), (1.0, 0.88, 0.78), (0.90, 0.93, 0.95), (1.0, 0.94, 0.82), (0.98, 0.90, 0.84))[k]
+        paper = 1 + 0.05 * np.sign(np.sin(U * 2 * np.pi / 0.16))                              # striped wallpaper
+        put(here, 0.80 * paper, wall)
+        top = v1 - (0.52 if up else 0.20)                                                    # the ceiling: you look up at it from the street
+        put(here * soft(V, top - 0.008, top + 0.008), 0.98, (1.0, 0.95, 0.88))
+        put(here * rect(u0 - 0.1, u1 + 0.1, top - 0.055, top, 0.006), 0.58)                  # its molding
+        mid = (u0 + u1) / 2
+        lu, lv = (mid - 0.42, 0.10, mid + 0.34, mid + 0.40, mid - 0.14, mid - 0.36)[k], v0 + (0.62, 0.70, 0.66, 0.50, 0.56, 0.48)[k]
+        fu = (mid + 0.26, -0.20, mid - 0.30, mid - 0.22, mid + 0.24, mid + 0.20)[k]           # a picture on the wall
+        fw, fh, fv = (0.19, 0.11, 0.15, 0.16, 0.10, 0.17)[k], (0.14, 0.15, 0.19, 0.12, 0.13, 0.13)[k], top - (0.38, 0.34, 0.42, 0.28, 0.27, 0.28)[k]
+        put(rect(fu - fw, fu + fw, fv - fh, fv + fh), 0.24, (0.80, 0.60, 0.42))
+        put(rect(fu - fw + 0.025, fu + fw - 0.025, fv - fh + 0.025, fv + fh - 0.025), 0.88, (1.0, 0.95, 0.85))
+        put(rect(fu - fw + 0.06, fu + fw - 0.06, fv - fh + 0.05, fv + fh - 0.05), 0.42, ((0.62, 0.78, 0.66), (0.80, 0.68, 0.52), (0.58, 0.70, 0.84))[k % 3])
+        if k in (0, 4):                                                                      # a shelf of books and jars
+            sv, x = v0 + 0.40, mid + 0.02
+            put(rect(mid, u1, sv - 0.03, sv), 0.30, (0.78, 0.58, 0.40))
+            r2 = np.random.default_rng(40 + k)
+            while x < u1 - 0.1:
+                bw, bh = r2.uniform(0.025, 0.055), r2.uniform(0.13, 0.22)
+                put(rect(x, x + bw, sv, sv + bh, 0.004), r2.uniform(0.25, 0.65), ((0.9, 0.45, 0.35), (0.5, 0.65, 0.55), (0.55, 0.6, 0.85), (0.95, 0.8, 0.55))[r2.integers(4)])
+                x += bw + 0.006 + (0.07 if r2.random() < 0.2 else 0)
+        elif k in (2, 3, 5):                                                                 # the back of a chair, or a bed's headboard
+            cu = mid - 0.20 if k != 5 else mid + 0.30
+            bw, bt = (0.20, v0 + 0.34) if k == 2 else (0.42, v0 + 0.30)
+            arch = bt + 0.05 * np.cos(np.clip((U - cu) / bw, -1, 1) * np.pi / 2)
+            put(rect(cu - bw, cu + bw, v0 - 0.1, bt + 0.2) * (1 - soft(V, arch - 0.006, arch + 0.006)), 0.28, (0.80, 0.56, 0.38))
+        d2 = (U - lu) ** 2 + ((V - lv) * 1.1) ** 2
+        light = np.where(here > 0.5, 0.34 + 0.50 * np.exp(-d2 / 0.30) + 0.25 * np.exp(-d2 / 0.045), light)
+        sh = np.clip((lv + 0.10 - V) / 0.20, 0, 1)                                           # its shade, wider at the foot, and its stand
+        shade = rect(lu - 0.3, lu + 0.3, lv - 0.10, lv + 0.10, 0.004) * (1 - soft(np.abs(U - lu), 0.075 + 0.06 * sh - 0.006, 0.075 + 0.06 * sh + 0.006))
+        put(rect(lu - 0.016, lu + 0.016, v0 - 0.1, lv - 0.10, 0.004), 0.20, (0.9, 0.7, 0.4))
+        own = own * (1 - shade) + shade * (0.80 + 0.20 * np.exp(-((V - lv + 0.02) / 0.06) ** 2))
+room = (thing * light)[..., None] * hue
+room = room * (1 - (own > 0)[..., None] * np.clip(own * 2, 0, 1)[..., None]) + own[..., None] * np.array([1.0, 0.95, 0.84])
+blur = np.exp(-2 * np.pi ** 2 * 0.011 ** 2 * ((np.fft.fftfreq(N)[None, :] * N / M) ** 2 + (np.fft.fftfreq(N)[:, None] * N / M) ** 2))
+room = np.stack([np.real(np.fft.ifft2(np.fft.fft2(room[..., c]) * blur)) for c in range(3)], -1)
+lit = np.clip(0.55 + 0.5 * light, 0, 1)[..., None]                                          # the curtains, lit from behind, brightest beside the lamp
+glow = np.clip(room, 0, 1) ** 0.62 * (1 - seen) + np.clip(cloth / np.maximum(seen, 1e-3) * 1.05, 0, 1) * seen * 0.9 * lit
 Image.fromarray(np.uint8(np.clip(glow, 0, 1) * 255 + 0.5)).resize((1024, 1024), Image.BOX).save(os.path.join(OUT, "town_house_glass_glow.jpg"), quality=88)
 print("RESULT house glass: tilt mean %.2f degrees" % np.degrees(np.arctan(np.hypot(gx, gy)).mean()), "cover %.2f" % cover.mean())
