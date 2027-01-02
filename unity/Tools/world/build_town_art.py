@@ -12168,7 +12168,8 @@ def _mer_room(m, kind, cols):
         m.cyl("m_shell", (0, 2.6, F + 0.16), 1.1, 0.16, sides=24)
         m.cyl("m_stone", (0, 2.6, F + 0.32), 0.5, 0.75, sides=16, r1=0.36)
         m.cyl("m_shell", (0, 2.6, F + 1.07), 0.3, 0.2, sides=18, r1=0.62)
-        _ball(m, "m_glow", (0, 2.6, F + 1.62), 0.48, seg=20)
+        soft.scallop(m, "m_shell", (0, 2.98, F + 1.1), (0, 1, 0.0), 0.92, thick=0.24, ribs=13)     # the open shell it lies in
+        _ball(m, "m_glow", (0, 2.56, F + 1.55), 0.36, seg=24)
         hit(0, 2.6, F, 2.2, 2.2, 1.9)
         for sx in (-1, 1):
             bench(sx * 2.3, 0.4, 1.8, along_x=False)
@@ -12178,7 +12179,11 @@ def _mer_room(m, kind, cols):
             _ball(m, "m_glow", (sx * 1.9, 3.3, F + 2.8), 0.18)
             hit(sx * 1.9, 3.3, F, 0.5, 0.5, 2.6)
             for k in range(3):                                                             # offerings: small shells and coral
-                m.cyl("m_coral" if k % 2 else "m_shell", (sx * (0.75 + 0.22 * k), 2.0 - 0.1 * k, F + 0.16), 0.08, 0.1, sides=8, r1=0.03)
+                q = (sx * (0.72 + 0.24 * k), 1.72 + 0.17 * k, F + (0.32 if k == 0 else 0.16))
+                if k % 2:
+                    _ball(m, "m_shell", (q[0], q[1], q[2] + 0.05), 0.055, seg=12)
+                else:
+                    soft.scallop(m, "m_shell", q, (sx * 0.3, -1, 0), 0.11, thick=0.035, ribs=7)
     elif kind == "Loom":
         for sx in (-1, 1):                                                                 # the loom frame on the back wall
             m.cyl("m_shell", (sx * 1.25, 3.4, F), 0.09, 2.35, sides=10)
