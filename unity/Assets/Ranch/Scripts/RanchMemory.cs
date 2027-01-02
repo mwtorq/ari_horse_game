@@ -365,6 +365,7 @@ namespace Ranch
             if (t != null) t.terrainData = null;
             tile.data = null;
             Rider.Seasons.Look.Forget(td);
+            World.WorldFarTrees.Forget(td);
             // No Resources.UnloadAsset here: it dropped the land piece alone and left its splat maps behind, so a
             // piece loaded again could come back with no ground texture. The piece and everything inside it are
             // let go together by UnloadUnusedAssets below, and come back together from the build.
@@ -551,6 +552,9 @@ namespace Ranch
         // off is drawn as its simple shape (World.WorldFarPlaces), with the real one out of memory. A PC draws them all.
         const float FarFrom = 650f, FarFromLight = 450f;            // real buildings out to here (tall ones farther)
         const float SmallBy = 160f, SmallByLight = 110f;            // times a small thing's size
+        // A 3 GB device draws them nearer, where they are still about 1% of the screen high: the red stones round Canyon
+        // Camp alone were some 900 draws and 925,000 triangles all round out to 455 m (counted from the world data, B2042).
+        const float SmallBySmall = 90f, SmallBySmallLight = 75f, SmallByLeast = 44f;       // never nearer than a struggling phone draws them
         const float ShapeBy = 250f;                                 // a simple shape is dropped past this times its size
         // A 3 GB device (B1143: "teleport on ipad is crashing", at the Pet Adoption Center). Within 650 m of that door stand
         // 327 MB of buildings, many held twice for their walls, and the iPad had 358 MB left when it arrived. So there the
@@ -596,7 +600,12 @@ namespace Ranch
             float less = checkLight == null ? DeviceFit.HeatGuard.Squeeze : 1f;      // a device that can't keep its pace draws nearer still (B1974)
             if (th.model >= 0 && Small) return Mathf.Min(most, less * (Light ? FarFromSmallLight : FarFromSmall) * Mathf.Clamp(th.wide / 70f, 1f, 1.6f));
             if (th.model >= 0) return Mathf.Min(most, less * (Light ? FarFromLight : FarFrom) * Mathf.Clamp(th.wide / 70f, 1f, 2.2f));
-            if (th.small) return Mathf.Clamp(less * th.seen * (Light ? SmallByLight : SmallBy), 60f * less, most);
+            if (th.small)
+            {
+                float by = less * (Light ? SmallByLight : SmallBy);
+                if (Small) by = Mathf.Max(Mathf.Min(by, SmallByLeast), less * (Light ? SmallBySmallLight : SmallBySmall));
+                return Mathf.Clamp(th.seen * by, 60f * less, most);
+            }
             return most;
         }
 
