@@ -148,7 +148,7 @@
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
-   "emission": 0.45
+   "emission": 0.32
   },
   {
    "name": "dive_reef_ochre",
@@ -170,8 +170,8 @@
    "base": "Economy/Art/Textures/dive_reef_diff.jpg",
    "normal": "Economy/Art/Textures/dive_reef_nor.jpg",
    "color": [
+    0.74,
     0.56,
-    0.47,
     0.5
    ],
    "smoothness": 0.12,
@@ -290,9 +290,9 @@
    "base": "",
    "normal": "",
    "color": [
-    0.3,
-    0.27,
-    0.1
+    0.52,
+    0.44,
+    0.17
    ],
    "smoothness": 0.3,
    "metallic": 0.0,
@@ -464,6 +464,21 @@
    "cull": "off",
    "alphaClip": 0.0,
    "emission": 0.0
+  },
+  {
+   "name": "dive_reefrock",
+   "base": "Economy/Art/Textures/dive_reefrock_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_reefrock_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.04
   }
  ]
 }

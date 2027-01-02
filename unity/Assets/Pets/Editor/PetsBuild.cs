@@ -146,7 +146,7 @@ namespace Pets.EditorTools
                 foreach (var trick in PetTricks.Of(new PetInfo { kind = Array.IndexOf(PetKinds.All, kind) }))
                     if (trick != "circle" && trick != "weave" && PetTricks.Find(trick) == null) { bad++; Debug.LogWarning($"[Pets] FAIL: {kind.name} has no movement for {trick}"); }
             Debug.Log($"[Pets] {bodies} kinds of pet, {bad} with something missing");
-            if (bent > 0 && Application.isBatchMode) EditorApplication.Exit(1);       // B1737: they would stand wrong in every pose
+            if (bent > 0 && Application.isBatchMode) global::World.EditorTools.SceneChecks.Fail();       // B1737: they would stand wrong in every pose
         }
 
         /// <summary>PetMotion turns the bones from where the file leaves them, so they must stand as the skin was bound to them. Files
@@ -256,7 +256,7 @@ namespace Pets.EditorTools
                 cam.nearClipPlane = of.name.StartsWith("LM_") ? 0.3f : 0.05f;
                 World.EditorTools.WorldBuilder.HallFill(of.name.StartsWith("LM_") ? World.HallLight.Measure(cam.transform.position) : 0f);
                 try { using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, name + ".png")); }
-                finally { RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe; }
+                finally { RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe; World.HallLight.Mirror(false); }
             }
             try
             {

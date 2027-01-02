@@ -18,8 +18,8 @@ namespace CityLife.EditorTools
             mi.importCameras = false; mi.importLights = false; mi.importBlendShapes = false; mi.importAnimation = false;
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;       // BusInsideBuild gives it its materials
-            mi.importTangents = ModelImporterTangents.None;                      // drawn unlit
-            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx");               // CityLifeBuild joins its parts into one mesh
+            mi.importTangents = assetPath.EndsWith("/Pocket_Gardens.fbx") ? ModelImporterTangents.CalculateMikk : ModelImporterTangents.None;      // the rest need no relief
+            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx") || assetPath.EndsWith("/Picnic.fbx") || assetPath.EndsWith("/Pretzel_Cart.fbx") || assetPath.EndsWith("/Stroller.fbx") || assetPath.EndsWith("/Ride_Bike.fbx");      // CityLifeBuild and CityCarryBuild join their parts
         }
 
         void OnPreprocessTexture()
@@ -31,6 +31,34 @@ namespace CityLife.EditorTools
             ti.anisoLevel = 4;
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
+            if (assetPath.EndsWith("/Garden_Hedge.jpg")) ti.wrapMode = TextureWrapMode.Repeat;      // B2155
+            if (assetPath.EndsWith("/Steam_Noise.png")) { ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Repeat; }      // amounts, not a color (B2390)
+            if (assetPath.EndsWith("/Garden_Hedge_nor.jpg")) { ti.textureType = TextureImporterType.NormalMap; ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 1024; }      // B2215
+            if (assetPath.EndsWith("/Curb_Leaf.png") || assetPath.EndsWith("/Garden_Leaf.png"))
+            {
+                // Boxwood sprigs (B2120) and garden flowers (B2155): cut out on their alpha, and as full in the distance as up close.
+                ti.alphaIsTransparency = true;
+                ti.mipMapsPreserveCoverage = true;
+                ti.alphaTestReferenceValue = 0.4f;
+            }
+            if (assetPath.Contains("/Play_Tile_"))                                       // the playground's surfaces repeat (B2136)
+            {
+                ti.wrapMode = TextureWrapMode.Repeat;
+                ti.anisoLevel = 6;
+                if (assetPath.EndsWith("_nor.jpg")) ti.textureType = TextureImporterType.NormalMap;
+            }
+            if (assetPath.EndsWith("/Shelter_Glass.png")) ti.alphaIsTransparency = true;      // B2235
+            if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
+            if (assetPath.EndsWith("/Crosswalk_Paint.png")) { ti.alphaIsTransparency = true; ti.anisoLevel = 9; ti.maxTextureSize = 2048; }      // B2278: see-through where worn, seen far down the street
+            if (assetPath.EndsWith("/Sidewalk_Wear.png") || assetPath.EndsWith("/Street_Cracks.png"))      // B2125
+            {
+                // Wear and shade on the sidewalks (B2103): a multiplier, not a color, and the strip repeats along the street.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.None;
+                ti.wrapModeU = TextureWrapMode.Clamp; ti.wrapModeV = TextureWrapMode.Repeat;
+                ti.anisoLevel = 9;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
         }
     }
 
@@ -184,6 +212,7 @@ namespace CityLife.EditorTools
                 p.body.gameObject.SetActive(true);
                 p.body.Rebind();
                 p.body.Update(0f); p.body.Update(0.4f);
+                CityLifeBuild.Loose(p.body);
             }
             inside.PosePeople(3f);
             foreach (var p in inside.people)

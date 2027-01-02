@@ -119,7 +119,7 @@ def atlas(name, seed, blossoms=None):
     print("made ->", dst)
 
 
-atlas("foliage_leaf_atlas.png", 10)
+atlas("foliage_leaf_atlas.png", 10)      # then run leafy_cards.py: the game uses its real leaves, not this painted clump
 
 # The world's autumn trees: the same clumps repainted in rust, orange and gold. Each dab keeps its light and
 # shade (its place on the ramp), and soft patches lean a crown toward rust or toward gold, so a fall tree shows
@@ -135,20 +135,39 @@ t = np.clip((lum - lo) / max(hi - lo, 1.0), 0, 1)
 rng = random.Random(77)
 patch = Image.new("L", green.size, 128)
 pd = ImageDraw.Draw(patch)
-for _ in range(90):
-    x, y, r = rng.randrange(1024), rng.randrange(1024), rng.randrange(40, 120)
+# Build 3748 (style-fall-forest, 80%): up close each clump read as a painted blob with a dark bull's-eye, from 90
+# small lean patches (a dark spot in the middle of a clump) over an airbrushed inside. Now a few broad patches lean
+# a whole clump toward rust or gold, and leaf-sized dabs, each a step lighter or darker, cover the inside of every
+# clump, so a crown is made of leaves all the way in.
+for _ in range(16):
+    x, y, r = rng.randrange(1024), rng.randrange(1024), rng.randrange(170, 330)
     pd.ellipse((x - r, y - r, x + r, y + r), fill=rng.choice((40, 90, 170, 220)))
-lean = (np.asarray(patch.filter(ImageFilter.GaussianBlur(26)), np.float32) - 128) / 128.0
-t = np.clip(t + lean * 0.30, 0, 1)
-RAMP = np.array([(118, 44, 22), (166, 70, 24), (204, 112, 30), (220, 160, 44), (236, 198, 86)], np.float32)
+lean = (np.asarray(patch.filter(ImageFilter.GaussianBlur(80)), np.float32) - 128) / 128.0
+jit = Image.new("L", (2048, 2048), 128)
+jd = ImageDraw.Draw(jit)
+for _ in range(5200):
+    ln = rng.uniform(40, 64)
+    dab(jd, rng.uniform(0, 2048), rng.uniform(0, 2048), ln, ln * 0.38, rng.uniform(0, math.tau), rng.choice((66, 92, 112, 146, 168, 196)))
+leafy = (np.asarray(jit.resize((1024, 1024), Image.LANCZOS), np.float32) - 128) / 128.0
+# Build 3743 (style-fall-forest, 78%): the crowns read as flat orange cutouts: every dab sat in the bright half of a
+# very saturated ramp. Now each clump is shaded as a round mass (dark underneath and inside, light on its upper
+# left), the patches lean harder toward rust or gold, and the ramp starts in a dark brown-maroon and ends in a
+# softer gold, so a crown has a shaded side and depth between its clumps.
+yy, xx = np.mgrid[0:g.shape[0], 0:g.shape[1]].astype(np.float32)
+ty, tx = (yy % 512) / 512.0, (xx % 512) / 512.0
+mass = np.clip(0.62 - 0.55 * (ty - 0.5) - 0.25 * (tx - 0.5), 0, 1)        # 1 upper left, 0 lower right of each clump
+t = np.clip(t * 0.62 + mass * 0.38 + lean * 0.26 + leafy * 0.24 + 0.05, 0, 1)
+RAMP = np.array([(70, 28, 20), (120, 46, 22), (172, 78, 28), (206, 128, 42), (224, 178, 82)], np.float32)
 pos = t * (len(RAMP) - 1)
 k = np.clip(pos.astype(int), 0, len(RAMP) - 2)
 f = (pos - k)[..., None]
 rgb = RAMP[k] * (1 - f) + RAMP[k + 1] * f
 rgb[~solid] = RAMP[2]                      # clear pixels carry a leaf color, so cut-out edges show no dark fringe
 warm = Image.fromarray(np.dstack([rgb, g[..., 3:4]]).clip(0, 255).astype(np.uint8), "RGBA")
-warm.save(os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
-print("made ->", os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
+# Not saved for fall any more (B1984, build 3748's style-fall-forest): painted gold clumps the size of a cart wheel
+# stood among scarlet and green trees with real leaves. In fall the bright look shows the gold leaves of
+# Tools/seasons/make_season_trees.py (Seasons/world_leaf_autumn_atlas) as they are. The winter leaves below still
+# start from this picture.
 atlas("foliage_bloom_atlas.png", 40, blossoms=[(250, 250, 244), (246, 168, 196), (238, 120, 160)])
 
 # Winter: style copy of the seasons' leaf_winter_atlas (same name, so the style swaps it in by name): the autumn

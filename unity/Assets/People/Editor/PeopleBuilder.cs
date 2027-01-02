@@ -99,6 +99,8 @@ namespace People.EditorTools
                 app.bodyPieces = r.bodyPieces.Select(p => new BodyPiece { name = p.name, hiders = p.hiders }).ToArray();
                 try { RiderClothes.SplitSkin(go, app, Gen); }   // no skin through sweaters and breeches
                 catch (Exception e) { Debug.LogError($"[People] rider skin under clothes FAIL on {go.name}: {e}"); }
+                try { RiderClothes.Waist(go, Gen); }            // tops stay over the waistband, also in the saddle (B2164)
+                catch (Exception e) { Debug.LogError($"[People] rider waist FAIL on {go.name}: {e}"); }
                 app.conditionalHide = (r.conditionalHide ?? new Cond[0]).Select(c => new ConditionalHide { mesh = c.mesh, by = c.by }).ToArray();
                 app.materials = data.materials.Where(m => m.model == r.model && !RiderClothes.Retired(m.name))
                     .Select(m => new NamedMaterial { id = m.name, material = mats[m.model + "|" + m.name] }).ToArray();
@@ -193,7 +195,7 @@ namespace People.EditorTools
                 SetAnimator(go, merController);
                 CullWhenSmall(go);
                 var w = go.AddComponent<MerWander>();
-                go.AddComponent<MerFace>();
+                go.AddComponent<MerFace>().Rest();
                 if (p.wander > 0f) w.radius = p.wander;
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/Mer_{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
@@ -221,6 +223,9 @@ namespace People.EditorTools
             // Blue water takes the red out of the light, so deep brown skin read as black in the sea city (B1574): the
             // merfolk who have it are given that light back.
             if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin") && baseMap != null && baseMap.Contains("african")) col *= new Color(1.6f, 1.45f, 1.35f, 1f);
+            // The lids shade an eye, and its white is never white: under water the merfolk's shone pale blue out of their faces
+            // like lamps (B2050, build 3769).
+            if (s.model.StartsWith("Mer_") && s.name == "M_NPC_Eyes") col *= new Color(0.78f, 0.72f, 0.69f, 1f);
             m.SetColor("_BaseColor", col);
             var t = Tex(baseMap);
             if (t) m.SetTexture("_BaseMap", t);
@@ -241,7 +246,10 @@ namespace People.EditorTools
             if (matte < s.smoothness) WasSmoothness[m] = s.smoothness;
             // Townsfolk eyes and corneas mirrored the bright sky over the iris, so outdoors the eyes read pale and
             // lifeless (B1450): no sky reflection on them, only the sun's small highlight.
-            if (s.model.StartsWith("Townsfolk_") && s.smoothness >= 0.8f)
+            // The merfolk's eyes the same (B2050): the bright surface far above mirrored in them and left them pale.
+            // And their fins: seen from behind, the fin down the back mirrored it and read as a long pale slit in the tail.
+            if ((s.model.StartsWith("Townsfolk_") || s.model.StartsWith("Mer_")) && s.smoothness >= 0.8f
+                || s.model.StartsWith("Mer_") && s.name.EndsWith("_Fin"))
             {
                 m.SetFloat("_EnvironmentReflections", 0f);
                 m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");

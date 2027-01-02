@@ -1,64 +1,84 @@
-"""A tileable dressed-stone (ashlar) wall (B1466): pale sandstone blocks in courses with thin mortar joints, each
-block a slightly different tone with fine grain, tooling and soft edge wear, written to
-Textures/Town/town_ashlar_diff.png. The landmark builder maps it at 2.4 m a tile (four 0.6 m courses), for walls that
-read as cut stone instead of flat plaster. Run: python3 -I Tools/world/make_ashlar.py (from unity/; numpy, pillow)."""
+"""The cut sandstone of the city's landmarks (B1466, rebuilt B2247): town_ashlar_diff.jpg and town_ashlar_nor.jpg, dressed blocks in
+four 0.6 m courses with thin mortar joints. The layout and the average color are B1466's, so every wall keeps its courses; the stone
+itself is now photographed sandstone with its own relief, worn corners, pits, damp under the joints and faint streaks. It was
+soft computed noise, and walls up close looked like painted cardboard.
+
+    python3 -I Tools/world/make_ashlar.py <folder with Poly Haven's sandstone_blocks_04_diff.jpg and _nor_gl.jpg>     (from unity/)
+
+The picture covers 2.4 m and repeats both ways (build_landmarks.py and build_town_art.py lay t_ashlar at 2.4 m).
+"""
 import os
+import sys
+
 import numpy as np
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
-N = 1024
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "World", "Art", "Textures", "Town", "town_ashlar_diff.png")
-
-
-def tile_noise(seed, base, oct=4):
-    r = np.random.default_rng(seed)
-    out = np.zeros((N, N), np.float32)
-    amp, tot = 1.0, 0.0
-    for o in range(oct):
-        k = base * 2 ** o
-        g = r.random((k, k)).astype(np.float32)
-        big = Image.fromarray((np.tile(g, (3, 3)) * 255).astype(np.uint8)).resize((3 * N, 3 * N), Image.BICUBIC)
-        out += np.asarray(big, np.float32)[N:2 * N, N:2 * N] / 255.0 * amp
-        tot += amp
-        amp *= 0.5
-    return out / tot
+SRC, OUT = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "Assets/World/Art/Textures/Town/town_ashlar_"
+N, METERS, COURSES, BLOCKS = 1024, 2.4, 4, (2, 3, 2, 3)
+MEAN = np.array((191, 175, 153), np.float32) / 255                            # limestone as it is; (190, 175, 150) turned olive green in the shade (B2397)
+old = np.random.default_rng(1466)                                            # B1466's draws: its joints and block tones
+rng = np.random.default_rng(2247)
 
 
-def main():
-    rng = np.random.default_rng(1466)
-    y, x = np.mgrid[0:N, 0:N].astype(np.float32) / N
-    courses = 4
-    row = np.floor(y * courses).astype(int)
-    fy = y * courses - row
-    # blocks 0.9-1.5 m long (3 or 2 per 2.4 m tile row), joints offset per course
-    tone = np.zeros((N, N), np.float32)
-    jx = np.ones((N, N), np.float32)
-    for r in range(courses):
-        n = (2, 3, 2, 3)[r]
-        off = rng.uniform(0, 1.0 / n)
-        sel = row == r
-        u = (x + off) % 1.0 * n
-        b = np.floor(u).astype(int)
-        fu = u - b
-        tones = rng.uniform(-0.06, 0.06, n)
-        tone[sel] = tones[b[sel]]
-        jx[sel] = np.minimum(fu[sel], 1 - fu[sel]) / n           # distance to a vertical joint, in tile units
-    jy = np.minimum(fy, 1 - fy) / courses
-    joint = np.minimum(jx, jy)
-    base = np.array((0.85, 0.75, 0.59), np.float32)            # B1469: warmer, it read gray in Unity
-    grain = tile_noise(3, 32, 3)
-    mott = tile_noise(9, 4, 4)
-    v = 1.0 + tone + 0.10 * (grain - 0.5) + 0.12 * (mott - 0.5)
-    tool = 0.5 + 0.5 * np.sin((x * 1.7 + y * 0.3) * 2 * np.pi * 140)          # faint tooling lines
-    v *= 0.97 + 0.04 * tool
-    edge = np.clip(joint / 0.006, 0, 1)                                         # worn arrises darken toward joints
-    v *= 0.86 + 0.14 * edge
-    img = base[None, None, :] * v[..., None]
-    mortar = np.array((0.66, 0.62, 0.55), np.float32)
-    img = np.where((joint < 0.0018)[..., None], mortar * (0.95 + 0.1 * grain[..., None]), img)
-    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT)
-    print("wrote", os.path.normpath(OUT))
+def photo(name):
+    return np.asarray(Image.open(os.path.join(SRC, name)).convert("RGB").resize((N, N), Image.LANCZOS), np.float32) / 255
 
 
-if __name__ == "__main__":
-    main()
+def noise(sx, sy=None):
+    a = gaussian_filter(rng.standard_normal((N, N)), (sy or sx, sx), mode="wrap")
+    return ((a - a.mean()) / a.std()).astype(np.float32)
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+stone, bump = photo("sandstone_blocks_04_diff.jpg"), photo("sandstone_blocks_04_nor_gl.jpg") * 2 - 1
+stone = stone - gaussian_filter(stone, (40, 40, 0), mode="wrap")              # its grain, pits and flaking; the wall's own stains stay out
+stone = np.clip(stone, -0.16, 0.10)
+rough = gaussian_filter(np.abs(stone.mean(2)), 6, mode="wrap")
+y, x = (np.mgrid[0:N, 0:N].astype(np.float32) + 0.5) / N
+row = np.floor(y * COURSES).astype(int)
+fy = y * COURSES - row
+tone, warm, jx = (np.zeros((N, N), np.float32) for _ in range(3))
+grain, relief = np.zeros((N, N, 3), np.float32), np.zeros((N, N, 3), np.float32)
+ys, xs = np.mgrid[0:N, 0:N]
+for r in range(COURSES):
+    n = BLOCKS[r]
+    off = old.uniform(0, 1.0 / n)
+    u = (x + off) % 1.0 * n
+    b = np.floor(u).astype(int)
+    tones = old.uniform(-0.06, 0.06, n)
+    jx = np.where(row == r, np.minimum(u - b, 1 - (u - b)) / n, jx)
+    for k in range(n):                                                        # each block is cut from another part of the photograph
+        sel = (row == r) & (b == k)
+        flip = rng.integers(2) * 2 - 1
+        sy, sx = min((tuple(rng.integers(0, N, 2)) for _ in range(40)), key=lambda q: rough[(ys[sel][::97] + q[0]) % N, (flip * xs[sel][::97] + q[1]) % N].mean())      # a sound part
+        at = (ys[sel] + sy) % N, (flip * xs[sel] + sx) % N
+        grain[sel], relief[sel] = stone[at], bump[at] * (flip, 1, 1)
+        tone[sel], warm[sel] = 0.9 * tones[k] + rng.normal(0, 0.012), rng.normal(0, 0.006)
+jy = np.minimum(fy, 1 - fy) / COURSES
+wob = 0.0009 * noise(4) + 0.0008 * noise(16)
+edge = np.minimum(jx, jy) * METERS + wob                                      # meters from the block's nearest edge
+joint = smooth(0.0058, 0.0028, edge)
+chip = smooth(1.5, 2.1, noise(5)) * smooth(0.028, 0.005, edge)
+bed = noise(70, 5) * (0.5 + 0.5 * noise(90).clip(-1, 1))                      # the stone's faint bedding
+g = 1 + tone + 0.016 * bed + 0.020 * noise(60) + 0.012 * noise(12)
+g *= 1 - 0.08 * smooth(0.0, 0.11, 0.11 - fy * METERS / COURSES) * (0.6 + 0.4 * noise(30).clip(-1, 1))     # damp held under each bed joint
+g *= 1 - 0.030 * smooth(0.5, 1.9, noise(7, 130))                               # faint streaks: the same stone lines halls indoors
+g *= 1 + 0.05 * smooth(0.020, 0.007, edge)                                    # edges rubbed pale
+g *= 1 - 0.14 * chip
+g = g[..., None] + 1.0 * grain
+j = joint[..., None]
+g = g * (1 - j) + 0.70 * j
+g /= g.mean()
+tint = 1 + np.stack([warm + 0.008 * noise(70), np.zeros((N, N)), -1.4 * warm - 0.010 * noise(70)], -1)
+tint = tint * (1 - j) + np.array((0.95, 1.0, 1.10)) * j                       # the mortar is grayer than the stone
+Image.fromarray((np.clip(MEAN * g * tint, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT + "diff.jpg", quality=92)
+h = gaussian_filter(-3.0 * joint - 1.3 * chip, 1.0, mode="wrap")
+gy, gx = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2, (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2
+n = np.stack([-gx + 0.42 * relief[..., 0] * (1 - joint), gy + 0.42 * relief[..., 1] * (1 - joint), np.ones((N, N), np.float32)], -1)
+n /= np.linalg.norm(n, axis=-1, keepdims=True)
+Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).astype(np.uint8)).save(OUT + "nor.jpg", quality=92)

@@ -73,7 +73,7 @@ namespace Economy.EditorTools
                 rope.localScale = Vector3.Scale(rope.localScale, new Vector3(1f, -0.35f - bed, 1f));
 
                 var rng = new System.Random(1524 + i);
-                var taken = new List<Vector3> { new Vector3(cx, 1.6f, cz) };        // x, radius, z of everything set down
+                var taken = new List<Vector3> { new Vector3(cx, 1.6f, cz), new Vector3(cx - 6f, 2.2f, cz + 7f) };        // x, radius, z of everything set down, and room for the visitor
                 DiveProp("MerBoulder1", new Vector3(cx, bed - 0.12f, cz), 40f * i, 1.2f, root, true);
 
                 bool Free(float x, float z, float r)
@@ -103,11 +103,43 @@ namespace Economy.EditorTools
 
                 // Reef groups: a big boulder with smaller ones, coral and kelp round it, so it reads as a reef and not as
                 // things scattered evenly.
-                for (int g = 0; g < 9; g++)
+                // A coral head and a drift of sea grass behind the visiting merman or mermaid, who floated over bare sand
+                // (B1984, build 3769). Its own dice, so the rest of the site keeps its places.
+                var hers = new System.Random(7100 + i);
+                float hx = cx - 9.4f, hz = cz + 12.6f;
+                if (TerrainAt(hx, hz) != null && Slope(hx, hz) < 20f && Clear(hx, hz, Ground(hx, hz))
+                    && DiveProp(i % 2 == 0 ? "DiveReef2" : "DiveReef1", new Vector3(hx, Ground(hx, hz) - 0.22f, hz), 40f + 70f * i, 1.05f, life, true))
                 {
-                    if (!Find(7f, 30f, 4.2f, out Vector3 mid)) continue;
+                    taken.Add(new Vector3(hx, 3.4f, hz));
+                    props++;
+                    for (int k = 0; k < 20; k++)
+                    {
+                        double a = hers.NextDouble() * Math.PI * 2;
+                        float d = k < 11 ? 2.6f + 1.6f * (float)hers.NextDouble() : 4.2f + 3.2f * (float)hers.NextDouble();
+                        string what = k < 11 ? SmallReef[k % SmallReef.Length] : k % 4 == 0 ? "SeaLitter" : "SeaMeadow";
+                        if (Patch(what, hx + (float)Math.Cos(a) * d, hz + (float)Math.Sin(a) * d, 0.8f + 0.5f * (float)hers.NextDouble(), (what == "SeaMeadow" ? 60f : 360f) * (float)hers.NextDouble() - 30f)) props++;
+                    }
+                }
+                // First three coral heads near the rope, where a diver comes down: rocks with coral growing all over them
+                // (B1984, Tools/blender/build_reef_head.py). Then the smaller groups, farther out.
+                for (int g = 0; g < 3; g++)
+                {
+                    if (!Find(5.5f + 3f * g, 11f + 5f * g, 3.4f, out Vector3 mid)) continue;
+                    float size = 1.15f - 0.15f * g;
+                    if (DiveProp(g == 1 ? "DiveReef2" : "DiveReef1", mid - Vector3.up * 0.22f, (float)rng.NextDouble() * 360f, size, life, true)) props++;
+                    for (int k = 0; k < 12; k++)                // grass, rubble and sponges at its foot
+                    {
+                        double a = rng.NextDouble() * Math.PI * 2;
+                        float d = (2.6f + 1.9f * (float)rng.NextDouble()) * size;
+                        if (Patch(SmallReef[k % SmallReef.Length], mid.x + (float)Math.Cos(a) * d, mid.z + (float)Math.Sin(a) * d, 0.8f + 0.7f * (float)rng.NextDouble())) props++;
+                    }
+                }
+                for (int g = 0; g < 6; g++)
+                {
+                    if (!Find(9f, 30f, 4.2f, out Vector3 mid)) continue;
                     float big = 1.7f + 1.6f * (float)rng.NextDouble();
-                    if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "MerBoulder2", mid - Vector3.up * 0.25f, (float)rng.NextDouble() * 360f, big, root, true)) props++;
+                    // every other one a head of the sea city's branching coral instead of a bare rock (B1984)
+                    if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "Coral", mid - Vector3.up * (g % 2 == 0 ? 0.25f : 0.05f), (float)rng.NextDouble() * 360f, g % 2 == 0 ? big : 0.62f * big, g % 2 == 0 ? root : life, true)) props++;
                     int round = 7 + rng.Next(4);
                     for (int k = 0; k < 9; k++)                 // small life close round the rock, and rubble that has fallen off it
                     {
@@ -127,33 +159,47 @@ namespace Economy.EditorTools
                         else if (Kelp(x, y, z)) props++;
                     }
                 }
-                for (int k = 0; k < 18; k++)
-                    if (Find(9f, 42f, 1.5f, out Vector3 at) && Kelp(at.x, at.y, at.z)) props++;
-
-                // Meadows of sea grass, and shell and rubble on the open sand between the reefs.
-                for (int m = 0; m < 6; m++)
+                // Kelp in groves with open water between them, not stands spaced evenly over the sand (B1984).
+                for (int g = 0; g < 6; g++)
                 {
-                    double a = rng.NextDouble() * Math.PI * 2;
-                    float d = 6f + 24f * (float)rng.NextDouble(), mx = cx + (float)Math.Cos(a) * d, mz = cz + (float)Math.Sin(a) * d, wide = 2.5f + 3f * (float)rng.NextDouble();
-                    for (int k = 0; k < 16; k++)
+                    if (!Find(12f, 40f, 4f, out Vector3 mid)) continue;
+                    int stands = 3 + rng.Next(3);
+                    for (int k = 0; k < stands; k++)
                     {
-                        double b = rng.NextDouble() * Math.PI * 2;
-                        float e = wide * Mathf.Sqrt((float)rng.NextDouble());
-                        if (Patch("DiveSeaGrass", mx + (float)Math.Cos(b) * e * 1.5f, mz + (float)Math.Sin(b) * e, 0.9f + 0.6f * (float)rng.NextDouble())) props++;
+                        double a = (k + 0.5 * rng.NextDouble()) * Math.PI * 2 / stands;
+                        float d = k == 0 ? 0.3f : 1.4f + 1.8f * (float)rng.NextDouble(), x = mid.x + (float)Math.Cos(a) * d, z = mid.z + (float)Math.Sin(a) * d;
+                        if (TerrainAt(x, z) != null && Kelp(x, Ground(x, z), z)) props++;
                     }
                 }
-                for (int k = 0; k < 34; k++)
+
+                // Meadows of sea grass between the reefs, the sea city's own (SeaMeadow, Tools/world/build_mer_life.py), and
+                // pebbles, shells and broken coral over the open sand. Most of a diver's view was bare sand before.
+                for (int m = 0; m < 9; m++)
+                {
+                    double a = (m + 0.7 * rng.NextDouble()) * Math.PI * 2 / 9;
+                    float d = m % 3 == 0 ? 5f + 4f * (float)rng.NextDouble() : 9f + 20f * (float)rng.NextDouble();
+                    float mx = cx + (float)Math.Cos(a) * d, mz = cz + (float)Math.Sin(a) * d, run = (float)(rng.NextDouble() * Math.PI);
+                    for (int k = 0; k < 7; k++)                 // a long drift of it, thinner toward its ends
+                    {
+                        float along = (k - 3) * 1.7f + 1.2f * (float)rng.NextDouble(), off = 2.4f * (float)(rng.NextDouble() - 0.5);
+                        float x = mx + Mathf.Cos(run) * along - Mathf.Sin(run) * off, z = mz + Mathf.Sin(run) * along + Mathf.Cos(run) * off;
+                        if (!Free(x, z, 0.9f) || !Patch("SeaMeadow", x, z, 1.15f - 0.13f * Mathf.Abs(k - 3), -30f + 60f * (float)rng.NextDouble())) continue;
+                        taken.Add(new Vector3(x, 0.7f, z));
+                        props++;
+                    }
+                }
+                for (int k = 0; k < 40; k++)
                 {
                     double a = rng.NextDouble() * Math.PI * 2;
-                    float d = 34f * Mathf.Sqrt((float)rng.NextDouble());
-                    if (Patch("DiveRubble", cx + (float)Math.Cos(a) * d, cz + (float)Math.Sin(a) * d, 0.7f + 0.9f * (float)rng.NextDouble())) props++;
+                    float d = 32f * Mathf.Sqrt((float)rng.NextDouble());
+                    if (Patch(k % 4 == 0 ? "DiveRubble" : "SeaLitter", cx + (float)Math.Cos(a) * d, cz + (float)Math.Sin(a) * d, 0.8f + 0.5f * (float)rng.NextDouble())) props++;
                 }
 
                 // Low things that lie along the slope of the sand.
-                bool Patch(string model, float x, float z, float scale)
+                bool Patch(string model, float x, float z, float scale, float yaw = -1000f)
                 {
                     if (TerrainAt(x, z) == null || Slope(x, z) > 26f || !Clear(x, z, Ground(x, z))) return false;
-                    if (!DiveProp(model, new Vector3(x, Ground(x, z), z), (float)rng.NextDouble() * 360f, scale, life, false)) return false;
+                    if (!DiveProp(model, new Vector3(x, Ground(x, z), z), yaw > -999f ? yaw : (float)rng.NextDouble() * 360f, scale, life, false)) return false;
                     var t = life.GetChild(life.childCount - 1);
                     t.rotation = Quaternion.FromToRotation(Vector3.up, Normal(x, z)) * t.rotation;
                     return true;
@@ -237,6 +283,15 @@ namespace Economy.EditorTools
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f) * go.transform.rotation);
             go.transform.localScale *= scale;
             NoShadow(go);
+            var all = go.GetComponentsInChildren<Renderer>(true);
+            var far = all.Where(x => x.name.EndsWith("_Far")).ToArray();
+            if (far.Length > 0 && go.GetComponentInChildren<LODGroup>(true) == null)      // the sea city's coral has a light copy for far off: never both at once
+            {
+                var lods = go.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.22f, all.Except(far).ToArray()), new LOD(0.028f, far) });
+                lods.RecalculateBounds();
+            }
             if (!solid) return true;
             var mf = go.GetComponentInChildren<MeshFilter>();        // so a diver bumps into the big ones
             if (mf == null || mf.sharedMesh == null) return true;
@@ -346,7 +401,7 @@ namespace Economy.EditorTools
             void Under(string name, Vector3 eye, Vector3 at)
             {
                 string path = Path.Combine(dir, name + ".png");
-                if (!Ranch.EditorTools.ShotFilter.Want(path)) return;
+                if (!Ranch.EditorTools.ShotFilter.Draw(path)) return;
                 cam.transform.position = eye;
                 cam.transform.LookAt(at);
                 float near = cam.nearClipPlane, fov = cam.fieldOfView;

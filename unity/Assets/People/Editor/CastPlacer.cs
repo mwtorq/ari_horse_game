@@ -204,7 +204,11 @@ namespace People.EditorTools
                 // Open ground = the top surface is level and within 0.6 m of the land (a road, a plaza, a porch step),
                 // not a roof, a shed or a log pile standing over it.
                 if (top.normal.y < 0.8f) return false;
-                return float.IsNegativeInfinity(ground) || top.point.y - ground < 0.6f;
+                if (!float.IsNegativeInfinity(ground) && top.point.y - ground >= 0.6f) return false;
+                // not on a seat, and not with a leg in one beside it (the log seats round a campfire, B1984)
+                if (!(top.collider is TerrainCollider) && top.collider.name.ToLowerInvariant().Contains("bench")) return false;
+                var feet = new Vector3(px, top.point.y, pz);
+                return !Physics.CheckCapsule(feet + Vector3.up * 0.47f, feet + Vector3.up * 1.5f, 0.27f, ~0, QueryTriggerInteraction.Ignore);
             }
             if (Clear(x, z)) return true;
             foreach (float r in new[] { 2.5f, 5f })
@@ -382,7 +386,8 @@ namespace People.EditorTools
                 switch (p.m)
                 {
                     case "FairTent": n = 2 + (rnd.NextDouble() < 0.5 ? 1 : 0); ring = 5.5f; kind = "fair"; break;
-                    case "Grandstand": n = Near("PoloGoal", p, 160f) ? 9 : 3; ring = 9f; kind = "fair"; break;   // a match draws a crowd (B1984)
+                    case "FairWagon": n = 2; ring = 2.6f; kind = "fair"; break;                 // at its counter (B1984)
+                    case "Grandstand": n = Near("PoloGoal", p, 160f) ? 5 : 3; ring = 9f; kind = "fair"; break;   // the rest of a match's crowd sits on the benches (B1984)
                     case "LogPile": n = 1; ring = 3.5f; kind = "logger"; break;
                     case "Sawmill": n = 2; ring = 8f; kind = "logger"; break;
                     case "Campfire": n = 2; ring = 2.2f; kind = "logger"; break;
@@ -400,6 +405,18 @@ namespace People.EditorTools
                         var q = new Vector3(p.x, 0f, p.z) + Quaternion.Euler(0f, p.r, 0f) * loc;
                         list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_07" : "Background_Male_Adult_08", place = kind,
                             x = q.x, z = q.z, yaw = p.r + (float)(rnd.NextDouble() * 50 - 25), wander = 2f, role = "background", kind = kind });
+                    }
+                    continue;
+                }
+                if (p.m == "FairWagon")
+                {
+                    // Its open side is the model's -y, local +z in Unity: customers stand out from the counter and look at it.
+                    for (int k = 0; k < n; k++)
+                    {
+                        var loc = new Vector3(-0.9f + 1.8f * k, 0f, ring + 0.5f * k);
+                        var q = new Vector3(p.x, 0f, p.z) + Quaternion.Euler(0f, p.r, 0f) * loc;
+                        list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_07" : "Background_Male_Adult_08", place = kind,
+                            x = q.x, z = q.z, yaw = p.r + 180f + 14f - 28f * k, wander = 0f, role = "background", kind = kind });
                     }
                     continue;
                 }

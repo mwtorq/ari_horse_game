@@ -7,6 +7,7 @@ and lays a pale, blue-white rime over them: strongest on the bright blade tops, 
 grass reads frosted rather than snowed on. Rider.Seasons swaps these in on a frosty morning and back as it melts.
 Layer copies keep alpha 13 (URP terrain smoothness); the atlas keeps its cutout alpha, and its clear pixels keep
 their color so far mips don't turn white.
+Then run Tools/style/flowers.py --everyday: it puts dry seed heads on the frost tufts in place of fall's asters (B2185).
 """
 import os, sys
 import numpy as np

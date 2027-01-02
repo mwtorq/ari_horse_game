@@ -40,8 +40,8 @@ namespace World.EditorTools
                 if (bad > 0 && Strict && Application.isBatchMode)
                 {
                     Debug.LogError($"[World] float check failed: {bad} pieces of stone hang in the air (B1551)");
-                    EditorApplication.Exit(1);
                 }
+                SceneChecks.Report(bad > 0 && Strict);     // the build stops when every check has reported
             };
         }
 

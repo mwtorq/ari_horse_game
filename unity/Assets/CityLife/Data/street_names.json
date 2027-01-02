@@ -1,0 +1,42 @@
+{
+ "avenueFrom": -8,
+ "avenues": [
+  "Harbor Ave",
+  "Riverside Ave",
+  "Park Ave",
+  "West End Ave",
+  "1st Ave",
+  "2nd Ave",
+  "3rd Ave",
+  "4th Ave",
+  "5th Ave",
+  "6th Ave",
+  "7th Ave",
+  "8th Ave",
+  "9th Ave",
+  "10th Ave",
+  "11th Ave",
+  "12th Ave"
+ ],
+ "streetFrom": -8,
+ "streets": [
+  "River St",
+  "Bridge St",
+  "Canal St",
+  "Spring St",
+  "Mill St",
+  "Water St",
+  "Main St",
+  "Market St",
+  "Union St",
+  "Church St",
+  "Oak St",
+  "Maple St",
+  "Cedar St",
+  "Pine St",
+  "Walnut St",
+  "Chestnut St"
+ ],
+ "columns": 2,
+ "rows": 16
+}

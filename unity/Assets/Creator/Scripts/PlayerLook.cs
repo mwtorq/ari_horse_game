@@ -169,7 +169,7 @@ namespace Creator
         }
 
         static bool Leather(string material) =>
-            material.StartsWith("horse_tack") || material.StartsWith("tack_english_leather") || (material.StartsWith("martingale_tack") && !material.Contains("ring"));
+            material.StartsWith("horse_tack") || material.StartsWith("tack_english_leather") || material.StartsWith("tack_english_seam") || (material.StartsWith("martingale_tack") && !material.Contains("ring"));
 
         /// <summary>Coat, sex, tack set and tack color on the starter horse.</summary>
         public void ApplyHorse()

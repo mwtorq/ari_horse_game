@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -25,6 +26,66 @@ namespace Jobs.EditorTools
             m.SetFloat("_Metallic", metal);
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        /// <summary>Grain heaped in an open barrel, the lid off and leaning on its side: the stable hand scoops from it
+        /// (B1984, build 3743: the scoop went into a closed blue barrel). Made to the barrel's own size.</summary>
+        internal static GameObject Grain(GameObject barrel, int seed)
+        {
+            if (barrel == null) return null;
+            var rs = barrel.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return null;
+            var b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            float rad = Mathf.Min(b.extents.x, b.extents.z) * 0.86f;
+            var rng = new System.Random(seed);
+            // A low mound: rings out from the middle, a little uneven, with a dip where the last scoop went in.
+            const int rings = 7, seg = 28;
+            var v = new List<Vector3>();
+            var tri = new List<int>();
+            v.Add(new Vector3(0f, 0.045f, 0f));
+            for (int i = 1; i <= rings; i++)
+            {
+                float u = i / (float)rings;
+                for (int k = 0; k < seg; k++)
+                {
+                    float a = k * Mathf.PI * 2f / seg;
+                    float x = Mathf.Cos(a) * rad * u, z = Mathf.Sin(a) * rad * u;
+                    float dip = Mathf.Exp(-((x - rad * 0.35f) * (x - rad * 0.35f) + (z + rad * 0.1f) * (z + rad * 0.1f)) / (rad * rad * 0.06f)) * 0.035f;
+                    float y = 0.045f * (1f - u * u) + (float)(rng.NextDouble() - 0.5) * 0.008f - dip;
+                    v.Add(new Vector3(x, i == rings ? 0f : y, z));
+                }
+            }
+            for (int k = 0; k < seg; k++) { tri.Add(0); tri.Add(1 + (k + 1) % seg); tri.Add(1 + k); }
+            for (int i = 1; i < rings; i++)
+                for (int k = 0; k < seg; k++)
+                {
+                    int a0 = 1 + (i - 1) * seg + k, a1 = 1 + (i - 1) * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
+                    tri.Add(a0); tri.Add(a1); tri.Add(b1); tri.Add(a0); tri.Add(b1); tri.Add(b0);
+                }
+            var mesh = new Mesh { name = "GrainMound" };
+            mesh.SetVertices(v);
+            mesh.SetTriangles(tri, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject("BarrelGrain");
+            go.transform.SetParent(barrel.transform, true);
+            go.transform.position = new Vector3(b.center.x, b.max.y + 0.004f, b.center.z);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Mat("Job_Grain", new Color(0.66f, 0.54f, 0.33f), 0.04f);
+            // The lid, off and leaning against the barrel on its open side, clear of you and the barrel beside it.
+            var lid = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            lid.name = "BarrelLid";
+            UnityEngine.Object.DestroyImmediate(lid.GetComponent<Collider>());
+            lid.transform.SetParent(barrel.transform, true);
+            Vector3 away = -barrel.transform.right;      // toward the wheelbarrow side: the second barrel stands to its right
+            lid.transform.position = new Vector3(b.center.x, b.min.y + rad * 0.98f, b.center.z) + away * (rad / 0.86f + 0.05f);
+            lid.transform.rotation = Quaternion.LookRotation(Vector3.up, -away) * Quaternion.Euler(-8f, 0f, 0f);
+            lid.transform.localScale = new Vector3(rad * 2f, 0.012f, rad * 2f);
+            var lr = lid.GetComponent<Renderer>();
+            var br = rs[0].sharedMaterial;
+            lr.sharedMaterial = br != null ? br : Mat("Job_Wood", new Color(0.4f, 0.28f, 0.16f), 0.1f);
+            return go;
         }
 
         static void Ensure()

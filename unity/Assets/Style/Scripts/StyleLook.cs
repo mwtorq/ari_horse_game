@@ -32,13 +32,20 @@ namespace Style
         const float Near = 0.0015f;
 
         static readonly Color SunTint = new Color(1.04f, 0.985f, 0.88f, 1f);
-        const float SunGain = 1.06f;
-        const float ShadowGain = 0.64f;                                          // 0.85 becomes about 0.54
-        public static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
-        public static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
-        public static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
-        static readonly Color HazeTint = new Color(0.94f, 1.03f, 1.12f, 1f);      // pale sky blue, as in both reference games
-        public const float HazeStart = 0.45f, HazeEnd = 0.55f;        // far hills and tree lines fade into the haze (were a flat dark green)
+        const float SunGain = 0.95f;                                             // of a sun that is 1.2 since B2314 (1.06 of 1.0 before)
+        // The day's fills and shadows are worked out for true color. Until build 3769 the stills were drawn in the other color
+        // setting, and there blue was 1.2 times red in these fills; in true color the same numbers made the fill light over twice
+        // as strong and its blue one and a half times red, and a shadow kept 40% of the sun. So shade was pale and every dry or
+        // white thing in it violet or gray (build 3770, style-winter-forest and style-fall-forest).
+        const float ShadowGain = 0.90f;                                          // 0.95 becomes about 0.85
+        static readonly Color SkyFill = new Color(1.07f, 1.10f, 1.13f, 1f);
+        static readonly Color SideFill = new Color(1.13f, 1.16f, 1.18f, 1f);
+        static readonly Color GroundFill = new Color(1.17f, 1.15f, 1.10f, 1f);  // warm light bounced up from the ground
+        // By moonlight the earlier, stronger fills stay: the night yard reads well with them.
+        const float NightShadowGain = 0.63f;
+        static readonly Color NightSkyGain = new Color(1.16f, 1.22f, 1.40f, 1f), NightSideGain = new Color(1.30f, 1.38f, 1.52f, 1f), NightGroundGain = new Color(1.38f, 1.34f, 1.24f, 1f);
+        static readonly Color HazeTint = new Color(1.00f, 1.02f, 1.03f, 1f);      // pale sky blue; at 0.94, 1.03, 1.12 far land was flat powder blue (build 3756)
+        public const float HazeStart = 0.8f, HazeEnd = 0.9f;          // a little nearer than the everyday haze; at 0.45 and 0.55 half of a wide view was plain blue
         const float ReflectionGain = 0.55f;
         const float SkyGain = 0.9f;
         static readonly Color SkyBlue = new Color(0.86f, 0.93f, 1.20f, 1f);
@@ -82,11 +89,22 @@ namespace Style
             public Color color;
             public Shader shader;                          // the shader a leaf material had before ours
             public int queue;
+            public Texture lookedAt;                       // the picture it carried at the last look, and whether that is a winter one
+            public bool wintry;
+            string name;                                   // asking a material its name makes a new copy of it each time
+            /// <summary>A season's copy of a tree's leaves goes by the name of the leaves it copies.</summary>
+            public string Name(Material m) => name ??= Rider.Seasons.Look.LeafName(m.name);
+            public bool variant;                           // such a copy: it may still carry the picture of a season gone by
         }
 
         // Leaf cards get the style's own leaf shader (Resources/Style/Leaf.shader): light wraps round the crown and
         // shade stays green. A lower cut-out keeps more of each leaf cluster, so crowns read fuller.
         static readonly string[] LeafWords = { "leaf_cards", "leaf_autumn", "bloom_cards", "needle_cards", "impostor" };   // far trees too: lit by side, one of a far tree's two crossed cards went dark (B1553)
+        // The Ridge's vines and creepers and Willowmere's shrubs: leaf cards too, on town models. Shaded as town paint (Style/Toon)
+        // a vine row was split into near-black and pale patches like camouflage (build 3765, world-ridge-vineyard-over-style).
+        // Their cut-out stays as it is: World.VineSeasons sets it, and puts it back when anything else moves it.
+        static bool IsTownLeaf(string n) => n.StartsWith("Town_t_vineleaf") || n.StartsWith("Town_t_shrubleaf");
+        const float TownLeafPuff = 0.02f;       // small cards close together: the trees' 14 cm would pull a row apart
         const float LeafCutoffGain = 0.72f;
         const float CorePull = -0.22f;
         static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
@@ -100,7 +118,7 @@ namespace Style
         static bool toonLooked;
         static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
         static readonly int ToonBandSoft = Shader.PropertyToID("_BandSoft");
-        static readonly int ToonNatural = Shader.PropertyToID("_Natural"), ToonEdgeToMask = Shader.PropertyToID("_EdgeToMask");
+        static readonly int ToonNatural = Shader.PropertyToID("_Natural"), ToonEdgeToMask = Shader.PropertyToID("_EdgeToMask"), ToonStrand = Shader.PropertyToID("_Strand");
         static readonly int ToonMoonGray = Shader.PropertyToID("_MoonGray");
         const float SceneryRim = 0.12f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
 
@@ -136,6 +154,7 @@ namespace Style
             // Skin in shade is warm, from the light that passes through it; the cool shade tint of walls and cloth made
             // a face's shaded side gray, like wax or plaster.
             if (body && IsSkin(m.name)) m.SetColor(ToonShadeTint, SkinShade);
+            else if (m.name.StartsWith("bark")) m.SetColor(ToonShadeTint, BarkShade);
             // Second pass (Dec 31, 2026, the city people read 84% in build 3711): the sunlit side of a pale face burned
             // out to yellow-white, and the rim light sparkled on the weave of a dark jacket. Skin takes a little less
             // sun, and a person's rim light is fainter.
@@ -147,6 +166,8 @@ namespace Style
         static bool leafLooked;
 
         static readonly int ToonShadeTint = Shader.PropertyToID("_ShadeTint"), ToonSunGain = Shader.PropertyToID("_SunGain");
+        // Tree trunks in the shade of a wood drew purple-brown, as the cool shade fell on red-brown bark (build 3765, style-pines).
+        static readonly Color BarkShade = new Color(0.94f, 1.0f, 0.88f, 1f);
         static readonly Color SkinShade = new Color(1.10f, 0.95f, 0.90f, 1f);
 
         /// <summary>A person's skin: the townsfolk's, the rider's and the merfolk's skin materials and the city people's heads.</summary>
@@ -185,11 +206,20 @@ namespace Style
             m.SetFloat(ToonMoonGray, HorseMoonGray);
             if (n.Contains("hair") || n.Contains("mane") || n.Contains("tail"))
             {
+                // Light that runs along the strands, and soft strand edges wherever the device smooths edges (B1984).
+                m.SetFloat(ToonStrand, 1f);
+                m.SetFloat(ToonEdgeToMask, m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
                 m.SetFloat(ToonRim, 0f);
                 m.SetFloat(ToonSheen, 0f);
                 m.SetFloat(ToonBandSoft, 0.5f);
             }
-            else if (n.Contains("coat")) m.SetFloat(ToonSheen, HorseCoatSheen);
+            else if (n.Contains("coat"))
+            {
+                m.SetFloat(ToonSheen, HorseCoatSheen);
+                // Real falloff, the muscles' full relief and a matte highlight on every device (B1984), as a PC and the
+                // people already had: the drawn highlight lay on a dark coat in gray patches with hard edges.
+                m.SetFloat(ToonNatural, 1f);
+            }
         }
         const float HorseCoatSheen = 0.35f;
         // How much of the blue night light a horse takes (B1493): enough left to read as night, not a lavender glow.
@@ -197,6 +227,10 @@ namespace Style
 
         static bool IsLeaf(string n)
         {
+            // The scarlet, rust, late-green and blossom trees carry copies of the leaf material (Seasons.VariantOf). Not known
+            // for leaves, they were shaded as painted wood: pale flat cards and long streaks in every such crown (B2413,
+            // build 3770, style-fall-forest).
+            n = Rider.Seasons.Look.LeafName(n);
             foreach (var w in LeafWords) if (n.StartsWith(w)) return true;
             return false;
         }
@@ -220,10 +254,17 @@ namespace Style
         static Color CoreGainFor(string material, bool leafShaded)
         {
             Color gain = leafShaded ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f);
-            return material.StartsWith("canopy_core") ? gain * new Color(0.46f, 0.55f, 0.5f, 1f) : gain;
+            if (!material.StartsWith("canopy_core")) return gain * new Color(0.53f, 0.78f, 0.65f, 1f);        // the color this look had before the everyday core was lightened (WorldBuilder.MatFor)
+            gain *= new Color(0.46f, 0.55f, 0.5f, 1f);
+            // An autumn tree's own core was lightened for the classic look (WorldBuilder.MatFor, 0.30, 0.13, 0.03 to
+            // 0.50, 0.29, 0.06): this style keeps the color it had.
+            return material.Contains("autumn") ? gain * new Color(0.60f, 0.45f, 0.5f, 1f) : gain;
         }
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
-        static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
+        static readonly Color SeaShallow = new Color(0.34f, 0.67f, 0.67f, 1f), SeaDeep = new Color(0.16f, 0.34f, 0.46f, 1f);   // at 0.06, 0.40, 0.84 the sea was poster blue from the air (build 3756)
+        // Rivers, brooks and ponds: the sea's blue made them read as paint laid over the meadows.
+        static readonly Color FreshShallow = new Color(0.34f, 0.50f, 0.43f, 1f), FreshDeep = new Color(0.15f, 0.30f, 0.29f, 1f);
+        static readonly int Fresh = Shader.PropertyToID("_Fresh");
         static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
         static readonly Dictionary<Material, (Color shallow, Color deep)> seas = new Dictionary<Material, (Color, Color)>();
         // The sea also takes the style's own water shader (Resources/Style/Water.shader: surf and a foam line).
@@ -269,12 +310,20 @@ namespace Style
         {
             if (!On) return;
             Step();
-            if (Time.unscaledTime > scanAt)
+            // Scenery that loads later (the world arrives in pieces on small devices) gets the same treatment. The look through
+            // every material the game holds used to be done in one picture, which stood still for it every eight seconds
+            // (B2042); now it goes on for about a thousandth of a second a picture until it is through.
+            if (scan == null)
             {
-                // Scenery that loads later (the world arrives in pieces on small devices) gets the same treatment.
-                scanAt = Time.unscaledTime + 8f;
-                Soften();
+                if (Time.unscaledTime < scanAt) return;
+                scan = Scan();
             }
+            long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 1000;
+            bool more = true;
+            while (more && System.Diagnostics.Stopwatch.GetTimestamp() < until) more = scan.MoveNext();
+            if (more) return;
+            scan = null;
+            scanAt = Time.unscaledTime + 8f;
         }
 
         // The swap takes a few seconds on a device (every material, terrain and texture), and the screen stood still
@@ -329,6 +378,7 @@ namespace Style
         public static void Apply()
         {
             if (On) return;
+            World.WorldLamps.DayFacades();      // the city's walls as they are by day (B2116)
             On = true;
             firstPass = true;
             MakeVolume();
@@ -341,7 +391,9 @@ namespace Style
         public static void Restore()
         {
             if (!On) return;
+            World.WorldLamps.DayFacades();
             On = false;
+            scan = null;
 
             if (sun != null)
             {
@@ -392,6 +444,8 @@ namespace Style
                 if (!kv.Value.keyword) kv.Key.DisableKeyword("_EMISSION");
             }
             glows.Clear();
+            foreach (var kv in panes) PaneAlpha(kv.Key, kv.Value);
+            panes.Clear();
             glowNow = -1f;
             coresTurned = 0;
             foreach (var kv in seas)
@@ -434,6 +488,8 @@ namespace Style
             profile = null;
             hueCurve = null;
             satCurve = null;
+            Rider.Seasons.Look.VariantsFollow();
+            Rider.Seasons.Look.Cores();       // the crown cores are the seasons' again: brown in fall, gray-brown in winter
         }
 
         static void Kill(Object o)
@@ -462,7 +518,7 @@ namespace Style
                 skyWas = null;
                 // The photo sky gives way to the drawn one (Resources/Style/Sky.shader): a clean gradient with
                 // drawn clouds. It reads the same _Exposure and _Tint, so the day clock keeps working on it.
-                if (sky != null && sky.shader != null && sky.shader.name == "Skybox/Cubemap")
+                if (sky != null && sky.shader != null && sky.shader.name.EndsWith("Skybox/Cubemap"))
                 {
                     if (!skyLooked) { skyShader = Resources.Load<Shader>("Style/Sky"); skyLooked = true; }
                     if (skyShader != null && skyShader.isSupported) { skyWas = sky.shader; sky.shader = skyShader; }
@@ -488,7 +544,7 @@ namespace Style
                 dusk = Mathf.Clamp01(((raw.r - raw.b) / Mathf.Max(raw.r, 1e-3f) - 0.2f) * 2.5f);
                 sun.color = sunColor.Put(raw * SunTint);
                 sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain * (1f + 0.7f * night + 0.7f * dusk))).r;
-                sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * ShadowGain)).r;
+                sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * Mathf.Lerp(ShadowGain, NightShadowGain, night))).r;
             }
             // Lit windows and lamps: they come on over the sunset and glow warm all night. By the day clock's own
             // daylight (the editor's stills have no Instance, so they look the clock up), else by the moon's color.
@@ -497,9 +553,10 @@ namespace Style
             float dark = clock != null ? 1f - clock.Daylight : night;
             dark *= 1f - Mathf.Clamp01(Ranch.RanchClock.Indoor);       // from inside the house the night stays dark
             SetGlow(Mathf.Clamp01(Mathf.Max(dark * 1.4f, (dusk - 0.3f) * 0.5f)));
-            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill + NightFill * night + DuskFill * dusk);
-            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill + NightFill * (0.8f * night) + DuskFill * (0.9f * dusk));
-            RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * GroundFill);
+            float hall = Mathf.Clamp01(Ranch.RanchClock.Hall);          // a city hall's own light already holds its fill (HallSky)
+            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * Color.Lerp(Color.Lerp(SkyFill, NightSkyGain, night), Color.white, hall) + NightFill * night + DuskFill * dusk);
+            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * Color.Lerp(Color.Lerp(SideFill, NightSideGain, night), Color.white, hall) + NightFill * (0.8f * night) + DuskFill * (0.9f * dusk));
+            RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * Color.Lerp(Color.Lerp(GroundFill, NightGroundGain, night), Color.white, hall));
             RenderSettings.fogColor = fogColor.Put(fogColor.Take(RenderSettings.fogColor) * HazeTint);
             RenderSettings.fogStartDistance = fogStart.Put(F(fogStart.Take(F(RenderSettings.fogStartDistance)).r * HazeStart)).r;
             RenderSettings.fogEndDistance = fogEnd.Put(F(fogEnd.Take(F(RenderSettings.fogEndDistance)).r * HazeEnd)).r;
@@ -512,16 +569,24 @@ namespace Style
         {
             { "Town_t_glass", 0.9f },          // town houses, shops' upper floors, landmarks' glass walls
             { "Town_t_winglass", 0.9f },       // landmark windows (B1599)
+            { "Town_t_houseglass", 1.1f },     // the towns' houses, whose glow shows their curtains (B2218)
             { "Town_t_pane", 1.6f },           // see-through shop windows (alpha 0.22 dims the glow)
             { "glass", 0.55f },                // ranch buildings' windows (Ranch/Art/materials.json)
+            { "window_glass", 0.62f },         // the walk-in farmhouses' see-through panes: see PaneNight; at 0.9 they drew white (build 3756)
             { "Town_lamp_glass", 1.6f },       // street lamp heads
             { "Town_lamp_bulb", 1.8f },        // bulbs: street lamps, cave lanterns, shop pendants, theater marquee
         };
-        static readonly Color GlowWarm = new Color(1f, 0.78f, 0.42f, 0f);
+        // True light, not a screen color: (1, 0.78, 0.42) drew every window the same pale cream card (build 3769).
+        static readonly Color GlowWarm = new Color(1f, 0.56f, 0.19f, 0f);
         static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
         static readonly Dictionary<Material, (Color emission, bool keyword, float gain)> glows =
             new Dictionary<Material, (Color, bool, float)>();
         static float glowNow = -1f;
+        // The farmhouses' panes show the lit rooms behind them, and lamplight on blue and sage walls came through as
+        // cold white and pale green (build 3748, style-yard-night). From outside at night the glass itself holds
+        // more of the lamplight, so the windows read warm; by day, and from indoors, it is as clear as it was.
+        static readonly Dictionary<Material, float> panes = new Dictionary<Material, float>();
+        const float PaneNight = 0.6f;          // at 0.8 nothing of the room showed (build 3769); 0.55 was too clear only while the glow was pale
 
         /// <summary>Notes a window or lamp material (by its exact name) so SetGlow can light it.</summary>
         static void Glow(Material m)
@@ -530,7 +595,16 @@ namespace Style
             bool had = m.IsKeywordEnabled("_EMISSION");
             glows[m] = (m.GetColor(EmissionColor), had, gain);
             if (!had) { m.SetColor(EmissionColor, Color.black); m.EnableKeyword("_EMISSION"); }
+            if (m.name == "window_glass" && m.HasProperty(BaseColor)) panes[m] = m.GetColor(BaseColor).a;
             glowNow = -1f;                                   // lit to the hour on the next Step
+        }
+
+        static void PaneAlpha(Material m, float a)
+        {
+            if (m == null) return;
+            var c = m.GetColor(BaseColor);
+            c.a = a;
+            m.SetColor(BaseColor, c);
         }
 
         /// <summary>0 by day, 1 at night. Writes the materials only when the value has moved (a few times a game hour).</summary>
@@ -540,6 +614,7 @@ namespace Style
             glowNow = g;
             foreach (var kv in glows)
                 if (kv.Key != null) kv.Key.SetColor(EmissionColor, kv.Value.emission + GlowWarm * (g * kv.Value.gain));
+            foreach (var kv in panes) PaneAlpha(kv.Key, Mathf.Lerp(kv.Value, Mathf.Max(kv.Value, PaneNight), g));
         }
 
         // ------------------------------------------------------------------ color
@@ -565,17 +640,19 @@ namespace Style
             // Hue runs 0 to 1 along the curve (yellow 0.17, green 0.33, sky blue 0.58); 0.5 means "no change".
             // Yellow-green grass and leaves turn toward emerald, and teal sky turns toward blue; greens and blues
             // are made richer. (Tried and dropped: a plain boost gave lime grass, a stronger turn gave mint.)
+            // Build 3756: with that turn and boost a lawn drew (124,190,89) and leaves (66,158,49), neon beside the everyday
+            // look's (121,139,61). The turn is now slight and greens are a touch calmer, so they come out as sunlit grass.
             var curves = profile.Add<ColorCurves>(false);
             hueCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.21f, 0.545f),
-                new Keyframe(0.30f, 0.522f), new Keyframe(0.39f, 0.5f), new Keyframe(0.45f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.21f, 0.515f),
+                new Keyframe(0.30f, 0.5f), new Keyframe(0.39f, 0.495f), new Keyframe(0.45f, 0.5f),
                 new Keyframe(0.51f, 0.532f), new Keyframe(0.60f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             satCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.22f, 0.5f),
-                new Keyframe(0.33f, 0.565f), new Keyframe(0.44f, 0.53f), new Keyframe(0.58f, 0.60f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.22f, 0.47f),
+                new Keyframe(0.33f, 0.47f), new Keyframe(0.44f, 0.5f), new Keyframe(0.58f, 0.58f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             curves.hueVsHue.Override(hueCurve);
             curves.hueVsSat.Override(satCurve);
@@ -621,7 +698,8 @@ namespace Style
             "glass", "water", "window",                    // these keep their shine
         };
 
-        const float TownSatGain = 1.4f, TownValueGain = 1.05f;
+        // B2054: 1.4 read as flat toy paint on the town streets (style-streets-*), now about 18% less
+        const float TownSatGain = 1.15f, TownValueGain = 1.05f;
         const float BodyBumpGain = 0.8f, BodySmoothGain = 0.7f;
         static readonly string[] ShineWords = { "eye", "glass", "water", "window", "teeth", "tongue", "hoof", "mer", "leather", "boot" };
 
@@ -633,18 +711,38 @@ namespace Style
             return false;
         }
 
+        // The look through all materials and ground layers that is under way, a little in each picture, or null.
+        static IEnumerator scan;
+        // Materials the style has nothing to do with (other shaders, copies), by their number: asked once, not at every look.
+        static readonly HashSet<int> passed = new HashSet<int>();
+
+        /// <summary>The whole look at once: when the style is turned on, and for the stills.</summary>
         static void Soften()
         {
+            scan = null;
+            passed.Clear();
+            for (var all = Scan(); all.MoveNext(); ) { }
+        }
+
+        // Each step is small: a material, a ground layer, or one of the short jobs at the end.
+        static IEnumerator Scan()
+        {
+            int looked = 0;
             foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
             {
-                if (m == null || mats.ContainsKey(m) || m.shader == null) continue;
+                if ((++looked & 63) == 0) yield return null;
+                if (m == null || mats.ContainsKey(m) || seas.ContainsKey(m) || passed.Contains(m.GetHashCode())) continue;
+                yield return null;
+                if (m == null || m.shader == null) continue;
+                passed.Add(m.GetHashCode());
                 if (m.shader.name == "World/Water")
                 {
                     if (!seas.ContainsKey(m) && m.HasProperty(Shallow) && m.HasProperty(Deep))
                     {
                         seas[m] = (m.GetColor(Shallow), m.GetColor(Deep));
-                        m.SetColor(Shallow, SeaShallow);
-                        m.SetColor(Deep, SeaDeep);
+                        bool fresh = m.HasProperty(Fresh) && m.GetFloat(Fresh) > 0.5f;
+                        m.SetColor(Shallow, fresh ? FreshShallow : SeaShallow);
+                        m.SetColor(Deep, fresh ? FreshDeep : SeaDeep);
                         if (!seaLooked) { seaShader = Resources.Load<Shader>("Style/Water"); seaLooked = true; }
                         if (seaShader != null && seaShader.isSupported)
                         {
@@ -656,7 +754,7 @@ namespace Style
                     }
                     continue;
                 }
-                if (m.shader.name != "Universal Render Pipeline/Lit") continue;
+                if (m.shader.name != "Universal Render Pipeline/Lit" && m.shader.name != "Ranch/Leaf" && m.shader.name != "Ranch/Tuft" && m.shader.name != "World/CaveRock") continue;    // the classic leaf cards and grass tufts (B1984)
                 // A copy made after the style came on already carries the softened values of its source.
                 if (!firstPass && m.name.EndsWith("(Instance)")) continue;
                 Glow(m);
@@ -691,6 +789,7 @@ namespace Style
                 {
                     hasBump = m.HasProperty(BumpScale),
                     hasSmooth = m.HasProperty(Smoothness),
+                    variant = Rider.Seasons.Look.IsVariant(m.name),
                 };
                 if (keep.hasBump) { keep.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, keep.bump * BumpGain); }
                 if (keep.hasSmooth) { keep.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, keep.smooth * SmoothGain); }
@@ -705,7 +804,7 @@ namespace Style
                     // and it is old stone under water, not glaze: the shell columns' 0.62 shine drew lilac sheets of sky (B1984)
                     if (keep.hasSmooth && SeaStone(m.name) != null) m.SetFloat(Smoothness, Mathf.Min(keep.smooth, 0.18f));
                 }
-                if (IsLeaf(m.name) && m.HasProperty(Cutoff))
+                if ((IsLeaf(m.name) || IsTownLeaf(m.name)) && m.HasProperty(Cutoff))
                 {
                     if (!leafLooked) { leafShader = Resources.Load<Shader>("Style/Leaf"); leafLooked = true; }
                     if (leafShader != null && leafShader.isSupported)
@@ -715,7 +814,8 @@ namespace Style
                         keep.cutoff = m.GetFloat(Cutoff);
                         m.shader = leafShader;
                         m.renderQueue = keep.queue;
-                        m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
+                        m.SetFloat(Cutoff, IsTownLeaf(m.name) ? keep.cutoff : keep.cutoff * LeafCutoffGain);
+                        if (IsTownLeaf(m.name)) m.SetFloat(LeafPuff, TownLeafPuff);
                         if (m.name.StartsWith("needle_cards"))
                         {
                             // Build 3730 (style-pines, 72%): with the full light wrap and the lower cut-out each pine
@@ -728,7 +828,23 @@ namespace Style
                         }
                     }
                 }
-                if (m.name.StartsWith("Town_m_kelpleaf") || m.name.StartsWith("Town_m_reef")) { }     // their textures already hold the plant's own color
+                // the dark middle of a vine row, like a crown's core: one even tone of leaf shade
+                if (m.name.StartsWith("Town_t_vinecore") && m.HasProperty(Cutoff))
+                {
+                    if (!leafLooked) { leafShader = Resources.Load<Shader>("Style/Leaf"); leafLooked = true; }
+                    if (leafShader != null && leafShader.isSupported)
+                    {
+                        keep.shader = m.shader;
+                        keep.queue = m.renderQueue;
+                        keep.cutoff = m.GetFloat(Cutoff);
+                        m.shader = leafShader;
+                        m.renderQueue = keep.queue;
+                        m.SetFloat(LeafFlat, 1f);
+                        m.SetFloat(LeafPuff, 0f);
+                    }
+                }
+                if (keep.shader != null && m.name.StartsWith("Town_")) { }        // leaves keep the color World.VineSeasons gives them
+                else if (m.name.StartsWith("Town_m_kelpleaf") || m.name.StartsWith("Town_m_reef")) { }     // their textures already hold the plant's own color
                 else if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(BaseColor))
                 {
                     // Kelp as it grows: olive and golden brown, not grass green, so the sea city's forests read as
@@ -753,17 +869,28 @@ namespace Style
                     keep.tinted = true;
                     m.SetColor(BaseColor, new Color(keep.color.r * 0.68f, keep.color.g * 0.66f, keep.color.b * 0.62f, keep.color.a));
                 }
+                else if ((m.name == "Town_t_snow" || m.name.StartsWith("Town_t_snow_pack")) && m.HasProperty(BaseColor))
+                {
+                    // Snow on roofs and ledges: the drawn sun's yellow made it cream, (226,220,207), beside the ground's snow, which takes
+                    // the same light without the yellow (build 3769, world-village-winter-air-style; B2336).
+                    keep.color = m.GetColor(BaseColor);
+                    keep.tinted = true;
+                    m.SetColor(BaseColor, new Color(keep.color.r * 0.94f, keep.color.g * 0.97f, keep.color.b * 1.05f, keep.color.a));
+                }
                 else if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
                 {
                     // Town paint: the colored walls, doors, awnings and trim go a step more cheerful; whites and
                     // grays stay as they are.
                     var paint = m.GetColor(BaseColor);
                     Color.RGBToHSV(paint, out float h, out float s, out float v);
-                    if (s > 0.08f)
+                    // earth is not paint: packed streets and mud walls keep their everyday color, or a desert street glowed orange (B2320)
+                    bool earth = m.name.StartsWith("Town_t_street_") || m.name.StartsWith("Town_t_earth") || m.name.StartsWith("Town_t_adobe")
+                        || m.name.StartsWith("Town_t_water");         // nor is water: the fountains were basins of blue enamel
+                    if (s > 0.08f && !earth)
                     {
-                        // Saturation stays under 0.72: a deep red wall at full saturation sat on the edge of the color grade,
+                        // Saturation stays under 0.62 (0.72 before B2054): a deep red wall at full saturation sat on the edge of the color grade,
                         // which drew it in two flat steps (a dark oval across the red houses).
-                        var rich = Color.HSVToRGB(h, Mathf.Min(0.72f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
+                        var rich = Color.HSVToRGB(h, Mathf.Min(0.62f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
                         rich.a = paint.a;
                         keep.color = paint;
                         keep.tinted = true;
@@ -785,7 +912,8 @@ namespace Style
                         m.SetFloat(LeafFlat, 1f);
                         m.SetFloat(LeafPuff, CorePull);           // drawn in a little, to sit behind the leaves
                     }
-                    keep.color = m.GetColor(BaseColor);
+                    // its own color, not the fall brown or winter gray the seasons may have given it in the other look
+                    keep.color = Rider.Seasons.Look.CoreOwn(m, out var ownCore) ? ownCore : m.GetColor(BaseColor);
                     keep.tinted = true;
                     // the strong gain only suits the evenly shaded core; under URP Lit it stays a deep green
                     m.SetColor(BaseColor, keep.color * CoreGainFor(m.name, keep.shader != null));
@@ -795,6 +923,7 @@ namespace Style
                 if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(SwayId)) m.SetFloat(SwayId, 1f);   // swings in the current
                 mats[m] = keep;
             }
+            yield return null;
             bool ground = false;
             foreach (var l in Resources.FindObjectsOfTypeAll<TerrainLayer>())
             {
@@ -814,42 +943,46 @@ namespace Style
                 }
             }
             if (ground) RebakeFarGround();
+            yield return null;
             DrawGround();
             TallGrass(true);
-            Repaint();
+            yield return null;
+            for (var all = Repaint(); all.MoveNext(); ) yield return null;
             TurnCores();
         }
 
         /// <summary>The seasons hand a material another picture when the season turns (fall leaves, winter grass
         /// tufts). A material the style already holds then shows the plain picture, so every scan gives it the
         /// painted copy of whatever it carries now, when there is one.</summary>
-        static void Repaint()
+        static IEnumerator Repaint()
         {
             // Winter shows in the pictures the seasons hand out (its grass tufts carry "winter" in their name),
             // which also holds in the editor's stills, where no clock runs.
             bool winter = false;
+            int done = 0;
             foreach (var kv in mats)
             {
-                if (kv.Key == null || !kv.Key.HasProperty(BaseMap)) continue;
-                var held = kv.Key.GetTexture(BaseMap);
-                var plain = held == kv.Value.paintedMap ? kv.Value.map : held;
-                if (plain != null && plain.name.Contains("winter")) { winter = true; break; }
-            }
-            Shader.SetGlobalFloat(StyleSnow, winter ? 1f : 0f);
-            foreach (var kv in mats)
-            {
+                if ((++done & 31) == 0) yield return null;
                 var m = kv.Key;
-                if (m == null || !m.HasProperty(BaseMap) || SeaStone(m.name) != null) continue;
+                var keep = kv.Value;
+                if (m == null || !m.HasProperty(BaseMap)) continue;
                 var now = m.GetTexture(BaseMap);
                 if (now == null) continue;
-                var plain = now == kv.Value.paintedMap ? kv.Value.map : now;       // the picture under our copy
-                if (plain == null) continue;
+                // The same picture as at the last look: nothing to read or change (names are copied each time they are read).
+                if (now == keep.lookedAt) { winter |= keep.wintry; continue; }
+                var plain = now == keep.paintedMap ? keep.map : now;       // the picture under our copy
+                keep.lookedAt = now;
+                keep.wintry = plain != null && plain.name.Contains("winter");
+                winter |= keep.wintry;
+                if (plain == null || SeaStone(keep.Name(m)) != null) continue;
                 var copy = Painted(plain);
                 if (copy == null || copy == now) continue;
-                kv.Value.map = plain;
-                kv.Value.paintedMap = copy;
+                keep.map = plain;
+                keep.paintedMap = copy;
+                keep.lookedAt = copy;
                 m.SetTexture(BaseMap, copy);
             }
+            Shader.SetGlobalFloat(StyleSnow, winter ? 1f : 0f);
         }
 
         static readonly int StyleUnder = Shader.PropertyToID("_StyleUnder");
@@ -864,20 +997,27 @@ namespace Style
             int turned = 0;                          // 0 green, 1 fall, 2 winter
             foreach (var kv in mats)
             {
-                if (kv.Key == null || !kv.Key.name.StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
+                if (kv.Key == null || kv.Value.variant || !kv.Value.Name(kv.Key).StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
                 var map = kv.Key.GetTexture(BaseMap);
                 if (map == null) continue;
                 if (map.name.Contains("winter")) { turned = 2; break; }
                 if (map.name.Contains("autumn")) { turned = 1; break; }
             }
             WinterCrowns(turned == 2);
+            FallShade();
             if (turned == coresTurned) return;
             coresTurned = turned;
             foreach (var kv in mats)
             {
-                if (kv.Key == null || !kv.Value.tinted || !kv.Key.name.StartsWith("canopy_core")) continue;
-                Color gain = CoreGainFor(kv.Key.name, kv.Value.shader != null);
-                kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? WinterCore : turned == 1 ? FallCore : Color.white));
+                if (kv.Key == null || !kv.Value.tinted || !kv.Value.Name(kv.Key).StartsWith("canopy_core")) continue;
+                Color gain = CoreGainFor(kv.Value.Name(kv.Key), kv.Value.shader != null);
+                // An autumn tree's own core (canopy_core_autumn) is already brown: FallCore turned it dark red.
+                bool own = kv.Value.Name(kv.Key).Contains("autumn");
+                Color core = kv.Value.color * gain * (turned == 2 ? (own ? OwnWinterCore : WinterCore) : turned == 1 ? (own ? Color.white : FallCore) : Color.white);
+                // A bare tree has no mass of shade in its middle: in winter the leaf shader cuts the core out (alpha 0 is under
+                // any cutoff), so the sky shows between the twigs. It stood as green lumps inside them (build 3756).
+                if (turned == 2 && leafShader != null && kv.Key.shader == leafShader) core.a = 0f;
+                kv.Key.SetColor(BaseColor, core);
             }
         }
 
@@ -889,13 +1029,33 @@ namespace Style
         // case they set it again), and when winter ends only a color that is still ours is put back.
         static readonly Dictionary<Material, (Color before, Color ours)> winterCrowns = new Dictionary<Material, (Color, Color)>();
 
+        // Fall (build 3748, style-fall-forest, 80%): the leaf shader's cool green underside tint turned the shaded half
+        // of a gold or red crown olive green, so a fall crown read as orange paint over green blobs. A crown that
+        // carries the autumn leaves takes a warm shade, a bare winter one a plain gray one; green crowns keep the shader's own.
+        static readonly Color LeafShadeGreen = new Color(0.78f, 0.90f, 0.70f, 1f), LeafShadeFall = new Color(0.90f, 0.76f, 0.70f, 1f),
+            LeafShadeWinter = new Color(0.82f, 0.84f, 0.88f, 1f);      // bare twigs: the green shade drew them teal (build 3748, style-winter-forest)
+
+        static void FallShade()
+        {
+            foreach (var kv in mats)
+            {
+                var m = kv.Key;
+                if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseMap)) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !kv.Value.Name(m).StartsWith("bloom_cards") && !IsTownLeaf(kv.Value.Name(m))) continue;
+                var map = m.GetTexture(BaseMap);
+                bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red") || map.name.Contains("vine_leaf_fall"));      // gold and scarlet; late-green trees stay cool
+                bool bare = map != null && map.name.Contains("winter");
+                m.SetColor(LeafShade, warm ? LeafShadeFall : bare ? LeafShadeWinter : LeafShadeGreen);
+            }
+        }
+
         static void WinterCrowns(bool winter)
         {
             foreach (var kv in mats)
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseColor)) continue;
-                if (!m.name.StartsWith("leaf_cards") && !m.name.StartsWith("leaf_autumn")) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !kv.Value.Name(m).StartsWith("bloom_cards")) continue;
                 Color now = m.GetColor(BaseColor);
                 bool had = winterCrowns.TryGetValue(m, out var w);
                 if (winter)
@@ -920,6 +1080,7 @@ namespace Style
 
         static readonly Color FallCore = new Color(1.8f, 0.52f, 0.45f, 1f);     // green core -> warm orange-brown
         static readonly Color WinterCore = new Color(1.15f, 0.5f, 0.38f, 1f);   // green core -> dark dull brown, behind thin winter crowns
+        static readonly Color OwnWinterCore = new Color(0.8f, 0.78f, 0.78f, 1f);   // an autumn tree's brown core, a little duller in winter
         static int coresTurned;
 
         /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%
@@ -958,7 +1119,7 @@ namespace Style
             if (!on) grassWas.Clear();
         }
 
-        static readonly Color DuskFill = new Color(0.17f, 0.115f, 0.10f, 0f);
+        static readonly Color DuskFill = new Color(0.205f, 0.14f, 0.12f, 0f);   // a fifth more since the grass ground is lit like its tufts
         static readonly Color NightFill = new Color(0.075f, 0.09f, 0.16f, 0f);   // a little warmer so red rock and sand still read at night
         const float GrassTall = 1.35f, GrassWide = 1.1f;
         static bool grassTall;
@@ -1026,7 +1187,7 @@ namespace Style
         static Texture2D SeaStone(string material)
         {
             string n = material.StartsWith("Town_m_stone") ? "mer_stone" : material.StartsWith("Town_m_mosaic") ? "mer_mosaic"
-                : material.StartsWith("Town_m_shell") ? "mer_shell" : null;
+                : material.StartsWith("Town_m_shell") || material.StartsWith("Town_m_seashell") ? "mer_shell" : null;
             if (n == null) return null;
             if (!painted.TryGetValue(n, out var copy)) { copy = Resources.Load<Texture2D>("Style/Tex/" + n); painted[n] = copy; }
             return copy;
@@ -1047,7 +1208,10 @@ namespace Style
             if (t == null) return null;
             if (!painted.TryGetValue(t.name, out var copy))
             {
-                copy = Resources.Load<Texture2D>("Style/Tex/" + SummerBase(t.name));
+                // Summer grass has its own copy, in the drier color the seasons give the summer tufts: on the everyday
+                // copy the olive tufts stood on fresh green ground. Other summer ground borrows the everyday copy.
+                copy = Resources.Load<Texture2D>("Style/Tex/" + t.name);
+                if (copy == null) copy = Resources.Load<Texture2D>("Style/Tex/" + SummerBase(t.name));
                 painted[t.name] = copy;
             }
             return copy;

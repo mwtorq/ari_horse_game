@@ -221,10 +221,21 @@ namespace People
             return at.y - 50f;
         }
 
-        void Update()
+        float nearCheckAt;
+        bool farFromCamera;
+
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Merfolk, t0); } }      // B2042
+        void TimedUpdate()
         {
-            var cam = Camera.main;
-            if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            // The distance test runs twice a second, not every frame (each merperson asked for the camera every frame,
+            // wherever in the world the player was).
+            if (Time.time >= nearCheckAt)
+            {
+                nearCheckAt = Time.time + 0.4f + (GetInstanceID() & 7) * 0.02f;
+                var cam = Camera.main;
+                farFromCamera = cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance;
+            }
+            if (farFromCamera) return;
             if (Meet()) return;
             if (!swimming)
             {

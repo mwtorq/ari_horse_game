@@ -234,12 +234,13 @@ namespace Ranch.EditorTools
             Vector3 rollAt = seat - f * 0.34f - up * 0.085f;       // resting on the back, against the cantle
             roll.transform.SetPositionAndRotation(rollAt, horse.rotation);
             Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
-            var rollBody = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.15f, 0.34f, 0.18f), packRoll);   // a little flattened by its own weight and the straps
+            var rollBody = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.15f, 0.46f, 0.18f), packRoll);   // B2053: as wide as the horse, so the bag hangers tie under its ends   // a little flattened by its own weight and the straps
             Travelers.SoftShapes.Rolled(rollBody);    // flat ends with a soft rim, the coil lying flat on them
             foreach (float side in new[] { -0.16f, 0.16f })
                 Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.156f, 0.012f, 0.187f), packStrap);
             th.bedroll = roll;
             th.flatBlanket = packCloth;
+            CampGear(th, lit);
             // Saddlebags: a pouch each side behind the rider's leg, flap over the top, joined over the back.
             var bags = new GameObject("Traveler_Saddlebags");
             bags.transform.SetParent(parent, true);
@@ -260,12 +261,24 @@ namespace Ranch.EditorTools
                 {
                     Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.01f + right * (0.064f * side) + f * along, lean, new Vector3(0.008f, 0.17f, 0.022f), packStrap);
                     // A brass buckle on each strap, just under the flap's edge.
-                    Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * 0.035f + right * (0.068f * side) + f * along, lean, new Vector3(0.008f, 0.026f, 0.032f), packBrass);
+                    // a brass frame round the strap, not a solid block: two bars across it, the strap showing between (B2053)
+                    foreach (float bar in new[] { -0.011f, 0.011f })
+                        Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * (0.035f + bar) + right * (0.069f * side) + f * along, lean, new Vector3(0.007f, 0.005f, 0.032f), packBrass);
+                    foreach (float bar in new[] { -0.0145f, 0.0145f })
+                        Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * 0.035f + right * (0.069f * side) + f * (along + bar), lean, new Vector3(0.007f, 0.027f, 0.004f), packBrass);
                 }
                 // Hangers: the bag hangs from the yoke under the bedroll, so two short straps run from the flap up
                 // the flank to the roll's end; without them the bag read as stuck on the horse's side (B1984, build 3713).
-                foreach (float along in new[] { -0.1f, 0.1f })
-                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.185f + right * (-0.012f * side) + f * along, lean, new Vector3(0.008f, 0.12f, 0.026f), packStrap);
+                // They run from the bag's top edge up and in over the flank to the roll's end and under it, so they are
+                // tied to something: in build 3713's side still the rear one stood up behind the roll on its own (B2053).
+                foreach (float along in new[] { -0.055f, 0.055f })
+                {
+                    Vector3 from = at + up * 0.07f + right * (0.02f * side) + f * along;
+                    Vector3 to = rollAt + right * (0.2f * side) - up * 0.06f + f * (along * 0.8f);        // up the flank to just under the roll's end
+                    Vector3 run = to - from;
+                    var hang = Quaternion.LookRotation(f, run.normalized);     // the strap's long side (its y) along the run, its face outward
+                    Part(PrimitiveType.Cube, "Strap", bags.transform, (from + to) * 0.5f, hang, new Vector3(0.008f, run.magnitude + 0.02f, 0.026f), packStrap);
+                }
                 // The gusset: a darker band around the pouch's edge, so the bag reads as stitched leather, not one block.
                 var gusset = Part(PrimitiveType.Capsule, "Strap", bags.transform, at - right * (0.012f * side), lean, new Vector3(0.085f, 0.155f, 0.285f), packStrap);
                 Travelers.SoftShapes.Soften(gusset, 0.42f);
@@ -273,6 +286,44 @@ namespace Ranch.EditorTools
             th.bags = bags;
             roll.SetActive(false);
             bags.SetActive(false);
+        }
+
+        static Material campLook, campCloth, campEarth;
+
+        /// <summary>The evening camp's blanket, pot, mug, firewood and the ground under its fire (B2111).</summary>
+        static void CampGear(Travelers.TravelerHorse th, Shader lit)
+        {
+            const string art = "Assets/Travelers/Art/";
+            Material Look(string name, string picture, float smooth)
+            {
+                var m = new Material(lit) { name = name };
+                m.SetFloat("_Smoothness", smooth);
+                var t = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(art + picture);
+                if (t != null) m.SetTexture("_BaseMap", t);
+                else Debug.LogWarning("[Travelers] camp gear FAIL: no " + picture);
+                return m;
+            }
+            if (campLook == null)
+            {
+                campLook = Look("Traveler_CampGear", "Camp_Gear_col.jpg", 0.3f);
+                campCloth = Look("Traveler_CampBlanket", "Camp_Blanket.png", 0.05f);
+                campEarth = Look("Traveler_CampGround", "Camp_Ground.png", 0f);
+                campEarth.SetFloat("_Surface", 1f);
+                campEarth.SetFloat("_Blend", 0f);
+                campEarth.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                campEarth.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                campEarth.SetFloat("_ZWrite", 0f);
+                campEarth.SetFloat("_SpecularHighlights", 0f);
+                campEarth.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                campEarth.SetOverrideTag("RenderType", "Transparent");
+                campEarth.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                campEarth.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 60;      // under the flames and smoke
+            }
+            th.campGear = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(art + "Camp_Gear.fbx");
+            if (th.campGear == null) Debug.LogWarning("[Travelers] camp gear FAIL: no Camp_Gear.fbx, the flat pad is used");
+            th.campGearLook = campLook;
+            th.campBlanket = campCloth;
+            th.campGround = campEarth;
         }
 
         static void SetWorldScale(Transform t, Vector3 size)

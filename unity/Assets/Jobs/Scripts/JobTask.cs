@@ -53,6 +53,9 @@ namespace Jobs
             public Leg Beside(float seconds, string text) { beside = true; secs = seconds; doing = text; return this; }
             public Leg Hold(string p) { hold = p; return this; }
             public Leg With(string t) { tool = t; return this; }
+            /// <summary>The horse here holds up his front hoof for you while you work (the farrier's hoof work).</summary>
+            public Leg Hoof() { hoof = true; return this; }
+            public bool hoof;
             public Leg Then(string t) { then = t; return this; }
             public Leg Pace(float v) { pace = v; return this; }
             public Leg Look(float o_, float s_) { lo = o_; ls = s_; return this; }
@@ -64,12 +67,16 @@ namespace Jobs
         int at;
         float done;
         bool working;
+        /// <summary>The leg in hand picks up what it will hold (a flake of hay, a box, a crate): it shows under your hands
+        /// while you work, not only once the leg is done (the lift reached for nothing, build 3743).</summary>
+        bool lifting;
         string pending, hint;
         Func<float, float, Vector3> spot;       // (out, side) to the world
         float baseO, baseS, stopReach;
         Vector3 stopPos;
         JobActor who;
         bool needRide;
+        GameObject heldHoof;
         string carried = "";
         float workT;
 
@@ -91,6 +98,7 @@ namespace Jobs
         public void Stop()
         {
             legs = null; working = false; hint = null;
+            if (heldHoof != null) { HoofHeld.Hold(heldHoof, heldHoof.transform.position, false); heldHoof = null; }
             Carry("");
             if (led != null) Tie();
             if (who != null && who.Saddled) who.GetOff(who.transform.position - who.transform.right * 1.2f);
@@ -144,17 +152,20 @@ namespace Jobs
             bool there = to.magnitude < reach;
             if (g.pace > 0f && speed > g.pace) { there = false; hint = "Too fast for a little rider. Slow to a walk or a trot."; }
             if (there && led != null && Flat(led.position - p).magnitude > 5.5f) { there = false; hint = "Wait for the horse to catch up."; }
+            if (g.hoof) { if (heldHoof == null) heldHoof = JobHorses.Near(stopPos, 9f); HoofHeld.Hold(heldHoof, p, there); }
             if (!there) { working = false; if (g.beside) done = Mathf.Max(0f, done - Time.deltaTime); return false; }
             if (g.secs > 0f)
             {
                 if (riding && !g.beside && speed > 0.3f) { working = false; hint = "Whoa. Stand still for this."; return false; }
                 if (!working) { working = true; workT = 0f; if (riding && pl.Mount != null && !g.beside) pl.Mount.holdUntil = Time.time + (g.secs - done); }
+                if (!string.IsNullOrEmpty(g.hold) && (g.move == "low" && done > 0f || g.move == "give" && done > g.secs * 0.5f)) { Carry(g.hold); lifting = g.move == "low"; }
                 done += Time.deltaTime;
                 workT += Time.deltaTime;
                 if (done < g.secs) return false;
             }
             // The leg is done.
-            working = false; done = 0f;
+            working = false; done = 0f; lifting = false;
+            if (g.hoof) { HoofHeld.Hold(heldHoof, p, false); heldHoof = null; }
             if (g.hold != null) Carry(g.hold);
             Then(g.then, pl);
             at++;
@@ -393,7 +404,7 @@ namespace Jobs
         static readonly Dictionary<string, string> Files = new Dictionary<string, string>
         {
             { "fork", "Pitchfork" }, { "brush", "BodyBrush" }, { "hammer", "Hammer" }, { "rasp", "Rasp" }, { "bandage", "Bandage" },
-            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "bag", "LunchBag" }, { "crate", "Crate" },
+            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "wad", "HayWad" }, { "bag", "LunchBag" }, { "crate", "Crate" },
         };
 
         /// <summary>What each part of a tool is made of, by its material's name in the model (jt_wood, jt_steel...): a matte
@@ -453,10 +464,40 @@ namespace Jobs
             return holder;
         }
 
+        /// <summary>The hay a fork lifts: a small flake on its tines, shown from the lift until it flies off at the top of the
+        /// toss. Without it the toss swung an empty fork (build 3738).</summary>
+        static void ForkLoad(Transform fork)
+        {
+            // A loose forkful (HayWad: no twine, stalks standing out); the tied flake only if that model is missing.
+            var hay = Model("wad");
+            bool loose = hay != null;
+            if (hay == null) hay = Model("hay");
+            if (hay == null) return;
+            hay.name = "ForkHay";
+            hay.transform.SetParent(fork, false);
+            hay.transform.localScale = Vector3.one * (loose ? 0.8f : 0.55f);
+            hay.SetActive(false);
+        }
+
+        /// <summary>The water that leaves a tipped pail: a thin stream from its lip, shown only while it pours. Without it
+        /// the pail tipped over the trough and nothing came out (build 3738).</summary>
+        static void PourStream(Transform pail)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = "PourStream";
+            var col = go.GetComponent<Collider>();
+            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = Plain("stream", new Color(0.74f, 0.85f, 0.9f), 0f, 0.92f);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.transform.SetParent(pail, false);
+            go.SetActive(false);
+        }
+
         Transform MakeProp(string name)
         {
             var model = Model(name);
-            if (model != null) return model.transform;
+            if (model != null) { if (name == "fork") ForkLoad(model.transform); if (name == "bucket") PourStream(model.transform); return model.transform; }
             // No model in this build: plain stand-ins, so the task still shows something in the hands.
             var root = new GameObject("JobHeld_" + name).transform;
             switch (name)
@@ -701,12 +742,14 @@ namespace Jobs
                     float u = (t % 1.8f) / 1.8f;
                     float lift = u < 0.45f ? 0f : u < 0.75f ? Mathf.SmoothStep(0f, 1f, (u - 0.45f) / 0.3f) : 1f - Mathf.SmoothStep(0f, 1f, (u - 0.75f) / 0.25f);
                     float push = u < 0.45f ? Mathf.Sin(u / 0.45f * Mathf.PI) : 0f;
-                    bend = Mathf.Lerp(36f, 8f, lift);
+                    bend = Mathf.Lerp(36f, 16f, lift);      // still leaning into the load at the top: upright at 8 read as holding nothing
                     // The fore hand goes low so the tines reach the ground at the scoop (build 3713: the fork lay level at the
                     // waist, over the hay), and high at the toss so the load goes up and over.
                     // (build 3729: at 1.22 m the toss held the arm out stiff at shoulder height; a toss ends at the chest)
-                    l = P + U * Mathf.Lerp(0.56f, 1.08f, lift) + F * (Mathf.Lerp(0.6f, 0.48f, lift) + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
-                    r = P + U * Mathf.Lerp(1.0f, 0.98f, lift) + F * (0.12f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
+                    // (build 3738: with both hands near chest height the fork lay level and the toss read as pointing; the fore
+                    // hand now ends higher and nearer, elbow bent, and the rear hand drops to the hip, so the tines tip up and over)
+                    l = P + U * Mathf.Lerp(0.56f, 1.18f, lift) + F * (Mathf.Lerp(0.6f, 0.38f, lift) + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.32f, lift);
+                    r = P + U * Mathf.Lerp(1.0f, 0.86f, lift) + F * (Mathf.Lerp(0.12f, 0.08f, lift) + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.12f, lift);
                     break;
                 }
                 case "brush":
@@ -784,6 +827,16 @@ namespace Jobs
                     if (along.sqrMagnitude < 0.0004f) along = F;
                     along.Normalize();
                     toolT.SetPositionAndRotation(handR.position - along * 0.12f, Quaternion.LookRotation(Vector3.Cross(R, along), along));
+                    var hay = toolT.Find("ForkHay");
+                    if (hay != null)
+                    {
+                        // On the tines from the lift to the top of the toss, lying flat on whichever side of them faces up.
+                        float u = (t % 1.8f) / 1.8f;
+                        hay.gameObject.SetActive(move == "fork" && u > 0.42f && u < 0.8f);
+                        bool faceUp = toolT.forward.y > 0f;
+                        hay.localPosition = new Vector3(0f, 1.33f, faceUp ? 0.05f : -0.05f);
+                        hay.localRotation = Quaternion.Euler(faceUp ? 90f : -90f, 0f, 0f) * Quaternion.Euler(0f, 25f, 0f);
+                    }
                 }
                 else if (toolName == "brush") toolT.SetPositionAndRotation(handR.position + F * 0.05f, Quaternion.LookRotation(R, -F));
                 else if (toolName == "rasp")
@@ -806,18 +859,36 @@ namespace Jobs
                 Vector3 mid = (handL.position + handR.position) * 0.5f;
                 if (move == "pour") prop.SetPositionAndRotation(TwoHands(propName) ? mid : handR.position, Quaternion.AngleAxis(Mathf.Clamp01(t * 0.8f) * 55f, R) * Quaternion.LookRotation(F, U));
                 else if (move == "give" || move == "counter" && TwoHands(propName)) prop.SetPositionAndRotation(TwoHands(propName) ? mid + F * 0.04f : handR.position - U * 0.03f, Quaternion.LookRotation(F, U));
+                // The pail you dip hangs from your right hand, tipped toward the water (build 3770: it stood on the ground
+                // in the trough's footprint while your hands dipped nothing).
+                else if (move == "scoop" && propName == "bucket") prop.SetPositionAndRotation(handR.position + F * 0.1f - U * 0.03f, Quaternion.AngleAxis(30f, R) * Quaternion.LookRotation(F, U));
                 else
                 {
-                    Vector3 down = P + F * 0.75f + R * 0.45f;
+                    // A load you are lifting lies under your hands; one you set down to work waits beside you.
+                    Vector3 down = lifting ? new Vector3(mid.x, 0f, mid.z) : P + F * 0.75f + R * 0.45f;
                     down.y = P.y + (propName == "bucket" ? 0.36f : propName == "fork" ? 0.02f : 0.14f);
                     prop.SetPositionAndRotation(down, propName == "fork" ? Quaternion.LookRotation(U, F) : Quaternion.LookRotation(F, U));
+                }
+                var stream = prop.Find("PourStream");
+                if (stream != null)
+                {
+                    // Straight down from the lip (the rim is 0.155 m under the grip, 0.138 m out) to about trough height.
+                    bool pours = move == "pour" && t * 0.8f > 0.6f;
+                    stream.gameObject.SetActive(pours);
+                    if (pours)
+                    {
+                        Vector3 lip = prop.TransformPoint(new Vector3(0f, -0.155f, 0.136f));
+                        float len = Mathf.Clamp(lip.y - (P.y + 0.34f), 0.08f, 0.8f);
+                        stream.SetPositionAndRotation(lip - U * (len * 0.5f), Quaternion.identity);
+                        stream.localScale = new Vector3(0.026f, len * 0.5f, 0.02f);
+                    }
                 }
             }
         }
 
         /// <summary>For the build's stills, where no game runs: stands a figure at a kind of work t seconds in (or, with no
         /// move, carrying a load) with the tool in its hands. Returns what it made, for the caller to remove.</summary>
-        public static List<GameObject> StillPose(Transform figure, string move, float t, float height, string tool, string carry)
+        public static List<GameObject> StillPose(Transform figure, string move, float t, float height, string tool, string carry, bool lift = false)
         {
             var made = new List<GameObject>();
             var go = new GameObject("JobTaskStill");
@@ -829,12 +900,34 @@ namespace Jobs
             jt.toolName = tool ?? (move != null ? ToolOf(move) : null) ?? "";
             if (jt.toolName.Length > 0) { jt.toolT = jt.MakeProp(jt.toolName); if (jt.toolT != null) made.Add(jt.toolT.gameObject); }
             jt.propName = carry ?? "";
+            jt.lifting = lift;
             if (jt.propName.Length > 0) { jt.prop = jt.MakeProp(jt.propName); if (jt.prop != null) made.Add(jt.prop.gameObject); }
             Vector3 P = figure.position, F = figure.forward, R = figure.right, U = Vector3.up;
             if (move != null) jt.Pose(move, t, height, P, F, R, U);
             else if (jt.prop != null) jt.HoldLoad(P, F, R, U);
             jt.toolT = null; jt.prop = null;        // the caller's to remove
             return made;
+        }
+
+        /// <summary>A coworker's hands at their own work (B1984: the vineyard pickers stood idle at the vines): a helper that
+        /// poses another person's arms with the same reach as yours, every frame WorkNow is called. It does no task itself.</summary>
+        public static JobTask Worker(Transform figure)
+        {
+            var go = new GameObject("JobTaskWorker") { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(figure, false);
+            var jt = go.AddComponent<JobTask>();
+            jt.BonesOf(figure);
+            jt.blend = 1f;
+            jt.toolName = "";
+            jt.propName = "";
+            return jt.handR != null && jt.handL != null ? jt : null;
+        }
+
+        /// <summary>Poses the worker's arms at a move, t seconds in, with the hands at height h (after the animation).</summary>
+        public void WorkNow(string move, float t, float h)
+        {
+            if (fig == null || handR == null) return;
+            Pose(move, t, h, fig.position, fig.forward, fig.right, Vector3.up);
         }
 
         /// <summary>For the build's stills: the lead rope from a figure's right hand to a horse's head, as when you lead it.

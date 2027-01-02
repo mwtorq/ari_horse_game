@@ -55,7 +55,12 @@ namespace Jobs.EditorTools
             }
             foreach (var p in People)
             {
-                try { Add(p.key, Holder(Person(p.prefab)), true, p.stride); }
+                try
+                {
+                    Add(p.key, Holder(Person(p.prefab)), true, p.stride);
+                    // The pickers cut grapes at the vine until you come over (B1984: they stood idle in build 3766).
+                    if (p.key.StartsWith("picker")) { var a = actors[actors.Count - 1].GetComponent<JobActor>(); a.work = "high"; a.workHeight = 1.2f; }      // hands up in the vine, elbows bent, as you cut (build 3769: "counter" held the arms out straight)
+                }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] actor {p.key}: {e.Message}"); }
             }
             try { Add("cyclist", Cyclist(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] cyclist: " + e); }
@@ -374,26 +379,30 @@ namespace Jobs.EditorTools
             var basket = JobsBuild.CopyOfRanch("H_wicker_basket_02", Vector3.zero, 0f, h.transform);
             if (basket != null)
             {
-                basket.transform.localPosition = new Vector3(0.45f, 0.02f, 0.2f);
+                basket.transform.localPosition = new Vector3(0.6f, 0.02f, 0.5f);
                 foreach (var c in basket.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
             }
             var food = new Parts();
             var plate = Mat("JobsPicnicPlate", new Color(0.9f, 0.9f, 0.88f), 0.5f);
             var bread = Mat("JobsPicnicBread", new Color(0.72f, 0.5f, 0.26f), 0.2f);
             var apple = Mat("JobsPicnicApple", new Color(0.62f, 0.09f, 0.07f), 0.55f);
-            foreach (var at in new[] { new Vector3(-0.4f, 0.03f, -0.25f), new Vector3(-0.1f, 0.03f, 0.35f) })
+            foreach (var at in new[] { new Vector3(-0.25f, 0.03f, -0.5f), new Vector3(0.0f, 0.03f, 0.45f) })
             {
                 food.Add(Cyl(), Matrix4x4.TRS(at, Quaternion.identity, new Vector3(0.24f, 0.006f, 0.24f)), plate);
                 food.Box(at + new Vector3(0f, 0.025f, 0f), new Vector3(0.12f, 0.035f, 0.08f), Quaternion.Euler(0f, 25f, 0f), bread);
             }
-            foreach (var at in new[] { new Vector3(0.1f, 0.05f, -0.3f), new Vector3(0.18f, 0.05f, -0.22f) })
+            foreach (var at in new[] { new Vector3(0.3f, 0.05f, 0.2f), new Vector3(0.38f, 0.05f, 0.28f) })
                 food.Add(Cyl(), Matrix4x4.TRS(at, Quaternion.identity, new Vector3(0.075f, 0.035f, 0.075f)), apple);
             food.Make("JobsPicnicFood", h.transform);
-            // A mother and her son beside it (the actor faces you only as a whole, so they face the blanket).
+            // A mother and her son sitting on it, facing each other across the food (build 3757: they stood on the blanket;
+            // JobActor.groundSit poses them, see Add).
             var mum = Person("Female_Adult_12");
-            if (mum != null) { mum.transform.SetParent(h.transform, false); mum.transform.localPosition = new Vector3(-1.7f, 0f, 0.25f); mum.transform.localRotation = Quaternion.Euler(0f, 100f, 0f); }
+            if (mum != null) { mum.transform.SetParent(h.transform, false); mum.transform.localPosition = new Vector3(-0.85f, 0f, 0f); mum.transform.localRotation = Quaternion.Euler(0f, 90f, 0f); }
             var son = Person("Male_Child_02");
-            if (son != null) { son.transform.SetParent(h.transform, false); son.transform.localPosition = new Vector3(1.5f, 0f, -0.55f); son.transform.localRotation = Quaternion.Euler(0f, -110f, 0f); }
+            if (son != null) { son.transform.SetParent(h.transform, false); son.transform.localPosition = new Vector3(0.8f, 0f, -0.35f); son.transform.localRotation = Quaternion.Euler(0f, -90f, 0f); }
+            var sit = h.AddComponent<JobActor>();
+            sit.riding = true;          // the riders' seated pose, then down onto the ground
+            sit.groundSit = true;
             return h;
         }
 
@@ -418,6 +427,9 @@ namespace Jobs.EditorTools
         static GameObject Branch()
         {
             var h = new GameObject("actor");
+            // The modeled limb (build_job_tools.py "fallen_branch": crooked, bark-textured, forked twigs, dry leaves); the
+            // plain tubes below stay as the stand-in when it is missing (build 3770: straight tubes read as a toy, 72).
+            if (JobsModels.Has("FallenBranch") && JobsModels.Place("FallenBranch", h.transform, Vector3.zero, Quaternion.identity) != null) return h;
             var bark = Mat("JobsBranchBark", new Color(0.29f, 0.22f, 0.15f), 0.08f);
             var wood = Mat("JobsBranchWood", new Color(0.66f, 0.55f, 0.38f), 0.1f);
             var p = new Parts();
@@ -461,10 +473,28 @@ namespace Jobs.EditorTools
             // A ginger coat of the barn cats' own (the model's material renders near black without the barn's coat).
             var coatTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/cat_coat_ginger.jpg");
             var coat = Mat("JobsKittenCoat", coatTex != null ? Color.white : new Color(0.78f, 0.5f, 0.26f), 0.15f, 0f, coatTex);
+            // Her tufts and whiskers are cards cut from a fur atlas, as on the barn cats (Ranch/Art/materials.json "cat_fur":
+            // cutout 0.35, both sides). With the opaque coat on them too, every card was a solid flap, and she read as a
+            // lumpy ball (build 3766). The eyes keep their shine.
+            var furTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/cat_fur_ginger_atlas.png");
+            var fur = Mat("JobsKittenFur", Color.white, 0.1f, 0f, furTex);
+            fur.SetFloat("_AlphaClip", 1f);
+            fur.SetFloat("_Cutoff", 0.35f);
+            fur.EnableKeyword("_ALPHATEST_ON");
+            fur.SetOverrideTag("RenderType", "TransparentCutout");
+            fur.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            fur.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            fur.doubleSidedGI = true;
+            EditorUtility.SetDirty(fur);
+            var eye = Mat("JobsKittenEye", Color.white, 0.7f, 0f, coatTex);
             foreach (var r in cat.GetComponentsInChildren<Renderer>(true))
             {
                 var shared = r.sharedMaterials;
-                for (int i = 0; i < shared.Length; i++) shared[i] = coat;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    string n = shared[i] != null ? shared[i].name.ToLowerInvariant() : "";
+                    shared[i] = n.Contains("fur") && furTex != null ? fur : n.Contains("eye") ? eye : coat;
+                }
                 r.sharedMaterials = shared;
             }
             // Size from the model itself (its units differ from the barn's): a kitten about 20 cm tall sitting.
@@ -485,6 +515,31 @@ namespace Jobs.EditorTools
             }
             if (tall > 0.01f) cat.transform.localScale *= 0.2f / tall;
             Debug.Log($"[Jobs] kitten: posed mesh {tall:F2} m tall at scale 0.62, now scale {cat.transform.localScale.x:F4}");
+            // Her paws on the ground (build 3765: she hovered a hand's width over the sidewalk, as the model's origin is not
+            // at its paws). Measured the same way as her height, at her new size, in the idle pose she keeps in the game
+            // (build 3766: measured in the bind pose she was 0.000 off, yet the idle still hovered).
+            if (an.runtimeAnimatorController != null)
+            {
+                an.Rebind();
+                if (an.HasState(0, Animator.StringToHash("Idle"))) an.Play("Idle", 0, 0.25f); else an.Play(0, 0, 0.25f);
+                an.Update(0f); an.Update(0f);
+            }
+            float low = float.MaxValue;
+            foreach (var smr in cat.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = new Mesh();
+                smr.BakeMesh(m, true);
+                var rot = smr.transform.rotation;
+                float sy = Mathf.Abs(smr.transform.lossyScale.y);
+                foreach (var v in m.vertices) low = Mathf.Min(low, smr.transform.position.y + (rot * v).y * sy);
+                UnityEngine.Object.DestroyImmediate(m);
+            }
+            if (low < float.MaxValue)
+            {
+                float lift = low - holder.transform.position.y;
+                if (Mathf.Abs(lift) < 0.5f) cat.transform.position -= Vector3.up * lift;
+                Debug.Log($"[Jobs] kitten: paws were {lift:F3} m off the ground");
+            }
             return holder;
         }
 
@@ -559,10 +614,10 @@ namespace Jobs.EditorTools
             {
                 ("park-child-mother", "ranger", new[] { 1, 2 }, 9f, 7f, 2.4f),
                 ("park-cyclist", "ranger", new[] { 3 }, 6f, 5f, 2f),
-                ("park-picnic", "ranger", new[] { 4 }, 6f, 3f, 2.4f),
+                ("park-picnic", "ranger", new[] { 4 }, 3.6f, 1.8f, 1.5f),      // closer and lower: from 6 m up they were small on a big lawn (build 3765)
                 ("park-branch", "ranger", new[] { 5 }, 4.5f, 2.5f, 2f),
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
-                ("vet-kitten", "vetassist", new[] { 2 }, 2.4f, -1f, 1.1f),
+                ("vet-kitten", "vetassist", new[] { 2 }, 1.3f, -1.1f, 0.75f),      // low and close from the shop side: from the street the trough hid her (build 3757)
                 ("pony-child", "ponyrides", new[] { 0 }, 5f, 2f, 1.9f),
                 ("vineyard-pickers", "harvest", new[] { 1 }, 2.2f, 3.4f, 1.7f),
             };
@@ -597,21 +652,43 @@ namespace Jobs.EditorTools
                     if (n == 0) continue;
                     mid /= n;
                     if (sh.job == "vetassist") { horse = JobHorses.Make(1); pony = JobHorses.Make(6); }
+                    // The child waits for the pony you ride up on: show it there, ready for her to be lifted up (build 3770: she
+                    // stood alone pointing at nothing, far from any horse).
+                    if (sh.job == "ponyrides")
+                    {
+                        pony = JobHorses.Make(0);
+                        if (pony != null)
+                        {
+                            var oo = j.at.Out; var ss = new Vector3(oo.z, 0f, -oo.x);
+                            var pp = mid + ss * 1.3f + oo * 0.2f; pp.y = JobHorses.Ground(pp);
+                            pony.transform.SetPositionAndRotation(pp, Quaternion.LookRotation(-oo, Vector3.up));
+                            // She turns to it: her baked copy turns about her feet.
+                            var ca = shown[0].transform.position; var tp = pp - ca; tp.y = 0f;
+                            if (tp.sqrMagnitude > 0.01f)
+                            {
+                                var turn = Quaternion.LookRotation(tp, Vector3.up) * Quaternion.Inverse(shown[0].transform.rotation);
+                                foreach (var bg in baked) if (bg != null) bg.transform.SetPositionAndRotation(ca + turn * (bg.transform.position - ca), turn * bg.transform.rotation);
+                            }
+                            mid = (mid + pp) * 0.5f;
+                        }
+                    }
                     var o = j.at.Out; var sd = new Vector3(o.z, 0f, -o.x);
                     // Look at the stop from the workplace side, a little to one side and above.
                     Vector3 eye = mid - o * sh.back + sd * sh.side;
                     if (sh.job == "ranger") { var toMid = (mid - new Vector3(j.at.x, 0f, j.at.z)); toMid.y = 0f; var dirIn = toMid.normalized; eye = mid + dirIn * sh.back + new Vector3(dirIn.z, 0f, -dirIn.x) * sh.side; }
                     if (sh.job == "steward" || sh.job == "vetassist" || sh.job == "harvest") eye = mid + o * sh.back + sd * sh.side;
+                    bool small = sh.name == "vet-kitten";
+                    if (small) eye = mid - o * sh.back + sd * sh.side;
                     eye.y = JobHorses.Ground(eye) + sh.h;
                     cam.transform.position = eye;
-                    cam.transform.LookAt(mid + Vector3.up * 0.8f);
+                    cam.transform.LookAt(mid + Vector3.up * (small ? 0.15f : 0.8f));
                     Debug.Log($"[Jobs] actor still {sh.name}: eye {eye}, at {mid}");
                     // The coworkers and townsfolk near the stop at ease too, not in the bind pose.
                     var jobsRoot = GameObject.Find(JobsBuild.RootName);
                     if (jobsRoot != null)
                         foreach (Transform site in jobsRoot.transform)
                             if ((site.position - mid).sqrMagnitude < 40f * 40f) baked.AddRange(JobsBuild.BakePeople(site));
-                    try { using (global::People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-actors-{sh.name}.png")); }
+                    try { using (JobsBuild.NearPeople(mid, 90f)) using (global::People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-actors-{sh.name}.png")); }
                     finally { JobsBuild.Unbake(new List<GameObject>()); }
                 }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] actor still {sh.name}: {e.Message}"); }
@@ -645,13 +722,39 @@ namespace Jobs.EditorTools
                 // in the middle, and the pitchfork lying along the front.
                 Vector3 mid = Vector3.zero, smallMid = Vector3.zero;
                 int smalls = 0;
+                // Along the sidewalk to a clear stretch: a mailbox and a trash can came to stand here (build 3770: the hay
+                // flakes stood through the mailbox's legs). Tried at the old place first, then farther each way.
+                float ds = 0f;
+                {
+                    var props = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+                    foreach (float tryS in new[] { 0f, 1.5f, -1.5f, 3f, 4.5f, -3f, 6f })
+                    {
+                        Vector3 c0 = j.at.At(1.65f, 4.2f + tryS);
+                        Vector3 p0 = j.at.At(1.0f, 2.8f + tryS), p1 = j.at.At(2.3f, 5.6f + tryS);
+                        p0.y = p1.y = 0f;
+                        var area = new Bounds(p0, Vector3.zero);
+                        area.Encapsulate(p1);
+                        area.center = new Vector3(area.center.x, JobHorses.Ground(c0) + 0.5f, area.center.z);
+                        area.size = new Vector3(area.size.x, 0.8f, area.size.z);
+                        bool clear = true;
+                        foreach (var r in props)
+                        {
+                            if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                            var b = r.bounds;
+                            if (b.size.y < 0.08f || b.size.y > 6f || b.size.x > 8f || b.size.z > 8f) continue;
+                            if (b.Intersects(area)) { clear = false; break; }
+                        }
+                        if (clear) { ds = tryS; break; }
+                    }
+                    Debug.Log($"[Jobs] tools still: laid out {ds:0.0} m along the sidewalk");
+                }
                 for (int i = 0; i < lay.Length; i++)
                 {
                     var go = JobTask.Model(lay[i].name);
                     if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
                     made.Add(go);
                     bool fork = i == 0, small = i > 0 && i < 5;
-                    Vector3 at = fork ? j.at.At(2.08f, 3.5f) : small ? j.at.At(1.75f, 3.5f + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
+                    Vector3 at = fork ? j.at.At(2.08f, 3.5f + ds) : small ? j.at.At(1.75f, 3.5f + ds + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + ds + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
                     float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
                     if (lay[i].name == "bandage")
@@ -730,6 +833,8 @@ namespace Jobs.EditorTools
                     var relax = anim.GetComponent<global::People.RelaxedPose>();
                     if (relax != null) relax.ApplyNow();
                     if (a.riding) a.ApplyPose();          // feet on the pedals, hands on the grips
+                    else if (a.work != null) a.WorkPose(0.3f);      // a picker's hands at the vine
+                    var animal = new List<GameObject>();
                     foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                     {
                         if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
@@ -742,6 +847,17 @@ namespace Jobs.EditorTools
                         go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
                         smr.enabled = false; hidden.Add(smr);
                         list.Add(go);
+                        if (!a.riding && smr.transform.lossyScale.x < 0.5f) animal.Add(go);
+                    }
+                    // A scaled animal model (the kitten) stands on its lowest point in the pose shown, whatever its clip does:
+                    // all its parts together (build 3769: each part was set down on its own, and her whiskers lay on the ground).
+                    if (animal.Count > 0)
+                    {
+                        float lo = float.MaxValue;
+                        foreach (var go in animal) foreach (var v in go.GetComponent<MeshFilter>().sharedMesh.vertices) lo = Mathf.Min(lo, go.transform.TransformPoint(v).y);
+                        float off = lo - a.transform.position.y;
+                        if (lo < float.MaxValue && Mathf.Abs(off) < 0.5f) foreach (var go in animal) go.transform.position -= Vector3.up * off;
+                        Debug.Log($"[Jobs] actor still {a.name}: lowest point {off:F3} m off the ground");
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("[Jobs] actor pose skipped: " + e.Message); }

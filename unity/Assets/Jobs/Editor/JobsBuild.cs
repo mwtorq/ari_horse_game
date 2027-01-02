@@ -59,22 +59,23 @@ namespace Jobs.EditorTools
                 coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 1.8f, 1.2f) },
             // Finn's Farrier (B1422), next door to Ida's: an anvil and the shoeing kit on the sidewalk, the rail for the horse.
             new Site { id = "farrier", name = "Finn's Farrier", x = 3322.4f, z = 3248.5f, face = 180f,
-                kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
+                kit = new[] { ("HitchRail", 2.9f, -5.8f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
                     ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f) } },
             new Site { id = "stadium", name = "City Stadium", x = 4046f, z = 3489f, face = 180f,      // the open corner left of the gate (B1586)
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
                     ("StreetLamp", 8f, 16f, 0f),
-                    ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("RoadSignHorse", 8.5f, 10.5f, 0f), ("HitchRail", 8f, 23f, 0f),
+                    ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("HitchRail", 8f, 23f, 0f),
                     ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f),
                     ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f),
                     ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f), ("FanRail", 13.2f, 23.8f, 0f) },      // the rail stands past the stall's end, clear of the bench and can at o 9
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
+            // The ranger's post on the open west lawn (B1984): at o 27-34 it stood in the Bandshell's audience rows.
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f, grounds = Rect.MinMaxRect(3644f, 3544f, 3774f, 3674f),
-                kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
-                    ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f),
-                    ("HomesteadShed", 23f, 11f, 0f), ("RoadSignHorse", 29.5f, -2.5f, 0f), ("LogPile", 24f, 18f, 90f), ("XcLog", 34f, -10f, 0f), ("Barrel", 26.5f, 7.2f, 0f) },
-                coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
+                kit = new[] { ("HitchRail", 3f, -37f, 0f), ("WaterTrough", 3f, -33.5f, 0f), ("Bench", 2f, -46f, 180f),
+                    ("TrashCan", 2f, -48.5f, 0f), ("HayStack", 5f, -30.5f, 0f), ("R:H_wooden_crate_01", 4.2f, -40.5f, 0f),
+                    ("HomesteadShed", -4f, -31f, 0f), ("LogPile", -3f, -24f, 90f), ("Barrel", -0.5f, -34.8f, 0f) },      // no road sign or jump log on a lawn (build 3757)
+                coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 1f, -40f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
                     ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f),
@@ -87,7 +88,8 @@ namespace Jobs.EditorTools
             // Ridge Vineyard (B1685): Elena by the winery door, and the crates of the grape harvest at the cart and by the first row.
             new Site { id = "vineyard", name = "Ridge Vineyard", x = 3415.5f, z = 330f, face = 270f,
                 kit = new[] { ("GrapeCrate", 6.3f, -8.1f, 15f), ("GrapeCrate", 5.6f, -8.3f, 100f), ("GrapeCrate", -40.0f, -10.6f, 90f),
-                    ("GrapeCrate", -40.1f, -13.6f, 80f), ("GrapeCrate", -40.0f, -26.4f, 95f), ("OakBarrel", 1.2f, 4.9f, 0f) },
+                    ("GrapeCrate", -40.1f, -13.6f, 80f), ("GrapeCrate", -40.0f, -26.4f, 95f), ("OakBarrel", 1.2f, 4.9f, 0f),
+                    ("GrapeCrate", -9.3f, -2.2f, 0f) },      // on the winery's racking table, to sort (build 3757: you sorted at the air beside a cask)
                 coworker = ("Elena", "Background_Female_Adult_07", "vintner", 3f, 3f) },
         };
 
@@ -148,6 +150,9 @@ namespace Jobs.EditorTools
                             var made = Town(k.model, At(t, k.o, k.s), site.face + k.turn, t);
                             if (made == null) continue;
                             props++;
+                            // The grain barrel the stable hand scoops from stands open (B1984).
+                            if (k.model == "Barrel" && site.id == "equestrian" && k.o == 4.4f && k.s == -6f)
+                                try { JobsBanners.Grain(made, seed++); } catch (Exception e) { Debug.LogWarning("[Jobs] grain barrel: " + e.Message); }
                             // The stadium stall stands in the stadium's shade: a warm lamp under each tent roof.
                             if (k.model == "FairTent" && site.id == "stadium")
                             {
@@ -218,7 +223,7 @@ namespace Jobs.EditorTools
             if (bad > 0 && Application.isBatchMode)
             {
                 Debug.LogError($"[Jobs] grounds check failed: {bad} things stand outside their place's grounds (B1586)");
-                EditorApplication.Exit(1);
+                global::World.EditorTools.SceneChecks.Fail();
             }
         }
 
@@ -420,15 +425,15 @@ namespace Jobs.EditorTools
                 {
                     string id = t.name.Replace("Job_", "");
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
-                    if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 42f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
-                    if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
+                    if (id == "park") { eye = t.TransformPoint(new Vector3(-50f, 0f, 12f)); look = t.TransformPoint(new Vector3(-35f, 1.2f, 0f)); }      // the post: rail, trough, shed and Dale
+                    if (id == "stadium") { eye = t.TransformPoint(new Vector3(9f, 0f, 20f)); look = t.TransformPoint(new Vector3(16f, 1.3f, 12.5f)); }      // closer again: at 13 m the front half of the frame was bare paving (build 3770)      // closer: from 30 m the stall was a small stripe in the stadium's shade (build 3757)
                     if (id == "equestrian") { eye = t.TransformPoint(new Vector3(20f, 0f, 14f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 6f)); }    // along the yard, inside the ring's fence
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
                     else if (id == "farrier") { eye = t.TransformPoint(new Vector3(3.5f, 0f, 8f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }     // under the street trees' crowns
                     else if (id == "vineyard") { eye = t.TransformPoint(new Vector3(-13f, 0f, 14f)); look = t.TransformPoint(new Vector3(0f, 1.2f, 2f)); }
                     else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
-                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" || id == "vineyard" ? 1.8f : 3.2f);
+                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" || id == "vineyard" || id == "park" || id == "stadium" ? 1.8f : 3.2f);
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
@@ -446,10 +451,10 @@ namespace Jobs.EditorTools
                     }
                     t.gameObject.SetActive(false);
                     // Townsfolk at ease too (editor renders show the bind pose otherwise): People.EditorTools.PeopleShots.
-                    using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
+                    using (NearPeople(look, 90f)) using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
                     // The horses tied at the plaza, the vet, the police station, Ida's and the Equestrian Center are made near the player in the game (Jobs.JobHorses).
-                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : id == "farrier" ? Jobs.JobHorses.Make(7) : null;
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : id == "farrier" ? Jobs.JobHorses.Make(7) : id == "park" ? Jobs.JobHorses.Make(8) : null;
                     GameObject horse2 = id == "equestrian" ? Jobs.JobHorses.Make(5) : id == "vet" ? Jobs.JobHorses.Make(6) : null;
                     if (horse != null)
                     {
@@ -457,7 +462,7 @@ namespace Jobs.EditorTools
                         Debug.Log($"[Jobs] still {id}: tied horse {horse.name} at {horse.transform.position}, size {hb.size}, in view {cam.WorldToViewportPoint(hb.center)}");
                     }
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
-                    try { using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
+                    try { using (NearPeople(look, 90f)) using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
                     finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); if (horse2 != null) UnityEngine.Object.DestroyImmediate(horse2); }
                     Memory("site " + id, false);
                 }
@@ -478,6 +483,49 @@ namespace Jobs.EditorTools
         /// fell). Logs it after a still, so the next run shows which one grows; with release, frees what the stills made and
         /// threw away (baked meshes, copied horses) before the next batch. Release is slow on the big scene, so only
         /// between batches.</summary>
+        /// <summary>For one still: sets aside the townsfolk farther than radius from the spot, until disposed. Posing people
+        /// for a still poses every active one in the city, 668 of them, and each pass left about 100 MB behind that no
+        /// release gave back (build 3738's log: 3.6 GB to 6.0 GB over the job stills). The far ones are specks or out of
+        /// view, so only those near the camera's subject are posed.</summary>
+        internal static IDisposable NearPeople(Vector3 at, float radius)
+        {
+            var off = new List<GameObject>();
+            foreach (var w in UnityEngine.Object.FindObjectsByType<People.PersonWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                Vector3 d = w.transform.position - at; d.y = 0f;
+                if (d.sqrMagnitude <= radius * radius) continue;
+                w.gameObject.SetActive(false);
+                off.Add(w.gameObject);
+            }
+            // The grass blades grow only around the player, and a still has none: grown here for the tiles by the spot, so
+            // the park's lawn is not a flat, even green (build 3770; as StyleShots and CityLifeBuild do), and cleared after.
+            var grown = new List<Terrain>();
+            var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();
+            if (grower != null)
+                foreach (var t in Terrain.activeTerrains)
+                {
+                    if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
+                    Vector3 o = t.transform.position, sz = t.terrainData.size;
+                    if (!new Rect(o.x - 60f, o.z - 60f, sz.x + 120f, sz.z + 120f).Contains(new Vector2(at.x, at.z))) continue;
+                    try { grower.Grow(t); grown.Add(t); } catch (Exception e) { Debug.LogWarning("[Jobs] grass for a still: " + e.Message); }
+                }
+            return new Back(off, grown);
+        }
+
+        sealed class Back : IDisposable
+        {
+            readonly List<GameObject> off;
+            readonly List<Terrain> grown;
+            public Back(List<GameObject> o, List<Terrain> g) { off = o; grown = g; }
+            public void Dispose()
+            {
+                foreach (var g in off) if (g != null) g.SetActive(true);
+                off.Clear();
+                foreach (var t in grown) if (t != null) World.WorldGrass.Clear(t);
+                grown.Clear();
+            }
+        }
+
         internal static void Memory(string after, bool release)
         {
             if (release)

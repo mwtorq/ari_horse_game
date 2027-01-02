@@ -23,10 +23,80 @@ namespace Ranch
         /// <summary>Light from the night sky itself on the land, black for none: the northern lights over Aurora Lookout
         /// (set by World.WorldAurora, B1689).</summary>
         public static Color SkyGlow = Color.black;
-        static readonly Color HomeSky = new Color(0.30f, 0.25f, 0.19f), HomeSide = new Color(0.27f, 0.22f, 0.165f), HomeGround = new Color(0.19f, 0.155f, 0.12f);
+        /// <summary>0 in open country, 1 on a street full of lamps after dark (set by World.WorldLamps, B2116): the light of lamps,
+        /// shop windows and lit rooms thrown back by pavement and walls.</summary>
+        public static float StreetGlow;
+        /// <summary>0 in open country, 1 among the city's buildings (eased by CityLife.CityLife, B2132): by day the light that
+        /// sunlit walls, glass and pavement throw into a street's shade, and an eye that has got used to it.</summary>
+        public static float StreetDay;
+        /// <summary>0 under a clear sky to 1 under a gray one: rain and snow bring their own clouds (set by Rider.SeasonFall, B2336).</summary>
+        public static float Overcast;
+        static readonly int OvercastId = Shader.PropertyToID("_Overcast");
+
+        /// <summary>A gray sky's light: a weaker sun with soft, pale shadows, and more light from all over the sky, grayer than a
+        /// blue one's. It snowed and rained out of a blue sky in hard sunshine before. Both skies draw the clouds from
+        /// _Overcast (Ranch/PhotoSky, Style/Sky). Public for the CI stills, which run no clock.</summary>
+        public static void CloudOver(Light light, float gray, float day)
+        {
+            gray = Mathf.Clamp01(gray);
+            Shader.SetGlobalFloat(OvercastId, gray);
+            if (gray <= 0f) return;
+            if (light != null)
+            {
+                light.intensity *= Mathf.Lerp(1f, 0.38f, gray);
+                // never bluer than red: blue light means the moon to the bright look
+                light.color = Color.Lerp(light.color, new Color(1f, 0.985f, 0.97f) * light.color.maxColorComponent, gray * 0.6f * day);
+                light.shadowStrength *= Mathf.Lerp(1f, 0.6f, gray);
+            }
+            float k = gray * day * (1f - Mathf.Clamp01(Mathf.Max(Indoor, Hall)));
+            Color Grayer(Color c, float more)
+            {
+                float mean = (c.r + c.g + c.b) / 3f;
+                return Color.Lerp(c, Color.Lerp(c, new Color(mean * 0.97f, mean, mean * 1.04f, c.a), 0.65f) * more, k);
+            }
+            RenderSettings.ambientSkyColor = Grayer(RenderSettings.ambientSkyColor, 1.16f);
+            RenderSettings.ambientEquatorColor = Grayer(RenderSettings.ambientEquatorColor, 1.14f);
+            RenderSettings.ambientGroundColor = Grayer(RenderSettings.ambientGroundColor, 1.08f);
+            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, new Color(0.69f, 0.72f, 0.76f), gray * 0.75f * day);
+        }
+
+        /// <summary>A clear day's fill light in open country: from overhead, from the sides and off the ground (screen values).
+        /// Set again in true color (B2314): sunlit grass had only 2.4 times the light of grass in shade, as on a hazy day, and
+        /// everything looked flat. Now about 3.7 times, with a stronger sun (layout.json) and deeper shadows (DayShadow).</summary>
+        public static readonly Color DaySky = new Color(0.483f, 0.557f, 0.687f), DaySide = new Color(0.409f, 0.437f, 0.409f), DayGround = new Color(0.24f, 0.24f, 0.18f);
+        /// <summary>How much of the sun a shadow takes away by day, in open country and on a city street.</summary>
+        public const float DayShadow = 0.95f, StreetShadow = 0.85f;
+        /// <summary>How much more fill light a city street has by day (about a third to a half more light; these are screen values).
+        /// It was twice as much, set from pictures drawn in the wrong color space: in true color a sunlit street came out only 1.7
+        /// times as bright as its shade, and the city looked overcast under a blue sky (B2302). From the sides and the ground it
+        /// is nearly gray, as walls and paving throw it: open country's is green with grass and made every wall in the shade olive (B2397).</summary>
+        public static readonly Color StreetDaySky = new Color(1.24f, 1.24f, 1.22f), StreetDaySide = new Color(1.327f, 1.267f, 1.281f), StreetDayGround = new Color(1.23f, 1.21f, 1.36f);
+        /// <summary>How much stronger the sun is there (B2302): an eye, or a camera, set for a street that is mostly in shade sees
+        /// its sunny side bright. With the fill above, sunlit pavement has about 2.5 times the light of pavement in shade, and the
+        /// shade is as light as it was.</summary>
+        public const float StreetDaySun = 1.58f;          // times open country's, which is 1.2 itself (B2314)
+        /// <summary>The same after dark, where the street lamps are (B2116). What comes down on a street is lamplight and a lit-up
+        /// sky, twice what it was (B2406): halfway along a block the roadway was darker than the night sky above it.</summary>
+        static readonly Color StreetSky = new Color(0.325f, 0.300f, 0.300f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
+        static readonly Color HomeSky = new Color(0.33f, 0.275f, 0.21f), HomeSide = new Color(0.30f, 0.245f, 0.185f), HomeGround = new Color(0.21f, 0.17f, 0.13f);
+        /// <summary>Daylight in a room of the house (B2151): it comes in at the windows, lands on the floor and is thrown back up at
+        /// pale walls and a white ceiling. Without it the ceiling took the dim green of the grass outside and was the darkest
+        /// thing in every room. Build 3765: a white ceiling still drew (113,105,87), brown-gray, so there is twice the light now
+        /// (these are screen values) and less yellow in it, as daylight has. A quarter more since the baked shade came (B2324), which
+        /// takes about that much away again everywhere but by the windows.</summary>
+        static readonly Color RoomSky = new Color(0.82f, 0.81f, 0.77f), RoomSide = new Color(0.92f, 0.91f, 0.87f), RoomGround = new Color(0.95f, 0.93f, 0.88f);
+        /// <summary>The neighbor's house the camera is in, if any (set by FarmHouse): lit like your own.</summary>
+        public static FarmHouse Visiting;
+        float visit;
         /// <summary>The fill light inside a hall, day and night: lamplight bounced off pale floors and walls.</summary>
-        public static readonly Color HallSky = new Color(0.69f, 0.61f, 0.47f), HallSide = new Color(0.58f, 0.51f, 0.41f),
-            HallGround = new Color(0.42f, 0.37f, 0.32f);
+        // A little warm, not orange, with less on the floor and more on the ceiling (B2182): pale floors glared, cream walls turned
+        // mustard yellow and white ceilings read as brown, where in a lit room the floor throws its light up at the ceiling.
+        // B2306: whiter, and most of it on the ceiling, now that the lamps light the floor (WorldTown.HallLampPower). The old
+        // colors were set from pictures that drew this fill about half again too bright and everything a little more yellow.
+        // B2414: the halls' pictures were drawn with the bright look's fills on top of these, which a phone in the everyday look does not
+        // have, so there every hall was about half as bright as in its picture. The fills are in the numbers now, and StyleLook adds none.
+        public static readonly Color HallSky = new Color(0.673f, 0.683f, 0.728f), HallSide = new Color(0.806f, 0.828f, 0.851f),
+            HallGround = new Color(1.02f, 0.972f, 0.868f);     // B2403: whiter, as it lights every ceiling and beam from below and they read yellow
 
         /// <summary>User, Dec 26, 2026, B1755: "make days last 48 real minutes, not 24". Anything that turns real time
         /// into game time uses this or SecondsPerHour, never a number of its own.</summary>
@@ -133,6 +203,7 @@ namespace Ranch
         {
             if (!Held) hour += Time.deltaTime / SecondsPerHour;
             if (hour >= 24f) { hour -= 24f; day++; }
+            visit = Mathf.MoveTowards(visit, Visiting != null ? 1f : 0f, Time.deltaTime * 1.5f);
             Apply();
             if (Time.unscaledTime > saveAt)
             {
@@ -212,21 +283,22 @@ namespace Ranch
                 transform.rotation = Quaternion.LookRotation(-toSun, Vector3.up);
                 sun.intensity = baseIntensity * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, 8f, elevation));
                 sun.color = Color.Lerp(baseColor, new Color(1f, 0.6f, 0.36f), lowSun * 0.85f);
-                sun.shadowStrength = 0.85f;
+                sun.shadowStrength = DayShadow;
             }
             else
             {
                 // The moon: opposite the sun, much dimmer and blue.
                 Vector3 toMoon = (-toSun + Vector3.up * 0.35f).normalized;
                 transform.rotation = Quaternion.LookRotation(-toMoon, Vector3.up);
-                sun.intensity = 0.14f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -10f, elevation));
+                sun.intensity = 0.19f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -10f, elevation));
                 sun.color = new Color(0.62f, 0.72f, 1f);
                 sun.shadowStrength = 0.55f;
             }
 
-            Color night = new Color(0.05f, 0.07f, 0.13f);
+            // Set again in true color (build 3769): in the old pictures this read as night, on a phone as near black.
+            Color night = new Color(0.085f, 0.108f, 0.165f);
             Color warm = new Color(1f, 0.78f, 0.6f);
-            float inside = Mathf.Clamp01(Indoor);
+            float inside = Mathf.Clamp01(Mathf.Max(Indoor, visit));
             float amb = Mathf.Lerp(1f, 0.78f, inside);
             RenderSettings.ambientSkyColor = Tint(Color.Lerp(night * 1.6f, Color.Lerp(baseSky, baseSky * warm, lowSun * 0.5f), day01), inside, amb);
             RenderSettings.ambientEquatorColor = Tint(Color.Lerp(night, Color.Lerp(baseEquator, baseEquator * warm, lowSun * 0.6f), day01), inside, amb);
@@ -237,11 +309,33 @@ namespace Ranch
                 RenderSettings.ambientSkyColor += SkyGlow * open;
                 RenderSettings.ambientEquatorColor += SkyGlow * (0.6f * open);
             }
-            if (Lamplit > 0f)
+            if (StreetDay > 0f && !Style.StyleLook.On)                       // the bright look has a bright, cool shade of its own
+            {
+                // Snow already throws a winter day's light back up (Seasons), so less of it then.
+                float fill = Mathf.Clamp01(StreetDay) * (1f - inside) * day01 * (season == 3 ? 0.25f : 1f);
+                RenderSettings.ambientSkyColor *= Color.Lerp(Color.white, StreetDaySky, fill);
+                RenderSettings.ambientEquatorColor *= Color.Lerp(Color.white, StreetDaySide, fill);
+                RenderSettings.ambientGroundColor *= Color.Lerp(Color.white, StreetDayGround, fill);
+                if (elevation > -1.5f)
+                {
+                    sun.intensity *= Mathf.Lerp(1f, StreetDaySun, fill);
+                    sun.shadowStrength = Mathf.Lerp(DayShadow, StreetShadow, fill);
+                }
+            }
+            if (StreetGlow > 0f)
+            {
+                float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, StreetSky, street);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, StreetSide, street);
+                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, StreetGround, street);
+            }
+            if (inside > 0f) RoomLight(inside * day01, Color.Lerp(Color.white, warm, lowSun * 0.5f));
+            float lamplit = Mathf.Max(Lamplit, visit);
+            if (lamplit > 0f)
             {
                 // Lamplight bounced off the walls: without it the house was near black after dark but for a pool under each
                 // lamp, and whoever stood in the doorway was a green-black shape.
-                float home = Mathf.Clamp01(Lamplit) * (1f - day01);
+                float home = Mathf.Clamp01(lamplit) * (1f - day01);
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, HomeSky, home);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, HomeSide, home);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HomeGround, home);
@@ -253,9 +347,12 @@ namespace Ranch
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, HallSide, hall);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HallGround, hall);
             }
-            RenderSettings.fogColor = Color.Lerp(new Color(0.04f, 0.05f, 0.09f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
-            RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(0.12f, 1f, day01) * Mathf.Lerp(1f, 0.5f, inside);
+            RenderSettings.fogColor = Color.Lerp(new Color(0.108f, 0.128f, 0.175f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
+            float lit = Mathf.Clamp01(Hall);                               // B2410: a hall's lamps shine on its floors and brass at night too
+            RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(Mathf.Lerp(0.12f, 1f, day01), 1f, lit) * Mathf.Lerp(1f, 0.5f, inside)
+                * Mathf.Lerp(0.4f, 1f, Mathf.Abs(2f * lit - 1f));          // dimmer halfway through the door, where HallLight.Mirror changes the picture
             if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", baseExposure * Mathf.Lerp(0.035f, 1f, day01));
+            if (sky != null && sky.HasProperty("_Night")) sky.SetFloat("_Night", 1f - day01);
             if (sky != null && sky.HasProperty("_Tint"))
                 sky.SetColor("_Tint", Color.Lerp(new Color(0.5f, 0.5f, 0.5f), Color.Lerp(new Color(0.5f, 0.5f, 0.5f), new Color(0.62f, 0.45f, 0.36f), lowSun * 0.7f), day01));
         }
@@ -276,6 +373,14 @@ namespace Ranch
             Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
             GUI.color = Color.white;
             Ranch.RanchHud.Label(r, text, labelStyle);
+        }
+
+        /// <summary>Turns the fill light into that of a room by day, by this much. Public for the CI stills, which run no clock.</summary>
+        public static void RoomLight(float amount, Color tint)
+        {
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RoomSky * tint, amount);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RoomSide * tint, amount);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, RoomGround * tint, amount);
         }
 
         static Color Tint(Color c, float inside, float amount) =>

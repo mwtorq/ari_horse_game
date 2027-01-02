@@ -8,14 +8,14 @@ namespace Rider
     /// drifting down in fall, and rain showers on some spring days (B439), so the season reads from the normal
     /// camera even where the ground is out of view. Rain uses the snowflake slots, drawn as thin streaks.
     /// One small mesh of camera-facing quads that wraps around the camera (no particle system, no per-flake
-    /// objects): 600 flakes, 900 raindrops or 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
+    /// objects): 900 flakes, 900 raindrops or 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
     /// a roof or below the sea surface. Drawn with the Style thread's soft-spot shader (Resources/Style/SnowPrint).
     /// Puts itself on the player beside Seasons.
     /// </summary>
     [DefaultExecutionOrder(100)]   // after Seasons has tinted the fog, so a shower can dim it a little
     public class SeasonFall : MonoBehaviour
     {
-        const int Flakes = 900, SnowFlakes = 600, Leaves = 60, Count = Flakes + Leaves;   // rain uses all 900 slots, snow 600
+        const int Flakes = 900, SnowFlakes = 900, Leaves = 60, Count = Flakes + Leaves;   // rain and snow use all 900 slots
         static readonly Vector3 Box = new Vector3(16f, 10f, 16f);     // the volume around the camera that things fall in
 
         Mesh mesh;
@@ -27,9 +27,11 @@ namespace Rider
         float roofCheckAt;
         bool underRoof;
 
+        // A mesh's colors reach the shader as they are, so they are turned into linear light first (B1984).
+        static readonly Color32 Drop = new Color32(176, 184, 196, 130).Lit(), Flake = new Color32(250, 252, 255, 235).Lit();
         static readonly Color32[] LeafCols =
         {
-            new Color32(204, 132, 44, 255), new Color32(168, 74, 32, 255), new Color32(120, 80, 42, 255), new Color32(214, 170, 60, 255)
+            new Color32(204, 132, 44, 255).Lit(), new Color32(168, 74, 32, 255).Lit(), new Color32(120, 80, 42, 255).Lit(), new Color32(214, 170, 60, 255).Lit()
         };
 
         void Start()
@@ -50,6 +52,7 @@ namespace Rider
             {
                 uv[i * 4] = new Vector2(0f, 0f); uv[i * 4 + 1] = new Vector2(1f, 0f);
                 uv[i * 4 + 2] = new Vector2(1f, 1f); uv[i * 4 + 3] = new Vector2(0f, 1f);
+                if (i >= Flakes) for (int k = 0; k < 4; k++) uv[i * 4 + k] += new Vector2(2f, 2f);      // Style/SnowPrint draws these as leaves
                 tris[i * 6] = i * 4; tris[i * 6 + 1] = i * 4 + 1; tris[i * 6 + 2] = i * 4 + 2;
                 tris[i * 6 + 3] = i * 4; tris[i * 6 + 4] = i * 4 + 2; tris[i * 6 + 5] = i * 4 + 3;
             }
@@ -97,6 +100,12 @@ namespace Rider
             return Mathf.Clamp01((w + 0.1f) * 2.5f);
         }
 
+        int grayDay = -1;
+
+        /// <summary>How gray the sky is with this much snow or rain falling: even flurries need clouds.</summary>
+        public static float Gray(float snow, float rain) =>
+            Mathf.Clamp01(Mathf.Max(snow <= 0f ? 0f : 0.55f + 0.5f * snow, rain * 2f));
+
         void LateUpdate()
         {
             if (mesh == null) return;
@@ -109,12 +118,14 @@ namespace Rider
             float leaves = season == Seasons.Season.Fall ? 1f : 0f;
             float rain = season == Seasons.Season.Spring && RanchClock.Instance != null
                 ? RainToday(RanchClock.Instance.day) * Shower(RanchClock.Instance.day, RanchClock.Instance.hour) * cloudy : 0f;
-            if (rain > 0f)
-            {
-                // a shower dims the sky a little, indoors too (it is the same sky through the window)
-                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * new Color(0.82f, 0.85f, 0.9f), rain);
-                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 0.88f, rain);
-            }
+            // Rain and snow come out of a gray sky (B2336). It draws over and clears in about half a minute, as the clock has set
+            // the light for this frame already; at the start of a day or a game it is there at once.
+            float gray = Gray(snow, rain);
+            var clock = RanchClock.Instance;
+            bool anew = clock != null && clock.day != grayDay;
+            if (anew) grayDay = clock.day;
+            RanchClock.Overcast = anew ? gray : Mathf.MoveTowards(RanchClock.Overcast, gray, Time.deltaTime / 30f);
+            RanchClock.CloudOver(clock != null ? clock.GetComponent<Light>() : null, RanchClock.Overcast, clock != null ? clock.Daylight : 1f);
             if (cam == null || (snow <= 0f && leaves <= 0f && rain <= 0.02f)) { go.SetActive(false); return; }
             if (Time.time >= roofCheckAt)
             {
@@ -159,44 +170,52 @@ namespace Rider
                 {
                     // a leaf flutters down slowly, swinging side to side
                     p += new Vector3(Mathf.Sin(t * 1.3f + ph) * 0.9f + t * 0.35f, -t * 0.75f, Mathf.Cos(t * 0.9f + ph) * 0.6f);
-                    half = 0.085f;
+                    half = 0.05f + 0.025f * Mathf.Repeat(ph * 5.1f, 1f);      // 10 to 15 cm with its stalk
                     c = LeafCols[i % LeafCols.Length];
                 }
                 else if (wet)
                 {
                     // a raindrop falls fast and a little slanted by the wind
                     p += new Vector3(t * 0.9f, -t * (7f + 1.5f * Mathf.Repeat(ph, 1f)), t * 0.3f);
-                    half = 0.012f;
-                    c = new Color32(176, 184, 196, 130);   // mid gray, so a streak shows on bright sky and dark trees alike
+                    half = 0.0035f;
+                    c = Drop;   // mid gray, so a streak shows on bright sky and dark trees alike
                 }
                 else
                 {
                     // a snowflake drifts down with a little wobble
                     p += new Vector3(Mathf.Sin(t * 0.7f + ph) * 0.3f + t * 0.25f, -t * (0.9f + 0.4f * Mathf.Repeat(ph, 1f)), Mathf.Cos(t * 0.6f + ph) * 0.3f);
-                    half = 0.035f + 0.025f * Mathf.Repeat(ph * 7.3f, 1f);
-                    c = new Color32(250, 252, 255, 235);
+                    // 2 to 4 cm across, a clump of big wet flakes; 7 to 12 cm before, pale disks in front of a horse (build 3769)
+                    half = 0.011f + 0.008f * Mathf.Repeat(ph * 7.3f, 1f);
+                    c = Flake;
                 }
                 Vector3 w = origin + new Vector3(Wrap(p.x - origin.x, Box.x), Wrap(p.y - origin.y, Box.y), Wrap(p.z - origin.z, Box.z));
                 if (!on) half = 0f;
+                else if (!leaf) half = Mathf.Max(half, (wet ? 0.0009f : 0.0016f) * (w - eye.position).magnitude);   // a far flake or drop still covers a dot of the picture
                 // fade out near the box's edges, so the wrap-around never pops
                 Vector3 local = w - center;
                 float edge = Mathf.Clamp01(Mathf.Min(Box.x * 0.5f - Mathf.Abs(local.x), Box.z * 0.5f - Mathf.Abs(local.z), Box.y * 0.5f - Mathf.Abs(local.y)) / 2f);
                 edge *= Mathf.Clamp01(((w - eye.position).magnitude - 1.2f) / 1.5f);   // none right at the lens, where one flake would fill the screen
-                // A leaf is drawn as a soft colored spot, which reads as a leaf only from afar: near the lens, beside the
-                // player's head, it showed as a glowing yellow disk (user, Dec 31, 2026: "it is a leaf"). Leaves fall only
-                // beyond the player, more than 4.5 m from the camera.
+                // A leaf was a soft colored spot and showed near the lens, beside the player's head, as a glowing yellow disk
+                // (user, Dec 31, 2026: "it is a leaf"). It has a leaf's shape now, and still falls only beyond the player,
+                // more than 4.5 m from the camera.
                 if (leaf) edge *= Mathf.Clamp01(((w - eye.position).magnitude - 4.5f) / 2f);
                 c.a = (byte)(c.a * edge);
-                Vector3 r = right * half, u = up * (leaf ? half * 0.7f : half);
+                Vector3 r = right * half, u = up * half;
                 if (wet && !leaf)
                 {
-                    // a streak along the fall, turned to face the eye
+                    // a streak along the fall, turned to face the eye: a hair thick (2.4 cm before, white slivers like darts in build 3769)
                     Vector3 fall = new Vector3(0.12f, -1f, 0.04f).normalized;
                     Vector3 side = Vector3.Cross(fall, w - eye.position);
                     r = side.sqrMagnitude > 1e-6f ? side.normalized * half : right * half;
-                    u = fall * (on ? 0.15f + 0.08f * Mathf.Repeat(ph * 3.1f, 1f) : 0f);
+                    u = fall * (on ? 0.19f + 0.12f * Mathf.Repeat(ph * 3.1f, 1f) : 0f);
                 }
-                if (leaf) { float s = Mathf.Sin(t * 2.1f + ph); r *= 0.4f + 0.6f * Mathf.Abs(s); }   // a leaf turns as it falls
+                if (leaf)
+                {
+                    // A leaf tumbles as it falls: it has its own tilt in the air and does not turn to face the eye.
+                    var turn = Quaternion.Euler(50f * Mathf.Sin(t * 1.7f + ph), t * 70f + ph * 57f, 60f * Mathf.Sin(t * 2.1f + ph * 1.3f));
+                    r = turn * Vector3.right * half;
+                    u = turn * Vector3.forward * half;
+                }
                 verts[i * 4] = w - r - u; verts[i * 4 + 1] = w + r - u;
                 verts[i * 4 + 2] = w + r + u; verts[i * 4 + 3] = w - r + u;
                 cols[i * 4] = c; cols[i * 4 + 1] = c; cols[i * 4 + 2] = c; cols[i * 4 + 3] = c;

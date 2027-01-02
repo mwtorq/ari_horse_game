@@ -565,6 +565,19 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>
+        /// Manes and tails with shape in true color (B1984, build 3769: a buckskin's tail was a flat black cut-out).
+        /// The tints were picked while the stills were drawn in gamma; drawn in linear color, as on a device, they left half
+        /// a percent of the light, and black hair gives back about three. Lifts a dark tint. A white or cream one gets up to
+        /// 18% more than the mid-gray hair picture gives, or a white tail was gray beside a white coat.
+        /// </summary>
+        public static Color TrueHair(Color tint)
+        {
+            float v = tint.maxColorComponent, up = 0.17f * Mathf.Exp(-(v * v) / (0.32f * 0.32f));
+            float pale = 1f + 0.18f * Mathf.SmoothStep(0f, 1f, (Mathf.Min(tint.r, Mathf.Min(tint.g, tint.b)) - 0.5f) / 0.35f);
+            return new Color((tint.r + up) * pale, (tint.g + up * 0.95f) * pale, (tint.b + up * 0.92f) * pale, tint.a);
+        }
+
         /// <summary>Tints the coat materials of this horse only (herd horses share models and materials).</summary>
         public void ApplyCoat()
         {
@@ -577,6 +590,7 @@ namespace Ranch
                 if (coatTints != null && coatIndex < coatTints.Length) coatTint = coatTints[coatIndex];
                 if (hairTints != null && coatIndex < hairTints.Length) hair = hairTints[coatIndex];
             }
+            hair = TrueHair(hair);
             if (coatTint != Color.white || tex != null || hair != Color.white)
             {
                 var block = new MaterialPropertyBlock();
@@ -859,7 +873,8 @@ namespace Ranch
         }
 
         // ---------------------------------------------------------------- update
-        void Update()
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.Horses, t0); } }      // B2042
+        void TimedUpdate()
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
@@ -1339,7 +1354,8 @@ namespace Ranch
             return true;
         }
 
-        void LateUpdate()
+        void LateUpdate() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedLateUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.HorsesLate, t0); } }      // B2042
+        void TimedLateUpdate()
         {
             LiftOverFence();
             if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;

@@ -24,12 +24,17 @@ namespace World
         public float windowGlow = 0.85f;
         public Material[] signs;            // shop name boards and landmark letters (B1420): lamp-lit after dark
         public float signGlow = 0.8f;
+        public Material[] facades;          // the city's wall pictures (B2116): rooms lit behind some of their windows after dark
+        public Vector4[] facadeWindows;     // each one's window width and height (of a bay), gap above it, and number of bars
+        public Vector4[] facadeBays;        // bays and floors in the picture; z = 1 for offices
+        public float[] facadeDim;           // how much of each picture's brightness is left at night (B2191; none = all of it)
+        public Shader facadeNight;          // World/CityNight
         Shader[] signLit; Color[] signTint; Shader unlit;
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
         static readonly Color Flood = new Color(0.96f, 0.98f, 1f);       // stadium floodlights: a clean white
-        const float GlowOnly = 2f, PorchTo = 2.2f, FloodFrom = 10f;       // head heights that mark a rack's glow and a floodlight
-        static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
+        const float GlowOnly = 2f, PorchTo = 2.2f, TallFrom = 6f, FloodFrom = 10f;       // head heights that mark a rack's glow, a street light high over a crossing (B2210) and a floodlight
+        static readonly Color Lamplight = new Color(1f, 0.56f, 0.20f);   // in true light (1, 0.7, 0.4 came out cream): a room lit by lamps, seen through the glass
         static readonly Color SignLight = new Color(1f, 0.90f, 0.74f);   // a warm floodlight on a painted board
         float windowsAt = -1f;
 
@@ -37,6 +42,8 @@ namespace World
         Transform[] halos, pools;
         MeshRenderer[] haloR, poolR;
         Material haloMat, poolMat;
+        float[] poolShown;                  // how strong each pool was last drawn
+        MaterialPropertyBlock poolTint;
         Mesh quad;
         int[] order;
         float[] dist;
@@ -53,17 +60,22 @@ namespace World
         void LateUpdate()
         {
             var cam = Camera.main;
+            ReadyNightWalls(cam);
             if (cam == null || lamps == null || lamps.Length == 0) return;
             float night = NightAmount();
             if (night <= 0.01f)
             {
                 SetWindows(0f);
+                Ranch.RanchClock.StreetGlow = 0f;
                 if (holder != null && holder.gameObject.activeSelf) holder.gameObject.SetActive(false);
                 return;
             }
             Show(cam.transform.position, cam.transform.rotation, night, Time.unscaledTime >= nextSort);
             SetWindows(night);
-            if (Time.unscaledTime >= nextSort) nextSort = Time.unscaledTime + 0.4f;
+            Ranch.RanchClock.StreetGlow = Mathf.MoveTowards(Ranch.RanchClock.StreetGlow, Street(), Time.deltaTime * 0.4f);
+            if (Time.unscaledTime < nextSort) return;
+            nextSort = Time.unscaledTime + 0.4f;
+            if (facadesOf == this) Shader.SetGlobalFloat(CityAwakeId, LitShare());     // windows go dark one by one toward midnight
         }
 
         /// <summary>Places the lights and glows for a viewer. Called every frame at night; the editor's night stills
@@ -76,20 +88,21 @@ namespace World
             if (resort) Sort(eye);
 
             haloMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 1f * night));
-            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.42f * night));
+            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.13f * night));      // in true color 0.42 hid the paving under a flat beige patch (B2304)
             for (int k = 0; k < lights.Length; k++)
             {
                 int i = k < order.Length ? order[k] : -1;
-                bool on = i >= 0 && dist[i] < lightReach && Mathf.Abs(Head(i)) >= GlowOnly;
+                bool on = i >= 0 && dist[i] < lightReach && Mathf.Abs(Head(i)) >= GlowOnly && (k < 3 || !DeviceFit.HeatGuard.Lighter);   // three real lights while the phone draws less (B2042)
                 if (lights[k].enabled != on) lights[k].enabled = on;
                 if (!on) continue;
                 float up = Mathf.Abs(Head(i));
                 bool flood = up >= FloodFrom, porch = up < PorchTo;
                 lights[k].transform.position = lamps[i] + Vector3.up * (up - 0.25f);
-                lights[k].range = flood ? up * 2.6f : porch ? 9f : lightRange;
+                bool tall = up >= TallFrom && !flood;
+                lights[k].range = flood ? up * 2.6f : porch ? 9f : tall ? lightRange * 1.4f : lightRange;
                 lights[k].color = flood ? Flood : Warm;
                 // fades in over the last third of the reach, so a light handed to a nearer lamp never pops
-                lights[k].intensity = (flood ? 0.75f * up * up : porch ? 2.4f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
+                lights[k].intensity = (flood ? 0.75f * up * up : porch ? 2.4f : tall ? lightPower * 2.8f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
             }
             for (int k = 0; k < halos.Length; k++)
             {
@@ -100,12 +113,36 @@ namespace World
                 if (haloR[k].enabled != ring) haloR[k].enabled = ring;
                 if (poolR[k].enabled != pool) poolR[k].enabled = pool;
                 if (!on) continue;
+                if (pool)
+                {
+                    // Where a real light falls on the ground the painted pool only hid the paving under a haze (B2343), so it
+                    // is faint there and takes over as the real light fades out with distance.
+                    bool real = k < lights.Length && lights[k].enabled;
+                    float show = night * (real ? Mathf.Lerp(0.25f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])) : 1f);
+                    if (Mathf.Abs(show - poolShown[k]) > 0.01f)
+                    {
+                        poolShown[k] = show;
+                        poolTint.SetColor(BaseColorId, new Color(Warm.r, Warm.g, Warm.b, 0.13f * show));
+                        poolR[k].SetPropertyBlock(poolTint);
+                    }
+                }
                 Vector3 head = lamps[i] + Vector3.up * Mathf.Abs(Head(i));
                 float s = Mathf.Lerp(2.2f, 6f, Mathf.InverseLerp(10f, 250f, dist[i]));   // holds its size on screen a little
                 halos[k].SetPositionAndRotation(head, look);
                 halos[k].localScale = new Vector3(s, s, s);
                 pools[k].position = lamps[i] + Vector3.up * 0.09f;
+                float wide = Mathf.Abs(Head(i)) >= TallFrom ? 30f : 19f;                  // higher up, a wider pool
+                if (pools[k].localScale.x != wide) pools[k].localScale = new Vector3(wide, wide, wide);
             }
+        }
+
+        /// <summary>How much of a lit street this is (B2116): 1 with about eight lamps close by, 0 in open country.</summary>
+        public float Street()
+        {
+            if (order == null || dist == null) return 0f;
+            float sum = 0f;
+            for (int k = 0; k < order.Length && k < 24; k++) sum += 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(40f, 130f, dist[order[k]]));
+            return Mathf.Clamp01(sum / 8f);
         }
 
         float Head(int i) => heads != null && i < heads.Length && heads[i] != 0f ? heads[i] : headHeight;
@@ -114,6 +151,7 @@ namespace World
         public void Clear()
         {
             SetWindows(0f);
+            Ranch.RanchClock.StreetGlow = 0f;
             if (holder != null)
             {
                 if (Application.isPlaying) Destroy(holder.gameObject); else DestroyImmediate(holder.gameObject);
@@ -133,6 +171,109 @@ namespace World
             foreach (var w in windows)
                 if (w != null && w.HasProperty("_EmissionColor")) w.SetColor("_EmissionColor", c);
             SetSigns(night);
+            SetFacades(night);
+        }
+
+        GameObject nightCard;
+        bool nightReady;
+
+        /// <summary>Draws one speck with the night walls' shader behind the loading card, so the graphics chip builds its program then
+        /// and not at the first dusk, with the game standing still (performance thread, Jan 1, 2027).</summary>
+        void ReadyNightWalls(Camera cam)
+        {
+            if (nightReady) return;
+            if (!Ranch.LoadCard.Up)
+            {
+                if (nightCard == null) return;
+                DestroyNow(nightCard.GetComponent<MeshRenderer>().sharedMaterial);
+                DestroyNow(nightCard.GetComponent<MeshFilter>().sharedMesh);
+                DestroyNow(nightCard);
+                nightReady = true;
+                return;
+            }
+            if (cam == null || facadeNight == null || !facadeNight.isSupported || facades == null || facades.Length == 0 || facades[0] == null) return;
+            if (nightCard == null)
+            {
+                // the same parts to each corner as a wall: place, normal, tangent and picture spot
+                var card = new Mesh { name = "NightWallCard", hideFlags = HideFlags.DontSave };
+                card.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(0.5f, -0.5f, 0f) };
+                card.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+                card.tangents = new[] { new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f), new Vector4(1f, 0f, 0f, -1f) };
+                card.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
+                card.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+                card.RecalculateBounds();
+                nightCard = new GameObject("Night wall card") { hideFlags = HideFlags.DontSave };
+                nightCard.AddComponent<MeshFilter>().sharedMesh = card;
+                var r = nightCard.AddComponent<MeshRenderer>();
+                r.sharedMaterial = new Material(facades[0]) { shader = facadeNight, hideFlags = HideFlags.DontSave };
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            float away = cam.nearClipPlane * 2f + 0.05f;
+            nightCard.transform.SetPositionAndRotation(cam.transform.position + cam.transform.forward * away, cam.transform.rotation);
+            nightCard.transform.localScale = Vector3.one * (away * 0.02f);
+        }
+
+        static WorldLamps facadesOf;        // who has the city's walls on the night shader now
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        Shader[] facadeDay;
+        Color[] facadeColor;                // and their own colors by day
+        static readonly int CityNightId = Shader.PropertyToID("_CityNight"), CityAwakeId = Shader.PropertyToID("_CityAwake");
+
+        /// <summary>After dark the city's walls take World/CityNight, which lights rooms behind some of the windows in their
+        /// picture (they were all black at night, B2116); by day their own shader is back.</summary>
+        public void SetFacades(float night)
+        {
+            if (facades == null || facadeNight == null || !facadeNight.isSupported) return;
+            bool on = night > 0.05f;
+            Shader.SetGlobalFloat(CityNightId, night);                  // back to 0 by day too: the traffic signals read it (B2341)
+            if (on) Shader.SetGlobalFloat(CityAwakeId, LitShare());
+            if (on == (facadesOf != null)) return;
+            if (!on) { DayFacades(); return; }
+            facadeDay = new Shader[facades.Length];
+            facadeColor = new Color[facades.Length];
+            for (int i = 0; i < facades.Length; i++)
+            {
+                var m = facades[i];
+                if (m == null) continue;
+                facadeDay[i] = m.shader;
+                facadeColor[i] = m.GetColor(BaseColorId);
+                int queue = m.renderQueue;
+                m.shader = facadeNight;
+                m.renderQueue = queue;
+                float dim = facadeDim != null && i < facadeDim.Length ? facadeDim[i] : 1f;
+                Color c = facadeColor[i];
+                if (dim < 1f) m.SetColor(BaseColorId, new Color(c.r * dim, c.g * dim, c.b * dim, c.a));
+                if (facadeWindows != null && i < facadeWindows.Length) m.SetVector("_Window", facadeWindows[i]);
+                if (facadeBays != null && i < facadeBays.Length) { m.SetVector("_Bays", facadeBays[i]); m.SetFloat("_Office", facadeBays[i].z); }
+            }
+            facadesOf = this;
+        }
+
+        /// <summary>The part of the city's windows that are lit at an hour: most in the evening, few in the small hours.</summary>
+        static float LitShare()
+        {
+            float hour = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 21f;
+            if (hour >= 12f) return Mathf.Lerp(0.42f, 0.24f, Mathf.InverseLerp(21.5f, 24f, hour));
+            return hour < 4.5f ? Mathf.Lerp(0.24f, 0.07f, Mathf.InverseLerp(0f, 2f, hour)) : Mathf.Lerp(0.07f, 0.35f, Mathf.InverseLerp(4.5f, 6.5f, hour));
+        }
+
+        /// <summary>Gives the city's walls their own shader back. Style.StyleLook calls it before it changes the look, so it finds
+        /// them as they are by day; they light up again on the next frame after dark.</summary>
+        public static void DayFacades()
+        {
+            var w = facadesOf;
+            facadesOf = null;
+            if (w == null || w.facades == null || w.facadeDay == null) return;
+            for (int i = 0; i < w.facades.Length && i < w.facadeDay.Length; i++)
+            {
+                var m = w.facades[i];
+                if (m == null || w.facadeDay[i] == null) continue;
+                int queue = m.renderQueue;
+                m.shader = w.facadeDay[i];
+                if (w.facadeColor != null && i < w.facadeColor.Length) m.SetColor(BaseColorId, w.facadeColor[i]);
+                m.renderQueue = queue;
+            }
+            w.windowsAt = -1f;
         }
 
         /// <summary>Lights the shop name boards and the landmarks' letters after dark (B1420), as if a lamp shines on
@@ -142,7 +283,7 @@ namespace World
         public void SetSigns(float night)
         {
             if (signs == null) return;
-            if (signLit == null)
+            if (signLit == null || signLit.Length != signs.Length)
             {
                 signLit = new Shader[signs.Length]; signTint = new Color[signs.Length];
                 for (int i = 0; i < signs.Length; i++)
@@ -170,6 +311,8 @@ namespace World
 
         void OnDestroy() => Clear();
 
+        float lastSortAt = -1f; Vector3 lastSortEye;
+
         void Sort(Vector3 eye)
         {
             int n = lamps.Length;
@@ -179,8 +322,19 @@ namespace World
                 dist = new float[n];
                 for (int i = 0; i < n; i++) order[i] = i;
             }
+            bool fresh = lastSortAt < 0f;
             for (int i = 0; i < n; i++) dist[i] = Vector3.Distance(eye, lamps[i]);
-            System.Array.Sort(order, (a, b) => dist[a].CompareTo(dist[b]));
+            if (fresh || Vector3.Distance(eye, lastSortEye) > 300f) { System.Array.Sort(order, (a, b) => dist[a].CompareTo(dist[b])); lastSortAt = 0f; lastSortEye = eye; return; }   // the first time and after a jump
+            lastSortEye = eye;
+            // The order is kept from last time and the viewer has moved only a little, so an insertion sort is nearly
+            // one pass over the lamps, with nothing to throw away (B2042; Array.Sort with a comparer ran over 2,000
+            // lamps every 0.4 s and made garbage each time).
+            for (int i = 1; i < n; i++)
+            {
+                int o = order[i]; float d = dist[o]; int j = i - 1;
+                while (j >= 0 && dist[order[j]] > d) { order[j + 1] = order[j]; j--; }
+                order[j + 1] = o;
+            }
         }
 
         void Build()
@@ -222,6 +376,9 @@ namespace World
             int ng = Mathf.Max(1, maxGlows);
             halos = new Transform[ng]; pools = new Transform[ng];
             haloR = new MeshRenderer[ng]; poolR = new MeshRenderer[ng];
+            poolShown = new float[ng];
+            poolTint = new MaterialPropertyBlock();
+            for (int k = 0; k < ng; k++) poolShown[k] = -1f;
             for (int k = 0; k < ng; k++)
             {
                 halos[k] = Quad("Halo", haloMat, out haloR[k]);

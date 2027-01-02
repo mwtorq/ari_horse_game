@@ -4038,14 +4038,14 @@
    "model": "Mer_Marina",
    "name": "M_Marina_Skin",
    "baseMap": "Cast_Skin_young_caucasian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_caucasian_female_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4171,7 +4171,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4182,17 +4182,17 @@
    "model": "Mer_Marina",
    "name": "M_Marina_Fin",
    "baseMap": "Mer_Marina_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -4200,14 +4200,14 @@
    "model": "Mer_Nereus",
    "name": "M_Nereus_Skin",
    "baseMap": "Cast_Skin_middleage_african_male_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_middleage_african_male_nor.png",
    "color": [
-    1,
-    1,
-    1,
+    0.76,
+    0.8,
+    0.86,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4256,9 +4256,9 @@
    "baseMap": "NPC_Eyebrows_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.5,
+    0.52,
+    0.6,
     1
    ],
    "smoothness": 0.2,
@@ -4289,12 +4289,12 @@
   {
    "model": "Mer_Nereus",
    "name": "M_Nereus_Hair",
-   "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
+   "baseMap": "Cast_Hair_culturalibre_hair_01_col.png",
    "normalMap": "",
    "color": [
-    0.05,
-    0.045,
-    0.04,
+    0.15,
+    0.12,
+    0.1,
     1
    ],
    "smoothness": 0.45,
@@ -4315,7 +4315,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4326,17 +4326,17 @@
    "model": "Mer_Nereus",
    "name": "M_Nereus_Fin",
    "baseMap": "Mer_Nereus_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -4344,14 +4344,14 @@
    "model": "Mer_Coralyn",
    "name": "M_Coralyn_Skin",
    "baseMap": "Cast_Skin_young_asian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_asian_female_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4400,9 +4400,9 @@
    "baseMap": "NPC_EyebrowsF_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.55,
+    0.56,
+    0.62,
     1
    ],
    "smoothness": 0.2,
@@ -4436,9 +4436,9 @@
    "baseMap": "Cast_Hair_culturalibre_hair_01_col.png",
    "normalMap": "",
    "color": [
-    0.08,
-    0.06,
-    0.05,
+    0.16,
+    0.12,
+    0.1,
     1
    ],
    "smoothness": 0.45,
@@ -4477,7 +4477,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -4488,17 +4488,17 @@
    "model": "Mer_Coralyn",
    "name": "M_Coralyn_Fin",
    "baseMap": "Mer_Coralyn_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9105,14 +9105,14 @@
    "model": "Mer_Thalassa",
    "name": "M_Thalassa_Skin",
    "baseMap": "Cast_Skin_young_african_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_african_female_nor.png",
    "color": [
-    1,
-    1,
-    1,
+    0.76,
+    0.8,
+    0.86,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9161,9 +9161,9 @@
    "baseMap": "NPC_EyebrowsF_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.45,
+    0.47,
+    0.55,
     1
    ],
    "smoothness": 0.2,
@@ -9197,9 +9197,9 @@
    "baseMap": "Cast_Hair_long01_col.png",
    "normalMap": "",
    "color": [
-    0.05,
-    0.04,
-    0.035,
+    0.14,
+    0.11,
+    0.095,
     1
    ],
    "smoothness": 0.45,
@@ -9238,7 +9238,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9249,17 +9249,17 @@
    "model": "Mer_Thalassa",
    "name": "M_Thalassa_Fin",
    "baseMap": "Mer_Thalassa_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9267,14 +9267,14 @@
    "model": "Mer_Delphine",
    "name": "M_Delphine_Skin",
    "baseMap": "Cast_Skin_middleage_caucasian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_middleage_caucasian_female_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9400,7 +9400,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9411,17 +9411,17 @@
    "model": "Mer_Delphine",
    "name": "M_Delphine_Fin",
    "baseMap": "Mer_Delphine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9429,14 +9429,14 @@
    "model": "Mer_Ondine",
    "name": "M_Ondine_Skin",
    "baseMap": "Cast_Skin_toigo_light_skin_female_ginger_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_toigo_light_skin_female_ginger_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9562,7 +9562,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9573,17 +9573,17 @@
    "model": "Mer_Ondine",
    "name": "M_Ondine_Fin",
    "baseMap": "Mer_Ondine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9591,14 +9591,14 @@
    "model": "Mer_Triton",
    "name": "M_Triton_Skin",
    "baseMap": "Cast_Skin_young_caucasian_male_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_caucasian_male_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9706,7 +9706,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9717,17 +9717,17 @@
    "model": "Mer_Triton",
    "name": "M_Triton_Fin",
    "baseMap": "Mer_Triton_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9735,14 +9735,14 @@
    "model": "Mer_Caspian",
    "name": "M_Caspian_Skin",
    "baseMap": "Cast_Skin_young_african_male_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_african_male_nor.png",
    "color": [
-    1,
-    1,
-    1,
+    0.76,
+    0.8,
+    0.86,
     1
    ],
-   "smoothness": 0.45,
+   "smoothness": 0.26,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9791,9 +9791,9 @@
    "baseMap": "NPC_Eyebrows_col.png",
    "normalMap": "",
    "color": [
-    1,
-    1,
-    1,
+    0.45,
+    0.47,
+    0.55,
     1
    ],
    "smoothness": 0.2,
@@ -9827,9 +9827,9 @@
    "baseMap": "Cast_Hair_short01_col.png",
    "normalMap": "",
    "color": [
-    0.05,
-    0.045,
-    0.04,
+    0.13,
+    0.11,
+    0.1,
     1
    ],
    "smoothness": 0.45,
@@ -9850,7 +9850,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9861,17 +9861,17 @@
    "model": "Mer_Caspian",
    "name": "M_Caspian_Fin",
    "baseMap": "Mer_Caspian_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9922,7 +9922,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -9933,17 +9933,17 @@
    "model": "Mer_Nerissa",
    "name": "M_Marina_Fin",
    "baseMap": "Mer_Rose_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -9953,9 +9953,9 @@
    "baseMap": "Cast_Hair_long01_col.png",
    "normalMap": "",
    "color": [
-    0.06,
-    0.05,
-    0.045,
+    0.16,
+    0.13,
+    0.11,
     1
    ],
    "smoothness": 0.45,
@@ -9994,7 +9994,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10005,15 +10005,33 @@
    "model": "Mer_Isla",
    "name": "M_Marina_Fin",
    "baseMap": "Mer_Caspian_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Isla",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    0.55,
+    0.56,
+    0.62,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
    "doubleSided": true,
    "transparent": false,
    "hairTint": false,
@@ -10066,7 +10084,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10077,15 +10095,33 @@
    "model": "Mer_Naia",
    "name": "M_Coralyn_Fin",
    "baseMap": "Mer_Triton_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Naia",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
    "doubleSided": true,
    "transparent": false,
    "hairTint": false,
@@ -10138,7 +10174,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10149,15 +10185,33 @@
    "model": "Mer_Galene",
    "name": "M_Thalassa_Fin",
    "baseMap": "Mer_Marina_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Galene",
+   "name": "M_NPC_EyebrowsF",
+   "baseMap": "NPC_EyebrowsF_col.png",
+   "normalMap": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
    "doubleSided": true,
    "transparent": false,
    "hairTint": false,
@@ -10210,7 +10264,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10221,17 +10275,17 @@
    "model": "Mer_Lorelei",
    "name": "M_Delphine_Fin",
    "baseMap": "Mer_Thalassa_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
@@ -10282,7 +10336,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10293,24 +10347,24 @@
    "model": "Mer_Melia",
    "name": "M_Ondine_Fin",
    "baseMap": "Mer_Sky_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
    "doubleSided": true,
-   "transparent": false,
+   "transparent": true,
    "hairTint": false,
    "variants": []
   },
   {
    "model": "Mer_Proteus",
    "name": "M_Nereus_Hair",
-   "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
+   "baseMap": "Cast_Hair_culturalibre_hair_01_col.png",
    "normalMap": "",
    "color": [
     0.5,
@@ -10336,7 +10390,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10347,15 +10401,33 @@
    "model": "Mer_Proteus",
    "name": "M_Nereus_Fin",
    "baseMap": "Mer_Ondine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Proteus",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    1.5,
+    1.9,
+    2.4,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
    "doubleSided": true,
    "transparent": false,
    "hairTint": false,
@@ -10364,7 +10436,7 @@
   {
    "model": "Mer_Finn",
    "name": "M_Nereus_Hair",
-   "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
+   "baseMap": "Cast_Hair_culturalibre_hair_01_col.png",
    "normalMap": "",
    "color": [
     0.18,
@@ -10390,7 +10462,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10401,15 +10473,33 @@
    "model": "Mer_Finn",
    "name": "M_Nereus_Fin",
    "baseMap": "Mer_Copper_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Finn",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
    "doubleSided": true,
    "transparent": false,
    "hairTint": false,
@@ -10421,9 +10511,9 @@
    "baseMap": "Cast_Hair_short04_col.png",
    "normalMap": "",
    "color": [
-    0.08,
-    0.065,
-    0.055,
+    0.17,
+    0.135,
+    0.11,
     1
    ],
    "smoothness": 0.45,
@@ -10444,7 +10534,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10455,15 +10545,33 @@
    "model": "Mer_Glaucus",
    "name": "M_Triton_Fin",
    "baseMap": "Mer_Nereus_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Glaucus",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    0.55,
+    0.56,
+    0.62,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
    "doubleSided": true,
    "transparent": false,
    "hairTint": false,
@@ -10498,7 +10606,7 @@
     1,
     1
    ],
-   "smoothness": 0.62,
+   "smoothness": 0.5,
    "alphaClip": 0.0,
    "doubleSided": false,
    "transparent": false,
@@ -10509,15 +10617,33 @@
    "model": "Mer_Morgan",
    "name": "M_Caspian_Fin",
    "baseMap": "Mer_Delphine_Fin_col.png",
-   "normalMap": "",
+   "normalMap": "Mer_Fin_nor.png",
    "color": [
     1,
     1,
     1,
     1
    ],
-   "smoothness": 0.55,
+   "smoothness": 0.25,
    "alphaClip": 0.0,
+   "doubleSided": true,
+   "transparent": true,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Mer_Morgan",
+   "name": "M_NPC_Eyebrows",
+   "baseMap": "NPC_Eyebrows_col.png",
+   "normalMap": "",
+   "color": [
+    0.8,
+    0.9,
+    1.1,
+    1
+   ],
+   "smoothness": 0.2,
+   "alphaClip": 0.3,
    "doubleSided": true,
    "transparent": false,
    "hairTint": false,

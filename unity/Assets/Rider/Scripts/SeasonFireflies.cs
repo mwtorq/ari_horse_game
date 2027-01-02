@@ -59,7 +59,7 @@ namespace Rider
             var mat = new Material(shader) { name = "Season fireflies" };
             // The shader scales color by about 0.4 at night (no sun); a bright color makes up for it, so they glow.
             mat.SetColor("_Color", new Color(2.6f, 2.6f, 2.2f, 1f));
-            mat.SetFloat("_Soft", 0.6f);
+            mat.SetFloat("_Soft", 0.95f);
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -128,8 +128,10 @@ namespace Rider
                 Vector3 lc = w - c0; float edge = BoxSize * 0.5f - Mathf.Max(Mathf.Abs(lc.x), Mathf.Abs(lc.z));
                 glow *= Mathf.Clamp01((d - 3f) / 2f) * Mathf.Clamp01(edge / 4f);   // none within 3 m of the lens (a close one read as a big dim disc); fade at the box edge
                 if (!show) glow = 0f;
-                float half = glow > 0f ? 0.035f + 0.03f * glow : 0f;
-                var c = new Color32(196, 255, 92, (byte)(255f * glow));
+                // a spark of 2 to 4 cm with its glow (B2342): 7 to 13 cm before, pale yellow disks over the lawn in true color
+                // (build 3769). A far one still covers a dot of the picture.
+                float half = glow > 0f ? Mathf.Max(0.010f + 0.011f * glow, 0.0021f * d) : 0f;
+                var c = new Color32(150, 255, 40, (byte)(255f * glow));
                 Vector3 r = right * half, u = up * half;
                 verts[i * 4] = w - r - u; verts[i * 4 + 1] = w + r - u;
                 verts[i * 4 + 2] = w + r + u; verts[i * 4 + 3] = w - r + u;

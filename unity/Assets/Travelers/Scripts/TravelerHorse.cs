@@ -26,6 +26,9 @@ namespace Travelers
         public GameObject bedroll, bags;
         /// <summary>The blanket laid out flat at camp: the roll's wool without the rolled ends (TravelerCamp).</summary>
         public Material flatBlanket;
+        /// <summary>The camp's things (B2111, Tools/travelers/build_camp_gear.py): a blanket, coffee pot, mug and firewood.</summary>
+        public GameObject campGear;
+        public Material campGearLook, campBlanket, campGround;
         public Transform riderGirl, riderBoy;
 
         // ---------------------------------------------------------------- IRiderMount
@@ -302,6 +305,16 @@ namespace Travelers
             return rr;
         }
 
+        /// <summary>Puts on the first of these coats (by name) the breed has; false, and no change, when it has none of them.</summary>
+        public bool Wear(params string[] names)
+        {
+            if (coatNames == null) return false;
+            foreach (var want in names)
+                for (int i = 0; i < coatNames.Length; i++)
+                    if (string.Equals(coatNames[i], want, System.StringComparison.OrdinalIgnoreCase)) { Coat(i); return true; }
+            return false;
+        }
+
         void Coat(int index)
         {
             CoatName = "";
@@ -311,7 +324,7 @@ namespace Travelers
             CoatName = coatNames[index];
             Texture2D tex = coatTextures != null && index < coatTextures.Length ? coatTextures[index] : null;
             Color tint = coatTints != null && index < coatTints.Length ? coatTints[index] : Color.white;
-            Color hair = HairShade(hairTints != null && index < hairTints.Length ? hairTints[index] : Color.white, pick);
+            Color hair = HairShade(RanchHorse.TrueHair(hairTints != null && index < hairTints.Length ? hairTints[index] : Color.white), pick);
             var block = new MaterialPropertyBlock();
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {

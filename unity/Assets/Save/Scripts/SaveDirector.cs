@@ -82,7 +82,7 @@ namespace Saves
             if (Player == null) return;
             Loading = false;
             Profiles.Frozen = false;
-            Ranch.LoadCard.Done(0.8f, 6f);                 // the card stays while the first frames of the ranch settle
+            Ranch.LoadCard.Done(0.8f, 12f);                // the card stays while the first frames of the ranch settle and the view is drawn ahead (B2042)
             RestoreSpot();
             spotAt = Time.unscaledTime + 4f;
             menu.SceneReady(titleOnLoad, welcome, openingOnLoad);
@@ -105,18 +105,21 @@ namespace Saves
             if (Time.unscaledTime > flushAt)
             {
                 flushAt = Time.unscaledTime + 10f;
-                SaveNow();
+                SaveNow(false);
             }
         }
 
         /// <summary>Records the spot and play time and writes everything to disk.</summary>
-        public void SaveNow()
+        public void SaveNow() => SaveNow(true);
+
+        // The regular save during play does not wait for the file (B2042: a stall every ten seconds); every other save does.
+        void SaveNow(bool wait)
         {
             SaveSpot();
             Profiles.AddPlayTime(played);
             Profiles.RefreshCard();
             played = 0f;
-            Profiles.Flush();
+            if (wait) Profiles.Flush(); else Profiles.FlushAside();
         }
 
         void OnApplicationPause(bool paused)

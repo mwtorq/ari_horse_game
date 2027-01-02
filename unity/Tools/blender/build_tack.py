@@ -182,6 +182,35 @@ def plate(m, mat, outline, sg, h, thick, rings=6, n=56, bump=lambda y, s: 0.0, s
     m.face_out(mat, start, True, rings * n * 2)
 
 
+def seam(m, pts, outs, w=.0085):
+    """A row of stitching: a narrow strip lying just over the leather, points and the way out of the leather at each."""
+    rows, uvs, run = [], [], 0.0
+    for i, p in enumerate(pts):
+        t = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]; t = t / np.linalg.norm(t)
+        side = np.cross(t, outs[i]); side /= np.linalg.norm(side)
+        if i: run += np.linalg.norm(p - pts[i - 1])
+        rows.append([p - side * w / 2 + outs[i] * .001, p + outs[i] * .0018, p + side * w / 2 + outs[i] * .001])
+        uvs.append([(run * 40, k) for k in (0, .5, 1)])
+    start = len(m.t.get("tack_english_seam", []))
+    m.grid("tack_english_seam", rows, uvs)
+    f = m.t["tack_english_seam"][start:start + 3]
+    if np.cross(m.v[f[1]] - m.v[f[0]], m.v[f[2]] - m.v[f[0]]) @ outs[0] < 0: m.t["tack_english_seam"][start:] = m.t["tack_english_seam"][start:][::-1]
+
+
+def edge_seam(m, outline, sg, h, inset, n=72, bump=lambda y, s: 0.0, keep=lambda y, s: True):
+    """Stitching along the edge of a plate, inset from it."""
+    o = spline(outline, n); c = o.mean(0)
+    t = np.roll(o, -1, 0) - np.roll(o, 1, 0); nrm = np.stack([t[:, 1], -t[:, 0]], 1); nrm /= np.linalg.norm(nrm, axis=1)[:, None]
+    if ((c - o) * nrm).sum() < 0: nrm = -nrm
+    q = o + nrm * inset
+    ok = [keep(y, s) for y, s in q]; first = next((i for i in range(n) if ok[i] and not ok[i - 1]), 0); run = []
+    for k in range(n + 1):
+        y, s = q[(first + k) % n]
+        if not ok[(first + k) % n]: break
+        run.append(on(y, sg * s, h + bump(y, s)))
+    seam(m, [r[0] for r in run], [r[1] / np.linalg.norm(r[1]) for r in run])
+
+
 # ------------------------------------------------------------------ English saddle
 sad = Mesh("SaddleEnglish")
 Y0, Y1 = -0.37, 0.12                          # pommel, cantle
@@ -189,14 +218,14 @@ top0 = lambda y: radial(y, 0.0)[2]
 
 
 def seat_z(t):
-    pts = [(0, .086), (.08, .094), (.2, .082), (.38, .070), (.55, .070), (.72, .082), (.88, .106), (1, .116)]
+    pts = [(0, .078), (.07, .092), (.2, .082), (.38, .070), (.55, .070), (.72, .082), (.88, .106), (1, .116)]
     return np.interp(t, *zip(*pts))
 
 
-T = np.linspace(0, 1, 27)
+T = np.append(np.linspace(0, .9, 25), [.93, .955, .975, .99, 1])
 zz = np.array([seat_z(t) - .016 for t in T])
 for _ in range(2): zz[1:-1] = (zz[:-2] + 2 * zz[1:-1] + zz[2:]) / 4
-wid = lambda t: np.interp(t, [0, .06, .2, .36, .55, .75, .9, .97, 1], [.034, .066, .092, .100, .122, .150, .152, .118, .06])
+wid = lambda t: np.interp(t, [0, .06, .2, .36, .55, .75, .86, .93, .955, .975, .99, 1], [.034, .066, .092, .100, .122, .148, .151, .140, .128, .112, .091, .068])
 rows, uvs = [], []
 U = np.linspace(-1, 1, 19)
 for t, z in zip(T, zz):
@@ -205,41 +234,66 @@ for t, z in zip(T, zz):
     w = wid(t); row = []
     for u in U:
         a = abs(u)
-        bow = 0.05 * (a ** 2.6) + 0.045 * sm((a - .8) / .2)           # rolls over the edge
-        dish = 0.016 * a * a * sm((t - .55) / .35) * (1 - sm((a - .7) / .3))
-        yy = y - (0.045 * a ** 2) * sm((t - .7) / .3) + 0.02 * a * a * (1 - sm(t / .2))  # rounded cantle and cut-back head
+        thin = 1 - .58 * sm((t - .55) / .3)                            # the cantle is a thin rim, with the panel showing below it
+        ab = a * w / .151 if t > .86 else a                            # round the back it falls with the distance from the middle
+        bow = (0.05 * (ab ** 2.6) + 0.045 * sm((ab - .8) / .2)) * thin # rolls over the edge
+        dish = 0.016 * ab * ab * sm((t - .55) / .35) * (1 - sm((ab - .7) / .3))
+        yy = y - (0.034 * ab ** 2 + .020 * ab ** 5) * sm((t - .7) / .3) + 0.02 * a * a * (1 - sm(t / .2))  # rounded cantle and cut-back head
         row.append([XC + 0.012 + w * u * (1 - 0.06 * sm((a - .85) / .15)), yy, base + z - bow + dish])
     rows.append(row); uvs.append([(u * w * 4, y * 4) for u in U])
 sad.grid("tack_english_leather", rows, uvs)
 sad.face_out("tack_english_leather", 0, True)
-# cantle and pommel closed underneath
-for r, rev in ((rows[0], True), (rows[-1], False)):
-    e = .02 if rev else -.02
-    low = [[p[0] * .9 + (XC + .012) * .1, p[1] + e * .3, p[2] - .03] for p in r]
-    end = [[p[0] * .35 + (XC + .012) * .65, p[1] + e, min(q[2] for q in r) - .055] for p in r]
-    start = len(sad.t["tack_english_leather"])
-    sad.grid("tack_english_leather", [r, low, end], [[(p[0] * 4, k * .1) for p in r] for k in range(3)], flip=rev)
-    f = sad.t["tack_english_leather"][start:start + 3]; n_ = np.cross(sad.v[f[1]] - sad.v[f[0]], sad.v[f[2]] - sad.v[f[0]])
-    if (n_[1] < 0) != rev: sad.t["tack_english_leather"][start:] = sad.t["tack_english_leather"][start:][::-1]      # front faces forward, back faces back
+# the seat's own seams: one down each side where the seat meets the skirt, and one across behind the twist
+def seat_at(i, u):
+    r = np.array(rows[i]); x = (u + 1) / 2 * (len(U) - 1); k = min(int(x), len(U) - 2); f = x - k
+    a_, b_ = np.array(rows[max(i - 1, 0)])[k], np.array(rows[min(i + 1, len(rows) - 1)])[k]
+    n_ = np.cross(r[k + 1] - r[k], b_ - a_); n_ /= np.linalg.norm(n_)
+    return r[k] * (1 - f) + r[k + 1] * f, n_ if n_[2] > 0 else -n_
+for u_ in (-.80, .80):
+    q_ = [seat_at(i, u_) for i in range(1, len(rows) - 5)]; seam(sad, [a for a, _ in q_], [b for _, b in q_])
+# the pommel closed in front, and the underside of the cantle, which shows from behind over the gap between the panels
+r = rows[0]; e = .02
+low = [[p[0] * .9 + (XC + .012) * .1, p[1] + e * .3, p[2] - .03] for p in r]
+end = [[p[0] * .35 + (XC + .012) * .65, p[1] + e, min(q[2] for q in r) - .055] for p in r]
+start = len(sad.t["tack_english_leather"])
+sad.grid("tack_english_leather", [r, low, end], [[(p[0] * 4, k * .1) for p in r] for k in range(3)], flip=True)
+f = sad.t["tack_english_leather"][start:start + 3]; n_ = np.cross(sad.v[f[1]] - sad.v[f[0]], sad.v[f[2]] - sad.v[f[0]])
+if n_[1] > 0: sad.t["tack_english_leather"][start:] = sad.t["tack_english_leather"][start:][::-1]
+back = list(range(12, len(rows)))
+below = [[[p[0], p[1], p[2] - .016 * (1 - abs(u) ** 6) * (i < len(rows) - 1)] for p, u in zip(rows[i], U)] for i in back]
+start = len(sad.t["tack_english_leather"])
+sad.grid("tack_english_leather", below, [uvs[i] for i in back])
+f = sad.t["tack_english_leather"][start:start + 3]; n_ = np.cross(sad.v[f[1]] - sad.v[f[0]], sad.v[f[2]] - sad.v[f[0]])
+if n_[2] > 0: sad.t["tack_english_leather"][start:] = sad.t["tack_english_leather"][start:][::-1]
 # welt around the cantle
-edge = [np.array(r[0]) for r in rows[12:]] + [np.array(p) for p in rows[-1][1:-1]] + [np.array(r[-1]) for r in rows[:11:-1]]
+edge = [np.array(r[0]) for r in rows[13:]] + [np.array(p) for p in rows[-1][1:-1]] + [np.array(r[-1]) for r in rows[:12:-1]]
 circ = lambda r, n=6: [(math.cos(a) * r, math.sin(a) * r) for a in np.linspace(0, -2 * math.pi, n, endpoint=False)]
-sad.tube("tack_english_leather", edge, [np.array([0, 0, 1.0])] * len(edge), circ(.0045))
+sad.tube("tack_english_leather", edge, [np.array([0, 0, 1.0])] * len(edge), circ(.0062, 8))
 
 for sg in (-1, 1):
     # wool panel under the seat
     ys = np.linspace(Y0 + .02, Y1 - .012, 16)
-    pts = [on(y, sg * (.075 + .02 * sm((y + .1) / .2)), .013)[0] for y in ys]
+    fat = lambda y: sm((y + .14) / .16)                     # the back of the panel is stuffed thick to fill the space under the cantle
+    ys = np.linspace(Y0 + .02, Y1 - .005, 22)
+    pts = [on(y, sg * (.075 + .012 * sm((y + .1) / .2)), .013 + .020 * fat(y))[0] for y in ys]
     ups = [on(y, sg * .075, 0)[1] for y in ys]
     def panel(t):
         k = max(.12, math.sqrt(max(0, 1 - (2 * t - 1) ** 8)))
-        return [(math.cos(a) * .054 * k, math.sin(a) * .023 * k) for a in np.linspace(0, -2 * math.pi, 10, endpoint=False)]
+        f = fat(ys[0] + (ys[-1] - ys[0]) * t)
+        return [(math.cos(a) * (.054 + .006 * f) * k, math.copysign(abs(math.sin(a)) ** (1 - .35 * f), math.sin(a)) * (.023 + .018 * f) * k) for a in np.linspace(0, -2 * math.pi, 14, endpoint=False)]
     sad.tube("tack_english_leather", pts, ups, panel)      # leather like the rest: black, its end read as a spike behind the cantle
     # flap, cut forward, with a knee roll; then the small skirt over the stirrup bar
     roll = lambda y, s: .013 * math.exp(-(((y + .335 + .10 * (s - .2)) / .026) ** 2)) * sm((s - .13) / .06) * sm((.40 - s) / .08)
-    plate(sad, "tack_english_leather", [(-.335, .085), (-.20, .065), (-.05, .07), (.045, .10), (.02, .20), (-.035, .33), (-.075, .43), (-.16, .475),
-                 (-.27, .47), (-.36, .41), (-.405, .30), (-.385, .18)], sg, .017, .006, 9, 64, roll)
-    plate(sad, "tack_english_leather", [(-.325, .07), (-.22, .055), (-.08, .06), (-.03, .10), (-.06, .165), (-.14, .19), (-.24, .185), (-.31, .14)], sg, .040, .005, 4, 40)
+    flap = [(-.335, .085), (-.20, .065), (-.05, .07), (.045, .10), (.02, .20), (-.035, .33), (-.075, .43), (-.16, .475),
+            (-.27, .47), (-.36, .41), (-.405, .30), (-.385, .18)]
+    skirt = [(-.325, .07), (-.22, .055), (-.08, .06), (-.03, .10), (-.06, .165), (-.14, .19), (-.24, .185), (-.31, .14)]
+    plate(sad, "tack_english_leather", flap, sg, .017, .006, 9, 64, roll)
+    plate(sad, "tack_english_leather", skirt, sg, .040, .005, 4, 40)
+    # stitching: round the flap's edge, behind the knee roll, and round the skirt
+    edge_seam(sad, flap, sg, .0232, .011, 96, roll, lambda y, s: s > .12)
+    q_ = [on(-.335 - .10 * (s - .2) + .046, sg * s, .0232) for s in np.linspace(.20, .42, 14)]
+    seam(sad, [a for a, _ in q_], [b / np.linalg.norm(b) for _, b in q_])
+    edge_seam(sad, skirt, sg, .0452, .009, 56, keep=lambda y, s: s > .085)
     # leather and iron
     yb = -.20
     lp = [on(yb, sg * s, h)[0] for s, h in ((.17, .037), (.21, .034), (.27, .030), (.34, .029), (.41, .030), (.47, .031))]
@@ -247,7 +301,7 @@ for sg in (-1, 1):
     eye = on(yb, sg * .49, .038)[0]
     out = np.array([sg * math.cos(math.radians(48)), -math.sin(math.radians(48)), 0.0])       # the iron hangs half turned
     sad.tube("tack_english_leather", lp + [eye + out * .028 - np.array([0, 0, .006])], ups + ups[:1], strap(.026, .006))          # ends round the top of the iron
-    prof = [(0, 0), (.026, -.012), (.045, -.040), (.056, -.075), (.060, -.108), (.056, -.118)]
+    prof = [(0, 0), (.014, -.004), (.028, -.014), (.040, -.031), (.049, -.053), (.055, -.079), (.059, -.105), (.056, -.118)]
     arch = [eye + out * x * s2 + np.array([0, 0, z]) for s2, seq in ((-1, prof[::-1]), (1, prof[1:])) for x, z in seq]
     arch = [p + out * .028 for p in arch]
     nrm = np.cross(out, [0, 0, 1.0])
@@ -255,7 +309,7 @@ for sg in (-1, 1):
     sad.tube("tack_iron", [arch[0], (arch[0] + arch[-1]) / 2, arch[-1]], [np.array([0, 0, 1.0])] * 3, [(-.019, -.004), (-.019, .004), (.019, .004), (.019, -.004)])
     sad.tube("tack_english_black", [arch[0] + [0, 0, .005], arch[-1] + [0, 0, .005]], [np.array([0, 0, 1.0])] * 2, [(-.015, -.002), (-.015, .003), (.015, .003), (.015, -.002)])
     # buckle keeper on the leather
-    b = lp[2]
+    b = lp[1] * .75 + lp[2] * .25                    # run up close under the skirt, as it is worn
     sad.tube("tack_iron", [b + ups[0] * .004 + [0, d, e] for d, e in ((-.017, .014), (.017, .014), (.017, -.014), (-.017, -.014))], [ups[0]] * 4, circ(.0025, 4), closed=True)
 
 # girth: padded, round the belly a hand behind the elbows
@@ -293,7 +347,7 @@ for th in (ths[4], ths[-5]):
 
 
 # ------------------------------------------------------------------ pads: one sheet over the back
-def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None, shape=lambda y, s: 0.0):
+def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None, shape=lambda y, s: 0.0, rim=0.0):
     m = Mesh(name)
     rows, uvs, under = [], [], []
     ss = np.linspace(-smax, smax, cols_n)
@@ -305,7 +359,9 @@ def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None
             ya, yb = y0 + inset + shape(0, abs(s)), y1 - inset + shape(1, abs(s))
             y = ya + (yb - ya) * v
             ridge = .016 * math.exp(-(s / .05) ** 2)                       # stands off the spine
-            row.append(on(y, s, h + thick + ridge)[0]); un.append(on(y, s, h * .3)[0]); ur.append((y, s))
+            # Its border stands a little further off, past the saddle's flaps: the coat came through it in waves (B1984).
+            out = rim * (1 - sm(min((yb - ya) * min(v, 1 - v), smax - abs(s)) / .045))
+            row.append(on(y, s, h + thick + ridge + out)[0]); un.append(on(y, s, h * .3)[0]); ur.append((y, s))
         rows.append(row); uvs.append(ur); under.append(un)
     m.grid(mat, rows, uvs)
     loop = [(0, j) for j in range(cols_n)] + [(i, cols_n - 1) for i in range(1, rows_n)] + [(rows_n - 1, j) for j in range(cols_n - 2, -1, -1)] + [(i, 0) for i in range(rows_n - 2, 0, -1)]
@@ -318,7 +374,7 @@ def sheet(name, mat, y0, y1, smax, corner, h, thick, rows_n, cols_n, piping=None
     return m
 
 
-pad = sheet("Pad", "tack_pad", -.455, .20, .475, .10, .004, .008, 23, 45, "tack_pad_trim", lambda e, s: (-.02 if e == 0 else -.045) * sm((s - .1) / .35))
+pad = sheet("Pad", "tack_pad", -.455, .20, .475, .10, .004, .008, 23, 45, "tack_pad_trim", lambda e, s: (-.02 if e == 0 else -.045) * sm((s - .1) / .35), rim=.007)
 blk = sheet("Blanket", "tack_blanket", -.565, .345, .50, .03, .002, .007, 27, 49)
 # Under the Western saddle the blanket would show through its skirt, so it stays flat where the saddle covers it.
 wtree = BVHTree.FromPolygons([tuple(p) for p in WO], WT)
@@ -590,7 +646,7 @@ def girth_skin():
     return W
 
 
-padW = skin(pad, BODY, 1) + girth_skin()
+padW = skin(pad, BODY, 3) + girth_skin()
 for k, t in gir.t.items(): pad.tri(k, *[x + len(pad.v) for x in t])
 pad.v += gir.v; pad.uv += gir.uv
 harW = skin(har, BODY, 1) + colW2
@@ -630,7 +686,7 @@ yy, xx = np.mgrid[0:N, 0:N] / N
 a, b = np.abs(((xx + yy) * 2) % 1 - .5) * 2, np.abs(((xx - yy) * 2) % 1 - .5) * 2      # 0..1, 1 on a stitch line
 hgt = np.sqrt(np.clip(1 - a ** 6, 0, 1)) * np.sqrt(np.clip(1 - b ** 6, 0, 1))
 noise = rng.normal(0, 1, (N, N)); noise = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1)) / 3
-q = 226 * (.50 + .50 * hgt) + noise * 5
+q = 226 * (.70 + .30 * hgt) + noise * 5
 Image.fromarray(np.clip(np.dstack([q, q, q]), 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_quilt_diff.png"))
 
 
@@ -640,35 +696,36 @@ def normal(h, k, path):
     Image.fromarray(((n * .5 + .5) * 255).astype(np.uint8)).save(path)
 
 
+# Saddle leather: the grain of br_leather in a true oak-bark brown (it is an orange picture), darkened and lightened in soft
+# patches by handling, with fine scuffs. The seam strip is the same brown with a pressed groove and waxed thread.
+def soft(n, cells, seed):
+    g = np.random.default_rng(seed).normal(0, 1, (cells, cells)); k = np.arange(n) * cells / n; i = k.astype(int); f = k - i; f = f * f * (3 - 2 * f)
+    g1 = g[:, i % cells] * (1 - f) + g[:, (i + 1) % cells] * f
+    return g1[i % cells] * (1 - f)[:, None] + g1[(i + 1) % cells] * f[:, None]
+g_ = np.asarray(Image.open(os.path.join(TEX, "br_leather_diff.jpg")).convert("L").resize((1024, 1024), Image.LANCZOS), float); g_ = g_ / g_.mean()
+BROWN = np.array([92, 60, 39.0])
+tone = (1 + (g_ - 1) * 1.15) * (1 + .055 * soft(1024, 4, 1) + .05 * soft(1024, 9, 2) + .03 * soft(1024, 23, 3))
+from PIL import ImageDraw
+sc_ = Image.new("L", (1024, 1024), 0); dr = ImageDraw.Draw(sc_); r_ = np.random.default_rng(8)
+for _ in range(150):
+    x, y, a_, l_ = r_.uniform(0, 1024), r_.uniform(0, 1024), r_.uniform(0, 6.28), r_.uniform(8, 60)
+    for ox in (-1024, 0, 1024):
+        for oy in (-1024, 0, 1024): dr.line([(x + ox, y + oy), (x + ox + math.cos(a_) * l_, y + oy + math.sin(a_) * l_)], fill=int(r_.uniform(20, 75)), width=1)
+tone = tone + np.asarray(sc_.filter(ImageFilter.GaussianBlur(.7)), float) / 255 * .6
+Image.fromarray(np.clip(BROWN * tone[..., None], 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_saddle_diff.jpg"), quality=90)
+SW, SH = 256, 64                                        # five stitches in 25 mm, 8.5 mm across
+across = (np.arange(SH) + .5) / SH; along = (np.arange(SW) + .5) / SW * 5 % 1
+groove = np.exp(-((across - .5) / .13) ** 2)[:, None]
+st = np.clip((.36 - np.abs(along - .5)) / .05, 0, 1)[None] * np.clip((.085 - np.abs(across[:, None] - .5 - (along[None] - .5) * .07)) / .03, 0, 1)
+hole = np.clip((.10 - np.hypot(np.minimum(along, 1 - along)[None], (across[:, None] - .5) * 1.1)) / .03, 0, 1)
+base_ = BROWN * (1 - .38 * groove)[..., None] * np.ones((1, SW, 1)) * (1 - .6 * hole)[..., None]
+Image.fromarray(np.clip(base_ * (1 - st[..., None]) + np.array([186, 160, 118.0]) * st[..., None], 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_seam_diff.png"))
+
+
 normal(hgt, 2.2, os.path.join(TEX, "tack_quilt_nor.png"))
 # Blanket: bands run down the sides; x is along the horse (0.91 m, one repeat), y down the side (0.25 m a repeat).
-BW, BH = 1024, 256
-C = {"rust": (138, 58, 36), "cream": (214, 196, 160), "coal": (44, 40, 42), "gold": (190, 138, 62), "sage": (92, 112, 92)}
-bands_ = [("coal", .03), ("cream", .012), ("rust", .06), ("cream", .012), ("coal", .022), ("Z:cream:rust", .085), ("coal", .022), ("gold", .03), ("cream", .012), ("sage", .05), ("cream", .012)]
-half = sum(w for _, w in bands_); rest = .5 - half
-bands_ += [("D:rust:cream", rest)]
-full = bands_ + [(n, w) for n, w in reversed(bands_)]
-im = np.zeros((BH, BW, 3)); x0 = 0.0
-u = (np.arange(BW) + .5) / BW; v = (np.arange(BH) + .5) / BH
-for name, w in full:
-    sel = np.where((u >= x0) & (u < x0 + w + 1e-9))[0]
-    f = (u[sel] - x0) / w
-    if name[0] in "ZD" and ":" in name:
-        _, c1, c2 = name.split(":")
-        steps = 6
-        tri = np.abs((v * (2 if name[0] == "Z" else 3)) % 1 - .5) * 2
-        tri = np.round(tri * steps) / steps
-        if name[0] == "Z": m_ = np.abs(f[None] - (.2 + .6 * tri[:, None])) < .17
-        else:
-            g = f if x0 < .5 else 1 - f
-            m_ = g[None] > 1 - tri[:, None] * .9
-            if x0 > .5: pass
-        im[:, sel] = np.where(m_[..., None], C[c2], C[c1])
-    else: im[:, sel] = C[name]
-    x0 += w
-weave = .86 + .14 * (np.sin(v * BH * math.pi / 2)[:, None] * .5 + .5) * (.75 + .25 * np.sign(np.sin(u * BW * math.pi / 3))[None])
-im = im * weave[..., None] * (1 + rng.normal(0, .035, (BH, BW, 1)))
-Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_blanket_diff.png"))
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "paint_saddle_blanket.py"), TEX], check=True)
 
 # ------------------------------------------------------------------ preview
 if PREVIEW:
@@ -688,7 +745,7 @@ if PREVIEW:
         else: p.inputs[0].default_value = (*[c ** 2.2 for c in col], 1)
         return m
     X = lambda n: os.path.join(TEX, n)
-    M = {"tack_english_leather": mat("el", (.80, .50, .31), X("br_leather_diff.jpg"), .45), "tack_english_black": mat("eb", (.12, .1, .095), None, .5), "tack_halter_red": mat("hr", (.35, .04, .03)), "tack_iron": mat("ir", (.8, .8, .79), None, .25, .9),
+    M = {"tack_english_leather": mat("el", (1, 1, 1), X("tack_saddle_diff.jpg"), .5), "tack_english_seam": mat("es", (1, 1, 1), X("tack_seam_diff.png"), .55), "tack_english_black": mat("eb", (.12, .1, .095), None, .5), "tack_halter_red": mat("hr", (.35, .04, .03)), "tack_iron": mat("ir", (.8, .8, .79), None, .25, .9),
          "tack_pad": mat("pd", (1, 1, .98), X("tack_quilt_diff.png"), .9, 0, (16, 16, 0)), "tack_pad_trim": mat("pt", (.12, .14, .22), None, .8),
          "tack_blanket": mat("bl", (1, 1, 1), X("tack_blanket_diff.png"), .95, 0, (1 / .91, 4, .565 / .91)), "tack_boot": mat("bo", (.16, .15, .15), None, .6), "bridle": mat("br", (.13, .11, .10), None, .5)}
     tn = {"horse_tack": mat("ht", (1.3, 1.02, .80), X("horse_tack_diff.jpg"), .6), "horse_coat": mat("hc", (1, 1, 1), os.path.join(ART, "../../Breeds/Art/Textures/horse_coat_pasofino_chestnut.jpg"), .6),
@@ -717,15 +774,15 @@ if PREVIEW:
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("SAMPLES", "16")); sc.render.resolution_x, sc.render.resolution_y = 800, 640; sc.view_settings.view_transform = "Standard"
     ew = ["SaddleEnglish", "Pad", "BridleBands", "BootsEnglish", "BridleEnglish"]
-    tiles = []
+    tiles = []; TILE = PREVIEW + '.tile.png'
     for style in ("english", "western"):
         for n_, o in made.items(): o.hide_render = (n_ in ew) != (style == "english") or n_ == "Halter"
         west.hide_render = brid.hide_render = style == "english"
         for eye, at in (((2.9, -.35, 1.45), (0, -.35, 1.0)), ((1.6, 1.3, 2.05), (0, -.12, 1.35)), ((1.7, -2.6, 1.5), (0, -1.05, 1.25))) if rig.data.pose_position == "POSE" else (((3.0, -.25, 1.45), (0, -.25, 1.0)), ((1.6, 1.3, 2.05), (0, -.12, 1.35)), ((1.5, -2.0, .95), (0, -.95, .55))):
-            cam.location = eye; cam.rotation_euler = (Vector(at) - Vector(eye)).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = "/tmp/_t.png"; bpy.ops.render.render(write_still=True)
-            tiles.append(Image.open("/tmp/_t.png").convert("RGB"))
+            cam.location = eye; cam.rotation_euler = (Vector(at) - Vector(eye)).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = TILE; bpy.ops.render.render(write_still=True)
+            tiles.append(Image.open(TILE).convert("RGB"))
     for n_, o in made.items(): o.hide_render = n_ != "Halter"
-    west.hide_render = brid.hide_render = True; bpy.ops.render.render(write_still=True); Image.open("/tmp/_t.png").convert("RGB").save("/tmp/_halter.jpg")
+    west.hide_render = brid.hide_render = True; bpy.ops.render.render(write_still=True); Image.open(TILE).convert("RGB").save("/tmp/_halter.jpg")
     for n_, o in made.items(): o.hide_render = n_ not in ("Harness", "BridleBands", "BridleEnglish")
     rig.data.pose_position = "POSE"; sc.frame_set(1)
     for i, (eye, at) in enumerate((((3.0, -.1, 1.5), (0, -.1, 1.05)), ((1.7, -2.4, 1.6), (0, -.5, 1.05)), ((1.9, 2.3, 1.9), (0, .1, 1.1)))):

@@ -23,6 +23,15 @@ namespace Ranch.EditorTools
         {
             string output = Arg("-customBuildPath") ?? "../build/iOS/AHorseChapter";
             string scene = PrepareScene();
+            if (Arg("-ranchStillsOnly") == "yes")
+            {
+                // a run for its stills: packing the project after hundreds of them ran out of memory (build 3766), and nothing uses it
+                Directory.CreateDirectory(output);
+                File.WriteAllText(Path.Combine(output, "stills-only.txt"), "This run was asked for stills only, so no Xcode project was made.\n");
+                Debug.Log("[Ranch] stills only: no Xcode project made");
+                World.EditorTools.SceneChecks.EndStillsRun();
+                return;
+            }
             ConfigurePlayer();
             var options = new BuildPlayerOptions
             {
@@ -111,8 +120,21 @@ namespace Ranch.EditorTools
 
         /// <summary>Everything the platforms share before the player is built: the generated scene, the stills
         /// this build asks for, the memory report and the land streaming step. Returns the scene's path.</summary>
+        /// <summary>The project keeps no settings file, so Unity starts each build with its old default, where pictures are lit
+        /// by their screen numbers (gamma). ConfigurePlayer switched to real light (linear) only after every still was drawn
+        /// and every picture baked, so up to build 3766 the stills showed deeper shade and stronger color than any device
+        /// does, and shader tests on a color's share of blue (the grass past the last tuft) failed in them (B1984).</summary>
+        static void TrueColors()
+        {
+            var was = QualitySettings.activeColorSpace;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            Debug.Log($"[Ranch] colors: {was} before, {QualitySettings.activeColorSpace} for the scene and its stills ({SystemInfo.graphicsDeviceType})");
+            if (QualitySettings.activeColorSpace != ColorSpace.Linear) Debug.LogWarning("[Ranch] colors: the stills do NOT match the devices, which draw in linear light");
+        }
+
         static string PrepareScene()
         {
+            TrueColors();
             string shot = Arg("-ranchScreenshot") ?? "../build/screenshots/ranch-editor.png";
 
             Economy.EditorTools.ShopPictures.Prepare();           // before any still shows a shop (B1727)
@@ -183,6 +205,8 @@ namespace Ranch.EditorTools
                 Fresh(scene);
                 try { CityLife.EditorTools.CityLifeBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1050-B1053
                 catch (Exception e) { Debug.LogWarning("[CityLife] shots failed: " + e); }
+                try { CityLife.EditorTools.CityLifeBuild.SidewalkShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B2039, B2041
+                catch (Exception e) { Debug.LogWarning("[CityLife] sidewalk shots failed: " + e); }
             }
             catch (HorseChapter.UiLook.EditorTools.HudShots.HudOverflowException) { throw; }   // HUD layout checks fail the build (B705, B709, B1232)
             catch (Exception e)
@@ -400,23 +424,31 @@ namespace Ranch.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
-            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
-            var rt = global::Ranch.EditorTools.ShotMemory.Target(width, height);
+            if (!global::Ranch.EditorTools.ShotFilter.Draw(outPath)) return;   // only the stills this build asks for (B610)
+            global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // walls no longer cover what is set into them (B2261)
+            var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
+            var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
+            global::Ranch.EditorTools.ShotMemory.MatchFill();
+            var snow = global::Rider.SnowCaps.Still(cam);                            // on the rails in winter (B2338)
             for (int pass = 0; pass < 2; pass++)
             {
-                var request = new RenderPipeline.StandardRequest { destination = rt };
+                var request = new RenderPipeline.StandardRequest { destination = canvas };
                 if (RenderPipeline.SupportsRenderRequest(cam, request))
                 {
                     RenderPipeline.SubmitRenderRequest(cam, request);
                 }
                 else
                 {
-                    cam.targetTexture = rt;
+                    cam.targetTexture = canvas;
                     cam.Render();
                     cam.targetTexture = null;
                 }
             }
+            street();
+            if (snow != null) UnityEngine.Object.DestroyImmediate(snow);
+            global::Ranch.EditorTools.ShotDepth.Release();
 
+            var rt = global::Ranch.EditorTools.ShotMemory.Develop(canvas);
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = global::Ranch.EditorTools.ShotMemory.Readback(width, height);
@@ -1343,6 +1375,8 @@ namespace Ranch.EditorTools
             PlayerSettings.bundleVersion = "0.1." + (run ?? "0");
             PlayerSettings.iOS.buildNumber = run ?? "1";
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            // The graphics chip's time for a picture, for the Memory page's Heat line (DeviceFit.FrameParts, B2042).
+            PlayerSettings.enableFrameTimingStats = true;
             LimitShaderChunks();
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(ios, ManagedStrippingLevel.Low);

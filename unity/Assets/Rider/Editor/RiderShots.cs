@@ -153,6 +153,7 @@ namespace Rider.EditorTools
             // A close view of the horse nearest the player, so winter breath (B439) and the coat in each season's
             // light show in a still: from 4 m off its near side, at head height.
             RanchHorse near = null; float best = float.MaxValue;
+            GameObject blanket = null;
             foreach (var h in UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
             {
                 float d = (h.transform.position - at).sqrMagnitude;
@@ -160,10 +161,14 @@ namespace Rider.EditorTools
             }
             if (near != null)
             {
+                Debug.Log($"[Rider] season horse still: {near.name}, {QualitySettings.skinWeights} a point");
                 Vector3 hp = near.transform.position, side = near.transform.right;
                 Vector3 head = hp + near.transform.forward * 1.1f + Vector3.up * 1.6f;
                 Array.Resize(ref views, views.Length + 1);
-                views[views.Length - 1] = ("horse", hp + side * 4f + near.transform.forward * 1.5f + Vector3.up * 1.7f, head);
+                views[views.Length - 1] = ("horse", hp + side * 4.6f + near.transform.forward * 1.5f + Vector3.up * 1.7f, head + Vector3.down * 0.4f);   // its hooves in the picture too
+                // The game lays the woven blanket under a Western saddle (BarnChores.Wear); the saved scene has it put away.
+                foreach (var t in near.GetComponentsInChildren<Transform>(true)) if (t.name == "Tack_Blanket" && !t.gameObject.activeSelf) blanket = t.gameObject;
+                if (blanket != null) blanket.SetActive(true);
             }
             var fog = RenderSettings.fogColor;
             var skyA = RenderSettings.ambientSkyColor;
@@ -171,6 +176,8 @@ namespace Rider.EditorTools
             var gndA = RenderSettings.ambientGroundColor;
             var ambMode = RenderSettings.ambientMode;
             var ambProbe = RenderSettings.ambientProbe;
+            var sun = RenderSettings.sun;
+            var (sunPower, sunColor, sunShade) = sun != null ? (sun.intensity, sun.color, sun.shadowStrength) : (0f, Color.white, 0f);
             try
             {
                 foreach (Seasons.Season s in Enum.GetValues(typeof(Seasons.Season)))
@@ -180,14 +187,20 @@ namespace Rider.EditorTools
                     RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                     RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                     Seasons.Sky(s, 1f);                                  // the season's light, as in the game
+                    if (sun != null) { sun.intensity = sunPower; sun.color = sunColor; sun.shadowStrength = sunShade; }
+                    // winter's stills have snow in the air and spring's a shower, so they have the gray sky that goes with it (B2336)
+                    RanchClock.CloudOver(sun, SeasonFall.Gray(s == Seasons.Season.Winter ? 1f : 0f, s == Seasons.Season.Spring ? 0.9f : 0f), 1f);
                     // Edit mode does not rebuild the ambient light from the three colors by itself (the game does, every
                     // frame), so the stills showed every season under the scene's saved fill light. Hand the renderer
                     // a close match of the three-color light directly. (DynamicGI.UpdateEnvironment stalls a batch
                     // build.) The terrain itself takes no fill light in these stills in any season (B754).
                     var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
-                    sh.AddAmbientLight(RenderSettings.ambientEquatorColor);
-                    sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor - RenderSettings.ambientEquatorColor, 0.5f);
-                    sh.AddDirectionalLight(Vector3.down, RenderSettings.ambientGroundColor - RenderSettings.ambientEquatorColor, 0.5f);
+                    // The renderer wants light, not screen colors: handed over as they were, the stills through build 3769 had
+                    // about half again a phone's fill light (B2310).
+                    Color side = RenderSettings.ambientEquatorColor.linear;
+                    sh.AddAmbientLight(side);
+                    sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor.linear - side, 0.5f);
+                    sh.AddDirectionalLight(Vector3.down, RenderSettings.ambientGroundColor.linear - side, 0.5f);
                     RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom;
                     RenderSettings.ambientProbe = sh;
                     foreach (var v in views)
@@ -196,7 +209,9 @@ namespace Rider.EditorTools
                         cam.transform.LookAt(v.look);
                         SeasonFall.Preview(cam, s);                      // falling snow, leaves or rain around this view
                         SeasonBreath.Preview(cam, s);                    // winter breath from the horses in view
+                        var settled = s == Seasons.Season.Winter ? Style.SnowTracks.PoseForStill(UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None), v.pos) : null;
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
+                        if (settled != null) UnityEngine.Object.DestroyImmediate(settled);
                     }
                     if (s == Seasons.Season.Summer) NightStill(cam, views[0].pos, views[0].look, dir, render);   // fireflies (B437)
                     if (s == Seasons.Season.Fall)
@@ -217,9 +232,12 @@ namespace Rider.EditorTools
                 RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                 Seasons.Sky(Seasons.Season.Spring, 0f);                  // snow exposure off again
                 RenderSettings.ambientMode = ambMode; RenderSettings.ambientProbe = ambProbe;
+                if (sun != null) { sun.intensity = sunPower; sun.color = sunColor; sun.shadowStrength = sunShade; }
+                RanchClock.CloudOver(null, 0f, 1f);
                 SeasonFall.Preview(null, Seasons.Season.Spring);
                 SeasonBreath.Preview(null, Seasons.Season.Spring);
                 SeasonFireflies.Preview(null, false);
+                if (blanket != null) blanket.SetActive(false);
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
@@ -230,22 +248,33 @@ namespace Rider.EditorTools
         static void NightStill(Camera cam, Vector3 pos, Vector3 look, string dir, Action<Camera, string> render)
         {
             var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
-            var keep = new float[lights.Length];
+            var keep = new (float power, Color color, Quaternion turn)[lights.Length];
+            Material night = null;
             var sky = RenderSettings.skybox; var fog = RenderSettings.fogColor; var probe = RenderSettings.ambientProbe;
             var clear = cam.clearFlags; var back = cam.backgroundColor;
             try
             {
                 for (int i = 0; i < lights.Length; i++)
                 {
-                    keep[i] = lights[i].intensity;
-                    if (lights[i].type == LightType.Directional) lights[i].intensity *= 0.04f;
+                    keep[i] = (lights[i].intensity, lights[i].color, lights[i].transform.rotation);
+                    if (lights[i].type != LightType.Directional) continue;
+                    // the moon and the night the day clock makes (Ranch.RanchClock.Apply, B2300)
+                    lights[i].intensity = 0.19f;
+                    lights[i].color = new Color(0.62f, 0.72f, 1f);
+                    lights[i].transform.rotation = Quaternion.LookRotation(-new Vector3(0.45f, 0.75f, 0.35f));
                 }
-                RenderSettings.skybox = null;
-                cam.clearFlags = CameraClearFlags.SolidColor;
+                if (sky != null && sky.HasProperty("_Night"))
+                {
+                    night = new Material(sky);
+                    night.SetFloat("_Night", 1f);
+                    night.SetFloat("_Exposure", 0.035f * sky.GetFloat("_Exposure"));
+                }
+                RenderSettings.skybox = night;
+                cam.clearFlags = night != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
                 cam.backgroundColor = new Color(0.035f, 0.05f, 0.1f);
-                RenderSettings.fogColor = new Color(0.04f, 0.055f, 0.1f);
+                RenderSettings.fogColor = new Color(0.108f, 0.128f, 0.175f);
                 var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
-                sh.AddAmbientLight(new Color(0.06f, 0.08f, 0.14f));
+                sh.AddAmbientLight(new Color(0.085f, 0.108f, 0.165f).linear);
                 RenderSettings.ambientProbe = sh;
                 cam.transform.position = pos;
                 cam.transform.LookAt(look);
@@ -256,8 +285,9 @@ namespace Rider.EditorTools
             finally
             {
                 SeasonFireflies.Preview(null, false);
-                for (int i = 0; i < lights.Length; i++) if (lights[i] != null) lights[i].intensity = keep[i];
+                for (int i = 0; i < lights.Length; i++) if (lights[i] != null) { (lights[i].intensity, lights[i].color) = (keep[i].power, keep[i].color); lights[i].transform.rotation = keep[i].turn; }
                 RenderSettings.skybox = sky; RenderSettings.fogColor = fog; RenderSettings.ambientProbe = probe;
+                if (night != null) UnityEngine.Object.DestroyImmediate(night);
                 cam.clearFlags = clear; cam.backgroundColor = back;
             }
         }

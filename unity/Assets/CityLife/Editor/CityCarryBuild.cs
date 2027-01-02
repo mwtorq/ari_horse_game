@@ -1,12 +1,14 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 namespace CityLife.EditorTools
 {
     /// <summary>
-    /// Shopping bags, briefcases and coffee cups for the city walkers (B1168), modelled in code once and shared by
-    /// every walker that carries one: kraft and white paper bags with twisted paper handles and a folded top, a
-    /// leather briefcase with a handle and brass latches, and a takeaway cup with a card sleeve and lid. Office
+    /// Shopping bags, briefcases and coffee cups for the city walkers (B1168), shared by every walker that carries one:
+    /// open paper bags with something in them, a leather briefcase with brass latches, and a takeaway cup with a card
+    /// sleeve and lid, from Art/Carry_Items.fbx (B2109, Tools/city/build_carry_items.py). The plain shapes made in code
+    /// below stand in only if that file is missing. Office
     /// workers mostly carry a briefcase or a coffee; others now and then a shopping bag or a coffee; children nothing.
     /// </summary>
     static class CityCarryBuild
@@ -25,8 +27,8 @@ namespace CityLife.EditorTools
             return mats[name] = m;
         }
 
-        /// <summary>Gives walker go something to carry (or nothing), from its body name and a seeded roll.</summary>
-        public static void Give(GameObject go, string body, bool child, System.Random rnd)
+        /// <summary>Gives walker go something to carry (or nothing), from its body name and a seeded roll, or what sure says.</summary>
+        public static void Give(GameObject go, string body, bool child, System.Random rnd, string sure = null)
         {
             if (child) return;
             var anim = go.GetComponent<Animator>();
@@ -35,7 +37,9 @@ namespace CityLife.EditorTools
             double r = rnd.NextDouble();
             bool office = body.Contains("Business");
             string kind = office ? (r < 0.4 ? "brief" : r < 0.6 ? "cup" : null) : (r < 0.28 ? (rnd.Next(2) == 0 ? "bag_kraft" : "bag_white") : r < 0.42 ? "cup" : null);
+            kind = sure ?? kind;
             if (kind == null) return;
+            if (kind.StartsWith("stroller_")) { var w = go.GetComponent<CityWalker>(); if (w != null) w.push = Pushed(go, kind.Substring(9)); return; }
             var (mesh, ms) = Model(kind);
             var item = new GameObject("Carry_" + kind);
             item.transform.SetParent(go.transform, false);
@@ -51,9 +55,73 @@ namespace CityLife.EditorTools
             c.Place();
         }
 
+        /// <summary>A stroller (B2387) in the navy or sand fabric: the body, and the two pairs of wheels about their axles.</summary>
+        public static Transform Stroller(Transform parent, string fabric, int layer, out Transform rear, out Transform front)
+        {
+            rear = front = null;
+            const string art = "Assets/CityLife/Art/Stroller";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            if (model == null || picture == null) { Debug.LogWarning("[CityLife] strollers FAIL: Stroller.fbx or Stroller_col.jpg is missing"); return null; }
+            var look = Mat("Stroller", Color.white, 0.22f);
+            look.SetTexture("_BaseMap", picture);
+            var cart = new GameObject("Stroller_" + fabric) { layer = layer }.transform;
+            cart.SetParent(parent, false);
+            Transform Part(string name, Vector3 axle)
+            {
+                string key = "stroller_" + name;
+                if (!made.TryGetValue(key, out var m) || m.mesh == null)
+                {
+                    MeshFilter part = null;
+                    foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == "Stroller_" + name) part = f;
+                    if (part == null) { Debug.LogWarning("[CityLife] strollers FAIL: no Stroller_" + name); return null; }
+                    var one = new Mesh { name = "City_" + key };
+                    one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = Matrix4x4.Translate(-axle) * part.transform.localToWorldMatrix } }, true, true);
+                    made[key] = m = (one, new[] { look });
+                }
+                var go = new GameObject(name) { layer = layer };
+                go.transform.SetParent(cart, false);
+                go.transform.localPosition = axle;
+                go.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterials = m.mats;
+                return go.transform;
+            }
+            Part(fabric, Vector3.zero);
+            rear = Part("Rear", new Vector3(0f, CityStroller.Rear.x, CityStroller.Rear.y));
+            front = Part("Front", new Vector3(0f, CityStroller.Front.x, CityStroller.Front.y));
+            var solid = cart.gameObject.AddComponent<BoxCollider>();
+            solid.center = new Vector3(0f, 0.52f, 0.52f); solid.size = new Vector3(0.50f, 0.98f, 0.76f);
+            return cart;
+        }
+
+        static CityStroller Pushed(GameObject go, string fabric)
+        {
+            var cart = Stroller(go.transform, fabric, go.layer, out Transform rear, out Transform front);
+            if (cart == null) return null;
+            cart.localScale = Vector3.one / Mathf.Max(0.01f, go.transform.lossyScale.y);          // people differ in height, strollers don't
+            var s = go.AddComponent<CityStroller>();
+            s.cart = cart; s.rear = rear; s.front = front;
+            s.Place();
+            return s;
+        }
+
         static (Mesh, Material[]) Model(string kind)
         {
             if (made.TryGetValue(kind, out var m) && m.mesh != null) return m;
+            const string art = "Assets/CityLife/Art/Carry_Items";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            MeshFilter part = null;
+            if (model != null) foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == "Carry_" + kind) part = f;
+            if (part != null && part.sharedMesh != null && picture != null)
+            {
+                var one = new Mesh { name = "CityCarry_" + kind };
+                one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = part.transform.localToWorldMatrix } }, true, true);
+                var look = Mat("Items", Color.white, 0.25f);
+                look.SetTexture("_BaseMap", picture);
+                return made[kind] = (one, new[] { look });
+            }
+            Debug.LogWarning("[CityLife] carried items FAIL: no Carry_" + kind + " in Carry_Items.fbx, plain shapes used");
             var parts = new List<(CityPlayground.Kit kit, Material mat)>();
             CityPlayground.Kit K(Material mat) { var k = new CityPlayground.Kit(); parts.Add((k, mat)); return k; }
             if (kind.StartsWith("bag"))

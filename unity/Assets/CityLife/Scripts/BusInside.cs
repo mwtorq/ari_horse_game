@@ -160,7 +160,7 @@ namespace CityLife
         }
 
         /// <summary>The wrist to a spot, the hand along fingers with its little finger's side toward little.</summary>
-        static void Arm(Animator a, bool left, Vector3 wrist, Vector3 elbow, Vector3 fingers, Vector3 little)
+        internal static void Arm(Animator a, bool left, Vector3 wrist, Vector3 elbow, Vector3 fingers, Vector3 little)
         {
             var hand = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
             CityPlay.IK(a.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm),
@@ -173,7 +173,7 @@ namespace CityLife
         }
 
         /// <summary>Closes the fingers toward the palm: the bend of each joint from the line of the hand, in degrees.</summary>
-        static void Grip(Animator a, bool left, float a0, float a1, float a2)
+        internal static void Grip(Animator a, bool left, float a0, float a1, float a2)
         {
             int first = (int)(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
             Transform Bone(int finger, int joint) => a.GetBoneTransform((HumanBodyBones)(first + finger * 3 + joint));
@@ -185,10 +185,11 @@ namespace CityLife
                 for (int j = 0; j < 3; j++)
                 {
                     var b = Bone(finger, j);
-                    var end = j < 2 ? Bone(finger, j + 1) : b != null && b.childCount > 0 ? b.GetChild(0) : null;
-                    if (b == null || end == null) continue;
+                    var next = j < 2 ? Bone(finger, j + 1) : null;
+                    if (b == null || (j < 2 && next == null)) continue;
+                    Vector3 end = j < 2 ? next.position : CityCarry.Tip(b);   // the fingertips close too (B2315)
                     float bend = (j == 0 ? a0 : j == 1 ? a1 : a2) * Mathf.Deg2Rad;
-                    b.rotation = Quaternion.FromToRotation(end.position - b.position, d * Mathf.Cos(bend) + palm * Mathf.Sin(bend)) * b.rotation;
+                    b.rotation = Quaternion.FromToRotation(end - b.position, d * Mathf.Cos(bend) + palm * Mathf.Sin(bend)) * b.rotation;
                 }
         }
     }

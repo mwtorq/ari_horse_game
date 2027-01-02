@@ -36,8 +36,8 @@ namespace World.EditorTools
                 if (bad > 0 && Application.isBatchMode)
                 {
                     Debug.LogError($"[World] grounds check failed: {bad} landmarks reach into the street (B1586) or have lights on their grounds (B1662), or streets are half missing (B1867)");
-                    EditorApplication.Exit(1);
                 }
+                SceneChecks.Report(bad > 0);     // the build stops when every check has reported
             };
         }
 

@@ -220,7 +220,50 @@ namespace People.EditorTools
 
         // Named townsfolk faces in side sunlight with soft shadows (B644): people-townsfolk_<name>-sunlit.png.
         // Each merperson hovering in the Idle clip, whole body, front on: people-mer_<name>-idle.png.
+        // In the light of their own sea city (B2050): under the studio's white lamps, which no player ever sees them in, the
+        // skins that are right under water come out orange.
         static void MerIdle(string dir, Camera cam, Action<Camera, string> render)
+        {
+            var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+            var (ambMode, ambSky, ambEq, ambGround) = (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
+            var (flags, back) = (cam.clearFlags, cam.backgroundColor);
+            var (color, intensity) = sun != null ? (sun.color, sun.intensity) : (Color.white, 1f);
+            // They hover over their own rippled sand, going blue with distance, and not over the studio's test squares (build 3766).
+            var (fog, fogMode, fogColor, fogDensity) = (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor, RenderSettings.fogDensity);
+            var floor = GameObject.Find("Plane") is GameObject plane ? plane.GetComponent<Renderer>() : null;
+            var squares = floor != null ? floor.sharedMaterial : null;
+            var sand = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/World/Art/Textures/world_seabed_diff.png");
+            try
+            {
+                if (squares != null && sand != null)
+                {
+                    var bed = new Material(squares);
+                    bed.SetTexture("_BaseMap", sand);
+                    bed.SetTextureScale("_BaseMap", new Vector2(5f, 5f));
+                    bed.SetFloat("_Smoothness", 0.05f);
+                    floor.sharedMaterial = bed;
+                }
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = new Color(0.05f, 0.30f, 0.40f); RenderSettings.fogDensity = 0.045f;
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+                World.WorldSea.WaterLight(1f, sun);
+                if (sun != null) sun.intensity = 0.75f;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.05f, 0.30f, 0.40f);
+                MerIdleShots(dir, cam, render);
+            }
+            finally
+            {
+                RenderSettings.ambientMode = ambMode; RenderSettings.ambientSkyColor = ambSky;
+                RenderSettings.ambientEquatorColor = ambEq; RenderSettings.ambientGroundColor = ambGround;
+                (cam.clearFlags, cam.backgroundColor) = (flags, back);
+                (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor, RenderSettings.fogDensity) = (fog, fogMode, fogColor, fogDensity);
+                if (floor != null) floor.sharedMaterial = squares;
+                if (sun != null) (sun.color, sun.intensity) = (color, intensity);
+            }
+        }
+
+        static void MerIdleShots(string dir, Camera cam, Action<Camera, string> render)
         {
             foreach (var file in Directory.GetFiles(PeopleBuilder.PrefabDir, "Mer_*.prefab").OrderBy(x => x))
             {
@@ -236,10 +279,23 @@ namespace People.EditorTools
                     if (anim == null) continue;
                     anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                     Pose(anim, "Idle", 0.3f, 0f);
-                    var c = go.transform.position + Vector3.up * 1.0f;
-                    cam.transform.position = c + go.transform.forward * 3.4f + Vector3.up * 0.2f;
+                    // The whole body from the crown to the tips of the tail fin (the fin was cut off below the picture).
+                    // The men are up to 20 cm taller, and lost their heads above it (build 3757).
+                    var c = go.transform.position + Vector3.up * 0.8f;
+                    const float away = 4.35f;
+                    cam.transform.position = c + go.transform.forward * away + Vector3.up * 0.1f;
                     cam.transform.LookAt(c);
                     Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-idle.png"), false);
+                    // Two of them from the side and from behind as well: the tail's curve, the fin down its back and the two at the knees.
+                    if (stem == "Mer_Marina" || stem == "Mer_Nereus")
+                    {
+                        cam.transform.position = c + (go.transform.right * 0.92f + go.transform.forward * 0.38f).normalized * away + Vector3.up * 0.1f;
+                        cam.transform.LookAt(c);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-side.png"), false);
+                        cam.transform.position = c + (go.transform.right * 0.5f - go.transform.forward * 0.86f).normalized * away + Vector3.up * 0.1f;
+                        cam.transform.LookAt(c);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-back.png"), false);
+                    }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
@@ -378,12 +434,12 @@ namespace People.EditorTools
             var (ambMode, ambSky, ambEq, ambGround) = (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
-            // The game's own daylight (RanchSceneBuilder.BuildLighting: sun 1.0 warm, three-colour sky fill, Neutral
+            // The game's own daylight (RanchSceneBuilder.BuildLighting: sun 1.2 warm, three-colour sky fill, Neutral
             // tonemap), so these stills show skin the way it reads in play, not under the brighter probe light.
-            sun.intensity = 1f; sun.color = new Color(1f, 0.955f, 0.87f);
+            sun.intensity = 1.2f; sun.color = new Color(1f, 0.955f, 0.87f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.74f);
-            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.47f, 0.44f);
+            RenderSettings.ambientSkyColor = Ranch.RanchClock.DaySky;
+            RenderSettings.ambientEquatorColor = Ranch.RanchClock.DaySide;
             RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.18f);
             var volGo = new GameObject("Sunlit tonemap");
             var vol = volGo.AddComponent<UnityEngine.Rendering.Volume>();

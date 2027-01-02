@@ -10,6 +10,8 @@ Shader "World/Water"
         _Shallow ("Shallow color", Color) = (0.22, 0.62, 0.62, 1)
         _Deep ("Deep color", Color) = (0.02, 0.16, 0.30, 1)
         _WorldRect ("World rect x0, z0, size", Vector) = (-3900, -3900, 7800, 0)
+        _MarshA ("Salt marsh 1: x, z, radius", Vector) = (0, 0, 0, 0)
+        _MarshB ("Salt marsh 2: x, z, radius", Vector) = (0, 0, 0, 0)
         _Tiling ("Ripple tiling (1/m)", Float) = 0.03
         _Speed ("Ripple speed", Float) = 0.015
         _Glint ("Sun glint", Float) = 2.5
@@ -42,6 +44,8 @@ Shader "World/Water"
                 half4 _Shallow;
                 half4 _Deep;
                 float4 _WorldRect;
+                float4 _MarshA;
+                float4 _MarshB;
                 float _Tiling;
                 float _Speed;
                 float _Glint;
@@ -55,7 +59,7 @@ Shader "World/Water"
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
                 float freshDepth : TEXCOORD2;
-                float2 flow : TEXCOORD3;             // meters down a brook (0 on still water) and across it (B1686)
+                float3 flow : TEXCOORD3;             // meters down a brook (0 on still water), across it (B1686), and its half width (B1984)
             };
 
             Varyings vert(Attributes input)
@@ -64,9 +68,16 @@ Shader "World/Water"
                 VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
+                // From high up and far off the land is drawn with coarser triangles, which stood through a river's edges as a row
+                // of teeth (build 3769, the view from the northwest). Fresh water then draws a few meters nearer to the eye, on
+                // the same spot of the screen; its own edge thins out to nothing anyway. Seen low over the ground: as before.
+                float3 eye = _WorldSpaceCameraPos - p.positionWS;
+                float away = length(eye);
+                float near = step(0.5, _Fresh) * saturate((away - 100.0) / 150.0) * saturate(eye.y / max(away, 1.0) * 5.0 - 0.4) * min(away * 0.01, 9.0);
+                o.positionCS = TransformWorldToHClip(p.positionWS + eye / max(away, 1e-3) * near);
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.freshDepth = input.uv.x;
-                o.flow = float2(input.uv.y, input.uv2.x);
+                o.flow = float3(input.uv.y, input.uv2.x, input.uv2.y);
                 return o;
             }
 
@@ -88,10 +99,11 @@ Shader "World/Water"
                 // pond's meter or two, so it gets the same body color, cover and sky. Drawn thin and see-through it read
                 // as a dirt road. Its very edge still thins out to nothing.
                 // A brook's edge is a narrow band of wet, dark earth and stones under a film of water, not a pale fade (B1984).
-                float edge = saturate(depth * lerp(6.0, 16.0, step(0.5, i.flow.x) * step(0.5, _Fresh)));
+                float edge = saturate(depth * lerp(6.0, lerp(16.0, 7.0, saturate((i.flow.z - 3.5) / 2.5)), step(0.5, i.flow.x) * step(0.5, _Fresh)));   // a river's bank shelves more gently
                 // and the waterline wanders: a ruler-straight edge on a brook gave it away as a strip (B1984)
                 half wob = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.21).x - 0.5h;
-                edge = saturate(edge + wob * 1.6h * step(0.5, i.flow.x) * step(0.5, _Fresh) * (1.0h - edge) * 2.0h);
+                // (and never where the depth is nothing: there the ground cuts the water, and any color left showed as a hard line)
+                edge = saturate(edge + wob * 3.4h * step(0.5, i.flow.x) * step(0.5, _Fresh) * (1.0h - edge) * edge);
                 depth = lerp(depth, depth * 3.0, step(0.5, i.flow.x) * step(0.5, _Fresh));      // B1984: x5 read navy; x3 keeps it green-dark
 
                 float t = _Time.y * _Speed;
@@ -110,7 +122,19 @@ Shader "World/Water"
                 // (B1984: 0.86 up close, was 0.6; at 0.6 every ripple facet mirrored its own bit of sky or bank, and a pond
                 // read as wet gravel with white flecks)
                 // A brook runs over stones, so close by it keeps a little more ripple than a pond (B1984, second pass).
-                half calm = step(0.5, _Fresh) * (0.86h - 0.16h * step(0.5, i.flow.x) + 0.1h * saturate(dist / 150.0));
+                // A wide, deep reach slides along as smooth as a pond: with a brook's ripple on it, every facet mirrored its own
+                // scrap of blue sky and the river at the Old Stone Bridge was all flecks (build 3748, B1984).
+                half wide = saturate((i.flow.z - 3.5) / 2.5);
+                half calm = step(0.5, _Fresh) * (0.86h - 0.12h * step(0.5, i.flow.x) * (1.0h - wide) + 0.1h * saturate(dist / 150.0));
+                // Sea water a hand deep, as over the Saltmarsh, lies nearly still: with the open sea's swell on it the sky
+                // came out as big pale swirls like oil (build 3738, B1984). The shallower, the calmer.
+                // (second try: the marsh's near water is 2 m deep on the depth map, so calming only under 1.6 m left the swirls)
+                calm = max(calm, (1.0h - step(0.5, _Fresh)) * 0.85h * (1.0h - saturate((depth - 1.5) / 4.5)));
+                // A salt marsh (B1984, third pass) is not a beach: its water is still, peat-dark and thin over mud, not
+                // clear teal. How far inside one of the two marshes this point lies, 0 to 1, for the sea only.
+                half marsh = max(1.0h - smoothstep(0.6, 1.1, distance(i.positionWS.xz, _MarshA.xy) / max(_MarshA.z, 1.0)),
+                                 1.0h - smoothstep(0.6, 1.1, distance(i.positionWS.xz, _MarshB.xy) / max(_MarshB.z, 1.0))) * (1.0h - step(0.5, _Fresh));
+                calm = max(calm, marsh * 0.93h);      // 0.88 still showed broad dark swells on a marsh (build 3743)
                 float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
@@ -121,30 +145,48 @@ Shader "World/Water"
                 // facets came out as black blobs on the bright shallows of the Saltmarsh (B1984). Such a ray shows sky too.
                 R.y = abs(R.y);
                 half3 refl = GlossyEnvironmentReflection(R, 0.08h, 1.0h);
+                // The scene's own reflection picture came out at about a tenth of the sky's real brightness (measured on build
+                // 3765's stills), so every river, pond and marsh mirrored a near-black sky and read as navy asphalt (B1984).
+                // The haze color is the color of the sky low down and follows the hour and the weather: water mirrors at
+                // least that, a little bluer higher up. The open sea takes less of it and keeps its darker horizon.
+                half3 haze = unity_FogColor.rgb * lerp(half3(1.0h, 1.0h, 1.0h), half3(0.35h, 0.60h, 0.95h), saturate(R.y));
+                refl = max(refl, haze * lerp(0.38h, 0.60h, marsh));
+                // Fresh water takes the sky from the haze alone (build 3769, the first in linear color): where the scene's picture
+                // was the brighter of the two in red only, thin pink rings lay on the river at the Old Stone Bridge.
+                refl = lerp(refl, haze * 1.05h, step(0.5h, _Fresh));
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
                 half fresh = step(0.5, _Fresh);
                 // A pond is only a meter or two deep, so it reaches its deep color much sooner than the sea.
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
+                body = lerp(body, half3(0.20h, 0.24h, 0.17h) * lightIn, marsh * 0.85h);
+                // Looked down into, a river or a pond is olive and brown from the earth and leaves in it, not the sea's navy (build 3769).
+                body = lerp(body, half3(0.045h, 0.058h, 0.036h) * lightIn, fresh * 0.6h * saturate(depth));
                 // A brook (B1984): flag for the running-water terms below.
                 half brook = step(0.5, i.flow.x) * fresh;
-                // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
-                // the sky, so it mirrors a dark green band instead of a pale sky.
-                // The band is placed by the flat surface's own reflected ray, so it is one soft band and not speckled by the ripples.
-                half bank = fresh * saturate(1.0h - reflect(-V, float3(0, 1, 0)).y * 8.0h);
-                // From far off a pond is a bright sliver of sky, not a dark disc (the oasis pond, B1984): the bank band fades with distance.
-                bank *= saturate(1.25h - dist / 110.0h);
-                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
+                // Ponds and rivers lie in land: a low reflected ray meets the trees and grass of the banks, not the sky. Their
+                // outline rises and falls with the direction you look in, as a row of trees does, with the sky in the gaps
+                // between them, and the ripples draw it out toward you (B1984, build 3769: one even sheet of navy).
+                // Half of it goes by the flat surface's own ray, so it stays in soft bands and not in speckles.
+                half low = lerp(R.y, (half)saturate(V.y), 0.45h);
+                float2 way = R.xz / max(length(R.xz), 1e-4);
+                half row = SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, way * 0.33 + i.positionWS.xz * 0.0011, 4).x;
+                half tops = 0.05h + 0.42h * saturate((row - 0.36h) * 3.2h);
+                half bank = fresh * (1.0h - smoothstep(tops * 0.55h, tops * 1.35h, low));
+                // From far off a pond is a bright sliver of sky, not a dark disc (the oasis pond, B1984): the trees fade with distance.
+                bank *= 0.35h + 0.65h * saturate(1.25h - dist / 160.0h);
+                refl = lerp(refl, half3(0.045h, 0.065h, 0.022h) * lightIn, bank * 0.85h);
                 // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
-                fres = max(fres, brook * 0.16h);
+                fres = max(fres, brook * lerp(0.10h, 0.07h, wide));      // 0.16 laid a blue film over the bed close by
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), lerp(350.0h, 220.0h, brook)) * _Glint;
 
                 half3 col = lerp(body, refl, fres) + glint;
                 // soft shore: a pale wet band where the water is a few centimeters deep
                 half shore = 1.0h - saturate(depth / 0.5);
-                col = lerp(col, lerp(half3(0.86h, 0.88h, 0.84h), half3(0.16h, 0.14h, 0.10h), brook) * lightIn, shore * lerp(0.35h, 0.55h, brook));
+                col = lerp(col, lerp(half3(0.86h, 0.88h, 0.84h), half3(0.16h, 0.14h, 0.10h), max(brook, marsh)) * lightIn, shore * lerp(0.35h, 0.55h, brook));
                 half alpha = saturate(lerp(0.45h, 0.62h, brook) + depth / 3.0h);
+                alpha = lerp(alpha, saturate(0.3h + depth / 1.5h), marsh);      // the mud shows through the marsh's shallows
                 alpha = max(alpha, fres);
                 alpha *= edge;
                 // A river ends where it meets the sea: its strip ran on under the sea's surface in the Saltmarsh and showed
@@ -153,11 +195,11 @@ Shader "World/Water"
                 // Running water (B1686): pale streaks drawn out along a brook, carried down it at walking pace, in two
                 // layers of different speeds so they never repeat in step.
                 half runs = step(0.5, i.flow.x) * step(0.5, _Fresh) * saturate(1.0h - dist / 90.0h);
-                float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.11);
+                float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.045);
                 half s1 = Ripple(fl - float2(0.0, _Time.y * 0.12)).x, s2 = Ripple(fl * float2(1.7, 1.9) + float2(0.37, -_Time.y * 0.29)).y;
                 half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
-                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.14h);      // fourth pass: the streaks are a hint of current, not white dashes
-                alpha = max(alpha, streak * 0.35h);
+                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.08h * (1.0h - wide));      // a hint of current on a brook; on a wide river they read as lint on the water (build 3769)
+                alpha = max(alpha, streak * 0.35h * (1.0h - wide));
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }

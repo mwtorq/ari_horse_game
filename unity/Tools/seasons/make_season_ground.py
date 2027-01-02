@@ -22,6 +22,17 @@ SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry':
 SEASON = {'summer': (np.array([1.06, 1.0, 0.62]), 0.36, 1.0),     # sun-dried, a touch golden (B270 polish)
           'fall': (np.array([1.16, 0.92, 0.5]), 0.68, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
 SNOW = np.array([233, 238, 245]) / 255           # a little under white: devices without HDR burn white out
+# Grass ground set to the grass that grows on it. Build 3729 (season-overlook, style-fall-lane-before): the bare summer
+# and fall ground drew 15 to 25% lighter than the tufted grass, so a straight line showed where the tufts stop and the
+# far fields were paler than the near ones. Measured tuft over ground, by channel; grass layers only (the forest
+# floor and the crop fields carry few tufts). The frosty-morning copies follow (make_season_frost.py reads fall).
+# The everyday (spring) pictures this script reads were darkened to their tufts the same way afterward (build 3743,
+# world-ridge-lane and farm-over: bare world lawn drew 179,190,112 beside tufts at 126,152,76; ranch times 0.85, 0.87,
+# 0.82, world times 0.75, 0.81, 0.74), so the figures here are what is left to do on top of them.
+TO_TUFTS = {('summer', 'ranch_grass'): np.array([0.94, 0.97, 0.91]), ('fall', 'ranch_grass'): np.array([1.04, 0.98, 0.93]),
+            ('summer', 'ranch_dry'): np.array([0.94, 0.97, 0.91]), ('fall', 'ranch_dry'): np.array([1.04, 0.98, 0.93]),
+            ('summer', 'world_grass'): np.array([0.96, 0.96, 0.91]), ('fall', 'world_grass'): np.array([1.05, 0.98, 0.92]),
+            ('summer', 'world_meadow'): np.array([1.07, 1.04, 1.01]), ('fall', 'world_meadow'): np.array([1.17, 1.05, 1.03])}
 
 
 def tiling_noise(n, scale, seed):
@@ -49,6 +60,8 @@ for key, rel in SRC.items():
             pal = np.array([[0.78, 0.5, 0.16], [0.62, 0.27, 0.12], [0.45, 0.3, 0.17]])
             leaf = pal[hue] * (0.75 + 0.5 * lum)
             out = np.where(spots, out * 0.3 + leaf * 0.7, out)
+        if (s, key) in TO_TUFTS:
+            out = out * TO_TUFTS[(s, key)]
         if s == 'winter':
             # Snow (B436): drifts over most of the ground, the ground's own relief showing as soft blue-gray
             # hollows, and dry straw breaking through in patches.
@@ -60,6 +73,8 @@ for key, rel in SRC.items():
             snow = SNOW * (0.93 + 0.07 * np.clip(relief, 0, 1.6) / 1.6)   # little relief shading: fields stay bright
             snow = snow * (1 - 0.06 * (1 - m)) - np.array([0.03, 0.015, -0.01]) * (1 - np.clip(relief, 0, 1))
             out = out * (1 - m) + snow * m
+        if s == 'fall' and key != 'world_field':
+            continue             # written by make_fall_ground.py now, with real leaves (B1984)
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
         im.putalpha(13)          # URP Terrain Lit takes smoothness from the diffuse alpha: keep it matte
         im.save(os.path.join(OUT, f'{key}_{s}.png'))
@@ -68,11 +83,14 @@ for key, rel in SRC.items():
 # the edges, so the snowy grass beside a path doesn't end in a hard white line. Winter only (no fall copy).
 a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/terrain_path_matte.png')).convert('RGB'), np.float32) / 255
 n = a.shape[0]
-cov = tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3
 # B1984: the patches were smooth white blobs with a hard rim (build 3708). A wider fade, a ragged fine edge, and
 # snow that never quite covers the dirt: trodden slush, not paint.
-cov = cov + (tiling_noise(n, 90, 404) - 0.5) * 0.14
-m = (np.clip((cov - 0.45) / 0.36, 0, 1) ** 1.3 * 0.88)[..., None]
+# Build 3748: the patches came back in rows with every tile, like stepping stones up the lane. The snow is now a fine
+# dusting in the hollows, the same all over, with only a hint of broader drifts. The real patches are laid over it by the
+# place in the world (WorldLaneSnow in WorldTerrainFar.hlsl, B2380), so the picture itself keeps only a faint frost.
+cov = tiling_noise(n, 44, 401) * 0.42 + tiling_noise(n, 110, 404) * 0.46 + tiling_noise(n, 9, 402) * 0.12
+cov = (cov - cov.mean()) / cov.std() * 0.15 + 0.50
+m = (np.clip((cov - 0.45) / 0.36, 0, 1) ** 1.3 * 0.30)[..., None]
 grain = tiling_noise(n, 160, 403)[..., None]                       # crusty grain, so the patches don't read as flat stone
 lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
 dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
@@ -81,6 +99,7 @@ old = SNOW * (0.9 + 0.06 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) /
 # the snow patches tan too, so Seasons sets it to white in winter and the tint is baked into the dirt here instead.
 RANCH_PATH_REMAP = np.array([0.56, 0.46, 0.36])
 dirt = dirt * RANCH_PATH_REMAP / 0.86
+dirt = dirt * 0.62 + dirt.mean(-1, keepdims=True) * 0.38 * np.array([1.06, 1.0, 0.93])   # frozen dirt is grayer than dry dirt
 im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
 im.putalpha(13)
 im.save(os.path.join(OUT, 'ranch_path_winter.png'))
@@ -92,11 +111,14 @@ ROOFS = {'roof_slate': 'roof_slates_diff.jpg', 'roof_metal': 'corrugated_iron_di
 for i, (key, f) in enumerate(ROOFS.items()):
     a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures', f)).convert('RGB').resize((1024, 1024)), np.float32) / 255
     n = a.shape[0]
-    cover = tiling_noise(n, 5, 500 + i) * 0.65 + tiling_noise(n, 30, 510 + i) * 0.35
-    m = np.clip((cover - 0.3) / 0.1, 0, 1)[..., None]
+    # Thin in places, never down to bare slates: one big bare patch a tile drew a grid of dots over the barn (B1984,
+    # build 3765). Long, faint drifts run across instead, and nothing in the picture stands out enough to be counted.
+    cover = tiling_noise(n, 5, 500 + i) * 0.3 + tiling_noise(n, 30, 510 + i) * 0.7
+    m = np.clip(0.9 + 0.14 * cover, 0, 1)[..., None]
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     relief = np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.6) / 1.6
-    snow = SNOW * (0.88 + 0.12 * relief)                         # the roof's own ridges shade the snow a little
+    drift = tiling_noise(n, 3, 520 + i)[..., None] - 0.5
+    snow = SNOW * (0.88 + 0.12 * relief) * (1 + 0.04 * drift)    # the roof's own ridges shade the snow a little
     out = a * (1 - m) * 0.85 + snow * m
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, f'{key}_winter.png'))
 
@@ -152,25 +174,10 @@ a[..., 3] = np.where(gone, 0, a[..., 3])
 # blends in (the source's clear pixels are pale, which made far trees look white, like blossom).
 solid = a[..., 3] > 0.5
 a[~solid, :3] = brown[solid].mean(0)
+# After this, run bare_trees.py and ../style/real_snow.py: they replace the winter leaves, tufts and lawns written here (B1984).
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
 
-# Spring leaves (B437): the green leaf atlas with blossom, so spring reads from the normal camera. Clusters of small
-# white and pale pink flowers over about a sixth of the leaves, in clumps (some boughs flower, most don't).
-src = Image.open(os.path.join(A, 'Ranch/Art/Textures/foliage_leaf_atlas.png')).convert('RGBA')
-a = np.asarray(src, np.float32) / 255
-n = max(a.shape[:2])
-H, W = a.shape[:2]
-bough = tiling_noise(n, 5, 31)[:H, :W]                          # which boughs flower
-petal = tiling_noise(n, 90, 32)[:H, :W]                         # petal-sized dots
-pink = tiling_noise(n, 20, 33)[:H, :W, None]
-bloom = np.clip((petal - (1.02 - 0.5 * np.clip((bough - 0.45) / 0.2, 0, 1))) / 0.03, 0, 1)[..., None]
-flower = np.array([0.97, 0.95, 0.93]) * (1 - pink) + np.array([0.97, 0.8, 0.86]) * pink
-solid = a[..., 3] > 0.5
-green = a[solid, :3].mean(0)
-a[..., :3] = a[..., :3] * (1 - bloom) + flower * bloom
-a[~solid, :3] = green                                            # clear pixels stay leaf green (far mips)
-Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_spring_atlas.png'))
-print('bloom share', float(bloom[solid].mean()))
+# Spring leaves (leaf_spring_atlas.png): blossom_leaves.py (B2167).
 print('RESULT', len(os.listdir(OUT)))
 
 # Bare rock in winter (B687: the tundra's far hills read flat gray, because their steep slopes kept the summer

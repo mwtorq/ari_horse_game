@@ -74,7 +74,7 @@
   },
   {
    "name": "ip_wall_cream",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -92,7 +92,7 @@
   },
   {
    "name": "ip_wall_sage",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -110,8 +110,8 @@
   },
   {
    "name": "ip_wall_blue",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
-   "normal": "House/Textures/plastered_wall_04_nor.jpg",
+   "base": "House/Textures/house_paper_diff.jpg",
+   "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
@@ -128,7 +128,7 @@
   },
   {
    "name": "ip_wall_white",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "House/Textures/plastered_wall_04_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -146,8 +146,8 @@
   },
   {
    "name": "ip_wallpaper",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
-   "normal": "House/Textures/plastered_wall_04_nor.jpg",
+   "base": "House/Textures/house_paper_diff.jpg",
+   "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
@@ -155,7 +155,25 @@
     0.84,
     0.8
    ],
-   "smoothness": 0.1,
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "ip_paper_cream",
+   "base": "House/Textures/house_paper_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.97,
+    0.91,
+    0.8
+   ],
+   "smoothness": 0.08,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -164,7 +182,7 @@
   },
   {
    "name": "ip_ceiling",
-   "base": "House/Textures/plastered_wall_04_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
@@ -182,14 +200,14 @@
   },
   {
    "name": "ip_trim",
-   "base": "Textures/paint_white_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.94,
-    0.92,
-    0.86
+    1.0,
+    0.985,
+    0.93
    ],
    "smoothness": 0.26,
    "metallic": 0.0,
@@ -259,9 +277,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.75,
-    0.68,
-    0.58
+    0.96,
+    0.9,
+    0.8
    ],
    "smoothness": 0.1,
    "metallic": 0.0,
@@ -290,16 +308,16 @@
   },
   {
    "name": "ip_beadboard",
-   "base": "Textures/planks_white_diff.jpg",
-   "normal": "Textures/planks_white_nor.jpg",
+   "base": "House/Textures/beadboard_diff.jpg",
+   "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
     0.97,
-    0.97,
-    0.95
+    0.95,
+    0.9
    ],
-   "smoothness": 0.3,
+   "smoothness": 0.26,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -308,14 +326,14 @@
   },
   {
    "name": "ip_rug",
-   "base": "House/Textures/fabric_pattern_05_diff.jpg",
-   "normal": "House/Textures/fabric_pattern_05_nor.jpg",
+   "base": "House/Textures/rag_rug_diff.jpg",
+   "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.85,
-    0.55,
-    0.45
+    1.0,
+    0.96,
+    0.9
    ],
    "smoothness": 0.02,
    "metallic": 0.0,
@@ -354,6 +372,42 @@
     1.0
    ],
    "smoothness": 0.02,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "ip_curtain",
+   "base": "House/Textures/linen_diff.jpg",
+   "normal": "House/Textures/fabric_pattern_05_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.03,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "ip_jar",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.86,
+    0.82,
+    0.73
+   ],
+   "smoothness": 0.5,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -575,16 +629,16 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.68,
-    0.74,
-    0.74
+    0.42,
+    0.48,
+    0.48
    ],
    "smoothness": 0.9,
    "metallic": 0.0,
-   "cull": "off",
+   "cull": "back",
    "alphaClip": 0.0,
    "instancing": false,
-   "alpha": 0.2
+   "alpha": 0.07
   },
   {
    "name": "ip_decal_grime",
@@ -602,7 +656,7 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false,
-   "alpha": 0.98
+   "alpha": 0.3
   }
  ]
 }

@@ -10,9 +10,6 @@ namespace GameSound
     /// </summary>
     public class SoundBootstrap : MonoBehaviour
     {
-        // Ranch script type names this listens for (matched by name so neither side depends on the other).
-        const string HorseType = "RanchHorse", PlayerType = "RanchPlayer", GateType = "RanchGate", DoorType = "RanchDoor", StationType = "RanchStation";
-
         static SoundBootstrap instance;
         readonly HashSet<MonoBehaviour> seen = new HashSet<MonoBehaviour>();
         float nextScan;
@@ -36,43 +33,46 @@ namespace GameSound
             Scan();
         }
 
+        // Every two seconds this used to walk every script in the world (tens of thousands in the city) and compare each
+        // one's type name, to find the few horses, gates and doors that were new: a stall every two seconds on a phone, and
+        // a megabyte of names thrown away each time (B2042). Now Unity is asked for each kind by its type, which it keeps
+        // a list of, so the look costs next to nothing however big the world is.
         void Scan()
         {
+            foreach (var mb in FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
+            {
+                if (mb == null || !seen.Add(mb)) continue;
+                var link = new HorseLink(mb);
+                var hooves = mb.gameObject.AddComponent<HoofSounds>();
+                hooves.Init(link);
+                var voice = mb.gameObject.AddComponent<HorseVoice>();
+                voice.Init(link, hooves);
+                mb.gameObject.AddComponent<HorseBlowing>().Init(link, hooves, voice);
+            }
             PlayerLink player = null;
-            var stations = new List<MonoBehaviour>();
-            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            foreach (var mb in FindObjectsByType<Ranch.RanchPlayer>(FindObjectsSortMode.None))
             {
                 if (mb == null) continue;
-                string type = mb.GetType().Name;
-                if (type == StationType) stations.Add(mb);
-                if (type == PlayerType && player == null) player = new PlayerLink(mb);
-                if (!seen.Add(mb)) continue;
+                if (player == null) player = new PlayerLink(mb);
+                if (seen.Add(mb)) mb.gameObject.AddComponent<FootstepSounds>().Init(new PlayerLink(mb));
+            }
+            foreach (var mb in FindObjectsByType<Ranch.RanchGate>(FindObjectsSortMode.None))
+                if (mb != null && seen.Add(mb)) mb.gameObject.AddComponent<GateSounds>();
+            foreach (var mb in FindObjectsByType<Ranch.RanchDoor>(FindObjectsSortMode.None))
+                if (mb != null && seen.Add(mb)) mb.gameObject.AddComponent<GateSounds>().door = true;      // house doors creak and shut too (B141)
 
-                if (type == HorseType)
+            if (GetComponent<CareSounds>() == null)
+            {
+                var stations = FindObjectsByType<Ranch.RanchStation>(FindObjectsSortMode.None);
+                if (stations.Length > 0)
                 {
-                    var link = new HorseLink(mb);
-                    var hooves = mb.gameObject.AddComponent<HoofSounds>();
-                    hooves.Init(link);
-                    var voice = mb.gameObject.AddComponent<HorseVoice>();
-                    voice.Init(link, hooves);
-                    mb.gameObject.AddComponent<HorseBlowing>().Init(link, hooves, voice);
-                }
-                else if (type == PlayerType)
-                {
-                    mb.gameObject.AddComponent<FootstepSounds>().Init(new PlayerLink(mb));
-                }
-                else if (type == GateType)
-                {
-                    mb.gameObject.AddComponent<GateSounds>();
-                }
-                else if (type == DoorType)
-                {
-                    mb.gameObject.AddComponent<GateSounds>().door = true;      // house doors creak and shut too (B141)
+                    var list = new MonoBehaviour[stations.Length];
+                    for (int i = 0; i < stations.Length; i++) list[i] = stations[i];
+                    gameObject.AddComponent<CareSounds>().Init(player, list);
                 }
             }
-
-            if (stations.Count > 0 && GetComponent<CareSounds>() == null)
-                gameObject.AddComponent<CareSounds>().Init(player, stations.ToArray());
+            // Horses, gates and doors that went with an earlier world are forgotten, so the list never grows without end.
+            if (seen.Count > 400) seen.RemoveWhere(m => m == null);
 
             if (!zonesMade) MakeDefaultZones();
         }

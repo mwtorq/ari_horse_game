@@ -56,7 +56,7 @@ namespace HorseChapter.UiLook.EditorTools
                 foreach (bool talk in new[] { false, true })
                 {
                     string path = Path.Combine(dir, $"hud-{d.name}{(talk ? "-talk" : "")}.png");
-                    if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    if (!global::Ranch.EditorTools.ShotFilter.Draw(path)) continue;
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);      // the layout code reads GameScreen (B706)
                     // the coins, gems and level at the top, as in the game, so they are checked against the riding HUD (B1554)
                     Ranch.RanchShop stats = !talk && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchShop>() == null
@@ -73,7 +73,7 @@ namespace HorseChapter.UiLook.EditorTools
                 {
                     string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
                     if (panel.name.StartsWith("pc-") && d.name != "pc") continue;       // a page only a PC has
-                    if (!global::Ranch.EditorTools.ShotFilter.Want(path))
+                    if (!global::Ranch.EditorTools.ShotFilter.Draw(path))
                     {
                         // A panel with a tap test is tested in every build, on one phone each way up, also when nobody asked
                         // for its stills: the exhibit's page went out with no way to close it (B1752).
@@ -189,7 +189,7 @@ namespace HorseChapter.UiLook.EditorTools
         /// sample bubble and buttons. For other features' stills (the opening story's screen, B691).</summary>
         public static bool Still(Camera cam, string path, string device = "iphone")
         {
-            if (cam == null || !global::Ranch.EditorTools.ShotFilter.Want(path)) return false;
+            if (cam == null || !global::Ranch.EditorTools.ShotFilter.Draw(path)) return false;
             if (frame.begin == null)
             {
                 var clipType = typeof(GUIUtility).Assembly.GetType("UnityEngine.GUIClip");
@@ -280,6 +280,7 @@ namespace HorseChapter.UiLook.EditorTools
             // One render target and one readback texture per size, kept for the whole run (ShotMemory, B809):
             // a new pair for each of the 560 HUD stills was never handed back on the build machine, and
             // check build 3697 was killed for memory at still 547.
+            global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // B2261
             var rt = global::Ranch.EditorTools.ShotMemory.Target(w, h);
             for (int pass = 0; pass < 2; pass++)
             {
@@ -287,6 +288,7 @@ namespace HorseChapter.UiLook.EditorTools
                 if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
                 else { cam.targetTexture = rt; cam.Render(); cam.targetTexture = null; }
             }
+            global::Ranch.EditorTools.ShotDepth.Release();
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
             int calls = 0, fails = 0;

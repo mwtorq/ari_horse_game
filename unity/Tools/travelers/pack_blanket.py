@@ -9,7 +9,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-N = 256
+N = 512 if "--roll" in sys.argv[2:] else 256
 rng = np.random.default_rng(791)
 
 def noise(scale):
@@ -47,6 +47,23 @@ if ROLL:
     lit = np.clip(1 - np.abs(du - 0.035) / 0.025, 0, 1) * side
     shade = np.clip(1 - np.abs(du + 0.06) / 0.07, 0, 1) * side * (du < 0)    # the layer underneath, in its shadow
     v = v * (1 - 0.6 * edge) * (1 + 0.12 * lit) * (1 - 0.25 * shade)
+if ROLL:                                            # woven and worn, seen from a few steps away (B2109)
+    px = np.arange(N)
+    twill = np.sin((px[None, :] * 3 + px[:, None] * 2) * 2 * np.pi / 14) * 0.5 + 0.5
+    fleck = rng.random((N, N)).astype(np.float32)
+    fleck = np.asarray(Image.fromarray((fleck * 255).astype(np.uint8)).resize((N * 2, N), Image.BICUBIC).crop((0, 0, N, N)), np.float32) / 255
+    v = v * (0.90 + 0.10 * twill) * (0.86 + 0.28 * (fleck - 0.5) + 0.14)
+    # creases that run in toward the two straps (v 0.37 and 0.63), deepest beside them
+    for c in (0.37, 0.63):
+        near = np.exp(-((yy - c) / 0.07) ** 2)
+        fold = np.zeros((N, N))
+        for k in range(9):
+            at, lean, wide = rng.random(), rng.uniform(-0.5, 0.5), rng.uniform(0.008, 0.018)
+            d = np.mod(xx - at - lean * (yy - c) + 0.5, 1.0) - 0.5
+            fold += np.exp(-(d / wide) ** 2) - 0.6 * np.exp(-((d - 1.8 * wide) / wide) ** 2)
+        v = v * (1 - 0.20 * np.clip(fold, -1, 1) * near) * (1 - 0.16 * np.exp(-((yy - c) / 0.022) ** 2))
+    dust = np.clip(noise(64) * 1.6 - 0.6, 0, 1)
+    v = v * (1 - 0.12 * dust)
 img = np.repeat(np.clip(v * 255, 0, 255).astype(np.uint8)[:, :, None], 3, axis=2)
 Image.fromarray(img).save(sys.argv[1])
 print("wrote", sys.argv[1])

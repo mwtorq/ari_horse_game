@@ -22,6 +22,27 @@ namespace Breeds
         public float[] scale = new float[0];
         [Tooltip("A gaited breed: the second gait is the rack (a fast, smooth four-beat gait) instead of the trot.")]
         public bool rack;
+        [Tooltip("The mane and tail of this model, and the cut they wear while the horse is a young foal (Backlog.FoalBuild).")]
+        public SkinnedMeshRenderer hairSkin;
+        public Mesh foalHair;
+        [HideInInspector] public Mesh grownHair;
+
+        /// <summary>A young foal has short upright tufts for a mane and a narrow little tail (B1984); a grown horse its
+        /// breed's own hair. Both are cuts of one mesh, so the bones and the breed shapes carry over.</summary>
+        public void WearFoalHair(bool foal)
+        {
+            if (hairSkin == null || foalHair == null) return;
+            var now = hairSkin.sharedMesh;
+            if (now == null) return;
+            if (now != foalHair) grownHair = now;
+            var want = foal ? foalHair : grownHair;
+            if (want == null || want == now) return;
+            int n = Mathf.Min(now.blendShapeCount, want.blendShapeCount);
+            var keep = new float[n];
+            for (int i = 0; i < n; i++) keep[i] = hairSkin.GetBlendShapeWeight(i);
+            hairSkin.sharedMesh = want;
+            for (int i = 0; i < n; i++) hairSkin.SetBlendShapeWeight(i, keep[i]);
+        }
 
         /// <summary>True when this horse racks instead of trotting (the rider sits it, no posting).</summary>
         public static bool Racks(Component horse)

@@ -39,19 +39,34 @@ namespace CityLife
         [Tooltip("Sidewalk pieces between corners: along a block side, or across a street.")]
         public int[] walkA = new int[0], walkB = new int[0];
         public bool[] walkCross = new bool[0];
+        [Tooltip("Sidewalk pieces whose open middle is clear of furniture from end to end: walkers use it (B2198).")]
+        public bool[] walkWide = new bool[0];
+        [Tooltip("Narrow sidewalk pieces: how far from the middle of the street the wall beside them stands, in meters; 0 where there is room (B2368).")]
+        public float[] walkWall = new float[0];
 
         public CityCar[] cars = new CityCar[0];
         public CityWalker[] walkers = new CityWalker[0];
+        /// <summary>People on bicycles, by day and in dry weather (B2392). As many walkers fewer are out, so the street is no heavier to draw.</summary>
+        public CityCar[] bikes = new CityCar[0];
 
         // ------------------------------------------------------------------ rules
-        /// <summary>Cars keep this far right of the street's center line; riders a little nearer the curb.</summary>
-        public const float LaneOff = 2.4f, RideOff = 4.5f;
+        /// <summary>Cars keep this far right of the street's center line; riders a little nearer the curb, between the
+        /// moving cars (mirrors at 3.43 m) and the parked ones (from 4.74 m, B2065; riders were at 4.5 m before).</summary>
+        public const float LaneOff = 2.4f, RideOff = 4.1f;
+        /// <summary>A bus at its stop: its right side 28 cm off the curb, which is 7 m from the street's middle (B2181).</summary>
+        public const float BusOff = 5.45f;
         /// <summary>Cars stop this far back from a crossing's center (behind the walkers' crossing).</summary>
         public const float StopBack = 11f;
         /// <summary>Light cycle at every crossing (s): east-west green, all red, north-south green, all red.</summary>
         public const float Cycle = 30f, GreenTime = 12f, RedTime = 3f;
-        public const float CarNear = 70f, CarFar = 240f, CarGone = 275f;
-        public const float WalkNear = 30f, WalkFar = 110f, WalkGone = 125f;
+        /// <summary>The traffic signals (B2056) show amber for the last AmberTime of each green, and the walk heads show
+        /// the walking person for the first WalkTime of the green beside them (walkers start only while it shows).</summary>
+        public const float AmberTime = 3f, WalkTime = 5f;
+        public const float CarNear = 70f, CarFar = 240f, CarGone = 275f, CarAway = 150f;
+        /// <summary>Walkers come out on the streets you can look along: 70 to 110 m ahead, or 30 to 60 m off where you don't look.
+        /// They go in past WalkGone when out of your sight, and past WalkAway behind the buildings. The same crowd was spread over
+        /// every block within 110 m, so most of it walked where no one could see it (B2168).</summary>
+        public const float WalkNear = 30f, WalkFar = 110f, WalkSide = 60f, WalkGone = 90f, WalkAway = 50f;
         public const float RideNear = 80f, RideFar = 200f, RideGone = 270f;
         public const int MaxRiders = 2;
         public const float RideFrom = 7f, RideUntil = 19.5f;
@@ -64,6 +79,8 @@ namespace CityLife
 
         List<int>[] carAdj, walkAdj;
         float[] nodeOffset;
+        Dictionary<Vector2Int, int> nodeAt;
+        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime"), FarCrowdId = Shader.PropertyToID("_CityFarCrowd");
         RanchPlayer player;
         Travelers.TravelerRoads travelers;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -93,7 +110,7 @@ namespace CityLife
         }
         readonly System.Random rng = new System.Random();
         float tickAt, horsesAt;
-        int carCap, walkerCap;
+        int carCap, walkerCap, bikeCap;
         bool inCity;
 
         void Awake()
@@ -107,6 +124,8 @@ namespace CityLife
             walkerCap = Mathf.Min(walkers.Length, low ? 22 : 32);   // a quarter of them children (B1416)
             if (GetComponent<BusRide>() == null) gameObject.AddComponent<BusRide>();       // riding the bus (B1547)
             foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
+            bikeCap = Mathf.Min(bikes.Length, low ? 2 : 3);
+            foreach (var b in bikes) if (b != null) { b.life = this; b.gameObject.SetActive(false); }
             foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
         }
 
@@ -123,6 +142,25 @@ namespace CityLife
             for (int e = 0; e < walkA.Length; e++) { walkAdj[walkA[e]].Add(e); walkAdj[walkB[e]].Add(e); }
             nodeOffset = new float[n];
             for (int i = 0; i < n; i++) nodeOffset[i] = Mathf.Repeat(nodes[i].x * 7.3f + nodes[i].y * 11.9f, Cycle);
+            nodeAt = new Dictionary<Vector2Int, int>();
+            for (int i = 0; i < n; i++) nodeAt[nodes[i]] = i;
+        }
+
+        /// <summary>Where this crossing is in its light cycle at time 0 (s); the traffic signals' lamps (B2056) carry it.</summary>
+        public float Phase(int node) { Map(); return nodeOffset[node]; }
+
+        /// <summary>True while people crossing from <paramref name="a"/> to <paramref name="b"/> may start (B2056): the walk
+        /// head beside them shows the walking person, in the first part of the green for traffic going their way. A
+        /// crossing away from any signalled corner is always open.</summary>
+        public bool WalkOn(Vector3 a, Vector3 b)
+        {
+            Map();
+            Vector3 m = (a + b) * 0.5f;
+            var g = new Vector2Int(Mathf.RoundToInt((m.x - center.x) / cell - 0.5f), Mathf.RoundToInt((m.z - center.y) / cell - 0.5f));
+            if (!nodeAt.TryGetValue(g, out int node) || carAdj[node].Count < 2) return true;
+            float t = Mathf.Repeat(Time.time + nodeOffset[node], Cycle);
+            if (Mathf.Abs(b.x - a.x) < Mathf.Abs(b.z - a.z)) t -= Cycle * 0.5f;
+            return t >= 0f && t < WalkTime - 0.5f;
         }
 
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -137,6 +175,124 @@ namespace CityLife
         // ------------------------------------------------------------------ map helpers
 
         public Vector3 NodePos(int n) => new Vector3(center.x + (nodes[n].x + 0.5f) * cell, roadY, center.y + (nodes[n].y + 0.5f) * cell);
+        /// <summary>Which curb ramps each crossing has (B2172), a bit each: see <see cref="Ramp"/>. Found by CityLifeBuild.CurbRamps.</summary>
+        public byte[] ramps = new byte[0];
+
+        /// <summary>The curb ramp a point lies on, by the crossing nearest to it: which one of its eight (-1 for none), how
+        /// far in from the curb's face (0 to 1.5 m) and how far into its sloped side (1 on the ramp itself). The sizes are
+        /// those of _sidewalk_edge in Tools/world/build_town_art.py.</summary>
+        public static int Ramp(Vector3 fromCrossing, out float inward, out float full)
+        {
+            float x = Mathf.Abs(fromCrossing.x), z = Mathf.Abs(fromCrossing.z);
+            bool side = x > z;
+            float along = side ? x : z;
+            inward = (side ? z : x) - 7f;
+            full = Mathf.Clamp01(Mathf.Min(along - 8.6f, 10f - along) / 0.2f);
+            if (full <= 0f || inward < 0f || inward > 1.5f) return -1;
+            return (fromCrossing.x > 0f ? 1 : 0) + (fromCrossing.z > 0f ? 2 : 0) + (side ? 4 : 0);
+        }
+
+        /// <summary>How far under the sidewalk's paving the ground is here: more than 0 only on a curb ramp.</summary>
+        public float RampDip(Vector3 p)
+        {
+            if (ramps.Length == 0 || cell < 1f) return 0f;
+            Map();
+            var at = new Vector2Int(Mathf.RoundToInt((p.x - center.x) / cell - 0.5f), Mathf.RoundToInt((p.z - center.y) / cell - 0.5f));
+            if (!nodeAt.TryGetValue(at, out int n) || n >= ramps.Length) return 0f;
+            int ramp = Ramp(p - NodePos(n), out float inward, out float full);
+            return ramp < 0 || (ramps[n] & (1 << ramp)) == 0 ? 0f : (walkY - roadY) * (1f - inward / 1.5f) * full;
+        }
+
+        /// <summary>People walk this far from the street's middle (B2198), past the trees and benches: toward the curb with the
+        /// street on their right, toward the shops with the shops on their right.</summary>
+        public const float WalkOuter = 10.9f, WalkInner = 11.8f;
+
+        /// <summary>The crossing of the street grid nearest to p, whether or not cars use it.</summary>
+        Vector3 Grid(Vector3 p) => new Vector3(center.x + (Mathf.Round((p.x - center.x) / cell - 0.5f) + 0.5f) * cell, walkY, center.y + (Mathf.Round((p.z - center.y) / cell - 0.5f) + 0.5f) * cell);
+
+        /// <summary>The line down the sidewalk from corner c0 to c1 for someone walking that way, keeping right (B2198).</summary>
+        public void SidewalkLine(int c0, int c1, out Vector3 a, out Vector3 b)
+        {
+            Map();
+            a = CornerPos(c0); b = CornerPos(c1);
+            Vector3 d = Flat(b - a).normalized;
+            bool shops = ShopsOnRight(c0, c1);
+            bool wide = false;
+            foreach (int e in walkAdj[c0]) if (!walkCross[e] && OtherCorner(e, c0) == c1) { wide = e < walkWide.Length && walkWide[e]; break; }
+            if (wide)
+            {
+                float off = shops ? WalkInner : WalkOuter;
+                Vector3 g0 = Grid(a), g1 = Grid(b);
+                a = g0 + new Vector3(a.x > g0.x ? off : -off, 0f, a.z > g0.z ? off : -off);
+                b = g1 + new Vector3(b.x > g1.x ? off : -off, 0f, b.z > g1.z ? off : -off);
+                return;
+            }
+            float inset = shops ? 0.95f : -0.15f;                           // the old line by the curb, two abreast
+            a += new Vector3(cornerIn[c0].x, 0f, cornerIn[c0].y) * inset;
+            b += new Vector3(cornerIn[c1].x, 0f, cornerIn[c1].y) * inset;
+            float wall = WallBeside(c0, c1);
+            if (wall <= 0f) return;
+            // Shops right up to the walk (B2368): that line ran through their piers. Both lines fit between the wall and the curb.
+            float near = Mathf.Min(8.27f, wall - 0.3f), keep = shops ? near : Mathf.Max(7.25f, Mathf.Min(7.49f, near - 0.5f));
+            bool alongX = Mathf.Abs(d.x) > Mathf.Abs(d.z);
+            a = FromStreet(a, alongX, keep, keep); b = FromStreet(b, alongX, keep, keep);
+        }
+
+        /// <summary>Whether the block is on the right of someone walking from corner c0 to c1.</summary>
+        public bool ShopsOnRight(int c0, int c1)
+        {
+            Vector3 d = CornerPos(c1) - CornerPos(c0);
+            Vector2 into = cornerIn[c0] + cornerIn[c1];
+            return into.x * d.z - into.y * d.x > 0f;
+        }
+
+        /// <summary>How far from the street's middle the wall beside this narrow sidewalk piece stands (B2368); 0 where there is room.</summary>
+        public float WallBeside(int c0, int c1)
+        {
+            Map();
+            foreach (int e in walkAdj[c0]) if (!walkCross[e] && OtherCorner(e, c0) == c1) return e < walkWall.Length ? walkWall[e] : 0f;
+            return 0f;
+        }
+
+        /// <summary>p moved across the sidewalk until it is between least and most meters from the middle of the street beside it.</summary>
+        Vector3 FromStreet(Vector3 p, bool alongX, float least, float most)
+        {
+            Vector3 g = Grid(p);
+            float off = alongX ? p.z - g.z : p.x - g.x, to = Mathf.Sign(off) * Mathf.Clamp(Mathf.Abs(off), least, most);
+            if (alongX) p.z = g.z + to; else p.x = g.x + to;
+            return p;
+        }
+
+        /// <summary>Someone who steps aside on a narrow sidewalk stays out of the wall and on the curb (B2368).</summary>
+        public Vector3 OffTheWall(int c0, int c1, Vector3 p)
+        {
+            float wall = WallBeside(c0, c1);
+            if (wall <= 0f) return p;
+            Vector3 d = CornerPos(c1) - CornerPos(c0);
+            return FromStreet(p, Mathf.Abs(d.x) > Mathf.Abs(d.z), 7.2f, Mathf.Max(7.2f, wall - 0.27f));
+        }
+
+        /// <summary>Straight over the crosswalk from corner c0 to c1, <paramref name="across"/> m from the middle of the street
+        /// beside it and starting <paramref name="back"/> m from the middle of the street it crosses (the curb is at 7 m).</summary>
+        public bool CrossingLine(int c0, int c1, float across, float back, out Vector3 a, out Vector3 b)
+        {
+            a = CornerPos(c0); b = CornerPos(c1);
+            Vector3 g = Grid(a), u = a - g, d = b - a;
+            if ((Grid(b) - g).sqrMagnitude > 1f || Mathf.Abs(u.x) < 5f || Mathf.Abs(u.z) < 5f) return false;
+            bool alongX = Mathf.Abs(d.x) > Mathf.Abs(d.z);
+            float way = Mathf.Sign(alongX ? d.x : d.z), side = Mathf.Sign(alongX ? u.z : u.x) * across;
+            a = g + (alongX ? new Vector3(-way * back, 0f, side) : new Vector3(side, 0f, -way * back));
+            b = g + (alongX ? new Vector3(way * 7.7f, 0f, side) : new Vector3(side, 0f, way * 7.7f));
+            return true;
+        }
+
+        /// <summary>Between the curbs of the street someone crosses in the direction <paramref name="way"/>.</summary>
+        public bool OnRoad(Vector3 p, Vector3 way)
+        {
+            Vector3 u = p - Grid(p);
+            return Mathf.Abs(Mathf.Abs(way.x) > Mathf.Abs(way.z) ? u.x : u.z) < 7.28f;
+        }
+
         public Vector3 CornerPos(int c) => new Vector3(corners[c].x, walkY, corners[c].y);
         public int Other(int seg, int node) => segA[seg] == node ? segB[seg] : segA[seg];
         public int OtherCorner(int e, int c) => walkA[e] == c ? walkB[e] : walkA[e];
@@ -172,6 +328,8 @@ namespace CityLife
                 Vector3 d = (NodePos(o) - NodePos(at)).normalized;
                 float dot = Vector3.Dot(inDir, d);
                 float weight = dot > 0.5f ? 0.6f : dot < -0.5f ? 0.02f : 0.22f;
+                // Traffic turns into the street you are on more often than out of it, so the few cars there are pass you (B2168).
+                if (SameStreet(NodePos(at), here) && SameStreet(NodePos(o), here)) weight *= Flat(NodePos(o) - here).sqrMagnitude < Flat(NodePos(at) - here).sqrMagnitude ? 3f : 1.5f;
                 float score = weight * (float)rng.NextDouble() + weight * 0.25f;
                 if (score > bestScore) { bestScore = score; best = o; }
             }
@@ -198,9 +356,11 @@ namespace CityLife
         }
 
         /// <summary>A moving car within <paramref name="reach"/> of the line a to b.</summary>
-        public bool CarClose(Vector3 a, Vector3 b, float reach)
+        public bool CarClose(Vector3 a, Vector3 b, float reach) => Close(cars, a, b, reach) || Close(bikes, a, b, reach);
+
+        static bool Close(CityCar[] some, Vector3 a, Vector3 b, float reach)
         {
-            foreach (var c in cars)
+            foreach (var c in some)
             {
                 if (c == null || !c.gameObject.activeSelf) continue;
                 Vector3 p = c.transform.position;
@@ -218,6 +378,27 @@ namespace CityLife
         }
 
         public static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        /// <summary>How far this spot is among the city's buildings: 0 out in the country, 1 from two blocks' edge inward (B2132).</summary>
+        public float Within(Vector3 p)
+        {
+            float deep = Mathf.Min(Mathf.Min(p.x - min.x, p.z - min.y), (p.x + p.z - diagonal) * 0.7071f);
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-40f, 60f, deep));
+        }
+
+        /// <summary>How much of the day's street fill a spot gets (B2132): all of it between buildings, none on an open lawn,
+        /// where the sky already lights the shade. It brings a stronger sun with it since B2302, and with under half of it the
+        /// park's grass glared yellow-green (B2412). Felt out with eight level rays 12 m up.</summary>
+        public float DayFill(Vector3 p)
+        {
+            float w = Within(p);
+            if (w <= 0f) return 0f;
+            int walls = 0;
+            Vector3 from = new Vector3(p.x, Mathf.Max(p.y, walkY + 12f), p.z);
+            for (int k = 0; k < 8; k++)
+                if (Physics.Raycast(from, Quaternion.Euler(0f, k * 45f + 11f, 0f) * Vector3.forward, 48f, ~(1 << 2), QueryTriggerInteraction.Ignore)) walls++;
+            return w * Mathf.InverseLerp(0f, 3f, walls);
+        }
 
         /// <summary>How far along a lane (from <paramref name="start"/>, heading <paramref name="dir"/>) a bus should
         /// stop for a shelter beside it, or -1 for none on this street.</summary>
@@ -267,6 +448,9 @@ namespace CityLife
             return v.z > 0f && v.z < far && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f;
         }
 
+        /// <summary>You are on your horse.</summary>
+        public bool OnHorse => player != null && player.Riding;
+
         public Vector3 PlayerPos
         {
             get
@@ -291,12 +475,32 @@ namespace CityLife
 
         // ------------------------------------------------------------------ the loop
 
-        void Update()
+        Camera viewer; float fillWant, fillAt; Vector3 fillFrom;
+        void OnDisable() { RanchClock.StreetDay = 0f; }
+        void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.CityTraffic, t0); } }      // B2042
+        void TimedUpdate()
         {
+            // The signals' lamps change with the same clock as the lights the cars obey (B2056).
+            Shader.SetGlobalFloat(SignalTimeId, Time.time);
+            // The day's fill light in the streets, by where the camera is: it goes along on the bus (B2132).
+            if (viewer == null) viewer = Camera.main;
+            if (viewer == null || !viewer.isActiveAndEnabled) { fillWant = 0f; RanchClock.StreetDay = 0f; }
+            else
+            {
+                if (Time.time >= fillAt)
+                {
+                    fillAt = Time.time + 0.5f;
+                    Vector3 eye = viewer.transform.position;
+                    fillWant = DayFill(eye);
+                    if (Flat(eye - fillFrom).sqrMagnitude > 900f) RanchClock.StreetDay = fillWant;      // you arrived from somewhere else
+                    fillFrom = eye;
+                }
+                RanchClock.StreetDay = Mathf.MoveTowards(RanchClock.StreetDay, fillWant, Time.deltaTime * 0.35f);      // as an eye gets used to it
+            }
             // Who cars must not drive into, every frame (a few dozen at most).
             Obstacles.Clear();
             if (!inCity && Time.time < tickAt) return;
-            Vector3 me = PlayerPos;
+            Vector3 me = here = PlayerPos;
             var cart = Jobs.HorseCart.Find();
             if (cart != null && cart.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = cart.transform.position, r = 1f, who = cart });      // cars wait for your cart too (B1812)
             if (player != null && !BusRide.Riding) Obstacles.Add(new Obstacle { pos = me, r = player.Riding ? 0.6f : 0.4f, who = player });
@@ -314,6 +518,9 @@ namespace CityLife
                 if (w != null && w.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = w.transform.position, r = 0.4f, who = w });
             foreach (var c in cars)
                 if (c != null && c.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = c.transform.position, r = c.halfWidth, who = c });
+            int riding = 0;
+            foreach (var b in bikes)
+                if (b != null && b.gameObject.activeSelf) { riding++; Obstacles.Add(new Obstacle { pos = b.transform.position, r = b.halfWidth, who = b }); }
 
             if (Time.time < tickAt) return;
             tickAt = Time.time + 0.5f;
@@ -334,11 +541,25 @@ namespace CityLife
             var cam = Camera.main;
             float hour = Hour;
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
-            Tend<CityWalker>(walkers, walkerCap, Busy(hour, false) * WalkerShare, WalkGone, cam, me, SpawnWalker);
+            bool cycling = hour >= 7f && hour < 19f && RanchClock.Overcast < 0.6f;
+            Tend<CityCar>(bikes, bikeCap, cycling ? 1f : 0f, CarGone, cam, me, SpawnCar);
+            Tend<CityWalker>(walkers, walkerCap, Mathf.Max(0f, Busy(hour, false) * WalkerShare - riding / Mathf.Max(1f, walkerCap)), WalkGone, cam, me, SpawnWalker);
+            // The people in the far streets (B2196, CityLife/FarWalkers): as many of them out as the hour has here. 1 is nobody, 2 everybody.
+            Shader.SetGlobalFloat(FarCrowdId, 1f + Mathf.Clamp01(Busy(hour, false)));
             TendRiders(cam, me, hour);
+            bool dark = hour >= 18.5f || hour < 6.5f;
+            if ((dark ? 1 : 0) != glowState)
+            {
+                glowState = dark ? 1 : 0;
+                foreach (var g in nightGlows) if (g != null) g.SetActive(dark);
+            }
         }
 
         bool lowMemory;
+
+        /// <summary>The pools of light under the bus shelters' roof lamps (B2045), on from 6:30 PM to 6:30 AM.</summary>
+        public GameObject[] nightGlows = new GameObject[0];
+        int glowState = -1;
 
         /// <summary>On a small device fewer people are on the sidewalks while a tour group rides with you (B1813), so the
         /// street is no heavier to draw: two walkers fewer for each tourist.</summary>
@@ -349,6 +570,7 @@ namespace CityLife
         void ClearAll()
         {
             foreach (var c in cars) if (c != null) c.gameObject.SetActive(false);
+            foreach (var b in bikes) if (b != null) b.gameObject.SetActive(false);
             foreach (var w in walkers) if (w != null) w.gameObject.SetActive(false);
             for (int i = riders.Count - 1; i >= 0; i--) Release(i);
         }
@@ -363,8 +585,15 @@ namespace CityLife
                 if (c is CityCar mine && mine.ride != null) { out_++; continue; }       // the player's bus is never put away (B1547)
                 float d = Flat(c.transform.position - me).magnitude;
                 bool seen = Seen(cam, c.transform.position + Vector3.up, 200f);
+                float off = gone, away = c is CityWalker ? WalkAway : CarAway;
+                if (d > away && !SameStreet(c.transform.position, me))
+                {
+                    off = away;
+                    // In front of the camera, but is a building between? Across a park or a plaza they stay.
+                    if (seen && Physics.Linecast(me + Vector3.up * 1.7f, c.transform.position + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore)) seen = false;
+                }
                 bool over = out_ >= want || (c is CityWalker cw && cw.child && (Hour < 8f || Hour >= 19f));   // children are home by 7 PM
-                if ((!seen && (d > gone || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
+                if ((!seen && (d > off || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
                 out_++;
             }
             // Bring out at most two a tick, so a street fills over a few seconds rather than all at once.
@@ -385,7 +614,7 @@ namespace CityLife
         bool SpawnCar(CityCar car, Vector3 me, Camera cam)
         {
             if (segA.Length == 0) return false;
-            for (int tries = 0; tries < 12; tries++)
+            for (int tries = 0; tries < 36; tries++)
             {
                 int s = rng.Next(segA.Length);
                 bool fwd = rng.Next(2) == 0;
@@ -394,10 +623,13 @@ namespace CityLife
                 Vector3 dir = (pb - pa).normalized, right = new Vector3(dir.z, 0f, -dir.x);
                 float len = Vector3.Distance(pa, pb) - 2f * StopBack;
                 float along = (float)rng.NextDouble() * len;
-                Vector3 p = pa + dir * (StopBack + along) + right * LaneOff;
+                Vector3 p = pa + dir * (StopBack + along) + right * (car.bike ? RideOff : LaneOff);
                 float d = Flat(p - me).magnitude;
                 if (d < CarNear || d > CarFar) continue;
-                if (Seen(cam, p + Vector3.up, 150f)) continue;
+                // First a street you can look along, out of your view; then anywhere a building stands between (B2168).
+                bool same = SameStreet(p, me);
+                if (!same && tries < 24) continue;
+                if (Seen(cam, p + Vector3.up, 150f) && (same || !Physics.Linecast(me + Vector3.up * 1.7f, p + Vector3.up, ~0, QueryTriggerInteraction.Ignore))) continue;
                 if (Crowded(p, 14f)) continue;
                 car.gameObject.SetActive(true);
                 car.Begin(a, b, along);
@@ -406,12 +638,26 @@ namespace CityLife
             return false;
         }
 
+        /// <summary>Both on one street, or on the two that meet at a crossing: the city's streets run north-south and east-west.</summary>
+        static bool SameStreet(Vector3 a, Vector3 b) => Mathf.Min(Mathf.Abs(a.x - b.x), Mathf.Abs(a.z - b.z)) < 20f;
+
+        readonly List<int> walkHere = new List<int>();
+        Vector3 here = new Vector3(1e6f, 0f, 1e6f);                     // where the player is
+
         bool SpawnWalker(CityWalker w, Vector3 me, Camera cam)
         {
             if (walkA.Length == 0) return false;
-            for (int tries = 0; tries < 12; tries++)
+            walkHere.Clear();
+            for (int i = 0; i < walkA.Length; i++)
             {
-                int e = rng.Next(walkA.Length);
+                if (walkCross[i]) continue;
+                Vector3 p0 = CornerPos(walkA[i]), p1 = CornerPos(walkB[i]);
+                if (SameStreet(p0, me) && SameStreet(p1, me) && Flat(Vector3.Lerp(p0, p1, 0.5f) - me).sqrMagnitude < (WalkFar + 40f) * (WalkFar + 40f)) walkHere.Add(i);
+            }
+            bool here = walkHere.Count > 1;                 // in a park or at the city's edge: any sidewalk near by, as before
+            for (int tries = 0; tries < 24; tries++)
+            {
+                int e = here ? walkHere[rng.Next(walkHere.Count)] : rng.Next(walkA.Length);
                 if (walkCross[e]) continue;
                 bool fwd = rng.Next(2) == 0;
                 int a = fwd ? walkA[e] : walkB[e], b = fwd ? walkB[e] : walkA[e];
@@ -419,7 +665,7 @@ namespace CityLife
                 Vector3 p = Vector3.Lerp(CornerPos(a), CornerPos(b), t);
                 float d = Flat(p - me).magnitude;
                 if (d < WalkNear || d > WalkFar) continue;
-                if (d < 70f && Seen(cam, p + Vector3.up, 200f)) continue;
+                if (Seen(cam, p + Vector3.up, 200f) ? d < 70f : here && d > WalkSide) continue;
                 bool crowded = false;
                 foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Flat(o.transform.position - p).sqrMagnitude < 9f) crowded = true;
                 if (crowded) continue;
@@ -465,12 +711,14 @@ namespace CityLife
         public bool CarWithin(Vector3 p, float r, CityCar not)
         {
             foreach (var c in cars) if (c != null && c != not && c.gameObject.activeSelf && Flat(c.transform.position - p).sqrMagnitude < r * r) return true;
+            foreach (var b in bikes) if (b != null && b != not && b.gameObject.activeSelf && Flat(b.transform.position - p).sqrMagnitude < r * r) return true;
             return false;
         }
 
         bool Crowded(Vector3 p, float r)
         {
             foreach (var c in cars) if (c != null && c.gameObject.activeSelf && Flat(c.transform.position - p).sqrMagnitude < r * r) return true;
+            foreach (var b in bikes) if (b != null && b.gameObject.activeSelf && Flat(b.transform.position - p).sqrMagnitude < r * r) return true;
             return false;
         }
 
@@ -480,16 +728,20 @@ namespace CityLife
         /// two step off and walk away along the sidewalk.</summary>
         public void BusStopped(CityCar bus)
         {
-            Vector3 front = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, 4.9f));
-            Vector3 rear = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, -0.4f));
+            Vector3 front = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.45f, 0f, 4.9f));
+            Vector3 rear = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.45f, 0f, -0.4f));
             Vector3 mid = Vector3.Lerp(front, rear, 0.5f);
             int on = 0, wantOn = rng.Next(3);
             foreach (var w in walkers)
             {
                 if (on >= wantOn) break;
-                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip) continue;
+                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip || w.push != null) continue;      // a stroller (B2387) goes past the bus
                 if (Flat(w.transform.position - mid).magnitude > (w.WaitingForBus ? 11f : 8f)) continue;
-                w.Board(on % 2 == 0 ? front : rear);
+                // Not through the shelter: someone with a solid between them and the door lets this one go (B2198).
+                Vector3 door = on % 2 == 0 ? front : rear;
+                Vector3 chest = w.transform.position + Vector3.up * 1.1f, doorway = new Vector3(door.x, chest.y, door.z);
+                if (Physics.Linecast(chest, doorway + Flat(chest - doorway).normalized * 0.4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                w.Board(door);
                 on++;
             }
             // Off the bus: onto the nearest stretch of sidewalk beside it.
@@ -512,12 +764,15 @@ namespace CityLife
             for (int k = 0, n = 0; k < walkers.Length && n < off && k < walkerCap; k++)
             {
                 var w = walkers[k];
-                if (w == null || w.gameObject.activeSelf || w.child) continue;
+                if (w == null || w.gameObject.activeSelf || w.child || w.push != null) continue;
                 w.gameObject.SetActive(true);
-                bool ahead = rng.Next(2) == 0;
-                float t = Mathf.Clamp01(bestT + (ahead ? 1f : -1f) * (1.5f + n) / Mathf.Max(1f, pieceLen));
-                if (ahead) w.Alight(n % 2 == 0 ? rear : front, walkA[best], walkB[best], t);
-                else w.Alight(n % 2 == 0 ? rear : front, walkB[best], walkA[best], 1f - t);
+                // From the back door away behind the shelter, from the front door away ahead of it, never through it (B2198).
+                bool atFront = n % 2 == 1;
+                bool withPiece = Vector3.Dot(Flat(CornerPos(walkB[best]) - CornerPos(walkA[best])), bus.transform.forward) > 0f;
+                bool ahead = atFront == withPiece;
+                float t = Mathf.Clamp01(bestT + (ahead ? 1f : -1f) * (atFront ? 10.3f : 5f) / Mathf.Max(1f, pieceLen));
+                if (ahead) w.Alight(atFront ? front : rear, walkA[best], walkB[best], t);
+                else w.Alight(atFront ? front : rear, walkB[best], walkA[best], 1f - t);
                 n++;
             }
         }
@@ -589,22 +844,33 @@ namespace CityLife
                 foreach (var w in want) if (c.Contains(w)) return w;
                 return null;
             }
-            // A high-visibility jacket: a light top tinted fluorescent yellow (B1161).
-            app.shirt = Have("shirt", warm ? "whiteTee" : "creamSweater", "whiteTee", "creamSweater", "skyTee") ?? app.shirt;
+            // A navy uniform coat with a fluorescent vest over it, painted on the coat itself with POLICE across the back
+            // (B2114, Tools/city/make_police_jacket.py). Without its picture: a light top tinted yellow and a panel (B1161).
+            var jacket = Resources.Load<Texture2D>("CityLife/police_jacket_" + (Rider.Headwear.IsBoy(fig.gameObject) ? "M" : "F"));
+            string coat = jacket != null ? Have("shirt", "oliveJacket", "navyShowCoat", "charcoalShowCoat") : null;
+            if (coat == null) Debug.LogWarning("[CityLife] police jacket FAIL: no picture or no coat");
+            app.shirt = coat ?? Have("shirt", warm ? "whiteTee" : "creamSweater", "whiteTee", "creamSweater", "skyTee") ?? app.shirt;
+            app.hair = Have("hair", "bun", "prettyShort") ?? app.hair;                  // tied up under the helmet
+            if (app.hairColor == "blonde" && app.skin == "black") app.hairColor = "black";
             app.pants = Have("pants", "navyBreeches", "blackBreeches") ?? app.pants;
             app.shoes = Have("shoes", "blackTallBoots") ?? app.shoes;
             app.Apply();
-            Tint(app, "shirt", app.shirt, HiVis);
+            Tint(app, "shirt", app.shirt, coat != null ? Color.white : HiVis);
+            if (coat != null) Paint(app, app.shirt, jacket);
+            // Dark navy breeches: the traveler's own (Traveler.Wear) had left their tan on them.
+            Tint(app, "pants", app.pants, new Color(0.13f, 0.16f, 0.27f));
+            // A bay, as most police horses are (B2211): the black coat read as a flat gray horse in build 3765's stills.
+            h.Wear("Bay with a star and strip", "Bay", "Dark bay", "Brown", "Dark brown", "Chestnut", "Sorrel");
             // The horse: no packs, and a fluorescent saddle cloth under the saddle.
             try { h.Pack(false, false, Color.black, Color.black); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police pack: " + e.Message); }
             GameObject cloth = null;
             foreach (var p in h.pads) if (p != null && (cloth == null || p.name.ToLowerInvariant().Contains("white"))) cloth = p;
             foreach (var p in h.pads) if (p != null) p.SetActive(p == cloth);
-            if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
+            if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) if (!PoliceCloth(r)) SetColor(r, coat != null ? new Color(0.11f, 0.14f, 0.25f) : HiVis);
             // Yellow bands on the bridle: the English bridle's browband and noseband colors (B1162).
             if (h.englishBands != null) foreach (var r in h.englishBands.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
             // A navy POLICE panel across the back of the jacket (B1162), on the chest bone so it moves with the rider.
-            try { Panel(h, fig); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police panel: " + e.Message); }
+            try { if (coat != null) ClearPolice(); else Panel(h, fig); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police panel: " + e.Message); }
             var black = new Color(0.05f, 0.05f, 0.06f);
             try { Rider.Headwear.Put(fig.gameObject, "helmet", black, black, 0.16f); }
             catch (System.Exception e) { Debug.LogWarning("[CityLife] police helmet: " + e.Message); }
@@ -613,7 +879,72 @@ namespace CityLife
             Debug.Log("[CityLife] a mounted police officer rides the city streets");
         }
 
-        static readonly Color HiVis = new Color(0.86f, 0.95f, 0.12f);
+        static Material clothMat, clothEdge;
+
+        /// <summary>The police saddle cloth (B2147, Tools/city/make_police_cloth.py): navy quilting, a yellow stripe and POLICE in
+        /// each back corner, with a yellow bound edge. The plain cloth repeats its weave 16 times a meter, so the picture's scale
+        /// here lays it once over the whole cloth. False when the picture or the cloth's materials aren't there.</summary>
+        static bool PoliceCloth(Renderer r)
+        {
+            var picture = Resources.Load<Texture2D>("CityLife/police_cloth");
+            var mats = r.sharedMaterials;
+            int face = -1, edge = -1;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                if (mats[i] == clothMat || mats[i] == clothEdge) { r.SetPropertyBlock(null); return true; }     // wears it already
+                if (mats[i].name.StartsWith("tack_pad_trim")) edge = i;
+                else if (mats[i].name.StartsWith("tack_pad_")) face = i;
+            }
+            if (picture == null || face < 0) { Debug.LogWarning("[CityLife] police cloth FAIL: no picture or no cloth"); return false; }
+            if (clothMat == null)
+            {
+                const float u0 = -7.70f, u1 = 3.34f, v0 = -7.74f, v1 = 7.74f;
+                clothMat = new Material(mats[face]) { name = "PoliceCloth" };
+                clothMat.SetTexture("_BaseMap", picture);
+                clothMat.SetTextureScale("_BaseMap", new Vector2(1f / (u1 - u0), 1f / (v1 - v0)));
+                clothMat.SetTextureOffset("_BaseMap", new Vector2(-u0 / (u1 - u0), -v0 / (v1 - v0)));
+                clothMat.SetColor(BaseColorId, Color.white);
+                clothMat.SetTexture("_BumpMap", null);               // its small weave would be stretched over the cloth
+                clothMat.DisableKeyword("_NORMALMAP");
+            }
+            mats[face] = clothMat;
+            if (edge >= 0)
+            {
+                if (clothEdge == null)
+                {
+                    clothEdge = new Material(mats[edge]) { name = "PoliceClothEdge" };
+                    clothEdge.SetColor(BaseColorId, new Color(0.70f, 0.62f, 0.16f));
+                }
+                mats[edge] = clothEdge;
+            }
+            r.SetPropertyBlock(null);
+            plain[r] = r.sharedMaterials;
+            r.sharedMaterials = mats;
+            return true;
+        }
+        static readonly Dictionary<Renderer, Material[]> plain = new Dictionary<Renderer, Material[]>();
+
+        static readonly Color HiVis = new Color(0.80f, 0.86f, 0.25f);
+        static readonly Dictionary<Texture2D, Material> jackets = new Dictionary<Texture2D, Material>();
+
+        /// <summary>Puts a picture on a clothing pick's meshes (the next Apply puts the pick's own material back).</summary>
+        static void Paint(People.RiderAppearance app, string id, Texture2D picture)
+        {
+            var names = new HashSet<string>();
+            foreach (var o in app.options) if (o.category == "shirt" && o.id == id) foreach (var m in o.meshes) names.Add(m);
+            foreach (var r in app.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!names.Contains(r.gameObject.name) || r.sharedMaterial == null) continue;
+                if (!jackets.TryGetValue(picture, out var mat) || mat == null)
+                {
+                    mat = new Material(r.sharedMaterial) { name = picture.name };
+                    mat.SetTexture("_BaseMap", picture);
+                    jackets[picture] = mat;
+                }
+                r.sharedMaterial = mat;
+            }
+        }
         static Material panelMat;
         static GameObject panel;
 
@@ -730,7 +1061,11 @@ namespace CityLife
             }
             if (h != null && h == officer)
             {
-                foreach (var p in h.pads) if (p != null) foreach (var r in p.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(null);
+                foreach (var p in h.pads) if (p != null) foreach (var r in p.GetComponentsInChildren<Renderer>(true))
+                        {
+                            r.SetPropertyBlock(null);
+                            if (plain.TryGetValue(r, out var own)) { r.sharedMaterials = own; plain.Remove(r); }   // its own cloth again
+                        }
                 if (h.englishBands != null) foreach (var r in h.englishBands.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(null);
                 Kill(panel);
                 panel = null;

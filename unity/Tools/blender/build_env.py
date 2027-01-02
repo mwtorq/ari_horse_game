@@ -8,6 +8,8 @@ Material names are the contract with RanchSceneBuilder.cs (it assigns URP materi
 """
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board_grain
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 ART = argv[-1]
@@ -96,6 +98,7 @@ class Mesh:
         self.bm.free()
         for m in self.mats:
             me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        board_grain.grain(me)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
         for p in me.polygons:
@@ -204,12 +207,8 @@ def round_part(mesh, mat, c, r_bottom, r_top, depth, sides=12):
 _rb = random.Random(7)
 for s in (-1, 1):
     for y0 in STALL_Y:
-        cx = s * (DW + 0.06 + STALL_D / 2)
-        m.box("hay", (cx, y0 + 2.0, FL + 0.03), (STALL_D - 0.14, 3.8, 0.06))                         # bedding
-        for _ in range(4):                                                                           # banked heaps
-            m.box("hay", (cx + _rb.uniform(-0.8, 0.8), y0 + _rb.uniform(1.0, 3.3), FL + _rb.uniform(0.06, 0.1)),
-                  (_rb.uniform(0.9, 1.6), _rb.uniform(0.8, 1.4), 0.08), rz=_rb.uniform(0, 3.1),
-                  ry=_rb.uniform(-0.03, 0.03))
+        for _ in range(28):                     # the draws of the old flat mat, so the bales below stay where they were;
+            _rb.random()                        # the straw itself is laid by straw_bed.py, just before the export
         bx, by = s * (hw - T - 0.24), y0 + 3.55                                                      # water bucket
         round_part(m, "trough_rim", (bx, by, FL + 0.95), 0.125, 0.155, 0.27)
         round_part(m, "trough_water", (bx, by, FL + 1.082), 0.14, 0.14, 0.01)
@@ -447,6 +446,9 @@ for sy in (ly0, ly1):
 _lean = {"door": [LDX, ly0, LFL], "doorHalf": LDW, "doorHeight": LDH, "partition": LPY, "floor": LFL,
          "x": [lx0, lx1], "y": [ly0, ly1], "wall": LT, "roof": [lz_hi, lz_lo], "barnDoor": [hw, FDY, FDW, FDH]}
 barn = m.finish()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import straw_bed
+straw_bed.lay(barn, straw_bed.barn_beds())
 export([barn], "Barn")
 with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
     _json.dump(_lean, f, indent=1)
@@ -476,6 +478,9 @@ m = Mesh("FenceBoard")
 m.box("fence_white", (0, 0, 0.55), (0.13, 0.13, 1.6))
 for z in (0.45, 0.8, 1.15):
     m.box("fence_white", (SEG / 2, -0.085, z), (SEG + 0.06, 0.035, 0.14))
+for v in m.bm.verts:              # a rail starts 3 mm behind the end of the one before it, so the two never flicker at the post
+    if abs(v.co.x + 0.03) < 0.002 and v.co.y < -0.06:
+        v.co.y += 0.003
 export([m.finish()], "FenceBoard")
 clear()
 
@@ -489,7 +494,7 @@ GATE = 3.6
 m = Mesh("FenceGate")
 m.box("fence_white", (0, 0, 0.6), (0.16, 0.16, 1.7))
 for z in (0.3, 0.72, 1.14):
-    m.box("fence_white", (GATE / 2, -0.12, z), (GATE - 0.2, 0.04, 0.12))
+    m.box("fence_white", (GATE / 2, -0.12, z), (GATE - 0.21, 0.04, 0.12))
 for x in (0.15, GATE - 0.15):
     m.box("fence_white", (x, -0.12, 0.72), (0.1, 0.045, 1.0))
 m.beam("fence_white", (0.2, -0.15, 0.3), (GATE - 0.2, -0.15, 1.14), 0.04, 0.12)
@@ -548,6 +553,47 @@ class Raw:
                 nrm = u * math.cos(a) + w * math.sin(a)
                 self.v.append(tuple(p + nrm * radii[k]))
                 self.n.append(tuple(nrm))
+            rings.append((b, dist))
+        for (b0, d0), (b1, d1) in zip(rings[:-1], rings[1:]):
+            for i in range(sides):
+                self.f.append((b0 + i, b0 + i + 1, b1 + i + 1, b1 + i))
+                u0, u1 = i / sides * 2, (i + 1) / sides * 2
+                self.uv.append([(u0, d0 / vscale), (u1, d0 / vscale), (u1, d1 / vscale), (u0, d1 / vscale)])
+                self.mi.append(idx)
+
+    def trunk(self, mat, at, height, radius, sides, seed, vscale=1.4):
+        """A tree's trunk (B1984): the old one was a smooth cone, twice as wide at the grass as at head height, and stood
+        on the lawn like a traffic cone. This one is nearly straight, swells only over the last half meter, and runs out
+        into uneven root ridges that go under the grass. `at` gives the middle at a share of the height."""
+        r_ = random.Random(seed)
+        idx = self.mat(mat)
+        lobes = 3 if sides < 9 else 5
+        p1, p2, p3 = (r_.uniform(0, math.tau) for _ in range(3))
+        zs = [-0.25, 0.0, 0.14, 0.34, 0.7, 1.4] if sides >= 9 else [-0.25, 0.05, 0.4, 1.3]
+        ts = [(z + 0.25) / (height * 0.9 + 0.25) for z in zs]
+        ts += [k / 8 for k in range(1, 9) if k / 8 > ts[-1] + 0.05]
+
+        def rad(t, a):
+            z = height * 0.9 * t - 0.25 * (1 - t)
+            stem = radius * (1 - 0.86 * t) * (0.8 + 0.2 * min(1, t * 3))
+            ridge = 0.62 * math.cos(lobes * a + p1) + 0.38 * math.cos((lobes - 2) * a + p2)
+            flare = radius * 0.5 * math.exp(-max(z + 0.05, 0) / 0.3)
+            return max(0.035, stem * (1 + 0.07 * ridge * math.exp(-max(z, 0) / 2.5) + 0.03 * math.sin(a + p3 + z * 0.9)) + flare * (1 + 0.85 * ridge))
+
+        rings, dist = [], 0.0
+        for k, t in enumerate(ts):
+            c = at(t)
+            if k:
+                dist += (c - at(ts[k - 1])).length
+            b = len(self.v)
+            for i in range(sides + 1):
+                a = i % sides / sides * math.tau
+                r, e = rad(t, a), 0.05
+                out, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+                up = (rad(min(1, t + 0.004), a) - rad(max(0, t - 0.004), a)) / (height * 0.9 * (min(1, t + 0.004) - max(0, t - 0.004)))
+                n = (out - side * ((rad(t, a + e) - rad(t, a - e)) / (2 * e * r)) - Vector((0, 0, 1)) * up).normalized()
+                self.v.append(tuple(c + out * r))
+                self.n.append(tuple(n))
             rings.append((b, dist))
         for (b0, d0), (b1, d1) in zip(rings[:-1], rings[1:]):
             for i in range(sides):
@@ -644,14 +690,18 @@ def leaf_card(raw, mat, r_, center, out, crown_c, size, tiles, tilt=0.6, up_bias
     raw.quad(mat, pts, normals, atlas_uv(r_.choice(tiles), 2, 2))
 
 
-def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None):
+def canopy(raw, r_, mat, puffs, cards, size, crown_c, flat_bottom=None, core=0.74, squash=1.0, open_under=None, hide=0.0, least=30):
     """Leaf cards over a set of (center, radius) masses. squash flattens each mass; open_under leaves the
-    underside of each mass bare below that fraction of its radius, so limbs and shade show from below."""
+    underside of each mass bare below that fraction of its radius, so limbs and shade show from below. hide (m)
+    keeps the solid cores out of sight (B1984): none in a mass smaller than that, the rest drawn in toward the crown's
+    middle, and no mass with only a handful of leaves. They showed in the outline as smooth balls."""
     total = sum(r * r for _, r in puffs)
     for i, (c, r) in enumerate(puffs):
         if core:
-            raw.blob("canopy_core", c, r * core, 0.9 * squash, seed=r_.randrange(1 << 30))
-        want = max(6, int(cards * r * r / total))
+            blob_seed = r_.randrange(1 << 30)
+            if r >= hide:
+                raw.blob("canopy_core", c.lerp(crown_c, 0.3) if hide else c, r * core, 0.9 * squash, seed=blob_seed)
+        want = max(least if hide else 6, int(cards * r * r / total))
         made = tries = 0
         while made < want and tries < want * 12:
             tries += 1
@@ -675,6 +725,39 @@ def bough(a, b, lift, n=5):
     return [a.lerp(mid, t).lerp(mid.lerp(b, t), t) for t in [k / (n - 1) for k in range(n)]]
 
 
+def branches(raw, seed, tubes, puffs, on_trunk, crown_c, crown_h, near):
+    """The smaller branches that carry each leaf mass (B1984, build 3765): in winter the crowns showed a bare pole with
+    a few stubs and a ball of loose twigs round it. Every mass now hangs on a branch from the limb or leader nearest to
+    it, and that branch forks toward the crown's outline. The light trees get their limbs here as well. Draws its own
+    random numbers, so the leaves stay where they were."""
+    r_ = random.Random(seed + 7000)
+    wood = [(p, r0 * (1 - 0.82 * k / (len(pts) - 1)) + 0.02) for pts, r0 in tubes for k, p in enumerate(pts)]
+    if not near:
+        for pts, r0 in tubes:
+            a, m, b = pts[0], pts[len(pts) // 2], pts[-1]
+            raw.tube("bark", [a, m, b], [max(0.05, r0), max(0.04, r0 * 0.6), 0.025], 3)
+    low = crown_c.z - crown_h * 0.5
+    wood += [on_trunk(low + crown_h * f / 10) for f in range(1, 10)]
+    ends = {(round(pts[-1].x, 3), round(pts[-1].y, 3), round(pts[-1].z, 3)) for pts, _ in tubes}
+    for c, r in puffs:
+        if (round(c.x, 3), round(c.y, 3), round(c.z, 3)) not in ends:
+            q, qr = min(wood, key=lambda w: (w[0] - c).length + max(0.0, w[0].z - c.z) * 2)
+            at = q + (c - q) * 0.97
+            side = Vector((r_.uniform(-1, 1), r_.uniform(-1, 1), r_.uniform(-0.6, 0.2))) * (c - q).length * 0.12
+            raw.tube("bark", [q, q.lerp(at, 0.5) + side, at], [min(0.09, qr * 0.6), min(0.06, qr * 0.42), 0.022], 4 if near else 3)
+        out = c - crown_c
+        out = out.normalized() if out.length > 0.3 else Vector((0, 0, 1))
+        for k in range(4 if near else 1):
+            d = (rand_dir(r_) * 0.95 + out + Vector((0, 0, 0.35))).normalized()
+            q = min((w[0] for w in wood), key=lambda w: (w - c).length).lerp(c, r_.uniform(0.35, 1.0))
+            tip = c + Vector((d.x, d.y, d.z * 0.9)) * r * r_.uniform(0.85, 1.05)
+            bend = rand_dir(r_) * (tip - q).length * 0.1
+            if near:
+                raw.tube("bark", [q, q.lerp(tip, 0.5) + bend, tip], [0.034, 0.022, 0.007], 3)
+            else:
+                raw.tube("bark", [q, tip], [0.04, 0.012], 3)
+
+
 def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True, core=0.6):
     """Broadleaf tree built the way one grows: a trunk and leader, limbs leaving the trunk at different heights
     and compass directions, and a flattened leaf mass (plus smaller side masses) at the end of each limb.
@@ -690,14 +773,36 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         t = k / 8
         sway = Vector((math.sin(t * 2.1 + seed) * 0.2, math.cos(t * 1.7 + seed) * 0.16, 0)) * trunk_r * 2.4 * t
         tp.append(Vector((top.x * t * t, top.y * t * t, (height * 0.9) * t - 0.25 * (1 - t))) + sway)
+        if k > 3:                                             # inside the crown the leader leans away from each limb it gives off
+            turn = k * 2.399963 + seed
+            tp[-1] += Vector((math.cos(turn), math.sin(turn), 0)) * crown_r * 0.045 * min(1.0, (k - 3) / 2)
         tr.append(max(0.035, trunk_r * (1.75 - 0.75 * min(1, t * 5)) * (1 - 0.86 * t)))
-    raw.tube("bark", tp, tr, sides)
+
+    def middle(t):
+        i = min(7, int(t * 8))
+        return tp[i].lerp(tp[i + 1], t * 8 - i)
+
+    raw.trunk("bark", middle, height, trunk_r, max(7, sides + 4 if sides > 5 else 7), seed + 900)
 
     def on_trunk(z):
         t = max(0.0, min(1.0, z / (height * 0.9)))
         k = t * 8
         i = min(7, int(k))
         return tp[i].lerp(tp[i + 1], k - i), tr[i] + (tr[i + 1] - tr[i]) * (k - i)
+
+    def fit(c, r):
+        """Keeps a leaf mass inside the crown's outline (B1984, build 3756): a dome, widest a third of the way up. Left to
+        themselves the masses at the top all stood at one height and the low ones stuck out as a skirt, so from the
+        ground a tree looked like a box on a plate. The light trees too: one mass stood out beside the trunk as a ball."""
+        h = max(0.0, min(1.0, (c.z - base) / crown_h))
+        ax = Vector((top.x, top.y, 0)) * (c.z / height) ** 2
+        off = Vector((c.x - ax.x, c.y - ax.y, 0))
+        wide = crown_r * (max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 if h > 0.34 else 0.78 + 0.22 * h / 0.34)
+        d = min(off.length, max(0.0, wide * 1.04 - r * 0.8)) * (1.0 if limbs else 0.84)   # few cards: a mass far out came loose
+        if off.length > 1e-4:
+            off = off.normalized() * d
+        roof = base + crown_h * (0.34 + 0.7 * max(0.0, 1 - ((d + r * 0.35) / (crown_r * 1.1)) ** 2) ** 0.8)
+        return Vector((ax.x + off.x, ax.y + off.y, min(c.z, max(base + r * 0.5, roof - r * 0.9))))
 
     puffs, tubes = [], []
     n_limbs = max(4, n_puffs // 2)
@@ -712,6 +817,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         tip = root + Vector((math.cos(az) * reach, math.sin(az) * reach, rise))
         pr = crown_r * r_.uniform(0.36, 0.5) * (1.0 - 0.15 * f)
         tip.z = min(tip.z, height - pr * 0.6)
+        tip = fit(tip, pr)
         puffs.append((tip, pr))
         limb_r = max(0.05, r_at * r_.uniform(0.5, 0.68))
         tubes.append((bough(root, tip, reach * 0.25), limb_r))
@@ -719,7 +825,9 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
             t = r_.uniform(0.35, 0.85)
             side = Vector((-math.sin(az), math.cos(az), 0)) * r_.choice((-1, 1)) * reach * r_.uniform(0.28, 0.5)
             c = root.lerp(tip, t) + side + Vector((0, 0, r_.uniform(0.1, 0.9) * pr))
-            puffs.append((c, pr * r_.uniform(0.6, 0.9)))
+            small = pr * r_.uniform(0.6, 0.9)
+            c = fit(c, small)
+            puffs.append((c, small))
             tubes.append((bough(root.lerp(tip, t * 0.7), c, 0.2, n=4), limb_r * 0.45))
     for i in range(7):                                         # the top and the heart of the crown, round the leader
         a = az + i * 2.399963
@@ -727,16 +835,25 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         pr = crown_r * r_.uniform(0.34, 0.46)
         drop = pr * r_.uniform(0.75, 1.1) + (crown_h * 0.11 * (i - 2) if i > 2 else 0.0)
         lead = on_trunk(height - drop)[0]
-        puffs.append((Vector((lead.x + math.cos(a) * k, lead.y + math.sin(a) * k, height - drop)), pr))
+        puffs.append((fit(Vector((lead.x + math.cos(a) * k, lead.y + math.sin(a) * k, height - drop)), pr), pr))
+    if limbs:
+        puffs.append((on_trunk(height)[0].lerp(Vector((top.x, top.y, height)), 0.5) + Vector((0, 0, -crown_r * 0.1)), crown_r * 0.27))
+    edge = random.Random(seed + 500)                           # boughs that stand out a little, so no two sides have the same outline
+    for i in range(6 if limbs else 0):
+        a, h, pr = i * 2.399963 + edge.uniform(-0.5, 0.5), edge.uniform(0.2, 0.68), crown_r * edge.uniform(0.17, 0.26)
+        wide = crown_r * max(0.0, 1 - ((h - 0.34) / 0.7) ** 2) ** 0.75 * edge.uniform(0.8, 0.95) * (0.84 if name == "TreeHero" else 1.0)   # by the house one bough hung loose in the sky (build 3765)
+        z = base + crown_h * h
+        puffs.append((Vector((top.x * (z / height) ** 2 + math.cos(a) * wide, top.y * (z / height) ** 2 + math.sin(a) * wide, z)), pr))
     if limbs:
         for pts, r0 in tubes:
             n = len(pts)
             raw.tube("bark", pts, [r0 * (1 - 0.82 * k / (n - 1)) + 0.02 for k in range(n)], max(5, sides - 3))
+    branches(raw, seed, tubes, puffs, on_trunk, crown_c, crown_h, limbs)
     # Rounder, fuller leaf masses (B447): each mass is nearly a ball, a little larger, and leafed almost all the
     # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
     puffs = [(c, r * 1.12) for c, r in puffs]
     canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=core, squash=0.93,
-           open_under=0.86)
+           open_under=0.86, hide=crown_r * 0.34, least=30 if limbs else 12)
     export_raw(raw)
 
 
@@ -766,15 +883,18 @@ def make_shrub(name, seed, radius, height, mat, cards):
 
 
 def make_tuft(name, seed, width, height, tiles, quads=3, bend=0.25):
-    """Crossed alpha-tested grass cards. Normals point up so tufts take the same light as the lawn under them."""
+    """Alpha-tested grass cards standing in a loose clump, each leaning out of it. Normals point up so tufts take the same
+    light as the lawn under them. The cards used to cross in the middle: looked down on, a tuft by itself was a flat green
+    star (B1984, build 3765). Rebuild the three tufts alone with Tools/blender/build_tufts.py."""
     r_ = random.Random(seed)
     raw = Raw(name)
     up = (0, 0, 1)
     for q in range(quads):
-        a = q / quads * math.pi + r_.uniform(-0.2, 0.2)
+        a = q / quads * math.pi + r_.uniform(-0.3, 0.3)
         d = Vector((math.cos(a), math.sin(a), 0))
-        side = Vector((-d.y, d.x, 0)) * bend * height * r_.uniform(-1, 1)
-        off = Vector((r_.uniform(-0.1, 0.1), r_.uniform(-0.1, 0.1), 0)) * width
+        out = Vector((-d.y, d.x, 0)) * (1 if q != 1 else -1)
+        off = out * width * r_.uniform(0.09, 0.16) + d * width * r_.uniform(-0.12, 0.12)
+        side = out * height * bend * r_.uniform(0.5, 1.2)
         h = height * r_.uniform(0.8, 1.1)
         w = width / 2 * r_.uniform(0.85, 1.1)
         pts = [off - d * w, off + d * w, off + d * w + side + Vector((0, 0, h)), off - d * w + side + Vector((0, 0, h))]
@@ -792,11 +912,11 @@ make_tree("TreeB",      27,  12.5,  6.0,   9.6,   0.56,  13,  1400, 1.55, lean=(
 make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(0.4, -0.5), core=0.4)
 # The tree in the iron grates of the town's and the city's sidewalks (B1836): a young street tree, pruned up to a clear
 # trunk and narrow enough to stay over the sidewalk. The bigger trees, shrunk, hung over the road from head height.
-make_tree("TreeStreet", 19,  6.4,   1.55,  3.7,   0.095, 8,   640,  0.62, lean=(0.05, -0.05), core=0.35)
+# It is now grown by Tools/city/build_street_tree.py (B2127), which reuses Raw, leaf_card and export_raw from this file.
 make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
-make_tree("TreeFarB",   63,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
+make_tree("TreeFarB",   64,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
 make_shrub("ShrubGreen", 5, 0.85, 1.1, "leaf_cards", 560)
 make_shrub("ShrubBloom", 8, 0.8, 1.0, "bloom_cards", 520)
-make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1))
-make_tuft("GrassTall", 2, 0.72, 0.36, (2, 3, 0))
+make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1), bend=0.45)
+make_tuft("GrassTall", 2, 0.72, 0.36, (2, 3, 2), bend=0.3)
 make_tuft("Wildflowers", 3, 0.66, 0.44, (4, 5, 6, 7))

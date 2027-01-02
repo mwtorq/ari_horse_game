@@ -1424,6 +1424,8 @@ for name, c, r, fall in pads:
         continue
     if name in ("mission", "linecamp"):                                # worn bare yards (B1014, B1018), not mown lawns
         continue
+    if name in ("village_winter", "igloos"):                           # snow lies here: green under it read as turquoise ice (B2092)
+        continue
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
 # Town street grid (B520), used by the ground paint here and the buildings further down.
 MAIN_Z, SHOP_SET, LANE = 12.5, 6.5, 47.0              # shop centers 12.5 m off Main Street's center line
@@ -2002,7 +2004,7 @@ for i_, (fx_, fz_, hw_, hd_) in enumerate(_feet):
         put("GardenBed", gx_, gz_, r=0.0 if not along_x else 90.0, col=1, y=base_y)
         n_bed += 1
 print("town yards: fence pieces", n_fence, "garden beds", n_bed)
-# Where the paving meets the dirt roads: the asphalt narrows and the sidewalks ramp down (no hard edge).
+# Where the paving meets the dirt roads: the asphalt breaks off in a ragged edge and the sidewalks ramp down.
 put("TownStreetEnd", C[0] + 66.0, C[1], r=0.0, col=2, y=base_y)
 put("TownStreetEnd", C[0] - 66.0, C[1], r=180.0, col=2, y=base_y)
 put("TownStreetEndB", C[0], C[1] + 66.0, r=-90.0, col=2, y=base_y)
@@ -2644,7 +2646,7 @@ for ci_ in range(-14, 15):
         if math.hypot(ci_ - OLD_TOWN[0], cj_ - OLD_TOWN[1]) < 1.6:      # Old Town: a full row of low old buildings
             picks = [(sx * 15.0, sz * 15.0, LOW) for sx in (-1, 1) for sz in (-1, 1)]
         elif dc < 260 or (ci_ in (1, 2) and cj_ in (0, 1)):
-            picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
+            picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (14.0, 14.0, TALL)]
         elif dc < 620:
             picks = [(sx * 15.0, sz * 15.0, MID if rng_c.random() < 0.65 else LOW)
                      for sx in (-1, 1) for sz in (-1, 1) if rng_c.random() < 0.7]
@@ -2977,7 +2979,7 @@ for k_ in range(26):
     x_, z_ = Qy[0] + math.cos(th_) * rr_, Qy[1] + 20 + math.sin(th_) * rr_
     r_, s_ = float(rng_cp.uniform(0, 360)), float(rng_cp.uniform(1.5, 4.0))
     if not _quarry_way(x_, z_, s_):
-        put("BeachRock", x_, z_, r=r_, s=s_, col=1, dy=-0.25)
+        put("QuarryRubble", x_, z_, r=r_, s=s_, col=1, dy=-0.25)
 # The quarry at work: a derrick on the rim, swung out over the pit, and sawn blocks stacked round the yard, on the
 # pit's floor and along the outer edge of the benches.
 put("QuarryDerrick", QUARRY_PIT[0] + PIT_R + 2.5, QUARRY_PIT[1] + 3.0, r=yaw_to(-1.0, -0.1), col=2)
@@ -3014,9 +3016,11 @@ for k_ in range(13):
 board("Hoodoo Garden", _mr[3][0] - 30, _mr[3][1] - 9, Hd)
 LATE_PLACES.append(("Hoodoo Garden", Hd[0], Hd[1], 0))
 Cc = P["canyoncamp"]
+# The tents stand on the terrace that camp_pad.py levels north and east of the road's bend (B1984: they stood on
+# the bank, doors in the air), 3.5 m east of the place's middle so the west tent clears the road.
 for k_ in range(3):
-    put("CampTent", Cc[0] - 5 + 5 * k_, Cc[1] + 5, r=180.0 + 20 * (k_ - 1), col=1)
-put("Campfire", Cc[0], Cc[1] - 2, col=1)
+    put("CampTent", Cc[0] - 1.5 + 5 * k_, Cc[1] + 4.5, r=180.0 + 20 * (k_ - 1), col=1)
+put("Campfire", Cc[0] + 3.5, Cc[1] - 1.2, col=1)
 put("HitchRail", Cc[0] + 7, Cc[1] - 5, r=90, col=1)
 LATE_PLACES.append(("Canyon Camp", Cc[0], Cc[1], 0))
 Ov = P["overlook"]
@@ -3317,7 +3321,7 @@ put("ChuckWagon", *local(Lc, lf_, 6, 14), r=lf_ + 70, col=2)                # th
 put("SaddleShed", *local(Lc, lf_, -17, -10), r=lf_ + 90, col=2)              # tack lean-to by the woodpile
 for bx_, bz_ in ((1.0, 2.0), (1.9, 2.6)):                                    # water barrels by the door
     put("Barrel", *local(Lc, lf_, bx_, bz_), r=lf_ + 15 + 40 * bx_, col=1)
-put("CampKit", *local(Lc, lf_, -2, 13), r=lf_ + 30, s=1.15, col=0)                   # bedrolls, coffee pot and dutch oven round the fire
+put("CampKit", *local(Lc, lf_, -2, 13), r=lf_ + 30, s=1.15, col=2)                   # bedrolls, coffee pot and dutch oven round the fire; solid, or feet sink into the bedding
 _r87 = np.random.default_rng(8518)                                            # rough grass left standing along the corral
 for k_ in range(14):                                                          # rails and round the cabin, a second woodpile
     i_ = k_ % 4
@@ -3506,7 +3510,7 @@ fy_ = yaw_to(ROADS[24]["pts"][0][0] - Fg[0], ROADS[24]["pts"][0][1] - Fg[1])
 cs_ = [local(Fg, fy_, u_, v_) for u_, v_ in ((-35, -20), (35, -20), (35, 30), (-35, 30))]
 for k_ in range(4):
     fence_line(cs_[k_], cs_[(k_ + 1) % 4], gap=(4.0, 8.0) if k_ == 0 else None)
-put("Grandstand", *local(Fg, fy_, 0, -32), r=fy_ + 180, col=2)
+put("Grandstand", *local(Fg, fy_, 0, -32), r=fy_, col=2)                     # its benches look over the ring (they looked away from it, B1984)
 for k_ in range(6):
     tx_, tz_ = local(Fg, fy_, -45 + 18 * k_, 52)
     put("FairTent", tx_, tz_, r=fy_ + 180, col=2)
@@ -4145,6 +4149,12 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # The outer half of the streets on the city's edge (B1957): added to the finished data the same way.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_rim.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_lanes.py"), OUT], check=True)
+# The Mountain Hut stands on a craggy spur its lane can climb, in place of a smooth 135 m bell (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hut_hill.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_hut.py"), OUT], check=True)
+# Ravines and bare rock on the mountains, pines instead of leafy trees up high and in the snow (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mountain_ravines.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mountain_trees.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "forest_lanes.py"), OUT], check=True)
 # Ridge Vineyard: tilled soil under the vines and worn dirt at the farm doors (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_ground.py"), OUT], check=True)
@@ -4159,8 +4169,143 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # Trampled ground along the front of the County Fair's stalls (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fair_ground.py"), OUT], check=True)
 # Meadow down to the brooks' waterline in place of two even sand strips (B1984).
+# Spring heads where a brook starts or stops in open land, and the Rodeo Grounds brook joined up (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_heads.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_banks.py"), OUT], check=True)
 # Sand lying in soft drifts over the red rock country, in place of one even orange (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_drifts.py"), OUT], check=True)
 # Low scrub in place of forest trees on the desert's sand and red rock (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
+# Red slickrock spreading from the foot of the rock spires, the Stone Arch and the waterfall (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "red_aprons.py"), OUT], check=True)
+# Rough grass on the bare verge between the city's outer street and the bluffs (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_verge.py"), OUT], check=True)
+# The oasis: a damp bank, lush grass and a ragged edge on the sand instead of one ruled lawn (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oasis_ground.py"), OUT], check=True)
+# Ridge pasture: hedgerows and lone shade trees in the open green west of the vineyard (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_trees.py"), OUT], check=True)
+# Canyon camp: a level terrace for the tents, cut into the bank beside the road (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "camp_pad.py"), OUT], check=True)
+# Canyon camp: trodden dirt around the fire and tents, no lawn tufts on the slickrock (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "camp_ground.py"), OUT], check=True)
+# No road gravel on the steep red cliffs: the rock under it shows (B1984, build 3756, canyon camp).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "steep_dirt.py"), OUT], check=True)
+# The old well: trodden dirt at the well and thin dry grass around it instead of a thick lawn (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "well_ground.py"), OUT], check=True)
+# Canyon country: stretches of bedded rock wall against the smooth red cliffs (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_walls.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wall_gaps.py"), OUT], check=True)
+# Fallen rock under the canyon walls, around the rock spires and by the Stone Arch (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_rocks.py"), OUT], check=True)
+# Bunch grass, yucca and small stones at the foot of the cliffs and in the shelter of fallen rock (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_plants.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "falls_bank.py"), OUT], check=True)
+# Damp sand, weed, driftwood, stones and marram on the beaches people visit (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shore_life.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "marram_drifts.py"), OUT], check=True)
+# Gannet Rock and the lighthouse cape with natural shores, no brown discs on the sea bed (B1984, build 3766).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sea_shapes.py"), OUT], check=True)
+# Darker gravel in broad stretches across the open sand (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sand_drifts.py"), OUT], check=True)
+# Dry washes and low brush on the floor of the red canyons (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "canyon_floor.py"), OUT], check=True)
+# Ridge Vineyard: a post-and-wire fence with a gate around the vines (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "vine_fence.py"), OUT], check=True)
+# Desert village: trodden earth around the houses, yard walls, a windpump and palms at the well (B1984)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_yards.py"), OUT], check=True)
+# Tracks over open sand wander and are half swept over, in place of ruler-straight gray bands (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_track.py"), OUT], check=True)
+# Tongues of turf between ragged outcrops on the river bluffs, in place of one even gray band (B1984, build 3748).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "turf_banks.py"), OUT], check=True)
+# Open grassland: drifts of dry and lush tone, so a pasture seen from far is not one even green (B1984). Last of the ground paint.
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "green_drifts.py"), OUT], check=True)
+# Reed beds, mud and sedge along the two marshes' pools, and no trees standing in them (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "reed_shores.py"), OUT], check=True)
+# A darker floor under closed woods, after every other ground paint (B1984; proposed by the Ridge thread).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_shade.py"), OUT], check=True)
+# No straight seam where the two passes above stop at the old sea floor's box (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "soft_seams.py"), OUT], check=True)
+# Needles, ferns and fallen trunks on the floor of the dark forest (B1984, build 3756).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark_floor.py"), OUT], check=True)
+# Willows and a few trees around every spring (B1984, build 3765).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "spring_thickets.py"), OUT], check=True)
+# Willows, ferns, reeds and stones along the brooks (B1984, build 3766).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_life.py"), OUT], check=True)
+# Sedge drifts, a second row of reeds and low willows over the two marshes' wet ground (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "marsh_growth.py"), OUT], check=True)
+# The snow country's edge breaks up in patches and tawny grass, with pines in place of leafy trees (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "snow_line.py"), OUT], check=True)
+# And the desert's, the sagebrush country's and the canyon's: patches of sand in dry grass, sagebrush in place of trees.
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dry_line.py"), OUT], check=True)
+# Woods of old and young trees, and shrubs, ferns and fallen trunks along their edges by the roads (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tree_ages.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_edges.py"), OUT], check=True)
+# Fallen masonry, shrubs and trodden ground at the Castle Ruins (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ruin_yard.py"), OUT], check=True)
+# Fallen blocks and red grit at the foot of the red cliffs (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wall_talus.py"), OUT], check=True)
+# Drifts of sagebrush around the desert places (B1984, build 3765).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sage_flats.py"), OUT], check=True)
+# The slope over each cave's mouth closed again: the sky showed through the last of its openings (B1984, build 3765).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_caps.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_thresholds.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_hills.py"), OUT], check=True)
+# No even wash of grass paint in the desert and on the sea's shore, which drew the sand olive (B1984, build 3765).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dry_sand.py"), OUT], check=True)
+# Dunes on the bar of sand between the Saltmarsh and the sea (B1984, build 3766).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "barrier_dunes.py"), OUT], check=True)
+# Worn paths, shrubs, a clothesline and shade trees at the country homesteads (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "homestead_yards.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "front_lawns.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "snow_patches.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cold_rim.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mill_yard.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "worn_grounds.py"), OUT], check=True)
+# Concession wagons, strings of lamps and a trodden walk at the County Fair (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fair_midway.py"), OUT], check=True)
+# Fenced yards, woodsheds, firewood and two cutters in the Winter Village (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "winter_yards.py"), OUT], check=True)
+# The railroad ends at a bumping post short of the houses, and the other way where the old line was torn up (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "rail_line.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "rail_end.py"), OUT], check=True)
+# Churned earth, stumps and heaps of limbs at the logging camp (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "log_yard.py"), OUT], check=True)
+# No yellow rim of dry grass beside dirt lanes and yards (B1984, build 3756). Last of all the ground paint.
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane_edges.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "quarry_edge.py"), OUT], check=True)
+# The sea's edge runs smoothly along the beaches, not in 2 m steps (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "smooth_shore.py"), OUT], check=True)
+# Coves and points along every pond and lake in place of exact ovals, then the water's depth from the finished ground (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_bends.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "soft_land.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pond_shores.py"), OUT], check=True)
+# Crop fields side by side along the roads, with hedgerows, in place of plots at odd angles over each other (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "farm_fields.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "bluff_gaps.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wall_gaps.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "upper_beds.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "slope_blocks.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "overlook_edge.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "quarry_stone.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "river_woods.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "open_country.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "clear_views.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "farm_lanes.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "barn_yards.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tide_line.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "harbor_boats.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "street_ends.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sea_way.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tidy_up.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "snowy_roads.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "level_pads.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fence_ends.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_stone.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "marsh_floor.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane_edges.py"), OUT], check=True)
+# again, on the new shores: its plants find the water's edge by themselves and the first set is taken out
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seabed_life.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_joins.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_depth.py"), OUT], check=True)
+# The map screen's painting, from the finished land (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_ground.py"), OUT], check=True)

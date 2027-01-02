@@ -27,6 +27,7 @@ namespace Ranch.EditorTools
             public string name, @base, normal, metallicGloss, occlusion, cull;
             public float[] color;
             public float smoothness, metallic, alphaClip, normalScale;
+            public float tile;      // repeats of the picture for each repeat drawn into the model; 0 leaves it at 1
             public bool instancing;
         }
         [Serializable] class TerrainLayerSpec { public string key, @base, normal; public float tile; }
@@ -134,6 +135,7 @@ namespace Ranch.EditorTools
                     File.Exists(Path.GetFullPath($"{Art}/Models/{horse.model}.fbx")))
                 {
                     var built = BuildHorse(horse, world);
+                    Breeds.EditorTools.BreedSetup.Plain(built);
                     // Nana's starter Morgan moved to the Paint body (B481) but keeps its old object name, which
                     // keys its saved needs, name and stall and which the creator looks for.
                     if (built != null && !string.IsNullOrEmpty(horse.objectName)) built.gameObject.name = horse.objectName;
@@ -261,6 +263,9 @@ namespace Ranch.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] opening set skipped: " + e); }
 
+            try { Rider.EditorTools.SnowCapsBuild.Build(Gen); }               // snow on the fences in winter (B2338)
+            catch (Exception e) { Debug.LogWarning("[Ranch] snow caps skipped: " + e); }
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
@@ -286,11 +291,17 @@ namespace Ranch.EditorTools
             urp.shadowCascadeCount = 2;
             urp.mainLightShadowmapResolution = 2048;
             // Depth bias 2 (default 1): at 1 the rider and townsfolk faces shaded themselves in sunlight (pale bands
-            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026). Normal bias stays 1.
-            urp.shadowDepthBias = 2f;
+            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026).
+            urp.shadowDepthBias = 2.2f;
+            // Normal bias draws everything thinner in the shadow map, by about 11 cm at 1 with soft shadows: nobody's legs cast
+            // a shadow, so people standing in the sun hung in the air over the shadow of their chest (build 3766, the trainer).
+            urp.shadowNormalBias = 0.6f;
             AssetDatabase.CreateAsset(urp, Gen + "/RanchURP.asset");
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
+            // The sharp near half of the shadow map ends at 16 m, not 22: finer steps close up, for both biases above too.
+            var split = so.FindProperty("m_Cascade2Split");
+            if (split != null) split.floatValue = 0.18f; else Debug.LogWarning("[Ranch] URP field missing: m_Cascade2Split");
             SetBool(so, "m_UseSRPBatcher", true);
             // Lamps (the barn's, and any the world adds) are lit per pixel, without shadows. At most four light one
             // object (B790): with two, a room built as one piece showed only its two nearest lamps and the rest of it
@@ -361,13 +372,29 @@ namespace Ranch.EditorTools
 
         // ------------------------------------------------------------------ materials + prefabs
         static Texture2D Tex(string rel) =>
-            string.IsNullOrEmpty(rel) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/" + rel);
+            string.IsNullOrEmpty(rel) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(rel.StartsWith("Assets/") ? rel : Art + "/" + rel);
 
         static Material CreateMaterial(MaterialSpec s)
         {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
+            // Leaf cards take Ranch/Leaf (B1984): URP Lit's light from the ground, but crown tops lighter and warmer
+            // seen from above, where URP Lit left forests as dark patches on the grass.
+            // So does the crown's solid core (_CFlat 1): in URP Lit its own shade drew it as black holes between the leaves.
+            var leafShader = s.name == "leaf_cards" || s.name == "canopy_core" ? Shader.Find("Ranch/Leaf") : null;
+            // Grass and flower tufts take Ranch/Tuft (B1984): URP Lit's light, with the far land's light and dark clumps.
+            if (s.name == "ground_tufts")
+            {
+                var tuft = Shader.Find("Ranch/Tuft");
+                if (tuft != null && !ShaderUtil.ShaderHasError(tuft)) leafShader = tuft;
+                else Debug.LogError("[Ranch] Ranch/Tuft missing or broken: the grass keeps URP Lit's one even green");
+            }
+            var m = new Material(leafShader != null ? leafShader : Shader.Find("Universal Render Pipeline/Lit")) { name = s.name };
             var c = s.color != null && s.color.Length >= 3 ? new Color(s.color[0], s.color[1], s.color[2]) : Color.white;
             m.SetColor("_BaseColor", c);
+            if (leafShader != null && s.name == "canopy_core")
+            {
+                m.SetFloat("_CFlat", 1f);
+                m.SetFloat("_Cull", (float)CullMode.Back);
+            }
             var baseTex = Tex(s.@base);
             if (baseTex) m.SetTexture("_BaseMap", baseTex);
             var nrm = Tex(s.normal);
@@ -383,6 +410,11 @@ namespace Ranch.EditorTools
                 m.SetTexture("_MetallicGlossMap", ms);
                 m.EnableKeyword("_METALLICSPECGLOSSMAP");
             }
+            if (s.tile > 0f)
+            {
+                m.SetTextureScale("_BaseMap", new Vector2(s.tile, s.tile));
+                m.SetTextureScale("_BumpMap", new Vector2(s.tile, s.tile));
+            }
             m.SetFloat("_Metallic", s.metallic);
             m.SetFloat("_Smoothness", s.smoothness);
             var ao = Tex(s.occlusion);
@@ -391,6 +423,13 @@ namespace Ranch.EditorTools
                 m.SetTexture("_OcclusionMap", ao);
                 m.SetFloat("_OcclusionStrength", 1f);
                 m.EnableKeyword("_OCCLUSIONMAP");
+            }
+            // Hair and leather mirror no sky (B1984, build 3769): inside a barn the sky showed as a blue and purple rim along the
+            // edges of a horse, and as a blue sheen on a black saddle seat. People's skin and hair have had it off all along.
+            if (s.name.StartsWith("horse_coat") || s.name.StartsWith("akhal_coat") || s.name.EndsWith("_hair") || s.name == "horse_tack")
+            {
+                m.SetFloat("_EnvironmentReflections", 0f);
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             }
             if (s.cull == "off")
             {
@@ -681,7 +720,7 @@ namespace Ranch.EditorTools
                     // checks 51548320665 and 51590931957; the seasons thread saw the same in the yard): the blue sky fill
                     // lifts blue most. Scaled per channel back to the dry tan of before (0.56/0.46/0.36 came out a little
                     // red and damp-looking in check 51598404627, so blue and green are up a touch).
-                    tl[i].diffuseRemapMax = new Vector4(0.58f, 0.49f, 0.41f, 1f);
+                    tl[i].diffuseRemapMax = new Vector4(0.55f, 0.52f, 0.50f, 1f);      // less orange (build 3765, season-yard-summer)
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
@@ -726,7 +765,7 @@ namespace Ranch.EditorTools
             go.name = "Terrain";
             go.transform.position = new Vector3(-t.size / 2f, 0f, -t.size / 2f);
             terrain = go.GetComponent<Terrain>();
-            var tm = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
+            var tm = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
             // Sky fill light on the ground (B789). On phones URP works the sky's fill light out per vertex, and the
             // terrain shader's normal-mapped path passes none on (its "SH" is zero) unless the terrain's per-pixel
             // normal is on. A material made in code has that switch's value but not its keyword, so the ranch ground
@@ -754,6 +793,7 @@ namespace Ranch.EditorTools
             minHeight = d.minH > 0f ? d.minH : 0.75f,
             maxHeight = d.maxH > 0f ? d.maxH : 1.25f,
             noiseSpread = 0.4f,
+            alignToGround = 0.9f,        // as World.WorldGrass: no shelves of tufts on a slope (B1984)
             healthyColor = Color.white,
             dryColor = new Color(0.95f, 0.94f, 0.86f),
         };
@@ -767,12 +807,22 @@ namespace Ranch.EditorTools
             light.color = new Color(sun.color[0], sun.color[1], sun.color[2]);
             light.intensity = sun.intensity;
             light.shadows = LightShadows.Soft;
-            light.shadowStrength = 0.85f;
+            light.shadowStrength = RanchClock.DayShadow;
             go.transform.rotation = Quaternion.LookRotation(B2U(sun.dir[0], sun.dir[1], sun.dir[2]).normalized);
             RenderSettings.sun = light;
 
             var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_2k.hdr");
-            var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
+            // A change to the import rules alone does not import a picture again when the build starts from a saved
+            // Library, so the sky kept its smaller copies, and the thin lines where the cube's faces meet, through
+            // build 3748 (B1984). A sky that still has them is imported again here, under the rules as they now stand.
+            if (cube != null && cube.mipmapCount > 1)
+            {
+                Debug.Log($"[Ranch] sky picture still had {cube.mipmapCount} sizes: importing it again");
+                AssetDatabase.ImportAsset(Art + "/Sky/sky_farm_2k.hdr", ImportAssetOptions.ForceUpdate);
+                cube = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_2k.hdr");
+                Debug.Log($"[Ranch] sky picture now has {(cube != null ? cube.mipmapCount : 0)} sizes");
+            }
+            var sky = new Material(Shader.Find("Ranch/Skybox/Cubemap") ?? Shader.Find("Skybox/Cubemap")) { name = "RanchSky" };
             if (cube) sky.SetTexture("_Tex", cube);
             else Debug.LogWarning("[Ranch] sky cubemap failed to import");
             sky.SetFloat("_Exposure", 1.15f);
@@ -783,9 +833,9 @@ namespace Ranch.EditorTools
             RenderSettings.ambientMode = AmbientMode.Trilight;
             // Sun and fill are balanced so sunlit white paint lands just under clipping before the Neutral tonemap.
             // (The first M1 render used a sun of 2.4 with a bright fill, which washed the whole frame out.)
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.74f);
-            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.47f, 0.44f);
-            RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.18f);
+            RenderSettings.ambientSkyColor = RanchClock.DaySky;
+            RenderSettings.ambientEquatorColor = RanchClock.DaySide;
+            RenderSettings.ambientGroundColor = RanchClock.DayGround;
             if (cube)
             {
                 RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
@@ -798,8 +848,11 @@ namespace Ranch.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.72f, 0.83f, 0.95f);
-            RenderSettings.fogStartDistance = 150f;
-            RenderSettings.fogEndDistance = 1400f;
+            // Mixed in true color the same haze covers dark woods and hills about twice as thickly as it did on a screen's own
+            // numbers, and wide views went to flat gray bands from 400 m out (B2320, build 3769). So it starts later: about as
+            // much as before at every distance to the eye, and all of it still where the view ends.
+            RenderSettings.fogStartDistance = 420f;
+            RenderSettings.fogEndDistance = 1500f;
         }
 
         static void BuildCamera(CameraSpec c)
@@ -1350,7 +1403,7 @@ namespace Ranch.EditorTools
                     horse.ranchHome = B2U(specs[0].pos[0], specs[0].pos[1], 0f);
                     float size = kinds[i % kinds.Length] == "colt" || kinds[i % kinds.Length] == "filly" ? 0.9f : 0.96f + (float)rng.NextDouble() * 0.08f;
                     horse.transform.localScale = Vector3.one * size;
-                    Breeds.EditorTools.BreedSetup.Apply(horse, breed);
+                    if (!Breeds.EditorTools.BreedSetup.Apply(horse, breed)) Breeds.EditorTools.BreedSetup.Plain(horse);
                     // Many horses: animate and skin only what the camera can see.
                     foreach (var an in horse.GetComponentsInChildren<Animator>(true)) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                     foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;

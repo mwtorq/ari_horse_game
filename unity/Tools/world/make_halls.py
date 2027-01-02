@@ -141,7 +141,7 @@ def flagstone():
             cuts.append((x, W))
             x += W
         for x, W in cuts:
-            tone = np.array((178, 162, 138), np.float32) * (0.88 + 0.2 * rng.random()) + rng.normal(0, 3, 3)
+            tone = np.array((178, 162, 138), np.float32) * (0.88 + 0.2 * rng.random()) + rng.normal(0, 3, 3).mean() + np.array((1.0, 0.0, -1.0)) * rng.normal(0, 1)          # B2364: shades of one stone (linear color turned the tints pink and green)
             ys, xs = np.arange(y + 4, y + H - 4) % n, np.arange(x + 4, x + W - 4) % n
             edge = np.minimum(np.minimum(np.arange(H - 8), np.arange(H - 8)[::-1])[:, None], np.minimum(np.arange(W - 8), np.arange(W - 8)[::-1])[None])
             out[np.ix_(ys, xs)] = tone * (0.86 + 0.14 * np.clip(edge / 9, 0, 1))[..., None] + noise[np.ix_(ys, xs)][..., None]
@@ -186,7 +186,8 @@ def main():
     im.save(os.path.join(T.OUT, "town_halls_diff.jpg"), quality=90)
     flagstone().save(os.path.join(T.OUT, "town_flagstone_diff.jpg"), quality=89)
     chips((190, 208, 198), ((164, 188, 178), (214, 226, 218), (150, 176, 184)), 1300, 2.0, 4, 2).save(os.path.join(T.OUT, "town_vinyl_diff.jpg"), quality=89)
-    chips((126, 124, 122), ((74, 74, 78), (176, 172, 164), (150, 128, 104), (98, 104, 112)), 1500, 5.0, 5).save(os.path.join(T.OUT, "town_terrazzo_diff.jpg"), quality=89)
+    # B2257: marble chips close together in pale cement, 1.6 m to a tile (sparse dark chips on gray read as gravel, build 3765)
+    chips((168, 163, 153), ((134, 130, 126), (196, 190, 179), (178, 156, 132), (146, 150, 153), (186, 178, 166)), 5200, 3.4, 5).save(os.path.join(T.OUT, "town_terrazzo_diff.jpg"), quality=89)
 
 
 if __name__ == "__main__":

@@ -338,8 +338,12 @@ def _chalkboards():
             d.line([(x, y), (x + r.randint(20, 60), y + r.randint(-4, 4))], fill=(58, 64, 60), width=r.randint(3, 8))
         import sign_styles
         f = sign_styles.font("fredericka", 64)                     # chalk-drawn capitals (B1190)
+        size = 64
+        while d.textlength(title, font=f) > h - 96:                # B2370: FRESH TODAY ran over the board's frame
+            size -= 2
+            f = sign_styles.font("fredericka", size)
         tw = d.textlength(title, font=f)
-        d.text((x0 + (h - tw) / 2, y0 + 50), title, font=f, fill=(235, 235, 225))
+        d.text((x0 + (h - tw) / 2, y0 + 50 + (64 - size)), title, font=f, fill=(235, 235, 225))
         d.line([(x0 + 80, y0 + 130), (x0 + h - 80, y0 + 130)], fill=(220, 220, 210), width=4)
         f2 = sign_styles.font("kalam", 40)                          # chalk handwriting (B1190)
         for i, ln in enumerate(lines):
@@ -405,7 +409,7 @@ def _signs():
     center(3, "ARRIVALS", 186, 80, (36, 70, 130), "germania")
     field(4, (34, 72, 50), (232, 222, 190))
     center(4, "Today\u2019s", 30, 96, (232, 222, 190), "pacifico")
-    center(4, "SPECIAL", 182, 92, (244, 204, 60), "chango")
+    center(4, "SPECIAL", 192, 72, (244, 204, 60), "chango")          # B2370: 92 ran off both ends of the card
     # an advertising calendar: a red band and a month of days
     x0, y0 = W, 2 * H
     d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=(246, 243, 234))
@@ -1788,8 +1792,8 @@ ISLANDS = [             # two display tables on the shop floor; the 1.5 m aisle 
     ((2.0, -2.0), (2.0, 0.3)),        # both on the right
 ]
 WALLS = ["t_plaster", "t_wall_sage", "t_wall_butter", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_gray"]
-WAINSCOTS = ["t_wood", "t_trim", "t_wood_old", None, "t_wood", "t_trim"]      # None = plaster to the baseboard
-FLOORS = ["t_wood", "t_wood_old", "t_wood", "t_floor_check", "t_wood_old"]
+WAINSCOTS = ["t_wood_floor", "t_trim", "t_wood_old_floor", None, "t_wood_floor", "t_trim"]      # None = plaster to the baseboard
+FLOORS = ["t_wood_floor", "t_wood_old_floor", "t_wood_floor", "t_floor_check", "t_wood_old_floor"]      # B2326: boards about 20 cm wide (t_wood draws them 45 cm)
 SHADES = ["t_green", "t_red", "t_white", "t_iron", "t_blue"]
 COUNTER_FRONTS = ["t_wood_old", "t_trim", "t_wood", "t_wood_old", "t_green", "t_blue"]
 TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet", "fish")                    # these lean to a tiled floor
@@ -1851,7 +1855,7 @@ def make_layout(index, name, theme, width=9.0):
         "wallv": index % 3,                                               # how tack and clothing shops hang their walls
     }
     if theme == "feed" and lay["floor"] == "t_floor_check":
-        lay["floor"] = "t_wood_old"
+        lay["floor"] = "t_wood_old_floor"
     if width < 8.8 and lay["counter"] in ("left", "right"):          # a narrow shop has no room for a side counter
         lay["counter"] = "short" if index % 2 else "full"
     lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]

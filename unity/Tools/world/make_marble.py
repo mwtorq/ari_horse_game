@@ -3,7 +3,7 @@ town_marble_green_diff.jpg  1024  cream and deep green squares          (Liberty
 town_marble_rose_diff.jpg   1024  cream squares with russet diamonds    (Crown Hotel)
 town_marble_slate_diff.jpg  1024  gray squares in thin brass lines      (Downtown Office Tower)
 town_marble_cream_diff.jpg  1024  big cream slabs with soft veins        (City Hall, Department Store)
-town_marble_blue_diff.jpg   1024  white and slate blue squares           (Courthouse)
+town_marble_blue_diff.jpg   1024  white and blue-gray slate squares           (Courthouse)
 town_marble_bank_diff.jpg   1024  cream squares with green diamonds      (City Bank)
 town_modern_diff.jpg        2048 x 1280  2 x 2 paintings: blue horses, circles, a city and hills
 
@@ -93,7 +93,7 @@ def cream():
 
 
 def blue():
-    a = checker(((226, 224, 216), (166, 168, 170)), ((92, 112, 138), (170, 186, 202)), 150)
+    a = checker(((226, 224, 216), (166, 168, 170)), ((98, 105, 114), (172, 180, 188)), 150)        # B2376: (92, 112, 138) turned bright blue in linear light
     joints(a, 256, (136, 140, 144))
     return a
 

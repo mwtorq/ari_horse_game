@@ -63,6 +63,167 @@ GONDOLA_FACE = {}
 AISLE_SIGNS = []       # B1961: where the aisle boards hang, lettered in fill_rows
 
 
+# B2122: the walls that face the side streets and the back street were blank below the second floor ("the view from
+# the bus window"). Each bay now has what the back of a store has: steel-sash windows, a service door, a roll-up
+# delivery door, a vent with its meters. (side, from, to): the stretch of each side wall that no neighbor covers, in
+# meters back from the front; Main Street's stores stand wall to wall (CITY_STORES in make_world.py).
+OPEN_SIDES = {"Owen": [(-1, 0, 13.6)], "Ida": [(-1, 13.6, 20.4), (1, 13.6, 20.4)], "Finn": [(1, 0, 13.6)],
+              "Nora": [(-1, 0, 20.4), (1, 13.6, 20.4)], "Ben": [(1, 0, 13.6)], "Vera": [(1, 0, 20.4)], "Gus": [(-1, 0, 20.4)],
+              "Bea": [(1, 0, 13.6)], "Leo": [(-1, 0, 13.6)], "Hotel": [(-1, 0, 20.4), (1, 0, 20.4)]}
+
+
+def service_wall(m, fine, wall, skin, face, origin, length, kinds, r):
+    """Dress one ground-storey wall. face: its normal (x, y); origin: the wall's start on the ground; kinds: a bay each;
+    r: the store's own random numbers. fine: the mesh for the small parts (glazing bars, grilles, slats, meters), which is
+    drawn only up close (WorldTown.cs, <model>_Trim)."""
+    nx, ny = face
+    ax, ay = abs(ny), abs(nx)                                                     # the run direction
+    def at(u, out, z):
+        return (origin[0] + ax * u + nx * out, origin[1] + ay * u + ny * out, z)
+    def b(mat, u, out, z, su, so, sz, tilt=0.0, to=m):
+        """A box on the wall, su along it, so out from it, sz high; tilt leans it out around the wall's run."""
+        rot = (tilt * -ny, tilt * nx, 0) if tilt else (0, 0, 0)
+        to.box(mat, at(u, out, z), (ax * su + ay * so, ay * su + ax * so, sz), rot=rot)
+    def pipe(mat, u, out, z0, h, rad, to=fine, sides=6):
+        to.cyl(mat, at(u, out, z0), rad, h, sides=sides)
+    stone, iron = "c_concrete", "t_iron"
+    n = len(kinds)
+    gaps = []                                                                     # doors interrupt the stone base
+    for k, kind in enumerate(kinds):
+        c = (k + 0.5) * BAY
+        if kind == "door":
+            gaps.append((c - 1.15, c - 0.0))
+        elif kind == "dock":
+            gaps.append((c - 1.42, c + 1.42))
+    edges = [0.0] + [e for g in gaps for e in g] + [length]
+    for u0, u1 in zip(edges[::2], edges[1::2]):
+        if u1 - u0 > 0.05:
+            b(stone, (u0 + u1) / 2, 0.05, 0.33, u1 - u0, 0.1, 0.66)
+            b(stone, (u0 + u1) / 2, 0.07, 0.70, u1 - u0 + 0.02, 0.14, 0.08)
+    b(stone, length / 2, 0.07, F0 - 0.34, length, 0.14, 0.3)                      # stone courses under the upper floors
+    b(stone, length / 2, 0.1, F0 - 0.15, length, 0.2, 0.08)
+    b(wall, length / 2, 0.04, F0 - 0.62, length, 0.08, 0.26)
+    for k in range(n + 1):                                                        # pilasters on the bay lines
+        u = min(max(k * BAY, 0.3), length - 0.3)
+        b(wall, u, 0.045, (0.74 + F0 - 0.5) / 2, 0.56, 0.09, F0 - 0.5 - 0.74)
+        b(stone, u, 0.07, F0 - 0.83, 0.66, 0.14, 0.16)
+
+    def sash(c, z0, z1, w, cols, rows, bars=False):
+        """A steel-sash window: dark panes behind a grid of glazing bars, a stone sill and a lintel."""
+        zc, h = (z0 + z1) / 2, z1 - z0
+        b("t_glass", c, 0.012, zc, w, 0.024, h)
+        for i in range(0, cols, 2):                                               # roller blinds pulled down by halves
+            drop = r.choice((0, 0, 0.3, 0.45, 0.7, 1.0)) * h
+            if drop and w > 1.9:
+                b("t_trim", c - w / 2 + w * (i + 1) / cols, 0.03, z1 - drop / 2, 2 * w / cols, 0.02, drop)
+        for su in (-1, 1):
+            b(iron, c + su * (w / 2 - 0.03), 0.04, zc, 0.06, 0.08, h)
+        for z in (z0 + 0.03, z1 - 0.03):
+            b(iron, c, 0.04, z, w, 0.08, 0.06)
+        for i in range(1, cols):
+            b(iron, c - w / 2 + w * i / cols, 0.035, zc, 0.03, 0.05, h, to=fine)
+        for j in range(1, rows):
+            b(iron, c, 0.035, z0 + h * j / rows, w, 0.05, 0.03, to=fine)
+        b(stone, c, 0.08, z0 - 0.06, w + 0.3, 0.2, 0.12)
+        b(stone, c, 0.05, z1 + 0.13, w + 0.4, 0.1, 0.26)
+        b(stone, c, 0.06, z1 + 0.15, 0.24, 0.14, 0.34)                            # keystone
+        if bars:                                                                  # a burglar grille
+            for i in range(9):
+                pipe(iron, c - w / 2 + 0.1 + (w - 0.2) * i / 8, 0.13, z0 + 0.02, h - 0.04, 0.011)
+            for z in (z0 + 0.25, zc, z1 - 0.25):
+                b(iron, c, 0.13, z, w + 0.1, 0.012, 0.04, to=fine)
+
+    def wall_lamp(c, z):
+        b(iron, c, 0.03, z, 0.14, 0.06, 0.2, to=fine)
+        fine.beam(iron, at(c, 0.05, z + 0.05), at(c, 0.3, z + 0.14), 0.03)
+        fine.cyl(iron, at(c, 0.34, z), 0.17, 0.13, sides=14, r1=0.05)
+        fine.cyl("lamp_bulb", at(c, 0.34, z - 0.07), 0.05, 0.08, sides=10)
+
+    for k, kind in enumerate(kinds):
+        c = (k + 0.5) * BAY
+        if kind == "win":
+            sash(c, 1.75, 5.0, 2.0, 4, 6, bars=r.random() < 0.6)
+        elif kind == "door":
+            d = c - 0.575                                                          # door, 1.0 x 2.15 in a steel frame
+            b(iron, d, 0.01, 1.1, 1.14, 0.04, 2.24)
+            b(skin, d, 0.035, 1.1, 0.98, 0.05, 2.13)
+            b(iron, d, 0.064, 0.18, 0.9, 0.012, 0.26, to=fine)                              # kick plate
+            for su in (-1, 1):
+                b(iron, d + su * 0.53, 0.05, 1.11, 0.08, 0.1, 2.24)
+            b(iron, d, 0.05, 2.25, 1.14, 0.1, 0.08)
+            b(iron, d + 0.38, 0.085, 1.05, 0.05, 0.05, 0.2, to=fine)                        # handle
+            b("t_glass", d, 0.063, 1.62, 0.3, 0.012, 0.42)
+            b(stone, d, 0.14, 0.02, 1.2, 0.28, 0.05)                               # threshold
+            b(iron, d, 0.36, 2.62, 1.5, 0.72, 0.05, tilt=0.16)                     # steel hood and its stays
+            for su in (-1, 1):
+                fine.beam(iron, at(d + su * 0.68, 0.02, 3.05), at(d + su * 0.68, 0.66, 2.58), 0.025)
+            wall_lamp(c + 0.55, 2.75)
+            sash(c, 3.5, 5.0, 2.0, 4, 3)
+            b(iron, c + 0.55, 0.07, 1.45, 0.34, 0.14, 0.5)                         # electric box and its conduit
+            pipe(iron, c + 0.55, 0.05, 1.7, 0.95, 0.018)
+        elif kind == "dock":
+            b("t_corr", c, 0.008, 1.55, 2.84, 0.016, 3.1)                              # roll-up delivery door
+            for j in range(30):
+                b("t_corr", c, 0.035, 0.1 + j * 0.1, 2.66, 0.02, 0.102, tilt=-0.16, to=fine)
+            for su in (-1, 1):
+                b(iron, c + su * 1.36, 0.07, 1.6, 0.14, 0.14, 3.2)
+                b(stone, c + su * 1.53, 0.09, 0.45, 0.2, 0.18, 0.9)                # wheel guards
+            b("t_corr", c, 0.2, 3.28, 2.86, 0.4, 0.42)                             # the drum's housing
+            b(iron, c, 0.09, 0.08, 2.66, 0.05, 0.1)
+            b(iron, c, 0.08, 0.55, 0.3, 0.05, 0.04, to=fine)
+            wall_lamp(c, 3.95)
+            sash(c, 4.25, 5.2, 2.4, 6, 2)
+        elif kind == "vent":
+            sash(c - 0.3, 3.3, 5.0, 1.5, 3, 3)
+            b(iron, c - 0.45, 0.02, 1.95, 1.2, 0.04, 0.9)                          # a louvered vent
+            for su in (-1, 1):
+                b(iron, c - 0.45 + su * 0.6, 0.05, 1.95, 0.05, 0.1, 0.95)
+            for z in (1.49, 2.41):
+                b(iron, c - 0.45, 0.05, z, 1.25, 0.1, 0.05)
+            for j in range(8):
+                b("t_corr", c - 0.45, 0.06, 1.57 + j * 0.108, 1.16, 0.012, 0.12, tilt=-0.7, to=fine)
+            for j in range(2):                                                     # gas meters on their riser
+                mu = c + 0.62 + j * 0.42
+                pipe(iron, mu, 0.14, 0.0, 1.05, 0.02)
+                b("t_corr", mu, 0.17, 1.25, 0.26, 0.2, 0.3, to=fine)
+                pipe(iron, mu, 0.14, 1.4, 0.35, 0.02)
+            fine.beam(iron, at(c + 0.62, 0.14, 1.75), at(c + 1.04, 0.14, 1.75), 0.04)
+    # downpipes beside the pilasters at both ends, with hopper, brackets and a shoe on the sidewalk
+    for u in (0.3, length - 0.3):
+        pipe(iron, u, 0.2, 0.12, F0 - 0.95, 0.05, to=m, sides=8)
+        b(iron, u, 0.2, F0 - 0.66, 0.24, 0.22, 0.26)
+        b(iron, u, 0.23, 0.08, 0.12, 0.2, 0.16)
+        for z in (1.0, 2.6, 4.2):
+            b(iron, u, 0.15, z, 0.18, 0.16, 0.05, to=fine)
+
+
+def service_walls(m, wall, W, D, y0, first, theme):
+    """The back of a store and the stretches of its sides that stand open to a street (B2122)."""
+    skin = {"t_brick_worn": "t_green"}.get(wall, "t_iron")
+    nb = int(round(W / BAY))
+    import random
+    r = random.Random(first)
+    heavy = theme in ("feed", "grocery", "tack", "farrier", "hotel", "diner")     # the trades that take deliveries by truck
+    plans = (["dock", "door", "win", "win"], ["win", "dock", "win", "door"]) if heavy else \
+        (["win", "door", "vent", "win"], ["door", "win", "win", "vent"], ["vent", "win", "door", "win"], ["win", "win", "vent", "door"])
+    at_ = {"Gwen": 1, "Jade": 2, "Ben": 0, "Nora": 3, "Bea": 2, "Cal": 1, "Vera": 0}.get(first, sum(map(ord, first)) % 2)
+    back = list(plans[at_])
+    while len(back) < nb:
+        back.append("vent" if len(back) == 4 else "win")
+    fine = _ns["Mesh"]("Shop_" + first + "_Trim")
+    service_wall(m, fine, wall, skin, (0, 1), (-W / 2, y0 + D), W, back, r)
+    for sx, a, b_ in OPEN_SIDES.get(first, []):
+        n = int(round((b_ - a) / BAY))
+        kinds = ["win"] * n
+        if n >= 4:
+            kinds[r.choice((n - 1, n - 2))] = "door"
+            kinds[1] = "vent"
+        elif n:
+            kinds[-1] = "vent"
+        service_wall(m, fine, wall, skin, (sx, 0), (sx * W / 2, y0 + a), b_ - a, kinds, r)
+    CUR["trim"] = fine.finish()
+
+
 # ------------------------------------------------------------------ the storefront (house() front wall, B1090)
 def front(m, w, d, wall, cols, lay):
     """Plate glass between slim piers on every bay line, a low bulkhead under it, a header over it, the door in the
@@ -113,7 +274,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"t_concrete_floor": 6.0, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_terrazzo": 1.6, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -388,6 +549,7 @@ def shell(m, w, d, wall, accent, solid, lay):
     # or stone with real windows (B1091: the painted facade windows looked flat up close)
     m.box(facade, (0, ym, F0 + n * BAY / 2), (W, D, n * BAY))
     upper_walls(m, W, D, y0, n, SKIN[facade], S["seed"], extra)
+    service_walls(m, wall, W, D, y0, S["first"], theme)
     m.box("c_concrete", (0, ym, F0 + 0.06), (W + 0.18, D + 0.18, 0.12))
     m.box("c_concrete", (0, ym, top - 0.25), (W + 0.5, D + 0.5, 0.22))
     m.box("c_roof", (0, ym, top + 0.05), (W + 0.3, D + 0.3, 0.5))
@@ -516,7 +678,7 @@ def shell(m, w, d, wall, accent, solid, lay):
             if abs(x) < idp / 2 - 0.5:
                 m.box("t_trim", (0, x, CEIL - 0.06), (iw - 0.2, 0.2, 0.12))
     JOINT = "t_trim"        # pale and thin: dark 12 mm joints drew a heavy grid over the floor (build 3711)
-    if theme == "hotel" or lay.get("floor") == "t_plaster":
+    if theme == "hotel" or lay.get("floor") == "t_terrazzo":
         for k in range(-int(iw / 1.8), int(iw / 1.8) + 1):
             if abs(k * 0.9) < iw / 2 - 0.1:
                 m.box(JOINT, (k * 0.9, 0, FLOOR + 0.016), (0.006, idp - 0.04, 0.012))
@@ -707,8 +869,7 @@ def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         for k in range(3):
             g.necklace(top.x - 0.42 + k * 0.42, top.y + 0.17, top.z + 0.2, -math.pi / 2, ("gold", "silver")[k % 2], k % 4)
     y0, y1 = -hd + 0.5, hd - 3.7                                                         # red runner, door to counter
-    m.box("t_red", (0, (y0 + y1) / 2, fl + 0.012), (1.5, y1 - y0, 0.014))
-    m.box("g_gold", (0, (y0 + y1) / 2, fl + 0.011), (1.6, y1 - y0 + 0.1, 0.012))
+    rug(m, 0, (y0 + y1) / 2, 1.7, y1 - y0, fl + 0.006)                                    # B2374: woven, as the hotel's (it was one flat red strip)
     c1, c2 = S._corners(hw, hd, fl)
     for c in (c1, c2):
         x, y = c.x, c.y
@@ -1414,38 +1575,41 @@ def main():
             continue
         W, D = HOTEL_SHELL if first == "Hotel" else (w, d)
         CUR.clear()
-        CUR.update(theme=theme, floors=n, facade=facade, extra=extra, W=W, D=D, seed=seed)
+        CUR.update(theme=theme, floors=n, facade=facade, extra=extra, W=W, D=D, seed=seed, first=first)
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
             if theme == "clothing":                     # B1184: pale stone floor, gray walls, no rug
-                lay.update(floor="t_plaster", wall="t_wall_gray", rug=False)
+                lay.update(floor="t_terrazzo", wall="t_wall_gray", rug=False)
             if theme == "diner":                        # B1186: keep the checkered floor, no rug
                 lay.update(rug=False)
             if theme == "vet":                          # B1185: pale floor, sage walls, no rug
-                lay.update(floor="t_plaster", wall="t_wall_sage", rug=False)
+                lay.update(floor="t_terrazzo", wall="t_wall_sage", rug=False)
             if theme == "cafe":                         # B1187: a tiled floor, no rug
                 lay.update(floor="t_floor_check", rug=False)
             if theme == "grocery":                      # B1187: no rug down the supermarket aisle; B1360: pale vinyl floor
-                lay.update(rug=False, floor="t_plaster")
+                lay.update(rug=False, floor="t_terrazzo")
             if theme == "feed":                         # B1188: sealed concrete floor, no rug
-                lay.update(floor="c_concrete", rug=False)
+                lay.update(floor="t_concrete_floor", rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
-                lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
-                lay.update(floor="t_wood", wall="t_wall_gray", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_gray", rug=False)
             if theme == "farrier":                      # B1100: sealed concrete floor, gray walls, no rug
-                lay.update(floor="c_concrete", wall="t_plaster", rug=False)
+                lay.update(floor="t_concrete_floor", wall="t_plaster", rug=False)
             if theme == "tack":                         # B1098: dark plank floor, sage walls, no rug
-                lay.update(floor="t_wood", wall="t_wall_sage", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_sage", rug=False)
             if theme == "bakery":                       # B1097: butter walls, no rug; B1361: warm oak floor
-                lay.update(floor="t_wood", wall="t_wall_butter", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_butter", rug=False)
             if theme == "jewelry":                      # B1096: a pale stone floor, blue walls, a red runner (no plaid rug)
-                lay.update(floor="t_wood", wall="t_wall_blue", shade="g_gold", rug=False)   # B1364: dark oak floor
+                lay.update(floor="t_wood_floor", wall="t_wall_blue", shade="g_gold", rug=False)   # B1364: dark oak floor
         city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
         clear()
         ob, cols = house("Shop_" + first, w, d, F0, WORN.get(wall, wall), "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)
-        export(shop_parts(ob), "Shop_" + first)
+        if theme != "hotel":                            # house() slid the store back, so its front stands where every shop's does
+            for v in CUR["trim"].data.vertices:
+                v.co.y += d / 2 - 5.0
+        export(shop_parts(ob) + [CUR["trim"]], "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
         print("CITY SHOP", first, theme, w, "x", d, "storeys", n + 1, "shell", W, "x", D)
     cpath = os.path.join(DATA, "colliders.json")

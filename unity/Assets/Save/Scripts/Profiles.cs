@@ -183,7 +183,8 @@ namespace Saves
                 if (data.ints != null) foreach (var e in data.ints) if (e != null && e.k != null) ints[e.k] = e.v;
                 if (data.texts != null) foreach (var e in data.texts) if (e != null && e.k != null) texts[e.k] = e.v ?? "";
             }
-            p.lastPlayedUtc = Now();
+            // Only playing moves the date (AddPlayTime): opening a profile on a second device left it newer than the
+            // save that was really played last (B2095).
             if (index.lastId != p.id) index.lastId = p.id;
             indexDirty = true;
             dataDirty = false;
@@ -376,19 +377,86 @@ namespace Saves
             dataDirty = true;
         }
 
-        /// <summary>Writes whatever changed to disk.</summary>
+        /// <summary>Writes whatever changed to disk, and returns when it is there.</summary>
         public static void Flush()
         {
             if (index == null) return;
+            Settle();
             if (dataDirty && Active != null)
             {
-                var data = new ProfileData { playerName = Active.playerName, farmName = Active.farmName, playSeconds = Active.playSeconds };
-                foreach (var kv in floats) data.floats.Add(new FloatEntry { k = kv.Key, v = kv.Value });
-                foreach (var kv in ints) data.ints.Add(new IntEntry { k = kv.Key, v = kv.Value });
-                foreach (var kv in texts) data.texts.Add(new TextEntry { k = kv.Key, v = kv.Value });
-                if (WriteJson(DataPath(Active.id), data)) dataDirty = false;
+                if (WriteJson(DataPath(Active.id), Snapshot())) dataDirty = false;
             }
             if (indexDirty && WriteJson(IndexPath, index)) indexDirty = false;
+        }
+
+        static ProfileData Snapshot()
+        {
+            var data = new ProfileData { playerName = Active.playerName, farmName = Active.farmName, playSeconds = Active.playSeconds };
+            foreach (var kv in floats) data.floats.Add(new FloatEntry { k = kv.Key, v = kv.Value });
+            foreach (var kv in ints) data.ints.Add(new IntEntry { k = kv.Key, v = kv.Value });
+            foreach (var kv in texts) data.texts.Add(new TextEntry { k = kv.Key, v = kv.Value });
+            return data;
+        }
+
+        // ------------------------------------------------------------------ the regular save, written aside (B2042)
+
+        // The save made every ten seconds of play turned the whole game into text and wrote the file while the picture
+        // waited: a short stall every ten seconds, longer the more there is to save. That save now copies what changed and
+        // leaves the text and the file to another thread. Every other save (a purchase, closing the game, changing the
+        // profile) still returns only when the file is written, and waits for a save under way first, so files are
+        // always written in order and never two at a time.
+        static System.Threading.Tasks.Task aside;
+        static volatile bool asideFailed;
+
+        /// <summary>The regular save while you play: returns at once, and the file is written on another thread.</summary>
+        public static void FlushAside()
+        {
+            if (index == null) return;
+            if (aside != null)
+            {
+                if (!aside.IsCompleted) return;       // the last one is still being written: what changed since goes with the next
+                Settle();
+            }
+            ProfileData data = null;
+            string dataPath = null, indexText = null, indexPath = null;
+            if (dataDirty && Active != null) { data = Snapshot(); dataPath = DataPath(Active.id); dataDirty = false; }
+            if (indexDirty) { indexText = JsonUtility.ToJson(index); indexPath = IndexPath; indexDirty = false; }
+            if (data == null && indexText == null) return;
+            try
+            {
+                aside = System.Threading.Tasks.Task.Run(() =>
+                {
+                    try
+                    {
+                        if (data != null && !WriteText(dataPath, JsonUtility.ToJson(data))) asideFailed = true;
+                        if (indexText != null && !WriteText(indexPath, indexText)) asideFailed = true;
+                    }
+                    catch (Exception) { asideFailed = true; }
+                });
+            }
+            catch (Exception)
+            {
+                // no spare thread to be had: written here, as before
+                aside = null;
+                dataDirty |= data != null;
+                indexDirty |= indexText != null;
+                Flush();
+            }
+        }
+
+        /// <summary>Waits for a save that is being written on the other thread. What it could not write is written again
+        /// with the next save.</summary>
+        static void Settle()
+        {
+            if (aside == null) return;
+            try { aside.Wait(); } catch (Exception) { asideFailed = true; }
+            aside = null;
+            if (asideFailed)
+            {
+                asideFailed = false;
+                if (!Frozen) dataDirty |= Active != null;
+                indexDirty = true;
+            }
         }
 
         // ------------------------------------------------------------------ helpers
@@ -416,6 +484,7 @@ namespace Saves
 
         static T ReadJson<T>(string path) where T : class
         {
+            Settle();
             // A save interrupted between writing the new file and swapping it in leaves only the .tmp copy.
             // A damaged file falls back to the copy kept from the save before.
             foreach (var p in new[] { path, path + ".tmp", path + ".bak" })
@@ -433,11 +502,18 @@ namespace Saves
 
         static bool WriteJson(string path, object obj)
         {
+            Settle();
+            return WriteText(path, JsonUtility.ToJson(obj));
+        }
+
+        /// <summary>Writes a file beside the old one and swaps it in. Safe on any thread: it asks Unity for nothing.</summary>
+        static bool WriteText(string path, string text)
+        {
             try
             {
-                Directory.CreateDirectory(Folder);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
                 string tmp = path + ".tmp";
-                File.WriteAllText(tmp, JsonUtility.ToJson(obj));
+                File.WriteAllText(tmp, text);
                 if (File.Exists(path))
                 {
                     string bak = path + ".bak";
@@ -456,6 +532,7 @@ namespace Saves
 
         static void TryDelete(string path)
         {
+            Settle();
             try { if (File.Exists(path)) File.Delete(path); } catch (Exception) { }
         }
     }

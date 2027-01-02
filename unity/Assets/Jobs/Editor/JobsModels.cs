@@ -18,7 +18,7 @@ namespace Jobs.EditorTools
         // kind (in the order they are tried), picture, color over it, smoothness, metal
         static readonly (string kind, string picture, Color tint, float smooth, float metal)[] Kinds =
         {
-            ("hay_dark", "hay", new Color(0.80f, 0.70f, 0.48f), 0.03f, 0f),      // build 3710 read olive green: warmed toward dry straw
+            ("hay_dark", "hay", new Color(0.93f, 0.83f, 0.6f), 0.03f, 0f),       // build 3710 read olive green: warmed toward dry straw; build 3757: the darker flakes read as wide brown bands, now only a shade apart
             ("hay", "hay", new Color(1f, 0.91f, 0.70f), 0.03f, 0f),
             ("twine", "twine", Color.white, 0.05f, 0f),
             ("jersey_in", "cloth", new Color(0.5f, 0.5f, 0.52f), 0.06f, 0f),
@@ -34,6 +34,8 @@ namespace Jobs.EditorTools
             ("stump", "wood_dark", Color.white, 0.1f, 0f),
             ("crate", "wood_crate", Color.white, 0.12f, 0f),
             ("endgrain", "wood_handle", new Color(0.8f, 0.72f, 0.6f), 0.1f, 0f),
+            ("bark", "bark", new Color(0.5f, 0.38f, 0.27f), 0.04f, 0f),          // the fallen branch (Poly Haven bark_brown_02, as on the generated trees)
+            ("leaf_dry", null, new Color(0.3f, 0.19f, 0.08f), 0.06f, 0f),
         };
 
         static Material Stuff(string name)

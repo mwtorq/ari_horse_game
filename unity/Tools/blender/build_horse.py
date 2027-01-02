@@ -135,7 +135,7 @@ mat("horse_coat", base="Textures/horse_coat_diff.jpg", normal="Textures/horse_co
 mat("horse_hair", base="Textures/horse_hair_diff.jpg", normal="Textures/horse_hair_nor.jpg", smoothness=0.12, cull="off")
 mat("horse_tack", base="Textures/horse_tack_diff.jpg", normal="Textures/horse_tack_nor.jpg", smoothness=0.24)
 mat("horse_shoe", base="Textures/horse_shoe_diff.jpg", smoothness=0.45, metallic=0.6)
-mat("horse_eye", color=[0.022, 0.013, 0.008], smoothness=0.75)
+mat("horse_eye", base="Textures/horse_eye_diff.jpg", occlusion="Textures/horse_eye_ao.jpg", tile=12, smoothness=0.82)      # paint_horse_eye.py
 mj["materials"] = list(M.values())
 json.dump(mj, open(mj_path, "w"), indent=1)
 

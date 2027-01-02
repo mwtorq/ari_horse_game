@@ -177,7 +177,9 @@ namespace Training.EditorTools
         /// <summary>A world town model (rail, board, jump, shed) with box or mesh colliders, standing on the ground.</summary>
         static GameObject Town(string model, Vector3 at, float yaw, Transform parent, float lengthScale = 1f, bool meshCollider = false, bool collide = true)
         {
-            var prefab = Load(TownPrefabs + model + ".prefab");
+            // a model nothing in the world has used yet (the track's gate and poles) is made ready here
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(TownPrefabs + model + ".prefab");
+            if (prefab == null) prefab = World.EditorTools.WorldTown.PrefabFor(model);
             if (prefab == null) return null;
             var holder = new GameObject(model).transform;
             holder.SetParent(parent, false);
@@ -236,21 +238,147 @@ namespace Training.EditorTools
             return go;
         }
 
-        /// <summary>A line of rails or boards from a to b (world x, z), each piece on the ground under its middle.
+        /// <summary>The country's stack of hay bales (B1984: the ranch's own was five plain boxes), solid where its bales are.</summary>
+        static void Hay(Vector3 at, float yaw, Transform parent)
+        {
+            var go = Town("HayStack", at, yaw, parent, 1f, false, false);
+            if (go == null) return;
+            go.transform.localScale = Vector3.one * 0.85f;
+            var box = go.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0.53f, 0f);
+            box.size = new Vector3(3.9f, 1.06f, 1.04f);
+        }
+
+        /// <summary>One length of rail from a to b (world x, z) that runs with the ground: both its ends at the height of the
+        /// ground there, so it meets the next length on their post. Laid level, a track on a slope had rails like stairs (B2286).</summary>
+        static GameObject Rail(string model, float seg, Vector2 a, Vector2 b, Transform parent)
+        {
+            Vector2 m = (a + b) * 0.5f, d = b - a;
+            Vector3 p0 = OnGround(new Vector3(a.x, 0f, a.y)), p1 = OnGround(new Vector3(b.x, 0f, b.y));
+            float flat = d.magnitude, rise = p1.y - p0.y;
+            var go = Town(model, new Vector3(m.x, 0f, m.y), 0f, parent, Mathf.Sqrt(flat * flat + rise * rise) / seg);
+            if (go == null) return null;
+            go.transform.SetPositionAndRotation((p0 + p1) * 0.5f,
+                Quaternion.Euler(0f, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - 90f, 0f) * Quaternion.Euler(0f, 0f, Mathf.Atan2(rise, flat) * Mathf.Rad2Deg));
+            return go;
+        }
+
+        /// <summary>A line of rails or boards from a to b (world x, z), each piece running with the ground.
         /// Pieces run along their local X and are seg meters long; a gap is left between two distances from a.</summary>
         static void Line(Transform parent, string model, float seg, Vector2 a, Vector2 b, float gapFrom = -1f, float gapTo = -1f)
         {
             float len = Vector2.Distance(a, b);
             int n = Mathf.Max(1, Mathf.RoundToInt(len / seg));
             Vector2 u = (b - a) / len;
-            float yaw = Mathf.Atan2(u.x, u.y) * Mathf.Rad2Deg - 90f;
             for (int i = 0; i < n; i++)
             {
                 float t = (i + 0.5f) * len / n;
                 if (gapFrom >= 0f && t >= gapFrom && t <= gapTo) continue;
-                Vector2 p = a + u * t;
-                Town(model, new Vector3(p.x, 0f, p.y), yaw, parent, len / n / seg);
+                Rail(model, seg, a + u * (i * len / n), a + u * ((i + 1) * len / n), parent);
             }
+        }
+
+        // ------------------------------------------------------------------ harrowed footing (B2224)
+
+        const float WearAcross = 8f, WearAlong = 16f, WearLift = 0.025f;
+
+        /// <summary>The harrow's furrows and the horses' prints round a track, over the painted dirt (track_wear.py).</summary>
+        static void WearRing(Transform t, string name)
+        {
+            const float half = TrackHalfWidth - 0.45f;
+            const int cols = 6;
+            float round = 2f * Mathf.PI * Mathf.Sqrt((TrackA * TrackA + TrackB * TrackB) / 2f);
+            int rows = Mathf.RoundToInt(round / 1.1f);
+            float repeats = Mathf.Max(1f, Mathf.Round(round / WearAlong));                          // whole, so the two ends meet
+            WearSheet(t, name, rows, cols, (r, c) =>
+            {
+                float a = 2f * Mathf.PI * r / rows, off = -half + 2f * half * c / cols;
+                return (new Vector2((TrackA + off) * Mathf.Cos(a), (TrackB + off) * Mathf.Sin(a)), new Vector2((off + half) / WearAcross, repeats * r / rows),
+                    c == 0 || c == cols ? 0f : 1f);
+            });
+        }
+
+        static void WearRect(Transform t, string name, float x0, float x1, float z0, float z1)
+        {
+            int cols = Mathf.CeilToInt((x1 - x0) / 1.2f), rows = Mathf.CeilToInt((z1 - z0) / 1.2f);
+            WearSheet(t, name, rows, cols, (r, c) =>
+            {
+                float x = Mathf.Lerp(x0, x1, (float)c / cols), z = Mathf.Lerp(z0, z1, (float)r / rows);
+                return (new Vector2(x, z), new Vector2((x - x0) / WearAcross, (z - z0) / WearAlong), c == 0 || c == cols || r == 0 || r == rows ? 0f : 1f);
+            });
+        }
+
+        /// <summary>A sheet on the ground from rows and columns of (local x and z, picture spot, strength). Seen from above:
+        /// columns run to the right of the rows' way.</summary>
+        static void WearSheet(Transform t, string name, int rows, int cols, Func<int, int, (Vector2, Vector2, float)> at)
+        {
+            const string gen = "Assets/World/Generated";
+            var shader = Shader.Find("World/StreetWear");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/World/Art/Textures/track_wear.png");
+            if (shader == null || picture == null) { Debug.LogWarning($"[Training] footing left plain: shader {shader != null}, picture {picture != null}"); return; }
+            if (!AssetDatabase.IsValidFolder(gen + "/Training")) AssetDatabase.CreateFolder(gen, "Training");
+            string matPath = gen + "/Training/TrackWear.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null) { mat = new Material(shader) { name = "TrackWear" }; AssetDatabase.CreateAsset(mat, matPath); }
+            mat.SetTexture("_BaseMap", picture);
+            EditorUtility.SetDirty(mat);
+
+            var v = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var col = new List<Color>();
+            var tris = new List<int>();
+            for (int r = 0; r <= rows; r++)
+                for (int c = 0; c <= cols; c++)
+                {
+                    var (p, pic, strong) = at(r, c);
+                    Vector3 w = At(t, p.x, p.y) + Vector3.up * WearLift;
+                    v.Add(t.InverseTransformPoint(w));
+                    uv.Add(pic);
+                    col.Add(new Color(0.5f, 0.5f, 0.5f, strong * Dirt(w)));      // the harrow leaves no furrows in the grass along the rails (build 3770)
+                }
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                {
+                    int k = r * (cols + 1) + c, up = k + cols + 1;
+                    tris.Add(k); tris.Add(up); tris.Add(k + 1);
+                    tris.Add(k + 1); tris.Add(up); tris.Add(up + 1);
+                }
+            var mesh = new Mesh { name = "TrackWear_" + name };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetColors(col); mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            string path = $"{gen}/Training/TrackWear_{name}.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            var go = new GameObject("TrackWear_" + name);
+            go.transform.SetParent(t, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        }
+
+        /// <summary>How much of the ground at a spot is painted dirt: 0 where grass shows through it, 1 on bare footing.</summary>
+        static float Dirt(Vector3 w)
+        {
+            foreach (var t in terrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 o = t.transform.position, s = t.terrainData.size;
+                float u = (w.x - o.x) / s.x, v = (w.z - o.z) / s.z;
+                if (u < 0f || v < 0f || u >= 1f || v >= 1f) continue;
+                int dirt = PathLayer(t.terrainData), res = t.terrainData.alphamapResolution;
+                if (dirt < 0) return 1f;
+                // between the centers of four cells, as the ground itself is drawn
+                float x = Mathf.Clamp(u * res - 0.5f, 0f, res - 1.001f), z = Mathf.Clamp(v * res - 0.5f, 0f, res - 1.001f);
+                int i = Mathf.Min((int)x, res - 2), j = Mathf.Min((int)z, res - 2);
+                var a = t.terrainData.GetAlphamaps(i, j, 2, 2);
+                float share = Mathf.Lerp(Mathf.Lerp(a[0, 0, dirt], a[0, 1, dirt], x - i), Mathf.Lerp(a[1, 0, dirt], a[1, 1, dirt], x - i), z - j);
+                return Mathf.SmoothStep(0f, 1f, (share - 0.45f) / 0.35f);
+            }
+            return 1f;
         }
 
         static Vector2 XZ(Transform t, float lx, float lz)
@@ -312,14 +440,27 @@ namespace Training.EditorTools
                     float a0 = 2f * Mathf.PI * i / n, a1 = 2f * Mathf.PI * (i + 1) / n, mid = (a0 + a1) * 0.5f * Mathf.Rad2Deg;
                     if (outer && Mathf.Abs(Mathf.DeltaAngle(mid, 180f)) < 9f) continue;                  // the gap
                     Vector2 p0 = XZ(t, a * Mathf.Cos(a0), b * Mathf.Sin(a0)), p1 = XZ(t, a * Mathf.Cos(a1), b * Mathf.Sin(a1));
-                    Vector2 m = (p0 + p1) * 0.5f, d = p1 - p0;
-                    Town("TrackRail", new Vector3(m.x, 0f, m.y), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - 90f, rails, d.magnitude / 3f);
+                    Rail("TrackRail", 3f, p0, p1, rails);
                 }
             }
 
+            // A gate stands open at the gap, on the post that the rail there lacked: its rails ended in the air (B2224).
+            {
+                int n = Mathf.Max(8, Mathf.RoundToInt(2f * Mathf.PI * Mathf.Sqrt((outerA * outerA + outerB * outerB) / 2f) / 3f)), i = n / 2;
+                while (i < n && Mathf.Abs(Mathf.DeltaAngle((i + 0.5f) * 360f / n, 180f)) < 9f) i++;
+                float at = 2f * Mathf.PI * i / n;
+                Vector2 post = XZ(t, outerA * Mathf.Cos(at), outerB * Mathf.Sin(at)), away = XZ(t, outerA * Mathf.Cos(at) - 3.3f, outerB * Mathf.Sin(at) - 0.9f) - post;
+                Town("TrackGate", new Vector3(post.x, 0f, post.y), Mathf.Atan2(away.y, -away.x) * Mathf.Rad2Deg, t);      // the gate runs along the model's -x
+            }
+            foreach (var q in new[] { new Vector2(innerA - 1.3f, 0f), new Vector2(0f, innerB - 1.3f), new Vector2(1.3f - innerA, 0f), new Vector2(0f, 1.3f - innerB) })
+                Town("TrackPole", At(t, q.x, q.y), 0f, t);
+            Town("TrackDrag", At(t, -outerA - 2.6f, -9.5f), yaw + 64f, t, 1f, false, false);
+            Town("Bench", At(t, -outerA - 0.9f, -6.9f), yaw + 90f, t);
+            WearRing(t, name);
+
             // The track hand stands outside the gap, with a water trough and hay beside the rail.
             RanchPiece("WaterTrough", At(t, -outerA - 2.2f, 6.5f), yaw + 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
-            RanchPiece("HayStack", At(t, -outerA - 2.6f, 10.5f), yaw + 20f, t, Vector3.zero, Vector3.zero);
+            Hay(At(t, -outerA - 2.9f, 11.2f), yaw + 84f, t);
             var person = Person(t, handPrefab, hand, At(t, -outerA - 3.2f, 4f), yaw - 90f);
 
             var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();
@@ -349,16 +490,29 @@ namespace Training.EditorTools
                 float jump = Mathf.Min(Mathf.Min(lp.x - jx0, jx1 - lp.x), Mathf.Min(lp.z - z0, z1 - lp.z));
                 float dress = Mathf.Min(Mathf.Min(lp.x - dx0, dx1 - lp.x), Mathf.Min(lp.z - z0, z1 - lp.z));
                 float lane = Mathf.Min(Mathf.Min(lp.x + 2.4f, 2.4f - lp.x), Mathf.Min(lp.z + 30f, 19f - lp.z));
-                return Mathf.Max(jump, Mathf.Max(dress, lane));
+                return Mathf.Max(jump + 0.7f, Mathf.Max(dress + 0.7f, lane));      // the rings' footing runs to their rails; the grass came a stride inside them (build 3770)
             }, 4f);
+
+            WearRect(t, "JumpRing", jx0 + 0.5f, jx1 - 0.5f, z0 + 0.5f, z1 - 0.5f);
+            WearRect(t, "DressageRing", dx0 + 0.5f, dx1 - 0.5f, z0 + 0.5f, z1 - 0.5f);
 
             // Jump ring: post and rail, the gate gap on the lane side.
             var jumpRing = new GameObject("JumpRing").transform;
             jumpRing.SetParent(t, false);
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z0), XZ(t, jx1, z0));
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z0), XZ(t, jx1, z1), 14f, 20f);
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z1), XZ(t, jx0, z1));
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z1), XZ(t, jx0, z0));
+            // Each length has its post at its far end and its rails on the right of the way it runs, so the ring is laid clockwise:
+            // the rails are on the horses' side and meet on the corner posts. The other way round they stopped short of
+            // every corner, in the air (B2346).
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z0), XZ(t, jx0, z1));
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z1), XZ(t, jx1, z1));
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z1), XZ(t, jx1, z0), 14f, 20f);
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z0), XZ(t, jx0, z0));
+            // The gap is the one length in the middle. The rail after it has no post of its own there: the open gate brings it.
+            {
+                int n = Mathf.RoundToInt((z1 - z0) / 3f);
+                float half = (z1 - z0) / n * 0.5f, far = Mathf.Repeat(n, 2) < 0.5f ? 0f : -half;
+                Vector2 post = XZ(t, jx1, far), away = XZ(t, jx1 + 1.15f, far - 3.15f) - post;
+                Town("TrackGate", new Vector3(post.x, 0f, post.y), Mathf.Atan2(away.y, -away.x) * Mathf.Rad2Deg, jumpRing);      // swung back along the rail, lane side
+            }
             Jump("JumpVertical", At(t, -21f, -9f), 90f, jumpRing);
             Jump("JumpOxer", At(t, -11f, -6f), 90f, jumpRing);
             Jump("JumpVertical", At(t, -11f, 9f), 90f, jumpRing);
@@ -375,8 +529,7 @@ namespace Training.EditorTools
             // Yard: shed, water, hay, and the trainer where the two gates meet.
             Town("HomesteadShed", At(t, 0f, 27f), 180f, t, 1f, true);
             RanchPiece("WaterTrough", At(t, -3.6f, 20.5f), 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
-            RanchPiece("HayStack", At(t, 4.2f, 21f), 30f, t, Vector3.zero, Vector3.zero);
-            RanchPiece("HayStack", At(t, 5.6f, 22.6f), 75f, t, Vector3.zero, Vector3.zero);
+            Hay(At(t, 4.9f, 21.8f), 40f, t);
             var june = Person(t, "Background_Female_Adult_08", "June", At(t, 1.2f, 6f), 180f);
 
             var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();
@@ -405,7 +558,7 @@ namespace Training.EditorTools
                 var farm = root.transform.Find("TrainingFarm");
                 if (farm != null)
                 {
-                    views.Add(("farm", farm, new Vector3(-6f, 11f, -46f), new Vector3(0f, 0.5f, 4f)));
+                    views.Add(("farm", farm, new Vector3(-1f, 8.5f, -31f), new Vector3(0f, 0.5f, 2f)));
                     views.Add(("farm-trainer", farm, new Vector3(-3.5f, 1.8f, -6f), new Vector3(1.2f, 1.2f, 8f)));
                 }
                 foreach (string n in new[] { "TrainingTrack1", "TrainingTrack2" })
@@ -424,10 +577,15 @@ namespace Training.EditorTools
                     cam.transform.LookAt(look);
                     // "Before" hides the rails, rings, shed and people. The dirt footing and the cleared trees are
                     // part of the saved terrain and show in both frames.
-                    root.SetActive(false);
-                    render(cam, Path.Combine(dir, $"training-{v.Item1}-before.png"));
-                    root.SetActive(true);
-                    render(cam, Path.Combine(dir, $"training-{v.Item1}-after.png"));
+                    // with the grass blades grown round the spot, as in the game: the lawns here were flat paint (build 3770)
+                    using (Jobs.EditorTools.JobsBuild.NearPeople(look, 90f))
+                    {
+                        root.SetActive(false);
+                        try { render(cam, Path.Combine(dir, $"training-{v.Item1}-before.png")); }
+                        finally { root.SetActive(true); }
+                        // standing easy, as in the game: unposed, a person in a still holds both arms out
+                        using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"training-{v.Item1}-after.png"));
+                    }
                 }
             }
             finally

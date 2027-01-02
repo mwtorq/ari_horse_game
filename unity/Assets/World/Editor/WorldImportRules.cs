@@ -24,6 +24,19 @@ namespace World.EditorTools
                 sheet.textureCompression = TextureImporterCompression.CompressedHQ;
                 return;
             }
+            if (assetPath.StartsWith("Assets/World/Resources/Ground/"))
+            {
+                // B1984: the grain of the land far off: numbers, not colors, in all four channels.
+                var grain = (TextureImporter)assetImporter;
+                grain.sRGBTexture = false;
+                grain.alphaSource = TextureImporterAlphaSource.FromInput;
+                grain.alphaIsTransparency = false;
+                grain.mipmapEnabled = true;
+                grain.wrapMode = TextureWrapMode.Repeat;
+                grain.anisoLevel = 4;
+                grain.maxTextureSize = 512;
+                return;
+            }
             if (assetPath.StartsWith(ExhibitRoot))
             {
                 // B1717: the exhibit's panels carry small words, so they keep their full size on every device. Only the
@@ -63,11 +76,19 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.wrapMode = TextureWrapMode.Repeat;
             }
-            if (file.EndsWith("_mask"))
+            if (file.EndsWith("_mask") || (assetPath.Contains("/Textures/Vehicles/") && file.EndsWith("_ms")))      // and the cars' (B2170)
             {
                 // Packed metal (R) and smoothness (A) for URP Lit, e.g. the shop goods atlas (B511): linear data.
                 ti.sRGBTexture = false;
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
+            }
+            if (file == "street_wear" || file == "track_wear")
+            {
+                // Wheel tracks on the dirt streets (B2099): a multiplier, not a color, read at a slant from the saddle.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.None;
+                ti.anisoLevel = 9;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
             }
             if (assetPath.Contains("/Textures/Vehicles/"))
                 ti.maxTextureSize = 512;          // parked cars' repainted bodies (B521): small on screen, ten paints
@@ -141,7 +162,8 @@ namespace World.EditorTools
             // Sign meshes are copied with new UVs per sign, so town models stay readable; shops are not (their goods,
             // B511, would keep a second, CPU copy of every mesh in memory on the device).
             mi.isReadable = assetPath.Contains("/Models/Town/") && !System.IO.Path.GetFileName(assetPath).StartsWith("Shop_")
-                && !assetPath.EndsWith("/CinemaCrowd.fbx") && !assetPath.EndsWith("/SaleCrowd.fbx");                      // nor the cinema's audience (B1806)
+                && !assetPath.EndsWith("/CinemaCrowd.fbx") && !assetPath.EndsWith("/SaleCrowd.fbx") && !assetPath.EndsWith("/StandCrowd.fbx");                      // nor the cinema's audience (B1806)
+            if (assetPath.EndsWith("/FieldGrain.fbx") || assetPath.EndsWith("/WoodFern.fbx")) mi.isReadable = true;          // the terrain plants it as it does the grass (B1984)
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;

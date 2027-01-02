@@ -497,12 +497,13 @@ namespace World.EditorTools
         /// <summary>One tree: four corners at its foot, which World/Vista Tree opens out toward the camera.</summary>
         static bool AddTree(Wood s, float x, float z, int kind, float scale, int k)
         {
+            if (IsBrush(kind, scale)) return false;                    // knee-high brush is not seen from a far tile (B1984)
             float y = VistaHeight(x, z);
             if (y < 0f || s.verts.Count > 65530) return false;
             kind = Mathf.Clamp(kind, 0, VistaCard.Length - 1);
             // the height variety BuildTile gives the real tree there
             float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
-            var color = new Color32((byte)Mathf.RoundToInt(scale / 4f * 255f), (byte)(255f * (0.68f + 0.32f * Chance(k * 7 + 3))), (byte)(255f * tall), (byte)(Chance(k + 9) < 0.5f ? 0 : 255));
+            var color = new Color32((byte)Mathf.RoundToInt(scale / 4f * 255f), (byte)(255f * (0.68f + 0.32f * Chance(k * 7 + 3))), (byte)(255f * tall), (byte)(snowPines.Contains(k) ? (Chance(k + 9) < 0.5f ? 89 : 166) : Chance(k + 9) < 0.5f ? 0 : 255));
             int first = s.verts.Count;
             var foot = new Vector3(x, y, z) - s.at;
             s.lo = Vector3.Min(s.lo, foot);
@@ -519,8 +520,9 @@ namespace World.EditorTools
 
         static void VistaWoods(float[] trees, Vector3 eye)
         {
-            int T = meta.tiles, kept = 0;
+            int T = meta.tiles, kept = 0, brush = 0;
             var by = BucketTrees(trees);
+            for (int k = 0; k + 4 < trees.Length; k += 5) if (IsBrush((int)trees[k + 2], trees[k + 3])) brush++;      // left out on purpose
             var done = new List<Mesh>();
             var names = new List<string>();
             var spots = new List<Vector3>();
@@ -591,7 +593,7 @@ namespace World.EditorTools
             vista.beyondTrees = past.ToArray();
             vista.beyondTreeAt = pastAt.ToArray();
             Debug.Log($"[World] vista woods: {kept} of {trees.Length / 5} trees, {mirrored} more past the edge");
-            if (kept < trees.Length / 5 * 0.97f) Debug.LogError("[World] vista FAIL: the far woods lost trees");
+            if (kept < (trees.Length / 5 - brush) * 0.97f) Debug.LogError("[World] vista FAIL: the far woods lost trees");
         }
 
         // ------------------------------------------------------------------ the buildings
@@ -698,7 +700,7 @@ namespace World.EditorTools
                 var r = mf.GetComponent<MeshRenderer>();
                 var mesh = mf.sharedMesh;
                 if (r != null && simpler.Contains(r)) continue;
-                if (r == null || !r.enabled || mesh == null || mf.name.EndsWith("_Goods") || mf.GetComponentInParent<WorldSpin>(true) != null) continue;
+                if (r == null || !r.enabled || mesh == null || mf.name.EndsWith("_Goods") || mf.name.EndsWith("_Inside") || mf.name.EndsWith("_Alley") || mf.name.EndsWith("_Trim") || mf.GetComponentInParent<WorldSpin>(true) != null) continue;
                 var to = into * mf.transform.localToWorldMatrix;
                 bool mirrored = to.determinant < 0f;
                 mesh.GetVertices(verts);
@@ -1011,6 +1013,7 @@ namespace World.EditorTools
                 Shot("ranch-zoom", look.deckYaw, 2.5f, 10.4f, 16f);
                 Shot("farm-zoom", 198.2f, 6.3f, 10.4f, 5f);
                 Shot("town-zoom", 220.6f, 2.6f, 10.4f, 6f);
+                cam.fieldOfView = 60f;                     // B2087: the zoom stills above left it at 6 degrees, so both elevator stills showed a patch of steel door
                 cam.transform.SetPositionAndRotation(look.deck + new Vector3(-1.5f, 1.65f, -8.6f), Quaternion.LookRotation(new Vector3(1.4f, -0.1f, 5f)));
                 Render(cam, $"{dir}/world-tower-lift-deck.png", 1280, 720);
                 cam.transform.SetPositionAndRotation(look.hallSpot + new Vector3(1f, 1.65f, -2.4f), Quaternion.LookRotation(new Vector3(-1f, -0.1f, 3.4f)));

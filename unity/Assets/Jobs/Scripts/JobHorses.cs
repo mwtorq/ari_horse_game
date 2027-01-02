@@ -25,19 +25,28 @@ namespace Jobs
             ("delivery", "Morgan", "Quarter Horse", 2.2f, 5.5f, 90f),         // the delivery rider's horse on the sidewalk side of Ida's rail (2.9, 5.5)
             ("stablehand", "Thoroughbred", "Arabian", 5.8f, 2f, 90f),         // a lesson horse waiting at the Equestrian Center's first rail (5, 2)
             ("instructor", "Hanoverian", "Dutch Warmblood", 5.8f, 8f, 90f),    // and a warmblood at its second rail (5, 8), by the trough
-            ("vetassist", "Shetland pony", "Welsh pony", 1.5f, 6.2f, 90f),    // the vet's second patient, a pony with a cut leg, by the shop front past the planters, clear of the street tree (B1413)
-            ("farrier", "Clydesdale", "Percheron", 2.3f, -4f, 90f),           // a Clydesdale waiting for new shoes at Finn's rail (2.9, -4.5), B1422    // the vet's second patient, a pony with a cut leg, past the planters (B1413)
+            ("vetassist", "Shetland pony", "Welsh pony", 1.5f, 0.3f, 90f),    // the vet's second patient, a pony with a cut leg, by the shop front between the planter and the crates: at s 6.2 the street lamp, tree and trash can crowded him (build 3757; B1413)
+            ("farrier", "Clydesdale", "Percheron", 2.3f, -5.3f, 90f),         // a Clydesdale waiting for new shoes at Finn's rail (2.9, -5.8), B1422; moved 1.3 m along so his front leg is clear of the street tree (build 3743)    // the vet's second patient, a pony with a cut leg, past the planters (B1413)
+            ("ranger", "Quarter Horse", "Mustang", 2.3f, -37.6f, 90f),       // Dale's horse at the ranger post's rail (3, -37), by the trough: the post read as a shed on an empty lawn (build 3770)
         };
 
         /// <summary>Polo ponies waiting between chukkers at the polo field's two hitch rails (B1984: the field read as an
-        /// empty lawn). World x and z, facing, breed and fallback; each rail (props.json, turned 0) is tied from its +z side.</summary>
-        static readonly (float x, float z, float yaw, string breed, string fallback)[] Polo =
+        /// empty lawn), and the drovers' horses at the Cattle Drive Camp, whose pen stood empty. World x and z, facing,
+        /// breed and fallback; each polo rail (props.json, turned 0) is tied from its +z side. A loose horse is bare and
+        /// grazes now and then; the others wait saddled.</summary>
+        static readonly (float x, float z, float yaw, string breed, string fallback, bool loose)[] Polo =
         {
-            (-2579.2f, -173.7f, 180f, "Thoroughbred", "Quarter Horse"), (-2576.8f, -173.7f, 180f, "Quarter Horse", "Arabian"),
-            (-2579.2f, -221.7f, 180f, "Arabian", "Thoroughbred"), (-2576.8f, -221.7f, 180f, "Thoroughbred", "Mustang"),
+            (-2579.2f, -173.7f, 180f, "Thoroughbred", "Quarter Horse", false), (-2576.8f, -173.7f, 180f, "Quarter Horse", "Arabian", false),
+            (-2579.2f, -221.7f, 180f, "Arabian", "Thoroughbred", false), (-2576.8f, -221.7f, 180f, "Thoroughbred", "Mustang", false),
+            // B1984: two more at the rail behind the north goal (props.json, turned 90, so tied from its +x side), in the field's main view
+            (-2527.7f, -67.8f, 270f, "Quarter Horse", "Thoroughbred", false), (-2527.7f, -70.2f, 270f, "Thoroughbred", "Arabian", false),
+            // the Cattle Drive Camp (-4120, -160): one saddled at the outside of the pen's west rail, one at the trough, two loose in the pen
+            (-4107.7f, -151.5f, 90f, "Quarter Horse", "Mustang", false), (-4092.8f, -164.4f, 4f, "Mustang", "Quarter Horse", true),
+            (-4099.5f, -154.6f, 212f, "Quarter Horse", "Mustang", true), (-4086.6f, -152.2f, 118f, "Mustang", "Quarter Horse", true),
         };
 
         readonly GameObject[] shown = new GameObject[Spots.Length + Polo.Length];
+        readonly float[] grazeAt = new float[Polo.Length];
         float checkAt;
 
         void Update()
@@ -57,11 +66,23 @@ namespace Jobs
                 float dx = at.x - transform.position.x, dz = at.z - transform.position.z;
                 float d = Mathf.Sqrt(dx * dx + dz * dz);
                 if (d > HideFrom) { if (shown[i] != null) { Destroy(shown[i]); shown[i] = null; } continue; }
+                if (shown[i] != null && i >= Spots.Length && Polo[i - Spots.Length].loose) Graze(shown[i], ref grazeAt[i - Spots.Length]);
                 if (d > ShowFrom || shown[i] != null) continue;
                 var go = Make(i);
                 if (go == null) { checkAt = Time.time + 10f; continue; }    // no herd horse of that kind loaded: look again later
                 shown[i] = go;
             }
+        }
+
+        /// <summary>A loose horse drops its head to graze now and then, then stands again, as in Rosa's pen.</summary>
+        static void Graze(GameObject horse, ref float next)
+        {
+            if (Time.time < next) return;
+            var anim = horse.GetComponentInChildren<Animator>();
+            if (anim == null) return;
+            bool g = next > 0f && !anim.GetBool("Graze");
+            anim.SetBool("Graze", g);
+            next = Time.time + (g ? Random.Range(8f, 20f) : Random.Range(4f, 12f));
         }
 
         /// <summary>The tied horse nearest a spot, within r meters, or null (the one a job task leads out on a rope).</summary>
@@ -90,7 +111,7 @@ namespace Jobs
             }
         }
 
-        /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient, 2 the police horse, 3 the delivery horse at Ida's, 4 and 5 the two at the Equestrian Center, 6 the pony patient at the vet, 7 the horse at the farrier's), or null when no herd horse fits.
+        /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient, 2 the police horse, 3 the delivery horse at Ida's, 4 and 5 the two at the Equestrian Center, 6 the pony patient at the vet, 8 Dale's horse at the park's ranger post, 7 the horse at the farrier's), or null when no herd horse fits.
         /// Also used by the editor stills (Jobs/Editor/JobsBuild.Shots), which remove it again.</summary>
         public static GameObject Make(int i)
         {
@@ -114,7 +135,47 @@ namespace Jobs
             var box = go.AddComponent<BoxCollider>();      // you bump into a tied horse, not through it
             box.center = new Vector3(0f, 1.15f, 0.1f);
             box.size = new Vector3(0.75f, 1.6f, 2.3f);
+            WearHalter(go);
             return go;
+        }
+
+        /// <summary>The polo ponies and the drovers' horses for the editor's world stills (in the game they are made as the
+        /// player nears the place); the caller removes them again.</summary>
+        public static System.Collections.Generic.List<GameObject> PoloStillShow()
+        {
+            var made = new System.Collections.Generic.List<GameObject>();
+            for (int k = 0; k < Polo.Length; k++)
+            {
+                var pony = MakePony(k);
+                if (pony == null) continue;
+                made.Add(pony);
+                if (!Polo[k].loose || k % 2 == 0) continue;
+                var an = pony.GetComponentInChildren<Animator>();          // a still runs no game: one loose horse is set grazing by hand
+                try { if (an != null) { an.Rebind(); an.SetFloat("Speed", 0f); an.SetBool("Graze", true); an.Update(0f); an.Update(1.2f); } }
+                catch (System.Exception e) { Debug.LogWarning("[Jobs] grazing still: " + e.Message); }
+            }
+            return made;
+        }
+
+        /// <summary>A tied or led horse wears a halter: the lead rope went to a bare head (build 3738). Shows the horse
+        /// model's own halter (Tack_Halter) when the display copy still has it; true when it is on.</summary>
+        public static bool WearHalter(GameObject horse)
+        {
+            if (horse == null) return false;
+            foreach (var r in horse.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name != "Tack_Halter") continue;
+                r.gameObject.SetActive(true);
+                r.enabled = true;
+                // Dark worn leather, not the model's bright red rope, which read as thin red lines on the head (build 3757).
+                var block = new MaterialPropertyBlock();
+                r.GetPropertyBlock(block);
+                block.SetColor("_BaseColor", new Color(0.22f, 0.13f, 0.07f));
+                block.SetColor("_Color", new Color(0.22f, 0.13f, 0.07f));
+                r.SetPropertyBlock(block);
+                return true;
+            }
+            return false;
         }
 
         static GameObject MakePony(int k)
@@ -135,7 +196,28 @@ namespace Jobs
             var box = go.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, 1.15f, 0.1f);
             box.size = new Vector3(0.75f, 1.6f, 2.3f);
+            if (!p.loose) WearTack(go);
             return go;
+        }
+
+        /// <summary>Polo ponies wait at the rail saddled and bridled between chukkers (build 3748: they stood bare, like
+        /// horses for sale). Puts the horse model's own saddle and bridle back on the display copy, as RanchHorse.SetTack(true)
+        /// does on a ridden horse; the other tack sets (Tack_*) and the martingale stay off.</summary>
+        static void WearTack(GameObject horse)
+        {
+            foreach (var r in horse.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name.StartsWith("Tack_") || r.gameObject.name == "Martingale") continue;
+                var mats = r.sharedMaterials;
+                if (mats.Length == 0) continue;
+                bool allTack = true;
+                foreach (var m in mats)
+                {
+                    string n = m != null ? m.name.ToLowerInvariant() : "";
+                    if (!n.Contains("tack") && !n.Contains("shoe")) allTack = false;
+                }
+                if (allTack) { r.gameObject.SetActive(true); r.enabled = true; }
+            }
         }
 
         /// <summary>Street, sidewalk or plaza top under the spot: the terrain under it (the plaza sits above street level),

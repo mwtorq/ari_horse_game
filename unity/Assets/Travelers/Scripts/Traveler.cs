@@ -425,7 +425,7 @@ namespace Travelers
             else if (kind == "camp cook" && r.Next(2) == 0)
                 shirts = warm ? new[] { "redPlaid", "bluePlaid", "whiteTee", "greenFlannel" } : new[] { "redPlaid", "greenFlannel", "bluePlaid", "oatmealSweater" };
             else if (english && !warm && r.Next(4) == 0)
-                shirts = new[] { "camelBlazer", "charcoalBlazer" };
+                shirts = new[] { "camelBlazer", "oliveJacket" };      // no charcoal blazer: by a campfire it read as a business suit (B2080)
             string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans", "blackJeans", "westernJeans" };
             string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods", "blackBreeches", "chocolateBreeches", "oliveBreeches" };
             string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots", "longWesternBoots" };
@@ -448,6 +448,17 @@ namespace Travelers
             Color[] shells = { new Color(0.08f, 0.08f, 0.09f), new Color(0.09f, 0.12f, 0.22f), new Color(0.3f, 0.22f, 0.15f) };
             Color shell = hat == "helmet" ? shells[body.Next(shells.Length)] : felts[body.Next(felts.Length)];
             Color trim = hat == "helmet" ? new Color(0.05f, 0.05f, 0.05f) : shell * 0.6f;
+            // Loose hair stood out through the helmet's side (B2114): under one it is tied back, as riders wear it. Black or brown
+            // hair goes with the darker skin.
+            bool redo = app.skin == "black" && app.hairColor == "blonde";
+            if (redo) app.hairColor = "black";
+            if (hat == "helmet" && (app.hair == "long" || app.hair == "shortBob" || app.hair == "wavyLong" || app.hair == "wavyBob" || app.hair == "pigtails"))
+            {
+                string[] tied = { "ponytail", "braid", "bun" };
+                string pick = tied[(seed & 0x7fffffff) % tied.Length];
+                if (hair.Contains(pick)) { app.hair = pick; redo = true; }
+            }
+            if (redo) app.Apply();
             this.hat = hat; hatShell = shell; hatTrim = trim;      // kept so the camp can take a helmet off and put it back
             try { Rider.Headwear.Put(fig.gameObject, hat, shell, trim, hat == "helmet" ? 0.16f : 0.08f); }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] hat: " + e.Message); }

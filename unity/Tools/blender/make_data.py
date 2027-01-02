@@ -267,7 +267,17 @@ X, Y = grid(DETAIL_RES)
 pd = path_dist(X, Y)
 fd = fence_dist(X, Y)
 near = np.hypot(X - 2, Y - 10) < GRASS_RADIUS
-blocked = footprint_mask(X, Y, HOUSE["pos"], HOUSE["rot"], 9.4, 7.0) | footprint_mask(X, Y, BARN["pos"], BARN["rot"], 11.0, 9.5)
+# Grass grows up to the house as it does to any old house (B2282): one box round house, porch, wing and steps left a mown-looking
+# ring up to 4 m wide with a straight edge (build 3766, house-front). The parts by themselves now, in the house's own meters,
+# with a ragged hand's breadth to spare.
+HOUSE_PARTS = ((-5.25, -3.75, 5.25, 3.75), (-5.25, -6.15, 5.25, -3.75), (-8.85, -2.2, -5.25, 3.0), (-0.95, -7.2, 0.95, -6.1),
+               (5.2, -2.5, 7.5, -0.7), (-11.0, -1.5, -8.8, 2.3))          # body, porch, wing, front steps, side steps, mudroom steps
+house_edge = 0.15 + 0.35 * value_noise(X, Y, 1.4, 31)
+in_house = np.zeros(X.shape, bool)
+for x0, y0, x1, y1 in HOUSE_PARTS:
+    at = place(((x0 + x1) / 2, (y0 + y1) / 2), HOUSE["pos"], HOUSE["rot"])
+    in_house |= footprint_mask(X, Y, at, HOUSE["rot"], (x1 - x0) / 2 + house_edge, (y1 - y0) / 2 + house_edge)
+blocked = in_house | footprint_mask(X, Y, BARN["pos"], BARN["rot"], 11.0, 9.5)
 n = value_noise(X, Y, 6, 6)
 n2 = value_noise(X, Y, 2.2, 14)
 rnd = np.random.default_rng(7).random(X.shape)
@@ -281,6 +291,14 @@ on_grass = smoothstep(-0.3, 2.6, pd + 1.2 * (n3 - 0.5) + 0.5 * (n2 - 0.5)) * \
     (rnd2 < smoothstep(-0.6, 2.2, pd + 0.8 * (n3 - 0.5))).astype(float)
 # short lawn fuzz everywhere off the lane
 lawn = np.where(open_ground, np.floor(on_grass * (2.1 + 1.2 * n) + rnd * 0.8), 0)
+# Two ramps multiplied left the first meter and a half beside the lane with no tufts at all: a band of bare, bright
+# ground between dirt and lawn (build 3765, season-yard-spring and -summer). Within 2.6 m of the lane the short lawn
+# starts where the painted dirt thins out (path_field), as single tufts, and is full about 1 m on; chance decides each
+# tuft, so the edge is still no line.
+dirt = path_field(X, Y)
+verge = (1 - smoothstep(0.1, 0.75, dirt + 0.5 * (n3 - 0.5))) * smoothstep(-1.1, 0.5, pd + 0.8 * (n3 - 0.5))
+fringe = np.floor(verge * (1.8 + 1.0 * n) + rnd2 * np.minimum(1, verge * 4)) * (dirt < 0.6)
+lawn = np.where(open_ground & (pd < 2.6), np.maximum(lawn, fringe), lawn)
 # long grass where a mower cannot reach: fence lines, the tree foot, the lane shoulders and the rough foreground corners
 hero = np.hypot(X - trees[0]["pos"][0], Y - trees[0]["pos"][1])
 rough = (1 - smoothstep(0.25, 0.95, fd)) * 1.6

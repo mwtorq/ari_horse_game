@@ -82,6 +82,45 @@ def mix(a, b, t):
     return np.asarray(a, np.float32) * (1 - t[..., None]) + np.asarray(b, np.float32) * t[..., None]
 
 
+def crusted_planks(nor, base, slime, fine):
+    """B1984: the hull and decks as the sea leaves them. The planks were clean boards with a green tint: now a brown
+    film lies in the grain, gray-pink crust and turf spread in patches with ragged edges, and barnacles and tube worms
+    sit in clusters, raised in the normal picture too. wreck_wood_diff stays clean for the loot's planks."""
+    n = base.shape[0]
+    edge = field(n, 30, 21, 3)
+    crust = np.clip((field(n, 5, 22) * 0.72 + edge * 0.28 - 0.53) * 11, 0, 1)
+    turf = np.clip((field(n, 6, 23) * 0.68 + edge * 0.32 - 0.57) * 9, 0, 1)
+    speck = field(n, 120, 24, 2)
+    rgb = mix(base, (0.15, 0.15, 0.10), np.clip(0.10 + (slime - 0.3) * 0.5, 0.04, 0.30))
+    rgb = mix(rgb, mix((0.30, 0.25, 0.22), (0.52, 0.45, 0.39), speck), crust * 0.74)
+    rgb = mix(rgb, mix((0.10, 0.11, 0.05), (0.29, 0.28, 0.14), np.clip(fine * 0.5 + speck * 0.6, 0, 1)), turf * 0.85)
+    high = crust * (0.5 + 0.5 * speck) * 1.5 + turf * speck * 2.4
+    r = np.random.default_rng(25)
+    near = field(n, 8, 26)
+    for _ in range(5200):
+        cx, cy = r.random(2) * n
+        here = near[int(cy), int(cx)]
+        if here < 0.56 + 0.1 * r.random():
+            continue
+        rad = r.uniform(2.2, 7.0) * (0.45 + 0.8 * here)
+        R = int(rad) + 2
+        ix, iy = np.arange(int(cx) - R, int(cx) + R + 1), np.arange(int(cy) - R, int(cy) + R + 1)
+        d = np.hypot(ix[None, :] - cx, iy[:, None] - cy) / rad
+        on = np.clip((1 - d) * rad * 0.8, 0, 1)
+        cone = np.where(d < 0.26, 0.30, np.where(d < 0.42, 0.95, 1.18 - 0.55 * d))                # a ring of plates round a dark mouth
+        rows, cols = np.ix_(iy % n, ix % n)
+        ray = 0.92 + 0.08 * np.cos(np.arctan2(iy[:, None] - cy, ix[None, :] - cx) * 6 + cx)
+        tone = np.array((0.70, 0.68, 0.60)) * r.uniform(0.65, 1.0)
+        rgb[rows, cols] = mix(rgb[rows, cols], tone * (np.clip(cone, 0.3, 0.95) * ray)[..., None], on * 0.94)
+        high[rows, cols] = np.maximum(high[rows, cols], on * cone * rad * 0.7)
+    save(TOWN_TEX, "wreck_planks_diff", rgb)
+    gx, gy = (np.roll(high, -1, 1) - np.roll(high, 1, 1)) / 2, (np.roll(high, -1, 0) - np.roll(high, 1, 0)) / 2
+    v = nor * 2 - 1
+    v[..., 0] -= gx * 0.9
+    v[..., 1] -= gy * 0.9
+    save(TOWN_TEX, "wreck_planks_nor", v / np.linalg.norm(v, axis=-1, keepdims=True) * 0.5 + 0.5)
+
+
 def textures():
     wood = pixels(os.path.join(TOWN_TEX, "town_wood_diff.jpg"))
     n = wood.shape[0]
@@ -105,6 +144,7 @@ def textures():
         ring = np.clip((1 - d) * 5, 0, 1) * np.where(d < 0.30, 0.30, 0.40 + 0.30 * d) * r.uniform(0.5, 1.0)
         shells[y0:y1, x0:x1] = np.maximum(shells[y0:y1, x0:x1], ring)
     save(TOWN_TEX, "wreck_weed_diff", mix(weed, (0.66, 0.65, 0.56), np.clip(shells, 0, 0.95)))
+    crusted_planks(pixels(os.path.join(TOWN_TEX, "town_wood_nor.jpg")), base, slime, fine)
     n = 512
     f, g = field(n, 5, 11), field(n, 60, 12, 2)
     weave = 0.93 + 0.07 * np.sin(np.arange(n) / n * TAU * 96)[None, :] * np.sin(np.arange(n) / n * TAU * 96)[:, None]
@@ -373,11 +413,12 @@ def strand(p, top, side, length):
     """A ribbon of weed hanging down the ship's side, seen from both sides."""
     w, sway, u = weedy.uniform(0.025, 0.055), weedy.uniform(-0.10, 0.10), weedy.random()
     rows = []
-    for k in range(5):
-        t = k / 4
+    for k in range(7):
+        t = k / 6
         c = top + Vector((sway * t * t + 0.02 * math.sin(t * 5 + u * 6), side * 0.02 * math.sin(t * 4 + u * 9), -length * t))
-        h = w * (1 - 0.75 * t * t)
-        rows.append((c - Vector((h, 0, 0)), c + Vector((h, 0, 0)), t))
+        h = w * (0.55 + 0.6 * math.sin(math.pi * min(1, t * 1.1 + 0.08))) * (1 - 0.94 * t ** 3) * (1 + 0.16 * math.sin(t * 17 + u * 30))     # a frond: narrow where it grows, frilled, drawn to a point (flat strips with cut ends looked like tape, B1984)
+        q = 0.9 * math.sin(t * 5 + u * 20)                      # and it turns as it hangs
+        rows.append((c - Vector((h * math.cos(q), h * 0.5 * math.sin(q), 0)), c + Vector((h * math.cos(q), h * 0.5 * math.sin(q), 0)), t))
     for (a, b, s), (c, d, t) in zip(rows, rows[1:]):
         mid = (a + b + c + d) / 4
         for look in (-1, 1):
@@ -720,7 +761,16 @@ def anchor(p, at, yaw, lean):
         o = Vector((-math.sin(a), 0, math.cos(a))) * 0.03
         p.face([R @ (x + o) for x in v], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust", out=R @ c)
         p.face([R @ (x - o) for x in v[::-1]], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust", out=R @ c)
-    p.beam(q(0, -0.95, 2.0), q(0, 0.95, 2.0), 0.15, 0.17, "w_weed", up=R.to_3x3() @ Vector((0, 0, 1)))
+    # The stock: two worn oak halves, thick at the shank and tapering to the ends, clamped by iron bands. In the weed
+    # picture (build 3757) its grain smeared across it in bright green stripes.
+    spare, was = Part("spare"), rnd.getstate()
+    ys = [-0.98, -0.72, -0.40, -0.12, 0.12, 0.40, 0.72, 0.98]
+    p.tube([q(0, y, 2.0 + 0.012 * math.sin(5 * y)) for y in ys], [0.055, 0.075, 0.094, 0.108, 0.108, 0.094, 0.073, 0.05], "w_dark", 10)
+    for y in (-0.62, -0.2, 0.2, 0.62):
+        r = 0.112 - 0.045 * (abs(y) - 0.12)
+        p.tube([q(0, y - 0.03, 2.0), q(0, y + 0.03, 2.0)], r + 0.004, "w_rust", 10)
+    rnd.setstate(was)                                   # draw what the old one-beam stock drew, so the rest of the wreck stays where it is
+    spare.beam(q(0, -0.95, 2.0), q(0, 0.95, 2.0), 0.15, 0.17, "w_weed", up=R.to_3x3() @ Vector((0, 0, 1)))
     p.tube([q(0, math.cos(k * TAU / 14) * 0.13, 2.32 + math.sin(k * TAU / 14) * 0.13) for k in range(15)], 0.024, "w_rust", 6, caps=False)
     return q(0, 0, 2.45)
 
@@ -1036,16 +1086,18 @@ def sand():
     top = anchor(p, (12.2, -5.6, 0.15), 2.3, 0.62)
     chain(p, [top, (top.x + 0.4, top.y + 0.7, 0.10), (12.6, -3.8, 0.08), (13.3, -3.0, 0.08), (13.4, -2.0, 0.6), (13.5, -1.2, 2.6), (13.45, -0.65, 4.3)])
     for x, y, yaw, ly, s in ((3.4, -2.6, 0.4, 1, 1), (4.4, -3.7, 1.7, 1, 1), (-5.9, -5.3, 0.2, 1, 1), (-3.2, -5.6, 1.1, 0, 0.95), (2.6, 4.6, 2.4, 1, 1)):
-        barrel(p, (x, y, -0.05), yaw, ly, s)
-    crate(p, (-6.9, -4.7, -0.12), (0.95, 0.85, 0.8), 0.5, (0.22, 0.10))
-    crate(p, (3.0, 1.0, -0.15), (0.8, 0.8, 0.7), 1.0, (-0.2, 0.15))
-    cannon(p, (-1.6, -5.4, 0.0), 0.8, 0.0, False)
-    cannon(p, (6.9, 5.2, -0.03), 2.4, 0.0, False)
+        barrel(p, (x, y, -0.17 - 0.05 * math.sin(x * 9) if ly else -0.24), yaw, ly, s)      # years of sand have drifted against everything that fell (B1984)
+    crate(p, (-6.9, -4.7, -0.30), (0.95, 0.85, 0.8), 0.5, (0.22, 0.10))
+    crate(p, (3.0, 1.0, -0.28), (0.8, 0.8, 0.7), 1.0, (-0.2, 0.15))
+    cannon(p, (-1.6, -5.4, -0.09), 0.8, 0.0, False)
+    cannon(p, (6.9, 5.2, -0.11), 2.4, 0.0, False)
     for k in range(22):                                    # loose boards and broken ribs
         a, r = rnd.uniform(0, TAU), rnd.uniform(0, 1)
         c = Vector((2.6 + math.cos(a) * r * 3.2, math.sin(a) * 6.4 * r, 0.05)) if k < 13 else Vector((rnd.uniform(-11, 11), rnd.choice((-1, 1)) * rnd.uniform(4.6, 7.0), 0.04))
         d = Vector((math.cos(a * 3), math.sin(a * 3), rnd.uniform(-0.03, 0.10))) * rnd.uniform(0.5, 1.4)
-        p.beam(c - d, c + d + Vector((0, 0, 0.05)), rnd.uniform(0.2, 0.3), 0.07, rnd.choice(("w_wood", "w_weed", "w_weed")))
+        wide, wood = rnd.uniform(0.2, 0.3), rnd.choice(("w_wood", "w_weed", "w_weed"))
+        down = weedy.uniform(0.04, 0.16)                     # one end is under the sand
+        p.beam(c - d - Vector((0, 0, down)), c + d + Vector((0, 0, 0.05 - 0.25 * down)), wide * 0.85, 0.06, "w_dark" if wood == "w_weed" and weedy.random() < 0.7 else wood)
     find(p, "salvage", "WreckPlanks", (4.2, -5.6, 0.0), 30, amount=3)
     find(p, "coinpile", "DiveCoins", (2.7, -1.2, 0.0), 300, coins=15)
     find(p, "coinpile", "DiveCoins", (-4.5, -4.6, 0.0), 80, coins=15)
@@ -1056,6 +1108,19 @@ def sand():
         dress(p, "Kelp", (x, y, 0), s)
     for x, y, s, k in ((-9.8, 4.9, 1.0, 1), (-12.3, 3.6, 0.6, 2), (8.8, -4.6, 0.9, 2), (13.9, 3.4, 1.1, 1), (-1.6, 5.2, 0.55, 2), (5.8, -4.9, 0.5, 1)):
         dress(p, "MerBoulder%d" % k, (x, y, -0.12), s)
+    # sea grass and broken shell have settled along her sides and in the lee of what fell (B1984: her goods stood on bare sand)
+    spots = [(x, y, 0.9) for x, y in ((3.4, -2.6), (4.4, -3.7), (-5.9, -5.3), (-3.2, -5.6), (2.6, 4.6), (-6.9, -4.7), (-1.6, -5.4), (6.9, 5.2), (12.2, -5.6))] * 2
+    spots += [(-13 + 1.45 * k + weedy.uniform(-0.5, 0.5), s * weedy.uniform(4.3, 6.2), 0.6) for k in range(20) for s in (-1, 1)]
+    spots += [(weedy.uniform(-17, 18), weedy.choice((-1, 1)) * weedy.uniform(6.5, 11), 1.0) for _ in range(34)]
+    grown = []
+    for x, y, r in spots:
+        a = weedy.uniform(0, TAU)
+        q = Vector((x + r * math.cos(a), y + r * math.sin(a), 0))
+        if any((q - (f[0].M @ f[3]).xy.to_3d()).length < 1.3 for f in FINDS) or any((q - o).length < 1.15 for o in grown):
+            continue
+        grown.append(q)
+        model, size = weedy.choice((("DiveSeaGrass", 1.0), ("DiveSeaGrass", 1.35), ("SeaMeadow", 0.75), ("SeaMeadow", 0.55), ("SeaLitter", 0.8), ("SeaOutcrop", 0.6)))
+        DRESS.append((p, model, q, size * weedy.uniform(0.8, 1.2), weedy.uniform(-30, 30)))
     return p
 
 
@@ -1321,10 +1386,17 @@ def picture(path, eye, at, lens, res=(1000, 620), clear=False, samples=20):
     bpy.ops.render.render(write_still=True)
 
 
+GROWS = ("DiveSeaGrass", "SeaMeadow", "SeaLitter", "SeaOutcrop")       # these live on the sand only
+
+
 def settle(ship):
     """Sets every find down on what is under it: the deck, a table, or the sand that has drifted into the hold."""
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co for v in ship.data.vertices], [p.vertices for p in ship.data.polygons])
+    for d in [d for d in DRESS if d[1] in GROWS]:            # none through a plank, a barrel or the hull over it
+        q = d[0].M @ d[2]
+        if any(tree.ray_cast(q + Vector((dx, dy, 1.6)), Vector((0, 0, -1)), 1.55)[0] for dx, dy in ((0, 0), (0.3, 0), (-0.3, 0), (0, 0.3), (0, -0.3))):
+            DRESS.remove(d)
     for many in (FINDS, DRESS):
         for k, f in enumerate(many):
             part, at = f[0], f[3] if many is FINDS else f[2]

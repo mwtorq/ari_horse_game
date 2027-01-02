@@ -23,22 +23,40 @@ namespace People
         void Awake()
         {
             wander = GetComponent<MerWander>();
+            FindShapes();
+            untilBlink = Random.Range(0f, blinkEvery.y);
+            smile = calmSmile;
+            Pose(smile, 0f);
+        }
+
+        /// <summary>Sets the calm look on a prefab being built, so it is there before the first frame and in the editor's
+        /// stills, which showed a bare, stern face (build 3748).</summary>
+        public void Rest() { FindShapes(); Pose(calmSmile, 0f); }
+
+        void FindShapes()
+        {
+            shapes.Clear();
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (r.sharedMesh == null) continue;
                 int s = r.sharedMesh.GetBlendShapeIndex("Face_Smile"), c = r.sharedMesh.GetBlendShapeIndex("Face_EyesClosed");
                 if (s >= 0 || c >= 0) shapes.Add(new Shape { mesh = r, smile = s, closed = c });
             }
-            untilBlink = Random.Range(0f, blinkEvery.y);
-            smile = calmSmile;
-            Pose(smile, 0f);
         }
+
+        float nearCheckAt;
+        bool farFromCamera = true;
 
         void Update()
         {
             if (shapes.Count == 0) return;
-            var cam = Camera.main;
-            if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            if (Time.time >= nearCheckAt)                       // twice a second is plenty for "is the camera near"
+            {
+                nearCheckAt = Time.time + 0.4f + (GetInstanceID() & 7) * 0.02f;
+                var cam = Camera.main;
+                farFromCamera = cam == null || (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance;
+            }
+            if (farFromCamera) return;
             smile = Mathf.MoveTowards(smile, wander != null && wander.Meeting ? meetingSmile : calmSmile, 90f * Time.deltaTime);
             untilBlink -= Time.deltaTime;
             float closed = 0f;

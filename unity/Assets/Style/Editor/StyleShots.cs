@@ -157,7 +157,7 @@ namespace Style.EditorTools
                         // world grass grows only near the player; grow it around this camera for the still
                         string still = $"style-{v.name}-{tag}.png";
                         // no grass growing for a still this build skips
-                        if (grower != null && global::Ranch.EditorTools.ShotFilter.Want(still))
+                        if (grower != null && global::Ranch.EditorTools.ShotFilter.Draw(still))
                             foreach (var t in Terrain.activeTerrains)
                             {
                                 if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
@@ -192,7 +192,7 @@ namespace Style.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] evening shots failed: " + e); }
             try { SeaShots(cam, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] sea shots failed: " + e); }
-            try { SeasonShots(cam, dir, render); }
+            try { SeasonShots(cam, dir, render, grower); }
             catch (Exception e) { Debug.LogWarning("[Style] season shots failed: " + e); }
             finally
             {
@@ -429,7 +429,7 @@ namespace Style.EditorTools
                     cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
                     sea.Apply(cam, true);
                     Shader.SetGlobalFloat("_StyleUnder", pass == 1 ? 1f : 0f);
-                    SeaRays.Show(cam, 30f, pass == 1);
+                    SeaRays.Show(cam, 30f, true);
                     try { render(cam, Path.Combine(dir, $"style-sea-{v.Item1}-{tag}.png")); }
                     finally { SeaRays.Show(cam, 0f, false); sea.Apply(cam, false); Shader.SetGlobalFloat("_StyleUnder", 0f); }
                 }
@@ -438,7 +438,7 @@ namespace Style.EditorTools
             StyleLook.Restore();
         }
 
-        static void SeasonShots(Camera cam, string dir, Action<Camera, string> render)
+        static void SeasonShots(Camera cam, string dir, Action<Camera, string> render, World.WorldGrass grower)
         {
             Type look = null, season = null;
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
@@ -455,6 +455,23 @@ namespace Style.EditorTools
                 ("cave", new Vector2(-990f, 1880f), new Vector2(-1055f, 1930f), 2.4f),
                 ("lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
             };
+            // The world's grass grows only around the player, so these stills showed bare ground where the game has tufts
+            // (B1984, build 3756, style-fall-forest). It is grown around each view that this build draws.
+            var grown = new System.Collections.Generic.HashSet<Terrain>();
+            if (grower != null)
+                foreach (var v in views)
+                {
+                    bool wanted = false;
+                    foreach (string end in new[] { "fall-" + v.name + "-before", "fall-" + v.name + "-after", "winter-" + v.name + "-before", "winter-" + v.name + "-after" })
+                        wanted |= global::Ranch.EditorTools.ShotFilter.Want("style-" + end + ".png");
+                    if (!wanted) continue;
+                    foreach (var t in Terrain.activeTerrains)
+                    {
+                        if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
+                        Vector3 o = t.transform.position, s = t.terrainData.size;
+                        if (new Rect(o.x - 90f, o.z - 90f, s.x + 180f, s.z + 180f).Contains(v.from) && grown.Add(t)) grower.Grow(t);
+                    }
+                }
             try
             {
                 foreach (string name in new[] { "Fall", "Winter" })
@@ -479,6 +496,7 @@ namespace Style.EditorTools
             {
                 StyleLook.Restore();
                 restore.Invoke(null, null);
+                foreach (var t in grown) if (t != null) World.WorldGrass.Clear(t);
             }
         }
 

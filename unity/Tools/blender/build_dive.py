@@ -107,12 +107,25 @@ def textures():
     save("dive_aqua_diff", mix((0.16, 0.62, 0.70), (0.66, 0.95, 0.95), np.clip(f * 0.8 + g * 0.25, 0, 1)))
     # red coral skin: fine pores
     save("dive_redcoral_diff", mix((0.52, 0.03, 0.03), (0.90, 0.20, 0.13), np.clip(f * 0.6 + g * 0.4, 0, 1)))
-    # reef coral skin: rows of small cups, pale at the rims
-    au, av = u * 26, v * 26
-    cu, cv = (au + 0.5 * (np.floor(av) % 2)) % 1 - 0.5, av % 1 - 0.5
-    cup = np.clip(np.hypot(cu, cv) * 2.1, 0, 1) ** 2
-    save("dive_reef_diff", mix((0.56, 0.51, 0.45), (0.97, 0.93, 0.86), np.clip(cup * 0.75 + f * 0.35, 0, 1)))
-    save("dive_reef_nor", normal_of(cup + g * 0.2, 2.2))
+    # Reef coral skin: small cups, pale at the rims, scattered and of uneven size (B1984: even rows of equal cups read as
+    # a printed dot pattern on the sea city's coral, build 3748). One cup a cell, moved off its middle; the nearest wins.
+    N = 24
+    r = np.random.default_rng(1984)
+    jx, jy, size = r.uniform(-0.34, 0.34, (N, N)), r.uniform(-0.34, 0.34, (N, N)), r.uniform(0.62, 1.15, (N, N))
+    gone = r.random((N, N)) < 0.08                              # a bare patch here and there
+    au, av = u * N, v * N
+    iu, iv = np.floor(au).astype(int), np.floor(av).astype(int)
+    near = np.full_like(u, 9.0)
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            a, b = (iv + oy) % N, (iu + ox) % N
+            d = np.hypot(au - (iu + ox + 0.5 + jx[a, b]), av - (iv + oy + 0.5 + jy[a, b])) / size[a, b]
+            near = np.minimum(near, np.where(gone[a, b], 9.0, d))
+    hole = np.clip(1 - near / 0.34, 0, 1) ** 0.7                # the dark middle of a cup
+    rim = np.exp(-((near - 0.42) / 0.12) ** 2)                  # and its raised lip
+    tone = np.clip(0.52 + 0.28 * rim - 0.42 * hole + (f - 0.5) * 0.5 + (g - 0.5) * 0.28, 0, 1)
+    save("dive_reef_diff", mix((0.52, 0.46, 0.41), (0.97, 0.93, 0.86), tone).astype(np.float32))
+    save("dive_reef_nor", normal_of(rim * 0.45 - hole * 0.5 + g * 0.5, 2.2))
     # brain coral: long winding grooves between pale ridges
     # (white noise with all but one band of wavelengths taken out: that leaves winding ridges of one width)
     fx, fy = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n)
@@ -187,9 +200,9 @@ def materials():
     spec("dive_blackpearl", "dive_nacre_diff", color=(0.10, 0.13, 0.15), smooth=0.92)
     spec("dive_aqua", "dive_aqua_diff", smooth=0.88, emit=0.25)
     spec("dive_opal", "dive_opal_diff", smooth=0.9, emit=0.12)
-    spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3, emit=0.45)              # blue water swallows red, so it glows a little
+    spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3, emit=0.32)              # blue water swallows red, so it glows a little
     spec("dive_reef_ochre", "dive_reef_diff", "dive_reef_nor", (0.86, 0.62, 0.32), 0.12, emit=0.10)
-    spec("dive_reef_violet", "dive_reef_diff", "dive_reef_nor", (0.56, 0.47, 0.50), 0.12, emit=0.08)
+    spec("dive_reef_violet", "dive_reef_diff", "dive_reef_nor", (0.74, 0.56, 0.50), 0.12, emit=0.08)
     spec("dive_reef_rose", "dive_reef_diff", "dive_reef_nor", (0.92, 0.45, 0.42), 0.12, emit=0.18)
     spec("dive_brain", "dive_brain_diff", "dive_brain_nor", (0.78, 0.66, 0.44), 0.12, emit=0.08)
     spec("dive_brain_green", "dive_brain_diff", "dive_brain_nor", (0.52, 0.64, 0.40), 0.12, emit=0.08)
@@ -197,7 +210,7 @@ def materials():
     spec("dive_fan", "dive_redcoral_diff", color=(0.80, 0.42, 0.95), smooth=0.2, emit=0.20, cull="off")
     spec("dive_grass", "dive_weed_diff", color=(0.75, 0.82, 0.55), smooth=0.25, cull="off", emit=0.04)
     spec("dive_kelp", "dive_weed_diff", color=(1.45, 0.92, 0.42), smooth=0.3, cull="off", emit=0.05)
-    spec("dive_stipe", color=(0.30, 0.27, 0.10), smooth=0.3)
+    spec("dive_stipe", color=(0.52, 0.44, 0.17), smooth=0.3)
     spec("dive_dollar", "dive_dollar_diff", smooth=0.1)
     spec("dive_gold", "dive_gold_diff", "dive_gold_nor", smooth=0.6, metal=0.8)
     spec("dive_glass_green", color=(0.20, 0.55, 0.40), smooth=0.45, emit=0.05)
@@ -318,49 +331,71 @@ def seaweed():
 
 
 def kelp(name, seed):
-    """Giant kelp: four stipes 6 to 8 m tall, with a ruffled blade and a float at every joint, leaning with the water."""
+    """Giant kelp: four stipes 6 to 8 m tall that rise from one holdfast and bend with the water, a long strap of a blade on a
+    gas bladder at every joint (B1984, build 3769: four straight dark poles with short leaves and loose black balls read
+    as bamboo). The sea city's own, taller kelp is build_mer_life.py's."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world"))
+    from leaves_up import leaves_up
     r = random.Random(seed)
     leaves, stems = bmesh.new(), bmesh.new()
     for q in range(4):
         a0 = q * 1.7 + r.uniform(0, 1)
-        x0, y0, H, ph = math.cos(a0) * 0.32, math.sin(a0) * 0.32, r.uniform(5.8, 8.0), r.uniform(0, 6.3)
+        x0, y0, H, ph = math.cos(a0) * 0.36, math.sin(a0) * 0.36, r.uniform(5.8, 8.0), r.uniform(0, 6.3)
 
         def at(z):
             t = z / H
-            return Vector((x0 + 0.95 * t * t + 0.20 * math.sin(z * 0.9 + ph) * t, y0 + 0.30 * t * t + 0.20 * math.cos(z * 0.75 + ph) * t, z - 0.08))
+            part, bend = 0.22 + 0.78 * min(1.0, z / 2.2) ** 0.8, 0.05 + 0.24 * t
+            return Vector((x0 * part + 0.95 * t * t + bend * math.sin(z * 1.15 + ph), y0 * part + 0.30 * t * t + bend * math.cos(z * 0.95 + ph), z - 0.08))
         P, UV = [], []
-        for k in range(15):
-            z = H * k / 14
-            rad = 0.022 * (1 - 0.55 * k / 14)
+        for k in range(17):
+            z = H * k / 16
+            rad = 0.019 * (1 - 0.55 * k / 16)
             c = at(z)
-            P.append([c + Vector((math.cos(j / 5 * math.tau) * rad, math.sin(j / 5 * math.tau) * rad, 0)) for j in range(5)])
-            UV.append([(j / 5, z) for j in range(5)])
+            P.append([c + Vector((math.cos(j / 4 * math.tau) * rad, math.sin(j / 4 * math.tau) * rad, 0)) for j in range(4)])
+            UV.append([(j / 4, z) for j in range(4)])
         grid(stems, P, UV, wrap=True)
-        z, k = 0.35, 0
+        z, k = 0.45, 0
         while z < H:
             t = z / H
-            a = k * 2.5 + q + r.uniform(-0.5, 0.5)
+            a = k * 2.4 + q + r.uniform(-0.5, 0.5)
             out = Vector((math.cos(a), math.sin(a), 0))
             side = Vector((-out.y, out.x, 0))
-            Lb, W = r.uniform(0.55, 0.95) * (0.75 + 0.5 * math.sin(math.pi * min(1, t + 0.15))), r.uniform(0.055, 0.085)
-            base = at(z)
-            tw = r.uniform(-0.9, 0.9)
+            L, W, base = r.uniform(1.05, 1.65) * (1.05 - 0.35 * t), r.uniform(0.065, 0.10), at(z)
+            rise, sweep, tw = r.uniform(0.3, 0.62) + 0.35 * max(0, 0.3 - t), r.uniform(-0.25, 0.25), r.uniform(-1.3, 1.3)
+            droop, wave, roll = r.uniform(0.10, 0.34), r.uniform(0.05, 0.10), r.uniform(0, 6.3)
             P, UV = [], []
-            for i in range(6):
-                e = i / 5
-                c = base + out * (0.05 + Lb * e * 0.86) + Vector((0.12 * e * e, 0, Lb * (0.42 * e - 0.62 * e * e))) + side * 0.05 * math.sin(e * 5 + k)
-                w = W * (math.sin(math.pi * min(1, e * 0.88 + 0.10)) ** 0.65 + 0.03)
-                d = side * math.cos(tw * e) + Vector((0, 0, math.sin(tw * e)))
-                P.append([c + d * w * j + Vector((0, 0, 0.018 * math.sin(e * 19 + j * 2 + k) * abs(j))) for j in (-1, 0, 1)])
+            for i in range(7):
+                e = i / 6
+                c = base + out * (0.09 + L * (0.84 * e - 0.30 * e * e)) + side * (sweep * L * e * e + wave * L * math.sin(5.2 * e + roll) * e) + Vector((0.46, 0.15, 0)) * L * e * e
+                c += Vector((0, 0, L * (rise * e - (rise * 0.72 + 0.06) * e * e - droop * e ** 4 + 0.6 * wave * math.sin(6.5 * e + roll * 1.7) * e)))
+                w = W * (math.sin(math.pi * min(1, e * 0.90 + 0.07)) ** 0.62 * (1 - 0.25 * e) + 0.02)
+                turn = tw * e + 0.5 * math.sin(4.0 * e + roll)
+                d = side * math.cos(turn) + Vector((0, 0, math.sin(turn)))
+                P.append([c + d * w * j + Vector((0, 0, (0.020 * math.sin(e * 24 + j * 2.1 + k) * (1 - 0.5 * e) + 0.009) * abs(j))) for j in (-1, 0, 1)])
                 UV.append([(j / 2 + 0.5, e) for j in (-1, 0, 1)])
             grid(leaves, P, UV)
-            stems.loops.layers.uv.verify()
-            res = bmesh.ops.create_icosphere(stems, subdivisions=1, radius=0.030)
-            for v in res["verts"]:
-                v.co = base + out * 0.045 + Vector((v.co.x, v.co.y, v.co.z * 1.7))
-            z += r.uniform(0.20, 0.30) * (1.25 - 0.45 * t)
+            # the bladder: a drop as long as a finger, from the stipe to the foot of the blade
+            P = [[base + out * x + (side * math.cos(j / 4 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 4 * math.tau)) * w for j in range(4)] for x, w in ((0.0, 0.006), (0.045, 0.024), (0.10, 0.010))]
+            grid(stems, P, [[(j / 4, e) for j in range(4)] for e in (0, 0.5, 1)], wrap=True)
+            z += r.uniform(0.26, 0.37) * (1.25 - 0.45 * t)
             k += 1
-    return join([obj("blades", leaves, "dive_kelp"), obj("stems", stems, "dive_stipe")], name)
+    for q in range(22):                                     # the holdfast: a knot of little roots gripping the bottom
+        a, reach, h = q * 2.4 + r.uniform(-0.3, 0.3), r.uniform(0.15, 0.38), r.uniform(0.08, 0.26)
+        o, s_ = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        P = []
+        for i in range(5):
+            e = i / 4
+            c = o * (0.04 + reach * e ** 1.2) + s_ * (0.04 * math.sin(5 * e + q)) + Vector((0, 0, h * (1 - e) ** 1.4 + 0.04 * math.sin(math.pi * e) - 0.05 * e))
+            w = 0.020 * (1 - 0.5 * e)
+            P.append([c + s_ * math.cos(j / 3 * math.tau) * w + Vector((0, 0, math.sin(j / 3 * math.tau) * w)) for j in range(3)])
+        grid(stems, P, [[(j / 3, i) for j in range(3)] for i in range(5)], wrap=True)
+    blades = obj("blades", leaves, "dive_kelp")
+    bm = bmesh.new()
+    bm.from_mesh(blades.data)
+    leaves_up(bm, bm.faces)                                 # a single sheet whose face looks down is drawn near black
+    bm.to_mesh(blades.data)
+    bm.free()
+    return join([blades, obj("stems", stems, "dive_stipe")], name)
 
 
 def staghorn():
@@ -414,31 +449,61 @@ def braincoral():
 
 
 def tablecoral():
-    """Tiers of flat, wavy plates on short stalks."""
+    """A table coral, one colony of three tiers: thin dished plates on trumpet stalks, their rims broken into short fingers,
+    with little upright branches all over the top (B1984: the plates were smooth slabs on posts, with polyps as big as plums)."""
     parts = []
-    for k, (x, y, z, q) in enumerate(((0, 0, 0.42, 0.62), (0.34, 0.26, 0.24, 0.40), (-0.36, 0.14, 0.18, 0.36), (0.02, -0.40, 0.14, 0.32))):
+    rnd = random.Random(429)
+    for k, (x, y, z, q) in enumerate(((0, 0, 0.46, 0.62), (0.36, 0.28, 0.27, 0.42), (-0.38, 0.10, 0.18, 0.38))):
+        N, off = 44, Vector((k * 7.3, 2.1, 0.4))
+        foot = Vector((x * 0.45, y * 0.45, -0.06))                                          # the stalks lean out from one foot
+        finger = [rnd.uniform(-0.07, 0.05) + (0.05 if j % 2 else -0.05) for j in range(N)]
+        def rim(a):
+            return 1 + 0.34 * noise.noise(Vector((math.cos(a) * 1.1, math.sin(a) * 1.1, 0)) + off) + 0.14 * noise.noise(Vector((math.cos(a) * 3.1, math.sin(a) * 3.1, 0)) + off)
+        def top(ex, ey, rr):
+            """Height of the upper face: a shallow dish that waves a little."""
+            return z + q * (0.13 * rr ** 2.2 + 0.11 * noise.noise(Vector((ex * 2.6, ey * 2.6, 1.0)) + off))
         P, UV = [], []
-        prof = [(0.03, 0.030), (0.35, 0.030), (0.70, 0.055), (0.95, 0.090), (1.0, 0.080), (0.93, 0.060), (0.60, 0.010), (0.22, -0.05), (0.13, -0.18), (0.16, -0.70)]
-        for rr, h in prof:
+        prof = [(0.02, 0), (0.30, 0), (0.58, 0), (0.82, 0), (1.0, 0), (0.97, -0.018), (0.72, -0.032), (0.40, -0.055), (0.17, -0.12), (0.10, -0.5), (0.13, -1.0)]
+        for n, (rr, h) in enumerate(prof):
             row, uvs = [], []
-            for j in range(30):
-                a = j / 30 * math.tau
-                e = q * rr * (1 + (0.16 * noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, k * 5))) + 0.05 * math.sin(a * 9 + k)) * min(1, rr * 1.4))
-                row.append((x + math.cos(a) * e, y + math.sin(a) * e, z + h * (1 if h > -0.1 else z / 0.6) + 0.05 * q * math.sin(a * 2 + k) * rr))
-                uvs.append((0.5 + e * math.cos(a) * 0.7, 0.5 + e * math.sin(a) * 0.7))
+            for j in range(N):
+                a = j / N * math.tau
+                e = q * rr * (rim(a) if rr > 0.2 else 1) * (1 + (finger[j] if rr > 0.95 else 0.25 * finger[j] if rr > 0.8 else 0))
+                ex, ey = math.cos(a) * e, math.sin(a) * e
+                if h > -0.1:
+                    at = Vector((x + ex, y + ey, top(ex, ey, rr) + h * (1 if n > 4 else 0)))
+                else:
+                    t = (-h - 0.12) / 0.88                                                   # down the stalk to the foot
+                    at = Vector((x + ex, y + ey, z - 0.12 * q)).lerp(foot + Vector((ex, ey, 0)), max(0.0, t))
+                row.append(tuple(at))
+                uvs.append((ex * 2.6 + k * 0.37, ey * 2.6) if h > -0.1 else (j / N * 0.8, at.z * 2.6))
             P.append(row)
             UV.append(uvs)
         bm = bmesh.new()
         uv = bm.loops.layers.uv.verify()
         V = [[bm.verts.new(p) for p in row] for row in P]
         for i in range(len(P) - 1):
-            for j in range(30):
-                m = (j + 1) % 30
+            for j in range(N):
+                m = (j + 1) % N
                 f = bm.faces.new((V[i][j], V[i][m], V[i + 1][m], V[i + 1][j]))
                 for l, (a, b) in zip(f.loops, ((i, j), (i, m), (i + 1, m), (i + 1, j))):
                     l[uv].uv = UV[a][b]
         bm.faces.new(V[0])
-        parts.append(obj("plate", bm, "dive_reef_violet" if k % 2 == 0 else "dive_reef_ochre"))
+        for _ in range(int(105 * q)):                                                        # the small branches on top, leaning outward
+            a, rr = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0.03, 0.9))
+            e = q * rr * rim(a)
+            ex, ey = math.cos(a) * e, math.sin(a) * e
+            c = Vector((x + ex, y + ey, top(ex, ey, rr) - 0.006))
+            tip = c + Vector((math.cos(a) * 0.014 * rr, math.sin(a) * 0.014 * rr, rnd.uniform(0.022, 0.045)))
+            r, ring = rnd.uniform(0.008, 0.013), []
+            for t in range(4):
+                b = a + t * math.pi / 2
+                ring.append((bm.verts.new(c + Vector((math.cos(b) * r, math.sin(b) * r, 0))), bm.verts.new(tip + Vector((math.cos(b) * r * 0.6, math.sin(b) * r * 0.6, 0)))))
+            fs = [bm.faces.new((ring[t][0], ring[(t + 1) % 4][0], ring[(t + 1) % 4][1], ring[t][1])) for t in range(4)] + [bm.faces.new([w[1] for w in ring])]
+            for f in fs:
+                for l in f.loops:
+                    l[uv].uv = (ex * 2.6 + k * 0.37 + (l.vert.co.z - c.z) * 1.5, ey * 2.6)
+        parts.append(obj("plate", bm, "dive_reef_violet"))
     return join(parts, "DiveTableCoral")
 
 
@@ -735,7 +800,8 @@ def seafan():
         P, UV = [], []
         for i in range(3):
             t = i / 2
-            c = Vector((x + math.sin(a) * length * t, 0.02 * math.sin((x + z) * 9), z + math.cos(a) * length * t))
+            px, pz = x + math.sin(a) * length * t, z + math.cos(a) * length * t
+            c = Vector((px, 0.02 * math.sin((px + pz) * 9), pz))      # the same bend for every branch at a fork: each had its own, and the fan came apart at its joints
             q = rad * (1 - 0.35 * t)
             s = Vector((math.cos(a), 0, -math.sin(a)))
             P.append([c + (s * math.cos(j / 3 * math.tau) + Vector((0, 1, 0)) * math.sin(j / 3 * math.tau) * 0.7) * q for j in range(3)])

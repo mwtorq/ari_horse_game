@@ -26,7 +26,13 @@ namespace Ranch.EditorTools
                 s.cubemapConvolution = mirrored ? TextureImporterCubemapConvolution.Specular : TextureImporterCubemapConvolution.None;
                 ti.SetTextureSettings(s);
                 ti.maxTextureSize = mirrored ? 512 : 2048;
-                ti.mipmapEnabled = true;
+                // The drawn sky keeps no smaller copies (B1984, build 3743): a thin pale vertical line stood in the sky at
+                // the four diagonal compass bearings (northeast, southeast, southwest, northwest), exactly where the
+                // cube's side faces meet, and only where clouds gave it something to show against. Along a face edge the
+                // sampler steps to a smaller, blurrier copy for one pixel. The sky is drawn near its own size, so it
+                // needs none; the mirrored sky keeps its blurred copies, which surfaces use by roughness.
+                ti.mipmapEnabled = mirrored;
+                ti.wrapMode = TextureWrapMode.Clamp;
                 return;
             }
 
@@ -50,6 +56,15 @@ namespace Ranch.EditorTools
                 ti.mipMapsPreserveCoverage = true;
                 ti.alphaTestReferenceValue = 0.35f;
                 ti.anisoLevel = 2;
+            }
+            if (file == "horse_hair_cut")
+            {
+                // Manes and tails (B1984): without this the smaller copies lose strands, so a horse a few steps away had a
+                // thin, speckled tail. The value is the material's own alpha cutoff.
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.alphaIsTransparency = true;
+                ti.mipMapsPreserveCoverage = true;
+                ti.alphaTestReferenceValue = 0.4f;
             }
             if (file.EndsWith("_src"))
             {

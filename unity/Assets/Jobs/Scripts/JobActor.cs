@@ -12,6 +12,14 @@ namespace Jobs
         public bool facePlayer = true;
         [Tooltip("Sits in the riders' RideSit pose (the cyclist).")]
         public bool riding;
+        [Tooltip("With riding: each person sits on the ground, knees up and feet in front (the picnic).")]
+        public bool groundSit;
+        /// <summary>Work the actor does while you are not beside them (a JobTask move, such as "counter" for cutting
+        /// grapes), facing workYaw, with the hands at workHeight. Null stands at ease.</summary>
+        public string work;
+        public float workHeight = 1.05f, workYaw = float.NaN;
+        JobTask worker;
+        bool atWork;
         public Transform[] wheels = new Transform[0];
         public float wheelRadius = 0.34f;
         [Tooltip("The cyclist's crank (turns with the wheels), its pedals and the handlebar grips, in the bike's own space.")]
@@ -203,10 +211,22 @@ namespace Jobs
             {
                 case Mode.Stand:
                     Move(0f);
+                    atWork = false;
                     if (!facePlayer || Camera.main == null) break;
                     var cam = CityJobs.Instance != null ? CityJobs.Instance.transform : null;
                     if (cam == null) break;
                     var d = Flat(cam.position - transform.position);
+                    // At work until you come over to talk, then turned to you (B1984).
+                    if (work != null && !riding && d.sqrMagnitude > 12f)
+                    {
+                        atWork = true;
+                        if (!float.IsNaN(workYaw))
+                        {
+                            heading = Mathf.MoveTowardsAngle(heading, workYaw, 140f * Time.deltaTime);
+                            transform.rotation = Quaternion.Euler(0f, heading, 0f);
+                        }
+                        break;
+                    }
                     if (d.sqrMagnitude < 100f && d.sqrMagnitude > 0.25f)
                     {
                         heading = Mathf.MoveTowardsAngle(heading, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 140f * Time.deltaTime);
@@ -249,8 +269,17 @@ namespace Jobs
         void LateUpdate()
         {
             if (riding) ApplyPose();
+            if (atWork && mode == Mode.Stand) WorkPose(Time.time);
             if (cart != null) RideCart();
             if (horse != null) RideBehind();
+        }
+
+        /// <summary>Poses the actor's arms at their work, t seconds in; the stills call it once.</summary>
+        public void WorkPose(float t)
+        {
+            if (work == null) return;
+            if (worker == null) worker = JobTask.Worker(transform);
+            if (worker != null) worker.WorkNow(work, t, workHeight);
         }
 
         // ------------------------------------------------------------------ a passenger on the horse cart (B1812)
@@ -363,6 +392,7 @@ namespace Jobs
         /// on the Humanoid bones, as CityLife.CityPlay seats the playground's children). Also used by the editor stills.</summary>
         public void ApplyPose()
         {
+            if (groundSit) { SitOnGround(); return; }
             if (crank == null || bike == null) return;
             if (anims.Length == 0) Grab();
             foreach (var an in anims)
@@ -390,6 +420,50 @@ namespace Jobs
                 Vector3 elbow = -fwd * 0.6f - up * 0.4f;
                 CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.LeftUpperArm), an.GetBoneTransform(HumanBodyBones.LeftLowerArm), an.GetBoneTransform(HumanBodyBones.LeftHand), bike.TransformPoint(gripL), elbow - right * 0.3f);
                 CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.RightUpperArm), an.GetBoneTransform(HumanBodyBones.RightLowerArm), an.GetBoneTransform(HumanBodyBones.RightHand), bike.TransformPoint(gripR), elbow + right * 0.3f);
+            }
+        }
+
+        /// <summary>Each person down on the ground from the riders' seated pose: hips just over it, knees up, feet flat in
+        /// front (B1984, build 3757: the picnic's mother and son stood on the blanket). Also used by the editor stills.</summary>
+        void SitOnGround()
+        {
+            if (anims.Length == 0) Grab();
+            foreach (var an in anims)
+            {
+                if (an == null || !an.isHuman) continue;
+                var body = an.transform;
+                Vector3 fwd = body.forward, up = Vector3.up, right = body.right;
+                float ground = body.position.y;
+                var hips = an.GetBoneTransform(HumanBodyBones.Hips);
+                if (hips == null) continue;
+                hips.position += up * (ground + 0.13f - hips.position.y) - fwd * 0.05f;
+                var back = an.GetBoneTransform(HumanBodyBones.Spine);
+                if (back != null) back.rotation = Quaternion.AngleAxis(-6f, right) * back.rotation;      // leaning back a little
+                for (int i = 0; i < 2; i++)
+                {
+                    bool left = i == 0;
+                    float side = left ? -1f : 1f;
+                    Transform thigh = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg),
+                        calf = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg),
+                        foot = an.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot),
+                        toes = an.GetBoneTransform(left ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                    if (thigh == null || calf == null || foot == null) continue;
+                    float len = Vector3.Distance(thigh.position, calf.position) + Vector3.Distance(calf.position, foot.position);
+                    Vector3 at = hips.position + fwd * (len * 0.68f) + right * (side * 0.13f);
+                    at.y = ground + 0.08f;
+                    CityLife.CityPlay.IK(thigh, calf, foot, at, up + fwd * 0.3f + right * (side * 0.25f));
+                    if (toes != null)
+                    {
+                        Vector3 toe = toes.position - foot.position;
+                        if (toe.sqrMagnitude > 1e-6f) foot.rotation = Quaternion.FromToRotation(toe, fwd) * foot.rotation;
+                    }
+                    // A hand resting on the knee.
+                    Transform arm = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm),
+                        fore = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm),
+                        hand = an.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    if (arm != null && fore != null && hand != null)
+                        CityLife.CityPlay.IK(arm, fore, hand, calf.position + up * 0.04f - fwd * 0.03f, -fwd * 0.4f - up * 0.5f + right * (side * 0.6f));
+                }
             }
         }
 

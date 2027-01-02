@@ -134,7 +134,7 @@ namespace Ranch.EditorTools
                 }
                 if (HasModel("StallMuck"))
                 {
-                    refs.stallMuck[i] = AddModel("StallMuck", holder, holder.InverseTransformPoint(floor + Vector3.up * 0.062f),
+                    refs.stallMuck[i] = AddModel("StallMuck", holder, holder.InverseTransformPoint(floor + Vector3.up * 0.075f),
                                                  Quaternion.Inverse(holder.rotation) * barn.rotation, Vector3.one);
                     refs.stallMuck[i].SetActive(false);
                 }
