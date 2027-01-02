@@ -14334,6 +14334,50 @@ def _turned(m, mat, rings, sides=28, flutes=0, depth=0.0):
             faces.append(m.bm.faces.new([a_[i], a_[k], b_[k], b_[i]]))
     faces.append(m.bm.faces.new(loops[-1]))
     m._tag(faces, mat)
+    return loops[-1], faces[-1]
+
+
+def _snapped(m, shaft, z0, r, seed, rise=0.3, sides=40, depth=0.045):
+    """Where a fluted shaft of radius r broke off (B1984: the stumps ended in smooth rounded caps, like bollards): it carries on
+    from z0 (shaft: its top ring and cap, from _turned) to a jagged rim on a slant, with chips gone from its edge, around a rough hollow face."""
+    from mathutils import noise
+    turn = seed * 1.7
+    def high(x, y):                                                        # the break: a slant, two steps where it let go along the bedding, and grit
+        u = (x * math.cos(turn) + y * math.sin(turn)) / r
+        n1 = noise.noise(Vector((x * 2.6 / r * 0.5 + seed, y * 2.6 / r * 0.5, 0.3)))
+        n2 = noise.noise(Vector((x * 9 / r * 0.5, y * 9 / r * 0.5, seed)))
+        return rise * (0.48 + 0.24 * u + (0.16 if u + 0.9 * n1 > 0.22 else 0.0) + 0.34 * n1 + 0.05 * n2)
+    ring, cap = shaft
+    m.bm.faces.remove(cap)
+    loops = [[(1.0 if step < 3 else 0.97, step / 3)] * sides for step in range(1, 4)]
+    V = [ring]
+    for loop in loops:
+        row = []
+        for i in range(sides):
+            a = TAU_ * i / sides
+            rr = r * (1 - depth * (i % 2)) * loop[i][0]
+            x, y = rr * math.cos(a), rr * math.sin(a)
+            chip = max(0.0, noise.noise(Vector((math.cos(a) * 2.4, math.sin(a) * 2.4, seed + 4.0))) - 0.12) * 0.55      # spalled edge
+            f = loop[i][1]
+            x, y = x * (1 - chip * f ** 2 * 0.5), y * (1 - chip * f ** 2 * 0.5)
+            row.append(m.bm.verts.new((x, y, z0 + max(0.02, high(x, y) - chip * rise * 0.8) * f)))
+        V.append(row)
+    side = [m.bm.faces.new((a_[i], a_[(i + 1) % sides], b_[(i + 1) % sides], b_[i])) for a_, b_ in zip(V, V[1:]) for i in range(sides)]
+    m._tag(side, "m_column")
+    face, last = [], V[-1]
+    for w in (0.80, 0.56, 0.30):
+        row = []
+        for i in range(sides):
+            a = TAU_ * i / sides
+            x, y = r * w * math.cos(a), r * w * math.sin(a)
+            row.append(m.bm.verts.new((x, y, z0 + max(0.0, high(x, y) - rise * 0.16 * (1 - w)))))
+        face += [m.bm.faces.new((last[i], last[(i + 1) % sides], row[(i + 1) % sides], row[i])) for i in range(sides)]
+        last = row
+    tip = m.bm.verts.new((0, 0, sum(v.co.z for v in last) / sides))
+    face += [m.bm.faces.new((last[i], last[(i + 1) % sides], tip)) for i in range(sides)]
+    m._tag(face, "m_paving_old")
+    for f in face:                                                         # one picture across the whole break, not a piece for every little face
+        m.own_uv[f] = {v: (v.co.x / 2.2 + 0.31, v.co.y / 2.2 + 0.17) for v in f.verts}
 
 
 def _column(m, h, r=0.5, top=True):
@@ -14347,35 +14391,38 @@ def _column(m, h, r=0.5, top=True):
         t = k / 8
         swell = 0.03 * math.sin(math.pi * min(1.0, t * 1.3))
         shaft.append((0.40 + (h - 0.4) * t, r * (1 - 0.14 * t + swell)))
-    _turned(m, "m_column", shaft, sides=40, flutes=20, depth=0.045)
+    end = _turned(m, "m_column", shaft, sides=40, flutes=20, depth=0.045)
     if top:
         rt = r * 0.86
         _turned(m, "m_column", [(h - 0.02, rt), (h + 0.06, rt * 1.08), (h + 0.12, rt * 1.02), (h + 0.30, rt * 1.22),
                                (h + 0.46, rt * 1.55), (h + 0.52, rt * 1.62)], sides=32)    # necking and flared capital
         m.box("m_stone", (0, 0, h + 0.60), (rt * 3.5, rt * 3.5, 0.16))                    # abacus
     else:
-        # a broken top: a rough, slanted stump
-        rt = r * 0.9
-        _turned(m, "m_column", [(h - 0.05, rt), (h + 0.18, rt * 0.94), (h + 0.30, rt * 0.6), (h + 0.34, rt * 0.2)], sides=18)
+        _snapped(m, end, h, r * 0.885, seed=5, rise=0.60)
 
 
-def _grown(m, seed, at, r, top, cap=None, clumps=9):
+def _grown(m, seed, at, r, top, cap=None, clumps=9, high=None):
     """What lives on a sea city column (B1984): barnacles on the lower shaft, sea grass round the foot, kelp from the capital."""
     import random
     import mer_growth
     rnd = random.Random(seed)
-    mer_growth.barnacles(m, rnd, at, lambda z: r, top, clumps=clumps)
+    def skin(z):                                                           # the shaft draws in toward its top (_column): on one straight line the upper ones hung in the water beside it
+        t = min(1.0, max(0.0, (z - 0.4) / (high - 0.4))) if high else 0.0
+        return r * (1 - 0.14 * t) + (0.03 * math.sin(math.pi * min(1.0, t * 1.3)) * r if high else 0.0) - (0.012 if high else 0.0)
+    mer_growth.barnacles(m, rnd, at, skin, top, clumps=clumps)
     mer_growth.weed(m, rnd, (at[0], at[1], 0.0), r * 2.15, n=5, top=cap)
 
 
 def mer_column(broken=False):
     m = Mesh("MerColumnBroken" if broken else "MerColumn")
     m.bm.verts.ensure_lookup_table()
-    _column(m, 2.6 if broken else 5.6, top=not broken)
-    _grown(m, 11 if broken else 7, (0, 0, 0), 0.5, 2.4 if broken else 3.2, None if broken else (5.95, 0.60))
+    high = 2.35 if broken else 5.6
+    _column(m, high, top=not broken)
+    _grown(m, 11 if broken else 7, (0, 0, 0), 0.5, 2.0 if broken else 3.2, None if broken else (5.95, 0.60), high=high)
     if broken:
         first = len(m.bm.verts)
-        _turned(m, "m_column", [(0.0, 0.47), (2.3, 0.44)], sides=40, flutes=20, depth=0.045)   # fallen drum
+        end = _turned(m, "m_column", [(0.0, 0.47), (2.1, 0.44)], sides=40, flutes=20, depth=0.045)   # fallen drum
+        _snapped(m, end, 2.1, 0.44, seed=9, rise=0.42)
         m.bm.verts.ensure_lookup_table()
         vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
         bmesh.ops.transform(m.bm, matrix=Matrix.Translation((1.6, 0.5, 0.45)) @ Matrix.Rotation(math.radians(86), 4, 'Y'), verts=vs)
@@ -14390,7 +14437,7 @@ def mer_arch():
         m.bm.verts.ensure_lookup_table()
         vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
         bmesh.ops.transform(m.bm, matrix=Matrix.Translation((sx * 3.0, 0, 0)), verts=vs)
-        _grown(m, 20 + sx, (sx * 3.0, 0, 0), 0.55, 2.8, (4.55, 0.66))
+        _grown(m, 20 + sx, (sx * 3.0, 0, 0), 0.55, 2.8, (4.55, 0.66), high=4.2)
     # the arch: one smooth curved band of fitted stones (no gaps), a moulded edge on both faces and a keystone
     base, n = 4.95, 24
     for k in range(n):
