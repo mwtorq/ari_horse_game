@@ -16687,6 +16687,97 @@ def exhibit_stand(m, x, y, z, word, r=0.85, h=0.8, color="t_blue"):
     return z + h + 0.02
 
 
+def wall_gear(m, mat, x, y, z, r, teeth, phase=0.0, t=0.07):
+    """A spoked gear on a wall, facing -y: r = its pitch radius, so two gears mesh when they stand r0 + r1 apart."""
+    R = RXq(90)
+    m.cyl(mat, (x, y, z), r - 0.055, t, sides=max(28, teeth * 3), rot=R)
+    m.cyl("t_iron", (x, y - t + 0.004, z), r * 0.72, 0.01, sides=32, rot=R)
+    for k in range(teeth):
+        a = phase + 2 * math.pi * k / teeth
+        m.box(mat, (x + math.cos(a) * r, y - t / 2, z + math.sin(a) * r), (0.13, t, math.pi * r / teeth * 0.86), rot=(0, -a, 0))
+    for k in range(5):
+        a = phase + 2 * math.pi * k / 5
+        m.beam(mat, (x + math.cos(a) * r * 0.1, y - t - 0.006, z + math.sin(a) * r * 0.1), (x + math.cos(a) * r * 0.76, y - t - 0.006, z + math.sin(a) * r * 0.76), 0.05)
+    m.cyl(mat, (x, y - t, z), r * 0.2, 0.04, sides=24, rot=R)
+    m.cyl("t_steel", (x, y, z), 0.05, t + 0.09, sides=16, rot=R)
+
+
+def science_machine(m, x, y, z, k):
+    """A working-looking wall display over each exhibit panel, on its own subject (B2296): an atom, a magnet, a prism, orbits, a wave
+    and a gear train, in brass and steel. The felt panels behind them were blank and read as empty windows."""
+    def loop(mat, pts, r, close=True, sides=8):
+        for p, q in zip(pts, pts[1:] + pts[:1] if close else pts[1:]):
+            rod(m, mat, p, q, r, sides=sides)
+    def ring(cx, cz, rx, rz, tilt=0.0, n=40, o=0.1):
+        out = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            u, v = rx * math.cos(a), rz * math.sin(a)
+            out.append((cx + u * math.cos(tilt) - v * math.sin(tilt), y - o - 0.05 * math.sin(a), cz + u * math.sin(tilt) + v * math.cos(tilt)))
+        return out
+    def peg(px, pz, o=0.1):
+        rod(m, "t_steel", (px, y + 0.03, pz), (px, y - o, pz), 0.014, sides=8)
+    if k == 0:                                                                     # an atom: three paths, a cluster in the middle, electrons
+        for t in range(3):
+            pts = ring(x, z, 1.05, 0.36, math.pi * t / 3)
+            loop("t_steel", pts, 0.016)
+            for j in (4, 24):
+                ball(m, "g_gold", *pts[(j + 7 * t) % 40], 0.065, sides=14)
+            peg(pts[0][0], pts[0][2])
+            peg(pts[20][0], pts[20][2])
+        for q in range(9):
+            a, f = math.acos(1 - 2 * (q + 0.5) / 9), q * 2.4
+            ball(m, ("t_red", "t_steel")[q % 2], x + 0.12 * math.sin(a) * math.cos(f), y - 0.14 + 0.1 * math.sin(a) * math.sin(f), z + 0.12 * math.cos(a), 0.085, sides=14)
+        peg(x, z, 0.14)
+    elif k == 1:                                                                   # a horseshoe magnet with its field lines
+        arc = [(x + 0.52 * math.cos(math.pi * i / 14), y - 0.1, z + 0.25 + 0.52 * math.sin(math.pi * i / 14)) for i in range(15)]
+        loop("t_red", [(x + 0.52, y - 0.1, z - 0.3)] + arc + [(x - 0.52, y - 0.1, z - 0.3)], 0.105, close=False, sides=14)
+        for e in (-1, 1):
+            m.cyl("t_steel", (x + e * 0.52, y - 0.1, z - 0.56), 0.11, 0.28, sides=18)
+            peg(x + e * 0.52, z - 0.1)
+            for q in range(3):
+                w = 0.26 + 0.2 * q
+                pts = [(x + e * (0.52 + w * (1 - math.cos(a)) * 0.9), y - 0.05, z - 0.45 - 0.12 * q * math.sin(a) + 0.62 * w * math.sin(a * 1.0) * (1.6 if a > 0 else 1)) for a in [math.pi * i / 16 for i in range(17)]]
+                loop("t_steel", pts, 0.009, close=False, sides=6)
+        for q in range(3):
+            pts = [(x - 0.42 + 0.84 * i / 12, y - 0.05, z - 0.6 - (0.1 + 0.17 * q) * math.sin(math.pi * i / 12)) for i in range(13)]
+            loop("t_steel", pts, 0.009, close=False, sides=6)
+    elif k == 2:                                                                   # a prism splitting a beam of light
+        tri = [(x + 0.62 * math.cos(a), z - 0.1 + 0.62 * math.sin(a)) for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6)]
+        fr = [m.bm.verts.new((u, y - 0.16, v)) for u, v in tri]
+        bk = [m.bm.verts.new((u, y + 0.02, v)) for u, v in tri]
+        m._tag([m.bm.faces.new(f) for f in (fr, bk[::-1], *[[fr[i], bk[i], bk[(i + 1) % 3], fr[(i + 1) % 3]] for i in range(3)])], "t_trim")
+        loop("t_steel", [(u, y - 0.165, v) for u, v in tri], 0.022)
+        rod(m, "t_white", (x - 2.2, y - 0.08, z - 0.62), (x - 0.22, y - 0.08, z + 0.02), 0.03, sides=10)
+        m.box("t_iron", (x - 2.25, y - 0.09, z - 0.64), (0.34, 0.2, 0.2), rot=(0, -math.radians(18), 0))
+        for q, mt in enumerate(("t_red", "g_orange", "g_gold", "t_green", "t_blue")):
+            rod(m, mt, (x + 0.25, y - 0.08, z + 0.03 - 0.03 * q), (x + 2.3, y - 0.08, z + 0.1 - 0.2 * q), 0.016, 0.036, sides=8)
+    elif k == 3:                                                                   # planets on their rings
+        ball(m, "g_gold", x, y - 0.16, z, 0.24, sides=24)
+        peg(x, z, 0.16)
+        for r, mt, br, j in ((0.45, "t_steel", 0.06, 5), (0.75, "t_blue", 0.1, 22), (1.08, "t_red", 0.08, 33)):
+            pts = ring(x, z, r * 1.5, r, 0.0, 48)
+            loop("g_gold", pts, 0.012)
+            ball(m, mt, *pts[j], br, sides=18)
+            for i in (0, 24):
+                peg(pts[i][0], pts[i][2])
+    elif k == 4:                                                                   # a wave of brass balls on steel rods
+        m.box("t_iron", (x, y - 0.05, z - 1.02), (4.4, 0.12, 0.07))
+        for q in range(25):
+            u = -2.1 + 4.2 * q / 24
+            h = 0.55 * math.sin(2 * math.pi * q / 12.0)
+            rod(m, "t_steel", (x + u, y - 0.07, z - 1.0), (x + u, y - 0.07, z + h), 0.011, sides=6)
+            ball(m, "g_gold", x + u, y - 0.07, z + h, 0.062, sides=14)
+    else:                                                                          # a train of three gears that mesh
+        r0, n0 = 0.8, 16
+        wall_gear(m, "g_gold", x, y, z + 0.02, r0, n0)
+        for (r1, n1, ang, mt) in ((0.5, 10, math.radians(205), "t_steel"), (0.65, 13, math.radians(20), "t_bronze")):
+            d = r0 + r1
+            # tooth against gap at the point where they touch
+            ph = ang + math.pi + (((ang * n0 / (2 * math.pi)) % 1.0) + 0.5) * 2 * math.pi / n1
+            wall_gear(m, mt, x + d * math.cos(ang), y, z + 0.02 + d * math.sin(ang), r1, n1, ph)
+
+
 def science_exhibits(m, y):
     """Five working-looking exhibits in a row down the wing, where bare tables held one plain cylinder each (B1645)."""
     # a plasma ball: a glass globe over a black base, with branching violet streamers from the middle
@@ -16934,6 +17025,7 @@ def lm_science_in(m):
         m.box("t_steel", (u, y1 - 0.04, 5.3), (5.3, 0.08, 2.5))
         for q in range(4):
             m.box(("t_wall_blue", "t_wall_gray", "t_wall_night", "t_wall_blue")[(q + k) % 4], (u - 1.935 + q * 1.29, y1 - 0.095, 5.3), (1.26, 0.05, 2.4))
+        science_machine(m, u, y1 - 0.12, 5.3, k)
     for s in (-1, 1):
         tall_wall(m, 'x', y0 + 0.01, x0, x1, 1.25, 9.4, 1, [s * 12.0, s * 17.0, s * 22.3], [(min(s * a, s * c), max(s * a, s * c), 4.0, 8.4) for a, c in ((12.6, 16.4), (17.6, 21.7))], mat="t_wall_gray", width=0.6)
     for q in range(28):                                           # a DNA helix you walk round
@@ -16971,7 +17063,7 @@ def lm_science_in(m):
         m.box("t_blue", (kx, 15.5, 0.5), (0.9, 0.6, 1.0))
         m.box("g_black", (kx, 15.32, 1.2), (0.8, 0.06, 0.55), rot=(math.radians(-25), 0, 0))
         photo(m, (kx, 15.28, 1.2), 0.7, 0.02, 0.45, (13, 9, 4, 11)[k], rot=(math.radians(-25), 0, 0))
-    mx, my = -14.0, 6.0
+    mx, my = -14.8, 6.0                                                          # B2296: its name board all but touched the DNA model's base
     exhibit_stand(m, mx, my, 0.0, "ATOMS", r=0.95, h=0.82, color="t_blue")      # B2281
     atoms = [(0, 0, 2.2, "t_red", 0.32), (0.8, 0.3, 2.7, "t_white", 0.2), (-0.7, 0.4, 2.8, "t_white", 0.2),
              (0.1, -0.8, 2.6, "g_black", 0.26), (0.5, -1.2, 3.3, "t_white", 0.18), (-0.4, -0.2, 1.5, "t_blue", 0.26)]
