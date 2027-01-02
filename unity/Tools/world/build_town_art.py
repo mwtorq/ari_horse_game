@@ -6001,6 +6001,7 @@ def c_coveredbridge():
     for k in range(n):                                                            # deck planks laid across, worn level
         y = -L / 2 + L * (k + 0.5) / n
         m.box("t_wood_old" if rnd.random() < 0.7 else "t_wood_gray", (rnd.uniform(-0.03, 0.03), y, -0.06), (W + 0.16, L / n - 0.014, 0.12))
+    m.box("t_timber", (0, 0, -0.135), (W - 0.1, L - 0.1, 0.02))                    # boards under the joints: a hoof or a foot never finds the gap between two planks
     for sy in (-1, 1):
         m.box("t_stone", (0, sy * (L / 2 - 1.5), -2.72), (W + 1.2, 3.0, 4.56))    # stone abutments in the banks
         for k in range(5):                                                        # and their cap stones

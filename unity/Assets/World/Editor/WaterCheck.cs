@@ -27,7 +27,7 @@ namespace World.EditorTools
                 if (bad > 0 && Application.isBatchMode)
                 {
                     Debug.LogError($"[World] water check failed: {bad} places (B1808, B1809, B1816)");
-                    EditorApplication.Exit(1);
+                    SceneChecks.Fail();
                 }
             };
         }

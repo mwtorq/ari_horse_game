@@ -223,7 +223,7 @@ namespace Jobs.EditorTools
             if (bad > 0 && Application.isBatchMode)
             {
                 Debug.LogError($"[Jobs] grounds check failed: {bad} things stand outside their place's grounds (B1586)");
-                EditorApplication.Exit(1);
+                global::World.EditorTools.SceneChecks.Fail();
             }
         }
 

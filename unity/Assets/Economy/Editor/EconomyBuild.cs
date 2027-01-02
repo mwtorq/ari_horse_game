@@ -364,7 +364,7 @@ namespace Economy.EditorTools
             Debug.Log($"[Economy] solid check (B1831): {barn.name}, {seen} points on its walk, {bad} in nothing solid");
             if (bad == 0 && seen > 0) return;
             Debug.LogError(seen == 0 ? $"[Economy] solid FAIL {barn.name}: nothing found on its walk" : $"[Economy] solid FAIL {barn.name}: people can walk through what stands at {where} (its own space)");
-            if (Application.isBatchMode) EditorApplication.Exit(1);
+            if (Application.isBatchMode) global::World.EditorTools.SceneChecks.Fail();
         }
 
         /// <summary>

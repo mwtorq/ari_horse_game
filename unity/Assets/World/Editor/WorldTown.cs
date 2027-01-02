@@ -345,7 +345,7 @@ namespace World.EditorTools
             { "t_berry", new Spec(null, null, C(0.10f, 0.06f, 0.12f), 0.45f) },
             { "t_stalk", new Spec(null, null, C(0.74f, 0.63f, 0.38f), 0.06f) },      // loose stalks
             { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },
-            { "g_soil", new Spec(null, null, C(0.16f, 0.11f, 0.07f), 0.04f) },
+            { "g_soil", new Spec(null, null, C(0.25f, 0.2f, 0.155f), 0.04f) },
             // City Horse Market grounds (B1080, Tools/world/build_horse_market.py): dry packed yard, gravel drive, arena
             // sand, sawdust in the sale ring and dry paddock turf, all from the ranch's matte ground textures
             { "t_yard", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.80f, 0.75f, 0.66f), 0.03f) },
@@ -2108,7 +2108,8 @@ namespace World.EditorTools
             var grates = Grates();
             for (int i = 0; i + 4 < trees.Length; i += 5)
             {
-                bool on = InGrate(grates, trees[i], trees[i + 1]);       // a street tree stands there instead (B1836)
+                bool on = InGrate(grates, trees[i], trees[i + 1])        // a street tree stands there instead (B1836)
+                    || CityLife.EditorTools.CityLawnParks.OnCentralPaving(trees[i], trees[i + 1]);      // or a walk (B2273)
                 foreach (var p in lots)
                 {
                     if (Mathf.Abs(trees[i] - p.x) > 90f || Mathf.Abs(trees[i + 1] - p.z) > 90f) continue;
