@@ -243,7 +243,7 @@ namespace World.EditorTools
             { "t_lichenrock", new Spec(Tex + "lichen_rock_diff.jpg", null, C(1f, 1f, 1f), 0.06f) },   // dry brook stones
             { "t_lichenrock_wet", new Spec(Tex + "lichen_rock_diff.jpg", null, C(0.50f, 0.52f, 0.47f), 0.5f) },   // the same stone below its waterline (B1984)
             { "t_wetrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.42f, 0.46f, 0.47f), 0.42f) },   // and wet ones
-            { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // a circular saw's plate, bright from use
+            { "t_blade", new Spec(Tex + "town_saw_diff.jpg", null, Color.white, 0.5f, 0.55f) },   // a circular saw's plate, bright from use
             { "t_net_heap", new Spec(Tex + "town_net_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },   // fishing net in a heap (Tools/world/make_net.py, B1984)
             { "t_cork", new Spec(null, null, C(0.60f, 0.43f, 0.28f), 0.05f) },                 // the floats of a net
             { "t_netcord", new Spec(null, null, C(0.33f, 0.30f, 0.24f), 0.08f) },   // tarred twine on the lobster pots
@@ -316,6 +316,8 @@ namespace World.EditorTools
             { "t_adobe_joint", new Spec(null, null, C(0.36f, 0.25f, 0.16f), 0.04f) },      // the shaded mud joints between bare adobe bricks (B2075)
             { "t_galv", new Spec(Tex + "town_galv_diff.jpg", null, C(1f, 1f, 1f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.17f, 0.22f, 0.19f), 0.9f) },           // dark still water in a stock tank
+            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.57f, 0.10f, 0.095f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
+            { "t_lumber", new Spec(Tex + "town_lumber_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.05f) },   // fresh-sawn pine (B2481, make_mill_tex.py)
             { "t_canvas", new Spec(Tex + "town_canvas_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "t_canvas_old", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.95f, 0.87f, 0.73f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
