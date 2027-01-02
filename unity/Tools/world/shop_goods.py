@@ -520,7 +520,7 @@ class Atlas:
 
     def save(self, tex_dir):
         print("GOODS atlas cells used", len(self.used), "of", G * G)
-        self.diff.save(os.path.join(tex_dir, "goods_atlas_diff.jpg"), quality=90)
+        gp.calm(self.diff).save(os.path.join(tex_dir, "goods_atlas_diff.jpg"), quality=92)
         self.nor.save(os.path.join(tex_dir, "goods_atlas_nor.jpg"), quality=92)
         self.mask.save(os.path.join(tex_dir, "goods_atlas_mask.png"))
 
