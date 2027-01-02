@@ -578,6 +578,11 @@ namespace Rider
                     tufts = Resources.Load<Texture2D>("Seasons/ground_tuft_" + s.ToString().ToLowerInvariant() + "_atlas");
                 foreach (var m in grass)
                 {
+                    if (m.name == "field_grain")                          // wheat: green in spring, ripe in summer
+                    {
+                        if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * (s == Season.Spring ? new Color(0.72f, 0.95f, 0.62f) : Color.white));
+                        continue;
+                    }
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
                     if (swap && s == Season.Fall) frostTufts[m] = tufts;
@@ -588,6 +593,7 @@ namespace Rider
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
+                World.WorldGrass.SetGrain(s == Season.Spring || s == Season.Summer);          // cut before fall (B1984)
                 foreach (var m in flowers)
                 {
                     // Spent flowers: seed heads in fall, dry stalks in winter.
@@ -639,6 +645,7 @@ namespace Rider
                 // ground already dressed bakes its own from that the first time it is drawn.
                 if (ground.Count > 0)
                     foreach (var td in fresh) if (td != null) td.SetBaseMapDirty();
+                Shader.SetGlobalFloat("_WorldStubble", s == Season.Winter ? 1f : 0f);       // dry grass past the last tuft (B2309)
                 // Winter (B436): ground cover sinks into the snow by a quarter of its height, so a grass edge beside a path
                 // reads as a low drift rather than a white wall.
                 foreach (var td in fresh) if (td != null) SetDrift(td, s == Season.Winter);

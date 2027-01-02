@@ -167,6 +167,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - fuss over a horse with a wash, a brush and new tack
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
+- After dark the country has a real night sky: a deep blue that lightens toward the horizon, soft clouds lit by the moon, hundreds of stars from faint to bright, and the moon itself.
+  - By moonlight the lanes, fences and barns stay easy to make out.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
   - In winter the leafy trees stand bare, with limbs and branches that carry fine twigs, near and far.
@@ -242,7 +244,8 @@ Each sport has a venue out in the countryside, with a host:
   - The two flank fins are fans of fine rays with a scalloped edge that hang down and out from the tail like a fish's pelvic fins, and all the fins let the water's light through.
   - Each flank fin grows along the tail and follows it as it narrows.
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
-  - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
+  - The tail does not end in a belt line: its scales climb onto the hips and the small of the back in a few tongues, smaller toward their tips, and sit low on the belly.
+  - Their hands float loosely, with the fingers curled and the thumb beside the hand.
   - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
@@ -474,6 +477,9 @@ Each sport has a venue out in the countryside, with a host:
   - Inside doorways have wooden casings, and the bars and counters have paneled fronts.
   - Westgate Mall's shops have paneled lower walls and ceiling moldings, the department store's clothes stand on bordered carpets, and Liberty Tower's lobby has a second group of sofas you can sit on.
   - The courthouse lobby has a marble statue of Justice in a pleated gown, with a sword and brass scales, and City Hall's stairs have paneled sides.
+  - City Hall's council chamber has paneled desks facing the public, the mayor's bench on its dais, a clerk's table, a lectern and a rail in front of the pews.
+  - The Science Center's long wall has big models of an atom, a magnet, a prism, planets, a wave and gears, each over the exhibit it explains.
+  - Westgate Mall's floor has marble bands with rose diamonds and brass edges along the shops and around the fountain.
   - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
@@ -705,7 +711,7 @@ Each sport has a venue out in the countryside, with a host:
   - The keeper's cottage beside it has an iron range, a laid table with two chairs to sit on, an iron bed and shelves.
   - The tower is chipped, rain-streaked painted brick with a railed gallery and a glazed lantern room that holds its lens.
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
-  - Driftwood Cove's sand holds what the last high tide left, broken lines of drying kelp, shells and pebbles, with beach grass thick where the sand meets the lawn.
+  - Driftwood Cove's sand holds what the last high tide left, curving, broken lines of drying kelp, with scattered cockles, scallops, razor shells and pebbles between them and beach grass thick where the sand meets the lawn.
   - Every beach is trodden dry sand with fine grain, small hollows and a few shell chips.
   - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
   - Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
@@ -727,6 +733,8 @@ Each sport has a venue out in the countryside, with a host:
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
+  - Wheat stands to the hip in fields beside the country roads: green in spring, gold in summer, and cut for fall and winter.
+  - Other fields are stubble with hay stacks, and hedgerows run between them.
   - Woods mix old and young trees, with shrubs, ferns and fallen trunks along their edges by the roads.
   - Snow country melts out in patches over tawny grass at its edge, and the deserts run out into dry grass and sagebrush.
   - Hay stacks everywhere in the country are stacked square bales with soft corners, sunk twine and loose stalks, one pulled off and leaning on the end.
@@ -785,6 +793,8 @@ Each sport has a venue out in the countryside, with a host:
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - Fern River's banks are grown over with beds of reeds and cattails, mossy stones and willow bushes, with open shore between them and at every crossing.
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
+  - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
+  - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - Ponds and lakes have coves, points and muddy rims.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.

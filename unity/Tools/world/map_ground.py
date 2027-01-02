@@ -67,8 +67,8 @@ for wide, tone in ((5, (112, 96, 70)), (3, (226, 204, 156))):
     for p in roads:
         dr.line([uv(q) for q in p], fill=tone, width=wide, joint="curve")
 im = Image.fromarray(np.where(inks[..., None], o, np.asarray(im)).astype(np.uint8))
-diff = np.abs(np.asarray(im).astype(int) - o).mean()
-if diff < 5:
+diff = np.abs((np.asarray(im).astype(float) - o)[:2048, :2048].reshape(256, 8, 256, 8, 3).mean((1, 3))).max()   # broad patches: the saved picture's own grain does not count
+if diff < 14:
     raise SystemExit("map ground: up to date (%.2f)" % diff)
 im.save(path, quality=90)
-print("map ground: painted again, %.1f of 255 different on average" % diff)
+print("map ground: painted again, %.1f of 255 different in the most changed spot" % diff)

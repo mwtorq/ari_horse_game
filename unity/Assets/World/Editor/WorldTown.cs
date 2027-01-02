@@ -597,8 +597,8 @@ namespace World.EditorTools
                 fresh.SetFloat("_Speed", 0.01f);
                 fresh.SetFloat("_Glint", 0.9f);
                 // A pond over a muddy, weedy bed reads darker and greener than sea shallows over sand.
-                fresh.SetColor("_Shallow", new Color(0.24f, 0.36f, 0.29f));
-                fresh.SetColor("_Deep", new Color(0.07f, 0.16f, 0.15f));      // B1984: not near black, which read as holes in the water
+                fresh.SetColor("_Shallow", new Color(0.36f, 0.34f, 0.22f));
+                fresh.SetColor("_Deep", new Color(0.22f, 0.25f, 0.16f));      // B1984: a silty olive, fitted on build 3769's linear stills; the old blue-green read navy
                 Directory.CreateDirectory(Gen + "/Materials");
                 AssetDatabase.CreateAsset(fresh, Gen + "/Materials/WorldFreshWater.mat");
                 water = fresh;
@@ -2002,7 +2002,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
         /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it.</summary>

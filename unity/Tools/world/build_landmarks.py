@@ -15129,6 +15129,21 @@ def lm_mall_in(m):
             shop_point("Westgate " + names[sx > 0][k].capitalize(), *S.at(S.D / 2, 0.0), S.D / 2 + 0.2, S.H + 0.1)
     # B1033: a tiered fountain in dressed stone with a moulded rim and a brass spout, instead of rough cobbles
     m.cyl("t_plaster", (0, 2.0, 0.0), 3.0, 0.5, sides=56)                  # basin wall
+    # B2298: pale marble bands with rose diamonds and brass edges in the concourse floor, down both sides, across at each pier and round the fountain (30 m of one tile)
+    for sx in (-1, 1):
+        m.box("t_marble_rose", (sx * 6.75, (Y0 + Y1) / 2, 0.0285), (0.46, Y1 - Y0 + 0.46, 0.007))
+        for e in (-0.25, 0.25):
+            m.box("g_gold", (sx * 6.75 + e, (Y0 + Y1) / 2, 0.0285), (0.025, Y1 - Y0 + 0.3, 0.008))
+    for k in range(N + 1):
+        yb = Y0 + k * step
+        if abs(yb - 2.0) > 3.6:
+            m.box("t_marble_rose", (0, yb, 0.0285), (13.1, 0.46, 0.006))
+        else:
+            hw = math.sqrt(max(0.0, 3.95 ** 2 - (yb - 2.0) ** 2))
+            for sx in (-1, 1):
+                m.box("t_marble_rose", (sx * (hw + 6.55) / 2, yb, 0.0285), (6.55 - hw, 0.46, 0.006))
+    annulus(m, "t_marble_rose", 0, 2.0, 3.6, 4.1, 0.026, 0.033, n=64)
+    annulus(m, "g_gold", 0, 2.0, 3.55, 3.58, 0.026, 0.034, n=64)
     shade_disc(m, 0, 2.0, 0.0, 3.0)
     room_shade(m, -SX, SX, Y0, Y1, 0.0, walls="ew")                       # B1038: dimmer along the shopfronts
     m.cyl("t_trim", (0, 2.0, 0.5), 3.12, 0.1, sides=56)                    # moulded rim
@@ -15870,6 +15885,72 @@ def stair_side(m, x0, sx, y, z, run, h, land):
         wd = (run - 0.06 - a0) / n
         bay(a0 + q * wd + 0.05, a0 + (q + 1) * wd - 0.05)
     bay(run + 0.06, run + land - 0.08, True)
+
+
+def council_desk(m, x, y, z, rot, k):
+    """A council member's desk on the horseshoe (B2295), turned to the middle of the room with the chair behind it: a paneled
+    front, a leather writing pad, a name board, a microphone and papers. They were square tables set crooked to the curve, and the
+    council sat with its back to the public."""
+    c, s = math.cos(rot), math.sin(rot)
+    def bx(mat, u, v, h, size, tilt=0.0):                                   # u along the desk, v toward the room's middle
+        m.box(mat, (x + u * c + v * s, y + u * s - v * c, z + h), size, rot=(tilt, 0, rot))
+    bx("t_wood", 0, 0, 0.752, (1.36, 0.66, 0.045))
+    bx("t_wood_old", 0, 0, 0.72, (1.32, 0.62, 0.03))
+    bx("t_wood_old", 0, 0.27, 0.36, (1.28, 0.035, 0.7))
+    bx("t_wood_old", 0, 0.295, 0.06, (1.3, 0.03, 0.12))
+    for q in (-1, 0, 1):
+        bx("t_wood", q * 0.41, 0.291, 0.42, (0.34, 0.012, 0.5))
+        bx("t_wood", q * 0.41, 0.297, 0.42, (0.26, 0.018, 0.42))
+    for e in (-1, 1):
+        bx("t_wood_old", e * 0.63, 0.0, 0.36, (0.035, 0.56, 0.72))
+    bx("g_leather", 0, -0.08, 0.778, (0.56, 0.36, 0.008))
+    bx("t_white", -0.06 + 0.03 * (k % 3), -0.08, 0.785, (0.21, 0.28, 0.008))
+    bx("t_wood_old", 0, 0.25, 0.81, (0.42, 0.05, 0.075))
+    bx("g_gold", 0, 0.277, 0.812, (0.36, 0.006, 0.045))
+    mu, mv = 0.4, 0.14
+    px, py = x + mu * c + mv * s, y + mu * s - mv * c
+    m.cyl("t_iron", (px, py, z + 0.774), 0.055, 0.022, sides=14)
+    tip = (px - 0.1 * c - 0.16 * s, py - 0.1 * s + 0.16 * c, z + 1.06)
+    rod(m, "t_iron", (px, py, z + 0.79), tip, 0.007, sides=6)
+    rod(m, "t_iron", tip, (tip[0] - 0.02 * s, tip[1] + 0.02 * c, tip[2] + 0.055), 0.016, sides=8)
+    m.cyl("t_pane", (x - 0.48 * c + 0.1 * s, y - 0.48 * s - 0.1 * c, z + 0.775), 0.032, 0.11, sides=12, r1=0.036)
+    chair(m, x - 0.62 * s, y + 0.62 * c, z, rot=rot, mat="g_leather")
+
+
+def council_floor(m, x, z):
+    """The middle of the council chamber (B2295; it was 12 m of bare carpet): the clerk's table, a lectern for whoever speaks, and a
+    turned rail with a gap between them and the public's pews."""
+    table(m, x, 3.3, z, w=1.9, d=0.85, top="t_wood", legs="t_wood")
+    chair(m, x, 4.1, z, rot=0.0, mat="g_leather")
+    bankers_lamp(m, x - 0.6, 3.35, z + 0.76)
+    for q, (u, mt) in enumerate(((0.1, "t_white"), (0.5, "t_white"), (0.72, "g_leather"))):
+        m.box(mt, (x + u, 3.25 + 0.04 * q, z + 0.77 + 0.012 * (q == 2)), (0.22, 0.3, 0.012 + 0.024 * (q == 2)), rot=(0, 0, 0.1 * q))
+    ly = -0.6
+    m.box("t_wood_old", (x, ly, z + 0.05), (0.66, 0.54, 0.1))
+    m.box("t_wood", (x, ly + 0.17, z + 0.58), (0.54, 0.05, 0.98))                                  # its front faces the council
+    m.box("t_wood_old", (x, ly + 0.2, z + 0.6), (0.38, 0.02, 0.7))
+    for e in (-1, 1):
+        m.box("t_wood", (x + e * 0.25, ly, z + 0.58), (0.045, 0.38, 0.98))
+    m.box("t_wood_old", (x, ly + 0.0, z + 0.7), (0.47, 0.34, 0.025))
+    m.box("t_wood", (x, ly - 0.02, z + 1.12), (0.64, 0.5, 0.035), rot=(math.radians(16), 0, 0))
+    m.box("t_wood_old", (x, ly - 0.25, z + 1.07), (0.64, 0.025, 0.055), rot=(math.radians(16), 0, 0))
+    m.box("t_white", (x - 0.02, ly - 0.03, z + 1.142), (0.3, 0.3, 0.006), rot=(math.radians(16), 0, 0.03))
+    rod(m, "t_iron", (x + 0.2, ly + 0.17, z + 1.17), (x + 0.06, ly + 0.0, z + 1.42), 0.008, sides=6)
+    rod(m, "t_iron", (x + 0.06, ly, z + 1.42), (x + 0.045, ly - 0.03, z + 1.475), 0.018, sides=8)
+    ry, hw, gap = -4.1, 5.2, 0.85
+    for sg in (-1, 1):
+        ua, ub = gap, hw
+        mid, ln = x + sg * (ua + ub) / 2, ub - ua
+        m.box("t_wood_old", (mid, ry, z + 0.9), (ln, 0.13, 0.06))
+        m.box("t_wood_old", (mid, ry, z + 0.13), (ln, 0.09, 0.09))
+        n = int(ln / 0.19)
+        for q in range(n + 1):
+            u = x + sg * (ua + 0.08 + (ln - 0.16) * q / n)
+            m.cyl("t_wood", (u, ry, z + 0.17), 0.028, 0.35, sides=8, r1=0.017)
+            m.cyl("t_wood", (u, ry, z + 0.52), 0.017, 0.35, sides=8, r1=0.028)
+        for u in (ua, ub):
+            m.box("t_wood_old", (x + sg * u, ry, z + 0.5), (0.13, 0.13, 1.0))
+            m.box("t_wood", (x + sg * u, ry, z + 1.02), (0.18, 0.18, 0.05))
 
 
 def lounger(m, x, y, z, cloth):
@@ -16621,6 +16702,97 @@ def exhibit_stand(m, x, y, z, word, r=0.85, h=0.8, color="t_blue"):
     return z + h + 0.02
 
 
+def wall_gear(m, mat, x, y, z, r, teeth, phase=0.0, t=0.07):
+    """A spoked gear on a wall, facing -y: r = its pitch radius, so two gears mesh when they stand r0 + r1 apart."""
+    R = RXq(90)
+    m.cyl(mat, (x, y, z), r - 0.055, t, sides=max(28, teeth * 3), rot=R)
+    m.cyl("t_iron", (x, y - t + 0.004, z), r * 0.72, 0.01, sides=32, rot=R)
+    for k in range(teeth):
+        a = phase + 2 * math.pi * k / teeth
+        m.box(mat, (x + math.cos(a) * r, y - t / 2, z + math.sin(a) * r), (0.13, t, math.pi * r / teeth * 0.86), rot=(0, -a, 0))
+    for k in range(5):
+        a = phase + 2 * math.pi * k / 5
+        m.beam(mat, (x + math.cos(a) * r * 0.1, y - t - 0.006, z + math.sin(a) * r * 0.1), (x + math.cos(a) * r * 0.76, y - t - 0.006, z + math.sin(a) * r * 0.76), 0.05)
+    m.cyl(mat, (x, y - t, z), r * 0.2, 0.04, sides=24, rot=R)
+    m.cyl("t_steel", (x, y, z), 0.05, t + 0.09, sides=16, rot=R)
+
+
+def science_machine(m, x, y, z, k):
+    """A working-looking wall display over each exhibit panel, on its own subject (B2296): an atom, a magnet, a prism, orbits, a wave
+    and a gear train, in brass and steel. The felt panels behind them were blank and read as empty windows."""
+    def loop(mat, pts, r, close=True, sides=8):
+        for p, q in zip(pts, pts[1:] + pts[:1] if close else pts[1:]):
+            rod(m, mat, p, q, r, sides=sides)
+    def ring(cx, cz, rx, rz, tilt=0.0, n=40, o=0.1):
+        out = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            u, v = rx * math.cos(a), rz * math.sin(a)
+            out.append((cx + u * math.cos(tilt) - v * math.sin(tilt), y - o - 0.05 * math.sin(a), cz + u * math.sin(tilt) + v * math.cos(tilt)))
+        return out
+    def peg(px, pz, o=0.1):
+        rod(m, "t_steel", (px, y + 0.03, pz), (px, y - o, pz), 0.014, sides=8)
+    if k == 0:                                                                     # an atom: three paths, a cluster in the middle, electrons
+        for t in range(3):
+            pts = ring(x, z, 1.05, 0.36, math.pi * t / 3)
+            loop("t_steel", pts, 0.016)
+            for j in (4, 24):
+                ball(m, "g_gold", *pts[(j + 7 * t) % 40], 0.065, sides=14)
+            peg(pts[0][0], pts[0][2])
+            peg(pts[20][0], pts[20][2])
+        for q in range(9):
+            a, f = math.acos(1 - 2 * (q + 0.5) / 9), q * 2.4
+            ball(m, ("t_red", "t_steel")[q % 2], x + 0.12 * math.sin(a) * math.cos(f), y - 0.14 + 0.1 * math.sin(a) * math.sin(f), z + 0.12 * math.cos(a), 0.085, sides=14)
+        peg(x, z, 0.14)
+    elif k == 1:                                                                   # a horseshoe magnet with its field lines
+        arc = [(x + 0.52 * math.cos(math.pi * i / 14), y - 0.1, z + 0.25 + 0.52 * math.sin(math.pi * i / 14)) for i in range(15)]
+        loop("t_red", [(x + 0.52, y - 0.1, z - 0.3)] + arc + [(x - 0.52, y - 0.1, z - 0.3)], 0.105, close=False, sides=14)
+        for e in (-1, 1):
+            m.cyl("t_steel", (x + e * 0.52, y - 0.1, z - 0.56), 0.11, 0.28, sides=18)
+            peg(x + e * 0.52, z - 0.1)
+            for q in range(3):
+                w = 0.26 + 0.2 * q
+                pts = [(x + e * (0.52 + w * (1 - math.cos(a)) * 0.9), y - 0.05, z - 0.45 - 0.12 * q * math.sin(a) + 0.62 * w * math.sin(a * 1.0) * (1.6 if a > 0 else 1)) for a in [math.pi * i / 16 for i in range(17)]]
+                loop("t_steel", pts, 0.009, close=False, sides=6)
+        for q in range(3):
+            pts = [(x - 0.42 + 0.84 * i / 12, y - 0.05, z - 0.6 - (0.1 + 0.17 * q) * math.sin(math.pi * i / 12)) for i in range(13)]
+            loop("t_steel", pts, 0.009, close=False, sides=6)
+    elif k == 2:                                                                   # a prism splitting a beam of light
+        tri = [(x + 0.62 * math.cos(a), z - 0.1 + 0.62 * math.sin(a)) for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6)]
+        fr = [m.bm.verts.new((u, y - 0.16, v)) for u, v in tri]
+        bk = [m.bm.verts.new((u, y + 0.02, v)) for u, v in tri]
+        m._tag([m.bm.faces.new(f) for f in (fr, bk[::-1], *[[fr[i], bk[i], bk[(i + 1) % 3], fr[(i + 1) % 3]] for i in range(3)])], "t_trim")
+        loop("t_steel", [(u, y - 0.165, v) for u, v in tri], 0.022)
+        rod(m, "t_white", (x - 2.2, y - 0.08, z - 0.62), (x - 0.22, y - 0.08, z + 0.02), 0.03, sides=10)
+        m.box("t_iron", (x - 2.25, y - 0.09, z - 0.64), (0.34, 0.2, 0.2), rot=(0, -math.radians(18), 0))
+        for q, mt in enumerate(("t_red", "g_orange", "g_gold", "t_green", "t_blue")):
+            rod(m, mt, (x + 0.25, y - 0.08, z + 0.03 - 0.03 * q), (x + 2.3, y - 0.08, z + 0.1 - 0.2 * q), 0.016, 0.036, sides=8)
+    elif k == 3:                                                                   # planets on their rings
+        ball(m, "g_gold", x, y - 0.16, z, 0.24, sides=24)
+        peg(x, z, 0.16)
+        for r, mt, br, j in ((0.45, "t_steel", 0.06, 5), (0.75, "t_blue", 0.1, 22), (1.08, "t_red", 0.08, 33)):
+            pts = ring(x, z, r * 1.5, r, 0.0, 48)
+            loop("g_gold", pts, 0.012)
+            ball(m, mt, *pts[j], br, sides=18)
+            for i in (0, 24):
+                peg(pts[i][0], pts[i][2])
+    elif k == 4:                                                                   # a wave of brass balls on steel rods
+        m.box("t_iron", (x, y - 0.05, z - 1.02), (4.4, 0.12, 0.07))
+        for q in range(25):
+            u = -2.1 + 4.2 * q / 24
+            h = 0.55 * math.sin(2 * math.pi * q / 12.0)
+            rod(m, "t_steel", (x + u, y - 0.07, z - 1.0), (x + u, y - 0.07, z + h), 0.011, sides=6)
+            ball(m, "g_gold", x + u, y - 0.07, z + h, 0.062, sides=14)
+    else:                                                                          # a train of three gears that mesh
+        r0, n0 = 0.8, 16
+        wall_gear(m, "g_gold", x, y, z + 0.02, r0, n0)
+        for (r1, n1, ang, mt) in ((0.5, 10, math.radians(205), "t_steel"), (0.65, 13, math.radians(20), "t_bronze")):
+            d = r0 + r1
+            # tooth against gap at the point where they touch
+            ph = ang + math.pi + (((ang * n0 / (2 * math.pi)) % 1.0) + 0.5) * 2 * math.pi / n1
+            wall_gear(m, mt, x + d * math.cos(ang), y, z + 0.02 + d * math.sin(ang), r1, n1, ph)
+
+
 def science_exhibits(m, y):
     """Five working-looking exhibits in a row down the wing, where bare tables held one plain cylinder each (B1645)."""
     # a plasma ball: a glass globe over a black base, with branching violet streamers from the middle
@@ -16868,6 +17040,7 @@ def lm_science_in(m):
         m.box("t_steel", (u, y1 - 0.04, 5.3), (5.3, 0.08, 2.5))
         for q in range(4):
             m.box(("t_wall_blue", "t_wall_gray", "t_wall_night", "t_wall_blue")[(q + k) % 4], (u - 1.935 + q * 1.29, y1 - 0.095, 5.3), (1.26, 0.05, 2.4))
+        science_machine(m, u, y1 - 0.12, 5.3, k)
     for s in (-1, 1):
         tall_wall(m, 'x', y0 + 0.01, x0, x1, 1.25, 9.4, 1, [s * 12.0, s * 17.0, s * 22.3], [(min(s * a, s * c), max(s * a, s * c), 4.0, 8.4) for a, c in ((12.6, 16.4), (17.6, 21.7))], mat="t_wall_gray", width=0.6)
     for q in range(28):                                           # a DNA helix you walk round
@@ -16905,7 +17078,7 @@ def lm_science_in(m):
         m.box("t_blue", (kx, 15.5, 0.5), (0.9, 0.6, 1.0))
         m.box("g_black", (kx, 15.32, 1.2), (0.8, 0.06, 0.55), rot=(math.radians(-25), 0, 0))
         photo(m, (kx, 15.28, 1.2), 0.7, 0.02, 0.45, (13, 9, 4, 11)[k], rot=(math.radians(-25), 0, 0))
-    mx, my = -14.0, 6.0
+    mx, my = -14.8, 6.0                                                          # B2296: its name board all but touched the DNA model's base
     exhibit_stand(m, mx, my, 0.0, "ATOMS", r=0.95, h=0.82, color="t_blue")      # B2281
     atoms = [(0, 0, 2.2, "t_red", 0.32), (0.8, 0.3, 2.7, "t_white", 0.2), (-0.7, 0.4, 2.8, "t_white", 0.2),
              (0.1, -0.8, 2.6, "g_black", 0.26), (0.5, -1.2, 3.3, "t_white", 0.18), (-0.4, -0.2, 1.5, "t_blue", 0.26)]
@@ -19506,13 +19679,24 @@ def city_hall_in(m):
     for k in range(4):                                                    # past mayors on the gallery wall
         painting(m, -5.4 + k * 3.6, y1, F + 4.2, 1.0, 1.3, axis='x', sgn=-1, seed=8 + 3 * k)
     # the council chamber (west): a horseshoe of desks round the mayor's bench, seats for the public
-    m.box("t_wood", (-(x1 - 2.0), 9.0, F + 0.3), (3.6, 1.0, 0.6))
-    m.box("t_wood", (-(x1 - 3.0), 9.0, F + 0.9), (3.0, 0.8, 1.0))
+    bx_, by_, bz_ = -(x1 + RX) / 2, y1 - 2.35, F + 0.24                     # B2295: the mayor's bench, in the middle of the dais (two bare boxes stood off to one side)
+    m.box("t_wood_old", (bx_, by_, bz_ + 0.5), (4.0, 0.7, 1.0))
+    counter_front(m, bx_, by_ - 0.35, bz_, 4.0, 1.0)
+    m.box("t_wood", (bx_, by_ - 0.02, bz_ + 1.025), (4.16, 0.86, 0.05))
+    m.box("t_wood_old", (bx_, by_ - 0.3, bz_ + 1.12), (4.0, 0.06, 0.14))
+    for q in (-1, 0, 1):
+        m.box("g_leather", (bx_ + q * 1.25, by_ + 0.08, bz_ + 1.054), (0.56, 0.4, 0.008))
+        m.box("t_white", (bx_ + q * 1.25 + 0.03, by_ + 0.08, bz_ + 1.062), (0.21, 0.28, 0.008))
+        rod(m, "t_iron", (bx_ + q * 1.25 + 0.36, by_ - 0.1, bz_ + 1.05), (bx_ + q * 1.25 + 0.26, by_ + 0.04, bz_ + 1.34), 0.007, sides=6)
+        chair(m, bx_ + q * 1.25, by_ + 0.85, bz_, rot=0.0, mat="g_leather")
+    m.cyl("t_wood_old", (bx_ + 0.5, by_ + 0.1, bz_ + 1.05), 0.06, 0.022, sides=16)           # the gavel on its block
+    rod(m, "t_wood", (bx_ + 0.43, by_ + 0.1, bz_ + 1.1), (bx_ + 0.55, by_ + 0.1, bz_ + 1.1), 0.026, sides=12)
+    rod(m, "t_wood", (bx_ + 0.49, by_ + 0.1, bz_ + 1.1), (bx_ + 0.52, by_ + 0.33, bz_ + 1.068), 0.009, sides=8)
     for k in range(7):
         a = math.pi * (0.1 + 0.8 * k / 6)
         cx_, cy_ = -(x1 + RX) / 2 + math.cos(a) * 4.2, 3.0 + math.sin(a) * 3.0
-        table(m, cx_, cy_, F, w=1.4, d=0.6, top="t_wood", legs="t_wood")
-        chair(m, cx_ - math.cos(a) * 0.6, cy_ - math.sin(a) * 0.6, F, rot=a + math.pi / 2, mat="g_leather")
+        council_desk(m, cx_, cy_, F, math.atan2(math.sin(a) / 3.0, math.cos(a) / 4.2) - math.pi / 2, k)
+    council_floor(m, -(x1 + RX) / 2, F)
     pews(m, -(x1 - 1.0), -(RX + 1.0), y0 + 1.5, 4, F, step=1.1)
     cs = -(x1 + RX) / 2                                                       # B1656: a carved seal on walnut (it was a board)
     m.box("t_wood_old", (cs, y1 - 0.06, F + 3.6), (4.0, 0.06, 2.6))
