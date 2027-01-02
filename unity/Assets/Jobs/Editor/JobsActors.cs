@@ -427,6 +427,9 @@ namespace Jobs.EditorTools
         static GameObject Branch()
         {
             var h = new GameObject("actor");
+            // The modeled limb (build_job_tools.py "fallen_branch": crooked, bark-textured, forked twigs, dry leaves); the
+            // plain tubes below stay as the stand-in when it is missing (build 3770: straight tubes read as a toy, 72).
+            if (JobsModels.Has("FallenBranch") && JobsModels.Place("FallenBranch", h.transform, Vector3.zero, Quaternion.identity) != null) return h;
             var bark = Mat("JobsBranchBark", new Color(0.29f, 0.22f, 0.15f), 0.08f);
             var wood = Mat("JobsBranchWood", new Color(0.66f, 0.55f, 0.38f), 0.1f);
             var p = new Parts();
@@ -649,6 +652,26 @@ namespace Jobs.EditorTools
                     if (n == 0) continue;
                     mid /= n;
                     if (sh.job == "vetassist") { horse = JobHorses.Make(1); pony = JobHorses.Make(6); }
+                    // The child waits for the pony you ride up on: show it there, ready for her to be lifted up (build 3770: she
+                    // stood alone pointing at nothing, far from any horse).
+                    if (sh.job == "ponyrides")
+                    {
+                        pony = JobHorses.Make(0);
+                        if (pony != null)
+                        {
+                            var oo = j.at.Out; var ss = new Vector3(oo.z, 0f, -oo.x);
+                            var pp = mid + ss * 1.3f + oo * 0.2f; pp.y = JobHorses.Ground(pp);
+                            pony.transform.SetPositionAndRotation(pp, Quaternion.LookRotation(-oo, Vector3.up));
+                            // She turns to it: her baked copy turns about her feet.
+                            var ca = shown[0].transform.position; var tp = pp - ca; tp.y = 0f;
+                            if (tp.sqrMagnitude > 0.01f)
+                            {
+                                var turn = Quaternion.LookRotation(tp, Vector3.up) * Quaternion.Inverse(shown[0].transform.rotation);
+                                foreach (var bg in baked) if (bg != null) bg.transform.SetPositionAndRotation(ca + turn * (bg.transform.position - ca), turn * bg.transform.rotation);
+                            }
+                            mid = (mid + pp) * 0.5f;
+                        }
+                    }
                     var o = j.at.Out; var sd = new Vector3(o.z, 0f, -o.x);
                     // Look at the stop from the workplace side, a little to one side and above.
                     Vector3 eye = mid - o * sh.back + sd * sh.side;
@@ -699,13 +722,39 @@ namespace Jobs.EditorTools
                 // in the middle, and the pitchfork lying along the front.
                 Vector3 mid = Vector3.zero, smallMid = Vector3.zero;
                 int smalls = 0;
+                // Along the sidewalk to a clear stretch: a mailbox and a trash can came to stand here (build 3770: the hay
+                // flakes stood through the mailbox's legs). Tried at the old place first, then farther each way.
+                float ds = 0f;
+                {
+                    var props = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+                    foreach (float tryS in new[] { 0f, 1.5f, -1.5f, 3f, 4.5f, -3f, 6f })
+                    {
+                        Vector3 c0 = j.at.At(1.65f, 4.2f + tryS);
+                        Vector3 p0 = j.at.At(1.0f, 2.8f + tryS), p1 = j.at.At(2.3f, 5.6f + tryS);
+                        p0.y = p1.y = 0f;
+                        var area = new Bounds(p0, Vector3.zero);
+                        area.Encapsulate(p1);
+                        area.center = new Vector3(area.center.x, JobHorses.Ground(c0) + 0.5f, area.center.z);
+                        area.size = new Vector3(area.size.x, 0.8f, area.size.z);
+                        bool clear = true;
+                        foreach (var r in props)
+                        {
+                            if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                            var b = r.bounds;
+                            if (b.size.y < 0.08f || b.size.y > 6f || b.size.x > 8f || b.size.z > 8f) continue;
+                            if (b.Intersects(area)) { clear = false; break; }
+                        }
+                        if (clear) { ds = tryS; break; }
+                    }
+                    Debug.Log($"[Jobs] tools still: laid out {ds:0.0} m along the sidewalk");
+                }
                 for (int i = 0; i < lay.Length; i++)
                 {
                     var go = JobTask.Model(lay[i].name);
                     if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
                     made.Add(go);
                     bool fork = i == 0, small = i > 0 && i < 5;
-                    Vector3 at = fork ? j.at.At(2.08f, 3.5f) : small ? j.at.At(1.75f, 3.5f + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
+                    Vector3 at = fork ? j.at.At(2.08f, 3.5f + ds) : small ? j.at.At(1.75f, 3.5f + ds + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + ds + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
                     float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
                     if (lay[i].name == "bandage")

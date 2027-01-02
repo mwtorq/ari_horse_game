@@ -179,6 +179,10 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
   - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
+  - In the bright look fall lawns are dry straw in sun and shade (B2405).
+  - In the bright look scarlet, rust, late-green and blossoming trees show real leaves, like every other tree (B2413).
+  - By moonlight trees lose most of their green, as the grass does (B2415).
+  - The ground between meadow grasses is as calm as the blades, with no lime specks (B2409).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).
   - Spring rain falls in thin, faint streaks (B2358).
@@ -204,14 +208,19 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
-  - Along the top of the neck the mane is one even line of fine hair combed over to its side, so it also looks right from the far side.
+  - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
+  - White socks and stockings end in short hairs around the leg and reach right down to the hoof.
+  - Black legs on bays, buckskins and duns show tendon, joint and fine hair, and are still clearly black.
+  - In open shade the folds of the flank, chest and elbow are dark, with no gray film over them.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
+  - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
+  - The knees and hocks of a lying horse bend cleanly, with no loose flaps of skin in the fold.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
@@ -799,6 +808,7 @@ Each sport has a venue out in the countryside, with a host:
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
+  - In the city's offices you can see shelves of files behind some of the lit windows, and now and then somebody standing there.
 - **city walls with real windows**: the windows of the city's apartment houses and office towers sit back in the wall, with frames, stone sills and a course of bricks on end above them (B2117)
   - Brick walls in the city and the towns have sound, even courses, with no rows of pits that come back every few steps (B2166).
   - The towns' and shops' brick is the red-brown of real fired brick instead of orange (B2360).
@@ -889,6 +899,7 @@ Each sport has a venue out in the countryside, with a host:
   - The stone arch and the hidden waterfall’s cliff are built in bedded ledges with fallen blocks at their feet, and the fall has side strands, white streaks, spray and moss at its wet lip (B1984).
   - Bedded rock rings the pool at Desert Falls, a rock face stands behind the canyon camp, and fallen blocks are lodged on the red slopes (B2378).
   - Red rock walls in beds and fallen rocks cover the canyon's long slopes, the overlook and the Stone Arch (B2355).
+  - Ledges, loose stones, yuccas and dry grass break up the slope under the canyon lookout, and the mouth of the Canyon Cave is tan sandstone like the hill around it (B2355).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
   - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
   - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
@@ -1109,6 +1120,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
   - Near your feet grass clumps thin out blade by blade as they turn side-on, so none stands in the lawn as a flat green plank (B2361).
   - In the everyday look each grass tuft shows its single light and dark blades up close (B2369).
+  - Tree trunks in the everyday look are weathered gray-brown bark with dark furrows, near and far (B2396).
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
@@ -2509,9 +2521,16 @@ Use those only for testing a branch.
     - The road is dark right under them and a softer ring of shade lies beside them, so they stand on the street in a tower's shadow too (B2321).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
+  - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
+  - The lit lamp of each traffic signal has a soft glow of its own color after dark.
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
+  - Steam drifts up from some of the manhole covers (B2390).
+  - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
+  - American flags hang from poles over some of the shops and stir in the wind, with the sun shining through the cloth (B2394).
+  - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
+    - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
   - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).
   - The cracks and tar seams in the streets are thin, broken and worn gray by tires, and the gum on the sidewalks is small and faint (B2200).
@@ -2949,6 +2968,8 @@ Its jobs run side by side, and each shows as its own check:
    - Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
+   - A run started by hand only for its pictures shares them between two machines, or four for the full set: each makes the whole scene, runs every check and draws its own share, picked by file name (B2407).
+     The second machine's pictures are in the artifact `ranch-screenshot-part-2`, and the `ci-screenshots` branch holds the pictures of all of them.
    - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase for the owner's own group, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790, B1845);
      a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.

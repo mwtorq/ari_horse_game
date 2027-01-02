@@ -21,13 +21,14 @@ namespace World
         public float countScale = 1f;            // scales the instances per cell
         public int maxGrown = 4;                 // tiles grown at one time (four meet at a corner)
         public Vector2[] streetPlates;           // centers (x, z) of the city's street plates: nothing grows through them
-        public Vector4[] streetEdges;            // the street and sidewalk round each city lawn, as x0, z0, x1, z1 (B1867)
+        public Vector4[] streetEdges;            // where nothing grows, as x0, z0, x1, z1: city streets and sidewalks (B1867), floors of buildings (B1984)
         public float streetPlateHalf = 37.4f;    // a plate is 74 m square
         public Vector4[] mowedAreas;              // mowed ground as x0, z0, x1, z1: short lawn only, no tall grass or flowers (B1984)
         public Vector4[] banks;                  // the middle of every river, brook and pond: x, water height, z, half width (B1984)
         public int sedge = -1;                   // the prototype that grows in clumps along their banks, or -1 for none
         public int grain = -1;                   // the prototype that stands close together over the wheat fields, or -1 for none (B1984)
         public int fern = -1;                    // the prototype that stands in drifts on the woods' floor, or -1 for none (B1984)
+        public int dry = -1;                     // the prototype that covers dry ground, or -1 for none (B1984)
         public float[] wheat;                    // the wheat fields, five numbers each: x, z, half length, half width, angle (Tools/world/farm_fields.py)
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
@@ -79,7 +80,7 @@ namespace World
         // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
         // of rows at a time (B2042), so these hold one band, not the whole tile.
         const int Band = 32;
-        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf, fernBuf;
+        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf, fernBuf, dryBuf;
         static float[,] waterBuf, middleBuf;          // the water's height beside each cell, and how far off its middle is
 
         void Start()
@@ -275,6 +276,7 @@ namespace World
                 sedgeBuf = new int[Band, n];
                 grainBuf = new int[Band, n];
                 fernBuf = new int[Band, n];
+                dryBuf = new int[Band, n];
                 waterBuf = new float[Band, n];
                 middleBuf = new float[Band, n];
             }
@@ -313,7 +315,8 @@ namespace World
                     if (wheat[i] + reach > corner.x && wheat[i] - reach < corner.x + size.x &&
                         wheat[i + 1] + reach > corner.z && wheat[i + 1] - reach < corner.z + size.z) plots.Add(i);
                 }
-            bool sown = plots.Count > 0, woods = fern >= 0 && fern < prototypes.Length && forest >= 0, ferny = false;
+            bool sown = plots.Count > 0, woods = fern >= 0 && fern < prototypes.Length && forest >= 0, ferny = false,
+                parched = dry >= 0 && dry < prototypes.Length, drying = false;
             // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
             const int Strip = 16;
             float[,,] a = null;
@@ -350,6 +353,7 @@ namespace World
                 {
                     if (sown) grainBuf[b, c] = 0;
                     if (woods) fernBuf[b, c] = 0;
+                    if (parched) dryBuf[b, c] = 0;
                     if (rowPlates.Count > 0 || rowEdges.Count > 0)
                     {
                         float cx = corner.x + (c + 0.5f) * size.x / n;
@@ -412,6 +416,23 @@ namespace World
                     // Needles and dead leaves keep grass down: single tufts stood bright on the dark forest's floor (B1984,
                     // build 3765). Past 45% forest floor it thins, and past 70% only the ferns set out there grow.
                     green *= 1f - Mathf.Clamp01((Weight(a, ri, ci, forest) - 0.45f) / 0.25f);
+                    // Dry country (grass mixed with dirt, straw and sand: Red Bluffs, Juniper Junction, the line camp, the rim of the
+                    // snow) is dull olive, and lawn tufts stood on it far apart and bright green, with bare felt between them (B1984,
+                    // build 3770). Dry bunch grass in the ground's own color covers it instead, and the lawn gives way to it.
+                    float straw = 0f;
+                    if (parched)
+                    {
+                        float dirt = Weight(a, ri, ci, path), dust = Weight(a, ri, ci, sand);
+                        float arid = Mathf.Clamp01((dirt * 1.2f + f + dust - 0.22f) / 0.3f) * (1f - Mathf.Clamp01((f - 0.5f) / 0.2f));
+                        if (arid > 0f)
+                        {
+                            green *= 1f - arid;
+                            straw = arid * Mathf.Clamp01((g + m + f * 0.25f) * 2.2f) * (1f - Mathf.Clamp01((dirt - 0.34f) / 0.2f)) * (1f - Mathf.Clamp01((dust - 0.36f) / 0.2f)) *
+                                (1f - Mathf.Clamp01((Weight(a, ri, ci, beach) + Weight(a, ri, ci, rock)) * 3f)) * (1f - Mathf.Clamp01((Weight(a, ri, ci, snow) - 0.1f) / 0.25f)) *
+                                (1f - Mathf.Clamp01((stone - 0.2f) / 0.3f)) * (1f - Mathf.Clamp01((Weight(a, ri, ci, forest) - 0.35f) / 0.25f));
+                            if (straw > 0f) straw *= 1f - Mathf.Clamp01((td.GetSteepness((c + 0.5f) / n, (r + 0.5f) / n) - 32f) / 10f);
+                        }
+                    }
                     // Thin cover (grass fading into sand or beach) came out as one tuft in every cell: an even grid of
                     // stamps over the sand (B1984, build 3737, the Lighthouse's shore). Where the cover is thin the
                     // tufts now gather in patches a few meters across with bare ground between them.
@@ -461,6 +482,11 @@ namespace World
                     // thin; single clumps of long grass may stand past it.
                     if (lawn[b, c] <= (countScale < 0.8f ? 1 : 2) && (thin > 0f || Weight(a, ri, ci, path) > 0.05f)) lawn[b, c] = 0;
                     tall[b, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd) * (0.15f + 1.7f * drift));
+                    if (straw > 0f)
+                    {
+                        dryBuf[b, c] = Mathf.RoundToInt(countScale * straw * (5f + 4f * rnd) * (0.4f + 1.1f * drift));
+                        drying |= dryBuf[b, c] > 0;
+                    }
                     bloom[b, c] = rnd > 1f - 0.45f * flowers ? Mathf.RoundToInt(green * m * 3f) : 0;
                     // A mowed field or green keeps its short lawn and grows no hand-high clumps or flowers (B1984: the
                     // polo field read as rough pasture).
@@ -468,7 +494,7 @@ namespace World
                     {
                         float mx = corner.x + (c + 0.5f) * size.x / n;
                         for (int i = 0; i < rowMowed.Count; i++)
-                            if (mx > rowMowed[i].x && mx < rowMowed[i].z) { tall[b, c] = bloom[b, c] = 0; break; }
+                            if (mx > rowMowed[i].x && mx < rowMowed[i].z) { tall[b, c] = bloom[b, c] = 0; if (parched) dryBuf[b, c] = 0; break; }
                     }
                 }
               }
@@ -478,6 +504,7 @@ namespace World
               if (shores.Count > 0 && rows == sedgeBuf.GetLength(0)) td.SetDetailLayer(0, r0, sedge, sedgeBuf);
               if (sown && rows == grainBuf.GetLength(0)) td.SetDetailLayer(0, r0, grain, grainBuf);
               if (ferny && rows == fernBuf.GetLength(0)) td.SetDetailLayer(0, r0, fern, fernBuf);
+              if (drying && rows == dryBuf.GetLength(0)) td.SetDetailLayer(0, r0, dry, dryBuf);
               yield return null;
               // The land can be unloaded or its cover given back while the player rides on (B540): then there is nothing
               // to finish.

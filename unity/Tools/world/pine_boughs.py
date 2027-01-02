@@ -27,35 +27,46 @@ for tile in range(4):
     def stem(f):
         return (foot[0] + (top[0] - foot[0]) * f + bow * math.sin(math.pi * f), foot[1] + (top[1] - foot[1]) * f)
 
+    # Build 3770, the Dark Forest: nine even pairs of side twigs with needles 7 cm long read as giant ferns. Now the side twigs
+    # leave the stem at uneven places and angles, carry shoots of their own all the way out, and hang a little, and a needle is
+    # about 2.5 cm of the real bough (a card is some 1.6 m across).
     twigs = [([stem(i / 30) for i in range(31)], 1.0, 0.0)]
-    n = 9
+
+    def grow(p, ang, L, w, f, sag):
+        """a twig from p toward ang (0 is up the picture, clockwise) that hangs by sag toward its end"""
+        pts, a = [p], ang
+        bend = r.uniform(-0.25, 0.25)
+        for i in range(14):
+            a += (bend + sag * (1 if math.sin(a) > 0 else -1)) / 14
+            pts.append((pts[-1][0] + math.sin(a) * L / 14, pts[-1][1] - math.cos(a) * L / 14))
+        twigs.append((pts, w, f))
+        return pts
+
     for side in (-1, 1):
-        for k in range(n):
-            f = 0.10 + 0.82 * (k + 0.5 * (side > 0) + r.uniform(-0.12, 0.12)) / n
-            if f > 0.93:
-                continue
-            p = stem(f)
-            L = t * (0.43 * (1 - f) ** 0.75 + 0.05) * r.uniform(0.82, 1.08)
-            a0 = math.radians(r.uniform(50, 60))                       # from the stem's own direction
-            pts = []
-            for i in range(17):
-                s = i / 16
-                a = a0 - 0.30 * s * s + 0.10 * math.sin(3 * s + k)    # the ends turn up a little
-                pts.append((p if not i else (pts[-1][0] + side * math.sin(a) * L / 16, pts[-1][1] - math.cos(a) * L / 16)))
-            twigs.append((pts, 0.72, f))
-            if L > t * 0.24:                                            # little shoots off the long ones
-                for s0 in (0.45, 0.72):
-                    q = pts[int(16 * s0)]
-                    for s2 in (-1, 1):
-                        ang = math.atan2(pts[-1][1] - p[1], pts[-1][0] - p[0]) + s2 * math.radians(r.uniform(32, 44))
-                        l2 = L * 0.20 * r.uniform(0.8, 1.2)
-                        twigs.append(([(q[0] + math.cos(ang) * l2 * i / 8, q[1] + math.sin(ang) * l2 * i / 8) for i in range(9)], 0.5, f))
+        f = 0.07 + r.uniform(0, 0.05)
+        while f < 0.95:
+            L = t * (0.42 * (1 - f) ** 0.8 + 0.035) * (r.uniform(0.45, 0.7) if r.random() < 0.25 else r.uniform(0.8, 1.1))
+            a0 = side * math.radians(r.uniform(38, 72))
+            pts = grow(stem(f), a0, L, 0.72, f, r.uniform(-0.15, 0.45))
+            s0 = r.uniform(0.16, 0.26)
+            while s0 < 0.95 and L > t * 0.09:                            # shoots on both sides, shorter toward the end
+                q = pts[int(14 * s0)]
+                for s2 in (-1, 1):
+                    if r.random() < 0.88:
+                        l2 = L * (0.34 * (1 - s0) + 0.07) * r.uniform(0.7, 1.25)
+                        sub = grow(q, a0 + s2 * math.radians(r.uniform(32, 62)), l2, 0.5, f, 0.2)
+                        if l2 > t * 0.075:
+                            for s3 in (0.4, 0.7):
+                                grow(sub[int(14 * s3)], a0 + s2 * math.radians(45) + r.choice((-1, 1)) * math.radians(40), l2 * 0.4, 0.4, f, 0.1)
+                s0 += t * r.uniform(0.032, 0.05) / L
+            f += r.uniform(0.045, 0.095)
     for pts, w, _ in twigs:
-        d.line(pts, fill=(66, 48, 32, 255), width=int(7 * w * K / 3 * 1.3) + 2)
+        d.line(pts, fill=(66, 48, 32, 255), width=int(5 * w * w * K / 3 * 1.3) + 1)
     for pts, w, f in sorted(twigs, key=lambda q: q[1]):
         seg = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
         total = sum(seg)
-        m = int(total / (1.9 * K))
+        m = int(total / (1.7 * K))
+        own = r.uniform(0.66, 1.3)                                      # one twig in its neighbor's shade, the next in the light
         for i in range(m):
             s = (i + r.random()) / m
             want, j = s * total, 0
@@ -67,16 +78,16 @@ for tile in range(4):
             ang = math.atan2(b[1] - a[1], b[0] - a[0])
             for side in (-1, 1):
                 an = ang + side * math.radians(r.uniform(28, 56))
-                L = t * 0.040 * (0.75 + 0.25 * w) * (1 - 0.35 * s) * r.uniform(0.75, 1.15)
+                L = t * 0.0185 * (0.8 + 0.2 * w) * (1 - 0.3 * s) * r.uniform(0.7, 1.2)
                 lit = min(1.0, max(0.0, 0.15 + 0.75 * s * (1 - w * 0.25) + r.uniform(-0.2, 0.2)))
                 col = deep + (mid - deep) * min(1, lit * 2) + (tip_ - mid) * max(0, lit * 2 - 1)
                 e = (c[0] + math.cos(an) * L, c[1] + math.sin(an) * L)
-                d.line([c, e], fill=(*[int(v) for v in col], 255), width=K + 2)
+                d.line([c, e], fill=(*[int(v * own) for v in col], 255), width=K + 1)
         if total > t * 0.1:                                             # a bud at the end
             an = math.atan2(pts[-1][1] - pts[-2][1], pts[-1][0] - pts[-2][0])
             for q in range(7):
                 a2 = an + math.radians(r.uniform(-34, 34))
-                L = t * 0.03 * r.uniform(0.7, 1.1)
+                L = t * 0.015 * r.uniform(0.7, 1.1)
                 d.line([pts[-1], (pts[-1][0] + math.cos(a2) * L, pts[-1][1] + math.sin(a2) * L)], fill=(*[int(v) for v in tip_], 255), width=K + 2)
     a = np.asarray(im).astype(np.float32)
     al = a[..., 3:] / 255

@@ -186,6 +186,7 @@ namespace CityLife.EditorTools
             yield return Box(0f, 0f, 13.6f, 13.6f);
             yield return Box(0f, 0f, 19f, 7.6f);
             yield return Box(0f, 0f, 7.6f, 19f);
+            yield return Box(PlayEast, 0f, 5.8f, 5.0f);                                              // its wood chips, which the lawn grew through (B2416)
             yield return Box(PlayEast - 6.5f, -4.2f, 1.35f, 3.25f);                                  // the playground's benches
             yield return Box(PlayEast - 1.5f, -5.9f, 6.3f, 1.55f);
             foreach (var (yaw, end, corner) in CentralWalks)

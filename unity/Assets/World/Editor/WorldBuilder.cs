@@ -621,7 +621,7 @@ namespace World.EditorTools
         static float[] treeData;
         static WorldGrass grassGrower;
 
-        [Serializable] class PlateAt { public string m; public float x, z, r; }
+        [Serializable] class PlateAt { public string m; public float x, z, r; public float[] s; }
         [Serializable] class PlateFile { public PlateAt[] props; }
 
         /// <summary>The centers of the city's street plates and canal blocks, so the parks' grass doesn't grow through the road or the quays.</summary>
@@ -643,7 +643,9 @@ namespace World.EditorTools
             string json = Path.GetFullPath(Data + "/props.json");
             var strips = new List<Vector4>();
             if (!File.Exists(json)) return strips.ToArray();
-            foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
+            var placed = JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props;
+            AddFloors(placed, strips);
+            foreach (var p in placed)
             {
                 if (p.m == "CityRoadSide" || p.m == "CityRoadCorner")          // the outer half of a street on the city's edge (B1957)
                 {
@@ -681,6 +683,64 @@ namespace World.EditorTools
             return strips.ToArray();
         }
 
+        [Serializable] class FloorBoxes { public string m; public float[] b; }
+        [Serializable] class FloorFile { public FloorBoxes[] models; }
+
+        /// <summary>Buildings without boxes in colliders.json: their own floor as x0, z0, x1, z1.</summary>
+        static readonly Dictionary<string, Vector4> PlainFloors = new Dictionary<string, Vector4>
+        {
+            { "ranch:Barn", new Vector4(-9.9f, -7.5f, 5.3f, 5.7f) }, { "ranch:House", new Vector4(-6.8f, -3.6f, 10.3f, 6.6f) },
+            { "HomesteadShed", new Vector4(-4.1f, -2.8f, 3.3f, 3.7f) }, { "MineShed", new Vector4(-3.9f, -2.4f, 7.0f, 2.7f) },
+        };
+
+        /// <summary>The floors of the houses, shops, barns and sheds, as strips x0, z0, x1, z1 (B1984): a floor is a hand above the
+        /// ground, so the lawn under a house came up through the boards.</summary>
+        static void AddFloors(PlateAt[] props, List<Vector4> strips)
+        {
+            const float Room = 0.6f, Step = 1f;           // a tuft stands up to half a cell from its cell's middle
+            var floors = new Dictionary<string, List<Vector4>>();
+            foreach (var f in PlainFloors) floors[f.Key] = new List<Vector4> { f.Value };
+            string boxes = Path.GetFullPath(Data + "/colliders.json");
+            if (File.Exists(boxes))
+                foreach (var set in JsonUtility.FromJson<FloorFile>(File.ReadAllText(boxes)).models ?? new FloorBoxes[0])
+                    for (int i = 0; set.b != null && i + 5 < set.b.Length; i += 6)
+                    {
+                        float top = set.b[i + 1] + set.b[i + 4] / 2f, under = set.b[i + 1] - set.b[i + 4] / 2f, w = set.b[i + 3], d = set.b[i + 5];
+                        if (top < 0.02f || top > 0.7f || under > 0.12f || w < 1.4f || d < 1.4f || w * d < 5f) continue;
+                        if (!floors.TryGetValue(set.m, out var list)) floors[set.m] = list = new List<Vector4>();
+                        list.Add(new Vector4(set.b[i] - w / 2f, set.b[i + 2] - d / 2f, set.b[i] + w / 2f, set.b[i + 2] + d / 2f));
+                    }
+            int before = strips.Count;
+            foreach (var p in props)
+            {
+                if (!floors.TryGetValue(p.m, out var list)) continue;
+                float sx = p.s != null && p.s.Length == 3 ? p.s[0] : 1f, sz = p.s != null && p.s.Length == 3 ? p.s[2] : 1f;
+                float c = Mathf.Cos(p.r * Mathf.Deg2Rad), s = Mathf.Sin(p.r * Mathf.Deg2Rad);
+                foreach (var f in list)
+                {
+                    float mx = (f.x + f.z) / 2f * sx, mz = (f.y + f.w) / 2f * sz, hx = (f.z - f.x) / 2f * sx + Room, hz = (f.w - f.y) / 2f * sz + Room;
+                    float cx = p.x + mx * c + mz * s, cz = p.z - mx * s + mz * c;
+                    float tall = Mathf.Abs(hx * s) + Mathf.Abs(hz * c);
+                    for (float z = -tall; z < tall; z += Step)        // a turned floor becomes strips a meter deep
+                    {
+                        float x0 = float.MaxValue, x1 = float.MinValue;
+                        for (int k = 0; k <= 4; k++)
+                        {
+                            float dz = Mathf.Min(z + Step * k / 4f, tall), lo = -100f, hi = 100f;
+                            // inside the floor: |x c - z s| < hx and |x s + z c| < hz
+                            if (Mathf.Abs(c) > 0.001f) { float u = dz * s / c, v = hx / Mathf.Abs(c); lo = Mathf.Max(lo, u - v); hi = Mathf.Min(hi, u + v); }
+                            if (Mathf.Abs(s) > 0.001f) { float u = -dz * c / s, v = hz / Mathf.Abs(s); lo = Mathf.Max(lo, u - v); hi = Mathf.Min(hi, u + v); }
+                            if (lo > hi) continue;
+                            x0 = Mathf.Min(x0, lo);
+                            x1 = Mathf.Max(x1, hi);
+                        }
+                        if (x0 < x1) strips.Add(new Vector4(cx + x0, cz + z, cx + x1, cz + Mathf.Min(z + Step, tall)));
+                    }
+                }
+            }
+            Debug.Log($"[World] grass kept from under the floors of buildings: {strips.Count - before} strips");
+        }
+
         /// <summary>Ground that is kept mowed (B1984): the polo field inside its fence and Willowmere's green. The same
         /// rectangles Tools/world/seabed_life.py paints as short lawn.</summary>
         static Vector4[] MowedAreas()
@@ -693,6 +753,11 @@ namespace World.EditorTools
                 if (pl.name == "blackberry") areas.Add(new Vector4(pl.x - 9f, pl.z - 12f, pl.x + 14f, pl.z + 9f));   // the homestead's yard is kept short (B1984)
                 if (pl.name == "cattlecamp") areas.Add(new Vector4(pl.x - 32f, pl.z - 26f, pl.x + 40f, pl.z + 14f));   // trampled camp ground: no tall grass or flowers between the tents, the fire and the pen (build 3748)
             }
+            // The city's parks are mown (B1984): short grass with no hip-high clumps between the benches and the swings.
+            string json = Path.GetFullPath(Data + "/props.json");
+            if (File.Exists(json))
+                foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
+                    if (p.m == "CityLawnBlock" || p.m == "CityLawnCorner") areas.Add(new Vector4(p.x - 37.4f, p.z - 37.4f, p.x + 37.4f, p.z + 37.4f));
             return areas.ToArray();
         }
 
@@ -747,6 +812,15 @@ namespace World.EditorTools
                     g.prototypes = g.prototypes.Append(fern).ToArray();
                     g.sizes = g.sizes.Append(new Vector4(0.75f, 1.2f, 0.7f, 1.1f)).ToArray();
                 }
+                // Dry bunch grass: the long grass's own blades, in the olive and straw of the dry ground they stand on
+                // (Tools/world/make_dry_tufts.py). "tuft" in its material's name gives it the fall and winter pictures.
+                var dry = CoverTuft(g.prototypes[tallAt], null, "world_dry_tuft_atlas", "ground_tufts_dry");
+                if (dry != null)
+                {
+                    g.dry = g.prototypes.Length;
+                    g.prototypes = g.prototypes.Append(dry).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.8f, 1.35f, 0.5f, 1.0f)).ToArray();
+                }
                 var grain = CoverTuft(g.prototypes[tallAt], "FieldGrain", "world_grain_atlas", "field_grain");
                 if (grain != null)
                 {
@@ -773,7 +847,8 @@ namespace World.EditorTools
         /// ripe wheat (Tools/world/make_grain.py) and the woods' sword ferns (Tools/world/make_ferns.py).</summary>
         static GameObject CoverTuft(GameObject grass, string model, string picture, string named)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            var src = model == null ? grass : AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");      // null: the grass's own blades
+            model ??= named;
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/Textures/{picture}.png");
             var blades = grass.GetComponentInChildren<MeshRenderer>(true);
             var mesh = src != null ? src.GetComponentInChildren<MeshFilter>(true) : null;
@@ -1036,6 +1111,7 @@ namespace World.EditorTools
                     sf.SetTextureScale("_BaseMap", new Vector2(2f, 4f / 3f));
                     sf.SetTextureOffset("_BaseMap", new Vector2(-0.5f, 0f));
                     if (sf.HasProperty("_LiftScale")) sf.SetFloat("_LiftScale", 0.45f);
+                    if (sf.HasProperty("_Snowy")) sf.SetFloat("_Snowy", 0.3f);      // its light grays are snow; under 0.5 no side counts as an underside
                     return sf;
                 }
                 case "needle_cards_sage":
@@ -1043,7 +1119,8 @@ namespace World.EditorTools
                 case "needle_cards_juniper":
                     return Leafy(Cutout("needle_cards_juniper", Art + "/Textures/world_juniper_atlas.png", 0.4f, Color.white, true));
                 case "pine_core":          // as green as the needles in shade: gray, it showed as black holes in the dark forest (B1984, build 3766)
-                    return Cutout("pine_core", null, 0f, new Color(0.05f, 0.125f, 0.062f), false);
+                    // and half as light as the needles round it: in true color 0.05, 0.125, 0.062 was a quarter, black slabs again (build 3770)
+                    return Cutout("pine_core", null, 0f, new Color(0.095f, 0.16f, 0.095f), false);
                 case "impostor":
                 {
                     // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a
@@ -1480,9 +1557,9 @@ namespace World.EditorTools
         public static void HallFill(float hall)
         {
             if (hall <= 0f) return;
-            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
-            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
-            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall);
+            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall);
+            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall);
             // B2306: a probe's light is used as it is, while the game turns these screen colors into real light first. Without this step
             // every hall still up to build 3769 had about half again more fill light than a phone draws.
             up = up.linear; side = side.linear; down = down.linear;
@@ -1553,10 +1630,10 @@ namespace World.EditorTools
                     ("world-dock-gull-head", new Vector2(-1702.9f, 3162.2f), new Vector2(-1721.3f, 3148.3f), 4.2f),
                     ("world-lake-arrival", new Vector2(48.0f, 2756.0f), new Vector2(-150.0f, 2750.0f), 1.7f),
                     ("world-smalltown-pine", new Vector2(163.2f, 1114.7f), new Vector2(131.5f, 1084.3f), 1.7f),
-                    ("world-smalltown-copper", new Vector2(1681.7f, 1066.0f), new Vector2(1709.2f, 1054.0f), 1.7f),
-                    ("world-smalltown-maple", new Vector2(1740.4f, -1276.9f), new Vector2(1758.3f, -1252.8f), 1.7f),
-                    ("world-smalltown-dry", new Vector2(-315.9f, -1206.3f), new Vector2(-336.6f, -1184.6f), 1.7f),
-                    ("world-smalltown-bluebell", new Vector2(-568.3f, 1684.1f), new Vector2(-558.4f, 1712.4f), 1.7f),
+                    ("world-smalltown-copper", new Vector2(1684.2f, 1071.7f), new Vector2(1711.2f, 1058.5f), 1.7f),
+                    ("world-smalltown-maple", new Vector2(1735.4f, -1273.2f), new Vector2(1754.3f, -1249.8f), 1.7f),
+                    ("world-smalltown-dry", new Vector2(-320.4f, -1210.6f), new Vector2(-340.2f, -1188.0f), 1.7f),
+                    ("world-smalltown-bluebell", new Vector2(-574.2f, 1686.1f), new Vector2(-563.1f, 1714.0f), 1.7f),
                     ("world-city-corner", new Vector2(3328.0f, 3235.5f), new Vector2(3347.0f, 3245.0f), 1.7f),
                     ("world-town-top", new Vector2(441f, 31f), new Vector2(440f, 30f), 140f),
                     ("world-farm-heather", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
@@ -1823,8 +1900,8 @@ namespace World.EditorTools
                     ("world-water-timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
                     ("world-water-eastfield-pond", new Vector2(3519.5f, -465.0f), new Vector2(3536.0f, -443.0f), 3.4f),
                     ("world-water-tanner-pond", new Vector2(1088.2f, -1332.4f), new Vector2(1123.0f, -1286.0f), 2.2f),
-                    ("world-water-whitfield-pond", new Vector2(-624.4f, -664.3f), new Vector2(-598.0f, -629.1f), 2.2f),
-                    ("world-water-juniper-pond", new Vector2(-517.6f, -2692.8f), new Vector2(-484.0f, -2648.0f), 2.2f),
+                    ("world-water-whitfield-pond", new Vector2(-438.0f, -843.0f), new Vector2(-420.0f, -820.0f), 2.4f),
+                    ("world-water-juniper-pond", new Vector2(-505.0f, -2676.0f), new Vector2(-484.0f, -2648.0f), 2.2f),
                     ("world-water-mesa-tank", new Vector2(1108.2f, -2908.4f), new Vector2(1131.0f, -2878.0f), 2.2f),
                     ("world-water-coyote-spring", new Vector2(-1490.5f, -2458.4f), new Vector2(-1479.0f, -2443.0f), 3.4f),
                     ("world-water-castle-pond", new Vector2(509.9f, 3162.5f), new Vector2(529.0f, 3188.0f), 3.4f),
@@ -1938,7 +2015,7 @@ namespace World.EditorTools
                     ("world-new-canyon", new Vector2(250.0f, -2900.0f), new Vector2(650.0f, -3500.0f), 45.0f),
                     ("world-new-logcamp", new Vector2(3248.3f, 1433.9f), new Vector2(3250.0f, 1414.0f), 2.0f),   // 20 m off the sawmill on a line clear of trees: a branch crossed the lens from 100 m (B1984)
                     ("world-new-pass", new Vector2(3600.0f, -2000.0f), new Vector2(4130.0f, -1660.0f), 20.0f),
-                    ("world-new-junction", new Vector2(300.0f, -2300.0f), new Vector2(376.0f, -2365.0f), 3.0f),
+                    ("world-new-junction", new Vector2(301.0f, -2397.0f), new Vector2(326.0f, -2374.0f), 1.9f),
                     ("world-new-dark-forest", new Vector2(1650.0f, 1400.0f), new Vector2(1750.0f, 1500.0f), 1.7f),
                     ("world-new-northwest-air", new Vector2(-800.0f, 2400.0f), new Vector2(-2000.0f, 3500.0f), 300.0f),
                     ("world-city-air", new Vector2(2750.0f, 2650.0f), new Vector2(3600.0f, 3600.0f), 260f),
@@ -1955,7 +2032,7 @@ namespace World.EditorTools
                     ("world-city-arena-air", new Vector2(3066.0f, 3676.0f), new Vector2(3117.0f, 3757.0f), 80.0f),     // and all of it
                     ("world-farm-fields", new Vector2(961f, -537f), new Vector2(1020f, -470f), 2.2f),        // over the wheat beside the road (B1984)
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
-                    ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
+                    ("world-coast", new Vector2(-1560f, 1700f), new Vector2(-1760f, 1990f), 26f),
                     ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),
                     ("world-tundra", new Vector2(2400.0f, -2400.0f), new Vector2(3200.0f, -3200.0f), 1.7f),
                     // the edge of the world (B1553): snow, desert, green country and the coast
@@ -3070,7 +3147,7 @@ namespace World.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
-            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
+            if (!global::Ranch.EditorTools.ShotFilter.Draw(outPath)) return;   // only the stills this build asks for (B610)
             global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // B2261
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
             var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)

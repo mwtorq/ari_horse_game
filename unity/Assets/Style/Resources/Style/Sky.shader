@@ -271,8 +271,8 @@ Shader "Style/Sky"
                 }
                 if (_Overcast > 0.01) sky = lerp(sky, GraySky(d) * lerp(1.0, 0.09, night), _Overcast * 0.95);
                 // The land and sea fade into the haze, so the sky does too at the horizon: it stayed pale cream behind blue
-                // haze, a hard line right across every wide view (build 3756). Same step as the everyday sky (PhotoSky).
-                sky = lerp(sky, unity_FogColor.rgb, 1.0 - smoothstep(-0.006, 0.085, d.y));
+                // haze, a hard line right across every wide view (build 3756). Same fall-off as the everyday sky (PhotoSky).
+                sky = lerp(sky, unity_FogColor.rgb, exp(-max(d.y, 0.0) / 0.046));
                 return half4(sky, 1.0);
             }
             ENDCG

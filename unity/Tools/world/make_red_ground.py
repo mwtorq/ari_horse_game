@@ -27,6 +27,15 @@ out = tones[rank.astype(int)].reshape(N, N, 3)
 rnd = np.random.default_rng(3766).standard_normal((N, N))
 hue = ndimage.gaussian_filter(rnd, N / 40, mode="wrap"); hue /= hue.std()
 out *= 1 + np.stack([0.010 * hue, 0.030 * hue, 0.040 * hue], -1)                            # iron runs stronger in some places
+# The pale slabs lay on the dark rubble like the spots of an army jacket, on every slope of the red country (build 3770, Mesa Tank and
+# the slope beside Hidden Falls): most of the difference between slab and rubble goes, the grit and the cracks stay.
+def even_out(rgb, share=0.64):
+    l = rgb @ (0.3, 0.55, 0.15)
+    spot = ndimage.gaussian_filter(l, N / 110, mode="wrap")
+    return rgb * (l.mean() / spot)[..., None] ** share
+
+
+out = even_out(out)
 made = Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
 made.putalpha(8)                                                                          # URP reads a ground picture's alpha as its shine: without one the rock drew as wet glass (build 3769)
 made.save(os.path.join(TEX, "world_redrock_diff.png"), optimize=True)

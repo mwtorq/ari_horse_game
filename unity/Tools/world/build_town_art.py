@@ -7960,8 +7960,13 @@ def c_fairtent():
         m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
         m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
         m.text("t_iron", ("JAM", "HONEY", "PEACH")[k % 3], (x, -2.2 - 0.0685, 1.106), 0.022)      # written on the label, facing the fans
-        m.cyl("t_canvas", (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
-        m.cyl("t_canvas", (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
+        cap_ = ("t_weave_red", "t_gingham", "t_weave_blue", "t_gingham", "t_weave_red", "t_weave_blue")[k]    # woven cloth, not plain white (build 3770: white caps read as plastic lids)
+        m.cyl(cap_, (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
+        m.cyl(cap_, (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
+        for q in range(11):                                                       # gathered into soft folds under the string
+            a_ = 2 * math.pi * (q + 0.37 * k) / 11
+            m.box(cap_, (x + 0.067 * math.cos(a_), -2.2 + 0.067 * math.sin(a_), 1.2 - 0.002 * (q % 3)), (0.008, 0.012, 0.026 + 0.004 * (q % 2)),
+                  rot=(0, math.radians(-24), a_))
         m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
     for k in range(3):                                                            # pies cooling on the counter
         x = -0.6 + 0.55 * k
@@ -9034,8 +9039,9 @@ def fall_water(rock):
 
     def side(s, z):
         t = 13.3 - z
-        out = 1.3 + 0.045 * t + 1.15 * max(0.0, min(1.0, (LEDGE + 0.5 - z) / 3.4)) ** 0.8
-        return s * (out + 0.10 * math.sin((0.8 + 0.13 * s) * z + 1.7 * s) + 0.07 * math.sin((2.1 + 0.5 * s) * z + 4 * s))
+        # narrow at the lip; a small ledge near the top and the big one below it each throw it wider, the two sides at their own heights
+        out = 1.15 + 0.035 * t + 0.3 * max(0.0, min(1.0, 9.6 + 0.5 * s - z)) + 0.95 * max(0.0, min(1.0, (LEDGE + 0.5 + 0.6 * s - z) / 2.2)) ** 0.8
+        return s * (out + 0.05 * math.sin(0.75 * z + 2.2 * s))
 
     for depth, part, wide in ((0.0, 0, 1.0), (0.3, 1, 1.25)):                      # the sheet, and a veil of loose threads before it
         rows = []
@@ -10891,6 +10897,56 @@ def c_adobewall():
     return ob
 
 
+def c_haywagon():
+    """A farm's hay wagon along x (B1984): a plank bed on bolsters over two axles, four spoked wheels with iron tires, a slatted
+    rack at each end, square bales stacked two high with three on the top, and the tongue resting on the ground at the front (-x)."""
+    import random
+    rnd = random.Random(1985)
+    m = Mesh("HayWagon")
+    rx = Matrix.Rotation(math.radians(90), 4, 'X')
+    for k in range(7):                                                            # the bed's planks, with gaps
+        m.box("t_wood_old", (rnd.uniform(-0.02, 0.02), -0.69 + k * 0.23, 0.93 + rnd.uniform(-0.003, 0.003)), (3.9, 0.218, 0.045))
+    for x in (-1.75, -0.6, 0.6, 1.75):
+        m.box("t_timber", (x, 0, 0.872), (0.09, 1.62, 0.07))
+    for y in (-0.42, 0.42):
+        m.box("t_timber", (0, y, 0.79), (3.8, 0.09, 0.1))
+    for x, r in ((-1.25, 0.44), (1.25, 0.52)):
+        m.box("t_timber", (x, 0, (0.74 + r) / 2 + 0.02), (0.15, 1.1, 0.74 - r + 0.02))     # the bolster on its axle
+        m.box("t_iron", (x, 0, r), (0.07, 1.72, 0.07))
+        for s_ in (-1, 1):
+            y = s_ * 0.87
+            n = 14
+            for k in range(n):                                                     # felloes, then the tire in twice as many pieces
+                q = math.tau * k / n
+                m.box("t_wood_old", (x + (r - 0.045) * math.cos(q), y, r + (r - 0.045) * math.sin(q)), (0.068, 0.055, 2 * (r - 0.02) * math.tan(math.pi / n)), rot=(0, -q, 0))
+            for k in range(2 * n):
+                q = math.tau * (k + 0.5) / (2 * n)
+                m.box("t_iron", (x + (r - 0.006) * math.cos(q), y, r + (r - 0.006) * math.sin(q)), (0.012, 0.062, 2 * r * math.tan(math.pi / n / 2) + 0.004), rot=(0, -q, 0))
+            for k in range(6):
+                m.box("t_wood_old", (x, y, r), (2 * r - 0.13, 0.032, 0.04), rot=(0, math.pi * k / 6 + 0.11, 0))
+            m.cyl("t_wood_old", (x, y + 0.09, r), 0.075, 0.18, sides=12, rot=rx)
+            m.cyl("t_iron", (x, y + s_ * 0.1 + 0.014, r), 0.045, 0.028, sides=10, rot=rx)
+    m.beam("t_wood_old", (-1.2, 0, 0.5), (-3.45, 0, 0.07), 0.085)                  # the tongue, its iron eye on the ground
+    for y in (-0.3, 0.3):
+        m.beam("t_wood_old", (-1.25, y, 0.5), (-2.0, 0, 0.345), 0.06)
+    m.beam("t_iron", (-3.3, 0, 0.1), (-3.5, 0, 0.06), 0.095)
+    for s_ in (-1, 1):                                                            # the racks, leaning out a little
+        for y in (-0.62, 0, 0.62):
+            m.beam("t_timber", (s_ * 1.9, y, 0.9), (s_ * 2.02, y, 2.02), 0.065)
+        for z in (1.18, 1.48, 1.78):
+            m.box("t_wood_old", (s_ * (1.9 + (z - 0.9) * 0.107 - 0.045), 0, z), (0.028, 1.5, 0.11), rot=(0, s_ * 0.107, 0))
+    k = 0
+    for z, rows in ((0.955, (-0.49, 0.0, 0.49)), (1.33, (-0.47, 0.02, 0.5)), (1.705, (-0.02,))):
+        for y in rows:
+            for x in (-1.06, 0.0, 1.05):
+                if z > 1.3 and y > 0.4 and x > 1:                                  # one already taken down
+                    continue
+                _bale(m, (x + rnd.uniform(-0.025, 0.025), y + rnd.uniform(-0.015, 0.015), z), (rnd.uniform(-0.035, 0.035) + (0.1 if z > 1.6 else 0), 0.0), 60 + k)
+                k += 1
+    return m.finish(recalc=False)
+
+
+COUNTRY_MODELS += [("HayWagon", c_haywagon)]
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
                    ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),

@@ -671,7 +671,7 @@ namespace Breeds.EditorTools
             mesh.name = src.name + "_" + mane + "_" + tailCut;
             if (maned != null && comb.at.Count > 0)
             {
-                // The combed hair joins the mesh: the coat's own bones under it, in the hair's bone list.
+                // The forelock joins the mesh: the coat's own bones under it, in the hair's bone list.
                 int all = n + comb.at.Count;
                 T[] Join<T>(T[] old, System.Func<int, T> add) { var made2 = new T[all]; System.Array.Copy(old, made2, n); for (int i = n; i < all; i++) made2[i] = add(i - n); return made2; }
                 var toHair = coat.bones.Select(t => t == null ? -1 : System.Array.IndexOf(bones, t)).ToArray();
@@ -915,7 +915,7 @@ namespace Breeds.EditorTools
             return maned;
         }
 
-        /// <summary>Fine hair combed over the top of a mane: new points, and the coat point each one moves with.</summary>
+        /// <summary>The forelock, grown anew: its points, and the coat point each one moves with.</summary>
         class Comb
         {
             public readonly List<Vector3> at = new List<Vector3>(), lit = new List<Vector3>();
@@ -925,13 +925,13 @@ namespace Breeds.EditorTools
 
         /// <summary>
         /// The top of the mane (B1984): from the side the mane does not hang on, the crest was a row of blunt slabs, the
-        /// tops of its locks. They are brought down to one even line, and fine hair rooted on the far side of the crest is
-        /// combed over them, its ends tucked under the locks. Cards use the hair picture's block of short tufts. Same maths
+        /// tops of its locks. They are brought down to one even, rounded line. Strands laid over them looked like a
+        /// flat strip from the saddle, so there are none. Then the forelock. Same maths
         /// as comb_over in Tools/blender/breed_preview.py.
         /// </summary>
         static void CombOver(Comb comb, Vector3[] verts, List<int[]> locks, bool[] neck, Vector3[] roots, Vector3[] skinAt, Vector3[] skinN, string[] most, bool[] hold, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, Vector3 way, float last, float L, float middle, float fall, float keep)
         {
-            const int S = 60, Cards = 120;
+            const int S = 60;
             var hair = locks.SelectMany(l => l).ToArray();
             Vector3 Up(Vector3 p)
             {
@@ -988,20 +988,27 @@ namespace Breeds.EditorTools
                 Vector3 p = verts[hair[i]];
                 at[i] = Mathf.Clamp(((last - Vector3.Dot(p, way)) / L - 0.08f) / 0.92f * S, 0f, S - 1e-3f);
                 Vector3 d = p - On(skin, at[i]);
-                high[i] = Vector3.Dot(d, On(ups, at[i])); wide[i] = Mathf.Abs(Vector3.Dot(d, side));
+                high[i] = Vector3.Dot(d, On(ups, at[i])); wide[i] = Vector3.Dot(d, side) * fall;        // + on the side the mane hangs on
             }
             var line = new Vector3[S + 1];          // the height is x, so the same smoothing serves
             for (int q = 0; q <= S; q++)
             {
                 var on = new List<float>();
-                for (int i = 0; i < m; i++) if (Mathf.Abs(at[i] - q) < 2.5f && wide[i] < 0.05f * L) on.Add(high[i]);
+                for (int i = 0; i < m; i++) if (Mathf.Abs(at[i] - q) < 2.5f && Mathf.Abs(wide[i]) < 0.05f * L) on.Add(high[i]);
                 on.Sort();
                 float f = 0.7f * (on.Count - 1); int k = (int)f;
                 line[q].x = on.Count == 0 ? 0.01f * L : on.Count == 1 ? on[0] : Mathf.Lerp(on[k], on[Mathf.Min(on.Count - 1, k + 1)], f - k);
             }
             Even(line, 12);
             for (int q = 0; q <= S; q++) line[q].x = Mathf.Min(line[q].x, 0.05f * L);
-            for (int i = 0; i < m; i++) verts[hair[i]] -= On(ups, at[i]) * (0.9f * Mathf.Max(0f, high[i] - On(line, at[i]).x));
+            // The top is round, like the crest under it: flat, it was a strip of square ends to a rider looking down on it.
+            // Over the withers the mane lies out flat, so there only the far side rounds off.
+            for (int i = 0; i < m; i++)
+            {
+                float w = Mathf.Clamp(wide[i], -0.05f * L, 0.035f * L), flat = Mathf.SmoothStep(0f, 1f, (at[i] / S - 0.05f) / 0.3f);
+                float top = On(line, at[i]).x - w * w / L * (w > 0f ? 20f * flat : 45f);
+                verts[hair[i]] -= On(ups, at[i]) * (0.9f * Mathf.Max(0f, high[i] - top));
+            }
 
             // How far a point stands off the coat, which way the coat faces there, and its nearest point.
             float Off(Vector3 p, out Vector3 face, out int nearest)
@@ -1026,35 +1033,6 @@ namespace Breeds.EditorTools
             }
             int seed = 11;
             float Rnd() { seed = unchecked(seed * 1103515245 + 12345) & 0x7FFFFFFF; return (seed >> 8) % 10000 / 10000f; }
-            // Across the crest, how high over the skin (of the even line), and how far along the card.
-            float[] across = { -0.027f, -0.020f, -0.011f, -0.002f, 0.009f, 0.022f }, rise = { 0f, 0.45f, 0.85f, 1f, 0.85f, 0f }, along = { 0f, 0.2f, 0.42f, 0.62f, 0.82f, 1f };
-            for (int j = 0; j < Cards; j++)
-            {
-                float t = 0.15f + 0.81f * ((j + Rnd()) / Cards), f = t * S;
-                int q = Mathf.Min(S - 1, (int)f);
-                Vector3 b = On(skin, f), nrm = On(ups, f), a = (skin[Mathf.Min(S, q + 2)] - skin[Mathf.Max(0, q - 1)]).normalized;
-                float h = On(line, f).x, thin = 0.25f + 0.75f * Mathf.SmoothStep(0f, 1f, (t - 0.15f) / 0.25f);       // the mane runs out on the withers
-                float half = (0.010f + 0.012f * thin) * L * (0.7f + 0.6f * Rnd());
-                float lean = (Rnd() - 0.35f) * 0.05f * L, start = 0.75f + 0.5f * Rnd(), lift = 1f + 0.25f * (Rnd() - 0.3f), end = 0.75f + 0.6f * Rnd(), v0 = 0.65f + 0.22f * Rnd();
-                int first = comb.at.Count;
-                for (int c = 0; c < across.Length; c++)
-                {
-                    float s = across[c] * (across[c] < 0f ? start : c == 5 ? end : 1f) * thin * fall;
-                    Vector3 p = b + side * ((s + 0.014f * (1f - thin) * fall) * L) + nrm * (h * rise[c] * lift) + a * (lean * (1f - along[c]) * (1f - along[c]));
-                    float off = Off(p, out var face, out int k), need = (c == 0 ? 0.0015f : c == 5 ? -0.004f : 0.004f * thin) * L;
-                    if (c == 0 || c == 5 || off < need) p += face * (need - off);
-                    Vector3 lit = (nrm + side * (s / 0.03f)).normalized;
-                    for (int e = -1; e <= 1; e += 2)
-                    {
-                        comb.at.Add(p + a * (half * e)); comb.lit.Add(lit); comb.coat.Add(k);
-                        comb.uv.Add(new Vector2(0.825f + 0.16f * along[c], v0 + (e > 0 ? 0.05f : 0f)));
-                    }
-                    if (c == 0) continue;
-                    int i0 = first + 2 * c - 2;
-                    comb.tri.AddRange(new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 });       // the hair material shows both sides
-                }
-            }
-
             // The forelock: the scraps between the ears go under the skin, and long hair from the poll falls over the forehead.
             for (int l = 0; l < locks.Count; l++)
             {
@@ -1097,7 +1075,8 @@ namespace Breeds.EditorTools
                     float s = s0 * (0.014f + 0.020f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f))) + bend * u * u;
                     Vector3 p = Vector3.Lerp(line2[q], line2[q + 1], f - q) + wayAcross * (s * L);
                     float off = Off(p, out var face, out int k);
-                    p += face * ((loft * (0.5f + Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f))) + 0.002f) * L - off);
+                    float arch = Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f));
+                    p += face * ((c == 0 ? -0.012f : loft * (0.1f + arch * arch) + 0.002f) * L - off);        // its root is under the skin
                     Vector3 lit = (face + wayAcross * (s * 12f)).normalized;
                     for (int e = -1; e <= 1; e += 2)
                     {
@@ -1106,7 +1085,10 @@ namespace Breeds.EditorTools
                     }
                     if (c == 0) continue;
                     int i0 = first + 2 * c - 2;
-                    comb.tri.AddRange(new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 });
+                    // The bright look turns the light around on a card seen from behind, so its front faces out.
+                    Vector3 o = comb.at[i0];
+                    bool outward = Vector3.Dot(Vector3.Cross(comb.at[i0 + 1] - o, comb.at[i0 + 3] - o), lit) > 0f;
+                    comb.tri.AddRange(outward ? new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 } : new[] { i0, i0 + 3, i0 + 1, i0, i0 + 2, i0 + 3 });
                 }
             }
         }
@@ -1584,6 +1566,7 @@ namespace Breeds.EditorTools
                 featherMat = new Material(coat.sharedMaterial) { name = "horse_coat_feathers" };
                 featherMat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
                 featherMat.doubleSidedGI = true;
+                featherMat.SetFloat("_OcclusionStrength", 0f);        // the shade map is for the hide, and all strands take one point of it
                 Directory.CreateDirectory(Path.GetFullPath(Gen));
                 string mp = $"{Gen}/horse_coat_feathers.mat";
                 AssetDatabase.DeleteAsset(mp);

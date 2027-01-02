@@ -229,8 +229,8 @@ COMB = {}
 
 def comb_over(o, arm):
     """The top of the mane (B1984): from the side the mane does not hang on, the crest was a row of blunt slabs, the
-    tops of its locks. They are brought down to one even line, and fine hair rooted on the far side of the crest is
-    combed over them. Same maths as BreedSetup.CombOver."""
+    tops of its locks. They are brought down to one even, rounded line. Strands laid over them looked like a
+    flat strip from the saddle, so there are none. Then the forelock. Same maths as BreedSetup.CombOver."""
     P, cut, segs, SIDE, way, last, L, mid, fall, CP, CN, tree, coat, keep = COMB.pop(o.name)
     cg = {g.index: g.name for g in coat.vertex_groups}; known = {g.name for g in o.vertex_groups}
     hold = [sum(x.weight for x in v.groups if cg.get(x.group) in known) > 0.5 for v in coat.data.vertices]      # not the ears: the hair has none of their bones
@@ -256,13 +256,17 @@ def comb_over(o, arm):
     hair = np.array(sorted({int(i) for c in cut for i in c[0]}))
     X = np.clip(((last - P[hair] @ way) / L - 0.08) / 0.92 * S, 0, S - 1e-4); Q = X.astype(int); F = (X - Q)[:, None]
     base = skin[Q] * (1 - F) + skin[Q + 1] * F; nr = ups[Q] * (1 - F) + ups[Q + 1] * F
-    H = ((P[hair] - base) * nr).sum(1); W = np.abs((P[hair] - base) @ SIDE)
+    H = ((P[hair] - base) * nr).sum(1); W = (P[hair] - base) @ SIDE * fall       # + on the side the mane hangs on
     line = np.zeros(S + 1)
     for q in range(S + 1):
-        on = H[(np.abs(X - q) < 2.5) & (W < 0.05 * L)]
+        on = H[(np.abs(X - q) < 2.5) & (np.abs(W) < 0.05 * L)]
         line[q] = np.percentile(on, 70) if len(on) else 0.01 * L
     line = np.minimum(even(line, 12), 0.05 * L)
-    top = line[Q] * (1 - F[:, 0]) + line[Q + 1] * F[:, 0]; over = np.maximum(0, H - top)
+    top = line[Q] * (1 - F[:, 0]) + line[Q + 1] * F[:, 0] 
+    # The top is round, like the crest under it: flat, it was a strip of square ends to a rider looking down on it.
+    # Over the withers the mane lies out flat, so there only the far side rounds off.
+    flat = np.clip((X / S - 0.05) / 0.3, 0, 1); flat = flat * flat * (3 - 2 * flat); W = np.clip(W, -0.05 * L, 0.035 * L)
+    top = top - W ** 2 / L * np.where(W > 0, 20 * flat, 45); over = np.maximum(0, H - top)
     P[hair] -= nr * (over * 0.9)[:, None]
     print("comb line", np.round(line[::6] / L, 3), "over", int((over > 0.002 * L).sum()), "L", round(L, 3))
     def out(p):
@@ -270,28 +274,6 @@ def comb_over(o, arm):
         n_ = sum((CN[k] * w for (_, k, _), w in zip(near, ws)), Vector()).normalized()
         return sum((v - CP[k]).dot(n_) * w for (_, k, _), w in zip(near, ws)) / sum(ws), np.array(n_), near[0][1]
     rnd = Lcg(11); verts, faces, uvs, groups, norms = [], [], [], [], []
-    #        across   height over the line, along the card
-    PATH = ((-0.027, None, 0.0), (-0.020, 0.45, 0.2), (-0.011, 0.85, 0.42), (-0.002, 1.0, 0.62), (0.009, 0.85, 0.82), (0.022, None, 1.0))
-    for j in range(int(N_COMB)):
-        t = (j + rnd()) / N_COMB; t = 0.15 + 0.81 * t; f = t * S; q = min(S - 1, int(f)); g = f - q
-        b = skin[q] * (1 - g) + skin[q + 1] * g; nrm = ups[q] * (1 - g) + ups[q + 1] * g; hh = line[q] * (1 - g) + line[q + 1] * g
-        a = skin[min(S, q + 2)] - skin[max(0, q - 1)]; a /= np.linalg.norm(a)
-        thin = min(1, (t - 0.15) / 0.25); thin = 0.25 + 0.75 * thin * thin * (3 - 2 * thin)           # the mane runs out on the withers
-        wide = (0.010 + 0.012 * thin) * L * (0.7 + 0.6 * rnd()); lean = (rnd() - 0.35) * 0.05 * L; start = 0.75 + 0.5 * rnd(); lift = 1 + 0.25 * (rnd() - 0.3); end = 0.75 + 0.6 * rnd()
-        v0 = 0.65 + 0.22 * rnd(); i0 = len(verts)
-        for n, (s, h, u) in enumerate(PATH):
-            s = s * (start if s < 0 else end if n >= 5 else 1) * thin * fall
-            p = b + SIDE * (s + 0.014 * (1 - thin) * fall) * L + nrm * hh * (h or 0) * lift + a * lean * (1 - u) ** 2
-            d, face, k = out(p); need = (-0.004 if n == 5 else 0.0015 if h is None else 0.004 * thin) * L
-            if h is None: p = p + face * (need - d)
-            elif d < need: p = p + face * (need - d); 
-            look = nrm + SIDE * (s / 0.03)
-            look = look / np.linalg.norm(look)
-            gs = [(cg[x.group], x.weight) for x in coat.data.vertices[k].groups if cg.get(x.group) in known]; tot = sum(w for _, w in gs) or 1
-            for e in (-1, 1):
-                verts.append(p + a * wide * e); norms.append(tuple(look)); groups.append([(m, w / tot) for m, w in gs])
-                uvs.append((0.825 + 0.16 * u, v0 + (0.05 if e > 0 else -0.0)))
-            if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n - 1, i0 + 2 * n + 1, i0 + 2 * n))
     # The forelock: the scraps between the ears go under the skin, and long hair from the poll falls over the forehead.
     for c in cut:
         if c[3] and (last - P[c[0]].mean(0) @ way) / L < 0.93: continue
@@ -313,7 +295,7 @@ def comb_over(o, arm):
             u = n / STEPS; f = u * size * STEPS; q = min(STEPS - 1, int(f)); g = f - q
             b = mids[q][0] * (1 - g) + mids[q + 1][0] * g; face = mids[q][1] * (1 - g) + mids[q + 1][1] * g
             s = s0 * (0.014 + 0.020 * math.sin(math.pi * min(1, u * 1.1)) ) + bend * u * u
-            p = b + ACROSS * s * L; d, face, k = out(p); p = p + face * ((high * (0.5 + math.sin(math.pi * min(1, u * 1.1))) + 0.002) * L - d)
+            p = b + ACROSS * s * L; d, face, k = out(p); p = p + face * ((-0.012 if n == 0 else high * (0.1 + math.sin(math.pi * min(1, u * 1.1)) ** 2) + 0.002) * L - d)        # its root is under the skin
             look = face + ACROSS * s * 12; look = look / np.linalg.norm(look); w = wide * (1 - 0.35 * u)
             gs = [(cg[x.group], x.weight) for x in coat.data.vertices[k].groups if cg.get(x.group) in known]; tot = sum(w_ for _, w_ in gs) or 1
             for e in (-1, 1):
@@ -336,7 +318,6 @@ def comb_over(o, arm):
 
 
 FORELOCK = 18
-N_COMB = 120
 
 
 def crest_line(crest):
@@ -726,9 +707,9 @@ def feathers(o, arm, b, _hair):
     return ob
 
 LIE = dict(roll=10, gap=0.065, barrel=0.22, legroom=-0.037,
-           UpperArm=((.12, .03, 1), (.28, .12, 1)), Forearm=((.18, -.12, -1), (.38, -.07, -1)), Hand=((.1, -.15, -1), (.1, -.08, -1)),
-           Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
-           HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)),
+           UpperArm=((.12, .03, 1), (.28, .12, 1)), Forearm=((.18, -.12, -1), (.72, -.07, -1)), Hand=((.1, -.15, -1), (.1, -.08, -1)),
+           Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.70, -.22, -1)),
+           HorseLink=((.05, -.05, 1), (.24, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)),
            rest=dict(UpperArm=(.05, .05), Forearm=(.045, .045), Hand=(.04, .035), Calf=(.07, .07), HorseLink=(.05, .04), Foot=(.035, .02)),
            front=dict(Forearm=((0, -1, 0), (0, -1, 0)), Hand=((0, -1, 0), (0, -1, 0)), Foot=((1, -.1, 0), (-1, -.1, 0))))
 LIE.update(json.loads(os.environ.get("LIE", "{}")))

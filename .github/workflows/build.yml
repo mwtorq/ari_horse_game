@@ -248,6 +248,8 @@ jobs:
       pc: ${{ steps.plan.outputs.pc }}
       shots: ${{ steps.plan.outputs.shots }}
       stills_only: ${{ steps.plan.outputs.stills_only }}
+      parts: ${{ steps.plan.outputs.parts }}
+      more_parts: ${{ steps.plan.outputs.more_parts }}
     steps:
       # The commit message goes in through env, never into the script text.
       - name: Decide Unity, IPA, APK, Windows and stills
@@ -326,6 +328,15 @@ jobs:
             case "$shots" in none|world-farm) ;; *) stills_only=true ;; esac
           fi
           echo "stills_only=$stills_only" >> "$GITHUB_OUTPUT"
+          # The pictures of such a run are shared by two machines, or four for the full set (jobs "export" and "stills"). Drawing
+          # is what takes the time, on every core the machine has: build 3770 needed 98 minutes for 388 after 65 to get ready.
+          parts=1; more_parts='[2]'
+          if [ "$stills_only" = "true" ]; then
+            parts=2
+            if [ "$shots" = "all" ]; then parts=4; more_parts='[2,3,4]'; fi
+          fi
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+          echo "more_parts=$more_parts" >> "$GITHUB_OUTPUT"
           # Will this build email the Firebase testers (B1790)? Yes when a pull request merged since the last
           # published build has the "notify testers" label. The iPhone job reads the labels again when it uploads,
           # so a label added while the build runs still counts, and writes the final answer in the summary.
@@ -351,6 +362,7 @@ jobs:
             echo "- Windows: $pc"
             echo "- Stills: \`$shots\`"
             echo "- Pictures only, no iPhone project: $stills_only"
+            echo "- Machines that share the pictures: $parts"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "Unity: $unity, IPA: $ipa, APK: $apk, Windows: $pc, stills: $shots, email testers: $email"
 
@@ -360,7 +372,7 @@ jobs:
     if: needs.plan.outputs.unity == 'true'
     runs-on: ubuntu-latest
     # 120 minutes (95 until build 3765 ran out of it while packaging, Jan 1, 2027: 40 min to import and set out the world, 30 for 340 stills, 10 to get ready, 12 to package), or 125 for [shots: all]: about 1,100 stills take near 60 minutes plus 15 for import and build (B1123).
-    timeout-minutes: 170         # long stills runs since Jan 1, 2027: each still is drawn with four samples a pixel (B2305, B2310)
+    timeout-minutes: 250         # long stills runs since Jan 1, 2027: each still is drawn with four samples a pixel (B2305, B2310)
     # One iOS export per branch at a time; the one in flight always finishes, only the newest waiting builds.
     concurrency:
       group: build-ios-${{ github.ref }}
@@ -368,7 +380,9 @@ jobs:
     permissions:
       contents: write   # only for the ci-screenshots branch below
       actions: write    # only to drop older Library caches
-    steps:
+    env:
+      PART: 1           # this machine's share of the stills; the job "stills" below draws the others
+    steps: &export_steps
       - uses: actions/checkout@v7
 
       - name: Check Unity secrets
@@ -455,7 +469,7 @@ jobs:
       # Exports take 20-30 min; past 70 the step has hung or is swapping, so stop it before the 75-minute job limit
       # and print the memory log (B1120). [shots: all] renders about 1,100 stills, so it gets 110 (B1123).
       - name: Generate scene and export Xcode project
-        timeout-minutes: 160
+        timeout-minutes: 235      # build 3770 drew its last of 388 stills 27 seconds before the old limit of 160
         uses: game-ci/unity-builder@v6
         env:
           UNITY_SERIAL: ${{ steps.serial.outputs.serial }}
@@ -473,17 +487,17 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           dockerMemoryLimit: 13312m
-          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }} -ranchStillsOnly ${{ needs.plan.outputs.stills_only == 'true' && 'yes' || 'no' }} -ranchBuildNumber ${{ github.run_number }}
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }} -ranchShotsPart ${{ env.PART }}/${{ needs.plan.outputs.parts }} -ranchStillsOnly ${{ needs.plan.outputs.stills_only == 'true' && 'yes' || 'no' }} -ranchBuildNumber ${{ github.run_number }}
 
       - name: Show the memory log
         if: always()
-        run: tail -n 160 "$RUNNER_TEMP/memlog.txt" || true
+        run: tail -n 600 "$RUNNER_TEMP/memlog.txt" || true
 
       - name: Upload ranch screenshot
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ranch-screenshot
+          name: ${{ env.PART == '1' && 'ranch-screenshot' || format('ranch-screenshot-part-{0}', env.PART) }}
           path: build/screenshots/
           if-no-files-found: ignore   # a build that stopped early, or was asked for no stills, has none
           retention-days: 14
@@ -498,27 +512,8 @@ jobs:
           SRC_SHA: ${{ github.sha }}
           SRC_REF: ${{ github.ref_name }}
         run: |
-          if ! ls build/screenshots/*.png >/dev/null 2>&1; then echo "no screenshot to publish"; exit 0; fi
-          tmp="$(mktemp -d)"
-          cp build/screenshots/*.png "$tmp/"
-          printf 'Unity editor render of the ranch scene.\n\nrun: %s\ncommit: %s\nbranch: %s\n' "$GITHUB_RUN_ID" "$SRC_SHA" "$SRC_REF" > "$tmp/README.md"
-          cd "$tmp"
-          git init -q
-          git checkout -q --orphan ci-screenshots
-          git add ./*.png README.md
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
-          # Two runs can push at the same moment ("cannot lock ref", run 51511141958), so fetch and retry with a
-          # growing wait. If every try fails the step fails with an error, so lost stills show up on the run.
           url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          for i in 1 2 3 4 5; do
-            git fetch -q "$url" ci-screenshots 2>/dev/null || true
-            if git push -q -f "$url" ci-screenshots; then echo "stills published (try $i)"; exit 0; fi
-            echo "push to ci-screenshots failed (try $i), retrying"
-            sleep $((i * 5 + RANDOM % 5))
-          done
-          echo "::error::Could not publish stills to ci-screenshots after 5 tries"
-          exit 1
+          bash unity/Tools/ci/publish_stills.sh build/screenshots "$url" "$GITHUB_RUN_ID" "$SRC_SHA" "$SRC_REF"
 
       # The Mac's part starts as soon as this project is uploaded (the "handoff" job below); the Library is saved after it (B1827).
       # pigz packs on every core: about half a minute instead of 1:45 with gzip. The file is an ordinary .tgz.
@@ -544,7 +539,7 @@ jobs:
       # Ongoing's Library: saved in ongoing's own scope (its next build starts warm), and handed to the
       # "Unity cache for thread branches" workflow for main's scope (see "Restore Unity Library" above).
       - name: Pack Unity Library for thread branches
-        if: github.ref == 'refs/heads/ongoing'
+        if: github.ref == 'refs/heads/ongoing' && env.PART == '1'
         continue-on-error: true
         run: |
           sudo python3 -I unity/Tools/ci/keep_metas.py save          # B1827
@@ -553,7 +548,7 @@ jobs:
           ls -la unity-library.tar.zst
 
       - name: Save Unity Library for ongoing
-        if: github.ref == 'refs/heads/ongoing'
+        if: github.ref == 'refs/heads/ongoing' && env.PART == '1'
         continue-on-error: true
         uses: actions/cache/save@v6
         with:
@@ -564,7 +559,7 @@ jobs:
       # cache, and with old ones kept the repository passes GitHub's 10 GB cache limit, which then evicts the
       # least recently used one (that was the Android cache: APKs built cold, about 40 instead of 30 min).
       - name: Drop older unity-library-ios-v2- caches
-        if: github.ref == 'refs/heads/ongoing'
+        if: github.ref == 'refs/heads/ongoing' && env.PART == '1'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -579,7 +574,7 @@ jobs:
           done
 
       - name: Upload Unity Library
-        if: github.ref == 'refs/heads/ongoing'
+        if: github.ref == 'refs/heads/ongoing' && env.PART == '1'
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
@@ -588,6 +583,29 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
           compression-level: 0
+
+  # The other shares of a long list of stills: the same steps as the export job, one machine for each share. Every machine
+  # makes the whole scene and runs every check, and draws only the pictures whose names fall to it (Ranch/Editor/ShotFilter.cs).
+  # Only runs started by hand for their pictures have this job; every other build draws its few stills in the export job.
+  stills:
+    name: More stills (Linux)
+    needs: plan
+    if: needs.plan.outputs.unity == 'true' && needs.plan.outputs.parts != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 250
+    strategy:
+      fail-fast: false      # one share that fails leaves the others their pictures
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.more_parts || '[2]') }}
+    concurrency:
+      group: build-stills-${{ matrix.part }}-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write   # only for the ci-screenshots branch
+      actions: write    # the shared steps' cache clean-up, which this job skips
+    env:
+      PART: ${{ matrix.part }}
+    steps: *export_steps
 
   # Waits for the Xcode project of the export job above, so the Mac starts while that job still saves its Library (B1827, about
   # a minute and a half). GitHub can only start a job after another whole job, so this one watches for the uploaded project.
