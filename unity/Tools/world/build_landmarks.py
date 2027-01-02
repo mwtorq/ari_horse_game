@@ -642,6 +642,66 @@ def _tight_rect(pts):
     return best[1:]
 
 
+CASING = {"LM_ParkPavilion": "t_trim", "LmMall": "t_trim", "LM_SportsCenter": "t_trim", "LM_Aquarium": "t_trim", "LmMuseum": "t_trim", "LM_Zoo": "t_trim"}        # the casings' paint where a room's woodwork isn't oak
+NO_CASING = {"LmEquestrian", "LM_ArenaHall", "LM_ParkingGarage", "LmStadium"}      # barns and bare concrete
+
+
+def bare_openings(m, name):
+    """The inside doorways of wall_x / wall_y with nothing standing beside them (B2287): (axis, at, middle, width, height, floor, t, sides)."""
+    boxes = [b_[:6] for b_ in ROOMS.get(name) or []] + list(BY_HAND.get(name, ()))
+    inside = lambda x, y, z: any(x0 < x < x1 and y0 < y < y1 and z0 - 0.3 < z < z1 for x0, x1, y0, y1, z0, z1 in boxes)
+    todo = []
+    for ax, at, a0, a1, z0, z1, t, gaps in PARTITIONS:
+        for g, gw, gh in gaps:
+            if not 0.1 < t <= 0.4 or not 0.7 < gw < 3.3 or not 1.9 < gh < 3.5 or z0 + gh > z1 - 0.2:
+                continue
+            for s in (-1, 1):
+                p = at + s * (t / 2 + 0.3)
+                if inside(*((g, p) if ax == 'x' else (p, g)), z0 + 1.0):
+                    todo.append([ax, at, g, gw, gh, z0, t, s, False])
+    if not todo:
+        return []
+    tall = []
+    for f in m.bm.faces:
+        zs = [v.co.z for v in f.verts]
+        if max(zs) - min(zs) > 1.15:
+            xs, ys = [v.co.x for v in f.verts], [v.co.y for v in f.verts]
+            tall.append((min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)))
+    for q in todo:
+        ax, at, g, gw, gh, z0, t, s, _ = q
+        for xa, xb, ya, yb, za, zb in tall:
+            if min(zb, z0 + gh) - max(za, z0) < 0.6 * gh:
+                continue
+            ua, ub, da, db = (xa, xb, ya, yb) if ax == 'x' else (ya, yb, xa, xb)
+            d = s * ((da + db) / 2 - at) - t / 2
+            u = abs((ua + ub) / 2 - g) - gw / 2
+            if 0.004 < d < 0.3 and -0.12 < u < 0.24 and ub - ua < 1.0:
+                q[8] = True
+                break
+    return [tuple(q[:8]) for q in todo if not q[8]]
+
+
+def case_openings(m, name):
+    """Framed casings and a lining on every inside doorway that was a bare hole in its wall (B2287)."""
+    if name in NO_CASING:
+        return
+    mat, lined = CASING.get(name, "t_wood"), set()
+    for ax, at, g, gw, gh, z0, t, s in bare_openings(m, name):
+        put = lambda u, d, z, a, b, c: m.box(mat, (g + u, at + d, z) if ax == 'x' else (at + d, g + u, z), (a, b, c) if ax == 'x' else (b, a, c))
+        f = s * t / 2
+        for e in (-1, 1):
+            put(e * (gw / 2 + 0.06), f + s * 0.037, z0 + gh / 2, 0.14, 0.074, gh)
+            put(e * (gw / 2 + 0.115), f + s * 0.045, z0 + gh / 2, 0.03, 0.09, gh)          # the raised outer edge
+            put(e * (gw / 2 + 0.06), f + s * 0.05, z0 + 0.11, 0.16, 0.1, 0.22)               # a plinth block at the foot
+        put(0, f + s * 0.037, z0 + gh + 0.07, gw + 0.26, 0.074, 0.14)
+        put(0, f + s * 0.055, z0 + gh + 0.16, gw + 0.34, 0.11, 0.045)
+        if (ax, at, g) not in lined:
+            lined.add((ax, at, g))
+            for e in (-1, 1):
+                put(e * (gw / 2 - 0.005), 0, z0 + gh / 2, 0.03, t + 0.02, gh)
+            put(0, 0, z0 + gh - 0.005, gw, t + 0.02, 0.03)
+
+
 def floor_shade(m, name):
     """B2199 (build 3765: tables, chairs and desks cast nothing on a hall's floor, so they read as pasted on): a soft dark
     patch on the floor under everything that stands in a hall or hangs low over its floor (a seat, a table top). One sheet
@@ -1422,6 +1482,22 @@ def cafe_set(m, x, y, z, mat="t_wood"):
         chair(m, x + math.cos(a) * 0.8, y + math.sin(a) * 0.8, z, rot=a - math.pi / 2)   # B1489: facing the table
 
 
+def counter_front(m, x, y, z, w, h, frame="t_wood_old", panel="t_wood", step=0.85):
+    """A joiner's front on a plain counter facing -y (B2287): a dark toe, stiles and rails with raised panels between them, and a
+    molding under the top. y = the counter's face, z = its floor, h = the underside of its top."""
+    m.box("g_black", (x, y - 0.004, z + 0.05), (w, 0.01, 0.1))
+    m.box(frame, (x, y - 0.014, z + 0.155), (w, 0.028, 0.11))
+    m.box(frame, (x, y - 0.014, z + h - 0.06), (w, 0.028, 0.12))
+    m.box(frame, (x, y - 0.03, z + h - 0.018), (w + 0.04, 0.06, 0.036))
+    n = max(2, round(w / step))
+    for k in range(n + 1):
+        m.box(frame, (x - w / 2 + 0.045 + k * (w - 0.09) / n, y - 0.014, z + (h + 0.09) / 2), (0.09, 0.028, h - 0.33))
+    for k in range(n):
+        u, pw, pz, ph = x - w / 2 + 0.045 + (k + 0.5) * (w - 0.09) / n, (w - 0.09) / n - 0.09, z + (h + 0.09) / 2, h - 0.33
+        m.box(panel, (u, y - 0.006, pz), (pw - 0.07, 0.012, ph - 0.07))
+        m.box(panel, (u, y - 0.011, pz), (pw - 0.15, 0.022, ph - 0.15))
+
+
 def desk(m, x, y, z, w=4.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1):
     """A reception or ticket desk facing -y (the visitor side), with a screen and a bell on it."""
     m.box(mat, (x, y, z + h / 2), (w, d, h))
@@ -2166,6 +2242,8 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
            field=field, border="t_wood_old", line=frame, axis='y', motif=not modern, motif_mat="t_wood_old",
            inner_line=True)                                     # B1297: black lozenges read as holes in Unity
     desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=1 if hotel else 2)
+    if not hotel:
+        counter_front(m, -RX + 3.2, ccy - cd / 2 - 3.45, 0.0, 3.8, 1.1)
     chair(m, -RX + 4.45, ccy - cd / 2 - 2.05, 0.0, rot=0.35, mat="g_leather")          # beside the clerk, who stood in it
     lx = RX - 2.0 if narrow else RX - 5.2
     seats = ((lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi)) if narrow else \
@@ -15087,7 +15165,7 @@ def lm_mall_in(m):
             m.box("t_wood", (fx_ + e, y1 - 0.14, 1.6), (1.8, 0.26, 0.04))
             for q in range(6):
                 m.cyl(("t_white", mt)[q % 2], (fx_ + e - 0.7 + q * 0.28, y1 - 0.14, 1.615), 0.07, 0.16, sides=10, r1=0.09)
-        m.box(mt, (fx_, y1 - 2.115, 0.6), (5.6, 0.03, 0.7))
+        counter_front(m, fx_, y1 - 2.1, 0.0, 6.0, 1.09, frame="t_wood_old", panel=mt)           # B2287: paneled (one flat painted board)
         shop_point(("Westgate Pizza", "Westgate Tacos", "Westgate Noodles")[k], fx_, y1 - 3.2, 0.0, 3.2, 2.0)
     for y in (-8.0, 8.0):
         pendant(m, 0, y, 11.5, drop=4.0, shade="g_gold")
@@ -19877,7 +19955,8 @@ def park_pavilion_in(m):
     text(m, "PARK CAFE", 0, -d / 2 - 4.45, 0.6 + HH - 0.55, 0.42, "t_white", depth=0.03)
     # inside: the cafe counter, tables, an ice cream freezer, boat and bike rental desk, restrooms
     m.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55), (6.0, 0.8, 1.1))
-    m.box("t_plaster", (2.0, y1 - 1.05, 0.6 + 1.13), (6.1, 0.95, 0.06))
+    m.box("t_marble_cream", (2.0, y1 - 1.05, 0.6 + 1.13), (6.1, 0.95, 0.06))
+    counter_front(m, 2.0, y1 - 1.4, 0.6, 6.0, 1.1, frame="t_trim", panel="t_wall_sage")
     shelves(m, 2.0, y1 - 0.25, 0.6 + 1.3, w=5.0, h=1.1, axis='x', seed=491, n=3, goods=False)
     # B1275 (Unity still: shop boxes behind a cafe counter): cups, coffee bags, cookie jars and syrups on the shelves,
     # and an espresso machine on the counter
@@ -19925,6 +20004,7 @@ def park_pavilion_in(m):
         cafe_set(m, 0.0 + k * 3.2, 0.0, 0.6)
     wall_y(m, "t_wall_sage", -4.0, y0, y1, 0.6, 0.6 + HH, 0.15, [(-2.0, 1.4, 2.4)])
     desk(m, -7.0, -2.5, 0.6, w=2.4, d=0.7, h=1.05, mat="t_wood", top="t_wood", screens=0)
+    counter_front(m, -7.0, -2.85, 0.6, 2.4, 1.05)
     painting(m, -8.0, y0, 2.6, 1.6, 1.0, axis='x', sgn=1, seed=1)   # B1452: beside the door, not over it
     for k in range(2):
         m.box("t_wood", (x0 + 0.04, 1.5 + k * 2.2, 0.6 + 1.05), (0.06, 1.0, 2.1))
@@ -20209,6 +20289,7 @@ def old_town_in(m):
     front_band(m, "t_wood", x1 - x0, y0 + 0.09, F + 1.31, F + 1.37, 0.14, [(dx, dw, dh) for dx, dw, dh in doors])
     m.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))
     m.box("t_wood_old", (3.0, y1 - 1.25, F + 1.13), (7.2, 0.9, 0.06))
+    counter_front(m, 3.0, y1 - 1.55, F, 7.0, 1.1)
     for k in range(5):
         if k in (1, 3):
             beer_tap(m, 0.6 + k * 1.2, y1 - 1.3, F + 1.16, 1)
@@ -21367,6 +21448,7 @@ def main():
         del PARTITIONS[:], CORNER[:], SHADED[:]
         res = f(m)
         if name not in OPEN_INSIDE:
+            case_openings(m, name)
             corner_shade(m, name)
             floor_shade(m, name)
         w, d, h = res[:3]

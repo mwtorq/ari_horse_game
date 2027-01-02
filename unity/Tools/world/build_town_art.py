@@ -6843,9 +6843,18 @@ def c_fairtent():
             m.box(("t_red", "t_blue", "t_paint_yellow", "t_green")[k % 4], (x, -2.56, z - 0.1), (0.16, 0.012, 0.2), rot=(0, math.radians(45), 0))
     for k in range(6):                                                            # jars of preserves in a row, cloth caps tied on
         x = -2.4 + 0.24 * k
-        m.cyl(("t_red", "t_paint_yellow", "g_orange")[k % 3], (x, -2.2, 1.045), 0.075, 0.17, sides=28, smooth=True)       # round, not eight-sided (build 3757)
-        m.cyl("t_canvas", (x, -2.2, 1.215), 0.085, 0.025, sides=28, smooth=True)
-        m.cyl("t_canvas", (x, -2.2, 1.19), 0.089, 0.03, sides=28, r1=0.078, smooth=True)           # the cloth's skirt, tied under the rim
+        # (build 3766: straight-sided tubs with flat white lids read as paint pots.) A preserve jar: a body that rounds in
+        # at the shoulder to a threaded neck, a paper label round its middle, and a gingham-like cloth cap puffed over the
+        # lid, tied on with string, its skirt hanging loose.
+        col_ = ("t_red", "t_paint_yellow", "g_orange")[k % 3]
+        m.cyl(col_, (x, -2.2, 1.045), 0.062, 0.012, sides=28, r1=0.066, smooth=True)                # the rounded foot
+        m.cyl(col_, (x, -2.2, 1.057), 0.066, 0.118, sides=28, smooth=True)                          # round, not eight-sided (build 3757)
+        m.cyl(col_, (x, -2.2, 1.175), 0.066, 0.022, sides=28, r1=0.052, smooth=True)                # the shoulder
+        m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
+        m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
+        m.cyl("t_canvas", (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
+        m.cyl("t_canvas", (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
+        m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
     for k in range(3):                                                            # pies cooling on the counter
         x = -0.6 + 0.55 * k
         m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=32, r1=0.23, smooth=True)
@@ -9692,15 +9701,25 @@ def _sunflower_rows(name, far):
     """Four drilled rows of sunflowers, six plants to a row (B1984: the field was 228 clumps four meters apart on bare
     ground, with heads 0.8 m across). Rows run along x, 0.8 m apart; every head faces -y, as a ripe field faces east.
     The stand is the same near and far; the far copy is a thin stem, five leaves and a star of petals, 34 triangles a plant.
-    Leaves and petals are single sheets (WorldTown.cs draws them from both sides)."""
+    Leaves and petals are single sheets (WorldTown.cs draws them from both sides). Everything wears one picture, drawn by
+    make_sunflower_sheet.py: a veined leaf, a strip of petals, a seed head of florets and a bristly stem."""
     import random
     rnd = random.Random(1113)
     m = Mesh(name)
 
-    def face(mat, pts):
-        f = m.bm.faces.new([m.bm.verts.new(p) for p in pts])
-        m._tag([f], mat)
+    S = "t_sunflower"
+    LEAF = lambda u, v: (0.25 + 0.245 * u, 0.006 + 0.988 * v)                            # across (-1 to 1) and along (0 to 1) a leaf
+    DISC = lambda a, f_: (0.875 + 0.121 * f_ * math.cos(a), 0.75 + 0.242 * f_ * math.sin(a))
+    STEM = lambda u, v: (0.752 + 0.246 * u, 0.006 + 0.488 * v)
+
+    def put(vs, uvs):
+        f = m.bm.faces.new(vs)
+        m._tag([f], S)
+        m.own_uv[f] = dict(zip(vs, uvs))
         return f
+
+    def face(pts, uvs):
+        return put([m.bm.verts.new(p) for p in pts], uvs)
 
     for row in range(4):
         for k in range(6):
@@ -9708,7 +9727,7 @@ def _sunflower_rows(name, far):
             y0 = -1.2 + 0.8 * row + rnd.uniform(-0.07, 0.07)
             hh = rnd.uniform(1.55, 2.1) if rnd.random() < 0.88 else rnd.uniform(1.25, 1.5)
             lx, ly = rnd.uniform(-0.1, 0.1), rnd.uniform(-0.05, 0.05)
-            nod, turn = math.radians(rnd.uniform(62, 104)), rnd.uniform(-0.4, 0.4)      # ripe heads hang, young ones look up
+            nod, turn = math.radians(rnd.uniform(62, 104)), rnd.uniform(-0.6, 0.6)      # ripe heads hang, young ones look up
             a0, r = rnd.uniform(0, 6.28), rnd.uniform(0.08, 0.115)
             tone = [rnd.random() for _ in range(40)]                                    # the same draws near and far
             fw = Vector((math.sin(turn), -math.cos(turn), 0))
@@ -9722,10 +9741,10 @@ def _sunflower_rows(name, far):
             rings = []
             for c, rr in zip(line, rads):
                 rings.append([m.bm.verts.new(c + Vector((rr * math.cos(math.tau * j / n), rr * math.sin(math.tau * j / n), 0))) for j in range(n)])
-            fs = [m.bm.faces.new((r0[j], r0[(j + 1) % n], r1[(j + 1) % n], r1[j])) for r0, r1 in zip(rings, rings[1:]) for j in range(n)]
-            for f in fs:
-                f.smooth = True
-            m._tag(fs, "t_sunleaf")
+            hi = [min(1.0, max(0.0, (c.z - z0_) / 2.2)) for z0_ in (line[0].z,) for c in line]
+            for q, (r0, r1) in enumerate(zip(rings, rings[1:])):
+                for j in range(n):
+                    put((r0[j], r0[(j + 1) % n], r1[(j + 1) % n], r1[j]), (STEM(j / n, hi[q]), STEM((j + 1) / n, hi[q]), STEM((j + 1) / n, hi[q + 1]), STEM(j / n, hi[q + 1]))).smooth = True
             for q in range(10):
                 t = 0.16 + 0.074 * q
                 an = a0 + 2.4 * q
@@ -9739,60 +9758,60 @@ def _sunflower_rows(name, far):
                 m1, tip = st + out * ln * 0.5 + Vector((0, 0, -ln * 0.16 * dr)), st + out * ln * 0.95 + Vector((0, 0, -ln * 0.72 * dr))
                 w = side * ln * 0.43
                 if far:
-                    face("t_sunleaf", [st, m1 - w, tip, m1 + w])
+                    face([st, m1 - w, tip, m1 + w], [LEAF(0, 0), LEAF(-1, 0.45), LEAF(0, 1), LEAF(1, 0.45)])
                     continue
-                face("t_sunleaf", [c, st + side * 0.006, st - side * 0.006])
+                face([c, st + side * 0.006, st - side * 0.006], [STEM(0.5, 0.1), STEM(0.6, 0.3), STEM(0.4, 0.3)])
                 V = lambda p: m.bm.verts.new(p)
                 v0, v1, v2, v3 = V(st), V(m1), V(m1.lerp(tip, 0.55) + Vector((0, 0, 0.012))), V(tip)
                 for sg in (-1, 1):                                                       # two halves folded along the midrib, a heart at the stalk
                     e0 = V(st - out * ln * 0.05 + w * sg * 0.62 + Vector((0, 0, 0.03)))
                     e1 = V(st + out * ln * 0.33 + w * sg + Vector((0, 0, 0.035 - ln * 0.08 * dr)))
                     e2 = V(st + out * ln * 0.68 + w * sg * 0.66 + Vector((0, 0, 0.015 - ln * 0.33 * dr)))
-                    fs = [m.bm.faces.new(q_[::-sg]) for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3))]      # faces up: wound the other way the leaves were lit from below, near black (build 3766)
-                    for f in fs:
-                        f.smooth = True
-                    m._tag(fs, "t_sunleaf")
+                    spot = {v0: LEAF(0, 0.05), v1: LEAF(0, 0.5), v2: LEAF(0, 0.77), v3: LEAF(0, 1), e0: LEAF(0.72 * sg, 0.0), e1: LEAF(sg, 0.35), e2: LEAF(0.72 * sg, 0.7)}
+                    for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3)):        # faces up: wound the other way the leaves were lit from below, near black (build 3766)
+                        put(q_[::-sg], [spot[v_] for v_ in q_[::-sg]]).smooth = True
             head = Matrix.Translation(line[-1]) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Rotation(nod, 4, 'X')
             H = lambda x, y, z: head @ Vector((x, y, z))
             ph = tone[30] * 6.28
             sides = 6 if far else 12
             rim = [H(r * math.cos(math.tau * j / sides), r * math.sin(math.tau * j / sides), 0.018) for j in range(sides)]
             if far:
-                face("t_seedhead", rim)
+                face(rim, [DISC(math.tau * j / sides, 0.97) for j in range(sides)])
                 for q in range(8):
                     an = ph + math.tau * q / 8
                     L = r + 0.1 * (0.85 + 0.3 * tone[31])
-                    face("t_petal", [H(r * 0.9 * math.cos(an - 0.36), r * 0.9 * math.sin(an - 0.36), 0.012), H(L * math.cos(an), L * math.sin(an), 0.0), H(r * 0.9 * math.cos(an + 0.36), r * 0.9 * math.sin(an + 0.36), 0.012)])
+                    face([H(r * 0.9 * math.cos(an - 0.36), r * 0.9 * math.sin(an - 0.36), 0.012), H(L * math.cos(an), L * math.sin(an), 0.0), H(r * 0.9 * math.cos(an + 0.36), r * 0.9 * math.sin(an + 0.36), 0.012)],
+                         [(0.505, 0.02), (0.53, 0.98), (0.555, 0.02)])
                 continue
             dome = [[m.bm.verts.new(H(f_ * r * math.cos(math.tau * j / 12), f_ * r * math.sin(math.tau * j / 12), z_)) for j in range(12)] for f_, z_ in ((1.0, 0.016), (0.74, 0.034), (0.44, 0.032))]
             mid_ = m.bm.verts.new(H(0, 0, 0.022))                                        # the disc: a raised brown ring around a paler hollow
-            fs = [m.bm.faces.new((d0[j], d0[(j + 1) % 12], d1[(j + 1) % 12], d1[j])) for d0, d1 in zip(dome, dome[1:]) for j in range(12)]
-            m._tag(fs, "t_seedhead")
-            f2 = [m.bm.faces.new((dome[2][j], dome[2][(j + 1) % 12], mid_)) for j in range(12)]
-            m._tag(f2, "t_seedcenter")
-            for f in fs + f2:
-                f.smooth = True
+            for (d0, f0), (d1, f1) in zip(zip(dome, (0.97, 0.72, 0.43)), zip(dome[1:], (0.72, 0.43))):
+                for j in range(12):
+                    a_, b_ = ph + math.tau * j / 12, ph + math.tau * (j + 1) / 12        # each head's florets start at their own turn
+                    put((d0[j], d0[(j + 1) % 12], d1[(j + 1) % 12], d1[j]), (DISC(a_, f0), DISC(b_, f0), DISC(b_, f1), DISC(a_, f1))).smooth = True
+            for j in range(12):
+                a_, b_ = ph + math.tau * j / 12, ph + math.tau * (j + 1) / 12
+                put((dome[2][j], dome[2][(j + 1) % 12], mid_), (DISC(a_, 0.43), DISC(b_, 0.43), DISC(0, 0))).smooth = True
             cup = H(0, 0, -0.035)
             for j in range(0, 12, 2):                                                    # the green cup, with its bracts
                 an = math.tau * (j + 1) / 12
-                face("t_sunleaf", [rim[(j + 2) % 12], rim[j], cup])
-                face("t_sunleaf", [rim[j], rim[(j + 2) % 12], H(r * 1.5 * math.cos(an), r * 1.5 * math.sin(an), -0.012)])
+                face([rim[(j + 2) % 12], rim[j], cup], [LEAF(-0.5, 0.3), LEAF(0.5, 0.3), LEAF(0, 0.6)])
+                face([rim[j], rim[(j + 2) % 12], H(r * 1.5 * math.cos(an), r * 1.5 * math.sin(an), -0.012)], [LEAF(-0.5, 0.5), LEAF(0.5, 0.5), LEAF(0, 0.97)])
             for q in range(21):                                                          # ray petals in two overlapping rows, each folded and pointed
                 an = ph + math.tau * q / 21 + 0.16 * (tone[q + 12] - 0.5)
-                L = r + 0.088 * (0.8 + 0.45 * tone[q + 18]) * (1.0 if q % 2 else 0.88)
-                z, cu, hw = (0.004 if q % 2 else 0.013), 0.045 * (tone[q + 8] - 0.35), 0.019 + 0.07 * r
+                L = r + 0.09 * (0.68 + 0.7 * tone[q + 18]) * (1.0 if q % 2 else 0.86)
+                z, cu, hw = (0.004 if q % 2 else 0.013), 0.085 * (tone[q + 8] - 0.42), 0.019 + 0.07 * r
                 c_, s_ = math.cos(an), math.sin(an)
                 def at_(f_, side_, z_):
                     d_ = r * 0.9 + (L - r * 0.9) * f_
                     return m.bm.verts.new(H(d_ * c_ + side_ * hw * s_, d_ * s_ - side_ * hw * c_, z + z_))
                 sp = [at_(0, 0, 0), at_(0.5, 0, 0.002 + cu * 0.3), at_(1, 0, cu)]
-                fs = []
+                u_ = 0.53125 + 0.0625 * (q * 3 % 4)                                      # one of the four strips
                 for sg in (-1, 1):
                     e0, e1 = at_(0, sg * 0.62, 0.004), at_(0.5, sg, 0.009 + cu * 0.3)
-                    fs += [m.bm.faces.new((sp[0], e0, e1, sp[1])[::sg]), m.bm.faces.new((sp[1], e1, sp[2])[::sg])]
-                for f in fs:
-                    f.smooth = True
-                m._tag(fs, "t_petal")
+                    spot = {sp[0]: (u_, 0.01), sp[1]: (u_, 0.5), sp[2]: (u_, 0.99), e0: (u_ + 0.019 * sg, 0.01), e1: (u_ + 0.029 * sg, 0.5)}
+                    for q_ in ((sp[0], e0, e1, sp[1])[::sg], (sp[1], e1, sp[2])[::sg]):
+                        put(q_, [spot[v_] for v_ in q_]).smooth = True
     return m.finish(recalc=False)
 
 
