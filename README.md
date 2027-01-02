@@ -2082,6 +2082,7 @@ Use those only for testing a branch.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - The blanket is hand-woven wool: ribs you can see, yarns dyed a little unevenly, and edges that step by whole yarns.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
+    - Its stirrup irons, bit, bit rings and buckles are brushed steel against the black leather.
   - The English saddle is worn brown leather, a little darker and lighter where it is handled, with waxed stitching around the flaps, the skirts, the knee rolls and the seat.
   - Its seat sweeps up into a thin curved cantle, and two stuffed panels show under it with a gap along the horse's spine.
   - Saddles and bridles take the shape of the horse under them, so a wide Quarter Horse or draft horse no longer shows through the Western saddle's leg pieces.
