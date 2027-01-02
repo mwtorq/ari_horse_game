@@ -5864,7 +5864,7 @@ namespace CityLife.EditorTools
                 foreach (var (file, prefix, back, side) in shots)
                 {
                     string path = Path.Combine(dir, file);
-                    if (!Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    if (!Ranch.EditorTools.ShotFilter.Draw(path)) continue;
                     bool tables = prefix == "CafeTable_";
                     // The cafe still shows a table with its umbrella where there is one, and guests in the chairs (B2130); the
                     // bench still shows one that someone rests on (B2351).
@@ -5907,7 +5907,7 @@ namespace CityLife.EditorTools
         static void GardenShot(CityLife cl, Camera cam, string dir, Action<Camera, string> render, Vector3 mid)
         {
             string path = Path.Combine(dir, "city-life-garden.png");
-            if (!Ranch.EditorTools.ShotFilter.Want(path)) return;
+            if (!Ranch.EditorTools.ShotFilter.Draw(path)) return;
             FillStreet(cl, mid);
             try
             {
@@ -5952,7 +5952,7 @@ namespace CityLife.EditorTools
                 foreach (var (file, at, look) in views)
                 {
                     string path = Path.Combine(dir, file);
-                    if (!Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    if (!Ranch.EditorTools.ShotFilter.Draw(path)) continue;
                     cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at, Vector3.up));
                     cam.fieldOfView = 50f;
                     render(cam, path);
@@ -6581,7 +6581,7 @@ namespace CityLife.EditorTools
         static void Render(Action<Camera, string> render, Camera cam, string dir, string name)
         {
             string path = Path.Combine(dir, name);
-            if (!Ranch.EditorTools.ShotFilter.Want(path)) return;
+            if (!Ranch.EditorTools.ShotFilter.Draw(path)) return;
             render(cam, path);
             Debug.Log("[CityLife] still " + name);
         }
