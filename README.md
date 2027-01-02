@@ -253,7 +253,7 @@ Each sport has a venue out in the countryside, with a host:
   - Their hands float loosely, with the fingers curled and the thumb beside the hand.
   - Their tail scales run on over the root of the tail fin, growing smaller and fainter, and the fin spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
-  - Shoulder-length hair ends in loose, uneven locks that lift a little in the water.
+  - Shoulder-length hair ends in loose, uneven locks that float a little in the water.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
   - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
   - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
