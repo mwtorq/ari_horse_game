@@ -1554,6 +1554,7 @@ Use those only for testing a branch.
 - **No climbing onto small props**: step onto a can, drum, stool, crate or table by accident and you are set back on the floor where you stood.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
   - The old fence stands whole and only looks worn until you mend it.
+  - The wood grain of the ranch fences runs along every rail, post and picket, and no two boards match (B2389).
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The living room has sprigged wallpaper over white boards, the kitchen and the hall have the same boards, an old photograph of a mare and foal hangs in two rooms, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
   - Its doors are paneled with three small panes at the top, crown molding runs around every room, and the ground floor windows stop below the ceiling (B2367).

@@ -12,6 +12,8 @@ import bpy, bmesh, json, math, os, sys, urllib.request
 import numpy as np
 from mathutils import Vector, Matrix
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board_grain
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ART = os.path.abspath(argv[-1])
@@ -197,6 +199,7 @@ class Mesh:
         self.bm.free()
         for m in self.mats:
             me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        board_grain.grain(me)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
         return ob
@@ -204,6 +207,10 @@ class Mesh:
 
 def export(ob, name=None):
     name = name or ob.name
+    if name.startswith("FenceBoardBroken"):      # a rail starts 3 mm behind the end of the one before it (build_env.py)
+        for v in ob.data.vertices:
+            if abs(v.co.x + 0.03) < 0.002 and v.co.y < -0.06:
+                v.co.y += 0.003
     bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
