@@ -248,6 +248,32 @@ for n_, q in enumerate(homes + farms):
                 trees.append((wx, wz, rng.choice((0, 1, 2)), rng.uniform(0.75, 1.15), rng.uniform(0, 360)))
                 put.append((x, z, 6.0))
                 want -= 1
+        # the barnyard, set out to one plan six times over: hay, wagon and salt lick move out from the barn and along it, and turn
+        barn = min((p for p in props if p["m"] == "ranch:Barn"), key=lambda p: math.hypot(p["x"] - q["x"], p["z"] - q["z"]))
+        yard_ = [p for p in near if p.get("c") in (-22, -1) and p["m"] in ("HayStack", "HayWagon", "SaltLick") and math.hypot(p["x"] - barn["x"], p["z"] - barn["z"]) < 34]
+        solid = [p for p in near if p not in yard_ and p is not barn]
+        done_ = []
+        for p in yard_:
+            out = math.atan2(p["z"] - barn["z"], p["x"] - barn["x"])
+            size = ROOM.get(p["m"], (0.7, 1))[0]
+            for _ in range(60 if n_ else 0):
+                go, side = rng.uniform(0.3, 5.5), rng.uniform(-6.5, 6.5)
+                x, z = p["x"] + go * math.cos(out) - side * math.sin(out), p["z"] + go * math.sin(out) + side * math.cos(out)
+                dx, dz = x - barn["x"], z - barn["z"]
+                b = math.radians(barn["r"])
+                bx, bz = dx * math.cos(b) - dz * math.sin(b), dx * math.sin(b) + dz * math.cos(b)
+                if abs(bx) < 11.5 + size and abs(bz) < 11.5 + size:                            # off the barn and out of its doorways
+                    continue
+                if to_lane(x, z) < size + 3.2 or any(math.hypot(o["x"] - x, o["z"] - z) < size + BIG.get(o["m"], 1.5) for o in solid) or any(math.hypot(a - x, b_ - z) < size + c for a, b_, c in done_):
+                    continue
+                if any(math.hypot(a - x, b_ - z) < size + 1.5 for a, b_ in stands) or (np.hypot(T[:, 0] - x, T[:, 1] - z) < size + 1.3).any():
+                    continue
+                ys = [ground(x + a * size * .7, z + c * size * .7) for a in (-1, 0, 1) for c in (-1, 0, 1)]
+                if max(ys) - min(ys) > 0.3:
+                    continue
+                p["x"], p["y"], p["z"], p["r"] = round(x, 3), round(min(ys), 3), round(z, 3), round(rng.uniform(0, 360), 1)
+                break
+            done_.append((p["x"], p["z"], size))
         for a in (-1, 1):
             add("FlowerPot", a * 1.7, 8.6, rng.uniform(0, 360), rng.uniform(.95, 1.15))
         continue
