@@ -906,6 +906,27 @@ namespace Jobs
             return made;
         }
 
+        /// <summary>A coworker's hands at their own work (B1984: the vineyard pickers stood idle at the vines): a helper that
+        /// poses another person's arms with the same reach as yours, every frame WorkNow is called. It does no task itself.</summary>
+        public static JobTask Worker(Transform figure)
+        {
+            var go = new GameObject("JobTaskWorker") { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(figure, false);
+            var jt = go.AddComponent<JobTask>();
+            jt.BonesOf(figure);
+            jt.blend = 1f;
+            jt.toolName = "";
+            jt.propName = "";
+            return jt.handR != null && jt.handL != null ? jt : null;
+        }
+
+        /// <summary>Poses the worker's arms at a move, t seconds in, with the hands at height h (after the animation).</summary>
+        public void WorkNow(string move, float t, float h)
+        {
+            if (fig == null || handR == null) return;
+            Pose(move, t, h, fig.position, fig.forward, fig.right, Vector3.up);
+        }
+
         /// <summary>For the build's stills: the lead rope from a figure's right hand to a horse's head, as when you lead it.
         /// Returns what it made, for the caller to remove.</summary>
         public static List<GameObject> StillLead(Transform figure, Transform horse)

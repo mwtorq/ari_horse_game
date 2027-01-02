@@ -64,8 +64,9 @@ namespace World.EditorTools
             foreach (int i in ours)
             {
                 float x = trees[i], z = trees[i + 1], s = trees[i + 3];
-                // the same height variety and turn as WorldBuilder.BuildTile gives the tree
-                float tall = s * (0.92f + 0.16f * Mathf.Repeat(Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.55f, 1f));
+                // the same build and turn as WorldBuilder.BuildTile gives the tree
+                var shape = WorldBuilder.TreeShape(x, z);
+                float wide = s * shape.x, tall = s * shape.y;
                 var turn = Quaternion.Euler(0f, trees[i + 4], 0f);
                 var foot = new Vector3(x, WorldBuilder.GroundAt(x, z), z);
                 var key = new Vector2Int(Mathf.FloorToInt((x - Middle.x) / 23f), Mathf.FloorToInt((z - Middle.y) / 18f));
@@ -74,7 +75,7 @@ namespace World.EditorTools
                 for (int k = 0; k + 2 < spots.Length; k += 3)
                 {
                     if (rnd.NextDouble() < 0.12) continue;
-                    var spur = foot + turn * new Vector3(spots[k] * s, spots[k + 1] * tall, spots[k + 2] * s);
+                    var spur = foot + turn * new Vector3(spots[k] * wide, spots[k + 1] * tall, spots[k + 2] * wide);
                     for (int c = rnd.NextDouble() < 0.45 ? 1 : 2; c > 0; c--)        // singly or in pairs, as they grow
                     {
                         var by = c == 1 ? Vector3.zero : new Vector3(R(-0.07f, 0.07f), R(-0.06f, 0.02f), R(-0.07f, 0.07f)).normalized * 0.085f;

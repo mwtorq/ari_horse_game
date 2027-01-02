@@ -319,8 +319,13 @@ namespace World.EditorTools
                     float up = t * t * (3f - 2f * t);
                     // Broad summits and saddles with shoulders on them, ribs and gullies down the faces, and only a little
                     // roughness at the crest (B1984, build 3765: every 20 m of the skyline was a needle of the same size).
-                    float big = Ridge(x * 0.0042f + 41.9f, z * 0.0042f + 233.1f), shoulder = Ridge(x * 0.0125f + 17.7f, z * 0.0125f + 5.3f);
-                    float tall = 52f + 70f * Mathf.Pow(big, 1.3f) + 30f * shoulder * (0.45f + 0.55f * big);
+                    // High groups of peaks with long low stretches between them, and no even spacing (build 3766, Westport Harbor: a
+                    // row of peaks of one size, as evenly spaced as battlements, ran the whole length of the far shore).
+                    float wx = x + 190f * (Mathf.PerlinNoise(x * 0.0031f + 77.3f, z * 0.0031f + 19.1f) - 0.5f);
+                    float wz = z + 190f * (Mathf.PerlinNoise(x * 0.0031f + 127.9f, z * 0.0031f + 211.4f) - 0.5f);
+                    float range = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.28f, 0.72f, Mathf.PerlinNoise(x * 0.00135f + 61.7f, z * 0.00135f + 143.9f)));
+                    float big = Ridge(wx * 0.0042f + 41.9f, wz * 0.0042f + 233.1f), shoulder = Ridge(wx * 0.0125f + 17.7f, wz * 0.0125f + 5.3f);
+                    float tall = 46f + 12f * range + (70f * Mathf.Pow(big, 1.3f) + 30f * shoulder * (0.45f + 0.55f * big)) * (0.36f + 1.09f * range);
                     float crag = rib * 27f * (0.14f + Mathf.Clamp01(1.15f - t))
                                + (Mathf.PerlinNoise(x * 0.055f + 71.1f, z * 0.055f + 29.9f) - 0.5f) * 11f
                                + (Mathf.PerlinNoise(x * 0.13f + 7.1f, z * 0.13f + 129.9f) - 0.5f) * 4f;
@@ -838,14 +843,14 @@ namespace World.EditorTools
                     : treeData[k + 3];
                 // Every tree has its own build, low and broad to tall and narrow (B2221: a far hillside was rows of one round
                 // ball). The same on every build (from the tree's position, not an unseeded random), so stills and camera
-                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`.
-                float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
+                // test rides repeat. The tower's view grows its trees the same way: World/Vista Tree, from AddTree's `tall`, and so do the orchard's apples.
+                var shape = TreeShape(treeData[k], treeData[k + 1]);
                 inst[i] = new TreeInstance
                 {
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf(kind),
-                    widthScale = s * (1.08f - 0.24f * tall),
-                    heightScale = s * (0.82f + 0.34f * tall),
+                    widthScale = s * shape.x,
+                    heightScale = s * shape.y,
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
@@ -1020,6 +1025,14 @@ namespace World.EditorTools
             ["TreeB"] = ("TreeFarB", new Vector3(0.97f, 1.3f, 0.97f)),     // both blossom in spring
             ["TreeC"] = ("TreeFarA", new Vector3(0.86f, 0.82f, 0.86f)),
         };
+
+        /// <summary>How wide (x) and how tall (y) the tree at a place is grown, as a share of its size. Anything hung on a tree
+        /// has to use this too, or it floats beside it, as the orchard's apples did.</summary>
+        public static Vector2 TreeShape(float x, float z)
+        {
+            float tall = Mathf.Repeat(Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.55f, 1f);
+            return new Vector2(1.08f - 0.24f * tall, 0.82f + 0.34f * tall);
+        }
 
         /// <summary>The full tree that stands in for each light kind close by, sized to match (B2280). Half the world's leafy
         /// trees are light ones, whose 3 m leaf cards showed hand-long leaves to anyone who walked up to them.</summary>
@@ -2329,7 +2342,12 @@ namespace World.EditorTools
                     {
                         var p = b.position + b.forward * (t * way);
                         float from = t <= -17f ? GroundAt(p.x, p.z) + 1.5f : y + 1.2f;
-                        if (!Physics.Raycast(new Vector3(p.x, from, p.z), Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) { why = $"no floor {t:F1} m along"; break; }
+                        // A foot is wider than the crack between two planks: the highest of three spots, 6 cm apart (a single ray
+                        // fell through a 1 cm crack of the covered bridge and called the next plank a step, build 3767).
+                        RaycastHit hit = default;
+                        foreach (float foot in new[] { 0f, -0.06f, 0.06f })
+                            if (Physics.Raycast(new Vector3(p.x, from, p.z) + b.forward * foot, Vector3.down, out RaycastHit on, 4f, ~0, QueryTriggerInteraction.Ignore) && (hit.collider == null || on.point.y > hit.point.y)) hit = on;
+                        if (hit.collider == null) { why = $"no floor {t:F1} m along"; break; }
                         if (t > -17f && hit.point.y - y > 0.31f) why = $"a step {hit.point.y - y:F2} m high {t:F1} m along";
                         else if (t > -17f && y - hit.point.y > 0.6f) why = $"a drop of {y - hit.point.y:F2} m {t:F1} m along";
                         y = hit.point.y;

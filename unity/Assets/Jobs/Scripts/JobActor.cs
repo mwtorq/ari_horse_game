@@ -14,6 +14,12 @@ namespace Jobs
         public bool riding;
         [Tooltip("With riding: each person sits on the ground, knees up and feet in front (the picnic).")]
         public bool groundSit;
+        /// <summary>Work the actor does while you are not beside them (a JobTask move, such as "counter" for cutting
+        /// grapes), facing workYaw, with the hands at workHeight. Null stands at ease.</summary>
+        public string work;
+        public float workHeight = 1.05f, workYaw = float.NaN;
+        JobTask worker;
+        bool atWork;
         public Transform[] wheels = new Transform[0];
         public float wheelRadius = 0.34f;
         [Tooltip("The cyclist's crank (turns with the wheels), its pedals and the handlebar grips, in the bike's own space.")]
@@ -205,10 +211,22 @@ namespace Jobs
             {
                 case Mode.Stand:
                     Move(0f);
+                    atWork = false;
                     if (!facePlayer || Camera.main == null) break;
                     var cam = CityJobs.Instance != null ? CityJobs.Instance.transform : null;
                     if (cam == null) break;
                     var d = Flat(cam.position - transform.position);
+                    // At work until you come over to talk, then turned to you (B1984).
+                    if (work != null && !riding && d.sqrMagnitude > 12f)
+                    {
+                        atWork = true;
+                        if (!float.IsNaN(workYaw))
+                        {
+                            heading = Mathf.MoveTowardsAngle(heading, workYaw, 140f * Time.deltaTime);
+                            transform.rotation = Quaternion.Euler(0f, heading, 0f);
+                        }
+                        break;
+                    }
                     if (d.sqrMagnitude < 100f && d.sqrMagnitude > 0.25f)
                     {
                         heading = Mathf.MoveTowardsAngle(heading, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 140f * Time.deltaTime);
@@ -251,8 +269,17 @@ namespace Jobs
         void LateUpdate()
         {
             if (riding) ApplyPose();
+            if (atWork && mode == Mode.Stand) WorkPose(Time.time);
             if (cart != null) RideCart();
             if (horse != null) RideBehind();
+        }
+
+        /// <summary>Poses the actor's arms at their work, t seconds in; the stills call it once.</summary>
+        public void WorkPose(float t)
+        {
+            if (work == null) return;
+            if (worker == null) worker = JobTask.Worker(transform);
+            if (worker != null) worker.WorkNow(work, t, workHeight);
         }
 
         // ------------------------------------------------------------------ a passenger on the horse cart (B1812)

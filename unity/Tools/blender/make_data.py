@@ -267,7 +267,17 @@ X, Y = grid(DETAIL_RES)
 pd = path_dist(X, Y)
 fd = fence_dist(X, Y)
 near = np.hypot(X - 2, Y - 10) < GRASS_RADIUS
-blocked = footprint_mask(X, Y, HOUSE["pos"], HOUSE["rot"], 9.4, 7.0) | footprint_mask(X, Y, BARN["pos"], BARN["rot"], 11.0, 9.5)
+# Grass grows up to the house as it does to any old house (B2282): one box round house, porch, wing and steps left a mown-looking
+# ring up to 4 m wide with a straight edge (build 3766, house-front). The parts by themselves now, in the house's own meters,
+# with a ragged hand's breadth to spare.
+HOUSE_PARTS = ((-5.25, -3.75, 5.25, 3.75), (-5.25, -6.15, 5.25, -3.75), (-8.85, -2.2, -5.25, 3.0), (-0.95, -7.2, 0.95, -6.1),
+               (5.2, -2.5, 7.5, -0.7), (-11.0, -1.5, -8.8, 2.3))          # body, porch, wing, front steps, side steps, mudroom steps
+house_edge = 0.15 + 0.35 * value_noise(X, Y, 1.4, 31)
+in_house = np.zeros(X.shape, bool)
+for x0, y0, x1, y1 in HOUSE_PARTS:
+    at = place(((x0 + x1) / 2, (y0 + y1) / 2), HOUSE["pos"], HOUSE["rot"])
+    in_house |= footprint_mask(X, Y, at, HOUSE["rot"], (x1 - x0) / 2 + house_edge, (y1 - y0) / 2 + house_edge)
+blocked = in_house | footprint_mask(X, Y, BARN["pos"], BARN["rot"], 11.0, 9.5)
 n = value_noise(X, Y, 6, 6)
 n2 = value_noise(X, Y, 2.2, 14)
 rnd = np.random.default_rng(7).random(X.shape)

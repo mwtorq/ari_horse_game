@@ -42,12 +42,15 @@ namespace CityLife.EditorTools
             }
         }
 
-        /// <summary>The walks, the square and the benches' places, zero at the lawn in the middle of the park. Submesh 0 is brick, 1 stone.</summary>
-        public static Mesh Paving()
+        /// <summary>Flat pieces of paving with the sides that show. Part 0 is brick, part 1 stone.</summary>
+        sealed class Kit
         {
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>();
-            var tri = new[] { new List<int>(), new List<int>() };
-            void Face(int sub, Vector3 want, params Vector3[] p)
+            readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
+            readonly List<Vector2> uv = new List<Vector2>();
+            readonly List<int>[] tri = { new List<int>(), new List<int>() };
+
+            /// <summary>Three or four corners in a row around the piece; it shows toward want.</summary>
+            public void Face(int sub, Vector3 want, params Vector3[] p)
             {
                 int at = v.Count;
                 Vector3 up = Vector3.Cross(p[1] - p[0], p[2] - p[0]).normalized;
@@ -59,10 +62,11 @@ namespace CityLife.EditorTools
                     v.Add(q); n.Add(up);
                     uv.Add((Mathf.Abs(want.y) > 0.5f ? new Vector2(q.x, q.z) : Mathf.Abs(want.x) > 0.5f ? new Vector2(q.z, q.y) : new Vector2(q.x, q.y)) / meters);
                 }
-                tri[sub].AddRange(turn ? new[] { at, at + 2, at + 1, at, at + 3, at + 2 } : new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+                for (int k = 2; k < p.Length; k++) tri[sub].AddRange(turn ? new[] { at, at + k, at + k - 1 } : new[] { at, at + k - 1, at + k });
             }
-            // One slab from a to b along the way out (d), from side s0 to s1 (along r), its top rising from h0 to h1, with the walls that show.
-            void Slab(int sub, Vector3 d, float a, float b, float s0, float s1, float h0, float h1, bool lo, bool hi)
+
+            /// <summary>One slab from a to b along the way out (d), from side s0 to s1 (along r), its top rising from h0 to h1, with the walls that show.</summary>
+            public void Slab(int sub, Vector3 d, float a, float b, float s0, float s1, float h0, float h1, bool lo, bool hi)
             {
                 var r = new Vector3(d.z, 0f, -d.x);
                 Vector3 P(float along, float side, float y) => d * along + r * side + Vector3.up * y;
@@ -70,6 +74,119 @@ namespace CityLife.EditorTools
                 if (lo) Face(sub, -r, P(a, s0, -0.06f), P(b, s0, -0.06f), P(b, s0, h1), P(a, s0, h0));
                 if (hi) Face(sub, r, P(a, s1, -0.06f), P(b, s1, -0.06f), P(b, s1, h1), P(a, s1, h0));
             }
+
+            public Mesh Made(string name)
+            {
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv);
+                mesh.subMeshCount = 2;
+                mesh.SetTriangles(tri[0], 0); mesh.SetTriangles(tri[1], 1);
+                mesh.RecalculateTangents();
+                mesh.RecalculateBounds();
+                return mesh;
+            }
+        }
+
+        // ------------------------------------------------------------------ Central Park (B2273)
+
+        // The four lawns around the fountain had no walk at all: its ring of benches and lamps stood in the grass, and the playground's
+        // edge ran under the feet of one bench. Now a round brick plaza lies under the ring, with walks to the park's four corners,
+        // where the crossings are, to the pavilion's steps and to the bandshell, and a short one to the playground, which has moved to
+        // the open east lawn. The ranger's post keeps the west lawn.
+        public static readonly Vector2 Central = new Vector2(3709f, 3609f);
+        public const float PlayEast = 35f;                     // the playground's middle, this far east of the fountain
+        const float Plaza = 18.6f, Basin = 3.85f, Corner = 63.9f;      // the plaza's edge, just inside the fountain's foot, and the corner sidewalks' inner edge
+        // (way out, how far, whether it ends at a corner sidewalk)
+        static readonly (float yaw, float end, bool corner)[] CentralWalks =
+        {
+            (45f, Corner * 1.41421356f, true), (135f, Corner * 1.41421356f, true), (225f, Corner * 1.41421356f, true), (315f, Corner * 1.41421356f, true),
+            (0f, 43.15f, false), (180f, 34.85f, false), (90f, PlayEast - 5.75f, false),
+        };
+
+        static Vector3 Way(float yaw) => new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0f, Mathf.Cos(yaw * Mathf.Deg2Rad));
+
+        /// <summary>Whether a tree at this place would stand on Central Park's paving or its playground (WorldTown.ClearTrees).</summary>
+        public static bool OnCentralPaving(float x, float z)
+        {
+            var p = new Vector3(x - Central.x, 0f, z - Central.y);
+            if (Mathf.Abs(p.x) > 70f || Mathf.Abs(p.z) > 70f) return false;
+            if (p.magnitude < Plaza + 2f || Mathf.Abs(p.x - PlayEast) < 8.5f && Mathf.Abs(p.z) < 7.5f) return true;
+            foreach (var (yaw, end, _) in CentralWalks)
+            {
+                Vector3 d = Way(yaw); float along = Vector3.Dot(p, d);
+                if (along > 0f && along < end + 1f && (p - d * along).magnitude < Walk + 1.7f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The plaza and the walks, zero at the lawn under the fountain's middle.</summary>
+        public static Mesh CentralPaving()
+        {
+            var kit = new Kit();
+            const int Parts = 64;
+            float lip = Top + 0.012f;
+            void Ring(int sub, float r0, float r1, float y, bool wall)
+            {
+                for (int k = 0; k < Parts; k++)
+                {
+                    Vector3 a = Way(360f * k / Parts), b = Way(360f * (k + 1) / Parts), h = Vector3.up * y;
+                    kit.Face(sub, Vector3.up, a * r0 + h, a * r1 + h, b * r1 + h, b * r0 + h);
+                    if (wall) kit.Face(sub, (a + b).normalized, a * r1 + Vector3.up * -0.06f, b * r1 + Vector3.up * -0.06f, b * r1 + h, a * r1 + h);
+                }
+            }
+            Ring(0, Basin, Plaza - 0.1f, Top, false);
+            foreach (var (r0, r1) in new[] { (Basin, 4.6f), (10.1f, 10.4f), (Plaza - 0.3f, Plaza) }) Ring(1, r0, r1, lip, r1 == Plaza);       // stone by the basin, a band and the edge
+            foreach (var (yaw, end, corner) in CentralWalks)
+            {
+                Vector3 d = Way(yaw), r = new Vector3(d.z, 0f, -d.x);
+                float w = Walk - Rim, from = Plaza - 0.14f, stop = corner ? end - Walk : end, ramp = corner ? stop - 2.3f : stop;
+                kit.Slab(0, d, from, ramp, -w, w, Top, Top, false, false);
+                if (corner) kit.Slab(0, d, ramp, stop, -w, w, Top, Side, false, false);
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    float s0 = s < 0f ? -Walk : w, s1 = s < 0f ? -w : Walk;
+                    kit.Slab(1, d, from, ramp, s0, s1, lip, lip, true, true);
+                    if (corner) kit.Slab(1, d, ramp, stop, s0, s1, lip, Side + 0.004f, true, true);
+                }
+                if (corner) kit.Face(0, Vector3.up, d * stop - r * Walk + Vector3.up * Side, d * end + Vector3.up * Side, d * stop + r * Walk + Vector3.up * Side);       // into the sidewalk's corner
+            }
+            return kit.Made("City_Central_Park_Walks");
+        }
+
+        /// <summary>Lays Central Park's paving and gives the places where no grass may grow.</summary>
+        static IEnumerable<Vector4> BuildCentral(Transform holder, float lawn, Material brick, Material stone)
+        {
+            var go = new GameObject("CentralParkWalks");
+            go.transform.SetParent(holder, false);
+            go.transform.position = new Vector3(Central.x, lawn, Central.y);
+            var mesh = CentralPaving();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = new[] { brick, stone };
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            var lod = go.AddComponent<LODGroup>();
+            lod.fadeMode = LODFadeMode.None;
+            lod.SetLODs(new[] { new LOD(0.25f, new Renderer[] { mr }) });
+            lod.RecalculateBounds();
+            Vector4 Box(float x, float z, float hx, float hz) => new Vector4(Central.x + x - hx, Central.y + z - hz, Central.x + x + hx, Central.y + z + hz);
+            yield return Box(0f, 0f, 13.6f, 13.6f);
+            yield return Box(0f, 0f, 19f, 7.6f);
+            yield return Box(0f, 0f, 7.6f, 19f);
+            foreach (var (yaw, end, corner) in CentralWalks)
+            {
+                Vector3 d = Way(yaw); float mid = (Plaza + end) * 0.5f, half = (end - Plaza) * 0.5f;
+                if (!corner) { yield return Box(d.x * mid, d.z * mid, Mathf.Abs(d.x) * half + Mathf.Abs(d.z) * 2.1f, Mathf.Abs(d.z) * half + Mathf.Abs(d.x) * 2.1f); continue; }
+                for (float a = Plaza; a < end; a += 2.6f) yield return Box(d.x * a, d.z * a, 2.2f, 2.2f);                 // a chain of squares along a slanted walk
+            }
+        }
+
+        /// <summary>The walks, the square and the benches' places, zero at the lawn in the middle of the park. Submesh 0 is brick, 1 stone.</summary>
+        public static Mesh Paving()
+        {
+            var kit = new Kit();
+            void Face(int sub, Vector3 want, params Vector3[] p) => kit.Face(sub, want, p);
+            void Slab(int sub, Vector3 d, float a, float b, float s0, float s1, float h0, float h1, bool lo, bool hi) => kit.Slab(sub, d, a, b, s0, s1, h0, h1, lo, hi);
             float inner = Square - Rim, lip = Top + 0.012f;
             Slab(0, Vector3.forward, -inner, inner, -inner, inner, Top, Top, false, false);
             for (int k = 0; k < 4; k++)
@@ -111,17 +228,11 @@ namespace CityLife.EditorTools
                     Face(1, p == a ? -d : d, d * face + r * near + Vector3.up * -0.06f, d * face + r * far + Vector3.up * -0.06f, d * face + r * far + Vector3.up * lip, d * face + r * near + Vector3.up * lip);
                 }
             }
-            var mesh = new Mesh { name = "City_Park_Walks" };
-            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv);
-            mesh.subMeshCount = 2;
-            mesh.SetTriangles(tri[0], 0); mesh.SetTriangles(tri[1], 1);
-            mesh.RecalculateTangents();
-            mesh.RecalculateBounds();
-            return mesh;
+            return kit.Made("City_Park_Walks");
         }
 
         /// <summary>Lays the paving in every small park, sets its two benches beside the walks and keeps the grass off.</summary>
-        public static string Build(Transform root, Transform world, IEnumerable<Vector3> parks)
+        public static string Build(Transform root, Transform world, IEnumerable<Vector3> parks, float? central)
         {
             const string mats = "Assets/World/Generated/Materials/";
             Gardens.Clear();
@@ -171,6 +282,7 @@ namespace CityLife.EditorTools
                 made++;
             }
             var grass = UnityEngine.Object.FindFirstObjectByType<global::World.WorldGrass>(FindObjectsInactive.Include);
+            if (central != null) bare.AddRange(BuildCentral(holder, central.Value - Lawn, brick, stone));
             if (grass != null)
             {
                 grass.streetEdges = (grass.streetEdges ?? new Vector4[0]).Concat(bare).ToArray();

@@ -249,20 +249,32 @@ namespace Training.EditorTools
             box.size = new Vector3(3.9f, 1.06f, 1.04f);
         }
 
-        /// <summary>A line of rails or boards from a to b (world x, z), each piece on the ground under its middle.
+        /// <summary>One length of rail from a to b (world x, z) that runs with the ground: both its ends at the height of the
+        /// ground there, so it meets the next length on their post. Laid level, a track on a slope had rails like stairs (B2286).</summary>
+        static GameObject Rail(string model, float seg, Vector2 a, Vector2 b, Transform parent)
+        {
+            Vector2 m = (a + b) * 0.5f, d = b - a;
+            Vector3 p0 = OnGround(new Vector3(a.x, 0f, a.y)), p1 = OnGround(new Vector3(b.x, 0f, b.y));
+            float flat = d.magnitude, rise = p1.y - p0.y;
+            var go = Town(model, new Vector3(m.x, 0f, m.y), 0f, parent, Mathf.Sqrt(flat * flat + rise * rise) / seg);
+            if (go == null) return null;
+            go.transform.SetPositionAndRotation((p0 + p1) * 0.5f,
+                Quaternion.Euler(0f, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - 90f, 0f) * Quaternion.Euler(0f, 0f, Mathf.Atan2(rise, flat) * Mathf.Rad2Deg));
+            return go;
+        }
+
+        /// <summary>A line of rails or boards from a to b (world x, z), each piece running with the ground.
         /// Pieces run along their local X and are seg meters long; a gap is left between two distances from a.</summary>
         static void Line(Transform parent, string model, float seg, Vector2 a, Vector2 b, float gapFrom = -1f, float gapTo = -1f)
         {
             float len = Vector2.Distance(a, b);
             int n = Mathf.Max(1, Mathf.RoundToInt(len / seg));
             Vector2 u = (b - a) / len;
-            float yaw = Mathf.Atan2(u.x, u.y) * Mathf.Rad2Deg - 90f;
             for (int i = 0; i < n; i++)
             {
                 float t = (i + 0.5f) * len / n;
                 if (gapFrom >= 0f && t >= gapFrom && t <= gapTo) continue;
-                Vector2 p = a + u * t;
-                Town(model, new Vector3(p.x, 0f, p.y), yaw, parent, len / n / seg);
+                Rail(model, seg, a + u * (i * len / n), a + u * ((i + 1) * len / n), parent);
             }
         }
 
@@ -407,8 +419,7 @@ namespace Training.EditorTools
                     float a0 = 2f * Mathf.PI * i / n, a1 = 2f * Mathf.PI * (i + 1) / n, mid = (a0 + a1) * 0.5f * Mathf.Rad2Deg;
                     if (outer && Mathf.Abs(Mathf.DeltaAngle(mid, 180f)) < 9f) continue;                  // the gap
                     Vector2 p0 = XZ(t, a * Mathf.Cos(a0), b * Mathf.Sin(a0)), p1 = XZ(t, a * Mathf.Cos(a1), b * Mathf.Sin(a1));
-                    Vector2 m = (p0 + p1) * 0.5f, d = p1 - p0;
-                    Town("TrackRail", new Vector3(m.x, 0f, m.y), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - 90f, rails, d.magnitude / 3f);
+                    Rail("TrackRail", 3f, p0, p1, rails);
                 }
             }
 

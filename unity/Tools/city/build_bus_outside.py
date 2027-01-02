@@ -283,13 +283,36 @@ quad('glass', (0, 2.08, 6.0), (0, 0, 1), (0, 1, 0), 2.1, 1.14, end_uv(0, True), 
 box('black', (0, 2.08, 6.008), (0.03, 1.14, 0.024))
 sx, sy, sw, sh = SIGN
 quad('glass', (0, 2.83, 6.0), (0, 0, 1), (0, 1, 0), 1.7, 0.2125, lambda p: ((sx + (0.85 - p.x) / 1.7 * sw) / ATW, 1 - (sy + (2.83 + 0.10625 - p.y) / 0.2125 * sh) / ATH), signs)
-quad('black', (0, 1.1, 6.014), (0, 0, 1), (0, 1, 0), 1.24, 0.3)
-for k in range(4): box('dark', (0, 1.0 + 0.065 * k, 6.02), (1.16, 0.02, 0.024))
+box('dark', (0, 1.1, 6.004), (1.02, 0.32, 0.02), 0.01)
+quad('black', (0, 1.1, 6.016), (0, 0, 1), (0, 1, 0), 0.96, 0.27)
+for k in range(5): box('dark', (0, 0.99 + 0.055 * k, 6.02), (0.96, 0.016, 0.026), 0.005)
+
+
+def turned(m, x, y, prof, sides=20):
+    """A round part on the nose, from (radius, z) points."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new(U(x + r * math.cos(q), y + r * math.sin(q), z)) for q in (2 * math.pi * k / sides for k in range(sides))] if r else [bm.verts.new(U(x, y, z))] for r, z in prof]
+    for A, B in zip(rings, rings[1:]):
+        for k in range(sides):
+            vs = [A[k % len(A)], A[(k + 1) % len(A)], B[(k + 1) % len(B)], B[k % len(B)]]
+            bm.faces.new([v for i, v in enumerate(vs) if v not in vs[:i]])
+    bm.normal_update()
+    for f in bm.faces:
+        if f.normal.dot(U(0, 0, 1)) < 0: f.normal_flip()
+    return add(bm, m, 'round', smooth=True)
+
+
 for sd in (-1, 1):
-    box('chrome', (sd * 0.82, 0.99, 5.995), (0.42, 0.24, 0.03), 0.03)
-    box('lamp', (sd * 0.76, 0.99, 6.0), (0.24, 0.17, 0.04), 0.03)
+    # Two round sealed beams in a dark housing (B2275): a chrome rim, a bowl that mirrors, the bulb's cap in the middle. They were one
+    # flat cream plate. Further out the turn signal, where CityLifeBuild lights it.
+    box('chrome', (sd * 0.785, 0.99, 5.996), (0.50, 0.25, 0.03), 0.04, 3); box('black', (sd * 0.785, 0.99, 6.0), (0.47, 0.22, 0.032), 0.035, 3)
+    for x in (0.635, 0.805):
+        turned('chrome', sd * x, 0.99, [(0.084, 6.014), (0.084, 6.028), (0.073, 6.030), (0.071, 6.022)])
+        turned('chrome', sd * x, 0.99, [(0.071, 6.022), (0.056, 6.0185), (0.034, 6.0175)])
+        turned('steel', sd * x, 0.99, [(0.034, 6.0175), (0.026, 6.021)]); turned('lamp', sd * x, 0.99, [(0.026, 6.021), (0.016, 6.026), (0, 6.028)])
     box('amber', (sd * 0.955, 0.99, 6.0), (0.10, 0.17, 0.04), 0.02)
-    tube('black', [(sd * 0.52, 1.5, 6.02), (sd * 0.5, 1.52, 6.022), (sd * 0.14, 2.06, 6.022)], 0.011, 6)
+    tube('black', [(sd * 0.56, 1.475, 6.012), (sd * 0.56, 1.49, 6.03), (sd * 0.30, 1.80, 6.026)], 0.010, 6)               # the wiper's arm
+    tube('black', [(sd * 0.56, 1.475, 6.0), (sd * 0.56, 1.475, 6.034)], 0.022, 8); tube('black', [(sd * 0.47, 1.545, 6.012), (sd * 0.13, 2.055, 6.012)], 0.012, 6)      # its pivot and the blade
     box('amber', (sd * 0.78, 3.065, 5.955), (0.09, 0.035, 0.04), 0.008)
     box('amber', (sd * 0.3, 3.085, 5.94), (0.09, 0.035, 0.04), 0.008)
     # Back: tail lamps and brake lights.
@@ -297,8 +320,23 @@ for sd in (-1, 1):
     box('amber', (sd * 0.99, 1.6, -5.995), (0.15, 0.2, 0.04), 0.02)
     box('lamp', (sd * 0.99, 1.0, -5.995), (0.15, 0.13, 0.04), 0.02)
     box('red', (sd * 0.85, 2.96, -5.99), (0.22, 0.06, 0.03), 0.01)
-box('dark', (0, 0.5, 6.03), (2.46, 0.27, 0.2), 0.05, 3)
-box('white', (0, 0.5, 6.132), (0.5, 0.13, 0.008))
+# The bumper in three parts with gaps between them, a rubber strip along it, towing eyes and a plate with its number.
+box('dark', (0, 0.5, 6.03), (1.56, 0.27, 0.2), 0.03, 3)
+for sd in (-1, 1):
+    box('dark', (sd * 1.0125, 0.5, 6.03), (0.435, 0.27, 0.2), 0.05, 3); box('black', (sd * 1.0125, 0.575, 6.128), (0.37, 0.05, 0.03), 0.012)
+    box('black', (sd * 0.55, 0.455, 6.126), (0.10, 0.07, 0.014), 0.006); tube('steel', bend([(sd * 0.525, 0.44, 6.12), (sd * 0.525, 0.44, 6.16), (sd * 0.575, 0.44, 6.16), (sd * 0.575, 0.44, 6.12)], 0.018, 3), 0.009, 6)
+box('black', (0, 0.575, 6.128), (1.5, 0.05, 0.03), 0.012)
+box('steel', (0, 0.462, 6.130), (0.335, 0.175, 0.008), 0.003); box('white', (0, 0.462, 6.134), (0.315, 0.155, 0.006), 0.002)
+# The bike rack every city bus carries on its nose, folded up against it: two wheel trays in a frame, two arms to the bumper.
+Z0 = 6.175
+tube('steel', bend([(-0.5, 0.70, Z0), (-0.5, 1.27, Z0 + 0.02), (0.5, 1.27, Z0 + 0.02), (0.5, 0.70, Z0), (-0.5, 0.70, Z0), (-0.5, 0.75, Z0)], 0.07), 0.016, 8)
+for y in (0.84, 1.10):
+    for dy in (-0.032, 0.032): tube('steel', [(-0.5, y + dy, Z0 + 0.01), (0.5, y + dy, Z0 + 0.01)], 0.009, 6)
+    for k in range(7): tube('steel', [(-0.42 + 0.14 * k, y - 0.032, Z0 + 0.006), (-0.42 + 0.14 * k, y, Z0 - 0.018), (-0.42 + 0.14 * k, y + 0.032, Z0 + 0.006)], 0.006, 5)
+    hook = 1 if y > 1 else -1                                          # the sprung arm that holds a front wheel
+    tube('dark', bend([(hook * 0.46, y, Z0 + 0.03), (hook * 0.02, y, Z0 + 0.036), (hook * 0.02, y + 0.07, Z0 + 0.036)], 0.03), 0.011, 6)
+for sd in (-1, 1):
+    tube('dark', bend([(sd * 0.3, 0.60, 6.10), (sd * 0.3, 0.64, Z0), (sd * 0.3, 1.27, Z0 + 0.02)], 0.03), 0.015, 8)
 framed(lambda a, b: (0, 0, -1) if a is None else (a, b, -6.0), [TAIL_REGION], [(-0.95, 0.95, 1.9, 2.7)])
 quad('glass', (0, 2.3, -6.0), (0, 0, -1), (0, 1, 0), 1.9, 0.8, end_uv(300, False), glass)
 quad('black', (0, 1.2, -6.014), (0, 0, -1), (0, 1, 0), 1.7, 0.72)
@@ -355,7 +393,7 @@ poster('coast', art(800, 320, (30, 66, 92), [((145, 222, 274, 372), 0, 400)],
                     [('The Coast', 84, 600, 120, (246, 236, 214)), ('by morning bus', 46, 600, 205, (150, 208, 220))]), (SIDE, 1.15, -2.14), (1, 0, 0), 1.55, 0.62)
 letters('City Transit', (-SIDE, 1.27, 1.88), (-1, 0, 0), 0.24); letters('City Transit', (SIDE, 1.27, 1.55), (1, 0, 0), 0.24)
 for sd in (-1, 1): letters('214', (sd * SIDE, 1.40, 5.28 if sd < 0 else 2.62), (sd, 0, 0), 0.13)
-letters('214', (0.86, 1.28, 6.0), (0, 0, 1), 0.12); letters('214', (-0.55, 1.68, -6.0), (0, 0, -1), 0.12)
+letters('214', (0.86, 1.28, 6.0), (0, 0, 1), 0.12); letters('BUS 214', (0, 0.462, 6.136), (0, 0, 1), 0.068, 'black'); letters('214', (-0.55, 1.68, -6.0), (0, 0, -1), 0.12)
 # Roof: the cooler and two hatches.
 box('white', (0, 3.25, -1.2), (1.7, 0.2, 2.8), 0.07, 3)
 box('dark', (0, 3.352, -1.2), (1.2, 0.008, 1.7))

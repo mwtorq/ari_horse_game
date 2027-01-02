@@ -3802,6 +3802,16 @@
   },
   {
    "model": "LmScience",
+   "text": "ATOMS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 8.04
+  },
+  {
+   "model": "LmScience",
    "text": "ELECTRICITY",
    "ink": "t_white",
    "back": "t_blue",
