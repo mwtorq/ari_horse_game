@@ -120,6 +120,26 @@ Shader "Ranch/Leaf"
             clip(c.a * _BaseColor.a - _Cutoff);
             return c;
         }
+
+        // Soft edges (B2310). Every leaf and twig was cut out whole pixel by whole pixel, so a bare tree far off broke up into
+        // specks (build 3769, winter). Where the picture is drawn with several samples to a pixel, as phones and tablets with
+        // 4 GB and up do, the leaf now covers its true share of them: a thin twig is a faint line and a leaf's rim is smooth.
+        // Once the card is smaller on screen than its picture, the picture's own average is the share. Elsewhere: as before.
+        half4 LeafSoft(float2 uv, out half share)
+        {
+            half4 c = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv, -1.0);
+            half a = c.a * _BaseColor.a;
+            share = 1.0h;
+            if (_AlphaToMaskAvailable < 0.5) { clip(a - _Cutoff); return c; }
+            uint wide, high;
+            _BaseMap.GetDimensions(wide, high);
+            float2 px = uv * float2(wide, high), sx = ddx(px), sy = ddy(px);
+            half small = saturate(0.5 * log2(max(max(dot(sx, sx), dot(sy, sy)), 1.0)) - 0.5);
+            half rim = saturate((a - _Cutoff) / max(fwidth(a), 0.0001h) + 0.5h);
+            share = lerp(rim, saturate((a - 0.06h) * 1.35h), small);
+            clip(share - 0.04h);
+            return c;
+        }
         ENDHLSL
 
         Pass
@@ -128,6 +148,7 @@ Shader "Ranch/Leaf"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
             ZWrite On
+            AlphaToMask On
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -212,7 +233,8 @@ Shader "Ranch/Leaf"
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.uv);
-                half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
+                half share;
+                half3 albedo = LeafSoft(i.uv, share).rgb * _BaseColor.rgb;
                 // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood. Less green than
                 // before (B2221): real leaves at a distance are olive and blue-green, and far woods read as one lime.
                 half pv = i.skyPatch.a;
@@ -281,7 +303,7 @@ Shader "Ranch/Leaf"
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(4.6h, 3.3h, 2.3h), deep * lerp(wrap * shade, 1.0h, even));
 
                 lit = MixFog(lit, i.fogFactor);
-                return half4(lit, 1.0h);
+                return half4(lit, share);
             }
             ENDHLSL
         }

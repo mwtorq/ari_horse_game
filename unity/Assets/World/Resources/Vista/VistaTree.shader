@@ -19,6 +19,7 @@ Shader "World/Vista Tree"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Cull Off
+            AlphaToMask On
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -98,7 +99,15 @@ Shader "World/Vista Tree"
                 float level = 0.5 * log2(max(max(dot(sx, sx), dot(sy, sy)), 1.0));
                 float most = log2(_Atlas_TexelSize.z / 4.0 / 12.0);
                 half4 c = SAMPLE_TEXTURE2D_LOD(_Atlas, sampler_Atlas, i.uv, clamp(level - 0.5, 0.0, most));
-                clip(c.a - lerp(0.42, 0.28, saturate(level / most)));
+                // soft edges where several samples are drawn to a pixel, as Ranch/Leaf (B2310)
+                half share = 1.0h;
+                if (_AlphaToMaskAvailable > 0.5)
+                {
+                    half rim = saturate((c.a - 0.42h) / max(fwidth(c.a), 0.0001h) + 0.5h);
+                    share = lerp(rim, saturate((c.a - 0.06h) * 1.35h), saturate(level - 0.5));
+                    clip(share - 0.04h);
+                }
+                else clip(c.a - lerp(0.42, 0.28, saturate(level / most)));
                 // the atlas holds the dark between the leaves too, which small pictures mix in: lift it back, and no two trees alike
                 half3 albedo = c.rgb * _Tint.rgb * (i.look.x * 1.3h) * lerp(half3(0.86h, 0.98h, 1.02h), half3(1.2h, 1.04h, 0.82h), i.look.z);
                 // snow on the boughs of the snow country's pines, in lumps that come from the picture's own light and dark (B1984)
@@ -110,7 +119,7 @@ Shader "World/Vista Tree"
                 half deep = lerp(0.62h, 1.0h, smoothstep(0.25h, 0.8h, i.look.y));        // the lower crown stands in its own shade
                 half through = pow(saturate(dot(normalize(i.viewWS), -sun.direction)), 3.0) * 0.4h;
                 half3 col = albedo * (sun.color * ((wrap + through) * deep) + SkyLight(n) * deep);
-                return half4(MixFog(col, i.look.w), 1.0h);
+                return half4(MixFog(col, i.look.w), share);
             }
             ENDHLSL
         }

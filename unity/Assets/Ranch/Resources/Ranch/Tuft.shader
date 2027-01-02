@@ -55,6 +55,7 @@ Shader "Ranch/Tuft"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
             ZWrite On
+            AlphaToMask On          // smooth blade edges where several samples are drawn to a pixel (B2310); LitPassFragment hands out the share
 
             HLSLPROGRAM
             #pragma target 3.0
