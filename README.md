@@ -2392,6 +2392,7 @@ Use those only for testing a branch.
     - The clipped hedges are round-shouldered and leafy, with small twigs standing off them (B2215).
     - City landmarks that stand alone on their block have raised stone flower beds with trees along the sidewalk, and a bench between each pair (B2207).
     - The same beds, trees and benches run down the brick courts between the shops (B2212).
+    - The towers at the city's center have trees, flower beds and benches round them too, and the two open lots beside the Downtown Tower are gardens (B2350).
     - The gardens change with the season: rust, gold and burgundy flowers over tawny grass in fall, then dry stalks, a snowy lawn and snow along the hedge tops in winter (B2157).
     - From a tower or down a long street, the gardens and the street trees stay in view to the far end of the city, in the colors of the season (B2194).
   - Wooden park benches with cast-iron ends stand at the curb on about two sidewalks in five, each with a concrete planter and a clipped shrub beside it, and you can sit on every one (B2039).

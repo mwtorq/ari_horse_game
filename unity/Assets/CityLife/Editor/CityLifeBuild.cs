@@ -2554,6 +2554,25 @@ namespace CityLife.EditorTools
                     spots.Add(c); yaws.Add(yaw);
                 }
             }
+            // Lots left open on a block that has a landmark, shops or a fountain as well as plain buildings (B2350): these blocks were passed
+            // over whole, and the two bare lots beside the Downtown Tower lie at the very middle of the city.
+            int mixed = 0;
+            var turn = new System.Random(2350);
+            foreach (var p in props)
+            {
+                if (p.m != "CityBlock" || !built.TryGetValue(Grid(cl.center, p.x, p.z), out int there) || there > 0) continue;
+                var on = props.Where(q => q.m != null && q.m != "CityBlock" && q.m != "StreetLamp" && Mathf.Abs(q.x - p.x) < 30f && Mathf.Abs(q.z - p.z) < 30f).ToArray();
+                if (!on.Any(q => q.m.StartsWith("CityLow") || q.m.StartsWith("CityMid") || q.m.StartsWith("CityTower"))) continue;
+                for (int k = 0; k < 4; k++)
+                {
+                    float yaw = turn.Next(4) * 90f;
+                    var c = new Vector3(p.x + (k % 2 == 0 ? -Lot : Lot), cl.walkY, p.z + (k < 2 ? -Lot : Lot));
+                    if (on.Any(q => Mathf.Abs(q.x - c.x) < Half + 1f && Mathf.Abs(q.z - c.z) < Half + 1f) || Roofed(c)) continue;
+                    if (!Clear(c + Vector3.up * 1.0f, new Vector3(Half + 0.3f, 0.75f, Half + 0.3f), Quaternion.identity)) continue;
+                    if (people.Any(q => Mathf.Abs(q.x - c.x) < Half + 1.5f && Mathf.Abs(q.z - c.z) < Half + 1.5f)) { peopled++; continue; }
+                    spots.Add(c); yaws.Add(yaw); mixed++;
+                }
+            }
             foreach (var c in CityLawnParks.Gardens)                             // and the brick square in each small park (B2241)
             {
                 float yaw = rnd.Next(4) * 90f;
@@ -2687,7 +2706,7 @@ namespace CityLife.EditorTools
             mover.placeSorts = Enumerable.Range(0, spots.Count).Select(i => i / 2 % 2).ToArray();
             mover.poolSorts = pool.Select(g => int.Parse(g.name.Substring("CityGarden_".Length)) % 2).ToArray();
             if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (GardenTo * view); }
-            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand, {parks} blocks that stood empty), a pool of {pool.Count}; planted beds round the landmarks: {strips}";
+            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand, {parks} blocks that stood empty, {mixed} beside a landmark or shops), a pool of {pool.Count}; planted beds round the landmarks: {strips}";
         }
 
         /// <summary>
@@ -2707,7 +2726,9 @@ namespace CityLife.EditorTools
             int halls = 0, taken = 0;
             foreach (var p in props)
             {
-                if (p.m == null || !(p.m.StartsWith("LM_") || p.m.StartsWith("Lm")) || drives.Any(w => p.m.Contains(w))) continue;
+                // A plain tower alone in the middle of its block gets them too (B2350): the 15 of them stand round the city's center, each
+                // in 10 m of bare brick, where a garden does not fit.
+                if (p.m == null || !(p.m.StartsWith("LM_") || p.m.StartsWith("Lm") || p.m.StartsWith("CityTower")) || drives.Any(w => p.m.Contains(w))) continue;
                 if (!blocks.Any(b => Mathf.Abs(b.x - p.x) < 1f && Mathf.Abs(b.z - p.z) < 1f)) continue;       // in the middle of a block of its own
                 halls++;
                 for (int k = 0; k < 8; k++)
@@ -2762,7 +2783,7 @@ namespace CityLife.EditorTools
             mover.radius = 6f;
             float size = pool.Count > 0 ? pool.Max(g => g.GetComponent<LODGroup>().size) : 0f;
             if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (PlazaTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
-            return $"{round} round {halls} landmarks ({taken} places taken) and {spots.Count - round} in the courts of {courts} blocks, a pool of {pool.Count}" + (round < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
+            return $"{round} round {halls} landmarks and lone towers ({taken} places taken) and {spots.Count - round} in the courts of {courts} blocks, a pool of {pool.Count}" + (round < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
         }
 
         /// <summary>How far the lot gardens, the street trees and the landmarks' planted beds are drawn for real (m, at a 60 degree view and LOD bias 1).</summary>
