@@ -100,14 +100,15 @@ namespace Backlog
                 // Each bone, the next one down, and where it points when the horse lies: outward, up, ahead, with the lower
                 // front leg folded back beside the forearm and the hoof at the elbow. Then how high its far end lies: every joint
                 // rests in the straw on any breed (B1984, build 3765: the legs on the open side hung 8 cm over it).
+                // The open knee and hock keep some 45 degrees: shut tighter, the skin inside them folded into loose flaps.
                 var legs = new (string bone, string next, Vector3 under, Vector3 over, float rest)[]
                 {
                     ("UpperArm", "Forearm", new Vector3(0.12f, 0.03f, 1f), new Vector3(0.28f, 0.12f, 1f), 0.05f),
-                    ("Forearm", "Hand", new Vector3(0.18f, -0.12f, -1f), new Vector3(0.38f, -0.07f, -1f), 0.045f),
+                    ("Forearm", "Hand", new Vector3(0.18f, -0.12f, -1f), new Vector3(0.72f, -0.07f, -1f), 0.045f),
                     ("Hand", "Toe", new Vector3(0.10f, -0.15f, -1f), new Vector3(0.10f, -0.08f, -1f), 0.035f),
                     ("Thing", "Calf", new Vector3(0.10f, -0.55f, 0.8f), new Vector3(0.50f, -0.55f, 0.8f), -1f),
-                    ("Calf", "HorseLink", new Vector3(0f, -0.10f, -1f), new Vector3(0.25f, -0.22f, -1f), 0.07f),
-                    ("HorseLink", "Foot", new Vector3(0.05f, -0.05f, 1f), new Vector3(0.22f, -0.05f, 1f), 0.04f),
+                    ("Calf", "HorseLink", new Vector3(0f, -0.10f, -1f), new Vector3(0.70f, -0.22f, -1f), 0.07f),
+                    ("HorseLink", "Foot", new Vector3(0.05f, -0.05f, 1f), new Vector3(0.24f, -0.05f, 1f), 0.04f),
                     ("Foot", "Toe_2", new Vector3(0f, -0.1f, 1f), new Vector3(0f, -0.1f, 1f), 0.02f),
                 };
                 foreach (var l in legs)

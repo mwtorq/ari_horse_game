@@ -1,2 +1,0 @@
-## backlog: Open
-| B2158 | Vine rows show as rows from the hills | built, not yet seen in Unity | Coordinator → Ridge Vineyard thread | 2027-01-01 | Part of B1984: `world-ridge-vineyard-over` read 82 in build 3756 (run 53144731484): one dark block of leaves. Each row is now lit along its top and shaded low on its sides, the leaf green is warmer and the spring green calmer, the fence wires are drawn only near (they broke into black dots from afar), and the bunkhouse roof is dull old tin. |

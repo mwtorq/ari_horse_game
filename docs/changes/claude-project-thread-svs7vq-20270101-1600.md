@@ -1,2 +1,0 @@
-## backlog: Open
-| B2249 | In the bright style, vines and town shrubs are shaded as leaves | built, not yet seen in Unity | Ridge Vineyard thread | 2027-01-01 | Part of B1984, from build 3765 (run 53173586494), `world-ridge-vineyard-over-style`: the vine rows were shaded like painted wood, in near-black and pale patches like camouflage. Vines, creepers, the farm shop's arbor and Willowmere's shrubs now take the trees' leaf shading, with a warm shade in fall. |

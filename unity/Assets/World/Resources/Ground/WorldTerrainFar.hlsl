@@ -199,9 +199,49 @@ half3 WorldLaneSnow(float3 p, half up, half3 albedo, half weight)
     return lerp(albedo, half3(0.62h, 0.66h, 0.72h) * (1.0h + 0.10h * rim) * weight, lies * dirt * 0.88h);
 }
 
+// The red country is laid down in beds, and its models show them, but the land between was one even red slope, like poured sand
+// (B1984, build 3770: Mesa Tank's hills, the wall beside Hidden Falls, the canyon's rim). Steep red ground now shows beds of
+// uneven thickness, light and dark, that rise and dip a little as they run on; heaps of rubble lie flatter and show none.
+// Returns what to multiply the ground by.
+half WorldRedBeds(float3 p, float3 dx, float3 dy, half up, half3 albedo)
+{
+    half red = smoothstep(2.4h, 3.6h, albedo.r / max(albedo.g, 0.0005h)) * smoothstep(0.82h, 0.64h, up) * _WorldFarGrainOn;
+    UNITY_BRANCH
+    if (red < 0.01h) return 1.0h;
+    float dip = (SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz / 61.0, 4.5).g * 2.0 - 1.0) * 5.0;
+    float2 at = float2(p.y + dip, (p.x + p.z) * 0.066);              // the picture's other way is the run along the face, slowly
+    float2 ax = float2(dx.y, (dx.x + dx.z) * 0.066), ay = float2(dy.y, (dy.x + dy.z) * 0.066);
+    half thick = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, at / 23.0 + float2(0.0, 0.11), ax / 23.0, ay / 23.0).r * 2.0h - 1.0h;
+    half thin = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, at / 7.3 + float2(0.37, 0.53), ax / 7.3, ay / 7.3).r * 2.0h - 1.0h;
+    return 1.0h + clamp(thick * 1.1h + thin * 0.85h, -0.5h, 0.55h) * red;
+}
+
+// The Old Quarry's benches and pit are cut in rings around one middle, so which way a wall faces, and how far along it a spot
+// lies, come from that middle. Worked out from the land's corners (every 2.3 m, on walls 7 m high) they turned from one triangle
+// to the next: pleats and arrowheads all along the faces, and the sky's blue on them as if they lay open to it (B2401, build
+// 3770, world-new-quarry).
+static const float2 worldQuarryMiddle = float2(1702.0, 3710.5);
+bool WorldQuarryWall(float3 p, half up)
+{
+    float2 off = p.xz - worldQuarryMiddle;
+    return up < 0.80h && dot(off, off) < 136.0 * 136.0 && _WorldFarGrainOn > 0.5h;
+}
+float WorldQuarryAlong(float2 xz)                                           // meters along the wall, the same from its foot to its top
+{
+    float2 off = xz - worldQuarryMiddle;
+    float r = length(off);
+    return atan2(off.x, off.y) * (r < 48.0 ? 40.0 : 52.0 + 19.0 * round((r - 52.0) / 19.0));
+}
+half3 WorldQuarryNormal(float3 p, half3 n)
+{
+    half2 in_ = half2(normalize(worldQuarryMiddle - p.xz));
+    return normalize(lerp(n, half3(in_.x, 0.10h, in_.y), 0.82h));
+}
+
 half3 WorldQuarryStone(float3 p, half3 lie, half3 albedo)
 {
     float3 dx = ddx(p), dy = ddy(p);
+    albedo *= WorldRedBeds(p, dx, dy, lie.y, albedo);
     float2 off = p.xz - float2(1700.0, 3710.0);
     half here = smoothstep(190.0 * 190.0, 172.0 * 172.0, dot(off, off)) * _WorldFarGrainOn;
     UNITY_BRANCH
@@ -209,14 +249,23 @@ half3 WorldQuarryStone(float3 p, half3 lie, half3 albedo)
     half level = dot(albedo, half3(0.3h, 0.59h, 0.11h));
     here *= smoothstep(0.66h, 0.52h, level);                                // snow stays snow
     half own = level / 0.325h;                                              // the picture's light and dark around its middle tone
-    if (lie.y >= 0.62h)                                                     // floors and benches: dust and chips, where no grass grows
+    bool ring = WorldQuarryWall(p, lie.y);
+    if (ring) here *= 1.0h - WorldGrassCover(albedo) * smoothstep(0.55h, 0.65h, lie.y);      // the hill's own grass stays
+    if (!ring && lie.y >= 0.62h)                                            // floors and benches: dust and chips, where no grass grows
     {
         half chips = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz / 5.0, dx.xz / 5.0, dy.xz / 5.0).r * 2.0h - 1.0h;
-        half3 dust = half3(1.07h, 1.0h, 0.90h) * (0.42h * pow(max(own, 0.02h), 0.4h) * (1.0h + 0.18h * chips));
+        half3 dust = half3(1.12h, 1.0h, 0.82h) * (0.42h * pow(max(own, 0.02h), 0.4h) * (1.0h + 0.18h * chips));
         return lerp(albedo, dust, here * (1.0h - WorldGrassCover(albedo)));
     }
     bool east = abs(lie.x) > abs(lie.z) * 1.27h;
     float along = east ? p.z : p.x, dax = east ? dx.z : dx.x, day = east ? dy.z : dy.x;
+    if (ring)
+    {
+        float2 way = normalize(p.xz - worldQuarryMiddle).yx * float2(1.0, -1.0);         // along the wall
+        along = WorldQuarryAlong(p.xz);
+        dax = dot(dx.xz, way);
+        day = dot(dy.xz, way);
+    }
     half4 rough = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, float2(along, p.y) / 23.0, float2(dax, dx.y) / 23.0, float2(day, dy.y) / 23.0);
     half wet = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, float2(along / 11.0, p.y / 130.0), float2(dax / 11.0, dx.y / 130.0), float2(day / 11.0, dy.y / 130.0)).g * 2.0h - 1.0h;
     half uneven = rough.r * 2.0h - 1.0h;
@@ -225,12 +274,13 @@ half3 WorldQuarryStone(float3 p, half3 lie, half3 albedo)
     float chance = frac(sin(block * 12.99 + bed * 78.23) * 437.58);
     float wideStep = length(float2(dax, day)), tallStep = length(float2(dx.y, dy.y));
     half tone = 1.0h + (chance - 0.5) * 0.45h;
-    tone *= 1.0h - 0.58h * WorldSeam(up, 0.03, tallStep / 2.33);
-    tone *= 1.0h - 0.48h * WorldSeam(run, 0.014, wideStep / 3.7) * step(0.25, chance);
+    half worn = smoothstep(0.30h, 0.62h, rough.g);                          // a cut shows in places and is lost in others: unbroken lines looked like brickwork
+    tone *= 1.0h - 0.46h * worn * WorldSeam(up, 0.02, tallStep / 2.33);
+    tone *= 1.0h - 0.42h * worn * WorldSeam(run, 0.011, wideStep / 3.7) * step(0.45, chance);
     half rib = 0.5 + 0.5 * cos(along * (6.28318 / 0.34));                   // the halves of the drill holes, 34 cm apart
     tone *= 1.0h - 0.26h * rib * rib * rib * rib * smoothstep(0.25, 0.6, chance) * smoothstep(0.28, 0.1, wideStep);
     tone *= 1.0h + wet * 0.4h + uneven * 0.12h;
-    return lerp(albedo, half3(1.03h, 1.0h, 0.93h) * (0.48h * tone * pow(max(own, 0.02h), 0.32h)), here);
+    return lerp(albedo, half3(1.06h, 1.0h, 0.86h) * (0.48h * tone * pow(max(own, 0.02h), 0.22h)), here);
 }
 
 void WorldFarGrain(inout InputData inputData, inout half3 albedo)
@@ -277,6 +327,7 @@ void WorldFarNormal(inout InputData inputData)
 {
 #ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
     inputData.normalWS = NormalizeNormalPerPixel(TransformObjectToWorldNormal(WorldGroundNormal(worldTileUV, worldCorner)));
+    if (WorldQuarryWall(inputData.positionWS, inputData.normalWS.y)) inputData.normalWS = WorldQuarryNormal(inputData.positionWS, inputData.normalWS);
     #if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON) && !defined(PROBE_VOLUMES_L1) && !defined(PROBE_VOLUMES_L2) && !defined(_SCREEN_SPACE_IRRADIANCE)
     inputData.bakedGI = SampleSHPixel(worldCornerSH, inputData.normalWS);
     #endif
