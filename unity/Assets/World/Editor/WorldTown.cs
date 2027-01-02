@@ -493,6 +493,7 @@ namespace World.EditorTools
             { "desert_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.99f, 0.85f, 0.69f), 0.05f) },   // the Canyon Cave's mouth: the same beds as tan sandstone, like the hill it opens in (B1984: gray in the sand)
             { "t_quarryface", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the benches' cut faces (make_quarry_face.py, B1984)
             { "t_quarryface_old", new Spec(Tex + "town_quarry_old_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // faces cut long ago, stained by the weather
+            { "t_quarrytop", new Spec(Tex + "town_quarry_top_diff.jpg", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the blocks' tops: the floors' dust and chips (WorldQuarryStone), so no slab stands out of the ground
             { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
             { "t_sawn_old", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.91f, 0.945f, 0.95f), 0.05f) },
             { "quarry_loose", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.98f, 1.02f, 1.04f), 0.05f) },    // waste rock by the faces (B2333), the gray of WorldQuarryStone
