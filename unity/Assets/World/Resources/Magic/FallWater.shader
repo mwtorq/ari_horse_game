@@ -81,17 +81,23 @@ Shader "World/FallWater"
                     float fall = max(uv.y, 0.0);
                     float since = (sqrt(4.0 + 19.6 * fall) - 2.0) / 9.8;             // seconds since this water left the lip
                     float x = across * (part < 0.5 ? 0.62 : 0.24) + part * 0.37;
-                    x += 0.005 * sin(fall * 1.1 + across * 5.0 - time * 2.3) + 0.004 * sin(fall * 2.7 - across * 9.0 - time * 3.1);   // the threads wander
+                    x += 0.002 * sin(fall * 1.1 + across * 5.0 - time * 2.3) + 0.0016 * sin(fall * 2.7 - across * 9.0 - time * 3.1);  // the threads wander
                     float3 a = Mask(float2(x, (since - time) * 0.62));
                     float3 b = Mask(float2(x * 1.9 + 0.31, (since - time * 0.94) * 0.85 + 0.43));
                     float thread = a.r * 0.55 + b.r * 0.45;
                     float body = a.g * 0.55 + b.g * 0.45;
                     float torn = saturate(fall / 13.0);
-                    float edge = smoothstep(0.5 - 0.08 * torn, 1.0, side);          // the sheet breaks into threads toward its edges
-                    float hold = part < 0.5 ? 1.06 - 0.24 * torn : 0.5 - 0.1 * torn;
-                    float solid = smoothstep(0.0, 0.42, hold * (0.55 + 0.45 * body) + 0.42 * thread - 0.42 - 0.95 * edge);
+                    // It hung like combed hair from a square-cut top (build 3770): long smooth threads from lip to pool. Falling
+                    // water breaks up as it gains speed, so short bursts of white now race down through the threads, more of
+                    // them lower down; the edges fray, and at the lip it comes out between the stones here and there.
+                    float burst = Mask(float2(x * 1.3 + 0.17, (since - time * 0.97) * 1.5)).b * 0.5 + Mask(float2(x * 2.7 + 0.6, (since - time * 0.9) * 2.6)).b * 0.5;
+                    burst = (burst - 0.5) * (0.35 + torn);
+                    float edge = smoothstep(0.5 - 0.14 * torn, 1.0, side + 0.22 * (body - 0.5) + 0.1 * (thread - 0.5));          // the sheet breaks into threads toward its edges
+                    float hold = part < 0.5 ? 1.02 - 0.2 * torn : 0.5 - 0.1 * torn;
+                    float solid = smoothstep(0.0, 0.5, hold * (0.55 + 0.45 * body) + 0.36 * thread + 0.5 * burst - 0.42 - 0.95 * edge);
                     solid *= smoothstep(1.0, 0.9, side) * (part < 0.5 ? 0.95 : 0.8 * smoothstep(0.0, 0.5, fall));
-                    float white = saturate(0.55 * thread + 0.55 * body + 0.25 * torn);
+                    solid *= smoothstep(0.0, 0.7, fall + 0.9 * (body - 0.5) + 0.5 * (thread - 0.5) - 0.25 * side + 0.25);
+                    float white = saturate(0.3 + 0.36 * thread + 0.36 * body + 0.7 * burst + 0.12 * torn);
                     return float2(white, solid);
                 }
                 if (part < 2.5)

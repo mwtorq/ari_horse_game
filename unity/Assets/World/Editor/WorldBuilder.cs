@@ -807,6 +807,15 @@ namespace World.EditorTools
                     g.prototypes = g.prototypes.Append(fern).ToArray();
                     g.sizes = g.sizes.Append(new Vector4(0.75f, 1.2f, 0.7f, 1.1f)).ToArray();
                 }
+                // Dry bunch grass: the long grass's own blades, in the olive and straw of the dry ground they stand on
+                // (Tools/world/make_dry_tufts.py). "tuft" in its material's name gives it the fall and winter pictures.
+                var dry = CoverTuft(g.prototypes[tallAt], null, "world_dry_tuft_atlas", "ground_tufts_dry");
+                if (dry != null)
+                {
+                    g.dry = g.prototypes.Length;
+                    g.prototypes = g.prototypes.Append(dry).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.8f, 1.35f, 0.5f, 1.0f)).ToArray();
+                }
                 var grain = CoverTuft(g.prototypes[tallAt], "FieldGrain", "world_grain_atlas", "field_grain");
                 if (grain != null)
                 {
@@ -833,7 +842,8 @@ namespace World.EditorTools
         /// ripe wheat (Tools/world/make_grain.py) and the woods' sword ferns (Tools/world/make_ferns.py).</summary>
         static GameObject CoverTuft(GameObject grass, string model, string picture, string named)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            var src = model == null ? grass : AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");      // null: the grass's own blades
+            model ??= named;
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/Textures/{picture}.png");
             var blades = grass.GetComponentInChildren<MeshRenderer>(true);
             var mesh = src != null ? src.GetComponentInChildren<MeshFilter>(true) : null;

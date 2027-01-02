@@ -199,9 +199,27 @@ half3 WorldLaneSnow(float3 p, half up, half3 albedo, half weight)
     return lerp(albedo, half3(0.62h, 0.66h, 0.72h) * (1.0h + 0.10h * rim) * weight, lies * dirt * 0.88h);
 }
 
+// The red country is laid down in beds, and its models show them, but the land between was one even red slope, like poured sand
+// (B1984, build 3770: Mesa Tank's hills, the wall beside Hidden Falls, the canyon's rim). Steep red ground now shows beds of
+// uneven thickness, light and dark, that rise and dip a little as they run on; heaps of rubble lie flatter and show none.
+// Returns what to multiply the ground by.
+half WorldRedBeds(float3 p, float3 dx, float3 dy, half up, half3 albedo)
+{
+    half red = smoothstep(2.4h, 3.6h, albedo.r / max(albedo.g, 0.0005h)) * smoothstep(0.82h, 0.64h, up) * _WorldFarGrainOn;
+    UNITY_BRANCH
+    if (red < 0.01h) return 1.0h;
+    float dip = (SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz / 61.0, 4.5).g * 2.0 - 1.0) * 5.0;
+    float2 at = float2(p.y + dip, (p.x + p.z) * 0.066);              // the picture's other way is the run along the face, slowly
+    float2 ax = float2(dx.y, (dx.x + dx.z) * 0.066), ay = float2(dy.y, (dy.x + dy.z) * 0.066);
+    half thick = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, at / 23.0 + float2(0.0, 0.11), ax / 23.0, ay / 23.0).r * 2.0h - 1.0h;
+    half thin = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, at / 7.3 + float2(0.37, 0.53), ax / 7.3, ay / 7.3).r * 2.0h - 1.0h;
+    return 1.0h + clamp(thick * 1.1h + thin * 0.85h, -0.5h, 0.55h) * red;
+}
+
 half3 WorldQuarryStone(float3 p, half3 lie, half3 albedo)
 {
     float3 dx = ddx(p), dy = ddy(p);
+    albedo *= WorldRedBeds(p, dx, dy, lie.y, albedo);
     float2 off = p.xz - float2(1700.0, 3710.0);
     half here = smoothstep(190.0 * 190.0, 172.0 * 172.0, dot(off, off)) * _WorldFarGrainOn;
     UNITY_BRANCH
