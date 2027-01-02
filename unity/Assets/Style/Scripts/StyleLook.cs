@@ -33,10 +33,17 @@ namespace Style
 
         static readonly Color SunTint = new Color(1.04f, 0.985f, 0.88f, 1f);
         const float SunGain = 0.95f;                                             // of a sun that is 1.2 since B2314 (1.06 of 1.0 before)
-        const float ShadowGain = 0.63f;                                          // 0.95 becomes about 0.6
-        public static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
-        public static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
-        public static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
+        // The day's fills and shadows are worked out for true color. Until build 3769 the stills were drawn in the other color
+        // setting, and there blue was 1.2 times red in these fills; in true color the same numbers made the fill light over twice
+        // as strong and its blue one and a half times red, and a shadow kept 40% of the sun. So shade was pale and every dry or
+        // white thing in it violet or gray (build 3770, style-winter-forest and style-fall-forest).
+        const float ShadowGain = 0.90f;                                          // 0.95 becomes about 0.85
+        static readonly Color SkyFill = new Color(1.07f, 1.10f, 1.13f, 1f);
+        static readonly Color SideFill = new Color(1.13f, 1.16f, 1.18f, 1f);
+        static readonly Color GroundFill = new Color(1.17f, 1.15f, 1.10f, 1f);  // warm light bounced up from the ground
+        // By moonlight the earlier, stronger fills stay: the night yard reads well with them.
+        const float NightShadowGain = 0.63f;
+        static readonly Color NightSkyGain = new Color(1.16f, 1.22f, 1.40f, 1f), NightSideGain = new Color(1.30f, 1.38f, 1.52f, 1f), NightGroundGain = new Color(1.38f, 1.34f, 1.24f, 1f);
         static readonly Color HazeTint = new Color(1.00f, 1.02f, 1.03f, 1f);      // pale sky blue; at 0.94, 1.03, 1.12 far land was flat powder blue (build 3756)
         public const float HazeStart = 0.8f, HazeEnd = 0.9f;          // a little nearer than the everyday haze; at 0.45 and 0.55 half of a wide view was plain blue
         const float ReflectionGain = 0.55f;
@@ -530,7 +537,7 @@ namespace Style
                 dusk = Mathf.Clamp01(((raw.r - raw.b) / Mathf.Max(raw.r, 1e-3f) - 0.2f) * 2.5f);
                 sun.color = sunColor.Put(raw * SunTint);
                 sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain * (1f + 0.7f * night + 0.7f * dusk))).r;
-                sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * ShadowGain)).r;
+                sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * Mathf.Lerp(ShadowGain, NightShadowGain, night))).r;
             }
             // Lit windows and lamps: they come on over the sunset and glow warm all night. By the day clock's own
             // daylight (the editor's stills have no Instance, so they look the clock up), else by the moon's color.
@@ -539,9 +546,10 @@ namespace Style
             float dark = clock != null ? 1f - clock.Daylight : night;
             dark *= 1f - Mathf.Clamp01(Ranch.RanchClock.Indoor);       // from inside the house the night stays dark
             SetGlow(Mathf.Clamp01(Mathf.Max(dark * 1.4f, (dusk - 0.3f) * 0.5f)));
-            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill + NightFill * night + DuskFill * dusk);
-            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill + NightFill * (0.8f * night) + DuskFill * (0.9f * dusk));
-            RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * GroundFill);
+            float hall = Mathf.Clamp01(Ranch.RanchClock.Hall);          // a city hall's own light already holds its fill (HallSky)
+            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * Color.Lerp(Color.Lerp(SkyFill, NightSkyGain, night), Color.white, hall) + NightFill * night + DuskFill * dusk);
+            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * Color.Lerp(Color.Lerp(SideFill, NightSideGain, night), Color.white, hall) + NightFill * (0.8f * night) + DuskFill * (0.9f * dusk));
+            RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * Color.Lerp(Color.Lerp(GroundFill, NightGroundGain, night), Color.white, hall));
             RenderSettings.fogColor = fogColor.Put(fogColor.Take(RenderSettings.fogColor) * HazeTint);
             RenderSettings.fogStartDistance = fogStart.Put(F(fogStart.Take(F(RenderSettings.fogStartDistance)).r * HazeStart)).r;
             RenderSettings.fogEndDistance = fogEnd.Put(F(fogEnd.Take(F(RenderSettings.fogEndDistance)).r * HazeEnd)).r;
