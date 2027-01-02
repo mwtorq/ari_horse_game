@@ -312,12 +312,9 @@ namespace World.EditorTools
                     float keep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 14f, H(r, c) - meta.seaLevel));
                     float city = Mathf.Max(2400f - x, 2350f - z);   // meters outside the city's corner
                     keep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 150f, city));
-                    foreach (var p in rivers)
-                    {
-                        if (keep <= 0f) break;
-                        float away = Vector2.Distance(p, new Vector2(x, z));
-                        if (away < 50f) keep = Mathf.Min(keep, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 50f, away)));
-                    }
+                    float away = 1000f;
+                    if (keep > 0f) foreach (var p in rivers) away = Mathf.Min(away, Vector2.Distance(p, new Vector2(x, z)));
+                    if (away < 50f) keep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 50f, away));
                     if (keep <= 0f) continue;
                     float t = 1f - edge / foot;
                     float up = t * t * (3f - 2f * t);
@@ -340,6 +337,16 @@ namespace World.EditorTools
                     float ledge = (whole + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.85f, level - whole)) - level) * step;
                     float ledgy = 0.75f * Mathf.InverseLerp(0.3f, 0.6f, Mathf.PerlinNoise(x * 0.02f + 150.3f, z * 0.02f + 61.9f));
                     float add = Mathf.Max(0f, up * (tall + crag) + ledge * ledgy) * keep;
+                    // The river has worn itself a valley through the mountains, with spurs down to the water on both sides.
+                    // Opened only 50 m out, the peaks stood 120 m high on either hand of it and the gap was a slot, as if cut
+                    // with a knife (B1984, build 3770, world-new-pass).
+                    if (away < 400f)
+                    {
+                        float side = Mathf.Max(0f, away - 14f) * (0.62f + 0.34f * Mathf.PerlinNoise(x * 0.017f + 31.7f, z * 0.017f + 171.3f)) + 9f * rib;
+                        side = Mathf.Max(0f, side);
+                        float blend = Mathf.Clamp01(0.5f + (add - side) / 36f);         // rounded where the valley's side meets the old slope
+                        add = Mathf.Max(0f, Mathf.Lerp(add, side, blend) - 9f * blend * (1f - blend));
+                    }
                     top = Mathf.Max(top, add);
                     int i = r * N + c;
                     hq[i] = (ushort)Mathf.Clamp(hq[i] + Mathf.RoundToInt(add / meta.heightScale * 65535f), 0, 65535);
@@ -2073,7 +2080,7 @@ namespace World.EditorTools
                     ("world-farm-fields", new Vector2(961f, -537f), new Vector2(1020f, -470f), 2.2f),        // over the wheat beside the road (B1984)
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1560f, 1700f), new Vector2(-1760f, 1990f), 26f),
-                    ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),
+                    ("world-desert", new Vector2(-2850.0f, -3205.0f), new Vector2(-2770.0f, -2960.0f), 2.5f),
                     ("world-tundra", new Vector2(2400.0f, -2400.0f), new Vector2(3200.0f, -3200.0f), 1.7f),
                     // the edge of the world (B1553): snow, desert, green country and the coast
                     ("world-edge-south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
