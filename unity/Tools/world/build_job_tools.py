@@ -699,7 +699,7 @@ def _jersey_folded(name, body, trim):
     nx, ny = 30, 26
     mi, ti, ii = m._mat(body), m._mat(trim), m._mat("jersey_in")
     bf, tf, inf = [], [], []
-    NECK = Vector((0, -HY + 0.035, 0))
+    NECK = Vector((0, -HY + 0.03, 0))
 
     def top(x, y):
         u, v = x / HX, y / HY
@@ -709,7 +709,7 @@ def _jersey_folded(name, body, trim):
         z += 0.0025 * noise.noise(Vector((x * 14, y * 14, 5.0))) * (1 - edge ** 4)
         z -= 0.003 * math.exp(-((y - 0.085) / 0.006) ** 2)                 # the crease where the tail is tucked under
         z -= 0.002 * math.exp(-((abs(x) - 0.118) / 0.006) ** 2)            # the two creases where the sleeves fold back
-        d = math.hypot((x - NECK.x) / 0.058, (y - NECK.y) / 0.034)
+        d = math.hypot((x - NECK.x) / 0.05, (y - NECK.y) / 0.028)
         if d < 1:
             z -= 0.006 * (1 - d ** 4)                                      # the neck opening dips
         return z
@@ -733,7 +733,7 @@ def _jersey_folded(name, body, trim):
         for j in range(ny):
             f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
             c = f.calc_center_median()
-            d = math.hypot((c.x - NECK.x) / 0.058, (c.y - NECK.y) / 0.034)
+            d = math.hypot((c.x - NECK.x) / 0.05, (c.y - NECK.y) / 0.028)
             if d < 1:
                 f.material_index = ii; inf.append(f)
             elif -0.01 < c.y < 0.03 or 0.04 < c.y < 0.056:
@@ -760,9 +760,15 @@ def _jersey_folded(name, body, trim):
     ring = []
     for k in range(25):
         a = 2 * math.pi * k / 24
-        x, y = NECK.x + 0.058 * math.cos(a), NECK.y + 0.034 * math.sin(a)
-        ring.append(Vector((x, y, top(x, y) + 0.004)))
+        x, y = NECK.x + 0.05 * math.cos(a), NECK.y + 0.028 * math.sin(a)
+        # the back of the collar stands up where the jersey is folded under it (build 3766: a flat ring read as a plate)
+        ring.append(Vector((x, y, top(x, y) + 0.004 + 0.007 * max(0.0, -math.sin(a)))))
     m.tube(ring, 0.0055, trim, 6, caps=False)
+    # the team crest sewn on the left chest, and the shoulder seams running out from the collar
+    m.box(Vector((-0.085, -0.06, top(-0.085, -0.06) + 0.0012)), (0.036, 0.042, 0.0016), trim)
+    for sx in (-1, 1):
+        pts = [Vector((sx * (0.05 + 0.1 * t), -HY + 0.03 - 0.012 * t, 0)) for t in (0.0, 0.5, 1.0)]
+        m.tube([Vector((q.x, q.y, top(q.x, q.y) + 0.0008)) for q in pts], 0.0012, body, 4, caps=False)
     # the maker's label sewn inside the back of the neck
     m.box(Vector((NECK.x, NECK.y + 0.019, top(NECK.x, NECK.y + 0.019) + 0.0012)), (0.03, 0.014, 0.0012), "trim_white")
     return m.done()

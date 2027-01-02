@@ -2114,9 +2114,14 @@ namespace CityLife.EditorTools
             Vector3 across = Vector3.Cross(Vector3.up, front);
             for (int k = -1; k <= 1; k += 2)
             {
+                Vector3 at = bench.position + across * (k * 0.45f) + front * ahead + Vector3.up * BenchSeat;
+                var face = Quaternion.LookRotation(front, Vector3.up);
+                // Not where a sitter would be inside a post or a wall beside the bench (as SeatCheck looks, B1444).
+                if (Physics.OverlapBox(at + Vector3.up * 0.55f, new Vector3(0.14f, 0.35f, 0.14f), face, ~0, QueryTriggerInteraction.Ignore)
+                    .Any(c => !c.transform.IsChildOf(bench) && c.GetComponent<CharacterController>() == null)) { Debug.Log($"[CityLife] bench place left out, something stands in it: {bench.name} at {at}"); continue; }
                 var place = new GameObject("SeatSpot").transform;
                 place.SetParent(bench, false);
-                place.SetPositionAndRotation(bench.position + across * (k * 0.45f) + front * ahead + Vector3.up * BenchSeat, Quaternion.LookRotation(front, Vector3.up));
+                place.SetPositionAndRotation(at, face);
                 var spot = place.gameObject.AddComponent<global::World.SeatSpot>();
                 spot.width = 0.6f; spot.depth = 0.42f; spot.height = BenchSeat; spot.back = true; spot.model = bench;
             }
@@ -2366,6 +2371,7 @@ namespace CityLife.EditorTools
         /// benches in three, and both benches at the playground.</summary>
         static void CafeGuests(CityLife cl, Transform root, Transform world)
         {
+            Physics.SyncTransforms();
             Debug.Log($"[CityLife] park benches with places to sit: {ParkBenchPlaces(cl, world)}");
             var holder = new GameObject("CafeGuests").transform;
             holder.SetParent(root, false);
@@ -2389,7 +2395,7 @@ namespace CityLife.EditorTools
             {
                 bool play = bench.Key.name.StartsWith("PlayBench_"), own = bench.Key.name != "Bench";
                 int kind = bn++ % 3;
-                if (kind == 2 && !play) continue;
+                if (kind == 2 && !play || bench.Count() < 2) continue;                              // and never the only place on a bench
                 chairs.Add(bench.OrderBy(s => Vector3.Dot(s.transform.position - bench.Key.position, s.transform.right)).ElementAt((bn / 3) % 2));
                 backs.Add(own ? new Vector2(0.225f, 0.475f) : new Vector2(0.275f, 0.445f));       // where a hand lies on the top of each kind's back
             }
