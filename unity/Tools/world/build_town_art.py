@@ -3588,13 +3588,14 @@ def mine_track():
     return m.finish()
 
 
-def cave_mouth(path=None, open_back=False, rock="rock_face"):
+def cave_mouth(path=None, open_back=False, rock="rock_face", cover="t_moss"):
     """A rock outcrop with an arched cave mouth in it. Front (the mouth) is Blender -Y; the mouth is about 5 m wide and
     high and its floor is open to walk into. The outcrop, the arch and the short tunnel are one skin: rings that start at
     the cave's first cross-section (cave_layout: 4.8 x 4.9 m at y 6.8), come out through the tunnel, turn over the lip and
     spread over the face to the hill behind. (Until B1984 it was a smooth dome clad in scanned sheets with a square box
     for a doorway: build 3765 showed a brown bell with a door in it, and daylight past the box's corner.)
-    rock: the face's material (pale stone for the one in the desert hills). path is no longer used."""
+    rock: the face's material (pale stone for the one in the desert hills). cover: what lies on the ledges: moss in green
+    country, snow at Frost Cave (its ledges were bare among snowy pines), None in the desert. path is no longer used."""
     import random
     from mathutils import noise
     rnd = random.Random(7)
@@ -3673,12 +3674,50 @@ def cave_mouth(path=None, open_back=False, rock="rock_face"):
         for i in range(K - 1):
             f = bm.faces.new((V[j][i], V[j][i + 1], V[j + 1][i + 1], V[j + 1][i]))
             f.material_index = rows[j + 1][1] if j else 1
+            if 0 < j < TUN + 2 and j / TUN > 0.52 + 0.30 * n3(*f.calc_center_median(), 0.8, 3.0):
+                f.material_index = 0                          # the face's own stone runs a few steps in: the cave's brown rock began right at the lip, like a painted door frame
     bm.normal_update()
     probe = min((f for f in bm.faces if f.material_index == 0), key=lambda f: (f.calc_center_median() - Vector((6, 0, 4))).length)
     if probe.normal.y > 0:
         for f in bm.faces:
             f.normal_flip()
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='SHORT_EDGE')
+    dress = None
+    if cover:                                                 # a skin over the tops of the ledges, its rim sunk in the rock
+        bm.normal_update()
+        snow = cover.startswith("t_snow")
+        need, thick = (0.33, 0.17) if snow else (0.50, 0.03)
+        def lies(f):
+            c = f.calc_center_median()
+            if f.material_index or c.z < (0.05 if snow else 0.3) or (c.y > 9.0 and not snow):
+                return False
+            patch = 0.16 * n3(c.x, c.y, c.z, 0.55, 12.0) + (0.0 if snow else 0.5 * n3(c.x, c.y, c.z, 0.21, 21.0))
+            return f.normal.z > need - patch
+        top = {f for f in bm.faces if lies(f)}
+        for _ in range(2):                                    # no single teeth along the rim
+            top = {f for f in bm.faces if not f.material_index and sum(l.link_loop_radial_next.face in top for l in f.loops) + (f in top) >= 3} | \
+                  {f for f in top if sum(l.link_loop_radial_next.face in top for l in f.loops) >= 2}
+        cm, twin = bmesh.new(), {}
+        for f in top:
+            vs = []
+            for v in f.verts:
+                if v not in twin:
+                    inner = all(g in top for g in v.link_faces)
+                    lift = thick * (1 + 0.6 * n3(*v.co, 1.1, 30.0)) if inner else -0.03
+                    twin[v] = cm.verts.new(v.co + v.normal * lift * 0.4 + Vector((0, 0, lift * 0.7)))
+                vs.append(twin[v])
+            cm.faces.new(vs)
+        cm.normal_update()
+        cm.loops.layers.uv.new("UVMap")
+        dm = bpy.data.meshes.new("CaveCover")
+        cm.to_mesh(dm)
+        cm.free()
+        dm.materials.append(bpy.data.materials.get(cover) or bpy.data.materials.new(cover))
+        dress = bpy.data.objects.new("CaveCover", dm)
+        bpy.context.scene.collection.objects.link(dress)
+        _box_uv(dress, UVS.get(cover, 3.0))
+        for q_ in dm.polygons:
+            q_.use_smooth = True
     uvl = bm.loops.layers.uv.new("UVMap")
     me = bpy.data.meshes.new("CaveMound")
     bm.to_mesh(me)
@@ -3702,7 +3741,7 @@ def cave_mouth(path=None, open_back=False, rock="rock_face"):
     rocks = t.finish()
     _box_uv(rocks, 4.0, only=rock)
     soften(rocks, angle=45.0)
-    return [mound, rocks]
+    return [mound, rocks] + ([dress] if dress else [])
 
 
 def cave_system(k):
@@ -15618,7 +15657,8 @@ def export_caves():
     clear()
     export(cave_mouth(open_back=True), "CaveMouthOpen", smooth=True)
     clear()
-    export(cave_mouth(open_back=True, rock="desert_wall"), "CaveMouthOpenPale", smooth=True)      # Canyon Cave, in the desert hills
+    export(cave_mouth(open_back=True, cover="t_snow_pack"), "CaveMouthOpenSnow", smooth=True)      # Frost Cave
+    export(cave_mouth(open_back=True, rock="desert_wall", cover=None), "CaveMouthOpenPale", smooth=True)      # Canyon Cave, in the desert hills
     for k in range(1, 9):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454), 8 the Old Quarry's gallery (B1679)
         clear()
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
