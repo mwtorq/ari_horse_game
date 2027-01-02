@@ -237,6 +237,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
             Debug.Log($"[CityLife] street lamps between the corners: {MidBlockLamps(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window light: {ShopSpill(cl, life.transform, data.props)} patches on the sidewalks after dark");
+            Debug.Log($"[CityLife] roof warning lights: {RoofLights(cl, life.transform, world, data.props)}");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -2434,6 +2435,79 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] lamps over the shop signs: {SignLamps(cl, holder, signs, awnings)}");
             Debug.Log($"[CityLife] neon signs: {Neon(cl, holder, neon)}");
             return made;
+        }
+
+        /// <summary>Red warning lights for aircraft on every city building of 60 m and more (B2494): one on the tip of a spire or a mast, or one
+        /// on each corner of the highest roof, found on the building's own model. One mesh for the whole city, drawn by CityLife/LampGlare
+        /// from dusk to dawn. The night skyline was all window light.</summary>
+        static string RoofLights(CityLife cl, Transform root, Transform world, Prop[] props)
+        {
+            if (glareMat == null)
+            {
+                var shader = Shader.Find("CityLife/LampGlare");
+                if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] roof warning lights FAIL: the CityLife/LampGlare shader did not compile"); return "none"; }
+                glareMat = new Material(shader) { name = "CityCar_LampGlare" };
+            }
+            var standing = world.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).Where(t => cl.InCity(t.position)).ToLookup(t => t.name);
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var kind = new List<Vector2>(); var tri = new List<int>();
+            int towers = 0, lamps = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !(p.m.StartsWith("City") || p.m.StartsWith("LM_") || p.m.StartsWith("Lm"))) continue;
+                var at = standing[p.m].FirstOrDefault(t => Mathf.Abs(t.position.x - p.x) < 1f && Mathf.Abs(t.position.z - p.z) < 1f);
+                if (at == null) continue;
+                var parts = at.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.bounds.max.y > cl.walkY + 60f).Select(r => r.GetComponent<MeshFilter>()).Where(f => f != null && f.sharedMesh != null).ToArray();
+                if (parts.Length == 0) continue;
+                float top = parts.Max(f => f.GetComponent<MeshRenderer>().bounds.max.y);
+                var high = new List<Vector3>();
+                foreach (var f in parts)
+                {
+                    var m = f.transform.localToWorldMatrix;
+                    foreach (var q in f.sharedMesh.vertices) { var w = m.MultiplyPoint3x4(q); if (w.y > top - 3f) high.Add(w); }
+                }
+                if (high.Count == 0) continue;
+                top = high.Max(q => q.y);                                            // the model's own top: a turned part's box can stand over it
+                high.RemoveAll(q => q.y < top - 0.25f);
+                if (top < cl.walkY + 60f) continue;
+                var mid = new Vector3(high.Average(q => q.x), top, high.Average(q => q.z));
+                var spots = new List<Vector3>();
+                if (high.Max(q => CityLife.Flat(q - mid).magnitude) < 1.6f) spots.Add(mid);
+                else
+                    foreach (var way in new[] { new Vector3(1f, 0f, 1f), new Vector3(1f, 0f, -1f), new Vector3(-1f, 0f, -1f), new Vector3(-1f, 0f, 1f) })
+                    {
+                        var out_ = Quaternion.Euler(0f, p.r, 0f) * way;
+                        var corner = high.OrderByDescending(q => Vector3.Dot(q - mid, out_)).First();
+                        corner += CityLife.Flat(mid - corner).normalized * 0.15f;                            // on the wall's top, not past its edge
+                        if (!spots.Any(q => CityLife.Flat(q - corner).sqrMagnitude < 4f)) spots.Add(corner);
+                    }
+                towers++;
+                foreach (var spot in spots)
+                {
+                    int k = v.Count;
+                    foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                    { v.Add(spot + Vector3.up * 0.12f); n.Add(Vector3.up); uv.Add(c); kind.Add(new Vector2(0.9f, 5f)); }
+                    tri.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                    lamps++;
+                }
+            }
+            if (lamps == 0) { Debug.LogWarning("[CityLife] roof warning lights FAIL: no building of 60 m found"); return "none"; }
+            var mesh = new Mesh { name = "City_RoofLights" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, kind); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateBounds();
+            var box = mesh.bounds; box.Expand(30f); mesh.bounds = box;                 // the shader spreads each lamp's points out
+            var go = new GameObject("NightGlow") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = glareMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            go.SetActive(false);
+            cl.nightGlows = cl.nightGlows.Append(go).ToArray();
+            return $"{lamps} on {towers} buildings of 60 m and more";
         }
 
         /// <summary>A neon sign in about one shop window in three (B2493, Tools/city/make_neon.py), 6 cm behind the middle pane: a coffee cup or a

@@ -2510,6 +2510,7 @@ Use those only for testing a branch.
     - Posters show on both sides of the end walls, and the stop sign hangs beside its pole (B2235).
   - After dark the shops in the city's buildings are lit inside, their signs glow, and warm light from the windows falls on the sidewalk (B2161).
   - About one shop window in three has a neon sign at night: a horseshoe, a cowboy boot, a hat or a coffee cup, by what the shop sells (B2493).
+  - Red warning lights blink slowly on the roofs and spires of the city's tallest buildings at night (B2494).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
   - The City Horse Market's poster at each end of a shelter shows a chestnut horse before an evening pasture, lit from behind like a light box (B2477).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).
