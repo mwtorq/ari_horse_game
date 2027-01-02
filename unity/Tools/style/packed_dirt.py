@@ -16,7 +16,9 @@ import numpy as np
 from PIL import Image, PngImagePlugin
 from scipy.ndimage import binary_dilation, binary_opening, gaussian_filter, label
 
-TONE = np.array([161.0, 127.0, 107.0])       # with (168,127,103) yards drew flat orange in build 3765: (187,153,107) on screen (B2250)
+# Set from stills drawn in true color, as on a phone (B2311): with (161,127,107) the ranch lane drew rose, (165,139,125); this
+# draws about (163,142,110), a tan. Before that, (168,127,103) drew flat orange in build 3765 (B2250).
+TONE = np.array([159.0, 130.0, 94.0])
 SPREAD = 23.0                                # how far its light and dark grains stand from that
 
 
