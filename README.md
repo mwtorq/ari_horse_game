@@ -728,6 +728,8 @@ Each sport has a venue out in the countryside, with a host:
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
+  - Wheat stands to the hip in fields beside the country roads: green in spring, gold in summer, and cut for fall and winter.
+  - Other fields are stubble with hay stacks, and hedgerows run between them.
   - Woods mix old and young trees, with shrubs, ferns and fallen trunks along their edges by the roads.
   - Snow country melts out in patches over tawny grass at its edge, and the deserts run out into dry grass and sagebrush.
   - Hay stacks everywhere in the country are stacked square bales with soft corners, sunk twine and loose stalks, one pulled off and leaning on the end.
