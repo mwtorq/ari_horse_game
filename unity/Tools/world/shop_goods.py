@@ -12,6 +12,8 @@ import bpy, bmesh, json, math, os, random
 from mathutils import Vector, Matrix
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
+import goods_pictures as gp
+
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"
 A, G = 2048, 12                       # atlas size and cells per side
@@ -107,21 +109,6 @@ def _columns(items, draw):
     for i, it in enumerate(items):
         draw(d, (int(i * w), 0, int((i + 1) * w), S), it)
     return im
-
-
-def _label_strip(d, box, it):
-    """Jar or tin: lid on top, a printed label in the middle, contents below."""
-    x0, y0, x1, y1 = box
-    name, label_col, contents = it
-    d.rectangle([x0, y0, x1, y0 + 70], fill=(150, 150, 150))
-    d.rectangle([x0, y0 + 70, x1, y1], fill=contents)
-    d.rectangle([x0, y0 + 170, x1, y0 + 380], fill=label_col)
-    d.rectangle([x0 + 6, y0 + 180, x1 - 6, y0 + 370], outline=(250, 245, 230), width=4)
-    f = _font(30)
-    words = name.split()
-    for k, wd in enumerate(words):
-        tw = d.textlength(wd, font=f)
-        d.text(((x0 + x1 - tw) / 2, y0 + 240 + k * 40 - 20 * (len(words) - 1)), wd, font=f, fill=(250, 245, 230))
 
 
 # Painted trade boards over the back shelves (B511: the walls say what the shop sells). Six boards per atlas block.
@@ -446,19 +433,6 @@ def _seed_packets():
     return im
 
 
-def _boxes_grocery():
-    items = [("OATS", (200, 160, 70)), ("FLOUR", (235, 230, 215)), ("SUGAR", (60, 110, 170)), ("CRACKERS", (190, 50, 40))]
-    def draw(d, box, it):
-        x0, y0, x1, y1 = box
-        n, c = it
-        d.rectangle(box, fill=c)
-        d.ellipse([x0 + 20, y0 + 230, x1 - 20, y0 + 400], fill=(250, 245, 230))
-        f = _font(26 if len(n) > 6 else 34)
-        tw = d.textlength(n, font=f)
-        d.text(((x0 + x1 - tw) / 2, y0 + 120), n, font=f, fill=(250, 245, 230) if sum(c) < 500 else (60, 40, 20))
-    return _columns(items, draw)
-
-
 def _rosettes():
     cols = [(30, 60, 160), (190, 30, 30), (240, 240, 240), (230, 190, 40)]
     S = 512
@@ -524,6 +498,15 @@ class Atlas:
         pad = 2.0
         self.cells[key] = ((px + pad) / A, 1.0 - (py + sz - pad) / A, (sz - 2 * pad) / A)
 
+    def repaint(self, key, diff, smooth=0.25):
+        """A new picture on a cell that is already laid out."""
+        u0, v0, s = self.cells[key]
+        sz = round(s * A + 4)
+        px, py = round(u0 * A - 2), round((1 - v0) * A + 2) - sz
+        self.diff.paste(diff.convert("RGB").resize((sz, sz), Image.LANCZOS), (px, py))
+        self.nor.paste((128, 128, 255), (px, py, px + sz, py + sz))
+        self.mask.paste((0, 0, 0, int(smooth * 255)), (px, py, px + sz, py + sz))
+
     def uv(self, key, u, v, sub=None):
         u0, v0, s = self.cells[key]
         u, v = min(1.0, max(0.0, u)), min(1.0, max(0.0, v))
@@ -577,26 +560,23 @@ class Library:
         at.add("sack_bran", _sack("BRAN", "WHEAT MASH", (100, 70, 30), hessian, 4), rimg("br_hessian_nor.jpg"), smooth=0.05)
         at.add("sack_seed", _sack("GRASS SEED", "PASTURE MIX", (50, 100, 40), hessian, 5), rimg("br_hessian_nor.jpg"), smooth=0.05)
         at.add("sack_flour", _sack("FLOUR", "STONE GROUND", (60, 60, 60), _noise(256, (232, 226, 210), 8, 11), 6), smooth=0.05)
-        at.add("jars_treat", _columns([("APPLE BITS", (170, 40, 30), (200, 90, 60)), ("PEPPER MINTS", (40, 120, 60), (240, 240, 240)),
-                                       ("OAT COOKIES", (140, 90, 40), (190, 150, 90)), ("SUGAR CUBES", (60, 90, 160), (245, 245, 245))],
-                                      _label_strip), smooth=0.6)
-        at.add("jars_food", _columns([("HONEY", (190, 140, 30), (210, 150, 40)), ("JAM", (130, 30, 60), (150, 30, 50)),
-                                      ("PICKLES", (70, 110, 40), (110, 140, 60)), ("PEACHES", (210, 120, 50), (240, 160, 80))],
-                                     _label_strip), smooth=0.6)
-        at.add("tins_care", _columns([("HOOF OIL", (30, 30, 30), (60, 60, 60)), ("FLY SPRAY", (200, 160, 30), (230, 230, 230)),
-                                      ("SHAMPOO", (40, 120, 170), (230, 230, 230)), ("LINIMENT", (150, 40, 40), (230, 230, 230))],
-                                     _label_strip), smooth=0.5, metal=0.3)
-        at.add("tins_vet", _columns([("ELECTRO LYTES", (40, 110, 170), (240, 240, 240)), ("CALM TEA", (90, 130, 70), (240, 240, 240)),
-                                     ("TONIC", (130, 40, 120), (240, 240, 240)), ("WORMER", (180, 60, 30), (240, 240, 240))],
-                                    _label_strip), smooth=0.5)
+        # B2533: cream paper labels with a small picture, their words fitted (they were loud blocks of color with the names cut off)
+        at.add("jars_treat", gp.strips([("APPLE BITS", "HORSE TREATS", (132, 46, 38), "fruit", (168, 92, 62), True), ("PEPPERMINTS", "HARD CANDY", (52, 94, 70), "seal", (212, 196, 186), True),
+                                        ("OAT COOKIES", "HORSE TREATS", (104, 66, 38), "wheat", (172, 134, 86), True), ("SUGAR CUBES", "PURE CANE", (62, 86, 126), "seal", (222, 216, 202), True)], SERIF, 41), smooth=0.5)
+        at.add("jars_food", gp.strips([("HONEY", "WILDFLOWER", (134, 88, 32), "seal", (176, 112, 38), False), ("BERRY JAM", "HOME COOKED", (112, 36, 52), "fruit", (98, 32, 42), False),
+                                       ("PICKLES", "DILL", (66, 88, 48), "leaf", (112, 122, 66), True), ("PEACHES", "IN SYRUP", (160, 86, 44), "fruit", (202, 140, 76), True)], SERIF, 42), smooth=0.5)
+        at.add("tins_care", gp.strips([("HOOF OIL", "PINE TAR", (52, 46, 42), "horse", (72, 62, 52), False), ("FLY SPRAY", "STABLE USE", (150, 112, 40), "horse", (186, 176, 152), False),
+                                       ("SHAMPOO", "COAT & MANE", (52, 94, 118), "horse", (178, 186, 186), False), ("LINIMENT", "RUB IN WELL", (128, 48, 42), "horse", (192, 178, 156), False)], SERIF, 43), smooth=0.45, metal=0.15)
+        at.add("tins_vet", gp.strips([("ELECTROLYTES", "ADD TO WATER", (54, 92, 122), "seal", (200, 200, 194), False), ("CALM TEA", "CHAMOMILE", (86, 104, 66), "leaf", (196, 190, 168), False),
+                                      ("TONIC", "IRON & HERBS", (98, 52, 88), "leaf", (190, 182, 180), False), ("WORMER", "SPRING & FALL", (146, 72, 42), "horse", (204, 194, 174), False)], FONT, 44), smooth=0.45)
         at.add("books", _books(12), bump=0.8, smooth=0.25)
         at.add("seeds", _seed_packets(), smooth=0.2)
-        at.add("grocery", _boxes_grocery(), smooth=0.2)
+        at.add("grocery", gp.cartons(SERIF, 45), smooth=0.2)
         at.add("rosette", _rosettes(), smooth=0.3)
         at.add("lick", _noise(128, (175, 120, 90), 18, 13), bump=1.5, smooth=0.1)
         at.add("carrot", _noise(128, (225, 115, 30), 14, 14), bump=1.0, smooth=0.3)
         at.add("leafy", _noise(128, (70, 120, 40), 22, 15), smooth=0.3)
-        at.add("bread", _noise(128, (175, 110, 50), 16, 16), bump=1.0, smooth=0.25)
+        at.add("bread", gp.crust(46), bump=1.0, smooth=0.2)                               # B2534: a baked crust (the loaves were plain orange)
         at.add("iron", _noise(128, (58, 58, 60), 14, 17), metal=0.9, smooth=0.35)
         at.add("steel", _noise(128, (175, 178, 182), 6, 18), metal=1.0, smooth=0.6)
         at.add("gold", _noise(128, (190, 148, 84), 7, 19), metal=1.0, smooth=0.68)             # B2516: aged brass (it read as yellow plastic)
@@ -638,6 +618,8 @@ class Library:
             g = Goods(self, 0)
             draw(g)
             self._keep(key, g.finish("PG_" + key + "_drawn"))
+        self.fish_cell = "boots_rubber:0"                                                  # B2532: nothing uses the scanned boots' cell now, so the fish lie on it
+        at.repaint(self.fish_cell, gp.fish_skin([p[:2] for p in FISH_PROFILE], FISH_REACH, 47), smooth=0.6)
 
     def _keep(self, key, ob):
         me = ob.data
@@ -1985,10 +1967,13 @@ def chair(g, c, s):
         g.sub = None
 
 
-def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood"):
+def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood", top=None):
     """A table with a thin overhanging top, an apron under it and legs that taper (B2456: it was a slab on four sticks)."""
     R = Matrix.Rotation(rz, 3, 'Z')
-    g.box((c.x, c.y, c.z + h - 0.016), (w, d, 0.032), rz, cell)
+    if top:
+        plank(g, (c.x, c.y, c.z + h - 0.016), (w, d, 0.032), rz, top)                       # B2535: a wooden top on painted legs
+    else:
+        g.box((c.x, c.y, c.z + h - 0.016), (w, d, 0.032), rz, cell)
     for s in (-1, 1):
         q = c + R @ Vector((0, s * (d / 2 - 0.055), h - 0.077))
         plank(g, q, (w - 0.14, 0.02, 0.09), rz, cell)
@@ -2596,7 +2581,7 @@ def _bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 def _dining(g, hw, fl, cols, food):
     """Café or diner tables with chairs and a meal on each."""
     for i, c in enumerate(_islands(hw, fl)):
-        top = table(g, c, w=0.9, d=0.9, h=0.76, cell="paint_white")
+        top = table(g, c, w=0.9, d=0.9, h=0.76, cell="paint_white", top="rack_wood")
         for s in (-1, 1):
             ch = c + Vector((s * 0.7, 0, 0))
             chair(g, ch, s)
@@ -2707,63 +2692,65 @@ def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 
 # ====================================================================== sea city rooms (B511 for the mer city)
 # ------------------------------------------------------------------ fish market (Gull Harbor, B681/B683)
-FISH_KINDS = (  # (back, belly, depth of body / length, tail spread): mackerel, trout, snapper, cod, bass, sea bream
-    ("wool_navy", "steel", 0.2, 1.0), ("felt_brown", "knit_cream", 0.21, 0.8), ("paint_red", "knit_cream", 0.3, 0.9),
-    ("knit_gray", "knit_cream", 0.22, 0.7), ("wool_navy", "steel", 0.26, 0.8), ("steel", "knit_cream", 0.33, 0.9))
+FISH_KINDS = (0.2, 1.0), (0.21, 0.8), (0.3, 0.9), (0.22, 0.7), (0.26, 0.8), (0.33, 0.9)          # (depth of body / length, tail spread): see goods_pictures.FISH
+FISH_PROFILE = [(0.0, 0.08, 0.2), (0.03, 0.45, 0.45), (0.09, 0.72, 0.7), (0.18, 0.9, 0.9), (0.3, 1.0, 1.0), (0.45, 0.95, 0.92),
+                (0.6, 0.78, 0.72), (0.74, 0.52, 0.48), (0.85, 0.3, 0.3), (0.9, 0.22, 0.22)]       # from the snout: (place along, depth, thickness)
+FISH_REACH = 1.6
 
 
 def fish(g, x, y, z, rz, L=0.34, kind=0):
     """A whole fish lying on its side on the ice: a body that is deep behind the head and narrows to the tail stalk,
-    flattened side to side, with a dark back shading to a pale belly, a gill line, an eye, a side fin, a back fin
-    standing off the top edge and a forked tail."""
-    back, belly, deep, spread = FISH_KINDS[kind % len(FISH_KINDS)]
+    flattened side to side, with an eye, a side fin, a back fin standing off the top edge and a forked tail. Its skin is one painted
+    picture seen from the side (B2532: scales, markings, gill and fin rays; it was two flat colors of cloth and paint)."""
+    kind %= len(FISH_KINDS)
+    deep, spread = FISH_KINDS[kind]
     R = Matrix.Rotation(rz, 3, 'Z')
     c = Vector((x, y, z))
     H, W = L * deep * 0.7, L * 0.05               # half the body depth (across y as it lies) and half its thickness (up)
-    # (place along the fish from the snout, depth, thickness): a blunt head, deepest a third back, a slim tail stalk
-    prof = [(0.0, 0.08, 0.2), (0.03, 0.45, 0.45), (0.09, 0.72, 0.7), (0.18, 0.9, 0.9), (0.3, 1.0, 1.0), (0.45, 0.95, 0.92),
-            (0.6, 0.78, 0.72), (0.74, 0.52, 0.48), (0.85, 0.3, 0.3), (0.9, 0.22, 0.22)]
     sides = 12
-    g.sub = None
+    cell = g.lib.fish_cell
+    def skin(pts):
+        g.sub = gp.fish_cell(kind)
+        out = []
+        for p in pts:
+            q = R.transposed() @ (p.co - c)
+            out.append(((0.5 - q.x / L) / 1.12, 0.5 + q.y / (2 * H * FISH_REACH)))
+        return out
     rings = []
-    for t, r, th in prof:
+    for t, r, th in FISH_PROFILE:
         ring = []
         for k in range(sides):
-            a = 2 * math.pi * k / sides
+            v = math.sin(2 * math.pi * k / sides)
             # a lens-shaped section: deep across y, thin vertically, its lower side flat on the ice
-            v = math.sin(a)
-            ring.append(g.bm.verts.new(c + R @ Vector(((0.5 - t) * L, math.cos(a) * H * r, W * th * (1 + v * (0.9 if v > 0 else 0.6))))))
+            ring.append(g.bm.verts.new(c + R @ Vector(((0.5 - t) * L, math.cos(2 * math.pi * k / sides) * H * r, W * th * (1 + v * (0.9 if v > 0 else 0.6))))))
         rings.append(ring)
-    for i in range(len(prof) - 1):
+    for lo, hi in zip(rings, rings[1:]):
         for k in range(sides):
             k2 = (k + 1) % sides
-            mid = math.cos(2 * math.pi * (k + 0.5) / sides)
-            cell = back if mid > 0.05 else belly              # the +y edge is the fish's back
-            q = [rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]]
-            uv = [(prof[i][0], k / sides), (prof[i][0], (k + 1) / sides), (prof[i + 1][0], (k + 1) / sides), (prof[i + 1][0], k / sides)]
-            g._face(q, cell, uv, smooth=True)
-    g._face(rings[0][::-1], belly, [(0.0, 0.5)] * sides)        # the snout
+            q = [lo[k], lo[k2], hi[k2], hi[k]]
+            g._face(q, cell, skin(q), smooth=True)
+    g._face(rings[0][::-1], cell, skin(rings[0][::-1]))         # the snout
     def P(u, v, w):
         return c + R @ Vector(((0.5 - u) * L, v, w))
     top = W * 1.85
-    # the eye and the gill cover's edge on the upturned side
-    e = P(0.07, H * 0.25, top * 0.62)
-    g.lathe((e.x, e.y, e.z - 0.004), [(0.0, 0.0), (L * 0.026, 0.004), (L * 0.022, 0.009), (0.0, 0.011)], "iron", sides=8)
-    g.tube([P(0.15, H * (0.85 - 0.3 * j), top * (0.45 + 0.22 * math.sin(math.pi * j / 4)) + 0.002) for j in range(5)], L * 0.006, back, sides=4)
-    def flap(pts, cell):
+    e = P(0.07, H * 0.25, top * 0.62)                                # the eye, on the upturned side: a pale ring and a dark pupil
+    g.sub = None
+    g.lathe((e.x, e.y, e.z - 0.004), [(0.0, 0.0), (L * 0.026, 0.004), (L * 0.022, 0.0085), (0.0, 0.0095)], "steel", sides=8)
+    g.lathe((e.x, e.y, e.z), [(0.0, 0.0), (L * 0.015, 0.005), (0.0, 0.0075)], "iron", sides=6)
+    def flap(pts):
         # a thin fin: a face each way up, a millimeter apart, so it shows from above whichever way it was wound
-        g._face([g.bm.verts.new(p + Vector((0, 0, 0.0015))) for p in pts], cell, [(0.5, 0.9)] * len(pts))
-        g._face([g.bm.verts.new(p) for p in pts[::-1]], cell, [(0.5, 0.9)] * len(pts))
+        for q in ([g.bm.verts.new(p + Vector((0, 0, 0.0015))) for p in pts], [g.bm.verts.new(p) for p in pts[::-1]]):
+            g._face(q, cell, skin(q))
     # side fin behind the gill, lying on the upturned flank
-    flap([P(0.19, -H * 0.1, top * 0.66), P(0.33, -H * 0.05, top * 0.6), P(0.3, -H * 0.45, top * 0.58)], back)
+    flap([P(0.19, -H * 0.1, top * 0.66), P(0.33, -H * 0.05, top * 0.6), P(0.3, -H * 0.45, top * 0.58)])
     # back fin standing off the top edge (lying flat on the ice beside the body) and the belly fin opposite
-    flap([P(0.3, H * 0.95, W * 0.9), P(0.38, H * 1.45, W * 0.7), P(0.6, H * 1.25, W * 0.7), P(0.64, H * 0.78, W * 0.8)], back)
-    flap([P(0.62, -H * 0.72, W * 0.6), P(0.7, -H * 1.1, W * 0.5), P(0.78, -H * 0.5, W * 0.5)], belly)
-    # tail: a forked fan past the stalk, lying on the ice
+    flap([P(0.3, H * 0.95, W * 0.9), P(0.38, H * 1.45, W * 0.7), P(0.6, H * 1.25, W * 0.7), P(0.64, H * 0.78, W * 0.8)])
+    flap([P(0.62, -H * 0.72, W * 0.6), P(0.7, -H * 1.1, W * 0.5), P(0.78, -H * 0.5, W * 0.5)])
     # tail: two lobes of a forked fan past the stalk, lying on the ice (two convex faces, so any triangulation holds)
     sp = L * 0.14 * spread
-    flap([P(0.89, 0.0, W * 0.4), P(0.89, -H * 0.22, W * 0.4), P(1.1, -sp, W * 0.35), P(1.03, -sp * 0.2, W * 0.36)], back)
-    flap([P(0.89, H * 0.22, W * 0.4), P(0.89, 0.0, W * 0.4), P(1.03, sp * 0.2, W * 0.36), P(1.1, sp, W * 0.35)], back)
+    flap([P(0.89, 0.0, W * 0.4), P(0.89, -H * 0.22, W * 0.4), P(1.1, -sp, W * 0.35), P(1.03, -sp * 0.2, W * 0.36)])
+    flap([P(0.89, H * 0.22, W * 0.4), P(0.89, 0.0, W * 0.4), P(1.03, sp * 0.2, W * 0.36), P(1.1, sp, W * 0.35)])
+    g.sub = None
 
 
 def ice_bed(g, c, w, d, rz=0.0, tilt=0.0):
