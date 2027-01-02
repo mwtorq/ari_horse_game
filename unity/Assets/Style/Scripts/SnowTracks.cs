@@ -28,7 +28,7 @@ namespace Style
             public List<Hoof> hooves;
         }
 
-        class Hoof { public Transform t; public float sole; }
+        class Hoof { public Transform t; public float sole, ahead; }      // ahead: from the hoof's bone to the middle of its sole
 
         // The snow around a standing hoof (B1984): the hoof has broken through, so it stands in a hole with a shaded inside, and
         // the snow it pushed out lies around it in a low uneven collar that runs out into the smooth snow. One mesh of
@@ -191,7 +191,8 @@ namespace Style
                     Vector3 g = f.t.position;
                     float land = w.snow.SampleHeight(g) + w.snow.transform.position.y, up = g.y - f.sole * size - land;
                     if (up > 0.05f || up < -0.12f) continue;            // in its stride, or standing on something else
-                    g.y = land;
+                    g += w.t.forward * (f.ahead * size);                // laid around the bone, the toe stuck out through the rim
+                    g.y = w.snow.SampleHeight(g) + w.snow.transform.position.y;
                     Collar(verts, cols, n * Sides * Rings, g, size, eye, light);
                     n++;
                 }
@@ -241,8 +242,8 @@ namespace Style
             var found = new List<Hoof>();
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
-                if (t.parent == null || t.parent.parent == null || !Ranch.RanchHoofIK.IsHoof(t, out _, out float sole)) continue;
-                found.Add(new Hoof { t = t, sole = sole });
+                if (t.parent == null || t.parent.parent == null || !Ranch.RanchHoofIK.IsHoof(t, out bool front, out float sole)) continue;
+                found.Add(new Hoof { t = t, sole = sole, ahead = front ? 0.045f : 0.018f });
             }
             return found.Count == 4 ? found : null;
         }

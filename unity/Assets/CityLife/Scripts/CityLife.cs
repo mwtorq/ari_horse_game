@@ -386,8 +386,9 @@ namespace CityLife
             return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-40f, 60f, deep));
         }
 
-        /// <summary>How much of the day's street fill a spot gets (B2132): all of it between buildings, under half on an open lawn,
-        /// where the sky already lights the shade. Felt out with eight level rays 12 m up.</summary>
+        /// <summary>How much of the day's street fill a spot gets (B2132): all of it between buildings, none on an open lawn,
+        /// where the sky already lights the shade. It brings a stronger sun with it since B2302, and with under half of it the
+        /// park's grass glared yellow-green (B2412). Felt out with eight level rays 12 m up.</summary>
         public float DayFill(Vector3 p)
         {
             float w = Within(p);
@@ -396,7 +397,7 @@ namespace CityLife
             Vector3 from = new Vector3(p.x, Mathf.Max(p.y, walkY + 12f), p.z);
             for (int k = 0; k < 8; k++)
                 if (Physics.Raycast(from, Quaternion.Euler(0f, k * 45f + 11f, 0f) * Vector3.forward, 48f, ~(1 << 2), QueryTriggerInteraction.Ignore)) walls++;
-            return w * Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(0f, 3f, walls));
+            return w * Mathf.InverseLerp(0f, 3f, walls);
         }
 
         /// <summary>How far along a lane (from <paramref name="start"/>, heading <paramref name="dir"/>) a bus should

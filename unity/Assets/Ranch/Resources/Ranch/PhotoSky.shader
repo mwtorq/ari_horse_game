@@ -158,7 +158,9 @@ Shader "Ranch/Skybox/Cubemap"
                 float up = d.y;
                 if (_Overcast > 0.01) c = lerp(c, GraySky(d) * lerp(1.0, 0.03, _Night), _Overcast * 0.95);
                 if (_Night > 0.01) c += NightSky(d, photo) * smoothstep(0.35, 1.0, _Night) * (1.0 - 0.9 * _Overcast);
-                half haze = 1.0 - smoothstep(-0.006, 0.075, up);
+                // Haze is thickest at the horizon and thins out upward without an end. It used to stop 4 degrees up, and from a hilltop
+                // it stood there as a flat gray wall with the clouds cut off along its top (build 3770, world-new-northwest-air).
+                half haze = exp(-max(up, 0.0) / 0.042);
                 c = lerp(c, unity_FogColor.rgb, haze);
                 return half4(c, 1);
             }
