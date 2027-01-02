@@ -51,7 +51,8 @@ namespace Jobs.EditorTools
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3073f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
                     ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("TrashCan", 4f, 10.5f, 0f),
-                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("J:Bucket", 6.7f, -10.2f, 20f), ("J:SaddleRack", 4.6f, -12.4f, 90f) },      // no horse-crossing road sign in the middle of a plaza (build 3743)
+                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("J:Bucket", 6.7f, -10.2f, 20f), ("J:SaddleRack", 4.6f, -12.4f, 90f),
+                    ("J:PonySign", 4.4f, -0.5f, 0f) },      // a chalked sandwich board: PONY RIDES for kids, ask Theo      // no horse-crossing road sign in the middle of a plaza (build 3743)
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f),
