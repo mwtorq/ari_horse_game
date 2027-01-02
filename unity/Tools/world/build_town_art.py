@@ -3384,7 +3384,7 @@ def homestead_shed():
 def homestead_shed_pair():
     """The shed and its light copy, whose roof is one kind of iron again (27 of them stand about the country)."""
     o = homestead_shed()
-    return [o, far_copy(o, fold={**FAR_FOLD, "t_corr_old": "t_corr", "t_roof_rust": "t_corr", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray"})]
+    return [o, _lighter(far_copy(o, fold={**FAR_FOLD, "t_corr_old": "t_corr", "t_roof_rust": "t_corr", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray"}), 1700)]
 
 
 def signpost():
@@ -10703,6 +10703,23 @@ def c_netshed():
     return m.finish()
 
 
+def _lighter(ob, tris):
+    """Brings a far copy down to about `tris` triangles (the iPad's 3 GB, Jan 2: at most a quarter of the near model): edges
+    collapse where the shape changes least."""
+    now = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    if now > tris:
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)                         # the joints between parts, so no seam opens
+        bm.to_mesh(ob.data); bm.free()
+        k = ob.modifiers.new("light", 'DECIMATE')
+        k.ratio = tris / now
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        ob.modifiers.clear()
+        ob.data = me
+    return ob
+
+
 def _dried_fish(m, x, y, z, out, seed):
     """A cod, its head cut off and its belly split, hung by its tail from a pole at (x, y, z) on the `out` side and turned flank on:
     a round body drawn in by the sun, the cut standing open, the tail's fan above the tie and the dried fins along its back and
@@ -10814,7 +10831,7 @@ def c_fishrack():
             m.cyl("t_cork", (c[0] - 0.045, c[1], c[2]), 0.028, 0.09, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'), smooth=True)
     _within(m, (-2.2, -0.598, -0.013), (2.2, 0.598, 2.013))
     o = m.finish()
-    return [o, far_copy(o, keep=0.25, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_rope_laid": "t_wood_gray", "t_rope": "t_wood_gray", "t_cork": "t_wood_gray", "t_netcord": "t_wood_gray"}, thin=0.02)]
+    return [o, _lighter(far_copy(o, keep=0.25, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_rope_laid": "t_wood_gray", "t_rope": "t_wood_gray", "t_cork": "t_wood_gray", "t_netcord": "t_wood_gray"}, thin=0.02), 4000)]
 
 
 def c_lobsterpots():
@@ -11411,7 +11428,7 @@ def c_chuckwagon():
     ridge_art.pail(m, 1.72, 0.0, 0.36, r=0.13, h=0.24)
     m.beam("t_hoop", (1.72, 0, 0.9), (1.72, 0.0, 0.56), 0.012)
     o_ = m.finish()
-    return [o_, far_copy(o_, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray", "t_hoop": "t_iron", "t_galv": "t_iron", "t_rust": "t_iron", "t_rope_laid": "t_canvas", "t_sack": "t_canvas", "g_cream": "t_canvas"})]
+    return [o_, _lighter(far_copy(o_, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray", "t_hoop": "t_iron", "t_galv": "t_iron", "t_rust": "t_iron", "t_rope_laid": "t_canvas", "t_sack": "t_canvas", "g_cream": "t_canvas"}), 4000)]
 
 
 def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4, z=0.0):
@@ -11872,7 +11889,8 @@ def c_saddleshed():
     _round(m, "t_galv", (-1.4, -0.3, 0.0), [(0.13, 0.0), (0.172, 0.285), (0.18, 0.3), (0.164, 0.3), (0.125, 0.02)], 22, lid="t_galv", base="t_galv")
     _tube(m, "t_iron", [(-1.4 + 0.172 * math.cos(a_), -0.3 - 0.10 * math.sin(a_), 0.285 + 0.02 * math.sin(a_)) for a_ in [math.pi * q / 10 for q in range(11)]], 0.005, sides=5)
     _within(m, (-2.3, -1.516, -0.005), (2.3, 1.516, 2.701))
-    return m.finish()
+    o = m.finish()
+    return [o, _lighter(far_copy(o, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray"}), 3500)]
 
 
 def c_adobewall():
