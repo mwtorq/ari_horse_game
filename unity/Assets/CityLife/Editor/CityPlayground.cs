@@ -588,11 +588,42 @@ namespace CityLife.EditorTools
             kit.Add(root, "SlideDeck", Mat("VinylBrown", new Color(0.2f, 0.145f, 0.11f), 0.22f, 0f, worn));
             // One molded side panel with a raised rim, and a pitched roof of the same plastic.
             Vector3 pc = sl + new Vector3(-0.5f, Deck + 0.49f, 0f);
-            kit.Sweep(Line(pc + Vector3.forward * -0.425f, pc + Vector3.forward * 0.425f), RoundRect(0.022f, 0.8f, 0.009f, 2), Vector3.up, true);
+            // The panel holds a tic-tac-toe game, as on most American playgrounds (B2427): nine yellow blocks that turn on three
+            // steel rods in an opening with a rim of its own. It was one blank blue sheet.
+            const float Hole = 0.235f, Cell = 0.15f;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                kit.Sweep(Line(pc + Vector3.forward * (side * Hole), pc + Vector3.forward * (side * 0.425f)), RoundRect(0.022f, 0.8f, 0.009f, 2), Vector3.up, true);
+                kit.Sweep(Line(pc + new Vector3(0f, side * (Hole + 0.4f) * 0.5f, -Hole), pc + new Vector3(0f, side * (Hole + 0.4f) * 0.5f, Hole)), RoundRect(0.022f, 0.4f - Hole, 0.009f, 2), Vector3.up, false);
+                kit.Sweep(Line(pc + new Vector3(0f, side * Hole, -Hole - 0.014f), pc + new Vector3(0f, side * Hole, Hole + 0.014f)), RoundRect(0.04f, 0.03f, 0.01f, 2), Vector3.up, true);
+                kit.Sweep(Line(pc + new Vector3(0f, -Hole, side * Hole), pc + new Vector3(0f, Hole, side * Hole)), RoundRect(0.04f, 0.03f, 0.01f, 2), Vector3.right, true);
+            }
             foreach (float y in new[] { -0.37f, 0.37f }) kit.Sweep(Line(pc + new Vector3(0f, y, -0.43f), pc + new Vector3(0f, y, 0.43f)), RoundRect(0.046f, 0.06f, 0.018f, 3), Vector3.up, true);
             foreach (float z in new[] { -0.4f, 0.4f }) kit.Sweep(Line(pc + new Vector3(0f, -0.35f, z), pc + new Vector3(0f, 0.35f, z)), RoundRect(0.046f, 0.06f, 0.018f, 3), Vector3.right, true);
             Roof(kit, sl + Vector3.up * (Eave + 0.03f), 0.72f, 0.56f);
+            int[] marks = { 1, 2, 0, 2, 1, 1, 0, 2, 1 };                                  // a game half played: 1 is X, 2 is O, 0 a block left between faces
+            float[] turned = { 4f, -7f, 41f, 2f, 9f, -5f, -33f, 6f, -3f };
+            for (int q = 0; q < 9; q++)
+            {
+                if (marks[q] == 0) continue;
+                Vector3 mid = pc + new Vector3(0f, (q / 3 - 1) * Cell, (q % 3 - 1) * Cell);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var turn = Quaternion.Euler(0f, turned[q], 0f);
+                    Vector3 face = mid + turn * new Vector3(side * 0.0505f, 0f, 0f);
+                    if (marks[q] == 2) kit.Ring(face, turn * Vector3.right, Vector3.up, 0.033f, 0.033f, 0.0055f, 20, 6);
+                    else foreach (float lean in new[] { -45f, 45f }) kit.Box(face, new Vector3(0.006f, 0.088f, 0.013f), turn * Quaternion.Euler(lean, 0f, 0f));
+                }
+            }
             kit.Add(root, "SlidePanels", blue);
+            for (int q = 0; q < 9; q++)
+            {
+                Vector3 mid = pc + new Vector3(0f, (q / 3 - 1) * Cell, (q % 3 - 1) * Cell);
+                kit.Sweep(Line(mid + Vector3.down * 0.065f, mid + Vector3.up * 0.065f), RoundRect(0.1f, 0.1f, 0.012f, 3), Quaternion.Euler(0f, turned[q], 0f) * Vector3.forward, true);
+            }
+            kit.Add(root, "SlideGame", yellow);
+            for (int q = -1; q <= 1; q++) kit.Tube(Line(pc + new Vector3(0f, -Hole, q * Cell), pc + new Vector3(0f, Hole, q * Cell)), 0.008f, 8, false);
+            kit.Add(root, "SlideGameRods", galv);
             // Chute: a U section with rolled lips, flat entry, a 34 degree run and a flattened run-out.
             var chute = new List<Vector3>();
             Vector3 e0 = new Vector3(0f, Deck + 0.03f, 0.5f), e1 = new Vector3(0f, Deck + 0.03f, 0.85f), e2 = new Vector3(0f, 0.32f, 2.75f), e3 = new Vector3(0f, 0.3f, 3.35f);
