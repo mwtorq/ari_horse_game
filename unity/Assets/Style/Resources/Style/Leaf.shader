@@ -105,7 +105,7 @@ Shader "Style/Leaf"
             // would square on, so the span decides.
             float span = max(length(ddx(fromEye)), length(ddy(fromEye)));
             facing = min(facing, away * 2.0 / (_ScaledScreenParams.y * abs(UNITY_MATRIX_P._m11)) / max(span, 1e-9));
-            float least = lerp(0.50, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
+            float least = lerp(0.34, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
             float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
             float n = LeafPatch(uv);
             clip(max(keep, step(0.5, _Flat)) - 0.98 * n - 0.01);
