@@ -649,6 +649,9 @@ Each sport has a venue out in the countryside, with a host:
   - The glass cases in the jeweler's, the bakery and the cafe in the city stand on framed wooden cabinets (B2537).
   - The city farrier store stacks its horseshoes in printed cartons by size (B2538).
   - The gift shop and the jeweler's sell hand-thrown pots in green, blue and white, oxblood and ochre glazes (B2539).
+  - The Market Hall's stalls have worn painted boards, sagging striped canvas and slates with prices, and sell real-looking fruit, vegetables, bread, cheese, fish, meat, spices and honey (B2544).
+  - The tavern, the Crown Hotel's bar and the Concert Hall's bar pour from glass bottles with paper labels (B2545).
+  - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
