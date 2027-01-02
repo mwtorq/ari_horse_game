@@ -4262,5 +4262,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "quarry_edge.py"), OUT], check=True)
 # The sea's edge runs smoothly along the beaches, not in 2 m steps (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "smooth_shore.py"), OUT], check=True)
+# Coves and points along every pond and lake in place of exact ovals, then the water's depth from the finished ground (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pond_shores.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_depth.py"), OUT], check=True)
 # The map screen's painting, from the finished land (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_ground.py"), OUT], check=True)

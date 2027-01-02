@@ -3,7 +3,7 @@
 make_world.py paints world_map.jpg before the steps that reshape the land: the melting edge of the snow, the dry grass around
 the deserts, the shores of Gannet Rock and the lighthouse cape, the mountains' ravines. This lays the same painting (ground
 by layer, light and shade, sea by depth, a dot for every third tree) from the finished data. Brooks and roads are drawn again on top;
-ponds, farm buildings, the town and the show grounds keep what was painted. Runs last:
+farm buildings, the town and the show grounds keep what was painted. Runs last:
 python3 -I map_ground.py <Assets/World/Data>
 """
 import json, os, sys, zlib
@@ -31,7 +31,9 @@ rgb = (splat.astype(np.float32) / 255) @ col
 gz, gx = np.gradient(h, D)
 rgb *= np.clip(0.75 + (-gx * 0.6 + gz * 0.6) * 1.2, 0.35, 1.3)[..., None]
 rgb = 1 - (1 - np.clip(rgb, 0, 1)) ** 1.7                                     # as bright as the painting was, and the snow keeps its relief
-sea = (h < 0)[..., None]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from water_depth import surface
+sea = ((h < 0) | (surface(data)[:N, :N] > h))[..., None]
 deep = np.clip(-h / 30, 0, 1)[..., None]
 rgb = np.where(sea, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
 new = Image.fromarray(np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)).resize((W, W), Image.LANCZOS)
@@ -42,25 +44,22 @@ ok = (u >= 0) & (u < W) & (v >= 0) & (v < W)
 ink = np.where(np.isin(t[:, 2], (5, 6))[:, None], (12, 26, 12), np.where((t[:, 2] == 7)[:, None], (150, 90, 30), (40, 70, 25)))
 a[v[ok], u[ok]] = ink[ok]
 
-# what the old painting holds beyond the ground: inland water, farm buildings, the town, the show grounds
+# what the old painting holds beyond the ground: farm buildings, the town, the show grounds
 o = np.asarray(old).astype(int)
 X, Z = (np.arange(W) + 0.5) / k - HALF, HALF - (np.arange(W) + 0.5) / k
-i, j = np.clip(((Z + HALF) / D).astype(int), 0, N - 1), np.clip(((X + HALF) / D).astype(int), 0, N - 1)
-inland = h[i][:, j] > 0.3
-blue = (o[..., 2] > o[..., 0] + 30) & (o[..., 2] > 120) & inland
-blue &= ~((X[None, :] < -1750) & (Z[:, None] > 1300) & (Z[:, None] < 3600) & (h[i][:, j] > 0.3) & (splat[i][:, j][..., 6] > 60))   # the old shores' shallows
 inks = np.zeros((W, W), bool)
 for c in ((150, 52, 40), (196, 186, 170), (214, 190, 140)):
     inks |= (np.abs(o - np.array(c)).max(-1) < 14) & (np.hypot(X[None, :] - 300, Z[:, None]) < 2600)
 grow = lambda m, n: np.asarray(Image.fromarray(np.uint8(m) * 255).filter(ImageFilter.MaxFilter(n))) > 0
 inks = grow(np.asarray(Image.fromarray(np.uint8(inks) * 255).filter(ImageFilter.MinFilter(3))) > 0, 7)
-keep = grow(blue, 3) | inks
-a = np.where(keep[..., None], o, a).astype(np.uint8)
+a = np.where(inks[..., None], o, a).astype(np.uint8)
 im = Image.fromarray(a)
 dr = ImageDraw.Draw(im)
 uv = lambda p: ((p[0] + HALF) * k, (HALF - p[1]) * k)
 for rv in data.get("rivers") or []:
     f = np.array(rv["flat"], float).reshape(-1, 4)
+    if f[0, 2] == f[-1, 2]:
+        continue                                                              # a pond or a canal: in the ground's own water
     for p, q in zip(f, f[1:]):
         dr.line([uv((p[0], p[2])), uv((q[0], q[2]))], fill=(70, 178, 186), width=max(2, int(round((p[3] + q[3]) * k))))
 roads = [[(r["flat"][q], r["flat"][q + 1]) for q in range(0, len(r["flat"]), 2)] for r in data["roads"]]

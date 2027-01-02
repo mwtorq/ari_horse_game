@@ -616,6 +616,9 @@ namespace World.EditorTools
                 // A brook or river runs downhill along its strip; a pond, the lake and the canal lie still.
                 float along = 0f;
                 bool flows = count > 60 && f[1] - f[(count - 1) * 4 + 1] > 0.5f;
+                float widest = 0f;
+                for (int i = 0; i < count; i++) widest = Mathf.Max(widest, f[i * 4 + 3]);
+                int Across = flows ? 9 : Mathf.Clamp(Mathf.RoundToInt(widest / 4f) * 2 + 1, 9, 65);
                 for (int i = 0; i < count; i++)
                 {
                     var c = new Vector3(f[i * 4], f[i * 4 + 1] + 0.03f, f[i * 4 + 2]);
@@ -633,7 +636,8 @@ namespace World.EditorTools
                     // The nine points stand where the bank is (B1984): one on each waterline, one at 0.2 m and one at 0.4 m
                     // deep. Evenly spread they were 2 m apart on a river, so the water still had half its color where
                     // the bank cut it off, in one hard straight line.
-                    const int Across = 9;
+                    // A pond's shore has points and coves now (B1984): on the broad lake, points 27 m apart would fade the
+                    // water out far from the bank, so a still strip has one every 4 m.
                     float l0 = BankAt(c, side, -w, 0f), l2 = Mathf.Max(l0, BankAt(c, side, -w, 0.2f)), l4 = Mathf.Max(l2, BankAt(c, side, -w, 0.4f));
                     float r0 = BankAt(c, side, w, 0f), r2 = Mathf.Min(r0, BankAt(c, side, w, 0.2f)), r4 = Mathf.Min(r2, BankAt(c, side, w, 0.4f));
                     var spread = new[] { -1f, l0, l2, l4, (l4 + r4) * 0.5f, r4, r2, r0, 1f };
