@@ -14,6 +14,7 @@ from mathutils import Vector, Matrix
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import board_grain
+import stall_boards
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ART = os.path.abspath(argv[-1])
@@ -328,7 +329,9 @@ m.transform(leaf, Matrix.Translation(Vector((0.22, 0.05, 0))) @ Matrix.Translati
             Matrix.Rotation(math.radians(-24), 4, 'Z') @ Matrix.Rotation(math.radians(-9), 4, 'X') @
             Matrix.Translation(-pivot))
 m.beam("porch_wood", (0.55, -0.3, 0.03), (0.9, -1.15, 0.04), 0.12, 0.03)          # a kicked-out board on the floor
-export(m.finish()); clear()
+broken = m.finish()
+stall_boards.dress(broken)
+export(broken); clear()
 
 # ------------------------------------------------------------------ loose and broken porch boards, in house model space
 hd, py0 = 7.5 / 2, -7.5 / 2 - 2.4
@@ -595,6 +598,7 @@ bpy.ops.object.join()
 barn.name = "BarnRundown"
 barn.data.name = "BarnRundown"
 # the imported FBX carries the axis change as object rotation; put it back so the export matches Barn.fbx
+stall_boards.dress(barn)                        # the loose boards added here; the rest came with Barn.fbx
 export(barn, "BarnRundown")
 clear()
 

@@ -101,6 +101,7 @@ namespace World.EditorTools
             poolCells = null;
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
             SoftenCorner();
+            CutQuarry();
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
             ShapeCourse(splat);                                    // the Cross Country Course's ditches, pond and track (B1690)
@@ -581,6 +582,20 @@ namespace World.EditorTools
                 }
             }
             return h;
+        }
+
+        [Serializable] class QuarryCut { public int[] row, col; public float[] height; }
+
+        /// <summary>Lowers the corners of the ground that stood out through the Old Quarry's cut walls as gray spikes (B2460).
+        /// The walls' blocks lie over every one of them, and Tools/world/quarry_bench.py writes the list when it lays the blocks.</summary>
+        static void CutQuarry()
+        {
+            string path = Path.GetFullPath(Data + "/quarry_cut.json");
+            if (!File.Exists(path)) { Debug.LogWarning("[World] quarry_cut.json missing: ground shows through the quarry's walls"); return; }
+            var cut = JsonUtility.FromJson<QuarryCut>(File.ReadAllText(path));
+            for (int k = 0; k < cut.row.Length; k++)
+                hq[cut.row[k] * N + cut.col[k]] = (ushort)Mathf.Clamp(Mathf.RoundToInt((cut.height[k] - meta.floor) / meta.heightScale * 65535f), 0, 65535);
+            Debug.Log($"[World] quarry: {cut.row.Length} corners of the ground lowered under the cut walls");
         }
 
         static float[] ToFloats(byte[] b)
