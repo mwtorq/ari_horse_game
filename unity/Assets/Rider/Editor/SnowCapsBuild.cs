@@ -15,7 +15,7 @@ namespace Rider.EditorTools
         static readonly HashSet<string> Fences = new HashSet<string>
         {
             "FenceBoard", "FenceBoardBrokenA", "FenceBoardBrokenB", "FenceBoardBrokenC", "FencePicket", "FencePicketBroken",
-            "FencePost", "FenceGate", "FenceGateBroken", "FenceRail", "PicketFence", "PicketGate", "TrackRail", "TrackGate", "HitchRail",
+            "FencePost", "FenceGate", "FenceGateBroken", "FenceRail", "FenceRailPost", "PicketFence", "PicketGate", "TrackRail", "TrackGate", "HitchRail",
         };
 
         public static void Build(string gen)

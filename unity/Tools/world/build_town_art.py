@@ -2423,6 +2423,13 @@ def fence_rail():
     return m.finish()
 
 
+def fence_rail_post():
+    """The post at a paddock's way in, where the next length of FenceRail starts without one of its own (B2346, fence_ends.py)."""
+    m = Mesh("FenceRailPost")
+    m.box("t_wood_old", (0, 0, 0.62), (0.14, 0.14, 1.5))
+    return m.finish()
+
+
 def arena_board():
     m = Mesh("ArenaBoard")
     m.box("t_white", (-1.0, 0, 0.25), (0.09, 0.09, 0.55))
@@ -14042,7 +14049,7 @@ def main():
             if os.path.exists(pth):
                 os.remove(pth)
 
-    builders = [("ClockTower", clock_tower), ("PlazaCobble", plaza), ("Silo", silo), ("FenceRail", fence_rail),
+    builders = [("ClockTower", clock_tower), ("PlazaCobble", plaza), ("Silo", silo), ("FenceRail", fence_rail), ("FenceRailPost", fence_rail_post),
                 ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("TrackGate", track_gate), ("TrackPole", track_pole), ("TrackDrag", track_drag), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
