@@ -148,17 +148,19 @@ namespace CityLife
         }
 
         /// <summary>Bends a limb so that its end comes to <paramref name="to"/>, the middle joint toward <paramref name="pole"/>.</summary>
-        static void Reach(Limb m, Vector3 to, Vector3 pole)
+        static void Reach(Limb m, Vector3 to, Vector3 pole) => Reach(m.upper, m.lower, m.end, to, pole);
+
+        internal static void Reach(Transform upper, Transform lower, Transform end, Vector3 to, Vector3 pole)
         {
-            Vector3 from = m.upper.position, way = to - from;
-            float l1 = (m.lower.position - from).magnitude, l2 = (m.end.position - m.lower.position).magnitude, d = way.magnitude;
+            Vector3 from = upper.position, way = to - from;
+            float l1 = (lower.position - from).magnitude, l2 = (end.position - lower.position).magnitude, d = way.magnitude;
             if (d < 1e-3f) return;
             way /= d;
             d = Mathf.Clamp(d, Mathf.Abs(l1 - l2) + 1e-3f, (l1 + l2) * 0.999f);
             float along = (l1 * l1 - l2 * l2 + d * d) / (2f * d), off = Mathf.Sqrt(Mathf.Max(0f, l1 * l1 - along * along));
             Vector3 bend = Vector3.ProjectOnPlane(pole, way).normalized;
-            CityCarry.Aim(m.upper, m.lower.position, way * along + bend * off);
-            CityCarry.Aim(m.lower, m.end.position, from + way * d - m.lower.position);
+            CityCarry.Aim(upper, lower.position, way * along + bend * off);
+            CityCarry.Aim(lower, end.position, from + way * d - lower.position);
         }
     }
 }
