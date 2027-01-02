@@ -5,6 +5,9 @@ lays over the imported mesh, so the FBX stays as it came.
 
     python3 Tools/blender/fit_western_straps.py Assets/Ranch/Art/Models/PaintHorse.fbx Assets/Ranch/Data/western_straps.json [check]
 
+The stirrup flaps are in the file too: the woven blanket under the saddle cut through the back edge of the right one. They
+keep their own weights, and lie over the blanket.
+
 With "check" it also prints how deep the straps go into the coat over every clip, before and after."""
 import bpy, sys, json, numpy as np
 from mathutils import Vector
@@ -12,6 +15,7 @@ from mathutils.bvhtree import BVHTree
 
 CLEAR = 0.008       # m the strap's lowest points lie over the coat
 # One point of each loose part of the straps: the front strap with its buckles, and the rear strap.
+FLAPS, OVER = [595, 656, 1041, 1124], 0.021     # the stirrup flaps, and how far their lowest points lie over the coat
 PARTS = [6, 11, 956, 1468, 1487, 1559, 1569, 1781, 2752, 2272, 1499, 2130]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -36,11 +40,15 @@ CW, TW = weights(coat), weights(tack)
 link = {}
 for e in tack.data.edges:
     a, b = e.vertices; link.setdefault(a, set()).add(b); link.setdefault(b, set()).add(a)
-V, todo = set(PARTS), list(PARTS)
-while todo:
-    for b in link.get(todo.pop(), ()):
-        if b not in V: V.add(b); todo.append(b)
-V = sorted(V)
+def whole(todo):
+    V = set(todo); todo = list(todo)
+    while todo:
+        for b in link.get(todo.pop(), ()):
+            if b not in V: V.add(b); todo.append(b)
+    return V
+
+
+STRAPS, FLAP = whole(PARTS), whole(FLAPS); V = sorted(STRAPS | FLAP); isflap = np.array([v in FLAP for v in V])
 
 
 def pose(action, frame):
@@ -63,17 +71,23 @@ def over(C, P):
 M = pose(next(a for a in bpy.data.actions if a.name.endswith('|Idle')), 1)
 C, P = skin(CH, CW, M), skin(TH[V], TW[V], M)
 up, way, spot, face = over(C, P)
-near = np.linalg.norm(P[:, None] - P[None], axis=2); soft = np.exp(-(near / .03) ** 2)
+near = np.linalg.norm(P[:, None] - P[None], axis=2); soft = np.exp(-(near / .03) ** 2) * (isflap[:, None] == isflap[None])
 # Out to where the strap's lowest points clear the coat; neighbors go along, so it keeps its thickness.
-push = np.maximum(0, CLEAR - np.array([up[near[k] < .03].min() for k in range(len(V))]))
+push = np.maximum(0, CLEAR - np.array([up[(near[k] < .03) & ~isflap].min() if not isflap[k] else CLEAR for k in range(len(V))]))
 P = P + ((soft @ push) / soft.sum(1))[:, None] * way
+wide = np.exp(-(near / .05) ** 2) * (isflap[:, None] & isflap[None]); side = np.sign(P[:, :1]) * [[1, 0, 0]]
+for _ in range(6):                                                    # the flaps go straight out, a broad stretch at a time
+    u = over(C, P)[0]; push = np.where(isflap, np.maximum(0, OVER - u), 0)
+    most = np.array([push[(near[k] < .025) & isflap].max() if isflap[k] else 0 for k in range(len(V))])
+    P = P + np.where(isflap, (wide @ most) / np.maximum(wide.sum(1), 1e-9), 0)[:, None] * side * .6
+print("RESULT flaps over the coat", *(f"{over(C, Q)[0][isflap].min() * 1000:.0f} mm" for Q in (skin(TH[V], TW[V], M), P)))
 have = np.array([b in {g.name for g in tack.vertex_groups} for b in BN])       # only bones the saddle's own mesh is bound to
 W = np.zeros((len(V), len(BN)))
 for k, f in enumerate(face):
     tri = list(TRI[f]); d = 1 / (np.linalg.norm(C[tri] - spot[k], axis=1) + .005)
     w = (CW[tri] * d[:, None]).sum(0) * have
     W[k] = w / w.sum() if w.sum() > 1e-6 else TW[V[k]]
-W = soft @ W
+W = np.where(isflap[:, None], TW[V], soft @ W)
 for r in W: r[np.argsort(-r)[4:]] = 0
 W /= W.sum(1, keepdims=True)
 REST = np.einsum('nij,nj->ni', np.linalg.inv(np.tensordot(W, M, 1)), np.c_[P, np.ones(len(V))])
@@ -85,11 +99,12 @@ r6 = lambda a: [float(f"{x:.6g}") for x in np.asarray(a).ravel()]
 json.dump({"note": "Built by Tools/blender/fit_western_straps.py (B1984). The saddle mesh's own axes and units.", "min": r6(mine.min(0)), "max": r6(mine.max(0)),
            "sample": r6(mine[::40]), "bones": bones, "from": r6(mine[V]), "to": r6(to),
            "b": [at.get(BN[i], 0) for t in top for i in t], "w": [round(float(W[k, i]), 4) for k, t in enumerate(top) for i in t]}, open(sys.argv[2], "w"), separators=(",", ":"))
-print("RESULT", len(V), "strap points, bones", bones)
+print("RESULT", len(V), "strap and flap points, bones", bones)
 if len(sys.argv) > 3:
     for a in bpy.data.actions:
-        f0, f1 = a.frame_range; worst = [9, 9]
+        f0, f1 = a.frame_range; worst = np.full((2, 2), 9.0)
         for k in range(5):
             M = pose(a, f0 + (f1 - f0) * k / 5); C = skin(CH, CW, M)
-            for j, Y in enumerate((skin(TH[V], TW[V], M), skin(REST, W, M))): worst[j] = min(worst[j], over(C, Y)[0].min())
-        print("RESULT", a.name.split('|')[-1], "deepest before %.0f mm, after %.0f mm" % (worst[0] * 1000, worst[1] * 1000))
+            for j, Y in enumerate((skin(TH[V], TW[V], M), skin(REST, W, M))):
+                u = over(C, Y)[0]; worst[j] = np.minimum(worst[j], (u[~isflap].min(), u[isflap].min()))
+        print("RESULT", a.name.split('|')[-1], "straps %.0f mm before, %.0f after; flaps %.0f before, %.0f after" % tuple(worst.T.ravel() * 1000))
