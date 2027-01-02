@@ -4058,6 +4058,130 @@ def cave_system(k):
                             qx, qy = px + d * math.cos(a), py + d * math.sin(a)
                             hang(qx, qy, top - ln, fl, 0.08 + 0.07 * ln)
                         n_hang += 1
+        # B1984: the chambers' walls were bare from floor to roof. Flowstone where water has run down them: a pale sheet laid on
+        # the rock itself, narrow at the crack it comes from, ribbed down its length, each tier swelling to a lip and the last
+        # spreading over the floor. And falls of broken rock leaning against the wall. They have their own dice.
+        rf = _r.Random(7700 + k)
+        n_flow = n_fall = 0
+
+        def wall_hit(ox, oy, oz, dx, dy):
+            best = None
+            for b_ in skins:
+                h_ = b_.ray_cast(Vector((ox, oy, oz)), Vector((dx, dy, 0)))
+                if h_[0] and (best is None or h_[3] < best):
+                    best = h_[3]
+            return best
+
+        def flowstone(x, y, tx, ty, nx, ny, w, fz, hgt):
+            wide_, tall_ = rf.uniform(2.4, 4.6), min(hgt * 0.74, rf.uniform(4.0, 7.0))
+            nc, nr = max(9, int(wide_ / 0.2)), max(11, int(tall_ / 0.19))
+            seed, tier, u0 = Vector((rf.uniform(0, 90), rf.uniform(0, 90), rf.uniform(0, 90))), rf.uniform(0.5, 0.8), rf.uniform(0, 1)
+            # tongues side by side, each from its own crack at its own height: (middle, half width at the floor, top, lean)
+            tongues = [(rf.uniform(-0.12, 0.12) * wide_, wide_ * rf.uniform(0.24, 0.34), 1.0, rf.uniform(-0.25, 0.25))]
+            for side_ in (-1, 1):
+                for q_ in range(rf.randint(1, 2)):
+                    tongues.append((side_ * wide_ * rf.uniform(0.16, 0.36), wide_ * rf.uniform(0.09, 0.19), rf.uniform(0.35, 0.9), rf.uniform(-0.3, 0.3)))
+
+            def sheet(al, v_):
+                e_ = 0.0
+                for (mid_, hw_, top_, lean_) in tongues:
+                    f_ = v_ / top_
+                    if f_ < 1:
+                        reach = hw_ * (0.07 + 0.93 * (1 - f_) ** 1.25 + 0.5 * math.exp(-f_ * 9)) * (1 + 0.5 * noise.noise(seed + Vector((mid_ * 3, v_ * 5.0, 2.0))))
+                        u_ = (al - mid_ - lean_ * hw_ * 2.0 * f_) / max(0.08, reach)
+                        if abs(u_) < 1:
+                            e_ = max(e_, (1 - u_ * u_) ** 0.55 * min(1.0, (1 - f_) * 2.2) ** 0.8)
+                return e_
+            start = 0.3 * w                                        # w: how far off the wall is
+            grid = []
+            for r_ in range(nr + 1):
+                v_ = r_ / nr                                       # 0 at the floor, 1 at the top
+                z_ = fz - 0.12 + tall_ * v_
+                row = []
+                for c_ in range(nc + 1):
+                    a_ = -1 + 2 * c_ / nc
+                    al = a_ * wide_ / 2 + 0.06 * noise.noise(seed + Vector((a_ * 9, v_ * 20, 0)))
+                    ox, oy = x + tx * al + nx * start, y + ty * al + ny * start
+                    d_ = wall_hit(ox, oy, z_, nx, ny)
+                    if d_ is None and sheet(al, v_) <= 0:
+                        d_ = w
+                    if d_ is None or d_ > w * 0.7 + 2.4:
+                        return False                               # a side passage or a hole: no wall to run down
+                    row.append([ox, oy, z_, d_, sheet(al, v_), al, v_])
+                grid.append(row)
+            for r_ in range(1, nr + 1):                            # never under a step of the rock that leaps out or back
+                for c_ in range(nc + 1):
+                    if abs(grid[r_][c_][3] - grid[r_ - 1][c_][3]) > 1.5 and grid[r_][c_][4] > 0:
+                        return False
+            smooth = [[sum(grid[i][j][3] for i in range(max(0, r_ - 2), min(nr, r_ + 2) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1)) /
+                       ((min(nr, r_ + 2) - max(0, r_ - 2) + 1) * (min(nc, c_ + 1) - max(0, c_ - 1) + 1)) for c_ in range(nc + 1)] for r_ in range(nr + 1)]
+            bm, V = t.bm, []
+            for r_ in range(nr + 1):
+                row = []
+                for c_ in range(nc + 1):
+                    ox, oy, z_, d_, env, al, v_ = grid[r_][c_]
+                    rib = abs(math.sin(al * 5.2 + 2.2 * noise.noise(seed + Vector((al * 0.8, z_ * 0.35, 4.0))))) ** 0.7
+                    w_ = (z_ + 0.45 * noise.noise(seed + Vector((al * 0.7, 0, 7.0)))) / tier
+                    lip = (1 - w_ % 1.0) ** 0.7 * min(1.0, (w_ % 1.0) * 5.0)
+                    out_ = env * (0.10 + 0.20 * rib + 0.17 * lip + 0.13 * noise.noise(seed + Vector((al * 1.3, z_ * 1.1, 0))) + 0.42 * math.exp(-max(0.0, z_ - fz) / 0.28))
+                    d_ = min(d_, smooth[r_][c_]) + 0.07 * (1 - env) - out_ if env > 0.05 else d_ + 0.1
+                    seen = any(grid[i][j][4] > 0 for i in range(max(0, r_ - 1), min(nr, r_ + 1) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1))
+                    row.append(bm.verts.new((ox + nx * d_, oy + ny * d_, z_)) if seen else None)
+                V.append(row)
+            faces = []
+            flip = (tx * ny - ty * nx) > 0                       # so that it faces the passage
+            for r_ in range(nr):
+                for c_ in range(nc):
+                    if max(grid[i][j][4] for i in (r_, r_ + 1) for j in (c_, c_ + 1)) <= 0:
+                        continue                                   # bare rock between the tongues
+                    q_ = [(r_, c_), (r_, c_ + 1), (r_ + 1, c_ + 1), (r_ + 1, c_)]
+                    f = bm.faces.new([V[i][j] for i, j in (q_ if flip else q_[::-1])])
+                    f.smooth = True
+                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + grid[i][j][2] * 0.5) for i, j in q_}
+                    faces.append(f)
+            t._tag(faces, DRIP)
+            return True
+
+        for i in range(8, len(ALL) - 1):
+            (x0, y0), (x1, y1) = ALL[i - 1][:2], ALL[i + 1][:2]
+            dl = math.hypot(x1 - x0, y1 - y0)
+            if dl < 0.5 or dl > 9.0:
+                continue
+            x, y, fl, w, hgt = ALL[i]
+            # straight to either side in a passage; every way around in a chamber, its end walls too
+            for q in range(16 if w > 9.0 else 4):
+                turn = math.atan2(y1 - y0, x1 - x0) + (math.pi / 2 * (1 if q % 2 else -1) if w <= 9.0 else rf.uniform(0, 6.283))
+                nx, ny = math.cos(turn), math.sin(turn)
+                tx, ty = -ny, nx
+                dice, far_ = rf.random(), wall_hit(x, y, fl + 1.2, nx, ny)
+                if far_ is None or far_ > 14.0 or dice > (0.50 if w > 9.0 else 0.20):
+                    continue
+                px, py = x + nx * (far_ - 0.5), y + ny * (far_ - 0.5)
+                here = min(ALL, key=lambda s_: (s_[0] - px) ** 2 + (s_[1] - py) ** 2)[2] + 0.2
+                if not free(px, py, 0.9):
+                    continue
+                if n_flow < 14 and dice < (0.44 if w > 9.0 else 0.16):
+                    if flowstone(x, y, tx, ty, nx, ny, far_, here, hgt):
+                        taken.append((px, py, 1.5))
+                        n_flow += 1
+                elif n_fall < 6 and dice > (0.44 if w > 9.0 else 0.16):
+                    size_ = rf.uniform(0.7, 1.15)                # a fall of rock: big blocks against the wall, small ones run out in front
+                    lie = []
+                    for q_ in range(rf.randint(12, 18)):
+                        out_ = abs(rf.gauss(0, 0.7)) * size_
+                        al = rf.gauss(0, 0.9) * size_ * (1 + 0.3 * out_)
+                        r = max(0.13, (0.62 - 0.27 * out_) * rf.uniform(0.6, 1.25)) * size_
+                        if q_ < 3:
+                            out_, al, r = 0.15 * q_, (q_ - 1) * 0.6 * size_, rf.uniform(0.5, 0.7) * size_
+                        out_ = min(out_, max(0.0, far_ - 1.5 - r))               # 1.6 m clear on either side of the middle for a rider
+                        sx, sy, h = px - nx * (out_ - 0.3) + tx * al, py - ny * (out_ - 0.3) + ty * al, r * rf.uniform(0.55, 0.9)
+                        # on the floor, or on the stones that already lie there
+                        on = max([here - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
+                        stone(sx, sy, on + h * 0.1, r, h, 2 if r > 0.3 else 1)
+                        lie.append((sx, sy, r, on + h * 0.62))
+                    taken.append((px, py, 1.6))
+                    n_fall += 1
+        print("RESULT cave", k, "flowstone", n_flow, "rock falls", n_fall)
         print("RESULT cave", k, "formations: columns", n_col, "block heaps", n_blk, "stalagmite groups", n_grp, "stalactite clusters", n_hang)
     dress = t.finish()
     _box_uv(dress, 3.0, only="cave_wall")                 # one picture over a whole stone or spire, not a scrap of it on every face
@@ -4117,6 +4241,23 @@ def cave_system(k):
                 if any(m_ and m_.name == "quarry_top" for m_ in ob.data.materials):
                     _box_uv(ob, 16.0, "quarry_top")                # the ground's own rock picture at the ground's own size
     return obs
+
+
+def _mine_tie(t, x, y, z):
+    """A tie under a mine's rails: a hewn log, no two alike, a little askew, half sunk in the gravel, with a rusty plate and
+    two spikes at each rail (B1984: they were clean orange boards, all the same)."""
+    import random as _r
+    rt = _r.Random(int(abs(x) * 731 + abs(y) * 977))
+    yaw, lx, wy = rt.uniform(-0.06, 0.06), 1.2 + rt.uniform(-0.12, 0.16), 0.17 + rt.uniform(-0.03, 0.04)
+    dx, n0 = rt.uniform(-0.05, 0.05), len(t.bm.verts)
+    t.box("t_timber", (x + dx, y, z + 0.025), (lx, wy, 0.13), rot=(0, rt.uniform(-0.008, 0.008), yaw))
+    t.bm.verts.ensure_lookup_table()
+    for v in t.bm.verts[n0:]:                             # hewn with an axe: no end is square
+        v.co += Vector((rt.uniform(-0.03, 0.03), rt.uniform(-0.016, 0.016), rt.uniform(-0.008, 0.0)))
+    for sx in (-0.36, 0.36):
+        t.box("t_rust", (x + sx, y + sx * yaw, z + 0.094), (0.17, 0.11, 0.012), rot=(0, 0, yaw))
+        for q in (-1, 1):
+            t.box("t_rust", (x + sx + q * 0.055, y + q * 0.02, z + 0.107), (0.024, 0.022, 0.026))
 
 
 def mine_works(t, L, st, rnd):
@@ -4200,7 +4341,7 @@ def mine_works(t, L, st, rnd):
             t.beam("t_iron", (x0 + sd, y0, f0 + 0.11), (x1 + sd, y1, f1 + 0.11), 0.06, 0.09)
         for q in range(2):
             u = q / 2
-            t.box("t_wood_old", (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, f0 + (f1 - f0) * u + 0.04), (1.15, 0.16, 0.1))
+            _mine_tie(t, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, f0 + (f1 - f0) * u)
     for y in (6.5, 7.6):                                  # the rails run out of the mouth onto the yard
         for sd in (-0.36, 0.36):
             t.beam("t_iron", (sd, y - 7.6, 0.11), (sd, y - 6.5, 0.11), 0.06, 0.09)
@@ -4379,7 +4520,7 @@ def quarry_works(t, L, st, rnd):
             t.beam("t_iron", (x0 + sd, y0_, f0 + 0.11), (x1 + sd, y1, f1 + 0.11), 0.06, 0.09)
         for q in range(2):
             u = q / 2
-            t.box("t_wood_old", (x0 + (x1 - x0) * u, y0_ + (y1 - y0_) * u, f0 + (f1 - f0) * u + 0.04), (1.15, 0.16, 0.1))
+            _mine_tie(t, x0 + (x1 - x0) * u, y0_ + (y1 - y0_) * u, f0 + (f1 - f0) * u)
 
     def block(x, y, z, sx, sy, sz, turn=0.0):
         t.box("t_sawn", (x, y, z + sz / 2), (sx, sy, sz), rot=(rnd.uniform(-0.01, 0.01), rnd.uniform(-0.01, 0.01), turn))
@@ -12092,6 +12233,64 @@ def _bale(m, c, rot, seed, L=1.0, W=0.47, H=0.37):
         m.poly("t_stalk", [p + a, p - a, e])
 
 
+def c_rodeochutes():
+    """Three rodeo chutes side by side (B1984: the Rodeo Grounds had barrels on the dirt and nothing that said rodeo): plank
+    gates that swing out into the arena, a walk of planks behind them for the hands, with steps and a rail. 9.6 m along x, the
+    gates face -y; the origin lies 0.8 m in front of them."""
+    import random
+    rnd = random.Random(1117)
+    m = Mesh("RodeoChutes")
+    f0, f1, f2 = 0.8, 1.85, 2.95                                                  # the gates, the chutes' back wall, the walk's back rail
+    def plank(x0, x1, y, z, h=0.15, t=0.045, mat="t_wood_old"):                     # no two lie quite level
+        a, b = rnd.uniform(-0.012, 0.012), rnd.uniform(-0.012, 0.012)
+        v = [(x0, y - t / 2, z - h / 2 + a), (x1, y - t / 2, z - h / 2 + b), (x1, y - t / 2, z + h / 2 + b), (x0, y - t / 2, z + h / 2 + a)]
+        w = [(x, y + t / 2, q) for x, _, q in v]
+        m.poly(mat, v); m.poly(mat, w[::-1])
+        m.poly(mat, [v[3], v[2], w[2], w[3]]); m.poly(mat, [v[1], v[0], w[0], w[1]])
+        m.poly(mat, [v[0], v[3], w[3], w[0]]); m.poly(mat, [v[2], v[1], w[1], w[2]])
+    for k in range(4):
+        x = -4.65 + 3.1 * k
+        for y, h in ((f0, 2.75), (f1, 2.05)):
+            m.cyl("t_wood_old", (x, y, -0.25), 0.105, h + 0.25 + rnd.uniform(-0.04, 0.05), sides=10, r1=0.095)
+        for z in (0.35, 0.72, 1.09, 1.46, 1.80):                                    # the sides between two chutes
+            m.beam("t_wood_old", (x, f0 + 0.08, z), (x, f1 - 0.08, z + rnd.uniform(-0.015, 0.015)), 0.07)
+    m.beam("t_wood_old", (-4.95, f0, 2.62), (4.95, f0, 2.66), 0.15)                    # the long beam over the gates
+    for k in range(3):
+        xa, xb = -4.65 + 3.1 * k + 0.13, -4.65 + 3.1 * (k + 1) - 0.13
+        for z in (0.33, 0.66, 0.99, 1.32, 1.65):
+            plank(xa, xb, f0 - 0.02, z)
+        for x in (xa + 0.10, (xa + xb) / 2, xb - 0.10):                              # the gate's uprights and brace
+            m.box("t_wood_old", (x, f0 + 0.03, 1.0), (0.12, 0.05, 1.62))
+        m.beam("t_wood_old", (xa + 0.12, f0 + 0.035, 0.3), (xb - 0.12, f0 + 0.035, 1.66), 0.06)
+        for z in (0.45, 1.5):                                                        # strap hinges on one side, a slide latch on the other
+            m.box("t_iron", (xa + 0.18, f0 - 0.055, z), (0.42, 0.014, 0.06))
+            m.cyl("t_iron", (xa - 0.02, f0 - 0.06, z - 0.06), 0.022, 0.12, sides=8)
+        m.beam("t_iron", (xb - 0.36, f0 - 0.06, 1.16), (xb + 0.10, f0 - 0.06, 1.16), 0.032)
+        m.box("t_white", ((xa + xb) / 2, f0 - 0.10, 2.64), (0.52, 0.03, 0.34))             # a board over each, its number told in bars
+        for q in range(k + 1):
+            m.box("t_red", ((xa + xb) / 2 + 0.11 * (q - k / 2), f0 - 0.12, 2.64), (0.045, 0.012, 0.22))
+        for z in (0.35, 0.72, 1.09, 1.46, 1.80):
+            plank(xa - 0.1, xb + 0.1, f1, z)
+    for k in range(6):                                                              # the walk behind: planks on bearers, 1.05 m up
+        plank_y = f1 + 0.14 + 0.18 * k
+        m.box("t_wood_old", (rnd.uniform(-0.03, 0.03), plank_y, 1.05 + rnd.uniform(-0.006, 0.006)), (9.5, 0.165, 0.05))
+    for x in (-4.65, -1.55, 1.55, 4.65):
+        m.box("t_wood_old", (x, (f1 + f2) / 2, 0.97), (0.10, f2 - f1, 0.12))
+        m.cyl("t_wood_old", (x, f2, -0.25), 0.07, 2.35, sides=8)
+    for z in (1.55, 2.02):
+        m.beam("t_wood_old", (-4.65, f2, z), (4.65, f2, z + 0.02), 0.07)
+    for k in range(4):                                                              # steps up to it at one end
+        m.box("t_wood_old", (4.82 + 0.26 * (3 - k), (f1 + f2) / 2, 0.24 * (k + 1)), (0.27, 0.85, 0.05))
+    for y in ((f1 + f2) / 2 - 0.42, (f1 + f2) / 2 + 0.42):
+        m.beam("t_wood_old", (5.85, y, 0.0), (4.72, y, 1.0), 0.07)
+    for x, y in ((-2.9, f2 - 0.04), (1.0, f1 + 0.02)):                                   # a coil of rope left on a post
+        for j in range(3):
+            c = [Vector((x + 0.17 * math.cos(a), y - 0.07 - 0.02 * j, 1.72 + 0.20 * math.sin(a) - 0.01 * j)) for a in (math.tau * q / 12 for q in range(13))]
+            for p, q in zip(c, c[1:]):
+                m.beam("t_rope", p, q, 0.022)
+    return m.finish()
+
+
 def c_logbench():
     """A log seat for a campfire (B1984: the cattle camp had a city park bench): half a log, flat side up and worn pale, on
     two short rounds. 1.7 m along x, its seat 0.44 m high. Named a bench, so it can be sat on."""
@@ -12670,7 +12869,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

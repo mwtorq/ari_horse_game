@@ -14,7 +14,7 @@ from mathutils import Vector, Matrix
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import board_grain
-import stall_boards
+import stall_boards, barn_shell, paint_barn_worn
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ART = os.path.abspath(argv[-1])
@@ -78,17 +78,7 @@ white = own("paint_white_diff.jpg")
 save(peeled(white, 0.3, 11), "fence_worn_diff.jpg")
 save(peeled(white, 0.13, 21, tint=(0.86, 0.84, 0.78), dirt=0.18), "siding_worn_diff.jpg")   # lived in until recently: tired paint, a little peeling
 save(peeled(white, 0.17, 31, tint=(0.82, 0.8, 0.74), dirt=0.16), "trim_worn_diff.jpg")
-red = own("barn_planks_diff.jpg")
-lum = red.mean(axis=2, keepdims=True)
-faded = (red * 0.45 + lum * 0.55) * np.array((0.9, 0.84, 0.82))                       # sun-faded, less saturated
-old_wood = (grey - grey.mean()) * 1.1 + np.array((0.33, 0.3, 0.27))   # dark, rain-stained barn boards
-save(peeled(faded * 0.9, 0.4, 41, tint=(1, 1, 1), dirt=0.3, under=old_wood), "barn_red_worn_diff.jpg")   # much of the red is gone
 rust = poly("rust_coarse_01")
-iron = own("corrugated_iron_diff.jpg")
-rm = np.clip((noise(1024, 160, 40, 51) * 0.6 + noise(1024, 60, 10, 52) * 0.4 - 0.15) / 0.9 + 0.55, 0, 1) ** 1.3
-rm = rm[..., None]                                             # soft rust bleeding along the corrugations (image x)
-aged = iron * np.array((0.56, 0.55, 0.52))                      # dull, dirty galvanizing
-save(aged * (1 - rm) + rust * rm, "roof_rust_diff.jpg")
 slate = own("roof_slates_diff.jpg")
 moss = np.clip(noise(1024, 50, 50, 61) * 0.7 + noise(1024, 9, 9, 62) * 0.3 - 0.5, 0, 1)[..., None] ** 1.2   # light moss only
 moss_rgb = np.array((0.28, 0.33, 0.16)) * (0.7 + 0.6 * np.clip(noise(1024, 4, 4, 63) * 0.5 + 0.5, 0, 1))[..., None]
@@ -98,6 +88,8 @@ save(rust, "rust_diff.jpg")
 save(poly("rust_coarse_01", "nor"), "rust_nor.jpg")
 save(grey, "boards_grey_diff.jpg")
 save(poly("wood_planks_grey", "nor"), "boards_grey_nor.jpg")
+paint_barn_worn.paint(TEX)                                     # the barn's worn red boards and rusted roof sheets
+paint_barn_worn.roof(TEX)
 save(np.rot90(poly("green_rough_planks")), "shutter_worn_diff.jpg")
 save(np.rot90(poly("green_rough_planks", "nor")), "shutter_worn_nor.jpg")
 print("RESULT textures")
@@ -599,6 +591,7 @@ barn.name = "BarnRundown"
 barn.data.name = "BarnRundown"
 # the imported FBX carries the axis change as object rotation; put it back so the export matches Barn.fbx
 stall_boards.dress(barn)                        # the loose boards added here; the rest came with Barn.fbx
+barn_shell.shell(barn)
 export(barn, "BarnRundown")
 clear()
 

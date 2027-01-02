@@ -105,7 +105,15 @@ Shader "World/CityNight"
                     float3 look = normalize(i.positionWS - _WorldSpaceCameraPos);
                     float wide = 4.0 / max(_Bays.x, 1.0);               // a narrow office bay is half as wide as it is high
                     float3 ray = float3(dot(look, right) * (way < 0.0 ? -1.0 : 1.0) / wide, look.y, max(-dot(look, (float3)N), 0.02));
-                    col += RoomLight(wall, _Window, ray, i.seed, _CityAwake, _Office, abs(dx) + abs(dy), wide) * _CityNight;
+                    if (_Window.x > 0.9 && wall.y < 2.0)                // the big panes at a building's foot: its hall (B2466)
+                    {
+                        // from inside, the back of the pane is dark glass; the sky painted in it is for the day
+                        col *= 0.3;
+                        float2 away = i.positionWS.xz - float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23);
+                        if (dot(away, (float2)N.xz) > 0.0)
+                            col += HallLight(wall * float2(13.6 / max(_Bays.x, 1.0), 3.4), float3(ray.x * wide, ray.yz), floor(i.seed / 17.0), (abs(dx) + abs(dy)) * float2(13.6 / max(_Bays.x, 1.0), 3.4), _CityAwake) * _CityNight;
+                    }
+                    else col += RoomLight(wall, _Window, ray, i.seed, _CityAwake, _Office, abs(dx) + abs(dy), wide) * _CityNight;
                 }
                 return half4(MixFog(col, i.fogAndVertexLight.x), 1.0h);
             }

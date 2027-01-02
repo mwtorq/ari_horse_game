@@ -47,6 +47,7 @@ namespace Ranch.EditorTools
             StoolSeat(barn, root, L);
 
             HangLeanToDoor(root, L);
+            WearLeanToDoor(root);
 
             BlockCans(root, L);
             CheckGoodsInWalls(rooms, barn, L, "the ranch barn's rooms");
@@ -340,6 +341,29 @@ namespace Ranch.EditorTools
                 door.closeDistance = 2.8f;
                 door.midpoint = hinge.TransformPoint(new Vector3(-L.doorHalf, 0f, 0f));
             }
+        }
+
+        /// <summary>
+        /// The ranch's own door is as old as the barn until the barn is repaired and painted: it was fresh red on the
+        /// worn wall (B1984). The repair spots are already showing by now, so the worn look is put on here too.
+        /// </summary>
+        static void WearLeanToDoor(Transform root)
+        {
+            var spot = rundownSpots.FirstOrDefault(r => r != null && r.id == "barn_roof");
+            var door = root.Find("LeanToDoor");
+            if (spot == null || door == null) return;
+            var renderers = door.GetComponentsInChildren<Renderer>(true);
+            SetSwap(spot, renderers, ("barn_red", "barn_red_worn"), ("trim_white", "trim_worn"));
+            int n = 0;
+            foreach (var r in renderers)
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                    for (int k = 0; k < spot.freshMaterials.Length; k++)
+                        if (mats[i] == spot.freshMaterials[k]) { mats[i] = spot.wornMaterials[k]; n++; break; }
+                r.sharedMaterials = mats;
+            }
+            Debug.Log($"[Backlog] tack room door: {n} materials worn until the barn is repaired");
         }
 
         /// <summary>Goods of the barn rooms that stand in a wall; the build fails on any (B1939).</summary>
