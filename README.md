@@ -179,6 +179,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
   - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
+  - In the bright look fall lawns are dry straw in sun and shade (B2405).
+  - The ground between meadow grasses is as calm as the blades, with no lime specks (B2409).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).
   - Spring rain falls in thin, faint streaks (B2358).
@@ -210,6 +212,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
   - White socks and stockings end in short hairs around the leg and reach right down to the hoof.
+  - Black legs on bays, buckskins and duns show tendon, joint and fine hair, and are still clearly black.
+  - In open shade the folds of the flank, chest and elbow are dark, with no gray film over them.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.

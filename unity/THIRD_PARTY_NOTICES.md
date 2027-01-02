@@ -59,7 +59,7 @@ No attribution is required. It is recorded here for provenance.
 | quarry_wall_02 (turned gray, saved as `town_quarry_diff.jpg`, `town_quarry_old_diff.jpg` and `town_quarry_nor.jpg` by `Tools/world/make_quarry_face.py`) | the cut benches of the Old Quarry (`t_quarryface`) | [polyhaven.com/a/quarry_wall_02](https://polyhaven.com/a/quarry_wall_02) |
 | fern_02 (frond pictures only, saved as `world_fern_atlas.png` by `Tools/world/make_ferns.py`) | the sword ferns of the woods' floor (`wood_fern`, `t_woodfern`) | [polyhaven.com/a/fern_02](https://polyhaven.com/a/fern_02) |
 | island_tree_01 (leaf texture sheet only) | leaf cut-outs for the foliage atlases | [polyhaven.com/a/island_tree_01](https://polyhaven.com/a/island_tree_01) |
-| bark_brown_02 (textures, saved as `tree02_bark_*`; less green than the original) | `bark` material on the generated trees, `t_bark` | [polyhaven.com/a/bark_brown_02](https://polyhaven.com/a/bark_brown_02) |
+| bark_brown_02 (textures, saved as `tree02_bark_*`; less green than the original) | `bark` material on the generated trees, `t_bark`, and the city jobs' fallen branch (`Jobs/Resources/JobTools/Tex/bark.jpg`, a 512 px copy) | [polyhaven.com/a/bark_brown_02](https://polyhaven.com/a/bark_brown_02) |
 | kloofendal_48d_partly_cloudy_puresky (2K HDRI) | sky and reflections, as `sky_farm_2k.hdr` (clear-sky blue lightened by `Tools/blender/prep_sky.py`; `sky_farm_reflect.hdr` is a smaller copy without the sun, by `Tools/blender/prep_reflection.py`) | [polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) |
 | oak_veneer_01 (color map, 1K) | joinery in the city's halls (`town_veneer_diff.jpg`, `t_veneer`, `t_veneer_dark`) | [polyhaven.com/a/oak_veneer_01](https://polyhaven.com/a/oak_veneer_01) |
 | white_planks_clean | white paint (`paint_white_diff.jpg`), barn boards (`barn_planks_diff.jpg`), shutters | [polyhaven.com/a/white_planks_clean](https://polyhaven.com/a/white_planks_clean) |
@@ -289,6 +289,7 @@ Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat
 `Assets/Ranch/Art/Textures/straw_bed_diff.jpg` and `straw_bed_nor.jpg` are drawn by `Tools/blender/straw_bed.py` (original work, no source picture).
 `Assets/Ranch/Art/Textures/horse_eye_diff.jpg` and `horse_eye_ao.jpg` are drawn by `Tools/blender/paint_horse_eye.py` (original work, no source picture).
 `Assets/Ranch/Art/Textures/tack_blanket_diff.png` and `tack_blanket_nor.png` are drawn by `Tools/blender/paint_saddle_blanket.py` (original work and pattern, no source picture).
+`Assets/Ranch/Art/Textures/horse_coat_ao.png` and `akhal_coat_ao.png` are shade maps drawn by `Tools/blender/coat_shade_map.py` from our own bakes of the two horse models listed above (their licenses apply to the models).
 
 `Assets/Ranch/Art/Textures/tack_saddle_diff.jpg` (the grain of `br_leather_diff.jpg`, recolored) and `tack_seam_diff.png` (drawn) are made by `Tools/blender/build_tack.py`.
 

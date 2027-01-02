@@ -94,7 +94,7 @@ namespace Ranch
         // B2306: whiter, and most of it on the ceiling, now that the lamps light the floor (WorldTown.HallLampPower). The old
         // colors were set from pictures that drew this fill about half again too bright and everything a little more yellow.
         public static readonly Color HallSky = new Color(0.58f, 0.56f, 0.52f), HallSide = new Color(0.62f, 0.60f, 0.56f),
-            HallGround = new Color(0.74f, 0.71f, 0.66f);
+            HallGround = new Color(0.74f, 0.725f, 0.70f);     // B2403: whiter, as it lights every ceiling and beam from below and they read yellow
 
         /// <summary>User, Dec 26, 2026, B1755: "make days last 48 real minutes, not 24". Anything that turns real time
         /// into game time uses this or SecondsPerHour, never a number of its own.</summary>
