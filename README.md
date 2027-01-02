@@ -475,6 +475,8 @@ Each sport has a venue out in the countryside, with a host:
   - Westgate Mall's shops have paneled lower walls and ceiling moldings, the department store's clothes stand on bordered carpets, and Liberty Tower's lobby has a second group of sofas you can sit on.
   - The courthouse lobby has a marble statue of Justice in a pleated gown, with a sword and brass scales, and City Hall's stairs have paneled sides.
   - City Hall's council chamber has paneled desks facing the public, the mayor's bench on its dais, a clerk's table, a lectern and a rail in front of the pews.
+  - The Science Center's long wall has big models of an atom, a magnet, a prism, planets, a wave and gears, each over the exhibit it explains.
+  - Westgate Mall's floor has marble bands with rose diamonds and brass edges along the shops and around the fountain.
   - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
@@ -728,6 +730,8 @@ Each sport has a venue out in the countryside, with a host:
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
+  - Wheat stands to the hip in fields beside the country roads: green in spring, gold in summer, and cut for fall and winter.
+  - Other fields are stubble with hay stacks, and hedgerows run between them.
   - Woods mix old and young trees, with shrubs, ferns and fallen trunks along their edges by the roads.
   - Snow country melts out in patches over tawny grass at its edge, and the deserts run out into dry grass and sagebrush.
   - Hay stacks everywhere in the country are stacked square bales with soft corners, sunk twine and loose stalks, one pulled off and leaning on the end.
