@@ -154,6 +154,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 **A day on the ranch**
 - A game day lasts 48 real minutes, so one game hour is two minutes of play.
 - You wake up in the ranch house.
+  - The porch has weathered brown boards, and the shutters are green.
   - After dark, iron lanterns light the porch and the kitchen door, and warm lamplight fills the rooms and the doorway.
 - You feed and water the horses, perhaps turning one out to graze, and then the day is free.
 - You might:
