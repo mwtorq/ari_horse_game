@@ -356,7 +356,7 @@ namespace World.EditorTools
             { "t_yard", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.80f, 0.75f, 0.66f), 0.03f) },
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             // the desert village's streets (B1479): packed earth darker than the sand round it, darker still in the wheel ruts
-            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.74f, 0.62f), 0.03f) },   // packed earth a shade under the sand; less green in it, as the bright look turned it lemon yellow (B1984, build 3713)
+            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.82f, 0.79f, 0.75f), 0.03f) },   // packed earth a shade under the sand, of the same yellow: redder, it lay on the desert like an orange carpet (build 3769), as the bright look turned it lemon yellow (B1984, build 3713)
             { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.82f, 0.67f, 0.56f), 0.03f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.86f, 0.80f), 0.03f) },
