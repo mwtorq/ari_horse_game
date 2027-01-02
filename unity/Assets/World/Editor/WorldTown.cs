@@ -318,6 +318,7 @@ namespace World.EditorTools
             { "t_glasswort", new Spec(null, null, C(0.36f, 0.45f, 0.22f), 0.22f) },   // the Saltmarsh's fleshy glasswort, its red tips and sea lavender (B1984)
             { "t_glasswort_red", new Spec(null, null, C(0.62f, 0.30f, 0.22f), 0.22f) },
             { "t_sealavender", new Spec(null, null, C(0.70f, 0.62f, 0.74f), 0.05f) },
+            { "t_woodfern", new Spec("Assets/World/Art/Textures/world_fern_atlas.png", null, Color.white, 0.04f) },   // sword ferns on the forest floor, real fronds (B1984, Tools/world/make_ferns.py)
             { "t_fern", new Spec(null, null, C(0.20f, 0.33f, 0.12f), 0.08f) },   // wood ferns on the dark forest floor (B1984)
             { "t_bunchgrass", new Spec(null, null, C(0.70f, 0.58f, 0.36f), 0.05f) },   // dry bunch grass of the red rock country (B1984)
             { "t_datepalm", new Spec(null, null, C(0.33f, 0.42f, 0.21f), 0.14f) },   // date palm leaves: gray-green, a little waxy (B1984)
@@ -1135,7 +1136,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
