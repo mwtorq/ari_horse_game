@@ -4263,6 +4263,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # The sea's edge runs smoothly along the beaches, not in 2 m steps (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "smooth_shore.py"), OUT], check=True)
 # Coves and points along every pond and lake in place of exact ovals, then the water's depth from the finished ground (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_bends.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "soft_land.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pond_shores.py"), OUT], check=True)
 # again, on the new shores: its plants find the water's edge by themselves and the first set is taken out
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seabed_life.py"), OUT], check=True)
