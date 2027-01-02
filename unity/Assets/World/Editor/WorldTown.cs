@@ -455,7 +455,9 @@ namespace World.EditorTools
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(1.14f, 1.14f, 0.86f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_shrubleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.95f, 1.05f, 0.85f), 0.1f) },          // the evergreen shrubs by Willowmere's houses (B1984): the same leaf sheet, a darker green that stays all year
             { "t_shrubcore", new Spec(null, null, C(0.18f, 0.28f, 0.12f), 0.05f) },                  // the dark inside them
-            { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
+            { "t_vineleaf_grape", new Spec(Tex + "vine_leaf_grape_atlas.png", null, C(1.14f, 1.14f, 0.86f), 0.12f) },          // the vine rows: real five-lobed grape leaves (B2452, Tools/world/grape_leaves.py); the creepers and bushes keep the sheet above
+            { "t_vinebunch", new Spec(Tex + "vine_bunch_atlas.png", null, C(0.86f, 0.84f, 0.88f), 0.25f) },           // bunches of grapes on the rows, cut out (B2452)
+            { "t_vinefall", new Spec(Tex + "vine_leaf_fall_ground_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
             { "t_vinealley", new Spec(Tex + "vine_alley_atlas.png", null, C(1f, 1f, 1f), 0.03f) },     // the alley between two vine rows: wheel rut and mowed strip, cut out (Tools/world/vine_alley.py)
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
             { "t_vinecore_far", new Spec(null, null, C(0.33f, 0.45f, 0.15f), 0.08f) },              // and in the rows' far copies, where it stands for most of the leaves: the field drew as a dark slab from the air (B2433)
@@ -914,6 +916,9 @@ namespace World.EditorTools
             vines.coreFar = Mat("t_vinecore_far");
             vines.grape = Mat("t_vinegrape");
             vines.fallen = Mat("t_vinefall");
+            vines.grapeLeaf = Mat("t_vineleaf_grape");
+            vines.bunch = Mat("t_vinebunch");
+            vines.grapeFall = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_grape_atlas.png");
             vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
 
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
@@ -1208,7 +1213,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_willowleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
+            if (key == "t_vineleaf" || key == "t_vineleaf_grape" || key == "t_vinebunch" || key == "t_shrubleaf" || key == "t_willowleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1219,7 +1224,7 @@ namespace World.EditorTools
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "c_awning") { m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; }         // one sheet of cloth, seen from below too
-            if (key == "t_vineleaf")
+            if (key == "t_vineleaf" || key == "t_vineleaf_grape")
             {
                 // The trees' leaf shader (B1984): a spray seen edge on fades out near the eye. In URP Lit the rows were full of
                 // long green blades (build 3757). Same property names, so World.VineSeasons dresses the vines as before.
