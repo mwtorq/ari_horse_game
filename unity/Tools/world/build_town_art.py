@@ -1457,6 +1457,20 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             ez = eave - ov * math.tan(pitch) + 0.03
             for sgn in (-1, 1):
                 _icicles(m, (-hw - 0.4, sgn * (hd + ov + 0.02), ez), (hw + 0.4, sgn * (hd + ov + 0.02), ez), seed * 7 + sgn)
+            # Wind leaves it against the walls (B1984: they rose out of a level field): long low drifts, uneven, none by the front door.
+            import random as _rd
+            dr, had = _rd.Random(900 + seed), set(m.bm.verts)
+            for sgn in (-1, 1):
+                for q_ in range(4):
+                    _blob(m, "t_snow_pack", (sgn * (hw + 0.1), -hd + d * (q_ + 0.5 + dr.uniform(-0.2, 0.2)) / 4, -0.06), (dr.uniform(0.45, 0.8), d / 8 * dr.uniform(1.1, 1.6), dr.uniform(0.26, 0.5)), 40 + q_ + 7 * sgn + seed, sub=2, rough=0.18, freq=1.0)
+            for q_ in range(4):
+                _blob(m, "t_snow_pack", (-hw + w * (q_ + 0.5 + dr.uniform(-0.2, 0.2)) / 4, hd + 0.1, -0.06), (w / 8 * dr.uniform(1.1, 1.6), dr.uniform(0.5, 0.9), dr.uniform(0.3, 0.6)), 70 + q_ + seed, sub=2, rough=0.18, freq=1.0)
+            for v_ in m.bm.verts:                                                  # nothing of it comes through into the room
+                if v_ not in had and abs(v_.co.x) < hw - 0.02 and abs(v_.co.y) < hd - 0.02:
+                    if hw - abs(v_.co.x) < hd - v_.co.y:
+                        v_.co.x = math.copysign(hw - 0.02, v_.co.x)
+                    else:
+                        v_.co.y = hd - 0.02
         # chimney (homes only)
         cx = hw * 0.55 * (1 if seed % 2 else -1)
         if not store:
@@ -1507,6 +1521,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box("t_trim", (x, yy + facing * 0.04, z), (0.05, 0.05, wh))
                 m.box("t_trim", (x, yy + facing * 0.04, z + wh * 0.1), (ww, 0.05, 0.05))
                 m.box("t_trim", (x, yy + facing * 0.1, z - wh / 2 - 0.08), (ww + 0.3, 0.18, 0.08))     # sill
+                if snowy:
+                    _blob(m, "t_snow_pack", (x, yy + facing * 0.11, z - wh / 2 - 0.05), (ww / 2 + 0.11, 0.085, 0.07), int(x * 9 + z * 5) + 300, sub=1, rough=0.14, freq=1.5)
                 if shut and shutters:
                     for dx in (-1, 1):
                         _shutter(m, shutters, (x + dx * (ww / 2 + 0.28), yy + facing * 0.04, z), (0.48, 0.05, wh + 0.05), facing)
