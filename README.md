@@ -2450,6 +2450,7 @@ Use those only for testing a branch.
   - The playground's paint is chipped in clusters, from pinheads up, with rust only in the biggest chips (B2200).
   - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
+    - They are about a meter wide with soft edges, and oil darkens the middle of the lane where cars wait at a crossing (B2335).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
     - It wears off in fine flecks that follow the stones of the road, most in the wheel paths, and the street's own asphalt shows through (B2278).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
