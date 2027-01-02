@@ -204,7 +204,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
-  - Along the top of the neck the mane is one even line of fine hair combed over to its side, so it also looks right from the far side.
+  - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Nostrils are dark inside on every coat, white faces and grays too.
@@ -889,6 +889,7 @@ Each sport has a venue out in the countryside, with a host:
   - The stone arch and the hidden waterfall’s cliff are built in bedded ledges with fallen blocks at their feet, and the fall has side strands, white streaks, spray and moss at its wet lip (B1984).
   - Bedded rock rings the pool at Desert Falls, a rock face stands behind the canyon camp, and fallen blocks are lodged on the red slopes (B2378).
   - Red rock walls in beds and fallen rocks cover the canyon's long slopes, the overlook and the Stone Arch (B2355).
+  - Ledges, loose stones, yuccas and dry grass break up the slope under the canyon lookout, and the mouth of the Canyon Cave is tan sandstone like the hill around it (B2355).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
   - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
   - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
@@ -1760,6 +1761,7 @@ Use those only for testing a branch.
   - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
   - A lying horse of any breed rests its folded legs and its belly in the straw, which is darker where its body and legs keep the light off it.
   - Horses and foals standing in a stall have soft shade under their hooves where they meet the straw.
+  - Out on the grass and the lanes, the ground right under a horse's body is shaded too, so it stands in the lawn and not on top of it (B2391).
   - Out of doors too, every horse and person near you stands in soft shade, under each hoof and shoe and under a horse's belly, so nobody looks as if they hang over the grass.
   - If you sleep through it, the foal is standing beside its mother in the morning.
   - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
@@ -2779,6 +2781,7 @@ Use those only for testing a branch.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
     - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
+    - The pearls that hang over the stalls light them from inside.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
   - Sand has drifted over the barrels, crates and cannons that fell from her, and sea grass, broken shell and small corals grow along her sides.
     - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.

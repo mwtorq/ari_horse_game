@@ -772,6 +772,7 @@ void SplatmapFragment(
     half clearEarth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h - 0.5h);
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.35h, 1.45h, 1.5h), max(earth, nightEarth) * clearEarth * moonlit);
     albedo *= WorldTreeShade(inputData.positionWS);           // trees past the real shadows stand in shade too
+    albedo *= WorldHorseShadeGround(inputData.positionWS);    // and the ground under a horse (B2391)
     half4 color = half4(StyleKnee(albedo * farGrain * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
