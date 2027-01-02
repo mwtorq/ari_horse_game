@@ -312,6 +312,7 @@ Each sport has a venue out in the countryside, with a host:
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
   - The Kelp Stables' walls and floor and the dome rooms' paving are old gray stone.
+  - In front of the stalls is a yard of worn stone slabs half under the sand, with two mooring posts and baskets of freshly cut kelp.
   - Each of its stalls has cut weed on the floor, a rope net of kelp, a bridle on a shell peg and a pearl lantern.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
