@@ -3,7 +3,7 @@ and worn dirt aprons and wheel tracks in the farm yard, so the rows and doors do
 Patches splat.bin; runs at the end of make_world.py and paints the same thing each time:
 python3 -I ridge_ground.py <Assets/World/Data>
 """
-import json, os, sys, zlib
+import json, math, os, sys, zlib
 import numpy as np
 
 OUT = sys.argv[1]
@@ -129,6 +129,30 @@ changed += int((blk & (np.abs(cur - soil).max(-1) > 0.02)).sum())
 cur = np.where(blk[..., None], soil, cur)
 splat[i0:i1, j0:j1] = np.round(cur / np.maximum(cur.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8)
 
+# The fields beside it (B2560): worked soil under the lavender and along its middle lane, and a mown hay meadow whose
+# cut strips lie one pale and dry, one green, as the mower went up and down. Edges fade over a cell and wander a little.
+# Painted into the same window of the sheet, so the boxes stay inside x 3370-3520; the meadow reaches south of it.
+w0, w1 = int((190 + HALF) / D), int((275 + HALF) / D)
+I, J = np.mgrid[w0:w1, j0:j1]
+X, Z = -HALF + (J + 0.5) * D, -HALF + (I + 0.5) * D
+cur = splat[w0:w1, j0:j1].astype(np.float64) / 255
+wob = np.random.default_rng(2560).random(X.shape)
+for _ in range(2):
+    wob = (wob + np.roll(wob, 1, 0) + np.roll(wob, -1, 0) + np.roll(wob, 1, 1) + np.roll(wob, -1, 1)) / 5
+wob = np.clip((wob - wob.min()) / (wob.max() - wob.min()), 0, 1)
+lav = np.clip(1.6 * box(3439.0, 242.0, 24.5, 40.5, 5.0) - 0.6 * wob, 0, 1)
+soil = np.zeros(cur.shape)
+soil[..., PATH] = 0.42 + 0.12 * wob
+soil[..., FOREST] = 1.0 - soil[..., PATH]
+hay = np.clip(1.9 * box(3481.0, 219.0, 41.0, 36.0, 9.0) - 0.9 * wob, 0, 1) * (1 - lav) * (cur[..., PATH] < 0.2)
+bend = 0.9 * np.sin(Z / 13.0) + 0.5 * np.sin(Z / 5.3 + 1.0)                            # the mower does not run on rails
+stripe = 0.5 + 0.5 * np.sin((X - 3481.0 + bend) * 2 * math.pi / (4 * D))             # strips two cells (4.7 m) wide
+stubble = np.zeros(cur.shape)
+stubble[..., FIELD] = 0.38 + 0.34 * stripe
+stubble[..., GRASS] = 1.0 - stubble[..., FIELD]
+new = cur * (1 - lav - hay)[..., None] + soil * lav[..., None] + stubble * hay[..., None]
+fields = (slice(w0, w1), slice(j0, j1), np.round(new / np.maximum(new.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8), lav + hay > 0.01)
+
 # The lawns round the farm (B1984, build 3710: "flat bright lawn"): drifts of sparse meadow grass and dry, withered
 # patches through the mown green, in soft shapes 15 to 40 m across, fading out toward the edge of the farm's land.
 # Build 3713, seen from the air: still one flat lime lawn out to the hills. So the drifts now run over the pastures
@@ -189,6 +213,10 @@ for L, share in ((MEADOW, meadow), (FIELD, dry), (FOREST, dark)):
     cur[..., GRASS] -= add
     changed += int((add > 0.02).sum())
 splat[a0:a1, b0:b1] = np.round(cur / np.maximum(cur.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8)
+# the fields go on last, over the drifts, and a second run finds them there
+part = splat[fields[0], fields[1]]
+changed += int((np.abs(part.astype(int) - fields[2].astype(int)).max(-1) > 5)[fields[3]].sum())
+part[fields[3]] = fields[2][fields[3]]
 if changed:
     open(os.path.join(OUT, "splat.bin"), "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
 print("ridge ground: %d cells painted" % changed)

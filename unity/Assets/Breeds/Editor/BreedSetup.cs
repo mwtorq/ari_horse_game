@@ -44,6 +44,50 @@ namespace Breeds.EditorTools
         /// <summary>The model a breed is built on, or null for an unknown or empty breed.</summary>
         public static string ModelFor(string breed) => BreedCatalog.Find(breed ?? "")?.model;
 
+        /// <summary>The neck bones a mane was given; its bone lines are still measured without them.</summary>
+        static readonly HashSet<string> Added = new HashSet<string>();
+
+        /// <summary>
+        /// The model's mane came without one of the neck bones, which carries up to half of the skin there, so as the neck moved
+        /// the hair stood off it or sank in (B1984). The hair's mesh gets that bone, with no weight on it yet: the mane cuts give
+        /// it some. Safe to call again. Same as in hair_style of Tools/blender/breed_preview.py.
+        /// </summary>
+        static void NeckBones(Transform inst)
+        {
+            var skins = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var coat = skins.FirstOrDefault(r => r.sharedMaterial != null && r.sharedMaterial.name.ToLowerInvariant().Contains("coat") && r.name != "Feathers");
+            if (coat == null || coat.sharedMesh == null) return;
+            var coatBones = coat.bones; var coatBind = coat.sharedMesh.bindposes;
+            foreach (var smr in skins)
+            {
+                var src = smr.sharedMesh;
+                if (src == null || smr.sharedMaterial == null || !smr.sharedMaterial.name.ToLowerInvariant().Contains("hair")) continue;
+                var bones = smr.bones; var bind = src.bindposes;
+                if (bind.Length != bones.Length || coatBind.Length != coatBones.Length) continue;
+                var missing = Enumerable.Range(0, coatBones.Length).Where(i => coatBones[i] != null && coatBones[i].name.Contains("Neck") && System.Array.IndexOf(bones, coatBones[i]) < 0).ToArray();
+                int both = System.Array.FindIndex(coatBones, t => t != null && System.Array.IndexOf(bones, t) >= 0);
+                if (missing.Length == 0 || both < 0) continue;
+                foreach (int i in missing) Added.Add(coatBones[i].name);
+                // From the hair mesh's space to the coat's, through a bone both are skinned to.
+                Matrix4x4 over = coatBind[both].inverse * bind[System.Array.IndexOf(bones, coatBones[both])];
+                string key = src.name + "_neck";
+                if (!Meshes.TryGetValue(key, out var mesh) || mesh == null)
+                {
+                    mesh = Object.Instantiate(src);
+                    mesh.name = src.name;
+                    mesh.bindposes = bind.Concat(missing.Select(i => coatBind[i] * over)).ToArray();
+                    Directory.CreateDirectory(Path.GetFullPath(Gen));
+                    string path = $"{Gen}/{Sanitize(key)}.asset";
+                    AssetDatabase.DeleteAsset(path);
+                    AssetDatabase.CreateAsset(mesh, path);
+                    Meshes[key] = mesh;
+                    Debug.Log($"[Breeds] mane neck bones: {string.Join(", ", missing.Select(i => coatBones[i].name))} added to {src.name}");
+                }
+                smr.sharedMesh = mesh;
+                smr.bones = bones.Concat(missing.Select(i => coatBones[i])).ToArray();
+            }
+        }
+
         /// <summary>Gives a horse with no breed (the plain Paint) the same meshes as every breed, in the plain shape. Its saddle then
         /// has the belly straps fitted to the coat (B1984, build 3766: the front strap still sank in on these horses only).</summary>
         public static void Plain(Ranch.RanchHorse horse)
@@ -53,6 +97,7 @@ namespace Breeds.EditorTools
             string body = BodyOf(inst);
             var rig = body == "PaintHorse" ? BreedCatalog.RigFor(body) : null;
             if (rig == null) return;
+            NeckBones(inst);
             var skins = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             var skin = skins.FirstOrDefault(r => r.sharedMaterial != null && r.sharedMaterial.name.ToLowerInvariant().Contains("coat") && r.name != "Feathers");
             foreach (var smr in skins)
@@ -77,6 +122,7 @@ namespace Breeds.EditorTools
             var rig = BreedCatalog.RigFor(b.model);
             if (rig == null || (body != null && body != b.model)) { Debug.LogWarning($"[Breeds] cannot shape {horse.name} ({body}) as {breedName} ({b.model})"); return false; }
 
+            NeckBones(inst);
             // Body: blend shapes on copies of the model's meshes, shared by every horse of that model.
             float W(float k) => Mathf.Max(0f, (k - 1f) / ShapeStep * 100f);
             SkinnedMeshRenderer hairSkin = null;
@@ -171,6 +217,7 @@ namespace Breeds.EditorTools
         {
             if (horse == null || horse.model == null || horse.model.childCount == 0) return new StarterBuild[0];
             var inst = horse.model.GetChild(0);
+            NeckBones(inst);          // before the plain meshes are noted, so they fit the bones afterward
             var skins = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             var meshes = skins.Select(r => r.sharedMesh).ToArray();
             var needs = horse.GetComponent<Ranch.HorseNeeds>();
@@ -633,7 +680,8 @@ namespace Breeds.EditorTools
             var head = new Vector3[bones.Length];
             for (int i = 0; i < bones.Length; i++) head[i] = bind[i].inverse.MultiplyPoint3x4(Vector3.zero);
             var index = new Dictionary<Transform, int>();
-            for (int i = 0; i < bones.Length; i++) if (bones[i] != null && !index.ContainsKey(bones[i])) index[bones[i]] = i;
+            bool hair = smr.sharedMaterial != null && smr.sharedMaterial.name.ToLowerInvariant().Contains("hair");
+            for (int i = 0; i < bones.Length; i++) if (bones[i] != null && !index.ContainsKey(bones[i]) && !(hair && Added.Contains(bones[i].name))) index[bones[i]] = i;
             var tail = new Vector3[bones.Length];
             var cat = new int[bones.Length];   // 0 none, 1 body, 2 neck, 3 legs
             for (int i = 0; i < bones.Length; i++)
@@ -794,7 +842,7 @@ namespace Breeds.EditorTools
             {
                 // Bone segments of the bones the mane hangs from (not its own strand bones), in mesh space.
                 var index = new Dictionary<Transform, int>();
-                for (int i = 0; i < bones.Length; i++) if (bones[i] != null && !index.ContainsKey(bones[i])) index[bones[i]] = i;
+                for (int i = 0; i < bones.Length; i++) if (bones[i] != null && !index.ContainsKey(bones[i]) && !Added.Contains(bones[i].name)) index[bones[i]] = i;
                 var segH = new List<Vector3>(); var segA = new List<Vector3>(); var segN = new List<Vector3>();
                 var used = new HashSet<int>();
                 for (int v = 0; v < n; v++)
@@ -896,9 +944,7 @@ namespace Breeds.EditorTools
                 verts = Join(verts, i => comb.at[i]);
                 weights = Join(weights, i =>
                 {
-                    var mix = new Dictionary<int, float>(); var own = new Dictionary<int, float>();
-                    Share(coatWeights[comb.coat[i]], 1f, mix, k => k < toHair.Length && toHair[k] >= 0);
-                    foreach (var w in mix) own[toHair[w.Key]] = w.Value;
+                    var own = Held(comb.coat[i], coatWeights, toHair);
                     return own.Count > 0 ? Most(own) : weights[System.Array.IndexOf(maned, true)];
                 });
                 if (all > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -1125,7 +1171,7 @@ namespace Breeds.EditorTools
                     foreach (var w in mix) { if (top < 0 || w.Value > mix[top]) top = w.Key; if (known[w.Key]) held += w.Value; }
                     most[i] = top >= 0 && coat.bones[top] != null ? coat.bones[top].name : ""; hold[i] = held > 0.5f;
                 }
-                CombOver(comb, verts, locks.Select(l => l.v.ToArray()).ToList(), locks.Select(l => l.neck).ToArray(), locks.Where(l => l.neck).Select(l => l.root).ToArray(), skinAt, skinN, most, hold, segH, segA, segN, side, way, last, L, middle, fall, keep);
+                CombOver(comb, verts, locks.Select(l => l.v.ToArray()).ToList(), locks.Select(l => l.neck).ToArray(), locks.Where(l => l.neck).Select(l => l.root).ToArray(), skinAt, skinN, most, hold, segH, segA, segN, side, way, last, L, middle, fall, keep, weights, coatWeights, coat.bones.Select(t => t == null ? -1 : System.Array.IndexOf(smr.bones, t)).ToArray());
             }
             Debug.Log($"[Breeds] pulled mane: {whole.Count} locks shortened of {locks.Count} pieces, {lifted} points lifted off the coat on {src.name}");
             return maned;
@@ -1136,7 +1182,24 @@ namespace Breeds.EditorTools
         {
             public readonly List<Vector3> at = new List<Vector3>(), lit = new List<Vector3>();
             public readonly List<Vector2> uv = new List<Vector2>();
-            public readonly List<int> coat = new List<int>(), tri = new List<int>();
+            public readonly List<Hold> coat = new List<Hold>();
+            public readonly List<int> tri = new List<int>();
+        }
+
+        /// <summary>The four points of the coat nearest to a hair, and how much each one counts.</summary>
+        struct Hold { public int[] at; public float[] near; }
+
+        /// <summary>The bones a hair moves with: those of the coat around it, as the hair's own bone numbers. On the nearest point's
+        /// alone, hair sank into the neck or stood off it as it moved.</summary>
+        static Dictionary<int, float> Held(Hold k, BoneWeight[] coatWeights, int[] toHair)
+        {
+            var mix = new Dictionary<int, float>(); var own = new Dictionary<int, float>();
+            for (int i = 0; i < k.at.Length; i++) Share(coatWeights[k.at[i]], k.near[i], mix, b => b < toHair.Length && toHair[b] >= 0);
+            float all = 0f;
+            var four = mix.OrderByDescending(m => m.Value).ThenBy(m => m.Key).Take(4).ToArray();
+            foreach (var w in mix) all += w.Value;
+            foreach (var w in four) own[toHair[w.Key]] = w.Value / all;
+            return own;
         }
 
         /// <summary>
@@ -1145,7 +1208,7 @@ namespace Breeds.EditorTools
         /// flat strip from the saddle, so there are none. Then the forelock. Same maths
         /// as comb_over in Tools/blender/breed_preview.py.
         /// </summary>
-        static void CombOver(Comb comb, Vector3[] verts, List<int[]> locks, bool[] neck, Vector3[] roots, Vector3[] skinAt, Vector3[] skinN, string[] most, bool[] hold, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, Vector3 way, float last, float L, float middle, float fall, float keep)
+        static void CombOver(Comb comb, Vector3[] verts, List<int[]> locks, bool[] neck, Vector3[] roots, Vector3[] skinAt, Vector3[] skinN, string[] most, bool[] hold, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, Vector3 way, float last, float L, float middle, float fall, float keep, BoneWeight[] weights, BoneWeight[] coatWeights, int[] toHair)
         {
             const int S = 60;
             var hair = locks.SelectMany(l => l).ToArray();
@@ -1227,7 +1290,7 @@ namespace Breeds.EditorTools
             }
 
             // How far a point stands off the coat, which way the coat faces there, and its nearest point.
-            float Off(Vector3 p, out Vector3 face, out int nearest)
+            float Off(Vector3 p, out Vector3 face, out Hold nearest)
             {
                 const int Near = 4;
                 var best = new int[Near]; var dist = new float[Near];
@@ -1240,9 +1303,9 @@ namespace Breeds.EditorTools
                     while (q > 0 && dist[q - 1] > d) { dist[q] = dist[q - 1]; best[q] = best[q - 1]; q--; }
                     dist[q] = d; best[q] = i;
                 }
-                face = Vector3.zero; nearest = best[0];
+                face = Vector3.zero; nearest = new Hold { at = best, near = new float[Near] };
                 float sum = 0f, over = 0f, least = 1e-8f * L * L;
-                for (int i = 0; i < Near; i++) { float w = 1f / (dist[i] + least); face += skinN[best[i]] * w; sum += w; }
+                for (int i = 0; i < Near; i++) { float w = 1f / (dist[i] + least); face += skinN[best[i]] * w; sum += w; nearest.near[i] = w * L * L; }
                 face.Normalize();
                 for (int i = 0; i < Near; i++) over += Vector3.Dot(p - skinAt[best[i]], face) / (dist[i] + least);
                 return over / sum;
@@ -1290,7 +1353,7 @@ namespace Breeds.EditorTools
                     float u = (float)c / Steps, f = u * size * Steps; int q = Mathf.Min(Steps - 1, (int)f);
                     float s = s0 * (0.014f + 0.020f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f))) + bend * u * u;
                     Vector3 p = Vector3.Lerp(line2[q], line2[q + 1], f - q) + wayAcross * (s * L);
-                    float off = Off(p, out var face, out int k);
+                    float off = Off(p, out var face, out var k);
                     float arch = Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f));
                     p += face * ((c == 0 ? -0.012f : loft * (0.1f + arch * arch) + 0.002f) * L - off);        // its root is under the skin
                     Vector3 lit = (face + wayAcross * (s * 12f)).normalized;
@@ -1326,20 +1389,23 @@ namespace Breeds.EditorTools
             Even(deep, 14);
             float fullest = deep.Max(v => v.x);
             for (int q = 0; q <= S; q++) deep[q].x = Mathf.Max(deep[q].x, 0.85f * fullest * Mathf.SmoothStep(0f, 1f, (float)q / S / 0.6f));
-            const int Under = 46;
-            for (int j = 0; j < Under; j++)
+            const int Under = 46, Fill = 60;          // then fine strands between the last locks, toward the withers
+            for (int j = 0; j < Under + Fill; j++)
             {
-                float x = (0.09f + 0.83f * (j + Rnd()) / Under) * S, size = On(deep, x).x * ((keep >= 1f ? 1.15f : 0.75f) + 0.40f * Rnd()), half = 0.020f * L * (0.75f + 0.5f * Rnd());
-                float lean = (Rnd() - 0.5f) * 0.10f, high0 = 0.002f + 0.0025f * Rnd(), strip = Rnd() < 0.5f ? 0.43f : 0.012f;
+                bool fine = j >= Under;
+                float x = (fine ? 0.13f + 0.36f * (j - Under + 1.6f * Rnd()) / Fill : 0.20f + 0.72f * (j + Rnd()) / Under) * S;
+                float size = On(deep, x).x * ((keep >= 1f ? 1.15f : 0.75f) + 0.40f * Rnd()) * (fine ? Mathf.Min(1f, 0.35f + 4f * (x / S - 0.14f)) : 1f), half = 0.020f * L * (0.75f + 0.5f * Rnd());
+                float lean = (Rnd() - 0.5f) * (fine ? 0.5f : 0.10f), high0 = 0.002f + 0.0025f * Rnd(), strip = Rnd() < 0.5f ? 0.43f : 0.012f;
                 if (size < 0.02f * L) continue;
                 Vector3 p = On(skin, x), up = On(ups, x), down = (side * fall + way * lean).normalized;
+                if (fine) { p += side * (fall * (0.014f * Rnd() - 0.008f) * L); high0 += 0.003f; }
                 int first = comb.at.Count;
                 for (int c = 0; c <= Steps; c++)
                 {
-                    float u = (float)c / Steps, off = Off(p, out var face, out int k);
+                    float u = (float)c / Steps, off = Off(p, out var face, out var k);
                     p += face * ((c == 0 ? -0.008f : high0) * L - off);
                     down += way * (lean * 0.2f) - up * 0.25f; down = (down - face * Vector3.Dot(down, face)).normalized;
-                    Vector3 over = Vector3.Cross(face, down) * (half * (1f - 0.25f * u));
+                    Vector3 over = Vector3.Cross(face, down) * (half * (1f - 0.25f * u) * (!fine ? 1f : c == 0 ? 0.05f : c == 1 ? 0.25f : 0.45f));
                     for (int e = -1; e <= 1; e += 2)
                     {
                         comb.at.Add(p + over * e); comb.lit.Add(face); comb.coat.Add(k);
@@ -1351,6 +1417,36 @@ namespace Breeds.EditorTools
                     Vector3 o = comb.at[i0];
                     bool outward = Vector3.Dot(Vector3.Cross(comb.at[i0 + 1] - o, comb.at[i0 + 3] - o), face) > 0f;
                     comb.tri.AddRange(outward ? new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 } : new[] { i0, i0 + 3, i0 + 1, i0, i0 + 2, i0 + 3 });
+                }
+            }
+
+            // Toward the withers the locks lay out flat, loose slabs off the neck in front of the saddle. There they are laid
+            // down on the coat, closer the nearer the mane is to its end, and their square tops go under the skin.
+            int own = 0;
+            for (int l = 0; l < locks.Count; own += locks[l].Length, l++)
+            {
+                if (!neck[l]) continue;
+                Vector3 mean = Vector3.zero;
+                foreach (int v in locks[l]) mean += verts[v];
+                mean /= locks[l].Length;
+                float from = (last - Vector3.Dot(mean, way)) / L;
+                if (from >= 0.93f) continue;
+                bool stray = (from - 0.08f) / 0.92f < 0.15f || (Vector3.Dot(mean, side) - middle) * fall < -0.03f * L;
+                for (int i = own; i < own + locks[l].Length; i++)
+                {
+                    int v = hair[i];
+                    float z = Mathf.SmoothStep(0f, 1f, at[i] / S), off = Off(verts[v], out var face, out var k);
+                    float s = Vector3.Dot(verts[v] - On(skin, at[i]), side) * fall / L, under = Mathf.SmoothStep(0f, 1f, (0.010f - s) / 0.018f) * (1f - z * z * z * z);
+                    float want = Mathf.Min(Mathf.Max(off, 0.004f * L) * (0.45f + 0.55f * z), (0.016f + 0.04f * z) * L) * (1f - under) - 0.012f * L * under;
+                    verts[v] += face * ((stray ? -0.02f * L : want) - off);
+                    // And the hair moves with the skin under it: all of it at the withers, farther up its top, while the ends swing.
+                    float loose = z * Mathf.SmoothStep(0f, 1f, (0.01f - Vector3.Dot(verts[v] - On(skin, at[i]), On(ups, at[i])) / L) / 0.09f);
+                    var skinned = Held(k, coatWeights, toHair);
+                    if (skinned.Count == 0) continue;
+                    var mix = new Dictionary<int, float>();
+                    Share(weights[v], loose, mix, b => true);
+                    foreach (var w in skinned) { mix.TryGetValue(w.Key, out float had); mix[w.Key] = had + w.Value * (1f - loose); }
+                    weights[v] = Most(mix);
                 }
             }
         }

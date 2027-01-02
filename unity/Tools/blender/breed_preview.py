@@ -76,6 +76,12 @@ def hair_style(o, b, arm):
     if not mane and b.get("model") == "PaintHorse": mane = "grown"         # full length, run out at the withers (B1984)
     if not (mane or tail) or not any("hair" in s.material.name for s in o.material_slots): return
     mw = o.matrix_world; inv = mw.inverted(); aw = arm.matrix_world
+    # The mane came without one of the neck bones, which carries up to half of the skin there (B1984): as the neck moved the
+    # hair stood off it or sank in. Same as BreedSetup.NeckBones.
+    for c in bpy.data.objects:
+        if c.type == 'MESH' and c.parent == o.parent and c.vertex_groups and c.data.materials and "coat" in c.data.materials[0].name:
+            for g in c.vertex_groups:
+                if "Neck" in g.name and g.name not in o.vertex_groups: o.vertex_groups.new(name=g.name)
     gname = {g.index: g.name for g in o.vertex_groups}
     P, cls, dom = [], [], []
     for v in o.data.vertices:
@@ -275,7 +281,15 @@ def comb_over(o, arm):
     def out(p):
         v = Vector(p); near = tree.find_n(v, 4); ws = [1 / (q * q + 1e-8) for _, _, q in near]
         n_ = sum((CN[k] * w for (_, k, _), w in zip(near, ws)), Vector()).normalized()
-        return sum((v - CP[k]).dot(n_) * w for (_, k, _), w in zip(near, ws)) / sum(ws), np.array(n_), near[0][1]
+        return sum((v - CP[k]).dot(n_) * w for (_, k, _), w in zip(near, ws)) / sum(ws), np.array(n_), [(k, w) for (_, k, _), w in zip(near, ws)]
+    def held(near):
+        # the bones of the four nearest points of the coat: on one point's alone, hair sank into the neck or stood off it as it moved
+        got = {}
+        for k, w in near:
+            for t in coat.data.vertices[k].groups:
+                if cg.get(t.group) in known: got[cg[t.group]] = got.get(cg[t.group], 0) + t.weight * w
+        tot = sum(got.values()) or 1
+        return [(m, w / tot) for m, w in sorted(got.items(), key=lambda m: -m[1])[:4]]
     rnd = Lcg(11); verts, faces, uvs, groups, norms = [], [], [], [], []
     # The forelock: the scraps between the ears go under the skin, and long hair from the poll falls over the forehead.
     for c in cut:
@@ -300,9 +314,9 @@ def comb_over(o, arm):
             s = s0 * (0.014 + 0.020 * math.sin(math.pi * min(1, u * 1.1)) ) + bend * u * u
             p = b + ACROSS * s * L; d, face, k = out(p); p = p + face * ((-0.012 if n == 0 else high * (0.1 + math.sin(math.pi * min(1, u * 1.1)) ** 2) + 0.002) * L - d)        # its root is under the skin
             look = face + ACROSS * s * 12; look = look / np.linalg.norm(look); w = wide * (1 - 0.35 * u)
-            gs = [(cg[x.group], x.weight) for x in coat.data.vertices[k].groups if cg.get(x.group) in known]; tot = sum(w_ for _, w_ in gs) or 1
+            gs = held(k)
             for e in (-1, 1):
-                verts.append(p + ACROSS * w * e); norms.append(tuple(look)); groups.append([(m, w_ / tot) for m, w_ in gs])
+                verts.append(p + ACROSS * w * e); norms.append(tuple(look)); groups.append(gs)
                 uvs.append((strip + 0.375 * u, 0.702 if e < 0 else 0.818))
             if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n - 1, i0 + 2 * n + 1, i0 + 2 * n))
     # The undercoat of the mane: close to the neck, under the locks, so no bare skin shows where two locks part. It is as
@@ -312,20 +326,38 @@ def comb_over(o, arm):
         on = -H[(np.abs(X - q) < 3) & (W > 0)]
         deep[q] = np.clip(np.percentile(on, 85), 0, 0.3 * L) if len(on) else 0
     deep = even(np.array([deep[max(0, q - 5):q + 6].max() for q in range(S + 1)]), 14); r = np.clip(np.arange(S + 1) / S / 0.6, 0, 1); deep = np.maximum(deep, 0.85 * deep.max() * r * r * (3 - 2 * r))
-    for j in range(UNDER):
-        x = (0.09 + 0.83 * (j + rnd()) / UNDER) * S; q = min(S - 1, int(x)); g = x - q; up = ups[q] * (1 - g) + ups[q + 1] * g
-        size = (deep[q] * (1 - g) + deep[q + 1] * g) * ((1.15 if keep >= 1 else 0.75) + 0.40 * rnd()); wide = 0.020 * L * (0.75 + 0.5 * rnd()); lean = (rnd() - 0.5) * 0.10; high = 0.002 + 0.0025 * rnd(); strip = 0.43 if rnd() < 0.5 else 0.012
+    for j in range(UNDER + FILL):
+        thin = j >= UNDER; x = (0.13 + 0.36 * (j - UNDER + 1.6 * rnd()) / FILL if thin else 0.20 + 0.72 * (j + rnd()) / UNDER) * S; q = min(S - 1, int(x)); g = x - q; up = ups[q] * (1 - g) + ups[q + 1] * g
+        size = (deep[q] * (1 - g) + deep[q + 1] * g) * ((1.15 if keep >= 1 else 0.75) + 0.40 * rnd()) * (min(1, 0.35 + 4 * (x / S - 0.14)) if thin else 1); wide = 0.020 * L * (0.75 + 0.5 * rnd()); lean = (rnd() - 0.5) * (0.5 if thin else 0.10); high = 0.002 + 0.0025 * rnd(); strip = 0.43 if rnd() < 0.5 else 0.012
         if size < 0.02 * L: continue
         p = skin[q] * (1 - g) + skin[q + 1] * g; go = SIDE * fall + way * lean; go = go / np.linalg.norm(go); i0 = len(verts)
+        if thin: p = p + SIDE * fall * (0.014 * rnd() - 0.008) * L
         for n in range(STEPS + 1):
-            u = n / STEPS; d, face, k = out(p); p = p + face * ((-0.008 if n == 0 else high) * L - d)
-            go = go - up * 0.25 + way * lean * 0.2; go = go - face * (go @ face); go = go / np.linalg.norm(go); wid = np.cross(face, go); w = wide * (1 - 0.25 * u)
-            gs = [(cg[t.group], t.weight) for t in coat.data.vertices[k].groups if cg.get(t.group) in known]; tot = sum(w_ for _, w_ in gs) or 1
+            u = n / STEPS; d, face, k = out(p); p = p + face * ((-0.008 if n == 0 else high + (0.003 if thin else 0)) * L - d)
+            go = go - up * 0.25 + way * lean * 0.2; go = go - face * (go @ face); go = go / np.linalg.norm(go); wid = np.cross(face, go); w = wide * (1 - 0.25 * u) * ((0.05 if n == 0 else 0.25 if n == 1 else 0.45) if thin else 1)
+            gs = held(k)
             for e in (-1, 1):
-                verts.append(p + wid * w * e); norms.append(tuple(face)); groups.append([(m, w_ / tot) for m, w_ in gs])
+                verts.append(p + wid * w * e); norms.append(tuple(face)); groups.append(gs)
                 uvs.append((strip + 0.375 * u, 0.702 if e < 0 else 0.818))
             if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n, i0 + 2 * n + 1, i0 + 2 * n - 1))
             p = p + go * size / STEPS
+    # Toward the withers the locks lay out flat, loose slabs off the neck in front of the saddle. There they are laid down on
+    # the coat, closer the nearer the mane is to its end, and their square tops go under the skin.
+    hung = [c for c in cut if c[3] and (last - P[c[0]].mean(0) @ way) / L < 0.93]; own = {int(i) for c in hung for i in c[0]}; stray = {int(i) for c in hung for i in c[0] if ((last - P[c[0]].mean(0) @ way) / L - 0.08) / 0.92 < 0.15 or float((P[c[0]].mean(0) - base[0]) @ SIDE) * fall < -0.03 * L}
+    for h, i in enumerate(hair):
+        z = X[h] / S; i = int(i)
+        if i not in own: continue
+        z = z * z * (3 - 2 * z); d, face, k = out(P[i]); s = float((P[i] - base[h]) @ SIDE) * fall / L
+        root = min(1, max(0, (0.010 - s) / 0.018)); root = root * root * (3 - 2 * root)
+        want = max(d, 0.004 * L) * (0.45 + 0.55 * z); want = min(want, (0.016 + 0.04 * z) * L) * (1 - root * (1 - z ** 4)) - 0.012 * L * root * (1 - z ** 4)
+        if i in stray: want = -0.02 * L
+        P[i] = P[i] + face * (want - d)
+        # and the hair moves with the skin under it: all of it at the withers, farther up its top, while the ends swing
+        loose = min(1, max(0, (0.01 - float((P[i] - base[h]) @ nr[h]) / L) / 0.09)); loose = z * loose * loose * (3 - 2 * loose)
+        mine = {o.vertex_groups[g.group].name: g.weight for g in o.data.vertices[i].groups}; skin_ = dict(held(k))
+        a_, b_ = sum(mine.values()) or 1, sum(skin_.values())
+        if b_ <= 0: continue
+        for nm in set(mine) | set(skin_): o.vertex_groups[nm].add([i], mine.get(nm, 0) / a_ * loose + skin_.get(nm, 0) / b_ * (1 - loose), 'REPLACE')
     me = bpy.data.meshes.new("CombOver"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()
     for poly in me.polygons: poly.use_smooth = True
     me.normals_split_custom_set_from_vertices(norms)
@@ -341,7 +373,7 @@ def comb_over(o, arm):
     return ob
 
 
-FORELOCK, UNDER = 18, 46
+FORELOCK, UNDER, FILL = 18, 46, 60
 
 
 def crest_line(crest):

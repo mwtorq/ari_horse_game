@@ -2090,6 +2090,7 @@ namespace World.EditorTools
                     ("world-ridge-vineyard-over", new Vector2(3424.0f, 210.0f), new Vector2(3480.0f, 310.0f), 14.0f),
                     // the farm round the winery (B1685)
                     ("world-ridge-yard", new Vector2(3380.0f, 334.0f), new Vector2(3424.0f, 334.0f), 4.5f),
+                    ("world-ridge-lavender", new Vector2(3440.4f, 218.0f), new Vector2(3440.4f, 250.0f), 1.9f),      // down a lane of the lavender field (B2560)
                     ("world-ridge-farm-over", new Vector2(3360.0f, 296.0f), new Vector2(3412.0f, 342.0f), 22.0f),
                     ("world-ridge-tasting", new Vector2(3388.0f, 327.0f), new Vector2(3399.0f, 310.0f), 2.0f),
                     ("world-ridge-tasting-inside", new Vector2(3397.6f, 311.4f), new Vector2(3398.8f, 305.0f), 1.9f),
