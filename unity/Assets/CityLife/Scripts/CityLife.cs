@@ -62,7 +62,9 @@ namespace CityLife
         /// <summary>The traffic signals (B2056) show amber for the last AmberTime of each green, and the walk heads show
         /// the walking person for the first WalkTime of the green beside them (walkers start only while it shows).</summary>
         public const float AmberTime = 3f, WalkTime = 5f;
-        public const float CarNear = 70f, CarFar = 240f, CarGone = 275f, CarAway = 150f;
+        /// <summary>The real cars come out up to CarFar off and go in past CarGone; from CarFar on CityLife/FarTraffic draws the traffic (B2514).
+        /// They reached 240 m before: the same cars now make the streets near you fuller.</summary>
+        public const float CarNear = 70f, CarFar = 200f, CarGone = 220f, CarAway = 150f;
         /// <summary>Walkers come out on the streets you can look along: 66 to 100 m ahead, or 30 to 50 m off where you don't look.
         /// They go in past WalkGone when out of your sight, and past WalkAway behind the buildings. The same crowd was spread over
         /// every block within 110 m, so most of it walked where no one could see it (B2168).</summary>
@@ -85,7 +87,7 @@ namespace CityLife
         List<int>[] carAdj, walkAdj;
         float[] nodeOffset;
         Dictionary<Vector2Int, int> nodeAt;
-        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime"), FarCrowdId = Shader.PropertyToID("_CityFarCrowd");
+        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime"), FarCrowdId = Shader.PropertyToID("_CityFarCrowd"), FarTrafficId = Shader.PropertyToID("_CityTraffic");
         RanchPlayer player;
         Travelers.TravelerRoads travelers;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -602,6 +604,7 @@ namespace CityLife
             Tend<CityWalker>(walkers, walkerCap, Mathf.Max(0f, Busy(hour, false) * WalkerShare - riding / Mathf.Max(1f, walkerCap)), WalkGone, cam, me, SpawnWalker);
             // The people in the far streets (B2196, CityLife/FarWalkers): as many of them out as the hour has here. 1 is nobody, 2 everybody.
             Shader.SetGlobalFloat(FarCrowdId, 1f + Mathf.Clamp01(Busy(hour, false)));
+            Shader.SetGlobalFloat(FarTrafficId, 1f + Mathf.Clamp01(Busy(hour, true)));           // and the cars there (B2514, CityLife/FarTraffic)
             TendRiders(cam, me, hour);
             bool dark = hour >= 18.5f || hour < 6.5f;
             if ((dark ? 1 : 0) != glowState)
