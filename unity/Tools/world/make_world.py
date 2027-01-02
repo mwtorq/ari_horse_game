@@ -2979,7 +2979,7 @@ for k_ in range(26):
     x_, z_ = Qy[0] + math.cos(th_) * rr_, Qy[1] + 20 + math.sin(th_) * rr_
     r_, s_ = float(rng_cp.uniform(0, 360)), float(rng_cp.uniform(1.5, 4.0))
     if not _quarry_way(x_, z_, s_):
-        put("BeachRock", x_, z_, r=r_, s=s_, col=1, dy=-0.25)
+        put("QuarryRubble", x_, z_, r=r_, s=s_, col=1, dy=-0.25)
 # The quarry at work: a derrick on the rim, swung out over the pit, and sawn blocks stacked round the yard, on the
 # pit's floor and along the outer edge of the benches.
 put("QuarryDerrick", QUARRY_PIT[0] + PIT_R + 2.5, QUARRY_PIT[1] + 3.0, r=yaw_to(-1.0, -0.1), col=2)
