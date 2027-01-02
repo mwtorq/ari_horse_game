@@ -649,6 +649,9 @@ Each sport has a venue out in the countryside, with a host:
   - The glass cases in the jeweler's, the bakery and the cafe in the city stand on framed wooden cabinets (B2537).
   - The city farrier store stacks its horseshoes in printed cartons by size (B2538).
   - The gift shop and the jeweler's sell hand-thrown pots in green, blue and white, oxblood and ochre glazes (B2539).
+  - The Market Hall's stalls have worn painted boards, sagging striped canvas and slates with prices, and sell real-looking fruit, vegetables, bread, cheese, fish, meat, spices and honey (B2544).
+  - The tavern, the Crown Hotel's bar and the Concert Hall's bar pour from glass bottles with paper labels (B2545).
+  - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -1708,6 +1711,7 @@ Use those only for testing a branch.
   - The stall doors of the City Horse Market, the Equestrian Center and the City Arena are welded steel frames around upright boards with round bars and a card holder, and the stall beside a place to stay has a braced timber gate (B1984).
   - The box stalls of those city stables have straw on the floor, a rope hay net, a bucket of water on a hook and string-tied bales, and folded wool blankets hang over bars on some stall fronts (B1984).
   - The hay barn and hay wagons of the City Horse Market carry soft-cornered bales tied with string, each a little different from the next (B1984).
+  - The market's paddocks have half-eaten round bales in galvanized ring feeders with hay dropped around them, and a lumpy muck heap of damp straw with a fork in it stands by the farrier's shed (B1984).
   - The wooden water troughs in the towns, at the barns and in the desert are built from separate weathered boards with corner posts, bolted iron straps, dark still water and a ragged green line where it sits (B1984).
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
   - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
@@ -2613,6 +2617,7 @@ Use those only for testing a branch.
   - At night their paint, chrome and windows mirror the lit windows and shops of the street they are on, which slide along the hood as they drive (B2502).
   - By day you see the houses along the street in them, brick and stone with their windows, sliding past as they drive (B2548).
   - The glass of a lit bus mirrors the shops and windows across the street at night (B2548).
+  - By day a bus's tinted windows mirror the houses and the sky, with the riders dim behind them (B2551).
   - The glass of the city's shop windows mirrors the buildings across the street, faintly from the front and strongly along the sidewalk (B2375).
   - The windows of the city's apartment houses and offices mirror the houses across the street, a little bent and different from pane to pane (B2543).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
@@ -2906,6 +2911,8 @@ Use those only for testing a branch.
   - Air conditioners stand in some of the apartment windows, each with a grille and a bracket (B2388).
   - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
   - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
+  - Each pane also mirrors the houses across the street and the line of their roofs, a little out of true from its neighbor (B2553).
+  - Their glass stands on a metal sill along the top of the stone, with metal posts at the corners (B2554).
   - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
   - Their brick is laid in small, straight courses with a row of header bricks every sixth course, so it still looks like brick from the sidewalk (B2197).
   - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.
@@ -3057,6 +3064,7 @@ Use those only for testing a branch.
   - Broad kelp leaves hang on the walls of its rooms, and the shrine's pearl lies in an open scallop shell (B2382).
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
     - One great ribbed scallop, with pearls along its chipped rim, curves behind the Shell Theater's stage, and a wall of worn stone blocks steps up with the seats at each end.
+    - Its seats and the step around the stage are laid from separate worn slabs, some of them mossy, with sea grass in the corners and a few shells left behind.
     - Kelp and barnacles grow on the back of the shell.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
     - The pearls that hang over the stalls light them from inside.

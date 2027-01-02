@@ -6758,6 +6758,11 @@ namespace CityLife.EditorTools
                 var deep = Shader.Find("CityLife/BusGlassNight");               // the riders stand inside, not on the glass (B2348)
                 if (deep == null || !deep.isSupported) { Debug.LogWarning("[CityLife] bus windows at night FAIL: the CityLife/BusGlassNight shader did not compile"); deep = unlit; }
                 busGlassLit = Make("CityBus_GlassLit", deep, win, new Color(0.9f, 0.84f, 0.72f), 0f);
+                if (deep != unlit)                                              // by day too: riders in the dim, houses mirrored (B2551)
+                {
+                    busGlassDay = Make("CityBus_GlassDay", deep, win, new Color(0.25f, 0.27f, 0.27f), 0f);
+                    busGlassDay.SetFloat("_Day", 1f);
+                }
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
             }

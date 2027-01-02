@@ -250,7 +250,7 @@ def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0
     its foot takes: the ribs gather there as they do at a scallop's hinge. It grew in uneven steps, and old chips are out of
     its rim (B1984: smooth and even, it was a fluted drum from behind)."""
     from mathutils import noise
-    nu, nv = ribs * 8, 46
+    nu, nv = ribs * 8, 26
     lines = [0.16, 0.27, 0.36, 0.47, 0.55, 0.66, 0.73, 0.82, 0.88, 0.94]       # where its growth stopped for a while
     def H(u):
         chip = max(0.0, noise.noise(Vector((u * 23, 3.1, 0))) - 0.22) * 0.95 + 0.03 * noise.noise(Vector((u * 70, 9.4, 0)))
@@ -299,7 +299,10 @@ def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0
     def back(u, v):                                                          # a place on its outer side, for what grows there
         i, j = min(nu, int(u * nu)), min(nv, int(v * nv))
         return out[j][i].co.copy()
-    rim.back = back
+    def front(u, v):                                                         # the same on its hollow side
+        i, j = min(nu, int(u * nu)), min(nv, int(v * nv))
+        return inn[j][i].co.copy()
+    rim.back, rim.front = back, front
     return rim
 
 
