@@ -640,6 +640,12 @@ void SplatmapFragment(
         farGrain = lerp(1.0h, dot(WorldTuftLook(inputData.positionWS, broad, stepX, stepY), half3(0.3h, 0.59h, 0.11h)), pastTufts);
     }
 #endif
+    // Old snow in loose patches on the winter lanes, the same as the everyday look's (B2380).
+#ifdef TERRAIN_SPLAT_BASEPASS
+    albedo = WorldLaneSnow(inputData.positionWS, inputData.normalWS.y, albedo, 1.0h);
+#else
+    albedo = WorldLaneSnow(inputData.positionWS, inputData.normalWS.y, albedo, alpha);
+#endif
     Light sun = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
     half ndl = dot(inputData.normalWS, sun.direction);
     half wrap = saturate((ndl + 0.55h) / 1.55h);

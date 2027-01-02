@@ -180,6 +180,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
   - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
+  - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).
   - Spring rain falls in thin, faint streaks (B2358).
   - Trees in full flower are white and pale pink, up close and on the far hills (B2359).
   - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
@@ -207,6 +208,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Nostrils are dark inside on every coat, white faces and grays too.
+  - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
@@ -506,6 +508,7 @@ Each sport has a venue out in the countryside, with a host:
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
   - City Hall's two stairs rise to landings that open onto the gallery over the lobby.
   - St. Mary's Cathedral has pipe organs in carved oak cases and a gallery over its west door.
+  - Its side arms have oak paneling, a small chapel with an altar, pews and a rack of candles, and pews for the choir beside the organ.
   - Union Station's front wall has stone piers, tall windows and travel posters, and its hanging clock has four painted dials.
   - The parking garage has smooth concrete decks and a painted elevator lobby, and the Sports Center's locker rooms have a concrete floor and team-colored walls.
   - Wood floors in the mall shops, City Hall, the arena cafe, the Observatory, the library, the bandshell and the park pavilion have boards of a real floor's width.
@@ -672,7 +675,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and molded architraves under gilt STALLS signs.
   - Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   - The four tower lobbies each have a floor and carpet of their own: green and cream marble at Liberty Tower, cream marble with russet diamonds at the Crown Hotel, terrazzo at Harbor Point and gray marble with brass lines at the Downtown Office Tower.
-  - The City Bank has cream marble with green diamonds, City Hall and the department store veined cream slabs, the Courthouse white and slate blue squares, the Opera House cream marble with russet diamonds and the Cathedral worn stone flags.
+  - The City Bank has cream marble with green diamonds, City Hall and the department store veined cream slabs, the Courthouse white and blue-gray slate squares, the Opera House cream marble with russet diamonds and the Cathedral worn stone flags.
   - The Riverside Apartments have an oak herringbone floor in one lobby and gray marble in the other, and modern paintings hang there and in the two newer office towers.
   - The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PACKAGES, LETTERS, MONEY or INQUIRIES.
   - The Ice Rink's skate hut has a steel locker bank on an oak plinth with a sloped top, pressed door panels, steel louvers, handles and name cards, paper cups by the cocoa urn, and clear front windows.
@@ -896,6 +899,7 @@ Each sport has a venue out in the countryside, with a host:
     - Each has an adobe bench along the porch wall that you can sit on, a clay water jar and a tin lantern by the door, and a beehive oven and a woodpile out back.
     - Their walls are hand-troweled mud plaster, with overlapping trowel swaths, hairline cracks, small pits and bits of straw, instead of smooth flat plaster.
   - The lighthouse room’s stone dado is laid in three courses of blocks and its iron stair has ribbed treads on brackets, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
+  - The lighthouse keeper's desk has a drawer, an open log book and a stool to sit on, and barn lanterns light the lighthouse, the huts, Trapper’s Cabin and the sawmill (B2382).
   - The Gem Mine’s spoil heaps are rough, lobed mounds of broken rock, and Ridge Vineyard’s yard is bare worn dirt, its vines stand in dark tilled earth, and drifts of meadow and dry grass run through its lawns (B1984).
   - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
   - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
@@ -933,6 +937,7 @@ Each sport has a venue out in the countryside, with a host:
 
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and packages behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
   - Juniper Junction's depot has a plank platform with a baggage wagon and milk cans, and its railroad runs on broken stone.
+  - Inside are a paneled ticket counter with a brass grille, slatted benches, a pot-belly stove and a departures board you can read (B2382).
   - The plank walls of the towns' wooden houses, and other woodwork made of the same boards, have staggered board joints, so a wall reads as boards and not as a grid of panels, in both looks (B2090).
   - In the bright look their dirt streets, and the ranch lane, are packed earth with fine grit and pebbles (B2094).
   - That earth is a browner, less orange tan with stronger light and dark grit, in farm yards too (B2250, B2311).
@@ -2400,7 +2405,9 @@ Use those only for testing a branch.
   - On the 359 narrow sidewalks, where the shops reach almost to the curb, both lines fit between the shop fronts and the curb, and a child walks a step behind (B2368).
   - They slow down behind someone slower, step round anyone standing still, and wait for the light side by side at the curb, never inside each other (B2198).
   - Whoever stops for a bus waits at the curb beside the shelter (B2198).
+  - Other people wait on the benches of the bus shelters (B2383).
   - Pigeons feed on the city's brick squares: they walk with nodding heads, peck, step aside for people, and fly off to another square when you or your horse come close (B2372).
+  - Some of the people on the sidewalks walk a corgi, a Jack Russell or a Dalmatian on a leash, which trots to keep up and sits when they stop (B2379).
   - The plain city buildings are solid only where their walls stand, so nobody bumps into empty air under a fire escape and more sidewalks are free to walk (B2262).
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
@@ -2450,6 +2457,7 @@ Use those only for testing a branch.
     - Each sits at one end, so the other end is free for you.
     - Nobody new sits down on a bench or at a sidewalk cafe while it rains or snows (B2356).
   - Two benches on a brick strip face the city playground, where grown-ups sit and watch the children (B2351).
+  - People picnic on the lawns of Central Park and the small parks in fair weather, two to a plaid blanket with a wicker basket and sandwiches (B2377).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
@@ -2761,6 +2769,7 @@ Use those only for testing a branch.
     - Zoomed in up to eight times, every place found shows its name.
     - Your ranch and Wild Oaks always show their names, even among the squares around them, and a crowded name can sit a line further out.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
+  - Broad kelp leaves hang on the walls of its rooms, and the shrine's pearl lies in an open scallop shell (B2382).
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
     - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.

@@ -265,6 +265,7 @@ namespace CityLife.EditorTools
             cl.cars = pool.ToArray();
             int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
+            Debug.Log($"[CityLife] dogs on a leash: {Dogs(cl, life.transform)}");
             CafeGuests(cl, life.transform, world);
             int kids = PlayKids(world);
             int moved = OffTheStreets(cl);
@@ -2449,9 +2450,23 @@ namespace CityLife.EditorTools
                 chairs.Add(bench.OrderBy(s => Vector3.Dot(s.transform.position - bench.Key.position, s.transform.right)).ElementAt((bn / 3) % 2));
                 backs.Add(own ? new Vector2(0.225f, 0.475f) : new Vector2(0.275f, 0.445f));       // where a hand lies on the top of each kind's back
             }
+            int onBenches = chairs.Count - tables;
+            // Waiting for the bus (B2383): somebody on the bench of one shelter in three, two people in the next, and nobody in the third.
+            int stop = 0;
+            foreach (var shelter in root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("BusShelter_") && t.gameObject.activeSelf && t.parent != null && t.parent.name == "Bus shelters"))
+            {
+                int kind = stop++ % 3;
+                var seats = shelter.GetComponentsInChildren<global::World.SeatSpot>(true).OrderBy(s => s.transform.localPosition.x).ToArray();
+                if (kind == 2 || seats.Length < 3) continue;
+                foreach (int k in kind == 0 ? new[] { stop % 2 * 2 } : new[] { 0, 2 }) { chairs.Add(seats[k]); backs.Add(new Vector2(-1f, 0f)); }
+            }
+            int inShelters = chairs.Count - tables - onBenches;
+            if (inShelters == 0) Debug.LogWarning("[CityLife] cafe guests FAIL: no shelter bench to wait on");
+            var lawn = chairs.Select(_ => 0).ToList();
+            foreach (var (spot, way) in Picnics(cl, root)) { chairs.Add(spot); backs.Add(Vector2.zero); lawn.Add(way); }
             cafe.chairs = chairs.ToArray();
             cafe.benchBack = backs.ToArray();
-            int onBenches = chairs.Count - tables;
+            cafe.picnic = lawn.ToArray();
             if (onBenches == 0) Debug.LogWarning("[CityLife] cafe guests FAIL: no bench to rest on");
             var guests = new List<Animator>();
             foreach (string body in GuestBodies)
@@ -2481,7 +2496,108 @@ namespace CityLife.EditorTools
             cafe.guests = guests.ToArray();
             cafe.skirts = guests.Select(g => InSkirts.Any(b => g.name.EndsWith(b))).ToArray();
             if (guests.Count == 0 || chairs.Count == 0) Debug.LogWarning($"[CityLife] cafe guests FAIL: {guests.Count} guests, {chairs.Count} chairs");
-            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {tables} chairs and {onBenches} benches");
+            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {tables} chairs, {onBenches} benches, {inShelters} places in bus shelters and {chairs.Count - tables - onBenches - inShelters} on picnic blankets");
+        }
+
+        /// <summary>Picnic blankets on the parks' lawns (B2377, Tools/city/build_picnic.py), with two places each for the cafe's
+        /// guests: a few around Central Park, one of them by the playground, and one in about two of three small parks. Each lies on
+        /// level lawn clear of trees, walks and everything that stands there; CityCafe shows it while somebody sits on it. Gives the
+        /// places and how each one sits (CityCafe.picnic).</summary>
+        static List<(global::World.SeatSpot spot, int way)> Picnics(CityLife cl, Transform root)
+        {
+            var places = new List<(global::World.SeatSpot, int)>();
+            const string art = "Assets/CityLife/Art/Picnic";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            var cloths = new List<Mesh>();
+            if (model != null)
+                foreach (var f in model.GetComponentsInChildren<MeshFilter>(true).OrderBy(f => f.name))
+                {
+                    var one = new Mesh { name = "City_" + f.name };
+                    one.CombineMeshes(new[] { new CombineInstance { mesh = f.sharedMesh, transform = f.transform.localToWorldMatrix } }, true, true);
+                    cloths.Add(one);
+                }
+            if (cloths.Count < 2 || picture == null) { Debug.LogWarning("[CityLife] picnics FAIL: Picnic.fbx or Picnic_col.jpg is missing"); return places; }
+            var cloth = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "City_Picnic" };
+            cloth.SetTexture("_BaseMap", picture);
+            cloth.SetColor("_BaseColor", Color.white);
+            cloth.SetFloat("_Smoothness", 0.12f);
+            cloth.enableInstancing = true;
+            // The land's own trees have no solids here, so their places are asked for.
+            var trees = new List<Vector2>();
+            foreach (var land in UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (land.terrainData == null) continue;
+                Vector3 zero = land.transform.position, size = land.terrainData.size;
+                if (!cl.InCity(zero + size * 0.5f) && !cl.InCity(zero) && !cl.InCity(zero + new Vector3(size.x, 0f, 0f)) && !cl.InCity(zero + new Vector3(0f, 0f, size.z)) && !cl.InCity(zero + new Vector3(size.x, 0f, size.z))) continue;
+                foreach (var t in land.terrainData.treeInstances) trees.Add(new Vector2(zero.x + t.position.x * size.x, zero.z + t.position.z * size.z));
+            }
+            var spots = new List<(Vector3 at, float yaw)>();
+            var mid = new Vector3(CityLawnParks.Central.x, 0f, CityLawnParks.Central.y);
+            foreach (var (x, z, yaw) in new[] { (46.5f, -11.2f, 314f), (21f, -44f, 20f), (-20f, -42f, 335f), (-24f, 44f, 160f), (19f, 42f, 200f), (48f, 20f, 250f), (37f, -30f, 300f), (-47f, 22f, 110f) })
+                spots.Add((mid + new Vector3(x, 0f, z), yaw));
+            int inCentral = spots.Count, n = 0;
+            foreach (var park in CityLawnParks.Gardens)
+            {
+                int k = n++;
+                if (k % 3 == 2) continue;
+                float sx = k % 2 == 0 ? 1f : -1f, sz = k % 4 < 2 ? 1f : -1f;
+                spots.Add((park + new Vector3(sx * 15.4f, 0f, sz * 15.4f), Mathf.Atan2(-sx, -sz) * Mathf.Rad2Deg + (k * 37 % 50 - 25)));      // toward the garden in the middle
+            }
+            var holder = new GameObject("Picnics").transform;
+            holder.SetParent(root, false);
+            int made = 0, left = 0;
+            for (int i = 0; i < spots.Count; i++)
+            {
+                var (at, yaw) = spots[i];
+                var turn = Quaternion.Euler(0f, yaw, 0f);
+                // Level ground under the middle and all four corners, and nothing over it: no tree within reach of its trunk and roots.
+                float low = 999f, high = -999f; bool lawn = true;
+                foreach (var (u, v) in new[] { (0f, 0f), (1.05f, 0.85f), (-1.05f, 0.85f), (1.05f, -0.85f), (-1.05f, -0.85f) })
+                {
+                    var p = at + turn * new Vector3(u, 0f, v);
+                    if (!Ground(ref p)) { lawn = false; break; }
+                    low = Mathf.Min(low, p.y); high = Mathf.Max(high, p.y);
+                }
+                var c = new Vector3(at.x, high + 0.72f, at.z);
+                if (!lawn || high - low > 0.05f || !Clear(c, new Vector3(1.35f, 0.66f, 1.25f), turn)
+                    || trees.Any(t => (t - new Vector2(at.x, at.z)).sqrMagnitude < 2.4f * 2.4f) || i < inCentral && CityLawnParks.OnCentralPaving(at.x, at.z))
+                { left++; continue; }
+                var b = new GameObject("Picnic_" + made).transform;
+                b.SetParent(holder, false);
+                b.SetPositionAndRotation(new Vector3(at.x, (low + high) * 0.5f, at.z), turn);
+                b.gameObject.AddComponent<MeshFilter>().sharedMesh = cloths[made % 2];
+                var mr = b.gameObject.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = cloth;
+                mr.enabled = false;                                                              // CityCafe.Spread
+                for (int k = 0; k < 2; k++)
+                {
+                    bool west = k == 0;                                                          // as posed in the preview: one each side of the basket
+                    var place = new GameObject("PicnicPlace").transform;
+                    place.SetParent(b, false);
+                    place.localPosition = new Vector3(west ? -0.58f : 0.62f, 0.02f, west ? -0.30f : -0.22f);
+                    place.localRotation = Quaternion.Euler(0f, west ? 20f : -16f, 0f);
+                    place.gameObject.layer = 2;
+                    var solid = place.gameObject.AddComponent<BoxCollider>();
+                    solid.center = new Vector3(0f, 0.45f, 0.1f); solid.size = new Vector3(0.5f, 0.9f, 0.7f);
+                    solid.enabled = false;
+                    var spot = place.gameObject.AddComponent<global::World.SeatSpot>();
+                    spot.width = 0.5f; spot.depth = 0.5f; spot.height = 0f; spot.back = false; spot.model = b;
+                    spot.enabled = false;                                                        // the ground is no seat: no Sit button
+                    places.Add((spot, (west ? 1 : -1) * ((made + k) % 2 == 0 ? 1 : 2)));
+                }
+                made++;
+            }
+            // No blades through the cloth.
+            var grass = UnityEngine.Object.FindFirstObjectByType<global::World.WorldGrass>(FindObjectsInactive.Include);
+            if (grass != null)
+            {
+                grass.streetEdges = (grass.streetEdges ?? new Vector4[0]).Concat(holder.Cast<Transform>().Select(b => new Vector4(b.position.x - 0.95f, b.position.z - 0.95f, b.position.x + 0.95f, b.position.z + 0.95f))).ToArray();
+                EditorUtility.SetDirty(grass);
+            }
+            if (made < 10) Debug.LogWarning($"[CityLife] picnics FAIL: only {made} blankets found room");
+            Debug.Log($"[CityLife] picnics: {made} blankets on the parks' lawns, {left} places had no room");
+            return places;
         }
 
         /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
@@ -3191,6 +3307,55 @@ namespace CityLife.EditorTools
         /// <summary>For the stills: the parked cars and the lot gardens round a point (nothing moves them in the editor).</summary>
         [Serializable] class PigeonShape { public float[] v; public float[] n; public float[] c; public float[] part; public int[] t; }
 
+        /// <summary>Dogs on a leash beside some of the walkers (B2379): CityDogs makes them from the adoption center's own bodies when you
+        /// come to the city, so the scene holds only the webbing of their collars and leashes.</summary>
+        static string Dogs(CityLife cl, Transform root)
+        {
+            var go = new GameObject("City dogs") { layer = 2 };
+            go.transform.SetParent(root, false);
+            var dogs = go.AddComponent<CityDogs>();
+            dogs.life = cl;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            dogs.webbing = new[] { ("Red", new Color(0.55f, 0.07f, 0.06f)), ("Navy", new Color(0.09f, 0.13f, 0.26f)), ("Tan", new Color(0.42f, 0.27f, 0.15f)) }.Select(c =>
+            {
+                var m = new Material(lit) { name = "City_Leash_" + c.Item1 };
+                m.SetColor("_BaseColor", c.Item2);
+                m.SetFloat("_Smoothness", 0.25f);
+                return m;
+            }).ToArray();
+            int free = cl.walkers == null ? 0 : cl.walkers.Count(w => w != null && !w.child && w.GetComponent<CityCarry>() == null);
+            return $"up to three, for {free} grown-up walkers with a free hand";
+        }
+
+        /// <summary>Dogs beside walkers that are already posed for a still, skinned into plain meshes as Bake does for people.</summary>
+        static void PoseDogs(CityLife cl, Vector3 at, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            try
+            {
+                var dogs = cl.GetComponentInChildren<CityDogs>(true);
+                if (dogs == null) return;
+                int n = 0;
+                foreach (var pet in dogs.Pose(at))
+                {
+                    foreach (var smr in pet.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        var mesh = new Mesh();
+                        smr.BakeMesh(mesh, true);
+                        var go = new GameObject("baked " + smr.name);
+                        go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                        smr.enabled = false;
+                        baked.Add(go);                                     // the dog itself goes with ClearStreet, so its skin is not turned on again
+                    }
+                    n++;
+                }
+                Debug.Log($"[CityLife] {n} dogs posed for the street stills");
+                if (n == 0) Debug.LogWarning("[CityLife] dogs on a leash FAIL: none could be made for the still");
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] dogs on a leash FAIL: " + e); }
+        }
+
         /// <summary>The city's pigeons (B2372): the flock as one mesh from Tools/city/make_pigeon.py's numbers, and the open
         /// places where it feeds, 2 to 3 m in front of benches and in the brick courts.</summary>
         static string Pigeons(CityLife cl, Transform root)
@@ -3273,7 +3438,7 @@ namespace CityLife.EditorTools
         }
 
         static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); Physics.SyncTransforms(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Pose(at); }
-        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Clear(); }
+        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Clear(); foreach (var p in cl.GetComponentsInChildren<CityDogs>(true)) p.Clear(); }
 
         /// <summary>Crosswalk paint in eight steps of wear, one row each, see-through where it is worn off (B2278;
         /// Tools/city/make_crosswalk_paint.py).</summary>
@@ -5652,6 +5817,7 @@ namespace CityLife.EditorTools
                         Bake(p2.GetComponent<Animator>(), 0.6f, baked, hidden, "Listen");
                     }
                 }
+                PoseDogs(cl, c0, baked, hidden);
                 CityCar shotBus = cl.cars.Take(ci).FirstOrDefault(c => c != null && c.bus && c.gameObject.activeSelf);
                 // The bus drawn up at the curb of the stop nearest the crossing, with two people stepping up to its front
                 // door (B1059, B2181; they used to walk out to it in the road).
@@ -5798,8 +5964,18 @@ namespace CityLife.EditorTools
                     // From the street, ahead of the bus: a wall on the sidewalk hid the shelter from the old spot (B1986).
                     cam.transform.position = curb - r * 4.4f + d * 11.5f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
                     cam.transform.LookAt(curb + r * 0.4f + d * 0.5f + Vector3.up * 1.4f);
+                    // Somebody waiting on the shelter's bench, as in the game (B2383); the same people sit by the playground further on.
+                    var waiters = new List<GameObject>(); var skins = new List<SkinnedMeshRenderer>();
+                    var inShelter = cl.GetComponentInChildren<CityCafe>(true);
+                    if (inShelter != null)
+                    {
+                        inShelter.FillAround(curb);
+                        foreach (var g in inShelter.guests) if (g != null && g.gameObject.activeSelf) BakeSkins(g, waiters, skins);
+                    }
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus, c0, streets.Count > 0 ? CityLife.Flat(cl.NodePos(cl.Other(streets[0], node)) - cl.NodePos(node)).normalized : d);
+                    Unbake(waiters, skins);
+                    if (inShelter != null) inShelter.ClearAll();
                     BusStreetCrowd(cl, curb, d, baked, hidden);
                     PoseCast(curb, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);
