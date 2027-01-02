@@ -4640,6 +4640,12 @@ def cave_system(k):
                     best = h_[3]
             return best
 
+        def floor_at(ox, oy, guess):
+            """How high the cave's floor really is here: near a wall it lies up to 0.9 m off the height it has on average, and the
+            flowstone's foot and the fallen rocks hung over it (B1984, Jan 2, 2027)."""
+            hits = [h_[0].z for h_ in (b_.ray_cast(Vector((ox, oy, guess + 1.3)), Vector((0, 0, -1)), 3.5) for b_ in skins) if h_[0]]
+            return max(hits) if hits else guess
+
         def flowstone(x, y, tx, ty, nx, ny, w, fz, hgt):
             wide_, tall_ = rf.uniform(2.4, 4.6), min(hgt * 0.74, rf.uniform(4.0, 7.0))
             nc, nr = max(9, int(wide_ / 0.2)), max(11, int(tall_ / 0.19))
@@ -4670,7 +4676,7 @@ def cave_system(k):
                     a_ = -1 + 2 * c_ / nc
                     al = a_ * wide_ / 2 + 0.06 * noise.noise(seed + Vector((a_ * 9, v_ * 20, 0)))
                     ox, oy = x + tx * al + nx * start, y + ty * al + ny * start
-                    d_ = wall_hit(ox, oy, z_, nx, ny)
+                    d_ = wall_hit(ox, oy, max(z_, fz + 0.3), nx, ny)          # from over the floor: lower, it ran into the floor or under it
                     if d_ is None and sheet(al, v_) <= 0:
                         d_ = w
                     if d_ is None or d_ > w * 0.7 + 2.4:
@@ -4694,8 +4700,17 @@ def cave_system(k):
                     out_ = env * (0.10 + 0.20 * rib + 0.17 * lip + 0.13 * noise.noise(seed + Vector((al * 1.3, z_ * 1.1, 0))) + 0.42 * math.exp(-max(0.0, z_ - fz) / 0.28))
                     d_ = min(d_, smooth[r_][c_]) + 0.07 * (1 - env) - out_ if env > 0.05 else d_ + 0.1
                     seen = any(grid[i][j][4] > 0 for i in range(max(0, r_ - 1), min(nr, r_ + 1) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1))
+                    grid[r_][c_].append(d_)
                     row.append(bm.verts.new((ox + nx * d_, oy + ny * d_, z_)) if seen else None)
                 V.append(row)
+            if min(start + q_[7] for row in grid for q_ in row if q_[4] > 0.05 and q_[2] < fz + 3.0) < 1.5:       # a rider's room in the middle of the passage
+                for v_ in [v_ for row in V for v_ in row if v_]:
+                    bm.verts.remove(v_)
+                return False
+            far_out = []                                           # how far off the wall each row stands on the whole: column by column the picture ran aslant
+            for row in grid:
+                own = [q_[7] for q_ in row if q_[4] > 0.05]
+                far_out.append(sum(own) / len(own) if own else far_out[-1] if far_out else 0.0)
             faces = []
             flip = (tx * ny - ty * nx) > 0                       # so that it faces the passage
             for r_ in range(nr):
@@ -4705,8 +4720,19 @@ def cave_system(k):
                     q_ = [(r_, c_), (r_, c_ + 1), (r_ + 1, c_ + 1), (r_ + 1, c_)]
                     f = bm.faces.new([V[i][j] for i, j in (q_ if flip else q_[::-1])])
                     f.smooth = True
-                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + grid[i][j][2] * 0.5) for i, j in q_}
+                    # measured along the stone: by height alone its foot, which runs out flat, drew the picture out like planks
+                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + (grid[i][j][2] + far_out[i]) * 0.5) for i, j in q_}
                     faces.append(f)
+            hem = [None if v_ is None else bm.verts.new((v_.co.x - nx * 0.06, v_.co.y - ny * 0.06, v_.co.z - 0.75)) for v_ in V[0]]      # on down into the floor, which dips out there: daylight showed under it
+            for c_ in range(nc):
+                if max(grid[0][c_][4], grid[0][c_ + 1][4]) <= 0 or None in (hem[c_], hem[c_ + 1], V[0][c_], V[0][c_ + 1]):
+                    continue
+                ring_ = [hem[c_], hem[c_ + 1], V[0][c_ + 1], V[0][c_]]
+                f = bm.faces.new(ring_ if flip else ring_[::-1])
+                f.smooth = True
+                v0 = [u0 + (grid[0][j][2] + far_out[0]) * 0.5 for j in (c_, c_ + 1)]
+                t.own_uv[f] = dict(zip(ring_, [(u0 + grid[0][j][5] * 0.75, v0[j - c_] - 0.38 * (k_ < 2)) for k_, j in enumerate((c_, c_ + 1, c_ + 1, c_))]))
+                faces.append(f)
             t._tag(faces, DRIP)
             return True
 
@@ -4728,7 +4754,8 @@ def cave_system(k):
                 here = min(ALL, key=lambda s_: (s_[0] - px) ** 2 + (s_[1] - py) ** 2)[2] + 0.2
                 if not free(px, py, 0.9):
                     continue
-                if n_flow < 14 and dice < (0.44 if w > 9.0 else 0.16):
+                here = floor_at(px - nx * 0.5, py - ny * 0.5, here)
+                if n_flow < 11 and dice < (0.44 if w > 9.0 else 0.16):
                     if flowstone(x, y, tx, ty, nx, ny, far_, here, hgt):
                         taken.append((px, py, 1.5))
                         n_flow += 1
@@ -4744,7 +4771,7 @@ def cave_system(k):
                         out_ = min(out_, max(0.0, far_ - 1.5 - r))               # 1.6 m clear on either side of the middle for a rider
                         sx, sy, h = px - nx * (out_ - 0.3) + tx * al, py - ny * (out_ - 0.3) + ty * al, r * rf.uniform(0.55, 0.9)
                         # on the floor, or on the stones that already lie there
-                        on = max([here - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
+                        on = max([floor_at(sx, sy, here) - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
                         stone(sx, sy, on + h * 0.1, r, h, 2 if r > 0.3 else 1)
                         lie.append((sx, sy, r, on + h * 0.62))
                     taken.append((px, py, 1.6))
