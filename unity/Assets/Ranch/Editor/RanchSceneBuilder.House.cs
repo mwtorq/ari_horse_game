@@ -472,6 +472,7 @@ namespace Ranch.EditorTools
                 (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = keep;
                 if (room) Ranch.RanchClock.RoomLight(1f, Color.white);
                 for (int i = 0; i < lamps.Length; i++) lamps[i].intensity = full[i] * own.dayLampLevel;
+                ShotMemory.MatchFill();
                 Vector3 p = house.TransformPoint(new Vector3(-s.pos.x, s.pos.z, -s.pos.y));
                 Vector3 t = house.TransformPoint(new Vector3(-s.target.x, s.target.z, -s.target.y));
                 go.transform.SetPositionAndRotation(p, Quaternion.LookRotation(t - p, Vector3.up));
