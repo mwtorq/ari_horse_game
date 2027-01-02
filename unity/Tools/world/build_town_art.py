@@ -4504,8 +4504,29 @@ def quarry_works(t, L, st, rnd):
         t.lathe("quarry_top", [(Vector((x, 0.5, 6.95)), rr), (Vector((x, 0.5, 7.0 + rr * 0.7)), rr * 0.6)], sides=7, jitter=0.25, tip=True)
     # the mouth's tunnel (4.4 x 4.6), through to where the drift's own rock begins at y 6.8
     for sx in (-1, 1):
-        t.box("cave_wall", (sx * 2.5, 4.0, 2.3), (0.6, 7.6, 5.2))
-    t.box("cave_wall", (0, 4.0, 4.9), (5.6, 7.6, 0.6))
+        hewn(t, "cave_wall", (sx * 2.5, 4.0, 2.3), (0.6, 7.6, 5.2), chips, chip=0.02, rough=0.09, step=0.55)          # rough rock, not flat boards of it
+    hewn(t, "cave_wall", (0, 4.0, 4.9), (5.6, 7.6, 0.6), chips, chip=0.02, rough=0.09, step=0.55)
+    # where the square mouth meets the drift's round roof, the corners over the arch stood open and the sky showed through the hill (B2471):
+    # a shoulder of rock fills them, from just inside the drift's first ring (y 6.8) out into the mouth's walls and roof
+    arch = [(2.2, -0.45), (2.26, 0.3), (2.39, 2.49), (2.35, 3.06), (2.28, 3.45), (2.19, 3.74), (2.08, 3.98), (1.94, 4.18), (1.78, 4.34), (1.61, 4.48), (1.41, 4.6), (1.2, 4.69), (0.74, 4.83), (0.25, 4.89)]
+    arch += [(-x, z) for x, z in arch[::-1]]
+    rows = []
+    for x, z in arch:
+        k = min(2.62 / max(abs(x), 0.01), (5.05 - 2.3) / max(z - 2.3, 0.01))
+        far = (x * k, 2.3 + (z - 2.3) * k)                                            # the same way out from the middle, inside the mouth's rock
+        rows.append([t.bm.verts.new((x * 0.97, 7.0, 2.3 + (z - 2.3) * 0.965)),
+                     t.bm.verts.new((x * 0.985, 6.72 + chips.uniform(-0.05, 0.05), 2.3 + (z - 2.3) * 0.985)),
+                     t.bm.verts.new(((x + far[0]) / 2, 6.55 + chips.uniform(-0.07, 0.07), (2.3 + (z - 2.3) + far[1]) / 2)),
+                     t.bm.verts.new((far[0], 6.3 + chips.uniform(-0.1, 0.1), far[1]))])
+    shoulder = []
+    for a, b in zip(rows, rows[1:]):
+        for q in range(3):
+            f = t.bm.faces.new((a[q], a[q + 1], b[q + 1], b[q]))
+            f.normal_update()
+            if f.normal.y > 0:
+                f.normal_flip()
+            shoulder.append(f)
+    t._tag(shoulder, "cave_wall")
     # timber sets where the roof wanted holding
     for (x, y, fl, w, hgt, nx, ny) in L["timbers"]:
         half, ch, turn = min(w / 2 - 0.42, 2.2), min(hgt - 0.55, 3.7), math.atan2(ny, nx)
@@ -15479,6 +15500,11 @@ def shop_parts(ob):
 
 
 def export_caves():
+    if os.environ.get("CAVES"):                           # only some of them, by number: CAVES=8
+        for k in os.environ["CAVES"].split(","):
+            clear()
+            export(cave_system(int(k)), "CaveSystem" + k, smooth=True)
+        return
     quarry_wall_texture()
     cave_rock_texture()
     clear()
