@@ -54,7 +54,7 @@ UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_s
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_stone": 4.0, "c_setts": 3.0, "c_line": 1.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
-       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
+       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "m_paving": 2.2, "m_paving_old": 2.2, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
 # ------------------------------------------------------------------ textures
@@ -12462,6 +12462,115 @@ def giant_clam(m, z_lip, r=2.0, gape=56, folds=6):
     sheet(rows, "m_reef_rose", True)
 
 
+def mer_paving():
+    """The processional way to the plaza (B1984, build 3769: the arches and columns stood on bare sand): worn slabs laid in courses
+    between low curbs, some sunk or tipped, and sand drifted over a good part of them. 60 m long, along x; z = 0 is the sand."""
+    import random
+    import mer_growth
+    import mer_room_art as soft
+    rnd = random.Random("mer paving")
+    m = Mesh("MerPaving")
+    long, wide = 60.0, 3.72
+
+    def drift(x, y):                                                     # 0 clear of sand, 1 deep under it
+        a = math.sin(x * 0.31 + 1.2 * math.sin(y * 0.7)) + 0.8 * math.sin(x * 0.13 + y * 0.55 + 2.0) + 0.45 * math.sin(x * 0.9 - y * 1.1)
+        return max(0.0, min(1.0, 0.34 + 0.30 * a + 0.16 * (abs(y) / wide) ** 2))
+
+    def slab(x0, x1, y0, y1, top, tip, mat):
+        bm = m.bm
+        g = 0.012
+        xs, ys = (x0 + g, x1 - g), (y0 + g, y1 - g)
+        n = [Vector((xs[a] + rnd.uniform(-0.02, 0.02), ys[b] + rnd.uniform(-0.02, 0.02), 0)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        mid = Vector(((x0 + x1) / 2, (y0 + y1) / 2, 0))
+        ring = []                                                        # the corners worn round and the edges worn down
+        for k in range(4):
+            a, b, c = n[k - 1], n[k], n[(k + 1) % 4]
+            r = rnd.uniform(0.03, 0.11)
+            ring += [b + (a - b).normalized() * r, b + (c - b).normalized() * r]
+        z = lambda q, d=0.0: top + tip[0] * (q.x - mid.x) + tip[1] * (q.y - mid.y) - d
+        low = [bm.verts.new((q.x, q.y, -0.16)) for q in ring]
+        rim = [bm.verts.new((q.x, q.y, z(q, 0.022))) for q in ring]
+        face = []
+        for q in ring:
+            w = q + (mid - q).normalized() * 0.035
+            face.append(bm.verts.new((w.x, w.y, z(w))))
+        fs = [bm.faces.new(face)]
+        for k in range(8):
+            j = (k + 1) % 8
+            fs += [bm.faces.new((low[k], low[j], rim[j], rim[k])), bm.faces.new((rim[k], rim[j], face[j], face[k]))]
+        m._tag(fs, mat)
+
+    piers = [(-46 + d, s * 3.0) for d in (22, 44, 66) for s in (-1, 1)]
+    weeds = []
+    x = -long / 2
+    while x < long / 2 - 0.5:
+        x1 = min(long / 2, x + rnd.uniform(0.62, 1.12))
+        y = -wide
+        while y < wide - 0.05:
+            y1 = y + rnd.uniform(0.75, 1.75)
+            if wide - y1 < 0.6:
+                y1 = wide
+            cx, cy = (x + x1) / 2, (y + y1) / 2
+            d = drift(cx, cy)
+            top = 0.075 - 0.13 * d + rnd.uniform(-0.012, 0.012)
+            if rnd.random() < 0.06:                                     # one gone, its bed full of sand
+                top = -1
+            if top > -0.02 and not any(math.hypot(cx - a, cy - b) < 0.95 for a, b in piers):
+                tip = (rnd.gauss(0, 0.008), rnd.gauss(0, 0.008)) if rnd.random() < 0.85 else (rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05))
+                slab(x, x1, y, y1, top, tip, "m_paving_old" if rnd.random() < 0.3 else "m_paving")
+                if top > 0.02 and rnd.random() < 0.13:
+                    weeds.append((x if rnd.random() < 0.5 else cx, y))
+            y = y1
+        x = x1
+    for side in (-1, 1):                                                 # the curbs, in longer blocks, some pushed out of line
+        x = -long / 2
+        while x < long / 2 - 0.4:
+            x1 = min(long / 2, x + rnd.uniform(1.1, 2.3))
+            d = drift((x + x1) / 2, side * 4.0)
+            if rnd.random() > 0.13:
+                off = side * (3.76 + (rnd.uniform(0.03, 0.14) if rnd.random() < 0.2 else 0.0))
+                slab(x, x1, min(off, off + side * 0.36), max(off, off + side * 0.36), 0.19 - 0.12 * d + rnd.uniform(-0.02, 0.02), (rnd.gauss(0, 0.012), rnd.gauss(0, 0.03)), "m_paving_old" if rnd.random() < 0.5 else "m_paving")
+                if rnd.random() < 0.6:
+                    weeds.append((rnd.uniform(x, x1), side * 4.18))
+            x = x1
+    for a, b in weeds:
+        soft.grass(m, "m_seagrass", (a, b, 0.0), rnd, n=7, h=rnd.uniform(0.14, 0.34), spread=0.10)
+    return m.finish()
+
+
+def mer_fallen():
+    """A column that came down long ago (B1984): three drums and its capital in a broken line, half sunk, with wall stones about."""
+    import random
+    import mer_growth
+    import mer_room_art as soft
+    rnd = random.Random("mer fallen")
+    m = Mesh("MerFallen")
+
+    def put(build, at, rot):
+        first = len(m.bm.verts)
+        build()
+        m.bm.verts.ensure_lookup_table()
+        bmesh.ops.transform(m.bm, matrix=Matrix.Translation(at) @ Matrix.Rotation(rot[1], 4, 'Z') @ Matrix.Rotation(rot[0], 4, 'Y'),
+                            verts=[m.bm.verts[i] for i in range(first, len(m.bm.verts))])
+    for at, long, turn, lean, r in (((-2.6, 0.1, 0.20), 1.9, 0.06, 88, 0.48), ((-0.35, 0.28, 0.16), 1.5, -0.20, 93, 0.46), ((1.65, -0.35, 0.10), 1.15, 0.62, 84, 0.45)):
+        put(lambda: _turned(m, "m_column", [(0.0, r * 0.5), (0.02, r * 0.95), (0.06, r), (long - 0.05, r * 0.97), (long, r * 0.9), (long + 0.02, r * 0.4)], sides=40, flutes=20, depth=0.045), at, (math.radians(lean), turn))
+
+    def capital():
+        rt = 0.43
+        _turned(m, "m_column", [(-0.25, rt * 0.3), (-0.22, rt), (0.06, rt * 1.08), (0.12, rt * 1.02), (0.30, rt * 1.22), (0.46, rt * 1.55), (0.52, rt * 1.62)], sides=32)
+        m.box("m_paving", (0, 0, 0.60), (rt * 3.5, rt * 3.5, 0.16))
+    put(capital, (3.55, 0.35, 0.34), (math.radians(112), 0.5))
+    for k in range(7):
+        a, d, q = rnd.uniform(0, math.tau), rnd.uniform(1.0, 2.0), rnd.uniform(0.28, 0.6)
+        m.box("m_paving_old" if k % 2 else "m_paving", (1.5 * d * math.cos(a), d * math.sin(a) + 0.4, q * 0.12), (q * rnd.uniform(1.1, 1.8), q, q * 0.7),
+              rot=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 3)))
+    mer_growth.barnacles(m, rnd, (-1.9, 0.1, -0.2), lambda z: 0.46, 0.6, clumps=5)
+    for k in range(16):
+        a = math.tau * (k + rnd.random()) / 16
+        soft.grass(m, "m_seagrass", (2.9 * math.cos(a), 0.95 * math.sin(a), 0.0), rnd, n=8, h=rnd.uniform(0.16, 0.42), spread=0.12)
+    return m.finish()
+
+
 def mer_plaza():
     """Mosaic disc with an open giant clam holding a glowing pearl."""
     m = Mesh("MerPlaza")
@@ -14117,7 +14226,7 @@ def export_mer():
     mer_boxes = []
     for name, fn in [("MerSpire", mer_spire), ("MerColumn", mer_column),
                      ("MerColumnBroken", lambda: mer_column(True)), ("MerArch", mer_arch), ("MerPlaza", mer_plaza),
-                     ("MerLamp", mer_lamp), ("MerStable", mer_stable),
+                     ("MerLamp", mer_lamp), ("MerPaving", mer_paving), ("MerFallen", mer_fallen), ("MerStable", mer_stable),
                      ("MerTheater", mer_theater), ("MerWreck", mer_wreck)] + \
                     [("MerDome" + k, (lambda k=k: mer_dome(k))) for k in MER_ROOMS]:
         clear()

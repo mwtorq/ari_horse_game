@@ -260,6 +260,8 @@ namespace World.EditorTools
             { "m_growth", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.96f, 0.94f, 0.89f), 0.16f) },      // the same on broad round walls
             { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
+            { "m_paving", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.84f, 0.92f, 0.84f), 0.1f) },      // the worn slabs of the sea city's processional way (B1984)
+            { "m_paving_old", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.90f, 0.90f, 0.84f), 0.12f) },      // the same, grown over
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
             { "m_quartz", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.96f, 0.98f, 1.0f), 0.9f, 0f, 0.05f) },   // clear quartz with milky veils: glassy, and hardly any light of its own (B1923; at 0.22 it drew as flat white paper in the dark, build 3769)
@@ -2331,7 +2333,7 @@ namespace World.EditorTools
             float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
             float Reach(string m) =>                          // how far each thing reaches from its middle, at scale 1
                 m == "MerPlaza" ? 15.8f : m == "MerTheater" ? 11.5f : m == "MerStable" ? 8.2f : m == "MerWreck" ? 20f : m == "CaveMouth" ? 17f
-                : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
+                : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" || m == "MerFallen" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
                 : m == "MerLamp" ? 0.5f : m.StartsWith("MerBoulder") ? 0.5f : 0f;
             const float Edge = 112f;
             var near = new List<(Vector2 at, float r)>(); var seeds = new List<Vector2>();
