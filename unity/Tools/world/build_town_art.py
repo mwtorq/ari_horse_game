@@ -11421,13 +11421,29 @@ def c_pologoal():
 
 def c_pololines():
     """The polo field's chalk: back lines, the center line with its T, and the 30, 40 and 60 yard lines from each end,
-    for a field 98 m wide with its goals 240 m apart (B1984: the field was an unmarked lawn). Lies 3 cm over flat ground."""
+    for a field 98 m wide with its goals 240 m apart (B1984: the field was an unmarked lawn; then the lines were hard white bars:
+    chalk from a line marker runs uneven in width, thin here and there, scuffed out where the ponies cross). 3 cm over flat ground."""
     m = Mesh("PoloLines")
+    import random
+    rnd = random.Random(1118)
+
+    def line(ax, ay, bx, by):
+        n = max(2, int(math.hypot(bx - ax, by - ay) / 0.8))
+        ux, uy = (bx - ax) / math.hypot(bx - ax, by - ay), (by - ay) / math.hypot(bx - ax, by - ay)
+        w, rows = 0.085, []
+        for k in range(n + 1):
+            w = min(0.11, max(0.045, w + rnd.uniform(-0.022, 0.022)))
+            e = rnd.uniform(-0.012, 0.012)
+            x, y = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+            rows.append(((x - uy * (w + e), y + ux * (w + e), 0.035), (x + uy * (w - e), y - ux * (w - e), 0.035)))
+        for (a, b), (c, d) in zip(rows, rows[1:]):
+            if rnd.random() > 0.05:
+                m.poly("t_chalk", [b, d, c, a])
     for y in (0.0, 120.0, -120.0, 92.6, -92.6, 83.4, -83.4, 65.1, -65.1):
-        m.box("t_white", (0, y, 0.03), (98.0, 0.22, 0.02))
-    m.box("t_white", (0, 0, 0.03), (0.22, 6.0, 0.02))
+        line(-49.0, y, 49.0, y)
+    line(0, -3.0, 0, 3.0)
     for sx in (-49.0, 49.0):
-        m.box("t_white", (sx, 0, 0.03), (0.22, 240.2, 0.02))
+        line(sx, -120.1, sx, 120.1)
     return m.finish()
 
 

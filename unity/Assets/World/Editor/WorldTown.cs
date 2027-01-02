@@ -337,6 +337,7 @@ namespace World.EditorTools
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
+            { "t_chalk", new Spec(null, null, C(0.84f, 0.86f, 0.78f), 0.05f) },   // line marker's chalk on turf (B1984)
             { "t_reed_dead", new Spec(null, null, C(0.63f, 0.54f, 0.37f), 0.05f) },   // last summer's reeds at a frozen shore (B1984)
             { "t_reed", new Spec(null, null, C(0.43f, 0.53f, 0.25f), 0.06f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
             { "t_willowleaf", new Spec(Tex + "willow_twig_atlas.png", null, C(1.15f, 1.15f, 1.05f), 0.08f) },     // leafy twigs of the willows along the water, cut out (B1984, Tools/world/make_willow_tex.py)
