@@ -986,10 +986,12 @@ Each sport has a venue out in the countryside, with a host:
   - Red rock walls in beds and fallen rocks cover the canyon's long slopes, the overlook and the Stone Arch (B2355).
   - Ledges, loose stones, yuccas and dry grass break up the slope under the canyon lookout, and the mouth of the Canyon Cave is tan sandstone like the hill around it (B2355).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
+  - The sawmill's timbers and floor are weathered gray, its iron roof and engine house are sheets of different ages, and the sawn lumber is pale new pine (B2481).
   - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
   - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
   - The County Fair’s stalls have guy ropes, a scalloped valance, bunting, a cloth-skirted counter with jars, pies and apples, and crates and a barrel behind (B1984).
   - The fair tent's counter and the popcorn wagon's shelf, steps and roof show their wood grain and sheet metal.
+  - The fair tents are dyed canvas, with cloth all around the counter and slatted crates behind it (B2483).
   - The wagon wrecks have spoked wheels with iron tires, loose and missing boards, rags of canvas on the hoops and a split barrel (B1984).
   - The desert village’s street has water troughs, hitching rails, barrels, a parked chuck wagon, hay and a stone well beside it, and its packed earth no longer shows its grain in rows (B1984).
   - Its adobe homes show wear: ragged patches of bare mud brick with shaded joints where the plaster fell, earth splashed unevenly up the foot of the walls and rain stains that thin out under the roof spouts.
@@ -1019,6 +1021,7 @@ Each sport has a venue out in the countryside, with a host:
   - The lookout stands in an open snowy clearing, so trees don't hide the sky to the north.
   - Climb the tower's stairs to an open deck with a roofed bench, the best seat for watching them.
   - The timber lookout towers at the Hilltop Lookout, the ranger station and Hawk Ridge Overlook can be climbed the same way, with railings all around the top.
+  - The towers are weathered gray timber, and the shelter on top has barred windows with sills (B2482).
   - Reach the lookout after 6 PM and the game tells you whether to expect them tonight and about when, or how many nights to wait.
 - every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
