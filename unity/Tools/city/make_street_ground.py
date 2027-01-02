@@ -72,7 +72,7 @@ def asphalt(src):
     lin = lum * (1 + (lin / np.maximum(lum, 1e-4) - 1) * 0.5)                           # a grayer road, still a little warm
     wide = gaussian_filter(lin.mean(2), 45, mode="wrap")
     lin *= (wide.mean() / wide * (1 + 0.035 * noise(rng, (N, N), 24) + 0.02 * noise(rng, (N, N), 8)))[..., None]                 # even from afar: no tile shows
-    lin = np.maximum(lin.mean() + (lin - lin.mean()) * 1.35, 0.01)                         # the stones were softened by the smaller scale
+    lin = np.maximum(lin.mean() + (lin - lin.mean()) * 0.92, 0.01)                         # as strong as in the photo, worn a little flatter (B2335; 1.35 was set before true color)
     lin *= ALBEDO / lin.mean()
     Image.fromarray((np.clip(lin, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(TOWN + "city_asphalt_diff.jpg", quality=90)
     R /= np.linalg.norm(R, axis=2, keepdims=True)
