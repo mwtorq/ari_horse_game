@@ -250,6 +250,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] open sidewalks: {OpenSidewalks(cl)}");
             Debug.Log($"[CityLife] people far off: {FarWalkers(cl, life.transform)}");
+            Debug.Log($"[CityLife] pretzel carts: {PretzelCarts(cl, life.transform)}");       // before the pigeons, which keep clear of them
             Debug.Log($"[CityLife] pigeons: {Pigeons(cl, life.transform)}");
             Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
@@ -2463,6 +2464,8 @@ namespace CityLife.EditorTools
             int inShelters = chairs.Count - tables - onBenches;
             if (inShelters == 0) Debug.LogWarning("[CityLife] cafe guests FAIL: no shelter bench to wait on");
             var lawn = chairs.Select(_ => 0).ToList();
+            foreach (var (spot, way) in cartPlaces.Where(p => p.spot != null)) { chairs.Add(spot); backs.Add(Vector2.zero); lawn.Add(way); }
+            int atCarts = chairs.Count - tables - onBenches - inShelters;
             foreach (var (spot, way) in Picnics(cl, root)) { chairs.Add(spot); backs.Add(Vector2.zero); lawn.Add(way); }
             cafe.chairs = chairs.ToArray();
             cafe.benchBack = backs.ToArray();
@@ -2495,8 +2498,111 @@ namespace CityLife.EditorTools
             }
             cafe.guests = guests.ToArray();
             cafe.skirts = guests.Select(g => InSkirts.Any(b => g.name.EndsWith(b))).ToArray();
+            cafe.suits = guests.Select(g => g.name.Contains("_Business_")).ToArray();
             if (guests.Count == 0 || chairs.Count == 0) Debug.LogWarning($"[CityLife] cafe guests FAIL: {guests.Count} guests, {chairs.Count} chairs");
-            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {tables} chairs, {onBenches} benches, {inShelters} places in bus shelters and {chairs.Count - tables - onBenches - inShelters} on picnic blankets");
+            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {tables} chairs, {onBenches} benches, {inShelters} places in bus shelters and {atCarts} at pretzel carts and {chairs.Count - tables - onBenches - inShelters - atCarts} on picnic blankets");
+        }
+
+        static readonly List<(global::World.SeatSpot spot, int way)> cartPlaces = new List<(global::World.SeatSpot, int)>();
+
+        /// <summary>Pretzel carts on the city's brick squares (B2384, Tools/city/build_pretzel_cart.py), which were wide and empty: one on
+        /// about every third block that has the room, just inside the sidewalk and facing it, under one of the cafe's umbrellas, with a
+        /// place behind it for the seller and, at two carts in three, one in front for a customer (CityCafe.Stand).</summary>
+        static string PretzelCarts(CityLife cl, Transform root)
+        {
+            cartPlaces.Clear();
+            const string art = "Assets/CityLife/Art/Pretzel_Cart";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            MeshFilter Part(string name) => model == null ? null : model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == name);
+            MeshFilter cart = Part("Cart"), panes = Part("Cart_Glass");
+            if (cart == null || panes == null || picture == null) { Debug.LogWarning("[CityLife] pretzel carts FAIL: Pretzel_Cart.fbx or Pretzel_Cart_col.jpg is missing"); return "none"; }
+            Mesh Flat(MeshFilter f)
+            {
+                var one = new Mesh { name = "City_Pretzel_" + f.name };
+                one.CombineMeshes(new[] { new CombineInstance { mesh = f.sharedMesh, transform = f.transform.localToWorldMatrix } }, true, true);
+                return one;
+            }
+            Mesh solid = Flat(cart), clear = Flat(panes);
+            var look = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "City_Pretzel_Cart" };
+            look.SetTexture("_BaseMap", picture);
+            look.SetColor("_BaseColor", Color.white);
+            look.SetFloat("_Smoothness", 0.42f);
+            var glass = AssetDatabase.LoadAssetAtPath<Material>("Assets/World/Generated/Materials/Town_c_shopglass.mat");
+            if (glass == null) Debug.LogWarning("[CityLife] pretzel carts FAIL: no Town_c_shopglass, so the case has no glass");
+            var holder = new GameObject("Pretzel carts").transform;
+            holder.SetParent(root, false);
+            Physics.SyncTransforms();
+            var rnd = new System.Random(2384);
+            var cells = new HashSet<Vector2Int>();
+            int made = 0, tried = 0;
+            for (int e = 0; e < cl.walkA.Length; e++)
+            {
+                if (cl.walkCross[e]) continue;
+                Vector3 m = Vector3.Lerp(cl.CornerPos(cl.walkA[e]), cl.CornerPos(cl.walkB[e]), 0.5f);
+                var key = Grid(cl.center, m.x, m.z);
+                if (!cells.Add(key) || ((key.x + key.y * 2) % 3 + 3) % 3 != 0) continue;
+                tried++;
+                for (int k = 0; k < 24; k++)
+                {
+                    // Beside one of the block's four sides, 20.5 m out: the customer stands 21.6 m out, inside the walkers' lines (25.2 m).
+                    int side = rnd.Next(4);
+                    var turn = Quaternion.Euler(0f, side * 90f, 0f);
+                    var p = new Vector3(cl.center.x + key.x * Cell, cl.walkY, cl.center.y + key.y * Cell) + turn * new Vector3((float)(rnd.NextDouble() * 36.0 - 18.0), 0f, 20.5f);
+                    if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out RaycastHit floor, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore) || floor.normal.y < 0.99f || floor.collider is TerrainCollider) continue;
+                    p.y = floor.point.y;
+                    bool level = true;
+                    foreach (var (x, z) in new[] { (0.9f, 1.5f), (-0.9f, 1.5f), (0.9f, -1.3f), (-0.9f, -1.3f) })
+                        if (!Physics.Raycast(p + turn * new Vector3(x, 1f, z), Vector3.down, out RaycastHit there, 1.5f, ~(1 << 2), QueryTriggerInteraction.Ignore) || Mathf.Abs(there.point.y - p.y) > 0.012f) { level = false; break; }
+                    if (!level || Roofed(p) || !Clear(p + turn * new Vector3(0f, 1.5f, 0.1f), new Vector3(1.5f, 1.4f, 1.9f), turn)) continue;
+                    var c = new GameObject("PretzelCart_" + made).transform;
+                    c.SetParent(holder, false);
+                    c.SetPositionAndRotation(p, turn);
+                    MeshRenderer Show(string name, Mesh mesh, Material mat, bool shade)
+                    {
+                        var go = new GameObject(name);
+                        go.transform.SetParent(c, false);
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        var r = go.AddComponent<MeshRenderer>();
+                        r.sharedMaterial = mat;
+                        r.shadowCastingMode = shade ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                        return r;
+                    }
+                    var shown = new List<Renderer> { Show("Cart", solid, look, true) };
+                    if (glass != null) shown.Add(Show("Cart_Glass", clear, glass, false));
+                    var lod = c.gameObject.AddComponent<LODGroup>();
+                    lod.fadeMode = LODFadeMode.None;
+                    lod.SetLODs(new[] { new LOD(0.022f, shown.ToArray()) });
+                    lod.RecalculateBounds();
+                    var low = c.gameObject.AddComponent<BoxCollider>(); low.center = new Vector3(0.05f, 0.47f, 0f); low.size = new Vector3(1.5f, 0.94f, 0.78f);
+                    var high = c.gameObject.AddComponent<BoxCollider>(); high.center = new Vector3(-0.18f, 1.2f, 0.01f); high.size = new Vector3(0.8f, 0.52f, 0.5f);
+                    var pole = new GameObject("Shade").transform;
+                    pole.SetParent(c, false);
+                    pole.localPosition = new Vector3(0f, 0f, -0.47f);
+                    if (!Umbrella(pole, made % 2 == 0 ? 2 : 0) && made == 0) Debug.LogWarning("[CityLife] pretzel carts FAIL: no umbrella");
+                    void Place(Vector3 at, float yaw, int way)
+                    {
+                        var go = new GameObject(way == 3 ? "CartSeller" : "CartCustomer") { layer = 2 };
+                        go.transform.SetParent(c, false);
+                        go.transform.localPosition = at;
+                        go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                        var body = go.AddComponent<BoxCollider>();
+                        body.center = new Vector3(0f, 0.9f, 0f); body.size = new Vector3(0.5f, 1.8f, 0.4f);
+                        body.enabled = false;
+                        var spot = go.AddComponent<global::World.SeatSpot>();
+                        spot.width = 0.5f; spot.depth = 0.5f; spot.height = 0f; spot.back = false; spot.model = c;
+                        spot.enabled = false;                                                    // a place to stand, no seat
+                        cartPlaces.Add((spot, way));
+                    }
+                    Place(new Vector3(-0.1f, 0f, -0.88f), 8f, 3);
+                    if (made % 3 != 2) Place(new Vector3(0.05f, 0f, 1.1f), 184f, 4);
+                    made++;
+                    Physics.SyncTransforms();
+                    break;
+                }
+            }
+            if (made < 8) Debug.LogWarning($"[CityLife] pretzel carts FAIL: only {made} found room");
+            return $"{made} on the brick squares, of {tried} blocks tried";
         }
 
         /// <summary>Picnic blankets on the parks' lawns (B2377, Tools/city/build_picnic.py), with two places each for the cafe's
@@ -5818,6 +5924,14 @@ namespace CityLife.EditorTools
                     }
                 }
                 PoseDogs(cl, c0, baked, hidden);
+                // The cafe's people around the crossing too: on benches, at a cafe table or a pretzel cart (B2384), until the next place needs them.
+                var around = new List<GameObject>(); var aroundSkins = new List<SkinnedMeshRenderer>();
+                var cafe = cl.GetComponentInChildren<CityCafe>(true);
+                if (cafe != null)
+                {
+                    cafe.FillAround(c0);
+                    foreach (var g in cafe.guests) if (g != null && g.gameObject.activeSelf) BakeSkins(g, around, aroundSkins);
+                }
                 CityCar shotBus = cl.cars.Take(ci).FirstOrDefault(c => c != null && c.bus && c.gameObject.activeSelf);
                 // The bus drawn up at the curb of the stop nearest the crossing, with two people stepping up to its front
                 // door (B1059, B2181; they used to walk out to it in the road).
@@ -5966,7 +6080,8 @@ namespace CityLife.EditorTools
                     cam.transform.LookAt(curb + r * 0.4f + d * 0.5f + Vector3.up * 1.4f);
                     // Somebody waiting on the shelter's bench, as in the game (B2383); the same people sit by the playground further on.
                     var waiters = new List<GameObject>(); var skins = new List<SkinnedMeshRenderer>();
-                    var inShelter = cl.GetComponentInChildren<CityCafe>(true);
+                    Unbake(around, aroundSkins);
+                    var inShelter = cafe;
                     if (inShelter != null)
                     {
                         inShelter.FillAround(curb);
@@ -5993,7 +6108,8 @@ namespace CityLife.EditorTools
                     PoseCast(at, baked, hidden);          // the park cafe's people, who stood with their arms held out (build 3765)
                     Render(render, cam, dir, names[6]);
                     kids.SetActive(true);
-                    watchers = cl.GetComponentInChildren<CityCafe>(true);                    // the grown-ups on the benches (B2351)
+                    Unbake(around, aroundSkins);
+                    watchers = cafe;                    // the grown-ups on the benches (B2351)
                     if (watchers != null)
                     {
                         watchers.FillAround(at);
