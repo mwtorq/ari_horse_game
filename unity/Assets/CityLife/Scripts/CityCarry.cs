@@ -5,7 +5,7 @@ namespace CityLife
     /// <summary>
     /// Something a city walker carries in their right hand (B1168): a shopping bag, a briefcase or a coffee cup. A bag
     /// or case hangs from the hooked fingers and swings with the arm; a cup is held in front of the hip with the elbow
-    /// bent and the fingers round it (B1653). Either way it stays upright and turned the way the walker faces.
+    /// bent and the fingers round it (B1653), and now and then brought to the lips (B2472). Else it stays upright and turned the way the walker faces.
     /// Every bone is turned to a set direction, never by an amount, so frames without animation don't add up.
     /// </summary>
     [DefaultExecutionOrder(50)]           // after RelaxedPose, which loosens the fingers
@@ -17,10 +17,14 @@ namespace CityLife
         public bool cup;
 
         const float CupRadius = 0.0365f, PalmHalf = 0.0155f;
+        // A sip (B2472): how far the cup tips toward the face, and how long it goes up, stays and comes down again, in seconds.
+        const float SipTilt = 42f, SipUp = 0.95f, SipStay = 1.3f;
 
         Transform upper, lower, middle, index, little;
         Transform[][] fingers;   // four fingers, three joints each
         Transform[] thumb;
+        Transform head, lipOver, lipUnder;
+        float sipAt, sipEvery;
         bool looked;
 
         void LateUpdate() => Place();
@@ -42,7 +46,44 @@ namespace CityLife
             }
             thumb = new Transform[3];
             for (int j = 0; j < 3; j++) thumb[j] = a.GetBoneTransform((HumanBodyBones)((int)HumanBodyBones.RightThumbProximal + j));
+            head = a.GetBoneTransform(HumanBodyBones.Head);
+            if (cup && head != null)
+                foreach (var t in head.GetComponentsInChildren<Transform>(true))
+                    if (t.name.EndsWith("MUpperLip")) lipOver = t;
+                    else if (t.name.EndsWith("MBottomLip")) lipUnder = t;
+            // Everyone drinks at their own pace, the first time some seconds after they come into view.
+            sipEvery = Random.Range(17f, 29f);
+            sipAt = Time.time + Random.Range(3f, sipEvery);
             index = fingers[0][0]; middle = fingers[1][0]; little = fingers[3][0];
+        }
+
+        /// <summary>0 with the cup held in front, 1 with it at the lips.</summary>
+        float Sip()
+        {
+            if (!cup || !Application.isPlaying || head == null) return 0f;
+            float t = Time.time - sipAt;
+            if (t < 0f) return 0f;
+            if (t > SipUp * 2f + SipStay) { sipAt = Time.time + sipEvery; return 0f; }
+            return Mathf.SmoothStep(0f, 1f, Mathf.Min(t, SipUp * 2f + SipStay - t) / SipUp);
+        }
+
+        /// <summary>Brings the hand with the cup from where it is held toward the mouth, the cup tipping as it comes (B2472). The
+        /// head stays as it is: its bone isn't set by every frame's animation, so a turn would add up.</summary>
+        Quaternion Raise(float k, Vector3 f, Vector3 side, Vector3 reach)
+        {
+            var tilt = Quaternion.AngleAxis(-SipTilt, side);
+            Vector3 mouth = lipOver != null && lipUnder != null ? (lipOver.position + lipUnder.position) * 0.5f : head.position + f * 0.118f + Vector3.up * 0.023f;
+            // The cup's middle, so that the near edge of its lid rests at the lips.
+            Vector3 up = tilt * Vector3.up, at = mouth - up * 0.0725f + tilt * f * 0.038f + f * 0.004f;
+            Vector3 d = tilt * (f * 0.5f - side * 0.86f).normalized;
+            Vector3 down = Vector3.ProjectOnPlane(-up, d).normalized, palm = Vector3.Cross(down, d);
+            Vector3 wrist = at - palm * (CupRadius + PalmHalf) + d * (0.016f - (middle.position - hand.position).magnitude);
+            Vector3 elbow = (lower.position - (upper.position + hand.position) * 0.5f).normalized;
+            CityPlay.IK(upper, lower, hand, Vector3.Lerp(hand.position, wrist, k) + f * (0.07f * Mathf.Sin(Mathf.PI * k)),
+                        Vector3.Lerp(elbow, (Vector3.down + side * 0.45f + f * 0.1f).normalized, k));
+            hand.rotation = Quaternion.LookRotation(Vector3.Lerp(reach, d, k), Vector3.Lerp(Vector3.down, down, k))
+                * Quaternion.Inverse(Quaternion.LookRotation(middle.position - hand.position, little.position - index.position)) * hand.rotation;
+            return Quaternion.AngleAxis(-SipTilt * k, side);
         }
 
         public void Place()
@@ -60,6 +101,7 @@ namespace CityLife
                 item.SetPositionAndRotation(hand.position + Vector3.down * 0.08f, facing);
                 return;
             }
+            var tipped = Quaternion.identity;
             if (cup && upper != null && lower != null)
             {
                 Vector3 side = facing * Vector3.right;
@@ -71,6 +113,8 @@ namespace CityLife
                 Vector3 reach = (f * 0.93f - side * 0.3f + Vector3.up * 0.1f).normalized;
                 Vector3 along = middle.position - hand.position, across = little.position - index.position;
                 hand.rotation = Quaternion.LookRotation(reach, Vector3.down) * Quaternion.Inverse(Quaternion.LookRotation(along, across)) * hand.rotation;
+                float sip = Sip();
+                if (sip > 0f) tipped = Raise(sip, f, side, reach);
             }
             else if (upper != null && lower != null)
             {
@@ -95,7 +139,7 @@ namespace CityLife
             }
             Vector3 at = cup ? round
                 : (fingers[1][1] != null ? fingers[1][1].position : middle.position) - d * 0.012f + palm * 0.012f;
-            item.SetPositionAndRotation(at, facing);
+            item.SetPositionAndRotation(at, tipped * facing);
             if (!cup || thumb[0] == null || thumb[1] == null || thumb[2] == null) return;
             // The thumb goes round the near side of the cup, across from the fingers (B2222).
             Vector3 top = -axis, near = at - d * (CupRadius + 0.01f) - palm * 0.012f + top * 0.022f;
