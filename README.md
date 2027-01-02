@@ -222,6 +222,10 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - In open shade the folds of the flank, chest and elbow are dark, with no gray film over them.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - The gray Arabian's fine freckles run from its body down its legs, with no dark patches or line at the hind legs.
+  - Gypsy Vanners have white lower legs, white feathering and pale hooves under their brown or black patches.
+  - Black and white horses have clean white hair with no dark smudges.
+  - Palominos, duns and buckskins are a warm gold with no green tint.
+  - On the Saddlebred and Tennessee Walking Horse pintos, the brown of the thigh runs down to a ragged edge at the hock.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
   - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
@@ -424,6 +428,12 @@ Each sport has a venue out in the countryside, with a host:
   - Printed posters and playbills hang in the Opera House, the Grand Theater, the Concert Hall, Union Station and the Ferris wheel's ticket booth.
   - City Hall has a carved seal in the council chamber, flags hanging in folds, draped curtains in the mayor's office and named counters for permits, licenses and records.
   - The mall's toy store has stuffed ponies, teddy bears and a toy train on its track.
+  - Its shelves hold printed puzzle, train, paint and telescope boxes, beach balls and ring towers.
+  - The mall's saddlery, the Police Station and the Convention Center show the same English and Western saddles your horses wear, on wooden stands.
+  - So do the racks in the City Arena's stables.
+  - Cafe tables in the city are set with coffee, cake, a menu and flowers.
+  - The Sports Center's court has a blue apron, lit boards behind the hoops and a stand at each end.
+  - The Science Center has a walk of the planets, from the sun to Neptune, inlaid in its floor.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
@@ -589,6 +599,7 @@ Each sport has a venue out in the countryside, with a host:
     - Its hall portraits hang flat on the plaster above the paneling.
   - The library's desk reads CIRCULATION, a small QUIET PLEASE sign stands on it, and the section signs stand on top of the stacks.
   - The Opera House's doors to the main floor are signed ORCHESTRA.
+  - The Opera House foyer has red silk walls, arched windows, an ivory and gold balcony front, and red carpet with brass rods on both stairs.
     - Each has board partitions with an iron cap, posts, a kick board with bars above, and a hinged door on strap hinges with a latch and a name plate.
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.
@@ -752,12 +763,14 @@ Each sport has a venue out in the countryside, with a host:
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Driftwood Cove's sand holds what the last high tide left, curving, broken lines of drying kelp, with scattered cockles, scallops, razor shells and pebbles between them and beach grass thick where the sand meets the lawn.
   - Every beach is trodden dry sand with fine grain, small hollows and a few shell chips.
+  - Small waves wash in along the sea's beaches with thin lines of foam, and the sand is damp and darker up to the tide line.
   - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
   - Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
   - Gannet Rock and the lighthouse cape have uneven natural shores.
   - The mountains at the world's edge stand in groups of peaks with low stretches between, and the red cliffs have fallen blocks and red grit at their feet.
   - The Mossy Cave is in the hills above the east shore.
 - the **old sea bed**, the wide prairie the smaller sea left between the ranch and the west, crossed by a prairie road from the beach lane to the west coast road, with a lane to Driftwood Cove and a shallow ford over the river (Prairie Ford)
+  - From the air the prairie lies in broad damp and dry tracts.
 - **landmarks on the old sea bed**: Wild Horse Flats, an open grass plain with no trees, and the Endurance Trail, a 1.5 mi loop of stone cairns off the west coast road
 - Willowmere, a hamlet on the prairie road with an inn for the night, Faye's General Store and Lottie's Tea Room on its green and a reedy little mere behind it where horses drink, and Cattle Drive Camp, a drovers' camp off the west coast road where you can also sleep
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
@@ -847,6 +860,8 @@ Each sport has a venue out in the countryside, with a host:
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
   - Small groves and lone field trees stand in the open country, along its roads, and on the steep green bluffs (B2355).
   - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
+  - Where a road fords a river or brook the water is clear enough to see the stony bed and breaks white in places, lines of stones edge the track, and a marked depth post stands on each bank (B1984).
+  - Pools in the caves, the Old Quarry and the Gem Mine mirror the lantern-lit rock around them (B1984).
   - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
@@ -854,6 +869,8 @@ Each sport has a venue out in the countryside, with a host:
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
 - The canyon country's cliffs are bedded rock walls.
   - The cliffs, rock spires and fallen blocks are layered sandstone with thick and thin beds, ledges and joints, and cave roofs are bare rock.
+  - Gray rock caps the red mountains along a tilted seam.
+  - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
@@ -973,6 +990,7 @@ Each sport has a venue out in the countryside, with a host:
   - The country roads and the lanes from your ranch have the same wheel ruts and hoof prints, deep in some stretches and faint in others.
   - The wheel tracks run smoothly and fade in places, and the wood of every town and city building has its grain along the boards and up the posts.
   - Footprints lead through the snow between the houses of Winter Village (B2099).
+  - Smoke rises from the chimneys of Winter Village and the mountain huts all year, and from country homes while winter snow lies.
   - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
@@ -1187,6 +1205,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - A worn paved way runs under the arches, past fallen columns (B2355).
   - They have stood under the sea for ages: green and brown algae climb them from the foot, with mauve crusts, clumps of barnacles, sea grass around the base and kelp hanging from the capitals, and the arches, lamp posts and the Kelp Stables' columns match.
   - The dome houses sit under a carved cornice, with barnacles low on their walls, sea grass around the footing and kelp hanging under the eaves.
+  - Their footings are single worn slabs, weed grows along the cornice, and stones with sponges, coral and sea grass gather at the foot of every dome and tower, clear of the doors (B1984).
   - The Shell Theater's great shell and the three towers are crusted and mossy in the same way, and each tower's door posts hold up a stone lintel with a shell on it.
   - The plaza's giant clam has a crusted, mossy shell with a closed hinge at the back, and sea grass grows around its stone foot and along the edge of the paving.
   - The boulders on the sea floor wear olive algae, mauve and rust crusts and a dusting of sand, with small corals and tufts of weed standing on top.
@@ -2000,6 +2019,7 @@ Use those only for testing a branch.
   - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
   - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
+  - A school of painted reef fish circles each coral head, silver jacks pass overhead, and the seaweed you gather grows in clumps of olive, frilled ribbons.
   - Close to each buoy rope rise three coral heads, big rocks with staghorn, table and brain coral, sponges, sea fans and patches of colored coral growing all over them.
   - The table corals are thin, dished plates with ragged rims, and little branches stand up all over them.
   - The reef rocks wear a living skin of pink crust, olive algae and pale stone, with lumpy bush corals, brain corals, sea fans and tufts of weed growing close together on them.
@@ -2234,7 +2254,10 @@ Use those only for testing a branch.
   - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
   - The fan stall sells real-looking goods: folded and hanging team jerseys, ball caps and soccer balls, and the hay bales at the workplaces are pressed flakes tied with twine (B1984).
     - Ida's Horse Feed has a pallet of feed sacks stacked out front.
+    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
+    - Wooden mounting blocks stand by the rails at the Equestrian Center and the Police Station.
     - The Police Station's forecourt has a black saddle set out on its stand by the rail.
+    - Vera's Vet Clinic keeps a bale of hay and a water bucket out for its patients, and the pony rides have a saddle on a stand and a bucket by the plaza's trough.
   - Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, or when shifts start.
   - Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   - Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
@@ -2553,8 +2576,9 @@ Use those only for testing a branch.
   - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
   - American flags hang from poles over some of the shops and stir in the wind, with the sun shining through the cloth (B2394).
   - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
-  - Horse-drawn carriages wait at the curb beside Central Park by day in dry weather, each with a horse in harness and a driver in a top hat (B2430).
+  - Horse-drawn carriages wait at the curb beside Central Park from 9 AM to 9 PM in dry weather, their lamps lit after dark, each with a horse in harness and a driver in a top hat (B2430).
   - You can sit on a carriage's passenger seats from the sidewalk (B2430).
+  - After dark the city's lights glow in the haze over its streets, and only the brightest stars show there (B2432).
     - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, and the wheel paths down each lane are worn darker (B2048).
   - Worn white lines mark the parking places along the curbs, and every bus stop has a painted box with BUS STOP in it.

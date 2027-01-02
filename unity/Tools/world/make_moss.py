@@ -1,23 +1,27 @@
-"""Moss for stones (B2436): a tile of fine cushions, dark between them and yellow-green on top. 1 tile is 35 cm.
-Writes Assets/World/Art/Textures/Town/town_moss_diff.jpg. Run from unity/: python3 -I Tools/world/make_moss.py"""
+"""Real moss for the wet rock at the Hidden Falls, old headstones and fallen logs (B1984): it was one flat green.
+
+Takes the crack-free strip of Poly Haven's moss_wood (CC0), blends its borders so it repeats without a seam, evens out its
+big light and dark areas, and sets its average to the olive the game already used.  Writes town_moss_diff.jpg (512).
+Run from unity/:  python3 -I Tools/world/make_moss.py <moss_wood diffuse .jpg, 1k>
+"""
+import sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
-N = 256
-r = np.random.default_rng(2436)
-
-
-def noise(k):
-    """Noise of about k spots across the tile that repeats at its edges."""
-    f = np.fft.fft2(r.standard_normal((N, N)))
-    q = np.hypot(*np.meshgrid(np.fft.fftfreq(N) * N, np.fft.fftfreq(N) * N))
-    n = np.fft.ifft2(f * np.exp(-((q - k) / (k * 0.45)) ** 2)).real
-    return n / n.std()
-
-
-h = 0.55 * noise(9) + 0.5 * noise(28) + 0.45 * noise(70)
-t = np.clip(0.5 + h * 0.22, 0, 1)[..., None]
-lo, mid, hi = np.array([38, 46, 20.0]), np.array([84, 98, 42.0]), np.array([142, 148, 74.0])
-c = np.where(t < 0.5, lo + (mid - lo) * t * 2, mid + (hi - mid) * (t * 2 - 1))
-c += noise(5)[..., None] * np.array([7.0, 3.0, 1.0])
-Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).save("Assets/World/Art/Textures/Town/town_moss_diff.jpg", quality=90)
+N, B = 236, 52
+im = Image.open(sys.argv[1]).convert("RGB")
+a = np.asarray(im.crop((336, 400, 336 + N + B, 400 + N + B)), np.float32)
+low = np.asarray(im.filter(ImageFilter.GaussianBlur(40)).crop((336, 400, 336 + N + B, 400 + N + B)), np.float32)
+a = a - low * 0.85
+w = np.linspace(0, 1, B, dtype=np.float32)
+a[:, :B] = a[:, :B] * w[None, :, None] + a[:, N:] * (1 - w)[None, :, None]    # the left border runs on from the right one
+a = a[:, :N]
+a[:B] = a[:B] * w[:, None, None] + a[N:] * (1 - w)[:, None, None]
+a = a[:N]
+a = (a - a.mean((0, 1))) * 1.25 + np.array([80, 97, 44], np.float32)
+out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+wide = Image.new("RGB", (N * 3, N * 3))
+for i in range(9):
+    wide.paste(out, (i % 3 * N, i // 3 * N))
+k = 512 / N
+wide.resize((1536, 1536), Image.LANCZOS).crop((512, 512, 1024, 1024)).save("Assets/World/Art/Textures/Town/town_moss_diff.jpg", quality=90)

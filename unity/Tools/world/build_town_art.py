@@ -49,7 +49,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_wood_weathered": 2.0, "t_moss": 0.35, "t_sack": 0.8, "t_hoop": 0.5, "quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_moss": 0.6, "t_sack": 0.8, "t_hoop": 0.5, "quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -362,6 +362,7 @@ class Mesh:
 
     def __init__(self, name):
         self.name, self.bm, self.mats = name, bmesh.new(), []
+        self.faced = {}                                            # face -> the way it must look: pieces of finished models, already one-sided the right way (B2425)
         self.front = set()                                         # faces that must look toward -y, however loose: painted words
         self.own_uv = OwnUV()                                      # face -> {vert: uv}, for ropes, rugs, pictures and books
 
@@ -585,11 +586,14 @@ class Mesh:
             faces[i].normal_flip()
         for i in sheets:
             f = faces[i]
-            if self.mats[f.material_index].startswith(ONE_SIDED):
+            if self.mats[f.material_index].startswith(ONE_SIDED) or f in self.faced:
                 continue
             g = bm.faces.new([bm.verts.new(v.co) for v in reversed(f.verts)])
             g.material_index, g.smooth = f.material_index, f.smooth
         bm.normal_update()
+        for f, n in self.faced.items():
+            if f.is_valid and f.normal.dot(n) < 0:
+                f.normal_flip()
         return len(flips), len(sheets)
 
     def finish(self, recalc=True):
@@ -1239,6 +1243,36 @@ def _shutter(m, paint, c, size, facing):
         for f in set(m.bm.faces) - before:
             flat = abs((f.verts[1].co - f.verts[0].co).cross(f.verts[2].co - f.verts[1].co).normalized().y) > 0.9
             m.own_uv[f] = {v: ((v.co.x - c[0]) / size[0] * (0.999 if flat else 0.1) + 0.5, (v.co.z - c[2]) / size[2] * 0.999 + 0.5) for v in f.verts}
+
+
+def _chimney_smoke(name, shift):
+    """Smoke for a chimney (B1984): sixteen cards, half a meter square, stacked up to 8 m over the pot. The World/ChimneySmoke
+    shader moves each one; the specks at the corners keep the space the smoke drifts in from being cut off at the edge of the
+    picture. shift 2 marks a chimney that smokes only in winter."""
+    m = Mesh(name)
+    def face(pts, uvs):
+        f = m.bm.faces.new([m.bm.verts.new(p) for p in pts])
+        m._tag([f], "t_chimneysmoke")
+        m.own_uv[f] = dict(zip(f.verts, uvs))
+    for k in range(16):
+        z = (k + 0.5) * 0.5
+        face([(-0.25, 0, z - 0.25), (0.25, 0, z - 0.25), (0.25, 0, z + 0.25), (-0.25, 0, z + 0.25)],
+             [(shift, 0), (shift + 1, 0), (shift + 1, 1), (shift, 1)])
+    for x in (-6, 6):
+        for y in (-6, 6):
+            for z in (-0.5, 6):
+                face([(x, y, z), (x + 0.01, y, z), (x, y, z + 0.01)], [(5, 5)] * 3)
+    return m.finish()
+
+
+def c_chimneysmoke():
+    """Smoke over a chimney of the snow country, all year."""
+    return _chimney_smoke("ChimneySmoke", 0)
+
+
+def c_chimneysmokewinter():
+    """Smoke over a chimney of the green country, only while snow lies."""
+    return _chimney_smoke("ChimneySmokeWinter", 2)
 
 
 def _snowsheet(m, at, wide, long, deep, seed, clear=()):
@@ -3261,14 +3295,14 @@ def mine_shed():
     for sy in (-1, 1):                                                            # upright boards, none quite flush, battens over the joints
         for k in range(32):
             x = -4 + 8.0 * (k + 0.5) / 32
-            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (x, sy * (2.47 + rnd.uniform(0, 0.012)), 1.94 + rnd.uniform(-0.03, 0.02)), (0.244, 0.05, 2.9))
+            m.box("t_wood_gray" if rnd.random() < 0.86 else "t_wood_old", (x, sy * (2.47 + rnd.uniform(0, 0.012)), 1.94 + rnd.uniform(-0.03, 0.02)), (0.244, 0.05, 2.9))
             if k:
                 m.box("t_wood_old", (x - 0.125, sy * 2.515, 1.95), (0.045, 0.025, 2.9))
     for sx in (-1, 1):
         for k in range(20):
             y = -2.5 + 5.0 * (k + 0.5) / 20
             top = 4.52 - abs(y) * 0.431                                           # up to the slope of the roof
-            m.box("t_wood_gray" if rnd.random() < 0.55 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, (0.48 + top) / 2), (0.05, 0.244, top - 0.48))
+            m.box("t_wood_gray" if rnd.random() < 0.86 else "t_wood_old", (sx * (3.97 + rnd.uniform(0, 0.012)), y, (0.48 + top) / 2), (0.05, 0.244, top - 0.48))
         for y in (-2.5, 2.5):
             m.box("t_timber", (sx * 4.0, y, 1.92), (0.17, 0.17, 2.96))            # corner posts
     slope = math.atan2(1.25, 2.9)
@@ -9002,20 +9036,85 @@ def fall_water(rock):
         hit = tree.ray_cast(Vector((x, -3.2, z)), Vector((0, 1, 0)), 12.0)
         return (hit[0].y, hit[1]) if hit[0] is not None else (4.0, Vector((0, -1, 0)))
 
+    # Moss lies on the wet rock as thin mats that follow every ledge, and fern fronds hang from the seeps beside the water
+    # (build 3770: clumps of round cushions read as cactus pads stuck on the cliff).
+    from mathutils import noise
+    import fern_art
     moss = Mesh("FallMoss")
-    for k in range(34):                                                           # clumps of small cushions pressed on the wet rock beside the water
-        cx, cz = rng.choice((-1, 1)) * (1.4 + 2.0 * rng.random() ** 1.6), rng.uniform(0.5, 12.8)
-        for q in range(6):
-            x, z = cx + rng.gauss(0, 0.28), cz + rng.gauss(0, 0.13)
-            y, n = front(x, z)
-            if y > 3.0 or n.z < -0.1:                                             # not under an overhang
-                continue
-            r = rng.uniform(0.07, 0.2)
-            old = len(moss.bm.verts)
-            _blob(moss, "t_moss", (0, 0, 0), (r * 1.4, r * 0.9, 0.05), 400 + 7 * k + q, sub=2, rough=0.6, freq=2.4)
-            turn = (n if n.y < 0 else -n).to_track_quat('Z', 'X').to_matrix()
-            for v in list(moss.bm.verts)[old:]:
-                v.co = turn @ v.co + Vector((x, y, z))
+
+    def wet(p):
+        """How far the spray reaches here, over 0 where moss grows: near the fall, more toward its foot, in broken patches."""
+        reach = 2.4 + 2.6 * max(0.0, 1.0 - p.z / 9.0)
+        near = 1.0 - max(0.0, abs(p.x) - 1.0) / reach
+        return near - 0.50 + 0.75 * noise.noise(p * 0.8 + Vector((3.1, 7.7, 1.9))) + 0.35 * noise.noise(p * 2.9) + 0.16 * noise.noise(p * 8.0)
+
+    def lay(a, b, c, n, deep):
+        if deep:
+            ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+            for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)):
+                lay(*t, n, deep - 1)
+            return
+        if wet((a + b + c) / 3) < 0:
+            return
+        trio = [mat_at(p, n) for p in (a, b, c)]
+        if len(set(trio)) < 3 or moss.bm.faces.get(trio):
+            return
+        f = moss.bm.faces.new(trio)
+        if f.calc_area() > 0 and f.normal.dot(n) < 0:
+            f.normal_flip()
+        moss._tag({f}, "t_moss")
+
+    made = {}
+
+    def mat_at(p, n):
+        key = (round(p.x, 3), round(p.y, 3), round(p.z, 3))
+        if key not in made:
+            thick = min(0.05, max(-0.02, 0.16 * wet(p)))                          # its edge goes down into the rock
+            made[key] = moss.bm.verts.new(p + n * (thick + 0.012 * noise.noise(p * 14.0)))
+        return made[key]
+
+    for t in tris:
+        q = [vs[i] for i in t]
+        mid = sum(q, Vector()) / len(q)
+        if abs(mid.x) > 6.5 or not 0.0 < mid.z < 13.0 or len(q) != 3:
+            continue
+        n = (q[1] - q[0]).cross(q[2] - q[0])
+        if n.length < 1e-6:
+            continue
+        n.normalize()
+        seen = front(mid.x, mid.z)[0]
+        if mid.y > seen + 0.12:                                                   # behind the rock you see
+            continue
+        n = n if n.y < 0 else -n
+        if n.z < -0.25:
+            continue
+        side_ = max((q[i] - q[i - 1]).length for i in range(3))
+        lay(*q, n, 3 if side_ > 0.9 else 2 if side_ > 0.4 else 1)
+    seeps = 0
+    for _ in range(900):                                                          # ferns, rooted where the moss is thick
+        x, z = rng.choice((-1, 1)) * rng.uniform(1.5, 4.4), rng.uniform(0.7, 12.4)
+        y, n = front(x, z)
+        if y > 3.5 or n.z < 0.05 or wet(Vector((x, y, z))) < 0.22:
+            continue
+        V, F, U, _n = fern_art.plant(rng, fronds=9, seg=4, size=rng.uniform(0.34, 0.62))
+        root = Vector((x, y + 0.03, z))
+        uvs = {}
+        for face in F:
+            pts = []
+            for i in face:
+                q = Vector(V[i])
+                if q.y > 0:                                                       # no frond grows into the cliff
+                    q.y *= -0.35
+                q.z -= 0.5 * q.length ** 2 / 0.4                                  # they hang
+                v = moss.bm.verts.new(root + q)
+                pts.append(v)
+                uvs[v] = U[i]
+            f = moss.bm.faces.new(pts)
+            moss._tag({f}, "t_woodfern")
+            moss.own_uv[f] = {v: uvs[v] for v in pts}
+        seeps += 1
+        if seeps == 26:
+            break
     moss = moss.finish()
 
     bm = bmesh.new()
@@ -9590,7 +9689,7 @@ def c_wagonwreck():
 
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("DesertStreetEnd", lambda: desert_street_end()), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("ChimneySmoke", c_chimneysmoke), ("ChimneySmokeWinter", c_chimneysmokewinter), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
@@ -9982,7 +10081,7 @@ def c_boardwalk():
     n = int(L / 0.2)
     for i in range(n):
         y = -L / 2 + (i + 0.5) * L / n
-        m.box("t_wood_old", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
+        m.box("t_wood_gray", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
     for x in (-half + 0.1, half - 0.1):
         m.box("t_timber", (x, 0, -0.14), (0.12, L, 0.16))                         # stringers
     for y in (-L / 2 + 0.2, L / 2 - 0.2):
@@ -9990,8 +10089,8 @@ def c_boardwalk():
             m.cyl("t_timber", (x, y, -2.0), 0.08, 2.0 + 0.95, sides=7)            # posts, down into the mud, up as rail posts
         m.box("t_timber", (0, y, -0.28), (2 * half + 0.1, 0.12, 0.14))
     for x in (-half + 0.08, half - 0.08):
-        m.box("t_wood", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
-        m.box("t_wood", (x, 0, 0.45), (0.05, L, 0.08))
+        m.box("t_wood_gray", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
+        m.box("t_wood_gray", (x, 0, 0.45), (0.05, L, 0.08))
     return m.finish()
 
 
@@ -11247,6 +11346,43 @@ def c_brookstones():
     return ob
 
 
+def c_fordstones():
+    """Stones along the edge of a ford (B1984: a road ran into plain water and out again), 4.2 m along y and 2 m wide, z = 0 at
+    the water. They stand on a bed up to 0.36 m down; some break the surface, most lie just under it."""
+    import random
+    rnd = random.Random(1122)
+    m = Mesh("FordStones")
+    for k in range(34):
+        big = k < 7
+        y = -1.9 + 3.8 * (k + 0.5) / 7 + rnd.uniform(-0.2, 0.2) if big else rnd.uniform(-2.1, 2.1)
+        x = rnd.gauss(0.0, 0.25) if big else rnd.gauss(0.1, 0.5)
+        top = rnd.uniform(0.03, 0.17) if big else rnd.uniform(-0.20, 0.03)
+        hz = (top + 0.40) / 2
+        q = hz * (rnd.uniform(1.0, 1.35) if big else rnd.uniform(0.75, 1.25))
+        _blob(m, "t_lichenrock" if top > 0.05 else "t_lichenrock_wet", (x, y, top - hz), (q * rnd.uniform(0.95, 1.4), q * rnd.uniform(0.9, 1.25), hz), 500 + k, sub=3 if k < 3 else 2 if k < 16 else 1, rough=0.26, freq=1.3)
+        if top > 0.05:
+            _wet_foot(m, 0.05, 0.10, 520 + k)
+    ob = m.finish()
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    _box_uv(ob, 0.9)
+    return ob
+
+
+def c_fordpost():
+    """The depth post at a ford (B1984): a weathered post, leaning a little, 1.5 m out of the ground, with a white board on the
+    two faces a rider comes toward (+x and -x), marked every 10 cm and with a longer mark every 50."""
+    m = Mesh("FordPost")
+    m.box("t_timber", (0, 0, 0.52), (0.13, 0.13, 1.96))
+    m.box("t_timber", (0, 0, 1.52), (0.17, 0.17, 0.045))
+    for sx in (-1, 1):
+        m.box("t_white", (sx * 0.072, 0, 0.77), (0.016, 0.115, 1.36))
+        for k in range(1, 13):
+            long_ = k % 5 == 0
+            m.box("g_black", (sx * 0.0815, 0.0 if long_ else -0.026, 0.10 + 0.1 * k), (0.004, 0.113 if long_ else 0.06, 0.022 if long_ else 0.014))
+    return m.finish()
+
+
 def c_bankgravel():
     """A gravel bar at a river's edge (B1984, build 3766: Fern River met its bank in one ruled line), 3.4 m along y, z = 0 at the
     water, on a bank that rises 28 cm a meter toward +x. Cobbles lie in drifts that thin out at both ends, big ones apart, small
@@ -12229,7 +12365,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -12627,21 +12763,56 @@ def _mer_room(m, kind, cols):
         pearl_lamp(-3.5, -0.3)
 
 
+def _footing(m, mat, seed, door):
+    """The footing round a mer house: single worn slabs of uneven reach, height and tilt, a few of them gone under the sand,
+    where one smooth ring looked poured. Level with the sill in front of the door."""
+    import random
+    rnd = random.Random("mer footing " + str(seed))
+    a = door + 0.34
+    while a < door + math.tau - 0.34:
+        wide = min(rnd.uniform(0.13, 0.27), door + math.tau - 0.34 - a)
+        if wide < 0.06:
+            break
+        b = a + wide - 0.012
+        out, top = 5.3 + rnd.uniform(-0.12, 0.2), MER_FLOOR - rnd.uniform(0.01, 0.10)
+        if rnd.random() < 0.14:
+            top -= 0.10
+        lean = rnd.uniform(0.02, 0.10)
+        q = lambda r_, t, z: m.bm.verts.new((r_ * math.cos(t), r_ * math.sin(t), z))
+        u = [q(4.9, a, top), q(4.9, b, top), q(out, b - 0.015, top - lean), q(out + rnd.uniform(-0.06, 0.06), a + 0.015, top - lean)]
+        w = [q(4.9, a, -0.4), q(4.9, b, -0.4), q(out + 0.08, b, -0.4), q(out + 0.08, a, -0.4)]
+        faces = [u] + [(u[i], w[i], w[(i + 1) % 4], u[(i + 1) % 4]) for i in range(4)]
+        made = [m.bm.faces.new(f_) for f_ in faces]
+        bmesh.ops.recalc_face_normals(m.bm, faces=made)
+        if made[0].normal.z < 0:
+            bmesh.ops.reverse_faces(m.bm, faces=made)
+        m._tag(made, mat)
+        a += wide
+    sill = [(-1.7, -5.02), (1.7, -5.02), (1.62, -5.42), (-1.62, -5.42)]                         # one broad step at the door
+    u, w = [m.bm.verts.new((x, y, MER_FLOOR)) for x, y in sill], [m.bm.verts.new((x, y, -0.4)) for x, y in sill]
+    made = [m.bm.faces.new(f_) for f_ in [u[::-1]] + [(u[i], u[(i + 1) % 4], w[(i + 1) % 4], w[i]) for i in range(4)]]
+    bmesh.ops.recalc_face_normals(m.bm, faces=made)
+    if made[0].normal.z < 0:
+        bmesh.ops.reverse_faces(m.bm, faces=made)
+    m._tag(made, mat)
+
+
 def mer_dome(kind="Home"):
     """A walk-in mer house (B528): stone wall with a real doorway at the front (-y), a dome over the room."""
     m = Mesh("MerDome" + kind)
     cols = []
     gap = (math.radians(270), math.asin(1.25 / 4.8))
-    _ring(m, "m_stone", (0, 0, 0), 4.3, 5.4, -0.5, MER_FLOOR, segs=32, r_out1=5.1)               # footing (and threshold)
+    _ring(m, "m_stone", (0, 0, 0), 4.3, 5.02, -0.5, MER_FLOOR, segs=32, r_out1=4.98)             # footing (and threshold)
+    _footing(m, "m_stone", kind, math.radians(270))
     m.cyl("m_mosaic", (0, 0, -0.2), 4.4, 0.2 + MER_FLOOR, sides=32)                             # tiled floor
     _ring(m, "m_stone", (0, 0, 0), 4.35, 4.8, MER_FLOOR, 3.3, gap=gap, segs=36, cols=cols, col_z=(MER_FLOOR, 3.65), mat_in="m_shell")
     _ring(m, "m_mosaic", (0, 0, 0), 4.31, 4.36, MER_FLOOR + 1.05, MER_FLOOR + 1.3, gap=gap, segs=36)       # tiled band round the room
     _ring(m, "m_stone", (0, 0, 0), 4.29, 4.36, MER_FLOOR, MER_FLOOR + 0.18, gap=gap, segs=36)             # stone skirting
     # The cornice, also the lintel over the door. B1984: a moulded profile with a row of dentils under its top
     # slab, in place of one plain band, so the dome sits on carved stone and its underside catches shadow.
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.96, 3.3, 3.41, segs=32)
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.88, 3.41, 3.54, segs=32)
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 5.2, 3.54, 3.65, segs=32, r_out1=5.12)
+    _ring(m, "m_growth", (0, 0, 0), 4.35, 4.96, 3.3, 3.41, segs=32)
+    _ring(m, "m_growth", (0, 0, 0), 4.35, 4.88, 3.41, 3.54, segs=32)
+    _ring(m, "m_growth", (0, 0, 0), 4.35, 5.2, 3.54, 3.65, segs=32, r_out1=5.12)
     for k in range(56):
         a = 2 * math.pi * (k + 0.5) / 56
         m.box("m_shell", (4.97 * math.cos(a), 4.97 * math.sin(a), 3.475), (0.2, 0.2, 0.11), rot=(0, 0, a))
@@ -12653,7 +12824,7 @@ def mer_dome(kind="Home"):
         m.beam("m_shell", (0, 0, 5.9), (0.76 * math.cos(a), 0.76 * math.sin(a), 5.08), 0.02)
         _ball(m, "m_glow", (0.76 * math.cos(a), 0.76 * math.sin(a), 4.9), 0.13, seg=10)
     m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=28, r1=0.3)                               # pearl finial
-    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=28, r1=0.05)
+    m.cyl("m_growth", (0, 0, 8.2), 0.5, 0.6, sides=28, r1=0.05)
     for sx in (-1, 1):                                                                       # shell door posts
         m.cyl("m_column", (sx * 1.42, -4.92, MER_FLOOR), 0.2, 3.01, sides=16)
     for k in range(8):                                                                       # round windows that glow, through the wall
@@ -12666,6 +12837,7 @@ def mer_dome(kind="Home"):
     import random
     import mer_growth
     import mer_room_art as soft
+    from mathutils import noise
     wild, door = random.Random("mer dome outside " + kind), (math.radians(270), 0.42)
     mer_growth.barnacles(m, wild, (0, 0, 0), lambda z: 4.8, 1.7, clumps=34, each=8, skip=door, spread=0.03)
     for k in range(40):
@@ -12678,6 +12850,14 @@ def mer_dome(kind="Home"):
         for j in range(wild.choice((1, 2, 3))):
             b = a + 0.045 * j
             soft.strand(m, (4.92 * math.cos(b), 4.92 * math.sin(b), 3.34), (math.cos(b), math.sin(b), 0), wild.uniform(0.6, 1.5), wild, blades=8)
+    # weed rooted along the top of the cornice, and short fringes of it over the edge: a clean carved ring read as new
+    for k in range(46):
+        a = wild.uniform(0, math.tau)
+        if noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 3.1 * MER_ROOMS.index(kind)))) < -0.06:
+            continue
+        soft.grass(m, "m_seagrass", (5.06 * math.cos(a), 5.06 * math.sin(a), 3.64), wild, n=7, h=wild.uniform(0.14, 0.34), spread=0.16)
+        if k % 3 == 0:
+            soft.strand(m, (5.2 * math.cos(a), 5.2 * math.sin(a), 3.66), (math.cos(a), math.sin(a), 0), wild.uniform(0.3, 0.75), wild, blades=5)
     # lived-in touches every dome shares (B1984): strings of small pearls looped under the cornice, kelp garlands
     # hanging beside the windows, and a coral in a stone urn each side of the door
     import random
@@ -13325,7 +13505,9 @@ def pier():
     n = int(L / 0.24)
     for i in range(n):
         y = 2.0 - (i + 0.5) * (L + 2.0) / n
-        m.box("t_wood_old", (rnd.uniform(-0.03, 0.03), y, top - 0.03), (2 * half + rnd.uniform(0.0, 0.12), (L + 2.0) / n - 0.012, 0.06))
+        new = rnd.random() < 0.07                                                # a board replaced now and then is still brown
+        m.box("t_wood_old" if new else "t_wood_gray", (rnd.uniform(-0.03, 0.03), y, top - 0.03 + rnd.uniform(-0.004, 0.004)),
+              (2 * half + rnd.uniform(0.0, 0.12), (L + 2.0) / n - rnd.uniform(0.010, 0.022), 0.06), rot=(0, rnd.uniform(-0.002, 0.002), rnd.uniform(-0.003, 0.003)))
     for x in (-half + 0.12, 0.0, half - 0.12):
         m.box("t_timber", (x, -L / 2 + 1.0, top - 0.16), (0.14, L + 2.0, 0.2))
     for i in range(8):
@@ -13338,7 +13520,7 @@ def pier():
     # landward ramp: 6.5 m long, from the deck down into the sand
     for i in range(24):
         t = (i + 0.5) / 24
-        m.box("t_wood_old", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
+        m.box("t_wood_gray", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
     for x in (-half + 0.12, half - 0.12):
         m.beam("t_timber", (x, 2.0, top - 0.17), (x, 8.5, top - 1.12), 0.14, 0.2)
     # Rope rails between the tall posts, a hand rope and a knee rope on both sides (B1677, user: "Westport Harbor, you can

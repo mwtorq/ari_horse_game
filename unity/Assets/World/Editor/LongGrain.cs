@@ -25,7 +25,7 @@ namespace World.EditorTools
         /// <summary>1: the grain runs along u in this material's picture, 2: along v, 0: not sawn wood.</summary>
         static int Grain(string material)
         {
-            if (material == "t_wood" || material == "t_wood_old" || material == "t_wood_weathered") return 1;
+            if (material == "t_wood" || material == "t_wood_old") return 1;
             return material == "t_timber" || material == "t_redboard" || material == "t_redboard_pale" || material == "t_driftwood" ? 2 : 0;
         }
 

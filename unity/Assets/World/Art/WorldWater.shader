@@ -52,14 +52,14 @@ Shader "World/Water"
                 float _Fresh;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; float4 sky0 : TEXCOORD2; float4 sky1 : TEXCOORD3; float4 land : TEXCOORD4; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float3 uv2 : TEXCOORD1; float4 sky0 : TEXCOORD2; float4 sky1 : TEXCOORD3; float4 land : TEXCOORD4; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
                 float freshDepth : TEXCOORD2;
-                float3 flow : TEXCOORD3;             // meters down a brook (0 on still water), across it (B1686), and its half width (B1984)
+                float4 flow : TEXCOORD3;             // meters down a brook (0 on still water), across it (B1686), its half width (B1984) and the real depth
                 half4 sky0 : TEXCOORD4;              // how high the treetops around it reach: north, north-east, east, south-east
                 half4 sky1 : TEXCOORD5;              // and south, south-west, west, north-west (sine of the angle; WorldSkyline.cs)
                 half4 land : TEXCOORD6;              // and the bare land: north, east, south, west
@@ -80,7 +80,7 @@ Shader "World/Water"
                 o.positionCS = TransformWorldToHClip(p.positionWS + eye / max(away, 1e-3) * near);
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.freshDepth = input.uv.x;
-                o.flow = float3(input.uv.y, input.uv2.x, input.uv2.y);
+                o.flow = float4(input.uv.y, input.uv2.x, input.uv2.y, input.uv2.z);
                 o.sky0 = input.sky0;
                 o.sky1 = input.sky1;
                 o.land = input.land;
@@ -250,6 +250,22 @@ Shader "World/Water"
                 half alpha = saturate(lerp(0.45h, 0.62h, brook) + depth / 3.0h);
                 alpha = lerp(alpha, saturate(0.3h + depth / 1.5h), marsh);      // the mud shows through the marsh's shallows
                 alpha = max(alpha, fres);
+                // Small waves wash up the sea's beaches (B1984, build 3770: the sea met the sand like a lake): a thin line of foam
+                // runs in and back with lace behind it, out of step along the shore, and low rollers come in over the shallows.
+                // Not in the marshes and not far off, where the lines would shimmer.
+                half surf = (1.0h - fresh) * (1.0h - saturate(marsh * 3.0h)) * (1.0h - smoothstep(150.0, 420.0, dist)) * (1.0h - step(1.9, depth));
+                half along = SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.0061, 3).x;
+                half lace = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.11 + float2(_Time.y * 0.01, 0.0)).x * 0.5h
+                          + SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, i.positionWS.xz * 0.29 + float2(-_Time.y * 0.02, 0.3)).y * 0.5h;
+                float front = 0.16 + 0.12 * sin(_Time.y * 0.6 + along * 25.0), past = depth - front;
+                half wash = exp(-past * past * 400.0) * (0.35h + 0.65h * smoothstep(0.40h, 0.52h, lace));
+                half trail = smoothstep(0.0, 0.04, past) * (1.0h - smoothstep(0.1, 0.75, past)) * smoothstep(0.47h, 0.62h, lace);
+                float beat = frac(_Time.y * 0.06 + along * 3.0), off = (depth - 1.5 + 1.15 * beat) / (0.05 + 0.10 * beat);
+                half roll = exp(-off * off) * sin(3.1416 * beat) * smoothstep(0.40h, 0.60h, lace);
+                half foam = saturate(wash * 0.9h + trail * 0.45h + roll * 0.7h) * surf;
+                col = lerp(col, half3(0.83h, 0.87h, 0.85h) * min(lightIn, half3(1.0h, 1.0h, 1.0h)), foam);
+                alpha = max(alpha, foam);
+                edge *= lerp(1.0h, smoothstep(-0.05, 0.02, past), surf);      // the water ends at the wave's front
                 alpha *= edge;
                 // A river ends where it meets the sea: its strip ran on under the sea's surface in the Saltmarsh and showed
                 // as a second, darker sheet with a straight edge (B1984). It fades out as it comes down to sea level.
@@ -262,6 +278,16 @@ Shader "World/Water"
                 half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
                 col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.08h * (1.0h - wide));      // a hint of current on a brook; on a wide river they read as lint on the water (build 3769)
                 alpha = max(alpha, streak * 0.35h * (1.0h - wide));
+                // A ford (B1984): where running water is shin deep from bank to bank its stony bed shows through, and it breaks white
+                // over the stones in short ragged streaks that hold their place while the water runs through them.
+                half ford = brook * (1.0h - smoothstep(0.33, 0.42, i.flow.w)) * (1.0h - smoothstep(0.60, 0.85, abs(i.flow.y) / max(i.flow.z, 0.1))) * smoothstep(0.02, 0.12, i.flow.w);
+                float2 rf = float2(i.flow.y * 0.42, i.flow.x * 0.16);
+                half hold = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, rf).x, race = SAMPLE_TEXTURE2D(_RippleTex, sampler_RippleTex, rf * float2(2.3, 1.7) + float2(0.2, -_Time.y * 0.35)).y;
+                half patch = smoothstep(0.50h, 0.60h, SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, float2(i.flow.y * 0.085 + 0.37, i.flow.x * 0.055), 4).x);      // here and there, not all over
+                half white = patch * smoothstep(0.48h, 0.70h, hold) * smoothstep(0.38h, 0.62h, race) * ford * saturate(1.3h - dist / 120.0h);
+                alpha *= 1.0h - 0.35h * ford * (1.0h - fres);
+                col = lerp(col, half3(0.80h, 0.85h, 0.84h) * min(lightIn, half3(1.0h, 1.0h, 1.0h)), white * 0.75h);
+                alpha = max(alpha, white * 0.8h * edge);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }

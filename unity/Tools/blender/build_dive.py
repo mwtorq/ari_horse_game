@@ -301,33 +301,45 @@ def crystal(base, d, length, radius, material):
 # ------------------------------------------------------------------ the finds
 
 def seaweed():
-    """A clump of broad ruffled weed, about 80 cm tall."""
-    out = []
-    for b in range(20):
-        a = b * 2.4
-        rr = 0.03 + 0.20 * rnd.random()
-        H, W = rnd.uniform(0.40, 0.92), rnd.uniform(0.05, 0.085)
-        lean, ph, tw = rnd.uniform(0.15, 0.55), rnd.uniform(0, 6.3), rnd.uniform(-1.6, 1.6)
-        P, UV = [], []
-        n = 18
+    """A clump of young sugar kelp, about 90 cm tall: olive ribbons two fingers wide with frilled edges, each on a short
+    stalk from one holdfast, rising, then bending over with the water at their own heights (B1984, build 3770: twenty
+    broad green leaves read as a garden hosta)."""
+    for _ in range(120):
+        rnd.random()                                        # the dice the old clump took, so everything made after it stays as it was
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world"))
+    from leaves_up import leaves_up
+    r = random.Random(1984)
+    bm = bmesh.new()
+    n = 15
+    for b in range(34):
+        a, young = b * 2.4 + r.uniform(-0.4, 0.4), b % 4 == 3
+        L, W = r.uniform(0.25, 0.42) if young else r.uniform(0.62, 1.15), r.uniform(0.010, 0.016) if young else r.uniform(0.019, 0.032)
+        tilt, bend = r.uniform(0.10, 0.55), r.uniform(0.9, 1.9)                  # how far it leans at its foot, and how much more by its tip
+        flow, ph, tw = math.atan2(0.3, 1) + r.uniform(-0.9, 0.9), r.uniform(0, 6.3), r.uniform(-1.4, 1.4)
+        c, P, UV = Vector((math.cos(a), math.sin(a), 0)) * 0.07 * r.random() + Vector((0, 0, -0.03)), [], []
         for k in range(n + 1):
             t = k / n
-            w = W * (math.sin(math.pi * min(1, t * 0.86 + 0.14)) ** 0.7 + 0.12 * (1 - t) + 0.05)
-            c = Vector((math.cos(a) * (rr + lean * t * t * H), math.sin(a) * (rr + lean * t * t * H), H * (t - 0.13 * t * t) - 0.03))
-            c += Vector((math.sin(t * 5 + ph), math.cos(t * 4 + ph), 0)) * 0.085 * t
-            ang = a + math.pi / 2 + tw * t
-            side = Vector((math.cos(ang), math.sin(ang), 0))
-            up = Vector((-side.y, side.x, 0))
-            row = []
-            for q in (-1, -0.5, 0, 0.5, 1):
-                ruffle = math.sin(t * 17 + ph + (2.0 if q > 0 else 0)) * 0.020 * abs(q) ** 2 * min(1, t * 4)
-                row.append(c + side * w * q + up * (ruffle - 0.012 * (1 - abs(q))))
-            P.append(row)
-            UV.append([(q / 2 + 0.5, t) for q in (-1, -0.5, 0, 0.5, 1)])
-        bm = bmesh.new()
+            way = a + (flow - a + math.pi) % math.tau * min(1, 1.3 * t) - math.pi * min(1, 1.3 * t)      # turns to the current on its way up
+            lean = tilt + bend * t * t + 0.28 * math.sin(6 * t + ph) * t
+            d = Vector((math.cos(way) * math.sin(lean), math.sin(way) * math.sin(lean), math.cos(lean)))
+            if k:
+                c = c + d * L / n
+            turn = way + math.pi / 2 + tw * t
+            side = Vector((math.cos(turn), math.sin(turn), 0))
+            side = (side - d * side.dot(d)).normalized()
+            up = side.cross(d)
+            w = W * (0.16 + 0.84 * min(1, max(0, t - 0.06) * 7) ** 0.8) * (1 - max(0, t - 0.55) / 0.45 * 0.8)
+            frill = [up * w * 0.75 * math.sin(k * 2.2 + ph + z) * min(1, 4 * t) for z in (0, 2.6)]
+            P.append([c - side * w + frill[0], c, c + side * w + frill[1]])
+            UV.append([(0.1, t), (0.5, t), (0.9, t)])
         grid(bm, P, UV)
-        out.append(obj("blade", bm, "dive_weed"))
-    return join(out, "DiveSeaweed")
+    o = obj("blades", bm, "dive_kelp")
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    leaves_up(bm, bm.faces)                                 # a single sheet whose face looks down is drawn near black
+    bm.to_mesh(o.data)
+    bm.free()
+    return join([o], "DiveSeaweed")
 
 
 def kelp(name, seed):

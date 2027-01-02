@@ -21,7 +21,7 @@ namespace Breeds.EditorTools
 
         public static void Shots(string scenePath, string dir, Action<Camera, string, int, int> render)
         {
-            if (!Ranch.EditorTools.ShotFilter.Want("lineup-")) return;
+            if (!Ranch.EditorTools.ShotFilter.WantSome("lineup-")) return;
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             var camGo = new GameObject("LineupCamera");
             var cam = camGo.AddComponent<Camera>();

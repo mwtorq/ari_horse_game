@@ -1408,7 +1408,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkPavilion",
@@ -1438,7 +1438,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_ParkPavilion",
@@ -1448,7 +1448,7 @@
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_ParkPavilion",
@@ -2378,7 +2378,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2388,7 +2388,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2398,7 +2398,7 @@
    "hgt": 1.0,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2428,7 +2428,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2458,7 +2458,7 @@
    "hgt": 1.1,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2478,7 +2478,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2488,7 +2488,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2498,7 +2498,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2508,7 +2508,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2518,7 +2518,7 @@
    "hgt": 0.55,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2528,7 +2528,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmConvention",
@@ -2538,7 +2538,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2548,7 +2548,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2568,7 +2568,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2578,7 +2578,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmConvention",
@@ -2588,7 +2588,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmConvention",
@@ -2598,7 +2598,7 @@
    "hgt": 0.7,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmCourthouse",
@@ -3128,7 +3128,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmMall",
@@ -3138,7 +3138,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmMall",
@@ -3148,7 +3148,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmMall",
@@ -3158,7 +3158,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmMall",
@@ -3168,7 +3168,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMall",
@@ -3178,7 +3178,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMall",
@@ -3188,7 +3188,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 5.82
+   "contrast": 5.89
   },
   {
    "model": "LmMall",
@@ -3198,7 +3198,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 5.82
+   "contrast": 5.89
   },
   {
    "model": "LmMall",
@@ -3208,7 +3208,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmMall",
@@ -3218,7 +3218,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmMall",
@@ -3228,7 +3228,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMall",
@@ -3238,7 +3238,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmMall",
@@ -3248,7 +3248,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmMall",
@@ -3258,7 +3258,7 @@
    "hgt": 0.66,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmMall",
@@ -3268,7 +3268,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmMall",
@@ -3278,7 +3278,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 6.76
+   "contrast": 6.32
   },
   {
    "model": "LmMall",
@@ -3288,7 +3288,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMall",
@@ -3298,7 +3298,7 @@
    "hgt": 0.66,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmMall",
@@ -3308,7 +3308,7 @@
    "hgt": 0.49,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmMall",
@@ -3318,7 +3318,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 6.76
+   "contrast": 6.32
   },
   {
    "model": "LmMall",
@@ -3328,7 +3328,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmMall",
@@ -3338,7 +3338,7 @@
    "hgt": 0.66,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmMall",
@@ -3348,7 +3348,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmMall",
@@ -3358,7 +3358,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmMall",
@@ -3368,7 +3368,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmMall",
@@ -3378,7 +3378,7 @@
    "hgt": 1.15,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmMall",
@@ -3728,7 +3728,7 @@
    "hgt": 1.1,
    "turned": false,
    "blocked": false,
-   "contrast": 10.33
+   "contrast": 10.29
   },
   {
    "model": "LmOpera",

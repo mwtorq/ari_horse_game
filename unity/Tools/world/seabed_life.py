@@ -509,6 +509,62 @@ if main is not None and len(main["flat"]) > 2000:
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
 print(f"seabed_life: {bars} gravel bars along Fern River and by the Old Stone Bridge")
 print(f"seabed_life: {shores} reeds, cattails, stones and willows around the ponds and along the brooks")
+# Fords (B1984, build 3770): where a road wades a brook or the river it ran into plain water and out again. Each ford now has
+# a line of stones along both edges of its track, closer downstream, and a depth post by the track on each bank. Found from
+# the roads and the water as they lie, so it follows both.
+flow_, fords, rf_ = [], 0, random.Random(1122)
+for rv in data.get("rivers") or []:
+    f = rv["flat"]
+    if len(f) // 4 > 60 and f[1] - f[-3] > 0.5:
+        flow_ += [(f[k], f[k + 1], f[k + 2], f[min(k + 4, len(f) - 4)] - f[max(k - 4, 0)], f[min(k + 6, len(f) - 2)] - f[max(k - 2, 2)]) for k in range(0, len(f), 4)]
+if flow_:
+    flow_ = np.array(flow_)
+    for road in json.load(open(os.path.join(OUT, "world.json"), encoding="utf-8"))["roads"]:
+        wade = []
+        for (ax, az), (bx, bz) in zip(road["pts"], road["pts"][1:]):
+            ln = math.hypot(bx - ax, bz - az)
+            for k in range(int(ln * 2)):
+                x, z = ax + (bx - ax) * k / (ln * 2), az + (bz - az) * k / (ln * 2)
+                d_ = np.hypot(flow_[:, 0] - x, flow_[:, 2] - z)
+                near_ = flow_[int(d_.argmin())]
+                deep = float(near_[1]) - ground(x, z) if d_.min() < 20 else -1
+                if deep > 0.02:
+                    if wade and math.hypot(wade[-1][0] - x, wade[-1][1] - z) > 1.5:
+                        wade.append(None)
+                    wade.append((x, z, deep, float(near_[1]), (bx - ax) / ln, (bz - az) / ln, float(near_[3]), float(near_[4])))
+        runs, run = [], []
+        for w_ in wade + [None]:
+            if w_ is None:
+                runs.append(run)
+                run = []
+            else:
+                run.append(w_)
+        for run in runs:
+            if len(run) < 8 or max(w_[2] for w_ in run) > 0.42:                # a splash, or a bridge over deep water
+                continue
+            ux, uz = run[len(run) // 2][4:6]
+            vx, vz = -uz, ux                                                     # to the side of the road
+            if vx * run[len(run) // 2][6] + vz * run[len(run) // 2][7] < 0:
+                vx, vz = -vx, -vz                                                # v points downstream
+            for side, gap, step in ((1, 1.3, 4.0), (-1, 1.5, 6.5)):
+                out_, at_ = road["w"] + gap, 2.0
+                while at_ < len(run) / 2 - 1.2:
+                    x0, z0, _, wy = run[int(at_ * 2)][:4]
+                    off = out_ + rf_.uniform(-0.15, 0.35)
+                    x, z = x0 + vx * side * off, z0 + vz * side * off
+                    if 0.06 < wy - ground(x, z) < 0.42:
+                        props.append({"m": "FordStones", "x": round(x, 3), "y": round(wy, 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(vz * side, vx * side)) + rf_.uniform(-9, 9)) % 360, 1),
+                                      "s": [1, 1, round(rf_.uniform(0.9, 1.08), 2)], "col": 0, "c": -1, "life": "seabed"})
+                    at_ += step * rf_.uniform(0.9, 1.15)
+            for end, way, side in ((run[0], -1, 1), (run[-1], 1, 1), (run[0], -1, -1), (run[-1], 1, -1)):
+                if side != (1 if way < 0 else -1):                               # one on each bank, on a rider's right
+                    continue
+                x, z = end[0] + ux * way * 0.7 + vx * side * (road["w"] + 0.5), end[1] + uz * way * 0.7 + vz * side * (road["w"] + 0.5)
+                if all(math.hypot(q["x"] - x, q["z"] - z) > 1.0 for q in props if abs(q["x"] - x) < 2):
+                    props.append({"m": "FordPost", "x": round(x, 3), "y": round(ground(x, z), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(uz, ux)) + rf_.uniform(-6, 6)) % 360, 1),
+                                  "s": [1, 1, 1], "col": 1, "c": -1, "life": "seabed"})
+            fords += 1
+print(f"seabed_life: {fords} fords lined with stones")
 # The oasis (B1984, build 3756): eight palms of one size stood evenly around the pool like lamp posts. Date palms grow
 # in clumps from one root, so most of them get grown neighbors leaning apart and young ones at their feet.
 rp, grove = random.Random(1985), 0

@@ -36,6 +36,7 @@ Shader "Ranch/Skybox/Cubemap"
             float4 _MainLightPosition;      // set by the render pipeline: the way to the sun, or after dark to the moon
             half4 _MainLightColor;
             half _Overcast;     // 0 clear to 1 gray, while rain or snow falls: set by the day clock for both skies
+            half _CityGlow;     // 1 on the city's streets after dark (B2432): set by the day clock for both skies
             half _SkyNoHDR;     // 1 on devices that draw without HDR (3 GB phones and tablets): set by World.WorldFarGround
 
             struct appdata_t
@@ -118,6 +119,11 @@ Shader "Ranch/Skybox/Cubemap"
                 half shade = saturate(sqrt(high * 0.45));
                 half3 cloudy = lerp(half3(0.0075, 0.0098, 0.0165), half3(0.0235, 0.0275, 0.038), shade) * (1.0 + 2.2 * risen * pow(toMoon, 14.0));
                 half star = Stars(d, 46.0, 0.30, 0.0017) + 0.55 * Stars(d.zxy + 0.37, 90.0, 0.22, 0.0013);
+                // Over the city its own lights hang in the haze: a warm glow low down and under the clouds, and only the brightest stars.
+                half3 lit = half3(0.024, 0.0148, 0.0070) * _CityGlow;
+                sky += lit * exp(-max(d.y, 0.0) / 0.24);
+                cloudy += lit * lerp(1.15, 0.6, up);
+                star *= 1.0 - 0.78 * _CityGlow;
                 sky += half3(0.80, 0.88, 1.0) * (star * (1.0 - cloud) * smoothstep(0.02, 0.22, d.y) * 0.75);
                 sky += half3(0.55, 0.66, 0.90) * (risen * (0.030 * pow(toMoon, 60.0) + 0.05 * pow(toMoon, 900.0)));
                 float disc = acos(min(toMoon, 1.0)) / 0.0075;            // a little larger than the real one, which looks tiny on a phone

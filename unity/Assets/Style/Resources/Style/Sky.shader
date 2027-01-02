@@ -46,6 +46,7 @@ Shader "Style/Sky"
                 float _Scale;
                 float _Drift;
                 half _Overcast;                 // 0 clear to 1 gray, while rain or snow falls (RanchClock.CloudOver)
+                half _CityGlow;     // 1 on the city's streets after dark (B2432): set by the day clock
                 float _AuroraOut;               // 0 to 1 while the northern lights are out (World.WorldAurora, B1689)
                 float4 _MainLightPosition;      // set by the render pipeline: direction to the sun
                 half4 _MainLightColor;          // and its color (the game's clock turns it orange at sunset, blue at night)
@@ -259,6 +260,8 @@ Shader "Style/Sky"
                 half3 nightSky = lerp(half3(0.07, 0.11, 0.22), half3(0.025, 0.045, 0.12), smoothstep(0.0, 0.6, up));
                 nightSky = lerp(nightSky, lerp(half3(0.055, 0.075, 0.14), half3(0.12, 0.15, 0.24), t2), e2 * 0.7);
                 nightSky = lerp(nightSky, lerp(half3(0.055, 0.075, 0.14), half3(0.13, 0.16, 0.26), t1), e1);
+                // the city's lights in the haze over its streets (B2432, as in PhotoSky)
+                nightSky += half3(0.060, 0.038, 0.012) * (_CityGlow * exp(-max(d.y, 0.0) / 0.24));
                 // the northern lights' own haze, green and low in the north
                 float band = (d.y - 0.32) / 0.30;
                 nightSky += half3(0.008, 0.085, 0.045) * (_AuroraOut * smoothstep(-0.4, 1.0, d.z) * exp(-band * band));
@@ -267,7 +270,7 @@ Shader "Style/Sky"
                 {
                     // Build 3769: one star to a square of a grid read as rows of even dots. The same stars as the everyday sky now.
                     half star = Stars(d, 46.0, 0.30, 0.0019) + 0.55 * Stars(d.zxy + 0.37, 90.0, 0.22, 0.0014);
-                    sky += half3(0.85, 0.90, 1.0) * (star * night * (1.0 - max(e1, e2)) * 1.1);
+                    sky += half3(0.85, 0.90, 1.0) * (star * night * (1.0 - max(e1, e2)) * 1.1 * (1.0 - 0.78 * _CityGlow));
                 }
                 if (_Overcast > 0.01) sky = lerp(sky, GraySky(d) * lerp(1.0, 0.09, night), _Overcast * 0.95);
                 // The land and sea fade into the haze, so the sky does too at the horizon: it stayed pale cream behind blue

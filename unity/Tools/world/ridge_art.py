@@ -179,6 +179,25 @@ def keg(m, base, rot, L=1.0, r=0.365, R=0.42, wood="t_wood_old", head="t_wood", 
     m._tag(bands, "t_hoop")
 
 
+def sticks(m, mat="t_wood_gray", narrow=0.3):
+    """Posts, rails and battens of gray wood: each narrow face takes one single board of the picture (make_gray_planks.py),
+    its grain along the stick whichever way that leans (B2442). LongGrain.cs does this for the brown wood at import."""
+    boards = (0.810, 0.670, 0.528, 0.386, 0.240, 0.094)                                    # the middles of the picture's boards, from the top down
+    for f in m.bm.faces:
+        if m.mats[f.material_index] != mat or len(f.verts) != 4:
+            continue
+        a, b, c, d = [v.co for v in f.verts]
+        p, q = b - a, d - a
+        if p.length < q.length:
+            p, q = q, p
+        if q.length > narrow or q.length < 1e-4:
+            continue
+        mid = (a + b + c + d) / 4
+        h = int(abs(mid.x * 731 + mid.y * 397 + mid.z * 211 + q.length * 977))
+        p, q = p.normalized(), q.normalized()
+        m.own_uv[f] = {v: ((v.co - mid).dot(p) / 2.0 + h % 97 / 97.0, (v.co - mid).dot(q) / 2.0 + boards[h % 6]) for v in f.verts}
+
+
 def pail(m, x, y, z, r=0.15, h=0.28, mat="t_galv", sides=20, q=0.6):
     """An open bucket: outside, rolled rim, inside and bottom in one piece, its wire handle fallen to one side."""
     prof = [(r * 0.8, 0.0), (r * 0.98, h - 0.02), (r * 1.04, h - 0.01), (r * 1.02, h), (r * 0.96, h - 0.008), (r * 0.78, 0.015)]
@@ -635,10 +654,10 @@ def winery(G):
     # stone lower story, timber upper story (inset a little), front and back gables in boards
     for sx in (-1, 1):
         solid("t_stone", (sx * (W / 2 - T / 2), 0, SH / 2), (T, L, SH))
-        m.box("t_wood_weathered", (sx * (W / 2 - 0.18), 0, (SH + EH) / 2), (0.16, L - 0.1, EH - SH))
+        m.box("t_wood_gray", (sx * (W / 2 - 0.18), 0, (SH + EH) / 2), (0.16, L - 0.1, EH - SH))
         cols.append((sx * (W / 2 - 0.18), 0, (SH + EH) / 2, 0.16, L, EH - SH))
         for k in range(18):                                                               # battens
-            m.box("t_wood_weathered", (sx * (W / 2 - 0.08), y0 + 0.5 + k * (L - 1.0) / 17, (SH + EH) / 2), (0.05, 0.08, EH - SH))
+            m.box("t_wood_gray", (sx * (W / 2 - 0.08), y0 + 0.5 + k * (L - 1.0) / 17, (SH + EH) / 2), (0.05, 0.08, EH - SH))
         for wy in (-5.0, 0.0, 5.0):                                                       # small deep windows
             m.box("t_glass", (sx * (W / 2 - T / 2), wy, 1.9), (T + 0.04, 0.9, 1.0))
             m.box("t_timber", (sx * (W / 2 + 0.01), wy, 2.45), (0.06, 1.2, 0.12))         # lintel
@@ -648,16 +667,16 @@ def winery(G):
             m.box("t_wood_old", (xw2, wy, 1.9), (0.05, 0.035, 1.0)); m.box("t_wood_old", (xw2, wy, 1.9), (0.05, 0.9, 0.035))
             m.box("t_timber", (sx * (W / 2 + 0.01), wy, 1.36), (0.08, 1.1, 0.08))         # sill
     solid("t_stone", (0, y1 - T / 2, SH / 2), (W - 2 * T, T, SH))
-    m.box("t_wood_weathered", (0, y1 - 0.18, (SH + EH) / 2), (W - 0.5, 0.16, EH - SH + 0.04))
+    m.box("t_wood_gray", (0, y1 - 0.18, (SH + EH) / 2), (W - 0.5, 0.16, EH - SH + 0.04))
     for sx in (-1, 1):
         a, b = DW / 2, W / 2 - T
         solid("t_stone", (sx * (a + b) / 2, y0 + T / 2, SH / 2), (b - a, T, SH))
     m.box("t_timber", (0, y0 + T / 2, DH + 0.12), (DW + 0.6, T + 0.06, 0.24))               # door header beam
-    m.box("t_wood_weathered", (0, y0 + 0.18, (SH + EH) / 2), (W - 0.5, 0.16, EH - SH + 0.04))   # down to the stone: a 10 cm slot of daylight ran over it (B2437)
+    m.box("t_wood_gray", (0, y0 + 0.18, (SH + EH) / 2), (W - 0.5, 0.16, EH - SH + 0.04))   # down to the stone: a 10 cm slot of daylight ran over it (B2437)
     for cy in (y0 + 0.18, y1 - 0.18):
-        _prism(m, "t_wood_weathered", (0, cy, EH), W - 0.4, 0.16, RISE * 0.97, along="y")
+        _prism(m, "t_wood_gray", (0, cy, EH), W - 0.4, 0.16, RISE * 0.97, along="y")
     for f in m.bm.faces:                                                                  # its boards stand upright under the battens, grain and all (B2442)
-        if m.mats[f.material_index] == "t_wood_weathered":
+        if m.mats[f.material_index] == "t_wood_gray":
             f.normal_update()
             side = 1 if abs(f.normal.x) > 0.7 else 0
             m.own_uv[f] = {v: (v.co.z / 2.0, v.co[side] / 2.0) for v in f.verts}
@@ -667,10 +686,10 @@ def winery(G):
         bx_ = k * 0.5
         if abs(bx_) > W / 2 - 0.5:
             continue
-        m.box("t_wood_weathered", (bx_, y0 + 0.08, (SH + EH) / 2), (0.07, 0.05, EH - SH))
+        m.box("t_wood_gray", (bx_, y0 + 0.08, (SH + EH) / 2), (0.07, 0.05, EH - SH))
         top = EH + RISE * 0.97 * (1 - abs(bx_) / (W / 2 - 0.2)) - 0.12
         if top > EH + 0.3 and not (abs(bx_) < 0.75 and top > EH + 0.6):                   # clear of the loft window
-            m.box("t_wood_weathered", (bx_, y0 + 0.08, (EH + 0.1 + top) / 2), (0.07, 0.05, top - EH - 0.1))
+            m.box("t_wood_gray", (bx_, y0 + 0.08, (EH + 0.1 + top) / 2), (0.07, 0.05, top - EH - 0.1))
     m.box("t_glass", (0, y0 + 0.058, EH + 1.4), (1.1, 0.1, 1.1))                             # hay-loft window
     # (build 3738: the upper story read as one flat dark brown) pale bargeboards up the rakes, a belt board at the eave
     # line, corner boards, and a framed four-pane loft window
@@ -680,7 +699,7 @@ def winery(G):
         m.box("t_trim", (sx * 0.64, y0 + 0.03, EH + 1.4), (0.12, 0.08, 1.4))
     m.box("t_trim", (0, y0 + 0.05, EH + 0.02), (W - 0.6, 0.07, 0.18))
     for dz in (-0.64, 0.64):
-        m.box("t_trim", (0, y0 + 0.03, EH + 1.4 + dz), (1.4, 0.08, 0.12))
+        m.box("t_trim", (0, y0 + 0.03, EH + 1.4 + dz), (1.41, 0.088, 0.12))
     m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (0.05, 0.06, 1.16)); m.box("t_trim", (0, y0 + 0.02, EH + 1.4), (1.16, 0.06, 0.05))
     m.box("t_trim", (0, y0 + 0.0, EH + 0.72), (1.6, 0.16, 0.06))
     m.box("t_timber", (0, y0 + 0.05, EH + 1.4), (1.3, 0.06, 1.3))
@@ -983,6 +1002,7 @@ def winery(G):
     for bx_, by_ in ((W / 2 + 0.7, -6.6), (W / 2 + 0.7, -4.4), (W / 2 + 0.75, -2.9), (-(W / 2 + 0.7), -3.2), (-(W / 2 + 0.7), -0.6),
                      (-(W / 2 + 0.75), 2.2), (-(W / 2 + 0.7), 4.6)):                       # (toward 88%) leafy bushes at the side walls
         _bush(m, cards_, bx_, by_, rng.uniform(0.5, 0.68), rng.uniform(0.8, 1.15), rng, cols)
+    sticks(m)
     ob = m.finish()
     me_ = ob.data
     leaf_ = [i for i, mm in enumerate(me_.materials) if mm.name == "t_vineleaf"][0]
@@ -1009,9 +1029,9 @@ def vine_row(G, name, seed):
     Lh = 10.0
     for k in range(-2, 2):
         py = k * 5.0 + 2.5
-        m.box("t_wood_weathered", (rng.uniform(-0.03, 0.03), py, 0.72), (0.085, 0.085, 2.45), rot=(rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 0))
+        m.box("t_wood_gray", (rng.uniform(-0.03, 0.03), py, 0.72), (0.085, 0.085, 2.45), rot=(rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 0))
     for e in (-1, 1):                                                                      # (build 3738) a stout post at each end: the wires ended in the air
-        m.box("t_wood_weathered", (0, e * (Lh - 0.06), 0.78), (0.12, 0.12, 2.6))
+        m.box("t_wood_gray", (0, e * (Lh - 0.06), 0.78), (0.12, 0.12, 2.6))
         m.beam("t_iron", (0, e * (Lh - 0.06), 1.7), (0, e * (Lh - 0.9), 0.02), 0.014)      # its stay wire, inside the row
     for zw in (0.8, 1.25, 1.65):
         m.box("t_iron", (0, 0, zw), (0.012, 2 * Lh, 0.012))
@@ -1062,6 +1082,7 @@ def vine_row(G, name, seed):
                 q = rng.uniform(0, 2 * math.pi)
                 d = 0.03 if n_ > 1 else 0.0
                 _blob(m, "t_vinegrape", (gx + d * math.cos(q), gy + d * math.sin(q), 0.97 + dz + rng.uniform(-0.01, 0.01)), (r, r, r * 1.15), rng, jitter=0.12, subdiv=0)
+    sticks(m)
     ob = m.finish()
     me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
     leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
@@ -1136,9 +1157,9 @@ def _vine_row_far(G, name, seed):
     # The posts end inside the leaves and the middle fills the row: from the air each post top was a dark dot, and the
     # whole block read as black specks (B2308, build 3769, world-ridge-air).
     for k in range(-2, 2):
-        m.box("t_wood_weathered", (0, k * 5.0 + 2.5, 0.5), (0.085, 0.085, 2.0))
+        m.box("t_wood_gray", (0, k * 5.0 + 2.5, 0.5), (0.085, 0.085, 2.0))
     for e in (-1, 1):
-        m.box("t_wood_weathered", (0, e * 9.94, 0.6), (0.12, 0.12, 2.24))
+        m.box("t_wood_gray", (0, e * 9.94, 0.6), (0.12, 0.12, 2.24))
     m.box("t_vinecore_far", (0, 0, 1.28), (0.22, 19.7, 0.94))                  # from afar the middle stands for most of the leaves, so it has their color
     li = m.slot("t_vineleaf")
     cards = []
@@ -1156,6 +1177,7 @@ def _vine_row_far(G, name, seed):
         f.material_index = li
         cards.append((rng.randrange(4), rng.random() < 0.5))
         y += 0.7
+    sticks(m)
     ob = m.finish()
     _cards_uv(ob, cards)
     return ob
@@ -1440,12 +1462,13 @@ def vine_fence(G):
     for k, py in enumerate((-3.0, 0.0, 3.0)):
         if k == 2:
             break                                                                          # the next run's first post closes this one
-        m.box("t_wood_weathered", (rng.uniform(-0.02, 0.02), py, 0.4), (0.11, 0.1, 1.85), rot=(rng.uniform(-0.03, 0.03), rng.uniform(-0.04, 0.04), rng.uniform(0, 0.5)))
+        m.box("t_wood_gray", (rng.uniform(-0.02, 0.02), py, 0.4), (0.11, 0.1, 1.85), rot=(rng.uniform(-0.03, 0.03), rng.uniform(-0.04, 0.04), rng.uniform(0, 0.5)))
         _tuft(m, rng.uniform(-0.1, 0.1), py + rng.uniform(-0.15, 0.15), rng, rng.uniform(0.18, 0.3))
-    m.beam("t_wood_weathered", (0, -3.0, 1.2), (0, 3.0, 1.2), 0.08, 0.05)                        # top rail
+    m.beam("t_wood_gray", (0, -3.0, 1.2), (0, 3.0, 1.2), 0.08, 0.05)                        # top rail
     wires = G["Mesh"]("VineFence_Inside")                                                  # on their own, drawn only within about 25 m:
     for zw in (0.35, 0.65, 0.95):                                                          # farther off a wire is thinner than a pixel and broke up into rows of black dots
         wires.box("t_iron", (0.03, 0, zw), (0.012, 6.0, 0.012))
+    sticks(m)
     return [m.finish(), wires.finish()]
 
 
@@ -1455,20 +1478,21 @@ def vine_gate(G):
     m = G["Mesh"]("VineGate")
     for py in (-1.8, 1.8):
         m.box("t_timber", (0, py, 0.5), (0.18, 0.18, 2.2))
-        m.box("t_wood_weathered", (0, py, 1.62), (0.22, 0.22, 0.05))
+        m.box("t_wood_gray", (0, py, 1.62), (0.22, 0.22, 0.05))
     ang = math.radians(78)                                                                # swung open about the hinge post at y = -1.8
     hx, hy = 0.0, -1.69
     dx, dy = math.sin(ang), math.cos(ang)
     P = lambda t, z: (hx + dx * t, hy + dy * t, z)
     L_ = 3.3
     for z in (0.3, 0.55, 0.8, 1.05, 1.3):
-        m.beam("t_wood_weathered", P(0.02, z), P(L_, z), 0.09, 0.03)
+        m.beam("t_wood_gray", P(0.02, z), P(L_, z), 0.09, 0.03)
     for t in (0.05, L_ - 0.05):
-        m.beam("t_wood_weathered", P(t, 0.22), P(t, 1.4), 0.1, 0.045)
-    m.beam("t_wood_weathered", P(0.1, 0.3), P(L_ - 0.1, 1.3), 0.08, 0.03)
+        m.beam("t_wood_gray", P(t, 0.22), P(t, 1.4), 0.1, 0.045)
+    m.beam("t_wood_gray", P(0.1, 0.3), P(L_ - 0.1, 1.3), 0.08, 0.03)
     for z in (0.45, 1.2):                                                                  # strap hinges
         m.beam("t_iron", P(-0.02, z), P(0.5, z), 0.05, 0.012)
     m.beam("t_iron", (0.03, 1.7, 1.15), (0.1, 1.68, 0.8), 0.015)                           # the latch chain hanging on its post
+    sticks(m)
     return m.finish()
 
 

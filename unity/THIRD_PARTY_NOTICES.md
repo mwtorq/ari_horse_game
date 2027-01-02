@@ -44,7 +44,7 @@ Changes made: meshes reduced from about 162k to about 31k triangles, facial morp
 
 The Sleipner horse used in the first Milestone 1 run was removed: its licence does not allow publishing the files in a repository. Any further model must be free and licensed for redistribution in a public repo, and must be recorded here before it is committed.
 
-The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. The saddles on the tack room racks (`Models/BarnRooms.fbx`) are the same paint horse saddle, by `Tools/blender/build_barnrooms.py`. Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
+The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. The saddles on the tack room racks (`Models/BarnRooms.fbx`) are the same paint horse saddle, by `Tools/blender/build_barnrooms.py`, and so are the Western saddles in Westgate Mall, the Convention Center and the City Arena stables (`Models/Town/LmMall.fbx`, `LmConvention.fbx`, `LM_ArenaHall.fbx`; reduced, by `Tools/world/build_landmarks.py`). Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
 
 ## Horse breeds (derived from the two horses above)
 
@@ -57,6 +57,8 @@ No attribution is required. It is recorded here for provenance.
 | Asset | Used as | Source |
 |---|---|---|
 | quarry_wall_02 (turned gray, saved as `town_quarry_diff.jpg`, `town_quarry_old_diff.jpg` and `town_quarry_nor.jpg` by `Tools/world/make_quarry_face.py`) | the cut benches of the Old Quarry (`t_quarryface`; their tops, `town_quarry_top_diff.jpg`, come from the game's own ground picture `world_rock_diff.png`) | [polyhaven.com/a/quarry_wall_02](https://polyhaven.com/a/quarry_wall_02) |
+| old_planks_02 (turned sideways and bleached gray, saved as `town_wood_gray_diff.jpg` and `town_wood_gray_nor.jpg` by `Tools/world/make_gray_planks.py`) | sun-silvered boards of piers, boardwalks, boats and old sheds (`t_wood_gray`) | [polyhaven.com/a/old_planks_02](https://polyhaven.com/a/old_planks_02) |
+| moss_wood (its crack-free part, made to repeat, saved as `town_moss_diff.jpg` by `Tools/world/make_moss.py`) | moss on the wet rock of the Hidden Falls, old headstones and fallen logs (`t_moss`) | [polyhaven.com/a/moss_wood](https://polyhaven.com/a/moss_wood) |
 | fern_02 (frond pictures only, saved as `world_fern_atlas.png` by `Tools/world/make_ferns.py`) | the sword ferns of the woods' floor (`wood_fern`, `t_woodfern`) | [polyhaven.com/a/fern_02](https://polyhaven.com/a/fern_02) |
 | island_tree_01 (leaf texture sheet only) | leaf cut-outs for the foliage atlases | [polyhaven.com/a/island_tree_01](https://polyhaven.com/a/island_tree_01) |
 | bark_brown_02 (textures, saved as `tree02_bark_*`; less green than the original) | `bark` material on the generated trees, `t_bark`, and the city jobs' fallen branch (`Jobs/Resources/JobTools/Tex/bark.jpg`, a 512 px copy) | [polyhaven.com/a/bark_brown_02](https://polyhaven.com/a/bark_brown_02) |
@@ -100,7 +102,7 @@ No attribution is required. It is recorded here for provenance.
 | castle_wall_slates | world town walls; the Castle Ruins use mossy and rain-stained copies of it (Tools/world/ruin_tex.py) | [polyhaven.com/a/castle_wall_slates](https://polyhaven.com/a/castle_wall_slates) |
 | plastered_wall_02 | world town and farm walls | [polyhaven.com/a/plastered_wall_02](https://polyhaven.com/a/plastered_wall_02) |
 | clay_roof_tiles_02 | world town roofs | [polyhaven.com/a/clay_roof_tiles_02](https://polyhaven.com/a/clay_roof_tiles_02) |
-| wood_planks | world buildings (timber); washed to gray as `town_wood_weathered_diff.jpg` by `Tools/world/make_weathered_wood.py` (Ridge winery, vine posts and fence) | [polyhaven.com/a/wood_planks](https://polyhaven.com/a/wood_planks) |
+| wood_planks | world buildings (timber) | [polyhaven.com/a/wood_planks](https://polyhaven.com/a/wood_planks) |
 | cobblestone_floor_01 | world town streets, the sea city's grown-over paving (`mer_mosaic_diff.jpg`, `Tools/world/make_sea_stone.py`) | [polyhaven.com/a/cobblestone_floor_01](https://polyhaven.com/a/cobblestone_floor_01) |
 | rough_wood | posts, beams and sheds: `town_timber_diff.jpg` and `town_timber_nor.jpg`, graded by `Tools/world/make_timber.py` | [polyhaven.com/a/rough_wood](https://polyhaven.com/a/rough_wood) |
 | rust_coarse_01, rusty_metal_04, gravel_floor_02 and mossy_rock | rust, chipped drum paint, railroad stone and brook stones: `town_rust_diff.jpg`, `town_drum_diff.jpg`, `town_ballast_diff.jpg`, `lichen_rock_diff.jpg`, by `Tools/world/make_plain_surfaces.py` | [polyhaven.com/a/rust_coarse_01](https://polyhaven.com/a/rust_coarse_01), [polyhaven.com/a/rusty_metal_04](https://polyhaven.com/a/rusty_metal_04), [polyhaven.com/a/gravel_floor_02](https://polyhaven.com/a/gravel_floor_02), [polyhaven.com/a/mossy_rock](https://polyhaven.com/a/mossy_rock) |
