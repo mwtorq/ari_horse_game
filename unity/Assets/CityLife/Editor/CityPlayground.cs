@@ -256,6 +256,55 @@ namespace CityLife.EditorTools
             foreach (var c in mr.GetComponents<Collider>()) UnityEngine.Object.DestroyImmediate(c);
         }
 
+        /// <summary>Dried mud on the foot of every painted post (B2487): the post's own faces again, cut off at 0.42 m and 1.5 mm out,
+        /// in a see-through picture of dust and spatter (Tools/city/make_play_mud.py). Rain throws earth up anything that stands
+        /// in wood chips; these posts went into them as clean as new.</summary>
+        static void Mud(Transform root, System.Func<float, float, float> chips, Material paint)
+        {
+            const float high = 0.42f;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Play_Mud.png");
+            if (tex == null) { Debug.LogWarning("[CityLife] playground FAIL: Play_Mud.png missing, no mud on the posts"); return; }
+            var kit = new Kit();
+            var cut = new List<(Vector3 p, Vector3 n, float u)>();
+            foreach (var mr in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (mr.sharedMaterial != paint || mr.transform.parent != root) continue;                // not on the plank and the seats, which move
+                var mesh = mr.GetComponent<MeshFilter>().sharedMesh;
+                var mv = mesh.vertices; var mn = mesh.normals; var mu = mesh.uv; var mt = mesh.triangles;
+                for (int i = 0; i < mt.Length; i += 3)
+                {
+                    if (mv[mt[i]].y > high && mv[mt[i + 1]].y > high && mv[mt[i + 2]].y > high) continue;
+                    cut.Clear();
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int a = mt[i + k], b = mt[i + (k + 1) % 3];
+                        if (mv[a].y <= high) cut.Add((mv[a], mn[a], mu[a].x));
+                        if (mv[a].y <= high == mv[b].y <= high) continue;
+                        float s = (high - mv[a].y) / (mv[b].y - mv[a].y);
+                        cut.Add((Vector3.Lerp(mv[a], mv[b], s), Vector3.Lerp(mn[a], mn[b], s).normalized, Mathf.Lerp(mu[a].x, mu[b].x, s)));
+                    }
+                    int first = kit.v.Count;
+                    foreach (var (p, n, u) in cut)
+                    {
+                        kit.v.Add(p + n * 0.0015f); kit.n.Add(n);
+                        kit.uv.Add(new Vector2(u * 0.28f, Mathf.Clamp((p.y - chips(p.x, p.z) - 0.02f) / high, 0.01f, 0.99f)));
+                    }
+                    for (int k = 2; k < cut.Count; k++) { kit.t.Add(first); kit.t.Add(first + k - 1); kit.t.Add(first + k); }
+                }
+            }
+            if (kit.v.Count == 0) { Debug.LogWarning("[CityLife] playground FAIL: no post found for the mud"); return; }
+            var mat = Mat("DriedMud", Color.white, 0.03f, 0f, tex);
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 40;
+            kit.Add(root, "Mud", mat);
+            root.Find("Play_Mud").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
         const int ShadeW = 480, ShadeH = 424;
 
         /// <summary>How much of the sky the equipment hides from each spot of the ground, 0 to 1 (B2337): the sum over the triangles
@@ -710,6 +759,7 @@ namespace CityLife.EditorTools
             play.seesaw = plank; play.seesawSeats = sseats.ToArray(); play.seesawHandles = handles.ToArray();
             SpringHorse(kit, root, Chips, rubber, galv, worn);
             GroundShade(root, Chips);
+            Mud(root, Chips, green);
             return play;
         }
 

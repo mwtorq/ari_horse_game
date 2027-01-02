@@ -3711,13 +3711,14 @@ def mine_track():
     return m.finish()
 
 
-def cave_mouth(path=None, open_back=False, rock="rock_face"):
+def cave_mouth(path=None, open_back=False, rock="rock_face", cover="t_moss"):
     """A rock outcrop with an arched cave mouth in it. Front (the mouth) is Blender -Y; the mouth is about 5 m wide and
     high and its floor is open to walk into. The outcrop, the arch and the short tunnel are one skin: rings that start at
     the cave's first cross-section (cave_layout: 4.8 x 4.9 m at y 6.8), come out through the tunnel, turn over the lip and
     spread over the face to the hill behind. (Until B1984 it was a smooth dome clad in scanned sheets with a square box
     for a doorway: build 3765 showed a brown bell with a door in it, and daylight past the box's corner.)
-    rock: the face's material (pale stone for the one in the desert hills). path is no longer used."""
+    rock: the face's material (pale stone for the one in the desert hills). cover: what lies on the ledges: moss in green
+    country, snow at Frost Cave (its ledges were bare among snowy pines), None in the desert. path is no longer used."""
     import random
     from mathutils import noise
     rnd = random.Random(7)
@@ -3796,12 +3797,50 @@ def cave_mouth(path=None, open_back=False, rock="rock_face"):
         for i in range(K - 1):
             f = bm.faces.new((V[j][i], V[j][i + 1], V[j + 1][i + 1], V[j + 1][i]))
             f.material_index = rows[j + 1][1] if j else 1
+            if 0 < j < TUN + 2 and j / TUN > 0.52 + 0.30 * n3(*f.calc_center_median(), 0.8, 3.0):
+                f.material_index = 0                          # the face's own stone runs a few steps in: the cave's brown rock began right at the lip, like a painted door frame
     bm.normal_update()
     probe = min((f for f in bm.faces if f.material_index == 0), key=lambda f: (f.calc_center_median() - Vector((6, 0, 4))).length)
     if probe.normal.y > 0:
         for f in bm.faces:
             f.normal_flip()
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='SHORT_EDGE')
+    dress = None
+    if cover:                                                 # a skin over the tops of the ledges, its rim sunk in the rock
+        bm.normal_update()
+        snow = cover.startswith("t_snow")
+        need, thick = (0.33, 0.17) if snow else (0.50, 0.03)
+        def lies(f):
+            c = f.calc_center_median()
+            if f.material_index or c.z < (0.05 if snow else 0.3) or (c.y > 9.0 and not snow):
+                return False
+            patch = 0.16 * n3(c.x, c.y, c.z, 0.55, 12.0) + (0.0 if snow else 0.5 * n3(c.x, c.y, c.z, 0.21, 21.0))
+            return f.normal.z > need - patch
+        top = {f for f in bm.faces if lies(f)}
+        for _ in range(2):                                    # no single teeth along the rim
+            top = {f for f in bm.faces if not f.material_index and sum(l.link_loop_radial_next.face in top for l in f.loops) + (f in top) >= 3} | \
+                  {f for f in top if sum(l.link_loop_radial_next.face in top for l in f.loops) >= 2}
+        cm, twin = bmesh.new(), {}
+        for f in top:
+            vs = []
+            for v in f.verts:
+                if v not in twin:
+                    inner = all(g in top for g in v.link_faces)
+                    lift = thick * (1 + 0.6 * n3(*v.co, 1.1, 30.0)) if inner else -0.03
+                    twin[v] = cm.verts.new(v.co + v.normal * lift * 0.4 + Vector((0, 0, lift * 0.7)))
+                vs.append(twin[v])
+            cm.faces.new(vs)
+        cm.normal_update()
+        cm.loops.layers.uv.new("UVMap")
+        dm = bpy.data.meshes.new("CaveCover")
+        cm.to_mesh(dm)
+        cm.free()
+        dm.materials.append(bpy.data.materials.get(cover) or bpy.data.materials.new(cover))
+        dress = bpy.data.objects.new("CaveCover", dm)
+        bpy.context.scene.collection.objects.link(dress)
+        _box_uv(dress, UVS.get(cover, 3.0))
+        for q_ in dm.polygons:
+            q_.use_smooth = True
     uvl = bm.loops.layers.uv.new("UVMap")
     me = bpy.data.meshes.new("CaveMound")
     bm.to_mesh(me)
@@ -3825,7 +3864,7 @@ def cave_mouth(path=None, open_back=False, rock="rock_face"):
     rocks = t.finish()
     _box_uv(rocks, 4.0, only=rock)
     soften(rocks, angle=45.0)
-    return [mound, rocks]
+    return [mound, rocks] + ([dress] if dress else [])
 
 
 def cave_system(k):
@@ -15317,6 +15356,57 @@ def flower_pot(seed):
     return [m.finish()] + garden_plants("FlowerPot", seed, places)
 
 
+def gable_trellis(seed=61):
+    """A creeper on a lattice against a house's side wall, with a border of flowers at its foot (B1984): the first and last houses of
+    every small town's street showed a rider one bare wall of boards. The wall is at y = 0.14, the lattice in front of it (Blender -y)."""
+    import random
+    rng = random.Random(seed)
+    m = Mesh("GableTrellis")
+    W, HT = 1.15, 4.3
+    for k in range(6):                                                            # uprights, a little uneven at the top
+        x = -W + 2 * W * k / 5
+        m.box("t_wood_gray", (x, 0.02, 0.15 + (HT + rng.uniform(-0.12, 0.08)) / 2), (0.032, 0.022, HT))
+    for k in range(13):
+        m.box("t_wood_gray", (0, -0.002, 0.42 + 0.325 * k), (2 * W + 0.12, 0.018, 0.03))
+    for z in (0.75, 2.4, 3.95):                                                   # held off the boards
+        for sx in (-1, 1):
+            m.box("t_wood_gray", (sx * W * 0.6, 0.085, z), (0.05, 0.11, 0.05))
+    stems = []
+    for k in range(5):                                                            # canes from the ground, leaning their own way
+        x0, lean = -0.85 + 0.42 * k + rng.uniform(-0.08, 0.08), rng.uniform(-0.12, 0.12)
+        top, p = rng.uniform(2.9, 4.5), Vector((x0, -0.10, -0.05))
+        for q in range(1, 9):
+            z = top * q / 8
+            n = Vector((x0 + lean * z + 0.09 * math.sin(z * 2.3 + k * 1.7), -0.03 - 0.02 * math.sin(z * 3 + k), z))
+            m.beam("t_bark", p, n, 0.030 - 0.0026 * q, 0.030 - 0.0026 * q)
+            p = n
+            stems.append((n, 1 - 0.55 * q / 8))
+    cards, li = [], m.slot("t_vineleaf")
+    for c_, full in stems:
+        for _ in range(int(8 * full) + 3):
+            c = c_ + Vector((rng.gauss(0, 0.20), rng.uniform(-0.17, 0.0), rng.gauss(0, 0.20)))
+            c.z = max(0.16, c.z)
+            s_, spin, out = rng.uniform(0.26, 0.46) / 2, rng.uniform(-0.8, 0.8), rng.uniform(-0.35, 0.35)
+            a = Vector((math.cos(spin), out, math.sin(spin))).normalized() * s_
+            b = Vector((-math.sin(spin), -rng.uniform(0.0, 0.55), math.cos(spin))).normalized() * s_
+            f = m.bm.faces.new([m.bm.verts.new(c + u * a + v * b) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+            f.material_index = li
+            cards.append((rng.randrange(4), rng.random() < 0.5))
+    _heap(m, "g_soil", (0, -0.42, -0.06), 2.5, 0.55, 0.13, seed)
+    ob = m.finish()
+    uvl, k = ob.data.uv_layers.active.data, 0
+    for poly in ob.data.polygons:                                                  # one spray of the 2 x 2 leaf sheet to a card
+        if ob.data.materials[poly.material_index].name != "t_vineleaf":
+            continue
+        cell, flip = cards[k]
+        k += 1
+        for j, (u, v) in zip(poly.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = ((cell % 2) * 0.5 + (1 - u if flip else u) * 0.5, (cell // 2) * 0.5 + v * 0.5)
+    kinds = ("daisy", "zinnia", "petunia", "marigold", "daisy", "petunia")
+    places = [(kinds[(q * 5 + r) % 6], (-1.6 + 0.46 * q + rng.uniform(-0.1, 0.1), -0.30 - 0.24 * r + rng.uniform(-0.05, 0.05), 0.05), rng.uniform(0.9, 1.25)) for q in range(8) for r in (0, 1)]
+    return [ob] + garden_plants("GableTrellis", seed, places, 0.25)
+
+
 def mailbox():
     """A rural mailbox on a post (B520): a round-topped box with its red flag up."""
     m = Mesh("Mailbox")
@@ -15888,7 +15978,8 @@ def export_caves():
     clear()
     export(cave_mouth(open_back=True), "CaveMouthOpen", smooth=True)
     clear()
-    export(cave_mouth(open_back=True, rock="desert_wall"), "CaveMouthOpenPale", smooth=True)      # Canyon Cave, in the desert hills
+    export(cave_mouth(open_back=True, cover="t_snow_pack"), "CaveMouthOpenSnow", smooth=True)      # Frost Cave
+    export(cave_mouth(open_back=True, rock="desert_wall", cover=None), "CaveMouthOpenPale", smooth=True)      # Canyon Cave, in the desert hills
     for k in range(1, 9):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454), 8 the Old Quarry's gallery (B1679)
         clear()
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
@@ -16218,7 +16309,7 @@ def main():
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False),                       # Driftwood is build_driftwood.py's
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
-                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("GableTrellis", gable_trellis, False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
                              ("GardenBedGreens", lambda: garden_bed("GardenBedGreens", 8, (("cabbage", 3), ("chard", 5), ("strawberry", 5))), False), ("BerryRow", berry_row, False), ("PicketGate", picket_gate, False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()

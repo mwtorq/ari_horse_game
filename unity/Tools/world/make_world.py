@@ -4317,7 +4317,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "log_benches.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "juniper_shore.py"), OUT], check=True)
 # The red country's edge thins out, the sandy patches fray, the Oasis is green only by its water, the snow's edge frays, and trees stand along the world's edge (B1984).
-for _tool in ("red_rim.py", "patch_edges.py", "oasis_dry.py", "desert_scrub.py", "snow_edges.py", "rim_woods.py", "footing.py"):
+for _tool in ("red_rim.py", "patch_edges.py", "oasis_dry.py", "desert_scrub.py", "snow_edges.py", "rim_woods.py", "footing.py", "cave_dress.py", "town_sides.py"):
     subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), _tool), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_depth.py"), OUT], check=True)
 # The map screen's painting, from the finished land (B1984).
