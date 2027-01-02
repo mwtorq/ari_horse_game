@@ -5224,7 +5224,11 @@ def grand_piano(m, x, y, z, yaw=0.0):
     flat = lambda pts: [tuple(P(u, v, 0))[:2] for u, v in pts]
     inner = [(u * 0.95, 0.35 + (v - 0.35) * 0.95) for u, v in rim]
     plate(m, "g_black", flat(rim), z + 0.66, z + 0.97)
-    plate(m, "g_gold", flat(inner), z + 0.968, z + 0.976)                     # the frame under the lid
+    plate(m, "t_veneer", flat(inner), z + 0.968, z + 0.972)                   # the soundboard under the lid
+    B("g_black", 0, -0.545, 0.981, 1.5, 0.35, 0.022)                          # B2411: the closed front of the lid, and the gold frame's
+    B("g_gold", 0, -0.3, 0.976, 1.38, 0.13, 0.01)                             # tuning pins and struts over the soundboard
+    for u, far in ((-0.68, 1.2), (-0.36, 1.36), (-0.05, 1.22), (0.26, 0.86), (0.6, 0.38)):
+        m.beam("g_gold", P(u, -0.3, 0.979), P(u, far, 0.979), 0.032, 0.012)
     for q in range(15):
         u = -0.64 + q * 0.085
         far = 1.32 - max(0.0, u + 0.2) * 1.22
@@ -8855,7 +8859,7 @@ def ice_rink(m):
     m.box("t_steel", (3.0 + 2.5 * 0.55, hy0 + 0.22, 1.0 + 0.9), (6 * 0.55 + 0.06, 0.36, 0.12), rot=(math.radians(-25), 0, 0))
     for k in range(6):
         lx_ = 3.0 + k * 0.55
-        door = ("t_blue", "t_drum", "t_blue", "t_blue", "t_drum", "t_blue")[k]
+        door = ("t_blue", "t_porch_slate", "t_blue", "t_blue", "t_porch_slate", "t_blue")[k]        # B2411: t_drum is a rusty oil drum
         m.box("t_steel", (lx_, hy0 + 0.3, 1.06), (0.53, 0.5, 1.5))                 # carcass
         m.box(door, (lx_, hy0 + 0.552, 1.06), (0.5, 0.012, 1.46))                  # door
         m.box("t_steel", (lx_, hy0 + 0.56, 1.06), (0.4, 0.006, 1.28))              # pressed panel frame
@@ -8898,7 +8902,7 @@ def ice_rink(m):
         m.box("t_wall_butter", (at + sg * 0.015, (hy0 + hy1) / 2, (ZD + 4.0) / 2), (0.02, hy1 - hy0, 4.0 - ZD))
         m.box("t_trim", (at + sg * 0.035, (hy0 + hy1) / 2, 3.2), (0.04, hy1 - hy0, 0.06))
     poster(m, 1.9, hy0 + 0.05, 2.35, "fair", 1, 1.25, axis='x', sgn=1)            # B2364: the door's wall was bare plaster
-    poster(m, 4.4, hy0 + 0.05, 2.6, "travel", 1, 0.95, axis='x', sgn=1)
+    poster(m, 5.9, hy0 + 0.05, 2.6, "travel", 1, 0.95, axis='x', sgn=1)
     m.box("t_wood_old", (-2.6, hy0 + 0.085, 1.86), (2.5, 0.03, 0.13))             # a coat rail with scarves and mittens on its pegs
     for q in range(7):
         px_ = -3.68 + q * 0.36
@@ -11383,6 +11387,7 @@ def lm_station_in(m):
                 'x', sx * 22.0 - 0.15, sx * 22.0 + 0.15)
     m.box("c_concrete", (0, 0, 12.0), (44.6, 18.6, 0.5))
     wall_x(m, "t_brick", -9.6, -5.0, 5.0, 0.0, 18.0, 2.0, [(0.0, 3.2, 4.2)])     # clock bay with the main door
+    door_lining(m, 0.0, -9.83, 0.0, 3.2, 4.2, 1.5, "t_ashlar")             # B2411: its brick showed from inside the hall
     station_outside(m)                                                     # B1604
     station_back(m)                                                        # B1618
     for k in range(2):                                            # platforms, canopies and rails behind
@@ -12253,7 +12258,7 @@ def lm_museum_in(m):
         for k, py in enumerate((-6.15, 4.0)):                              # B1707: slabs with a sea reptile, shells and ferns
             q = (k + (sx > 0)) % 2
             sheet(m, "t_museum", sx * 7.8, py, Z + 4.6, 2.7, 2.7 * 800 / 560, MU(572 * q, 892, 572 * q + 560, 1692), axis='y', sgn=-sx, frame="t_wood_old", rim=0.14)
-            m.box("g_gold", (sx * 7.74, py, Z + 2.2), (0.05, 2.0, 0.3))
+            m.box("g_gold", (sx * 7.74, py, Z + 2.2), (0.05, 2.66, 0.36))             # B2411: wide enough for its words
             text_yaw(m, ("SEA REPTILE", "SHELLS AND FERNS")[q], sx * 7.71, py, Z + 2.2, 0.15, "g_black", yaw=math.radians(-90 * sx), depth=0.01)
     sheet(m, "t_museum", 0.0, y1 - 0.02, Z + 9.45, 14.6, 14.6 * 880 / 2048, MU(0, 0, 2048, 880), sgn=-1, frame="t_wood_old", rim=0.2)          # the mural over the gift shop
     sheet(m, "t_museum", -5.3, 12.34, Z + 2.98, 3.5, 3.5 * 800 / 904, MU(1144, 892, 2048, 1692), sgn=-1, frame="t_wood_old", rim=0.1)

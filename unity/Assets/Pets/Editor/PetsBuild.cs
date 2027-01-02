@@ -256,7 +256,7 @@ namespace Pets.EditorTools
                 cam.nearClipPlane = of.name.StartsWith("LM_") ? 0.3f : 0.05f;
                 World.EditorTools.WorldBuilder.HallFill(of.name.StartsWith("LM_") ? World.HallLight.Measure(cam.transform.position) : 0f);
                 try { using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, name + ".png")); }
-                finally { RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe; }
+                finally { RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe; World.HallLight.Mirror(false); }
             }
             try
             {
