@@ -183,3 +183,56 @@ def fish_skin(profile, reach, seed):
         a = a * (1 - out) + N * rays[..., None] * out
         im.paste(_img(a), ((k % 2) * W, (k // 2) * H))
     return im
+
+
+def shoe_cartons(font, seed):
+    """Four shipping cartons of horseshoes (B2538): corrugated board, paper tape over the lid and a printed label with the size. Two rows of two."""
+    im = Image.new("RGB", (S, S))
+    for k, size in enumerate(("SIZE 0", "SIZE 1", "SIZE 2", "SIZE 3")):
+        w, h = S // 2, S // 2
+        c = Image.new("RGB", (w, h), (158, 122, 80))
+        d = ImageDraw.Draw(c)
+        d.rectangle([w * 0.42, 0, w * 0.58, h * 0.3], fill=(184, 156, 112))                     # the tape
+        d.line([(0, 9), (w, 9)], fill=(104, 76, 46), width=4)                                 # the lid's edge
+        d.rectangle([w * 0.14, h * 0.36, w * 0.86, h * 0.86], fill=(224, 214, 192))
+        ink = ((120, 46, 38), (54, 78, 108), (66, 88, 54), (70, 56, 44))[k]
+        d.rectangle([w * 0.14, h * 0.36, w * 0.86, h * 0.44], fill=ink)
+        _motif(d, "horse", w * 0.28, h * 0.655, h * 0.1, (70, 66, 62))
+        _word(d, "SHOES", font, w * 0.62, h * 0.57, w * 0.4, h * 0.14, (52, 42, 34))
+        _word(d, size, font, w * 0.62, h * 0.75, w * 0.38, h * 0.1, ink)
+        a = _arr(c)
+        y_, x_ = np.mgrid[0:h, 0:w].astype(np.float32)
+        edge = np.minimum(np.minimum(x_, w - 1 - x_), np.minimum(y_, h - 1 - y_))
+        a *= (1 - 0.2 * np.exp(-edge / 7) + 0.02 * np.sin(x_ * 1.1) + 0.04 * _cloud(w, h, 18, seed + k) + 0.02 * _cloud(w, h, 1, seed + 9 + k))[..., None]
+        im.paste(_img(a), ((k % 2) * w, (k // 2) * h))
+    return im
+
+
+def glazes(seed):
+    """Four potter's glazes (B2539), a strip each, foot at the bottom: crackled celadon, blue brushwork on cream, oxblood over iron, and ochre
+    with a white glaze run down from the lip."""
+    y_, x_ = np.mgrid[0:S, 0:S // 4].astype(np.float32)
+    v, u = 1 - y_ / S, x_ / (S // 4)                                                        # v up the pot, u around it
+    w = S // 4
+    im = Image.new("RGB", (S, S))
+    C = lambda *c: np.array(c, np.float32)
+    for k in range(4):
+        big, mid, fine = _cloud(w, S, 30, seed + k), _cloud(w, S, 6, seed + 10 + k), _cloud(w, S, 1.2, seed + 20 + k)
+        if k == 0:
+            a = C(126, 152, 132) * (1 + 0.06 * big + 0.03 * mid)[..., None]
+            a *= (1 - 0.16 * (np.abs(_cloud(w, S, 8, seed + 50)) < 0.06))[..., None]
+        elif k == 1:
+            a = C(218, 208, 186) * (1 + 0.02 * big)[..., None]
+            leaf = np.sin(2 * np.pi * (u * 3 + 0.16 * np.sin(v * 26))) * np.sin(v * 30)
+            band = (np.abs(v - 0.36) < 0.008) | (np.abs(v - 0.72) < 0.008) | (np.abs(v - 0.34) < 0.004) | (np.abs(v - 0.74) < 0.004)
+            ink = np.clip((leaf - 0.35) * 4, 0, 1) * ((v > 0.38) & (v < 0.7)) + band
+            ink = np.clip(ink, 0, 1) * (0.78 + 0.1 * mid)
+            a = a * (1 - np.clip(ink, 0, 1)[..., None]) + C(50, 72, 118) * np.clip(ink, 0, 1)[..., None]
+        else:
+            lip, body = ((92, 72, 54), (112, 44, 38)) if k == 2 else ((214, 204, 184), (160, 112, 56))
+            run = np.clip((v - 0.66 - 0.07 * np.interp(u, np.linspace(0, 1, 9), (0, 1, -0.6, 0.8, -1, 0.5, -0.3, 1, 0)) - 0.01 * mid) * 30, 0, 1)[..., None]
+            a = C(*body) * (1 + 0.1 * big + 0.05 * mid)[..., None] * (1 - run) + C(*lip) * (1 + 0.03 * mid)[..., None] * run
+        foot = np.clip((0.2 - v) * 40, 0, 1)[..., None]                                     # bare clay at the foot
+        a = a * (1 - foot) + C(148, 112, 82) * foot
+        im.paste(_img(a * (1 + 0.02 * fine)[..., None]), (k * w, 0))
+    return im

@@ -475,6 +475,8 @@ namespace World.EditorTools
             { "t_rune_worn", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(0.34f, 0.33f, 0.31f), 0.03f) },   // words cut in the churchyard's stones, in their own shade (B2445)
             { "t_hoop", new Spec(Tex + "town_iron_diff.jpg", null, C(1.0f, 0.90f, 0.80f), 0.06f) },     // barrel hoops and cellar fittings: dull, a little rusty, no sky shine indoors (B2437)
             { "t_hose", new Spec(null, null, C(0.13f, 0.20f, 0.14f), 0.2f) },                      // the winery's rubber hose (B2437)
+            { "t_stable_red", new Spec(RanchTex + "br_wool_red_diff.jpg", RanchTex + "br_wool_red_nor.jpg", Color.white, 0.04f) },   // folded wool blankets on the city stall fronts (B1984)
+            { "t_stable_navy", new Spec(RanchTex + "br_wool_navy_diff.jpg", RanchTex + "br_wool_navy_nor.jpg", Color.white, 0.04f) },
             { "t_sack", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.74f, 0.71f, 0.63f), 0.04f) },   // filled cloth sacks (B2437)
             { "t_lead", new Spec(null, null, C(0.36f, 0.37f, 0.38f), 0.15f) },                     // lead rolls on the chapel spire's hips (B2435)
             { "t_lichen_rust", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(1.22f, 0.92f, 0.50f), 0.04f) },   // orange lichen on the Standing Stones (B2436)
@@ -616,7 +618,7 @@ namespace World.EditorTools
         // B1715: cinema screens (landmarks.json "filmsFlat" = x, y, z of the picture's middle, its width, the hall's min x, min z, max x, max z)
         static readonly Dictionary<string, float[]> ModelFilms = new Dictionary<string, float[]>();
         static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; public float[] kitFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         /// <summary>How far across a river's strip (-1 to 1, 0 in the middle) the water is still at least `deep` meters deep,
@@ -822,6 +824,7 @@ namespace World.EditorTools
             LoadSeats(true);
             ModelLamps.Clear();
             ModelGates.Clear();
+            ModelKits.Clear();
             ModelDoors.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
@@ -836,6 +839,7 @@ namespace World.EditorTools
                 {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.gatesFlat != null && lm.gatesFlat.Length >= 8) ModelGates[lm.m] = lm.gatesFlat;     // B2018
+                    if (lm.kitFlat != null && lm.kitFlat.Length >= 6) ModelKits[lm.m] = lm.kitFlat;            // B1984
                     if (lm.doorsFlat != null && lm.doorsFlat.Length >= 7) ModelDoors[lm.m] = lm.doorsFlat;     // B2022
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
                     if (lm.filmsFlat != null && lm.filmsFlat.Length >= 8) ModelFilms[lm.m] = lm.filmsFlat;
@@ -1585,7 +1589,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm" || model == "CampTent" || model == "CampKit" || model == "CampYardKit") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm" || model == "CampTent" || model == "CampKit" || model == "CampYardKit" || model == "RedBoulders" || model == "RedSlab") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -2118,7 +2122,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump", red = model == "RedBoulders" || model == "RedSlab";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -2131,8 +2135,9 @@ namespace World.EditorTools
             // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
             // A patch of salt plants (3 m, ankle to knee high, B1984): every sprig over 9% of the screen high, about 28 m, then the light copy, nothing under 2.5%.
             // A clump of marram (2 m, B1984): every blade over 11% of the screen high, about 18 m, then the light copy, nothing under 0.9%.
+            // Fallen red blocks (5 m across, 2,400 of them, B1984): every bed and crack over 14% of the screen high, about 35 m on a phone, then the light copy, nothing under 0.6%.
             if (flower || reeds || salt || marram) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : 0.002f, farSet.ToArray()) });
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : red ? 0.14f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : red ? 0.006f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 
@@ -2162,7 +2167,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
+            model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : 
             model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" || model == "RiverSnag" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
@@ -2761,6 +2766,7 @@ namespace World.EditorTools
             AddSaleCrowd(inst, model);                               // B1388: people watching the sale from the stands
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             AddStallGates(inst, model);                              // B2018: stall doors that open
+            AddStallKit(inst, model);                                // B1984: hay nets, buckets, blankets and bales in the stalls
             AddShutDoors(inst, model);                               // B2022: shut doors while it is closed
             TakeSeats(inst);                                         // B1806: the cinema's audience has some of them
             if (ModelLamps.TryGetValue(model, out var hallLamps))

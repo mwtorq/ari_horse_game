@@ -256,6 +256,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] open sidewalks: {OpenSidewalks(cl)}");
             Debug.Log($"[CityLife] people far off: {FarWalkers(cl, life.transform)}");
+            Debug.Log($"[CityLife] street musician: {CityBuskerBuild.Make(cl, life.transform, (s, r) => Beside(cl, s, r) == Walk.Wide)}");
             Debug.Log($"[CityLife] pretzel carts: {PretzelCarts(cl, life.transform)}");       // before the pigeons, which keep clear of them
             Debug.Log($"[CityLife] pigeons: {Pigeons(cl, life.transform)}");
             Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
@@ -7486,6 +7487,12 @@ namespace CityLife.EditorTools
                     crew.Show(true);
                     Bake(crew.digger, 0.35f, baked, hidden, "Listen");
                     Bake(crew.other, 0.55f, baked, hidden, "Talk");
+                }
+                foreach (var b in cl.GetComponentsInChildren<CityBusker>())                // and the musician (B2536)
+                {
+                    if (!b.Ready) continue;
+                    b.Show(true); b.Place();
+                    BakeSkins(b.player.GetComponent<Animator>(), baked, hidden);
                 }
                 // The cafe's people around the crossing too: on benches, at a cafe table or a pretzel cart (B2384), until the next place needs them.
                 var around = new List<GameObject>(); var aroundSkins = new List<SkinnedMeshRenderer>();

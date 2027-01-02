@@ -4673,6 +4673,12 @@ def cave_system(k):
                     best = h_[3]
             return best
 
+        def floor_at(ox, oy, guess):
+            """How high the cave's floor really is here: near a wall it lies up to 0.9 m off the height it has on average, and the
+            flowstone's foot and the fallen rocks hung over it (B1984, Jan 2, 2027)."""
+            hits = [h_[0].z for h_ in (b_.ray_cast(Vector((ox, oy, guess + 1.3)), Vector((0, 0, -1)), 3.5) for b_ in skins) if h_[0]]
+            return max(hits) if hits else guess
+
         def flowstone(x, y, tx, ty, nx, ny, w, fz, hgt):
             wide_, tall_ = rf.uniform(2.4, 4.6), min(hgt * 0.74, rf.uniform(4.0, 7.0))
             nc, nr = max(9, int(wide_ / 0.2)), max(11, int(tall_ / 0.19))
@@ -4703,7 +4709,7 @@ def cave_system(k):
                     a_ = -1 + 2 * c_ / nc
                     al = a_ * wide_ / 2 + 0.06 * noise.noise(seed + Vector((a_ * 9, v_ * 20, 0)))
                     ox, oy = x + tx * al + nx * start, y + ty * al + ny * start
-                    d_ = wall_hit(ox, oy, z_, nx, ny)
+                    d_ = wall_hit(ox, oy, max(z_, fz + 0.3), nx, ny)          # from over the floor: lower, it ran into the floor or under it
                     if d_ is None and sheet(al, v_) <= 0:
                         d_ = w
                     if d_ is None or d_ > w * 0.7 + 2.4:
@@ -4727,8 +4733,17 @@ def cave_system(k):
                     out_ = env * (0.10 + 0.20 * rib + 0.17 * lip + 0.13 * noise.noise(seed + Vector((al * 1.3, z_ * 1.1, 0))) + 0.42 * math.exp(-max(0.0, z_ - fz) / 0.28))
                     d_ = min(d_, smooth[r_][c_]) + 0.07 * (1 - env) - out_ if env > 0.05 else d_ + 0.1
                     seen = any(grid[i][j][4] > 0 for i in range(max(0, r_ - 1), min(nr, r_ + 1) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1))
+                    grid[r_][c_].append(d_)
                     row.append(bm.verts.new((ox + nx * d_, oy + ny * d_, z_)) if seen else None)
                 V.append(row)
+            if min(start + q_[7] for row in grid for q_ in row if q_[4] > 0.05 and q_[2] < fz + 3.0) < 1.5:       # a rider's room in the middle of the passage
+                for v_ in [v_ for row in V for v_ in row if v_]:
+                    bm.verts.remove(v_)
+                return False
+            far_out = []                                           # how far off the wall each row stands on the whole: column by column the picture ran aslant
+            for row in grid:
+                own = [q_[7] for q_ in row if q_[4] > 0.05]
+                far_out.append(sum(own) / len(own) if own else far_out[-1] if far_out else 0.0)
             faces = []
             flip = (tx * ny - ty * nx) > 0                       # so that it faces the passage
             for r_ in range(nr):
@@ -4738,8 +4753,19 @@ def cave_system(k):
                     q_ = [(r_, c_), (r_, c_ + 1), (r_ + 1, c_ + 1), (r_ + 1, c_)]
                     f = bm.faces.new([V[i][j] for i, j in (q_ if flip else q_[::-1])])
                     f.smooth = True
-                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + grid[i][j][2] * 0.5) for i, j in q_}
+                    # measured along the stone: by height alone its foot, which runs out flat, drew the picture out like planks
+                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + (grid[i][j][2] + far_out[i]) * 0.5) for i, j in q_}
                     faces.append(f)
+            hem = [None if v_ is None else bm.verts.new((v_.co.x - nx * 0.06, v_.co.y - ny * 0.06, v_.co.z - 0.75)) for v_ in V[0]]      # on down into the floor, which dips out there: daylight showed under it
+            for c_ in range(nc):
+                if max(grid[0][c_][4], grid[0][c_ + 1][4]) <= 0 or None in (hem[c_], hem[c_ + 1], V[0][c_], V[0][c_ + 1]):
+                    continue
+                ring_ = [hem[c_], hem[c_ + 1], V[0][c_ + 1], V[0][c_]]
+                f = bm.faces.new(ring_ if flip else ring_[::-1])
+                f.smooth = True
+                v0 = [u0 + (grid[0][j][2] + far_out[0]) * 0.5 for j in (c_, c_ + 1)]
+                t.own_uv[f] = dict(zip(ring_, [(u0 + grid[0][j][5] * 0.75, v0[j - c_] - 0.38 * (k_ < 2)) for k_, j in enumerate((c_, c_ + 1, c_ + 1, c_))]))
+                faces.append(f)
             t._tag(faces, DRIP)
             return True
 
@@ -4761,7 +4787,8 @@ def cave_system(k):
                 here = min(ALL, key=lambda s_: (s_[0] - px) ** 2 + (s_[1] - py) ** 2)[2] + 0.2
                 if not free(px, py, 0.9):
                     continue
-                if n_flow < 14 and dice < (0.44 if w > 9.0 else 0.16):
+                here = floor_at(px - nx * 0.5, py - ny * 0.5, here)
+                if n_flow < 11 and dice < (0.44 if w > 9.0 else 0.16):
                     if flowstone(x, y, tx, ty, nx, ny, far_, here, hgt):
                         taken.append((px, py, 1.5))
                         n_flow += 1
@@ -4777,7 +4804,7 @@ def cave_system(k):
                         out_ = min(out_, max(0.0, far_ - 1.5 - r))               # 1.6 m clear on either side of the middle for a rider
                         sx, sy, h = px - nx * (out_ - 0.3) + tx * al, py - ny * (out_ - 0.3) + ty * al, r * rf.uniform(0.55, 0.9)
                         # on the floor, or on the stones that already lie there
-                        on = max([here - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
+                        on = max([floor_at(sx, sy, here) - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
                         stone(sx, sy, on + h * 0.1, r, h, 2 if r > 0.3 else 1)
                         lie.append((sx, sy, r, on + h * 0.62))
                     taken.append((px, py, 1.6))
@@ -7394,7 +7421,15 @@ def c_lighthouse():
         m.box("t_trim", (x, yf - 0.06, 1.48), (1.3, 0.18, 0.06))
         m.box("t_trim", (x, yf - 0.02, 2.0), (0.035, 0.03, 0.9))
         m.box("t_trim", (x, yf - 0.02, 2.02), (1.0, 0.03, 0.045))
-    m.box("t_wood", (CX + 0.62, CY - D / 2 + 0.55, 1.15), (0.06, 0.95, 2.1))      # the door, open inward
+    # the door, open inward, as tall and wide as its frame (it was a slab 80 cm short of it): six upright boards, two ledges and a brace, strap hinges and a latch
+    for k in range(6):
+        m.box("t_wood", (CX + 0.62, CY - D / 2 + 0.315 + 0.2 * k, 1.51), (0.04 + 0.004 * (k % 2), 0.194, 2.76))
+    for z in (0.55, 2.45):
+        m.box("t_wood", (CX + 0.585, CY - D / 2 + 0.815, z), (0.032, 1.12, 0.17))
+        m.box("t_iron", (CX + 0.648, CY - D / 2 + 0.6, z), (0.012, 0.72, 0.05))
+    m.beam("t_wood", (CX + 0.585, CY - D / 2 + 0.34, 0.66), (CX + 0.585, CY - D / 2 + 1.29, 2.34), 0.03, 0.15)
+    for sx in (-1, 1):
+        m.box("t_iron", (CX + 0.62 + sx * 0.045, CY - D / 2 + 1.27, 1.2), (0.04, 0.035, 0.16))
     for x in (CX - 1.9, CX + 1.9):
         m.box("t_glass", (x, CY - D / 2 + 0.02, 2.0), (1.0, 0.06, 0.9))
         m.box("t_glass", (x, CY - D / 2 + 0.22, 2.0), (1.0, 0.04, 0.9))
@@ -9931,80 +9966,6 @@ def c_railtrack():
     return m.finish()
 
 
-def _hug(core, sheets, lift):
-    """Cuts off every part of a scanned rock sheet that hangs in the air, and draws the edge that is left in to the rock.
-    The sheets are square cuts of a scan: where one reached past the top or the end of a cliff its edge curled into the
-    air like a card, with daylight under it (B1984, build 3748: dark flaps against the sky over the canyon camp)."""
-    import bmesh
-    from mathutils.bvhtree import BVHTree
-    tree = BVHTree.FromPolygons([core.matrix_world @ v.co for v in core.data.vertices], [list(p.vertices) for p in core.data.polygons])
-    for o in sheets:
-        back = o.matrix_world.inverted()
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        off = {}
-        for v in bm.verts:
-            co = o.matrix_world @ v.co
-            near, normal, _, dist = tree.find_nearest(co)
-            off[v] = (dist if (co - near).dot(normal) > 0 else 0.0, near, co)
-        loose = [f for f in bm.faces if min(off[v][0] for v in f.verts) > lift]
-        bmesh.ops.delete(bm, geom=loose, context='FACES')
-        for v in bm.verts:
-            dist, near, co = off[v]
-            if dist > lift or (v.is_boundary and dist > 0.1):             # the cut edge goes into the rock
-                v.co = back @ (near + (co - near) * ((-0.05 if v.is_boundary else lift) / dist))
-        bm.to_mesh(o.data)
-        bm.free()
-
-
-def _red_sheets(core, spots, lift=None, size=5.0):
-    """Clads a red rock model with the shapes of scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does (B1984).
-    The sheets wear the model's own bedded rock picture, size meters to a repeat: thinned to a few hundred faces, the
-    scan's own layout ran across the smears between its pieces and drew fans of stripes (build 3756, canyon camp).
-    spots = [(loc, (rx, ry, rz) in degrees, (sx, sy, sz))]; rx about 45 stands a sheet upright facing -y, rz turns it."""
-    from mathutils import Euler
-    bpy.ops.import_scene.gltf(filepath=os.path.join(PH, "rock_face_01", "rock_face_01.gltf"))
-    src = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
-    src.parent = None
-    decimate(src, 0.04)
-    bpy.ops.object.select_all(action='DESELECT')
-    src.select_set(True)
-    bpy.context.view_layer.objects.active = src
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    bb = [Vector(v) for v in src.bound_box]
-    ctr = sum(bb, Vector()) / 8
-    for v in src.data.vertices:
-        v.co -= ctr
-    src.data.materials[0] = bpy.data.materials.get("t_redrock_bed") or bpy.data.materials.new("t_redrock_bed")
-    sheets = []
-    for k, (loc, rot, scale) in enumerate(spots):
-        o = src.copy()
-        o.data = src.data.copy()
-        bpy.context.scene.collection.objects.link(o)
-        o.matrix_world = Matrix.Translation(loc) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
-        o.name = "RedRock%d" % k
-        sheets.append(o)
-    bpy.data.objects.remove(src, do_unlink=True)
-    bpy.context.view_layer.update()
-    if lift is not None:
-        _hug(core, sheets, lift)
-    # One object for all the sheets (Android frame rate, Jan 1, 2027, B2069): 19 to 29 sheets were a draw call each on
-    # every hoodoo, arch and canyon wall. The core stays its own object, first, and the cladding's name still starts
-    # with RedRock: WorldTown.cs makes a canyon wall solid from the child that is neither *_Far nor RedRock*.
-    if not sheets:
-        return [core]
-    clad = join_objects(sheets, "RedRock")
-    bm = bmesh.new()                                                              # the thinned scan's rims end in needles that stick out of the rock: cut them off
-    bm.from_mesh(clad.data)
-    thin = [f for f in bm.faces if sum(len(e.link_faces) == 1 for e in f.edges) >= 2
-            and f.calc_area() < 0.11 * max(e.calc_length() for e in f.edges) ** 2]
-    bmesh.ops.delete(bm, geom=thin, context='FACES')
-    bm.to_mesh(clad.data)
-    bm.free()
-    _box_uv(clad, size)
-    return [core, clad]
-
-
 def c_rockarch():
     """A natural red sandstone arch a rider passes under: 17 m between the feet, 10 m high. Spans along x. Finer rings
     and facets than the first one, bedding ledges up each leg, and fallen blocks at the feet (B1984)."""
@@ -10053,10 +10014,21 @@ def c_rockarch():
         sx = -9.6 if k % 2 == 0 else 9.4
         d = 4.2 + 1.9 * ((k * 0.618) % 1.0)
         # they stay under the sand where the road goes through
-        _blob(m, "t_redrock_bed", (sx + d * math.cos(a), d * 0.8 * math.sin(a), 0.2 if abs(sx + d * math.cos(a)) > 9.0 else -0.15), (1.3 + 0.35 * (k % 3), 1.0 + 0.2 * (k % 2), 0.34), 180 + k, sub=3, rough=0.36, freq=1.7)
+        _blob(m, "t_redrock_bed", (sx + d * math.cos(a), d * 0.8 * math.sin(a), -0.32 if abs(sx + d * math.cos(a)) > 9.0 else -0.15), (1.3 + 0.35 * (k % 3), 1.0 + 0.2 * (k % 2), 0.86 if abs(sx + d * math.cos(a)) > 9.0 else 0.34), 180 + k, sub=3, rough=0.36, freq=1.7)
     ob = m.finish()
-    _box_uv(ob, 4.0)
+    _worn_rock(ob, 84, 0.8, 32000)
     return ob
+
+
+def _worn_rock(ob, seed, size, tris, voxel=0.09):
+    """Lumps of rock piled through each other made into one weathered mass (B1984, Jan 2, 2027: the Stone Arch and Hidden
+    Falls were smooth lumps with sheets of scanned rock stuck on): one skin, worn into beds by _ledges(), thinned to tris."""
+    _one_skin(ob, voxel)
+    _ledges(ob, seed, size, 0.9)
+    _one_skin(ob, voxel)
+    decimate(ob, min(1.0, tris / len(ob.data.polygons)))
+    soften(ob, 48.0)
+    _box_uv(ob, 4.0)
 
 def c_hoodoo():
     """A red rock spire with a harder cap stone, 10 m tall. Beds of sandstone, hard over soft, broken into
@@ -10080,6 +10052,7 @@ def c_hoodoo():
         _blob(m, "t_redrock_bed", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=6, rough=0.45, freq=1.7)
     ob = m.finish()
     _ledges(ob, 3762, 0.62)
+    _one_skin(ob, 0.055)
     decimate(ob, 18000.0 / len(ob.data.polygons))
     soften(ob, 55.0)
     _box_uv(ob, 3.5)
@@ -10107,33 +10080,79 @@ def c_redboulders():
     import random as _r
     rng = _r.Random(3761)
     m = Mesh("RedBoulders")
-    _slab(m, "t_redrock_bed", (0, 0, 0.3), (1.0, 0.78, 0.6), 41, sub=5, rough=0.34, freq=1.4)
+    _slab(m, "t_redrock_bed", (0, 0, 0.3), (1.0, 0.78, 0.6), 41, sub=6, rough=0.34, freq=1.4)
     for k in range(5):
         a = rng.uniform(0, 6.283)
         d = rng.uniform(1.2, 2.6)
         r = rng.uniform(0.28, 0.62)
         _slab(m, "t_redrock_bed", (d * math.cos(a), d * math.sin(a), r * 0.3), (r, r * rng.uniform(0.65, 0.95), r * rng.uniform(0.5, 0.75)),
-              50 + k, sub=4, rough=0.38, freq=1.5)
+              50 + k, sub=5, rough=0.38, freq=1.5)
     ob = m.finish()
     _ledges(ob, 41, 0.6, 0.4)
-    decimate(ob, 1100.0 / len(ob.data.polygons))
-    soften(ob, 45.0)
-    _box_uv(ob, 3.0)
-    return ob
+    return _near_and_far(ob, "RedBoulders", 5200, 900)
+
+
+def _one_skin(ob, voxel, wear=0.35):
+    """The surface _ledges() wears folds over itself at the deep joints, and thinned it showed torn slivers: this draws it
+    again as one skin, worn a little smooth, in triangles. Lay its picture and sharpen its edges afterwards."""
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    mats = [mt for mt in ob.data.materials]
+    for kind, settings in (('REMESH', {"mode": 'VOXEL', "voxel_size": voxel}), ('SMOOTH', {"factor": wear, "iterations": 1}), ('TRIANGULATE', {})):
+        mod = ob.modifiers.new(kind, kind)
+        for key, value in settings.items():
+            setattr(mod, key, value)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    bm = bmesh.new()                                                                  # crumbs: closed-off hollows and chips a few cells across
+    bm.from_mesh(ob.data)
+    seen, crumbs = set(), []
+    for v in bm.verts:
+        if v in seen:
+            continue
+        seen.add(v)
+        piece = [v]
+        for a in piece:
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if b not in seen:
+                    seen.add(b)
+                    piece.append(b)
+        wide = max(max(q.co[i] for q in piece) - min(q.co[i] for q in piece) for i in range(3))
+        if wide < 9 * voxel or (wide < 25 * voxel and min(q.co.z for q in piece) > 0.5):          # the second: one that hangs over the ground
+            crumbs += piece
+    bmesh.ops.delete(bm, geom=crumbs, context='VERTS')
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.materials.clear()
+    for mt in mats:
+        ob.data.materials.append(mt)
+    if not ob.data.uv_layers:
+        ob.data.uv_layers.new(name="UVMap")                                           # the new skin has none
+
+
+def _near_and_far(ob, name, near, far):
+    """A rock worn by _ledges() at two weights: near triangles for one you stand beside, and <name>_Far with far triangles
+    for the rest. In one copy of 1,100 triangles the blocks, set out at up to twice their size, showed flat faces 2 m
+    across (B1984, Jan 2, 2027, by the canyon camp)."""
+    _one_skin(ob, 0.02)
+    decimate(ob, near / len(ob.data.polygons))
+    lite = far_join([ob], name, far / len(ob.data.polygons))
+    for o in (ob, lite):
+        soften(o, 42.0 if o is ob else 50.0)
+        _box_uv(o, 2.2)
+    return [ob, lite]
 
 
 def c_redslab():
     """One long block that came off a red cliff in a piece and lies tipped in the ground, with two chips beside it."""
     m = Mesh("RedSlab")
-    _slab(m, "t_redrock_bed", (0, 0, 0.4), (1.6, 0.9, 0.68), 73, sub=5, rough=0.32, freq=1.3)
+    _slab(m, "t_redrock_bed", (0, 0, 0.4), (1.6, 0.9, 0.68), 73, sub=6, rough=0.32, freq=1.3)
     _slab(m, "t_redrock_bed", (1.9, 0.7, 0.14), (0.5, 0.38, 0.3), 74, sub=4, rough=0.38, freq=1.5)
     _slab(m, "t_redrock_bed", (-1.5, -1.0, 0.1), (0.36, 0.3, 0.24), 75, sub=4, rough=0.38, freq=1.5)
     ob = m.finish()
     _ledges(ob, 73, 0.7, 0.45)
-    decimate(ob, 800.0 / len(ob.data.polygons))
-    soften(ob, 45.0)
-    _box_uv(ob, 3.0)
-    return ob
+    return _near_and_far(ob, "RedSlab", 3600, 650)
 
 
 def _ledges(ob, seed=1984, size=1.0, deep=1.0):
@@ -10231,13 +10250,22 @@ def c_canyonwall():
         ob = m.finish()
         if close:
             _ledges(ob)
+            _one_skin(ob, 0.09)
+            # Its back is in the slope: a quarter of the triangles went there. Thinned first, the rest go to the face.
+            bpy.ops.object.mode_set(mode='OBJECT')
+            for p in ob.data.polygons:
+                p.select = p.center.y > 5.6 and p.center.z < 13.0
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.mesh.select_mode(type='FACE')
+            bpy.ops.mesh.decimate(ratio=0.03)
+            bpy.ops.object.mode_set(mode='OBJECT')
             decimate(ob, min(1.0, 92000.0 / len(ob.data.polygons)))
             near = far_join([ob], "CanyonWall", 27000.0 / len(ob.data.polygons))
             mid = far_join([near], "CanyonWall", 7000.0 / 27000.0)
             for o, name in ((near, "CanyonWall"), (mid, "CanyonWall_Mid")):
                 o.name = o.data.name = name
         for o in ([near, mid, ob] if close else [ob]):
-            soften(o, 62.0 if o is ob and close else 50.0)
+            soften(o, 48.0 if o is ob and close else 50.0)
             # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
             # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
             _box_uv(o, 5.0)
@@ -10298,18 +10326,6 @@ def c_waterfall():
         at, sz = (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1), (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random())
         if abs(at[0]) > 2.9:                                                      # none where the water lands: they hid its foot
             _blob(m, "t_redrock_bed", at, sz, 60 + k, sub=2, rough=0.4, freq=2.2)
-    spots = []                                                                    # scanned rock over the face, either side of the fall
-    for row, (z, sc) in enumerate(((2.4, 2.0), (6.6, 2.1), (10.6, 1.9))):
-        for sx in (-1, 1):
-            for col, x in enumerate((3.9, 8.6, 12.6)):
-                if row == 2 and col == 2:
-                    continue
-                face = 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.5) ** 2))
-                spots.append(((sx * x, face - 0.2 + (1.4 if col == 2 else 0.0), z), (44 - 6 * row, 0, sx * (8 + 24 * col)), (sc, 1.5, sc * 0.95)))
-    for sx in (-1, 1):                                                            # and round the two buttresses beside it
-        spots += [((sx * 8.7, -2.3, 2.4), (44, 0, sx * 6), (2.2, 1.5, 2.0)), ((sx * 8.7, -1.5, 6.4), (30, 0, sx * 10), (2.0, 1.5, 1.5)),
-                  ((sx * 12.6, -0.6, 2.6), (44, 0, sx * 62), (2.0, 1.5, 2.0)), ((sx * 5.0, -1.6, 2.2), (44, 0, -sx * 48), (1.5, 1.4, 1.7))]
-    spots += [((-6.5, 5.4, 12.4), (8, 0, -30), (2.2, 1.5, 1.2)), ((6.5, 5.4, 12.4), (8, 0, 30), (2.2, 1.5, 1.2))]
     # Build 3738: the ground behind the fall is only 3 m above the pool, so the 14 m face stood alone like a dropped
     # block. Shoulders of rock now step down from it on both sides and behind, to the ground: an outcrop, not a chunk.
     for sx in (-1, 1):
@@ -10317,15 +10333,12 @@ def c_waterfall():
             x, top = sx * (15.5 + 5.2 * k), 10.2 - 2.7 * k
             y = 2.5 + 1.2 * k
             _blob(m, "t_redrock_bed", (x, y, top * 0.35), (5.2, 5.4 - 0.4 * k, top * 0.72), 300 + 10 * k + sx, sub=4, rough=0.3, freq=1.5)
-            spots.append(((x, y - 4.3 + 0.3 * k, top * 0.42), (42, 0, sx * (14 + 9 * k)), (1.9 - 0.2 * k, 1.5, max(0.8, top / 6.2))))
-            spots.append(((x + sx * 2.0, y + 1.0, top * 0.98), (8, 0, sx * 25), (1.7, 1.4, 1.0)))
     for k in range(5):                                                            # and a broken back slope behind the lip
         x, y, top = -12.0 + 6.0 * k, 11.5 + 2.5 * (k % 2), 8.5 - 1.6 * abs(k - 2)
         _blob(m, "t_redrock_bed", (x, y, top * 0.3), (5.5, 5.0, top * 0.75), 340 + k, sub=4, rough=0.3, freq=1.5)
-        spots.append(((x, y + 3.6, top * 0.4), (40, 0, 180 + 12 * (k - 2)), (1.9, 1.5, max(0.8, top / 6.0))))
     ob = m.finish()
-    _box_uv(ob, 5.0, "t_redrock_bed")                                             # laid face by face the picture read as fish scales on every boulder
-    rock = _red_sheets(ob, spots, lift=1.5)
+    _worn_rock(ob, 1984, 1.0, 62000, 0.11)
+    rock = [ob]
     return rock + fall_water(rock)
 
 
@@ -15141,7 +15154,7 @@ def mer_stable():
     # wall, bridles on pegs, and a lantern over each stall's front.
     lived = random.Random("mer stable stalls")
     for x in (-4.95, -1.65, 1.65, 4.95):
-        for _ in range(230):                                                                  # cut weed strewn over the tiles, deeper at the back
+        for _ in range(190):                                                                  # cut weed strewn over the tiles, deeper at the back
             px, py = x + lived.uniform(-1.42, 1.42), 2.1 - 2.6 * lived.random() ** 1.7
             a, ln, w = lived.uniform(0, math.tau), lived.uniform(0.14, 0.34), lived.uniform(0.016, 0.032)
             f, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
@@ -15186,14 +15199,63 @@ def mer_stable():
     for k in range(70):                                                                       # weed rooted between the roof tiles, thick near the ribs
         x = wild.choice((-6.9, -3.3, 0.0, 3.3, 6.9)) + wild.gauss(0, 0.5) if k % 3 else wild.uniform(-6.7, 6.7)
         x, a = max(-6.8, min(6.8, x)), math.pi * min(0.97, max(0.04, wild.gauss(0.34, 0.2)))
-        soft.grass(m, "m_seagrass", (x, 0.35 - 3.24 * math.cos(a), 3.59 + 1.75 * math.sin(a)), wild, n=12, h=wild.uniform(0.1, 0.34), spread=wild.uniform(0.06, 0.16), wide=0.014)
+        soft.grass(m, "m_seagrass", (x, 0.35 - 3.24 * math.cos(a), 3.59 + 1.75 * math.sin(a)), wild, n=7, h=wild.uniform(0.1, 0.34), spread=wild.uniform(0.06, 0.16), wide=0.018)
     for k in range(60):                                                                       # and along the plinth, all around
         x, y = (wild.uniform(-7.0, 7.0), wild.choice((-3.05, 3.65, 3.5))) if k % 4 else (wild.choice((-7.05, 7.05)), wild.uniform(-3.0, 3.5))
-        soft.grass(m, "m_seagrass", (x, y, 0.0), wild, n=14, h=wild.uniform(0.16, 0.6), spread=wild.uniform(0.08, 0.2), wide=0.016)
+        soft.grass(m, "m_seagrass", (x, y, 0.0), wild, n=9, h=wild.uniform(0.16, 0.6), spread=wild.uniform(0.08, 0.2), wide=0.021)
     for k in range(12):                                                                       # stones fallen from it
         x, y, r = wild.uniform(-7.4, 7.4), wild.choice((-3.4, 4.0)) + wild.uniform(-0.3, 0.3), wild.uniform(0.09, 0.26)
         if y > 0 or abs(abs(x) % 3.3) < 0.75 or abs(abs(x) % 3.3) > 2.55:                      # never in a stall's way in
             _slab(m, "m_reefrock", (x, y, r * 0.3), (r * 1.3, r, r * 0.7), 760 + k, sub=3, rough=0.26, freq=1.3)
+    # The yard (B1984, build 3770: the stalls opened straight onto bare sand): old slabs the mer-horses come and go over, sand drifted
+    # in from its edges, two mooring posts with a ring each in line with the partitions, and the day's kelp in baskets.
+    yard = random.Random("mer stable yard")
+    x = -6.9
+    while x < 6.8:
+        x1 = min(6.9, x + yard.uniform(0.7, 1.25))
+        y = -3.36
+        while y > -8.9:
+            y1 = y - yard.uniform(0.75, 1.5)
+            cx, cy = (x + x1) / 2, (y + y1) / 2
+            d = 0.16 + 0.5 * max(0.0, (-cy - 4.6) / 4.0) ** 1.6 + 0.30 * max(0.0, abs(cx) / 6.9 - 0.45) + 0.20 * math.sin(cx * 0.9 + 1.3 * math.sin(cy)) + yard.uniform(-0.05, 0.05)
+            top = 0.055 - 0.13 * max(0.0, d)
+            if top > -0.02 and yard.random() > 0.05:
+                tip = (yard.gauss(0, 0.008), yard.gauss(0, 0.008)) if yard.random() < 0.85 else (yard.uniform(-0.04, 0.04), yard.uniform(-0.04, 0.04))
+                _paver(m, yard, x, x1, y1, y, top, tip, "m_paving_old" if yard.random() < 0.3 else "m_paving")
+                if yard.random() < 0.16:
+                    soft.grass(m, "m_seagrass", (x, y1, 0.0), yard, n=7, h=yard.uniform(0.12, 0.3), spread=0.09, wide=0.016)
+            y = y1
+        x = x1
+    for sx in (-3.3, 3.3):
+        m.cyl("m_stone", (sx, -5.9, -0.05), 0.24, 0.17, sides=16, r1=0.21)
+        m.cyl("m_column", (sx, -5.9, 0.12), 0.155, 0.92, sides=16, r1=0.125)
+        m.cyl("m_shell", (sx, -5.9, 1.04), 0.17, 0.07, sides=16, r1=0.15)
+        _ball(m, "m_shell", (sx, -5.9, 1.14), 0.115)
+        ring = [Vector((sx + 0.085 * math.sin(math.tau * k / 14), -6.065, 0.80 + 0.085 * math.cos(math.tau * k / 14))) for k in range(15)]
+        for a, b in zip(ring, ring[1:]):
+            m.beam("t_bronze", a, b, 0.018)
+        m.beam("t_bronze", (sx, -6.0, 0.89), (sx, -6.085, 0.885), 0.03)
+        for k in range(3):                                                                    # a rope made fast round it, its end on the slabs
+            hoop = [Vector((sx + 0.155 * math.cos(math.tau * v / 10), -5.9 + 0.155 * math.sin(math.tau * v / 10), 0.50 + 0.026 * (k + v / 10))) for v in range(11)]
+            for a, b in zip(hoop, hoop[1:]):
+                m.beam("t_rope", a, b, 0.024)
+        tail = [Vector((sx + 0.15, -5.95, 0.5)), Vector((sx + 0.21, -6.0, 0.28)), Vector((sx + 0.26, -6.08, 0.09)), Vector((sx + 0.42, -6.22, 0.075)), Vector((sx + 0.60, -6.14, 0.075)), Vector((sx + 0.66, -5.98, 0.075))]
+        for a, b in zip(tail, tail[1:]):
+            m.beam("t_rope", a, b, 0.024)
+    for bx, by, r in ((-6.35, -3.95, 0.30), (-6.0, -4.65, 0.25), (6.35, -4.1, 0.28)):                      # baskets woven of weed stalks, heaped with cut kelp
+        m.cyl("t_wicker", (bx, by, 0.0), r * 0.80, 0.46, sides=20, r1=r)
+        hoop = [Vector((bx + r * math.cos(math.tau * v / 20), by + r * math.sin(math.tau * v / 20), 0.46 + 0.008 * (-1) ** v)) for v in range(21)]
+        for a, b in zip(hoop, hoop[1:]):
+            m.beam("t_wicker", a, b, 0.045)
+        m.cyl("m_kelp", (bx, by, 0.44), r * 0.94, 0.12, sides=14, r1=r * 0.42)
+        for k in range(6):
+            a = math.tau * k / 6 + yard.uniform(-0.3, 0.3)
+            soft.strand(m, (bx + r * 0.6 * math.cos(a), by + r * 0.6 * math.sin(a), 0.53), (math.cos(a), math.sin(a), 0), yard.uniform(0.16, 0.36), yard, blades=3, size=0.8)
+        for k in range(26):                                                                    # cut blades lying every way over the heap
+            a, d, ln = yard.uniform(0, math.tau), r * 0.62 * math.sqrt(yard.random()), yard.uniform(0.14, 0.28)
+            f, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)) * yard.uniform(0.018, 0.034)
+            c = Vector((bx + d * math.cos(a * 3.1), by + d * math.sin(a * 3.1), 0.60 - 0.10 * (d / r) ** 2 + yard.uniform(0, 0.02)))
+            m.poly("m_kelpleaf", [c - f * ln / 2 - Vector((0, 0, 0.05)), c - t, c + f * ln / 2 - Vector((0, 0, 0.06)), c + t])
     for x in (-5.9, -4.0, -2.6, -0.7, 0.7, 2.6, 4.0, 5.9):                                    # kelp hung from the lintel
         soft.strand(m, (x, -2.66, 3.82), (0, -1, 0), 0.55 + 0.25 * rnd.random(), rnd, blades=6)
     ob = m.finish()
@@ -15531,6 +15593,32 @@ def giant_clam(m, z_lip, r=2.0, gape=56, folds=6):
     sheet(rows, "m_reef_rose", True)
 
 
+def _paver(m, rnd, x0, x1, y0, y1, top, tip, mat):
+    """One worn paving slab on the sea floor, its top at `top` and tipped by `tip`, its corners rounded and its edges worn down."""
+    bm = m.bm
+    g = 0.012
+    xs, ys = (x0 + g, x1 - g), (y0 + g, y1 - g)
+    n = [Vector((xs[a] + rnd.uniform(-0.02, 0.02), ys[b] + rnd.uniform(-0.02, 0.02), 0)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    mid = Vector(((x0 + x1) / 2, (y0 + y1) / 2, 0))
+    ring = []                                                        # the corners worn round and the edges worn down
+    for k in range(4):
+        a, b, c = n[k - 1], n[k], n[(k + 1) % 4]
+        r = rnd.uniform(0.03, 0.11)
+        ring += [b + (a - b).normalized() * r, b + (c - b).normalized() * r]
+    z = lambda q, d=0.0: top + tip[0] * (q.x - mid.x) + tip[1] * (q.y - mid.y) - d
+    low = [bm.verts.new((q.x, q.y, -0.16)) for q in ring]
+    rim = [bm.verts.new((q.x, q.y, z(q, 0.022))) for q in ring]
+    face = []
+    for q in ring:
+        w = q + (mid - q).normalized() * 0.035
+        face.append(bm.verts.new((w.x, w.y, z(w))))
+    fs = [bm.faces.new(face)]
+    for k in range(8):
+        j = (k + 1) % 8
+        fs += [bm.faces.new((low[k], low[j], rim[j], rim[k])), bm.faces.new((rim[k], rim[j], face[j], face[k]))]
+    m._tag(fs, mat)
+
+
 def mer_paving():
     """The processional way to the plaza (B1984, build 3769: the arches and columns stood on bare sand): worn slabs laid in courses
     between low curbs, some sunk or tipped, and sand drifted over a good part of them. 60 m long, along x; z = 0 is the sand."""
@@ -15545,30 +15633,7 @@ def mer_paving():
         a = math.sin(x * 0.31 + 1.2 * math.sin(y * 0.7)) + 0.8 * math.sin(x * 0.13 + y * 0.55 + 2.0) + 0.45 * math.sin(x * 0.9 - y * 1.1)
         return max(0.0, min(1.0, 0.34 + 0.30 * a + 0.16 * (abs(y) / wide) ** 2))
 
-    def slab(x0, x1, y0, y1, top, tip, mat):
-        bm = m.bm
-        g = 0.012
-        xs, ys = (x0 + g, x1 - g), (y0 + g, y1 - g)
-        n = [Vector((xs[a] + rnd.uniform(-0.02, 0.02), ys[b] + rnd.uniform(-0.02, 0.02), 0)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
-        mid = Vector(((x0 + x1) / 2, (y0 + y1) / 2, 0))
-        ring = []                                                        # the corners worn round and the edges worn down
-        for k in range(4):
-            a, b, c = n[k - 1], n[k], n[(k + 1) % 4]
-            r = rnd.uniform(0.03, 0.11)
-            ring += [b + (a - b).normalized() * r, b + (c - b).normalized() * r]
-        z = lambda q, d=0.0: top + tip[0] * (q.x - mid.x) + tip[1] * (q.y - mid.y) - d
-        low = [bm.verts.new((q.x, q.y, -0.16)) for q in ring]
-        rim = [bm.verts.new((q.x, q.y, z(q, 0.022))) for q in ring]
-        face = []
-        for q in ring:
-            w = q + (mid - q).normalized() * 0.035
-            face.append(bm.verts.new((w.x, w.y, z(w))))
-        fs = [bm.faces.new(face)]
-        for k in range(8):
-            j = (k + 1) % 8
-            fs += [bm.faces.new((low[k], low[j], rim[j], rim[k])), bm.faces.new((rim[k], rim[j], face[j], face[k]))]
-        m._tag(fs, mat)
-
+    slab = lambda *a: _paver(m, rnd, *a)
     piers = [(-46 + d, s * 3.0) for d in (22, 44, 66) for s in (-1, 1)]
     weeds = []
     x = -long / 2
@@ -16319,36 +16384,15 @@ COUNTRY_MODELS += LODGING_MODELS             # a full or --country-only build ma
 
 
 def water_trough():
-    """A plank horse trough on legs with water in it (B520), 2.0 x 0.6 m.
-    (B1984, build 3766: solid slabs with iron bars through them read as a planter box.) Three boards to a side with a
-    dark seam between them, the sides leaning out a little, a cap board round the rim, iron straps wrapped round the
-    outside only, corner posts standing proud, and the water a hand's width below the rim."""
+    """A wooden horse trough on legs with water in it (B520), 2.0 x 0.7 m, built from separate boards by
+    Tools/blender/town_trough.py (B1984); run that alone to remake only this model."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender"))
+    import town_trough
     m = Mesh("WaterTrough")
-    L, W, H = 2.0, 0.62, 0.62
-    m.box("t_wood_old", (0, 0, 0.16), (L - 0.04, W - 0.06, 0.05))                          # the floor
-    lean = math.radians(4)
-    for sgn in (-1, 1):
-        for k in range(3):                                                                # side boards, a seam between each
-            z = 0.185 + 0.071 + k * 0.142
-            m.box("t_wood_old" if k != 1 else "t_wood", (0, sgn * (W / 2 - 0.05 + (z - 0.185) * math.tan(lean)), z),
-                  (L - 0.1, 0.045, 0.138), rot=(sgn * lean, 0, 0))
-        for k in range(3):                                                                # end boards
-            z = 0.185 + 0.071 + k * 0.142
-            m.box("t_wood_old" if k != 1 else "t_wood", (sgn * (L / 2 - 0.07), 0, z), (0.045, W - 0.08, 0.138))
-        m.box("t_wood", (0, sgn * (W / 2 - 0.02), H + 0.0), (L + 0.04, 0.09, 0.035))   # cap boards
-        m.box("t_wood", (sgn * (L / 2 - 0.04), 0, H + 0.0), (0.09, W + 0.08, 0.035))
-        for y in (-1, 1):                                                                  # corner posts down to the ground
-            m.box("t_wood_old", (sgn * (L / 2 - 0.05), y * (W / 2 - 0.02), H / 2), (0.08, 0.08, H))
-    for x in (-0.55, 0.55):                                                               # iron straps round the outside
-        for sgn in (-1, 1):
-            m.box("t_iron", (x, sgn * (W / 2 - 0.006), 0.4), (0.05, 0.008, 0.42), rot=(sgn * lean, 0, 0))
-        m.box("t_iron", (x, 0, 0.131), (0.05, W - 0.02, 0.008))
-    m.box("t_water", (0, 0, H - 0.1), (L - 0.16, W - 0.08, 0.02))
-    for sgn in (-1, 1):                                                                   # a green line where the water sits
-        m.box("t_moss", (0, sgn * (W / 2 - 0.051), H - 0.085), (L - 0.16, 0.004, 0.03))
-        m.box("t_moss", (sgn * (L / 2 - 0.096), 0, H - 0.085), (0.004, W - 0.16, 0.03))
-    m.cyl("t_wood", (L / 2 - 0.02, 0, 0.27), 0.025, 0.05, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))   # the drain bung in one end
-    return m.finish()
+    m.box("t_stallframe", (0, 0, 0.3), (2.0, 0.6, 0.6))                                       # stand-in
+    ob = m.finish()
+    town_trough.dress(ob)
+    return ob
 
 
 def bench():
@@ -17637,7 +17681,7 @@ def export_mer():
             mer_tiles.lay(ob)
         mer_growth.stain(ob)
         soften(ob, recalc=name in ("MerArch", "MerStable"))
-        far = sea_far(ob, 6500, 7, 1) if name == "MerTheater" else sea_far(ob, 6500, 9, 2) if name == "MerStable" else None
+        far = sea_far(ob, 6500, 7, 1) if name == "MerTheater" else sea_far(ob, 7500, 9, 2) if name == "MerStable" else None
         export([ob] + [o for o in (goods, far) if o is not None], name, smooth=True)
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []

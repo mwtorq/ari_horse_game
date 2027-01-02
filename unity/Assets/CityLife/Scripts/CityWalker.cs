@@ -24,7 +24,7 @@ namespace CityLife
         // Sidewalk life: two people who know each other stop to chat a while (one talks, one listens), and now and
         // then someone stops to look in a shop window.
         [System.NonSerialized] public CityWalker chatWith;
-        float chatUntil, chatAgainAt, lookCheckAt;
+        float chatUntil, chatAgainAt, lookCheckAt, listenAgainAt;
         Vector3 faceDir;
         bool facing;
         public bool Chatting => chatWith != null;
@@ -182,6 +182,17 @@ namespace CityLife
                     if (Random.value > 0.22f) break;
                     float until = Time.time + Random.Range(7f, 16f);
                     StartChat(o, until, 0); o.StartChat(this, until, 1);
+                    return;
+                }
+            }
+            // Someone plays the guitar right here: about one in three stops to listen a while (B2536).
+            if (Time.time >= listenAgainAt && CityBusker.Near(transform.position, out Vector3 player))
+            {
+                listenAgainAt = Time.time + 60f;
+                if (Random.value < 0.35f)
+                {
+                    faceDir = CityLife.Flat(player - transform.position).normalized; facing = true;
+                    standUntil = Time.time + Random.Range(8f, 20f);
                     return;
                 }
             }

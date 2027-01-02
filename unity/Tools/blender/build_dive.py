@@ -476,20 +476,21 @@ def braincoral():
 
 def tablecoral():
     """A table coral, one colony of three tiers: thin dished plates on trumpet stalks, their rims broken into short fingers,
-    with little upright branches all over the top (B1984: the plates were smooth slabs on posts, with polyps as big as plums)."""
+    with little upright branches all over the top (B1984: the plates were smooth slabs on posts, with polyps as big as plums; then
+    their rims were torn like slate and the pits still a finger wide). The edge grows in a fringe of fingers, close set and turned up."""
     parts = []
-    rnd = random.Random(429)
+    rnd, FINE = random.Random(429), 6.2                                              # the picture's repeats a meter: pits of under a centimeter
     for k, (x, y, z, q) in enumerate(((0, 0, 0.46, 0.62), (0.36, 0.28, 0.27, 0.42), (-0.38, 0.10, 0.18, 0.38))):
-        N, off = 44, Vector((k * 7.3, 2.1, 0.4))
+        N, off = 52, Vector((k * 7.3, 2.1, 0.4))
         foot = Vector((x * 0.45, y * 0.45, -0.06))                                          # the stalks lean out from one foot
-        finger = [rnd.uniform(-0.07, 0.05) + (0.05 if j % 2 else -0.05) for j in range(N)]
+        finger = [rnd.uniform(-0.035, 0.025) for j in range(N)]
         def rim(a):
             return 1 + 0.34 * noise.noise(Vector((math.cos(a) * 1.1, math.sin(a) * 1.1, 0)) + off) + 0.14 * noise.noise(Vector((math.cos(a) * 3.1, math.sin(a) * 3.1, 0)) + off)
         def top(ex, ey, rr):
             """Height of the upper face: a shallow dish that waves a little."""
             return z + q * (0.13 * rr ** 2.2 + 0.11 * noise.noise(Vector((ex * 2.6, ey * 2.6, 1.0)) + off))
         P, UV = [], []
-        prof = [(0.02, 0), (0.30, 0), (0.58, 0), (0.82, 0), (1.0, 0), (0.97, -0.018), (0.72, -0.032), (0.40, -0.055), (0.17, -0.12), (0.10, -0.5), (0.13, -1.0)]
+        prof = [(0.02, 0), (0.30, 0), (0.58, 0), (0.82, 0), (1.0, 0), (0.985, -0.011), (0.72, -0.032), (0.40, -0.055), (0.17, -0.12), (0.10, -0.5), (0.13, -1.0)]
         for n, (rr, h) in enumerate(prof):
             row, uvs = [], []
             for j in range(N):
@@ -502,7 +503,7 @@ def tablecoral():
                     t = (-h - 0.12) / 0.88                                                   # down the stalk to the foot
                     at = Vector((x + ex, y + ey, z - 0.12 * q)).lerp(foot + Vector((ex, ey, 0)), max(0.0, t))
                 row.append(tuple(at))
-                uvs.append((ex * 2.6 + k * 0.37, ey * 2.6) if h > -0.1 else (j / N * 0.8, at.z * 2.6))
+                uvs.append((ex * FINE + k * 0.37, ey * FINE) if h > -0.1 else (j / N * 0.8 * FINE / 2.6, at.z * FINE))
             P.append(row)
             UV.append(uvs)
         bm = bmesh.new()
@@ -515,20 +516,28 @@ def tablecoral():
                 for l, (a, b) in zip(f.loops, ((i, j), (i, m), (i + 1, m), (i + 1, j))):
                     l[uv].uv = UV[a][b]
         bm.faces.new(V[0])
-        for _ in range(int(105 * q)):                                                        # the small branches on top, leaning outward
-            a, rr = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0.03, 0.9))
-            e = q * rr * rim(a)
-            ex, ey = math.cos(a) * e, math.sin(a) * e
-            c = Vector((x + ex, y + ey, top(ex, ey, rr) - 0.006))
-            tip = c + Vector((math.cos(a) * 0.014 * rr, math.sin(a) * 0.014 * rr, rnd.uniform(0.022, 0.045)))
-            r, ring = rnd.uniform(0.008, 0.013), []
-            for t in range(4):
-                b = a + t * math.pi / 2
-                ring.append((bm.verts.new(c + Vector((math.cos(b) * r, math.sin(b) * r, 0))), bm.verts.new(tip + Vector((math.cos(b) * r * 0.6, math.sin(b) * r * 0.6, 0)))))
-            fs = [bm.faces.new((ring[t][0], ring[(t + 1) % 4][0], ring[(t + 1) % 4][1], ring[t][1])) for t in range(4)] + [bm.faces.new([w[1] for w in ring])]
+        def branch(c, tip, r, turn):
+            """One small branch, three-sided and blunt."""
+            ring = []
+            for t in range(3):
+                w = turn + t * math.tau / 3
+                o = Vector((math.cos(w), math.sin(w), 0))
+                ring.append((bm.verts.new(c + o * r), bm.verts.new(tip + o * r * 0.55)))
+            fs = [bm.faces.new((ring[t][0], ring[(t + 1) % 3][0], ring[(t + 1) % 3][1], ring[t][1])) for t in range(3)] + [bm.faces.new([w[1] for w in ring])]
             for f in fs:
                 for l in f.loops:
-                    l[uv].uv = (ex * 2.6 + k * 0.37 + (l.vert.co.z - c.z) * 1.5, ey * 2.6)
+                    l[uv].uv = (c.x * FINE + k * 0.37 + (l.vert.co.z - c.z) * 3.0, c.y * FINE + (l.vert.co - c).dot(o) * 3.0)
+        for _ in range(int(160 * q)):                                                        # the small branches on top, leaning outward, thicker toward the edge
+            a, rr = rnd.uniform(0, math.tau), rnd.uniform(0.04, 0.93) ** 0.42
+            e = q * rr * rim(a)
+            c = Vector((x + math.cos(a) * e, y + math.sin(a) * e, top(math.cos(a) * e, math.sin(a) * e, rr) - 0.006))
+            branch(c, c + Vector((math.cos(a) * 0.020 * rr, math.sin(a) * 0.020 * rr, rnd.uniform(0.018, 0.038))), rnd.uniform(0.0065, 0.0105), a)
+        for j in range(int(92 * q ** 0.7)):                                                 # the fringe: fingers off the edge, outward and up
+            a = (j + rnd.uniform(-0.3, 0.3)) / int(92 * q ** 0.7) * math.tau
+            e = q * rim(a) * 0.975
+            out = Vector((math.cos(a), math.sin(a), 0))
+            c = Vector((x, y, 0)) + out * e + Vector((0, 0, top(out.x * e, out.y * e, 1.0) - 0.008))
+            branch(c, c + out * rnd.uniform(0.022, 0.050) + Vector((-out.y, out.x, 0)) * rnd.uniform(-0.012, 0.012) + Vector((0, 0, rnd.uniform(0.004, 0.024))), rnd.uniform(0.009, 0.014), a)
         parts.append(obj("plate", bm, "dive_reef_violet"))
     return join(parts, "DiveTableCoral")
 
