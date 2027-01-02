@@ -913,7 +913,7 @@ namespace Breeds.EditorTools
             Matrix4x4 over = src.bindposes[toHair[shared]].inverse * coatBind[shared];
             for (int i = 0; i < coatVerts.Length; i++) coatVerts[i] = over.MultiplyPoint3x4(coatVerts[i]);
 
-            const int Steps = 60, Tufts = 44, Sheets = 5;
+            const int Steps = 60, Tufts = 80, Sheets = 5;
             var skinAt = new Vector3[Steps + 1]; var who = new int[Steps + 1];
             for (int q = 0; q <= Steps; q++)
             {
@@ -941,7 +941,7 @@ namespace Breeds.EditorTools
 
             int seed = 7;
             float Rnd() { seed = unchecked(seed * 1103515245 + 12345) & 0x7FFFFFFF; return (seed >> 8) % 10000 / 10000f; }
-            float H = 0.07f * L, W = 0.055f * L;
+            float H = 0.07f * L, W = 0.03f * L;
             var nv = new List<Vector3>(verts); var nn = new List<Vector3>(); var from = new List<int>(); var uvs = new List<Vector2>(); var tri = new List<int>();
             for (int j = 0; j < Tufts; j++)
                 for (int sheet = 0; sheet < Sheets; sheet++)
@@ -961,7 +961,7 @@ namespace Breeds.EditorTools
                     Vector3 w = a * (W * 0.5f * wide) + side * (W * 0.3f * turn);
                     float v0 = 0.65f + 0.23f * Rnd();
                     int i0 = nv.Count;
-                    nv.Add(root - w); nv.Add(root + w); nv.Add(tip + w * 1.15f); nv.Add(tip - w * 1.15f);
+                    nv.Add(root - w); nv.Add(root + w); nv.Add(tip + w * 0.7f); nv.Add(tip - w * 0.7f);
                     uvs.Add(new Vector2(0.985f, v0)); uvs.Add(new Vector2(0.985f, v0 + 0.07f)); uvs.Add(new Vector2(0.815f, v0 + 0.07f)); uvs.Add(new Vector2(0.815f, v0));
                     // Lit like the crest they stand on, not as flat cards.
                     Vector3 lit = (nrm + side * (s + lean)).normalized;

@@ -192,8 +192,8 @@ def foal_fuzz(o, arm, crest, gname, mane, cls):
     gone = set(int(i) for i in mane)
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
-    N, SHEETS = 44, 5
-    H = 0.07 * L; W = 0.055 * L; SIDE = np.array([1.0, 0.0, 0.0])
+    N, SHEETS = 80, 5
+    H = 0.07 * L; W = 0.03 * L; SIDE = np.array([1.0, 0.0, 0.0])
     # The tufts grow from the skin: the top of the coat under each step of the crest, with that skin's own weights.
     # The hair's own crest sits above the skin, and short hair rooted there shows daylight under it.
     coat = next(c for c in bpy.data.objects if c.type == 'MESH' and c.parent == o.parent and c.vertex_groups and c.data.materials and "coat" in c.data.materials[0].name)
@@ -232,7 +232,7 @@ def foal_fuzz(o, arm, crest, gname, mane, cls):
             tip = b + nrm * h * (1 - 0.25 * abs(s)) + SIDE * h * (0.55 * s + 0.5 * (rnd() - 0.5)) + a * h * 0.9 * (rnd() - 0.5)
             w = a * W * 0.5 * (0.7 + 0.6 * rnd()) + SIDE * W * 0.3 * (rnd() - 0.5)
             v0 = 0.65 + 0.23 * rnd(); i0 = len(verts)
-            verts += [root - w, root + w, tip + w * 1.15, tip - w * 1.15]; groups += [weights(k)] * 4
+            verts += [root - w, root + w, tip + w * 0.7, tip - w * 0.7]; groups += [weights(k)] * 4
             uvs += [(0.985, v0), (0.985, v0 + 0.07), (0.815, v0 + 0.07), (0.815, v0)]
             faces += [(i0, i0 + 1, i0 + 2, i0 + 3)]
     # The grown mane goes, and the forelock is drawn in toward the poll.
