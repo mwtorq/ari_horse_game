@@ -822,6 +822,7 @@ Each sport has a venue out in the countryside, with a host:
   - Leafy evergreen shrubs grow along its house walls, and ten shade trees stand on and around the green.
   - Behind its houses hang two lines of washing and stand two outhouses, and a rain barrel stands at the tea room.
   - The bison have a hump that slopes back in a long line to the loins, a deep level belly, and heavy hindquarters and thighs.
+  - They stand square on short upright forelegs with the head out in front, and all four hooves stay on the ground while they graze (B1984).
   - Their range has dry dust bowls where the herd rolls, with trodden lines between them, the salt and the trough.
 - the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
   Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
@@ -865,6 +866,7 @@ Each sport has a venue out in the countryside, with a host:
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
   - Small groves and lone field trees stand in the open country, along its roads, and on the steep green bluffs (B2355).
   - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
+  - Water lilies with white flowers float in the ponds' shallows, and here and there an old tree has fallen in from the bank; the lilies are gone while a pond is frozen (B1984).
   - Where a road fords a river or brook the water is clear enough to see the stony bed and breaks white in places, lines of stones edge the track, and a marked depth post stands on each bank (B1984).
   - Pools in the caves, the Old Quarry and the Gem Mine mirror the lantern-lit rock around them (B1984).
   - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.

@@ -337,6 +337,7 @@ namespace World.EditorTools
             { "t_palmdry", new Spec(null, null, C(0.55f, 0.45f, 0.29f), 0.03f) },
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
+            { "t_lily", new Spec(Tex + "town_lily_diff.jpg", null, Color.white, 0.30f) },      // water lilies on the ponds (B1984, Tools/world/make_lily_tex.py)
             { "t_reed", new Spec(null, null, C(0.43f, 0.53f, 0.25f), 0.06f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
             { "t_willowleaf", new Spec(Tex + "willow_twig_atlas.png", null, C(1.15f, 1.15f, 1.05f), 0.08f) },     // leafy twigs of the willows along the water, cut out (B1984, Tools/world/make_willow_tex.py)
             // shop interiors (B172)
@@ -750,6 +751,13 @@ namespace World.EditorTools
             }
             WorldSkyline.Clear();
             sea.river = pts.ToArray();
+            // The water lilies die back under the ice: each pond hides its own while it is frozen (B1984).
+            var lilies = parent.root.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.StartsWith("LilyPads") || (r.transform.parent != null && r.transform.parent.name.StartsWith("LilyPads"))).ToArray();
+            foreach (var wi in parent.GetComponentsInChildren<WorldIce>(true))
+            {
+                var over = wi.GetComponent<MeshRenderer>().bounds;
+                wi.lilies = lilies.Where(r => Mathf.Abs(r.transform.position.x - over.center.x) < over.extents.x + 3f && Mathf.Abs(r.transform.position.z - over.center.z) < over.extents.z + 3f).ToArray();
+            }
             Debug.Log($"[World] ponds that freeze in winter: {ponds}");
             Debug.Log($"[World] rivers: {n}, {pts.Count} points");
         }
@@ -1242,7 +1250,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_lily" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -2102,7 +2110,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" ? 0.008f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
         /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>
