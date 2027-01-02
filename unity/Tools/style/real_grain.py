@@ -65,7 +65,7 @@ LIST = {
     "trim_worn_diff.jpg": ((173, 167, 149), 0.9, 0.95),
     "barn_red_worn_diff.jpg": ((132, 54, 45), 0.7, 0.5),
     "paint_white_diff.jpg": ((206, 203, 196), 1, 1),
-    "city_asphalt_diff.jpg": ((86, 87, 91), 0.6, 1),
+    "city_asphalt_diff.jpg": ((89, 88, 87), 0.6, 1),
     "tree02_bark_diff.jpg": ((104, 88, 72), 0.85, 0.75),
     # the sea city's walls, paving and pale stone: drawn soft-cornered blocks until now, which also missed the photo's relief
     "mer_stone.png": ((138, 128, 107), 0.7, 0.8),
