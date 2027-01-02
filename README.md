@@ -868,6 +868,7 @@ Each sport has a venue out in the countryside, with a host:
   - The windows go dark one by one toward midnight, and only a few stay lit in the small hours.
   - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are brighter than open country.
   - Homes glow in warm lamplight, a few only in the blue of a television, and offices in soft or cool white, floor by floor (B2339).
+  - Behind the big panes at the foot of office towers and landmarks is one lit hall, with washed stone walls, columns, elevator doors, a desk and rows of ceiling lamps, dimmed in the small hours (B2466).
   - On a traffic signal only the lamp that is on glows after dark (B2341).
   - Light from shop windows and bus shelters falls on the bricks and sidewalk squares in front of them, joints and all (B2343).
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
@@ -2659,6 +2660,7 @@ Use those only for testing a branch.
   - Through its windshield and back window you look down the whole lit bus, with the ceiling, the aisle and the riders getting smaller toward the far end (B2345).
   - From the sidewalk at night the riders sit inside the bus under its lit ceiling and slide behind the window posts as it passes (B2348).
   - After dark the windows are lit from inside and show the same seats, riders and driver, and the amber route sign over the windshield reads "12 City Loop".
+  - The route sign is made of round amber lamps you can pick out close up, 128 across and 16 high, as on a real bus (B2462).
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
 - **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
