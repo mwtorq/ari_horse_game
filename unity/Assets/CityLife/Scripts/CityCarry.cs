@@ -82,16 +82,18 @@ namespace CityLife
             Vector3 d = (middle.position - hand.position).normalized;
             Vector3 axis = Vector3.ProjectOnPlane(little.position - index.position, d).normalized;
             Vector3 palm = Vector3.Cross(axis, d);   // out of the palm
+            // Where the cup stands in the hand: its middle a little behind the knuckles, so the fingers reach round the front.
+            Vector3 round = middle.position - d * 0.016f + palm * (CupRadius + PalmHalf);
             float a0 = cup ? 30f : 50f, a1 = cup ? 84f : 125f, a2 = cup ? 128f : 170f;
             foreach (var joint in fingers)
             {
                 if (joint[0] == null || joint[1] == null || joint[2] == null) continue;
-                Aim(joint[0], joint[1].position, Curl(d, palm, a0));
-                Aim(joint[1], joint[2].position, Curl(d, palm, a1));
-                if (joint[2].childCount > 0) Aim(joint[2], joint[2].GetChild(0).position, Curl(d, palm, a2));
+                Aim(joint[0], joint[1].position, cup ? Wrap(round, joint[0].position, joint[1].position, d, palm, a0, 0f) : Curl(d, palm, a0));
+                Aim(joint[1], joint[2].position, cup ? Wrap(round, joint[1].position, joint[2].position, d, palm, a1, 0f) : Curl(d, palm, a1));
+                Vector3 tip = Tip(joint[2]);
+                Aim(joint[2], tip, cup ? Wrap(round, joint[2].position, tip, d, palm, a2, 14f) : Curl(d, palm, a2));
             }
-            Vector3 at = cup
-                ? middle.position - d * 0.008f + palm * (CupRadius + PalmHalf)
+            Vector3 at = cup ? round
                 : (fingers[1][1] != null ? fingers[1][1].position : middle.position) - d * 0.012f + palm * 0.012f;
             item.SetPositionAndRotation(at, facing);
             if (!cup || thumb[0] == null || thumb[1] == null || thumb[2] == null) return;
@@ -99,7 +101,25 @@ namespace CityLife
             Vector3 top = -axis, near = at - d * (CupRadius + 0.01f) - palm * 0.012f + top * 0.022f;
             Aim(thumb[0], thumb[1].position, near - thumb[0].position);
             Aim(thumb[1], thumb[2].position, palm * 0.9f + d * 0.3f + top * 0.12f);
-            if (thumb[2].childCount > 0) Aim(thumb[2], thumb[2].GetChild(0).position, palm * 0.55f + d * 0.83f);
+            Aim(thumb[2], Tip(thumb[2]), palm * 0.55f + d * 0.83f);
+        }
+
+        /// <summary>A point past a finger's last joint, along the fingertip. These bodies have no bone at the fingertip, so a tip
+        /// was never bent and stood out straight (B2315); each joint lies along the same axis of its own bone as the next one does.</summary>
+        internal static Vector3 Tip(Transform last) =>
+            last.childCount > 0 ? last.GetChild(0).position : last.TransformPoint(last.localPosition);
+
+        /// <summary>The way from a joint so that the next one comes to rest on the cup, going round it, whatever the size of the
+        /// hand; bent by more degrees further in. A joint too far from the cup for that takes the plain bend.</summary>
+        static Vector3 Wrap(Vector3 round, Vector3 joint, Vector3 next, Vector3 d, Vector3 palm, float degrees, float more)
+        {
+            const float around = CupRadius + 0.0075f;   // the cup and half a finger
+            float x = Vector3.Dot(joint - round, d), y = Vector3.Dot(joint - round, palm);
+            float length = (next - joint).magnitude, from = Mathf.Sqrt(x * x + y * y);
+            if (from < 1e-4f || from > around + length || from < Mathf.Abs(around - length)) return Curl(d, palm, degrees);
+            float turn = Mathf.Atan2(y, x) + Mathf.Acos(Mathf.Clamp((from * from + around * around - length * length) / (2f * from * around), -1f, 1f));
+            float way = Mathf.Atan2(around * Mathf.Sin(turn) - y, around * Mathf.Cos(turn) - x) * Mathf.Rad2Deg;
+            return Curl(d, palm, way + more);
         }
 
         static Vector3 Curl(Vector3 d, Vector3 palm, float degrees) =>

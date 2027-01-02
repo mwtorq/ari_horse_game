@@ -352,7 +352,7 @@ def letters(text, c, n, high, m='white'):
     cu = bpy.data.curves.new('words', 'FONT'); cu.body = text; cu.font = FONT; cu.size = high / 0.66; cu.align_x = 'CENTER'; cu.resolution_u = 1
     o = bpy.data.objects.new('words', cu); me = bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o)
     N = U(*n); right = (-N).cross(Vector((0, 0, 1)))
-    M_ = Matrix((right, (0, 0, 1), N)).transposed().to_4x4(); M_.translation = U(*c) + N * 0.004 - Vector((0, 0, high / 2))
+    M_ = Matrix((right, (0, 0, 1), N)).transposed().to_4x4(); M_.translation = U(*c) + N * 0.009 - Vector((0, 0, high / 2))   # clear of the paint, which ate them in the stills at 4 mm (B2316)
     me.transform(M_); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces)
     return add(bm, m, 'words')
 
@@ -371,7 +371,7 @@ def poster(name, im, c, n, w, h):
     nt.links.new(com.outputs[0], mp.inputs[0]); mp.inputs[1].default_value = (1 / w, 1 / h, 0); mp.inputs[2].default_value = (0.5 - mid.dot(right) / w, 0.5 - mid.z / h, 0)
     nt.links.new(mp.outputs[0], t.inputs[0]); nt.links.new(t.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])
     c, n = Vector(c), Vector(n)
-    quad('steel', c + n * 0.006, n, (0, 1, 0), w + 0.07, h + 0.07); quad(name, c + n * 0.010, n, (0, 1, 0), w, h)
+    quad('steel', c + n * 0.008, n, (0, 1, 0), w + 0.07, h + 0.07); quad(name, c + n * 0.016, n, (0, 1, 0), w, h)
 
 
 def art(wide, high, ground, pictures, lines):

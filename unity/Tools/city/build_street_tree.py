@@ -53,7 +53,7 @@ def spray(raw, r, pts, mid, start, every):
     for k in range(n + 1):
         p = along(pts, start + (1 - start) * k / n)
         p = p + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.8, 0.8))) * 0.2
-        if p.z > CLEAR and math.hypot(p.x, p.y) < reach(p.z) * r.uniform(0.94, 1.1):
+        if p.z > CLEAR and math.hypot(p.x, p.y) < reach(p.z, math.atan2(p.y, p.x)) * r.uniform(0.94, 1.1):
             LEAVES.append((p, (p - mid).normalized() if (p - mid).length > 0.05 else Vector((0, 0, 1)), mid))
 
 
@@ -99,16 +99,21 @@ def grate():
                              mesh_smooth_type="FACE", path_mode="STRIP", embed_textures=False, add_leaf_bones=False)
 
 
-def reach(z):
-    """How far the crown reaches at height z: an egg, widest a third of the way up, as a young linden's is."""
+def reach(z, a):
+    """How far the crown reaches at height z on the side a (radians): an egg, widest a third of the way up, as a young linden's
+    is, but with boughs that stand out and bays between them that change on the way up, and a top that leans off the trunk.
+    Round on every side it looked like a ball on a stick from a rooftop or a bus (B2317)."""
     t = (z - 2.35) / (HEIGHT - 2.35)
     if t <= 0 or z > HEIGHT + 0.15:
         return 0.0
-    return max(0.5 if t > 0.5 else 0.0, REACH * math.sin(math.pi * min(t, 1) ** 0.72) ** 0.62)
+    egg = max(0.5 if t > 0.5 else 0.0, REACH * math.sin(math.pi * min(t, 1) ** 0.72) ** 0.62)
+    bough = 0.5 + 0.5 * math.sin(3 * a + 1.5 * z) * 0.62 + 0.5 * math.sin(5 * a - 2.3 * z + 1.9) * 0.38
+    lean = 0.16 * t * math.cos(a - 0.9)
+    return egg * (0.6 + 0.56 * bough + lean)
 
 
 def main():
-    r = random.Random(2130)
+    r = random.Random(2134)
     clear()
     raw = Raw("TreeStreet")
     # trunk and leader, with a flare at the soil
@@ -126,7 +131,7 @@ def main():
         z = 2.2 + 3.0 * f + r.uniform(-0.08, 0.08)
         az += 2.399963 + r.uniform(-0.25, 0.25)
         out = Vector((math.cos(az), math.sin(az), 0))
-        length = 1.28 * reach(z + 0.9) * r.uniform(0.88, 1.06) + 0.1
+        length = 1.28 * reach(z + 0.9, az) * r.uniform(0.88, 1.06) + 0.1
         limb = grow(raw, r, at(z), out + Vector((0, 0, 0.45 + 0.5 * f)), length, 0.6, 0.046 * (1 - 0.45 * f), 5, 4)
         mid = along(limb, 0.65)
         twigs = 5
@@ -136,7 +141,7 @@ def main():
             head = side * r.uniform(0.7, 1.0) + out * r.uniform(0.2, 0.6) + Vector((0, 0, r.uniform(-0.35, 0.6)))
             long = r.uniform(0.6, 0.95) * (1.1 - 0.3 * t)
             root, tip = along(limb, t), along(limb, t) + head.normalized() * long
-            if tip.z < CLEAR or math.hypot(tip.x, tip.y) > reach(tip.z) + 0.1:     # no bare stick past the leaves
+            if tip.z < CLEAR or math.hypot(tip.x, tip.y) > reach(tip.z, math.atan2(tip.y, tip.x)) + 0.1:     # no bare stick past the leaves
                 long *= 0.55
             tw = grow(raw, r, root, head, long, 0.3, 0.014, 3, 2)
             spray(raw, r, tw, mid, 0.1, 0.1)
@@ -144,7 +149,10 @@ def main():
     for j in range(7):                                                           # the top, round the leader
         az += 2.399963
         root = at(4.9 + 1.2 * j / 6)
-        tw = grow(raw, r, root, Vector((math.cos(az), math.sin(az), 1.1 + 0.2 * j)), r.uniform(0.6, 0.85), 0.4, 0.018, 3, 3)
+        long, head = r.uniform(0.6, 0.85), Vector((math.cos(az), math.sin(az), 1.1 + 0.2 * j))
+        while long > 0.25 and (lambda q: q.z > HEIGHT or math.hypot(q.x, q.y) > reach(q.z, math.atan2(q.y, q.x)))(root + head.normalized() * long):
+            long -= 0.08                                                                # no bare stick past the leaves
+        tw = grow(raw, r, root, head, long, 0.4, 0.018, 3, 3)
         spray(raw, r, tw, at(5.6), 0.2, 0.12)
     spray(raw, r, tp[-2:], at(5.6), 0.0, 0.1)
     for p, out, mid in LEAVES:
