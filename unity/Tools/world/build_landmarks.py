@@ -20629,7 +20629,7 @@ def old_town_in(m):
     BAYm = 3.4
     W, D, H = 6 * BAYm, 4 * BAYm, 5 * BAYm                           # the CityLow1 footprint and height
     doors = [(-3.0, 1.8, 2.8), (5.0, 1.4, 2.6)]
-    x0, x1, y0, y1 = hall(m, "LM_OldTownHall", W, D, 0.3, BAYm + 0.6, doors, outer="t_brick", inner="t_plaster_ochre",
+    x0, x1, y0, y1 = hall(m, "LM_OldTownHall", W, D, 0.3, BAYm + 0.6, doors, outer="t_brick", inner="t_wall_butter",
                           floor="t_wood_old_floor", ceil="t_plaster", T=0.4, base="t_stone", top=0.3, door_frame="t_wood",
                           lamps=[(-4.5, -0.8, 3.0), (2.5, -0.8, 3.0), (-7.4, -4.4, 3.0)])         # B1740: pale plaster between the beams
     for dx, dw, _ in doors:                       # two 0.15 m steps up to each door: the 0.3 m sill alone was more than

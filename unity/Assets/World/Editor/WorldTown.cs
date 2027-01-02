@@ -87,7 +87,7 @@ namespace World.EditorTools
             { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.80f, 0.80f, 0.78f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
-            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1f, 0.985f, 0.95f), 0.06f, 0f, 0.68f) },      // B2214: white plaster (it read tan)
+            { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.97f, 0.98f, 1f), 0.06f) },      // B2214: white plaster. B2319: cooler, as it still read tan; its glow never drew in a build
             { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.85f, 0.84f, 0.815f)) },     // B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
@@ -125,9 +125,9 @@ namespace World.EditorTools
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.92f, 0.90f, 0.88f)) },
             { "t_wood_gray", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.0f, 0.97f, 0.92f), 0.02f) },   // sun-grayed barn boards (Ridge winery's upper story)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
-            { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
-            { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.94f, 0.91f, 0.88f)) },   // B2319: lighter, a waxed floor that shows its boards under the hall lamps
             { "t_bronze", new Spec(null, null, C(0.36f, 0.25f, 0.14f), 0.55f, 0.85f) },
             { "t_white", new Spec(Tex + "town_paint_diff.jpg", null, C(0.96f, 0.96f, 0.94f), 0.12f) },   // B2096: paint and cloth have a fine surface (make_surface_tex.py); each tint is the color over the tile's mean, 0.93
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
@@ -208,7 +208,7 @@ namespace World.EditorTools
             { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
             { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
-            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", Color.white, 0.06f) },   // B1466: dressed stone liners
+            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", C(0.94f, 0.96f, 1f), 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.61f, 0.115f, 0.10f), 0.16f) },     // a touch duller than the 0.62 that read as a toy
             { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
