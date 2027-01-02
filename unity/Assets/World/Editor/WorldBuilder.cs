@@ -1103,7 +1103,8 @@ namespace World.EditorTools
                 case "needle_cards_juniper":
                     return Leafy(Cutout("needle_cards_juniper", Art + "/Textures/world_juniper_atlas.png", 0.4f, Color.white, true));
                 case "pine_core":          // as green as the needles in shade: gray, it showed as black holes in the dark forest (B1984, build 3766)
-                    return Cutout("pine_core", null, 0f, new Color(0.05f, 0.125f, 0.062f), false);
+                    // and half as light as the needles round it: in true color 0.05, 0.125, 0.062 was a quarter, black slabs again (build 3770)
+                    return Cutout("pine_core", null, 0f, new Color(0.095f, 0.16f, 0.095f), false);
                 case "impostor":
                 {
                     // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a

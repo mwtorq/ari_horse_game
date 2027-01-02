@@ -248,7 +248,7 @@ namespace Style
         static Color CoreGainFor(string material, bool leafShaded)
         {
             Color gain = leafShaded ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f);
-            if (!material.StartsWith("canopy_core")) return gain;
+            if (!material.StartsWith("canopy_core")) return gain * new Color(0.53f, 0.78f, 0.65f, 1f);        // the color this look had before the everyday core was lightened (WorldBuilder.MatFor)
             gain *= new Color(0.46f, 0.55f, 0.5f, 1f);
             // An autumn tree's own core was lightened for the classic look (WorldBuilder.MatFor, 0.30, 0.13, 0.03 to
             // 0.50, 0.29, 0.06): this style keeps the color it had.
