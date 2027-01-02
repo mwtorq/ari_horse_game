@@ -77,6 +77,7 @@ namespace Ranch
         public const float StreetDaySun = 1.58f;          // times open country's, which is 1.2 itself (B2314)
         /// <summary>The same after dark, where the street lamps are (B2116). What comes down on a street is lamplight and a lit-up
         /// sky, twice what it was (B2406): halfway along a block the roadway was darker than the night sky above it.</summary>
+        static readonly int CityGlowId = Shader.PropertyToID("_CityGlow");
         static readonly Color StreetSky = new Color(0.325f, 0.300f, 0.300f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
         static readonly Color HomeSky = new Color(0.33f, 0.275f, 0.21f), HomeSide = new Color(0.30f, 0.245f, 0.185f), HomeGround = new Color(0.21f, 0.17f, 0.13f);
         /// <summary>Daylight in a room of the house (B2151): it comes in at the windows, lands on the floor and is thrown back up at
@@ -322,9 +323,10 @@ namespace Ranch
                     sun.shadowStrength = Mathf.Lerp(DayShadow, StreetShadow, fill);
                 }
             }
-            if (StreetGlow > 0f)
+            float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
+            Shader.SetGlobalFloat(CityGlowId, street);                       // both skies: a warm haze and few stars over the city (B2432)
+            if (street > 0f)
             {
-                float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, StreetSky, street);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, StreetSide, street);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, StreetGround, street);
@@ -347,7 +349,7 @@ namespace Ranch
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, HallSide, hall);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HallGround, hall);
             }
-            RenderSettings.fogColor = Color.Lerp(new Color(0.108f, 0.128f, 0.175f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
+            RenderSettings.fogColor = Color.Lerp(new Color(0.108f, 0.128f, 0.175f) + new Color(0.065f, 0.045f, 0.015f) * street, Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
             float lit = Mathf.Clamp01(Hall);                               // B2410: a hall's lamps shine on its floors and brass at night too
             RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(Mathf.Lerp(0.12f, 1f, day01), 1f, lit) * Mathf.Lerp(1f, 0.5f, inside)
                 * Mathf.Lerp(0.4f, 1f, Mathf.Abs(2f * lit - 1f));          // dimmer halfway through the door, where HallLight.Mirror changes the picture
