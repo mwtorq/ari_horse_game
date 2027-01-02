@@ -1335,6 +1335,17 @@ namespace World.EditorTools
             return prefab;
         }
 
+        /// <summary>World.WorldFarTrees copies the far cards while the game runs. A model imported before WorldImportRules
+        /// said so is still in the build machine's kept library as it was, so it is imported again.</summary>
+        static void ReadableCard(string path)
+        {
+            var mf = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponentInChildren<MeshFilter>(true);
+            if (mf == null || mf.sharedMesh == null || mf.sharedMesh.isReadable) return;
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            mf = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponentInChildren<MeshFilter>(true);
+            if (mf == null || !mf.sharedMesh.isReadable) Debug.LogError("[World] far trees FAIL: can't read " + path);
+        }
+
         /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
@@ -1381,6 +1392,7 @@ namespace World.EditorTools
                 mid.name = "LODMid";
                 mid.transform.SetParent(root.transform, false);
             }
+            ReadableCard($"{Art}/Models/Imp_{kind}.fbx");
             var far = Model($"{Art}/Models/Imp_{kind}.fbx", false);
             far.name = "LOD1";
             far.transform.SetParent(root.transform, false);
@@ -2033,6 +2045,9 @@ namespace World.EditorTools
                     ("world-new-fairground", new Vector2(1294.0f, -409.0f), new Vector2(1256.0f, -386.0f), 2.2f),
                     ("world-new-orchard", new Vector2(2703.75f, -474.0f), new Vector2(2702.5f, -520.0f), 2.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
+                    // far woods as the 3 GB iPad draws them: real trees to 350 m, World.WorldFarTrees past that, land to 900 m (B1984)
+                    ("world-farwoods-ipad", new Vector2(440.0f, 200.0f), new Vector2(440.0f, 3000.0f), 30.0f),
+                    ("world-farwoods-ipad-hill", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
                     // from beside the tower at Hilltop Lookout, at its deck height, north to the farm and the vines (B1984)
@@ -2209,13 +2224,23 @@ namespace World.EditorTools
                             screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
                     if (v.name.StartsWith("world-lm-inside-cinema") && CinemaScreen.Missing().Length > 0)     // B1982: all six films are in the build
                         Debug.LogError("[World] cinema film FAIL: missing " + CinemaScreen.Missing());
+                    bool small = v.name.StartsWith("world-farwoods-ipad");
+                    WorldFarTrees farTrees = null;
+                    var reach = small ? UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(t => (t, t.treeDistance)).ToArray() : null;
                     try
                     {
+                        if (small)
+                        {
+                            global::Ranch.RanchMemory.CheckBegin();
+                            global::Ranch.RanchMemory.CheckStart(p);
+                            foreach (var (t, _) in reach) t.treeDistance = 350f;
+                            farTrees = WorldFarTrees.StillShow(p, 350f);
+                        }
                         Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
                         // The views from the air are also drawn in the look the game starts in (StyleLook, on by
                         // default), so its tree crowns (Style/Leaf.shader's top lift, B1984) are judged as players see
                         // them: the stills above use the classic look, whose leaves are plain URP Lit.
-                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over"))
+                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over") || small)
                         {
                             global::Style.StyleLook.Apply();
                             try { Render(cam, Path.Combine(dir, v.name + "-style.png"), 1600, 900); }
@@ -2224,6 +2249,12 @@ namespace World.EditorTools
                     }
                     finally
                     {
+                        if (small)
+                        {
+                            WorldFarTrees.StillHide(farTrees);
+                            global::Ranch.RanchMemory.CheckEnd();
+                            foreach (var (t, far) in reach) t.treeDistance = far;
+                        }
                         Jobs.EditorTools.JobsBuild.Unbake(posed);
                         RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; HallLight.Mirror(false);
                     }
