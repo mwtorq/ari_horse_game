@@ -473,6 +473,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Science Center's exhibits stand on oak and steel drums, and the hospital ward has handrails and a nurses' duty board.
   - Inside doorways have wooden casings, and the bars and counters have paneled fronts.
   - Westgate Mall's shops have paneled lower walls and ceiling moldings, the department store's clothes stand on bordered carpets, and Liberty Tower's lobby has a second group of sofas you can sit on.
+  - The courthouse lobby has a marble statue of Justice in a pleated gown, with a sword and brass scales, and City Hall's stairs have paneled sides.
+  - City Hall's council chamber has paneled desks facing the public, the mayor's bench on its dais, a clerk's table, a lectern and a rail in front of the pews.
   - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
@@ -727,6 +729,7 @@ Each sport has a venue out in the countryside, with a host:
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
   - Woods mix old and young trees, with shrubs, ferns and fallen trunks along their edges by the roads.
+  - Snow country melts out in patches over tawny grass at its edge, and the deserts run out into dry grass and sagebrush.
   - Hay stacks everywhere in the country are stacked square bales with soft corners, sunk twine and loose stalks, one pulled off and leaning on the end.
   - The Rodeo Grounds have a second stand and two show tents, the Cattle Drive Camp a wind pump and another tent, Hawk Ridge a ranger's tent, and the flats a herder's tent by the well.
   - The rodeo's grandstands are covered wooden bleachers, with a tin roof on posts and rafters, a board-and-batten back wall, aisle stairs with a handrail at both ends and a capped front rail.
@@ -785,6 +788,7 @@ Each sport has a venue out in the countryside, with a host:
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
+  - Ponds and lakes have coves, points and muddy rims.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
 - The canyon country's cliffs are bedded rock walls.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
@@ -1587,6 +1591,7 @@ Use those only for testing a branch.
   - The mane and tail fall in locks with darker gaps between them, and a soft band of light runs across the strands.
   - Breeds with a short, pulled mane (Quarter Horse, Thoroughbred, Akhal-Teke, Hanoverian, Dutch Warmblood, Standardbred) have whole locks cut short all the way to the ears, and the mane runs out at the withers.
   - Long manes end in front of the saddle, so its horn and pommel stay clear.
+  - The ends of the mane lie on the neck on every breed, slim or heavy, and no lock folds up or sinks into the coat.
   - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.

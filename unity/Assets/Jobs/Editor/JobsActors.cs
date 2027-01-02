@@ -470,10 +470,28 @@ namespace Jobs.EditorTools
             // A ginger coat of the barn cats' own (the model's material renders near black without the barn's coat).
             var coatTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/cat_coat_ginger.jpg");
             var coat = Mat("JobsKittenCoat", coatTex != null ? Color.white : new Color(0.78f, 0.5f, 0.26f), 0.15f, 0f, coatTex);
+            // Her tufts and whiskers are cards cut from a fur atlas, as on the barn cats (Ranch/Art/materials.json "cat_fur":
+            // cutout 0.35, both sides). With the opaque coat on them too, every card was a solid flap, and she read as a
+            // lumpy ball (build 3766). The eyes keep their shine.
+            var furTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/cat_fur_ginger_atlas.png");
+            var fur = Mat("JobsKittenFur", Color.white, 0.1f, 0f, furTex);
+            fur.SetFloat("_AlphaClip", 1f);
+            fur.SetFloat("_Cutoff", 0.35f);
+            fur.EnableKeyword("_ALPHATEST_ON");
+            fur.SetOverrideTag("RenderType", "TransparentCutout");
+            fur.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            fur.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            fur.doubleSidedGI = true;
+            EditorUtility.SetDirty(fur);
+            var eye = Mat("JobsKittenEye", Color.white, 0.7f, 0f, coatTex);
             foreach (var r in cat.GetComponentsInChildren<Renderer>(true))
             {
                 var shared = r.sharedMaterials;
-                for (int i = 0; i < shared.Length; i++) shared[i] = coat;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    string n = shared[i] != null ? shared[i].name.ToLowerInvariant() : "";
+                    shared[i] = n.Contains("fur") && furTex != null ? fur : n.Contains("eye") ? eye : coat;
+                }
                 r.sharedMaterials = shared;
             }
             // Size from the model itself (its units differ from the barn's): a kitten about 20 cm tall sitting.
