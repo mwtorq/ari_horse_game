@@ -318,14 +318,36 @@ namespace Rider
             /// yellow (B1984, season-overlook-fall). bake_far_trees.py has the same color for the far pictures.</summary>
             static readonly Color RustTint = new Color(0.95f, 0.72f, 0.58f);
 
+            const string VariantMark = "leafvar_";
+            /// <summary>Whether a material is a season's copy of a tree's leaves (for Style.StyleLook).</summary>
+            public static bool IsVariant(string n) => n.StartsWith(VariantMark, System.StringComparison.Ordinal);
+            /// <summary>The name of the leaves such a copy was made of; any other name as it is.</summary>
+            public static string LeafName(string n)
+            {
+                if (!IsVariant(n)) return n;
+                int cut = n.IndexOf('_', VariantMark.Length);
+                return cut < 0 ? n : n.Substring(cut + 1);
+            }
+
+            /// <summary>After the bright look hands the leaves back: a copy made while it was on still had its shader.</summary>
+            public static void VariantsFollow()
+            {
+                foreach (var key in new List<(Material, Variant)>(variantMats.Keys))
+                    if (key.Item1 != null && variantMats[key] != null) VariantOf(key.Item1, key.Item2);
+            }
+
             static Material VariantOf(Material leaf, Variant v)
             {
                 if (!variantMats.TryGetValue((leaf, v), out var m) || m == null)
                 {
-                    m = new Material(leaf) { name = "leafvar_" + v + "_" + leaf.name, hideFlags = HideFlags.DontSave };
+                    m = new Material(leaf) { name = VariantMark + v + "_" + leaf.name, hideFlags = HideFlags.DontSave };
                     variantMats[(leaf, v)] = m;
                 }
-                else m.CopyPropertiesFromMaterial(leaf);
+                else
+                {
+                    if (m.shader != leaf.shader) m.shader = leaf.shader;
+                    m.CopyPropertiesFromMaterial(leaf);
+                }
                 var tex = Resources.Load<Texture2D>(v == Variant.Red ? "Seasons/leaf_fall_red_atlas" : v == Variant.Late ? "Seasons/leaf_fall_late_atlas" :
                                                     v == Variant.Rust ? "Seasons/world_leaf_autumn_atlas" : "Seasons/leaf_blossom_atlas");
                 if (tex != null && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tex);

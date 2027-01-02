@@ -753,6 +753,11 @@ namespace World.EditorTools
                 if (pl.name == "blackberry") areas.Add(new Vector4(pl.x - 9f, pl.z - 12f, pl.x + 14f, pl.z + 9f));   // the homestead's yard is kept short (B1984)
                 if (pl.name == "cattlecamp") areas.Add(new Vector4(pl.x - 32f, pl.z - 26f, pl.x + 40f, pl.z + 14f));   // trampled camp ground: no tall grass or flowers between the tents, the fire and the pen (build 3748)
             }
+            // The city's parks are mown (B1984): short grass with no hip-high clumps between the benches and the swings.
+            string json = Path.GetFullPath(Data + "/props.json");
+            if (File.Exists(json))
+                foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
+                    if (p.m == "CityLawnBlock" || p.m == "CityLawnCorner") areas.Add(new Vector4(p.x - 37.4f, p.z - 37.4f, p.x + 37.4f, p.z + 37.4f));
             return areas.ToArray();
         }
 
@@ -807,6 +812,15 @@ namespace World.EditorTools
                     g.prototypes = g.prototypes.Append(fern).ToArray();
                     g.sizes = g.sizes.Append(new Vector4(0.75f, 1.2f, 0.7f, 1.1f)).ToArray();
                 }
+                // Dry bunch grass: the long grass's own blades, in the olive and straw of the dry ground they stand on
+                // (Tools/world/make_dry_tufts.py). "tuft" in its material's name gives it the fall and winter pictures.
+                var dry = CoverTuft(g.prototypes[tallAt], null, "world_dry_tuft_atlas", "ground_tufts_dry");
+                if (dry != null)
+                {
+                    g.dry = g.prototypes.Length;
+                    g.prototypes = g.prototypes.Append(dry).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.8f, 1.35f, 0.5f, 1.0f)).ToArray();
+                }
                 var grain = CoverTuft(g.prototypes[tallAt], "FieldGrain", "world_grain_atlas", "field_grain");
                 if (grain != null)
                 {
@@ -833,7 +847,8 @@ namespace World.EditorTools
         /// ripe wheat (Tools/world/make_grain.py) and the woods' sword ferns (Tools/world/make_ferns.py).</summary>
         static GameObject CoverTuft(GameObject grass, string model, string picture, string named)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            var src = model == null ? grass : AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");      // null: the grass's own blades
+            model ??= named;
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/Textures/{picture}.png");
             var blades = grass.GetComponentInChildren<MeshRenderer>(true);
             var mesh = src != null ? src.GetComponentInChildren<MeshFilter>(true) : null;
@@ -1096,6 +1111,7 @@ namespace World.EditorTools
                     sf.SetTextureScale("_BaseMap", new Vector2(2f, 4f / 3f));
                     sf.SetTextureOffset("_BaseMap", new Vector2(-0.5f, 0f));
                     if (sf.HasProperty("_LiftScale")) sf.SetFloat("_LiftScale", 0.45f);
+                    if (sf.HasProperty("_Snowy")) sf.SetFloat("_Snowy", 0.3f);      // its light grays are snow; under 0.5 no side counts as an underside
                     return sf;
                 }
                 case "needle_cards_sage":
@@ -1103,7 +1119,8 @@ namespace World.EditorTools
                 case "needle_cards_juniper":
                     return Leafy(Cutout("needle_cards_juniper", Art + "/Textures/world_juniper_atlas.png", 0.4f, Color.white, true));
                 case "pine_core":          // as green as the needles in shade: gray, it showed as black holes in the dark forest (B1984, build 3766)
-                    return Cutout("pine_core", null, 0f, new Color(0.05f, 0.125f, 0.062f), false);
+                    // and half as light as the needles round it: in true color 0.05, 0.125, 0.062 was a quarter, black slabs again (build 3770)
+                    return Cutout("pine_core", null, 0f, new Color(0.095f, 0.16f, 0.095f), false);
                 case "impostor":
                 {
                     // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a
@@ -1883,8 +1900,8 @@ namespace World.EditorTools
                     ("world-water-timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
                     ("world-water-eastfield-pond", new Vector2(3519.5f, -465.0f), new Vector2(3536.0f, -443.0f), 3.4f),
                     ("world-water-tanner-pond", new Vector2(1088.2f, -1332.4f), new Vector2(1123.0f, -1286.0f), 2.2f),
-                    ("world-water-whitfield-pond", new Vector2(-624.4f, -664.3f), new Vector2(-598.0f, -629.1f), 2.2f),
-                    ("world-water-juniper-pond", new Vector2(-517.6f, -2692.8f), new Vector2(-484.0f, -2648.0f), 2.2f),
+                    ("world-water-whitfield-pond", new Vector2(-438.0f, -843.0f), new Vector2(-420.0f, -820.0f), 2.4f),
+                    ("world-water-juniper-pond", new Vector2(-505.0f, -2676.0f), new Vector2(-484.0f, -2648.0f), 2.2f),
                     ("world-water-mesa-tank", new Vector2(1108.2f, -2908.4f), new Vector2(1131.0f, -2878.0f), 2.2f),
                     ("world-water-coyote-spring", new Vector2(-1490.5f, -2458.4f), new Vector2(-1479.0f, -2443.0f), 3.4f),
                     ("world-water-castle-pond", new Vector2(509.9f, 3162.5f), new Vector2(529.0f, 3188.0f), 3.4f),

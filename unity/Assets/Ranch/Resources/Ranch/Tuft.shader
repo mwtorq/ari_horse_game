@@ -85,9 +85,15 @@ Shader "Ranch/Tuft"
             // 20 m a tuft was one solid lump with a round top, and a meadow looked like a bed of cabbages.
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+            // And by their width alone, near enough (B1984, build 3770): a lawn card is 62 cm wide and 17 high with a square picture
+            // on it, so its height shrinks 3.7 times as much as its width, and more on a card that leans away. The small copy
+            // that was read for the height had no blades left across: smooth green lumps and, seen along the ground, pipes.
+            // Blades run up and down, so reading the height too sharp shows nothing.
+            static float tuftTall = 0.28;           // 1 on a grassed mound, whose picture lies flat (TuftFragment)
             half4 TuftSample(float2 uv, TEXTURE2D_PARAM(blades, sampler_blades))
             {
-                return half4(SAMPLE_TEXTURE2D_BIAS(blades, sampler_blades, uv, -1.0));
+                float2 share = float2(0.5, 0.5 * tuftTall);
+                return half4(SAMPLE_TEXTURE2D_GRAD(blades, sampler_blades, uv, ddx(uv) * share, ddy(uv) * share));
             }
             #define SampleAlbedoAlpha TuftSample
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
@@ -192,9 +198,27 @@ Shader "Ranch/Tuft"
                     half blade = half(frac(sin(floor(i.lit.uv.x * 90.0) * 12.99) * 437.58));
                     clip(max(smoothstep(0.10h, 0.38h, facing), half(saturate(away * 0.1 - 1.5))) - 0.96h * blade - 0.02h);
                 }
+                tuftTall = _Cutoff > 0.01h ? 0.28 : 1.0;
                 // The picture holds two rows of tufts, each from foot to tip.
                 half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
-                tuftTone = clamp(i.tone, 0.0h, 2.0h) * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
+                half shaded = lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up));      /* 0.72 drew a dark line under every tuft (build 3765) */
+                // Looked down on from a height, the dark foot of every card shows over the card in front of it, and the lawn was
+                // covered in short dark lines like cracked paint (B2421, build 3770, season-overlook-spring and -fall). From up there
+                // about half of the shade at the foot is taken back out.
+                half down = half(smoothstep(0.22, 0.5, -i.at.y / max(away, 0.01)) * saturate((away - 7.0) / 9.0));
+                shaded = lerp(shaded, lerp(1.08h, 0.96h, smoothstep(0.0h, 0.7h, up)), _Cutoff > 0.01h ? down : 0.0h);
+                tuftTone = clamp(i.tone, 0.0h, 2.0h) * shaded;
+                // From about 8 m off the blades are finer than the screen's dots and run together. Light and dark bundles of them,
+                // never finer than three dots, stand in for what is lost, two sizes melting into each other on the way.
+                float across = length(float2(ddx(i.lit.uv.x), ddy(i.lit.uv.x)));
+                if (_Cutoff > 0.01h)
+                {
+                    float fine = log2(clamp(0.33 / max(across, 1e-5), 12.0, 192.0)), step0 = floor(fine);
+                    half coarse = half(frac(sin(floor(i.lit.uv.x * exp2(step0)) * 12.9898 + 3.1) * 437.58));
+                    half small = half(frac(sin(floor(i.lit.uv.x * exp2(step0 + 1.0)) * 78.233 + 1.7) * 437.58));
+                    half lost = half(saturate((7.6 - fine) * 0.6) * saturate(0.055 / max(across, 1e-5) - 1.0));          // none so far off that a bundle is under a dot or two
+                    tuftTone *= 1.0h + (lerp(coarse, small, half(fine - step0)) - 0.5h) * 0.5h * lost;
+                }
                 float2 place = floor(land / 1.3);
                 half chance = half(frac(sin(dot(place, float2(12.99, 78.23))) * 437.58));
                 tuftLeaf = _Cutoff > 0.01h && i.lit.uv.y > 0.5 ? half2(chance < 0.2h + 0.65h * half(i.at.w) ? 1.0h : -1.0h, frac(chance * 7.3h)) : half2(0.0h, 0.0h);

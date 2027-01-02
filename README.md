@@ -180,6 +180,10 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
   - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
   - In the bright look fall lawns are dry straw in sun and shade (B2405).
+  - In the bright look scarlet, rust, late-green and blossoming trees show real leaves, like every other tree (B2413).
+  - By moonlight trees lose most of their green, as the grass does (B2415).
+  - In the bright look woods far up a hillside are the same green as the trees near you (B2419).
+  - Lawns seen from a height are even grass, with no dark lines between the blades (B2421).
   - The ground between meadow grasses is as calm as the blades, with no lime specks (B2409).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).
@@ -217,6 +221,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
+  - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
+  - The knees and hocks of a lying horse bend cleanly, with no loose flaps of skin in the fold.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
