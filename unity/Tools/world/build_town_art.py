@@ -1238,10 +1238,67 @@ def _shutter(m, paint, c, size, facing):
             m.own_uv[f] = {v: ((v.co.x - c[0]) / size[0] * (0.999 if flat else 0.1) + 0.5, (v.co.z - c[2]) / size[2] * 0.999 + 0.5) for v in f.verts}
 
 
+def _snowsheet(m, at, wide, long, deep, seed, clear=()):
+    """Snow lying on a roof (B1984: the winter roofs were bare gray boards). at(u, v) gives the roof's own surface and its up
+    direction for u along the eave and v from the front eave to the back, both in meters. Wind has laid it in soft waves, it rolls
+    over the edges, the eave line wanders, and it has melted back around what is listed in clear (u, v, radius)."""
+    from mathutils import noise
+    nu, nv = max(6, int(wide / 0.36)), max(4, int(long / 0.34))
+    rows = []
+    for j in range(nv + 1):
+        row = []
+        for i in range(nu + 1):
+            fu, fv = i / nu, j / nv
+            u, v = -wide / 2 + wide * fu, long * fv
+            edge = min(v, long - v)
+            if edge < 0.01:                                                      # the eave line comes and goes
+                v += (1 if v < long / 2 else -1) * (0.12 + 0.13 * noise.noise(Vector((u * 0.9, seed * 5.3, v))))
+            rim = min(1.0, min(edge, u + wide / 2, wide / 2 - u) / 0.34)
+            h_ = deep * (1 + 0.38 * noise.noise(Vector((u * 0.42, v * 0.75, seed * 3.7))) + 0.16 * noise.noise(Vector((u * 1.3, v * 1.9, seed * 1.9))))
+            h_ *= 0.30 + 0.70 * math.sin(rim * math.pi / 2)
+            for cu, cv, r in clear:
+                h_ -= 1.3 * deep * max(0.0, 1 - math.hypot(u - cu, v - cv) / (r * (1 + 0.25 * noise.noise(Vector((u * 2, v * 2, seed))))))
+            p, n = at(u, v)
+            row.append((p, n, max(-0.03, h_)))
+        rows.append(row)
+    bm = m.bm
+    top = [[bm.verts.new(p + n * h_) for p, n, h_ in row] for row in rows]
+    fs = []
+    for a, b in zip(top, top[1:]):
+        for i in range(nu):
+            fs.append(bm.faces.new((a[i], a[i + 1], b[i + 1], b[i])))
+    ring = [(0, i) for i in range(nu)] + [(j, nu) for j in range(nv)] + [(nv, i) for i in range(nu, 0, -1)] + [(j, 0) for j in range(nv, 0, -1)]
+    low = {k: bm.verts.new(rows[k[0]][k[1]][0] - rows[k[0]][k[1]][1] * 0.02) for k in ring}
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        fs.append(bm.faces.new((low[a], low[b], top[b[0]][b[1]], top[a[0]][a[1]])))
+    for f in fs:
+        f.normal_update()
+        f.smooth = True
+    for f in fs[:nu * nv]:
+        if f.normal.z < 0:
+            f.normal_flip()
+    m._tag(fs, "t_snow_pack")
+
+
+def _icicles(m, a, b, seed):
+    """Icicles in uneven clusters along an eave from a to b."""
+    import random
+    rnd = random.Random(seed)
+    a, b = Vector(a), Vector(b)
+    L, q = (b - a).length, 0.0
+    while q < L:
+        q += rnd.uniform(0.07, 0.24) if rnd.random() < 0.8 else rnd.uniform(0.5, 1.5)
+        if q < L:
+            long = rnd.uniform(0.07, 0.2) if rnd.random() < 0.75 else rnd.uniform(0.2, 0.42)
+            m.cyl("t_ice", a + (b - a) * (q / L) - Vector((0, 0, long)), 0.002, long, sides=6, r1=0.010 + 0.035 * long, smooth=True)
+
+
 def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None, city=None, adobe=None):
     """A country-town house: painted lap siding, white trim, brick footing and chimney (B198). With shop=True the ground floor is a hollow room with an open doorway, see-through
     shop windows, a counter, shelves and goods (theme); returns (object, collider boxes) instead of the object."""
     m = Mesh(name)
+    snowy = roof == "t_snow"                    # dark shingles under a blanket of snow (B1984)
+    roof = "t_roof_slate" if snowy else roof
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
     seat0 = len(_SEAT_LOG)                      # B1444: sit points this house logs slide back with it (see BK below)
@@ -1352,6 +1409,17 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             cz = eave + rise / 2 - ov * math.tan(pitch) / 2 + 0.1
             m.box(roof, (0, cy, cz), (w + 0.9, slope_len, 0.16), rot=(-sgn * pitch, 0, 0))
         m.box(roof, (0, 0, eave + rise + 0.13), (w + 0.95, 0.3, 0.12))            # ridge cap
+        if snowy:                                                                 # one blanket over the ridge, from eave to eave
+            half = slope_len
+            def over(u, v, c_=math.cos(pitch), s_=math.sin(pitch)):
+                t_ = v - half                                                       # along the slope from the ridge
+                z_ = eave + rise + 0.19 - abs(t_) * s_
+                return Vector((u, t_ * c_, z_)), Vector((0, (1 if t_ > 0 else -1) * s_ * min(1, abs(t_) / 0.3), c_)).normalized()
+            hole = [] if store else [(hw * 0.55 * (1 if seed % 2 else -1), half + hd * 0.3 / math.cos(pitch), 0.95)]
+            _snowsheet(m, over, w + 0.98, 2 * half + 0.06, 0.24, seed, hole)
+            ez = eave - ov * math.tan(pitch) + 0.03
+            for sgn in (-1, 1):
+                _icicles(m, (-hw - 0.4, sgn * (hd + ov + 0.02), ez), (hw + 0.4, sgn * (hd + ov + 0.02), ez), seed * 7 + sgn)
         # chimney (homes only)
         cx = hw * 0.55 * (1 if seed % 2 else -1)
         if not store:
@@ -1502,6 +1570,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             for k in range(6):                                                     # B1984: lapped courses on rafters, trim at the eave, brackets on the posts (it was one thin board on bare sticks)
                 y_ = -hd - 0.75 + (k - 2.5) * 0.262
                 m.box(roof, (0, y_, 3.04 + (y_ + hd + 0.75) * math.tan(slope_)), (pw + 0.3, 0.32, 0.035), rot=(slope_ - 0.07, 0, 0))
+            if snowy:
+                _snowsheet(m, lambda u, v: (Vector((u, -hd - 1.56 + v, 3.065 + (v - 0.81) * math.tan(slope_))), Vector((0, -math.sin(slope_), math.cos(slope_)))), pw + 0.34, 1.52, 0.17, seed + 50)
+                _icicles(m, (-pw / 2, -hd - 1.59, 2.84), (pw / 2, -hd - 1.59, 2.84), seed * 7 + 3)
             m.box("t_trim", (0, -hd - 1.565, 2.82), (pw + 0.32, 0.03, 0.15))
             for k in range(9):
                 x = (pw - 0.1) * (k / 8 - 0.5)
