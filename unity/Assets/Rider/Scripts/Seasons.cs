@@ -287,6 +287,8 @@ namespace Rider
             static readonly Dictionary<Renderer, Material[]> swapped = new Dictionary<Renderer, Material[]>();
             static readonly Dictionary<(Material, Variant), Material> variantMats = new Dictionary<(Material, Variant), Material>();
             static int variantSeason = -1;
+            /// <summary>Winter is the season last dressed (for the CI stills, which have no clock).</summary>
+            public static bool Snowy => variantSeason == (int)Season.Winter;
 
             static Variant ForTree(Season s, Vector3 p)
             {
