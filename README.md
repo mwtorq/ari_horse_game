@@ -226,6 +226,10 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Black and white horses have clean white hair with no dark smudges.
   - Palominos, duns and buckskins are a warm gold with no green tint.
   - On the Saddlebred and Tennessee Walking Horse pintos, the brown of the thigh runs down to a ragged edge at the hock.
+  - Up close the short hair of the coat lies along the body and legs and catches the light.
+  - Hoof walls show faint growth rings, one even color and a soft edge where the hair meets the horn.
+  - Draft breeds' feathering is fine, tapered hair from the back of the leg that leaves the front of the hoof clear.
+  - A gallop runs on smoothly from stride to stride, with no skip where one ends and the next begins.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
   - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
@@ -2482,6 +2486,7 @@ Use those only for testing a branch.
   - The slide tower's blue panel holds a tic-tac-toe game of nine yellow blocks on steel rods.
   - A pail, a shovel and two sand castles lie in the sandbox.
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
+  - On the lawn beside the playground, two children throw a red ball to each other.
     - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
   - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
@@ -2584,6 +2589,7 @@ Use those only for testing a branch.
   - Horse-drawn carriages wait at the curb beside Central Park from 9 AM to 9 PM in dry weather, their lamps lit after dark, each with a horse in harness and a driver in a top hat (B2430).
   - You can sit on a carriage's passenger seats from the sidewalk (B2430).
   - After dark the city's lights glow in the haze over its streets, and only the brightest stars show there (B2432).
+  - After dark, three small lamps on curved arms light the name board over each shop window on the city's side streets.
     - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, and the wheel paths down each lane are worn darker (B2048).
   - Worn white lines mark the parking places along the curbs, and every bus stop has a painted box with BUS STOP in it.

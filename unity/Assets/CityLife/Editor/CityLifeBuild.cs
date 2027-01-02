@@ -2128,6 +2128,7 @@ namespace CityLife.EditorTools
             var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<int> t)>();
             var hits = new RaycastHit[32];
             int made = 0;
+            var signs = new List<(Vector3 at, Quaternion rot)>();
             foreach (var p in props)
             {
                 if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
@@ -2151,6 +2152,8 @@ namespace CityLife.EditorTools
                             if (Mathf.Abs(up) < 0.08f) paved = true; else if (up > 0.5f) blocked = true;
                         }
                         if (!paved || blocked) continue;
+                        // The name boards on the three sides without awnings get lamps (B2443).
+                        if (side > 0) signs.Add((new Vector3(p.x, p.y, p.z) + o * (face - 0.02f) + a * (-along * 0.5f + Bay + w * 2f * Bay), rot));
                         var key = new Vector2Int(Mathf.FloorToInt((foot.x - cl.center.x) / 222f), Mathf.FloorToInt((foot.z - cl.center.y) / 222f));
                         if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
                         // Three strips out from the wall, so the picture does not bend where the patch widens.
@@ -2185,7 +2188,142 @@ namespace CityLife.EditorTools
                 glows.Add(go);
             }
             cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
+            Debug.Log($"[CityLife] lamps over the shop signs: {SignLamps(cl, holder, signs)}");
             return made;
+        }
+
+        /// <summary>Three small lamps on curved arms over the name board of each shop window (B2443), on the sides of the plain city
+        /// buildings that have no awnings. The boards were nearly black at night. Their light on the boards is CityLife/SignWash, one
+        /// mesh for each 222 m, on from dusk to dawn; the lamps themselves are a pool of 12 sets that a <see cref="CityParking"/>
+        /// moves to the boards near you. Each place is the wall's face at the window's middle, at the building's foot.</summary>
+        static string SignLamps(CityLife cl, Transform root, List<(Vector3 at, Quaternion rot)> signs)
+        {
+            const int Pool = 12;
+            const float Shown = 36f, Top = 3.365f, Wide = 1.65f;                 // the arms start between the board and the header's top edge
+            var shader = Shader.Find("CityLife/SignWash");
+            var lit = Shader.Find("Universal Render Pipeline/Lit"); var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null || !shader.isSupported || lit == null || unlit == null) { Debug.LogWarning("[CityLife] shop sign lamps FAIL: the CityLife/SignWash shader did not compile"); return "none"; }
+            if (signs.Count == 0) { Debug.LogWarning("[CityLife] shop sign lamps FAIL: no name board found"); return "none"; }
+
+            var wash = new Material(shader) { name = "City_SignWash" };
+            var glows = new List<GameObject>();
+            foreach (var patch in signs.GroupBy(q => new Vector2Int(Mathf.FloorToInt((q.at.x - cl.center.x) / 222f), Mathf.FloorToInt((q.at.z - cl.center.y) / 222f))))
+            {
+                var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+                foreach (var q in patch)
+                {
+                    Vector3 o = q.rot * Vector3.forward * 0.08f, a = q.rot * Vector3.right;
+                    int at = v.Count;
+                    foreach (var c in new[] { new Vector2(-3.4f, 1.3f), new Vector2(3.4f, 1.3f), new Vector2(3.4f, 3.4f), new Vector2(-3.4f, 3.4f) })
+                    { v.Add(q.at + o + a * c.x + Vector3.up * c.y); uv.Add(c); }
+                    t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });              // faces out from the wall
+                }
+                var mesh = new Mesh { name = "City_SignWash_" + patch.Key.x + "_" + patch.Key.y };
+                mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject("NightGlow") { layer = 2 };
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = wash;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                go.SetActive(false);
+                glows.Add(go);
+            }
+
+            // One set of three: a round plate on the wall, an arm that rises and bends over, a bell shade and the bulb in it.
+            CityPlayground.Kit iron = new CityPlayground.Kit(), bulb = new CityPlayground.Kit(), hot = new CityPlayground.Kit();   // hot: the lit bulb, a skin over the glass one
+            Vector3 aim = new Vector3(0f, -0.857f, -0.515f);
+            for (int k = -1; k <= 1; k++)
+            {
+                Vector3 foot = new Vector3(k * Wide, Top, 0f);
+                iron.Tube(new[] { foot, foot + Vector3.forward * 0.014f }, 0.033f, 12);
+                var arm = new List<Vector3>();
+                foreach (var q in new[] { new Vector2(0.010f, 0f), new Vector2(0.07f, 0.012f), new Vector2(0.125f, 0.06f), new Vector2(0.175f, 0.14f), new Vector2(0.245f, 0.205f), new Vector2(0.335f, 0.225f), new Vector2(0.415f, 0.205f), new Vector2(0.450f, 0.165f) })
+                    arm.Add(foot + new Vector3(0f, q.y, q.x));
+                iron.Tube(arm, 0.0095f, 8);
+                Vector3 neck = arm[arm.Count - 1];
+                Bell(iron, neck, aim, new[] { new Vector2(0.0f, -0.012f), new Vector2(0.020f, -0.010f), new Vector2(0.026f, 0.012f), new Vector2(0.032f, 0.035f), new Vector2(0.062f, 0.060f), new Vector2(0.085f, 0.095f), new Vector2(0.092f, 0.125f),
+                                              new Vector2(0.088f, 0.125f), new Vector2(0.080f, 0.096f), new Vector2(0.056f, 0.064f), new Vector2(0.0f, 0.052f) }, 16);
+                Bell(bulb, neck, aim, new[] { new Vector2(0.0f, 0.054f), new Vector2(0.022f, 0.062f), new Vector2(0.030f, 0.082f), new Vector2(0.022f, 0.102f), new Vector2(0.0f, 0.110f) }, 10);
+                Bell(hot, neck, aim, new[] { new Vector2(0.023f, 0.060f), new Vector2(0.032f, 0.082f), new Vector2(0.024f, 0.103f), new Vector2(0.0f, 0.112f) }, 10);
+            }
+            var paint = new Material(lit) { name = "Sign_Lamp" };
+            paint.SetColor("_BaseColor", new Color(0.13f, 0.14f, 0.13f)); paint.SetFloat("_Smoothness", 0.45f);
+            var lamp = new Material(unlit) { name = "Sign_Lamp_Bulb" };
+            lamp.SetColor("_BaseColor", new Color(2.6f, 2.1f, 1.4f));
+            var off = new Material(lit) { name = "Sign_Lamp_Glass" };
+            off.SetColor("_BaseColor", new Color(0.72f, 0.71f, 0.67f)); off.SetFloat("_Smoothness", 0.6f);
+
+            var holder = new GameObject("Shop sign lamps").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 1f;
+            int each = (iron.t.Count + bulb.t.Count) / 3;
+            var set = new GameObject("SignLamps").transform;                     // the pool shares this one's meshes
+            set.SetParent(holder, false);
+            iron.Add(set, "Arms", paint);
+            bulb.Add(set, "Bulbs", off);
+            var shine = new GameObject("NightGlow") { layer = 2 };
+            shine.transform.SetParent(set, false);
+            hot.Add(shine.transform, "Lit", lamp);
+            shine.SetActive(false);
+            var pool = new List<GameObject>();
+            for (int k = 0; k < Pool; k++)
+            {
+                var at = UnityEngine.Object.Instantiate(set.gameObject, holder).transform;
+                at.name = "SignLamps_" + k;
+                glows.Add(at.Find("NightGlow").gameObject);
+                var rs = at.GetComponentsInChildren<MeshRenderer>(true);
+                foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var lods = at.gameObject.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.05f, rs) });
+                lods.RecalculateBounds();
+                size = lods.size;
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, size / (Shown * view)), rs) });
+                at.gameObject.SetActive(false);
+                pool.Add(at.gameObject);
+            }
+            UnityEngine.Object.DestroyImmediate(set.gameObject);
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = signs.Select(q => q.at).ToArray();
+            mover.yaws = signs.Select(q => q.rot.eulerAngles.y).ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(1.7f, 0.2f, 0.2f), pool.Count).ToArray();
+            mover.indoors = true;
+            mover.lodSize = size; mover.lodEnd = size / (Shown * view);
+            cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
+            return $"{signs.Count} name boards lit, {each} triangles a set, a pool of {pool.Count}";
+        }
+
+        /// <summary>A round body turned about an axis from a point: each of the profile's points is how wide and how far along.</summary>
+        static void Bell(CityPlayground.Kit kit, Vector3 at, Vector3 axis, Vector2[] profile, int sides)
+        {
+            Vector3 a = Vector3.right, b = Vector3.Cross(axis, a).normalized;
+            for (int i = 0; i + 1 < profile.Length; i++)
+            {
+                Vector2 p = profile[i], q = profile[i + 1], e = (q - p).normalized;
+                int s = kit.v.Count;
+                for (int j = 0; j <= sides; j++)
+                {
+                    float w = j * Mathf.PI * 2f / sides;
+                    Vector3 o = a * Mathf.Cos(w) + b * Mathf.Sin(w), n = o * e.y - axis * e.x;
+                    kit.v.Add(at + axis * p.y + o * p.x); kit.n.Add(n); kit.uv.Add(new Vector2(j / (float)sides, i * 0.1f));
+                    kit.v.Add(at + axis * q.y + o * q.x); kit.n.Add(n); kit.uv.Add(new Vector2(j / (float)sides, i * 0.1f + 0.1f));
+                }
+                for (int j = 0; j < sides; j++)
+                {
+                    int k = s + j * 2;
+                    // Wound so that the face looks the way its normal does.
+                    Vector3 face = Vector3.Cross(kit.v[k + 1] - kit.v[k], kit.v[k + 3] - kit.v[k]);
+                    if (face.sqrMagnitude < 1e-12f) face = Vector3.Cross(kit.v[k + 3] - kit.v[k], kit.v[k + 2] - kit.v[k]);
+                    if (Vector3.Dot(face, kit.n[k] + kit.n[k + 2]) > 0f) { kit.t.AddRange(new[] { k, k + 1, k + 3, k, k + 3, k + 2 }); }
+                    else { kit.t.AddRange(new[] { k, k + 3, k + 1, k, k + 2, k + 3 }); }
+                }
+            }
         }
 
         /// <summary>A street lamp halfway along the downtown blocks (B2116). The world's own lamps stand on two corners of each block,
@@ -5933,13 +6071,16 @@ namespace CityLife.EditorTools
         // the Public Library and the City Museum. (x, z, children, grown-ups)
         static readonly Vector4[] PlaySpots =
         {
-            new Vector4(3709f + CityLawnParks.PlayEast, 3609f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
+            new Vector4(3709f + CityLawnParks.PlayEast, 3609f, 6, 1), new Vector4(3709f + CityLawnParks.PlayEast + 10.5f, 3610.2f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
             new Vector4(3598f, 3612f, 2, 1), new Vector4(3820f, 3538f, 2, 1),
         };
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
         // at an end of the seesaw and in the sandbox; the grown-up stands back where they can see them all.
         static readonly Vector3[] PlayAt = { new Vector3(-4.1f, 0f, -0.6f), new Vector3(-2.5f, 0f, -0.6f), new Vector3(-1.1f, 0f, 3.1f),
             new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-1.7f, 0f, 0.9f) };
+        // The second spot's two children throw a ball to each other on the lawn east of the playground (B2446; they stood about by the
+        // park's south side): this far either way from its middle, with the grown-up off to one side of the throw.
+        static readonly Vector3 CatchLine = new Vector3(0.64f, 0f, 0.768f) * 2.6f, CatchWatch = new Vector3(0.768f, 0f, -0.64f) * 3.1f;
         static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
         static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
         public const string KidsRoot = "CityKids";
@@ -5963,7 +6104,7 @@ namespace CityLife.EditorTools
                 if (Ground(ref can) && Clear(can + Vector3.up * 1.1f, new Vector3(0.6f, 0.9f, 0.6f), Quaternion.identity))
                     PlaceProp("Prop_Bin", 0.32f, 0.94f, can, Quaternion.identity, play.transform, "PlaygroundBin");
             }
-            var swingKids = new List<Animator>(); var seesawKids = new List<Animator>();
+            var swingKids = new List<Animator>(); var seesawKids = new List<Animator>(); var catchKids = new List<Animator>();
             for (int si = 0; si < PlaySpots.Length; si++)
             {
                 var sp = PlaySpots[si];
@@ -5976,7 +6117,7 @@ namespace CityLife.EditorTools
                     if (prefab == null) continue;
                     // A close little group: children within a couple of steps of each other, the grown-up just beside them.
                     float ang = ang0 + k * 2.1f + (float)rnd.NextDouble() * 0.6f, r = child ? 0.7f + (float)rnd.NextDouble() * 0.6f : 1.9f;
-                    Vector3 p = si == 0 && k < PlayAt.Length ? c + PlayAt[k] : c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
+                    Vector3 p = si == 0 && k < PlayAt.Length ? c + PlayAt[k] : si == 1 ? c + (k == 0 ? CatchLine : k == 1 ? -CatchLine : CatchWatch) : c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
                     if (!Ground(ref p)) continue;
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
                     PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
@@ -5999,6 +6140,16 @@ namespace CityLife.EditorTools
                         an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else play.slideKid = an;
                     }
+                    if (si == 1 && play != null && child)
+                    {
+                        if (w != null) UnityEngine.Object.DestroyImmediate(w);
+                        w = null;
+                        var an = go.GetComponent<Animator>();
+                        an.applyRootMotion = false;
+                        an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        go.transform.rotation = Quaternion.LookRotation(k == 0 ? -CatchLine : CatchLine, Vector3.up);
+                        catchKids.Add(an);
+                    }
                     if (w != null)
                     {
                         // Children run about a wider patch; the grown-up keeps near and watches.
@@ -6009,7 +6160,23 @@ namespace CityLife.EditorTools
                     placed++;
                 }
             }
-            if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); }
+            if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
+            if (play != null && catchKids.Count == 2)
+            {
+                // The ball: dull red rubber, as school playgrounds have.
+                var skin = new CityPlayground.Kit();
+                var ring = Enumerable.Range(0, 13).Select(i => new Vector2(Mathf.Sin(i * Mathf.PI / 12f), -Mathf.Cos(i * Mathf.PI / 12f)) * CityPlay.BallRadius).ToArray();
+                Bell(skin, Vector3.zero, Vector3.up, ring, 20);
+                for (int i = 0; i < skin.v.Count; i++) skin.n[i] = skin.v[i].normalized;
+                var rubber = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Play_Ball" };
+                rubber.SetColor("_BaseColor", new Color(0.56f, 0.13f, 0.10f)); rubber.SetFloat("_Smoothness", 0.38f);
+                var ball = new GameObject("CityKidsBall") { layer = 2 }.transform;
+                ball.SetParent(play.transform, false);
+                ball.position = catchKids[0].transform.position + catchKids[0].transform.forward * 0.3f + Vector3.up * 0.8f;
+                skin.Add(ball, "Ball", rubber);
+                play.ball = ball;
+            }
+            else Debug.LogWarning("[CityLife] catch FAIL: no playground, or no room for the two children on the lawn beside it");
             return placed;
         }
 
@@ -6539,6 +6706,7 @@ namespace CityLife.EditorTools
                         foreach (var a in play.swingKids) playing.Add(a);
                         foreach (var a in play.seesawKids) playing.Add(a);
                         if (play.slideKid != null) playing.Add(play.slideKid);
+                        foreach (var a in play.catchKids) playing.Add(a);
                     }
                     float k = 0f;
                     foreach (var a in kids.GetComponentsInChildren<Animator>(true)) { if (!playing.Contains(a)) Bake(a, k, baked, hidden); k += 0.37f; }

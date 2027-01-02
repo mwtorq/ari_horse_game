@@ -576,7 +576,7 @@ def foal_shape(o, arm, R):
 
 FEATHER_BONES = ("orearm", "Hand", "Toe", "HorseLink", "Foot")   # Paint rig: fore and hind cannon, pastern, hoof
 
-FEATHER_DENSITY = 5400    # strands to a square meter of leg
+FEATHER_DENSITY = 8640    # strands to a square meter of leg
 def sstep01(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 
 def feathers(o, arm, b, _hair):
@@ -610,7 +610,7 @@ def feathers(o, arm, b, _hair):
         area = 0.5 * np.linalg.norm(np.cross(bb - a, c - a)); n = N[q].sum(0); n[2] = 0
         if np.linalg.norm(n) < 0.3: continue
         n /= np.linalg.norm(n); behind = n[1]          # +Y is behind the horse
-        want = area * FEATHER_DENSITY * (0.10 + 0.90 * sstep01((behind + 0.55) / 1.0))
+        want = area * FEATHER_DENSITY * sstep01((behind + 0.30) / 0.9)
         for _ in range(int(want + rng.random())):
             u, w = rng.random(), rng.random()
             if u + w > 1: u, w = 1 - u, 1 - w
@@ -645,11 +645,11 @@ def feathers(o, arm, b, _hair):
                 g = paths[h][0][s] - paths[i][0][s]; g = np.array([g[0], g[1], 0.25 * g[2]])
                 paths[i][0][s] = paths[i][0][s] + g * pull
     for line, near, n, vi, lg in paths:
-        side = np.cross(n, (0, 0, 1)); w = 0.0028 * (0.75 + 0.5 * rng.random())
+        side = np.cross(n, (0, 0, 1)); w = 0.0017 * (0.7 + 0.6 * rng.random())
         lean = n + side * (rng.random() - 0.5) * 0.9; lean /= np.linalg.norm(lean)
         i = len(verts); root = idx[vi]
         for s, p in enumerate(line):
-            ww = w * (0.8, 1.0, 0.95, 0.7, 0.12)[s]
+            ww = w * (0.15, 0.9, 1.0, 0.7, 0.08)[s]
             verts += [p - side * ww, p + side * ww]; uvs += [vuv.get(int(root), (.5, .5))] * 2; norms += [tuple(lean)] * 2
             a, c = dict(groups_of[int(root)]), dict(groups_of[int(idx[near[s]])]); m = (0, .15, .35, .5, .5)[s]
             groups += [[(k, a.get(k, 0) * (1 - m) + c.get(k, 0) * m) for k in set(a) | set(c)]] * 2
