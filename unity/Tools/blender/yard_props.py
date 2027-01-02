@@ -122,7 +122,8 @@ def tires(ob):
 
 def soiled(ob):
     """Thin dark stalks; and in a stall, a damp patch of trodden straw under each heap."""
-    from hay_bales import stalk, TILE
+    from hay_bales import stalk
+    from straw_bed import PALE
 
     def todo(bm, uv, names, slot):
         from mathutils import Vector
@@ -141,22 +142,62 @@ def soiled(ob):
                         break
                 else:
                     heaps.append([c.copy(), 1])
-            mat = slot("br_soiled")
-            for s, n in heaps:
-                c, lobes = s / n, [rnd.uniform(0, 6.3) for _ in range(3)]
-                rows = []
-                for r, z in ((.09, .012), (.17, .009), (.25, -.012), (.31, -.05)):
-                    rows.append([bm.verts.new((c.x + r * (1 + .16 * math.sin(2 * t + lobes[0]) + .1 * math.sin(3 * t + lobes[1])) * math.cos(t),
-                                               c.y + r * .85 * (1 + .14 * math.sin(2 * t + lobes[2]) + .1 * math.sin(5 * t + lobes[1])) * math.sin(t),
-                                               z + rnd.uniform(-.003, .003))) for t in [2 * math.pi * i / 18 for i in range(18)]])
-                top = bm.verts.new((c.x, c.y, .014))
-                faces = [bm.faces.new((top, rows[0][i], rows[0][(i + 1) % 18])) for i in range(18)]
-                for p, q in zip(rows, rows[1:]):
-                    faces += [bm.faces.new((p[i], q[i], q[(i + 1) % 18], p[(i + 1) % 18])) for i in range(18)]
-                for f in faces:
-                    f.material_index, f.smooth = mat, True
+            wet, damp, dry = slot("br_soiled"), slot("straw_damp"), slot("straw_bed")
+            for p in slats:                                          # lie on the straw: 0 is the top of the bed (MuckOnStraw.cs)
+                low = min(v.co.z for f in p for v in f.verts)
+                for v in {v for f in p for v in f.verts}:
+                    v.co.z = .003 + (v.co.z - low) * .3
+                u = PALE[rnd.randrange(len(PALE))]
+                for f in p:
+                    f.material_index = damp
                     for l in f.loops:
-                        l[uv].uv = (l.vert.co.x / TILE, l.vert.co.y / TILE)
+                        l[uv].uv = u
+            for s, n in heaps:
+                c, lobe = s / n, [rnd.uniform(0, 6.3) for _ in range(3)]
+                # two ragged rags of trodden straw, the darker one on top; each ends in straw points, and dips under at the tips
+                for mat, size, top in ((damp, .27, .002), (wet, .17, .005)):
+                    N = 26
+                    grid = []
+                    for share, z in ((.34, top), (.68, top)):
+                        grid.append([])
+                        for i in range(N):
+                            t = 2 * math.pi * (i + .5) / N
+                            r = size * share * (1 + .2 * math.sin(2 * t + lobe[0]) + .14 * math.sin(3 * t + lobe[1]))
+                            grid[-1].append(bm.verts.new((c.x + r * math.cos(t), c.y + r * math.sin(t), z + rnd.uniform(-.001, .001))))
+                    mid = bm.verts.new((c.x, c.y, top + .001))
+                    faces = [bm.faces.new((mid, grid[0][i], grid[0][(i + 1) % N])) for i in range(N)]
+                    faces += [bm.faces.new((grid[0][i], grid[1][i], grid[1][(i + 1) % N], grid[0][(i + 1) % N])) for i in range(N)]
+                    for i in range(N):                               # the points
+                        a, b = grid[1][i].co, grid[1][(i + 1) % N].co
+                        for k in range(3):
+                            p, q = a.lerp(b, k / 3), a.lerp(b, (k + 1) / 3)
+                            o = ((p + q) / 2 - c)
+                            o.z = 0
+                            turn = rnd.uniform(-.7, .7)
+                            o = Vector((o.x * math.cos(turn) - o.y * math.sin(turn), o.x * math.sin(turn) + o.y * math.cos(turn), 0)).normalized()
+                            e = (p + q) / 2 + o * rnd.uniform(.02, .34) * size
+                            e.z = -.003
+                            faces.append(bm.faces.new([bm.verts.new(x) for x in (p, e, q)]))
+                    for f in faces:
+                        f.normal_update()
+                        if f.normal.z < 0:
+                            f.normal_flip()
+                        f.material_index, f.smooth = mat, False
+                        for l in f.loops:
+                            l[uv].uv = (l.vert.co.x, l.vert.co.y)     # the bed's own scale: 1 m to the picture
+                for k in range(34):                                  # dry and damp straws lying across the edges
+                    t, r = rnd.uniform(0, 6.283), .27 * rnd.uniform(.35, 1.1)
+                    p, d, half = Vector((c.x + r * math.cos(t), c.y + r * math.sin(t), .006)), rnd.uniform(0, 6.283), rnd.uniform(.03, .075)
+                    d = Vector((math.cos(d), math.sin(d), 0))
+                    a = Vector((-d.y, d.x, 0)) * .0018
+                    f = bm.faces.new([bm.verts.new(x) for x in (p - d * half - a, p + d * half - a, p + d * half + a, p - d * half + a)])
+                    f.normal_update()
+                    if f.normal.z < 0:
+                        f.normal_flip()
+                    f.material_index = (dry, dry, damp)[k % 3]
+                    u = PALE[rnd.randrange(len(PALE))]
+                    for l in f.loops:
+                        l[uv].uv = u
         return len(thick)
     return work(ob, todo)
 

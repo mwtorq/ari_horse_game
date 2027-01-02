@@ -1610,11 +1610,11 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.88,
-    0.98,
-    1.05
+    1.45,
+    1.4,
+    1.15
    ],
-   "smoothness": 0.25,
+   "smoothness": 0.15,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1627,11 +1627,28 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.55,
-    0.46,
-    0.36
+    0.56,
+    0.52,
+    0.45
    ],
-   "smoothness": 0.05,
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "straw_damp",
+   "base": "Textures/straw_bed_diff.jpg",
+   "normal": "Textures/straw_bed_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.74,
+    0.7,
+    0.63
+   ],
+   "smoothness": 0.08,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
