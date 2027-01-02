@@ -712,6 +712,7 @@ void SplatmapFragment(
     half drift = half(sin(sp.x * 0.045 + sin(sp.y * 0.031) * 1.7) * sin(sp.y * 0.052 + sin(sp.x * 0.027) * 1.3)
         + 0.5 * sin((sp.x + sp.y) * 0.11 + sin(sp.x * 0.07) * 0.8));
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.88h, 0.93h, 1.0h), tundra * smoothstep(0.15h, 0.85h, drift));
+    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y);          // winter's dry grass past the last tuft
     // Grass ground is lit like the tufts that stand on it. The tufts take the sun plainly and the ground took it wrapped
     // round, so past the last tufts a meadow turned a step lighter along a straight line: 1.3 times by day and 2.3
     // times at sunset (build 3748, style-hills and style-lane-sunset). By moonlight the two already match.
