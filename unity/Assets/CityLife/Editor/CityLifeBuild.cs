@@ -3145,7 +3145,7 @@ namespace CityLife.EditorTools
                         bool wide = kv.Value.All(e => cl.walkWide[e]);
                         for (int q = 0; q < n; q++)
                         {
-                            float line = wide ? Cell * 0.5f - (q % 2 == 0 ? CityLife.WalkOuter : CityLife.WalkInner) : half;      // the real walkers' lines (B2198)
+                            float line = wide ? Cell * 0.5f - (q % 2 == 0 ? CityLife.WalkOuter : CityLife.WalkInner) : half + 0.12f;      // the real walkers' lines (B2198); clear of the shops on narrow sidewalks
                             Person(new Vector4((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, 0f, 0f), line, line * 8f);
                         }
                         continue;

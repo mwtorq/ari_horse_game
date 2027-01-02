@@ -126,7 +126,7 @@ namespace CityLife
         Vector3 Place(int k)
         {
             Vector3 p = spots[spot];
-            for (int t = 0; t < 8; t++)
+            for (int t = 0; t < 16; t++)
             {
                 float a = Rand(0f, 6.283f), r = Roam * Mathf.Sqrt(Rand(0.01f, 1f));
                 p = spots[spot] + new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r);
@@ -169,7 +169,7 @@ namespace CityLife
         {
             Vector3 you = life.PlayerPos, here = spots[spot];
             int to = -1; float best = float.MaxValue;
-            for (int i = 0; i < spots.Length; i++)
+            for (int i = 0; i < spots.Length && first >= 0; i++)                     // at dusk (-1) they go to roost instead
             {
                 float d = CityLife.Flat(spots[i] - here).magnitude;
                 if (i == spot || d < 18f || d > 75f || CityLife.Flat(spots[i] - you).sqrMagnitude < 15f * 15f) continue;
@@ -212,7 +212,7 @@ namespace CityLife
                     }
                     float u = b.flown, smooth = u * u * (3f - 2f * u);
                     Vector3 p = Vector3.Lerp(b.from, b.goal, Mathf.Lerp(u, smooth, 0.6f));
-                    if (!gone) p.y += Mathf.Sin(Mathf.PI * Mathf.Sqrt(u)) * 5f * Mathf.Min(1f, b.length * 0.35f);
+                    if (!gone) p.y += Mathf.Sin(Mathf.PI * (1f - Mathf.Pow(1f - u, 1.4f))) * 4.4f;          // up steeply, down in a long glide
                     p += new Vector3(Mathf.Sin(u * 5f + k), 0f, Mathf.Cos(u * 4f + k * 1.7f)) * (Mathf.Sin(Mathf.PI * u) * 0.9f);
                     Vector3 way = CityLife.Flat(p - b.pos);
                     if (way.sqrMagnitude > 1e-6f) b.yaw = Turn(b.yaw, Mathf.Atan2(way.x, way.z), 7f * dt);
@@ -224,12 +224,21 @@ namespace CityLife
                     b.yaw = Turn(b.yaw, Mathf.Atan2(to.x, to.z), 6f * dt);
                     Vector3 f = new Vector3(Mathf.Sin(b.yaw), 0f, Mathf.Cos(b.yaw));
                     float go = b.pace * Mathf.Clamp01(Vector3.Dot(f, to.normalized));
+                    // not through another bird: stop short and think again
+                    for (int o = 0; o < count; o++)
+                    {
+                        if (o == k || birds[o].doing == Doing.Fly) continue;
+                        Vector3 off = CityLife.Flat(birds[o].pos - b.pos);
+                        if (off.sqrMagnitude > 0.3f * 0.3f || Vector3.Dot(off, f) < 0f) continue;
+                        b.step = 0f; b.doing = Doing.Stand; b.until = Time.time + Rand(0.2f, 0.8f);
+                        return;
+                    }
                     b.pos += f * (go * dt);
                     b.step = Mathf.Max(0.01f, b.step + go * dt * 52f);                                 // a step is 6 cm
                     return;
                 case Doing.Peck:
                     float left = b.until - Time.time;
-                    b.peck = left <= 0f ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Min(left * 5f, 1f)) * (0.72f + 0.28f * Mathf.Sin(Time.time * 11f + k * 2.1f)));
+                    b.peck = left <= 0f ? 0f : Mathf.MoveTowards(b.peck, Mathf.Min(left * 5f, 1f) * (0.72f + 0.28f * Mathf.Sin(Time.time * 11f + k * 2.1f)), 6f * dt);
                     if (left <= 0f) Next(ref b, k);
                     return;
                 default:
