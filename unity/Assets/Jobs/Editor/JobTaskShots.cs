@@ -433,6 +433,11 @@ namespace Jobs.EditorTools
                                 bool brings = !picks && g.move == "give" && g.hold == "" && !string.IsNullOrEmpty(had);
                                 var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : brings ? had : null, picks && g.move == "low");
                                 made.AddRange(bits);
+                                // The one the stop is about stands in front of you (build 3770: feeding the kitten, your hands
+                                // reached for nothing; the actors are hidden until their stop).
+                                List<GameObject> actorBits = null;
+                                if (!string.IsNullOrEmpty(st.actor) && g.rel && g.o == 0f && g.s == 0f)
+                                    actorBits = JobsActors.ShowActor(st.actor, where + fwd * 0.55f, Quaternion.LookRotation(-fwd).eulerAngles.y);
                                 // Hoof work: the horse holds up the front hoof nearest you, as in the game (HoofHeld).
                                 GameObject hoofHorse = null;
                                 if (g.hoof)
@@ -453,6 +458,9 @@ namespace Jobs.EditorTools
                                     mid + right * 2.6f + fwd * 1.3f + lift, mid - right * 2.6f + fwd * 1.3f + lift,
                                     mid - fwd * 2.2f + right * 2.2f + lift, mid - fwd * 2.2f - right * 2.2f + lift,
                                     mid - fwd * 3.0f + right * 0.8f + lift };
+                                // Counter work is seen across the counter, from where the fans stand, not along it from its end
+                                // (build 3770: steward 1 read as standing beside the stall).
+                                if (g.move == "counter" || g.move == "give") eyes = new[] { eyes[2], eyes[3], eyes[0], eyes[1], eyes[4], eyes[5], eyes[6] };
                                 // Hoof work is on the horse: the middle of the view is at his leg, inside his own collider, so every
                                 // eye failed the wall test and the still fell back to your back (build 3770: farrier 1 to 3 showed
                                 // her back with the held hoof hidden behind her). His colliders sit out the tests.
@@ -479,6 +487,7 @@ namespace Jobs.EditorTools
                                 sites++;
                                 Debug.Log($"[Jobs] site still {id} {k + 1} ({g.move}): you at {where}, looking at {look}, view blocked by colliders {blockedA}, by props {blockedB}");
                                 foreach (var b in bits) if (b != null) UnityEngine.Object.DestroyImmediate(b);
+                                if (actorBits != null) JobsActors.HideActor(st.actor, actorBits);
                                 if (hoofHorse != null) { var hAnim = hoofHorse.GetComponentInChildren<Animator>(); if (hAnim != null) hAnim.Update(0f); }   // the leg back down for the next still
                             }
                             catch (Exception e) { Debug.LogWarning($"[Jobs] site still {id} {k + 1} skipped: {e.Message}"); }
