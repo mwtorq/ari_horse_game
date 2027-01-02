@@ -521,7 +521,7 @@ namespace CityLife.EditorTools
         /// <summary>Turn signals (B2060): the model's lamp glass on one side (right when <paramref name="side"/> is 1, left
         /// when -1), front and back, drawn by the same shader in its amber mode, which lights only the amber of the lamp
         /// texture and blinks it (each car at its own beat, <paramref name="beat"/>). Off until CityCar is about to turn.</summary>
-        static GameObject TurnLamps(Transform car, int side, float beat) => LampCopy(car, side > 0 ? "TurnRight" : "TurnLeft", true, side, beat);
+        internal static GameObject TurnLamps(Transform car, int side, float beat) => LampCopy(car, side > 0 ? "TurnRight" : "TurnLeft", true, side, beat);
 
         static GameObject LampCopy(Transform car, string name, bool amber, int side, float beat)
         {
@@ -663,7 +663,9 @@ namespace CityLife.EditorTools
                 // trailers, incorporate more heavy duty trucks hauling them").
                 bool hauls = truck && (k == 5 || k == 11);
                 // One has dual rear wheels, the other single ones (user: "Not all trucks should be dually").
-                string model = (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "Veh") + paint;
+                // Two more are delivery trucks (B2528): the heavy-duty one's cab with a box behind it.
+                bool boxed = k == 2 || k == 8;
+                string model = boxed ? "VehTruckHD_white" : (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "Veh") + paint;
                 var prefab = VehicleModel(model);
                 if (prefab == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
@@ -672,6 +674,7 @@ namespace CityLife.EditorTools
                 go.transform.localPosition = new Vector3(k * 7f, 0f, 0f);
                 go.transform.localRotation = Quaternion.identity;
                 foreach (var c in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                if (boxed) boxed = CityTruckBuild.Convert(go.transform, k == 2 ? 0 : 2);
                 var car = go.AddComponent<CityCar>();
                 var wheels = go.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Wheel_")).OrderBy(t => t.name, StringComparer.Ordinal).ToList();
                 car.wheels = wheels.ToArray();
@@ -708,10 +711,19 @@ namespace CityLife.EditorTools
                 if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 CleanWheels(go.transform);
                 if (rs.Length > 0) Plates(go.transform, rs, k);
-                if (AtTheWheel(go.transform, k, model, hauls)) driven++;
+                if (AtTheWheel(go.transform, k, model, model.StartsWith("VehTruckH"))) driven++;
                 if (model.EndsWith("_taxi") && car.lamps != null) CabLight(go.transform, car.lamps.transform);
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
-                UnderBody(go.transform, new Vector3(0f, 0.04f, 0f), truck ? new Vector2(1.9f, 5.2f) : new Vector2(1.8f, 4.5f));
+                UnderBody(go.transform, new Vector3(0f, 0.04f, boxed ? CityTruckBuild.Middle : 0f), boxed ? new Vector2(2.1f, CityTruckBuild.HalfLong * 2f - 0.3f) : truck ? new Vector2(1.9f, 5.2f) : new Vector2(1.8f, 4.5f));
+                if (boxed)
+                {
+                    // Longer than the clamps above allow, and its middle is not the cab's: everything moves so the car's own point is in the middle.
+                    car.halfWidth = CityTruckBuild.HalfWide + 0.05f; car.halfLength = CityTruckBuild.HalfLong; car.wheelbase = 4.24f;
+                    Vector3 shift = Vector3.back * CityTruckBuild.Middle;
+                    foreach (Transform t in go.transform) t.localPosition += shift;
+                    var solid = go.GetComponent<BoxCollider>();
+                    if (solid != null) { solid.center = new Vector3(0f, 1.75f, 0f); solid.size = new Vector3(2.4f, 2.8f, CityTruckBuild.HalfLong * 2f); }
+                }
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -1110,7 +1122,7 @@ namespace CityLife.EditorTools
 
         /// <summary>The car pack's body meshes carry little slivers of painted metal inside the wheels' spokes, which stood
         /// still while the wheels turned (B2141). Traffic and parked cars share one copy of each body without them.</summary>
-        static void CleanWheels(Transform car)
+        internal static void CleanWheels(Transform car)
         {
             var hubs = car.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Wheel_")).Select(r => car.InverseTransformPoint(r.bounds.center)).ToList();
             if (hubs.Count == 0) return;
@@ -1320,7 +1332,7 @@ namespace CityLife.EditorTools
         /// <summary>License plates front and back (B2049), one of four invented plates from CityLife/Art/Car_Plates.png
         /// (Tools/city/make_plates.py). Each is a 30 x 15 cm card set 5 mm off the body where the body's own surface is
         /// at plate height in the middle of the bumper, so it never floats off the car or sinks into it.</summary>
-        static void Plates(Transform car, Renderer[] body, int k)
+        internal static void Plates(Transform car, Renderer[] body, int k)
         {
             if (plateMat == null)
             {
@@ -1784,6 +1796,8 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street repairs: {repairs}");
             string carriages = CityCarriageBuild.Make(cl, root, spots, yaws);     // and two in a row beside Central Park
             Debug.Log($"[CityLife] carriages: {carriages}");
+            string trucks = CityTruckBuild.Make(cl, root, spots, yaws);          // and two in a row for a delivery truck (B2528)
+            Debug.Log($"[CityLife] delivery trucks: {trucks}");
             LaneMarks(cl, root, spots, yaws, halfLen);
             parking.spots = spots.ToArray();
             parking.yaws = yaws.ToArray();
@@ -6808,7 +6822,7 @@ namespace CityLife.EditorTools
             return n;
         }
 
-        static GameObject VehicleModel(string model)
+        internal static GameObject VehicleModel(string model)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(VehPrefabs + model + ".prefab");
             if (prefab != null) return prefab;
@@ -6858,7 +6872,7 @@ namespace CityLife.EditorTools
         static Material underMat;
 
         /// <summary>The shade under a car or a bus and the soft ring of it on the road beside it (B2065, B2321), body wide and long.</summary>
-        static Renderer UnderBody(Transform who, Vector3 at, Vector2 body)
+        internal static Renderer UnderBody(Transform who, Vector3 at, Vector2 body)
         {
             var shader = Shader.Find("CityLife/UnderShadow");
             if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] shade under cars FAIL: the CityLife/UnderShadow shader did not compile"); return null; }
