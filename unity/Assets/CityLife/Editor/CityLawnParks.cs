@@ -95,6 +95,7 @@ namespace CityLife.EditorTools
         // the open east lawn. The ranger's post keeps the west lawn.
         public static readonly Vector2 Central = new Vector2(3709f, 3609f);
         public const float PlayEast = 35f;                     // the playground's middle, this far east of the fountain
+        public const float PlayBenches = 6.2f;                 // the two benches beyond the playground, this far south of its middle (B2351)
         const float Plaza = 18.6f, Basin = 3.85f, Corner = 63.9f;      // the plaza's edge, just inside the fountain's foot, and the corner sidewalks' inner edge
         // (way out, how far, whether it ends at a corner sidewalk)
         static readonly (float yaw, float end, bool corner)[] CentralWalks =
@@ -150,6 +151,18 @@ namespace CityLife.EditorTools
                 }
                 if (corner) kit.Face(0, Vector3.up, d * stop - r * Walk + Vector3.up * Side, d * end + Vector3.up * Side, d * stop + r * Walk + Vector3.up * Side);       // into the sidewalk's corner
             }
+            // From the playground's walk around its corner to a strip along the south side, where the grown-ups' benches stand.
+            {
+                Vector3 east = Vector3.right, south = Vector3.back;                                  // a slab's sides run south for east, and west for south
+                const float W0 = PlayEast - 7.25f, W1 = PlayEast - 5.75f, E1 = PlayEast + 4.2f, Near = 4.95f, Far = PlayBenches + 0.65f;
+                kit.Slab(0, south, Walk, Far, -W1, -W0, Top, Top, false, false);
+                kit.Slab(0, east, W1, E1, Near, Far, Top, Top, false, false);
+                kit.Slab(1, east, W1, E1, Near, Near + Rim, lip, lip, true, true);
+                kit.Slab(1, east, W0, E1, Far - Rim, Far, lip, lip, true, true);
+                kit.Slab(1, south, Near, Far, -E1, -E1 + Rim, lip, lip, true, true);
+                kit.Slab(1, south, Walk, Far, -W0 - Rim, -W0, lip, lip, true, true);
+                kit.Slab(1, south, Walk, Near, -W1, -W1 + Rim, lip, lip, true, true);
+            }
             return kit.Made("City_Central_Park_Walks");
         }
 
@@ -173,6 +186,8 @@ namespace CityLife.EditorTools
             yield return Box(0f, 0f, 13.6f, 13.6f);
             yield return Box(0f, 0f, 19f, 7.6f);
             yield return Box(0f, 0f, 7.6f, 19f);
+            yield return Box(PlayEast - 6.5f, -4.2f, 1.35f, 3.25f);                                  // the playground's benches
+            yield return Box(PlayEast - 1.5f, -5.9f, 6.3f, 1.55f);
             foreach (var (yaw, end, corner) in CentralWalks)
             {
                 Vector3 d = Way(yaw); float mid = (Plaza + end) * 0.5f, half = (end - Plaza) * 0.5f;

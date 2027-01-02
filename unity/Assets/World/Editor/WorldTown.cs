@@ -255,11 +255,14 @@ namespace World.EditorTools
             // pass 3 landmarks: mine, cave mouth, city
             // the hidden mer-city
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
-            { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // B1984: 0.62 gave the pale stone a wet plastic shine
+            { "m_shell", new Spec(Tex + "mer_tabby_diff.jpg", Tex + "mer_tabby_nor.jpg", C(0.96f, 0.93f, 0.90f), 0.22f) },      // B1984: lime with broken shell in it, rubbed smooth (make_tabby_tex.py); plain plaster left the dome rooms blank
+            { "m_seashell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.3f) },      // the real little shells on the sand (build_mer_life.py)
             { "m_column", new Spec(Tex + "mer_column_diff.jpg", Tex + "mer_column_nor.jpg", C(0.96f, 0.95f, 0.90f), 0.16f) },      // B1984: columns the sea has grown over (Tools/world/mer_growth.py)
             { "m_growth", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.96f, 0.94f, 0.89f), 0.16f) },      // the same on broad round walls
             { "m_barnacle", new Spec(null, null, C(0.66f, 0.62f, 0.52f), 0.1f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
+            { "m_paving", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.84f, 0.92f, 0.84f), 0.1f) },      // the worn slabs of the sea city's processional way (B1984)
+            { "m_paving_old", new Spec(Tex + "mer_wall_diff.jpg", Tex + "mer_wall_nor.jpg", C(0.90f, 0.90f, 0.84f), 0.12f) },      // the same, grown over
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
             { "m_quartz", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.96f, 0.98f, 1.0f), 0.9f, 0f, 0.05f) },   // clear quartz with milky veils: glassy, and hardly any light of its own (B1923; at 0.22 it drew as flat white paper in the dark, build 3769)
@@ -486,7 +489,7 @@ namespace World.EditorTools
             { "quarry_top", new Spec("Assets/World/Art/Textures/world_rock_diff.png", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the bench over its gallery: the same rock as the ground beside it (B1984)
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
             { "t_quarryface", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the benches' cut faces (make_quarry_face.py, B1984)
-            { "t_quarryface_old", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(0.90f, 0.87f, 0.80f), 0.05f) },   // faces cut long ago, stained by the weather
+            { "t_quarryface_old", new Spec(Tex + "town_quarry_old_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // faces cut long ago, stained by the weather
             { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
             { "t_sawn_old", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.91f, 0.945f, 0.95f), 0.05f) },
             { "quarry_loose", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.98f, 1.02f, 1.04f), 0.05f) },    // waste rock by the faces (B2333), the gray of WorldQuarryStone
@@ -2347,7 +2350,7 @@ namespace World.EditorTools
             float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
             float Reach(string m) =>                          // how far each thing reaches from its middle, at scale 1
                 m == "MerPlaza" ? 15.8f : m == "MerTheater" ? 11.5f : m == "MerStable" ? 8.2f : m == "MerWreck" ? 20f : m == "CaveMouth" ? 17f
-                : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
+                : m == "MerSpire" ? 3.8f : m == "MerArch" || m == "MerColumnBroken" || m == "MerFallen" ? 4f : m.StartsWith("MerDome") ? 5.6f : m == "MerColumn" ? 1.2f
                 : m == "MerLamp" ? 0.5f : m.StartsWith("MerBoulder") ? 0.5f : 0f;
             const float Edge = 112f;
             var near = new List<(Vector2 at, float r)>(); var seeds = new List<Vector2>();
