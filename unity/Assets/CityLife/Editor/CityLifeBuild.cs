@@ -142,6 +142,7 @@ namespace CityLife.EditorTools
             var cornerIn = new List<Vector2>();
             var cornerAt = new Dictionary<(Vector2Int, int, int), int>();
             var walks = new List<(int a, int b, bool cross)>();
+            var walls = new Dictionary<(int, int), float>();                    // the wall beside a narrow sidewalk (B2368)
             int CornerOf(Vector2Int blk, int sx, int sz)
             {
                 if (cornerAt.TryGetValue((blk, sx, sz), out int k)) return k;
@@ -177,9 +178,10 @@ namespace CityLife.EditorTools
                         int c1 = axis == 0 ? CornerOf(blk, 1, sd) : CornerOf(blk, sd, 1);
                         if (c0 < 0 || c1 < 0) continue;
                         var mid = axis == 0 ? new Vector3(bc.x, walkY + 1.1f, bc.y + sd * SideIn) : new Vector3(bc.x + sd * SideIn, walkY + 1.1f, bc.y);
-                        var half = axis == 0 ? new Vector3(SideIn - 1.4f, 0.65f, 0.38f) : new Vector3(0.38f, 0.65f, SideIn - 1.4f);
+                        var half = axis == 0 ? new Vector3(SideIn - 1.4f, 0.65f, 0.34f) : new Vector3(0.34f, 0.65f, SideIn - 1.4f);
                         if (Roofed(new Vector3(corners[c0].x, walkY, corners[c0].y), new Vector3(corners[c1].x, walkY, corners[c1].y)) || !Clear(mid, half, Quaternion.identity)) continue;
                         walks.Add((c0, c1, false));
+                        walls[(c0, c1)] = WallFrom(mid, axis == 0 ? new Vector3(0f, 0f, sd) : new Vector3(sd, 0f, 0f));
                     }
                 }
                 // Across the street to the east and the south neighbours, at both corners.
@@ -219,6 +221,7 @@ namespace CityLife.EditorTools
             cl.walkA = walks.Select(w => cmap[w.a]).ToArray();
             cl.walkB = walks.Select(w => cmap[w.b]).ToArray();
             cl.walkCross = walks.Select(w => w.cross).ToArray();
+            cl.walkWall = walks.Select(w => !w.cross && walls.TryGetValue((w.a, w.b), out float at) ? at : 0f).ToArray();
 
             // ---------------------------------------------------------------- the curb at the job hitch rails
             int cleared = ClearRails(world);
@@ -291,6 +294,7 @@ namespace CityLife.EditorTools
         /// by the curb, as everyone did before.</summary>
         static string OpenSidewalks(CityLife cl)
         {
+            string narrow = NarrowSidewalks(cl);
             cl.walkWide = new bool[cl.walkA.Length];
             int sides = 0, wide = 0, taken = 0;
             for (int e = 0; e < cl.walkA.Length; e++)
@@ -311,8 +315,53 @@ namespace CityLife.EditorTools
                 cl.walkWide[e] = ok;
                 if (ok) wide++;
             }
-            string line = $"{wide} of {sides} sidewalk sides have their middle free for walkers, {taken} have something standing there";
+            string line = $"{wide} of {sides} sidewalk sides have their middle free for walkers, {taken} have something standing there; {narrow}";
             return wide * 3 < sides ? line + " (FAIL: most should be free)" : line;
+        }
+
+        /// <summary>How far from the middle of the street the wall beside a sidewalk stands, where it is so near that the walkers' line by
+        /// the shops would run into it (B2368: 17 cm into the piers of every building 27 m long); 0 where there is room.
+        /// <paramref name="mid"/> is the middle of the walk line, <paramref name="toStreet"/> points at the street. Lamps and trees don't count.</summary>
+        static float WallFrom(Vector3 mid, Vector3 toStreet)
+        {
+            const float Start = 0.35f, Thin = 0.05f, Reach = 1.4f;
+            Vector3 along = new Vector3(toStreet.z, 0f, -toStreet.x);
+            var half = new Vector3(SideIn - 1.4f, 0.7f, Thin);
+            float near = float.MaxValue;
+            foreach (var hit in Physics.BoxCastAll(mid + toStreet * Start, half, -toStreet, Quaternion.LookRotation(toStreet, Vector3.up), Reach, ~(1 << 2), QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance <= 0f || hit.collider is TerrainCollider || hit.collider.GetComponentInParent<Animator>() != null) continue;
+                Vector3 size = hit.collider.bounds.size;
+                if (Mathf.Abs(Vector3.Dot(size, along)) < 5f) continue;
+                near = Mathf.Min(near, hit.distance);
+            }
+            float from = Cell * 0.5f - SideIn - Start + Thin + near;
+            return from < 8.57f ? from : 0f;
+        }
+
+        /// <summary>Both lines of every narrow sidewalk, tried with a body's width against the walls beside them (B2368).</summary>
+        static string NarrowSidewalks(CityLife cl)
+        {
+            int narrow = 0, bad = 0; string first = "";
+            for (int e = 0; e < cl.walkA.Length; e++)
+            {
+                if (cl.walkCross[e] || cl.walkWall[e] <= 0f) continue;
+                narrow++;
+                for (int way = 0; way < 2; way++)
+                {
+                    cl.SidewalkLine(way == 0 ? cl.walkA[e] : cl.walkB[e], way == 0 ? cl.walkB[e] : cl.walkA[e], out Vector3 a, out Vector3 b);
+                    Vector3 d = CityLife.Flat(b - a), m = (a + b) * 0.5f;
+                    m.y = cl.walkY + 1.1f;
+                    int n = Physics.OverlapBoxNonAlloc(m, new Vector3(0.24f, 0.65f, d.magnitude * 0.5f - 1.4f), Hits, Quaternion.LookRotation(d, Vector3.up), ~(1 << 2), QueryTriggerInteraction.Ignore);
+                    bool inWall = false;
+                    for (int k = 0; k < n; k++)
+                        if (!(Hits[k] is TerrainCollider) && Mathf.Abs(Vector3.Dot(Hits[k].bounds.size, d.normalized)) > 5f && Hits[k].GetComponentInParent<Animator>() == null) inWall = true;
+                    if (!inWall) continue;
+                    bad++;
+                    if (first == "") first = m.ToString("F1");
+                }
+            }
+            return $"{narrow} narrow sides where walkers keep between the shops and the curb" + (bad > 0 ? $" (FAIL: {bad} lines run into a wall, the first at {first})" : "");
         }
 
         /// <summary>Half the asphalt's width: the paving edge is 30 m from a block's center, the street's center 37 m.</summary>
@@ -2114,9 +2163,14 @@ namespace CityLife.EditorTools
             Vector3 across = Vector3.Cross(Vector3.up, front);
             for (int k = -1; k <= 1; k += 2)
             {
+                Vector3 at = bench.position + across * (k * 0.45f) + front * ahead + Vector3.up * BenchSeat;
+                var face = Quaternion.LookRotation(front, Vector3.up);
+                // Not where a sitter would be inside a post or a wall beside the bench (as SeatCheck looks, B1444).
+                if (Physics.OverlapBox(at + Vector3.up * 0.55f, new Vector3(0.14f, 0.35f, 0.14f), face, ~0, QueryTriggerInteraction.Ignore)
+                    .Any(c => !c.transform.IsChildOf(bench) && c.GetComponent<CharacterController>() == null)) { Debug.Log($"[CityLife] bench place left out, something stands in it: {bench.name} at {at}"); continue; }
                 var place = new GameObject("SeatSpot").transform;
                 place.SetParent(bench, false);
-                place.SetPositionAndRotation(bench.position + across * (k * 0.45f) + front * ahead + Vector3.up * BenchSeat, Quaternion.LookRotation(front, Vector3.up));
+                place.SetPositionAndRotation(at, face);
                 var spot = place.gameObject.AddComponent<global::World.SeatSpot>();
                 spot.width = 0.6f; spot.depth = 0.42f; spot.height = BenchSeat; spot.back = true; spot.model = bench;
             }
@@ -2366,6 +2420,7 @@ namespace CityLife.EditorTools
         /// benches in three, and both benches at the playground.</summary>
         static void CafeGuests(CityLife cl, Transform root, Transform world)
         {
+            Physics.SyncTransforms();
             Debug.Log($"[CityLife] park benches with places to sit: {ParkBenchPlaces(cl, world)}");
             var holder = new GameObject("CafeGuests").transform;
             holder.SetParent(root, false);
@@ -2389,7 +2444,7 @@ namespace CityLife.EditorTools
             {
                 bool play = bench.Key.name.StartsWith("PlayBench_"), own = bench.Key.name != "Bench";
                 int kind = bn++ % 3;
-                if (kind == 2 && !play) continue;
+                if (kind == 2 && !play || bench.Count() < 2) continue;                              // and never the only place on a bench
                 chairs.Add(bench.OrderBy(s => Vector3.Dot(s.transform.position - bench.Key.position, s.transform.right)).ElementAt((bn / 3) % 2));
                 backs.Add(own ? new Vector2(0.225f, 0.475f) : new Vector2(0.275f, 0.445f));       // where a hand lies on the top of each kind's back
             }
@@ -4881,10 +4936,12 @@ namespace CityLife.EditorTools
             var go = new GameObject("CityBus_Body");
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = busMesh;
-            var body = new Material(lit) { name = "CityBus_Paint" };
+            var lacquer = Shader.Find("CityLife/CarPaint");                       // mirrors the street, as the cars do (B2371)
+            if (lacquer == null || !lacquer.isSupported) { Debug.LogWarning("[CityLife] bus paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+            var body = new Material(lacquer != null ? lacquer : lit) { name = "CityBus_Paint" };
             body.SetTexture("_BaseMap", col);
             body.SetColor("_BaseColor", paint);
-            body.SetFloat("_Smoothness", 0.55f);
+            body.SetFloat("_Smoothness", lacquer != null ? 0.78f : 0.55f);
             go.AddComponent<MeshRenderer>().sharedMaterials = new[] { body, busTrim, busGlassDay, busSign };
             return go;
         }

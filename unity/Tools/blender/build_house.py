@@ -197,7 +197,7 @@ UC = 6.1                                         # upstairs ceiling (attic above
 PT = 0.12                                        # inside wall thickness
 HX = 1.1                                         # hall walls at x = +-1.1
 WX0, WX1, WD, WWALL, WRIDGE, WY = -hw - 3.6, -hw, 2.6, 3.3, 4.7, 0.4   # one-story wing on -x
-WIN_G = (1.65, 3.15)                             # ground window opening (z)
+WIN_G = (1.65, 2.85)                             # ground window opening (z): level with the doors (it ran past the ceiling, B2367)
 WIN_U = (4.0, 5.4)                               # upstairs window opening (z)
 WIN_UX = (4.25, 5.55)                            # upstairs windows on the wing end sit above its roof
 
@@ -573,8 +573,30 @@ dado('X', -iy, 1, HX + e, ix, [(x, W, *WIN_G) for x in FRONT_G])
 dado('X', iy, -1, HX + e, ix, [(x, W, *WIN_G) for x in BACK_G])
 dado('Y', ix, -1, -iy, iy, [SIDE_DOOR, (1.6, W, *WIN_G)])
 
-# crown molding along the top of every ground floor and upstairs room is left out (it cost more triangles than it
-# added); a picture rail runs round the living room instead
+
+
+def crown(along, c, sgn, a0, a1, zc):
+    """Crown molding where a wall meets the ceiling at zc: one slanted face between two small steps (B2367)."""
+    prof = ((0.0, -0.115), (0.02, -0.115), (0.024, -0.095), (0.082, -0.024), (0.088, 0.0), (0.0, 0.0))
+    at = (lambda a, o, z: (a, c + sgn * (0.018 + o), zc + z)) if along == 'X' else (lambda a, o, z: (c + sgn * (0.018 + o), a, zc + z))
+    house.poly_prism("ip_trim", [at(a0, o, z) for o, z in prof], [at(a1, o, z) for o, z in prof])
+
+
+for z in (GC, UC):
+    for (x0, x1, y0, y1) in (((-ix, -HX - e, -iy, iy),) if z == GC else ((-ix, -HX - e, -iy, 1.0 - e), (-ix, -HX - e, 1.0 + e, iy))) + ((HX + e, ix, -iy, iy),):
+        crown('X', y0, 1, x0, x1, z)
+        crown('X', y1, -1, x0, x1, z)
+        crown('Y', x0, 1, y0, y1, z)
+        crown('Y', x1, -1, y0, y1, z)
+    crown('X', -iy, 1, -HX + e, HX - e, z)                     # the hall, both floors: not across the open stairwell
+    crown('X', iy, -1, -HX + e, HX - e, z)
+    crown('Y', -HX + e, 1, -iy, iy, z)
+    for y0, y1 in (((-iy, HOLE_Y0), (STAIR_Y1, iy)) if z == GC else ((-iy, iy),)):
+        crown('Y', HX - e, -1, y0, y1, z)
+# the front door's jambs: the leaf is 6 cm narrower than its opening, and daylight stood down both sides of it
+for x0, x1 in ((-0.549, -0.533), (0.514, 0.549)):
+    house.span("ip_trim", (x0, -hd + 0.03, FL + 0.012), (x1, -iy - 0.002, 2.948))
+# a picture rail runs around the living room as well
 for (along, c, sgn, a0, a1) in (('X', -iy, 1, -ix, -HX - e), ('X', iy, -1, -ix, -HX - e), ('Y', -ix, 1, -iy, iy)):
     wall(house, "ip_trim", along, c + sgn * 0.03, a0, a1, 2.62, 2.67, 0.03,
          [(WY, 1.6, FL, 2.9)] if along == 'Y' else [])
@@ -913,14 +935,23 @@ clear()
 
 # ------------------------------------------------------------------ door leaf
 dm = Mesh("HouseDoor")
-DWID, DHT, DTH = 1.04, 2.2, 0.05
-dm.span("shutter_green", (0.0, -DTH / 2, 0.0), (DWID, DTH / 2, DHT))
-for (z0, z1) in ((0.18, 0.95), (1.1, 1.55)):                                                     # raised panels
-    for (x0, x1) in ((0.14, 0.47), (0.57, 0.9)):
-        for s in (-1, 1):
-            dm.span("shutter_green", (x0, s * DTH / 2, z0), (x1, s * (DTH / 2 + 0.012), z1))
-dm.span("window_glass", (0.14, -0.008, 1.68), (0.9, 0.008, 2.06))                                # top lite
-dm.span("shutter_green", (0.14, -DTH / 2 - 0.005, 1.68), (0.9, DTH / 2 + 0.005, 1.68))
+DWID, DHT, DTH = 1.04, 2.222, 0.05
+RAILS = (0.0, 0.2, 0.96, 1.1, 1.58, 1.7, 2.06, DHT)           # bottom, lock, upper and top rails, from edge to edge
+for x0, x1 in ((0.0, 0.13), (DWID - 0.13, DWID)):              # stiles
+    dm.span("shutter_green", (x0, -DTH / 2, 0.0), (x1, DTH / 2, DHT))
+for z0, z1 in zip(RAILS[::2], RAILS[1::2]):
+    dm.span("shutter_green", (0.13, -DTH / 2, z0), (DWID - 0.13, DTH / 2, z1))
+MID = DWID / 2
+for z0, z1 in ((RAILS[1], RAILS[2]), (RAILS[3], RAILS[4])):
+    dm.span("shutter_green", (MID - 0.05, -DTH / 2, z0), (MID + 0.05, DTH / 2, z1))
+    for x0, x1 in ((0.13, MID - 0.05), (MID + 0.05, DWID - 0.13)):
+        dm.span("shutter_green", (x0, -0.008, z0), (x1, 0.008, z1))                              # the panel, sunk in its frame
+        for s in (-1, 1):                                                                        # and its raised middle with slanted edges
+            loop = lambda k, y: [(x0 + k, y, z0 + k), (x1 - k, y, z0 + k), (x1 - k, y, z1 - k), (x0 + k, y, z1 - k)][::s]
+            dm.poly_prism("shutter_green", loop(0.022, s * 0.007), loop(0.062, s * 0.021))
+dm.span("window_glass", (0.13, -0.004, RAILS[5]), (DWID - 0.13, 0.004, RAILS[6]))                 # top lite: real glass, three panes
+for x in (DWID / 2 - 0.13, DWID / 2 + 0.13):
+    dm.span("shutter_green", (x - 0.011, -0.014, RAILS[5]), (x + 0.011, 0.014, RAILS[6]))
 for s in (-1, 1):
     dm.cyl("ip_chrome", (DWID - 0.1, s * (DTH / 2 + 0.03), 1.0), 0.028, 0.03, 0.05, sides=10, axis='Y')
     dm.span("metal_dark", (DWID - 0.13, s * (DTH / 2 + 0.003), 0.92), (DWID - 0.07, s * (DTH / 2 + 0.006), 1.12))
@@ -947,7 +978,7 @@ IP = [
     ("ip_wallpaper", tex("house_paper_diff.jpg"), "", [0.95, 0.84, 0.8], 0.08),   # Nina's room: dusty rose paper
     ("ip_paper_cream", tex("house_paper_diff.jpg"), "", [0.97, 0.91, 0.8], 0.08),
     ("ip_ceiling", tex("house_paint_diff.jpg"), "", [0.96, 0.94, 0.9], 0.05),
-    ("ip_trim", "Textures/paint_white_diff.jpg", "", [0.94, 0.92, 0.86], 0.26),
+    ("ip_trim", tex("house_paint_diff.jpg"), "", [1.0, 0.985, 0.93], 0.26),
     ("ip_stair", tex("stair_planks_diff.jpg"), tex("stair_planks_nor.jpg"), [1.0, 1.0, 1.0], 0.35),
     ("ip_cabinet", tex("blue_painted_planks_diff.jpg"), tex("blue_painted_planks_nor.jpg"), [0.95, 1.0, 1.0], 0.2),
     ("ip_counter", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.85, 0.72, 0.6], 0.35),

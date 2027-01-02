@@ -8,8 +8,8 @@ namespace Backlog
     /// A foal's build on top of its breed's (Breeding, B310): a newborn is not a small adult. It has a foal's body
     /// (the BreedFoal shape) and a foal's bones. Its legs are long
     /// for its body, its head is big and its neck short. Applied after HorseBreed each frame, fading out as the
-    /// foal grows (young = 1 at birth, 0 when grown). The body is lifted by what the legs gained, the same way
-    /// Editor/BreedSetup lifts a long-legged breed, so the hooves stay on the ground.
+    /// foal grows (young = 1 at birth, 0 when grown). The body is lifted by what the legs gained, and each end grows by
+    /// just that much, so all four hooves stay on the ground.
     /// </summary>
     [DefaultExecutionOrder(-90)]    // after HorseBreed (-100), before RanchRider and the hoof sounds read the bones
     public class FoalBuild : MonoBehaviour
@@ -54,15 +54,23 @@ namespace Backlog
         readonly List<Transform> bones = new List<Transform>();
         readonly List<Vector3> rest = new List<Vector3>();
         readonly List<float> breedScale = new List<float>();
-        readonly List<int> part = new List<int>();          // 0 leg, 1 head, 2 neck, 3 tail hair
+        readonly List<int> part = new List<int>();          // 0 foreleg, 1 head, 2 neck, 3 tail hair, 4 hind leg, 5 fore hoof, 6 hind hoof
         Transform model, tilt;
         Vector3 modelRest;
         float legHeight;                                    // mean height of the upper leg bones above the hooves, tilt space
+        // The foreleg is scaled from the elbow and the hind leg from the stifle, which is almost twice as high: scaled
+        // alike, the hind hooves went into the ground and the fore hooves hung 6 cm over it (build 3769's log).
+        float foreHeight, hindHeight, foreHoof, hindHoof;   // each end's upper leg bones and hoof bones above the ground
+
+        /// <summary>How much longer a leg gets so that it gains just what the body is lifted by; the hoof itself keeps
+        /// the foal's own growth, so it ends up this tall over its sole.</summary>
+        static float Grow(float height, float hoof, float lift, float legs) =>
+            height - hoof > 1e-3f ? Mathf.Clamp((height + lift - hoof * legs) / (height - hoof), 0.85f * legs, 1.2f * legs) : legs;    // within reason, should a leg be folded when it is measured
         bool ready;
 
         /// <summary>How much higher a newborn lies than its narrow chest alone would let it, as a share of the grown
-        /// elbow's height (0 when grown): its long folded legs need the room.</summary>
-        public float LegRoom => 0.05f * young;
+        /// elbow's height (0 when grown). Below zero: its shallow chest comes nearer to the floor than a grown horse's.</summary>
+        public float LegRoom => -0.037f * young;
 
         /// <summary>How long the legs are now for the breed (1 when grown).</summary>
         public float Legs => Mathf.Lerp(1f, NewbornLegs, young);
@@ -109,11 +117,16 @@ namespace Backlog
             var all = GetComponentsInChildren<Transform>(true);
             string fore = rig.Bone("fore"), hind = rig.Bone("hind"), head = rig.Bone("head"), neck = rig.Bone("neck_base"), tailHair = rig.Bone("tail_hair");
             float ground = float.MaxValue;
-            foreach (var t in all) ground = Mathf.Min(ground, tilt.InverseTransformPoint(t.position).y);
-            float sum = 0f; int n = 0;
+            // The ground is where the soles are. The rig's lowest bones end up to 10 cm under them: measured from those, a
+            // newborn was lifted 2 cm too high.
+            foreach (var t in all)
+                if (Ranch.RanchHoofIK.IsHoof(t, out _, out float sole)) ground = Mathf.Min(ground, tilt.InverseTransformPoint(t.position).y - sole);
+            if (ground == float.MaxValue) foreach (var t in all) ground = Mathf.Min(ground, tilt.InverseTransformPoint(t.position).y);
+            float sum = 0f, foreSum = 0f, hindSum = 0f, foreToe = 0f, hindToe = 0f; int n = 0, nFore = 0, nHind = 0, nForeToe = 0, nHindToe = 0;
             foreach (var t in all)
             {
-                int kind = t.name.Contains(fore) || t.name.Contains(hind) ? 0 : t.name.Contains(head) ? 1 : t.name.Contains(neck) ? 2 : t.name == tailHair ? 3 : -1;
+                bool toe = Ranch.RanchHoofIK.IsHoof(t, out bool front, out _);
+                int kind = toe ? front ? 5 : 6 : t.name.Contains(fore) ? 0 : t.name.Contains(hind) ? 4 : t.name.Contains(head) ? 1 : t.name.Contains(neck) ? 2 : t.name == tailHair ? 3 : -1;
                 if (kind < 0) continue;
                 int i = System.Array.IndexOf(hb.bones, t);
                 float bs = i >= 0 && i < hb.scale.Length && hb.scale[i] > 0f ? hb.scale[i] : 1f;
@@ -123,9 +136,18 @@ namespace Backlog
                 rest.Add(t.localScale / bs);
                 breedScale.Add(bs);
                 part.Add(kind);
-                if (kind == 0) { sum += tilt.InverseTransformPoint(t.position).y - ground; n++; }
+                float up = tilt.InverseTransformPoint(t.position).y - ground;
+                if (kind == 0) { foreSum += up; nFore++; }
+                else if (kind == 4) { hindSum += up; nHind++; }
+                else if (kind == 5) { foreToe += up; nForeToe++; }
+                else if (kind == 6) { hindToe += up; nHindToe++; }
+                if (kind == 0 || kind == 4) { sum += up; n++; }
             }
             legHeight = n > 0 ? sum / n : 0f;
+            foreHeight = nFore > 0 ? foreSum / nFore : 0f;
+            hindHeight = nHind > 0 ? hindSum / nHind : 0f;
+            foreHoof = nForeToe > 0 ? foreToe / nForeToe : 0f;
+            hindHoof = nHindToe > 0 ? hindToe / nHindToe : 0f;
             // The head bone's own axis that runs down the face: toward the farthest bone below it (the muzzle).
             for (int i = 0; i < bones.Count; i++)
             {
@@ -215,11 +237,13 @@ namespace Backlog
         {
             if (!ready) return;
             float legs = Mathf.Lerp(1f, NewbornLegs, young), head = Mathf.Lerp(1f, NewbornHead, young), neck = Mathf.Lerp(1f, NewbornNeck, young), tail = Mathf.Lerp(1f, NewbornTail, young);
+            float lift = (legs - 1f) * legHeight, foreK = Grow(foreHeight, foreHoof, lift, legs), hindK = Grow(hindHeight, hindHoof, lift, legs);
             for (int i = 0; i < bones.Count; i++)
             {
                 var b = bones[i];
                 if (b == null) continue;
-                float k = part[i] == 0 ? legs : part[i] == 1 ? head : part[i] == 2 ? neck : tail;
+                float k = part[i] == 0 ? foreK : part[i] == 4 ? hindK : part[i] == 5 ? legs / foreK : part[i] == 6 ? legs / hindK
+                    : part[i] == 1 ? head : part[i] == 2 ? neck : tail;
                 Vector3 sc = rest[i] * breedScale[i] * k;
                 if (b == headBone && faceAxis >= 0)
                 {

@@ -200,14 +200,14 @@
   },
   {
    "name": "ip_trim",
-   "base": "Textures/paint_white_diff.jpg",
+   "base": "House/Textures/house_paint_diff.jpg",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.94,
-    0.92,
-    0.86
+    1.0,
+    0.985,
+    0.93
    ],
    "smoothness": 0.26,
    "metallic": 0.0,
