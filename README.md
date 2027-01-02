@@ -175,6 +175,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - In winter the leafy trees stand bare, with limbs and branches that carry fine twigs, near and far.
   - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
   - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
+  - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.

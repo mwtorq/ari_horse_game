@@ -51,6 +51,9 @@ half WorldPastTufts(float3 p)
 // shows its clumps: light and dark at 0.3, 1 and 4 m, the dark ones greener and the light ones drier. And a tuft stands
 // in its neighbors' shade, so the whole is a little darker than the bare picture. `wide` is the 231 m sample's turf;
 // `dx` and `dy` are the ground's steps per pixel, handed in so this can sit behind a branch.
+// In fall (`_WorldFallGreen` 1, set by Rider.Seasons) low and damp spots stay green while the rest has dried: one even straw from fence to
+// fence read as a carpet (build 3769, season-overlook-fall).
+half _WorldFallGreen;
 half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
 {
     // Seen from a rider's height a far field is so foreshortened that the picture blurred to one flat color (build 3765,
@@ -65,6 +68,7 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
     half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
     half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.5h, -0.45h, 0.45h);
     half3 hue = n < 0.0h ? 1.0h - n * half3(-0.12h, 0.03h, -0.06h) : 1.0h + n * half3(0.10h, 0.0h, -0.06h);
+    hue *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.82h, 1.0h, 0.82h), _WorldFallGreen * smoothstep(-0.1h, 0.28h, (0.5h - wide) * 1.4h - clump * 0.5h));
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
 }
 

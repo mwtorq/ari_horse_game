@@ -17,7 +17,7 @@ Shader "Ranch/Leaf"
         _CTopTint ("Top tint", Color) = (1, 1, 1, 1)
         _CShadeTint ("Underside tint", Color) = (1.3, 1.25, 1.1, 1)
         _CGlow ("Back light glow", Range(0, 2)) = 0.7
-        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.8
+        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.88
         _CPuff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0
         _CFlat ("Even leaf shade (1 for the solid crown core)", Range(0, 1)) = 0
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
@@ -191,6 +191,7 @@ Shader "Ranch/Leaf"
                 half fogFactor : TEXCOORD3;
                 half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
                 float3 fromEye : TEXCOORD5;
+                half mass : TEXCOORD6;           // light and dark from one bough to the next
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -242,6 +243,11 @@ Shader "Ranch/Leaf"
                 // Half of it is the tree's own (B2221), so two crowns side by side differ and the edge between them shows.
                 float3 foot = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
                 o.skyPatch = half4(SampleSH(N), lerp(Patch(o.positionWS.xz * 0.12), DabHash(floor(foot * 2.0) * 0.37), 0.5));
+                // Boughs (B1984, build 3769): in true color the sunny side of a crown was one even light, like a ball of felt. A
+                // real crown is masses of leaves about a meter and a half across, each with shade beneath it. Worked out per
+                // corner, as above; not on a far tree's two cards, whose corners are too far apart.
+                float3 b = (o.positionWS - foot) * 0.7 + foot * 0.13;
+                o.mass = lerp(1.0h, lerp(0.64h, 1.2h, smoothstep(0.32h, 0.68h, Dabs(b))), step(0.9h, _LiftScale) * (1.0h - _CFlat));
                 return o;
             }
 
@@ -252,7 +258,7 @@ Shader "Ranch/Leaf"
                 EdgeOn(i.fromEye, i.uv);
                 half share;
                 half white;
-                half3 albedo = SnowOnTop(LeafSoft(i.uv, share).rgb * _BaseColor.rgb, i.fromEye, white);      // snow takes none of the leaves' colors below
+                half3 albedo = SnowOnTop(LeafSoft(i.uv, share).rgb * _BaseColor.rgb * i.mass, i.fromEye, white);      // snow takes none of the leaves' colors below
                 // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood. Less green than
                 // before (B2221): real leaves at a distance are olive and blue-green, and far woods read as one lime.
                 half pv = i.skyPatch.a;
