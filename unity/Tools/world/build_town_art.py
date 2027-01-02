@@ -6852,6 +6852,7 @@ def c_fairtent():
         m.cyl(col_, (x, -2.2, 1.175), 0.066, 0.022, sides=28, r1=0.052, smooth=True)                # the shoulder
         m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
         m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
+        m.text("t_iron", ("JAM", "HONEY", "PEACH")[k % 3], (x, -2.2 - 0.0685, 1.106), 0.022)      # written on the label, facing the fans
         m.cyl("t_canvas", (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
         m.cyl("t_canvas", (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
         m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
