@@ -584,6 +584,11 @@ namespace Rider
                         if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * (s == Season.Spring ? new Color(0.72f, 0.95f, 0.62f) : Color.white));
                         continue;
                     }
+                    if (m.name == "wood_fern")                            // sword ferns stay green all year, duller once the cold comes
+                    {
+                        if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * (s == Season.Fall ? new Color(0.98f, 0.92f, 0.78f) : s == Season.Winter ? new Color(0.80f, 0.80f, 0.74f) : Color.white));
+                        continue;
+                    }
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
                     if (swap && s == Season.Fall) frostTufts[m] = tufts;

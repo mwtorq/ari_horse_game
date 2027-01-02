@@ -6,7 +6,7 @@ turned whole, by the side most of it lies on, so its shading stays smooth across
 
 # The materials WorldTown.cs draws from both sides.
 SHEETS = {"m_kelp", "t_kelpblade", "m_kelpleaf", "m_seagrass", "t_dunegrass", "t_brambleleaf", "t_sunleaf", "t_bunchgrass", "t_fern",
-          "t_ruingrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_willow"}
+          "t_ruingrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_willow", "t_woodfern"}
 
 
 def leaves_up(bm, faces):
