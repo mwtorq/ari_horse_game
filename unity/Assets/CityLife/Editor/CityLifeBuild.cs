@@ -265,6 +265,7 @@ namespace CityLife.EditorTools
             cl.cars = pool.ToArray();
             int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
+            Debug.Log($"[CityLife] dogs on a leash: {Dogs(cl, life.transform)}");
             CafeGuests(cl, life.transform, world);
             int kids = PlayKids(world);
             int moved = OffTheStreets(cl);
@@ -2522,7 +2523,7 @@ namespace CityLife.EditorTools
             }
             var spots = new List<(Vector3 at, float yaw)>();
             var mid = new Vector3(CityLawnParks.Central.x, 0f, CityLawnParks.Central.y);
-            foreach (var (x, z, yaw) in new[] { (49.5f, -7f, 296f), (21f, -44f, 20f), (-20f, -42f, 335f), (-24f, 44f, 160f), (19f, 42f, 200f), (48f, 20f, 250f), (37f, -30f, 300f), (-47f, 22f, 110f) })
+            foreach (var (x, z, yaw) in new[] { (46.5f, -11.2f, 314f), (21f, -44f, 20f), (-20f, -42f, 335f), (-24f, 44f, 160f), (19f, 42f, 200f), (48f, 20f, 250f), (37f, -30f, 300f), (-47f, 22f, 110f) })
                 spots.Add((mid + new Vector3(x, 0f, z), yaw));
             int inCentral = spots.Count, n = 0;
             foreach (var park in CityLawnParks.Gardens)
@@ -3295,6 +3296,55 @@ namespace CityLife.EditorTools
         /// <summary>For the stills: the parked cars and the lot gardens round a point (nothing moves them in the editor).</summary>
         [Serializable] class PigeonShape { public float[] v; public float[] n; public float[] c; public float[] part; public int[] t; }
 
+        /// <summary>Dogs on a leash beside some of the walkers (B2379): CityDogs makes them from the adoption center's own bodies when you
+        /// come to the city, so the scene holds only the webbing of their collars and leashes.</summary>
+        static string Dogs(CityLife cl, Transform root)
+        {
+            var go = new GameObject("City dogs") { layer = 2 };
+            go.transform.SetParent(root, false);
+            var dogs = go.AddComponent<CityDogs>();
+            dogs.life = cl;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            dogs.webbing = new[] { ("Red", new Color(0.55f, 0.07f, 0.06f)), ("Navy", new Color(0.09f, 0.13f, 0.26f)), ("Tan", new Color(0.42f, 0.27f, 0.15f)) }.Select(c =>
+            {
+                var m = new Material(lit) { name = "City_Leash_" + c.Item1 };
+                m.SetColor("_BaseColor", c.Item2);
+                m.SetFloat("_Smoothness", 0.25f);
+                return m;
+            }).ToArray();
+            int free = cl.walkers == null ? 0 : cl.walkers.Count(w => w != null && !w.child && w.GetComponent<CityCarry>() == null);
+            return $"up to three, for {free} grown-up walkers with a free hand";
+        }
+
+        /// <summary>Dogs beside walkers that are already posed for a still, skinned into plain meshes as Bake does for people.</summary>
+        static void PoseDogs(CityLife cl, Vector3 at, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            try
+            {
+                var dogs = cl.GetComponentInChildren<CityDogs>(true);
+                if (dogs == null) return;
+                int n = 0;
+                foreach (var pet in dogs.Pose(at))
+                {
+                    foreach (var smr in pet.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        var mesh = new Mesh();
+                        smr.BakeMesh(mesh, true);
+                        var go = new GameObject("baked " + smr.name);
+                        go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                        smr.enabled = false;
+                        baked.Add(go);                                     // the dog itself goes with ClearStreet, so its skin is not turned on again
+                    }
+                    n++;
+                }
+                Debug.Log($"[CityLife] {n} dogs posed for the street stills");
+                if (n == 0) Debug.LogWarning("[CityLife] dogs on a leash FAIL: none could be made for the still");
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] dogs on a leash FAIL: " + e); }
+        }
+
         /// <summary>The city's pigeons (B2372): the flock as one mesh from Tools/city/make_pigeon.py's numbers, and the open
         /// places where it feeds, 2 to 3 m in front of benches and in the brick courts.</summary>
         static string Pigeons(CityLife cl, Transform root)
@@ -3377,7 +3427,7 @@ namespace CityLife.EditorTools
         }
 
         static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); Physics.SyncTransforms(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Pose(at); }
-        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Clear(); }
+        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Clear(); foreach (var p in cl.GetComponentsInChildren<CityDogs>(true)) p.Clear(); }
 
         /// <summary>Crosswalk paint in eight steps of wear, one row each, see-through where it is worn off (B2278;
         /// Tools/city/make_crosswalk_paint.py).</summary>
@@ -5756,6 +5806,7 @@ namespace CityLife.EditorTools
                         Bake(p2.GetComponent<Animator>(), 0.6f, baked, hidden, "Listen");
                     }
                 }
+                PoseDogs(cl, c0, baked, hidden);
                 CityCar shotBus = cl.cars.Take(ci).FirstOrDefault(c => c != null && c.bus && c.gameObject.activeSelf);
                 // The bus drawn up at the curb of the stop nearest the crossing, with two people stepping up to its front
                 // door (B1059, B2181; they used to walk out to it in the road).
