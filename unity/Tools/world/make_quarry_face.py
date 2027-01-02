@@ -34,7 +34,13 @@ for k in range(46):
     d = (x - sway + 0.5) % 1 - 0.5
     fade = 0.55 + 0.45 * np.sin(2 * np.pi * (y + rng.random()))
     run += (deep if rng.random() < 0.8 else -0.6 * deep) * np.exp(-(d / wide) ** 2) * fade
-run = np.clip(run, -0.2, 0.34)[..., None]
-old = a * (1 - run * np.array((0.80, 0.86, 0.95))) * np.array((0.96, 0.94, 0.90))
+run = np.clip(run - run.mean(), -0.12, 0.18)[..., None]                                   # any stronger and a stained face stood beside a clean one like another stone
+old = a * (1 - run * np.array((0.86, 0.90, 0.96))) * np.array((1.0, 0.99, 0.97))
 lay(old, "town_quarry_old_diff.jpg")
+# the benches' tops: the same dust and chips that WorldQuarryStone (WorldTerrainFar.hlsl) makes of the rock picture on the floors, so
+# that a block's top and the ground behind it are one
+g = np.asarray(Image.open(os.path.join(OUT, "..", "world_rock_diff.png")).convert("RGB")) / 255.0
+g = np.where(g <= 0.04045, g / 12.92, ((g + 0.055) / 1.055) ** 2.4) @ np.array((0.3, 0.59, 0.11))
+g = (0.42 * (np.maximum(g, 0.0065) / 0.325) ** 0.4)[..., None] * np.array((1.12, 1.0, 0.82))
+lay((1.055 * np.clip(g, 0.0031308, 1) ** (1 / 2.4) - 0.055) * 255.0, "town_quarry_top_diff.jpg")
 Image.open(os.path.join(SRC, "quarry_wall_02_nor.jpg")).convert("RGB").resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, "town_quarry_nor.jpg"), quality=92)

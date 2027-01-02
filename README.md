@@ -2686,6 +2686,7 @@ Use those only for testing a branch.
 - **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
   - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
   - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
+  - The top of the quarry's wall runs down evenly with the hill, and the edge of the pit is bare dusty stone (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
