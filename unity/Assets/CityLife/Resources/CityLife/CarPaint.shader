@@ -12,8 +12,8 @@ Shader "CityLife/CarPaint"
 {
     Properties
     {
-        _BaseMap ("Paint", 2D) = "white" {}
-        _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        [MainTexture] _BaseMap ("Paint", 2D) = "white" {}
+        [MainColor] _BaseColor ("Color", Color) = (1, 1, 1, 1)
         _MetallicGlossMap ("Metal (red) and gloss (alpha)", 2D) = "white" {}
         _Smoothness ("Gloss", Range(0, 1)) = 0.8
         _Metallic ("Metal where there is no picture of it", Range(0, 1)) = 0
