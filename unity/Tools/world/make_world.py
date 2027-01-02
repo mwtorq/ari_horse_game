@@ -4246,6 +4246,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wall_talus.py"), OUT], check=True)
 # Drifts of sagebrush around the desert places (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sage_flats.py"), OUT], check=True)
+# B1984: and, thinner, over the whole dry country: brush in the low ground, junipers over the red hills
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
 # The slope over each cave's mouth closed again: the sky showed through the last of its openings (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_caps.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_thresholds.py"), OUT], check=True)
