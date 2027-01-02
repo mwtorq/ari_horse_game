@@ -32,6 +32,8 @@ namespace Ranch
         /// <summary>0 in open country, 1 in the red canyon country (eased by World.HallLight, B1984): by day the light its sunlit
         /// sand and walls throw into the shade.</summary>
         public static float RedDay;
+        /// <summary>0 in the open, 1 deep under thick pines (eased by World.HallLight, B1984): by day an eye gets used to the dark there.</summary>
+        public static float WoodDay;
         /// <summary>0 under a clear sky to 1 under a gray one: rain and snow bring their own clouds (set by Rider.SeasonFall, B2336).</summary>
         public static float Overcast;
         static readonly int OvercastId = Shader.PropertyToID("_Overcast");
@@ -84,6 +86,20 @@ namespace Ranch
         /// bright as the sun beside it (build 3770, world-new-canyon-shade). Real canyon shade glows, lit by the sunny sand and the
         /// wall across the way.</summary>
         public static readonly Color RedDaySky = new Color(1.16f, 1.04f, 0.95f), RedDaySide = new Color(1.46f, 1.19f, 1.04f), RedDayGround = new Color(2.0f, 1.42f, 1.30f);
+
+        /// <summary>How much lighter the shade under thick pines is drawn by day (B1984, screen values). Build 3770 drew the Dark
+        /// Forest a twentieth as light as a sunny meadow, near black on a phone outdoors. It stays the darkest wood in the game,
+        /// but the bark and the needles on the ground can be made out, as they can once your eyes have got used to it.</summary>
+        public static readonly Color WoodDaySky = new Color(1.22f, 1.22f, 1.10f), WoodDaySide = new Color(1.26f, 1.25f, 1.16f), WoodDayGround = new Color(1.35f, 1.28f, 1.2f);
+
+        /// <summary>So much more fill light from above, the sides and the ground, all of it at k = 1. The stills use it too.</summary>
+        public static void MoreFill(Color sky, Color side, Color ground, float k)
+        {
+            if (k <= 0f) return;
+            RenderSettings.ambientSkyColor *= Color.Lerp(Color.white, sky, k);
+            RenderSettings.ambientEquatorColor *= Color.Lerp(Color.white, side, k);
+            RenderSettings.ambientGroundColor *= Color.Lerp(Color.white, ground, k);
+        }
 
         /// <summary>How far into the red canyon country a spot lies: 0 outside, 1 well inside. The land's red rock paint reaches from
         /// x 150 to 1500 and z -4350 to -2650.</summary>
@@ -342,13 +358,12 @@ namespace Ranch
                     sun.shadowStrength = Mathf.Lerp(DayShadow, StreetShadow, fill);
                 }
             }
-            if (RedDay > 0f && !Style.StyleLook.On)
+            if (!Style.StyleLook.On)
             {
-                // The low sun leaves the sand itself in shade, and snow is not red.
-                float red = Mathf.Clamp01(RedDay) * (1f - inside) * day01 * (1f - 0.5f * lowSun) * (1f - 0.7f * Overcast) * (season == 3 ? 0.6f : 1f);
-                RenderSettings.ambientSkyColor *= Color.Lerp(Color.white, RedDaySky, red);
-                RenderSettings.ambientEquatorColor *= Color.Lerp(Color.white, RedDaySide, red);
-                RenderSettings.ambientGroundColor *= Color.Lerp(Color.white, RedDayGround, red);
+                // The low sun leaves the red sand itself in shade, and snow is not red.
+                float clear = (1f - inside) * day01 * (1f - 0.7f * Overcast);
+                MoreFill(RedDaySky, RedDaySide, RedDayGround, RedDay * clear * (1f - 0.5f * lowSun) * (season == 3 ? 0.6f : 1f));
+                MoreFill(WoodDaySky, WoodDaySide, WoodDayGround, WoodDay * clear);
             }
             float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
             Shader.SetGlobalFloat(CityGlowId, street);                       // both skies: a warm haze and few stars over the city (B2432)
