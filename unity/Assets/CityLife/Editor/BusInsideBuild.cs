@@ -32,6 +32,7 @@ namespace CityLife.EditorTools
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
             if (assetPath.EndsWith("/Garden_Hedge.jpg")) ti.wrapMode = TextureWrapMode.Repeat;      // B2155
+            if (assetPath.EndsWith("/Bus_Grain.png")) { ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Repeat; }      // amounts, not a color (B2580)
             if (assetPath.EndsWith("/Steam_Noise.png")) { ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Repeat; }      // amounts, not a color (B2390)
             if (assetPath.EndsWith("/Garden_Hedge_nor.jpg")) { ti.textureType = TextureImporterType.NormalMap; ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 1024; }      // B2215
             if (assetPath.EndsWith("/Curb_Leaf.png") || assetPath.EndsWith("/Garden_Leaf.png"))
@@ -117,7 +118,7 @@ namespace CityLife.EditorTools
             foreach (var mr in room.GetComponentsInChildren<MeshRenderer>(true))
             {
                 bool cards = mr.name.Contains("Signs");
-                mr.sharedMaterial = Mat(cards ? "Bus_Signs" : "Bus_Inside", cards ? "bus_signs.png" : "Bus_Inside_col.jpg");
+                mr.sharedMaterial = cards ? Mat("Bus_Signs", "bus_signs.png") : Grain(Mat("Bus_Inside", "Bus_Inside_col.jpg"), mr);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 if (cards) inside.cards = mr; else inside.room = mr;
@@ -193,6 +194,23 @@ namespace CityLife.EditorTools
             var m = new Material(sh) { name = name };
             m.SetColor("_BaseColor", Color.white);
             m.SetTexture("_BaseMap", tex);
+            return m;
+        }
+
+        /// <summary>The fine grain of cloth, floor and panels over the baked picture (B2580). Without it the room stays as it was.</summary>
+        static Material Grain(Material m, MeshRenderer room)
+        {
+            var sh = Shader.Find("CityLife/BusRoom");
+            var grain = AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Art/Bus_Grain.png");
+            var kinds = room.GetComponent<MeshFilter>().sharedMesh.colors32;
+            int cloth = kinds.Count(c => c.r > 127), floor = kinds.Count(c => c.g > 127), panel = kinds.Count(c => c.b > 127);
+            if (sh == null || !sh.isSupported || grain == null || cloth == 0 || floor == 0 || panel == 0)
+            {
+                Debug.LogError($"[CityLife] bus inside FAIL, no grain: shader {(sh == null ? "missing" : sh.isSupported ? "there" : "not compiled")}, picture {(grain == null ? "missing" : "there")}, cloth {cloth}, floor {floor}, panels {panel} corners");
+                return m;
+            }
+            m.shader = sh;
+            m.SetTexture("_Grain", grain);
             return m;
         }
 

@@ -485,6 +485,12 @@ for q in bus.data.polygons: tally[q.material_index] = tally.get(q.material_index
 print('BY', {bus.data.materials[k].name: n for k, n in tally.items()})
 print('RESULT', len(bus.data.vertices), 'vertices', sum(len(p.vertices) - 2 for p in bus.data.polygons), 'triangles', len(people), 'seats')
 
+# What each face is made of, in its vertex color, for the fine grain that the picture is too coarse for (CityLife/BusRoom, B2580): red cloth,
+# green rubber floor, blue painted panels and plastic. Metal, lamps and screens have none.
+KIND = {'cloth': (1, 0, 0, 1), 'floor': (0, 1, 0, 1), 'ribs': (0, 1, 0, 1), 'shell': (0, 0, 1, 1), 'panel': (0, 0, 1, 1), 'wall': (0, 0, 1, 1), 'trim': (0, 0, 1, 1), 'dark': (0, 0, 1, 1), 'dash': (0, 0, 1, 1)}
+grain = bus.data.color_attributes.new('Grain', 'FLOAT_COLOR', 'CORNER')
+grain.data.foreach_set('color', np.repeat(np.array([KIND.get(m.name.split('.')[0], (0, 0, 0, 1)) for m in bus.data.materials], np.float32)[which], count, axis=0).ravel())
+
 w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True      # daylight through the windows: bright above, street gray below
 nt = w.node_tree
 tc, sep, ramp = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeSeparateXYZ'), nt.nodes.new('ShaderNodeValToRGB')
