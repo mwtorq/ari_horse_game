@@ -83,7 +83,8 @@ namespace Jobs.EditorTools
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3408f, face = 180f,       // the forecourt, between the porch and the sidewalk (B1586)
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("Planter", 2.5f, 3f, 0f),
-                    ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
+                    ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f),
+                    ("J:SaddleRack", 3.8f, 10f, 0f) },      // a police saddle set out on its stand by the rail (build 3743: a bare forecourt)
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
             // Ridge Vineyard (B1685): Elena by the winery door, and the crates of the grape harvest at the cart and by the first row.
             new Site { id = "vineyard", name = "Ridge Vineyard", x = 3415.5f, z = 330f, face = 270f,
