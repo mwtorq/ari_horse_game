@@ -11346,6 +11346,43 @@ def c_brookstones():
     return ob
 
 
+def c_fordstones():
+    """Stones along the edge of a ford (B1984: a road ran into plain water and out again), 4.2 m along y and 2 m wide, z = 0 at
+    the water. They stand on a bed up to 0.36 m down; some break the surface, most lie just under it."""
+    import random
+    rnd = random.Random(1122)
+    m = Mesh("FordStones")
+    for k in range(34):
+        big = k < 7
+        y = -1.9 + 3.8 * (k + 0.5) / 7 + rnd.uniform(-0.2, 0.2) if big else rnd.uniform(-2.1, 2.1)
+        x = rnd.gauss(0.0, 0.25) if big else rnd.gauss(0.1, 0.5)
+        top = rnd.uniform(0.03, 0.17) if big else rnd.uniform(-0.20, 0.03)
+        hz = (top + 0.40) / 2
+        q = hz * (rnd.uniform(1.0, 1.35) if big else rnd.uniform(0.75, 1.25))
+        _blob(m, "t_lichenrock" if top > 0.05 else "t_lichenrock_wet", (x, y, top - hz), (q * rnd.uniform(0.95, 1.4), q * rnd.uniform(0.9, 1.25), hz), 500 + k, sub=3 if k < 3 else 2 if k < 16 else 1, rough=0.26, freq=1.3)
+        if top > 0.05:
+            _wet_foot(m, 0.05, 0.10, 520 + k)
+    ob = m.finish()
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    _box_uv(ob, 0.9)
+    return ob
+
+
+def c_fordpost():
+    """The depth post at a ford (B1984): a weathered post, leaning a little, 1.5 m out of the ground, with a white board on the
+    two faces a rider comes toward (+x and -x), marked every 10 cm and with a longer mark every 50."""
+    m = Mesh("FordPost")
+    m.box("t_timber", (0, 0, 0.52), (0.13, 0.13, 1.96))
+    m.box("t_timber", (0, 0, 1.52), (0.17, 0.17, 0.045))
+    for sx in (-1, 1):
+        m.box("t_white", (sx * 0.072, 0, 0.77), (0.016, 0.115, 1.36))
+        for k in range(1, 13):
+            long_ = k % 5 == 0
+            m.box("g_black", (sx * 0.0815, 0.0 if long_ else -0.026, 0.10 + 0.1 * k), (0.004, 0.113 if long_ else 0.06, 0.022 if long_ else 0.014))
+    return m.finish()
+
+
 def c_bankgravel():
     """A gravel bar at a river's edge (B1984, build 3766: Fern River met its bank in one ruled line), 3.4 m along y, z = 0 at the
     water, on a bank that rises 28 cm a meter toward +x. Cobbles lie in drifts that thin out at both ends, big ones apart, small
@@ -12328,7 +12365,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -12726,21 +12763,56 @@ def _mer_room(m, kind, cols):
         pearl_lamp(-3.5, -0.3)
 
 
+def _footing(m, mat, seed, door):
+    """The footing round a mer house: single worn slabs of uneven reach, height and tilt, a few of them gone under the sand,
+    where one smooth ring looked poured. Level with the sill in front of the door."""
+    import random
+    rnd = random.Random("mer footing " + str(seed))
+    a = door + 0.34
+    while a < door + math.tau - 0.34:
+        wide = min(rnd.uniform(0.13, 0.27), door + math.tau - 0.34 - a)
+        if wide < 0.06:
+            break
+        b = a + wide - 0.012
+        out, top = 5.3 + rnd.uniform(-0.12, 0.2), MER_FLOOR - rnd.uniform(0.01, 0.10)
+        if rnd.random() < 0.14:
+            top -= 0.10
+        lean = rnd.uniform(0.02, 0.10)
+        q = lambda r_, t, z: m.bm.verts.new((r_ * math.cos(t), r_ * math.sin(t), z))
+        u = [q(4.9, a, top), q(4.9, b, top), q(out, b - 0.015, top - lean), q(out + rnd.uniform(-0.06, 0.06), a + 0.015, top - lean)]
+        w = [q(4.9, a, -0.4), q(4.9, b, -0.4), q(out + 0.08, b, -0.4), q(out + 0.08, a, -0.4)]
+        faces = [u] + [(u[i], w[i], w[(i + 1) % 4], u[(i + 1) % 4]) for i in range(4)]
+        made = [m.bm.faces.new(f_) for f_ in faces]
+        bmesh.ops.recalc_face_normals(m.bm, faces=made)
+        if made[0].normal.z < 0:
+            bmesh.ops.reverse_faces(m.bm, faces=made)
+        m._tag(made, mat)
+        a += wide
+    sill = [(-1.7, -5.02), (1.7, -5.02), (1.62, -5.42), (-1.62, -5.42)]                         # one broad step at the door
+    u, w = [m.bm.verts.new((x, y, MER_FLOOR)) for x, y in sill], [m.bm.verts.new((x, y, -0.4)) for x, y in sill]
+    made = [m.bm.faces.new(f_) for f_ in [u[::-1]] + [(u[i], u[(i + 1) % 4], w[(i + 1) % 4], w[i]) for i in range(4)]]
+    bmesh.ops.recalc_face_normals(m.bm, faces=made)
+    if made[0].normal.z < 0:
+        bmesh.ops.reverse_faces(m.bm, faces=made)
+    m._tag(made, mat)
+
+
 def mer_dome(kind="Home"):
     """A walk-in mer house (B528): stone wall with a real doorway at the front (-y), a dome over the room."""
     m = Mesh("MerDome" + kind)
     cols = []
     gap = (math.radians(270), math.asin(1.25 / 4.8))
-    _ring(m, "m_stone", (0, 0, 0), 4.3, 5.4, -0.5, MER_FLOOR, segs=32, r_out1=5.1)               # footing (and threshold)
+    _ring(m, "m_stone", (0, 0, 0), 4.3, 5.02, -0.5, MER_FLOOR, segs=32, r_out1=4.98)             # footing (and threshold)
+    _footing(m, "m_stone", kind, math.radians(270))
     m.cyl("m_mosaic", (0, 0, -0.2), 4.4, 0.2 + MER_FLOOR, sides=32)                             # tiled floor
     _ring(m, "m_stone", (0, 0, 0), 4.35, 4.8, MER_FLOOR, 3.3, gap=gap, segs=36, cols=cols, col_z=(MER_FLOOR, 3.65), mat_in="m_shell")
     _ring(m, "m_mosaic", (0, 0, 0), 4.31, 4.36, MER_FLOOR + 1.05, MER_FLOOR + 1.3, gap=gap, segs=36)       # tiled band round the room
     _ring(m, "m_stone", (0, 0, 0), 4.29, 4.36, MER_FLOOR, MER_FLOOR + 0.18, gap=gap, segs=36)             # stone skirting
     # The cornice, also the lintel over the door. B1984: a moulded profile with a row of dentils under its top
     # slab, in place of one plain band, so the dome sits on carved stone and its underside catches shadow.
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.96, 3.3, 3.41, segs=32)
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.88, 3.41, 3.54, segs=32)
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 5.2, 3.54, 3.65, segs=32, r_out1=5.12)
+    _ring(m, "m_growth", (0, 0, 0), 4.35, 4.96, 3.3, 3.41, segs=32)
+    _ring(m, "m_growth", (0, 0, 0), 4.35, 4.88, 3.41, 3.54, segs=32)
+    _ring(m, "m_growth", (0, 0, 0), 4.35, 5.2, 3.54, 3.65, segs=32, r_out1=5.12)
     for k in range(56):
         a = 2 * math.pi * (k + 0.5) / 56
         m.box("m_shell", (4.97 * math.cos(a), 4.97 * math.sin(a), 3.475), (0.2, 0.2, 0.11), rot=(0, 0, a))
@@ -12752,7 +12824,7 @@ def mer_dome(kind="Home"):
         m.beam("m_shell", (0, 0, 5.9), (0.76 * math.cos(a), 0.76 * math.sin(a), 5.08), 0.02)
         _ball(m, "m_glow", (0.76 * math.cos(a), 0.76 * math.sin(a), 4.9), 0.13, seg=10)
     m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=28, r1=0.3)                               # pearl finial
-    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=28, r1=0.05)
+    m.cyl("m_growth", (0, 0, 8.2), 0.5, 0.6, sides=28, r1=0.05)
     for sx in (-1, 1):                                                                       # shell door posts
         m.cyl("m_column", (sx * 1.42, -4.92, MER_FLOOR), 0.2, 3.01, sides=16)
     for k in range(8):                                                                       # round windows that glow, through the wall
@@ -12765,6 +12837,7 @@ def mer_dome(kind="Home"):
     import random
     import mer_growth
     import mer_room_art as soft
+    from mathutils import noise
     wild, door = random.Random("mer dome outside " + kind), (math.radians(270), 0.42)
     mer_growth.barnacles(m, wild, (0, 0, 0), lambda z: 4.8, 1.7, clumps=34, each=8, skip=door, spread=0.03)
     for k in range(40):
@@ -12777,6 +12850,14 @@ def mer_dome(kind="Home"):
         for j in range(wild.choice((1, 2, 3))):
             b = a + 0.045 * j
             soft.strand(m, (4.92 * math.cos(b), 4.92 * math.sin(b), 3.34), (math.cos(b), math.sin(b), 0), wild.uniform(0.6, 1.5), wild, blades=8)
+    # weed rooted along the top of the cornice, and short fringes of it over the edge: a clean carved ring read as new
+    for k in range(46):
+        a = wild.uniform(0, math.tau)
+        if noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 3.1 * MER_ROOMS.index(kind)))) < -0.06:
+            continue
+        soft.grass(m, "m_seagrass", (5.06 * math.cos(a), 5.06 * math.sin(a), 3.64), wild, n=7, h=wild.uniform(0.14, 0.34), spread=0.16)
+        if k % 3 == 0:
+            soft.strand(m, (5.2 * math.cos(a), 5.2 * math.sin(a), 3.66), (math.cos(a), math.sin(a), 0), wild.uniform(0.3, 0.75), wild, blades=5)
     # lived-in touches every dome shares (B1984): strings of small pearls looped under the cornice, kelp garlands
     # hanging beside the windows, and a coral in a stone urn each side of the door
     import random

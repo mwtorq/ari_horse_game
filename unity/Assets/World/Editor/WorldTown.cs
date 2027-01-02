@@ -648,7 +648,7 @@ namespace World.EditorTools
                 if (count < 2) continue;
                 var v = new List<Vector3>();
                 var uv = new List<Vector2>();
-                var uv2 = new List<Vector2>();
+                var uv2 = new List<Vector3>();
                 List<Vector4> sky0 = new List<Vector4>(), sky1 = new List<Vector4>(), bank = new List<Vector4>();      // the treetops and the land around, for the water to mirror
                 var tri = new List<int>();
                 // A brook or river runs downhill along its strip; a pond, the lake and the canal lie still.
@@ -688,7 +688,7 @@ namespace World.EditorTools
                         float deep = c.y - WorldBuilder.GroundAt(q.x, q.z);
                         v.Add(q);
                         uv.Add(new Vector2(mid * Mathf.Clamp(deep / 0.4f, 0f, 1f) * (1f - 0.35f * o * o), flows ? 1f + along : 0f));
-                        uv2.Add(new Vector2(w * o, w));        // y: half width, for how calm the water lies
+                        uv2.Add(new Vector3(w * o, w, deep));        // y: half width, for how calm the water lies; z: meters to the bed, for the white water at a ford
                         if (!flows) WorldSkyline.Around(q, out around, out behind, out land);
                         sky0.Add(around);
                         sky1.Add(behind);
@@ -2514,6 +2514,19 @@ namespace World.EditorTools
                         float a = 1.9f + k * 2.4f + R(-0.4f, 0.4f);
                         Crop(Foot(Mathf.Cos(a) * 1.45f, Mathf.Sin(a) * 1.45f), R(0.7f, 1f), 0.9f);
                     }
+                else if (p.m.StartsWith("MerDome") || p.m == "MerSpire")                            // round the back and sides, the door (toward the plaza) left open
+                {
+                    float wall = (p.m == "MerSpire" ? 3.75f : 5.6f) * size, door = Mathf.Atan2(-mid.y, -mid.x);
+                    for (int k = 0, want = p.m == "MerSpire" ? 5 : 8; k < want; k++)
+                    {
+                        float a = door + 0.75f + (6.283f - 1.5f) * (k + R(0.1f, 0.9f)) / want, q = R(0.6f, 1.15f), d = wall + 0.3f * q + R(0f, 0.25f);
+                        Crop(mid + d * new Vector2(Mathf.Cos(a), Mathf.Sin(a)), q, 1.1f);
+                        if (k % 2 == 1) continue;
+                        float b = a + R(0.25f, 0.4f), g = R(0.75f, 1.1f);
+                        Put(grass, mid + (wall + 1.1f * g) * new Vector2(Mathf.Cos(b), Mathf.Sin(b)), R(-30f, 30f), g, 0.07f);
+                        placed.Add(mid + (wall + 1.1f * g) * new Vector2(Mathf.Cos(b), Mathf.Sin(b)));
+                    }
+                }
                 else if (p.m == "MerArch")
                     foreach (float side in new[] { -1f, 1f }) Crop(Foot(side * 4.55f, R(-0.9f, 0.9f)), R(0.75f, 1.05f), 0.9f);
             }
@@ -2525,7 +2538,7 @@ namespace World.EditorTools
                 if (at.x > 12f && Mathf.Abs(at.y) < 6f) continue;
                 if (Free(at, size, placed, 2f)) Crop(at, size, 8f);
             }
-            Debug.Log($"[World] sea city meadows: {placed.Count} patches of sea grass, {strewn.Count} of shells and pebbles, {held} outcrops at rocks and columns and {crops.Count - held} on open sand");
+            Debug.Log($"[World] sea city meadows: {placed.Count} patches of sea grass, {strewn.Count} of shells and pebbles, {held} outcrops at rocks, columns and houses and {crops.Count - held} on open sand");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
