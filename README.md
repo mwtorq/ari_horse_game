@@ -333,6 +333,14 @@ Each sport has a venue out in the countryside, with a host:
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
   - Its fallen trunks lie across the slopes, flat on the ground from end to end and beside the standing trees (B2515).
   - Brook stones, boulders, fallen branches, ferns and bank willows all over the country lean with the slope they stand on, with no air under their low side (B2519).
+  - Far woods stand up as trees on a 3 GB iPad, where past 350 m they were flat paint on the ground.
+  - The desert's floor is strewn with broken stone and clumps of dry grass, and its canyon walls, spires, arch and hidden falls are weathered, bedded sandstone up close.
+  - Pale flowstone runs down the cave walls in rounded, dripping steps.
+  - Shade in the red canyon glows with light from the sunny sand and walls.
+  - Mountainsides keep the same stone from near to far.
+  - The Dark Forest is dim, but you can make out the bark and the needles underfoot by day.
+  - Winding dry washes cross the desert flats, with the brush along their banks.
+  - Hills carry straw-colored grass on their tops and sunny slopes and long green grass in the hollows.
   - The air under its boughs is damp and gray-green, so each row of trunks fades behind the one before.
   - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
@@ -652,6 +660,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Market Hall's stalls have worn painted boards, sagging striped canvas and slates with prices, and sell real-looking fruit, vegetables, bread, cheese, fish, meat, spices and honey (B2544).
   - The tavern, the Crown Hotel's bar and the Concert Hall's bar pour from glass bottles with paper labels (B2545).
   - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
+  - Both side galleries of the aquarium have the same fins, tile and floor waves (B2555).
+  - The park cafe's shelves hold glass syrup bottles and jars of stacked cookies (B2556).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -814,6 +824,7 @@ Each sport has a venue out in the countryside, with a host:
   - The tower is chipped, rain-streaked painted brick with a railed gallery and a glazed lantern room that holds its lens.
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Driftwood Cove's sand holds what the last high tide left, curving, broken lines of drying kelp, with scattered cockles, scallops, razor shells and pebbles between them and beach grass thick where the sand meets the lawn.
+  - The beach grass is fine and arching, dried at the tips, with straw flower spikes over it, and the silver driftwood comes as long logs, crooked poles and root stumps.
   - Every beach is trodden dry sand with fine grain, small hollows and a few shell chips.
   - Old footsteps, worn and half blown full, lie all over the dry sand.
   - Small waves wash in along the sea's beaches with thin lines of foam, and the sand is damp and darker up to the tide line.
@@ -842,6 +853,7 @@ Each sport has a venue out in the countryside, with a host:
   - The red and white flags at the trail's start and on the Cross Country Course are cloth that hangs in folds from its staff.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
+  - Reeds and cattails come up in fans of leaves from a mat of last year's straw, with a few leaves folded over.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
   - Ponds and rivers mirror the trees and banks that really stand around them.
   - The water of every pond runs up under its bank.

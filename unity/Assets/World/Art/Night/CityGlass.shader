@@ -111,6 +111,8 @@ Shader "World/CityGlass"
                 float2 id = floor(wall) + floor(i.positionWS.xz / 13.6 + 0.5) * 3.0;
                 float2 lean = (float2(Toss(id), Toss(id + 41.0)) - 0.5) * 0.016;
                 float2 bow = frac(wall) - 0.5;
+                float near = saturate(1.5 - 2.0 * max(fwidth(wall.x), fwidth(wall.y)));      // panes smaller than a pixel would glitter
+                lean *= near; bow *= near;
                 float3 side = normalize(float3(N.z, 0.0, -N.x) + float3(0.0, 0.0, 1e-4));
                 float3 n = normalize(N + side * (lean.x + bow.x * 0.004) + float3(0.0, lean.y + bow.y * 0.003, 0.0));
                 float3 r = reflect(-V, n);

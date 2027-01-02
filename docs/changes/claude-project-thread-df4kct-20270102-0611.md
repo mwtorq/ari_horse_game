@@ -33,3 +33,5 @@
 | B2544 | The Market Hall's stalls are flat paint and plain colored balls | built, not yet seen in Unity: worn painted boards, sagging striped canvas, slates with prices, and real-looking fruit, vegetables, bread, cheese, fish, meat, spices and honey |
 | B2545 | The bottles behind the bars are one flat color each | built, not yet seen in Unity: glass with its liquid, a paper label and a foil cap in the tavern, the Crown Hotel and the Concert Hall |
 | B2546 | The City Aquarium's entrance hall is bare paint, and the stone waves in its floor are hidden under the floor | built, not yet seen in Unity: glazed tile on the lower walls, the waves raised into view and white fins under the ceiling |
+| B2555 | The City Aquarium's two side galleries have a bare dark ceiling and a plain floor beside the new entrance hall | built, not yet seen in Unity: the hall's white fins, blue tile and floor waves run on into both galleries |
+| B2556 | The park cafe's syrups and cookies are plain colored tubes | built, not yet seen in Unity: glass bottles with paper labels, and stacked cookies in the jars |
