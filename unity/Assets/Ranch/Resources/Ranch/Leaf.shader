@@ -119,7 +119,10 @@ Shader "Ranch/Leaf"
         // below, a snowy card shows its needles; `white` comes back as the share of this spot that is snow.
         half3 SnowOnTop(half3 albedo, float3 fromEye, out half white)
         {
-            white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+            // On a snowy pine any light gray is snow and needles drawn in one spot, as far pines are: with the leaves' tints on it
+            // they stood gray-beige on white ground (build 3770, world-village-winter-air).
+            half pale = min(albedo.r, min(albedo.g, albedo.b));
+            white = _Snowy < 0.1h ? smoothstep(0.5h, 0.72h, pale) : smoothstep(0.06h, 0.42h, pale);
             if (_Snowy < 0.5h) return albedo;
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             face *= dot(face, fromEye) > 0.0 ? -1.0 : 1.0;                   // toward the eye
@@ -187,11 +190,14 @@ Shader "Ranch/Leaf"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
-                half3 normalWS : TEXCOORD2;
-                half fogFactor : TEXCOORD3;
-                half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
+                // centroid: where several samples are drawn to a pixel, a corner of a tiny far leaf card can cover one without its
+                // middle, and these were then carried on past the card's edge: sky light many times too strong, glowing white
+                // squares among far crowns by day (B2400, build 3770, world-ridge-air-style).
+                centroid half3 normalWS : TEXCOORD2;
+                centroid half fogFactor : TEXCOORD3;
+                centroid half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
                 float3 fromEye : TEXCOORD5;
-                half mass : TEXCOORD6;           // light and dark from one bough to the next
+                centroid half mass : TEXCOORD6;           // light and dark from one bough to the next
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -321,7 +327,7 @@ Shader "Ranch/Leaf"
                 half bright = dot(lit, half3(0.2126h, 0.7152h, 0.0722h));
                 // The same color in shade too: the first stills in true (linear) color, build 3769, drew crowns with a
                 // quarter as much blue as green, lime beside the pines and pure orange in fall. Leaves have about 0.45.
-                lit = lerp(bright * half3(1.05h, 1.0h, 0.8h), lit, 0.87h);
+                lit = lerp(bright * half3(1.05h, 1.0h, 0.8h), lit, 0.87h + 0.13h * white);
                 // Snow on a pine's boughs is as white as the snow on the ground: only leaves are held back.
                 half leaf = 1.0h - 0.85h * white;
                 half sunny = saturate(bright * 4.0h);
@@ -337,6 +343,11 @@ Shader "Ranch/Leaf"
                 // From the ground too, by half as much and in their own green: build 3769's quarry had pines at (17, 29, 14)
                 // beside leafy trees at (50, 73, 21). Spruce is darker than birch, but not black.
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.1h, 1.95h, 1.9h), dark * (1.0h - high) * _CNeedle);
+
+                // By moonlight (its light is bluer than red; no other is) an eye sees hardly any color: crowns stood leaf green and
+                // near black over gray, lighter grass (B2415, build 3770, season-yard-summer-night).
+                half moon = saturate((sun.color.b - sun.color.r) * 8.0h);
+                lit = lerp(lit, dot(lit, half3(0.2126h, 0.7152h, 0.0722h)) * half3(0.90h, 1.0h, 1.15h), 0.45h * moon) * (1.0h + 0.7h * moon);
 
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, share);

@@ -56,7 +56,7 @@ namespace HorseChapter.UiLook.EditorTools
                 foreach (bool talk in new[] { false, true })
                 {
                     string path = Path.Combine(dir, $"hud-{d.name}{(talk ? "-talk" : "")}.png");
-                    if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    if (!global::Ranch.EditorTools.ShotFilter.Draw(path)) continue;
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);      // the layout code reads GameScreen (B706)
                     // the coins, gems and level at the top, as in the game, so they are checked against the riding HUD (B1554)
                     Ranch.RanchShop stats = !talk && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchShop>() == null
@@ -73,7 +73,7 @@ namespace HorseChapter.UiLook.EditorTools
                 {
                     string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
                     if (panel.name.StartsWith("pc-") && d.name != "pc") continue;       // a page only a PC has
-                    if (!global::Ranch.EditorTools.ShotFilter.Want(path))
+                    if (!global::Ranch.EditorTools.ShotFilter.Draw(path))
                     {
                         // A panel with a tap test is tested in every build, on one phone each way up, also when nobody asked
                         // for its stills: the exhibit's page went out with no way to close it (B1752).
@@ -189,7 +189,7 @@ namespace HorseChapter.UiLook.EditorTools
         /// sample bubble and buttons. For other features' stills (the opening story's screen, B691).</summary>
         public static bool Still(Camera cam, string path, string device = "iphone")
         {
-            if (cam == null || !global::Ranch.EditorTools.ShotFilter.Want(path)) return false;
+            if (cam == null || !global::Ranch.EditorTools.ShotFilter.Draw(path)) return false;
             if (frame.begin == null)
             {
                 var clipType = typeof(GUIUtility).Assembly.GetType("UnityEngine.GUIClip");

@@ -36,10 +36,11 @@ TEX = {"wood": ("wood_handle", 0.3), "crate": ("wood_crate", 0.45), "wood_dark":
        "twine": ("twine", 0.03), "paper": ("paper", 0.3),
        # the fan stall's goods (B1984): the weave of cloth.jpg under each team color
        "jersey_in": ("cloth", 0.05), "jersey_navy": ("cloth", 0.05), "jersey_red": ("cloth", 0.05), "trim_gold": ("cloth", 0.05), "trim_white": ("cloth", 0.05),
-       "iron": ("steel", 0.22), "stump": ("wood_dark", 0.5), "endgrain": ("wood_handle", 0.5)}
+       "iron": ("steel", 0.22), "stump": ("wood_dark", 0.5), "endgrain": ("wood_handle", 0.5),
+       "bark": ("bark", 0.5)}        # Poly Haven bark_brown_02 (CC0), the generated trees' bark
 # Stuff that wears another's texture under a color of its own (the picture times this color).
 TINT = {"hay_dark": (0.72, 0.74, 0.62, 1), "jersey_in": (0.16, 0.16, 0.2, 1), "jersey_navy": (0.1, 0.14, 0.34, 1), "jersey_red": (0.66, 0.1, 0.1, 1), "trim_gold": (0.95, 0.72, 0.16, 1),
-        "trim_white": (0.95, 0.94, 0.9, 1), "iron": (0.3, 0.3, 0.32, 1), "endgrain": (0.8, 0.72, 0.6, 1)}
+        "trim_white": (0.95, 0.94, 0.9, 1), "iron": (0.3, 0.3, 0.32, 1), "endgrain": (0.8, 0.72, 0.6, 1), "bark": (0.5, 0.38, 0.27, 1)}
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
 PREVIEW = ARGS[1] if len(ARGS) > 1 else None
@@ -52,6 +53,7 @@ COLORS = {
     "hay": (0.66, 0.55, 0.27, 1), "hay_dark": (0.5, 0.43, 0.2, 1), "twine": (0.8, 0.42, 0.14, 1), "paper": (0.62, 0.47, 0.31, 1),
     "jersey_in": (0.1, 0.1, 0.12, 1), "jersey_navy": (0.09, 0.12, 0.3, 1), "jersey_red": (0.6, 0.09, 0.09, 1), "trim_gold": (0.86, 0.65, 0.14, 1), "trim_white": (0.86, 0.85, 0.81, 1),
     "iron": (0.13, 0.13, 0.14, 1), "stump": (0.3, 0.2, 0.12, 1), "endgrain": (0.5, 0.38, 0.24, 1),
+    "bark": (0.3, 0.23, 0.16, 1), "leaf_dry": (0.34, 0.22, 0.09, 1),
     "ball_white": (0.86, 0.86, 0.84, 1), "ball_black": (0.06, 0.06, 0.07, 1), "ball_gold": (0.86, 0.66, 0.16, 1),
 }
 MATS = {}
@@ -986,8 +988,89 @@ def anvil():
     return m.done()
 
 
+def fallen_branch():
+    """A limb about 3.3 m long, fallen across the bridle path, lying along x with its snapped end at -x; origin on the
+    ground under its middle. Crooked and tapering, it rests on the ground along its length, with a side limb, forked
+    twigs and a few clusters of dry leaves, and splinters at the snapped end (build 3770: straight tubes and stick twigs)."""
+    m = Model("FallenBranch")
+    rnd = random.Random(23)
+    def limb(a, b, r0, r1, n, bend, lift=0.0, sides=10, kind="bark"):
+        pts, rad = [], []
+        for i in range(n + 1):
+            t = i / n
+            p = a.lerp(b, t) + bend * math.sin(math.pi * t) + Vector((0, 0, lift * t * t))
+            p += Vector((rnd.uniform(-1, 1) * 0.012, rnd.uniform(-1, 1) * 0.012, 0))
+            r = r0 + (r1 - r0) * t
+            pts.append(p); rad.append(r)
+        m.tube(pts, rad, kind, sides, caps=True)
+        return pts, rad
+    # the main limb, lying on the ground: each point up by its own radius
+    main = []
+    for i in range(12):
+        t = i / 11
+        x = -1.65 + 3.3 * t
+        y = 0.09 * math.sin(t * 5.2) + 0.05 * math.sin(t * 11.0)
+        r = 0.105 * (1 - t) ** 0.8 + 0.022
+        main.append((Vector((x, y, r * 0.96)), r))
+    m.tube([p for p, _ in main], [r for _, r in main], "bark", 12, caps=True)
+    # the snapped end: pale torn wood with splinters standing out of it
+    base, rb = main[0]
+    for k in range(9):
+        a = 2 * math.pi * k / 9 + rnd.uniform(-0.2, 0.2)
+        rr = rb * rnd.uniform(0.25, 0.8)
+        root = base + Vector((0.01, rr * math.cos(a), rr * math.sin(a)))
+        tip = root + Vector((-rnd.uniform(0.03, 0.11), rr * math.cos(a) * 0.2, rr * math.sin(a) * 0.2))
+        m.tube([root, tip], [rb * 0.2, rb * 0.03], "endgrain", 5, caps=True)
+    m.lathe([(0.0, 0.0), (rb * 0.97, 0.0)], "endgrain", n=12, axis=X, origin=base + Vector((-0.004, 0, 0)), caps=False)
+    # a side limb off the upper side, resting on its own twigs at the end
+    def at(t):
+        f = t * 11; i = min(10, int(f)); u = f - i
+        return main[i][0].lerp(main[i + 1][0], u), main[i][1] + (main[i + 1][1] - main[i][1]) * u
+    sp, sr = at(0.38)
+    limb(sp, sp + Vector((0.9, 0.75, 0.12)), sr * 0.55, 0.012, 7, Vector((0.05, -0.08, 0.05)))
+    tips = [sp + Vector((0.9, 0.75, 0.12))]
+    # twigs along both, each forking once
+    for k in range(11):
+        t = 0.2 + 0.07 * k
+        p, r = at(t)
+        side = 1 if k % 2 == 0 else -1
+        d = Vector((rnd.uniform(0.3, 0.7), side * rnd.uniform(0.5, 1.0), rnd.uniform(0.05, 0.4))).normalized()
+        ln = rnd.uniform(0.25, 0.6)
+        root = p + Vector((0, side * r * 0.6, r * 0.3))
+        end = root + d * ln
+        end.z = max(end.z, 0.015)
+        limb(root, end, max(0.006, r * 0.28), 0.004, 3, Vector((0, 0, 0.02)), sides=5)
+        f1 = end + Vector((rnd.uniform(0.08, 0.2), side * rnd.uniform(0.03, 0.12), rnd.uniform(-0.02, 0.06)))
+        f2 = end + Vector((rnd.uniform(0.05, 0.15), -side * rnd.uniform(0.0, 0.08), rnd.uniform(0.0, 0.08)))
+        mid_ = root.lerp(end, 0.6)
+        limb(mid_, f1, 0.004, 0.0025, 2, Vector((0, 0, 0)), sides=4)
+        limb(end, f2, 0.0035, 0.002, 2, Vector((0, 0, 0)), sides=4)
+        tips += [f1, f2, end]
+    # a few clusters of dry, curled leaves still on the twigs, and some fallen under them
+    for c in tips:
+        if rnd.random() < 0.45:
+            continue
+        for q in range(rnd.randint(3, 6)):
+            lc = c + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.03, 0.03)))
+            lc.z = max(lc.z, 0.006)
+            L, W = rnd.uniform(0.045, 0.075), rnd.uniform(0.022, 0.034)
+            ang = rnd.uniform(0, 2 * math.pi)
+            ax, ay = Vector((math.cos(ang), math.sin(ang), 0)), Vector((-math.sin(ang), math.cos(ang), 0))
+            tilt = Vector((0, 0, rnd.uniform(-0.6, 0.6)))
+            rows = []
+            for i in range(5):
+                u = i / 4
+                w = W * math.sin(math.pi * min(0.98, max(0.02, u))) + 0.001
+                curl = 0.35 * w
+                cc = lc + (ax + tilt) * (L * (u - 0.5))
+                rows.append([cc - ay * w + Vector((0, 0, curl)), cc + Vector((0, 0, -0.001)), cc + ay * w + Vector((0, 0, curl)),
+                             cc + Vector((0, 0, 0.0015))])
+            m.loft(rows, "leaf_dry", caps=True)
+    return m.done()
+
+
 BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
-            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad]
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -1028,7 +1111,7 @@ if PREVIEW:
     sc.render.resolution_x, sc.render.resolution_y = 640, 480
     # How each lies or stands for its picture: rotation, and how high its origin is over the floor.
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
-           "Bandage": ((0, 0, 0), 0.029), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
+           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
            "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
            "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11), "Anvil": ((0, 0, 0), 0.0)}
     for o in objs:

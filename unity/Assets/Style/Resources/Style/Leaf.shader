@@ -115,7 +115,10 @@ Shader "Style/Leaf"
         // below, a snowy card shows its needles; `white` comes back as the share of this spot that is snow.
         half3 SnowOnTop(half3 albedo, float3 fromEye, out half white)
         {
-            white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+            // On a snowy pine any light gray is snow and needles drawn in one spot, as far pines are: with the leaves' tints on it
+            // they stood gray-beige on white ground (build 3770, world-village-winter-air).
+            half pale = min(albedo.r, min(albedo.g, albedo.b));
+            white = _Snowy < 0.1h ? smoothstep(0.5h, 0.72h, pale) : smoothstep(0.06h, 0.42h, pale);
             if (_Snowy < 0.5h) return albedo;
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             face *= dot(face, fromEye) > 0.0 ? -1.0 : 1.0;                   // toward the eye
@@ -183,11 +186,14 @@ Shader "Style/Leaf"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
-                half3 normalWS : TEXCOORD2;
-                half fogFactor : TEXCOORD3;
-                half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
+                // centroid: where several samples are drawn to a pixel, a corner of a tiny far leaf card can cover one without its
+                // middle, and these were then carried on past the card's edge: sky light many times too strong, glowing white
+                // squares among far crowns by day (B2400, build 3770, world-ridge-air-style).
+                centroid half3 normalWS : TEXCOORD2;
+                centroid half fogFactor : TEXCOORD3;
+                centroid half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
                 float3 fromEye : TEXCOORD5;
-                half mass : TEXCOORD6;           // light and dark from one bough to the next
+                centroid half mass : TEXCOORD6;           // light and dark from one bough to the next
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -331,6 +337,11 @@ Shader "Style/Leaf"
                 half even = lerp(0.8h, 0.25h, saturate(_LiftScale * 2.0h - 1.0h));
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.05h, 2.15h, 1.3h), deep * lerp(wrap * shade, 1.0h, even));
                 half3 weigh = half3(0.2126h, 0.7152h, 0.0722h);
+                // A far tree is one picture facing straight up, so the sun lit all of it, where a crown of leaves has a shaded side and
+                // shade between its boughs: past about 300 m the woods on a hillside turned into lime dots (B2419, build 3770,
+                // world-ridge-farm-over-style). The dark pictures, the pines, have their own light above,
+                // and fall's gold and red ones already match the trees near you.
+                lit *= 1.0h - 0.38h * step(_LiftScale, 0.9h) * smoothstep(0.06h, 0.12h, dot(albedo, weigh)) * saturate((albedo.g - albedo.r) * 14.0h) * (1.0h - white);
                 half grass = 0.235h * dot(sun.color * saturate(sun.direction.y) + SampleSH(half3(0.0h, 1.0h, 0.0h)), weigh);
                 grass *= lerp(1.0h, 1.7h, saturate((lit.r - lit.g) / max(lit.r, 0.0001h) * 2.0h));
                 half bright = dot(lit, weigh) * sqrt(0.13h / max(dot(albedo, weigh), 0.01h));

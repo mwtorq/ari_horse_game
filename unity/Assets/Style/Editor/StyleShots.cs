@@ -157,7 +157,7 @@ namespace Style.EditorTools
                         // world grass grows only near the player; grow it around this camera for the still
                         string still = $"style-{v.name}-{tag}.png";
                         // no grass growing for a still this build skips
-                        if (grower != null && global::Ranch.EditorTools.ShotFilter.Want(still))
+                        if (grower != null && global::Ranch.EditorTools.ShotFilter.Draw(still))
                             foreach (var t in Terrain.activeTerrains)
                             {
                                 if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
