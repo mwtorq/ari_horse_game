@@ -333,6 +333,14 @@ Each sport has a venue out in the countryside, with a host:
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
   - Its fallen trunks lie across the slopes, flat on the ground from end to end and beside the standing trees (B2515).
   - Brook stones, boulders, fallen branches, ferns and bank willows all over the country lean with the slope they stand on, with no air under their low side (B2519).
+  - Far woods stand up as trees on a 3 GB iPad, where past 350 m they were flat paint on the ground.
+  - The desert's floor is strewn with broken stone and clumps of dry grass, and its canyon walls, spires, arch and hidden falls are weathered, bedded sandstone up close.
+  - Pale flowstone runs down the cave walls in rounded, dripping steps.
+  - Shade in the red canyon glows with light from the sunny sand and walls.
+  - Mountainsides keep the same stone from near to far.
+  - The Dark Forest is dim, but you can make out the bark and the needles underfoot by day.
+  - Winding dry washes cross the desert flats, with the brush along their banks.
+  - Hills carry straw-colored grass on their tops and sunny slopes and long green grass in the hollows.
   - The air under its boughs is damp and gray-green, so each row of trunks fades behind the one before.
   - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
@@ -649,6 +657,11 @@ Each sport has a venue out in the countryside, with a host:
   - The glass cases in the jeweler's, the bakery and the cafe in the city stand on framed wooden cabinets (B2537).
   - The city farrier store stacks its horseshoes in printed cartons by size (B2538).
   - The gift shop and the jeweler's sell hand-thrown pots in green, blue and white, oxblood and ochre glazes (B2539).
+  - The Market Hall's stalls have worn painted boards, sagging striped canvas and slates with prices, and sell real-looking fruit, vegetables, bread, cheese, fish, meat, spices and honey (B2544).
+  - The tavern, the Crown Hotel's bar and the Concert Hall's bar pour from glass bottles with paper labels (B2545).
+  - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
+  - Both side galleries of the aquarium have the same fins, tile and floor waves (B2555).
+  - The park cafe's shelves hold glass syrup bottles and jars of stacked cookies (B2556).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -1709,6 +1722,7 @@ Use those only for testing a branch.
   - The stall doors of the City Horse Market, the Equestrian Center and the City Arena are welded steel frames around upright boards with round bars and a card holder, and the stall beside a place to stay has a braced timber gate (B1984).
   - The box stalls of those city stables have straw on the floor, a rope hay net, a bucket of water on a hook and string-tied bales, and folded wool blankets hang over bars on some stall fronts (B1984).
   - The hay barn and hay wagons of the City Horse Market carry soft-cornered bales tied with string, each a little different from the next (B1984).
+  - The market's paddocks have half-eaten round bales in galvanized ring feeders with hay dropped around them, and a lumpy muck heap of damp straw with a fork in it stands by the farrier's shed (B1984).
   - The wooden water troughs in the towns, at the barns and in the desert are built from separate weathered boards with corner posts, bolted iron straps, dark still water and a ragged green line where it sits (B1984).
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
   - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
@@ -2909,6 +2923,7 @@ Use those only for testing a branch.
   - Each of them has four levels of detail, down to a simple outline across town, so the hundreds of buildings in view from a street stay light on phones.
   - The glass towers mirror the sky and its clouds by day, and show lit offices at night.
   - Each pane also mirrors the houses across the street and the line of their roofs, a little out of true from its neighbor (B2553).
+  - Their glass stands on a metal sill along the top of the stone, with metal posts at the corners (B2554).
   - The windows of the other buildings catch the sky too, and the tall brick buildings are a darker brown brick than the low ones.
   - Their brick is laid in small, straight courses with a row of header bricks every sixth course, so it still looks like brick from the sidewalk (B2197).
   - Three kinds of shops stand behind their street windows, a pantry, a clothes shop and a home shop, each with its own signs and window displays.

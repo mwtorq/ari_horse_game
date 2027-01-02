@@ -167,6 +167,7 @@ half3 WorldStubbleLook(float3 p, half3 albedo, half level)
 // The broad light and dark, repeated every 231 m: from above on level ground, from the nearer side on slopes. It was read
 // from above with the height mixed in, which drew it out four times as long as wide on a mountainside: slanted stripes
 // all leaning one way (B1984, build 3766, the mountains behind the desert and the west range).
+#include "WorldGroundWander.hlsl"
 half4 WorldBroad(float3 p, half3 n)
 {
     const float broad = 1.0 / 231.0;
@@ -323,16 +324,41 @@ half3 WorldQuarryStone(float3 p, half3 lie, half3 albedo)
     return lerp(albedo, half3(1.06h, 1.0h, 0.86h) * (0.48h * tone * pow(max(own, 0.02h), 0.22h)), here);
 }
 
+// Close by, bare slopes wear the rock picture every ROCK_TILE meters; the far ground had only the same picture at 37 m, and
+// the near ground none of that, so a mountainside changed its stone along straight upright lines where one took over from the
+// other (B1984, build 3770, world-new-ice-lake). Now the near ground takes on the large stone before the line, and the far
+// ground lays the small stone in the very same place after it.
+#define WORLD_ROCK_TILE (600.0 / 38.0)                     // WorldBuilder.LayerTile("rock"): a whole number of repeats in a 600 m tile
+half3 WorldSideWeights(half3 n)
+{
+    half3 a = abs(n);
+    // From above on level ground, from the two sides on slopes, so nothing is drawn out down a cliff.
+    half3 w = half3(a.x * a.x, a.y * a.y * 0.8h, a.z * a.z);
+    w = w * w;
+    return w / (w.x + w.y + w.z + 1e-4h);
+}
+half WorldLargeStone(float3 p) { return lerp(0.6h, 1.0h, (half)smoothstep(250.0, 700.0, distance(p, _WorldSpaceCameraPos))); }   // the small stone is gone by then
+
+// What the far ground's large stone does to a bare slope, for the near ground: nothing up to 60 m, all of it at 200 m.
+half WorldSlopeTone(float3 p, half3 n, half4 wide, half bareSteep)
+{
+    half on = bareSteep * (half)smoothstep(60.0, 200.0, distance(p, _WorldSpaceCameraPos));
+    float3 q = p / 37.0, dx = ddx(q), dy = ddy(q);
+    UNITY_BRANCH
+    if (on < 0.02h) return 1.0h;
+    half3 w = WorldSideWeights(n);
+    half r = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, q.xz, dx.xz, dy.xz).r * w.y
+           + SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, q.zy, dx.zy, dy.zy).r * w.x
+           + SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, q.xy, dx.xy, dy.xy).r * w.z;
+    return lerp(1.0h, clamp((1.0h + (r * 2.0h - 1.0h) * WorldLargeStone(p)) * (1.0h + (wide.r * 2.0h - 1.0h) * 0.7h), 0.4h, 1.7h), on);
+}
+
 void WorldFarGrain(inout InputData inputData, inout half3 albedo)
 {
     if (_WorldFarGrainOn < 0.5h) return;
     float3 p = inputData.positionWS;
     half3 n = inputData.normalWS;
-    half3 a = abs(n);
-    // From above on level ground, from the two sides on slopes, so nothing is drawn out down a cliff.
-    half3 w = half3(a.x * a.x, a.y * a.y * 0.8h, a.z * a.z);
-    w = w * w;
-    w /= (w.x + w.y + w.z + 1e-4h);
+    half3 w = WorldSideWeights(n);
     const float fine = 1.0 / 37.0;
     half4 top = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xz * fine);
     half4 sideX = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.zy * fine);
@@ -343,15 +369,38 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     half turf = smoothstep(0.012h, 0.07h, albedo.g - max(albedo.r, albedo.b));
     half steep = smoothstep(0.93h, 0.72h, n.y);
     half bare = (1.0h - turf) * lerp(0.35h, 1.0h, steep);       // level sand and snow keep a faint grain, slopes of rock the whole of it
-    half light = 1.0h + (g.r * 2.0h - 1.0h) * bare + (g.g * 2.0h - 1.0h) * turf * 0.8h;
-    // Broad light and dark: broken patches on slopes of rock, soft ones on level ground, where WorldTerrainNear.hlsl lays the same.
-    light *= 1.0h + (wide.r * 2.0h - 1.0h) * (1.0h - turf) * steep * 0.7h + (wide.g * 2.0h - 1.0h) * lerp(0.4h * (1.0h - steep), 0.4h, turf);
+#ifdef WORLD_FAR_GRAIN_ONLY
+    half large = 1.0h;                                                      // the bright look has a rock of its own close by
+#else
+    half large = lerp(1.0h, WorldLargeStone(p), steep);
+#endif
+    half light = 1.0h + (g.r * 2.0h - 1.0h) * bare * large + (g.g * 2.0h - 1.0h) * turf * 0.8h;
     // The same look as the near ground past its tufts (WorldTerrainNear.hlsl), so no ring shows where the two meet.
     half grass = WorldGrassCover(albedo) * smoothstep(0.55h, 0.75h, n.y) * WorldPastTufts(p);
+    half3 dents = half3(0.0h, 0.0h, 0.0h);
+#ifndef WORLD_FAR_GRAIN_ONLY
+    // The near ground's own rock picture, laid as WorldSplatFragment lays it. Not on the red rock, whose picture is another,
+    // nor on snow. Past 700 m it is too small to see.
+    half gray = bare * steep * smoothstep(2.4h, 1.7h, albedo.r / max(albedo.g, 0.0005h)) * smoothstep(0.62h, 0.45h, dot(albedo, half3(0.3h, 0.59h, 0.11h)));
+    gray *= (half)smoothstep(700.0, 500.0, distance(p, _WorldSpaceCameraPos));
+    bool aside = n.y < 0.62h, east = abs(n.x) > abs(n.z) * 1.27h;
+    float2 at = aside ? (east ? p.zy : p.xy) : p.xz;
+    float2 ax = aside ? (east ? ddx(p.zy) : ddx(p.xy)) : ddx(p.xz), ay = aside ? (east ? ddy(p.zy) : ddy(p.xy)) : ddy(p.xz);
+    half4 stone = half4(0.5h, 0.5h, 0.5h, 0.5h);
+    UNITY_BRANCH
+    if (gray > 0.02h) stone = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, (at + WorldGroundWander(p.xz)) / WORLD_ROCK_TILE, ax / WORLD_ROCK_TILE, ay / WORLD_ROCK_TILE);
+    // How that picture's own colors run with the grain: its stones are pale and a little cool, the moss between them dark and warm.
+    albedo *= max(1.0h + (stone.r * 2.0h - 1.0h) * gray * half3(2.2h, 2.25h, 2.5h), 0.2h);
+    half2 dent = (stone.ba * 2.0h - 1.0h) * gray;
+    dents = aside ? (east ? half3(0.0h, dent.y, dent.x) : half3(dent.x, dent.y, 0.0h)) : half3(dent.x, 0.0h, dent.y);
+#endif
+    // Broad light and dark: broken patches on slopes of rock, soft ones on level ground, where WorldTerrainNear.hlsl lays the same.
+    light *= 1.0h + (wide.r * 2.0h - 1.0h) * (1.0h - turf) * steep * 0.7h + (wide.g * 2.0h - 1.0h) * lerp(0.4h * (1.0h - steep), 0.4h, turf);
     albedo *= lerp(clamp(light, 0.4h, 1.7h).xxx, WorldTuftLook(p, wide.g, ddx(p.xz), ddy(p.xz)), grass);
 
     half2 dTop = (top.ba * 2.0h - 1.0h) * w.y, dX = (sideX.ba * 2.0h - 1.0h) * w.x, dZ = (sideZ.ba * 2.0h - 1.0h) * w.z;
     half3 bump = half3(dTop.x + dZ.x, dX.y + dZ.y, dTop.y + dX.x);
+    bump += dents;
     half2 swell = (wide.ba * 2.0h - 1.0h) * 0.8h;
     inputData.normalWS = NormalizeNormalPerPixel(n + (bump + half3(swell.x, 0.0h, swell.y)) * bare);
 }

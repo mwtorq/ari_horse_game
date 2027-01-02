@@ -340,8 +340,17 @@ namespace World.EditorTools
             { "t_driedfish", new Spec(Tex + "town_driedfish_diff.jpg", null, Color.white, 0.08f) },   // split cod on the harbors' racks (B2489, make_dried_fish.py)
             { "t_adobe_bricks", new Spec(Tex + "town_adobe_bricks_diff.jpg", Tex + "town_adobe_bricks_nor.jpg", Color.white, 0.03f) },   // mud bricks where a desert home's plaster fell (B2492, make_adobe_wear.py)
             { "t_wallstain", new Spec(Tex + "town_wallstain.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // rain runs and splashed earth on its walls, see-through
-            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.57f, 0.10f, 0.095f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
+            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.56f, 0.165f, 0.145f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
             { "t_lumber", new Spec(Tex + "town_lumber_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.05f) },   // fresh-sawn pine (B2481, make_mill_tex.py)
+            { "t_canvas_green", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.24f, 0.40f, 0.28f), 0.05f) },   // B2544: the Market Hall's striped awnings
+            { "t_canvas_blue", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.25f, 0.36f, 0.54f), 0.05f) },
+            { "t_canvas_gold", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.86f, 0.68f, 0.42f), 0.05f) },
+            { "t_stall_red", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.58f, 0.25f, 0.21f), 0.10f) },   // B2544: painted boards, worn at the edges
+            { "t_stall_green", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.30f, 0.46f, 0.34f), 0.10f) },
+            { "t_stall_yellow", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.86f, 0.73f, 0.48f), 0.10f) },
+            { "t_stall_blue", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.32f, 0.46f, 0.60f), 0.10f) },
+            { "t_market", new Spec(Tex + "town_market_diff.jpg", null, Color.white, 0.22f) },     // B2544: fruit, bread, cheese and fish (Tools/world/make_market_tex.py)
+            { "t_bottles", new Spec(Tex + "town_bottles_diff.jpg", null, Color.white, 0.72f) },   // B2545: the bars' bottles, glass and label in one picture
             { "t_canvas", new Spec(Tex + "town_canvas_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "t_canvas_old", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.95f, 0.87f, 0.73f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
@@ -389,6 +398,7 @@ namespace World.EditorTools
             { "t_jam_peach", new Spec(null, null, C(0.66f, 0.30f, 0.09f), 0.78f) },
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
             { "t_bale", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(1.12f, 1.03f, 0.76f), 0.04f) },   // the stacked hay bales (B1984)
+            { "t_muck", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(0.50f, 0.40f, 0.29f), 0.10f) },   // the City Horse Market's muck heap: damp, dark straw (B1984)
             { "t_laundryblue", new Spec(null, null, C(0.36f, 0.45f, 0.58f), 0.05f) },   // washed blue cotton on the homestead's line (B1984)
             { "t_cane", new Spec(null, null, C(0.36f, 0.24f, 0.18f), 0.10f) },       // blackberry canes
             { "t_brambleleaf", new Spec(null, null, C(0.30f, 0.43f, 0.19f), 0.12f) },   // blackberry leaves, single sheets that show both sides
