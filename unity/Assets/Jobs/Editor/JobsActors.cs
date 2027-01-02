@@ -55,7 +55,12 @@ namespace Jobs.EditorTools
             }
             foreach (var p in People)
             {
-                try { Add(p.key, Holder(Person(p.prefab)), true, p.stride); }
+                try
+                {
+                    Add(p.key, Holder(Person(p.prefab)), true, p.stride);
+                    // The pickers cut grapes at the vine until you come over (B1984: they stood idle in build 3766).
+                    if (p.key.StartsWith("picker")) { var a = actors[actors.Count - 1].GetComponent<JobActor>(); a.work = "counter"; a.workHeight = 1.05f; }
+                }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] actor {p.key}: {e.Message}"); }
             }
             try { Add("cyclist", Cyclist(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] cyclist: " + e); }
@@ -761,6 +766,7 @@ namespace Jobs.EditorTools
                     var relax = anim.GetComponent<global::People.RelaxedPose>();
                     if (relax != null) relax.ApplyNow();
                     if (a.riding) a.ApplyPose();          // feet on the pedals, hands on the grips
+                    else if (a.work != null) a.WorkPose(0.3f);      // a picker's hands at the vine
                     foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                     {
                         if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
