@@ -1590,6 +1590,7 @@ Use those only for testing a branch.
   - The mane and tail fall in locks with darker gaps between them, and a soft band of light runs across the strands.
   - Breeds with a short, pulled mane (Quarter Horse, Thoroughbred, Akhal-Teke, Hanoverian, Dutch Warmblood, Standardbred) have whole locks cut short all the way to the ears, and the mane runs out at the withers.
   - Long manes end in front of the saddle, so its horn and pommel stay clear.
+  - The ends of the mane lie on the neck on every breed, slim or heavy, and no lock folds up or sinks into the coat.
   - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
