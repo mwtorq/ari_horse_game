@@ -1756,6 +1756,7 @@ Use those only for testing a branch.
   - Beside Frank, one Sell harvest button sells every garden crop you carry.
   - Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
+  - It has flat, twisted blades, spoked cast wheels, a wooden roller and turned wooden grips (B1984).
   - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot at your own ranch, and Mow shows only while you stand on grass (B1837).
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
@@ -1959,6 +1960,7 @@ Use those only for testing a branch.
 - **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - The trailer has rounded tread-plate fenders, a tread-plate stone guard on the nose, a rub rail and reflectors, cam-bar latches and barred windows on the rear doors, a cleated rubber ramp, and padded stalls with butt bars behind it.
   - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
+  - Its tack room door sits on the straight side behind the rounded nose, each side has one pressed steel fender, and the wheels have hand holes, lug nuts and ribbed tires (B1984).
   - A truck and trailer you already own become the heavy-duty one at no cost (B1979).
   - It costs 1,800 coins (B1980).
   - The six trailers parked at the City Horse Market each stand hitched to a heavy-duty pickup (B1979).
