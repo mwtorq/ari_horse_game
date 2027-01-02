@@ -131,6 +131,8 @@ namespace World.EditorTools
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
             { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.94f, 0.91f, 0.88f)) },   // B2319: lighter, a waxed floor that shows its boards under the hall lamps
             { "t_bronze", new Spec(null, null, C(0.36f, 0.25f, 0.14f), 0.55f, 0.85f) },
+            { "t_paint_worn", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.10f) },     // white paint that has stood outdoors, flaking off gray boards: track rails, arena boards, jump standards (B2473, make_worn_paint.py)
+            { "t_paint_bands", new Spec(Tex + "town_paint_bands_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.10f) },   // the same boards in red, blue, green and white: jump poles and slats (B2475)
             { "t_white", new Spec(Tex + "town_paint_diff.jpg", null, C(0.96f, 0.96f, 0.94f), 0.12f) },   // B2096: paint and cloth have a fine surface (make_surface_tex.py); each tint is the color over the tile's mean, 0.93
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             { "t_snow_pack", new Spec("Assets/World/Art/Textures/world_snow_diff.png", "Assets/World/Art/Textures/world_snow_nor.jpg", C(0.94f, 0.96f, 1.0f), 0.12f) },   // cut snow, with the same grain as the snow on the ground (B1984)

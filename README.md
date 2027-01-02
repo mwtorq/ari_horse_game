@@ -466,6 +466,7 @@ Each sport has a venue out in the countryside, with a host:
   - The grass of the city parks stops at the curb, clear of the road.
   - Each of the city's small parks has brick walks from its four sides to a garden with clipped hedges and flowers in the middle, benches beside the walks and shade trees on its lawns (B2241).
   - Central Park has a round brick plaza around its fountain, where the benches and lamps stand, and edged brick walks from it to the park's four corners, the pavilion, the bandshell and the playground (B2273).
+  - The lawns of Central Park and the small parks show the mower's stripes, dry patches and clover, bare earth around the trees, and the short cuts people have trodden across Central Park's grass (B2484).
   - Every street around a small park, Central Park and the canal is paved across its full width, with a curb and a sidewalk along the lawn.
     - Cars, buses and riders use these streets too, with parked cars, crosswalks and traffic signals, and people walk around the parks and along the canal's quays (B2245).
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
@@ -1094,8 +1095,9 @@ Each sport has a venue out in the countryside, with a host:
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
   - City walkers hold their coffee in front of them with their fingers and thumb around the cup, and carry bags and briefcases by the handles.
+  - Now and then someone with a coffee lifts it for a sip, tipping the cup to their lips and lowering it again as they walk.
   - Their fingertips close too, round a cup, a bag's handles, the bus's poles and the playground's chains (B2315).
-  - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
+  - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid, dark red printed bands and a ribbed cardboard sleeve with a horseshoe on it.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the people on the town square are counted too when look-alikes are spread apart, so no two of the same body stand near each other (B992);
@@ -1639,6 +1641,10 @@ Use those only for testing a branch.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
+  - Small things around the yard look used and real: the wash rack's posts are single beams, the hand pump stands on a concrete slab, the water trough has a rolled rim, old tires in the junk piles have tread, and a dirty stall shows damp, trodden straw under the droppings, lying on that stall's own bed (B1984).
+  - The wheelbarrow is a pressed steel tray on ash handles with a ribbed tire, and its load is muck with droppings and straw (B1984).
+  - The auto-care machine is a ribbed zinc hopper with a sight window, a gear motor and a molded water tank, and each stall gets a zinc feed pan and an iron drinking bowl (B1984).
+  - The stall name plates are brushed brass on one board (B1984).
   - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
@@ -1846,6 +1852,8 @@ Use those only for testing a branch.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
   - The rails around the tracks and rings run with the slope of the ground and meet on their posts.
   - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
+  - The track rails, ring boards and show jumps are old boards with white and colored paint flaking off them, and the jump poles rest in galvanized cups (B2473, B2475).
+  - Country post-and-rail fences are weathered gray wood with worn posts (B2474).
   - The jump ring's rails meet on their corner posts, with an open gate at its way in.
   - Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
@@ -2311,7 +2319,7 @@ Use those only for testing a branch.
   - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
   - The fan stall sells real-looking goods: folded and hanging team jerseys, ball caps and soccer balls, and the hay bales at the workplaces are pressed flakes tied with twine (B1984).
     - Ida's Horse Feed has a pallet of feed sacks stacked out front.
-    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
+    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels and a wheelbarrow heaped with the stalls' muck, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
     - Wooden mounting blocks stand by the rails at the Equestrian Center and the Police Station.
     - The stadium stall has a FAN SHOP sandwich board out front and keeps boxes of stock behind its counter, and Ridge Vineyard has a wheelbarrow by the rows and a second cask by the winery door.
     - The Police Station's forecourt has a black saddle set out on its stand by the rail.
@@ -2493,6 +2501,7 @@ Use those only for testing a branch.
   - Children are home by 7 PM, and the stablehands keep working hours.
 - **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars, yellow cabs and pickups (the parked-car models in all their paints), up to 32 walkers on the sidewalks and one or two riders on horseback.
   - Every car in traffic has a driver with both hands on the wheel, and the yellow cabs carry a roof sign and "CITY CAB" on their doors (B2141).
+  - After dark a cab's roof sign is lit from inside, with a small warm halo (B2486).
   - Sedans, hatchbacks, minivans and wagons share the streets, the curbs and the City Parking Garage with the SUVs, pickups and cabs, 13 paints among them (B2170).
   - The city's shopping street has working signals, worn crosswalks, clipped planters, mailboxes and newspaper boxes like every other downtown street (B2238).
   - Street corners are rounded, with a curb ramp and a yellow raised-dot pad at each crosswalk, and the worn yellow center lines end at the stop lines (B2172).
@@ -2602,6 +2611,7 @@ Use those only for testing a branch.
     - Posters show on both sides of the end walls, and the stop sign hangs beside its pole (B2235).
   - After dark the shops in the city's buildings are lit inside, their signs glow, and warm light from the windows falls on the sidewalk (B2161).
   - A lamp runs along the front of each shelter roof, and after dark it throws a soft warm pool of light on the bench and the paving (B2045).
+  - The City Horse Market's poster at each end of a shelter shows a chestnut horse before an evening pasture, lit from behind like a light box (B2477).
     - The pool of light reaches from the back glass out to the curb, and the back glass itself glows under the lamp, so the whole shelter reads as lit from across the street (B2077).
     - The lamp really lights the bench and the people waiting under it at night (B2223).
   - The shelters are solid: you walk around their glass, posts, bench and stop sign, and they stand only out in the open on the sidewalk, never under a building's roof (B2034).
@@ -2638,6 +2648,7 @@ Use those only for testing a branch.
   - Headlights, tail lights and signals shine softly on the asphalt at night, and more in the rain.
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
+    - The street lamps also light the foot of the city's buildings, warm at the sidewalk and fading out a few floors up, all the way down each street (B2479).
     - The street lights over the crossings light the road and sidewalks all the way to the middle of the block, so the street between two lamps is no longer black.
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
   - Steam drifts up from some of the manhole covers (B2390).
@@ -2671,6 +2682,8 @@ Use those only for testing a branch.
   - From the sidewalk at night the riders sit inside the bus under its lit ceiling and slide behind the window posts as it passes (B2348).
   - After dark the windows are lit from inside and show the same seats, riders and driver, and the amber route sign over the windshield reads "12 City Loop".
   - The route sign is made of round amber lamps you can pick out close up, 128 across and 16 high, as on a real bus (B2462).
+  - Five small amber marker lamps sit over the route sign, with more at the sides and red ones at the back, and all of them light up after dark (B2477).
+  - At night the light from a bus's windows and doors falls on the street and sidewalk beside it as it goes by (B2477).
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
 - **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
@@ -2811,11 +2824,13 @@ Use those only for testing a branch.
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
+  - The derrick is weathered gray timber with pulleys, wire rope and a geared hand winch, and it holds a block of stone in chains (B2470).
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
   - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
   - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
   - The gallery's walls are the quarry's own pale bedded stone (B1923).
+  - Rough rock closes in around the arch where the gallery's entrance meets its tunnel (B2471).
     - A flat car stands on the rails in each sawing room, with flanged wheels on the rail heads, a plank deck and a quarried block roped down on two bearers, drill marks along its split faces.
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.
   - Without one, the button at a vein says **Need a pickaxe** and tells you where to buy one.

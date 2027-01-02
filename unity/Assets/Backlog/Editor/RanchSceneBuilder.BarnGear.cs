@@ -137,6 +137,7 @@ namespace Ranch.EditorTools
                 {
                     refs.stallMuck[i] = AddModel("StallMuck", holder, holder.InverseTransformPoint(floor + Vector3.up * 0.075f),
                                                  Quaternion.Inverse(holder.rotation) * barn.rotation, Vector3.one);
+                    LayMuck(refs.stallMuck[i], barn, floor, stalls[i].number);
                     refs.stallMuck[i].SetActive(false);
                 }
             }
@@ -193,6 +194,29 @@ namespace Ranch.EditorTools
 
         /// <summary>A copy of a BarnRooms mesh with only what stands inside the lean-to: the manure heap behind it and the
         /// hose reel in the barn aisle are left out. One copy serves every farm.</summary>
+        /// <summary>Gives one stall's muck a mesh of its own that follows that stall's straw (B1984).</summary>
+        static void LayMuck(GameObject muck, Transform barn, Vector3 floor, int stall)
+        {
+            var bed = Backlog.EditorTools.MuckOnStraw.Bed(barn, muck.transform, floor, 2.6f);
+            foreach (var mf in muck.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var mesh = UnityEngine.Object.Instantiate(mf.sharedMesh);
+                mesh.name = $"StallMuck{stall}";
+                var points = mesh.vertices;
+                for (int i = 0; i < points.Length; i++) points[i] = mf.transform.TransformPoint(points[i]);
+                int found = Backlog.EditorTools.MuckOnStraw.Lay(points, bed, muck.transform.position.y);
+                for (int i = 0; i < points.Length; i++) points[i] = mf.transform.InverseTransformPoint(points[i]);
+                mesh.vertices = points;
+                mesh.RecalculateBounds();
+                AssetDatabase.DeleteAsset($"{Gen}/{mesh.name}.asset");
+                AssetDatabase.CreateAsset(mesh, $"{Gen}/{mesh.name}.asset");
+                mf.sharedMesh = mesh;
+                Debug.Log($"[Backlog] stall muck {stall}: {found} of {points.Length} points laid on the straw ({bed.Count / 3} triangles of bed)");
+                if (found < points.Length * 9 / 10) Debug.LogWarning($"[Backlog] stall muck {stall}: too little straw found under it");
+            }
+        }
+
         static Mesh RoomsOnly(MeshFilter mf, Transform barn, LeanToData L)
         {
             string key = mf.gameObject.name;

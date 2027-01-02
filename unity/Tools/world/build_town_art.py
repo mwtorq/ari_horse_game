@@ -30,6 +30,7 @@ LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you 
 BLOCKS_ONLY = "--blocks-only" in argv        # only the city's ground blocks: streets, curbs, sidewalks (B2172)
 CITY_ONLY = BLOCKS_ONLY or "--city-only" in argv            # only the generic city buildings and the city block (shopfronts, sidewalks)
 TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
+TRACK_ONLY = "--track-only" in argv          # only the rails, arena boards, track poles and show jumps (B2473)
 BENCH_ONLY = "--bench-only" in argv          # only the park bench (B2225)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
@@ -50,7 +51,7 @@ SIGN_FONT = FONT                   # road, street and place signs use the game f
 
 # meters per texture repeat for planar UVs
 UVS = {"t_moss": 0.6, "t_sack": 0.8, "t_hoop": 0.5, "quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
-       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
+       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_paint_worn": 2.0, "t_paint_bands": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
@@ -2749,33 +2750,129 @@ def silo():
     return m.finish()
 
 
+BOARDS = (0.94, 0.810, 0.670, 0.528, 0.386, 0.240, 0.094)          # the middles of the boards in town_wood_gray's picture and the two painted ones, from the top down
+BANDS = {"red": (0.94, 0.810), "blue": (0.670, 0.528), "green": (0.386, 0.240), "white": (0.094,)}    # where town_paint_bands has each color
+
+
+def _board(m, mat, a, b, up, w, t, seed=0, n=3, bow=0.0, worn=0.006, rows=BOARDS, ends=True):
+    """A sawn board or post from a to b (B2473): w high along `up`, t thick, its long corners worn round, bowed a little between its
+    fixed ends, the picture's grain running down every side."""
+    import random
+    rnd = random.Random(seed)
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    up = Vector(up)
+    up = (up - d * up.dot(d)).normalized()
+    side = d.cross(up)
+    L, hw, ht = (b - a).length, w / 2, t / 2
+    k = min(worn, ht * 0.5, hw * 0.5)
+    sec = [(hw, -ht + k), (hw, ht - k), (hw - k, ht), (-hw + k, ht), (-hw, ht - k), (-hw, -ht + k), (-hw + k, -ht), (hw - k, -ht)] if k > 0 else [(hw, -ht), (hw, ht), (-hw, ht), (-hw, -ht)]
+    loops, p1, p2 = [], rnd.uniform(0, 6.28), rnd.uniform(0, 6.28)
+    for i in range(n + 1):
+        u = i / n
+        arc = math.sin(math.pi * u)
+        c = a + d * L * u + up * bow * arc * math.sin(p1 + u * 3) + side * bow * 0.6 * arc * math.sin(p2 + u * 4)
+        loops.append([m.bm.verts.new(c + up * x + side * y) for x, y in sec])
+    fs, off, S = [], rnd.random(), len(sec)
+    for q in range(S):
+        e = (q + 1) % S
+        wide = math.hypot(sec[e][0] - sec[q][0], sec[e][1] - sec[q][1])
+        half = min(0.058, wide / 4.0)
+        mid = rows[(seed + q // (2 if S == 8 else 1)) % len(rows)]
+        for i in range(n):
+            f = m.bm.faces.new((loops[i][q], loops[i][e], loops[i + 1][e], loops[i + 1][q]))
+            u0, u1 = off + q * 0.31 + L * i / n / 2.0, off + q * 0.31 + L * (i + 1) / n / 2.0
+            m.own_uv[f] = {loops[i][q]: (u0, mid - half), loops[i][e]: (u0, mid + half), loops[i + 1][e]: (u1, mid + half), loops[i + 1][q]: (u1, mid - half)}
+            fs.append(f)
+    if ends:
+        for lp in (loops[0][::-1], loops[-1]):
+            f = m.bm.faces.new(lp)
+            o = sum((v.co for v in lp), Vector()) / len(lp)
+            m.own_uv[f] = {v: (off + (v.co - o).dot(side) / 2.0, rows[seed % len(rows)] + max(-0.058, min(0.058, (v.co - o).dot(up) / 2.0))) for v in lp}
+            fs.append(f)
+    m._tag(fs, mat)
+
+
+def _within(m, lo, hi):
+    """Keeps a model inside the box its collider is made from, so bowed boards never change what a horse or a rider can touch."""
+    for v in m.bm.verts:
+        v.co = Vector(tuple(max(a, min(b, c)) for c, a, b in zip(v.co, lo, hi)))
+
+
+def _painted_pole(m, a, b, r, bands, seed=0, sides=14):
+    """A round jump pole along x from a to b in painted bands [(color, share of its length)], worn paint on wood (B2475)."""
+    import random
+    rnd = random.Random(seed)
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    up = d.orthogonal().normalized()
+    side = d.cross(up)
+    L, at, off = (b - a).length, 0.0, rnd.random()
+    ring = lambda s_: [m.bm.verts.new(a + d * L * s_ + (up * math.cos(math.tau * k / sides) + side * math.sin(math.tau * k / sides)) * r) for k in range(sides)]
+    for color, share in bands:
+        x, y = ring(at), ring(at + share)
+        mid, fs = BANDS[color][seed % len(BANDS[color])], []
+        v = lambda k: mid - 0.055 + 0.11 * (1 - abs(1 - 2 * k / sides))                         # out and back over one board, so no seam shows
+        for k in range(sides):
+            e = (k + 1) % sides
+            f = m.bm.faces.new((x[k], x[e], y[e], y[k]))
+            f.smooth = True
+            u0, u1 = off + L * at / 2.0, off + L * (at + share) / 2.0
+            m.own_uv[f] = {x[k]: (u0, v(k)), x[e]: (u0, v(k + 1)), y[e]: (u1, v(k + 1)), y[k]: (u1, v(k))}
+            fs.append(f)
+        for lp in ([x[::-1]] if at == 0 else []) + ([y] if at + share > 0.999 else []):
+            f = m.bm.faces.new(lp)
+            o = sum((q.co for q in lp), Vector()) / sides
+            m.own_uv[f] = {q: (off + (q.co - o).dot(side) / 2.0, mid + (q.co - o).dot(up) / 2.0) for q in lp}
+            fs.append(f)
+        m._tag(fs, "t_paint_bands")
+        at += share
+
+
 def fence_rail():
+    """One length of the country's post and rail (B2474): a weathered post with a sloped head and three sawn rails, gone gray, each
+    a little bowed between its ends. There are about 2,000, so it stays light. Its ends and outer size are the joints of every fence."""
     m = Mesh("FenceRail")
-    m.box("t_wood_old", (-1.5, 0, 0.62), (0.14, 0.14, 1.5))
-    for z in (0.45, 0.85, 1.22):
-        m.box("t_wood_old", (0, 0.08, z), (3.02, 0.04, 0.15))
+    _fence_post(m)
+    for k, z in enumerate((0.45, 0.85, 1.22)):
+        _board(m, "t_wood_gray", (-1.51, 0.08, z), (1.51, 0.08, z), (0, 0, 1), 0.15, 0.04, seed=3 + 2 * k, n=2, bow=0.009, worn=0.0)
+    _within(m, (-1.57, -0.07, -0.13), (1.51, 0.1, 1.37))
     return m.finish()
+
+
+def _fence_post(m):
+    _board(m, "t_wood_gray", (-1.5, 0, -0.13), (-1.5, 0, 1.37), (1, 0, 0), 0.14, 0.14, seed=1, n=1, worn=0.014)
+    for v in [v for v in m.bm.verts if v.co.z > 1.36]:
+        v.co.z -= max(0.0, (v.co.y + 0.07)) * 0.18                                # sawn on a slope, so rain runs off
 
 
 def fence_rail_post():
     """The post at a paddock's way in, where the next length of FenceRail starts without one of its own (B2346, fence_ends.py)."""
     m = Mesh("FenceRailPost")
-    m.box("t_wood_old", (0, 0, 0.62), (0.14, 0.14, 1.5))
+    _fence_post(m)
+    bmesh.ops.translate(m.bm, vec=(1.5, 0, 0), verts=list(m.bm.verts))
     return m.finish()
 
 
 def arena_board():
+    """One length of a dressage ring's low white board (B2473): two sawn boards on a stubby post, painted, and worn by weather and hooves."""
     m = Mesh("ArenaBoard")
-    m.box("t_white", (-1.0, 0, 0.25), (0.09, 0.09, 0.55))
-    m.box("t_white", (0, 0.06, 0.3), (2.02, 0.03, 0.26))
+    _board(m, "t_paint_worn", (-1.0, 0, -0.025), (-1.0, 0, 0.525), (1, 0, 0), 0.09, 0.09, seed=2, n=1, worn=0.008)
+    for k, z in enumerate((0.233, 0.366)):
+        _board(m, "t_paint_worn", (-1.01, 0.06, z), (1.01, 0.06, z), (0, 0, 1), 0.126, 0.03, seed=4 + 3 * k, n=2, bow=0.004, worn=0.004)
     return m.finish()
 
 
 def track_rail():
+    """One length of a race track's rail (B2473): a post with a sloped head, a thick top rail worn round where hands lean, and a lower
+    board, all in white paint that has stood outdoors."""
     m = Mesh("TrackRail")
-    m.box("t_white", (-1.5, 0, 0.5), (0.1, 0.1, 1.2))
-    m.box("t_white", (0, 0.07, 1.02), (3.02, 0.12, 0.09), rot=(0, 0, 0))
-    m.box("t_white", (0, 0.07, 0.55), (3.02, 0.03, 0.12))
+    _board(m, "t_paint_worn", (-1.5, 0, -0.1), (-1.5, 0, 1.1), (1, 0, 0), 0.1, 0.1, seed=1, n=1, worn=0.01)
+    for v in [v for v in m.bm.verts if v.co.z > 1.09]:
+        v.co.z -= max(0.0, 0.05 - v.co.y) * 0.25                                   # its head slopes back from the rail
+    _board(m, "t_paint_worn", (-1.51, 0.07, 1.02), (1.51, 0.07, 1.02), (0, 0, 1), 0.09, 0.12, seed=6, n=3, bow=0.006, worn=0.018)
+    _board(m, "t_paint_worn", (-1.51, 0.07, 0.55), (1.51, 0.07, 0.55), (0, 0, 1), 0.12, 0.03, seed=5, n=3, bow=0.007, worn=0.005)
+    _within(m, (-1.55, -0.05, -0.1), (1.51, 0.13, 1.1))
     return m.finish()
 
 
@@ -2783,14 +2880,15 @@ def track_gate():
     """The training track's way in (B2224): a pipe gate standing open on its post. The post is at x 0 and the gate runs
     along +x, so the builder turns it out of the way. The track's own rails used to end in the air at the gap."""
     m = Mesh("TrackGate")
-    m.box("t_white", (0, 0, 0.53), (0.15, 0.15, 1.5))
-    m.cyl("t_white", (0, 0, 1.28), 0.115, 0.05, sides=4, r1=0.02, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
+    _board(m, "t_paint_worn", (0, 0, -0.22), (0, 0, 1.28), (1, 0, 0), 0.15, 0.15, seed=4, n=1, worn=0.012)
+    _board(m, "t_paint_worn", (0, 0, 1.275), (0, 0, 1.30), (1, 0, 0), 0.162, 0.162, seed=2, n=1, worn=0.006)             # its cap, a board with a low point
+    m.cyl("t_paint_worn", (0, 0, 1.30), 0.1, 0.03, sides=4, r1=0.015, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
     a, b, lo, hi = 0.13, 3.35, 0.24, 1.14
     for z in (lo, 0.5, 0.78, hi):
-        m.beam("t_steel", (a, 0, z), (b, 0, z), 0.042)
+        _tube(m, "t_galv", [(a, 0, z), (b, 0, z)], 0.021, sides=10)                 # round pipe, galvanized (B2476: square white bars)
     for x in (a, (a + b) / 2, b):
-        m.beam("t_steel", (x, 0, lo), (x, 0, hi), 0.042)
-    m.beam("t_steel", (a, 0.03, lo), ((a + b) / 2, 0.03, hi), 0.024)
+        _tube(m, "t_galv", [(x, 0, lo - 0.02), (x, 0, hi + 0.02)], 0.022, sides=10)
+    _tube(m, "t_galv", [(a, 0.03, lo), ((a + b) / 2, 0.03, hi)], 0.012, sides=8)
     for z in (0.36, 1.0):                                                       # hinges
         m.cyl("t_iron", (0.1, 0, z - 0.06), 0.028, 0.12, sides=8)
     m.beam("t_iron", (b, 0, 0.3), (b, 0, -0.06), 0.03)                          # the drop rod it rests on
@@ -2799,12 +2897,12 @@ def track_gate():
 
 
 def track_pole():
-    """A furlong pole on the infield: striped, with a ball on top (B2224)."""
+    """A furlong pole on the infield (B2224, B2476): a round wooden pole in worn red and white bands in a concrete foot, with a small
+    turned head. It was a clean barber's pole with a ball."""
     m = Mesh("TrackPole")
-    m.cyl("t_white", (0, 0, -0.3), 0.06, 3.0, sides=12, smooth=True)
-    for z in (0.55, 1.25, 1.95):
-        m.cyl("t_red", (0, 0, z), 0.0635, 0.35, sides=12, smooth=True)
-    m.lathe("t_red", [((0, 0, 2.68 + 0.115 * (1 - math.cos(a))), 0.115 * math.sin(a) + 0.002) for a in (0.15, 0.8, 1.57, 2.3, 3.1)], sides=12)
+    _round(m, "t_stone", (0, 0, 0), [(0.117, -0.3), (0.117, 0.035), (0.085, 0.06), (0.05, 0.065)], 20)
+    _painted_pole(m, (0, 0, 0.0), (0, 0, 2.78), 0.058, [("white", 0.30), ("red", 0.14), ("white", 0.14), ("red", 0.14), ("white", 0.14), ("red", 0.14)], seed=0, sides=14)
+    _round(m, "t_galv", (0, 0, 2.77), [(0.0, 0.0), (0.066, 0.0), (0.066, 0.03), (0.03, 0.05), (0.03, 0.06), (0.046, 0.085), (0.046, 0.105), (0.03, 0.13), (0.002, 0.14)], 16)
     return m.finish()
 
 
@@ -2905,40 +3003,46 @@ def judge_box():
 
 def jump(name, oxer):
     """A show jump: wing standards with slats and cups, turned poles in painted bands, and a brush box in front (B1984: the
-    standards were bare frames and the box a green block)."""
+    standards were bare frames and the box a green block). Every piece of wood is in worn paint, with its grain along it (B2475)."""
     import random as _r
     rnd = _r.Random(77 + oxer)
     m = Mesh(name)
-    col = "t_blue" if oxer else "t_red"
+    col = "blue" if oxer else "red"
+    k_ = [0]
+
+    def wood(a, b, up, w, t, color="white", **o):
+        k_[0] += 1
+        rows_ = BOARDS if color == "white" else BANDS[color]
+        _board(m, "t_paint_worn" if color == "white" else "t_paint_bands", a, b, up, w, t, seed=k_[0], n=o.pop("n", 1), rows=rows_, **o)
     rows = (-0.5, 0.5) if oxer else (0.0,)
     for y in rows:
         heights = (0.55, 0.9, 1.22) if (not oxer or y < 0) else (0.9, 1.28)
         for x in (-1.95, 1.95):
             sx = 1 if x > 0 else -1
             for dx in (-0.3, 0.3):
-                m.box("t_white", (x + dx, y, 0.85), (0.09, 0.09, 1.7))
-                m.box("t_white", (x + dx, y, 0.045), (0.09, 0.56, 0.09))          # a foot under each post
+                wood((x + dx, y, 0.0), (x + dx, y, 1.7), (1, 0, 0), 0.09, 0.09, worn=0.007)
+                wood((x + dx, y - 0.28, 0.045), (x + dx, y + 0.28, 0.045), (0, 0, 1), 0.09, 0.094, worn=0.010)          # a foot under each post
                 for q in (-1, 1):
-                    m.beam("t_white", (x + dx, y + q * 0.25, 0.08), (x + dx, y, 0.42), 0.05)
-                _round(m, col, (x + dx, y, 1.70), [(0.05, 0.0), (0.05, 0.015), (0.03, 0.03), (0.045, 0.06), (0.03, 0.09), (0.005, 0.10)], 12)
+                    wood((x + dx, y + q * 0.25, 0.08), (x + dx, y, 0.42), (1, 0, 0), 0.05, 0.05, worn=0.004, ends=False)
+                _round(m, "t_" + col, (x + dx, y, 1.70), [(0.05, 0.0), (0.05, 0.015), (0.03, 0.03), (0.045, 0.06), (0.03, 0.09), (0.005, 0.10)], 12)
             for z in (0.28, 1.58):
-                m.box("t_white", (x, y, z), (0.52, 0.045, 0.10))
+                wood((x - 0.257, y, z), (x + 0.257, y, z), (0, 0, 1), 0.10, 0.045, worn=0.004, ends=False)
             for k in range(4):                                                    # slats between the posts
-                m.box("t_white" if k % 2 else col, (x - 0.165 + 0.11 * k, y, 0.93), (0.062, 0.022, 1.22))
+                wood((x - 0.165 + 0.11 * k, y, 0.32), (x - 0.165 + 0.11 * k, y, 1.54), (1, 0, 0), 0.062, 0.022, "white" if k % 2 else col, worn=0.003, ends=False)
+            m.box("t_galv", (x - sx * 0.3, y - 0.0465, 0.93), (0.034, 0.004, 1.3))       # the steel track the cups slide on
             for z in heights:                                                     # a steel cup holds each pole's end
                 xc = x - sx * 0.34
-                m.box("t_steel", (x - sx * 0.30, y - 0.05, z), (0.07, 0.012, 0.16))
-                _tube(m, "t_steel", [(xc + q, y + 0.0, z - 0.056) for q in (-0.03, 0.03)], 0.02, sides=6)
+                m.box("t_galv", (x - sx * 0.30, y - 0.05, z), (0.07, 0.012, 0.16))
+                _tube(m, "t_galv", [(xc + q, y + 0.0, z - 0.056) for q in (-0.03, 0.03)], 0.02, sides=6)
         for z in heights:
-            for k in range(6):
-                x0 = -1.78 + k * 3.56 / 6
-                _tube(m, "t_white" if k % 2 == 0 else col, [(x0, y, z), (x0 + 3.56 / 6, y, z)], 0.05, sides=14)
+            k_[0] += 1
+            _painted_pole(m, (-1.78, y, z), (1.78, y, z), 0.05, [("white" if k % 2 == 0 else col, 1 / 6) for k in range(6)], seed=k_[0])
     yb = -0.9 if oxer else -0.5                                                   # the brush box: boards, end blocks and clipped brush standing in it
     for sy in (-1, 1):
         for k in range(2):
-            m.box("t_green", (0, yb + sy * 0.17, 0.09 + 0.135 * k), (2.96, 0.03, 0.128))
+            wood((-1.48, yb + sy * 0.17, 0.09 + 0.135 * k), (1.48, yb + sy * 0.17, 0.09 + 0.135 * k), (0, 0, 1), 0.128, 0.03, "green", worn=0.004, n=2)
     for x in (-1.5, 0, 1.5):
-        m.box("t_white", (x, yb, 0.14), (0.05, 0.40, 0.28))
+        wood((x, yb - 0.2, 0.14), (x, yb + 0.2, 0.14), (0, 0, 1), 0.28, 0.05, worn=0.004)
     m.box("g_soil", (0, yb, 0.11), (2.94, 0.31, 0.2))
     fs, fs2 = [], []
     for k in range(420):
@@ -2954,6 +3058,10 @@ def jump(name, oxer):
     m._tag(fs, "t_fern")
     m._tag(fs2, "g_leaf")
     return m.finish()
+
+
+TRACK_MODELS = [("FenceRail", fence_rail), ("FenceRailPost", fence_rail_post), ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("TrackGate", track_gate),
+                ("TrackPole", track_pole), ("JumpVertical", lambda: jump("JumpVertical", False)), ("JumpOxer", lambda: jump("JumpOxer", True))]
 
 
 def _round(m, mat, c, prof, sides=24, lid=None, base=None, turns=None, sharp=0.9):
@@ -4504,8 +4612,29 @@ def quarry_works(t, L, st, rnd):
         t.lathe("quarry_top", [(Vector((x, 0.5, 6.95)), rr), (Vector((x, 0.5, 7.0 + rr * 0.7)), rr * 0.6)], sides=7, jitter=0.25, tip=True)
     # the mouth's tunnel (4.4 x 4.6), through to where the drift's own rock begins at y 6.8
     for sx in (-1, 1):
-        t.box("cave_wall", (sx * 2.5, 4.0, 2.3), (0.6, 7.6, 5.2))
-    t.box("cave_wall", (0, 4.0, 4.9), (5.6, 7.6, 0.6))
+        hewn(t, "cave_wall", (sx * 2.5, 4.0, 2.3), (0.6, 7.6, 5.2), chips, chip=0.02, rough=0.09, step=0.55)          # rough rock, not flat boards of it
+    hewn(t, "cave_wall", (0, 4.0, 4.9), (5.6, 7.6, 0.6), chips, chip=0.02, rough=0.09, step=0.55)
+    # where the square mouth meets the drift's round roof, the corners over the arch stood open and the sky showed through the hill (B2471):
+    # a shoulder of rock fills them, from just inside the drift's first ring (y 6.8) out into the mouth's walls and roof
+    arch = [(2.2, -0.45), (2.26, 0.3), (2.39, 2.49), (2.35, 3.06), (2.28, 3.45), (2.19, 3.74), (2.08, 3.98), (1.94, 4.18), (1.78, 4.34), (1.61, 4.48), (1.41, 4.6), (1.2, 4.69), (0.74, 4.83), (0.25, 4.89)]
+    arch += [(-x, z) for x, z in arch[::-1]]
+    rows = []
+    for x, z in arch:
+        k = min(2.62 / max(abs(x), 0.01), (5.05 - 2.3) / max(z - 2.3, 0.01))
+        far = (x * k, 2.3 + (z - 2.3) * k)                                            # the same way out from the middle, inside the mouth's rock
+        rows.append([t.bm.verts.new((x * 0.97, 7.0, 2.3 + (z - 2.3) * 0.965)),
+                     t.bm.verts.new((x * 0.985, 6.72 + chips.uniform(-0.05, 0.05), 2.3 + (z - 2.3) * 0.985)),
+                     t.bm.verts.new(((x + far[0]) / 2, 6.55 + chips.uniform(-0.07, 0.07), (2.3 + (z - 2.3) + far[1]) / 2)),
+                     t.bm.verts.new((far[0], 6.3 + chips.uniform(-0.1, 0.1), far[1]))])
+    shoulder = []
+    for a, b in zip(rows, rows[1:]):
+        for q in range(3):
+            f = t.bm.faces.new((a[q], a[q + 1], b[q + 1], b[q]))
+            f.normal_update()
+            if f.normal.y > 0:
+                f.normal_flip()
+            shoulder.append(f)
+    t._tag(shoulder, "cave_wall")
     # timber sets where the roof wanted holding
     for (x, y, fl, w, hgt, nx, ny) in L["timbers"]:
         half, ch, turn = min(w / 2 - 0.42, 2.2), min(hgt - 0.55, 3.7), math.atan2(ny, nx)
@@ -4647,35 +4776,191 @@ def c_quarryrubble():
     return m.finish()
 
 
+def _hewn_timber(m, a, b, w, w1=None, seed=0, mat="t_wood_gray"):
+    """A squared timber from a to b, w thick (w1 at b): worn corners, a little out of true along its length, the grain of one gray
+    board running down every side (make_gray_planks.py), B2470."""
+    import random
+    rnd = random.Random(seed)
+    a, b, w1 = Vector(a), Vector(b), w1 or w
+    d = (b - a).normalized()
+    up = d.orthogonal() if abs(d.z) > 0.95 else Vector((0, 0, 1)) - d * d.z
+    if abs(d.z) > 0.95:
+        up = Vector((0, 1, 0)) - d * d.y
+    up.normalize()
+    side = d.cross(up)
+    L = (b - a).length
+    n = max(2, round(L / 0.55))
+    rows = []
+    for i in range(n + 1):
+        h = (w + (w1 - w) * i / n) / 2
+        c = a + d * L * i / n + (up * rnd.uniform(-0.012, 0.012) + side * rnd.uniform(-0.012, 0.012)) * (0 if i in (0, n) else 1)
+        k = [h * rnd.uniform(0.78, 0.92) for _ in range(4)]                                     # the corners are worn off unevenly
+        q = [(h, -k[0]), (h, k[1]), (k[1], h), (-k[2], h), (-h, k[2]), (-h, -k[3]), (-k[3], -h), (k[0], -h)]
+        rows.append([m.bm.verts.new(c + up * u + side * v) for u, v in q])
+    boards = (0.810, 0.670, 0.528, 0.386, 0.240, 0.094)
+    fs = []
+    for i in range(n):
+        for c in range(8):
+            e = (c + 1) % 8
+            f = m.bm.faces.new((rows[i][c], rows[i][e], rows[i + 1][e], rows[i + 1][c]))
+            board, off = boards[(c // 2 + seed) % 6], (seed * 37 % 100) / 100.0
+            lo, hi = (-0.055, 0.055) if c % 2 == 0 else (0.055, 0.064)                          # a worn corner goes on from the side before it
+            m.own_uv[f] = {rows[i][c]: (off + L * i / n / 2.0, board + lo), rows[i][e]: (off + L * i / n / 2.0, board + hi),
+                           rows[i + 1][e]: (off + L * (i + 1) / n / 2.0, board + hi), rows[i + 1][c]: (off + L * (i + 1) / n / 2.0, board + lo)}
+            fs.append(f)
+    m._tag(fs, mat)
+    m._tag([m.bm.faces.new(rows[0][::-1]), m.bm.faces.new(rows[-1])], "t_logend" if w > 0.25 else mat)
+
+
+def _ring_x(m, mat, c, prof, sides=32, teeth=0):
+    """A wheel around the x axis at c from a closed profile [(x, radius)]. With teeth, its outermost points stand out in teeth."""
+    n = teeth * 4 if teeth else sides
+    top = max(r for _, r in prof)
+    loops = []
+    for k in range(n):
+        t = math.tau * k / n
+        loops.append([m.bm.verts.new((c[0] + x, c[1] + (r - (0.045 if teeth and k % 4 > 1 and r > top - 1e-6 else 0.0)) * math.cos(t),
+                                      c[2] + (r - (0.045 if teeth and k % 4 > 1 and r > top - 1e-6 else 0.0)) * math.sin(t))) for x, r in prof])
+    fs = []
+    for k in range(n):
+        for q in range(len(prof)):
+            e, o = (q + 1) % len(prof), (k + 1) % n
+            f = m.bm.faces.new((loops[k][q], loops[k][e], loops[o][e], loops[o][q]))
+            f.smooth = not teeth
+            fs.append(f)
+    m._tag(fs, mat)
+
+
+def _sheave(m, c, r, cheeks=True):
+    """A pulley around the x axis at c: a grooved wheel on its pin between two iron cheeks."""
+    _ring_x(m, "t_hoop", c, [(-0.035, 0.03), (-0.035, r), (-0.015, r - 0.03), (0.015, r - 0.03), (0.035, r), (0.035, 0.03)], 28)
+    rot = Matrix.Rotation(math.radians(90), 4, 'Y')
+    m.cyl("t_iron", (c[0] - 0.085, c[1], c[2]), 0.028, 0.17, sides=12, rot=rot, smooth=True)
+    for sx in (-1, 1) if cheeks else ():
+        m.cyl("t_hoop", (c[0] + sx * 0.055 - 0.009, c[1], c[2]), r * 0.82, 0.018, sides=24, rot=rot, smooth=True)
+
+
+def _chain(m, pts, link=0.05, mat="t_rust"):
+    """An iron chain along pts, each link turned a quarter against the one before."""
+    pts = [Vector(p) for p in pts]
+    k = 0
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, round((b - a).length / (link * 1.5)))
+        t = (b - a).normalized()
+        s = t.orthogonal().normalized()
+        for i in range(n):
+            c = a.lerp(b, (i + 0.5) / n)
+            q = s if k % 2 else s.cross(t)
+            _tube(m, mat, [c + t * math.cos(math.tau * e / 8) * link + q * math.sin(math.tau * e / 8) * link * 0.62 for e in range(8)], link * 0.19, sides=4, closed=True)
+            k += 1
+
+
 def c_quarryderrick():
-    """The quarry's timber derrick (B1679): a mast on a stone footing, stayed by two stiff legs, with its boom out over -y
-    and a block of stone hanging from it, and a hand winch at the mast's foot. z = 0 is the ground."""
+    """The quarry's timber derrick (B1679, B2470): a weathered mast turning in an iron step on a stone footing, stayed by two stiff
+    legs from the iron cap on its head, with its boom out over -y on a topping lift of wire rope. A block of stone hangs in chains
+    from the lower pulley, and the fall runs down to a geared hand winch at the mast's foot. z = 0 is the ground."""
     import random
     rnd = random.Random(2350)
     m = Mesh("QuarryDerrick")
+    rx = Matrix.Rotation(math.radians(90), 4, 'Y')
+    wire = lambda pts, r=0.014: _tube(m, "t_hoop", pts, r, sides=6)
     hewn(m, "t_sawn", (0, 0, 0.1), (1.7, 1.7, 0.9), rnd)
-    m.beam("t_timber", (0, 0, 0.5), (0, 0, 8.6), 0.42)
-    for sx in (-1, 1):                                                 # stiff legs back to their own footings
-        m.beam("t_timber", (sx * 0.1, 0.1, 8.1), (sx * 3.4, 4.6, 0.35), 0.28)
+    m.cyl("t_hoop", (0, 0, 0.53), 0.42, 0.06, sides=32, smooth=True)                            # the iron step the mast turns in
+    m.cyl("t_hoop", (0, 0, 0.58), 0.33, 0.14, sides=32, r1=0.30, smooth=True)
+    for k in range(6):
+        m.cyl("t_hoop", (0.37 * math.cos(1.047 * k), 0.37 * math.sin(1.047 * k), 0.585), 0.028, 0.035, sides=6)
+    _hewn_timber(m, (0, 0, 0.66), (0, 0, 8.45), 0.42, 0.38, 3)
+    m.cyl("t_hoop", (0, 0, 8.44), 0.3, 0.05, sides=32, smooth=True)                             # the cap the stiff legs are pinned to
+    m.cyl("t_hoop", (0, 0, 8.48), 0.07, 0.26, sides=16, smooth=True)
+    for z in (1.0, 2.6, 5.2, 7.9):                                                              # iron bands, each drawn tight with a bolt
+        h = 0.222 - 0.0026 * z
+        for a, b in (((-h, -h), (h, -h)), ((h, -h), (h, h)), ((h, h), (-h, h)), ((-h, h), (-h, -h))):
+            m.beam("t_hoop", (a[0], a[1], z), (b[0], b[1], z), 0.014, 0.09) if a[1] == b[1] else m.box("t_hoop", (a[0], 0, z), (0.014, 2 * h + 0.014, 0.09))
+        m.cyl("t_hoop", (h - 0.01, 0.06, z), 0.022, 0.045, sides=6, rot=rx)
+    for sx in (-1, 1):                                                                          # stiff legs back to their own footings
+        foot, head = Vector((sx * 3.4, 4.6, 0.5)), Vector((sx * 0.12, 0.17, 8.46))
+        _hewn_timber(m, foot, head, 0.28, 0.25, 7 + sx)
+        d = (head - foot).normalized()
+        m.beam("t_hoop", head - d * 0.75 + Vector((0, 0, 0.15)), (0, 0, 8.6), 0.09, 0.02)       # its strap over the cap
         hewn(m, "t_sawn", (sx * 3.4, 4.6, 0.05), (1.0, 1.0, 0.8), rnd)
-        m.beam("t_timber", (sx * 0.15, 0.2, 0.85), (sx * 3.3, 4.4, 0.62), 0.22)
-    tip = (0, -7.4, 7.0)
-    m.beam("t_timber", (0, -0.2, 1.3), tip, 0.32)                       # the boom, its topping lift and the fall
-    m.beam("t_iron", (0, 0, 8.5), tip, 0.035)
-    m.beam("t_iron", (0, -0.3, 1.5), (0, -7.2, 6.75), 0.03)
-    m.beam("t_iron", (0, -7.4, 6.9), (0, -7.4, 3.2), 0.035)
-    m.cyl("t_iron", (-0.06, -7.4, 6.85), 0.2, 0.12, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    m.box("t_iron", (0, -7.4, 3.1), (0.14, 0.14, 0.3))
+        m.cyl("t_hoop", (sx * 3.4, 4.6, 0.43), 0.27, 0.05, sides=24, smooth=True)
+        _hewn_timber(m, (sx * 0.60, 0.81, 0.34), (sx * 3.06, 4.14, 0.30), 0.22, None, 11 + sx)   # the sill between them
+        mid = foot.lerp(head, 0.36)
+        _hewn_timber(m, (sx * 1.9, 2.57, 0.40), mid - d * 0.1, 0.15, None, 17 + sx)             # a brace up from the sill
+    heel, tip = Vector((0, -0.36, 1.25)), Vector((0, -7.4, 7.0))
+    d = (tip - heel).normalized()
+    _hewn_timber(m, heel + d * 0.12, tip, 0.34, 0.24, 23)                                       # the boom, slimmer toward its tip, its heel in an iron shoe
     for sx in (-1, 1):
-        m.beam("t_iron", (0, -7.4, 3.0), (sx * 0.55, -7.4, 2.3), 0.03)
-    hewn(m, "t_sawn", (0, -7.4, 1.85), (1.25, 0.9, 0.9), rnd)
-    drill_marks(m, (0, -7.4, 1.85), (1.25, 0.9, 0.9), rnd, 0.0)
-    for z in (2.6, 5.2, 7.8):                                          # iron bands on the mast
-        m.box("t_iron", (0, 0, z), (0.48, 0.48, 0.12))
-    for sx in (-1, 1):                                                 # the winch
-        m.box("t_timber", (sx * 0.62, 1.05, 0.75), (0.14, 0.7, 1.5))
-        m.cyl("t_iron", (sx * 0.8 - 0.03, 1.05, 1.15), 0.36, 0.06, sides=18, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    m.cyl("t_wood", (-0.6, 1.05, 1.15), 0.2, 1.2, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.beam("t_hoop", heel + Vector((sx * 0.185, 0.1, -0.08)), heel + d * 0.95 + Vector((sx * 0.172, 0, 0)), 0.018, 0.12)
+        m.beam("t_hoop", tip - d * 0.7 + Vector((sx * 0.135, 0, 0)), tip + d * 0.22 + Vector((sx * 0.125, 0, 0)), 0.016, 0.11)
+        for k in (0.35, 0.75):
+            m.cyl("t_hoop", tuple(heel + d * k + Vector((sx * 0.19 - 0.018, 0, 0))), 0.026, 0.036, sides=6, rot=rx)
+    m.box("t_hoop", (0, -0.235, 1.22), (0.34, 0.05, 0.42))
+    m.cyl("t_iron", tuple(heel + Vector((-0.24, 0.03, -0.02))), 0.032, 0.48, sides=12, rot=rx, smooth=True)
+    for k in (0.33, 0.66):                                                                      # two bands on the boom
+        c, w = heel.lerp(tip, k), (0.34 - 0.10 * k) / 2 + 0.01
+        for sx in (-1, 1):
+            m.beam("t_hoop", c + Vector((sx * w, 0, 0)) - d * 0.04, c + Vector((sx * w, 0, 0)) + d * 0.04, 0.014, w * 2 + 0.014)
+    # topping lift: three parts of wire between a pulley at the mast's head and one at the boom's tip
+    up_, out_ = Vector((0, -0.34, 8.22)), tip + Vector((0, 0.12, 0.33))
+    for sx in (-1, 1):
+        m.beam("t_hoop", (sx * 0.06, -0.15, 8.3), (sx * 0.06, -0.36, 8.2), 0.016, 0.1)
+        m.beam("t_hoop", tip + Vector((sx * 0.06, 0.02, 0.02)), out_ + Vector((sx * 0.06, 0, 0)), 0.016, 0.1)
+    _sheave(m, up_, 0.15)
+    _sheave(m, out_, 0.13)
+    for o, r0, r1 in ((0.0, 0.14, 0.12), (0.012, -0.14, -0.12)):
+        wire([up_ + Vector((o, 0, r0)), up_.lerp(out_, 0.5) + Vector((o, 0, (r0 + r1) / 2 - 0.05)), out_ + Vector((o, 0, r1))])
+    # the fall: over the tip's pulley, down to the hook's and up again; the lead line follows the boom to the mast's foot and the winch
+    top, low = tip + d * 0.16 + Vector((0, 0, -0.03)), Vector((0, -7.52, 3.28))
+    _sheave(m, top, 0.17)
+    _sheave(m, low, 0.16)
+    wire([top + Vector((0.01, -0.155, 0)), low + Vector((0.01, -0.145, 0))])
+    wire([top + Vector((-0.01, 0.15, -0.05)), low + Vector((-0.01, 0.145, 0))])
+    lead = Vector((0, -0.33, 0.9))
+    _sheave(m, lead, 0.11)
+    m.box("t_hoop", (0, -0.25, 0.9), (0.15, 0.08, 0.14))
+    a_, b_ = top + Vector((0, 0.1, -0.16)), lead + Vector((0, -0.09, 0.05))
+    wire([a_, a_.lerp(b_, 0.5) + Vector((0, 0, -0.10)), b_])
+    wire([lead + Vector((0, 0, -0.1)), (0.20, -0.34, 0.80), (0.27, -0.24, 0.81), (0.27, 0.10, 0.84), (0.30, 0.6, 0.90), (0.22, 1.05, 0.98)])
+    # hook, ring and the chains around the stone
+    _tube(m, "t_hoop", [low + Vector((0, 0, -0.14)), low + Vector((0, 0, -0.30))], 0.032, sides=10)
+    hook = low + Vector((0, 0, -0.42))
+    _tube(m, "t_hoop", [hook + Vector((0, 0.12 * math.sin(t), 0.12 * math.cos(t))) for t in [0.28 * k for k in range(18)]], [0.032 - 0.0011 * k for k in range(18)], sides=10)
+    ring = hook + Vector((0, 0.0, -0.20))
+    _tube(m, "t_rust", [ring + Vector((0.09 * math.cos(math.tau * k / 16), 0, 0.10 * math.sin(math.tau * k / 16))) for k in range(16)], 0.016, sides=8, closed=True)
+    hewn(m, "t_sawn", (0, -7.52, 1.72), (1.25, 0.9, 0.9), rnd)
+    drill_marks(m, (0, -7.52, 1.72), (1.25, 0.9, 0.9), rnd, 0.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            e = Vector((sx * 0.36, -7.52 + sy * 0.475, 2.185))
+            _chain(m, [ring + Vector((sx * 0.05, 0, -0.10)), e, e + Vector((0, 0, -0.94)), (sx * 0.36, -7.52, 1.245)])
+    # the winch: two timber cheeks on a sleeper, a wooden drum wound with wire, a toothed wheel driven by a small one on the crank's shaft
+    for sx in (-1, 1):
+        _hewn_timber(m, (sx * 0.56, 0.62, 0.02), (sx * 0.56, 0.98, 1.42), 0.15, None, 31 + sx)
+        _hewn_timber(m, (sx * 0.56, 1.52, 0.02), (sx * 0.56, 1.12, 1.42), 0.15, None, 37 + sx)
+        _hewn_timber(m, (sx * 0.56, 0.45, 0.07), (sx * 0.56, 1.70, 0.07), 0.16, None, 41 + sx)
+        m.box("t_hoop", (sx * 0.56, 1.05, 1.15), (0.17, 0.2, 0.15))                             # its bearing
+        m.box("t_hoop", (sx * 0.56, 1.05, 1.43), (0.2, 0.34, 0.03))
+        m.cyl("t_hoop", (sx * 0.43 - 0.015, 1.05, 1.15), 0.27, 0.03, sides=32, rot=rx, smooth=True)     # the drum's end plates
+    _hewn_timber(m, (-0.56, 1.05, 0.36), (0.56, 1.05, 0.36), 0.12, None, 43)
+    m.cyl("t_wood_old", (-0.42, 1.05, 1.15), 0.15, 0.84, sides=24, rot=rx, smooth=True)
+    turns = 15
+    wire([(-0.38 + 0.60 * k / (turns * 10), 1.05 + 0.165 * math.cos(math.tau * k / 10), 1.15 + 0.165 * math.sin(math.tau * k / 10)) for k in range(turns * 10 + 1)], 0.017)
+    m.cyl("t_iron", (-0.74, 1.05, 1.15), 0.035, 1.56, sides=14, rot=rx, smooth=True)
+    _ring_x(m, "t_hoop", (0.74, 1.05, 1.15), [(-0.03, 0.31), (-0.03, 0.40), (0.03, 0.40), (0.03, 0.31)], teeth=36)
+    _ring_x(m, "t_hoop", (0.74, 1.05, 1.15), [(-0.05, 0.034), (-0.05, 0.075), (0.05, 0.075), (0.05, 0.034)], 20)
+    for k in range(6):
+        t = math.tau * k / 6 + 0.2
+        m.beam("t_hoop", (0.74, 1.05 + 0.06 * math.cos(t), 1.15 + 0.06 * math.sin(t)), (0.74, 1.05 + 0.33 * math.cos(t), 1.15 + 0.33 * math.sin(t)), 0.03, 0.045)
+    py, pz = 1.05 + 0.475 * math.cos(-0.5), 1.15 + 0.475 * math.sin(-0.5)                        # the small wheel, its teeth in the big one's
+    _ring_x(m, "t_hoop", (0.74, py, pz), [(-0.035, 0.02), (-0.035, 0.10), (0.035, 0.10), (0.035, 0.02)], teeth=9)
+    m.cyl("t_iron", (-0.86, py, pz), 0.024, 1.78, sides=12, rot=rx, smooth=True)
+    for sx in (-1, 1):
+        m.box("t_hoop", (sx * 0.56, py, pz), (0.19, 0.11, 0.1))
+        t = 0.7 if sx > 0 else 0.7 + math.pi                                                    # the two cranks stand opposite each other
+        q = Vector((sx * 0.9, py + 0.34 * math.cos(t), pz + 0.34 * math.sin(t)))
+        m.beam("t_hoop", (sx * 0.9, py - 0.04 * math.cos(t), pz - 0.04 * math.sin(t)), q + Vector((0, 0.03 * math.cos(t), 0.03 * math.sin(t))), 0.02, 0.045)
+        m.cyl("t_wood_old", (q.x if sx > 0 else q.x - 0.32, q.y, q.z), 0.024, 0.32, sides=12, rot=rx, smooth=True)
     return m.finish()
 
 
@@ -15325,6 +15610,11 @@ def shop_parts(ob):
 
 
 def export_caves():
+    if os.environ.get("CAVES"):                           # only some of them, by number: CAVES=8
+        for k in os.environ["CAVES"].split(","):
+            clear()
+            export(cave_system(int(k)), "CaveSystem" + k, smooth=True)
+        return
     quarry_wall_texture()
     cave_rock_texture()
     clear()
@@ -15358,6 +15648,12 @@ def main():
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_ridge()
+        return
+    if TRACK_ONLY:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        for name, fn in TRACK_MODELS:
+            clear()
+            export([fn()], name)
         return
     if CAVES_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)

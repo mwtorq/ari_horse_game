@@ -197,6 +197,131 @@ namespace CityLife.EditorTools
             }
         }
 
+        // ------------------------------------------------------------------ what the lawns have been through (B2484)
+
+        // Short cuts people take over Central Park's grass, in meters from the fountain.
+        static readonly Vector2[][] ShortCuts =
+        {
+            new[] { new Vector2(41.2f, 3.6f), new Vector2(45f, 10f), new Vector2(50f, 22f), new Vector2(52.5f, 37f), new Vector2(57.5f, 54f) },          // the playground to the northeast corner
+            new[] { new Vector2(40.0f, -7.3f), new Vector2(45f, -19f), new Vector2(49.5f, -34f), new Vector2(57f, -52f) },                               // its benches to the southeast corner
+            new[] { new Vector2(-18.2f, 5f), new Vector2(-31f, 12f), new Vector2(-46f, 17f), new Vector2(-62.5f, 20f) },                                 // the fountain to the west sidewalk
+            new[] { new Vector2(6f, 41f), new Vector2(20f, 48f), new Vector2(38f, 50f), new Vector2(50f, 54.5f) },                                       // the pavilion to the northeast walk
+        };
+
+        /// <summary>Stripes of the mower, dry patches and clover on every park's lawn, bare earth around its trees, and trodden short
+        /// cuts over Central Park's. The lawns were one even green from sidewalk to sidewalk. Drawn by World/StreetWear, which makes
+        /// the ground under it lighter or darker, from Tools/city/make_lawn_wear.py's two pictures.</summary>
+        static string Wear(Transform holder, IEnumerable<Vector3> parks, float? central, global::World.WorldGrass grass)
+        {
+            const string art = "Assets/CityLife/Art/";
+            var shader = Shader.Find("World/StreetWear");
+            var lawnTex = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Lawn_Wear.png"); var pathTex = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Lawn_Path.png");
+            if (shader == null || lawnTex == null || pathTex == null) { Debug.LogWarning("[CityLife] lawn wear FAIL: World/StreetWear, Lawn_Wear.png or Lawn_Path.png missing"); return "no wear"; }
+            var lawnMat = new Material(shader) { name = "CityPark_LawnWear" }; lawnMat.SetTexture("_BaseMap", lawnTex);
+            var pathMat = new Material(shader) { name = "CityPark_Trodden", renderQueue = (int)RenderQueue.Transparent - 68 }; pathMat.SetTexture("_BaseMap", pathTex);
+            // How much of the picture each color takes. Dry grass turns yellower, not only paler; where feet and roots have worn
+            // through, red goes up and green down, which makes brown of green (so a color here can be below zero).
+            var dry = new Color(0.84f, 0.60f, 0.33f); var earth = new Color(0.30f, -0.17f, 0.20f);
+            const float Lift = 0.014f;
+
+            var trees = new List<Vector2>();
+            foreach (var land in UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (land.terrainData == null) continue;
+                Vector3 zero = land.transform.position, size = land.terrainData.size;
+                foreach (var t in land.terrainData.treeInstances) trees.Add(new Vector2(zero.x + t.position.x * size.x, zero.z + t.position.z * size.z));
+            }
+            var bare = new List<Vector4>();
+            int rings = 0, cuts = 0;
+
+            void Lay(Vector3 mid, float half, Func<float, float, bool> skip, Vector2[][] paths, string name)
+            {
+                var v = new List<Vector3>(); var uv = new List<Vector2>(); var c = new List<Color>(); var lawn = new List<int>(); var worn = new List<int>();
+                void Quad(List<int> to, Vector3[] p, Vector2[] q, Color[] k)
+                {
+                    int at = v.Count;
+                    for (int i = 0; i < 4; i++) { v.Add(p[i]); uv.Add(q[i]); c.Add(k[i]); }
+                    bool up = Vector3.Cross(p[1] - p[0], p[2] - p[0]).y > 0f;
+                    to.AddRange(up ? new[] { at, at + 1, at + 2, at, at + 2, at + 3 } : new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+                }
+                Color Show(Color k, float a) { k.a = a; return k; }
+                const float Cell = 2f;
+                int n = Mathf.FloorToInt(half / Cell);
+                for (int i = -n; i < n; i++)
+                    for (int j = -n; j < n; j++)
+                    {
+                        float x = i * Cell, z = j * Cell;
+                        if (skip(x, z) && skip(x + Cell, z) && skip(x, z + Cell) && skip(x + Cell, z + Cell)) continue;      // under the paving or the chips
+                        var p = new[] { new Vector3(x, Lift, z), new Vector3(x, Lift, z + Cell), new Vector3(x + Cell, Lift, z + Cell), new Vector3(x + Cell, Lift, z) };
+                        Quad(lawn, p, p.Select(q => new Vector2(mid.x + q.x, mid.z + q.z) / 64f).ToArray(), p.Select(_ => Show(dry, 1f)).ToArray());
+                    }
+                foreach (var t in trees)
+                {
+                    var d = new Vector2(t.x - mid.x, t.y - mid.z);
+                    if (Mathf.Abs(d.x) > half - 1.5f || Mathf.Abs(d.y) > half - 1.5f || skip(d.x, d.y)) continue;
+                    float turn = Mathf.Repeat(t.x * 7.3f + t.y * 3.1f, 6.28f), r = 1.7f + 0.5f * Mathf.Repeat(t.x * 0.37f, 1f), u0 = rings % 2 * 0.25f;
+                    Vector3 a = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * r, b = new Vector3(-a.z, 0f, a.x), o = new Vector3(d.x, Lift + 0.004f, d.y);
+                    // the picture's lower half holds the rings; its rows run from the top
+                    Quad(worn, new[] { o - a - b, o - a + b, o + a + b, o + a - b }, new[] { new Vector2(u0 + 0.002f, 0.004f), new Vector2(u0 + 0.002f, 0.496f), new Vector2(u0 + 0.248f, 0.496f), new Vector2(u0 + 0.248f, 0.004f) },
+                         Enumerable.Repeat(Show(earth, 1f), 4).ToArray());
+                    bare.Add(new Vector4(t.x - r * 0.45f, t.y - r * 0.45f, t.x + r * 0.45f, t.y + r * 0.45f));
+                    rings++;
+                }
+                foreach (var way in paths)
+                {
+                    // a soft curve through the points, a step every meter and a half
+                    var line = new List<Vector2>();
+                    for (int k = 0; k + 1 < way.Length; k++)
+                    {
+                        Vector2 a = way[Mathf.Max(k - 1, 0)], b = way[k], d = way[k + 1], e = way[Mathf.Min(k + 2, way.Length - 1)];
+                        int steps = Mathf.Max(2, Mathf.CeilToInt((d - b).magnitude / 1.5f));
+                        for (int q = k == 0 ? 0 : 1; q <= steps; q++)
+                        {
+                            float t = q / (float)steps;
+                            line.Add(0.5f * (2f * b + (d - a) * t + (2f * a - 5f * b + 4f * d - e) * t * t + (3f * b - a - 3f * d + e) * t * t * t));
+                        }
+                    }
+                    float gone = 0f;
+                    for (int k = 0; k + 1 < line.Count; k++)
+                    {
+                        Vector2 Out(int q) { var d = (line[Mathf.Min(q + 1, line.Count - 1)] - line[Mathf.Max(q - 1, 0)]).normalized; return new Vector2(-d.y, d.x) * 1.15f; }
+                        Vector2 o0 = Out(k), o1 = Out(k + 1);
+                        float u0 = gone / 12f; gone += (line[k + 1] - line[k]).magnitude; float u1 = gone / 12f;
+                        float s0 = k == 0 ? 0.4f : 0.8f, s1 = k + 2 == line.Count ? 0.4f : 0.8f;
+                        Vector3 P(Vector2 q) => new Vector3(q.x, Lift + 0.004f, q.y);
+                        Quad(worn, new[] { P(line[k] - o0), P(line[k] + o0), P(line[k + 1] + o1), P(line[k + 1] - o1) }, new[] { new Vector2(u0, 0.504f), new Vector2(u0, 0.996f), new Vector2(u1, 0.996f), new Vector2(u1, 0.504f) },
+                             new[] { Show(earth, s0), Show(earth, s0), Show(earth, s1), Show(earth, s1) });
+                        Vector2 m = new Vector2(mid.x, mid.z) + (line[k] + line[k + 1]) * 0.5f;
+                        bare.Add(new Vector4(m.x - 0.55f, m.y - 0.55f, m.x + 0.55f, m.y + 0.55f));
+                    }
+                    cuts++;
+                }
+                var mesh = new Mesh { name = name, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16, subMeshCount = 2 };
+                mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetColors(c); mesh.SetTriangles(lawn, 0); mesh.SetTriangles(worn, 1);
+                mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject(name) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.transform.position = mid;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = new[] { lawnMat, pathMat };
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                var lod = go.AddComponent<LODGroup>();
+                lod.fadeMode = LODFadeMode.None;
+                lod.SetLODs(new[] { new LOD(0.3f, new Renderer[] { mr }) });                  // the shader has faded it out by then
+                lod.RecalculateBounds();
+            }
+
+            foreach (var at in parks)
+                Lay(at + Vector3.down * Lawn, 27f, (x, z) => Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < Square - 0.1f || Mathf.Min(Mathf.Abs(x), Mathf.Abs(z)) < Walk - 0.1f, new Vector2[0][], "CityPark_Wear");
+            if (central != null)
+                Lay(new Vector3(Central.x, central.Value - Lawn, Central.y), 64f, (x, z) => x * x + z * z < (Plaza - 0.2f) * (Plaza - 0.2f) || Mathf.Abs(x - PlayEast) < 5.4f && Mathf.Abs(z) < 4.6f, ShortCuts, "CentralPark_Wear");
+            if (grass != null) grass.streetEdges = (grass.streetEdges ?? new Vector4[0]).Concat(bare).ToArray();
+            if (cuts != (central != null ? ShortCuts.Length : 0) || rings == 0) Debug.LogWarning($"[CityLife] lawn wear FAIL: {cuts} trodden paths and bare earth around {rings} trees");
+            return $"wear on their lawns, {cuts} trodden short cuts and bare earth around {rings} trees";
+        }
+
         /// <summary>The walks, the square and the benches' places, zero at the lawn in the middle of the park. Submesh 0 is brick, 1 stone.</summary>
         public static Mesh Paving()
         {
@@ -299,6 +424,7 @@ namespace CityLife.EditorTools
             }
             var grass = UnityEngine.Object.FindFirstObjectByType<global::World.WorldGrass>(FindObjectsInactive.Include);
             if (central != null) bare.AddRange(BuildCentral(holder, central.Value - Lawn, brick, stone));
+            string wear = Wear(holder, parks, central, grass);
             if (grass != null)
             {
                 grass.streetEdges = (grass.streetEdges ?? new Vector4[0]).Concat(bare).ToArray();
@@ -308,7 +434,7 @@ namespace CityLife.EditorTools
             else Debug.LogWarning("[CityLife] small parks FAIL: no WorldGrass, so grass may grow through the walks");
             if (moved != made * 2) Debug.LogWarning($"[CityLife] small parks FAIL: {moved} of {made * 2} benches found and set down");
             Physics.SyncTransforms();
-            return $"{made} with brick walks, a garden in the middle and {moved} benches beside the walks";
+            return $"{made} with brick walks, a garden in the middle and {moved} benches beside the walks; {wear}";
         }
     }
 }

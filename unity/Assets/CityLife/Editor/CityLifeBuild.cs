@@ -705,6 +705,7 @@ namespace CityLife.EditorTools
                 CleanWheels(go.transform);
                 if (rs.Length > 0) Plates(go.transform, rs, k);
                 if (AtTheWheel(go.transform, k, model, hauls)) driven++;
+                if (model.EndsWith("_taxi") && car.lamps != null) CabLight(go.transform, car.lamps.transform);
                 // Soft shade under it (B2108), 1 cm over the crosswalk paint, as the parked cars have.
                 UnderBody(go.transform, new Vector3(0f, 0.04f, 0f), truck ? new Vector2(1.9f, 5.2f) : new Vector2(1.8f, 4.5f));
                 car.engine = Engine(go);
@@ -836,6 +837,8 @@ namespace CityLife.EditorTools
                 br.sharedMaterial = busHead;
                 br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 br.receiveShadows = false;
+                BusMarkers(root, c, unlit);
+                BusSpill(root, c);
                 for (int side = -1; side <= 1; side += 2)
                     Quad(root, busTail, c + new Vector3(side * 0.99f, 1.27f, -6.021f), 0f, new Vector2(0.13f, 0.27f));
             }
@@ -859,6 +862,96 @@ namespace CityLife.EditorTools
             return root.gameObject;
         }
 
+        static Mesh markerMesh, busSpillMesh;
+        static Material markerAmber, markerRed, busSpillMat;
+
+        /// <summary>A bus's small marker lamps and the way each shines (B2477), on the lenses that Tools/city/build_bus_outside.py
+        /// gives it: five amber ones over the route sign, one on each side at the front, red ones at the back.</summary>
+        static readonly (Vector3 at, Vector3 way, Vector2 size, bool red)[] MarkerLamps =
+        {
+            (new Vector3(-0.92f, 3.055f, 6.0215f), Vector3.forward, new Vector2(0.084f, 0.027f), false),
+            (new Vector3(-0.165f, 3.055f, 6.0215f), Vector3.forward, new Vector2(0.084f, 0.027f), false),
+            (new Vector3(0f, 3.055f, 6.0215f), Vector3.forward, new Vector2(0.084f, 0.027f), false),
+            (new Vector3(0.165f, 3.055f, 6.0215f), Vector3.forward, new Vector2(0.084f, 0.027f), false),
+            (new Vector3(0.92f, 3.055f, 6.0215f), Vector3.forward, new Vector2(0.084f, 0.027f), false),
+            (new Vector3(-1.2655f, 1.47f, 5.74f), Vector3.left, new Vector2(0.108f, 0.04f), false), (new Vector3(1.2655f, 1.47f, 5.74f), Vector3.right, new Vector2(0.108f, 0.04f), false),
+            (new Vector3(-1.2655f, 1.47f, -5.72f), Vector3.left, new Vector2(0.108f, 0.04f), true), (new Vector3(1.2655f, 1.47f, -5.72f), Vector3.right, new Vector2(0.108f, 0.04f), true),
+            (new Vector3(-0.85f, 2.96f, -6.0065f), Vector3.back, new Vector2(0.2f, 0.046f), true), (new Vector3(0.85f, 2.96f, -6.0065f), Vector3.back, new Vector2(0.2f, 0.046f), true),
+        };
+
+        static void BusMarkers(Transform root, Vector3 c, Shader unlit)
+        {
+            if (markerMesh == null || markerAmber == null)
+            {
+                markerAmber = new Material(unlit) { name = "CityBus_MarkerAmber" };
+                markerAmber.SetColor("_BaseColor", new Color(1.5f, 0.52f, 0.03f));
+                markerRed = new Material(unlit) { name = "CityBus_MarkerRed" };
+                markerRed.SetColor("_BaseColor", new Color(0.95f, 0.05f, 0.04f));
+                var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new[] { new List<int>(), new List<int>() };
+                foreach (var (at, way, size, red) in MarkerLamps)
+                {
+                    Vector3 right = Vector3.Cross(Vector3.up, -way) * (size.x * 0.5f), up = Vector3.up * (size.y * 0.5f);
+                    int i = v.Count;
+                    v.AddRange(new[] { at - right - up, at + right - up, at + right + up, at - right + up });
+                    for (int k = 0; k < 4; k++) n.Add(way);
+                    t[red ? 1 : 0].AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });           // clockwise seen from where it shines
+                }
+                markerMesh = new Mesh { name = "CityBus_Markers", subMeshCount = 2 };
+                markerMesh.SetVertices(v); markerMesh.SetNormals(n); markerMesh.SetTriangles(t[0], 0); markerMesh.SetTriangles(t[1], 1);
+                markerMesh.RecalculateBounds();
+            }
+            OnBus(root, "Markers", c, markerMesh, markerAmber, markerRed);
+        }
+
+        /// <summary>The light of the bus's windows and doors on the street beside it (B2477), drawn by CityLife/BusSpill. The bus
+        /// stood lit from end to end on a street that showed none of it.</summary>
+        static void BusSpill(Transform root, Vector3 c)
+        {
+            if (busSpillMesh == null || busSpillMat == null)
+            {
+                var shader = Shader.Find("CityLife/BusSpill");
+                if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] bus window light FAIL: the CityLife/BusSpill shader did not compile"); return; }
+                busSpillMat = GroundLight(shader, "CityBus_WindowLight");
+                var asphalt = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/World/Art/Textures/Town/city_asphalt_diff.jpg");
+                if (asphalt != null) busSpillMat.SetTexture("_Road", asphalt);
+                const float Side = 1.27f, Wide = 5.1f, Long = 7.4f;
+                const int Across = 17, Rows = 6;                                       // 30 cm a step, so the curb's edge is close to where it lifts
+                var v = new List<Vector3>(); var uv = new List<Vector2>(); var side = new List<Vector2>(); var t = new List<int>();
+                foreach (float sd in new[] { -1f, 1f })
+                {
+                    int first = v.Count;
+                    for (int a = 0; a <= Across; a++)
+                        for (int r = 0; r <= Rows; r++)
+                        {
+                            float o = Wide * a / Across, z = Mathf.Lerp(-Long, Long, r / (float)Rows);
+                            v.Add(new Vector3(sd * (Side + o), 0f, z)); uv.Add(new Vector2(o, z)); side.Add(new Vector2(sd > 0f ? 1f : 0f, 0f));
+                            if (a == Across || r == Rows) continue;
+                            int i = first + a * (Rows + 1) + r, j = i + Rows + 1;
+                            t.AddRange(new[] { i, i + 1, j, j, i + 1, j + 1 });
+                        }
+                }
+                busSpillMesh = new Mesh { name = "CityBus_WindowLight" };
+                busSpillMesh.SetVertices(v); busSpillMesh.SetUVs(0, uv); busSpillMesh.SetUVs(1, side); busSpillMesh.SetTriangles(t, 0);
+                busSpillMesh.RecalculateNormals(); busSpillMesh.RecalculateBounds();
+                var box = busSpillMesh.bounds; box.Expand(new Vector3(0f, 0.6f, 0f)); busSpillMesh.bounds = box;      // the shader lifts it over the curb
+            }
+            OnBus(root, "WindowLight", new Vector3(c.x, 0.04f, c.z), busSpillMesh, busSpillMat);
+        }
+
+        static void OnBus(Transform root, string name, Vector3 at, Mesh mesh, params Material[] mats)
+        {
+            var go = new GameObject(name) { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = at;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mats;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        }
+
         static Material glareMat;
 
         /// <summary>The halo an eye sees around lit lamps (B2408), one mesh for the four of a car or bus, drawn by
@@ -872,6 +965,14 @@ namespace CityLife.EditorTools
                 glareMat = new Material(shader) { name = "CityCar_LampGlare" };
             }
             var lamps = new List<(Vector3 at, bool red)>();
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var kind = new List<Vector2>(); var t = new List<int>();
+            void Halo(Vector3 at, Vector3 way, Vector2 what)
+            {
+                int k = v.Count;
+                foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                { v.Add(at); n.Add(way); uv.Add(corner); kind.Add(what); }
+                t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+            }
             if (bus)
                 foreach (float side in new[] { -1f, 1f }) { lamps.Add((c + new Vector3(side * 0.72f, 0.99f, 6.04f), false)); lamps.Add((c + new Vector3(side * 0.99f, 1.27f, -6.03f), true)); }
             else
@@ -888,14 +989,8 @@ namespace CityLife.EditorTools
                     }
                 }
             if (lamps.Count == 0) { Debug.LogWarning($"[CityLife] lamp glare FAIL: no lamps on {root.parent.name}"); return; }
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var kind = new List<Vector2>(); var t = new List<int>();
-            foreach (var (at, red) in lamps)
-            {
-                int k = v.Count;
-                foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
-                { v.Add(at); n.Add(red ? Vector3.back : Vector3.forward); uv.Add(corner); kind.Add(new Vector2(red ? 0.38f : 0.62f, red ? 1f : 0f)); }
-                t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
-            }
+            foreach (var (at, red) in lamps) Halo(at, red ? Vector3.back : Vector3.forward, new Vector2(red ? 0.38f : 0.62f, red ? 1f : 0f));
+            if (bus) foreach (var (at, way, _, red) in MarkerLamps) Halo(c + at + way * 0.005f, way, new Vector2(0.17f, red ? 3f : 2f));
             var mesh = new Mesh { name = "LampGlare" };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, kind); mesh.SetTriangles(t, 0);
             mesh.RecalculateBounds();
@@ -1133,6 +1228,60 @@ namespace CityLife.EditorTools
                 r.sharedMaterial = clearGlass;
             }
             return true;
+        }
+
+        static Material cabLight;
+        static Mesh cabGlow;
+
+        /// <summary>The cab's roof sign lit from inside after dark (B2486): its own plastic faces again, 1.5 mm out, in the
+        /// picture of the lit sign (Tools/city/build_car_drivers.py), with a small warm halo ahead and behind. It lives under
+        /// the car's lamps, so it is on with them. The sign kept its faint daytime glow all night and stood there dark.</summary>
+        static void CabLight(Transform car, Transform root)
+        {
+            var roof = car.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Taxi_Roof");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Taxi_Light.png");
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (roof == null || picture == null || unlit == null) { Debug.LogWarning("[CityLife] cab light FAIL: the roof sign, Taxi_Light.png or the Unlit shader is missing"); return; }
+            if (cabLight == null)
+            {
+                cabLight = new Material(unlit) { name = "CityCab_RoofLight" };
+                cabLight.SetTexture("_BaseMap", picture);
+                cabLight.SetColor("_BaseColor", new Color(1.15f, 1.12f, 1.05f));
+            }
+            var from = roof.sharedMesh;
+            var to = root.worldToLocalMatrix * roof.transform.localToWorldMatrix;
+            var uv = from.uv;
+            var v = from.vertices.Select(q => to.MultiplyPoint3x4(q)).ToArray();
+            var n = from.normals.Select(q => to.MultiplyVector(q).normalized).ToArray();
+            var tri = new List<int>();
+            var all = from.triangles;
+            for (int i = 0; i < all.Length; i += 3)                                    // not the dark base under it
+                if (uv[all[i]].x > 0.255f && uv[all[i + 1]].x > 0.255f && uv[all[i + 2]].x > 0.255f) tri.AddRange(new[] { all[i], all[i + 1], all[i + 2] });
+            if (tri.Count == 0) { Debug.LogWarning("[CityLife] cab light FAIL: no lit face found on the roof sign"); return; }
+            var box = new Bounds(v[tri[0]], Vector3.zero);
+            foreach (int i in tri) box.Encapsulate(v[i]);
+            var mesh = new Mesh { name = "Taxi_RoofLight" };
+            mesh.vertices = v.Select((q, i) => q + n[i] * 0.0015f).ToArray();
+            mesh.normals = n; mesh.uv = uv; mesh.triangles = tri.ToArray();
+            mesh.RecalculateBounds();
+            OnBus(root, "CabLight", Vector3.zero, mesh, cabLight);
+            if (glareMat == null) return;
+            if (cabGlow == null)
+            {
+                var at = new List<Vector3>(); var way = new List<Vector3>(); var corner = new List<Vector2>(); var kind = new List<Vector2>(); var t = new List<int>();
+                foreach (float end in new[] { 1f, -1f })
+                {
+                    int k = at.Count;
+                    foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                    { at.Add(box.center + Vector3.forward * (end * box.extents.z)); way.Add(Vector3.forward * end); corner.Add(c); kind.Add(new Vector2(0.42f, 4f)); }
+                    t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                }
+                cabGlow = new Mesh { name = "Taxi_RoofGlow" };
+                cabGlow.SetVertices(at); cabGlow.SetNormals(way); cabGlow.SetUVs(0, corner); cabGlow.SetUVs(1, kind); cabGlow.SetTriangles(t, 0);
+                cabGlow.RecalculateBounds();
+                var wide = cabGlow.bounds; wide.Expand(1.6f); cabGlow.bounds = wide;     // the shader spreads the points out
+            }
+            OnBus(root, "CabGlow", Vector3.zero, cabGlow, glareMat);
         }
 
         static Material plateMat;
@@ -5599,7 +5748,7 @@ namespace CityLife.EditorTools
             ShelterLamp(shelter, unlit != null ? unlit : lit);
         }
 
-        static Material lampMat, glowMat, groundGlow;
+        static Material lampMat, glowMat, groundGlow, posterGlow;
 
         /// <summary>A lamp under the shelter roof (B2045: the shelter stood dark at night in build 3738, only its poster
         /// lit): a long diffuser along the front of the roof, and at night a soft pool of its light on the paving and the
@@ -5621,6 +5770,8 @@ namespace CityLife.EditorTools
                     groundGlow.SetTexture("_Shape", glowMat.GetTexture("_BaseMap"));
                     groundGlow.SetFloat("_Pictured", 1f);
                     groundGlow.SetColor("_Color", Color.white);
+                    posterGlow = new Material(groundGlow) { name = "BusShelter_PosterGlow" };
+                    posterGlow.SetColor("_Color", new Color(0.38f, 0.37f, 0.40f));
                 }
             }
             GameObject Quad(string name, Vector3 c, Vector2 size, bool down, Material m)
@@ -5648,6 +5799,9 @@ namespace CityLife.EditorTools
             // The pool of light on the sidewalk, from the back glass out to the curb (B2077: in build 3748 it was a
             // patch a meter wide, and the shelter itself stood dark).
             Quad("NightGlow", new Vector3(0f, 0.025f, 0.75f), new Vector2(3.0f, 1.55f), false, groundGlow != null ? groundGlow : glowMat).SetActive(false);
+            // The posters' own light on the paving before each end (B2477).
+            if (posterGlow != null)
+                foreach (float end in new[] { -1f, 1f }) Quad("NightGlow", new Vector3(end * 2.75f, 0.027f, -0.1f), new Vector2(0.95f, 0.85f), false, posterGlow).SetActive(false);
             // The lamp's light on the back glass: brightest under the lamp, fading down and toward the ends; seen from
             // both sides, as lit glass is.
             {

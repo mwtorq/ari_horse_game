@@ -2571,7 +2571,7 @@ Mn = P["mine"]
 m_al = (0.618, 0.786)                                          # the road's direction through the mine
 m_pp = (-m_al[1], m_al[0])                                     # to the road's left (north-west)
 m_y = ground(*Mn)
-hf = (Mn[0] + m_pp[0] * 24, Mn[1] + m_pp[1] * 24)
+hf = (Mn[0] + m_pp[0] * 24 + m_al[0] * 5, Mn[1] + m_pp[1] * 24 + m_al[1] * 5)   # clear of the path to the mine, which its winding house half covered
 put("MineHeadframe", hf[0], hf[1], r=yaw_to(-m_pp[0], -m_pp[1]), col=1, y=m_y)
 for along, back, turn in ((-21, 20, 0), (20, 26, 90)):
     put("MineShed", Mn[0] + m_pp[0] * back + m_al[0] * along, Mn[1] + m_pp[1] * back + m_al[1] * along,
@@ -4247,7 +4247,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 # Drifts of sagebrush around the desert places (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sage_flats.py"), OUT], check=True)
 # B1984: and, thinner, over the whole dry country: brush in the low ground, junipers over the red hills
-subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_scrub.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dry_country_scrub.py"), OUT], check=True)
 # The slope over each cave's mouth closed again: the sky showed through the last of its openings (B1984, build 3765).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_caps.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cave_thresholds.py"), OUT], check=True)
@@ -4316,6 +4316,9 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "polo_turf.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "log_benches.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "juniper_shore.py"), OUT], check=True)
+# The red country's edge thins out, the sandy patches fray, the Oasis is green only by its water, the snow's edge frays, and trees stand along the world's edge (B1984).
+for _tool in ("red_rim.py", "patch_edges.py", "oasis_dry.py", "desert_scrub.py", "snow_edges.py", "rim_woods.py", "footing.py"):
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), _tool), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_depth.py"), OUT], check=True)
 # The map screen's painting, from the finished land (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_ground.py"), OUT], check=True)

@@ -849,7 +849,7 @@ namespace CityLife.EditorTools
             kit.Sweep(new List<Vector3> { new Vector3(0f, 0.088f, -0.235f), new Vector3(0f, 0.088f, 0.16f), new Vector3(0f, 0.115f, 0.215f) }, RoundRect(0.115f, 0.026f, 0.010f, 3), Vector3.up, true);
             kit.Sweep(Line(new Vector3(0f, 0.10f, 0.19f), new Vector3(0f, 0.205f, 0.288f)), RoundRect(0.045f, 0.03f, 0.008f, 2), Vector3.forward, true);
             kit.Sweep(new List<Vector3> { new Vector3(0f, 0.135f, -0.21f), new Vector3(0f, 0.152f, -0.28f), new Vector3(0f, 0.135f, -0.345f) }, RoundRect(0.045f, 0.006f, 0.002f, 1), Vector3.up, true);      // the brake over the back wheel
-            Done("ScooterDeck", Mat("PaintTeal", new Color(0.12f, 0.44f, 0.46f), 0.5f, 0f, worn), sc, lean);
+            Done("ScooterDeck", Mat("DeckTeal", new Color(0.12f, 0.44f, 0.46f), 0.5f, 0f, worn), sc, lean);
             Vector3 Stem(float k) => new Vector3(0f, 0.10f + 0.74f * k, 0.305f - 0.075f * k);
             Vector3 bar = Stem(1f);
             kit.Tube(Line(Stem(0.10f), Stem(0.62f)), 0.0175f); kit.Tube(Line(Stem(0.60f), bar), 0.0135f, 10); kit.Tube(Line(Stem(0.56f), Stem(0.63f)), 0.0225f);

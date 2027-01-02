@@ -1,6 +1,7 @@
 // The glare around a city car's or bus's lamps after dark (B2408): an eye or a camera sees a headlight coming toward it as a
 // bright burst with a soft halo, not as a flat white disk. Each lamp is four points in one place (the normal: the way the lamp
-// shines; uv: the corner; uv2: half the halo's width in meters, and 0 for a white lamp or 1 for a red one), spread out toward
+// shines; uv: the corner; uv2: half the halo's width in meters, and 0 for a white lamp, 1 for a red one, 2 or 3 for
+// a bus's small amber or red marker lamps, B2477, 4 for a cab's lit roof sign, B2486), spread out toward
 // the camera here. It is strongest from straight ahead and gone from the side; far off it keeps a smallest size, so cars down
 // the avenue are points of light. It lives under the car's Lamps, so it is on from dusk to dawn.
 Shader "CityLife/LampGlare"
@@ -9,6 +10,8 @@ Shader "CityLife/LampGlare"
     {
         _Head ("Headlight", Color) = (1, 0.93, 0.80, 1)
         _Tail ("Tail light", Color) = (1, 0.07, 0.035, 1)
+        _Marker ("Marker light", Color) = (1, 0.42, 0.03, 1)
+        _Cab ("Cab's roof sign", Color) = (1, 0.80, 0.48, 1)
         _Strength ("Strength", Float) = 1
         _Sheen ("Shine on the road", Float) = 0.07
     }
@@ -33,12 +36,14 @@ Shader "CityLife/LampGlare"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Head;
                 half4 _Tail;
+                half4 _Marker;
+                half4 _Cab;
                 float _Strength;
                 float _Sheen;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half3 color : TEXCOORD1; float fog : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half3 color : TEXCOORD1; float fog : TEXCOORD2; half heart : TEXCOORD3; };
 
             Varyings vert(Attributes v)
             {
@@ -49,17 +54,20 @@ Shader "CityLife/LampGlare"
                 float far = max(length(away), 0.1);
                 away /= far;
                 float facing = saturate(dot(shines, away));
-                float red = v.kind.y;
+                float red = min(v.kind.y, 1.0), marker = step(1.5, v.kind.y);
                 // a headlight's beam is narrow; a tail light is seen from well to the side
-                float much = lerp(0.10 * smoothstep(0.05, 0.6, facing) + 0.90 * pow(facing, 10.0), 0.55 * smoothstep(0.05, 0.9, facing), red);
-                float wide = max(v.kind.x, far * lerp(0.011, 0.006, red)) * lerp(0.6, 1.0, much);
+                float much = lerp(0.10 * smoothstep(0.05, 0.6, facing) + 0.90 * pow(facing, 10.0), 0.55 * smoothstep(0.05, 0.9, facing), red) * (1.0 - 0.45 * marker);
+                float wide = max(v.kind.x, far * lerp(0.011, 0.006 - 0.0025 * marker, red)) * lerp(0.6, 1.0, much);
                 // across the view, and a little toward the eye so the lamp's own rim doesn't cut it
                 float3 right = normalize(float3(UNITY_MATRIX_V[0][0], UNITY_MATRIX_V[0][1], UNITY_MATRIX_V[0][2]));
                 float3 up = normalize(float3(UNITY_MATRIX_V[1][0], UNITY_MATRIX_V[1][1], UNITY_MATRIX_V[1][2]));
                 float3 at = lamp + away * min(0.35, far * 0.3) + (right * v.uv.x + up * v.uv.y) * wide;
                 o.positionCS = TransformWorldToHClip(at);
                 o.uv = v.uv;
-                o.color = (half3)(lerp(_Head.rgb, _Tail.rgb, red) * (_Strength * much));
+                o.heart = v.kind.y > 3.5 ? 0.0h : 1.0h;                                  // the sign's words stay readable
+                half3 color = abs(v.kind.y - 2.0) < 0.5 ? _Marker.rgb : lerp(_Head.rgb, _Tail.rgb, red);
+                if (v.kind.y > 3.5) { color = _Cab.rgb; much *= 0.55; }                 // broad and soft, not a point
+                o.color = (half3)(color * (_Strength * much));
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -69,7 +77,7 @@ Shader "CityLife/LampGlare"
                 float r2 = dot(i.uv, i.uv);
                 // a small bright heart, a halo around it, and nothing at the quad's edge
                 float edge = saturate(1.0 - r2);
-                float glow = 0.95 * exp(-r2 * 42.0) + 0.20 * exp(-r2 * 9.0) * edge + 0.050 * edge * edge * edge;
+                float glow = 0.95 * i.heart * exp(-r2 * 42.0) + 0.20 * exp(-r2 * 9.0) * edge + 0.050 * edge * edge * edge;
                 half3 c = i.color * glow;
                 c = MixFogColor(c, half3(0, 0, 0), i.fog);
                 return half4(c, 1.0);
@@ -97,6 +105,8 @@ Shader "CityLife/LampGlare"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Head;
                 half4 _Tail;
+                half4 _Marker;
+                half4 _Cab;
                 float _Strength;
                 float _Sheen;
             CBUFFER_END
@@ -114,7 +124,7 @@ Shader "CityLife/LampGlare"
                 float3 shines = normalize(TransformObjectToWorldDir(v.normalOS));
                 float road = TransformObjectToWorld(float3(0.0, 0.0, 0.0)).y;     // a car stands on its own origin
                 float3 away = normalize(_WorldSpaceCameraPos - lamp);
-                float facing = saturate(dot(shines, away)), red = v.kind.y;
+                float facing = saturate(dot(shines, away)), red = min(v.kind.y, 1.0);
                 float much = _Sheen * (1.0 + 2.5 * saturate(_Overcast)) * lerp(0.15 * smoothstep(0.05, 0.6, facing) + 0.85 * pow(facing, 6.0), 0.7 * smoothstep(0.05, 0.9, facing), red);
                 half3 color = (half3)lerp(_Head.rgb, _Tail.rgb, red);
                 // Where a mirror would show the lamp, and how the rough stones draw that out along the line of sight (B2428).
@@ -129,7 +139,7 @@ Shader "CityLife/LampGlare"
                 float2 at = lamp.xz + to * out_ + float2(-to.y, to.x) * (v.uv.x * wide);
                 // asphalt shines only at a low angle
                 float low = 1.0 - saturate((high + eye) / sqrt(far * far + (high + eye) * (high + eye)) * 1.6);
-                much *= low * low * saturate((90.0 - far) / 30.0);
+                much *= low * low * saturate((90.0 - far) / 30.0) * step(v.kind.y, 1.5);      // the small marker lamps don't reach the road
                 o.ground = float3(at, 0.0);
                 float3 p = float3(at.x, road + 0.035, at.y);
                 o.positionCS = much > 0.0005 ? TransformWorldToHClip(p) : float4(2.0, 2.0, 2.0, 1.0);

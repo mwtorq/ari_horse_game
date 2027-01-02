@@ -584,7 +584,9 @@ solid = [o for o in solid if o is not None]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hay_bales
 rooms = [join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")]
+import yard_props, ranch_gear
 hay_bales.litter(rooms[1])
+yard_props.dress("BarnRooms", rooms)
 for b in bales:
     hay_bales.bales(b)                                     # packed straw in place of the boxes (B1984)
 export(rooms + bales, "BarnRooms")
@@ -605,69 +607,23 @@ for z in (0.25, H - 0.25):
     parts.append(cyl("Pin", "metal_dark", (0.0, -TH / 2 - 0.02, z), 0.018, 0.018, 0.16, sides=8))
 parts.append(box("Handle", "metal_dark", (W - 0.14, -TH / 2 - 0.04, 1.0), (0.02, 0.02, 0.2)))
 parts.append(box("Latch", "metal_dark", (W - 0.14, TH / 2 + 0.035, 1.0), (0.12, 0.02, 0.04)))
-export([join(parts, "LeanToDoor")], "LeanToDoor")
+leaf = [join(parts, "LeanToDoor")]
+yard_props.dress("LeanToDoor", leaf)
+export(leaf, "LeanToDoor")
 
-# ====================================================================== wheelbarrow
-def tray():
-    """The steel tray: a tapered pan, deep at the back, sloping up at the front over the wheel, rolled rim."""
-    bm = bmesh.new()
-    top = [(-0.31, 0.38), (0.31, 0.38), (0.31, -0.32), (0.18, -0.6), (-0.18, -0.6), (-0.31, -0.32)]
-    bot = [(-0.17, 0.25), (0.17, 0.25), (0.17, -0.18), (0.1, -0.28), (-0.1, -0.28), (-0.17, -0.18)]
-    zt, zb = 0.64, 0.33
-    vt = [bm.verts.new((x, y, zt)) for x, y in top]
-    vb = [bm.verts.new((x, y, zb)) for x, y in bot]
-    n = len(top)
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((vb[i], vb[j], vt[j], vt[i]))
-    bm.faces.new(vb[::-1])
-    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=2, use_grid_fill=False)
-    ob = from_bm("Tray", bm, "br_barrow")
-    sol = ob.modifiers.new("s", 'SOLIDIFY')
-    sol.thickness = 0.006
-    bev = ob.modifiers.new("b", 'BEVEL')
-    bev.width = 0.004
-    bpy.context.view_layer.objects.active = ob
-    bpy.ops.object.modifier_apply(modifier="s")
-    bpy.ops.object.modifier_apply(modifier="b")
-    box_uv(ob, 0.7)
-    rim = tube("Rim", "br_barrow", [(x, y, zt) for x, y in top], 0.012, closed=True)
-    return [ob, rim]
+# ====================================================================== wheelbarrow, auto-care machine and feeders
+def gear(name, keep=()):
+    """Made by ranch_gear.py (B1984). keep: finished objects that stay as they are."""
+    parts = list(keep) or [box("seed", "br_galv", (0, 0, 0), (0.1, 0.1, 0.1))]
+    ob = join(parts, name)
+    ranch_gear.dress(ob, name)
+    export([ob], name)
 
 
 reset()
-wb = tray()
-WY, WR = -0.72, 0.2
-for s in (-1, 1):
-    wb.append(beam("Handle", "br_handle", (s * 0.075, WY, WR), (s * 0.27, 0.62, 0.36), 0.045, 0.05, uv=1.2))
-    wb.append(beam("HandleTail", "br_handle", (s * 0.27, 0.62, 0.36), (s * 0.29, 1.02, 0.5), 0.042, 0.045, uv=1.2))
-    wb.append(cyl("Grip", "mower_rubber_br", (s * 0.29, 0.97, 0.48), 0.022, 0.022, 0.15, sides=10, rx=math.radians(70)))
-    wb.append(tube("Leg", "metal_dark", [(s * 0.21, 0.26, 0.31), (s * 0.23, 0.32, 0.12), (s * 0.24, 0.34, 0.012)], 0.012))
-    wb.append(box("Foot", "metal_dark", (s * 0.24, 0.36, 0.008), (0.05, 0.12, 0.016)))
-    wb.append(beam("Stay", "metal_dark", (s * 0.12, -0.45, 0.33), (s * 0.2, -0.28, 0.33), 0.012, 0.012))
-    wb.append(beam("Bracket", "metal_dark", (s * 0.06, WY, WR), (s * 0.1, -0.45, 0.33), 0.015, 0.02))
-wb.append(beam("Cross", "metal_dark", (-0.21, 0.28, 0.31), (0.21, 0.28, 0.31), 0.015, 0.015))
-wb.append(beam("Cross2", "br_handle", (-0.24, 0.24, 0.33), (0.24, 0.24, 0.33), 0.04, 0.04))
-# wheel: pneumatic tire on a steel rim with a hub
-bpy.ops.mesh.primitive_torus_add(major_radius=WR - 0.045, minor_radius=0.045, location=(0, WY, WR), rotation=(0, math.pi / 2, 0),
-                                 major_segments=28, minor_segments=10)
-tire = bpy.context.view_layer.objects.active
-tire.data.materials.append(mat("mower_rubber_br"))
-tire.scale = (1.0, 1.0, 1.0)
-box_uv(tire, 0.2)
-smooth(tire)
-wb.append(tire)
-wb.append(cyl("WheelRim", "br_rim", (0, WY, WR), WR - 0.07, WR - 0.07, 0.07, sides=24, ry=math.pi / 2))
-wb.append(cyl("Hub", "metal_dark", (0, WY, WR), 0.035, 0.035, 0.16, sides=12, ry=math.pi / 2))
-wb.append(cyl("Axle", "metal_dark", (0, WY, WR), 0.01, 0.01, 0.17, sides=8, ry=math.pi / 2))
-export([join(wb, "Wheelbarrow")], "Wheelbarrow")
-
+gear("Wheelbarrow")
 reset()
-load = [lump("Load", "br_manure", (0, -0.12, 0.58), (0.52, 0.82, 0.2), noise=0.12, subdiv=3, seed=3)]
-for k in range(16):
-    load.append(box("Straw", "hay", (rng.uniform(-0.2, 0.2), rng.uniform(-0.45, 0.2), 0.62 + rng.uniform(0, 0.06)),
-                    (rng.uniform(0.08, 0.22), 0.01, 0.008), rz=rng.uniform(0, 3.14), ry=rng.uniform(-0.3, 0.3)))
-export([join(load, "WheelbarrowMuck")], "WheelbarrowMuck")
+gear("WheelbarrowMuck")
 
 # ====================================================================== stall muck
 reset()
@@ -683,88 +639,20 @@ for k in range(110):                                        # wet, trampled bedd
     a, rr = rng.uniform(0, 6.28), abs(rng.gauss(0, 0.22))
     muck.append(box("Soiled", "br_soiled", (px + math.cos(a) * rr, py + math.sin(a) * rr, 0.012),
                     (rng.uniform(0.08, 0.2), 0.01, 0.005), rz=rng.uniform(0, 3.14), ry=rng.uniform(-0.15, 0.15)))
-export([join(muck, "StallMuck")], "StallMuck")
+muck = [join(muck, "StallMuck")]
+yard_props.dress("StallMuck", muck)
+export(muck, "StallMuck")
 
 # ====================================================================== auto-care machine (food room)
 reset()
-ac = []
-MX, MY = IN_X0 + 0.62, 2.7                       # hopper center, against the barn wall
-hz0, hz1, top = LFL + 1.05, LFL + 1.65, LFL + 2.3
-bm = bmesh.new()
-rings = [(0.16, hz0), (0.5, hz1), (0.5, top)]
-vs = []
-for half, z in rings:
-    vs.append([bm.verts.new((MX + sx * half, MY + sy * half, z)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-for a, b in zip(vs[:-1], vs[1:]):
-    for i in range(4):
-        j = (i + 1) % 4
-        bm.faces.new((a[i], a[j], b[j], b[i]))
-bm.faces.new(vs[0][::-1])
-hop = from_bm("Hopper", bm, "br_galv")
-sol = hop.modifiers.new("s", 'SOLIDIFY')
-sol.thickness = 0.012
-bpy.context.view_layer.objects.active = hop
-bpy.ops.object.modifier_apply(modifier="s")
-box_uv(hop, 0.8)
-ac.append(hop)
-ac.append(box("Lid", "br_galv", (MX, MY, top + 0.02), (1.05, 1.05, 0.03), bevel=0.008))
-ac.append(box("LidHandle", "metal_dark", (MX + 0.4, MY, top + 0.05), (0.03, 0.2, 0.02)))
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        ac.append(box("Leg", "br_galv", (MX + sx * 0.46, MY + sy * 0.46, (LFL + hz1) / 2), (0.05, 0.05, hz1 - LFL)))
-    ac.append(beam("LegBrace", "br_galv", (MX + sx * 0.46, MY - 0.46, LFL + 0.35), (MX + sx * 0.46, MY + 0.46, LFL + 0.35), 0.035, 0.035))
-# auger: from the hopper throat down and through the barn wall to the stall feeders
-ac.append(cyl("Throat", "br_galv", (MX, MY, hz0 - 0.12), 0.08, 0.08, 0.25, sides=14))
-ac.append(cyl("Motor", "br_motor", (MX + 0.28, MY, hz0 - 0.24), 0.09, 0.09, 0.26, sides=16, ry=math.pi / 2))
-ac.append(cyl("Auger", "br_galv", ((IN_X0 + MX) / 2 - 0.05, MY, hz0 - 0.24), 0.065, 0.065, MX - IN_X0 + 0.1, sides=14, ry=math.pi / 2))
-ac.append(cyl("WallCollar", "metal_dark", (IN_X0 + 0.02, MY, hz0 - 0.24), 0.09, 0.09, 0.04, sides=14, ry=math.pi / 2))
-# water: a poly tank with a float valve, pipe to the wall
-TX, TY = IN_X0 + 0.5, 1.15
-ac.append(cyl("Tank", "br_tank", (TX, TY, LFL + 0.6), 0.42, 0.42, 1.2, sides=24))
-ac.append(cyl("TankLid", "br_tank", (TX, TY, LFL + 1.22), 0.2, 0.18, 0.05, sides=16))
-ac.append(cyl("Outlet", "br_pipe", (TX - 0.24, TY, LFL + 0.2), 0.025, 0.025, 0.4, sides=10, ry=math.pi / 2))
-ac.append(cyl("Riser", "br_pipe", (IN_X0 + 0.04, TY, LFL + 1.0), 0.025, 0.025, 1.6, sides=10))
-ac.append(cyl("Elbow", "br_pipe", (IN_X0 + 0.04, TY, LFL + 0.2), 0.03, 0.03, 0.06, sides=10, ry=math.pi / 2))
-ac.append(cyl("Inlet", "br_pipe", (TX, TY + 0.2, LFL + 1.5), 0.02, 0.02, 0.6, sides=10))
-ac.append(cyl("Valve", "hay_twine", (TX + 0.0, TY + 0.2, LFL + 1.85), 0.04, 0.04, 0.05, sides=10, rx=math.pi / 2))
-# control box on the wall between them, with a conduit to the motor
-pb = gltf("power_box_01", "br_power", 2000, height=0.42)
+pb = gltf("power_box_01", "br_power", 2000, height=0.42)        # the control box on the wall
 for v in pb.data.vertices:
     v.co = Matrix.Rotation(-math.pi / 2, 3, 'Z') @ v.co
 lo, hi = bounds(pb)
 place(pb, (IN_X0 - lo.x + 0.005, 1.95, LFL + 1.25))
-ac.append(pb)
-ac.append(tube("Conduit", "metal_dark", [(IN_X0 + 0.04, 2.1, LFL + 1.25), (IN_X0 + 0.05, 2.4, LFL + 0.95), (MX + 0.28, MY - 0.05, hz0 - 0.15)], 0.012))
-export([join(ac, "AutoCare")], "AutoCare")
-
-# one stall's feeder pan and drinking bowl (unit at -x of its wall at x = 0)
+gear("AutoCare", [pb])
 reset()
-st = []
-bm = bmesh.new()
-pan = [(-0.38, -0.25), (0.0, -0.25), (0.0, 0.25), (-0.38, 0.25)]
-v0 = [bm.verts.new((x * 0.8, y * 0.85, -0.18)) for x, y in pan]
-v1 = [bm.verts.new((x, y, 0.0)) for x, y in pan]
-for i in range(4):
-    j = (i + 1) % 4
-    bm.faces.new((v0[i], v0[j], v1[j], v1[i]))
-bm.faces.new(v0[::-1])
-fp = from_bm("Pan", bm, "br_galv")
-sol = fp.modifiers.new("s", 'SOLIDIFY')
-sol.thickness = 0.01
-bpy.context.view_layer.objects.active = fp
-bpy.ops.object.modifier_apply(modifier="s")
-box_uv(fp, 0.5)
-fp.location = (0, -1.1, 1.0)
-apply(fp)
-st.append(fp)
-st.append(lump("Grain", "br_grain", (-0.16, -1.1, 0.93), (0.25, 0.36, 0.04), noise=0.05, subdiv=2, seed=1))
-st.append(cyl("Chute", "br_galv", (-0.08, -1.1, 2.4), 0.05, 0.05, 2.7, sides=12))
-st.append(box("ChuteBracket", "metal_dark", (-0.03, -1.1, 2.0), (0.06, 0.12, 0.03)))
-st.append(cyl("Bowl", "br_bowl", (-0.13, 1.0, 0.92), 0.12, 0.16, 0.16, sides=20))
-st.append(cyl("BowlWater", "trough_water", (-0.13, 1.0, 0.985), 0.145, 0.145, 0.006, sides=20))
-st.append(box("BowlPlate", "br_bowl", (-0.015, 1.0, 0.95), (0.03, 0.3, 0.3), bevel=0.01))
-st.append(cyl("BowlPipe", "br_pipe", (-0.05, 1.0, 2.4), 0.02, 0.02, 2.8, sides=10))
-export([join(st, "AutoCareStall")], "AutoCareStall")
+gear("AutoCareStall")                                           # one stall's feeder pan and drinking bowl (unit at -x of its wall at x = 0)
 
 # ====================================================================== textures and materials
 os.makedirs(TEX, exist_ok=True)
@@ -837,17 +725,18 @@ tex_spec("br_barrow", "barrow", smooth_=0.3, metal=0.35)
 tex_spec("br_hessian", "hessian", color=(0.95, 0.9, 0.82), smooth_=0.05)
 tex_spec("br_wool_navy", "wool_navy", smooth_=0.05, cull="off")
 tex_spec("br_wool_red", "wool_red", smooth_=0.05, cull="off")
-spec("br_handle", color=(0.42, 0.27, 0.15), smooth_=0.3)
+spec("br_handle", base="Textures/br_ash_diff.jpg", smooth_=0.22)           # br_ash, br_galv, br_feed: ranch_gear.py texture
 spec("mower_rubber_br", color=(0.035, 0.035, 0.035), smooth_=0.15)
-spec("br_rim", color=(0.55, 0.12, 0.08), smooth_=0.4, metal=0.4)
-spec("br_galv", color=(0.62, 0.64, 0.65), smooth_=0.45, metal=0.75)
+spec("br_rim", color=(0.36, 0.06, 0.045), smooth_=0.35, metal=0.2)
+spec("br_galv", base="Textures/br_galv_diff.jpg", smooth_=0.38, metal=0.45)
 spec("br_motor", color=(0.18, 0.28, 0.42), smooth_=0.45, metal=0.4)
 spec("br_tank", color=(0.12, 0.12, 0.12), smooth_=0.3)
-spec("br_pipe", color=(0.82, 0.82, 0.8), smooth_=0.4)
+spec("br_pipe", color=(0.74, 0.74, 0.71), smooth_=0.4)
 spec("br_bowl", color=(0.22, 0.22, 0.23), smooth_=0.4, metal=0.5)
-spec("br_grain", base="Textures/br_hessian_diff.jpg", color=(0.85, 0.66, 0.36), smooth_=0.1)
-spec("br_dung", base="Textures/br_manure_diff.jpg", color=(0.24, 0.21, 0.13), smooth_=0.25)
-spec("br_soiled", base="Textures/hay_diff.jpg", color=(0.36, 0.28, 0.16), smooth_=0.05)
+spec("br_grain", base="Textures/br_feed_diff.jpg", smooth_=0.08)
+spec("br_dung", base="Textures/br_manure_diff.jpg", color=(1.0, 0.94, 0.78), smooth_=0.15)
+spec("br_soiled", base="Textures/straw_bed_diff.jpg", normal="Textures/straw_bed_nor.jpg", color=(0.56, 0.52, 0.45), smooth_=0.12)
+spec("straw_damp", base="Textures/straw_bed_diff.jpg", normal="Textures/straw_bed_nor.jpg", color=(0.74, 0.7, 0.63), smooth_=0.08)
 spec("martingale_tack", base="Textures/br_leather_diff.jpg", normal="Textures/br_leather_nor.jpg", color=(0.42, 0.27, 0.17), smooth_=0.28, cull="off")
 spec("martingale_tack_ring", color=(0.7, 0.7, 0.68), smooth_=0.6, metal=0.8, cull="off")
 # Tack sold at Gary's (Backlog/Editor/RanchSceneBuilder.Tack.cs fits them to each horse).

@@ -149,6 +149,25 @@ def bales(ob, hay="hay", twine="hay_twine", straw="hay_bale", string="bale_strin
     return len(found)
 
 
+def stalk(part, uv, mat, thick=.004):
+    """Makes one stalk of a slat: as long and lying the same way, `thick` across."""
+    from mathutils import Vector
+    vs = list({v for f in part for v in f.verts})
+    mid = sum((v.co for v in vs), Vector()) / len(vs)
+    edge = max({e for f in part for e in f.edges}, key=lambda e: e.calc_length())
+    d = (edge.verts[1].co - edge.verts[0].co).normalized()
+    a = d.cross(Vector((0, 0, 1)) if abs(d.z) < .95 else Vector((1, 0, 0))).normalized()
+    b = d.cross(a)
+    for v in vs:
+        o = v.co - mid
+        v.co = mid + d * o.dot(d) + a * math.copysign(thick / 2, o.dot(a)) + b * math.copysign(thick / 2, o.dot(b))
+    for f in part:
+        f.material_index = mat
+        for l in f.loops:
+            o = l.vert.co - mid
+            l[uv].uv = (.2 + math.copysign(.002, o.dot(a)), .3 + o.dot(d) * .1)
+
+
 def litter(ob):
     """The loose hay on the food room floor: thin stalks in place of slats, and trodden patches that show straw."""
     import bpy, bmesh
@@ -175,19 +194,7 @@ def litter(ob):
                 for l in f.loops:
                     l[uv].uv = (l.vert.co.x / TILE, l.vert.co.y / TILE)
             continue
-        edge = max({e for f in part for e in f.edges}, key=lambda e: e.calc_length())
-        d = (edge.verts[1].co - edge.verts[0].co).normalized()
-        for v in vs:                                         # a stalk 4 mm thick
-            along = (v.co - mid).dot(d)
-            off = v.co - mid - d * along
-            off.z = 0
-            z = .002 if v.co.z > mid.z else -.002
-            v.co = mid + d * along + (off.normalized() * .002 if off.length else off)
-            v.co.z += z
-        for f in part:
-            f.material_index = len(names)
-            for l in f.loops:
-                l[uv].uv = (.2 + (.004 if l.vert.index % 2 else 0), .3 + (l.vert.co - mid).dot(d) * .1)
+        stalk(part, uv, len(names))
     bm.to_mesh(me)
     bm.free()
     bpy.ops.object.select_all(action='DESELECT')
