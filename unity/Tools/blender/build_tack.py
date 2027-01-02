@@ -151,6 +151,44 @@ class Mesh:
 def strap(w, t): return [(-w / 2, -t / 2), (-w / 2, t * 0.3), (-w * 0.4, t / 2), (w * 0.4, t / 2), (w / 2, t * 0.3), (w / 2, -t / 2)]
 
 
+def belt(m, P, N_, w, t, mat="tack_strap", free=False, closed=False, tip=True):
+    """A leather strap along the points, its top rounded off at the edges; u runs across it, so its picture has stitching
+    along both edges. free: also the underside, for a strap that hangs clear of the horse. tip: both ends cut round."""
+    P, N_ = np.asarray(P, float), np.asarray(N_, float); n = len(P)
+    T = np.roll(P, -1, 0) - np.roll(P, 1, 0) if closed else np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+    N_ = N_ - (N_ * T).sum(1)[:, None] * T; N_ /= np.linalg.norm(N_, axis=1)[:, None]; S_ = np.cross(T, N_)
+    run = np.append(0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1)))
+    if closed: P, N_, S_, run = (np.concatenate([a, a[:1]]) for a in (P, N_, S_, run)); run[-1] = run[-2] + np.linalg.norm(P[-1] - P[-2])
+    def strip(prof):
+        rows = [[p + sd * x * w + u * y * t for x, y, _ in prof] for p, sd, u in zip(P, S_, N_)]; start = len(m.t.get(mat, []))
+        m.grid(mat, rows, [[(c, r * 40) for _, _, c in prof] for r in run])
+        f = m.t[mat][start:start + 3]; a, b, c = (m.v[i] for i in f); out = N_[0] * (sum(q[1] for q in prof) / len(prof)) * t + S_[0] * (sum(q[0] for q in prof) / len(prof)) * w
+        if np.cross(b - a, c - a) @ out < 0: m.t[mat][start:] = m.t[mat][start:][::-1]
+    strip([(-.5, .12, 0), (-.43, .5, .07), (.43, .5, .93), (.5, .12, 1)])
+    for sd in (-1, 1): strip([(sd * .5, .12, .5 + sd * .5), (sd * .5, -.5, .5 + sd * .44)])
+    if free: strip([(-.5, -.5, 0), (.5, -.5, 1)])
+    if tip and not closed:
+        for i, sg in ((0, -1), (-1, 1)):                # half a round end
+            arc = np.linspace(-math.pi / 2, math.pi / 2, 7)
+            o = m.add(P[i] + N_[i] * t * .5, (.5, .5))
+            top, edge, low = ([m.add(P[i] + S_[i] * math.sin(a) * w * r + T[i] * sg * math.cos(a) * w * r * .8 + N_[i] * t * h, (.5 + math.sin(a) * r * .8, .5)) for a in arc] for r, h in ((.43, .5), (.5, .12), (.5, -.5)))
+            for k in range(6):
+                f = [o, top[k], top[k + 1], top[k], edge[k], edge[k + 1], top[k], edge[k + 1], top[k + 1], edge[k], low[k], low[k + 1], edge[k], low[k + 1], edge[k + 1]]
+                if np.cross(m.v[f[1]] - m.v[f[0]], m.v[f[2]] - m.v[f[0]]) @ N_[i] < 0: f = f[::-1]
+                m.tri(mat, *f)
+
+
+def buckle(m, c, out, along, w, iron="tack_iron"):
+    """A roller buckle lying on a strap of width w, its tongue, and the keeper behind it."""
+    out = out / np.linalg.norm(out); along = along - (along @ out) * out; along /= np.linalg.norm(along); sd = np.cross(along, out)
+    a, b = w * .5 + .0055, .0125
+    Q = [c + out * .0035 + sd * x * a + along * y * b for x, y in ((-1, -.7), (-.8, -1), (.8, -1), (1, -.7), (1, .7), (.8, 1), (-.8, 1), (-1, .7))]
+    m.tube(iron, Q, [out] * 8, circ(.0026, 6), closed=True)
+    m.tube(iron, [c + out * .005 - along * b, c + out * .0065, c + out * .0055 + along * b * 1.1], [out] * 3, circ(.0018, 5))
+    k = c - along * .030
+    belt(m, [k + sd * x * (w * .5 + .002) + out * y for x, y in ((-1, .001), (-.9, .0045), (.9, .0045), (1, .001))], [out - sd * .8, out, out, out + sd * .8], .010, .003, tip=False)
+
+
 def spline(pts, n=72):
     """Closed Catmull-Rom through the control points, evenly spaced."""
     P = np.array(pts, float); m = len(P); out = []
@@ -421,26 +459,62 @@ bands = Mesh("BridleBands")
 np_, nu = ring(mid(.62), ax, face, .005)
 bands.tube("tack_english_black", np_, nu, strap(.030, .007), closed=True)
 
-# rope halter: a loop behind the ears, a noseband, and cheek pieces joining them
+# Rope halter (B1984): one braided rope, doubled over the nose and up the cheeks, tied in real knots at the nose, the
+# cheeks, under the throat and under the chin, with its crown tied off on the near side. Every run is pulled tight
+# over the head like a string, so it lies on the coat instead of cutting through it or standing off.
 halter = Mesh("Halter")
-def rope(f, tilt, lift):
-    a = ax * math.cos(tilt) - face * math.sin(tilt)
-    pts, ups = ring(mid(f), a, face, lift)
-    c = np.mean(pts, 0); d = [np.linalg.norm(p - c) for p in pts]; cap = np.median(d) * 1.25
-    pts = [c + (p - c) * min(1, cap / q) for p, q in zip(pts, d)]
-    for _ in range(2): pts = [(pts[i - 1] + 2 * pts[i] + pts[(i + 1) % len(pts)]) / 4 + ups[i] * .001 for i in range(len(pts))]
-    halter.tube("tack_halter_red", pts, ups, circ(.0065, 6), closed=True)
-    return pts
-hc, hn = rope(.13, math.radians(-14), .012), rope(.64, 0, .009)
+ROPE, HR = .0038, "tack_halter_red"
+def skinned(p, gap):
+    """The point moved out to at least gap above the coat, and the way out of the coat there."""
+    q, n, _, _ = tree.find_nearest(Vector(p)); q, n = np.array(q), np.array(n); d = (p - q) @ n
+    return (q + n * gap if d < gap else p), n
+def taut(via, gap=ROPE * .8, step=.011, slack=0.0, turns=160):
+    """A rope through the points via, pulled tight over the head; slack lets it hang a little between its ends."""
+    via = [np.asarray(v, float) for v in via]; L_ = np.append(0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(via, via[1:])]))
+    n = max(4, int(L_[-1] / step)); P = np.stack([np.interp(np.linspace(0, L_[-1], n + 1), L_, [v[k] for v in via]) for k in range(3)], 1)
+    P = np.array([skinned(p, gap)[0] for p in P])
+    for _ in range(turns):
+        P[1:-1] = (P[:-2] + P[2:]) / 2
+        P = np.array([skinned(p, gap)[0] for p in P])
+    if slack: P[:, 2] -= slack * np.sin(np.linspace(0, math.pi, n + 1))
+    N_ = np.array([skinned(p, gap)[1] for p in P])
+    for _ in range(4): N_[1:-1] = (N_[:-2] + 2 * N_[1:-1] + N_[2:]) / 4
+    return P, N_ / np.linalg.norm(N_, axis=1)[:, None]
+def line(P, N_, strands=1, loose=False):
+    for k in range(strands):
+        t = np.gradient(P, axis=0); w = np.cross(t, N_); w /= np.linalg.norm(w, axis=1)[:, None]
+        Q = P + w * (k - (strands - 1) / 2) * ROPE * 2.1
+        if not loose: Q = np.array([skinned(q, ROPE * .8)[0] for q in Q])
+        halter.tube(HR, list(Q), list(N_), circ(ROPE, 6), uvl=40)
+def knot(c, out, along, size=.0052):
+    """A tight knot: the rope led over and under itself."""
+    out = out / np.linalg.norm(out); along = along - (along @ out) * out; along /= np.linalg.norm(along); w = np.cross(out, along)
+    t = np.linspace(0, 2 * math.pi, 30, endpoint=False)
+    c = c + out * ROPE * 1.3
+    Q = [c + size * ((math.sin(a) + 2 * math.sin(2 * a)) * along * .95 + (math.cos(a) - 2 * math.cos(2 * a)) * w * .72 - math.sin(3 * a) * out * .95) for a in t]
+    halter.tube(HR, Q, [q - c + out * 1e-3 for q in Q], circ(ROPE * 1.08, 6), closed=True, uvl=40)
+def at_(f, deg, sg=1):
+    """On the coat at share f of the way from the crown to the muzzle; 0 the front of the face, 90 the side sg, 180 the jaw."""
+    c = mid(f); d = face * math.cos(math.radians(deg)) + np.array([sg, 0, 0.0]) * math.sin(math.radians(deg))
+    h_ = tree.ray_cast(Vector(c), Vector(d), .3)
+    return np.array(h_[0]) if h_[0] is not None else c + d * .1
+crown = BO[BO[:, 2] > BO[:, 2].max() - .03].mean(0); crown = np.array([bt[0], crown[1], bt[2]])
+nose = {sg: at_(.60, 84, sg) for sg in (-1, 1)}; cheek = {sg: at_(.27, 88, sg) for sg in (-1, 1)}
+chin = (at_(.57, 180) + at_(.53, 180)) / 2; chin = chin + (chin - mid(.55)) / np.linalg.norm(chin - mid(.55)) * .016
+throat = at_(.25, 180)
+line(*taut([nose[-1], at_(.585, 45, -1), at_(.58, 0), at_(.585, 45), nose[1]]), strands=2)                          # over the nose
+line(*taut([throat, (throat + chin) / 2, chin]), strands=2, loose=True)                                                      # along the jaw
 for sg in (-1, 1):
-    a0, a1 = max(hc, key=lambda p: p[0] * sg), max(hn, key=lambda p: p[0] * sg)
-    pts = []
-    for t in np.linspace(0, 1, 7):
-        p = a0 + (a1 - a0) * t; h_ = tree.ray_cast(Vector((p[0] + sg * .2, p[1], p[2])), Vector((-sg, 0, 0)), .3)
-        pts.append(np.array([h_[0].x + sg * .009 if h_[0] is not None and 0 < t < 1 else p[0], p[1], p[2]]))
-    halter.tube("tack_halter_red", pts, [np.array([sg, 0, 0.0])] * 7, circ(.0065, 6))
-q0, q1 = min(hc, key=lambda p: p @ face), min(hn, key=lambda p: p @ face)
-halter.tube("tack_halter_red", [q0, (q0 + q1) / 2 - face * .008, q1], [-face] * 3, circ(.0065, 6))
+    line(*taut([nose[sg], at_(.45, 86, sg), cheek[sg]]), strands=2)                                                 # cheek
+    line(*taut([nose[sg], at_(.58, 135, sg), chin], slack=.004), loose=True)                                       # under the chin
+    line(*taut([cheek[sg], at_(.255, 135, sg), throat]))                                                                  # throat
+    line(*taut([cheek[sg], (cheek[sg] + crown) / 2 + np.array([sg * .03, 0, 0]), crown]))                            # behind the ears
+    knot(nose[sg], skinned(nose[sg], 0)[1], cheek[sg] - nose[sg]); knot(cheek[sg], skinned(cheek[sg], 0)[1], crown - cheek[sg])
+knot(chin, chin - mid(.55), np.array([1.0, 0, 0]), .0058); knot(throat, throat - mid(.25), np.array([1.0, 0, 0]))
+# The loop the lead is tied to, and the crown's loose end on the near side.
+dn = (chin - mid(.55)) / np.linalg.norm(chin - mid(.55)); lp = [chin + dn * (.012 + .030 * math.sin(a)) + np.array([1.0, 0, 0]) * .011 * math.cos(a) for a in np.linspace(0, math.pi, 12)]
+halter.tube(HR, lp, [np.cross(np.array([1.0, 0, 0]), dn)] * 12, circ(ROPE, 6), uvl=40)
+dn = (ax * .75 - face) / 1.25; e_ = cheek[1]; line(*taut([e_, e_ + dn * .05 + [.012, 0, 0], e_ + dn * .125 + [.008, 0, 0]]))      # down, with the head held up
 
 # the model's bridle without the ear loop: loose pieces and points that stand clear of the head near the poll
 def nearest(p): r = tree.find_nearest(Vector(p)); return r[3]
@@ -515,22 +589,27 @@ def band(z, yc, lift, keep, tree=tree):
     k = np.array([keep(y) for y in q[:, 1]]); first = next(i for i in range(len(q)) if k[i] and not k[i - 1])
     q = np.roll(q, -first, 0)[:k.sum()]
     return q if q[0, 0] < q[-1, 0] else q[::-1]        # from the -x side to the +x side
-def lay(m, mat, q, zf, w, t):
-    """Lays the outline q as a strap standing on its edge, at height zf(share of the way from an end to the middle)."""
+def lay(m, q, zf, w, t, over_=None):
+    """Lays the outline q as a strap standing on its edge, at height zf(share of the way from an end to the middle), and a
+    narrower one stitched on over it."""
     n = len(q); d = np.gradient(q, axis=0); pts, ups = [], []
-    for i in range(0, n, 2):
+    for i in range(0, n, 3):
         o = np.array([d[i, 1], -d[i, 0], 0.0]); o /= np.linalg.norm(o)
         if o[:2] @ (q[i] - np.array([XC, q[:, 1].mean() + (.5 if q[n // 2, 1] < q[0, 1] else -.5)])) < 0: o = -o
         pts.append(np.array([q[i, 0], q[i, 1], zf(1 - abs(2 * i / (n - 1) - 1))])); ups.append(o)
-    m.tube(mat, pts, ups, strap(w, t))
-    return pts
+    belt(m, pts, ups, w, t)
+    if over_: belt(m, [p + u * (t * .5 + .002) for p, u in zip(pts, ups)], ups, over_, .005)
+    return pts, ups
 TUG = -.22                                              # where the shafts hang, just behind the withers
+X1 = np.array([1.0, 0, 0])
 col = Mesh("Collar")
-chest = band(1.08, -.42, .016, lambda y: y < -.24, posed)
-cp = lay(col, HB, chest, lambda t: 1.03 + .05 * sm(t * 1.6), .062, .014)
+chest = band(1.08, -.42, .020, lambda y: y < -.24, posed)
+cp, cu = lay(col, chest, lambda t: 1.03 + .05 * sm(t * 1.6), .066, .011, .032)
 for sg in (-1, 1):
-    e = cp[0] if sg < 0 else cp[-1]                                                                               # trace back from the collar
-    col.tube(HB, [e, np.array([XC + sg * .40, -.10, 1.00])], [np.array([sg, 0, 0.0])] * 2, strap(.034, .010))
+    e, eu = (cp[0], cu[0]) if sg < 0 else (cp[-1], cu[-1])                                                     # the trace back from the collar
+    to = np.array([XC + sg * .40, -.10, 1.00]); a = e + eu * .009 + (e - to) / np.linalg.norm(e - to) * .07
+    belt(col, [a, e + eu * .009, e * .5 + to * .5 + eu * .003, to], [eu, eu, X1 * sg, X1 * sg], .034, .008, free=True)
+    buckle(col, e + eu * .014 + (to - e) * .12, eu, to - e, .034)
 colW = []
 for p in col.v:
     fi = posed.find_nearest(Vector(p))[2]; acc = {}
@@ -546,35 +625,54 @@ for i, p in enumerate(P_):                              # evened out along the s
     top = sorted(acc.items(), key=lambda x: -x[1])[:4]; tot = sum(x[1] for x in top)
     colW2.append([(n, g / tot) for n, g in top])
 col.v = [(np.linalg.inv(bent(w)) @ np.append(p, 1))[:3] for p, w in zip(col.v, colW2)]
-seat_ = band(1.02, .42, .012, lambda y: y > .06)
-bp = lay(har, HB, seat_, lambda t: 1.03 + .02 * sm(t * 1.5), .055, .012)
-def over(y, z0, w, t, h=.012, mat=HB):
-    """A strap over the back at y, down both sides to height z0 on the body."""
+CV = np.array(col.v)
+seat_ = band(1.02, .42, .018, lambda y: y > .06)
+bp, bu = lay(har, seat_, lambda t: 1.03 + .02 * sm(t * 1.5), .058, .010, .030)
+BV = np.array(bp)
+def over(y, w, t, ends, h=.007):
+    """A strap over the back at y, down both sides to where it meets the strap whose points are ends."""
     ss = {}
-    for sg in (-1, 1): ss[sg] = next((s for s in np.arange(.05, .94, .01) if on(y, sg * s, 0)[0][2] < z0), .9)
-    S_ = np.concatenate([-np.linspace(ss[-1], .012, 14), np.linspace(.012, ss[1], 14)])
-    q = [on(y, s, h) for s in S_]
-    har.tube(mat, [p for p, _ in q], [n for _, n in q], strap(w, t)); return q
-over(-.40, 1.04, .030, .009)                            # neck strap holding up the breast collar
-over(TUG, 1.02, .058, .012)                             # the back band
-pq = [on(TUG, s, .026) for s in np.concatenate([-np.linspace(.27, .03, 9), np.linspace(.03, .27, 9)])]
-har.tube("tack_english_leather", [p for p, _ in pq], [n for _, n in pq], lambda t: strap(.115 - .03 * abs(2 * t - 1) ** 2, .030))   # the pad
-over(.36, 1.05, .028, .008); over(.50, 1.04, .028, .008)  # hip straps holding up the breeching
-sp = [on(y, .0101, .012) for y in np.linspace(TUG + .04, .60, 16)]
-har.tube(HB, [p for p, _ in sp], [n for _, n in sp], strap(.030, .009))                                           # back strap
-gb = [snug_(th, .010) + np.array([0, TUG - gy, 0]) for th in np.linspace(math.radians(100), math.radians(260), 30)]
-har.tube(HB, gb, [np.array([math.sin(th), 0, math.cos(th)]) for th in np.linspace(math.radians(100), math.radians(260), 30)], strap(.055, .014))
+    for sg in (-1, 1): ss[sg] = min(np.arange(.25, .94, .01), key=lambda s: np.min(np.sum((ends - on(y, sg * s, 0)[0]) ** 2, 1)))
+    S_ = np.linspace(-ss[-1], ss[1], max(12, int((ss[-1] + ss[1]) / .035)))
+    q = [on(y, s if abs(s) > .012 else .012, h) for s in S_]
+    P = np.array([skinned(p, h)[0] for p, _ in q])
+    for _ in range(6): P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4; P = np.array([skinned(p, h)[0] for p in P])
+    N_ = np.array([n for _, n in q]); belt(har, P, N_, w, t)
+    for k in (3, len(P) - 4): buckle(har, P[k] + N_[k] * t * .5, N_[k], (P[k] - P[k - 1]) * (1 if k == 3 else -1), w)
+over(-.40, .028, .007, CV)                              # neck strap holding up the breast collar
+over(.40, .024, .006, BV); over(.56, .024, .006, BV)    # hip straps holding up the breeching
+# The back band, the pad under it, and the girth.
+ss = {sg: next((s for s in np.arange(.05, .94, .01) if on(TUG, sg * s, 0)[0][2] < 1.00), .9) for sg in (-1, 1)}
+q = [on(TUG, s if abs(s) > .012 else .012, .030 - .022 * sm((abs(s) - .24) / .07)) for s in np.linspace(-ss[-1], ss[1], 34)]
+belt(har, [p for p, _ in q], [n for _, n in q], .052, .008, tip=False)
+pq = [on(TUG, s, .0135) for s in np.concatenate([-np.linspace(.28, .03, 9), np.linspace(.03, .28, 9)])]
+har.tube(HB, [p for p, _ in pq], [n for _, n in pq], lambda t: [(x * (.105 - .025 * abs(2 * t - 1) ** 3), y * .026) for x, y in ((-.5, -.5), (-.5, .05), (-.42, .36), (-.28, .5), (.28, .5), (.42, .36), (.5, .05), (.5, -.5))])
+gb = [snug_(th, .014) + np.array([0, TUG - gy, 0]) for th in np.linspace(math.radians(96), math.radians(264), 24)]
+belt(har, gb, [np.array([math.sin(th), 0, math.cos(th)]) for th in np.linspace(math.radians(96), math.radians(264), 24)], .058, .010, tip=False)
+# The back strap lies along the spine from the pad to the tail, and parts round the dock under it (the crupper).
+tail_ = max(p[1] for p in CO[np.abs(CO[:, 0] - XC) < .03][np.newaxis][0] if p[2] > 1.2)
+def spine_(y):
+    h_ = tree.ray_cast(Vector((XC, y, 2.2)), Vector((0, 0, -1)))[0]; return np.array([XC, y, h_[2]])
+sp = np.array([spine_(y) for y in np.arange(TUG + .05, tail_ - .05, .035)])
+for _ in range(1): sp[1:-1] = (sp[:-2] + 2 * sp[1:-1] + sp[2:]) / 4
+sn = [skinned(p, 0)[1] for p in sp]; sn = [np.array([0, n[1], n[2]]) for n in sn]
+sp = np.array([p + n * .0035 for p, n in zip(sp, sn)])
+belt(har, sp, sn, .028, .006); buckle(har, sp[4] + sn[4] * .003, sn[4], sp[5] - sp[4], .028)
 def hoop(c, axis, r, w):
     axis = np.asarray(axis, float); axis /= np.linalg.norm(axis); a = np.cross(axis, [0, 0, 1.0]) if abs(axis[2]) < .9 else np.array([1.0, 0, 0]); a /= np.linalg.norm(a); b = np.cross(axis, a)
     har.tube(HI, [c + r * (a * math.cos(t) + b * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 18, endpoint=False)], [axis] * 18, circ(w), closed=True)
 for sg in (-1, 1):
-    c, n = on(TUG, sg * .085, .066); hoop(c, (0, 1, 0), .024, .0045)                                            # terrets: the reins run through
-    c, n = on(TUG, sg * .50, 0)
-    c = np.array([XC + sg * .425, TUG, 1.02]); hoop(c, (0, 1, 0), .040, .007)                                   # tug loops: the shafts run through
-    a, _ = on(TUG, sg * .40, .02)
-    har.tube(HB, [a, np.array([XC + sg * .415, TUG, 1.09]), c + [0, 0, .042]], [np.array([sg, 0, 0.0])] * 3, strap(.034, .008))
-    e = bp[0] if sg < 0 else bp[-1]                                                                               # breeching strap forward to the shaft
-    har.tube(HB, [e, np.array([XC + sg * .425, .0, 1.03])], [np.array([sg, 0, 0.0])] * 2, strap(.028, .008))
+    c, n = on(TUG, sg * .085, .066); hoop(c, (0, 1, 0), .022, .0038)                                            # terrets: the reins run through
+    f_, n = on(TUG, sg * .085, .032); har.tube(HI, [f_, (f_ + c) / 2, c - (c - f_) / np.linalg.norm(c - f_) * .020], [np.array([0, 1.0, 0])] * 3, circ(.0055, 7))
+    c = np.array([XC + sg * .425, TUG, 1.02])                                                                     # tug loops, leather: the shafts run through
+    th = np.linspace(0, 2 * math.pi, 18, endpoint=False); rd = np.stack([np.sin(th), 0 * th, np.cos(th)], 1)
+    belt(har, c + rd * .043, rd, .036, .008, free=True, closed=True)
+    a, n = on(TUG, sg * .33, .016); g, gn = on(TUG, sg * .24, .036); top_ = c + np.array([0, 0, .047])
+    belt(har, [g, a, a * .5 + top_ * .5, top_], [gn, n, X1 * sg + [0, 0, .25], X1 * sg + [0, 0, .25]], .034, .007, free=True)
+    buckle(har, a * .72 + top_ * .28 + n * .005, X1 * sg + np.array([0, 0, .3]), a - top_, .034)
+    e, eu = (bp[0], bu[0]) if sg < 0 else (bp[-1], bu[-1])                                                     # breeching strap forward to the shaft
+    hoop(e + eu * .010, eu, .021, .0035); f_ = np.array([XC + sg * .418, .0, 1.02])
+    belt(har, [e + eu * .010, e * .5 + f_ * .5 + eu * .004, f_], [eu, X1 * sg, X1 * sg], .026, .006, free=True)
 print("RESULT harness: collar", np.round(chest[0], 2), "front", round(chest[:, 1].min(), 2), "breeching rear", round(seat_[:, 1].max(), 2), "widest", round(np.abs(np.array(har.v)[:, 0] - XC).max(), 3))
 
 # ------------------------------------------------------------------ weights and output
@@ -632,6 +730,7 @@ def stiff(m):
 
 
 BODY = ("Spine", "Pelvis", "Stomach")
+THIGH = .85
 sadW = stiff(sad)
 # The girth's ends move with the flaps over them, so they never show through; the belly part moves with the belly (B1316).
 def girth_skin():
@@ -649,7 +748,31 @@ def girth_skin():
 padW = skin(pad, BODY, 3) + girth_skin()
 for k, t in gir.t.items(): pad.tri(k, *[x + len(pad.v) for x in t])
 pad.v += gir.v; pad.uv += gir.uv
-harW = skin(har, BODY, 1) + colW2
+harW = skin(har, BODY, 1)
+for i, p in enumerate(har.v):
+    if p[1] > -.24: continue
+    d = np.sqrt(np.sum((CV - p) ** 2, 1)); j = int(d.argmin()); k = 1 - sm(d[j] / .16)       # the neck strap's ends move with the collar
+    acc = {n: w * (1 - k) for n, w in harW[i]}
+    for n, w in colW2[j]: acc[n] = acc.get(n, 0) + w * k
+    t = sorted(acc.items(), key=lambda x: -x[1])[:4]; tot = sum(x[1] for x in t); harW[i] = [(n, w / tot) for n, w in t]
+# The breeching goes part of the way with each thigh, or the leg that is back comes through it.
+legW = skin(har, BODY + ("Thing",), 0); H_ = np.array(har.v); near_ = [i for i in range(len(H_)) if np.min(np.sum((BV - H_[i]) ** 2, 1)) < .05 ** 2 and H_[i, 1] > .2]; HN = H_[near_]
+for i in near_:
+    acc = {}; d2 = np.sum((HN - H_[i]) ** 2, 1); k = THIGH * sm((H_[i, 1] - .2) / .2)
+    for j in np.where(d2 < .13 ** 2)[0]:
+        g = math.exp(-d2[j] / .07 ** 2)
+        for n, w in legW[near_[j]]: acc[n] = acc.get(n, 0) + w * g
+    tot = sum(acc.values()); acc = {n: w / tot * k for n, w in acc.items()}
+    for n, w in harW[i]: acc[n] = acc.get(n, 0) + w * (1 - k)
+    t = sorted(acc.items(), key=lambda x: -x[1])[:4]; tot = sum(x[1] for x in t); harW[i] = [(n, w / tot) for n, w in t]
+near_ = set(near_)                                       # and the hip straps lean with it from halfway down
+for i, p in enumerate(har.v):
+    if i in near_ or not .25 < p[1] < .72 or abs(p[0] - XC) < .12: continue
+    d = np.sum((H_[list(near_)] - p) ** 2, 1); j = list(near_)[int(d.argmin())]; k = 1 - sm(math.sqrt(d.min()) / .36)
+    acc = {n: w * (1 - k) for n, w in harW[i]}
+    for n, w in harW[j]: acc[n] = acc.get(n, 0) + w * k
+    t = sorted(acc.items(), key=lambda x: -x[1])[:4]; tot = sum(x[1] for x in t); harW[i] = [(n, w / tot) for n, w in t]
+harW += colW2
 for k, t in col.t.items(): har.tri(k, *[x + len(har.v) for x in t])
 har.v += col.v; har.uv += col.uv
 sets = [(sad, sadW), (pad, padW), (blk, skin(blk, BODY, 1)), (bands, skin(bands, ("Head",))), (halter, skin(halter, ("Head",), 1)), (boots, skin(boots)), (har, harW)]
@@ -725,6 +848,33 @@ base_ = BROWN * (1 - .38 * groove)[..., None] * np.ones((1, SW, 1)) * (1 - .6 * 
 Image.fromarray(np.clip(base_ * (1 - st[..., None]) + np.array([186, 160, 118.0]) * st[..., None], 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_seam_diff.png"))
 
 
+# Braided rope (B1984), gray for the material to color: u once around, v every 25 mm. Sixteen strands cross over and under.
+RN = 128
+ry, rx = np.mgrid[0:RN, 0:RN] / RN
+def strands(u, v):
+    """Height and share of the strand on top of a braid of diamonds, four around and four along."""
+    a_, b_ = (u + v) * 4, (u - v) * 4; over_ = (np.floor(a_) + np.floor(b_)) % 2 < 1
+    x_ = np.where(over_, a_ % 1, b_ % 1) - .5; l_ = np.where(over_, b_ % 1, a_ % 1) - .5
+    return np.sqrt(np.clip(1 - (x_ * 1.9) ** 2, 0, 1)) * (1 - .55 * (2 * l_) ** 2), x_, np.where(over_, a_, b_)
+rh, rt, rid = strands(rx, ry)
+fib = np.sin((rt * 5 + np.where(rid > 0, 0, .3)) * 2 * math.pi) * .035 + np.random.default_rng(11).normal(0, .02, (RN, RN))
+rp = np.clip(.42 + .58 * rh + fib, 0, 1) * 235
+Image.fromarray(np.clip(np.dstack([rp] * 3), 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_rope_diff.png"))
+normal(rh + fib * .8, 3.0, os.path.join(TEX, "tack_rope_nor.png"))
+# Black harness leather (B1984): u across the strap, v every 25 mm. A pressed line and five waxed stitches along each edge.
+HW, HV = 256, 256
+lg = g_[:HV, :HW] if g_.shape[0] >= HV else np.ones((HV, HW))
+su, sv = (np.arange(HW) + .5) / HW, (np.arange(HV) + .5) / HV * 5 % 1
+hh = np.ones((HV, HW)); hc_ = np.ones((HV, HW, 3)) * np.array([41, 35, 32.0]) * (1 + (lg - 1) * .9)[..., None]
+for e_ in (.17, .83):
+    ln = np.exp(-((su - e_) / .022) ** 2)[None] * np.ones((HV, 1)); hh -= ln * .5; hc_ *= (1 - .35 * ln)[..., None]
+    sti = (np.clip((.36 - np.abs(sv - .5)) / .06, 0, 1)[:, None] * np.clip((.016 - np.abs(su - e_)) / .006, 0, 1)[None]); hh += sti * .45
+    hc_ = hc_ * (1 - sti[..., None]) + np.array([150, 132, 102.0]) * sti[..., None]
+worn_ = np.clip((np.abs(su - .5) - .44) / .06, 0, 1)[None, :, None]; hc_ = hc_ * (1 + worn_ * .45)
+Image.fromarray(np.clip(hc_, 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_strap_diff.png"))
+normal(hh * 2 + (lg - 1) * 1.2, 1.3, os.path.join(TEX, "tack_strap_nor.png"))
+
+
 normal(hgt, 2.2, os.path.join(TEX, "tack_quilt_nor.png"))
 # Blanket: bands run down the sides; x is along the horse (0.91 m, one repeat), y down the side (0.25 m a repeat).
 import subprocess
@@ -748,9 +898,9 @@ if PREVIEW:
         else: p.inputs[0].default_value = (*[c ** 2.2 for c in col], 1)
         return m
     X = lambda n: os.path.join(TEX, n)
-    M = {"tack_english_leather": mat("el", (1, 1, 1), X("tack_saddle_diff.jpg"), .5), "tack_english_seam": mat("es", (1, 1, 1), X("tack_seam_diff.png"), .55), "tack_english_black": mat("eb", (.12, .1, .095), None, .5), "tack_halter_red": mat("hr", (.35, .04, .03)), "tack_iron": mat("ir", (.8, .8, .79), None, .25, .9),
+    M = {"tack_english_leather": mat("el", (1, 1, 1), X("tack_saddle_diff.jpg"), .5), "tack_english_seam": mat("es", (1, 1, 1), X("tack_seam_diff.png"), .55), "tack_english_black": mat("eb", (.12, .1, .095), None, .5), "tack_strap": mat("hs2", (1, 1, 1), X("tack_strap_diff.png"), .6), "tack_halter_red": mat("hr", (.35, .04, .03)), "tack_iron": mat("ir", (.8, .8, .79), None, .25, .9),
          "tack_pad": mat("pd", (1, 1, .98), X("tack_quilt_diff.png"), .9, 0, (16, 16, 0)), "tack_pad_trim": mat("pt", (.12, .14, .22), None, .8),
-         "tack_blanket": mat("bl", (1, 1, 1), X("tack_blanket_diff.png"), .95, 0, (1 / .91, 4, .565 / .91)), "tack_boot": mat("bo", (.16, .15, .15), None, .6), "bridle": mat("br", (.13, .11, .10), None, .5)}
+         "tack_blanket": mat("bl", (1, 1, 1), X("tack_blanket_diff.png"), .95, 0, (1 / .91, 4, .565 / .91)), "tack_boot": mat("bo", (.16, .15, .15), None, .6), "tack_strap": mat("hs2", (1, 1, 1), X("tack_strap_diff.png"), .6), "tack_halter_red": mat("hr", (.55, .07, .06), None, .8), "bridle": mat("br", (.13, .11, .10), None, .5)}
     tn = {"horse_tack": mat("ht", (1.3, 1.02, .80), X("horse_tack_diff.jpg"), .6), "horse_coat": mat("hc", (1, 1, 1), os.path.join(ART, "../../Breeds/Art/Textures/horse_coat_pasofino_chestnut.jpg"), .6),
           "horse_hair": mat("hh", (.2, .13, .1)), "horse_eye": mat("he", (.05, .04, .04), None, .1), "horse_shoe": mat("hs", (.4, .4, .4))}
     for o in bpy.data.objects:
