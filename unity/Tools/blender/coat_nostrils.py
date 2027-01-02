@@ -2,7 +2,7 @@
 close they read as pearls set in the muzzle. A nostril is a hole lined with dark skin, whatever the coat. The shape comes from
 the model: data/paint_coat_nostrils.png holds how deep the dent is, for the part of the picture given by BOX (of 4096).
 Pictures whose nostrils are dark already are left alone. A finished picture carries "+nose" in its note and is skipped.
-Run last, after coat_white.py, from unity/:
+Run after coat_white.py and before coat_blaze.py, from unity/:
 python3 Tools/blender/coat_nostrils.py"""
 import glob, os, sys
 import numpy as np
