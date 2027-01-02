@@ -210,7 +210,7 @@ def materials():
     spec("dive_fan", "dive_redcoral_diff", color=(0.80, 0.42, 0.95), smooth=0.2, emit=0.20, cull="off")
     spec("dive_grass", "dive_weed_diff", color=(0.75, 0.82, 0.55), smooth=0.25, cull="off", emit=0.04)
     spec("dive_kelp", "dive_weed_diff", color=(1.45, 0.92, 0.42), smooth=0.3, cull="off", emit=0.05)
-    spec("dive_stipe", color=(0.30, 0.27, 0.10), smooth=0.3)
+    spec("dive_stipe", color=(0.52, 0.44, 0.17), smooth=0.3)
     spec("dive_dollar", "dive_dollar_diff", smooth=0.1)
     spec("dive_gold", "dive_gold_diff", "dive_gold_nor", smooth=0.6, metal=0.8)
     spec("dive_glass_green", color=(0.20, 0.55, 0.40), smooth=0.45, emit=0.05)
@@ -331,49 +331,71 @@ def seaweed():
 
 
 def kelp(name, seed):
-    """Giant kelp: four stipes 6 to 8 m tall, with a ruffled blade and a float at every joint, leaning with the water."""
+    """Giant kelp: four stipes 6 to 8 m tall that rise from one holdfast and bend with the water, a long strap of a blade on a
+    gas bladder at every joint (B1984, build 3769: four straight dark poles with short leaves and loose black balls read
+    as bamboo). The sea city's own, taller kelp is build_mer_life.py's."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world"))
+    from leaves_up import leaves_up
     r = random.Random(seed)
     leaves, stems = bmesh.new(), bmesh.new()
     for q in range(4):
         a0 = q * 1.7 + r.uniform(0, 1)
-        x0, y0, H, ph = math.cos(a0) * 0.32, math.sin(a0) * 0.32, r.uniform(5.8, 8.0), r.uniform(0, 6.3)
+        x0, y0, H, ph = math.cos(a0) * 0.36, math.sin(a0) * 0.36, r.uniform(5.8, 8.0), r.uniform(0, 6.3)
 
         def at(z):
             t = z / H
-            return Vector((x0 + 0.95 * t * t + 0.20 * math.sin(z * 0.9 + ph) * t, y0 + 0.30 * t * t + 0.20 * math.cos(z * 0.75 + ph) * t, z - 0.08))
+            part, bend = 0.22 + 0.78 * min(1.0, z / 2.2) ** 0.8, 0.05 + 0.24 * t
+            return Vector((x0 * part + 0.95 * t * t + bend * math.sin(z * 1.15 + ph), y0 * part + 0.30 * t * t + bend * math.cos(z * 0.95 + ph), z - 0.08))
         P, UV = [], []
-        for k in range(15):
-            z = H * k / 14
-            rad = 0.022 * (1 - 0.55 * k / 14)
+        for k in range(17):
+            z = H * k / 16
+            rad = 0.019 * (1 - 0.55 * k / 16)
             c = at(z)
-            P.append([c + Vector((math.cos(j / 5 * math.tau) * rad, math.sin(j / 5 * math.tau) * rad, 0)) for j in range(5)])
-            UV.append([(j / 5, z) for j in range(5)])
+            P.append([c + Vector((math.cos(j / 4 * math.tau) * rad, math.sin(j / 4 * math.tau) * rad, 0)) for j in range(4)])
+            UV.append([(j / 4, z) for j in range(4)])
         grid(stems, P, UV, wrap=True)
-        z, k = 0.35, 0
+        z, k = 0.45, 0
         while z < H:
             t = z / H
-            a = k * 2.5 + q + r.uniform(-0.5, 0.5)
+            a = k * 2.4 + q + r.uniform(-0.5, 0.5)
             out = Vector((math.cos(a), math.sin(a), 0))
             side = Vector((-out.y, out.x, 0))
-            Lb, W = r.uniform(0.55, 0.95) * (0.75 + 0.5 * math.sin(math.pi * min(1, t + 0.15))), r.uniform(0.055, 0.085)
-            base = at(z)
-            tw = r.uniform(-0.9, 0.9)
+            L, W, base = r.uniform(1.05, 1.65) * (1.05 - 0.35 * t), r.uniform(0.065, 0.10), at(z)
+            rise, sweep, tw = r.uniform(0.3, 0.62) + 0.35 * max(0, 0.3 - t), r.uniform(-0.25, 0.25), r.uniform(-1.3, 1.3)
+            droop, wave, roll = r.uniform(0.10, 0.34), r.uniform(0.05, 0.10), r.uniform(0, 6.3)
             P, UV = [], []
-            for i in range(6):
-                e = i / 5
-                c = base + out * (0.05 + Lb * e * 0.86) + Vector((0.12 * e * e, 0, Lb * (0.42 * e - 0.62 * e * e))) + side * 0.05 * math.sin(e * 5 + k)
-                w = W * (math.sin(math.pi * min(1, e * 0.88 + 0.10)) ** 0.65 + 0.03)
-                d = side * math.cos(tw * e) + Vector((0, 0, math.sin(tw * e)))
-                P.append([c + d * w * j + Vector((0, 0, 0.018 * math.sin(e * 19 + j * 2 + k) * abs(j))) for j in (-1, 0, 1)])
+            for i in range(7):
+                e = i / 6
+                c = base + out * (0.09 + L * (0.84 * e - 0.30 * e * e)) + side * (sweep * L * e * e + wave * L * math.sin(5.2 * e + roll) * e) + Vector((0.46, 0.15, 0)) * L * e * e
+                c += Vector((0, 0, L * (rise * e - (rise * 0.72 + 0.06) * e * e - droop * e ** 4 + 0.6 * wave * math.sin(6.5 * e + roll * 1.7) * e)))
+                w = W * (math.sin(math.pi * min(1, e * 0.90 + 0.07)) ** 0.62 * (1 - 0.25 * e) + 0.02)
+                turn = tw * e + 0.5 * math.sin(4.0 * e + roll)
+                d = side * math.cos(turn) + Vector((0, 0, math.sin(turn)))
+                P.append([c + d * w * j + Vector((0, 0, (0.020 * math.sin(e * 24 + j * 2.1 + k) * (1 - 0.5 * e) + 0.009) * abs(j))) for j in (-1, 0, 1)])
                 UV.append([(j / 2 + 0.5, e) for j in (-1, 0, 1)])
             grid(leaves, P, UV)
-            stems.loops.layers.uv.verify()
-            res = bmesh.ops.create_icosphere(stems, subdivisions=1, radius=0.030)
-            for v in res["verts"]:
-                v.co = base + out * 0.045 + Vector((v.co.x, v.co.y, v.co.z * 1.7))
-            z += r.uniform(0.20, 0.30) * (1.25 - 0.45 * t)
+            # the bladder: a drop as long as a finger, from the stipe to the foot of the blade
+            P = [[base + out * x + (side * math.cos(j / 4 * math.tau) + Vector((0, 0, 1)) * math.sin(j / 4 * math.tau)) * w for j in range(4)] for x, w in ((0.0, 0.006), (0.045, 0.024), (0.10, 0.010))]
+            grid(stems, P, [[(j / 4, e) for j in range(4)] for e in (0, 0.5, 1)], wrap=True)
+            z += r.uniform(0.26, 0.37) * (1.25 - 0.45 * t)
             k += 1
-    return join([obj("blades", leaves, "dive_kelp"), obj("stems", stems, "dive_stipe")], name)
+    for q in range(22):                                     # the holdfast: a knot of little roots gripping the bottom
+        a, reach, h = q * 2.4 + r.uniform(-0.3, 0.3), r.uniform(0.15, 0.38), r.uniform(0.08, 0.26)
+        o, s_ = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        P = []
+        for i in range(5):
+            e = i / 4
+            c = o * (0.04 + reach * e ** 1.2) + s_ * (0.04 * math.sin(5 * e + q)) + Vector((0, 0, h * (1 - e) ** 1.4 + 0.04 * math.sin(math.pi * e) - 0.05 * e))
+            w = 0.020 * (1 - 0.5 * e)
+            P.append([c + s_ * math.cos(j / 3 * math.tau) * w + Vector((0, 0, math.sin(j / 3 * math.tau) * w)) for j in range(3)])
+        grid(stems, P, [[(j / 3, i) for j in range(3)] for i in range(5)], wrap=True)
+    blades = obj("blades", leaves, "dive_kelp")
+    bm = bmesh.new()
+    bm.from_mesh(blades.data)
+    leaves_up(bm, bm.faces)                                 # a single sheet whose face looks down is drawn near black
+    bm.to_mesh(blades.data)
+    bm.free()
+    return join([blades, obj("stems", stems, "dive_stipe")], name)
 
 
 def staghorn():

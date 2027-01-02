@@ -48,6 +48,7 @@ def scales(path_col, path_nor, top, bottom, belly, w=512, h=1024, across=34, row
     grad = _smooth(v, 0.05, 0.95)[..., None]
     base = top * (1 - grad) + bottom * grad
     front = np.exp(-((u - 0.5) / 0.16) ** 2)[..., None]   # belly band
+    front = front * (1 - _smooth(v, 0.66, 0.86))[..., None]      # the pale belly ends above the fin: its root, dark all round, sat on it like a cuff
     base = base * (1 - 0.55 * front) + belly * 0.55 * front
     shade = (0.72 + 0.38 * hgt + 0.10 * (j - 0.5))[..., None] * (1 - 0.3 * rim[..., None])
     # iridescent sheen: a little hue shift across each scale
@@ -92,7 +93,7 @@ def fin(path_col, colour, w=1024, h=1024, rays=24, root=None, path_nor=None, see
     gx = phi / half * 7 + 0.5 * (row % 2); fx = gx - np.floor(gx) - 0.5
     sc = np.clip(1 - np.sqrt((fx / 0.6) ** 2 + (fy / 1.05) ** 2), 0, 1)
     edge = _smooth(np.sqrt((fx / 0.6) ** 2 + (fy / 1.05) ** 2), 0.7, 1.0)
-    on = 1 - _smooth(rho + 0.05 * np.cos(phi * 9) + 0.05 * (1 - one), 0.3, 0.52)
+    on = 1 - _smooth(rho + 0.05 * np.cos(phi * 9) + 0.05 * (1 - one), 0.38, 0.72)      # scaled flesh well out into the fin: it began as a bare sheet against the scaled tail (build 3769)
     c = np.array(colour, np.float32); r0 = np.array(root if root is not None else colour, np.float32)
     out = _smooth(rho, 0.2, 0.62)[..., None]
     base = r0 * (1 - out) + c * out
@@ -101,8 +102,10 @@ def fin(path_col, colour, w=1024, h=1024, rays=24, root=None, path_nor=None, see
     mem = base * (0.96 + mott[..., None]) + 0.10 * far         # the membrane pales where it thins
     rgb = mem * (1 - 0.42 * (ray * joints * (1 - on))[..., None])      # rays are darker and solid
     rgb = rgb * (1 - on[..., None]) + (base * (0.74 + 0.42 * sc[..., None]) * (1 - 0.28 * edge[..., None])) * on[..., None]
-    alpha = 0.97 - 0.52 * _smooth(rho, 0.32, 0.95)
-    alpha = np.maximum(alpha, (0.96 - 0.16 * far[..., 0]) * ray)
+    # All the see-through is in this picture, none in the material's color: a material at 0.78 let the end of the tail show
+    # through the root of the fin as a dark V (build 3769).
+    alpha = 0.99 - 0.64 * _smooth(rho, 0.46, 0.98)
+    alpha = np.maximum(alpha, (0.92 - 0.30 * far[..., 0]) * ray)
     alpha = np.maximum(alpha, 0.99 * on)
     # frayed edge: the membrane stops a little short of the ray tips, unevenly
     short = 1.085 - 0.035 * np.abs(np.sin((g + wob) * np.pi * 2)) - 0.02 * rng.random(rays + 3)[np.clip(np.floor(g), 0, rays + 2).astype(int)]
