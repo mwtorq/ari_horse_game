@@ -739,8 +739,41 @@ namespace World.EditorTools
                 g.prototypes = g.prototypes.Append(g.prototypes[tallAt]).ToArray();
                 g.sizes = g.sizes.Append(new Vector4(1.0f, 1.7f, 1.05f, 2.2f)).ToArray();
                 g.banks = WorldTown.RiverMiddles();
+                var grain = GrainTuft(g.prototypes[tallAt]);
+                if (grain != null)
+                {
+                    g.grain = g.prototypes.Length;
+                    g.prototypes = g.prototypes.Append(grain).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.9f, 1.15f, 0.68f, 0.8f)).ToArray();          // StyleLook draws it a third taller, as it does the grass: to the hip
+                }
             }
             return g;
+        }
+
+        /// <summary>A tuft of ripe wheat (B1984, Tools/world/make_grain.py) in the grass's own material with its own picture.</summary>
+        static GameObject GrainTuft(GameObject grass)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/FieldGrain.fbx");
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_grain_atlas.png");
+            var blades = grass.GetComponentInChildren<MeshRenderer>(true);
+            var mesh = src != null ? src.GetComponentInChildren<MeshFilter>(true) : null;
+            if (mesh == null || tex == null || blades == null)
+            {
+                Debug.LogError("[World] the wheat is missing: its fields stay bare");
+                return null;
+            }
+            var mat = new Material(blades.sharedMaterial) { name = "field_grain" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/field_grain.mat");
+            var go = new GameObject("FieldGrain");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Gen}/Prefabs/FieldGrain.prefab");
+            UnityEngine.Object.DestroyImmediate(go);
+            return prefab;
         }
 
         // ------------------------------------------------------------------ tiles
