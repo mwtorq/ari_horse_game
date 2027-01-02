@@ -795,6 +795,7 @@ def export(obs, name, smooth=False):
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
                              object_types={'MESH', 'EMPTY'}, mesh_smooth_type='EDGE' if smooth else 'FACE', use_mesh_modifiers=True,
                              path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../blender"))); import turn_faces; turn_faces.after(os.path.join(MODELS, name + ".fbx"), sheets=name == "Sleigh")   # no face left pointing inward (B2565)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs if o.type == 'MESH')
     print("RESULT model", name, "tris", tris)
 
@@ -12085,22 +12086,42 @@ def _cattail(m, x, y, h_, lx, ly, stalk="g_leaf"):
     turned("t_dunegrass", [(l_, 0.0036), (l_ + 0.05, 0.0042), (l_ + 0.14 * size, 0.0008)], 4)
 
 
+def _shoot(m, rnd, x, y, h, n, mat="t_reed", w=(0.018, 0.03), segs=3, z=0.0):
+    """One shoot of reed or cattail: n leaves that come up together from one foot and part in a flat fan, the outer ones
+    shorter and lower, one now and then folded over (B1984, build 3770: each leaf stood alone out of bare ground)."""
+    plane = rnd.uniform(0, math.pi)
+    for k in range(n):
+        side = -1 if k % 2 else 1
+        out = (k // 2 + 0.5) / max(1, n / 2)                                       # 0 in the middle of the fan, 1 at its edge
+        old = out > 0.6 and rnd.random() < 0.4
+        face = plane + (0 if side > 0 else math.pi) + rnd.uniform(-0.35, 0.35)
+        _reed_blade(m, "t_dunegrass" if old else mat, x + math.cos(face) * 0.012 * k, y + math.sin(face) * 0.012 * k, h * (1.0 - 0.42 * out) * rnd.uniform(0.86, 1.08),
+                    rnd.uniform(*w), face, 0.02 + 0.24 * out * rnd.uniform(0.6, 1.3),
+                    rnd.uniform(1.9, 2.6) if rnd.random() < 0.12 else rnd.uniform(0.15, 0.6) + 0.5 * out, rnd.uniform(-0.6, 0.6), segs=segs, z=z)
+
+
+def _reed_mat(m, rnd, spots, n, spread, z=lambda y: 0.0):
+    """Last year's leaves round the foot of a reed bed: straw, broken over and lying every way, with short new green among it."""
+    for k in range(n):
+        x, y = spots[k % len(spots)]
+        x, y, green = x + rnd.gauss(0, spread), y + rnd.gauss(0, spread), rnd.random() < 0.25
+        _flat_blade(m, "t_reed" if green else "t_dunegrass", x, y, rnd.uniform(0.2, 0.45) if green else rnd.uniform(0.3, 0.75), rnd.uniform(0.014, 0.026), rnd.uniform(0, 2 * math.pi),
+                    rnd.uniform(0.1, 0.6) if green else rnd.uniform(0.5, 1.2), rnd.uniform(0.4, 1.0), rnd.uniform(-0.8, 0.8), segs=2, z=z(y) - 0.02)
+
+
 def c_cattails():
     """A clump of cattails for a pond's edge: long green leaves that arch over, a few dry straw ones low down, and brown
     seed heads on round stalks."""
     import random as _r
     rng = _r.Random(1117)
     m = Mesh("Cattails")
-    for k in range(46):
-        a_, r_ = rng.uniform(0, 6.283), 0.42 * math.sqrt(rng.random())
-        dry = k % 7 == 0
-        out = a_ + rng.uniform(-0.9, 0.9)                                         # leaves lean out from the middle of the clump
-        _reed_blade(m, "t_dunegrass" if dry else "t_reed", r_ * math.cos(a_), r_ * math.sin(a_),
-                    rng.uniform(0.6, 1.0) if dry else rng.uniform(1.15, 1.95), rng.uniform(0.02, 0.032), out,
-                    0.03 + 0.22 * r_ * rng.uniform(0.4, 1.6), rng.uniform(0.9, 1.7) if dry else rng.uniform(0.15, 0.85), rng.uniform(-0.8, 0.8))
-    for k in range(7):
-        a_, r_ = rng.uniform(0, 6.283), 0.38 * math.sqrt(rng.random())
-        _cattail(m, r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), stalk="t_reed")
+    spots = [(r_ * math.cos(a_), r_ * math.sin(a_)) for a_, r_ in ((rng.uniform(0, 6.283), 0.44 * math.sqrt(rng.random())) for _ in range(13))]
+    for x, y in spots:
+        _shoot(m, rng, x, y, rng.uniform(1.25, 1.95), rng.randint(3, 5), w=(0.02, 0.032))
+    for k in range(7):                                                            # a stalk comes up in the middle of its own leaves
+        x, y = spots[k]
+        _cattail(m, x, y, rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), stalk="t_reed")
+    _reed_mat(m, rng, spots, 90, 0.11)
     return m.finish()
 
 
@@ -13209,7 +13230,7 @@ def c_pologoal():
         m.beam("t_rope", (-0.02, -0.166, 0.36 + 0.3 * k), (0.02, -0.166, 0.44 + 0.3 * k), 0.008)
     for z in (0.31, 1.40, 2.30, 2.96):
         m.cyl("t_wood", (0, 0, z), 0.166, 0.025, sides=28)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def c_pololines():
@@ -13237,7 +13258,7 @@ def c_pololines():
     line(0, -3.0, 0, 3.0)
     for sx in (-49.0, 49.0):
         line(sx, -120.1, sx, 120.1)
-    return m.finish()
+    return m.finish(recalc=False)                                            # laid face up: recalc turned a fifth of the lengths face down, where the game draws nothing
 
 
 def c_poloscore():
@@ -13271,17 +13292,15 @@ def c_reeds():
     rnd = random.Random(1201)
     m = Mesh("Reeds")
     tufts = [(rnd.uniform(0, 2 * math.pi), 0.62 * math.sqrt(rnd.random())) for _ in range(8)]         # they come up in tufts, not evenly
-    for k in range(50):
+    spots = []
+    for k in range(15):
         ta, tr = tufts[k % 8]
-        px, py = tr * math.cos(ta) + rnd.gauss(0, 0.07), tr * math.sin(ta) + rnd.gauss(0, 0.07)
-        a, rr = math.atan2(py, px), math.hypot(px, py)
-        dry = k % 11 == 5
-        _reed_blade(m, "t_dunegrass" if dry else "t_reed", rr * math.cos(a), rr * math.sin(a),
-                    rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0), rnd.uniform(0.018, 0.03), a + rnd.uniform(-1.2, 1.2),
-                    0.03 + 0.16 * rr * rnd.uniform(0.3, 1.6), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8))
+        spots.append((tr * math.cos(ta) + rnd.gauss(0, 0.08), tr * math.sin(ta) + rnd.gauss(0, 0.08)))
+        _shoot(m, rnd, *spots[-1], rnd.uniform(1.1, 2.0), rnd.randint(3, 4))
     for k in range(6):
-        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.1, 0.6)
-        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1), stalk="t_reed")
+        x, y = spots[k * 2]
+        _cattail(m, x, y, rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1), stalk="t_reed")
+    _reed_mat(m, rnd, spots, 110, 0.12)
     return m.finish()
 
 
@@ -13296,13 +13315,12 @@ def c_reedbed():
     rnd = random.Random(1985)
     m = Mesh("ReedBed")
     tufts = [(-3.3 + 6.6 * (k + rnd.uniform(0.1, 0.9)) / 15, rnd.uniform(-0.75, 0.3)) for k in range(15)]
-    for k in range(160):
+    for k in range(45):
         tx, ty = tufts[k % 15]
         px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.12)
-        dry = k % 9 == 4
-        end = 1.0 - 0.45 * (abs(px) / 3.5) ** 2                                   # lower toward both ends, so the bed tails off
-        _reed_blade(m, "t_dunegrass" if dry else "t_reed", px, py, (rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0)) * end, rnd.uniform(0.028, 0.046),
-                    rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8), segs=3, z=BANK_SLOPE * py)
+        end = 1.0 - 0.45 * min(1.0, abs(px) / 3.5) ** 2                           # lower toward both ends, so the bed tails off
+        _shoot(m, rnd, px, py, rnd.uniform(1.05, 2.0) * end, rnd.randint(3, 4), w=(0.026, 0.042), z=BANK_SLOPE * py)
+    _reed_mat(m, rnd, [(x, y + 0.2) for x, y in tufts], 110, 0.2, z=lambda y: BANK_SLOPE * y)
     for k in range(9):
         tx, ty = tufts[(k * 4) % 15]
         _cattail(m, tx + rnd.gauss(0, 0.15), ty + rnd.gauss(0, 0.1), rnd.uniform(1.2, 1.8) + BANK_SLOPE * ty, rnd.uniform(-0.12, 0.12), rnd.uniform(-0.1, 0.1), stalk="t_reed")
@@ -13548,13 +13566,19 @@ def c_reedbelt():
     farther off. Laid along the shore by reed_shores.py."""
     import random
     out = []
-    for name, tufts_n, per, segs, wide, heads in (("ReedBelt", 20, 11, 2, 1.3, 7), ("ReedBelt_Far", 20, 4, 1, 3.6, 0)):
+    for name, tufts_n, per, segs, wide, heads in (("ReedBelt", 20, 11, 2, 1.3, 6), ("ReedBelt_Far", 20, 4, 1, 3.6, 0)):
         rnd = random.Random(1984)
         m = Mesh(name)
         for k in range(tufts_n):
             tx, ty = 2.0 * (2 * (k + rnd.random()) / tufts_n - 1), 0.72 * rnd.uniform(-1, 1) * (1 - 0.35 * abs(2 * k / tufts_n - 1))
             tall = rnd.uniform(0.78, 1.12)
             tone = rnd.random()
+            if segs > 1:                                                          # close by: shoots of leaves in fans over a mat of straw
+                spots = [(tx + rnd.gauss(0, 0.15), ty + rnd.gauss(0, 0.13)) for _ in range(3)]
+                for x, y in spots:
+                    _shoot(m, rnd, x, y, tall * rnd.uniform(1.15, 1.95), rnd.randint(3, 4), "t_dunegrass" if tone > 0.66 else "t_reed", w=(0.026, 0.04), segs=segs)
+                _reed_mat(m, rnd, spots, 7, 0.13)
+                continue
             for q in range(per):
                 px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.15)
                 dry = tone > 0.66 or q % 4 == 3
@@ -13785,7 +13809,7 @@ def c_rodeochutes():
             c = [Vector((x + 0.17 * math.cos(a), y - 0.07 - 0.02 * j, 1.72 + 0.20 * math.sin(a) - 0.01 * j)) for a in (math.tau * q / 12 for q in range(13))]
             for p, q in zip(c, c[1:]):
                 m.beam("t_rope", p, q, 0.022)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def _tubes(m, mat, pts, r, sides=8, r1=None):
@@ -13935,7 +13959,7 @@ def c_logbench():
     m._tag(ends, "t_wood_old")
     for x in (-0.52, 0.52):
         _log(m, (x, -0.24, 0.125), (x + 0.02, 0.24, 0.125), 0.135, seed=int(x * 10) + 31, wander=0.0, taper=0.98, sides=10)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def c_haystack():

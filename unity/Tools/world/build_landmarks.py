@@ -22,7 +22,7 @@ exec(compile(_src, "build_town_art.py", "exec"), _ns)
 _ns["ROUND"] = True            # B2169: posts, stools, cups and plinths with ten sides or more are shaded round
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stall_red": 1.3, "t_stall_green": 1.3, "t_stall_yellow": 1.3, "t_stall_blue": 1.3, "t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_tile_blue": 1.6, "t_tile_sage": 1.6, "t_concrete_pale": 5.0, "t_tile_red": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.6, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
+_ns["UVS"].update({"t_stall_red": 1.3, "t_stall_green": 1.3, "t_stall_yellow": 1.3, "t_stall_blue": 1.3, "t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_weave_brown": 0.6, "t_weave_gold": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_tile_blue": 1.6, "t_tile_sage": 1.6, "t_concrete_pale": 5.0, "t_tile_red": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.6, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 _ns["UVS"].update({"c_concrete_worn": 4.0})        # weathered concrete on landmarks, at the plain concrete's scale
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
@@ -1460,28 +1460,58 @@ def shelves(m, x, y, z, w=2.4, h=2.2, axis='x', seed=0, goods=True, mat="t_wood"
                 kind = rr.random()
                 def pos(du, zc):
                     return (x + u + du, y, zc) if axis == 'x' else (x, y + u + du, zc)
-                if kind < 0.3:                                           # a bottle or two: body, shoulder, neck
-                    for q in range(2 if gw > 0.2 else 1):
-                        r_ = min(0.055, gw / 4.4)
-                        du = r_ + q * (2 * r_ + 0.02)
-                        bm_ = rr.choice(("t_green", "g_tan", "t_blue", "t_white", "t_red"))
-                        m.cyl(bm_, pos(du, zz), r_, gh * 0.68, sides=6)              # cheap: 2 x 6 sides
-                        m.cyl(bm_, pos(du, zz + gh * 0.68), r_, gh * 0.3, sides=6, r1=r_ * 0.35)
-                    gw = (2 if gw > 0.2 else 1) * (2 * min(0.055, gw / 4.4) + 0.02)
-                elif kind < 0.45:                                        # a jar with a lid
-                    r_ = min(0.09, gw / 2)
-                    m.cyl(rr.choice(("g_cream", "g_orange", "t_canvas", "t_red")), pos(r_, zz), r_, min(gh, 0.22) * 0.85, sides=7)
-                    m.cyl("t_iron", pos(r_, zz + min(gh, 0.22) * 0.85), r_ * 1.05, 0.02, sides=7)
-                    gw = 2 * r_
+                clear, room = (h - 0.1) / n - 0.06, w / 2 - 0.05 - u
+                if kind < 0.22:                                          # B2561: a few bottles of one kind, labeled front and back (they were bare tubes)
+                    r_, bh, k_ = rr.uniform(0.032, 0.04), min(clear, rr.uniform(0.22, 0.3)), rr.randrange(8)
+                    num = max(1, min(rr.randint(2, 4), int(room / (2 * r_ + 0.015))))
+                    for q in range(num):
+                        bottle(m, *pos(r_ + q * (2 * r_ + 0.015), zz), r_, bh, (-math.pi / 2 if axis == 'x' else 0.0) + rr.uniform(-0.25, 0.25), rr, k=k_, both=True, sides=8)
+                    gw = num * (2 * r_ + 0.015)
+                elif kind < 0.42:                                        # a row of labeled tins with lids
+                    r_, k_ = rr.uniform(0.045, 0.06), rr.randrange(4)
+                    th = min(clear, r_ * rr.uniform(2.1, 2.6))
+                    num = max(1, min(rr.randint(2, 4), int(room / (2 * r_ + 0.012))))
+                    for q in range(num):
+                        c = pos(r_ + q * (2 * r_ + 0.012), zz)
+                        wrapped(m, "t_packs", c, (0, 0, 1), [(0, r_ * 0.95), (0.008, r_), (th * 0.92, r_), (th * 0.94, r_ * 0.94)], (k_ / 4, 0.0, (k_ + 1) / 4, 0.25), sides=12,
+                                spin=(math.pi / 2 if axis == 'x' else 0.0) + rr.uniform(-0.2, 0.2))
+                        m.cyl("t_brass", (c[0], c[1], zz + th * 0.93), r_ * 0.99, th * 0.07, sides=12)
+                    gw = num * (2 * r_ + 0.012)
                 elif kind < 0.62:                                        # a short row of books or folders
                     bh = min(max(gh, 0.22), (h - 0.1) / n - 0.06, 0.3)
                     book_row(m, *pos(0.1, 0)[:2], zz, 1, bh, axis)
                     gw = 0.2
-                else:                                                    # a boxed item with a label band
-                    c = pos(gw / 2, zz + gh / 2)
-                    m.box(rr.choice(cols), c, (gw, 0.32, gh) if axis == 'x' else (0.32, gw, gh))
-                    m.box("t_white", pos(gw / 2, zz + gh * 0.55), (gw * 0.7, 0.325, gh * 0.25) if axis == 'x' else (0.325, gw * 0.7, gh * 0.25))
+                else:                                                    # a printed package, one to three side by side, stacked where there is room
+                    bh = min(clear, rr.uniform(0.16, 0.3))
+                    bw, k_ = min(0.3, bh * rr.uniform(0.75, 1.15)), rr.randrange(12)
+                    num = max(1, min(rr.randint(1, 3), int(room / (bw + 0.01))))
+                    bd = rr.uniform(0.11, 0.2)
+                    for q in range(num):
+                        for t in range(2 if 2 * bh < clear else 1):
+                            package(m, *pos(bw / 2 + q * (bw + 0.01), zz + bh * (t + 0.5)), bw, bd, bh, k_, axis)
+                    gw = num * (bw + 0.01)
                 u += gw + rr.uniform(0.02, 0.1)
+
+
+def package(m, x, y, z, w, d, h, k, axis='x'):
+    """A box printed front and back with the k-th package of town_packs_diff.jpg (B2561), its middle at (x, y, z); axis = the way its
+    front runs."""
+    c, v = (k % 4) / 4, 1 - (k // 4 + 1) / 4
+    ex, ey = (w / 2, d / 2) if axis == 'x' else (d / 2, w / 2)
+    V = {(a, b, e): m.bm.verts.new((x + a * ex, y + b * ey, z + e * h / 2)) for a in (-1, 1) for b in (-1, 1) for e in (-1, 1)}
+    slot = m.slot("t_packs")
+    for nx, ny, nz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+        if nz:
+            q = [((-1, -1, nz), 0, 0), ((1, -1, nz), 1, 0), ((1, 1, nz), 1, 1), ((-1, 1, nz), 0, 1)]
+            q = q if nz > 0 else q[::-1]
+        else:
+            at = lambda t, e: (nx, t * nx, e) if nx else (-t * ny, ny, e)                 # t = to the right of someone facing it
+            q = [(at(-1, -1), 0, 0), (at(1, -1), 1, 0), (at(1, 1), 1, 1), (at(-1, 1), 0, 1)]
+        f = m.bm.faces.new([V[t] for t, a, b in q])
+        f.material_index = slot
+        f.normal_update()
+        front = not nz and (ny if axis == 'x' else nx)
+        m.own_uv[f] = {V[t]: ((c + 0.25 * (0.004 + 0.992 * a), v + 0.25 * (0.004 + 0.992 * b)) if front else (c + 0.25 * (0.045 + 0.025 * a), v + 0.25 * (0.15 + 0.7 * b))) for t, a, b in q}
 
 
 def display(m, x, y, z, w=1.6, d=0.9, seed=0, goods="knits"):
@@ -3319,6 +3349,7 @@ def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", 
         carpet(m, x, y, z, w, d, PERSIAN.index(field))
         fringe(m, x, y, z, w, d, axis)
         return
+    border, line = {"t_wood_old": "t_weave_brown"}.get(border, border), {"g_gold": "t_weave_gold"}.get(line, line)    # B2562: woven borders (they were wood and brass)
     m.box(border, (x, y, z + 0.038), (w, d, 0.008))
     m.box(line, (x, y, z + 0.046), (w - 0.36, d - 0.36, 0.004))
     m.box(field, (x, y, z + 0.052), (w - 0.46, d - 0.46, 0.004))
@@ -5866,6 +5897,7 @@ def star_badge(m, x, y, z, r):
 def shoe(m, x, y, z, yaw, mat, boot=0.0, far=False):
     """One shoe with its toe toward local -y, or a boot with a shaft boot metres high (B1643). far makes the light one
     for wall shelves."""
+    mat = {"t_red": "t_oxblood", "g_tan": "t_leather", "t_white": "t_canvas"}.get(mat, mat)          # B2563: leather and canvas (they were house paint)
     if far:
         loft(m, mat, x, y, z, yaw, [(0, 0, 0.0, 0.043, 0.134), (0, 0.004, 0.045, 0.041, 0.12), (0, 0.055, 0.1, 0.035, 0.06)] +
              ([(0, 0.066, 0.1 + boot, 0.048, 0.06)] if boot else []), 7)
@@ -16189,9 +16221,10 @@ def ball(m, mat, x, y, z, r, sides=16):
     smooth_lathe(m, mat, rings, sides=sides)
 
 
-def wrapped(m, mat, at, way, rings, cell, sides=12, spin=0.0):
+def wrapped(m, mat, at, way, rings, cell, sides=12, spin=0.0, twice=False):
     """A round body through (distance along way, radius) rings that wears one cell (u0, v0, u1, v1) of a picture all the way
-    around and from end to end: fruit, loaves, sausages, cheeses and bottles (B2544, B2545)."""
+    around and from end to end: fruit, loaves, sausages, cheeses and bottles (B2544, B2545). twice = the picture
+    goes around two times."""
     o, w = Vector(at), Vector(way).normalized()
     a = w.cross(Vector((0, 0, 1)))
     a = Vector((0, 1, 0)) if a.length < 1e-3 else a.normalized()
@@ -16209,7 +16242,8 @@ def wrapped(m, mat, at, way, rings, cell, sides=12, spin=0.0):
             f = m.bm.faces.new([lo[i], lo[k], hi[k], hi[i]])
             f.material_index, f.smooth = slot, True
             f.normal_update()
-            m.own_uv[f] = {lo[i]: (U(i), W[j]), lo[k]: (U(i + 1), W[j]), hi[k]: (U(i + 1), W[j + 1]), hi[i]: (U(i), W[j + 1])}
+            ua, ub = (U(2 * i % sides), U(2 * i % sides + 2)) if twice else (U(i), U(i + 1))
+            m.own_uv[f] = {lo[i]: (ua, W[j]), lo[k]: (ub, W[j]), hi[k]: (ub, W[j + 1]), hi[i]: (ua, W[j + 1])}
     for lp, v in ((vs[0][::-1], W[0]), (vs[-1], W[-1])):
         f = m.bm.faces.new(lp)
         f.material_index = slot
@@ -16250,12 +16284,12 @@ def carrots(m, x, y, z, rnd):
     fronds(m, x, y + 0.1, z + 0.05, 0.2, tiers=((5, 30, 0.9),))
 
 
-def bottle(m, x, y, z, r, h, face, rnd, k=None):
+def bottle(m, x, y, z, r, h, face, rnd, k=None, both=False, sides=12):
     """A bar bottle of its own shape: foot, shoulder, neck and cap in one turning, its label toward face (radians)."""
     k = rnd.randrange(8) if k is None else k
     lo, hi = ((0.56, 0.72), (0.60, 0.68), (0.64, 0.70), (0.52, 0.74))[k % 4]
     wrapped(m, "t_bottles", (x, y, z), (0, 0, 1), [(0, r * 0.9), (0.02 * h, r), (lo * h, r), ((lo * 0.45 + hi * 0.55) * h, r * 0.78), (hi * h, r * 0.36), (0.9 * h, r * 0.32), (0.91 * h, r * 0.4), (h, r * 0.4)],
-            (k / 8, 0, (k + 1) / 8, 1), sides=12, spin=face - math.pi / 2 - math.pi)
+            (k / 8, 0, (k + 1) / 8, 1), sides=sides, spin=face - math.pi / 2 - (math.pi / 2 if both else math.pi), twice=both)
 
 
 def draped(m, mat, rings, at, sides=60, ex=1.0, ey=1.0, fold=None, hem=None):

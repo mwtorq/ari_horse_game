@@ -337,6 +337,13 @@ half3 WorldSideWeights(half3 n)
     w = w * w;
     return w / (w.x + w.y + w.z + 1e-4h);
 }
+// 1 on sand and on snow, whose steep sides are smooth: dunes and drifts wore the mountains' mossy crags as stains. From shares of
+// the color, since each near pass holds only part of it. Sand has little blue, snow more blue than red.
+half WorldSoftGround(half3 albedo)
+{
+    half g = max(albedo.g, 0.0005h);
+    return max(smoothstep(0.62h, 0.50h, albedo.b / g) * smoothstep(2.2h, 1.7h, albedo.r / g), smoothstep(0.98h, 1.08h, albedo.b / max(albedo.r, 0.0005h)));
+}
 half WorldLargeStone(float3 p) { return lerp(0.6h, 1.0h, (half)smoothstep(250.0, 700.0, distance(p, _WorldSpaceCameraPos))); }   // the small stone is gone by then
 
 // What the far ground's large stone does to a bare slope, for the near ground: nothing up to 60 m, all of it at 200 m.
@@ -370,8 +377,11 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     half steep = smoothstep(0.93h, 0.72h, n.y);
     half bare = (1.0h - turf) * lerp(0.35h, 1.0h, steep);       // level sand and snow keep a faint grain, slopes of rock the whole of it
 #ifdef WORLD_FAR_GRAIN_ONLY
+    half crag = steep;
     half large = 1.0h;                                                      // the bright look has a rock of its own close by
 #else
+    half crag = steep * (1.0h - 0.8h * WorldSoftGround(albedo));
+    bare = (1.0h - turf) * lerp(0.35h, 1.0h, steep) * lerp(1.0h, 0.35h, steep - crag);
     half large = lerp(1.0h, WorldLargeStone(p), steep);
 #endif
     half light = 1.0h + (g.r * 2.0h - 1.0h) * bare * large + (g.g * 2.0h - 1.0h) * turf * 0.8h;
@@ -395,7 +405,7 @@ void WorldFarGrain(inout InputData inputData, inout half3 albedo)
     dents = aside ? (east ? half3(0.0h, dent.y, dent.x) : half3(dent.x, dent.y, 0.0h)) : half3(dent.x, 0.0h, dent.y);
 #endif
     // Broad light and dark: broken patches on slopes of rock, soft ones on level ground, where WorldTerrainNear.hlsl lays the same.
-    light *= 1.0h + (wide.r * 2.0h - 1.0h) * (1.0h - turf) * steep * 0.7h + (wide.g * 2.0h - 1.0h) * lerp(0.4h * (1.0h - steep), 0.4h, turf);
+    light *= 1.0h + (wide.r * 2.0h - 1.0h) * (1.0h - turf) * crag * 0.7h + (wide.g * 2.0h - 1.0h) * lerp(0.4h * (1.0h - steep), 0.4h, turf);
     albedo *= lerp(clamp(light, 0.4h, 1.7h).xxx, WorldTuftLook(p, wide.g, ddx(p.xz), ddy(p.xz)), grass);
 
     half2 dTop = (top.ba * 2.0h - 1.0h) * w.y, dX = (sideX.ba * 2.0h - 1.0h) * w.x, dZ = (sideZ.ba * 2.0h - 1.0h) * w.z;

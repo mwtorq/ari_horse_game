@@ -267,7 +267,11 @@ def main():
     sheet = plant_paint.Sheet(os.path.join(WORK, "sheet"))
     if not os.path.exists(os.path.join(WORK, "sheet.json")):
         sheet.save(os.path.join(WORK, "sheet"))
-    sheet.im.save(SHEET, optimize=True)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world"))
+    from goods_pictures import calm                                          # B2566: duller tomatoes, peppers and petals
+    dull = calm(sheet.im, 0.24)
+    dull.putalpha(sheet.im.convert("RGBA").getchannel("A"))
+    dull.save(SHEET, optimize=True)
     material(SHEET)
     setup()
     mine = [c for i, c in enumerate(cat) if (not ONLY or c["id"] in ONLY) and (not PART or i % PART[1] == PART[0])]

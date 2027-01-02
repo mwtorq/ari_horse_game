@@ -128,12 +128,13 @@ def pad(p, m, c, w, h, lean, face, lo):
 
 
 def wheel(p, x, at, lo):
-    r, z = at; n = 16 if lo else 48; s = math.copysign(1, x)
+    r, z = at; n = 28 if lo else 48; s = math.copysign(1, x)
     ring = lambda q, d: [(x + d, r + q * math.cos(a), z + q * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))]
     prof = [(r - 0.012, -0.020, 'tire'), (r, -0.018, 'tire'), (r, 0.018, 'tire'), (r - 0.012, 0.020, 'tire'), (r - 0.055, 0.017, 'spoke'), (r - 0.055, -0.017, 'spoke'), (r - 0.012, -0.020, 'spoke')]
-    for a, b in zip(prof, prof[1:]): skin(p, b[2], [ring(a[0], a[1]), ring(b[0], b[1])], True, 30)
-    for i in range(6 if lo else 14):
-        a = 2 * math.pi * (i + 0.5) / (6 if lo else 14); c, q = math.cos(a), math.sin(a)
+    for a, b in zip(prof, prof[1:]): skin(p, b[2], [ring(a[0], a[1]), ring(b[0], b[1])], True, 30, True)
+    for i in range(14):                                                # as many from afar: six spokes instead of fourteen showed (B2570)
+        a = 2 * math.pi * (i + 0.5) / 14; c, q = math.cos(a), math.sin(a)
+        if lo: tube(p, 'spoke', [(x + s * 0.012, r + 0.045 * c, z + 0.045 * q), (x, r + (r - 0.05) * c, z + (r - 0.05) * q)], 0.012, 3); continue
         tube(p, 'spoke', [(x + s * 0.012, r + 0.045 * c, z + 0.045 * q), (x + s * 0.006, r + 0.20 * c, z + 0.20 * q), (x, r + (r - 0.05) * c, z + (r - 0.05) * q)], 0.011, 4 if lo else 7)
     tube(p, 'spoke', [(x - s * 0.06, r, z), (x - s * 0.03, r, z), (x + s * 0.05, r, z)], 0.050, 8 if lo else 18)
     tube(p, 'gilt', [(x + s * 0.045, r, z), (x + s * 0.085, r, z)], 0.030, 8 if lo else 16)
@@ -152,6 +153,7 @@ def carriage(lo=False):
     # a folded lap rug on the back seat's arm
     if not lo:
         for i in range(3): box(p, 'rug', (0.27, 0.980 + i * 0.026, -0.76), (0.32, 0.026, 0.30), 0.012, 3)
+    else: box(p, 'rug', (0.27, 1.006, -0.76), (0.32, 0.078, 0.30))
     # the hood folded down behind the back seat: leather pleats over their bows
     for k in range(2 if lo else 5):
         f = k * (2.2 if lo else 1)
@@ -163,7 +165,7 @@ def carriage(lo=False):
     box(p, 'seat', (0, 1.375, 0.97), (0.88, 0.12, 0.38), few(0.045, 0.02), few(4, 1))
     rail = [(-0.43, 1.38, 1.02), (-0.43, 1.56, 0.86), (-0.38, 1.60, 0.79), (0.38, 1.60, 0.79), (0.43, 1.56, 0.86), (0.43, 1.38, 1.02)]
     tube(p, 'iron', rail, 0.010, few(8, 4))
-    if not lo: box(p, 'seat', (0, 1.55, 0.795), (0.74, 0.11, 0.035), 0.016, 3)
+    box(p, 'seat', (0, 1.55, 0.795), (0.74, 0.11, 0.035), few(0.016, 0.004), few(3, 1))
     board = [(0, 0.965, 1.10), (0, 0.935, 1.30), (0, 0.95, 1.50), (0, 1.06, 1.63), (0, 1.25, 1.70), (0, 1.36, 1.72)]
     both(p, 'black', [[(x, y, z) for x in (-0.42, -0.14, 0.14, 0.42)] for _, y, z in curve(board, few(18, 6))], 60)
     for s in (-1, 1):
@@ -198,7 +200,7 @@ def carriage(lo=False):
         wheel(p, s * TRACK, REAR, lo); wheel(p, s * TRACK, FRONT, lo)
         # fenders round both wheels, run together at the step
         arc = lambda at, q, a0, a1, n: [(0, at[0] + q * math.sin(math.radians(a0 + (a1 - a0) * i / n)), at[1] + q * math.cos(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
-        line = arc(REAR, 0.57, 168, 32, few(20, 6)) + [(0, 0.60, -0.28)] + [(0, 0.40, -0.17), (0, 0.345, -0.08), (0, 0.345, 0.16), (0, 0.42, 0.27)] + arc(FRONT, 0.47, 158, 34, few(18, 6))
+        line = arc(REAR, 0.57, 168, 32, few(20, 9)) + [(0, 0.60, -0.28)] + [(0, 0.40, -0.17), (0, 0.345, -0.08), (0, 0.345, 0.16), (0, 0.42, 0.27)] + arc(FRONT, 0.47, 158, 34, few(18, 8))
         both(p, 'black', [[(s * (TRACK - 0.11), y - 0.008, z), (s * (TRACK - 0.05), y, z), (s * (TRACK + 0.05), y, z), (s * (TRACK + 0.11), y - 0.008, z)] for _, y, z in line], 60)
         if not lo:
             for e in (-0.11, 0.11): tube(p, 'black', [(s * (TRACK + e), y - 0.008, z) for _, y, z in line], 0.007, 5)
@@ -206,7 +208,8 @@ def carriage(lo=False):
             tube(p, 'iron', [(s * 0.46, 0.56, 0.04), (s * 0.60, 0.44, 0.04), (s * TRACK, 0.34, 0.04)], 0.011, 7)
             for z, y in ((-0.85, 1.06), (0.90, 0.86)): tube(p, 'iron', [(s * 0.50, y - 0.16, z), (s * 0.60, y - 0.02, z), (s * (TRACK + 0.02), y + 0.005, z)], 0.008, 6)
     # the horse's water pail on a hook at the back
-    if not lo:
+    if lo: tube(p, 'zinc', [(0.26, 0.50, -1.38), (0.26, 0.735, -1.38)], 0.12, 8)
+    else:
         base = len(p); lathe(p, 'zinc', [(0, 0.0), (0.095, 0.0), (0.100, 0.01), (0.135, 0.23), (0.140, 0.235), (0.131, 0.235), (0.098, 0.03), (0, 0.03)], 24)
         for o in p[base:]: o.data.transform(__import__('mathutils').Matrix.Translation(U(0.26, 0.50, -1.38)))
         tube(p, 'iron', [(0.26 + 0.135 * math.cos(a), 0.73 + 0.16 * math.sin(a), -1.38) for a in (math.pi * i / 12 for i in range(13))], 0.004, 5)
@@ -234,10 +237,10 @@ def hat():
     def ring(r, y, curl=0.0): return [((0.092 + r) * math.cos(a), y + curl * abs(math.cos(a)) ** 1.5, (0.108 + r) * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))]
     under = [ring(0.0, 0.0), ring(0.022, 0.0005, 0.004), ring(0.040, 0.001, 0.016)]
     edge = [ring(0.040, 0.001, 0.016), ring(0.043, 0.004, 0.019), ring(0.040, 0.007, 0.019)]
-    top = [ring(0.040, 0.007, 0.019), ring(0.022, 0.005, 0.005), ring(0.004, 0.005), ring(0.002, 0.030), ring(-0.001, 0.070), ring(0.002, 0.110), ring(0.008, 0.136), ring(0.006, 0.141), ring(-0.03, 0.143), ring(-0.088, 0.143)]
-    skin(p, 'felt', under, True, 40, flip=True); skin(p, 'felt', edge, True, 40, flip=True); skin(p, 'felt', top, True, 40, flip=True)
-    skin(p, 'band', [ring(0.0052, 0.006), ring(0.0045, 0.030), ring(0.0015, 0.031)], True, 40, flip=True)
-    skin(p, 'ash', [ring(0.0, 0.0), ring(-0.006, 0.05)], True, 40)
+    top = [ring(0.040, 0.007, 0.019), ring(0.022, 0.005, 0.005), ring(0.004, 0.005), ring(0.002, 0.030), ring(-0.001, 0.070), ring(0.002, 0.110), ring(0.008, 0.136), ring(0.006, 0.141), ring(-0.03, 0.143), ring(-0.088, 0.143), [(0.0, 0.143, 0.0)] * n]
+    skin(p, 'felt', under, True, 40); skin(p, 'felt', edge, True, 40); skin(p, 'felt', top, True, 40)
+    skin(p, 'band', [ring(0.0052, 0.006), ring(0.0045, 0.030), ring(0.0015, 0.031)], True, 40)
+    skin(p, 'ash', [ring(0.0, 0.0), ring(-0.006, 0.05)], True, 40, flip=True)
     return p
 
 

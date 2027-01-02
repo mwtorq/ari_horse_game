@@ -212,6 +212,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
   - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
   - Under its locks the mane has a close layer of hair, so no bare neck shows where two locks part.
+  - The mane lies on the neck all the way to the withers, in front of the saddle, and stays on it when the horse raises, lowers or turns its neck.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
@@ -662,6 +663,14 @@ Each sport has a venue out in the countryside, with a host:
   - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
   - Both side galleries of the aquarium have the same fins, tile and floor waves (B2555).
   - The park cafe's shelves hold glass syrup bottles and jars of stacked cookies (B2556).
+  - Shelves in the city's gift shops, cafes and lobbies hold printed packages, labeled tins and glass bottles (B2561).
+  - Plain carpets and runners in the city have woven borders (B2562).
+  - The department store sells shoes and boots in oxblood, saddle leather and canvas (B2563).
+  - The arena cafe's lower wall is brick-red glazed tile (B2564).
+  - Shop produce, signs and seed packets have natural, duller colors (B2566).
+  - Checkered floors in the diner, the shops and the city halls are honed cream and black marble with fine veins (B2567).
+  - The feed and treat shops sell crates of carrots with their tops on, and pressed red and white salt blocks (B2568).
+  - Shop walls hang small oil paintings of a show ribbon, fresh bread and a vase of garden flowers (B2569).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -853,6 +862,7 @@ Each sport has a venue out in the countryside, with a host:
   - The red and white flags at the trail's start and on the Cross Country Course are cloth that hangs in folds from its staff.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
+  - Reeds and cattails come up in fans of leaves from a mat of last year's straw, with a few leaves folded over.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
   - Ponds and rivers mirror the trees and banks that really stand around them.
   - The water of every pond runs up under its bank.
@@ -1553,6 +1563,7 @@ Use those only for testing a branch.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
+  - The end walls of the homes and the shops are closed all the way up under the roof (B2565).
   - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
   - Each has a made bed with a patchwork quilt, a table with a woven runner, ladder-back chairs with rush seats, a paneled wardrobe, an open shelf of books and crocks, and a striped or braided rag rug (B2522).
   - The ranch house's outside doors have black iron carriage lanterns (B2552).
@@ -1561,6 +1572,7 @@ Use those only for testing a branch.
   - You can sit on the bench by the door.
   - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.
   - Homesteads and the six big farms have yards: worn paths from the porch to the lane and the barn, shrubs along the walls, shade trees at the back and a clothesline behind about half of them.
+  - The big farms each have their own paint: a butter yellow house with a white barn, a slate blue one with a red barn, sage, brick red and pale gray, beside Heather's white house and red barn.
     - The run-in sheds have the same lighter copy for far views.
   - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
     - The blade signs on those buildings are fixed to their piers and the fire escape landings reach the wall; both hung a few centimeters off it (B2068).
@@ -2756,6 +2768,7 @@ Use those only for testing a branch.
   - Street trees stand in pits of bare earth along the sidewalks on most blocks (B1986).
   - Every street has a painted crosswalk of white bars where it meets a crossing, under the line people cross on and ahead of where cars stop (B1986).
   - Every crossing has traffic signals: a galvanized pole on the corner for each street coming in, with a mast arm over the lane and a signal head facing the drivers, a second head on the pole, walk heads toward both crosswalks and push buttons (B2056).
+  - From far down the street the whole pole, its arm and its signal heads still stand, just with fewer faces (B2559).
     - The lamps change with the same light cycle the cars obey: green, amber for its last few seconds, then red.
     - The walk heads show the walking person at the start of the green beside them, then a flashing orange hand, then a steady hand.
     - People wait at the curb until the walking person shows, and cars stop with their front at a painted stop line behind the crosswalk, where they used to stop over it.
@@ -2795,6 +2808,7 @@ Use those only for testing a branch.
   - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
   - Horse-drawn carriages wait at the curb beside Central Park from 9 AM to 9 PM in dry weather, their lamps lit after dark, each with a horse in harness and a driver in a top hat (B2430).
   - You can sit on a carriage's passenger seats from the sidewalk (B2430).
+  - From down the street, carriages, parked and ridden bicycles and street repairs keep the parts they have up close, such as spokes, fenders, baskets, both barricade boards and the wheelbarrow (B2570, B2571).
   - After dark the city's lights glow in the haze over its streets, and only the brightest stars show there (B2432).
   - After dark, three small lamps on curved arms light the name board over each shop window on the city's side streets.
   - The shops' light shows through their striped canvas awnings at night.

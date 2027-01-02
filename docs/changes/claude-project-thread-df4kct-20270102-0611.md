@@ -35,3 +35,11 @@
 | B2546 | The City Aquarium's entrance hall is bare paint, and the stone waves in its floor are hidden under the floor | built, not yet seen in Unity: glazed tile on the lower walls, the waves raised into view and white fins under the ceiling |
 | B2555 | The City Aquarium's two side galleries have a bare dark ceiling and a plain floor beside the new entrance hall | built, not yet seen in Unity: the hall's white fins, blue tile and floor waves run on into both galleries |
 | B2556 | The park cafe's syrups and cookies are plain colored tubes | built, not yet seen in Unity: glass bottles with paper labels, and stacked cookies in the jars |
+| B2561 | Shelves in the city's gift shops, cafes and lobbies hold plain colored blocks and tubes | built, not yet seen in Unity: twelve printed packages, labeled tins and glass bottles, in rows of one kind |
+| B2562 | Plain carpets and runners in the city have borders that look like boards and brass | built, not yet seen in Unity: woven brown borders with a woven gold line |
+| B2563 | Shoes and boots in the department store are flat house-paint colors | built, not yet seen in Unity: oxblood, saddle leather and canvas |
+| B2564 | The arena cafe's lower wall is a pure red | built, not yet seen in Unity: a duller brick-red glazed tile |
+| B2566 | Tomatoes, peppers, lemons, SALE signs and toys in the shops are neon | built, not yet seen in Unity: the shop goods, garden plants, seed packet and stadium seat pictures have duller paints |
+| B2567 | Checkered floors in the diner, shops and some city halls look like blurry felt squares in eight colors | built, not yet seen in Unity: honed cream and black marble tiles with fine veins and thin grout |
+| B2568 | Carrots at the treat shop are orange spikes, salt blocks are plain pink boxes, and the enamel pots seem to glow | built, not yet seen in Unity: crates of carrots with tops, pressed salt blocks with a dish, a brick-red pattern on the pots; six shops rebuilt |
+| B2569 | Shop pictures of a ribbon, bread and flowers are flat cartoons | built, not yet seen in Unity: small oil paintings made from our own models and the shops' free goods scans |

@@ -16,6 +16,22 @@ def _img(a):
     return Image.fromarray((np.clip(a, 0, 255) + 0.5).astype(np.uint8))
 
 
+def calm(im, least=0.30):
+    """A picture with its pure paints made duller (B2566): true color draws a very low channel as nothing, so tomatoes, lemons and
+    signs came out neon. Lifts the lowest channel to at least this share of the highest, keeping the brightness and the hue."""
+    a = np.asarray(im.convert("RGB"), np.float32)
+    hi, lo = a.max(-1, keepdims=True), a.min(-1, keepdims=True)
+    t = np.maximum(lo, least * hi * np.clip((hi - 60) / 60, 0, 1))
+    return _img(hi - (hi - a) * (hi - t) / np.maximum(hi - lo, 1e-3))
+
+
+def dull_reds(im):
+    """B2568: the enamel pot's scarlet pattern turned to old brick. Across a shop it glowed like embers under the pot."""
+    a = _arr(im.convert("RGB"))
+    red = np.clip((a[..., 0] - np.maximum(a[..., 1], a[..., 2]) - 28) / 45, 0, 1)[..., None]
+    return _img(a * (1 - red) + (a.mean(axis=2, keepdims=True) * 0.35 + np.array((62, 40, 30), np.float32)) * red)
+
+
 def _cloud(w, h, blur, seed):
     n = Image.fromarray((np.random.default_rng(seed).random((h, w)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
     a = np.asarray(n, np.float32)
@@ -126,6 +142,35 @@ def crust(seed):
     a = np.array((200, 152, 92), np.float32) * (1 - t) + np.array((122, 72, 38), np.float32) * t
     flour = 0.3 * np.clip(0.6 * mid + 0.4 * big - 0.9, 0, 1)[..., None]
     return _img((a * (1 - flour) + np.array((228, 214, 190), np.float32) * flour) * (1 + 0.04 * fine)[..., None])
+
+
+def carrot_skin(seed):
+    """B2568: a carrot's skin. v runs from the crown (0) to the tip (1): darker and greener at the crown, with the fine rings round it."""
+    fine, mid = _cloud(S, S, 1.5, seed), _cloud(S, S, 10, seed + 1)
+    v = 1 - np.linspace(0, 1, S, dtype=np.float32)[:, None]                       # the picture's top row is v = 1
+    rng = np.random.default_rng(seed)
+    rings = np.zeros((S, S), np.float32)
+    for _ in range(46):
+        y, x, w = rng.integers(S), rng.integers(S), rng.integers(S // 8, S // 2)
+        rings[max(0, y - 1):y + 1, x:x + w] -= rng.uniform(0.08, 0.24)
+    t = np.clip(0.5 + 0.2 * mid, 0, 1)[..., None]
+    a = np.array((206, 118, 58), np.float32) * (1 - t) + np.array((184, 96, 46), np.float32) * t
+    crown = np.clip((0.10 - v) / 0.10, 0, 1)[..., None] * np.ones((S, S, 1), np.float32)
+    a = a * (1 - 0.75 * crown) + np.array((104, 96, 52), np.float32) * 0.75 * crown
+    return _img(a * (1 + 0.035 * fine + 0.5 * rings)[..., None])
+
+
+def salt_blocks(seed):
+    """B2568: pressed salt for livestock. Left half: red trace-mineral salt, right half: white salt. Grainy, chipped and rubbed pale at the rims."""
+    fine, mid, big = _cloud(S, S, 1.0, seed), _cloud(S, S, 5, seed + 1), _cloud(S, S, 30, seed + 2)
+    a = np.zeros((S, S, 3), np.float32)
+    h = S // 2
+    a[:, :h], a[:, h:] = (150, 104, 84), (208, 204, 196)
+    a *= (1 + 0.05 * fine + 0.05 * mid + 0.05 * big)[..., None]
+    chip = np.clip(mid - 1.5, 0, 1)[..., None] * 0.35
+    a = a * (1 - chip) + np.array((216, 204, 194), np.float32) * chip
+    pit = np.clip(-mid - 1.6, 0, 1)[..., None] * 0.2
+    return _img(a * (1 - pit))
 
 
 # back, flank, belly, fin, markings: mackerel, trout, red snapper, cod, striped bass, sea bream
