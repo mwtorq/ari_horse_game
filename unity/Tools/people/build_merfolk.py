@@ -148,8 +148,10 @@ def build_tail(body, z_top, z_cut, length, F):
             bulge = 1 + 0.10 * math.sin(math.pi * min(s / 0.4, 1.0)) - 0.05 * math.exp(-((s - 0.52) / 0.09) ** 2)
             a = (a0 + 0.006) * shape * bulge * (0.96 if F else 1.0)
             b = (b0 + 0.006) * (1 - 0.70 * (0.4 * s + 0.6 * ease)) * bulge
-            close = 1 - 0.94 * max(0.0, (s - 0.875) / 0.125) ** 0.85      # closes softly inside the root of the fluke
-            a *= close; b *= close
+            # closes inside the root of the fluke, flat before it is narrow: closed evenly, its tip stood out of the thinning
+            # sleeve as a dark, sharp V (B2050, build 3769)
+            q = max(0.0, (s - 0.875) / 0.125)
+            a *= 1 - 0.94 * q ** 0.85; b *= 1 - 0.97 * q ** 0.38
             ccx = cx
             cc = cy - 0.075 * math.sin(math.pi * min(s / 0.75, 1.0)) + 0.06 * max(0.0, (s - 0.55) / 0.45) ** 1.5   # a relaxed S: knees forward, the stalk trailing back
         if z < z_cut: build_tail.back.append((z, ccx, cc + b, a, cc))
@@ -921,7 +923,7 @@ for name, c in CAST.items():
     fc = f'Mer_{name}_Fin_col.png'
     mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)), root=bot_c,
            path_nor=os.path.join(TEX, 'Mer_Fin_nor.png') if name == 'Marina' else None)
-    setm(fluke, f'M_{name}_Fin', {'base': fc, 'normal': 'Mer_Fin_nor.png', 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 0.9], 'doubleSided': True, 'smoothness': 0.25})   # B2050: fins let the water's light through
+    setm(fluke, f'M_{name}_Fin', {'base': fc, 'normal': 'Mer_Fin_nor.png', 'alphaClip': 0.0, 'transparent': True, 'color': [1, 1, 1, 1], 'doubleSided': True, 'smoothness': 0.25})   # B2050: fins let the water's light through, by their picture's alpha
     fins.data.materials.clear(); fins.data.materials.append(bpy.data.materials[f'M_{name}_Fin'])
     smooth_back(body, z_top)
     pc.limit_tris(body, 14000)
