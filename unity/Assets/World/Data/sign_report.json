@@ -848,7 +848,7 @@
    "hgt": 0.2,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -858,7 +858,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 7.51
   },
   {
    "model": "LM_HorseMarket",
@@ -868,7 +868,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 7.0
   },
   {
    "model": "LM_HorseMarket",
@@ -878,7 +878,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -888,7 +888,7 @@
    "hgt": 0.2,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -898,7 +898,7 @@
    "hgt": 0.7,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_HorseMarket",
@@ -908,7 +908,7 @@
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -918,7 +918,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 7.23
+   "contrast": 6.89
   },
   {
    "model": "LM_HorseMarket",
@@ -928,7 +928,7 @@
    "hgt": 1.0,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -948,7 +948,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -958,7 +958,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -968,7 +968,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -978,7 +978,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -988,7 +988,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -998,7 +998,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1008,7 +1008,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1018,7 +1018,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1028,7 +1028,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1038,7 +1038,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1048,7 +1048,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1058,7 +1058,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1068,7 +1068,7 @@
    "hgt": 0.2,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1078,7 +1078,7 @@
    "hgt": 0.2,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1088,7 +1088,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 7.23
+   "contrast": 6.89
   },
   {
    "model": "LM_HorseMarket",
@@ -1098,7 +1098,7 @@
    "hgt": 0.48,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -1108,7 +1108,7 @@
    "hgt": 0.48,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -1118,7 +1118,7 @@
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_HorseMarket",
@@ -1128,7 +1128,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1138,7 +1138,7 @@
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 4.95
+   "contrast": 4.8
   },
   {
    "model": "LM_HorseMarket",
@@ -1148,7 +1148,7 @@
    "hgt": 0.2,
    "turned": true,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -1168,7 +1168,7 @@
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1178,7 +1178,7 @@
    "hgt": 0.48,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -1188,7 +1188,7 @@
    "hgt": 0.48,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorseMarket",
@@ -1198,7 +1198,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 15.2
   },
   {
    "model": "LM_HorseMarket",
@@ -1208,7 +1208,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 6.39
+   "contrast": 7.0
   },
   {
    "model": "LM_HorseMarket",
@@ -1238,7 +1238,7 @@
    "hgt": 0.36,
    "turned": false,
    "blocked": false,
-   "contrast": 7.2
+   "contrast": 5.75
   },
   {
    "model": "LM_HorsePlaza",

@@ -116,16 +116,15 @@ def gable_roof(m, cx, cy, w, d, eave, rise, roof, gable, over=0.6, along="y", sk
                     m.box("t_iron", (px, yk + g * bay * 0.33, pz + 0.04), (band, 0.06, 0.06), rot=(0, s * ang, 0))
         m.box("t_iron", (cx, cy, eave + rise + 0.12), (0.3, d + 2 * over, 0.12))
         return
+    # B2480: each slab lies on the solid gable's slope, from the ridge to past the eave. It used to lie 7 cm inside the
+    # solid, so the barns had siding for a roof and the bunkhouse a white one
+    h_, z_ = sl / 2 * math.cos(ang) + 0.085 * math.sin(ang), eave + rise - sl / 2 * math.sin(ang) + 0.085 * math.cos(ang)
     for s in (-1, 1):
-        off = (sl / 2 - over) * math.cos(ang)
-        zc = eave + (sl / 2 - over) * math.sin(ang) + 0.09
         if along == "y":
-            m.box(roof, (cx + s * (w / 2 - off - over * math.cos(ang) / 2), cy, zc - over * math.sin(ang) / 2 + 0.0),
-                  (sl, d + 2 * over, 0.14), rot=(0, s * ang, 0))
+            m.box(roof, (cx + s * h_, cy, z_), (sl, d + 2 * over, 0.14), rot=(0, s * ang, 0))
         else:
-            m.box(roof, (cx, cy + s * (w / 2 - off - over * math.cos(ang) / 2), zc - over * math.sin(ang) / 2),
-                  (d + 2 * over, sl, 0.14), rot=(-s * ang, 0, 0))
-    m.box("t_iron", (cx, cy, eave + rise + 0.12), (0.3, d + 2 * over, 0.12) if along == "y" else (d + 2 * over, 0.3, 0.12))
+            m.box(roof, (cx, cy + s * h_, z_), (d + 2 * over, sl, 0.14), rot=(-s * ang, 0, 0))
+    m.box("t_iron", (cx, cy, eave + rise + 0.16), (0.3, d + 2 * over, 0.12) if along == "y" else (d + 2 * over, 0.3, 0.12))
 
 
 def trailer(m, x, y, yaw, paint="t_white"):
@@ -1515,4 +1514,13 @@ for _e in _doc["landmarks"]:
         _f = _e["lampsFlat"]
         for _i in range(3, len(_f), 5):
             _f[_i] = round(_f[_i] * HALL_LAMP_GAIN, 2)
+        # B2485: the doors the game shuts after hours: the street doors of the sale hall and the two barns only (not the high
+        # windows, the inside linings or the bunkhouse, where players stay the night). The halls are ClosedDoors.Halls.
+        _d, _keep = _e.get("doorsFlat", []), []
+        for _i in range(0, len(_d), 7):
+            _q = _d[_i:_i + 7]
+            if _q[1] < 0.5 and _q[5] >= 0.1 and any(abs(_q[0] - _x) < _hx + 1.0 and abs(_q[2] - 12.0) < 25.0
+                                                    for _x, _hx in ((38.0, 18.0), (-14.0, 6.3), (-35.0, 6.3))):
+                _keep += _q
+        _e["doorsFlat"] = _keep
 json.dump(_doc, open(_lj, "w"), indent=1)
