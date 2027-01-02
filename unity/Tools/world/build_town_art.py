@@ -4243,6 +4243,23 @@ def cave_system(k):
     return obs
 
 
+def _mine_tie(t, x, y, z):
+    """A tie under a mine's rails: a hewn log, no two alike, a little askew, half sunk in the gravel, with a rusty plate and
+    two spikes at each rail (B1984: they were clean orange boards, all the same)."""
+    import random as _r
+    rt = _r.Random(int(abs(x) * 731 + abs(y) * 977))
+    yaw, lx, wy = rt.uniform(-0.06, 0.06), 1.2 + rt.uniform(-0.12, 0.16), 0.17 + rt.uniform(-0.03, 0.04)
+    dx, n0 = rt.uniform(-0.05, 0.05), len(t.bm.verts)
+    t.box("t_timber", (x + dx, y, z + 0.025), (lx, wy, 0.13), rot=(0, rt.uniform(-0.008, 0.008), yaw))
+    t.bm.verts.ensure_lookup_table()
+    for v in t.bm.verts[n0:]:                             # hewn with an axe: no end is square
+        v.co += Vector((rt.uniform(-0.03, 0.03), rt.uniform(-0.016, 0.016), rt.uniform(-0.008, 0.0)))
+    for sx in (-0.36, 0.36):
+        t.box("t_rust", (x + sx, y + sx * yaw, z + 0.094), (0.17, 0.11, 0.012), rot=(0, 0, yaw))
+        for q in (-1, 1):
+            t.box("t_rust", (x + sx + q * 0.055, y + q * 0.02, z + 0.107), (0.024, 0.022, 0.026))
+
+
 def mine_works(t, L, st, rnd):
     """The Gem Mine's workings (B1454): timber sets (two posts, a cap and lagging boards over it) along every drift and
     in the mouth's own tunnel, rails on sleepers down the main drift, ore carts on them, and the stope furniture
@@ -4324,7 +4341,7 @@ def mine_works(t, L, st, rnd):
             t.beam("t_iron", (x0 + sd, y0, f0 + 0.11), (x1 + sd, y1, f1 + 0.11), 0.06, 0.09)
         for q in range(2):
             u = q / 2
-            t.box("t_wood_old", (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, f0 + (f1 - f0) * u + 0.04), (1.15, 0.16, 0.1))
+            _mine_tie(t, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, f0 + (f1 - f0) * u)
     for y in (6.5, 7.6):                                  # the rails run out of the mouth onto the yard
         for sd in (-0.36, 0.36):
             t.beam("t_iron", (sd, y - 7.6, 0.11), (sd, y - 6.5, 0.11), 0.06, 0.09)
@@ -4503,7 +4520,7 @@ def quarry_works(t, L, st, rnd):
             t.beam("t_iron", (x0 + sd, y0_, f0 + 0.11), (x1 + sd, y1, f1 + 0.11), 0.06, 0.09)
         for q in range(2):
             u = q / 2
-            t.box("t_wood_old", (x0 + (x1 - x0) * u, y0_ + (y1 - y0_) * u, f0 + (f1 - f0) * u + 0.04), (1.15, 0.16, 0.1))
+            _mine_tie(t, x0 + (x1 - x0) * u, y0_ + (y1 - y0_) * u, f0 + (f1 - f0) * u)
 
     def block(x, y, z, sx, sy, sz, turn=0.0):
         t.box("t_sawn", (x, y, z + sz / 2), (sx, sy, sz), rot=(rnd.uniform(-0.01, 0.01), rnd.uniform(-0.01, 0.01), turn))
