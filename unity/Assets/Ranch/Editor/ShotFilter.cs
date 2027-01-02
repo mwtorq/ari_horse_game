@@ -31,6 +31,16 @@ namespace Ranch.EditorTools
             return false;
         }
 
+        /// <summary>True when this build asks for any still whose name starts so: for the setup of a family of stills, of which
+        /// a build may ask for one alone ("lineup-fjord").</summary>
+        public static bool WantSome(string start)
+        {
+            if (Want(start)) return true;
+            foreach (var w in wanted)
+                if (w.StartsWith(start, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         /// <summary>True when this build asks for the still and this machine is the one that draws it. For the one place
         /// that draws the picture; <see cref="Want"/> is for everything before it.</summary>
         public static bool Draw(string outPath) => Want(outPath) && (parts <= 1 || Share(outPath, parts) == part);
