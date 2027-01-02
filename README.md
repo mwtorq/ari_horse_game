@@ -857,6 +857,7 @@ Each sport has a venue out in the countryside, with a host:
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
   - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
+  - Seen from far off or from the air, the rows are as green as their leaves (B2433).
   - Each lane has a mowed grass strip down the middle with a wheel rut on either side, and in fall the vine leaves lie on the ground under the rows.
   - Up close a vine row is leaves all the way through, and the grass and ruts beside it have ragged, worn edges (B2153).
   - In the bright style the rows are lit like the trees, green on top and softly shaded below (B2249).

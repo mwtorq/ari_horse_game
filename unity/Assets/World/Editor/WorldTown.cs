@@ -446,6 +446,7 @@ namespace World.EditorTools
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
             { "t_vinealley", new Spec(Tex + "vine_alley_atlas.png", null, C(1f, 1f, 1f), 0.03f) },     // the alley between two vine rows: wheel rut and mowed strip, cut out (Tools/world/vine_alley.py)
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
+            { "t_vinecore_far", new Spec(null, null, C(0.33f, 0.45f, 0.15f), 0.08f) },              // and in the rows' far copies, where it stands for most of the leaves: the field drew as a dark slab from the air (B2433)
             { "t_grape", new Spec(null, null, C(0.27f, 0.14f, 0.33f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.24f, 0.12f, 0.29f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_sunflower", new Spec(Tex + "town_sunflower_diff.png", null, C(1f, 1f, 1f), 0.10f) },       // Sunflower Fields, whole plants on one picture (B1984, Tools/world/make_sunflower_sheet.py)
@@ -871,6 +872,7 @@ namespace World.EditorTools
             var vines = holder.gameObject.AddComponent<VineSeasons>();
             vines.leaf = Mat("t_vineleaf");
             vines.core = Mat("t_vinecore");
+            vines.coreFar = Mat("t_vinecore_far");
             vines.grape = Mat("t_vinegrape");
             vines.fallen = Mat("t_vinefall");
             vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
@@ -1201,7 +1203,7 @@ namespace World.EditorTools
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
-            if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
+            if (key == "t_vinecore" || key == "t_vinecore_far" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
             {
                 m.SetFloat("_AlphaClip", 1f);
                 m.SetFloat("_Cutoff", 0f);

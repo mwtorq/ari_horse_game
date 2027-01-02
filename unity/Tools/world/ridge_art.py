@@ -918,7 +918,7 @@ def _vine_row_far(G, name, seed):
         m.box("t_wood_old", (0, k * 5.0 + 2.5, 0.5), (0.085, 0.085, 2.0))
     for e in (-1, 1):
         m.box("t_wood_old", (0, e * 9.94, 0.6), (0.12, 0.12, 2.24))
-    m.box("t_vinecore", (0, 0, 1.28), (0.22, 19.7, 0.94))
+    m.box("t_vinecore_far", (0, 0, 1.28), (0.22, 19.7, 0.94))                  # from afar the middle stands for most of the leaves, so it has their color
     li = m.slot("t_vineleaf")
     cards = []
     y = -10.1
