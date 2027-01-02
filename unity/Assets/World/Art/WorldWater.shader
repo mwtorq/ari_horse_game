@@ -68,6 +68,13 @@ Shader "World/Water"
                 VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
+                // From high up and far off the land is drawn with coarser triangles, which stood through a river's edges as a row
+                // of teeth (build 3769, the view from the northwest). Fresh water then draws a few meters nearer to the eye, on
+                // the same spot of the screen; its own edge thins out to nothing anyway. Seen low over the ground: as before.
+                float3 eye = _WorldSpaceCameraPos - p.positionWS;
+                float away = length(eye);
+                float near = step(0.5, _Fresh) * saturate((away - 100.0) / 150.0) * saturate(eye.y / max(away, 1.0) * 5.0 - 0.4) * min(away * 0.01, 9.0);
+                o.positionCS = TransformWorldToHClip(p.positionWS + eye / max(away, 1e-3) * near);
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.freshDepth = input.uv.x;
                 o.flow = float3(input.uv.y, input.uv2.x, input.uv2.y);

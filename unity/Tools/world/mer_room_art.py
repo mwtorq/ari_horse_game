@@ -77,13 +77,13 @@ def garland(m, top, face, rnd, lengths, gap=0.10, size=1.0):
         strand(m, top + across * gap * (j - (len(lengths) - 1) / 2), face, L, rnd, blades=max(5, round(L * 9)), size=size)
 
 
-def grass(m, mat, foot, rnd, n=14, h=0.5, spread=0.05):
+def grass(m, mat, foot, rnd, n=14, h=0.5, spread=0.05, wide=0.026):
     """A tuft of sea grass standing in a pot: thin blades that arch outward."""
     for k in range(n):
         a = 2.4 * k + rnd.uniform(-0.3, 0.3)
         o = Vector((math.cos(a), math.sin(a), 0))
         lean = 0.12 + 0.5 * (k / n) + rnd.uniform(0, 0.1)
-        blade(m, mat, Vector(foot) + o * spread * (0.3 + 0.7 * k / n), UP + o * lean, h * rnd.uniform(0.75, 1.1), 0.026, rnd.uniform(0.5, 1.1), side=rnd.uniform(-0.2, 0.2))
+        blade(m, mat, Vector(foot) + o * spread * (0.3 + 0.7 * k / n), UP + o * lean, h * rnd.uniform(0.75, 1.1), wide, rnd.uniform(0.5, 1.1), side=rnd.uniform(-0.2, 0.2))
 
 
 def cushion(m, mat, c, size, turn=0.0, square=True, sag=0.0, nu=20, nv=8):
