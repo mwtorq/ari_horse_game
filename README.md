@@ -242,7 +242,8 @@ Each sport has a venue out in the countryside, with a host:
   - The two flank fins are fans of fine rays with a scalloped edge that hang down and out from the tail like a fish's pelvic fins, and all the fins let the water's light through.
   - Each flank fin grows along the tail and follows it as it narrows.
   - Seen from below as you swim under them, the skin runs on under the hem of a mermaid's top and meets the tail with no gap.
-  - The tail does not end in a belt line: its scales carry on singly onto the hips and the small of the back, fewer and smaller the higher they sit.
+  - The tail does not end in a belt line: its scales climb onto the hips and the small of the back in a few tongues, smaller toward their tips, and sit low on the belly.
+  - Their hands float loosely, with the fingers curled and the thumb beside the hand.
   - Their tail scales run on into the root of the tail fin, which spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
