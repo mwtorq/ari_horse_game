@@ -15129,6 +15129,21 @@ def lm_mall_in(m):
             shop_point("Westgate " + names[sx > 0][k].capitalize(), *S.at(S.D / 2, 0.0), S.D / 2 + 0.2, S.H + 0.1)
     # B1033: a tiered fountain in dressed stone with a moulded rim and a brass spout, instead of rough cobbles
     m.cyl("t_plaster", (0, 2.0, 0.0), 3.0, 0.5, sides=56)                  # basin wall
+    # B2298: pale marble bands with rose diamonds and brass edges in the concourse floor, down both sides, across at each pier and round the fountain (30 m of one tile)
+    for sx in (-1, 1):
+        m.box("t_marble_rose", (sx * 6.75, (Y0 + Y1) / 2, 0.0285), (0.46, Y1 - Y0 + 0.46, 0.007))
+        for e in (-0.25, 0.25):
+            m.box("g_gold", (sx * 6.75 + e, (Y0 + Y1) / 2, 0.0285), (0.025, Y1 - Y0 + 0.3, 0.008))
+    for k in range(N + 1):
+        yb = Y0 + k * step
+        if abs(yb - 2.0) > 3.6:
+            m.box("t_marble_rose", (0, yb, 0.0285), (13.1, 0.46, 0.006))
+        else:
+            hw = math.sqrt(max(0.0, 3.95 ** 2 - (yb - 2.0) ** 2))
+            for sx in (-1, 1):
+                m.box("t_marble_rose", (sx * (hw + 6.55) / 2, yb, 0.0285), (6.55 - hw, 0.46, 0.006))
+    annulus(m, "t_marble_rose", 0, 2.0, 3.6, 4.1, 0.026, 0.033, n=64)
+    annulus(m, "g_gold", 0, 2.0, 3.55, 3.58, 0.026, 0.034, n=64)
     shade_disc(m, 0, 2.0, 0.0, 3.0)
     room_shade(m, -SX, SX, Y0, Y1, 0.0, walls="ew")                       # B1038: dimmer along the shopfronts
     m.cyl("t_trim", (0, 2.0, 0.5), 3.12, 0.1, sides=56)                    # moulded rim
