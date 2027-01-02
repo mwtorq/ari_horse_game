@@ -4599,6 +4599,28 @@ def aquarium_inside(m, x0, x1, y0, y1, Z, WH):
             n_ = max(6, int((b - a) / 0.9))
             edge = [(a + (b - a) * q / n_, WH - 0.33 - 0.17 * math.sin((a + (b - a) * q / n_) * 0.55 + k * 0.33)) for q in range(n_ + 1)]
             m.prism("t_trim", edge + [(b, WH - 0.01), (a, WH - 0.01)], "y", yy - 0.03, yy + 0.03)
+    for sx in (-1, 1):                                                     # B2555: the two galleries get the hall's fins, tile and floor waves
+        lo, hi = sorted((sx * 8.2, sx * (x1 - 0.1)))
+        for k in range(26):
+            yy = -3.4 + k * 0.66
+            cut = [(sx * 15.0, 1.3)] if min(abs(yy), abs(yy - 9.0)) < 0.62 else []
+            for a, b in spans(lo, hi, cut):
+                n_ = max(6, int((b - a) / 0.9))
+                edge = [(a + (b - a) * q / n_, WH - 0.33 - 0.17 * math.sin((a + (b - a) * q / n_) * 0.55 + k * 0.33)) for q in range(n_ + 1)]
+                m.prism("t_trim", edge + [(b, WH - 0.01), (a, WH - 0.01)], "y", yy - 0.03, yy + 0.03)
+        for a, b, h_ in ((-3.85, W0 - 0.12, 1.24), (W0 - 0.12, W1 + 0.12, 0.6), (W1 + 0.12, 13.9 if sx > 0 else y1 - 2.7, 1.24)):
+            m.box("t_tile_blue", (sx * 8.17, (a + b) / 2, Z + h_ / 2), (0.04, b - a, h_))
+            if h_ > 1:
+                m.box("t_steel", (sx * 8.177, (a + b) / 2, Z + 1.26), (0.055, b - a, 0.04))
+        cx, cy, cr = (-14.6, 4.6, 2.85) if sx < 0 else (15.0, 3.6, 3.25)
+        for k in range(8):
+            f = lambda u: -2.3 + k * 2.1 + 0.35 * math.sin(u * 0.62 + k * 0.9)
+            for q in range(25):
+                xa, xb = sx * (8.5 + q * 0.5), sx * (9.0 + q * 0.5)
+                xa, xb = min(xa, xb), max(xa, xb)
+                if max(f(xa), f(xb)) > 13.6 or math.hypot((xa + xb) / 2 - cx, f((xa + xb) / 2) - cy) < cr:
+                    continue
+                plate(m, "t_plaster", [(xa, f(xa)), (xb, f(xb)), (xb, f(xb) + 0.09), (xa, f(xa) + 0.09)], Z + 0.002, Z + 0.034)
     X0 = x0 + 0.8                                                         # waves of three blues over the doors
     nq = 60
     for mat, yo, base, amp, waves, ph in (("t_blue", -4.18, 1.35, 0.32, 3.5, 0.0), ("m_mosaic", -4.22, 1.0, 0.26, 5.0, 1.3), ("t_white", -4.26, 0.62, 0.16, 7.0, 2.4)):
@@ -20911,15 +20933,15 @@ def park_pavilion_in(m):
                     m.box("g_cream", (px + 0.08 + q * 0.17, SY - 0.046, zz + 0.13), (0.09, 0.004, 0.07))
                 u += 0.38
             elif kind == 2:                                        # a glass cookie jar
-                m.cyl("g_tan", (px + 0.1, SY, zz), 0.075, 0.12, sides=10)
+                for q in range(6):                                                          # B2556: cookies, in place of one tan drum
+                    wrapped(m, "t_market", (px + 0.1 + rc.uniform(-0.01, 0.01), SY + rc.uniform(-0.01, 0.01), zz + 0.008 + q * 0.024), (0, 0, 1),
+                            [(0, 0.02), (0.002, 0.062), (0.011, 0.07), (0.02, 0.06), (0.023, 0.02)], market_cell(8), sides=10, spin=q)
                 m.cyl("t_pane", (px + 0.1, SY, zz), 0.09, 0.2, sides=10)
                 m.cyl("g_black", (px + 0.1, SY, zz + 0.2), 0.07, 0.03, sides=10)
                 u += 0.26
             else:                                                  # syrup bottles
                 for q in range(3):
-                    bm_ = rc.choice(("t_red", "g_tan", "t_green", "g_orange"))
-                    m.cyl(bm_, (px + 0.04 + q * 0.08, SY, zz), 0.03, 0.2, sides=6)
-                    m.cyl("g_black", (px + 0.04 + q * 0.08, SY, zz + 0.2), 0.012, 0.06, sides=6)
+                    bottle(m, px + 0.04 + q * 0.085, SY, zz, 0.034, 0.27, -math.pi / 2 + rc.uniform(-0.4, 0.4), rc)      # B2556
                 u += 0.28
             u += 0.06
     espresso_machine(m, 3.9, y1 - 1.15, 0.6 + 1.16)
@@ -21512,7 +21534,7 @@ def market_stall(m, x, y, sg, col, fill, threes=True):
     for k in range(4):                                                    # a price on a stick in every tray
         cx = x - 1.8 + 1.2 * k
         m.box("t_steel", (cx + 0.36, y - sg * 0.72, 1.38), (0.015, 0.015, 0.3))
-        price_card(m, cx + 0.36, y - sg * 0.735, 1.56, sg, k if threes else 0)
+        price_card(m, cx + 0.36, y - sg * 0.735, 1.56, sg, k if threes is True else threes)
     for k in range(3):
         slat_crate(m, x - 1.5 + k * 1.5, y + sg * 1.62, 0.04, fill=fill if k != 1 else None)
     slat_crate(m, x - 1.5, y + sg * 1.62, 0.46, fill=fill)
@@ -21563,7 +21585,7 @@ def lm_markethall_in(m):
             text(m, names[n % len(names)], x, y - sg * 1.28, 1.98, 0.26, "t_white", depth=0.02)
             m.box("t_iron", (x + 1.8, y + sg * 0.5, 1.15), (0.5, 0.35, 0.3))  # scales
             m.cyl("t_iron", (x + 1.8, y + sg * 0.5, 1.3), 0.22, 0.03, sides=12)
-            market_stall(m, x, y, sg, ("t_stall_red", "t_stall_green", "t_stall_yellow", "t_stall_blue")[(i + j) % 4], {"FRUIT": "apple", "VEGGIES": "potato"}.get(names[n % len(names)]), names[n % len(names)] in ("FRUIT", "VEGGIES", "FLOWERS", "BREAD"))
+            market_stall(m, x, y, sg, ("t_stall_red", "t_stall_green", "t_stall_yellow", "t_stall_blue")[(i + j) % 4], {"FRUIT": "apple", "VEGGIES": "potato"}.get(names[n % len(names)]), {"FRUIT": True, "VEGGIES": True, "FLOWERS": 1, "BREAD": 1}.get(names[n % len(names)], 0))
             n += 1
     for k in range(4):                                              # the cafe at the east end
         cafe_set(m, 19.0 + (k % 2) * 3.0, -4.0 + (k // 2) * 4.0, 0.0)
