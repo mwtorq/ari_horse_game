@@ -1,6 +1,7 @@
-"""Split, dried cod for the harbors' racks (one picture, one fish): opened flat along its back, skin side cut, pale straw-colored
-flesh with the line of the backbone, the rows of muscle slanting away from it, and a browner, salt-crusted edge. It stood as
-brown boards before. The tail is at the top of the picture. Writes town_driedfish_diff.jpg.
+"""Dried cod for the harbors' racks (one picture, one fish): its skin laid out once around, back in the middle of neither edge but at
+both (u = 0 and 1), belly at u = 0.5, tail at the top. Dull gray-gold skin with brown mottling, the pale line along each flank, fine
+wrinkles from drying, and down the belly the cut with amber flesh inside. The top eighth is fin rays, the last strip the cut neck.
+(B2489: it stood as brown boards, then as opened sheets that read as wooden paddles.) Writes town_driedfish_diff.jpg.
 Run from unity/:  python3 -I Tools/world/make_dried_fish.py
 """
 import numpy as np
@@ -16,21 +17,33 @@ def noise(ax, ay):
     return v / v.std()
 
 
+def mix(c, col, a):
+    a = np.clip(a, 0, 1)[..., None]
+    return c * (1 - a) + np.array(col) * a
+
+
 y, x = np.mgrid[0:N, 0:N] / (N - 1.0)
-u = (x - 0.5) * 2                                                    # -1 to 1 across the opened fish
-wob = 0.02 * noise(4, 4)
-rows = np.sin((y * 20 + 2.4 * np.abs(u) + wob * 6) * np.pi)           # the muscle's bands, a V down each side
-flesh = np.array([0.80, 0.69, 0.47]) * (1 + 0.045 * rows + 0.05 * noise(7, 5) + 0.03 * noise(60, 60))[..., None]
-amber = np.clip(0.28 + 0.20 * noise(4, 3) + 0.35 * np.abs(u) ** 3, 0, 0.8)[..., None]
-c = flesh * (1 - amber) + np.array([0.58, 0.40, 0.20]) * amber
-spine = np.exp(-((u + 0.25 * wob) / 0.035) ** 2)[..., None]
-c = c * (1 - 0.55 * spine) + np.array([0.42, 0.27, 0.15]) * 0.55 * spine
-blood = (np.exp(-((u) / 0.10) ** 2) * np.clip((y - 0.45) * 2, 0, 1) * 0.35)[..., None]
-c = c * (1 - blood) + np.array([0.40, 0.20, 0.12]) * blood
-edge = np.clip((np.abs(u) - 0.86 + 0.05 * noise(9, 9)) / 0.14, 0, 1)[..., None]
-c = c * (1 - 0.6 * edge) + np.array([0.36, 0.27, 0.17]) * 0.6 * edge
-salt = np.clip(noise(90, 90) * 0.5 - 0.9, 0, 0.5)[..., None]
-c = c * (1 - salt) + np.array([0.90, 0.86, 0.76]) * salt
-tail = np.clip((0.16 - y) / 0.10, 0, 1)[..., None]
-c = c * (1 - 0.6 * tail) + np.array([0.40, 0.30, 0.19]) * (1 + 0.25 * np.sin(u * 40))[..., None] * 0.6 * tail
+d = np.minimum(x, 1 - x) * 2                                         # 0 on the back, 1 on the belly
+w = d + 0.05 * noise(5, 5)
+c = np.ones((N, N, 3)) * np.array([0.50, 0.44, 0.31])
+c = mix(c, (0.25, 0.235, 0.185), 1 - w / 0.42)                       # dark along the back
+c = mix(c, (0.66, 0.60, 0.46), (w - 0.52) / 0.35)                    # pale toward the belly
+spots = np.clip(noise(26, 20) * 0.6 + noise(50, 40) * 0.35 - 0.35, 0, 1) * np.clip(1.25 - w * 1.2, 0, 1)
+c = mix(c, (0.27, 0.22, 0.14), spots * 0.75)
+c *= (1 + 0.055 * noise(60, 5) + 0.05 * noise(110, 110) + 0.05 * noise(6, 4))[..., None]       # wrinkles along the body, grain, stains
+line = 0.40 - 0.07 * np.exp(-((y - 0.95) / 0.3) ** 2)                # the line along the flank, bent up toward the head
+c = mix(c, (0.74, 0.69, 0.55), np.exp(-((d - line) / 0.016) ** 2) * 0.75)
+gold = np.clip(noise(3, 4) * 0.3 + 0.1, 0, 0.45)
+c = mix(c, (0.62, 0.45, 0.20), gold * 0.6)                           # oil that has yellowed in the sun
+cut = np.clip((d - 0.90 + 0.012 * noise(4, 14)) / 0.025, 0, 1) * np.clip((y - 0.33) / 0.05, 0, 1)
+inside = np.array([0.56, 0.36, 0.19]) * (1 + 0.12 * noise(18, 40))[..., None]
+c = c * (1 - cut[..., None]) + inside * cut[..., None]
+c = mix(c, (0.22, 0.10, 0.06), np.exp(-((d - 1.0) / 0.03) ** 2) * cut * 0.8)
+lip = np.exp(-((d - 0.895) / 0.014) ** 2) * np.clip((y - 0.33) / 0.05, 0, 1)
+c = mix(c, (0.80, 0.72, 0.54), lip * 0.6)
+fin = np.clip((0.135 - y) / 0.012, 0, 1)
+rays = np.array([0.36, 0.31, 0.21]) * (1 + 0.28 * np.sin(x * 2 * np.pi * 34 + 0.5 * noise(6, 3)) + 0.06 * noise(60, 20))[..., None]
+c = c * (1 - fin[..., None]) + rays * fin[..., None]
+neck = np.clip((y - 0.955) / 0.01, 0, 1)
+c = c * (1 - neck[..., None]) + (np.array([0.45, 0.25, 0.14]) * (1 + 0.16 * noise(40, 40))[..., None]) * neck[..., None]
 Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save("Assets/World/Art/Textures/Town/town_driedfish_diff.jpg", quality=90)
