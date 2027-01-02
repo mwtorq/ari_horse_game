@@ -2423,6 +2423,8 @@ Use those only for testing a branch.
     - There are 24 different grown-ups among them, from office suits to sweaters, sports jackets and jeans, and each is met only once (B2159).
     - The people out walking keep to the streets you can look along, so a street you turn into has people on it (B2168).
     - When it rains, grown-ups put up umbrellas in black, navy, wine or green and walk on with the other hand free for a bag or a coffee (B2503).
+    - Rain wets the city's streets and sidewalks: they darken and shine, puddles gather along the curbs with rings in them, and both mirror the sky, the buildings and, at night, the lit windows (B2504).
+    - The streets dry out in a few minutes after a shower.
     - Most of them are ahead of you and on their way toward you, so about twice as many people pass close by, children with their parents among them (B2501).
     - Cars, taxis and buses turn into your street more often than out of it, so traffic passes you (B2168).
   - Nobody walks through you or your horse: a walker stops short of you, whatever they are doing, and if you stay in the way they turn back after a few seconds (B2035).

@@ -248,6 +248,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
+            WetStreets(cl, life.transform);
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform, data.props.Where(p => p.m == "CanalEnd").Select(p => new Vector3(p.x, p.y, p.z)).ToArray())} in pits along the sidewalks and the canal");
             Debug.Log($"[CityLife] flags: {Flags(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
@@ -4699,6 +4700,94 @@ namespace CityLife.EditorTools
             return $"{pieces} cracks, seams, patches and stains in {chunks.Count} squares";
         }
 
+        /// <summary>The film of rain over the city's streets and sidewalks (B2504, CityLife/WetStreet): flat strips just over the paving, one
+        /// mesh per 222 m square, off until it rains. uv.x is 1 at the curb, where the puddles gather, and uv.y 1 on a sidewalk.</summary>
+        static void WetStreets(CityLife cl, Transform root)
+        {
+            var shader = Shader.Find("CityLife/WetStreet");
+            var noise = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Steam_Noise.png");
+            if (shader == null || !shader.isSupported || noise == null) { Debug.LogWarning("[CityLife] wet streets FAIL: CityLife/WetStreet or Steam_Noise.png missing"); return; }
+            var mat = new Material(shader) { name = "City_Wet" };
+            mat.SetTexture("_Noise", noise);
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<int> t)>();
+            const float Curb = 6.98f, Gutter = 5.3f, Out = 12.4f, Lift = 0.022f;
+            int walks = 0, bare = 0;
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float y, Vector2 ab, Vector2 cd)      // a to b along the street, d to c beside it
+            {
+                Vector3 m = (a + b + c + d) * 0.25f;
+                var key = new Vector2Int(Mathf.FloorToInt((m.x - cl.center.x) / 222f), Mathf.FloorToInt((m.z - cl.center.y) / 222f));
+                if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
+                int i = k.v.Count;
+                foreach (var p in new[] { a, b, c, d }) k.v.Add(new Vector3(p.x, y + Lift, p.z));
+                k.uv.AddRange(new[] { ab, ab, cd, cd });
+                k.t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+            }
+            // A piece of sidewalk, only where there is paving at the sidewalk's height under all of it.
+            void Walk_(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                bool paved = true;
+                Vector3 m = (a + b + c + d) * 0.25f;
+                foreach (var p in new[] { a, b, c, d })
+                {
+                    Vector3 q = Vector3.Lerp(p, m, 0.08f);
+                    // the ground itself, not the furniture on it
+                    bool found = false;
+                    foreach (var hit in Physics.RaycastAll(new Vector3(q.x, cl.walkY + 3f, q.z), Vector3.down, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                        found |= Mathf.Abs(hit.point.y - cl.walkY) < 0.03f;
+                    paved &= found;
+                }
+                if (!paved) { bare++; return; }
+                walks++;
+                Quad(a, b, c, d, cl.walkY, new Vector2(0f, 1f), new Vector2(0f, 1f));
+            }
+            Physics.SyncTransforms();
+            Vector2 dry = Vector2.zero, low = new Vector2(1f, 0f);
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]), d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                Vector3 a = pa + d * Curb, b = pb - d * Curb;
+                if (Vector3.Dot(b - a, d) < 1f) continue;
+                Quad(a - r * Gutter, b - r * Gutter, b + r * Gutter, a + r * Gutter, cl.roadY, dry, dry);
+                float len = CityLife.Flat(b - a).magnitude;
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / 10f));
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    Vector3 o = r * side;
+                    Quad(a + o * Gutter, b + o * Gutter, b + o * Curb, a + o * Curb, cl.roadY, dry, low);
+                    for (int k = 0; k < n; k++)
+                    {
+                        Vector3 p0 = Vector3.Lerp(a, b, k / (float)n), p1 = Vector3.Lerp(a, b, (k + 1f) / n);
+                        // the corner squares belong to both streets: each takes its own half of them
+                        Walk_(p0 + o * (Curb + 0.16f), p1 + o * (Curb + 0.16f), p1 + o * Out - d * (k == n - 1 ? Out - Curb : 0f), p0 + o * Out + d * (k == 0 ? Out - Curb : 0f));
+                    }
+                }
+            }
+            for (int q = 0; q < cl.nodes.Length; q++)
+            {
+                Vector3 c = cl.NodePos(q), x = Vector3.right * Curb, z = Vector3.forward * Curb;
+                Quad(c - x - z, c + x - z, c + x + z, c - x + z, cl.roadY, dry, dry);
+            }
+            var holder = new GameObject("Wet streets").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = $"City_Wet_{kv.Key.x}_{kv.Key.y}" };
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject(mesh.name) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            cl.wetStreets = holder.gameObject;
+            holder.gameObject.SetActive(false);
+            Debug.Log($"[CityLife] wet streets: {cl.segA.Length} streets, {walks} pieces of sidewalk ({bare} without paving) in {chunks.Count} squares{(walks < bare ? " (FAIL: most sidewalks should be found)" : "")}");
+        }
+
         /// <summary>Imports a wear picture again if it was last imported under older rules (B2154). In build 3757 the sidewalk's did
         /// not repeat along the street, so one gum spot in its last row ran down every curb as a black line.</summary>
         static void FreshWear(string path)
@@ -7105,6 +7194,7 @@ namespace CityLife.EditorTools
                     BusStreetCrowd(cl, curb, d, baked, hidden);
                     PoseCast(curb, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);
+                    if (streets.Count > 0) RainStill(render, cam, dir, cl, c0, CityLife.Flat(cl.NodePos(cl.Other(streets[0], node)) - c0).normalized, baked, hidden);
                 }
                 // Children at play on the lawn north of the Central Park Pavilion, with and without them (B1416).
                 var kids = GameObject.Find(KidsRoot);
@@ -7221,6 +7311,54 @@ namespace CityLife.EditorTools
             }
         }
 
+        /// <summary>A walker's stiff copy from the earlier stills goes, and it can be posed again.</summary>
+        static void Thaw(CityWalker w, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!hidden.Remove(smr)) continue;
+                int at = baked.FindIndex(g => g != null && g.name == "baked " + smr.name && (g.transform.position - smr.transform.position).sqrMagnitude < 1e-4f);
+                if (at >= 0) { UnityEngine.Object.DestroyImmediate(baked[at]); baked.RemoveAt(at); }
+                smr.enabled = true;
+            }
+        }
+
+        /// <summary>The first street in a spring shower (B2503, B2504): gray sky, wet streets, and walkers under umbrellas.</summary>
+        static void RainStill(Action<Camera, string> render, Camera cam, string dir, CityLife cl, Vector3 c0, Vector3 d, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            const string name = "city-life-rain.png";
+            if (!Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, name))) return;
+            Vector3 wasAt = cam.transform.position; Quaternion wasTurned = cam.transform.rotation; float wasView = cam.fieldOfView;
+            var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
+            var sun = clock != null ? clock.GetComponent<Light>() : null;
+            var keep = (color: sun != null ? sun.color : Color.white, power: sun != null ? sun.intensity : 0f, shadow: sun != null ? sun.shadowStrength : 0f,
+                a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor, a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor);
+            void Away() { foreach (var w in cl.walkers) if (w != null) { Thaw(w, baked, hidden); if (w.TryGetComponent(out CityUmbrella u)) u.Place(false); w.gameObject.SetActive(false); } }
+            try
+            {
+                Away();
+                cl.SetRain(true);
+                Ranch.RanchClock.CloudOver(sun, 1f, 1f);
+                Vector3 r = new Vector3(d.z, 0f, -d.x);
+                var spots = new[] { (-8f, 10f), (-10.9f, 15f), (-8f, 21f), (-11.5f, 27f), (-8f, 36f), (-10.9f, 47f), (8f, 12f), (10.9f, 18f), (8f, 26f), (11.5f, 34f), (8f, 45f), (10.9f, 56f) };
+                StillCrowd(cl, c0 + d * 30f, spots.Select(s => c0 + r * s.Item1 + d * s.Item2).ToArray(), baked, hidden, "rain");
+                cam.fieldOfView = 50f;
+                cam.transform.position = c0 - d * 6f - r * 5.2f + Vector3.up * 1.75f;
+                cam.transform.LookAt(c0 + d * 40f - r * 2f + Vector3.up * 1.6f);
+                Render(render, cam, dir, name);
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] rain still: " + e.Message); }
+            finally
+            {
+                Away();
+                cl.SetRain(false);
+                Ranch.RanchClock.CloudOver(null, 0f, 1f);
+                if (sun != null) { sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow; }
+                RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3; RenderSettings.fogColor = keep.fog;
+                cam.transform.SetPositionAndRotation(wasAt, wasTurned); cam.fieldOfView = wasView;
+            }
+        }
+
         /// <summary>Walkers for a still, one on the sidewalk nearest each spot and a child beside every third.</summary>
         static void StillCrowd(CityLife cl, Vector3 mid, Vector3[] spots, List<GameObject> baked, List<SkinnedMeshRenderer> hidden, string what)
         {
@@ -7231,17 +7369,7 @@ namespace CityLife.EditorTools
                 var kids = new Queue<CityWalker>(free.Where(w => w.child));
                 var grown = new Queue<CityWalker>(free.Where(w => !w.child));
                 int placed = 0;
-                void Free(CityWalker w)                     // its stiff copy from the earlier stills goes, and it can be posed again
-                {
-                    foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                    {
-                        if (!hidden.Remove(smr)) continue;
-                        int at = baked.FindIndex(g => g != null && g.name == "baked " + smr.name && (g.transform.position - smr.transform.position).sqrMagnitude < 1e-4f);
-                        if (at >= 0) { UnityEngine.Object.DestroyImmediate(baked[at]); baked.RemoveAt(at); }
-                        smr.enabled = true;
-                    }
-                    w.gameObject.SetActive(true);
-                }
+                void Free(CityWalker w) { Thaw(w, baked, hidden); w.gameObject.SetActive(true); }
                 for (int k = 0; k < spots.Length && grown.Count > 0; k++)
                 {
                     Vector3 to = spots[k];
@@ -7306,6 +7434,7 @@ namespace CityLife.EditorTools
                 var carry = anim.GetComponent<CityCarry>();
                 if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
                 if (anim.TryGetComponent(out CityShovel shovel)) shovel.Place();
+                if (anim.TryGetComponent(out CityUmbrella umbrella)) umbrella.Place(CityLife.Raining);
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
