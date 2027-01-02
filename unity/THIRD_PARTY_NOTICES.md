@@ -288,6 +288,7 @@ Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat
 
 `Assets/Ranch/Art/Textures/straw_bed_diff.jpg` and `straw_bed_nor.jpg` are drawn by `Tools/blender/straw_bed.py` (original work, no source picture).
 `Assets/Ranch/Art/Textures/horse_eye_diff.jpg` and `horse_eye_ao.jpg` are drawn by `Tools/blender/paint_horse_eye.py` (original work, no source picture).
+`Assets/Ranch/Art/Textures/tack_blanket_diff.png` and `tack_blanket_nor.png` are drawn by `Tools/blender/paint_saddle_blanket.py` (original work and pattern, no source picture).
 
 `Assets/Ranch/Art/Textures/tack_saddle_diff.jpg` (the grain of `br_leather_diff.jpg`, recolored) and `tack_seam_diff.png` (drawn) are made by `Tools/blender/build_tack.py`.
 

@@ -153,6 +153,7 @@ namespace Rider.EditorTools
             // A close view of the horse nearest the player, so winter breath (B439) and the coat in each season's
             // light show in a still: from 4 m off its near side, at head height.
             RanchHorse near = null; float best = float.MaxValue;
+            GameObject blanket = null;
             foreach (var h in UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
             {
                 float d = (h.transform.position - at).sqrMagnitude;
@@ -165,6 +166,9 @@ namespace Rider.EditorTools
                 Vector3 head = hp + near.transform.forward * 1.1f + Vector3.up * 1.6f;
                 Array.Resize(ref views, views.Length + 1);
                 views[views.Length - 1] = ("horse", hp + side * 4.6f + near.transform.forward * 1.5f + Vector3.up * 1.7f, head + Vector3.down * 0.4f);   // its hooves in the picture too
+                // The game lays the woven blanket under a Western saddle (BarnChores.Wear); the saved scene has it put away.
+                foreach (var t in near.GetComponentsInChildren<Transform>(true)) if (t.name == "Tack_Blanket" && !t.gameObject.activeSelf) blanket = t.gameObject;
+                if (blanket != null) blanket.SetActive(true);
             }
             var fog = RenderSettings.fogColor;
             var skyA = RenderSettings.ambientSkyColor;
@@ -233,6 +237,7 @@ namespace Rider.EditorTools
                 SeasonFall.Preview(null, Seasons.Season.Spring);
                 SeasonBreath.Preview(null, Seasons.Season.Spring);
                 SeasonFireflies.Preview(null, false);
+                if (blanket != null) blanket.SetActive(false);
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }

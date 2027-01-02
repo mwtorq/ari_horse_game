@@ -1742,7 +1742,7 @@
   {
    "name": "tack_blanket",
    "base": "Textures/tack_blanket_diff.png",
-   "normal": "",
+   "normal": "Textures/tack_blanket_nor.png",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
