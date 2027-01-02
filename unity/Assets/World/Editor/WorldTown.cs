@@ -2878,6 +2878,23 @@ namespace World.EditorTools
                 trunk.height = palm ? 4.4f : 2.2f;
                 return;
             }
+            if (model == "MerStable")
+            {
+                // The pearls over the Kelp Stables' stalls light the stalls under them (B1984): one soft light for each pair.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var pearl = new GameObject("PearlLight");
+                    pearl.transform.SetParent(inst.transform, false);
+                    pearl.transform.localPosition = new Vector3(3.3f * side, 2.9f, 0.9f);
+                    var glow = pearl.AddComponent<Light>();
+                    glow.type = LightType.Point;
+                    glow.color = new Color(0.72f, 0.98f, 0.92f);
+                    glow.intensity = 1.6f;
+                    glow.range = 6.5f;
+                    glow.shadows = LightShadows.None;
+                    glow.renderMode = LightRenderMode.ForcePixel;
+                }
+            }
             var cars = inst.transform.Find("ParkedCars");
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
