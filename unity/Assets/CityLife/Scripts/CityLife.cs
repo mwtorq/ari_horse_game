@@ -41,6 +41,8 @@ namespace CityLife
         public bool[] walkCross = new bool[0];
         [Tooltip("Sidewalk pieces whose open middle is clear of furniture from end to end: walkers use it (B2198).")]
         public bool[] walkWide = new bool[0];
+        [Tooltip("Narrow sidewalk pieces: how far from the middle of the street the wall beside them stands, in meters; 0 where there is room (B2368).")]
+        public float[] walkWall = new float[0];
 
         public CityCar[] cars = new CityCar[0];
         public CityWalker[] walkers = new CityWalker[0];
@@ -210,8 +212,7 @@ namespace CityLife
             Map();
             a = CornerPos(c0); b = CornerPos(c1);
             Vector3 d = Flat(b - a).normalized;
-            Vector2 into = cornerIn[c0] + cornerIn[c1];
-            bool shops = into.x * d.z - into.y * d.x > 0f;                  // the block is on the right
+            bool shops = ShopsOnRight(c0, c1);
             bool wide = false;
             foreach (int e in walkAdj[c0]) if (!walkCross[e] && OtherCorner(e, c0) == c1) { wide = e < walkWide.Length && walkWide[e]; break; }
             if (wide)
@@ -225,6 +226,46 @@ namespace CityLife
             float inset = shops ? 0.95f : -0.15f;                           // the old line by the curb, two abreast
             a += new Vector3(cornerIn[c0].x, 0f, cornerIn[c0].y) * inset;
             b += new Vector3(cornerIn[c1].x, 0f, cornerIn[c1].y) * inset;
+            float wall = WallBeside(c0, c1);
+            if (wall <= 0f) return;
+            // Shops right up to the walk (B2368): that line ran through their piers. Both lines fit between the wall and the curb.
+            float near = Mathf.Min(8.27f, wall - 0.3f), keep = shops ? near : Mathf.Max(7.25f, Mathf.Min(7.49f, near - 0.5f));
+            bool alongX = Mathf.Abs(d.x) > Mathf.Abs(d.z);
+            a = FromStreet(a, alongX, keep, keep); b = FromStreet(b, alongX, keep, keep);
+        }
+
+        /// <summary>Whether the block is on the right of someone walking from corner c0 to c1.</summary>
+        public bool ShopsOnRight(int c0, int c1)
+        {
+            Vector3 d = CornerPos(c1) - CornerPos(c0);
+            Vector2 into = cornerIn[c0] + cornerIn[c1];
+            return into.x * d.z - into.y * d.x > 0f;
+        }
+
+        /// <summary>How far from the street's middle the wall beside this narrow sidewalk piece stands (B2368); 0 where there is room.</summary>
+        public float WallBeside(int c0, int c1)
+        {
+            Map();
+            foreach (int e in walkAdj[c0]) if (!walkCross[e] && OtherCorner(e, c0) == c1) return e < walkWall.Length ? walkWall[e] : 0f;
+            return 0f;
+        }
+
+        /// <summary>p moved across the sidewalk until it is between least and most meters from the middle of the street beside it.</summary>
+        Vector3 FromStreet(Vector3 p, bool alongX, float least, float most)
+        {
+            Vector3 g = Grid(p);
+            float off = alongX ? p.z - g.z : p.x - g.x, to = Mathf.Sign(off) * Mathf.Clamp(Mathf.Abs(off), least, most);
+            if (alongX) p.z = g.z + to; else p.x = g.x + to;
+            return p;
+        }
+
+        /// <summary>Someone who steps aside on a narrow sidewalk stays out of the wall and on the curb (B2368).</summary>
+        public Vector3 OffTheWall(int c0, int c1, Vector3 p)
+        {
+            float wall = WallBeside(c0, c1);
+            if (wall <= 0f) return p;
+            Vector3 d = CornerPos(c1) - CornerPos(c0);
+            return FromStreet(p, Mathf.Abs(d.x) > Mathf.Abs(d.z), 7.2f, Mathf.Max(7.2f, wall - 0.27f));
         }
 
         /// <summary>Straight over the crosswalk from corner c0 to c1, <paramref name="across"/> m from the middle of the street
@@ -399,6 +440,9 @@ namespace CityLife
             Vector3 v = cam.WorldToViewportPoint(p);
             return v.z > 0f && v.z < far && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f;
         }
+
+        /// <summary>You are on your horse.</summary>
+        public bool OnHorse => player != null && player.Riding;
 
         public Vector3 PlayerPos
         {

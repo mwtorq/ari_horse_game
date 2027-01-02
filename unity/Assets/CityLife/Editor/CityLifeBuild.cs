@@ -142,6 +142,7 @@ namespace CityLife.EditorTools
             var cornerIn = new List<Vector2>();
             var cornerAt = new Dictionary<(Vector2Int, int, int), int>();
             var walks = new List<(int a, int b, bool cross)>();
+            var walls = new Dictionary<(int, int), float>();                    // the wall beside a narrow sidewalk (B2368)
             int CornerOf(Vector2Int blk, int sx, int sz)
             {
                 if (cornerAt.TryGetValue((blk, sx, sz), out int k)) return k;
@@ -177,9 +178,10 @@ namespace CityLife.EditorTools
                         int c1 = axis == 0 ? CornerOf(blk, 1, sd) : CornerOf(blk, sd, 1);
                         if (c0 < 0 || c1 < 0) continue;
                         var mid = axis == 0 ? new Vector3(bc.x, walkY + 1.1f, bc.y + sd * SideIn) : new Vector3(bc.x + sd * SideIn, walkY + 1.1f, bc.y);
-                        var half = axis == 0 ? new Vector3(SideIn - 1.4f, 0.65f, 0.38f) : new Vector3(0.38f, 0.65f, SideIn - 1.4f);
+                        var half = axis == 0 ? new Vector3(SideIn - 1.4f, 0.65f, 0.34f) : new Vector3(0.34f, 0.65f, SideIn - 1.4f);
                         if (Roofed(new Vector3(corners[c0].x, walkY, corners[c0].y), new Vector3(corners[c1].x, walkY, corners[c1].y)) || !Clear(mid, half, Quaternion.identity)) continue;
                         walks.Add((c0, c1, false));
+                        walls[(c0, c1)] = WallFrom(mid, axis == 0 ? new Vector3(0f, 0f, sd) : new Vector3(sd, 0f, 0f));
                     }
                 }
                 // Across the street to the east and the south neighbours, at both corners.
@@ -219,6 +221,7 @@ namespace CityLife.EditorTools
             cl.walkA = walks.Select(w => cmap[w.a]).ToArray();
             cl.walkB = walks.Select(w => cmap[w.b]).ToArray();
             cl.walkCross = walks.Select(w => w.cross).ToArray();
+            cl.walkWall = walks.Select(w => !w.cross && walls.TryGetValue((w.a, w.b), out float at) ? at : 0f).ToArray();
 
             // ---------------------------------------------------------------- the curb at the job hitch rails
             int cleared = ClearRails(world);
@@ -247,6 +250,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] lot gardens: {LotGardens(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] open sidewalks: {OpenSidewalks(cl)}");
             Debug.Log($"[CityLife] people far off: {FarWalkers(cl, life.transform)}");
+            Debug.Log($"[CityLife] pigeons: {Pigeons(cl, life.transform)}");
             Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
@@ -291,6 +295,7 @@ namespace CityLife.EditorTools
         /// by the curb, as everyone did before.</summary>
         static string OpenSidewalks(CityLife cl)
         {
+            string narrow = NarrowSidewalks(cl);
             cl.walkWide = new bool[cl.walkA.Length];
             int sides = 0, wide = 0, taken = 0;
             for (int e = 0; e < cl.walkA.Length; e++)
@@ -311,8 +316,53 @@ namespace CityLife.EditorTools
                 cl.walkWide[e] = ok;
                 if (ok) wide++;
             }
-            string line = $"{wide} of {sides} sidewalk sides have their middle free for walkers, {taken} have something standing there";
+            string line = $"{wide} of {sides} sidewalk sides have their middle free for walkers, {taken} have something standing there; {narrow}";
             return wide * 3 < sides ? line + " (FAIL: most should be free)" : line;
+        }
+
+        /// <summary>How far from the middle of the street the wall beside a sidewalk stands, where it is so near that the walkers' line by
+        /// the shops would run into it (B2368: 17 cm into the piers of every building 27 m long); 0 where there is room.
+        /// <paramref name="mid"/> is the middle of the walk line, <paramref name="toStreet"/> points at the street. Lamps and trees don't count.</summary>
+        static float WallFrom(Vector3 mid, Vector3 toStreet)
+        {
+            const float Start = 0.35f, Thin = 0.05f, Reach = 1.4f;
+            Vector3 along = new Vector3(toStreet.z, 0f, -toStreet.x);
+            var half = new Vector3(SideIn - 1.4f, 0.7f, Thin);
+            float near = float.MaxValue;
+            foreach (var hit in Physics.BoxCastAll(mid + toStreet * Start, half, -toStreet, Quaternion.LookRotation(toStreet, Vector3.up), Reach, ~(1 << 2), QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance <= 0f || hit.collider is TerrainCollider || hit.collider.GetComponentInParent<Animator>() != null) continue;
+                Vector3 size = hit.collider.bounds.size;
+                if (Mathf.Abs(Vector3.Dot(size, along)) < 5f) continue;
+                near = Mathf.Min(near, hit.distance);
+            }
+            float from = Cell * 0.5f - SideIn - Start + Thin + near;
+            return from < 8.57f ? from : 0f;
+        }
+
+        /// <summary>Both lines of every narrow sidewalk, tried with a body's width against the walls beside them (B2368).</summary>
+        static string NarrowSidewalks(CityLife cl)
+        {
+            int narrow = 0, bad = 0; string first = "";
+            for (int e = 0; e < cl.walkA.Length; e++)
+            {
+                if (cl.walkCross[e] || cl.walkWall[e] <= 0f) continue;
+                narrow++;
+                for (int way = 0; way < 2; way++)
+                {
+                    cl.SidewalkLine(way == 0 ? cl.walkA[e] : cl.walkB[e], way == 0 ? cl.walkB[e] : cl.walkA[e], out Vector3 a, out Vector3 b);
+                    Vector3 d = CityLife.Flat(b - a), m = (a + b) * 0.5f;
+                    m.y = cl.walkY + 1.1f;
+                    int n = Physics.OverlapBoxNonAlloc(m, new Vector3(0.24f, 0.65f, d.magnitude * 0.5f - 1.4f), Hits, Quaternion.LookRotation(d, Vector3.up), ~(1 << 2), QueryTriggerInteraction.Ignore);
+                    bool inWall = false;
+                    for (int k = 0; k < n; k++)
+                        if (!(Hits[k] is TerrainCollider) && Mathf.Abs(Vector3.Dot(Hits[k].bounds.size, d.normalized)) > 5f && Hits[k].GetComponentInParent<Animator>() == null) inWall = true;
+                    if (!inWall) continue;
+                    bad++;
+                    if (first == "") first = m.ToString("F1");
+                }
+            }
+            return $"{narrow} narrow sides where walkers keep between the shops and the curb" + (bad > 0 ? $" (FAIL: {bad} lines run into a wall, the first at {first})" : "");
         }
 
         /// <summary>Half the asphalt's width: the paving edge is 30 m from a block's center, the street's center 37 m.</summary>
@@ -3095,7 +3145,7 @@ namespace CityLife.EditorTools
                         bool wide = kv.Value.All(e => cl.walkWide[e]);
                         for (int q = 0; q < n; q++)
                         {
-                            float line = wide ? Cell * 0.5f - (q % 2 == 0 ? CityLife.WalkOuter : CityLife.WalkInner) : half;      // the real walkers' lines (B2198)
+                            float line = wide ? Cell * 0.5f - (q % 2 == 0 ? CityLife.WalkOuter : CityLife.WalkInner) : half + 0.12f;      // the real walkers' lines (B2198); clear of the shops on narrow sidewalks
                             Person(new Vector4((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, 0f, 0f), line, line * 8f);
                         }
                         continue;
@@ -3139,8 +3189,91 @@ namespace CityLife.EditorTools
         }
 
         /// <summary>For the stills: the parked cars and the lot gardens round a point (nothing moves them in the editor).</summary>
-        static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); }
-        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); }
+        [Serializable] class PigeonShape { public float[] v; public float[] n; public float[] c; public float[] part; public int[] t; }
+
+        /// <summary>The city's pigeons (B2372): the flock as one mesh from Tools/city/make_pigeon.py's numbers, and the open
+        /// places where it feeds, 2 to 3 m in front of benches and in the brick courts.</summary>
+        static string Pigeons(CityLife cl, Transform root)
+        {
+            const string file = "Assets/CityLife/Data/pigeon.json";
+            var shader = Shader.Find("CityLife/Pigeon");
+            if (shader == null || !shader.isSupported || !File.Exists(file)) { Debug.LogWarning("[CityLife] pigeons FAIL: the shader or pigeon.json is missing"); return "none"; }
+            var s = JsonUtility.FromJson<PigeonShape>(File.ReadAllText(file));
+            int corners = s.part.Length;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var c = new List<Color>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int b = 0; b < CityPigeons.Birds; b++)
+            {
+                for (int i = 0; i < corners; i++)
+                {
+                    v.Add(new Vector3(s.v[i * 3], s.v[i * 3 + 1], s.v[i * 3 + 2]));
+                    n.Add(new Vector3(s.n[i * 3], s.n[i * 3 + 1], s.n[i * 3 + 2]));
+                    c.Add(new Color(s.c[i * 4], s.c[i * 4 + 1], s.c[i * 4 + 2], s.c[i * 4 + 3]));
+                    uv.Add(new Vector2(b, s.part[i]));
+                }
+                foreach (int i in s.t) t.Add(b * corners + i);
+            }
+            var mesh = new Mesh { name = "City_Pigeons" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetColors(c); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.bounds = new Bounds(new Vector3(0f, 1f, 0f), new Vector3(36f, 14f, 36f));               // the birds, wherever in the flock they are
+            var go = new GameObject("City pigeons") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            var bird = new GameObject("Flock") { layer = 2 };
+            bird.transform.SetParent(go.transform, false);
+            bird.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = bird.AddComponent<MeshRenderer>();
+            r.sharedMaterial = new Material(shader) { name = "City_Pigeons" };
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            r.enabled = false;
+
+            Physics.SyncTransforms();
+            var spots = new List<Vector3>();
+            bool Try(Vector3 p)
+            {
+                if (spots.Any(q => (q - p).sqrMagnitude < 14f * 14f)) return false;
+                // off the sidewalks, where people would put them up again and again: the walkers' lines are 25.2 m out and more
+                var cell = Grid(cl.center, p.x, p.z);
+                if (Mathf.Max(Mathf.Abs(p.x - cl.center.x - cell.x * Cell), Mathf.Abs(p.z - cl.center.y - cell.y * Cell)) > 22f) return false;
+                if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out RaycastHit floor, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore) || floor.normal.y < 0.99f) return false;
+                p.y = floor.point.y;
+                const float R = CityPigeons.Roam + 0.3f;
+                for (int k = 0; k < 8; k++)                                 // level all around: nobody's feet in the air over a curb
+                {
+                    var q = p + Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * R;
+                    if (!Physics.Raycast(q + Vector3.up, Vector3.down, out RaycastHit there, 1.5f, ~(1 << 2), QueryTriggerInteraction.Ignore) || Mathf.Abs(there.point.y - p.y) > 0.012f) return false;
+                }
+                if (Roofed(p) || !Clear(p + Vector3.up * 0.75f, new Vector3(R, 0.5f, R), Quaternion.identity)) return false;
+                spots.Add(p);
+                return true;
+            }
+            int benches = 0, courts = 0;
+            foreach (var seat in root.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<global::World.SeatSpot>(true)))
+                if (seat.model != null && seat.model.name.Contains("Bench") && cl.InCity(seat.transform.position))
+                    foreach (float far in new[] { 3.1f, 4.2f })
+                        if (Try(CityLife.Flat(seat.transform.position + seat.transform.forward * far) + Vector3.up * (seat.transform.position.y - 0.47f))) { benches++; break; }
+            var rnd = new System.Random(2372);
+            var cells = new HashSet<Vector2Int>();
+            for (int e = 0; e < cl.walkA.Length; e++)
+            {
+                if (cl.walkCross[e]) continue;
+                Vector3 m = Vector3.Lerp(cl.CornerPos(cl.walkA[e]), cl.CornerPos(cl.walkB[e]), 0.5f);
+                var key = Grid(cl.center, m.x, m.z);
+                if (!cells.Add(key)) continue;
+                for (int k = 0; k < 14; k++)                                // inside the walkers' lines, which end 25.2 m out
+                {
+                    var p = new Vector3(cl.center.x + key.x * Cell + (float)(rnd.NextDouble() * 44.0 - 22.0), cl.walkY, cl.center.y + key.y * Cell + (float)(rnd.NextDouble() * 44.0 - 22.0));
+                    if (Try(p)) { courts++; break; }
+                }
+            }
+            var flock = go.AddComponent<CityPigeons>();
+            flock.life = cl;
+            flock.spots = spots.ToArray();
+            flock.flock = r;
+            return $"a flock of {CityPigeons.Birds} ({mesh.triangles.Length / 3} triangles, one draw) with {spots.Count} places to feed, {benches} at benches and {courts} in the courts" + (spots.Count < 60 ? " (FAIL: too few)" : "");
+        }
+
+        static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); Physics.SyncTransforms(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Pose(at); }
+        static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); foreach (var p in cl.GetComponentsInChildren<CityPigeons>(true)) p.Clear(); }
 
         /// <summary>Crosswalk paint in eight steps of wear, one row each, see-through where it is worn off (B2278;
         /// Tools/city/make_crosswalk_paint.py).</summary>
@@ -4887,10 +5020,12 @@ namespace CityLife.EditorTools
             var go = new GameObject("CityBus_Body");
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = busMesh;
-            var body = new Material(lit) { name = "CityBus_Paint" };
+            var lacquer = Shader.Find("CityLife/CarPaint");                       // mirrors the street, as the cars do (B2371)
+            if (lacquer == null || !lacquer.isSupported) { Debug.LogWarning("[CityLife] bus paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+            var body = new Material(lacquer != null ? lacquer : lit) { name = "CityBus_Paint" };
             body.SetTexture("_BaseMap", col);
             body.SetColor("_BaseColor", paint);
-            body.SetFloat("_Smoothness", 0.55f);
+            body.SetFloat("_Smoothness", lacquer != null ? 0.78f : 0.55f);
             go.AddComponent<MeshRenderer>().sharedMaterials = new[] { body, busTrim, busGlassDay, busSign };
             return go;
         }

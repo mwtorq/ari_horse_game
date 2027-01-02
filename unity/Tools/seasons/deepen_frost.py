@@ -12,6 +12,7 @@ import sys
 
 import numpy as np
 from PIL import Image, PngImagePlugin
+from scipy import ndimage
 
 S = os.path.join(sys.argv[1], "Rider/Resources/Seasons")
 RIME = np.array([0.83, 0.875, 0.91], np.float32)
@@ -54,3 +55,23 @@ def ground(a, lum):
 lay("ground_tuft_frost_atlas.png", blades)
 for g in ("ranch_grass", "ranch_dry", "world_grass", "world_meadow", "world_field"):
     lay(g + "_frost.png", ground)
+
+# The ranch's dirt lanes too (B2373): beside white grass they lay bare and summer-warm. Frost settles on what stands up,
+# the grit and the fallen leaves' rims, and leaves the packed dirt between them, so it is drawn afresh from the fall picture.
+src = os.path.join(S, "ranch_path_fall.png")
+im = Image.open(src)
+a = np.asarray(im.convert("RGB"), np.float32) / 255
+lum = a @ LW
+near = lambda x, r: ndimage.uniform_filter(x, 2 * r + 1, mode="wrap")
+stands = np.clip((lum - near(lum, 9)) / 0.10 + 0.35, 0, 1)                    # lighter than what lies around it: a pebble, a crumb
+leaf = ((a[..., 0] > 1.45 * a[..., 1]) | (lum < 0.6 * near(lum, 30))).astype(np.float32)
+rim = np.clip(near(leaf, 2) * 2, 0, 1) * (1 - np.clip(near(leaf, 3) * 1.6 - 0.9, 0, 1))
+m = np.clip(0.07 + 0.40 * stands * (1 - leaf) + 0.42 * rim, 0, 0.5)[..., None]
+b = a * (1 - m) * np.array([0.95, 0.97, 1.0], np.float32) + RIME * (0.62 + 0.55 * lum[..., None]) * m
+meta = PngImagePlugin.PngInfo()
+meta.add_text("flat", "1")
+out = Image.fromarray((np.clip(b, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+if im.mode == "RGBA":
+    out.putalpha(im.getchannel("A"))
+out.save(os.path.join(S, "ranch_path_frost.png"), pnginfo=meta)
+print("ranch_path_frost.png", (b.reshape(-1, 3).mean(0) * 255).round())
