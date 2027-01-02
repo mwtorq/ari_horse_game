@@ -243,13 +243,23 @@ def inlay(m, mats, at, r0, r1, n, z, h=0.006):
 
 
 
-def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0.45, cup=0.5, deep=0.17):
+def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0.45, cup=0.5, deep=0.17, foot=0.80):
     """A great scallop standing in an arc of radius r from angle a0 to a1 (radians): ribs that fan out from its foot, a
     scalloped rim highest in the middle (height) and low at its ends, leaning out by flare at the top, with the rim
-    itself bent a little back over (cup). mats = (crest of a rib, groove between ribs, rim)."""
-    nu, nv = ribs * 8, 30
+    itself bent a little back over (cup). mats = (crest of a rib, groove between ribs, rim). foot is how much of the arc
+    its foot takes: the ribs gather there as they do at a scallop's hinge. It grew in uneven steps, and old chips are out of
+    its rim (B1984: smooth and even, it was a fluted drum from behind)."""
+    from mathutils import noise
+    nu, nv = ribs * 8, 46
+    lines = [0.16, 0.27, 0.36, 0.47, 0.55, 0.66, 0.73, 0.82, 0.88, 0.94]       # where its growth stopped for a while
     def H(u):
-        return low + (height - low) * math.sin(math.pi * u) ** 0.75 - 0.055 * height * (0.5 - 0.5 * math.cos(2 * math.pi * ribs * u)) ** 2
+        chip = max(0.0, noise.noise(Vector((u * 23, 3.1, 0))) - 0.22) * 0.95 + 0.03 * noise.noise(Vector((u * 70, 9.4, 0)))
+        return low + (height - low) * math.sin(math.pi * u) ** 0.75 - 0.055 * height * (0.5 - 0.5 * math.cos(2 * math.pi * ribs * u)) ** 2 - chip
+    def step(u, v):                                                          # each growth step stands out at its edge and falls back after it
+        w = min(0.999, max(0.0, v + 0.010 * noise.noise(Vector((u * 9, v * 2, 5.0)))))
+        last = max([q for q in lines if q <= w], default=0.0)
+        nxt = min([q for q in lines if q > w], default=1.0)
+        return 0.055 * ((w - last) / (nxt - last)) ** 2.2
     out, inn = [], []
     for j in range(nv + 1):
         v = j / nv
@@ -257,10 +267,10 @@ def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0
         for i in range(nu + 1):
             u = i / nu
             mid = (a0 + a1) / 2
-            spread = 0.80 + 0.20 * v ** 0.8                                    # the ribs gather toward the foot
+            spread = foot + (1 - foot) * v ** 0.8                                    # the ribs gather toward the foot
             ang = mid + (a1 - a0) * (u - 0.5) * spread
             rib = 0.5 + 0.5 * math.cos(2 * math.pi * ribs * u)               # 1 on the edge between two lobes, 0 on a crest
-            rr = r + flare * (v - cup * v ** 4) + (0.5 - rib ** 1.6) * deep * (0.35 + 0.65 * v) + 0.007 * math.sin(2 * math.pi * 11 * v ** 0.8)
+            rr = r + flare * (v - cup * v ** 4) + (0.5 - rib ** 1.6) * deep * (0.35 + 0.65 * v) + step(u, v)
             z = z0 + H(u) * v
             a.append(m.bm.verts.new((rr * math.cos(ang), rr * math.sin(ang), z)))
             q = rr - thick * (1 - 0.55 * v)
@@ -286,26 +296,11 @@ def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0
         ang = (a0 + a1) / 2 + (a1 - a0) * (u - 0.5)
         rr = r + flare * (1 - cup) - thick * 0.25
         return Vector((rr * math.cos(ang), rr * math.sin(ang), z0 + H(u)))
+    def back(u, v):                                                          # a place on its outer side, for what grows there
+        i, j = min(nu, int(u * nu)), min(nv, int(v * nv))
+        return out[j][i].co.copy()
+    rim.back = back
     return rim
-
-
-def wing(m, ang, side, r0, r1, z0, z1, thick=0.34):
-    """A low curved end wall for a flight of round tiers: it stands along the radius at ang, on its side (+1 or -1)
-    of it, rises in one sweep from z0 at r0 to z1 at r1, and carries a rounded shell coping that ends in a scroll."""
-    o, t = Vector((math.cos(ang), math.sin(ang), 0)), Vector((-math.sin(ang), math.cos(ang), 0)) * side
-    n = 14
-    top = lambda q: z0 + (z1 - z0) * (q ** 1.15)
-    near = [[m.bm.verts.new(o * (r0 + (r1 - r0) * i / n) + t * w + UP * z) for w, z in ((0, -0.3), (thick, -0.3), (thick, top(i / n)), (0, top(i / n)))] for i in range(n + 1)]
-    F = [(a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]) for a, b in zip(near, near[1:]) for k in range(4)]
-    _faces(m, "m_stone", F + [tuple(near[0])[::-1], tuple(near[-1])])
-    path = [o * (r0 + (r1 - r0) * i / n) + t * thick / 2 + UP * (top(i / n) + 0.02) for i in range(n + 1)]
-    curl = []
-    for i in range(1, 15):                                                   # the scroll at the foot of the coping
-        a = 2 * math.pi * 1.25 * i / 14
-        rr = 0.24 * (1 - 0.72 * i / 14)
-        curl.append(path[0] + UP * (-0.24) + (-o) * rr * math.sin(a) + UP * rr * math.cos(a))
-    return curl[::-1] + path
-
 
 
 def wedge(m, mat, r0, r1, a0, a1, z0, z1, nose=0.0, n=4):

@@ -88,6 +88,20 @@ def stain(ob):
     return len(parts)
 
 
+def barnacle(m, rnd, foot, out, size, mat="m_barnacle"):
+    """One barnacle: a little ribbed cone with a dark mouth, standing out from foot."""
+    from mathutils import Vector
+    side = Vector((-out.y, out.x, 0)).normalized()
+    up = out.cross(side)
+    n, spin = 7, rnd.uniform(0, 1)
+    ring = lambda rad, off: [m.bm.verts.new(foot + out * off + (side * math.cos(math.tau * (i + spin) / n) + up * math.sin(math.tau * (i + spin) / n)) * rad * (1 + 0.12 * (i % 2)))
+                             for i in range(n)]
+    A, B, C = ring(size, 0.0), ring(size * 0.5, size * 0.85), ring(size * 0.34, size * 0.45)
+    faces = [m.bm.faces.new((p[i], p[(i + 1) % n], q[(i + 1) % n], q[i])) for p, q in ((A, B), (B, C)) for i in range(n)]
+    m._tag(faces, mat)
+    m._tag([m.bm.faces.new(C)], "m_kelpstem")
+
+
 def barnacles(m, rnd, at, r, top, clumps=7, each=7, mat="m_barnacle", skip=None, spread=0.16):
     """Clumps of barnacles round a standing column: little ribbed cones with a dark mouth. r(z) is the radius at height z."""
     from mathutils import Vector
@@ -102,14 +116,7 @@ def barnacles(m, rnd, at, r, top, clumps=7, each=7, mat="m_barnacle", skip=None,
             size = rnd.uniform(0.014, 0.034)
             out = Vector((math.cos(b), math.sin(b), 0.0))
             foot = Vector(at) + out * (r(h) * 0.985) + Vector((0, 0, h))
-            side, up = Vector((-out.y, out.x, 0)), Vector((0, 0, 1))
-            n, spin = 7, rnd.uniform(0, 1)
-            ring = lambda rad, off: [m.bm.verts.new(foot + out * off + (side * math.cos(math.tau * (i + spin) / n) + up * math.sin(math.tau * (i + spin) / n)) * rad * (1 + 0.12 * (i % 2)))
-                                     for i in range(n)]
-            A, B, C = ring(size, 0.0), ring(size * 0.5, size * 0.85), ring(size * 0.34, size * 0.45)
-            faces = [m.bm.faces.new((p[i], p[(i + 1) % n], q[(i + 1) % n], q[i])) for p, q in ((A, B), (B, C)) for i in range(n)]
-            m._tag(faces, mat)
-            m._tag([m.bm.faces.new(C)], "m_kelpstem")
+            barnacle(m, rnd, foot, out, size, mat)
 
 
 def weed(m, rnd, at, r, n=4, top=None):

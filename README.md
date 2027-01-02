@@ -211,6 +211,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
   - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
+  - Under its locks the mane has a close layer of hair, so no bare neck shows where two locks part.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
@@ -221,6 +222,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
   - White socks and stockings end in short hairs around the leg and reach right down to the hoof.
+  - Each white leg has its own height and slant, and tall stockings often rise to a point, as on a real Clydesdale.
   - Black legs on bays, buckskins and duns show tendon, joint and fine hair, and are still clearly black.
   - In open shade the folds of the flank, chest and elbow are dark, with no gray film over them.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
@@ -627,6 +629,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Post Office has a loading dock at the back with three roller doors, steps and canopies, and the parking garage and the City Stadium's piers are clean gray concrete (B2469).
   - At the City Horse Market, the stable barns have green shingle roofs and the bunkhouse a red one (B2480).
   - The City Horse Market's sale hall and barns shut their doors after hours, and its bunkhouse stays open (B2485).
+  - Lamps in the city's halls throw a soft pool of light that fades out smoothly on the wall, floor or carpet beside them (B2496).
+  - Ceilings in the Tavern, Crown Hotel, Riverside Apartments, Post Office and Majestic Cinema are white plaster, and the Cinema's walls are rose (B2497).
   - The flags at the Post Office, the Police Station and the observation tower ripple, and the City Zoo's wall has printed banners of its zebras, penguins, macaws and bison (B2464).
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
@@ -916,6 +920,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Polo Field is mowed in bands, and its chalk lines run uneven, as a line marker leaves them.
   - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
   - Line Camp's saddle shed is gray boards, with Western saddles and woven blankets on its racks and a tin bucket (B2490).
+  - The chuck wagons have iron-tired wheels, canvas laced over bent bows, a cook's box of drawers and shelves with tins and cups, a water barrel on a shelf, and a coffee pot and dutch oven on the let-down table (B2500).
   - Barn lanterns with a flame behind glass light the Gem Mine, the caves, the desert homes, the rail station and the camp tents.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
@@ -1057,10 +1062,11 @@ Each sport has a venue out in the countryside, with a host:
   - Its front yard has a stone well, a bench under a shade tree, and flower pots by the steps.
 - Every pier (Westport, Gull Harbor, the Beach and Mirror Lake) has rope rails at two heights along both sides, an open end over the water and a ladder there.
   - At the three sea harbors fishing sloops lie alongside the pier and at their moorings, with heaps of net, rope, fish boxes and oars on the shore (B2355).
-  - The harbors' drying racks are lashed gray poles hung with split fish in rows and a net with cork floats (B2489).
+  - The harbors' drying racks are lashed gray poles hung with dried cod, tails up in pairs, and a net with cork floats (B2489).
 - Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 - Signposts mark the road forks and road signs line the town streets.
   - The posts and boards behind the signs are weathered gray wood (B2491).
+- The mailboxes are ribbed galvanized steel with a hinged door, a catch and a red flag, on gray wooden posts (B2499).
   - Their words stay sharp up close on every phone and tablet, even when a low-memory device shrinks other textures to save room (they used to blur on Android).
 - The map screen starts fogged and fills in as you explore.
 - A place counts as found when you come within 165 ft of it and can see it, and a region (forest, desert, tundra, city, beach) when you ride into it.
@@ -1331,6 +1337,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Red crabs scuttle sideways over the plaza's tiles in short runs, stepping with all eight legs, and stop for a while between them.
   - Orange sea stars lie on the plaza's rim and on the sea floor in the Coral Garden and the coral fields.
   - Seahorses hover and sway in the Coral Garden.
+  - Each coral head grows on a broken table of old reef rock whose sides run out under the sand, with rubble about its foot and weed on its sides.
   - The silvery schools that were there before still circle over the city.
   - The sea life is drawn and moved only while you are in or near the sea city, so it costs nothing anywhere else.
   - Its round windows are glazed with sheets of thin oyster shell, grown over at the rim, in shell frames with scallop ribs, and the lamplight shows through them.
@@ -2535,12 +2542,17 @@ Use those only for testing a branch.
   - Every city car and pickup has a license plate front and back, made-up numbers under HORSE COUNTRY, a little grimy along the bottom (B2049).
   - Each plate sits flat on the car's own bumper, whatever the model (B2198).
   - The paint, chrome and windows of cars, trucks and buses mirror the sky, the buildings and the road, by day and by night (B2371).
+  - At night their paint, chrome and windows mirror the lit windows and shops of the street they are on, which slide along the hood as they drive (B2502).
   - The glass of the city's shop windows mirrors the buildings across the street, faintly from the front and strongly along the sidewalk (B2375).
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers in everyday and office clothes go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
     - There are 24 different grown-ups among them, from office suits to sweaters, sports jackets and jeans, and each is met only once (B2159).
     - The people out walking keep to the streets you can look along, so a street you turn into has people on it (B2168).
+    - When it rains, grown-ups put up umbrellas in black, navy, wine or green and walk on with the other hand free for a bag or a coffee (B2503).
+    - Rain wets the city's streets and sidewalks: they darken and shine, puddles gather along the curbs with rings in them, and both mirror the sky, the buildings and, at night, the lit windows (B2504).
+    - The streets dry out in a few minutes after a shower.
+    - Most of them are ahead of you and on their way toward you, so about twice as many people pass close by, children with their parents among them (B2501).
     - Cars, taxis and buses turn into your street more often than out of it, so traffic passes you (B2168).
   - Nobody walks through you or your horse: a walker stops short of you, whatever they are doing, and if you stay in the way they turn back after a few seconds (B2035).
   - Many carry something in their hand: office workers a leather briefcase or a takeaway coffee, shoppers a kraft or white paper bag with twisted paper handles.
@@ -2960,7 +2972,8 @@ Use those only for testing a branch.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Broad kelp leaves hang on the walls of its rooms, and the shrine's pearl lies in an open scallop shell (B2382).
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
-    - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
+    - One great ribbed scallop, with pearls along its chipped rim, curves behind the Shell Theater's stage, and a wall of worn stone blocks steps up with the seats at each end.
+    - Kelp and barnacles grow on the back of the shell.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
     - The pearls that hang over the stalls light them from inside.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.

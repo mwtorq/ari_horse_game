@@ -57,7 +57,7 @@ namespace World.EditorTools
             { "pg_goods", new Spec(Tex + "goods_atlas_diff.jpg", Tex + "goods_atlas_nor.jpg", Color.white, 1f) },
             { "t_plaster", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.15f, 1.07f, 0.92f)) },   // B2464: the picture is tan already, and the old tint drew City Hall and the Grand Theater in mustard
-            { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
+            { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.95f, 0.77f, 0.74f)) },
             // earthen desert homes (B1658): hand-troweled mud plaster with its swaths, hairline cracks, pits and straw
             // (B2057, Tools/world/make_adobe_plaster.py), in place of the smooth plaster that read as flat boxes
             { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.65f, 0.50f)) },
@@ -75,7 +75,7 @@ namespace World.EditorTools
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
-            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.06f, 1.09f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls; B2403: less yellow
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.06f, 1.085f, 1.13f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls; B2403: less yellow
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             // B2322: the picture is tan itself (0.73, 0.70, 0.64), so a tint above 1 is what makes a pale or white painted wall.
             { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.79f, 0.90f, 0.81f)) },
@@ -107,6 +107,7 @@ namespace World.EditorTools
             // B1038 lamp-light fake: thin sheets on walls, floors and ceilings next to the city halls' lamps (build_landmarks
             // glow()), so the light near a lamp shows whatever URP's per-object light limit. B2402: the World/LampWash shader
             // brightens what is behind by 2.5% a sheet (0.17 as a screen color); as pale paint they were milky rings on dark things.
+            { "t_lampglow", new Spec(null, null, new Color(0.68f, 0.665f, 0.625f, 0.03f), 0f) },    // B2496: the same light as one sheet that fades out (World/LampGlow), 1.4 times as bright in the middle
             { "t_glowwash", new Spec(null, null, new Color(0.17f, 0.165f, 0.15f, 0.03f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.61f, 0.47f, 0.40f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.75f, 0.64f), 0.12f) },   // B2464: read as black
@@ -321,7 +322,6 @@ namespace World.EditorTools
             { "t_galv", new Spec(Tex + "town_galv_diff.jpg", null, C(1f, 1f, 1f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.17f, 0.22f, 0.19f), 0.9f) },           // dark still water in a stock tank
             { "t_driedfish", new Spec(Tex + "town_driedfish_diff.jpg", null, Color.white, 0.08f) },   // split cod on the harbors' racks (B2489, make_dried_fish.py)
-            { "t_fishback", new Spec(Tex + "town_leather_diff.jpg", null, C(0.34f, 0.32f, 0.27f), 0.15f) },   // its dried skin
             { "t_adobe_bricks", new Spec(Tex + "town_adobe_bricks_diff.jpg", Tex + "town_adobe_bricks_nor.jpg", Color.white, 0.03f) },   // mud bricks where a desert home's plaster fell (B2492, make_adobe_wear.py)
             { "t_wallstain", new Spec(Tex + "town_wallstain.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // rain runs and splashed earth on its walls, see-through
             { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.57f, 0.10f, 0.095f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
@@ -1155,7 +1155,7 @@ namespace World.EditorTools
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_hall_ceiling" || key == "t_acoustic"
                 || key == "m_seapane" || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
-            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "m_glow" ? "World/Pearl" : key == "t_glowwash" ? "World/LampWash" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "m_glow" ? "World/Pearl" : key == "t_glowwash" ? "World/LampWash" : key == "t_lampglow" ? "World/LampGlow" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
                 : key == "t_chimneysmoke" ? "World/ChimneySmoke"
                 : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "desert_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
             if (key == "c_shopglass" && (Shader.Find(look) == null || !Shader.Find(look).isSupported))

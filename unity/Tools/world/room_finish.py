@@ -92,7 +92,7 @@ def floor_shade(m, name, halls, cars=()):
     bm.verts.index_update()
     pts = [tuple(v.co) for v in bm.verts]
     faces, mats = [[v.index for v in f.verts] for f in bm.faces], [f.material_index for f in bm.faces]
-    skip = ("t_corner", "t_glowwash", "lamp_", "t_pane", "t_litglass")
+    skip = ("t_corner", "t_glowwash", "t_lampglow", "lamp_", "t_pane", "t_litglass")
     parts = []
     for part in _loose_parts(pts, faces):
         mt = m.mats[mats[part[0]]]
@@ -240,7 +240,24 @@ def corner_uvs(ob):
             uvl[li].uv = min(q, key=lambda e: (e[0] - v).length)[1]
 
 
-SHEETS_ = ("t_corner", "t_glowwash", "t_floor_wear", "t_shade", "t_pane", "t_tankglass")        # see-through sheets, laid off the surface already
+SHEETS_ = ("t_corner", "t_glowwash", "t_lampglow", "t_floor_wear", "t_shade", "t_pane", "t_tankglass")        # see-through sheets, laid off the surface already
+
+
+def white_ceilings(ob):
+    """B2497: a ceiling or a beam's underside in wall plaster or trim paint takes the white ceiling paint. The wall plaster and the trim paint are tan from below, and by lamplight
+    those ceilings read brown (Tavern), yellow (Crown Hotel) or orange (Majestic Cinema)."""
+    me = ob.data
+    tan = {i for i, mm in enumerate(me.materials) if mm and mm.name.split(".")[0] in ("t_plaster", "t_plaster_rose", "t_trim")}
+    done = [p for p in me.polygons if p.material_index in tan and p.normal.z < -0.9 and p.center.z > 2.3 and p.area > 0.5]
+    if not done:
+        return
+    k = next((i for i, mm in enumerate(me.materials) if mm and mm.name.split(".")[0] == "t_ceiling"), None)
+    if k is None:
+        me.materials.append(bpy.data.materials.get("t_ceiling") or bpy.data.materials.new("t_ceiling"))
+        k = len(me.materials) - 1
+    for p in done:
+        p.material_index = k
+    print("WHITE CEILING", ob.name, len(done), "faces", round(sum(p.area for p in done)), "m2")
 
 
 def lift_coplanar(ob, by=0.003):
