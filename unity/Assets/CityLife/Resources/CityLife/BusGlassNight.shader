@@ -1,7 +1,7 @@
 // A city bus's windows after dark (B2348): the lit inside behind the glass. The picture of the inside (Bus_Windows.jpg,
 // Tools/city/build_bus_windows.py) was glued to the panes, so from along the street the riders were squeezed into thin strips.
 // Here it stands a little way inside the bus, so it slides behind the window posts as you pass; looking up into the bus you see
-// its lit ceiling, and at a flat angle the glass mirrors the dark street instead. CityCar puts this on the glass at dusk.
+// its lit ceiling, and at a flat angle the glass mirrors the street and its lit windows instead. CityCar puts this on the glass at dusk.
 Shader "CityLife/BusGlassNight"
 {
     Properties
@@ -57,6 +57,10 @@ Shader "CityLife/BusGlassNight"
                 return o;
             }
 
+            #include "StreetMirror.hlsl"
+
+            half _CityGlow;                                     // 1 on the city's streets after dark (B2432), set by the day clock
+
             half4 frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalOS);                                     // the bus's own axes: x to the curb, y up, z ahead
@@ -86,7 +90,11 @@ Shader "CityLife/BusGlassNight"
                 else col = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
                 float away = 1.0 - straight;
                 half mirror = saturate(0.08 + 0.9 * away * away * away * away * away);  // both faces of the pane
-                col = col * _BaseColor.rgb * (1.0 - mirror) + SampleSH(TransformObjectToWorldNormal(n)) * (0.35 * mirror);
+                // the lit windows and shops over there, in panes that are never quite flat (B2548)
+                float3 place = TransformObjectToWorld(i.placeOS), away_ = normalize(_WorldSpaceCameraPos - place);
+                float3 wn = normalize(TransformObjectToWorldNormal(n) + float3(0.0, 0.003 * sin(i.placeOS.z * 2.1 + i.placeOS.y), 0.0));
+                half3 over_ = SampleSH(wn) * 0.35 + LitStreet(reflect(-away_, wn), place, UNITY_MATRIX_M._m13, half2(0.03h, 0.03h)) * _CityGlow;
+                col = col * _BaseColor.rgb * (1.0 - mirror) + over_ * mirror;
                 return half4(MixFog(col, i.fog), 1.0);
             }
             ENDHLSL
