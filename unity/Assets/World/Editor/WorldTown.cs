@@ -131,6 +131,10 @@ namespace World.EditorTools
             { "t_wood_gray", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.02f) },   // B1984: sun-silvered boards (piers, boardwalks, boats, mine sheds, the winery's upper story); they drew the orange floor boards (make_gray_planks.py)
             { "t_logpeel", new Spec(Tex + "town_peeled_log_diff.jpg", Tex + "town_peeled_log_nor.jpg", Color.white, 0.03f) },   // a log cabin's weathered logs, no board joints on them (B2512, make_peeled_log.py)
             { "t_wood_aged", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(1.00f, 0.80f, 0.61f), 0.06f) },   // boards gone brown indoors with smoke and hands (B2512)
+            { "t_wicker", new Spec(Tex + "town_wicker_diff.jpg", null, Color.white, 0.05f) },   // woven rush and wicker: chair seats, baskets (B2522, make_wicker.py)
+            { "t_quilt", new Spec("Assets/Ranch/Art/House/Textures/quilt_diff.jpg", null, C(0.96f, 0.95f, 0.93f), 0.03f) },   // the ranch bed's patchwork, on the village beds (B2522)
+            { "t_ragstripe", new Spec("Assets/Ranch/Art/House/Textures/rag_rug_diff.jpg", null, C(0.94f, 0.93f, 0.91f), 0.03f) },   // the ranch house's striped rag rugs (B2522)
+            { "t_soot", new Spec(Tex + "town_brick_diff.jpg", null, C(0.20f, 0.18f, 0.17f), 0.02f) },   // bricks black with smoke inside a fireplace (B2522)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
             { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
@@ -1583,7 +1587,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm" || model == "RedBoulders" || model == "RedSlab") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -2116,7 +2120,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump", red = model == "RedBoulders" || model == "RedSlab";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -2129,8 +2133,9 @@ namespace World.EditorTools
             // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
             // A patch of salt plants (3 m, ankle to knee high, B1984): every sprig over 9% of the screen high, about 28 m, then the light copy, nothing under 2.5%.
             // A clump of marram (2 m, B1984): every blade over 11% of the screen high, about 18 m, then the light copy, nothing under 0.9%.
+            // Fallen red blocks (5 m across, 2,400 of them, B1984): every bed and crack over 14% of the screen high, about 35 m on a phone, then the light copy, nothing under 0.6%.
             if (flower || reeds || salt || marram) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : 0.002f, farSet.ToArray()) });
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : red ? 0.14f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : red ? 0.006f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 
@@ -2160,7 +2165,7 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
+            model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : 
             model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" || model == "RiverSnag" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the

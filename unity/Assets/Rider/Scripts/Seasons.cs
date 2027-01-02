@@ -491,7 +491,7 @@ namespace Rider
                             if (IsImpostor(n)) { Keep(m); impostors.Add(m); }
                             if (IsCore(n)) cores.Add(m);
                             if (IsLeaf(n)) { Keep(m); lv.Add(m); }
-                            else if (detail)
+                            else if (detail && !n.StartsWith("ground_stones"))          // stones keep their color all year
                             {
                                 Keep(m);
                                 string p = protoName.ToLowerInvariant();

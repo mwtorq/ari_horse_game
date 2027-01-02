@@ -30,6 +30,7 @@ namespace World
         public int fern = -1;                    // the prototype that stands in drifts on the woods' floor, or -1 for none (B1984)
         public int dry = -1;                     // the prototype that covers dry ground, or -1 for none (B1984)
         public int seed = -1;                    // the prototype that stands in flower over the meadows, or -1 for none (B1984)
+        public int stones = -1;                  // the prototype strewn over sand and red rock, or -1 for none (B1984)
         public float[] wheat;                    // the wheat fields, five numbers each: x, z, half length, half width, angle (Tools/world/farm_fields.py)
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
@@ -81,7 +82,7 @@ namespace World
         // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back. A tile is filled a band
         // of rows at a time (B2042), so these hold one band, not the whole tile.
         const int Band = 32;
-        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf, fernBuf, dryBuf, seedBuf;
+        static int[,] lawnBuf, tallBuf, bloomBuf, sedgeBuf, grainBuf, fernBuf, dryBuf, seedBuf, stoneBuf;
         static float[,] waterBuf, middleBuf;          // the water's height beside each cell, and how far off its middle is
 
         void Start()
@@ -243,7 +244,8 @@ namespace World
             }
             int grass = Find("grass"), meadow = Find("meadow"), field = Find("field"), forest = Find("forest"),
                 path = Find("path"), sand = Find("sand"), beach = Find("beach"), rock = Find("rock"), snow = Find("snow"), redrock = Find("redrock");
-            if (grass < 0 && meadow < 0 && field < 0) yield break;  // desert, snow, sea floor: nothing grows
+            bool stony = stones >= 0 && stones < prototypes.Length && (sand >= 0 || redrock >= 0), strewn = false;
+            if (grass < 0 && meadow < 0 && field < 0 && !(stony && t.transform.position.y + td.bounds.max.y > 1f)) yield break;  // snow, sea floor: nothing grows
 
             var protos = new DetailPrototype[prototypes.Length];
             for (int i = 0; i < prototypes.Length; i++)
@@ -279,6 +281,7 @@ namespace World
                 fernBuf = new int[Band, n];
                 dryBuf = new int[Band, n];
                 seedBuf = new int[Band, n];
+                stoneBuf = new int[Band, n];
                 waterBuf = new float[Band, n];
                 middleBuf = new float[Band, n];
             }
@@ -357,6 +360,7 @@ namespace World
                     if (woods) fernBuf[b, c] = 0;
                     if (parched) dryBuf[b, c] = 0;
                     if (heads) seedBuf[b, c] = 0;
+                    if (stony) stoneBuf[b, c] = 0;
                     if (rowPlates.Count > 0 || rowEdges.Count > 0)
                     {
                         float cx = corner.x + (c + 0.5f) * size.x / n;
@@ -368,6 +372,26 @@ namespace World
                         if (street) { lawn[b, c] = tall[b, c] = bloom[b, c] = sedgeBuf[b, c] = 0; continue; }
                     }
                     int ci = Mathf.Min(ar - 1, c * ar / n);
+                    // The desert's floor was clean sand from one bush to the next, like a beach (B1984, Mesa Tank and the overlook in build
+                    // 3770). Real desert is strewn with broken stone, thick in some places and thin in others, with a clump of
+                    // dry bunch grass here and there. Lanes, yards and shores stay clean.
+                    float desert = stony ? Weight(a, ri, ci, sand) + Weight(a, ri, ci, redrock) : 0f;
+                    int bunch = 0;
+                    if (desert > 0.55f && Weight(a, ri, ci, path) < 0.15f && Weight(a, ri, ci, beach) + Weight(a, ri, ci, snow) < 0.1f)
+                    {
+                        float sx = corner.x + (c + 0.5f) * size.x / n;
+                        float lie = Mathf.PerlinNoise(sx * 0.038f + 517.3f, cz * 0.038f + 261.9f) * 0.6f + Mathf.PerlinNoise(sx * 0.17f + 29.7f, cz * 0.17f + 683.1f) * 0.4f;
+                        uint q = (uint)((r + Mathf.RoundToInt(corner.z / size.z) * n) * 39916801) ^ (uint)((c + Mathf.RoundToInt(corner.x / size.x) * n) * 86028121);
+                        q ^= q >> 13; q *= 0x5bd1e995; q ^= q >> 15;
+                        float often = Mathf.Lerp(0.06f, 0.48f, Mathf.Clamp01((lie - 0.42f) * 4f)) * size.x / n / 1.17f, tuft = Mathf.Clamp01((0.50f - lie) * 6f) * 0.10f;
+                        bool set = (q & 0xFFFF) / 65535f < often, grows = parched && (q >> 16) / 65535f < tuft;
+                        // none on a face too steep to hold them, or under the sea
+                        if ((set || grows) && td.GetSteepness((c + 0.5f) / n, (r + 0.5f) / n) < 30f && corner.y + td.GetInterpolatedHeight((c + 0.5f) / n, (r + 0.5f) / n) > 1f)
+                        {
+                            if (set) { stoneBuf[b, c] = 1; strewn = true; }
+                            if (grows) bunch = 2 + (int)(q & 1);
+                        }
+                    }
                     float g = Weight(a, ri, ci, grass), m = Weight(a, ri, ci, meadow), f = Weight(a, ri, ci, field);
                     // Under the trees, where no grass grows, sword ferns stand in drifts with bare needles between them: the dark
                     // forest's floor was empty from trunk to trunk (B1984, build 3769).
@@ -485,7 +509,8 @@ namespace World
                     // thin; single clumps of long grass may stand past it.
                     if (lawn[b, c] <= (countScale < 0.8f ? 1 : 2) && (thin > 0f || Weight(a, ri, ci, path) > 0.05f)) lawn[b, c] = 0;
                     tall[b, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd) * (0.15f + 1.7f * drift));
-                    if (straw > 0f)
+                    if (bunch > 0) { dryBuf[b, c] = bunch; drying = true; }
+                    else if (straw > 0f)
                     {
                         dryBuf[b, c] = Mathf.RoundToInt(countScale * straw * (5f + 4f * rnd) * (0.4f + 1.1f * drift));
                         drying |= dryBuf[b, c] > 0;
@@ -521,6 +546,7 @@ namespace World
               if (ferny && rows == fernBuf.GetLength(0)) td.SetDetailLayer(0, r0, fern, fernBuf);
               if (drying && rows == dryBuf.GetLength(0)) td.SetDetailLayer(0, r0, dry, dryBuf);
               if (seeding && rows == seedBuf.GetLength(0)) td.SetDetailLayer(0, r0, seed, seedBuf);
+              if (strewn && rows == stoneBuf.GetLength(0)) td.SetDetailLayer(0, r0, stones, stoneBuf);
               yield return null;
               // The land can be unloaded or its cover given back while the player rides on (B540): then there is nothing
               // to finish.

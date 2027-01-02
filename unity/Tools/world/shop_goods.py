@@ -620,6 +620,9 @@ class Library:
             self._keep(key, g.finish("PG_" + key + "_drawn"))
         self.fish_cell = "boots_rubber:0"                                                  # B2532: nothing uses the scanned boots' cell now, so the fish lie on it
         at.repaint(self.fish_cell, gp.fish_skin([p[:2] for p in FISH_PROFILE], FISH_REACH, 47), smooth=0.6)
+        self.carton_cell, self.glaze_cell = "bucket_hat:0", "binder:0"                       # B2538, B2539: two more that nothing uses now
+        at.repaint(self.carton_cell, gp.shoe_cartons(SERIF, 48), smooth=0.1)
+        at.repaint(self.glaze_cell, gp.glazes(49), smooth=0.75)
 
     def _keep(self, key, ob):
         me = ob.data
@@ -1695,6 +1698,30 @@ def trophies():
     return f
 
 
+POTS = (((0.05, 0.0), (0.085, 0.06), (0.1, 0.13), (0.07, 0.2), (0.035, 0.25), (0.045, 0.28)),         # a bottle vase, a jar, a bowl and a tall vase:
+        ((0.06, 0.0), (0.095, 0.05), (0.1, 0.11), (0.075, 0.16), (0.07, 0.175)),                              # (radius, height) from the foot to the lip
+        ((0.045, 0.0), (0.07, 0.03), (0.1, 0.07), (0.115, 0.1)),
+        ((0.05, 0.0), (0.062, 0.1), (0.075, 0.2), (0.06, 0.27), (0.07, 0.31)))
+
+
+def pot(g, x, y, z, shape=0, glaze=0, s=1.0):
+    """A hand-thrown pot in one of four glazes (B2539: every vase in the shops was blank white)."""
+    prof = [(r * s, h * s) for r, h in POTS[shape % 4]]
+    lip = prof[-1]
+    g.lathe((x, y, z), [(0.0, 0.0)] + prof + [(lip[0] * 0.8, lip[1]), (lip[0] * 0.7, lip[1] - 0.04 * s), (0.0, lip[1] - 0.05 * s)], g.lib.glaze_cell, sides=26,
+            sub=(glaze % 4 / 4 + 0.004, 0, (glaze % 4 + 1) / 4 - 0.004, 1))
+
+
+def pots(n=3):
+    def f(g, p, rz, n_, hmax, u):
+        for k in range(n):
+            q = p + u * (0.12 + k * 0.24)
+            shape = g.rnd.randrange(4)
+            pot(g, q.x, q.y, q.z, shape, g.rnd.randrange(4), min(0.95, (hmax - 0.02) / POTS[shape][-1][1]))
+        return n * 0.24
+    return f
+
+
 def grocery_boxes(n=4):
     def f(g, p, rz, n_, hmax, u):
         h = min(hmax - 0.02, 0.28)
@@ -2636,7 +2663,7 @@ def _grocery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 
 @theme("jewelry")
 def _jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
-    fill_rows(g, rows, [ph("brass_a", 2), ph("brass_b", 2), ph("vase"), ph("clock"), jewelry_tray(), ph("watch", 3), ph("vase_old")], H)
+    fill_rows(g, rows, [ph("brass_a", 2), ph("brass_b", 2), pots(2), ph("clock"), jewelry_tray(), ph("watch", 3), pots(1)], H)
     for i, c in enumerate(_islands(hw, fl)):
         top = table(g, c, w=1.2, d=0.6, h=0.9, cell="paint_white")
         g.box((top.x, top.y, top.z + 0.015), (1.1, 0.5, 0.03), 0.0, "velvet")
@@ -2678,11 +2705,11 @@ def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             q = p + u * (0.05 + k * 0.08)
             g_.candle(q.x, q.y, q.z, 0.12 + k * 0.04)
         return 0.26
-    fill_rows(g, rows, [ph("vase"), ph("vase_old"), ph("brass_a", 2), ph("statue"), ph("photo", 2), ph("bowl_big"), ph("clock"), candles,
+    fill_rows(g, rows, [pots(3), pots(2), ph("brass_a", 2), ph("statue"), ph("photo", 2), ph("bowl_big"), ph("clock"), candles,
                         ph("basket"), ph("horse_bust"), jars("jars_food", 3)], H)
     for i, c in enumerate(_islands(hw, fl)):
         top = table(g, c)
-        table_goods(g, top, [ph("vase"), ph("photo"), candles, ph("bowl"), ph("statue")])
+        table_goods(g, top, [pots(1), ph("photo"), candles, ph("bowl"), ph("statue")])
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
     c1, c2 = _corners(hw, hd, fl)
     g.put("crock", c1.x, c1.y, c1.z, 0.0)
