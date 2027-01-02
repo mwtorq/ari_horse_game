@@ -424,6 +424,10 @@ Each sport has a venue out in the countryside, with a host:
   - Its shelves hold printed puzzle, train, paint and telescope boxes, beach balls and ring towers.
   - The mall's saddlery, the Police Station and the Convention Center show the same English and Western saddles your horses wear, on wooden stands.
   - So do the racks in the City Arena's stables.
+  - The Old Horseshoe tavern has raised oak panels around its walls, and its stairs, like the Concert Hall's, have treads with a lip over paneled sides.
+  - The City Parking Garage's columns are painted to the ceiling, with striped rubber guards on their corners at street level.
+  - The City Hospital's front desk has a phone, flowers, leaflets, pens, hand cleanser and a sign-in board.
+  - The Convention Center's front wall has felt sound panels and travel and fair posters.
   - Cafe tables in the city are set with coffee, cake, a menu and flowers.
   - The Sports Center's court has a blue apron, lit boards behind the hoops and a stand at each end.
   - The Science Center has a walk of the planets, from the sun to Neptune, inlaid in its floor.
