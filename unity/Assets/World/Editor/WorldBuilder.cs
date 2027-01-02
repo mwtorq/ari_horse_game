@@ -1111,6 +1111,7 @@ namespace World.EditorTools
                     sf.SetTextureScale("_BaseMap", new Vector2(2f, 4f / 3f));
                     sf.SetTextureOffset("_BaseMap", new Vector2(-0.5f, 0f));
                     if (sf.HasProperty("_LiftScale")) sf.SetFloat("_LiftScale", 0.45f);
+                    if (sf.HasProperty("_Snowy")) sf.SetFloat("_Snowy", 0.3f);      // its light grays are snow; under 0.5 no side counts as an underside
                     return sf;
                 }
                 case "needle_cards_sage":

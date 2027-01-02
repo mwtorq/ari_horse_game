@@ -115,7 +115,10 @@ Shader "Style/Leaf"
         // below, a snowy card shows its needles; `white` comes back as the share of this spot that is snow.
         half3 SnowOnTop(half3 albedo, float3 fromEye, out half white)
         {
-            white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+            // On a snowy pine any light gray is snow and needles drawn in one spot, as far pines are: with the leaves' tints on it
+            // they stood gray-beige on white ground (build 3770, world-village-winter-air).
+            half pale = min(albedo.r, min(albedo.g, albedo.b));
+            white = _Snowy < 0.1h ? smoothstep(0.5h, 0.72h, pale) : smoothstep(0.06h, 0.42h, pale);
             if (_Snowy < 0.5h) return albedo;
             float3 face = cross(ddx(fromEye), ddy(fromEye));
             face *= dot(face, fromEye) > 0.0 ? -1.0 : 1.0;                   // toward the eye
