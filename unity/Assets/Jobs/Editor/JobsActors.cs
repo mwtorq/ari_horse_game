@@ -427,6 +427,9 @@ namespace Jobs.EditorTools
         static GameObject Branch()
         {
             var h = new GameObject("actor");
+            // The modeled limb (build_job_tools.py "fallen_branch": crooked, bark-textured, forked twigs, dry leaves); the
+            // plain tubes below stay as the stand-in when it is missing (build 3770: straight tubes read as a toy, 72).
+            if (JobsModels.Has("FallenBranch") && JobsModels.Place("FallenBranch", h.transform, Vector3.zero, Quaternion.identity) != null) return h;
             var bark = Mat("JobsBranchBark", new Color(0.29f, 0.22f, 0.15f), 0.08f);
             var wood = Mat("JobsBranchWood", new Color(0.66f, 0.55f, 0.38f), 0.1f);
             var p = new Parts();
@@ -649,6 +652,26 @@ namespace Jobs.EditorTools
                     if (n == 0) continue;
                     mid /= n;
                     if (sh.job == "vetassist") { horse = JobHorses.Make(1); pony = JobHorses.Make(6); }
+                    // The child waits for the pony you ride up on: show it there, ready for her to be lifted up (build 3770: she
+                    // stood alone pointing at nothing, far from any horse).
+                    if (sh.job == "ponyrides")
+                    {
+                        pony = JobHorses.Make(0);
+                        if (pony != null)
+                        {
+                            var oo = j.at.Out; var ss = new Vector3(oo.z, 0f, -oo.x);
+                            var pp = mid + ss * 1.3f + oo * 0.2f; pp.y = JobHorses.Ground(pp);
+                            pony.transform.SetPositionAndRotation(pp, Quaternion.LookRotation(-oo, Vector3.up));
+                            // She turns to it: her baked copy turns about her feet.
+                            var ca = shown[0].transform.position; var tp = pp - ca; tp.y = 0f;
+                            if (tp.sqrMagnitude > 0.01f)
+                            {
+                                var turn = Quaternion.LookRotation(tp, Vector3.up) * Quaternion.Inverse(shown[0].transform.rotation);
+                                foreach (var bg in baked) if (bg != null) bg.transform.SetPositionAndRotation(ca + turn * (bg.transform.position - ca), turn * bg.transform.rotation);
+                            }
+                            mid = (mid + pp) * 0.5f;
+                        }
+                    }
                     var o = j.at.Out; var sd = new Vector3(o.z, 0f, -o.x);
                     // Look at the stop from the workplace side, a little to one side and above.
                     Vector3 eye = mid - o * sh.back + sd * sh.side;
