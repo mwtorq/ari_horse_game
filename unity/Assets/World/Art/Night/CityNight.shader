@@ -48,6 +48,21 @@ Shader "World/CityNight"
             float _CityNight;       // 0 by day, 1 once it is dark (World.WorldLamps)
             float _CityAwake;       // the part of the windows that are lit at this hour
 
+            // The street's own lamps on the walls (B2479): only the few nearest the viewer are real lights, so down every street the
+            // walls stood evenly gray from the sidewalk to the roof. Warm at the foot, gone by the sixth floor or so, and stronger
+            // toward the crossings, where the lamps are. The city's blocks lie on one 74 m grid.
+            half3 StreetWash(float3 at, half3 N)
+            {
+                float high = max(at.y - UNITY_MATRIX_M._m13, 0.0);
+                float2 q = at.xz - float2(2562.0, 3424.0);
+                q = abs(q - 74.0 * floor(q / 74.0 + 0.5)) / 37.0;
+                float corner = min(q.x, q.y);                               // 0 in the middle of a side, near 1 at a crossing
+                float wash = exp(-high / 8.5) * smoothstep(0.0, 1.2, high + 0.5) + 0.10 * exp(-high / 22.0);
+                float3 away = at - _WorldSpaceCameraPos;
+                float far = smoothstep(25.0, 80.0, length(away.xz));         // the real lights do this close by
+                return half3(1.0, 0.70, 0.42) * (half)(0.95 * wash * lerp(0.72, 1.12, corner * corner) * lerp(0.35, 1.0, far) * (1.0 - abs(N.y)));
+            }
+
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings
             {
@@ -83,7 +98,7 @@ Shader "World/CityNight"
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
                 half3 N = normalize(i.normalWS);
                 Light moon = GetMainLight();
-                half3 light = moon.color * saturate(dot(N, moon.direction)) + SampleSH(N) + i.fogAndVertexLight.yzw;
+                half3 light = moon.color * saturate(dot(N, moon.direction)) + SampleSH(N) + i.fogAndVertexLight.yzw + StreetWash(i.positionWS, N) * (half)_CityNight;
             #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;                 // the light loop reads these two fields
                 inputData.positionWS = i.positionWS;
