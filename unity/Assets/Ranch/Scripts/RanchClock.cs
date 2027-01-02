@@ -344,7 +344,9 @@ namespace Ranch
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HallGround, hall);
             }
             RenderSettings.fogColor = Color.Lerp(new Color(0.108f, 0.128f, 0.175f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
-            RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(0.12f, 1f, day01) * Mathf.Lerp(1f, 0.5f, inside);
+            float lit = Mathf.Clamp01(Hall);                               // B2410: a hall's lamps shine on its floors and brass at night too
+            RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(Mathf.Lerp(0.12f, 1f, day01), 1f, lit) * Mathf.Lerp(1f, 0.5f, inside)
+                * Mathf.Lerp(0.4f, 1f, Mathf.Abs(2f * lit - 1f));          // dimmer halfway through the door, where HallLight.Mirror changes the picture
             if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", baseExposure * Mathf.Lerp(0.035f, 1f, day01));
             if (sky != null && sky.HasProperty("_Night")) sky.SetFloat("_Night", 1f - day01);
             if (sky != null && sky.HasProperty("_Tint"))

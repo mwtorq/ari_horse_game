@@ -75,7 +75,7 @@ namespace World.EditorTools
             // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
             { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
             { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
-            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.06f, 1.12f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls; B2403: less yellow
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1.04f, 1.06f, 1.09f), 0.15f) },   // painted wood, not flat gray; B2322: a step whiter, to stand out from the paler walls; B2403: less yellow
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             // B2322: the picture is tan itself (0.73, 0.70, 0.64), so a tint above 1 is what makes a pale or white painted wall.
             { "t_wall_sage", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.79f, 0.90f, 0.81f)) },
@@ -1213,6 +1213,11 @@ namespace World.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (key == "t_corner" || key == "t_shade")
+            {
+                m.SetFloat("_EnvironmentReflections", 0f);   // B2410: it mirrored the sky, so the shade under the bar stools was blue
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             }
             if (key == "t_corner")
             {

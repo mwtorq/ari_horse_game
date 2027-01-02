@@ -1539,6 +1539,7 @@ namespace World.EditorTools
         /// The caller puts RenderSettings.ambientMode and ambientProbe back.</summary>
         public static void HallFill(float hall)
         {
+            HallLight.Mirror(hall > 0.5f);                   // B2410: shiny things mirror a room indoors; the caller also calls Mirror(false) after
             if (hall <= 0f) return;
             Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
             Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
@@ -2159,7 +2160,7 @@ namespace World.EditorTools
                     finally
                     {
                         Jobs.EditorTools.JobsBuild.Unbake(posed);
-                        RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe;
+                        RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; HallLight.Mirror(false);
                     }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
                     if (seaLook != null) { global::Style.SeaRays.Show(cam, 0f, false); global::Style.SeaRays.Drop(); seaLook.Apply(cam, false); }
@@ -3125,7 +3126,7 @@ namespace World.EditorTools
             Physics.SyncTransforms();
             HallFill(HallLight.Measure(cam.transform.position));
             try { Render(cam, outPath, width, height); }
-            finally { RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; }
+            finally { RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; HallLight.Mirror(false); }
         }
 
         static void Render(Camera cam, string outPath, int width, int height)

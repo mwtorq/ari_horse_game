@@ -36,7 +36,7 @@ namespace World
             new GameObject("Hall Light").AddComponent<HallLight>();
         }
 
-        void OnDisable() { Ranch.RanchClock.Hall = 0f; }
+        void OnDisable() { Ranch.RanchClock.Hall = 0f; Mirror(false); }
 
         void Update()
         {
@@ -48,6 +48,65 @@ namespace World
             }
             float rate = want > Ranch.RanchClock.Hall ? EaseIn : EaseOut;
             Ranch.RanchClock.Hall = Mathf.MoveTowards(Ranch.RanchClock.Hall, want, rate * Time.unscaledDeltaTime);
+            Mirror(Ranch.RanchClock.Hall > 0.5f);
+        }
+
+        static Texture outdoors;
+        static Cubemap room;
+
+        /// <summary>What shiny things mirror (B2410): a lit room while you are inside one, the sky outdoors. Waxed wood, leather and
+        /// brass mirrored the open sky in every hall and shop, a blue sheen that turned dark wood purple. Stills call it too.</summary>
+        public static void Mirror(bool inside)
+        {
+            var now = RenderSettings.customReflectionTexture;
+            if (inside)
+            {
+                if (now == null || (room != null && now == room)) return;       // a scene without a sky picture keeps what it has
+                outdoors = now;
+                RenderSettings.customReflectionTexture = Room();
+            }
+            else if (room != null && now == room && outdoors != null) RenderSettings.customReflectionTexture = outdoors;
+        }
+
+        /// <summary>A plain lit room, painted in code: pale ceiling with lamps, cream walls, dark paneling, a wood floor.</summary>
+        static Cubemap Room()
+        {
+            if (room != null) return room;
+            const int n = 64;                                                     // 7 steps down to one pixel, as URP's blur expects
+            room = new Cubemap(n, TextureFormat.RGBAHalf, true) { name = "Hall Mirror", filterMode = FilterMode.Trilinear };
+            var px = new Color[n * n];
+            for (int face = 0; face < 6; face++)
+            {
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float u = 2f * (x + 0.5f) / n - 1f, v = 2f * (y + 0.5f) / n - 1f;
+                        Vector3 d = face == 0 ? new Vector3(1f, -v, -u) : face == 1 ? new Vector3(-1f, -v, u)
+                                  : face == 2 ? new Vector3(u, 1f, v) : face == 3 ? new Vector3(u, -1f, -v)
+                                  : face == 4 ? new Vector3(u, -v, 1f) : new Vector3(-u, -v, -1f);
+                        px[y * n + x] = RoomLight(d.normalized);
+                    }
+                room.SetPixels(px, (CubemapFace)face);
+            }
+            room.Apply(true, true);
+            return room;
+        }
+
+        /// <summary>The light that comes from one direction in that room, as true light and not as a screen color.</summary>
+        static Color RoomLight(Vector3 d)
+        {
+            Color ceiling = new Color(0.72f, 0.68f, 0.62f), wall = new Color(0.60f, 0.56f, 0.49f),
+                  panel = new Color(0.17f, 0.12f, 0.085f), floor = new Color(0.28f, 0.24f, 0.20f), lamp = new Color(3.6f, 3.2f, 2.6f);
+            Color c = Color.Lerp(floor, panel, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.42f, -0.34f, d.y)));
+            c = Color.Lerp(c, wall, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.12f, -0.04f, d.y)));
+            c = Color.Lerp(c, ceiling, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.34f, 0.42f, d.y)));
+            if (d.y > 0.42f)
+            {
+                float across = Mathf.Abs(d.x / d.y) - 0.9f, along = Mathf.Abs(d.z / d.y) - 0.9f;       // four lamps overhead
+                c = Color.Lerp(c, lamp, Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.16f, 0.34f, Mathf.Sqrt(across * across + along * along))));
+            }
+            c.a = 1f;
+            return c;
         }
 
         /// <summary>How far inside a hall a point is, 0 to 1: 0 without a building's roof overhead, 1 with its walls or
