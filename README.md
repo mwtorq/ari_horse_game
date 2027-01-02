@@ -204,7 +204,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
-  - Along the top of the neck the mane is one even line of fine hair combed over to its side, so it also looks right from the far side.
+  - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Nostrils are dark inside on every coat, white faces and grays too.
