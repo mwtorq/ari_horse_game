@@ -211,6 +211,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
   - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
+  - Under its locks the mane has a close layer of hair, so no bare neck shows where two locks part.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
@@ -221,6 +222,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
   - White socks and stockings end in short hairs around the leg and reach right down to the hoof.
+  - Each white leg has its own height and slant, and tall stockings often rise to a point, as on a real Clydesdale.
   - Black legs on bays, buckskins and duns show tendon, joint and fine hair, and are still clearly black.
   - In open shade the folds of the flank, chest and elbow are dark, with no gray film over them.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
