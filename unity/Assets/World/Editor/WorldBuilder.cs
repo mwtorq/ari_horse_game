@@ -1067,6 +1067,11 @@ namespace World.EditorTools
             return t;
         }
 
+        /// <summary>A whole number of repeats in a 600 m tile. Unity counts a layer's repeats from each tile's own corner: at 16 m the
+        /// rock came out at 37 and a half, so its picture jumped by half along every tile's edge, a straight line across the
+        /// mountains (B1984, build 3770, world-new-ice-lake). Grass and meadow were a third to a half off as well.</summary>
+        static Vector2 LayerTile(float tile) => Vector2.one * (600f / Mathf.Round(600f / tile));
+
         static TerrainLayer MakeLayer(string key)
         {
             var art = LayerArt[key];
@@ -1074,7 +1079,7 @@ namespace World.EditorTools
             {
                 diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.diff),
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
-                tileSize = new Vector2(art.tile, art.tile),
+                tileSize = LayerTile(art.tile),
                 normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == SeaBed ? 0.35f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
                 // Matte ground. In URP a diffuse texture with an alpha channel locks this to 1 and takes the smoothness
                 // from that alpha (prep_world_textures.py writes 0.03 to 0.12 there), so this value only matters without alpha.
