@@ -185,10 +185,11 @@ namespace CityLife
                 for (int j = 0; j < 3; j++)
                 {
                     var b = Bone(finger, j);
-                    var end = j < 2 ? Bone(finger, j + 1) : b != null && b.childCount > 0 ? b.GetChild(0) : null;
-                    if (b == null || end == null) continue;
+                    var next = j < 2 ? Bone(finger, j + 1) : null;
+                    if (b == null || (j < 2 && next == null)) continue;
+                    Vector3 end = j < 2 ? next.position : CityCarry.Tip(b);   // the fingertips close too (B2315)
                     float bend = (j == 0 ? a0 : j == 1 ? a1 : a2) * Mathf.Deg2Rad;
-                    b.rotation = Quaternion.FromToRotation(end.position - b.position, d * Mathf.Cos(bend) + palm * Mathf.Sin(bend)) * b.rotation;
+                    b.rotation = Quaternion.FromToRotation(end - b.position, d * Mathf.Cos(bend) + palm * Mathf.Sin(bend)) * b.rotation;
                 }
         }
     }

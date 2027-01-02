@@ -60,8 +60,8 @@ namespace World.EditorTools
             { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
             // earthen desert homes (B1658): hand-troweled mud plaster with its swaths, hairline cracks, pits and straw
             // (B2057, Tools/world/make_adobe_plaster.py), in place of the smooth plaster that read as flat boxes
-            { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.61f, 0.43f)) },
-            { "t_adobe_rose", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.79f, 0.54f, 0.41f)) },
+            { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.65f, 0.50f)) },
+            { "t_adobe_rose", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.77f, 0.57f, 0.46f)) },
             // country-town look (B198): painted lap siding in five colors, brick, white trim, shingle roofs
             { "t_siding", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.95f, 0.94f, 0.90f), 0.1f) },
             { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
@@ -260,8 +260,8 @@ namespace World.EditorTools
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
             { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
-            { "m_quartz", new Spec(null, null, C(0.80f, 0.85f, 0.86f), 0.93f, 0f, 0.22f) },   // clear quartz: glassy, with only a little glow, so the facets catch the lanterns (B1923)
-            { "m_quartz_root", new Spec(null, null, C(0.52f, 0.53f, 0.52f), 0.55f) },            // the cloudy root of a quartz point
+            { "m_quartz", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.96f, 0.98f, 1.0f), 0.9f, 0f, 0.05f) },   // clear quartz with milky veils: glassy, and hardly any light of its own (B1923; at 0.22 it drew as flat white paper in the dark, build 3769)
+            { "m_quartz_root", new Spec(Tex + "town_quartz_diff.jpg", null, C(0.74f, 0.72f, 0.68f), 0.5f) },   // the cloudy, stained root of a quartz point
             { "m_fish", new Spec(null, null, C(0.70f, 0.78f, 0.80f), 0.8f, 0.6f) },          // silvery fish in the sea city (B670)  // cave crystals (B524)
             { "m_kelp", new Spec(null, null, C(0.26f, 0.38f, 0.15f), 0.25f) },
             // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
@@ -272,7 +272,7 @@ namespace World.EditorTools
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
-            { "m_seagrass", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.75f, 0.82f, 0.55f), 0.25f) },       // the sea grass between the sea city's buildings (B1984)
+            { "m_seagrass", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(0.82f, 0.88f, 0.55f), 0.04f) },       // the sea grass between the sea city's buildings (B1984)
             { "m_silk", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.34f, 0.56f, 0.52f), 0.1f) },             // B1984: the sea city's woven cloth (Tools/world/mer_room_art.py): blankets and cushions
             { "m_silk_pale", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.93f, 0.91f, 0.84f), 0.1f) },       // pillows, sheets
             { "m_silk_rose", new Spec(Tex + "mer_silk_diff.jpg", Tex + "mer_silk_nor.jpg", C(0.74f, 0.42f, 0.38f), 0.1f) },
@@ -357,8 +357,8 @@ namespace World.EditorTools
             { "t_yard", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.80f, 0.75f, 0.66f), 0.03f) },
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             // the desert village's streets (B1479): packed earth darker than the sand round it, darker still in the wheel ruts
-            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.74f, 0.62f), 0.03f) },   // packed earth a shade under the sand; less green in it, as the bright look turned it lemon yellow (B1984, build 3713)
-            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.82f, 0.67f, 0.56f), 0.03f) },
+            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.82f, 0.79f, 0.75f), 0.03f) },   // packed earth a shade under the sand, of the same yellow: redder, it lay on the desert like an orange carpet (build 3769), as the bright look turned it lemon yellow (B1984, build 3713)
+            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.75f, 0.71f, 0.67f), 0.03f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.86f, 0.80f), 0.03f) },
             { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)

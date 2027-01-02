@@ -192,6 +192,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A black horse is dark charcoal and not a black cut-out: its coat is lighter along the back, neck and croup, deeper under the belly and jet on the lower legs, so its shape shows even in the shade of a city block.
   - The sun picks out a black horse's shoulder, barrel and hindquarter muscles, and its dark side stays readable with the sun behind it.
   - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
+  - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
@@ -964,6 +965,7 @@ Each sport has a venue out in the countryside, with a host:
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
   - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
   - City walkers hold their coffee in front of them with their fingers and thumb around the cup, and carry bags and briefcases by the handles.
+  - Their fingertips close too, round a cup, a bag's handles, the bus's poles and the playground's chains (B2315).
   - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid and a ribbed cardboard sleeve.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
@@ -1058,6 +1060,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - In winter its snow is white with wind ripples and a few dry stems, and brown leaves and twigs lie on it under the trees.
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
+  - Packed dirt streets and mud walls keep their natural brown, and far trees are leaf green.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
   - Every leafy tree you walk or ride up to is a full tree with leaf-sized leaves.
   - From a distance whole twigs in a crown catch the sun while others lie in shade, so trees across the yard still look leafy.
@@ -2391,7 +2394,8 @@ Use those only for testing a branch.
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
   - Boys in the city and the towns come in six outfits instead of two, and four of the grown-ups have two more outfits each, so people in the same clothes no longer stand side by side as often (B2313).
   - Street trees have real branches with gaps of sky between their leaves, and stand in soil under slotted iron grates (B2127).
-  - Each street tree's crown is one full egg shape of leaves, as a young linden's is (B2229).
+  - Each street tree's crown is an egg shape of leaves, as a young linden's is, with boughs that stand out and bays between them (B2229, B2317).
+  - Street trees differ in height by up to a third.
   - The streets are aged gray asphalt at its true scale, with cracks, tar seams, utility patches, trenches and oil spots scattered so no two blocks match (B2125).
   - The backs and open sides of the Main Street stores, which the bus drives past, have a stone base, steel windows with blinds and grilles, service and delivery doors under lamps, vents, gas meters and downpipes (B2122).
   - The shrubs beside the benches are clipped boxwoods of real leafy sprigs in weathered concrete tubs (B2120).

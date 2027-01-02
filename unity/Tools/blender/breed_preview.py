@@ -9,7 +9,7 @@ three-quarter front view, LENS=mm, LYING=1 to lay them down, FLAT=1 for lamps wi
 import os, bpy, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breed_rigs import RIGS
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, Quaternion
 ART, SPEC, OUT = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3]
 NAMES = sys.argv[4:]
 _spec = json.load(open(SPEC))
@@ -595,7 +595,8 @@ LIE = dict(roll=10, gap=0.065, barrel=0.22, legroom=0.05,
            UpperArm=((.12, .03, 1), (.28, .12, 1)), Forearm=((.18, -.12, -1), (.38, -.07, -1)), Hand=((.1, -.15, -1), (.1, -.08, -1)),
            Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
            HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)),
-           rest=dict(UpperArm=(.05, .05), Forearm=(.045, .045), Hand=(.05, .05), Calf=(.07, .07), HorseLink=(.05, .05), Foot=(.06, .06)))
+           rest=dict(UpperArm=(.05, .05), Forearm=(.045, .045), Hand=(.04, .035), Calf=(.07, .07), HorseLink=(.05, .04), Foot=(.035, .02)),
+           front=dict(Forearm=((0, -1, 0), (0, -1, 0)), Hand=((0, -1, 0), (0, -1, 0)), Foot=((1, -.1, 0), (-1, -.1, 0))))
 LIE.update(json.loads(os.environ.get("LIE", "{}")))
 
 
@@ -609,6 +610,7 @@ def lie(arm, foal, lift, breed={}):
     low = [pb for pb in arm.pose.bones if any(k in pb.name for k in ("Hand", "Toe", "Foot", "HorseLink", "Forearm", "Calf"))]
     ground = min(z(pb) for pb in low)
     elbow = (z(bone("BN_L_UpperArm")) + z(bone("BN_R_UpperArm"))) / 2 - ground
+    front = {k: (aw @ bone(k).matrix).to_3x3().inverted() @ Vector((0, -1, 0)) for k in (f"BN_{s}_{k}" for s in "LR" for k in LIE["front"])}
     horse_space_edit(arm, bone("BN_Root").name, Matrix.Rotation(math.radians(LIE["roll"]), 4, 'Y'))
     gap = (LIE["gap"] + LIE["barrel"] * (breed.get("deep", 1) - 1)) / max(.5, breed.get("legLength", 1))
     gap = (gap + (LIE["legroom"] if foal else 0)) / (FOAL["legs"] if foal else 1)
@@ -619,13 +621,17 @@ def lie(arm, foal, lift, breed={}):
             b = bone(f"BN_{s}_{k}")
             n = bone(f"BN_{s}_{nexts[k]}") if k in nexts else next(c for c in b.children if "Toe" in c.name)
             p, q = (aw @ b.matrix).translation, (aw @ n.matrix).translation
-            side = -1 if (aw @ bone(f"BN_{s}_UpperArm").matrix).translation.x < 0 else 1
+            side = 1 if s == "L" else -1                       # not read from the rolled horse, which has moved to the side
             t = LIE[k][0 if side < 0 else 1]
             to = Vector((side * t[0], -t[2], t[1])).normalized()
             if k in LIE["rest"]:
                 dy = max(-.95, min(.95, (straw + LIE["rest"][k][0 if side < 0 else 1] * size - p.z) / (q - p).length))
                 to = Vector((to.x, to.y, 0)).normalized() * math.sqrt(1 - dy * dy) + Vector((0, 0, dy))
             turn = (q - p).normalized().rotation_difference(to)
+            if k in LIE["front"]:                              # the side of the bone that faced ahead as the horse stood
+                f = LIE["front"][k][0 if side < 0 else 1]; flat = lambda v: v - to * v.dot(to)
+                now, want = flat(turn @ ((aw @ b.matrix).to_3x3() @ front[f"BN_{s}_{k}"])), flat(Vector((side * f[0], -f[2], f[1])))
+                turn = Quaternion(to, math.atan2(to.dot(now.cross(want)), now.dot(want))) @ turn
             horse_space_edit(arm, b.name, turn.to_matrix().to_4x4())
     return max(-elbow * (1 - gap), ground - min(z(pb) for pb in low))
 
@@ -825,7 +831,7 @@ def nest(arm, size):
     for f in me.polygons:
         f.use_smooth = f.index < smooth
         for l, v in zip(f.loop_indices, f.vertices):
-            uv.data[l].uv = (verts[v][0] + 0.3, verts[v][1]) if f.index < smooth else (0.28 + 0.003 * (v % 2), 0.739)
+            uv.data[l].uv = (verts[v][0] + 0.3, verts[v][1]) if f.index < smooth else (0.064 + 0.003 * (v % 2), 0.5654)
     me.materials.append(next(k.material for k in barn.material_slots if k.material and k.material.name.startswith("straw_bed")))
     ob = bpy.data.objects.new("nest", me); sc.collection.objects.link(ob)
     # The shade on the straw around its body and legs (StrawNest.Dark).

@@ -2420,7 +2420,7 @@ namespace CityLife.EditorTools
                 model.transform.SetParent(tree, false);
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.Euler(0f, turn * 360f, 0f) * model.transform.localRotation;
-                model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, size);
+                model.transform.localScale *= Mathf.Lerp(0.86f, 1.14f, size);   // no two of a height side by side (B2317)
                 var seen = model.GetComponentsInChildren<Renderer>();
                 StreetLeaves(seen);
                 var lod = tree.gameObject.AddComponent<LODGroup>();
@@ -2857,7 +2857,10 @@ namespace CityLife.EditorTools
                 var levels = lod.GetLODs();
                 levels[levels.Length - 1].screenRelativeTransitionHeight = lod.size / (StreetTreeTo * wide);
                 lod.SetLODs(levels);
-                Card(At(tree.position), tree.position, 0.96f, 2);
+                // As tall as the real one (the model is 7.28 m from its root to its top), so no tree changes size where the card takes over.
+                var leafy = crown.GetComponentInChildren<Renderer>();
+                float tall = leafy != null ? Mathf.Clamp(leafy.bounds.size.y / 7.28f, 0.8f, 1.2f) : 0.96f;
+                Card(At(tree.position), tree.position, tall, 2);
                 lined++;
             }
 
@@ -5631,6 +5634,7 @@ namespace CityLife.EditorTools
                 anim.Update(0f);
                 anim.Update(0f);
                 anim.transform.SetPositionAndRotation(keep, keepR);
+                Loose(anim);
                 var carry = anim.GetComponent<CityCarry>();
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -5682,6 +5686,7 @@ namespace CityLife.EditorTools
                     a.Rebind();
                     a.Update(0f);
                     a.Update(0.5f);
+                    Loose(a);
                 }
                 play.Step(t, true);
                 // Walking needs its clip: the slide child's walk is sampled after Pose has set Speed.
@@ -5692,6 +5697,7 @@ namespace CityLife.EditorTools
                     play.slideKid.Play("Walk", 0, 0.3f);
                     play.slideKid.Update(0f);
                     tr.SetPositionAndRotation(p, r);
+                    Loose(play.slideKid);
                 }
                 foreach (var a in kids) if (a != null) BakeSkins(a, baked, hidden);
             }
@@ -5703,6 +5709,14 @@ namespace CityLife.EditorTools
             foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
             foreach (var smr in hidden) if (smr != null) smr.enabled = true;
             baked.Clear(); hidden.Clear();
+        }
+
+        /// <summary>The loose hands and level head the game gives every frame, once for a still: there is no player loop here,
+        /// so without this the clip's fingers stand stiff and spread (B2315). Before any pose that closes a hand on something.</summary>
+        internal static void Loose(Animator anim)
+        {
+            var relax = anim != null ? anim.GetComponent<People.RelaxedPose>() : null;
+            if (relax != null) relax.ApplyNow();
         }
 
         internal static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
