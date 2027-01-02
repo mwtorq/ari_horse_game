@@ -686,7 +686,7 @@ def soften(ob, angle=38.0, recalc=False):
 
 # Models made of loose sheets (scanned rock, thin boards, cloth): _show_fronts() turns what faces away at export.
 SHEETS = {"RockArch", "Hoodoo", "AdobeWall", "Waterfall", "CanyonWall", "RuinTower", "Windmill", "XcFlags", "RoadSignHorse", "RoadSignStop", "RoadSignSpeed",
-          "RoadSignParking", "RoadSignYield", "FairTent", "WindPump", "LaundryLine"}
+          "RoadSignParking", "RoadSignYield", "FairTent", "FairTentPlain", "WindPump", "LaundryLine"}
 SHOWN_BOTH = ("leaf", "needle", "grass", "fern", "palm", "willow", "petal", "vine", "ivy", "water", "glass", "weeds", "fall")      # their materials draw both sides already
 
 
@@ -7938,10 +7938,17 @@ def c_fairlights():
     return m.finish()
 
 
-def c_fairtent():
+def _fairtent_cloth(m):
+    m.box("t_canvas", (0.45, -2.25, 1.05), (1.9, 0.6, 0.012))                     # a checked cloth under the pies
+    for k in range(4):
+        m.box("t_red", (-0.3 + 0.5 * k, -2.25, 1.053), (0.08, 0.6, 0.008))
+
+
+def c_fairtent(plain=False):
     """A stall at the County Fair: iron poles and guy ropes, a striped canvas roof with a scalloped valance, a counter
-    with a cloth skirt, jars, pies and a cash box on it, crates behind and bunting across the front (B1984)."""
-    m = Mesh("FairTent")
+    with a cloth skirt, jars, pies and a cash box on it, crates behind and bunting across the front (B1984).
+    `plain` is the same tent with a bare counter and no food or boards, for stalls away from the fair."""
+    m = Mesh("FairTentPlain" if plain else "FairTent")
     for x in (-3, 3):
         for y in (-2.5, 2.5):
             m.cyl("t_iron", (x, y, 0), 0.05, 2.6, sides=20, smooth=True)         # round poles (build 3757: eight-sided in the foreground)
@@ -7991,79 +7998,80 @@ def c_fairtent():
             m.beam("t_rope", (x, -2.56, z), (x + 0.5, -2.56, 2.28 - 0.22 * math.sin(math.pi * (k + 1) / 12)), 0.012)
         if 0 < k < 12:
             m.box(("t_red", "t_blue", "t_paint_yellow", "t_green")[k % 4], (x, -2.56, z - 0.1), (0.16, 0.012, 0.2), rot=(0, math.radians(45), 0))
-    for k in range(6):                                                            # jars of preserves in a row, cloth caps tied on
-        x = -2.4 + 0.24 * k
-        # (build 3766: straight-sided tubs with flat white lids read as paint pots.) A preserve jar: a body that rounds in
-        # at the shoulder to a threaded neck, a paper label round its middle, and a gingham-like cloth cap puffed over the
-        # lid, tied on with string, its skirt hanging loose.
-        col_ = ("t_jam_red", "t_jam_honey", "t_jam_peach")[k % 3]      # deep, glassy preserves (build 3769, linear color: paint colors read as plastic tubs)
-        m.cyl(col_, (x, -2.2, 1.045), 0.062, 0.012, sides=28, r1=0.066, smooth=True)                # the rounded foot
-        m.cyl(col_, (x, -2.2, 1.057), 0.066, 0.118, sides=28, smooth=True)                          # round, not eight-sided (build 3757)
-        m.cyl(col_, (x, -2.2, 1.175), 0.066, 0.022, sides=28, r1=0.052, smooth=True)                # the shoulder
-        m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
-        m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
-        m.text("t_iron", ("JAM", "HONEY", "PEACH")[k % 3], (x, -2.2 - 0.0685, 1.106), 0.022)      # written on the label, facing the fans
-        cap_ = ("t_weave_red", "t_gingham", "t_weave_blue", "t_gingham", "t_weave_red", "t_weave_blue")[k]    # woven cloth, not plain white (build 3770: white caps read as plastic lids)
-        m.cyl(cap_, (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
-        m.cyl(cap_, (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
-        for q in range(11):                                                       # gathered into soft folds under the string
-            a_ = 2 * math.pi * (q + 0.37 * k) / 11
-            m.box(cap_, (x + 0.067 * math.cos(a_), -2.2 + 0.067 * math.sin(a_), 1.2 - 0.002 * (q % 3)), (0.008, 0.012, 0.026 + 0.004 * (q % 2)),
-                  rot=(0, math.radians(-24), a_))
-        m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
-    for k in range(3):                                                            # pies cooling on the counter
-        x = -0.6 + 0.55 * k
-        m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=32, r1=0.23, smooth=True)
-        m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=32, r1=0.15, smooth=True)
-        for q in range(24):                                                       # the crimped crust round the edge
-            a_ = 2 * math.pi * q / 24
-            _ball(m, "g_tan", (x + 0.2 * math.cos(a_), -2.1 + 0.2 * math.sin(a_), 1.082), 0.024, seg=8)
-        for q in range(3):                                                        # steam slits cut in the lid
-            a_ = 2 * math.pi * q / 3 + 0.4
-            m.box("t_wood_old", (x + 0.06 * math.cos(a_), -2.1 + 0.06 * math.sin(a_), 1.126), (0.05, 0.008, 0.004), rot=(0, 0, a_))
-    m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
-    # (B1984: the basket was a 12-sided tub and the apples 6-sided balls, about 68%.) A round woven basket with a rolled
-    # rim, and round apples, a little squat, each with a dimple and a stalk; all smooth shaded.
-    bm_ = m.bm
-    # The wall is coils of straw, one on the next: seven rounded ridges up the outside, then the thicker rim coil.
-    prof = [(0.17, 0.0)]
-    for q in range(7):
-        r_ = 0.196 + 0.058 * (q / 6) ** 0.8
-        z_ = 0.006 + 0.023 * q
-        prof += [(r_ - 0.004, z_), (r_ + 0.004, z_ + 0.0115), (r_ - 0.003, z_ + 0.023)]
-    prof += [(0.262, 0.172), (0.258, 0.183), (0.245, 0.176), (0.234, 0.13)]
-    seg_, rows_ = 32, []
-    for r_, z_ in prof:
-        rows_.append([bm_.verts.new((2.1 + r_ * math.cos(2 * math.pi * q / seg_), -2.1 + r_ * math.sin(2 * math.pi * q / seg_), 1.045 + z_)) for q in range(seg_)])
-    fs_ = set()
-    for i_ in range(len(rows_) - 1):
-        for q in range(seg_):
-            fs_.add(bm_.faces.new((rows_[i_][q], rows_[i_][(q + 1) % seg_], rows_[i_ + 1][(q + 1) % seg_], rows_[i_ + 1][q])))
-    fs_.add(bm_.faces.new(list(reversed(rows_[0]))))
-    for f_ in fs_:
-        f_.smooth = True
-    m._tag(fs_, "t_hay")
-    m.cyl("t_hay", (2.1, -2.1, 1.045 + 0.1), 0.23, 0.02, sides=32)                # the straw the apples lie on
-    for k in range(8):
-        a_ = 0.9 * k
-        rr_ = 0.125 if k < 7 else 0.0
-        c_ = (2.1 + rr_ * math.cos(a_), -2.1 + rr_ * math.sin(a_), (1.205 if k < 7 else 1.27) + 0.012 * (k % 3))
-        ap_ = bmesh.ops.create_uvsphere(bm_, u_segments=18, v_segments=12, radius=0.062)
-        for v_ in ap_["verts"]:
-            h_ = v_.co.z / 0.062
-            rad_ = math.hypot(v_.co.x, v_.co.y) / 0.062
-            v_.co.z *= 0.9
-            v_.co.x *= 1 + 0.07 * h_; v_.co.y *= 1 + 0.07 * h_                    # broader at the shoulder than the base
-            if abs(h_) > 0.8:
-                v_.co.z -= math.copysign(0.014 * (1 - rad_) ** 2 * 2.2, h_)       # the dimples at stalk and blossom
-        tilt_ = Matrix.Rotation(0.35 * math.sin(k * 2.1), 4, 'X') @ Matrix.Rotation(0.3 * math.cos(k * 1.3), 4, 'Y')
-        bmesh.ops.transform(bm_, matrix=Matrix.Translation(c_) @ tilt_, verts=ap_["verts"])
-        af_ = {f for v in ap_["verts"] for f in v.link_faces}
-        for f_ in af_:
+    if not plain:
+        for k in range(6):                                                            # jars of preserves in a row, cloth caps tied on
+            x = -2.4 + 0.24 * k
+            # (build 3766: straight-sided tubs with flat white lids read as paint pots.) A preserve jar: a body that rounds in
+            # at the shoulder to a threaded neck, a paper label round its middle, and a gingham-like cloth cap puffed over the
+            # lid, tied on with string, its skirt hanging loose.
+            col_ = ("t_jam_red", "t_jam_honey", "t_jam_peach")[k % 3]      # deep, glassy preserves (build 3769, linear color: paint colors read as plastic tubs)
+            m.cyl(col_, (x, -2.2, 1.045), 0.062, 0.012, sides=28, r1=0.066, smooth=True)                # the rounded foot
+            m.cyl(col_, (x, -2.2, 1.057), 0.066, 0.118, sides=28, smooth=True)                          # round, not eight-sided (build 3757)
+            m.cyl(col_, (x, -2.2, 1.175), 0.066, 0.022, sides=28, r1=0.052, smooth=True)                # the shoulder
+            m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
+            m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
+            m.text("t_iron", ("JAM", "HONEY", "PEACH")[k % 3], (x, -2.2 - 0.0685, 1.106), 0.022)      # written on the label, facing the fans
+            cap_ = ("t_weave_red", "t_gingham", "t_weave_blue", "t_gingham", "t_weave_red", "t_weave_blue")[k]    # woven cloth, not plain white (build 3770: white caps read as plastic lids)
+            m.cyl(cap_, (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
+            m.cyl(cap_, (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
+            for q in range(11):                                                       # gathered into soft folds under the string
+                a_ = 2 * math.pi * (q + 0.37 * k) / 11
+                m.box(cap_, (x + 0.067 * math.cos(a_), -2.2 + 0.067 * math.sin(a_), 1.2 - 0.002 * (q % 3)), (0.008, 0.012, 0.026 + 0.004 * (q % 2)),
+                      rot=(0, math.radians(-24), a_))
+            m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
+        for k in range(3):                                                            # pies cooling on the counter
+            x = -0.6 + 0.55 * k
+            m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=32, r1=0.23, smooth=True)
+            m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=32, r1=0.15, smooth=True)
+            for q in range(24):                                                       # the crimped crust round the edge
+                a_ = 2 * math.pi * q / 24
+                _ball(m, "g_tan", (x + 0.2 * math.cos(a_), -2.1 + 0.2 * math.sin(a_), 1.082), 0.024, seg=8)
+            for q in range(3):                                                        # steam slits cut in the lid
+                a_ = 2 * math.pi * q / 3 + 0.4
+                m.box("t_wood_old", (x + 0.06 * math.cos(a_), -2.1 + 0.06 * math.sin(a_), 1.126), (0.05, 0.008, 0.004), rot=(0, 0, a_))
+        m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
+        # (B1984: the basket was a 12-sided tub and the apples 6-sided balls, about 68%.) A round woven basket with a rolled
+        # rim, and round apples, a little squat, each with a dimple and a stalk; all smooth shaded.
+        bm_ = m.bm
+        # The wall is coils of straw, one on the next: seven rounded ridges up the outside, then the thicker rim coil.
+        prof = [(0.17, 0.0)]
+        for q in range(7):
+            r_ = 0.196 + 0.058 * (q / 6) ** 0.8
+            z_ = 0.006 + 0.023 * q
+            prof += [(r_ - 0.004, z_), (r_ + 0.004, z_ + 0.0115), (r_ - 0.003, z_ + 0.023)]
+        prof += [(0.262, 0.172), (0.258, 0.183), (0.245, 0.176), (0.234, 0.13)]
+        seg_, rows_ = 32, []
+        for r_, z_ in prof:
+            rows_.append([bm_.verts.new((2.1 + r_ * math.cos(2 * math.pi * q / seg_), -2.1 + r_ * math.sin(2 * math.pi * q / seg_), 1.045 + z_)) for q in range(seg_)])
+        fs_ = set()
+        for i_ in range(len(rows_) - 1):
+            for q in range(seg_):
+                fs_.add(bm_.faces.new((rows_[i_][q], rows_[i_][(q + 1) % seg_], rows_[i_ + 1][(q + 1) % seg_], rows_[i_ + 1][q])))
+        fs_.add(bm_.faces.new(list(reversed(rows_[0]))))
+        for f_ in fs_:
             f_.smooth = True
-        m._tag(af_, "t_red")          # all red: a squashed green one read as a bottle (build 3757)
-        top_ = Matrix.Translation(c_) @ tilt_ @ Vector((0, 0, 0.05))
-        m.cyl("t_wood_old", (top_.x, top_.y, top_.z), 0.003, 0.02, sides=5)
+        m._tag(fs_, "t_hay")
+        m.cyl("t_hay", (2.1, -2.1, 1.045 + 0.1), 0.23, 0.02, sides=32)                # the straw the apples lie on
+        for k in range(8):
+            a_ = 0.9 * k
+            rr_ = 0.125 if k < 7 else 0.0
+            c_ = (2.1 + rr_ * math.cos(a_), -2.1 + rr_ * math.sin(a_), (1.205 if k < 7 else 1.27) + 0.012 * (k % 3))
+            ap_ = bmesh.ops.create_uvsphere(bm_, u_segments=18, v_segments=12, radius=0.062)
+            for v_ in ap_["verts"]:
+                h_ = v_.co.z / 0.062
+                rad_ = math.hypot(v_.co.x, v_.co.y) / 0.062
+                v_.co.z *= 0.9
+                v_.co.x *= 1 + 0.07 * h_; v_.co.y *= 1 + 0.07 * h_                    # broader at the shoulder than the base
+                if abs(h_) > 0.8:
+                    v_.co.z -= math.copysign(0.014 * (1 - rad_) ** 2 * 2.2, h_)       # the dimples at stalk and blossom
+            tilt_ = Matrix.Rotation(0.35 * math.sin(k * 2.1), 4, 'X') @ Matrix.Rotation(0.3 * math.cos(k * 1.3), 4, 'Y')
+            bmesh.ops.transform(bm_, matrix=Matrix.Translation(c_) @ tilt_, verts=ap_["verts"])
+            af_ = {f for v in ap_["verts"] for f in v.link_faces}
+            for f_ in af_:
+                f_.smooth = True
+            m._tag(af_, "t_red")          # all red: a squashed green one read as a bottle (build 3757)
+            top_ = Matrix.Translation(c_) @ tilt_ @ Vector((0, 0, 0.05))
+            m.cyl("t_wood_old", (top_.x, top_.y, top_.z), 0.003, 0.02, sides=5)
     for k, (x, y, z, mat_) in enumerate(((-2.2, 1.9, 0.25, "t_wood_old"), (-1.5, 1.95, 0.25, "t_wood"), (-1.9, 1.9, 0.75, "t_wood"), (2.0, 1.9, 0.25, "t_wood_old"))):
         m.box(mat_, (x, y, z), (0.6, 0.48, 0.48))                                 # crates stacked at the back, slatted
         for q in range(3):
@@ -8077,13 +8085,14 @@ def c_fairtent():
     for k in range(11):                                                           # a string of bulbs under the front eave
         _ball(m, "lamp_bulb", (-2.75 + 0.55 * k, -2.7, 2.5 - 0.06 * math.sin(math.pi * k / 10)), 0.045, seg=6)
     m.cyl("t_iron", (-2.75, -2.7, 2.52), 0.008, 5.5, sides=4, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    _fairtent_cloth(m)
+    if plain:
+        m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                   # its cash box
+        return m.finish()
     m.box("g_black", (-2.2, 2.43, 1.75), (0.7, 0.03, 0.9))                        # a chalked price board, lines of chalk on slate
     m.box("t_wood", (-2.2, 2.44, 1.75), (0.8, 0.02, 1.0))
     for k in range(5):
         m.box("t_white", (-2.25 + 0.03 * (k % 2), 2.41, 2.05 - 0.15 * k), (0.4 - 0.05 * (k % 3), 0.005, 0.03))
-    m.box("t_canvas", (0.45, -2.25, 1.05), (1.9, 0.6, 0.012))                     # a checked cloth under the pies
-    for k in range(4):
-        m.box("t_red", (-0.3 + 0.5 * k, -2.25, 1.053), (0.08, 0.6, 0.008))
     m.box("t_wood", (0, 2.44, 1.9), (2.4, 0.04, 0.5))                             # a painted board on the back wall
     m.box("t_paint_yellow", (0, 2.415, 1.9), (2.2, 0.01, 0.34))
     m.text("t_red", "PIES  JAM  APPLES", (0, 2.408, 1.9), 0.2)                        # its lettering (build 3757: blank)
@@ -9697,7 +9706,7 @@ def c_wagonwreck():
 
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("DesertStreetEnd", lambda: desert_street_end()), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("ChimneySmoke", c_chimneysmoke), ("ChimneySmokeWinter", c_chimneysmokewinter), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("ChimneySmoke", c_chimneysmoke), ("ChimneySmokeWinter", c_chimneysmokewinter), ("FairTent", c_fairtent), ("FairTentPlain", lambda: c_fairtent(True)), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),

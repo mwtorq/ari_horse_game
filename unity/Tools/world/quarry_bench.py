@@ -3,7 +3,7 @@ streaks down every cut). The blocks follow the ground's own steps: for each step
 fine joints, many with the drill's half holes down them, a few blocks left standing out. (The first try, small blocks set at many
 depths, read as a wall laid by a mason.) build_town_art.py calls bench() for the four
 models QuarryBench1 to 4 (one a quarter of the quarry). Rebuild them whenever the quarry's ground changes."""
-import math, os, random, zlib
+import json, math, os, random, zlib
 import numpy as np
 
 MIDDLE = (1705.0, 42.0, 3752.0)                                  # where the models stand in the world
@@ -181,19 +181,22 @@ def blocks(shut):
     return out
 
 
-def drawn(h, x, z):
-    """The ground as the game draws it: each cell is two flat triangles. Cut either way, the higher one."""
+def drawn(h, x, z, pick=max):
+    """The ground as the game draws it: each cell is two flat triangles. Cut either way, the higher one (or with pick=min the lower)."""
     fx, fz = (x + 4500) / D, (z + 4500) / D
     j, i = int(fx), int(fz)
     a, b = fx - j, fz - i
     p, q, r, s = h[i, j], h[i, j + 1], h[i + 1, j], h[i + 1, j + 1]
-    return max(p + (q - p) * a + (s - q) * b if a > b else p + (s - r) * a + (r - p) * b,
-               p + (q - p) * a + (r - p) * b if a + b < 1 else s + (r - s) * (1 - a) + (q - s) * (1 - b))
+    return pick(p + (q - p) * a + (s - q) * b if a > b else p + (s - r) * a + (r - p) * b,
+                p + (q - p) * a + (r - p) * b if a + b < 1 else s + (r - s) * (1 - a) + (q - s) * (1 - b))
 
 
 def clear(h, o):
     """Brings a face out until the corners of the ground no longer stick through it: rows of gray teeth stood along the feet of the
-    walls (B2454). In the pit it may come out only 20 cm, because the ramp there needs its width."""
+    walls (B2454). In the pit it may come out only 20 cm, because the ramps there need their width."""
+    if o["pit"] and o["z0"] < 29.0 and o["a"][1] < 3690.0:                      # beside the lowest ramp, its narrowest place: 2.1 m was left
+        o["f"] -= 0.25
+        return
     a, b, n = np.array(o["a"]), np.array(o["b"]), np.array(o["n"])
     along = [a + (b - a) * u for u in np.linspace(0.02, 0.98, max(8, int(math.hypot(*(b - a)) / 0.3)))]
     feet = [max(o["z0"] + 0.4, min(drawn(h, *(q + n * (o["f"] + k))) for k in (0.8, 1.6, 2.5))) for q in along]
@@ -205,6 +208,84 @@ def clear(h, o):
     least = min(t for t, _ in tried)
     k = next(k for t, k in tried if t <= least + 0.3)                     # the nearest place that is as clean as it gets
     o["f"], o["back"] = f + k, min(9.5, o["back"] + k)
+
+
+def footing(o, x, z):
+    """Where a point lies on a block: along it in meters, out from its corners' line, and the block's length there. Its ends are cut
+    toward the next blocks (as in bench()), so it widens or narrows behind its face."""
+    a, b, n = o["a"], o["b"], o["n"]
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    k = n[0] * u[0] + n[1] * u[1]
+    n = (n[0] - u[0] * k, n[1] - u[1] * k)
+    w = math.hypot(*n)
+    n = (n[0] / w, n[1] / w)
+    d = (x - a[0]) * n[0] + (z - a[1]) * n[1]
+    lean = [(w[0] * u[0] + w[1] * u[1]) / max(0.8, w[0] * n[0] + w[1] * n[1]) * d for w in (o["na"], o["nb"])]
+    return (x - a[0]) * u[0] + (z - a[1]) * u[1] - lean[0], d, max(0.1, L + lean[1] - lean[0])
+
+
+def spikes(h, all_):
+    """Points of the wall faces where the ground stands out through them: (corner of the ground there, the height it should have)."""
+    low = {}
+    for o in all_:
+        a, b, n = np.array(o["a"]), np.array(o["b"]), np.array(o["n"])
+        for u in np.linspace(0.0, 1.0, max(8, int(math.hypot(*(b - a)) / 0.25))):
+            p = a + (b - a) * u + n * o["f"]
+            foot = max(o["z0"] + 0.4, min(drawn(h, *(p + n * k)) for k in (0.8, 1.6, 2.5)))
+            if min(drawn(h, *p), min(o["z1"])) < foot + 0.2:
+                continue
+            j, i = int((p[0] + 4500) / D), int((p[1] + 4500) / D)
+            for key in ((i, j), (i, j + 1), (i + 1, j), (i + 1, j + 1)):
+                if h[key] > foot + 0.1 and (-4500 + key[1] * D - p[0]) * n[0] + (-4500 + key[0] * D - p[1]) * n[1] < 0.3:
+                    low[key] = min(low.get(key, 999.0), foot)
+    return low
+
+
+def undercut(h, all_):
+    """Lowers the corners of the ground that stand out through the walls down to the walls' feet, and makes the blocks over them deep enough to cover the
+    gap (B2460). A corner is let be when some of the ground around it has no block over it at its own height: no one may fall in behind a wall.
+    Returns the new ground and the lowered corners. The world's own height map is not touched: WorldBuilder.cs lowers them from quarry_cut.json."""
+    g, kept = h.copy(), set()
+    for _ in range(6):
+        low = {k: v for k, v in spikes(g, all_).items() if k not in kept}
+        if not low:
+            break
+        for (i, j), foot in low.items():
+            old, backs = g[i, j], {}
+            g[i, j] = foot - 0.05
+            good = True
+            for dz in np.arange(-0.96, 0.97, 0.16):
+                for dx in np.arange(-0.96, 0.97, 0.16):
+                    x, z = -4500 + (j + dx) * D, -4500 + (i + dz) * D
+                    was, now = drawn(h, x, z, min), drawn(g, x, z, min)
+                    if was - now < 0.15:
+                        continue
+                    over = False
+                    for k, o in enumerate(all_):
+                        if abs(o["a"][0] - x) + abs(o["a"][1] - z) > 40:
+                            continue
+                        s, d, L = footing(o, x, z)
+                        if not -0.1 < s < L + 0.1 or d > o["f"] + 2.5:
+                            continue
+                        if d > o["f"] - 0.05:                         # before the face: open air is right there, as long as it stands on the foot
+                            over |= now > o["foot"] - 0.3 and was > now and o["z0"] < now + 0.6
+                            continue
+                        top = o["z1"][0] + (o["z1"][1] - o["z1"][0]) * min(1.0, max(0.0, s / L))
+                        need = o["f"] - d + 0.35
+                        off = top - 0.03 * (o["f"] - d) - was                    # how far its top lies over the old ground; close to the edge a ledge may lie lower
+                        if need < 7.5 and (-1.3 if need < 2.5 else -0.6) < off < 0.6 or off > 0.3 and need < o["back"]:
+                            over = True
+                            if need > o["back"]:
+                                backs[k] = max(backs.get(k, 0.0), need)
+                    good &= over
+            if good:
+                for k, need in backs.items():
+                    all_[k]["back"] = max(all_[k]["back"], need)
+            else:
+                g[i, j] = old
+                kept.add((i, j))
+    return g, {(int(i), int(j)): float(g[i, j]) for i, j in np.argwhere(g != h)}, kept
 
 
 def bench(m, quarter, rnd, V):
@@ -223,7 +304,11 @@ def bench(m, quarter, rnd, V):
         a, b = fx - j, fz - i
         return (h[i, j] * (1 - a) + h[i, j + 1] * a) * (1 - b) + (h[i + 1, j] * (1 - a) + h[i + 1, j + 1] * a) * b
     told = 0
-    for o in blocks(shut):
+    all_ = blocks(shut)
+    h, low, _ = undercut(h, all_)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Assets/World/Data/quarry_cut.json"), "w") as f_:
+        json.dump({"row": [k[0] for k in low], "col": [k[1] for k in low], "height": [round(v, 2) for v in low.values()]}, f_)
+    for o in all_:
         side = tuple(rnd.uniform(-0.03, 0.03) for _ in range(4))
         e = rnd.uniform(0.01, 0.03) if rnd.random() < 0.85 else rnd.uniform(0.05, 0.14)
         mx, mz = (o["a"] + o["b"]) / 2

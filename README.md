@@ -2774,6 +2774,7 @@ Use those only for testing a branch.
   - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
   - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
   - Each face shows broad split planes, level beds, drill lines and dark cracks (B2454).
+  - The pit's walls stand clean from top to bottom, with no points of ground poking through the stone (B2460).
   - The top of the quarry's wall runs down evenly with the hill, and the edge of the pit is bare dusty stone (B2429).
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
