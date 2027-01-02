@@ -88,7 +88,7 @@ ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere",
         # the Rodeo Grounds and Cattle Drive Camp in use: barrels set out for a run, rails and water for the horses, a third tent
         ("rodeo", "Barrel", 8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", -8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", 0, -10, 0, 1.0, 0.0),
         ("rodeo", "HitchRail", 40, 5, 90, 1.0, 0.0), ("rodeo", "WaterTrough", 42, 12, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, 20, 30, 0.9, 0.0),
-        ("cattlecamp", "CampTent", -30, 6, 120, 1.0, 0.0), ("cattlecamp", "Bench", 0, 6, 0, 1.0, 0.0), ("cattlecamp", "Barrel", -21, -11, 0, 1.0, 0.0),
+        ("cattlecamp", "CampTent", -30, 6, 120, 1.0, 0.0), ("cattlecamp", "LogBench", -0.6, 2.9, 345, 1.0, 0.02), ("cattlecamp", "LogBench", -2.8, -1.5, 62, 1.0, 0.02), ("cattlecamp", "LogBench", 2.9, 1.0, 74, 0.95, 0.02), ("cattlecamp", "Barrel", -21, -11, 0, 1.0, 0.0),
         ("hawkridge", "Barrel", -10, -10, 0, 1.0, 0.0), ("hawkridge", "WaterTrough", -15, -2, 110, 1.0, 0.0),
         # fifth pass (B1984): from a distance these four still read as a few props on a lawn. A second stand and two
         # show tents at the rodeo, another tent, hay and a wind pump at the cattle camp, a ranger's tent and a second
@@ -99,8 +99,8 @@ ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere",
         ("hawkridge", "CampTent", 17, -13, 200, 1.0, 0.0), ("hawkridge", "Cairn", -19, 9, 0, 0.8, 0.0),
         ("wildflats", "CampTent", 42, 53, 200, 1.0, 0.08), ("wildflats", "HayStack", 37, 52, 60, 0.9, 0.0), ("wildflats", "Barrel", 23, 43, 0, 1.0, 0.0)]
 # Picnic Meadow had benches and no table, and no one's picnic on the grass (B1984, build 3756).
-for m_ in ("PicnicTable", "PicnicSpread", "XcFlags"):
-    like.setdefault(m_, (1 if m_ == "PicnicTable" else 0, -1))
+for m_ in ("PicnicTable", "PicnicSpread", "XcFlags", "LogBench"):
+    like.setdefault(m_, (1 if m_ in ("PicnicTable", "LogBench") else 0, -1))
 ADD += [("picnic", "PicnicTable", 15.0, -2.6, 25, 1.0, 0.0), ("picnic", "PicnicTable", 6.5, -11.5, 340, 1.0, 0.0), ("picnic", "PicnicTable", -5.0, 7.0, 80, 1.0, 0.0),
         ("picnic", "PicnicSpread", 19.5, -6.5, 200, 1.0, 0.0), ("picnic", "PicnicSpread", 11.0, 13.0, 75, 1.0, 0.0)]
 # Sunflower Fields (B1984, build 3756: clumps four metres apart on bright yellow stubble). make_world.py's clumps make way
