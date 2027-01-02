@@ -64,6 +64,28 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
 }
 
+// Winter: dry grass stands through the snow on every lawn and field, and past the last tuft the field turned clean white
+// along a line (B2309, build 3769, style-winter-lane). The stalks go on to the horizon: seen from a saddle they stand one
+// behind the other and hide much of the snow, seen from a hilltop they hardly show. Returns what to multiply the ground by.
+half _WorldStubble;                         // 1 while winter's snow is on the ground (Rider.Seasons)
+half3 WorldStubbleLook(float3 p, half3 albedo, half level)
+{
+    half high = max(albedo.r, max(albedo.g, albedo.b)), low = min(albedo.r, min(albedo.g, albedo.b));
+    half snowy = _WorldStubble * _WorldFarGrainOn * smoothstep(0.76h, 0.88h, low / max(high, 0.0005h)) * smoothstep(0.80h, 0.95h, level);
+    half past = snowy * WorldPastTufts(p);
+    float2 dx = ddx(p.xz), dy = ddy(p.xz);
+    UNITY_BRANCH
+    if (past < 0.01h) return 1.0h;
+    dx *= min(1.0, 5.0 / max(length(dx), 0.001));
+    dy *= min(1.0, 5.0 / max(length(dy), 0.001));
+    half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0), dx / 61.0, dy / 61.0).g;
+    half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g;
+    half down = normalize(_WorldSpaceCameraPos - p).y;
+    half cover = 0.68h * (1.0h - exp(-0.05h / max(down, 0.012h)));
+    cover = saturate(cover * (0.35h + 0.75h * clump + 0.55h * tuft));
+    return lerp(1.0h, half3(0.42h, 0.37h, 0.31h), cover * past);
+}
+
 // The broad light and dark, repeated every 231 m: from above on level ground, from the nearer side on slopes. It was read
 // from above with the height mixed in, which drew it out four times as long as wide on a mountainside: slanted stripes
 // all leaning one way (B1984, build 3766, the mountains behind the desert and the west range).
@@ -133,6 +155,7 @@ void WorldFarNormal(inout InputData inputData)
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
     WorldFarNormal(inputData);
+    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y);
     WorldFarGrain(inputData, albedo);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
 }
@@ -140,6 +163,7 @@ half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 
 half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 {
     WorldFarNormal(inputData);
+    surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y);
     WorldFarGrain(inputData, surfaceData.albedo);
     return UniversalFragmentPBR(inputData, surfaceData);
 }

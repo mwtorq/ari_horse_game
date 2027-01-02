@@ -103,6 +103,23 @@ namespace Economy.EditorTools
 
                 // Reef groups: a big boulder with smaller ones, coral and kelp round it, so it reads as a reef and not as
                 // things scattered evenly.
+                // A coral head and a drift of sea grass behind the visiting merman or mermaid, who floated over bare sand
+                // (B1984, build 3769). Its own dice, so the rest of the site keeps its places.
+                var hers = new System.Random(7100 + i);
+                float hx = cx - 9.4f, hz = cz + 12.6f;
+                if (TerrainAt(hx, hz) != null && Slope(hx, hz) < 20f && Clear(hx, hz, Ground(hx, hz))
+                    && DiveProp(i % 2 == 0 ? "DiveReef2" : "DiveReef1", new Vector3(hx, Ground(hx, hz) - 0.22f, hz), 40f + 70f * i, 1.05f, life, true))
+                {
+                    taken.Add(new Vector3(hx, 3.4f, hz));
+                    props++;
+                    for (int k = 0; k < 20; k++)
+                    {
+                        double a = hers.NextDouble() * Math.PI * 2;
+                        float d = k < 11 ? 2.6f + 1.6f * (float)hers.NextDouble() : 4.2f + 3.2f * (float)hers.NextDouble();
+                        string what = k < 11 ? SmallReef[k % SmallReef.Length] : k % 4 == 0 ? "SeaLitter" : "SeaMeadow";
+                        if (Patch(what, hx + (float)Math.Cos(a) * d, hz + (float)Math.Sin(a) * d, 0.8f + 0.5f * (float)hers.NextDouble(), (what == "SeaMeadow" ? 60f : 360f) * (float)hers.NextDouble() - 30f)) props++;
+                    }
+                }
                 // First three coral heads near the rope, where a diver comes down: rocks with coral growing all over them
                 // (B1984, Tools/blender/build_reef_head.py). Then the smaller groups, farther out.
                 for (int g = 0; g < 3; g++)

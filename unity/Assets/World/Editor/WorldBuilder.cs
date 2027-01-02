@@ -1470,6 +1470,9 @@ namespace World.EditorTools
             Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
             Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
             Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+            // B2306: a probe's light is used as it is, while the game turns these screen colors into real light first. Without this step
+            // every hall still up to build 3769 had about half again more fill light than a phone draws.
+            up = up.linear; side = side.linear; down = down.linear;
             var sh = new SphericalHarmonicsL2();
             sh.AddAmbientLight(side);
             sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);

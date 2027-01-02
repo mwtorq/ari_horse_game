@@ -223,6 +223,9 @@ namespace People.EditorTools
             // Blue water takes the red out of the light, so deep brown skin read as black in the sea city (B1574): the
             // merfolk who have it are given that light back.
             if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin") && baseMap != null && baseMap.Contains("african")) col *= new Color(1.6f, 1.45f, 1.35f, 1f);
+            // The lids shade an eye, and its white is never white: under water the merfolk's shone pale blue out of their faces
+            // like lamps (B2050, build 3769).
+            if (s.model.StartsWith("Mer_") && s.name == "M_NPC_Eyes") col *= new Color(0.78f, 0.72f, 0.69f, 1f);
             m.SetColor("_BaseColor", col);
             var t = Tex(baseMap);
             if (t) m.SetTexture("_BaseMap", t);
