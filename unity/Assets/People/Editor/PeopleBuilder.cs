@@ -158,6 +158,7 @@ namespace People.EditorTools
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
                 // Rocketbox upper lids rest wide open (a startled stare in daylight): lowered 8 degrees after animation.
                 if (rb) go.AddComponent<RestingEyelids>();
+                if (rb) go.AddComponent<LivelyFace>();          // a small smile, and a mouth that moves when they talk (B2509)
                 // Relaxed hands (loose curl, thumb alongside), arms hanging close, no side-tipped head: after
                 // animation, from a finger pose built here on the bind pose. Women's arms hang closer (Blender: 4 vs 8 degrees).
                 if (rb)

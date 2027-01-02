@@ -109,13 +109,18 @@ def driver(name, k):
         an = math.radians((35, 50, 20, 42)[k] if left else (30, 18, 48, 30)[k])
         rim = wheel + LEFT * (sd * 0.19 * math.cos(an)) + tilt * (0.19 * math.sin(an))
         b.hold(left, rim, FWD * 0.8 + UP * 0.5, LEFT * sd + UP * -0.2, UP * -1 + LEFT * (sd * 0.6), 0.02, (45, 110, 160))
+    return show(b, "Driver_" + name, KEEP)
+
+
+def show(b, label, keep):
+    """What shows of a posed body over the sills, thinned to `keep` triangles, as meshes <label>_body, _head and _opacity."""
     parts, dg = [], bpy.context.evaluated_depsgraph_get()
-    bm = {p: bmesh.new() for p in KEEP}
+    bm = {p: bmesh.new() for p in keep}
     for o in [o for o in b.objs if o.type == "MESH"]:
         ev = o.evaluated_get(dg)
         me = bpy.data.meshes.new_from_object(ev, depsgraph=dg)
         me.transform(o.matrix_world)
-        for part in KEEP:
+        for part in keep:
             idx = [i for i, m in enumerate(o.data.materials) if m.name.split(".")[0].endswith("_" + part)]
             if not idx:
                 continue
@@ -130,7 +135,7 @@ def driver(name, k):
     for part, t in bm.items():
         if not t.faces:
             continue
-        me = bpy.data.meshes.new("Driver_%s_%s" % (name, part))
+        me = bpy.data.meshes.new("%s_%s" % (label, part))
         for f in t.faces:
             f.material_index = 0
             f.smooth = True
@@ -138,16 +143,16 @@ def driver(name, k):
         o = bpy.data.objects.new(me.name, me)
         bpy.context.scene.collection.objects.link(o)
         tris = sum(len(p.vertices) - 2 for p in me.polygons)
-        if tris > KEEP[part]:
+        if tris > keep[part]:
             mod = o.modifiers.new("d", "DECIMATE")
-            mod.ratio = KEEP[part] / tris
+            mod.ratio = keep[part] / tris
             mod.use_collapse_triangulate = True
             bpy.context.view_layer.objects.active = o
             bpy.ops.object.modifier_apply(modifier="d")
         top = max(top, max(v.co.z for v in o.data.vertices))
         parts.append(o)
         print(" ", o.name, tris, "->", len(o.data.polygons))
-    print(name, "top of the head %.2f (roof 1.61)" % top, "back %.2f (seat 0.19)" % max(v.co.y for o in parts for v in o.data.vertices))
+    print(label, "top of the head %.2f (roof 1.61)" % top, "back %.2f (seat 0.19)" % max(v.co.y for o in parts for v in o.data.vertices))
     drop(b.objs)
     return parts
 

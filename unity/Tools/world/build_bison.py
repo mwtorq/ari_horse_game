@@ -506,26 +506,70 @@ print("horn roots", round(half, 3), len(_side))
 for sx in (-1, 1):
     b0 = (cx + sx * (half - 0.05), -0.99, 0.55)
     cone(b0, (b0[0] + sx * 0.11, -1.0, 0.75), 0.052, seg=10, bend=(sx * 0.17, 0, -0.07), steps=8)      # short: at a foot long they read as a bull's
-# A short tail: a thin rope down the rump with a dark tuft on its end.
+# A short tail (B1984: a strap that stuck out behind with a black diamond on its end): it leaves the rump as a thick dock, bends
+# over and hangs close down the buttocks, and its last third is a switch of long dark hair, its locks starting one below another.
 rump = max((vv.co for vv in bm.verts if -vv.co.y < -0.55 and vv.co.z > 0.9), key=lambda p: p.y).copy()
-_n0 = len(bm.faces)
-_end = Vector((HEAD0[0], rump.y + 0.05, rump.z - 0.34))
-cone((HEAD0[0], rump.y - 0.05, rump.z + 0.0), _end, 0.026, bend=(0, 0.07, 0.06))
-bm.faces.ensure_lookup_table()
-for f in bm.faces[_n0:]:
-    f.material_index = 1
-for q in range(7):
-    a_ = q / 7 * math.tau
+_stub = [vv for vv in bm.verts if vv.co.y > 0.4 and abs(vv.co.x - HEAD0[0]) < 0.14 and -0.2 < vv.co.z - rump.z < 0.16]
+_flat = sorted(vv.co.y for vv in bm.verts if 0.14 <= abs(vv.co.x - HEAD0[0]) < 0.2 and -0.2 < vv.co.z - rump.z < 0.05)
+_flat = _flat[int(len(_flat) * 0.9)] + 0.025
+print("tail stub", round(rump.y, 3), "pulled in to", round(_flat, 3), len(_stub))
+for vv in _stub:                                              # the horse's own dock stood out behind like a fin
+    if vv.co.y > _flat:
+        far = vv.co.y - _flat
+        vv.co.y = _flat + 0.12 * far
+        vv.co.z -= 0.35 * far
+rump = max((vv.co for vv in _stub), key=lambda p: p.y).copy()
+_back = lambda z: max((vv.co.y for vv in bm.verts if abs(vv.co.z - z) < 0.05 and abs(vv.co.x - HEAD0[0]) < 0.07 and vv.co.y > 0.3), default=rump.y - 0.1)
+_hide = [f for f in bm.faces if f.material_index in (0, 1)]
+_path = [(-0.10, -0.012, 0.022), (-0.035, -0.012, 0.032), (-0.008, -0.030, 0.035), (0.006, -0.064, 0.034)]      # y from the rump, z, radius
+_path = [Vector((HEAD0[0], rump.y + y_, rump.z + z_)) for y_, z_, _ in _path]
+_rad = [0.022, 0.032, 0.035, 0.034]
+for k in range(1, 8):
+    z_ = rump.z - 0.062 - 0.055 * k
+    _path.append(Vector((HEAD0[0] + 0.012 * math.sin(k * 0.9), min(_path[-1].y + 0.004, max(_back(z_) + 0.035, _path[-1].y - 0.026)), z_)))
+    _rad.append(0.033 - 0.0025 * k)
+_rings = []
+for k, (c, r) in enumerate(zip(_path, _rad)):
+    d = (_path[min(k + 1, len(_path) - 1)] - _path[max(k - 1, 0)]).normalized()
+    a = Vector((1, 0, 0)); b = d.cross(a).normalized()
+    _rings.append([bm.verts.new(c + (a * math.cos(q / 10 * math.tau) + b * math.sin(q / 10 * math.tau)) * r) for q in range(10)])
+_tailf = [bm.faces.new((A_[q], A_[(q + 1) % 10], B_[(q + 1) % 10], B_[q])) for A_, B_ in zip(_rings, _rings[1:]) for q in range(10)]
+_tailf.append(bm.faces.new(_rings[-1]))
+bmesh.ops.recalc_face_normals(bm, faces=_tailf)
+_from = min(_hide, key=lambda f: (f.calc_center_median() - Vector((HEAD0[0] + 0.05, rump.y - 0.03, rump.z - 0.1))).length)
+for f in _tailf:                                              # the rump's own coat
+    f.material_index = _from.material_index
+    for uvl in uvls:
+        t_ = [lp[uvl].uv.copy() for lp in _from.loops]
+        mid_ = sum(t_, Vector((0, 0))) / len(t_)
+        for lp in f.loops:
+            lp[uvl].uv = mid_ + Vector((lp.vert.co.x - HEAD0[0], lp.vert.co.z - rump.z)) * 0.02
+_switch = []
+for q in range(22):
+    t_ = 5.2 + 4.6 * (q / 22) ** 0.8                          # where on the tail this lock starts
+    k = min(int(t_), len(_path) - 2)
+    c = _path[k].lerp(_path[k + 1], t_ - k)
+    a_ = q * 2.4
     o_ = Vector((math.cos(a_), math.sin(a_), 0))
-    s_ = Vector((-math.sin(a_), math.cos(a_), 0)) * 0.03
-    p0, p1, p2 = _end + Vector((0, 0, 0.09)) + o_ * 0.008, _end + o_ * 0.03 - Vector((0, 0, 0.04)), _end + o_ * 0.012 - Vector((0, 0, 0.2))
-    rows = [[bm.verts.new(p - s_ * k), bm.verts.new(p + s_ * k)] for p, k in ((p0, 0.35), (p1, 1.0), (p2, 0.9))]
+    s_ = Vector((-math.sin(a_), math.cos(a_), 0)) * float(rng.uniform(0.017, 0.027))
+    ln = float(rng.uniform(0.2, 0.3)) * (1.0 if q > 8 else 0.8)
+    wave = Vector((float(rng.normal(0, 0.012)), float(rng.normal(0, 0.012)), 0))
+    pts = [(c + o_ * 0.012 + Vector((0, 0, 0.02)), 0.7), (c + o_ * 0.030 + wave - Vector((0, 0, ln * 0.5)), 1.0), (c + o_ * 0.016 + wave * 2 - Vector((0, 0, ln)), 0.8)]
+    rows = [[bm.verts.new(p - s_ * w_), bm.verts.new(p + s_ * w_)] for p, w_ in pts]
+    tile = 3 if q % 4 else 2
+    u0 = (tile + 0.04 + 0.5 * float(rng.random())) / bison_fur.TILES
+    u1 = u0 + 0.42 / bison_fur.TILES
     for k in range(2):
         v0, v1 = 1 - k * 0.5, 0.5 - k * 0.5
-        cf_ = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0])); cf_.material_index = 3
-        for lp, uv in zip(cf_.loops, ((0.27, v0), (0.49, v0), (0.49, v1), (0.27, v1))):
+        cf_ = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0])); cf_.material_index = 3; _switch.append(cf_)
+        for lp, uv in zip(cf_.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
             for uvl in uvls:
                 lp[uvl].uv = uv
+
+_tailmark = bm.verts.layers.int.new("tail")
+for f in _tailf + _switch:
+    for vv in f.verts:
+        vv[_tailmark] = 1
 
 # The face (B1984): the horse's eye stayed shut behind its lid and the muzzle had no nose. A dark round eye stands in each
 # socket, and the muzzle ends in a bare black nose pad (painted, see zones) with two comma-shaped nostrils.
@@ -623,6 +667,13 @@ dt.object = wsrc; dt.use_vert_data = True; dt.data_types_verts = {"VGROUP_WEIGHT
 dt.vert_mapping = "POLYINTERP_NEAREST"; dt.layers_vgroup_select_src = "ALL"; dt.layers_vgroup_select_dst = "NAME"
 bpy.context.view_layer.objects.active = ob
 bpy.ops.object.modifier_apply(modifier="w")
+# The tail hangs from the hips: its hair is nearest the hind legs, whose every step would stretch it.
+_tv = [i for i, a_ in enumerate(ob.data.attributes["tail"].data) if a_.value]
+print("tail vertices", len(_tv))
+for g in ob.vertex_groups:
+    g.remove(_tv)
+ob.vertex_groups["BN_Pelvis_060_066"].add(_tv, 1.0, "REPLACE")
+ob.data.attributes.remove(ob.data.attributes["tail"])
 bpy.data.objects.remove(wsrc); bpy.data.objects.remove(arm)
 # Feet on the ground at z = 0, centered on its body (the rig moves with it).
 co = np.array([vv.co[:] for vv in ob.data.vertices])
@@ -686,7 +737,7 @@ if "--preview" in sys.argv:
     hm.node_tree.links.new(ht.outputs[0], hx.inputs[6]); hm.node_tree.links.new(hx.outputs[2], hb.inputs["Base Color"])
     hm.node_tree.links.new(ht.outputs[1], hc_.inputs[0]); hm.node_tree.links.new(hc_.outputs[0], hb.inputs["Alpha"])
     s = bpy.context.scene
-    for yaw, nm in ((80, "side"), (35, "front"), (10, "hoof"), (130, "back")):
+    for yaw, nm in ((80, "side"), (35, "front"), (10, "hoof"), (130, "back"), (165, "rump")):
         cam = bpy.data.objects.get("cam") or bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
         if cam.name not in s.collection.objects: s.collection.objects.link(cam)
         r = 4.2; a = math.radians(yaw)

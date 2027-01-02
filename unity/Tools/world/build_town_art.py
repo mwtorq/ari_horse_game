@@ -59,7 +59,7 @@ UVS = {"t_moss": 0.6, "t_sack": 0.8, "t_hoop": 0.5, "quarry_loose": 0.6, "t_quar
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_stone": 4.0, "c_setts": 3.0, "c_line": 1.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rootsoil": 0.9, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "m_mosaic_old": 3.0, "m_paving": 2.2, "m_paving_old": 2.2, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
@@ -3384,7 +3384,7 @@ def homestead_shed():
 def homestead_shed_pair():
     """The shed and its light copy, whose roof is one kind of iron again (27 of them stand about the country)."""
     o = homestead_shed()
-    return [o, far_copy(o, fold={**FAR_FOLD, "t_corr_old": "t_corr", "t_roof_rust": "t_corr", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray"})]
+    return [o, _lighter(far_copy(o, fold={**FAR_FOLD, "t_corr_old": "t_corr", "t_roof_rust": "t_corr", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray"}), 1700)]
 
 
 def signpost():
@@ -7193,7 +7193,7 @@ def c_coveredbridge():
     return m.finish()
 
 
-def _log(m, a, b, r, seed=0, mat="t_bark", sides=14, taper=0.9, wander=0.03, ends=True, rough=0.05):
+def _log(m, a, b, r, seed=0, mat="t_bark", sides=14, taper=0.9, wander=0.03, ends=True, rough=0.05, cut="t_logend"):
     """A felled log from a to b, butt first: not quite straight, not quite round, a little thinner at the top, its bark
     running along it in one piece and the saw's cut with its rings on both ends (make_log_end.py, B1984)."""
     from mathutils import noise
@@ -7237,7 +7237,7 @@ def _log(m, a, b, r, seed=0, mat="t_bark", sides=14, taper=0.9, wander=0.03, end
         spin = seed * 2.4 + way
         m.own_uv[f] = {v: (0.5 + 0.475 * math.cos(g), 0.5 + 0.475 * math.sin(g)) for v, g in zip(loop, [spin - way * math.tau * k / sides for k in range(sides)])}
         caps.append(f)
-    m._tag(caps, "t_logend")
+    m._tag(caps, cut)                                                            # `cut`: a snapped end shows no saw's cut
 
 
 def c_logpile():
@@ -10703,6 +10703,23 @@ def c_netshed():
     return m.finish()
 
 
+def _lighter(ob, tris):
+    """Brings a far copy down to about `tris` triangles (the iPad's 3 GB, Jan 2: at most a quarter of the near model): edges
+    collapse where the shape changes least."""
+    now = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    if now > tris:
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)                         # the joints between parts, so no seam opens
+        bm.to_mesh(ob.data); bm.free()
+        k = ob.modifiers.new("light", 'DECIMATE')
+        k.ratio = tris / now
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        ob.modifiers.clear()
+        ob.data = me
+    return ob
+
+
 def _dried_fish(m, x, y, z, out, seed):
     """A cod, its head cut off and its belly split, hung by its tail from a pole at (x, y, z) on the `out` side and turned flank on:
     a round body drawn in by the sun, the cut standing open, the tail's fan above the tie and the dried fins along its back and
@@ -10814,7 +10831,7 @@ def c_fishrack():
             m.cyl("t_cork", (c[0] - 0.045, c[1], c[2]), 0.028, 0.09, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'), smooth=True)
     _within(m, (-2.2, -0.598, -0.013), (2.2, 0.598, 2.013))
     o = m.finish()
-    return [o, far_copy(o, keep=0.25, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_rope_laid": "t_wood_gray", "t_rope": "t_wood_gray", "t_cork": "t_wood_gray", "t_netcord": "t_wood_gray"}, thin=0.02)]
+    return [o, _lighter(far_copy(o, keep=0.25, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_rope_laid": "t_wood_gray", "t_rope": "t_wood_gray", "t_cork": "t_wood_gray", "t_netcord": "t_wood_gray"}, thin=0.02), 4000)]
 
 
 def c_lobsterpots():
@@ -11411,7 +11428,7 @@ def c_chuckwagon():
     ridge_art.pail(m, 1.72, 0.0, 0.36, r=0.13, h=0.24)
     m.beam("t_hoop", (1.72, 0, 0.9), (1.72, 0.0, 0.56), 0.012)
     o_ = m.finish()
-    return [o_, far_copy(o_, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray", "t_hoop": "t_iron", "t_galv": "t_iron", "t_rust": "t_iron", "t_rope_laid": "t_canvas", "t_sack": "t_canvas", "g_cream": "t_canvas"})]
+    return [o_, _lighter(far_copy(o_, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray", "t_hoop": "t_iron", "t_galv": "t_iron", "t_rust": "t_iron", "t_rope_laid": "t_canvas", "t_sack": "t_canvas", "g_cream": "t_canvas"}), 4000)]
 
 
 def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4, z=0.0):
@@ -11872,7 +11889,8 @@ def c_saddleshed():
     _round(m, "t_galv", (-1.4, -0.3, 0.0), [(0.13, 0.0), (0.172, 0.285), (0.18, 0.3), (0.164, 0.3), (0.125, 0.02)], 22, lid="t_galv", base="t_galv")
     _tube(m, "t_iron", [(-1.4 + 0.172 * math.cos(a_), -0.3 - 0.10 * math.sin(a_), 0.285 + 0.02 * math.sin(a_)) for a_ in [math.pi * q / 10 for q in range(11)]], 0.005, sides=5)
     _within(m, (-2.3, -1.516, -0.005), (2.3, 1.516, 2.701))
-    return m.finish()
+    o = m.finish()
+    return [o, _lighter(far_copy(o, fold={**FAR_FOLD, "t_wood_gray": "t_wood_gray", "t_wood_old": "t_wood_gray", "t_wood": "t_wood_gray"}), 3500)]
 
 
 def c_adobewall():
@@ -12443,6 +12461,62 @@ def c_pondlog():
         c, r = a.lerp(b, t), 0.24 * (1 - 0.38 * t)
         g = math.pi / 2 + rnd.gauss(0, 0.5)
         _blob(m, "t_moss", c + Vector((0, math.cos(g) * r * 0.85, math.sin(g) * r * 0.85)), (rnd.uniform(0.15, 0.38), rnd.uniform(0.08, 0.13), 0.06), 90 + k, sub=2, rough=0.35, freq=2.6)
+    return m.finish()
+
+
+def c_riversnag():
+    """A bank tree the river took (B1984): 9.5 m along x, its root plate torn up at the top of the bank at +x with earth still in
+    it, the trunk sloping down into the current and its bare limbs breaking the surface. z = 0 at the waterline, on a bank that
+    rises 28 cm a meter. Old wood, silver above the water, moss where it stays damp, drift caught against the upstream side."""
+    import random
+    rnd = random.Random(2703)
+    m = Mesh("RiverSnag")
+    a, b = Vector((2.75, 0, 1.02)), Vector((-6.5, 0.55, -0.62))
+    _log(m, a, b, 0.33, seed=11, mat="t_driftwood", sides=14, taper=0.45, wander=0.16, ends=False, cut="t_driftwood", rough=0.10)
+    d = (b - a).normalized()
+    def limb(c, out, ln, r, seed, droop=0.1, twigs=2):                            # bends twice, and thins to a broken tip
+        out = out.normalized()
+        pts = [c, c + out * ln * 0.4]
+        out = (out + Vector((rnd.gauss(0, 0.25), rnd.gauss(0, 0.25), rnd.gauss(0.05, 0.15) - droop))).normalized()
+        pts.append(pts[-1] + out * ln * 0.35)
+        out = (out + Vector((rnd.gauss(0, 0.3), rnd.gauss(0, 0.3), rnd.gauss(0.05, 0.2) - droop))).normalized()
+        pts.append(pts[-1] + out * ln * 0.25)
+        for k, (p_, q_) in enumerate(zip(pts, pts[1:])):
+            _log(m, p_ - (q_ - p_).normalized() * r * 0.25, q_, r * (1, 0.74, 0.52)[k], seed=seed + k, mat="t_driftwood", sides=(8, 7, 6)[k], taper=(0.74, 0.70, 0.45)[k], wander=0.02, ends=False, cut="t_driftwood", rough=0.05)
+        for k in range(twigs):
+            p_ = pts[1].lerp(pts[3], rnd.uniform(0.1, 0.9))
+            o_ = (out + Vector((rnd.gauss(0, 0.7), rnd.gauss(0, 0.7), rnd.gauss(0.2, 0.4)))).normalized()
+            _log(m, p_, p_ + o_ * ln * rnd.uniform(0.2, 0.36), r * 0.3, seed=seed + 7 + k, mat="t_driftwood", sides=5, taper=0.35, wander=0.03, ends=False, cut="t_driftwood", rough=0.04)
+    for k, (t, az, ln, r) in enumerate(((0.30, -0.85, 1.0, 0.085), (0.42, 0.55, 1.7, 0.10), (0.52, -0.45, 2.2, 0.105), (0.61, 1.05, 2.0, 0.09), (0.69, 0.10, 2.3, 0.095),
+                                        (0.77, -0.95, 2.1, 0.08), (0.84, 0.60, 2.0, 0.075), (0.92, -0.25, 1.9, 0.07))):
+        limb(a.lerp(b, t), d * 0.75 + Vector((0, math.sin(az), math.cos(az))), ln, r, 20 + 9 * k, twigs=1 if k < 2 else 3)
+    _log(m, a - d * 0.22, a + d * 0.75, 0.52, seed=12, mat="t_driftwood", sides=14, taper=0.62, wander=0.0, ends=False, cut="t_driftwood", rough=0.16)          # the flare of its foot
+    c0 = a - d * 0.16
+    for k in range(13):                                                           # soil still packed between the roots, thin and ragged
+        g, q = math.tau * k / 13 + rnd.uniform(-0.2, 0.2), rnd.uniform(0.2, 0.36)
+        h = 0.0 if k == 0 else rnd.uniform(0.34, 0.66)
+        _blob(m, "t_rootsoil", c0 + Vector((rnd.uniform(-0.06, 0.06), math.cos(g) * h, math.sin(g) * h)), (q * 0.55, q * 1.1, q), 140 + k, sub=3, rough=0.5, freq=2.6)
+        for f in m.last_blob:
+            f.smooth = True
+    for k in range(34):                                                           # the roots: a flat fan of them, thick by the trunk, some snapped short, some hooked
+        g = math.tau * k / 34 + rnd.uniform(-0.12, 0.12)
+        rim = Vector((0, math.cos(g), math.sin(g)))
+        big = k % 3 == 0
+        limb(c0 + rim * 0.20 + Vector((rnd.uniform(-0.05, 0.12), 0, 0)), rim + Vector((rnd.uniform(-0.12, 0.30), 0, 0)), rnd.uniform(0.85, 1.35) * (1 if big else 0.72) * (0.8 if rim.z < -0.5 else 1),
+             rnd.uniform(0.09, 0.14) if big else rnd.uniform(0.03, 0.06), 200 + 9 * k, droop=0.15, twigs=3 if big else 1)
+    for k in range(6):
+        t = rnd.uniform(0.06, 0.42)
+        c, r = a.lerp(b, t), 0.33 * (1 - 0.55 * t)
+        g = math.pi / 2 + rnd.gauss(0, 0.45)
+        _blob(m, "t_moss", c + Vector((0, math.cos(g) * r * 0.92, math.sin(g) * r * 0.92)), (rnd.uniform(0.18, 0.46), rnd.uniform(0.10, 0.17), 0.045), 160 + k, sub=2, rough=0.35, freq=2.6)
+    for k in range(11):                                                           # sticks the current has pressed against it
+        x = rnd.uniform(-3.8, -1.3)
+        y = 0.30 + abs(rnd.gauss(0, 0.28))
+        g = rnd.gauss(0.1, 0.35)
+        h = rnd.uniform(0.4, 0.95)
+        e_ = Vector((math.cos(g) * h, math.sin(g) * h * 0.7, rnd.gauss(0, 0.06)))
+        c = Vector((x, y, rnd.uniform(-0.02, 0.07)))
+        _log(m, c - e_, c + e_, rnd.uniform(0.014, 0.035), seed=180 + k, mat="t_driftwood", sides=5, taper=0.6, wander=0.03, ends=False, cut="t_driftwood", rough=0.04)
     return m.finish()
 
 
@@ -13617,7 +13691,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("RiverSnag", c_riversnag), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
