@@ -4365,7 +4365,11 @@
    "cf001_head": {
     "base": "RB_cf001_head_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_cf001_head_nor.png"
+    "normal": "RB_cf001_head_nor.png",
+    "variants": {
+     "v1": "RB_cf001_head_v1_col.jpg",
+     "v2": "RB_cf001_head_v2_col.jpg"
+    }
    }
   },
   "RB_Male_Child_01": {
@@ -4381,7 +4385,11 @@
    "cm001_head": {
     "base": "RB_cm001_head_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_cm001_head_nor.png"
+    "normal": "RB_cm001_head_nor.png",
+    "variants": {
+     "v1": "RB_cm001_head_v1_col.jpg",
+     "v2": "RB_cm001_head_v2_col.jpg"
+    }
    }
   },
   "RB_Male_Adult_02": {
@@ -4867,7 +4875,11 @@
    "cf011_head": {
     "base": "RB_cf011_head_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_cf011_head_nor.png"
+    "normal": "RB_cf011_head_nor.png",
+    "variants": {
+     "v1": "RB_cf011_head_v1_col.jpg",
+     "v2": "RB_cf011_head_v2_col.jpg"
+    }
    }
   },
   "RB_Male_Child_02": {

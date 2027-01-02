@@ -2444,6 +2444,7 @@ Use those only for testing a branch.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
   - A margin of trodden earth runs around the pad where feet have worn the grass away, and a trash can stands beside it (B1986).
   - Small groups of children also play in front of the Public Library and the City Museum with a grown-up nearby, until they go home in the late afternoon.
+  - Children who share a build have their own hair color, clothes and headscarf, so no two at the playground look like twins.
   - Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   - About one city rider in four is a mounted police officer on patrol (one at a time, and too busy on duty to stop and chat).
     - The officer rides a bay or brown horse wherever the breed has one (B2211).
