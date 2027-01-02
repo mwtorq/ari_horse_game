@@ -662,6 +662,11 @@ Each sport has a venue out in the countryside, with a host:
   - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
   - Both side galleries of the aquarium have the same fins, tile and floor waves (B2555).
   - The park cafe's shelves hold glass syrup bottles and jars of stacked cookies (B2556).
+  - Shelves in the city's gift shops, cafes and lobbies hold printed packages, labeled tins and glass bottles (B2561).
+  - Plain carpets and runners in the city have woven borders (B2562).
+  - The department store sells shoes and boots in oxblood, saddle leather and canvas (B2563).
+  - The arena cafe's lower wall is brick-red glazed tile (B2564).
+  - Shop produce, signs and seed packets have natural, duller colors (B2566).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
