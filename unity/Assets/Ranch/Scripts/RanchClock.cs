@@ -239,12 +239,13 @@ namespace Ranch
                 // The moon: opposite the sun, much dimmer and blue.
                 Vector3 toMoon = (-toSun + Vector3.up * 0.35f).normalized;
                 transform.rotation = Quaternion.LookRotation(-toMoon, Vector3.up);
-                sun.intensity = 0.14f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -10f, elevation));
+                sun.intensity = 0.19f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -10f, elevation));
                 sun.color = new Color(0.62f, 0.72f, 1f);
                 sun.shadowStrength = 0.55f;
             }
 
-            Color night = new Color(0.05f, 0.07f, 0.13f);
+            // Set again in true color (build 3769): in the old pictures this read as night, on a phone as near black.
+            Color night = new Color(0.085f, 0.108f, 0.165f);
             Color warm = new Color(1f, 0.78f, 0.6f);
             float inside = Mathf.Clamp01(Mathf.Max(Indoor, visit));
             float amb = Mathf.Lerp(1f, 0.78f, inside);
@@ -290,9 +291,10 @@ namespace Ranch
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, HallSide, hall);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HallGround, hall);
             }
-            RenderSettings.fogColor = Color.Lerp(new Color(0.04f, 0.05f, 0.09f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
+            RenderSettings.fogColor = Color.Lerp(new Color(0.108f, 0.128f, 0.175f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
             RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(0.12f, 1f, day01) * Mathf.Lerp(1f, 0.5f, inside);
             if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", baseExposure * Mathf.Lerp(0.035f, 1f, day01));
+            if (sky != null && sky.HasProperty("_Night")) sky.SetFloat("_Night", 1f - day01);
             if (sky != null && sky.HasProperty("_Tint"))
                 sky.SetColor("_Tint", Color.Lerp(new Color(0.5f, 0.5f, 0.5f), Color.Lerp(new Color(0.5f, 0.5f, 0.5f), new Color(0.62f, 0.45f, 0.36f), lowSun * 0.7f), day01));
         }
