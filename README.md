@@ -1538,6 +1538,7 @@ Use those only for testing a branch.
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
   - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
   - Each has a made bed with a patchwork quilt, a table with a woven runner, ladder-back chairs with rush seats, a paneled wardrobe, an open shelf of books and crocks, and a striped or braided rag rug (B2522).
+  - The ranch house's outside doors have black iron carriage lanterns (B2552).
   - A lantern hangs under each village porch where the porch light shines at night, and lit windows show a room with a lamp, a picture and furniture behind the curtains (B2541).
   - The fireplace is a real recess with logs on irons, beside a woven basket of split wood.
   - You can sit on the bench by the door.

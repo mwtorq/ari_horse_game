@@ -848,18 +848,33 @@ for (x, y, z) in CEILING_LIGHTS:
 
 
 def lantern(m, x, y, z, nx, ny):
-    """A black iron porch lantern on a wall that faces (nx, ny): back plate, arm, four posts, a warm glass, a peaked cap (B1663)."""
-    m.box("metal_dark", (x + nx * 0.012, y + ny * 0.012, z), (0.13 if ny else 0.024, 0.13 if nx else 0.024, 0.26))
-    cx, cy = x + nx * 0.15, y + ny * 0.15
-    m.beam("metal_dark", (x, y, z + 0.17), (cx, cy, z + 0.17), 0.025, 0.025)
-    m.beam("metal_dark", (x, y, z + 0.08), (x, y, z + 0.18), 0.025, 0.025)
-    m.box("metal_dark", (cx, cy, z - 0.13), (0.15, 0.15, 0.02))
-    m.box("metal_dark", (cx, cy, z + 0.1), (0.17, 0.17, 0.02))
-    m.cyl("metal_dark", (cx, cy, z + 0.135), 0.1, 0.025, 0.055, sides=4)
+    """A black iron carriage lantern on a wall that faces (nx, ny) (B1663; B2552: it was a tube between four sticks): a shaped back
+    plate, a curled arm, four leaning panes in iron bars, a stepped pan with a drop, and a vented cap with a ball."""
+    out, side = Vector((nx, ny, 0)), Vector((-ny, nx, 0))
+    P = lambda o, s_, h: Vector((x, y, z + h)) + out * o + side * s_
+    plate = [(0.0, -0.165), (0.022, -0.15), (0.03, -0.12), (0.052, -0.095), (0.052, 0.155), (0.03, 0.18), (0.022, 0.21), (0.0, 0.225)]
+    ring = plate + [(-a, b) for a, b in plate[-2:0:-1]]
+    m.loft("metal_dark", [[P(o, a * k, 0.03 + (b - 0.03) * k) for a, b in ring] for o, k in ((0.0, 1.0), (0.010, 1.0), (0.018, 0.86), (0.018, 0.02))])
+    def rod(pts, w):
+        for p, q in zip(pts, pts[1:]):
+            d = (q - p).normalized() * (w * 0.3)
+            m.beam("metal_dark", p - d, q + d, w, w)
+    arm = [P(0.010 + 0.14 * math.sin(t), 0, 0.075 + 0.125 * (1 - math.cos(t)) + 0.02 * math.sin(2 * t)) for t in [math.pi / 2 * k / 7 for k in range(8)]]
+    rod(arm, 0.014)                                                              # the arm swings out and up, and the lantern hangs from its tip
+    rod([P(0.062 + 0.030 * (1 - 0.06 * k) * math.cos(t), 0, 0.168 + 0.030 * (1 - 0.06 * k) * math.sin(t)) for k, t in enumerate([-1.2 + 0.62 * k for k in range(10)])], 0.009)
+    rod([P(0.15, 0, 0.20), P(0.15, 0, 0.172)], 0.010)
+    c = lambda sx, sy, h: P(0.15 + sx, sy, h)
+    sq = lambda w, h: [c(-w, -w, h), c(w, -w, h), c(w, w, h), c(-w, w, h)]
+    m.loft("ip_lampglass", [sq(0.040, -0.115), sq(0.060, 0.065)])
+    m.loft("metal_dark", [sq(0.012, -0.150), sq(0.030, -0.142), sq(0.034, -0.130), sq(0.050, -0.126), sq(0.050, -0.113), sq(0.038, -0.1125)])     # the pan
+    m.loft("metal_dark", [[c(r * math.cos(t), r * math.sin(t), h) for t in [math.tau * k / 8 for k in range(8)]] for r, h in ((0.002, -0.180), (0.011, -0.170), (0.011, -0.160), (0.005, -0.148))])
+    m.loft("metal_dark", [sq(0.066, 0.062), sq(0.078, 0.066), sq(0.078, 0.074), sq(0.058, 0.090), sq(0.038, 0.114), sq(0.029, 0.136), sq(0.029, 0.140)])      # the cap
+    m.loft("metal_dark", [[c(r * math.cos(t), r * math.sin(t), h) for t in [math.tau * k / 8 for k in range(8)]] for r, h in ((0.022, 0.138), (0.022, 0.150), (0.034, 0.152), (0.030, 0.160), (0.010, 0.168), (0.012, 0.176), (0.004, 0.186))])
     for sx in (-1, 1):
         for sy in (-1, 1):
-            m.box("metal_dark", (cx + sx * 0.062, cy + sy * 0.062, z - 0.015), (0.014, 0.014, 0.22))
-    m.cyl("ip_lampglass", (cx, cy, z - 0.015), 0.05, 0.05, 0.21, sides=12)
+            m.beam("metal_dark", c(sx * 0.041, sy * 0.041, -0.118), c(sx * 0.0615, sy * 0.0615, 0.068), 0.009, 0.009)
+    for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):        # a bar across each pane, two thirds up
+        m.beam("metal_dark", c(a[0] * 0.0545, a[1] * 0.0545, 0.012), c(b[0] * 0.0545, b[1] * 0.0545, 0.012), 0.006, 0.006)
 
 
 for s in (-1, 1):                                                                 # beside the front door
