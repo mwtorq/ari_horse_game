@@ -84,7 +84,7 @@ namespace World.EditorTools
             { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
             { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
             { "t_wall_blue", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.70f, 0.80f, 0.88f)) },
-            { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.84f, 0.72f, 0.66f)) },
+            { "t_wall_rose", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.0f, 0.89f, 0.84f)) },
             { "t_wall_gray", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(0.95f, 0.99f, 1.04f)) },
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
@@ -203,18 +203,18 @@ namespace World.EditorTools
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
             { "t_persian", new Spec(Tex + "town_persian_diff.jpg", null, Color.white, 0.04f) },     // B2256: woven hall carpets (make_carpet_tex.py)
-            { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.43f, 0.085f, 0.085f), 0.05f) },     // B1460: runner fields
-            { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.15f, 0.24f, 0.47f), 0.05f) },
+            { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.42f, 0.135f, 0.125f), 0.05f) },     // B1460: runner fields
+            { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.20f, 0.265f, 0.43f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.16f, 0.325f, 0.19f), 0.05f) },
             { "t_rug_rust", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.47f, 0.21f, 0.16f), 0.05f) },     // B1984: faded farmhouse cloth for the east ridge, where the bright weaves read as toys
             { "t_rug_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.25f, 0.32f, 0.42f), 0.05f) },     // faded blue
             { "t_rug_sage", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.34f, 0.40f, 0.30f), 0.05f) },     // faded green
             { "t_ashlar", new Spec(Tex + "town_ashlar_diff.jpg", Tex + "town_ashlar_nor.jpg", Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
-            { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.61f, 0.115f, 0.10f), 0.16f) },     // a touch duller than the 0.62 that read as a toy
+            { "t_red", new Spec(Tex + "town_paint_diff.jpg", null, C(0.56f, 0.175f, 0.15f), 0.16f) },     // B2347: duller, and these three less pure: true color draws the low channels as nothing, which read as toys
             { "t_paint_oldred", new Spec(null, null, C(0.34f, 0.15f, 0.12f), 0.08f) },   // sun-faded red paint: the Ridge tractor and chapel doors (B1984)
-            { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.145f, 0.265f, 0.50f), 0.16f) },
-            { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.155f, 0.34f, 0.195f), 0.16f) },
+            { "t_blue", new Spec(Tex + "town_paint_diff.jpg", null, C(0.20f, 0.29f, 0.455f), 0.16f) },
+            { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.20f, 0.345f, 0.235f), 0.16f) },
             { "t_drum", new Spec(Tex + "town_drum_diff.jpg", null, C(1f, 1f, 1f), 0.25f, 0.15f) },   // dull blue paint chipped to rust (Tools/world/make_plain_surfaces.py, B1984)
             { "t_boatpaint", new Spec(Tex + "boat_paint_diff.jpg", null, C(1f, 1f, 1f), 0.14f) },   // the beach boats' lapped planks (Tools/world/make_boat_paint.py, B1984)
             { "t_logend", new Spec(Tex + "log_end_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },   // the sawn ends of logs (Tools/world/make_log_end.py, B1984)
