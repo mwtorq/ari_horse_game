@@ -4013,6 +4013,130 @@ def cave_system(k):
                             qx, qy = px + d * math.cos(a), py + d * math.sin(a)
                             hang(qx, qy, top - ln, fl, 0.08 + 0.07 * ln)
                         n_hang += 1
+        # B1984: the chambers' walls were bare from floor to roof. Flowstone where water has run down them: a pale sheet laid on
+        # the rock itself, narrow at the crack it comes from, ribbed down its length, each tier swelling to a lip and the last
+        # spreading over the floor. And falls of broken rock leaning against the wall. They have their own dice.
+        rf = _r.Random(7700 + k)
+        n_flow = n_fall = 0
+
+        def wall_hit(ox, oy, oz, dx, dy):
+            best = None
+            for b_ in skins:
+                h_ = b_.ray_cast(Vector((ox, oy, oz)), Vector((dx, dy, 0)))
+                if h_[0] and (best is None or h_[3] < best):
+                    best = h_[3]
+            return best
+
+        def flowstone(x, y, tx, ty, nx, ny, w, fz, hgt):
+            wide_, tall_ = rf.uniform(2.4, 4.6), min(hgt * 0.74, rf.uniform(4.0, 7.0))
+            nc, nr = max(9, int(wide_ / 0.2)), max(11, int(tall_ / 0.19))
+            seed, tier, u0 = Vector((rf.uniform(0, 90), rf.uniform(0, 90), rf.uniform(0, 90))), rf.uniform(0.5, 0.8), rf.uniform(0, 1)
+            # tongues side by side, each from its own crack at its own height: (middle, half width at the floor, top, lean)
+            tongues = [(rf.uniform(-0.12, 0.12) * wide_, wide_ * rf.uniform(0.24, 0.34), 1.0, rf.uniform(-0.25, 0.25))]
+            for side_ in (-1, 1):
+                for q_ in range(rf.randint(1, 2)):
+                    tongues.append((side_ * wide_ * rf.uniform(0.16, 0.36), wide_ * rf.uniform(0.09, 0.19), rf.uniform(0.35, 0.9), rf.uniform(-0.3, 0.3)))
+
+            def sheet(al, v_):
+                e_ = 0.0
+                for (mid_, hw_, top_, lean_) in tongues:
+                    f_ = v_ / top_
+                    if f_ < 1:
+                        reach = hw_ * (0.07 + 0.93 * (1 - f_) ** 1.25 + 0.5 * math.exp(-f_ * 9)) * (1 + 0.5 * noise.noise(seed + Vector((mid_ * 3, v_ * 5.0, 2.0))))
+                        u_ = (al - mid_ - lean_ * hw_ * 2.0 * f_) / max(0.08, reach)
+                        if abs(u_) < 1:
+                            e_ = max(e_, (1 - u_ * u_) ** 0.55 * min(1.0, (1 - f_) * 2.2) ** 0.8)
+                return e_
+            start = 0.3 * w                                        # w: how far off the wall is
+            grid = []
+            for r_ in range(nr + 1):
+                v_ = r_ / nr                                       # 0 at the floor, 1 at the top
+                z_ = fz - 0.12 + tall_ * v_
+                row = []
+                for c_ in range(nc + 1):
+                    a_ = -1 + 2 * c_ / nc
+                    al = a_ * wide_ / 2 + 0.06 * noise.noise(seed + Vector((a_ * 9, v_ * 20, 0)))
+                    ox, oy = x + tx * al + nx * start, y + ty * al + ny * start
+                    d_ = wall_hit(ox, oy, z_, nx, ny)
+                    if d_ is None and sheet(al, v_) <= 0:
+                        d_ = w
+                    if d_ is None or d_ > w * 0.7 + 2.4:
+                        return False                               # a side passage or a hole: no wall to run down
+                    row.append([ox, oy, z_, d_, sheet(al, v_), al, v_])
+                grid.append(row)
+            for r_ in range(1, nr + 1):                            # never under a step of the rock that leaps out or back
+                for c_ in range(nc + 1):
+                    if abs(grid[r_][c_][3] - grid[r_ - 1][c_][3]) > 1.5 and grid[r_][c_][4] > 0:
+                        return False
+            smooth = [[sum(grid[i][j][3] for i in range(max(0, r_ - 2), min(nr, r_ + 2) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1)) /
+                       ((min(nr, r_ + 2) - max(0, r_ - 2) + 1) * (min(nc, c_ + 1) - max(0, c_ - 1) + 1)) for c_ in range(nc + 1)] for r_ in range(nr + 1)]
+            bm, V = t.bm, []
+            for r_ in range(nr + 1):
+                row = []
+                for c_ in range(nc + 1):
+                    ox, oy, z_, d_, env, al, v_ = grid[r_][c_]
+                    rib = abs(math.sin(al * 5.2 + 2.2 * noise.noise(seed + Vector((al * 0.8, z_ * 0.35, 4.0))))) ** 0.7
+                    w_ = (z_ + 0.45 * noise.noise(seed + Vector((al * 0.7, 0, 7.0)))) / tier
+                    lip = (1 - w_ % 1.0) ** 0.7 * min(1.0, (w_ % 1.0) * 5.0)
+                    out_ = env * (0.10 + 0.20 * rib + 0.17 * lip + 0.13 * noise.noise(seed + Vector((al * 1.3, z_ * 1.1, 0))) + 0.42 * math.exp(-max(0.0, z_ - fz) / 0.28))
+                    d_ = min(d_, smooth[r_][c_]) + 0.07 * (1 - env) - out_ if env > 0.05 else d_ + 0.1
+                    seen = any(grid[i][j][4] > 0 for i in range(max(0, r_ - 1), min(nr, r_ + 1) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1))
+                    row.append(bm.verts.new((ox + nx * d_, oy + ny * d_, z_)) if seen else None)
+                V.append(row)
+            faces = []
+            flip = (tx * ny - ty * nx) > 0                       # so that it faces the passage
+            for r_ in range(nr):
+                for c_ in range(nc):
+                    if max(grid[i][j][4] for i in (r_, r_ + 1) for j in (c_, c_ + 1)) <= 0:
+                        continue                                   # bare rock between the tongues
+                    q_ = [(r_, c_), (r_, c_ + 1), (r_ + 1, c_ + 1), (r_ + 1, c_)]
+                    f = bm.faces.new([V[i][j] for i, j in (q_ if flip else q_[::-1])])
+                    f.smooth = True
+                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + grid[i][j][2] * 0.5) for i, j in q_}
+                    faces.append(f)
+            t._tag(faces, DRIP)
+            return True
+
+        for i in range(8, len(ALL) - 1):
+            (x0, y0), (x1, y1) = ALL[i - 1][:2], ALL[i + 1][:2]
+            dl = math.hypot(x1 - x0, y1 - y0)
+            if dl < 0.5 or dl > 9.0:
+                continue
+            x, y, fl, w, hgt = ALL[i]
+            # straight to either side in a passage; every way around in a chamber, its end walls too
+            for q in range(16 if w > 9.0 else 4):
+                turn = math.atan2(y1 - y0, x1 - x0) + (math.pi / 2 * (1 if q % 2 else -1) if w <= 9.0 else rf.uniform(0, 6.283))
+                nx, ny = math.cos(turn), math.sin(turn)
+                tx, ty = -ny, nx
+                dice, far_ = rf.random(), wall_hit(x, y, fl + 1.2, nx, ny)
+                if far_ is None or far_ > 14.0 or dice > (0.50 if w > 9.0 else 0.20):
+                    continue
+                px, py = x + nx * (far_ - 0.5), y + ny * (far_ - 0.5)
+                here = min(ALL, key=lambda s_: (s_[0] - px) ** 2 + (s_[1] - py) ** 2)[2] + 0.2
+                if not free(px, py, 0.9):
+                    continue
+                if n_flow < 14 and dice < (0.44 if w > 9.0 else 0.16):
+                    if flowstone(x, y, tx, ty, nx, ny, far_, here, hgt):
+                        taken.append((px, py, 1.5))
+                        n_flow += 1
+                elif n_fall < 6 and dice > (0.44 if w > 9.0 else 0.16):
+                    size_ = rf.uniform(0.7, 1.15)                # a fall of rock: big blocks against the wall, small ones run out in front
+                    lie = []
+                    for q_ in range(rf.randint(12, 18)):
+                        out_ = abs(rf.gauss(0, 0.7)) * size_
+                        al = rf.gauss(0, 0.9) * size_ * (1 + 0.3 * out_)
+                        r = max(0.13, (0.62 - 0.27 * out_) * rf.uniform(0.6, 1.25)) * size_
+                        if q_ < 3:
+                            out_, al, r = 0.15 * q_, (q_ - 1) * 0.6 * size_, rf.uniform(0.5, 0.7) * size_
+                        out_ = min(out_, max(0.0, far_ - 1.5 - r))               # 1.6 m clear on either side of the middle for a rider
+                        sx, sy, h = px - nx * (out_ - 0.3) + tx * al, py - ny * (out_ - 0.3) + ty * al, r * rf.uniform(0.55, 0.9)
+                        # on the floor, or on the stones that already lie there
+                        on = max([here - 0.1] + [z_ for (u_, v_, r_, z_) in lie if math.hypot(u_ - sx, v_ - sy) < 0.6 * r_])
+                        stone(sx, sy, on + h * 0.1, r, h, 2 if r > 0.3 else 1)
+                        lie.append((sx, sy, r, on + h * 0.62))
+                    taken.append((px, py, 1.6))
+                    n_fall += 1
+        print("RESULT cave", k, "flowstone", n_flow, "rock falls", n_fall)
         print("RESULT cave", k, "formations: columns", n_col, "block heaps", n_blk, "stalagmite groups", n_grp, "stalactite clusters", n_hang)
     dress = t.finish()
     _box_uv(dress, 3.0, only="cave_wall")                 # one picture over a whole stone or spire, not a scrap of it on every face
