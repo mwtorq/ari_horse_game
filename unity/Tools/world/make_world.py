@@ -4259,6 +4259,8 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "worn_grounds.py"), OUT], check=True)
 # Concession wagons, strings of lamps and a trodden walk at the County Fair (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fair_midway.py"), OUT], check=True)
+# Fenced yards, woodsheds, firewood and two cutters in the Winter Village (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "winter_yards.py"), OUT], check=True)
 # No yellow rim of dry grass beside dirt lanes and yards (B1984, build 3756). Last of all the ground paint.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane_edges.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "quarry_edge.py"), OUT], check=True)

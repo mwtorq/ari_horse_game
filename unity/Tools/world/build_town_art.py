@@ -6788,6 +6788,220 @@ def _cloth(m, mats, at, cols, rows, thick=0.006):
         m._tag({m.bm.faces.new((f0[a][b], f0[i][j], f1[i][j], f1[a][b]))}, mats[min(len(mats) - 1, min(i, a) // cols)])
 
 
+def _snowcap(m, a, b, wide, high, seed, n=None, mat="t_snow"):
+    """Snow lying along the top of something from a to b: rounded over, uneven in height, thin and ragged at its ends (B1984)."""
+    from mathutils import noise
+    a, b = Vector(a), Vector(b)
+    L = (b - a).length
+    d = (b - a) / L
+    side = Vector((-d.y, d.x, 0)).normalized()
+    n = n or max(4, int(L / 0.16))
+    shape = [(-1.0, 0.0), (-1.06, 0.3), (-0.8, 0.74), (-0.35, 0.97), (0.0, 1.0), (0.35, 0.97), (0.8, 0.74), (1.06, 0.3), (1.0, 0.0)]
+    rows = []
+    for i in range(n + 1):
+        t = i / n
+        thin = min(1.0, math.sin(math.pi * min(t, 1 - t) / max(0.24 / L, 1e-3) * 0.5) if min(t, 1 - t) * L < 0.24 else 1.0)
+        h_ = high * (0.25 + 0.75 * thin) * (0.82 + 0.5 * noise.noise(Vector((t * L * 1.9, seed * 3.1, 0.0))))
+        w_ = wide * (0.72 + 0.28 * thin) * (1 + 0.16 * noise.noise(Vector((t * L * 2.6, seed * 7.7, 4.0))))
+        o = a + d * (L * t)
+        rows.append([m.bm.verts.new(o + side * (w_ * u) + Vector((0, 0, h_ * v))) for u, v in shape])
+    fs = []
+    for p_, q_ in zip(rows, rows[1:]):
+        for k in range(len(shape) - 1):
+            fs.append(m.bm.faces.new((p_[k], q_[k], q_[k + 1], p_[k + 1])))
+        fs.append(m.bm.faces.new((p_[-1], q_[-1], q_[0], p_[0])))
+    for f in fs:
+        f.smooth = True
+    fs += [m.bm.faces.new(rows[0][::-1]), m.bm.faces.new(rows[-1])]
+    m._tag(fs, mat)
+
+
+def c_snowwoodpile():
+    """Split firewood stacked between two stakes for the winter (B1984, the Winter Village's yards): four rows of quartered
+    logs, cut ends out, snow thick along the top and drifted against its foot, a chopping block with an axe beside it."""
+    import random
+    m = Mesh("SnowWoodpile")
+    rnd = random.Random(44)
+    for sx in (-1, 1):
+        for y in (-0.16, 0.16):
+            m.cyl("t_bark", (sx * 1.36, y, -0.1), 0.045, 1.42, sides=14, smooth=True)
+    z = 0.06
+    for row in range(8):
+        x = -1.27 + 0.03 * (row % 2)
+        while x < 1.22:
+            r = rnd.uniform(0.072, 0.098)
+            turn, flip = rnd.uniform(0, math.tau), rnd.uniform(-0.03, 0.03)
+            whole = rnd.random() < 0.28                                           # some round, most split in quarters
+            prof = [(r * 0.92 * math.cos(math.tau * k / 14), r * 0.92 * math.sin(math.tau * k / 14)) for k in range(14)] if whole else \
+                   [(-r * 0.75, -r * 0.62)] + [(-r * 0.75 + 1.62 * r * math.cos(math.radians(g)), -r * 0.62 + 1.62 * r * math.sin(math.radians(g))) for g in range(0, 91, 15)]
+            c_, s_ = math.cos(turn), math.sin(turn)
+            ends = []
+            for y in (-0.21 + rnd.uniform(-0.03, 0.02), 0.21 + rnd.uniform(-0.02, 0.03)):
+                ends.append([m.bm.verts.new((x + r + u * c_ - v * s_ + flip * (1 if y > 0 else -1), y, z + r * 0.85 + u * s_ + v * c_)) for u, v in prof])
+            e0, e1 = ends
+            k_ = len(prof)
+            skin, cut = [], []
+            for k in range(k_):
+                q = (k + 1) % k_
+                f = m.bm.faces.new((e0[k], e0[q], e1[q], e1[k]))
+                (skin if whole or 1 <= k < k_ - 1 else cut).append(f)
+                f.smooth = whole or 1 <= k < k_ - 1
+            cut += [m.bm.faces.new(e0[::-1]), m.bm.faces.new(e1)]
+            m._tag(skin, "t_bark")
+            m._tag(cut, "t_sawn_old" if rnd.random() < 0.6 else "t_sawn")
+            x += r * 1.86
+        z += 0.15
+    _snowcap(m, (-1.44, 0, z - 0.02), (1.44, 0, z - 0.02), 0.26, 0.17, 3)
+    for x, y, sx_, sy_, sz_ in ((-0.7, -0.3, 0.95, 0.3, 0.16), (0.75, -0.3, 0.8, 0.26, 0.12), (0.1, 0.33, 1.5, 0.3, 0.2)):
+        _blob(m, "t_snow", (x, y, -0.05), (sx_, sy_, sz_), int(50 + x * 9), sub=3, rough=0.2, freq=1.3)
+    _log(m, (2.05, -0.35, -0.05), (2.05, -0.35, 0.46), 0.21, seed=5, wander=0.0)   # the chopping block
+    m.beam("t_wood", (2.02, -0.33, 0.5), (2.42, -0.62, 1.06), 0.032, 0.024)        # the axe stuck in it
+    m.box("t_steel", (2.045, -0.345, 0.53), (0.17, 0.035, 0.1), rot=(0, 0.6, -0.63))
+    for k in range(6):                                                            # split pieces left lying in the snow
+        g = k * 1.1 + 0.3
+        m.beam("t_sawn_old", (2.05 + 0.55 * math.cos(g), -0.35 + 0.5 * math.sin(g), 0.03), (2.05 + 0.55 * math.cos(g) + 0.3 * math.cos(g * 2.3), -0.35 + 0.5 * math.sin(g) + 0.3 * math.sin(g * 2.3), 0.06), 0.09, 0.07)
+    return m.finish()
+
+
+def c_snowshed():
+    """A plank woodshed in the Winter Village (B1984): weathered boards on a stone-leveled sill, a batten door, a hay hatch in the
+    gable, tools on the wall, and snow a hand deep on its roof with an edge that hangs over the eaves."""
+    from mathutils import noise
+    m = Mesh("SnowShed")
+    w, d, eave, ridge = 3.0, 3.6, 2.05, 3.15                                       # its gable and door to -y
+    import random
+    rnd = random.Random(9)
+    for x in (-w / 2, w / 2):
+        m.box("t_timber", (x, 0, 0.06), (0.17, d, 0.2))
+        k_ = int(d / 0.2)
+        for k in range(k_):
+            y = -d / 2 + d * (k + 0.5) / k_
+            m.box("t_wood_old" if rnd.random() < 0.8 else "t_wood_gray", (x + rnd.uniform(-0.004, 0.004), y, 0.1 + eave / 2), (0.035, d / k_ - 0.008, eave))
+    top = lambda x: eave + (ridge - eave) * (1 - abs(x) / (w / 2)) + 0.08
+    for y in (-d / 2, d / 2):
+        m.box("t_timber", (0, y, 0.06), (w, 0.17, 0.2))
+        for k in range(15):
+            x = -w / 2 + w * (k + 0.5) / 15
+            door = y < 0 and abs(x) < 0.55
+            z0, z1 = (2.0 if door else 0.1), top(x)
+            o = rnd.uniform(-0.004, 0.004)
+            m.box("t_wood_old" if rnd.random() < 0.8 else "t_wood_gray", (x, y + o, (z0 + z1) / 2), (w / 15 - 0.008, 0.035, z1 - z0))
+    for x in (-w / 2, w / 2):
+        for y in (-d / 2, d / 2):
+            m.box("t_timber", (x, y, 0.1 + eave / 2), (0.13, 0.13, eave))
+    for k in range(6):                                                            # the door, its battens, hinges and latch
+        m.box("t_timber", (-0.46 + 0.184 * k, -d / 2 - 0.025, 1.08), (0.177, 0.035, 1.82))
+    for z in (0.5, 1.68):
+        m.box("t_wood_old", (0, -d / 2 - 0.055, z), (1.06, 0.03, 0.13))
+        m.box("t_iron", (-0.28, -d / 2 - 0.075, z), (0.5, 0.012, 0.045))
+    m.beam("t_wood_old", (-0.47, -d / 2 - 0.055, 0.56), (0.47, -d / 2 - 0.055, 1.62), 0.12, 0.028)
+    m.box("t_iron", (0.42, -d / 2 - 0.08, 1.12), (0.17, 0.025, 0.035))
+    for x in (-0.62, 0.62):
+        m.box("t_timber", (x, -d / 2 - 0.03, 1.07), (0.12, 0.05, 2.0))
+    m.box("t_timber", (0, -d / 2 - 0.03, 2.1), (1.36, 0.05, 0.14))
+    m.box("g_black", (0, -d / 2 - 0.022, 2.58), (0.42, 0.012, 0.42))               # the hatch
+    for sx in (-1, 1):
+        run = math.hypot(w / 2 + 0.28, (ridge - eave) * (w / 2 + 0.28) / (w / 2))
+        ang = math.atan2(ridge - eave, w / 2)
+        mid = (sx * (w / 2 + 0.28) / 2, 0, ridge + 0.1 - (ridge - eave) * (w / 2 + 0.28) / w)
+        m.box("t_wood_old", mid, (run, d + 0.5, 0.035), rot=(0, sx * ang, 0))      # roof boards
+        for y in (-d / 2 - 0.25, d / 2 + 0.25):
+            m.beam("t_timber", (0, y, ridge + 0.05), (sx * (w / 2 + 0.28), y, ridge + 0.05 - (ridge - eave) * (w / 2 + 0.28) / (w / 2)), 0.05, 0.13)
+        def snow(u, v, lift):                                                      # the snow on it: thick, soft at the edge, bulging over the eave
+            x = sx * (w / 2 + 0.34) * v
+            y = (-d / 2 - 0.3 + (d + 0.6) * u) * (-sx)
+            edge = min(1.0, min(u, 1 - u) / 0.07, (1 - v) / 0.08 + 0.35)
+            deep = (0.2 + 0.05 * noise.noise(Vector((x * 1.1, y * 0.9, 3.0)))) * math.sin(edge * math.pi / 2)
+            base = ridge + 0.12 - (ridge - eave) * abs(x) / (w / 2)
+            return Vector((x, y, base + (deep if lift else 0.0) - (0.05 * max(0.0, v - 0.93) / 0.07 if lift else 0.0)))
+        nu, nv = 26, 12
+        g = [[[m.bm.verts.new(snow(i / nu, j / nv, lift)) for j in range(nv + 1)] for i in range(nu + 1)] for lift in (1, 0)]
+        fs = []
+        for i in range(nu):
+            for j in range(nv):
+                f = m.bm.faces.new((g[0][i][j], g[0][i][j + 1], g[0][i + 1][j + 1], g[0][i + 1][j]))
+                f.smooth = True
+                fs.append(f)
+        rim = [(i, nv) for i in range(nu + 1)]
+        for (i, j), (a, b) in zip(rim, rim[1:]):
+            fs.append(m.bm.faces.new((g[0][i][j], g[1][i][j], g[1][a][b], g[0][a][b])))
+        for i in (0, nu):
+            for j in range(nv):
+                fs.append(m.bm.faces.new((g[0][i][j], g[1][i][j], g[1][i][j + 1], g[0][i][j + 1])))
+        m._tag(fs, "t_snow")
+    for k, (x, L_) in enumerate(((0.85, 1.25), (1.06, 1.35), (1.25, 1.15))):       # a shovel, a broom and a rake leaned by the door
+        foot, head = (x, -d / 2 - 0.3, 0.02), (x + 0.03, -d / 2 - 0.04, L_ + 0.2)
+        m.beam("t_wood", foot, head, 0.03)
+        m.box(("t_steel", "t_bale", "t_iron")[k], (x, -d / 2 - 0.285, 0.14 if k < 2 else 0.05), (0.2 if k != 1 else 0.24, 0.03 if k else 0.02, 0.27 if k < 2 else 0.05), rot=(-0.2, 0, 0))
+    for sx in (-1, 1):                                                            # snow slid from the roof and banked along its sides
+        _blob(m, "t_snow", (sx * (w / 2 + 0.3), 0.1, -0.08), (0.5, 2.0, 0.42), 31 + sx, sub=3, rough=0.2, freq=1.0)
+    _blob(m, "t_snow", (0.2, d / 2 + 0.25, -0.06), (1.6, 0.45, 0.34), 35, sub=3, rough=0.2, freq=1.0)
+    return m.finish()
+
+
+def c_snowfence():
+    """A split-rail fence panel under snow (B1984): a hewn post and three rails that are not quite straight, a soft cap on the
+    post and along each rail, and a drift at its foot. 3 m long, post at its left, as FenceRail is."""
+    m = Mesh("SnowFence")
+    _log(m, (-1.5, 0, -0.25), (-1.5, 0.01, 1.3), 0.085, seed=3, mat="t_wood_old", wander=0.01, rough=0.09)
+    _blob(m, "t_snow", (-1.5, 0, 1.29), (0.115, 0.115, 0.07), 5, sub=2, rough=0.12, freq=2.0)
+    for k, z in enumerate((0.42, 0.78, 1.12)):
+        o = 0.03 * (-1) ** k
+        _log(m, (-1.56, 0.07, z + o * 0.6), (1.56, 0.07, z - o * 0.6), 0.055, seed=7 + k, mat="t_wood_old", wander=0.025, rough=0.1, taper=0.85)
+        _snowcap(m, (-1.38, 0.07, z + o * 0.5 + 0.03), (1.38, 0.07, z - o * 0.5 + 0.03), 0.05, 0.055, 20 + k)
+    _blob(m, "t_snow", (0.1, 0.05, -0.07), (1.55, 0.35, 0.2), 9, sub=3, rough=0.22, freq=1.2)
+    return m.finish()
+
+
+def c_sleigh():
+    """A horse-drawn cutter left standing in the snow (B1984): a dark green curled body with a red buttoned seat and a plaid
+    lap robe on two iron-shod runners that sweep up in front, its shafts resting on the ground ahead (-y)."""
+    m = Mesh("Sleigh")
+    run = [(y, 0.03) for y in (1.15, 0.6, 0.0, -0.6, -1.0)] + [(-1.0 - 0.42 * math.sin(math.radians(g)), 0.03 + 0.42 * (1 - math.cos(math.radians(g)))) for g in range(20, 171, 15)]
+    for sx in (-1, 1):
+        x = sx * 0.52
+        for (y0, z0), (y1, z1) in zip(run, run[1:]):
+            m.beam("t_wood", (x, y0, z0 + 0.03), (x, y1, z1 + 0.03), 0.045, 0.06)
+            m.beam("t_iron", (x, y0, z0 - 0.002), (x, y1, z1 - 0.002), 0.046, 0.012)
+        for y in (-0.65, 0.1, 0.8):                                               # bent-iron knees up to the body
+            m.beam("t_iron", (x, y, 0.06), (x * 0.86, y, 0.44), 0.03)
+            m.beam("t_iron", (x, y + 0.14, 0.06), (x * 0.86, y, 0.42), 0.022)
+    for y in (-0.65, 0.1, 0.8):
+        m.beam("t_wood", (-0.5, y, 0.43), (0.5, y, 0.43), 0.05)
+    side = [(-1.02, 0.94), (-0.98, 0.72), (-0.84, 0.54), (-0.6, 0.47), (0.0, 0.46), (0.6, 0.46), (0.88, 0.52), (1.06, 0.78), (1.16, 1.12), (1.22, 1.28), (1.02, 1.22), (0.78, 0.98), (0.45, 0.86), (0.05, 0.8),
+            (-0.2, 0.66), (-0.5, 0.64), (-0.74, 0.72), (-0.88, 0.96)]                # the body's side, curled up front and back
+    for sx in (-1, 1):
+        x = sx * 0.46
+        for o, flip in ((0.018, sx > 0), (-0.018, sx < 0)):
+            pts = [(x + o, y, z) for y, z in side]
+            m.poly("t_green", pts if flip else pts[::-1])
+        loop = side + side[:1]
+        for (y0, z0), (y1, z1) in zip(loop, loop[1:]):
+            m.beam("t_paint_yellow", (x, y0, z0), (x, y1, z1), 0.04, 0.022)
+    floor = side[:10]
+    for (y0, z0), (y1, z1) in zip(floor, floor[1:]):                               # floor, dash and back between the sides
+        m.beam("t_green", (0, y0, z0), (0, y1, z1 + 0.0001), 0.92, 0.03)
+    _pad = lambda y0, z0, y1, z1, n_: [_cushion(m, "t_velvet_red", y0, z0, y1, z1, k, n_) for k in range(n_)]
+    def _cushion(m, mat, y0, z0, y1, z1, k, n_):
+        x0 = -0.43 + 0.86 * k / n_
+        r = 0.86 / n_ / 2
+        m.beam(mat, (x0 + r, y0, z0), (x0 + r, y1, z1), r * 1.92, 0.1)
+    _pad(0.2, 0.83, 0.8, 0.8, 4)                                                   # the seat, and its leaning back
+    _pad(0.86, 0.86, 1.08, 1.24, 4)
+    m.box("t_wood", (0, 0.5, 0.63), (0.88, 0.62, 0.3))                             # the box under it
+    _cloth(m, ["t_weave_red"], lambda u, v: (-0.38 + 0.66 * u, 0.62 - 0.72 * v, 0.9 - 0.02 * math.sin(u * 7) - (0.0 if v < 0.55 else (v - 0.55) * 0.72) + 0.012 * math.sin(v * 16 + u * 4)), 10, 12, thick=0.014)
+    for x in (-0.2, 0.22):
+        seat_at(x, 0.5, 0.88, 0.0, -1.0, 0.42, 0.45, 0.42)
+    for sx in (-1, 1):                                                            # the shafts, their tips down in the snow
+        pts = [(sx * (0.42 - 0.1 * t), -1.12 - 2.0 * t, 0.42 - 0.38 * t + 0.1 * math.sin(math.pi * t)) for t in [k / 8 for k in range(9)]]
+        for a, b in zip(pts, pts[1:]):
+            m.beam("t_wood", a, b, 0.045)
+    m.beam("t_wood", (-0.43, -1.12, 0.42), (0.43, -1.12, 0.42), 0.05)
+    _snowcap(m, (-0.42, 0.45, 0.905), (0.2, 0.52, 0.905), 0.12, 0.035, 4)
+    _blob(m, "t_snow", (0.55, 0.1, -0.05), (0.3, 1.0, 0.12), 8, sub=2, rough=0.2, freq=1.4)
+    return m.finish()
+
+
 def c_fairwagon():
     """A concession wagon at the County Fair (B1984), its open side to -y: a cream and red board body on two rubber tires under
     a curved tin roof, its serving hatch propped up as a striped awning over the counter, a popcorn machine, a glass crock of
@@ -8552,7 +8766,7 @@ def c_wagonwreck():
 
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
