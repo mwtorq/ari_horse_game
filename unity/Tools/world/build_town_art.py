@@ -13263,7 +13263,7 @@ def c_pololines():
     line(0, -3.0, 0, 3.0)
     for sx in (-49.0, 49.0):
         line(sx, -120.1, sx, 120.1)
-    return m.finish()
+    return m.finish(recalc=False)                                            # laid face up: recalc turned a fifth of the lengths face down, where the game draws nothing
 
 
 def c_poloscore():
