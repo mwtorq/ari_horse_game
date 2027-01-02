@@ -25,6 +25,8 @@ namespace CityLife
         public Animator[] swingKids = new Animator[0];
         public Animator[] seesawKids = new Animator[0];
         public Animator slideKid;
+        public Animator[] catchKids = new Animator[0];     // two children on the lawn who throw a ball to each other (B2446)
+        public Transform ball;
         public float activeDistance = 90f;
         public float swingAmp = 30f, seesawAmp = 11f;
 
@@ -58,6 +60,8 @@ namespace CityLife
             foreach (var a in swingKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
             foreach (var a in seesawKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
             if (slideKid != null && slideKid.gameObject.activeSelf != on) slideKid.gameObject.SetActive(on);
+            foreach (var a in catchKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
+            if (ball != null && ball.gameObject.activeSelf != on) ball.gameObject.SetActive(on);
         }
 
         float SwingAngle(int i, float t) => swingAmp * (i == 0 ? 1f : 0.8f) * Mathf.Sin(t * SwingRate + i * 1.9f);
@@ -114,6 +118,102 @@ namespace CityLife
                 }
             }
             if (slideKid != null && slideKid.gameObject.activeInHierarchy && chute.Length > 1) Slide(t);
+            if (ball != null && catchKids.Length == 2 && catchKids[0] != null && catchKids[1] != null && catchKids[0].gameObject.activeInHierarchy && catchKids[1].gameObject.activeInHierarchy) Catch(t);
+        }
+
+        // Catch (B2446): one child takes the ball to the chest, swings it down between the knees and tosses it up with both hands;
+        // it flies to the other, who reaches for it and does the same. Turn about, Held + Flight seconds each.
+        public const float Held = 1.35f, Flight = 0.86f, BallRadius = 0.11f;
+        // Where the ball is while a child has it: seconds since the catch, how far out from the chest line and how far under the shoulders.
+        static readonly Vector3[] Toss = { new Vector3(0f, 0.37f, 0.10f), new Vector3(0.28f, 0.25f, 0.24f), new Vector3(0.62f, 0.25f, 0.27f), new Vector3(1.02f, 0.27f, 0.56f), new Vector3(1.35f, 0.42f, 0.06f) };
+
+        /// <summary>The held ball's place at s seconds after the catch: x out from the body, y under the shoulders.</summary>
+        static Vector2 HeldAt(float s)
+        {
+            int i = 0;
+            while (i < Toss.Length - 2 && s > Toss[i + 1].x) i++;
+            float u = Mathf.Clamp01((s - Toss[i].x) / (Toss[i + 1].x - Toss[i].x));
+            // Slow at each turning point; the last swing up is at its fastest when the ball leaves the hands.
+            u = i == Toss.Length - 2 ? u * u : Mathf.SmoothStep(0f, 1f, u);
+            return Vector2.Lerp(new Vector2(Toss[i].y, Toss[i].z), new Vector2(Toss[i + 1].y, Toss[i + 1].z), u);
+        }
+
+        void Catch(float t)
+        {
+            float turn = Held + Flight, c = Mathf.Repeat(t, 2f * turn);
+            int has = c < turn ? 0 : 1;
+            float s = c - has * turn;                                                              // since this child caught it
+            float high = 0f;
+            var shoulder = new float[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var a = catchKids[i].GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                shoulder[i] = a != null ? a.position.y - catchKids[i].transform.position.y : 1f;
+            }
+            Vector3 Place(int i, float at)
+            {
+                Vector2 q = HeldAt(at);
+                return catchKids[i].transform.position + catchKids[i].transform.forward * q.x + Vector3.up * (shoulder[i] - q.y);
+            }
+            Vector3 where;
+            if (s <= Held) where = Place(has, s);
+            else
+            {
+                float u = (s - Held) / Flight;
+                high = 0.5f * 9.81f * Flight * Flight * u * (1f - u);                              // thrown: falls as things do
+                where = Vector3.Lerp(Place(has, Held), Place(1 - has, 0f), u) + Vector3.up * high;
+            }
+            ball.position = where;
+            ball.rotation = catchKids[0].transform.rotation * Quaternion.Euler(t * 140f * (has == 0 ? 1f : -1f), 20f, 0f);
+            for (int i = 0; i < 2; i++)
+            {
+                var k = catchKids[i]; var tr = k.transform;
+                k.applyRootMotion = false;
+                k.SetFloat(SpeedId, 0f);
+                Vector3 f = tr.forward, r = tr.right;
+                // Seconds since this child's own catch; the next one comes at 2 turns.
+                float mine = i == has ? s : s + turn;
+                bool holds = mine <= Held;
+                float low = holds ? Mathf.Clamp01((HeldAt(mine).y - 0.24f) / 0.32f) : 0f;             // 1 with the ball down between the knees
+                float waiting = Mathf.Clamp01((mine - Held) / 0.45f), reach = Mathf.Clamp01((mine - (2f * turn - 0.42f)) / 0.42f);
+                float crouch = Mathf.Lerp(0.03f, 0.10f, low), lean = Mathf.Lerp(5f, 21f, low);
+
+                // Hips down, feet where they stand.
+                Transform hips = k.GetBoneTransform(HumanBodyBones.Hips), fl = k.GetBoneTransform(HumanBodyBones.LeftFoot), fr = k.GetBoneTransform(HumanBodyBones.RightFoot);
+                if (hips == null || fl == null || fr == null) continue;
+                Vector3 atL = fl.position, atR = fr.position; Quaternion wayL = fl.rotation, wayR = fr.rotation;
+                hips.position -= Vector3.up * crouch * tr.lossyScale.y + f * (crouch * 0.6f);
+                IK(k.GetBoneTransform(HumanBodyBones.LeftUpperLeg), k.GetBoneTransform(HumanBodyBones.LeftLowerLeg), fl, atL, f - r * 0.25f);
+                IK(k.GetBoneTransform(HumanBodyBones.RightUpperLeg), k.GetBoneTransform(HumanBodyBones.RightLowerLeg), fr, atR, f + r * 0.25f);
+                fl.rotation = wayL; fr.rotation = wayR;
+                var sp = k.GetBoneTransform(HumanBodyBones.Spine); var ch = k.GetBoneTransform(HumanBodyBones.Chest);
+                if (sp != null) sp.rotation = Quaternion.AngleAxis(lean * (ch != null ? 0.5f : 1f), r) * sp.rotation;
+                if (ch != null) ch.rotation = Quaternion.AngleAxis(lean * 0.5f, r) * ch.rotation;
+
+                // Both hands on the ball, or held ready for it, closing on it as it arrives.
+                Vector2 rest = new Vector2(0.27f, 0.34f);
+                Vector3 ready = tr.position + f * rest.x + Vector3.up * (shoulder[i] - rest.y), last = Place(i, Held), first = Place(i, 0f);
+                Vector3 mid = holds ? where : reach > 0f ? Vector3.Lerp(ready, first, Mathf.SmoothStep(0f, 1f, reach)) : Vector3.Lerp(last + f * 0.03f, ready, Mathf.SmoothStep(0f, 1f, waiting));
+                float open = holds ? 0f : reach > 0f ? 0.05f * (1f - reach * reach) : 0.05f * waiting;
+                for (int h = 0; h < 2; h++)
+                {
+                    bool left = h == 0;
+                    float sd = left ? -1f : 1f;
+                    // Palms in on the ball's sides, fingers forward and up; down by the knees they point at the ground.
+                    Vector3 fingers = (f * 0.8f + Vector3.up * Mathf.Lerp(0.55f, -0.8f, low) - r * (sd * 0.22f)).normalized;
+                    Vector3 side = mid + r * (sd * (BallRadius + 0.016f + open));
+                    BusInside.Arm(k, left, side - fingers * 0.075f, -Vector3.up - f * 0.35f + r * (sd * 0.55f), fingers, Vector3.Cross(r, fingers));
+                    BusInside.Grip(k, left, 14f, 30f, 44f);
+                }
+                // Eyes on the ball.
+                var head = k.GetBoneTransform(HumanBodyBones.Head);
+                if (head != null)
+                {
+                    Vector3 to = where - head.position;
+                    float up = Mathf.Atan2(to.y, Mathf.Max(0.15f, Vector3.Dot(to, f))) * Mathf.Rad2Deg;
+                    head.rotation = Quaternion.AngleAxis(-Mathf.Clamp(up * 0.7f + lean * 0.7f, -32f, 26f), r) * head.rotation;
+                }
+            }
         }
 
         // The slide child's round, 14 s: walk round to the ladder (5 s), climb (2.6 s), sit at the top (1.2 s), slide

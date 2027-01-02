@@ -6071,13 +6071,16 @@ namespace CityLife.EditorTools
         // the Public Library and the City Museum. (x, z, children, grown-ups)
         static readonly Vector4[] PlaySpots =
         {
-            new Vector4(3709f + CityLawnParks.PlayEast, 3609f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
+            new Vector4(3709f + CityLawnParks.PlayEast, 3609f, 6, 1), new Vector4(3709f + CityLawnParks.PlayEast + 10.5f, 3610.2f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
             new Vector4(3598f, 3612f, 2, 1), new Vector4(3820f, 3538f, 2, 1),
         };
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
         // at an end of the seesaw and in the sandbox; the grown-up stands back where they can see them all.
         static readonly Vector3[] PlayAt = { new Vector3(-4.1f, 0f, -0.6f), new Vector3(-2.5f, 0f, -0.6f), new Vector3(-1.1f, 0f, 3.1f),
             new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-1.7f, 0f, 0.9f) };
+        // The second spot's two children throw a ball to each other on the lawn east of the playground (B2446; they stood about by the
+        // park's south side): this far either way from its middle, with the grown-up off to one side of the throw.
+        static readonly Vector3 CatchLine = new Vector3(0.64f, 0f, 0.768f) * 2.6f, CatchWatch = new Vector3(0.768f, 0f, -0.64f) * 3.1f;
         static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
         static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
         public const string KidsRoot = "CityKids";
@@ -6101,7 +6104,7 @@ namespace CityLife.EditorTools
                 if (Ground(ref can) && Clear(can + Vector3.up * 1.1f, new Vector3(0.6f, 0.9f, 0.6f), Quaternion.identity))
                     PlaceProp("Prop_Bin", 0.32f, 0.94f, can, Quaternion.identity, play.transform, "PlaygroundBin");
             }
-            var swingKids = new List<Animator>(); var seesawKids = new List<Animator>();
+            var swingKids = new List<Animator>(); var seesawKids = new List<Animator>(); var catchKids = new List<Animator>();
             for (int si = 0; si < PlaySpots.Length; si++)
             {
                 var sp = PlaySpots[si];
@@ -6114,7 +6117,7 @@ namespace CityLife.EditorTools
                     if (prefab == null) continue;
                     // A close little group: children within a couple of steps of each other, the grown-up just beside them.
                     float ang = ang0 + k * 2.1f + (float)rnd.NextDouble() * 0.6f, r = child ? 0.7f + (float)rnd.NextDouble() * 0.6f : 1.9f;
-                    Vector3 p = si == 0 && k < PlayAt.Length ? c + PlayAt[k] : c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
+                    Vector3 p = si == 0 && k < PlayAt.Length ? c + PlayAt[k] : si == 1 ? c + (k == 0 ? CatchLine : k == 1 ? -CatchLine : CatchWatch) : c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
                     if (!Ground(ref p)) continue;
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
                     PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
@@ -6137,6 +6140,16 @@ namespace CityLife.EditorTools
                         an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else play.slideKid = an;
                     }
+                    if (si == 1 && play != null && child)
+                    {
+                        if (w != null) UnityEngine.Object.DestroyImmediate(w);
+                        w = null;
+                        var an = go.GetComponent<Animator>();
+                        an.applyRootMotion = false;
+                        an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        go.transform.rotation = Quaternion.LookRotation(k == 0 ? -CatchLine : CatchLine, Vector3.up);
+                        catchKids.Add(an);
+                    }
                     if (w != null)
                     {
                         // Children run about a wider patch; the grown-up keeps near and watches.
@@ -6147,7 +6160,23 @@ namespace CityLife.EditorTools
                     placed++;
                 }
             }
-            if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); }
+            if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
+            if (play != null && catchKids.Count == 2)
+            {
+                // The ball: dull red rubber, as school playgrounds have.
+                var skin = new CityPlayground.Kit();
+                var ring = Enumerable.Range(0, 13).Select(i => new Vector2(Mathf.Sin(i * Mathf.PI / 12f), -Mathf.Cos(i * Mathf.PI / 12f)) * CityPlay.BallRadius).ToArray();
+                Bell(skin, Vector3.zero, Vector3.up, ring, 20);
+                for (int i = 0; i < skin.v.Count; i++) skin.n[i] = skin.v[i].normalized;
+                var rubber = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Play_Ball" };
+                rubber.SetColor("_BaseColor", new Color(0.56f, 0.13f, 0.10f)); rubber.SetFloat("_Smoothness", 0.38f);
+                var ball = new GameObject("CityKidsBall") { layer = 2 }.transform;
+                ball.SetParent(play.transform, false);
+                ball.position = catchKids[0].transform.position + catchKids[0].transform.forward * 0.3f + Vector3.up * 0.8f;
+                skin.Add(ball, "Ball", rubber);
+                play.ball = ball;
+            }
+            else Debug.LogWarning("[CityLife] catch FAIL: no playground, or no room for the two children on the lawn beside it");
             return placed;
         }
 
@@ -6677,6 +6706,7 @@ namespace CityLife.EditorTools
                         foreach (var a in play.swingKids) playing.Add(a);
                         foreach (var a in play.seesawKids) playing.Add(a);
                         if (play.slideKid != null) playing.Add(play.slideKid);
+                        foreach (var a in play.catchKids) playing.Add(a);
                     }
                     float k = 0f;
                     foreach (var a in kids.GetComponentsInChildren<Animator>(true)) { if (!playing.Contains(a)) Bake(a, k, baked, hidden); k += 0.37f; }
