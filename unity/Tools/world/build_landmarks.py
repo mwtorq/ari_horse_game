@@ -2126,10 +2126,12 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                     for dq in (-1.7, 1.7):
                         m.box("g_gold", (sx * (RX - 0.18), py + dq, 3.7), (0.1, 0.1, 0.34))
                         m.cyl("lamp_bulb", (sx * (RX - 0.3), py + dq, 3.82), 0.08, 0.2, sides=10)
-    for k in range(int((2 * RX - 1.0) / 3.0)):
-        px_ = -RX + 2.0 + k * 3.0
-        if not hotel and all(abs(px_ - x) > dw / 2 + 1.35 for x, dw, dh in doors):          # B1452: the whole panel clear of doors
-            m.box("t_wood", (px_, y0 + 0.07, 1.3), (2.6, 0.04, 2.6))
+    if not hotel:                                                         # B2393: the front wall paneled like the sides (separate plank sheets)
+        wainscot(m, 'x', y0 + 0.045, -RX + 0.13, RX - 0.13, 0.0, h=2.62, sgn=1, panel=1.25)
+        for ua, ub in spans(-RX + 0.13, RX - 0.13, wall_doors('x', y0 + 0.045)):
+            m.box("g_gold", ((ua + ub) / 2, y0 + 0.215, 2.655), (ub - ua, 0.03, 0.03))
+        for q, (ua, ub) in enumerate(sp for sp in spans(-RX + 0.13, RX - 0.13, wall_doors('x', y0 + 0.045)) if HH > 5.0 and sp[1] - sp[0] > 2.8):
+            art(((ua + ub) / 2, y0 + 0.045, 4.0), 1.9, 1.2, 'x', 1, seed * 5 + 1 + q * 3)
     for i in range(int((2 * RX - 2.0) / 4.0)):
         for j in range(int((ccy - cd / 2 - y0 - 1.0) / 4.0)):
             m.box("lamp_panel", (-RX + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, HH - 0.02), (1.2, 1.2, 0.02))
@@ -3186,7 +3188,7 @@ def spans(a0, a1, gaps):
     out, u = [], a0
     for gc, gw in sorted(gaps):
         if gc - gw / 2 > u:
-            out.append((u, gc - gw / 2))
+            out.append((u, min(a1, gc - gw / 2)))      # B2393: a doorway past a1 carried a side room's trim on across the lobby next door
         u = max(u, gc + gw / 2)
     if a1 > u:
         out.append((u, a1))
@@ -14087,9 +14089,7 @@ def lm_hospital_in(m):
     m.box("t_wood", (18.0, -9.92, 0.92), (4.0, 0.04, 0.3))               # reception front: wood band, sage kick
     m.box("t_wall_sage", (18.0, -9.92, 0.1), (4.0, 0.04, 0.2))
     m.box("t_wood", (x1 - 0.6, -3.5, 1.12), (0.9, 4.1, 0.05))            # pharmacy counter top
-    m.cyl("t_white", (16.0, -0.72, 3.4), 0.32, 0.04, sides=18, rot=RXq(90))
-    m.box("g_black", (16.0, -0.78, 3.48), (0.03, 0.01, 0.2))
-    m.box("g_black", (16.08, -0.78, 3.4), (0.16, 0.01, 0.03))
+    clock(m, "LmHospital", (16.0, -0.62, 3.62), '-y', 0.3)                # B2393: a real dial in a rim, clear of the mural (two black bars on white)
     sheet(m, "t_halls", 14.4, -0.6, 2.17, 5.4, 5.4 * 688 / 2048, (0, 0, 1, 688 / 1600), sgn=-1, frame="t_wood", rim=0.07)
     for k, px in enumerate((7.4,)):
         painting(m, px, -0.62, 2.1, 1.4, 0.9, axis='x', sgn=-1, seed=3 + k * 3, frame="t_wood")

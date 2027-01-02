@@ -10873,6 +10873,56 @@ def c_adobewall():
     return ob
 
 
+def c_haywagon():
+    """A farm's hay wagon along x (B1984): a plank bed on bolsters over two axles, four spoked wheels with iron tires, a slatted
+    rack at each end, square bales stacked two high with three on the top, and the tongue resting on the ground at the front (-x)."""
+    import random
+    rnd = random.Random(1985)
+    m = Mesh("HayWagon")
+    rx = Matrix.Rotation(math.radians(90), 4, 'X')
+    for k in range(7):                                                            # the bed's planks, with gaps
+        m.box("t_wood_old", (rnd.uniform(-0.02, 0.02), -0.69 + k * 0.23, 0.93 + rnd.uniform(-0.003, 0.003)), (3.9, 0.218, 0.045))
+    for x in (-1.75, -0.6, 0.6, 1.75):
+        m.box("t_timber", (x, 0, 0.872), (0.09, 1.62, 0.07))
+    for y in (-0.42, 0.42):
+        m.box("t_timber", (0, y, 0.79), (3.8, 0.09, 0.1))
+    for x, r in ((-1.25, 0.44), (1.25, 0.52)):
+        m.box("t_timber", (x, 0, (0.74 + r) / 2 + 0.02), (0.15, 1.1, 0.74 - r + 0.02))     # the bolster on its axle
+        m.box("t_iron", (x, 0, r), (0.07, 1.72, 0.07))
+        for s_ in (-1, 1):
+            y = s_ * 0.87
+            n = 14
+            for k in range(n):                                                     # felloes, then the tire in twice as many pieces
+                q = math.tau * k / n
+                m.box("t_wood_old", (x + (r - 0.045) * math.cos(q), y, r + (r - 0.045) * math.sin(q)), (0.068, 0.055, 2 * (r - 0.02) * math.tan(math.pi / n)), rot=(0, -q, 0))
+            for k in range(2 * n):
+                q = math.tau * (k + 0.5) / (2 * n)
+                m.box("t_iron", (x + (r - 0.006) * math.cos(q), y, r + (r - 0.006) * math.sin(q)), (0.012, 0.062, 2 * r * math.tan(math.pi / n / 2) + 0.004), rot=(0, -q, 0))
+            for k in range(6):
+                m.box("t_wood_old", (x, y, r), (2 * r - 0.13, 0.032, 0.04), rot=(0, math.pi * k / 6 + 0.11, 0))
+            m.cyl("t_wood_old", (x, y + 0.09, r), 0.075, 0.18, sides=12, rot=rx)
+            m.cyl("t_iron", (x, y + s_ * 0.1 + 0.014, r), 0.045, 0.028, sides=10, rot=rx)
+    m.beam("t_wood_old", (-1.2, 0, 0.5), (-3.45, 0, 0.07), 0.085)                  # the tongue, its iron eye on the ground
+    for y in (-0.3, 0.3):
+        m.beam("t_wood_old", (-1.25, y, 0.5), (-2.0, 0, 0.345), 0.06)
+    m.beam("t_iron", (-3.3, 0, 0.1), (-3.5, 0, 0.06), 0.095)
+    for s_ in (-1, 1):                                                            # the racks, leaning out a little
+        for y in (-0.62, 0, 0.62):
+            m.beam("t_timber", (s_ * 1.9, y, 0.9), (s_ * 2.02, y, 2.02), 0.065)
+        for z in (1.18, 1.48, 1.78):
+            m.box("t_wood_old", (s_ * (1.9 + (z - 0.9) * 0.107 - 0.045), 0, z), (0.028, 1.5, 0.11), rot=(0, s_ * 0.107, 0))
+    k = 0
+    for z, rows in ((0.955, (-0.49, 0.0, 0.49)), (1.33, (-0.47, 0.02, 0.5)), (1.705, (-0.02,))):
+        for y in rows:
+            for x in (-1.06, 0.0, 1.05):
+                if z > 1.3 and y > 0.4 and x > 1:                                  # one already taken down
+                    continue
+                _bale(m, (x + rnd.uniform(-0.025, 0.025), y + rnd.uniform(-0.015, 0.015), z), (rnd.uniform(-0.035, 0.035) + (0.1 if z > 1.6 else 0), 0.0), 60 + k)
+                k += 1
+    return m.finish(recalc=False)
+
+
+COUNTRY_MODELS += [("HayWagon", c_haywagon)]
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
                    ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),

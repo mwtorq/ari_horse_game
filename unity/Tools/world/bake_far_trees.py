@@ -223,7 +223,7 @@ for i, (name, model) in KINDS.items():
         rgb *= (shade / shade[leaf].mean())[..., None]
         for _ in range(3):
             rgb[leaf] = np.clip(rgb[leaf] * (aim / rgb[leaf].mean(0)), 0, 250)
-        rgb[solid & bark] *= np.array([92, 80, 68]) / rgb[solid & bark & low].mean(0)
+        rgb[solid & bark] *= (np.array([92, 80, 68]) if look == "bright" else np.array([114, 104, 94])) / rgb[solid & bark & low].mean(0)
         near = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
         soft = np.dstack([ndimage.gaussian_filter(np.where(solid, rgb[..., k], aim[k]), 3) for k in range(3)])
         rgb[~solid] = soft[near[0][~solid], near[1][~solid]]
