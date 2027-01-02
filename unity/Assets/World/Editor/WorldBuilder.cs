@@ -1905,7 +1905,7 @@ namespace World.EditorTools
                     ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),
                     ("world-water-timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
                     ("world-water-eastfield-pond", new Vector2(3519.5f, -465.0f), new Vector2(3536.0f, -443.0f), 3.4f),
-                    ("world-water-tanner-pond", new Vector2(1088.2f, -1332.4f), new Vector2(1123.0f, -1286.0f), 2.2f),
+                    ("world-water-tanner-pond", new Vector2(1083.0f, -1283.0f), new Vector2(1100.0f, -1276.0f), 2.0f),   // from the bank: 58 m back, the water was a thin strip
                     ("world-water-whitfield-pond", new Vector2(-438.0f, -843.0f), new Vector2(-420.0f, -820.0f), 2.4f),
                     ("world-water-juniper-pond", new Vector2(-505.0f, -2676.0f), new Vector2(-484.0f, -2648.0f), 2.2f),
                     ("world-water-mesa-tank", new Vector2(1108.2f, -2908.4f), new Vector2(1131.0f, -2878.0f), 2.2f),
@@ -1916,7 +1916,8 @@ namespace World.EditorTools
                     ("world-water-fern-river", new Vector2(-897.7f, 2892.3f), new Vector2(-944.0f, 2903.0f), 2.0f),
                     ("world-water-calloway-brook", new Vector2(2216.8f, 1369.8f), new Vector2(2203.0f, 1324.3f), 2.0f),
                     ("world-water-orchard-brook", new Vector2(2895.8f, -1024.7f), new Vector2(2870.0f, -1064.6f), 2.0f),
-                    ("world-water-fox-run", new Vector2(551.8f, -1523.2f), new Vector2(551.8f, -1570.8f), 2.0f),
+                    ("world-water-fox-run", new Vector2(553.5f, -1606.5f), new Vector2(563.5f, -1584.0f), 2.0f),   // beside the brook: the old spot saw almost none of it
+                    ("world-water-dry-creek-ford", new Vector2(-1231.5f, -1711.0f), new Vector2(-1244.3f, -1728.3f), 2.2f),
                     ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
                     ("world-new-lighthouse", new Vector2(-3243.0f, 3262.0f), new Vector2(-3320.0f, 3300.0f), 2.0f),   // from the beach below it: a tree hid the tower from the old spot (B1984)
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),

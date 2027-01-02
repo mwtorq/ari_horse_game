@@ -347,6 +347,7 @@ The sea city's pale stone (`mer_tabby_diff.jpg`, `mer_tabby_nor.jpg`) is origina
 The branching coral's picture (`mer_staghorn_diff.jpg`, `mer_staghorn_nor.jpg`) is original procedural work made by `Tools/world/make_staghorn_tex.py`.
 The sea city's column and wall pictures (`mer_column_diff.jpg`, `mer_column_nor.jpg`, `mer_wall_diff.jpg`, `mer_wall_nor.jpg`) are original procedural work made by `Tools/world/mer_growth.py`.
 
+The water lilies' picture (`town_lily_diff.jpg`) is original procedural work made by `Tools/world/make_lily_tex.py`.
 The sunflowers' picture (`town_sunflower_diff.png`) is original procedural work made by `Tools/world/make_sunflower_sheet.py`.
 
 ## Game font (B700)
