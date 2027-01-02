@@ -109,6 +109,10 @@ Shader "Ranch/Tuft"
                 half level = dot(surfaceData.albedo, half3(0.3h, 0.59h, 0.11h));
                 surfaceData.albedo = lerp(surfaceData.albedo, level * lerp(half3(1.55h, 0.85h, 0.42h), half3(2.8h, 1.7h, 0.45h),
                     tuftLeaf.y), leaf) * tuftTone;
+                // The bright look's light and haze took the gold out of fall's straw: its lawns drew gray-khaki, blue in the shade
+                // (B2405, build 3770, style-fall-lane). Frosted blades stay white.
+                half straw = _TuftDrawn * _WorldFallGreen * smoothstep(0.75h, 0.5h, surfaceData.albedo.b / max(surfaceData.albedo.r, 0.001h));
+                surfaceData.albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.10h, 1.02h, 0.76h), straw);
                 return UniversalFragmentPBR(inputData, surfaceData);
             }
             #define UniversalFragmentPBR TuftPBR
@@ -117,7 +121,7 @@ Shader "Ranch/Tuft"
             struct TuftVaryings
             {
                 Varyings lit;
-                half3 tone : COLOR0;
+                centroid half3 tone : COLOR0;
                 float4 at : TEXCOORD15;      // the way from the camera to this spot, and fallen leaves
             };
 

@@ -59,7 +59,7 @@ Shader "World/TreeShade"
                 float4 positionCS : SV_POSITION;
                 float2 at : TEXCOORD0;               // meters along the shadow from its middle, meters across
                 nointerpolation float4 shape : TEXCOORD1;   // half length, half width, trunk's foot (along), taper
-                nointerpolation half2 look : TEXCOORD2;     // strength, this tree's own number
+                nointerpolation half3 look : TEXCOORD2;     // strength, this tree's own number, the light here
                 half fogFactor : TEXCOORD3;
             };
 
@@ -103,7 +103,7 @@ Shader "World/TreeShade"
 
                 o.at = float2(along - mid, across);
                 o.shape = float4(half_, wide, -mid, saturate(tall / max(wide, 0.01) - 1.2));
-                o.look = half2(dark * there, frac(foot.x * 0.137 + foot.z * 0.071) * 6.28);
+                o.look = half3(dark * there, frac(foot.x * 0.137 + foot.z * 0.071) * 6.28, sunny + sky);
                 o.fogFactor = ComputeFogFactor(pos.z);
                 return o;
             }
@@ -123,7 +123,13 @@ Shader "World/TreeShade"
                 clip(shade - 0.3);                                                           // a faint edge must not claim the stencil
                 half k = shade * i.look.x;
                 #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
-                    k *= ComputeFogIntensity(i.fogFactor);                                   // 0 with fog switched off, so only ask when it is on
+                    // 0 with fog switched off, so only ask when it is on. The patch darkens the mist as well as the grass behind
+                    // it, so it takes only the grass's own share of the light there: under far pines the shade stood out of the
+                    // haze as black dashes (B2399, build 3770, world-ridge-air).
+                    half clear = ComputeFogIntensity(i.fogFactor);
+                    half mist = dot(unity_FogColor.rgb, half3(0.30, 0.59, 0.11)) * (1.0 - clear);
+                    half grass = 0.09 * i.look.z * clear;
+                    k *= grass / max(grass + mist, 1e-4);
                 #endif
                 return half4(1.0 - k * half3(1.0, 0.97, 0.90), 1.0);                         // shade is a little bluer than sun
             }
