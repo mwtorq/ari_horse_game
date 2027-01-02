@@ -214,6 +214,9 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
+  - Long dark eyelashes hang from the upper lid and blink with it.
+  - A few long whiskers grow from the lips, chin and nostrils.
+  - The neck, hocks, knees and face are rounded, with no hard line of shade down the throat.
   - The Fjord's mane stands up thick from the whole length of its neck, cut in a curve and longest in the middle.
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
