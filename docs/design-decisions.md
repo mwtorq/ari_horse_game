@@ -1328,6 +1328,18 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The draw-less steps come after 10 seconds each instead of 20, also cut model detail and edge smoothing, and the second turns shadows off.
 - **Dec 31, 2:00 PM (B2004):** "Still took 10+ secs of black screen to teleport to horse market."
   A map trip waits only for the buildings within 150 m of the arrival; the rest load after you land.
+- **Dec 31, 8:59 PM (B2042):** "Android 3736 is unplayable because frames/sec is unstable and keeps going low."
+  The draw-less steps switch on under 24 frames a second, go to a third step, keep the game at an even 30, and a step needed twice stays on for the rest of the play.
+- **Jan 1, 2027 (B2042):** nothing that can wait is done on the main thread while you play.
+  A building's walls are made solid on a spare core before it appears, nearby places load in the background and switch on a few each picture, and no script searches the whole world on a timer.
+  Grass grows a strip a picture, the regular save is written on another thread, and the memory cleanup waits two minutes where there is memory to spare.
+- **Jan 1, 2027 (B2042):** the draw-less step a device needed is kept for that device's next start, so a phone that can't draw the full picture starts at an even pace instead of finding its step again each time.
+  Five good minutes still give a step back, and choosing a Frames setting on the Memory page starts from the full picture again.
+- **Jan 1, 2027 (B2042):** "Was unplayable for 30 secs or so then settled down."
+  The first look around a place is drawn behind the loading card, in the full and the Cooler look, so the stops it causes are not in play.
+- **Jan 1, 2027 (B2042):** "Unresponsiveness still not fixed."
+  Land that comes in is dressed by itself: nothing in play goes through the whole world again, and a job that must look at everything is spread over many pictures.
+  Every script is clocked in the build, and the Memory page names what held the game up since it started.
 
 ## 20. Profiles, saves and accounts
 
@@ -1350,6 +1362,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 9:12 PM:** cloud sign-in does not collect or store players' email addresses; asked whether the game should start asking for them, "no, leave it be" (B1703).
 - **Dec 28, 9:49 AM:** players can choose to set a made-up name for their cloud account, with "Set my name" on the Account page; it is optional and shows in Unity's Player Management ("Do it") (B1839).
 - **Dec 28, 9:50 AM:** the game also asks for that name when a player sets up their cloud profile, and they can skip it (B1839).
+- **Jan 1, 7:08 AM:** "Use latest" on the Which save? page takes the copy with the most play time, not the newest date ("So it should be by play time I suspect"); a profile's date moves only while it is played (B2095).
 
 ## 21. Builds, CI and repository
 
