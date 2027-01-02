@@ -413,11 +413,12 @@ def strand(p, top, side, length):
     """A ribbon of weed hanging down the ship's side, seen from both sides."""
     w, sway, u = weedy.uniform(0.025, 0.055), weedy.uniform(-0.10, 0.10), weedy.random()
     rows = []
-    for k in range(5):
-        t = k / 4
+    for k in range(7):
+        t = k / 6
         c = top + Vector((sway * t * t + 0.02 * math.sin(t * 5 + u * 6), side * 0.02 * math.sin(t * 4 + u * 9), -length * t))
-        h = w * (1 - 0.75 * t * t)
-        rows.append((c - Vector((h, 0, 0)), c + Vector((h, 0, 0)), t))
+        h = w * (0.55 + 0.6 * math.sin(math.pi * min(1, t * 1.1 + 0.08))) * (1 - 0.94 * t ** 3) * (1 + 0.16 * math.sin(t * 17 + u * 30))     # a frond: narrow where it grows, frilled, drawn to a point (flat strips with cut ends looked like tape, B1984)
+        q = 0.9 * math.sin(t * 5 + u * 20)                      # and it turns as it hangs
+        rows.append((c - Vector((h * math.cos(q), h * 0.5 * math.sin(q), 0)), c + Vector((h * math.cos(q), h * 0.5 * math.sin(q), 0)), t))
     for (a, b, s), (c, d, t) in zip(rows, rows[1:]):
         mid = (a + b + c + d) / 4
         for look in (-1, 1):
@@ -1085,16 +1086,18 @@ def sand():
     top = anchor(p, (12.2, -5.6, 0.15), 2.3, 0.62)
     chain(p, [top, (top.x + 0.4, top.y + 0.7, 0.10), (12.6, -3.8, 0.08), (13.3, -3.0, 0.08), (13.4, -2.0, 0.6), (13.5, -1.2, 2.6), (13.45, -0.65, 4.3)])
     for x, y, yaw, ly, s in ((3.4, -2.6, 0.4, 1, 1), (4.4, -3.7, 1.7, 1, 1), (-5.9, -5.3, 0.2, 1, 1), (-3.2, -5.6, 1.1, 0, 0.95), (2.6, 4.6, 2.4, 1, 1)):
-        barrel(p, (x, y, -0.05), yaw, ly, s)
-    crate(p, (-6.9, -4.7, -0.12), (0.95, 0.85, 0.8), 0.5, (0.22, 0.10))
-    crate(p, (3.0, 1.0, -0.15), (0.8, 0.8, 0.7), 1.0, (-0.2, 0.15))
-    cannon(p, (-1.6, -5.4, 0.0), 0.8, 0.0, False)
-    cannon(p, (6.9, 5.2, -0.03), 2.4, 0.0, False)
+        barrel(p, (x, y, -0.17 - 0.05 * math.sin(x * 9) if ly else -0.24), yaw, ly, s)      # years of sand have drifted against everything that fell (B1984)
+    crate(p, (-6.9, -4.7, -0.30), (0.95, 0.85, 0.8), 0.5, (0.22, 0.10))
+    crate(p, (3.0, 1.0, -0.28), (0.8, 0.8, 0.7), 1.0, (-0.2, 0.15))
+    cannon(p, (-1.6, -5.4, -0.09), 0.8, 0.0, False)
+    cannon(p, (6.9, 5.2, -0.11), 2.4, 0.0, False)
     for k in range(22):                                    # loose boards and broken ribs
         a, r = rnd.uniform(0, TAU), rnd.uniform(0, 1)
         c = Vector((2.6 + math.cos(a) * r * 3.2, math.sin(a) * 6.4 * r, 0.05)) if k < 13 else Vector((rnd.uniform(-11, 11), rnd.choice((-1, 1)) * rnd.uniform(4.6, 7.0), 0.04))
         d = Vector((math.cos(a * 3), math.sin(a * 3), rnd.uniform(-0.03, 0.10))) * rnd.uniform(0.5, 1.4)
-        p.beam(c - d, c + d + Vector((0, 0, 0.05)), rnd.uniform(0.2, 0.3), 0.07, rnd.choice(("w_wood", "w_weed", "w_weed")))
+        wide, wood = rnd.uniform(0.2, 0.3), rnd.choice(("w_wood", "w_weed", "w_weed"))
+        down = weedy.uniform(0.04, 0.16)                     # one end is under the sand
+        p.beam(c - d - Vector((0, 0, down)), c + d + Vector((0, 0, 0.05 - 0.25 * down)), wide * 0.85, 0.06, "w_dark" if wood == "w_weed" and weedy.random() < 0.7 else wood)
     find(p, "salvage", "WreckPlanks", (4.2, -5.6, 0.0), 30, amount=3)
     find(p, "coinpile", "DiveCoins", (2.7, -1.2, 0.0), 300, coins=15)
     find(p, "coinpile", "DiveCoins", (-4.5, -4.6, 0.0), 80, coins=15)
@@ -1105,6 +1108,19 @@ def sand():
         dress(p, "Kelp", (x, y, 0), s)
     for x, y, s, k in ((-9.8, 4.9, 1.0, 1), (-12.3, 3.6, 0.6, 2), (8.8, -4.6, 0.9, 2), (13.9, 3.4, 1.1, 1), (-1.6, 5.2, 0.55, 2), (5.8, -4.9, 0.5, 1)):
         dress(p, "MerBoulder%d" % k, (x, y, -0.12), s)
+    # sea grass and broken shell have settled along her sides and in the lee of what fell (B1984: her goods stood on bare sand)
+    spots = [(x, y, 0.9) for x, y in ((3.4, -2.6), (4.4, -3.7), (-5.9, -5.3), (-3.2, -5.6), (2.6, 4.6), (-6.9, -4.7), (-1.6, -5.4), (6.9, 5.2), (12.2, -5.6))] * 2
+    spots += [(-13 + 1.45 * k + weedy.uniform(-0.5, 0.5), s * weedy.uniform(4.3, 6.2), 0.6) for k in range(20) for s in (-1, 1)]
+    spots += [(weedy.uniform(-17, 18), weedy.choice((-1, 1)) * weedy.uniform(6.5, 11), 1.0) for _ in range(34)]
+    grown = []
+    for x, y, r in spots:
+        a = weedy.uniform(0, TAU)
+        q = Vector((x + r * math.cos(a), y + r * math.sin(a), 0))
+        if any((q - (f[0].M @ f[3]).xy.to_3d()).length < 1.3 for f in FINDS) or any((q - o).length < 1.15 for o in grown):
+            continue
+        grown.append(q)
+        model, size = weedy.choice((("DiveSeaGrass", 1.0), ("DiveSeaGrass", 1.35), ("SeaMeadow", 0.75), ("SeaMeadow", 0.55), ("SeaLitter", 0.8), ("SeaOutcrop", 0.6)))
+        DRESS.append((p, model, q, size * weedy.uniform(0.8, 1.2), weedy.uniform(-30, 30)))
     return p
 
 
@@ -1370,10 +1386,17 @@ def picture(path, eye, at, lens, res=(1000, 620), clear=False, samples=20):
     bpy.ops.render.render(write_still=True)
 
 
+GROWS = ("DiveSeaGrass", "SeaMeadow", "SeaLitter", "SeaOutcrop")       # these live on the sand only
+
+
 def settle(ship):
     """Sets every find down on what is under it: the deck, a table, or the sand that has drifted into the hold."""
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co for v in ship.data.vertices], [p.vertices for p in ship.data.polygons])
+    for d in [d for d in DRESS if d[1] in GROWS]:            # none through a plank, a barrel or the hull over it
+        q = d[0].M @ d[2]
+        if any(tree.ray_cast(q + Vector((dx, dy, 1.6)), Vector((0, 0, -1)), 1.55)[0] for dx, dy in ((0, 0), (0.3, 0), (-0.3, 0), (0, 0.3), (0, -0.3))):
+            DRESS.remove(d)
     for many in (FINDS, DRESS):
         for k, f in enumerate(many):
             part, at = f[0], f[3] if many is FINDS else f[2]

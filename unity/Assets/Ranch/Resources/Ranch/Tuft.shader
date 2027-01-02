@@ -128,6 +128,16 @@ Shader "Ranch/Tuft"
                 // A grassed mound (cutoff 0: the wine cellar's hill, WorldTown) is this lawn's ground on a model. Its blades stand
                 // up whatever the slope, so it is lit nearer to level ground: its far side was an emerald slab (build 3769).
                 if (_Cutoff < 0.01h) input.normalOS = normalize(lerp(input.normalOS, normalize(TransformWorldToObjectDir(float3(0.0, 1.0, 0.0))), 0.6));
+                // Snow drifts over the dry grass: every clump stood clear at the same height, as if planted in rows (B2365, build
+                // 3769, season-horse-winter). The snow's low places are those of the stubble past the last tuft (WorldStubbleLook).
+                else if (_WorldStubble * _WorldFarGrainOn > 0.5h)
+                {
+                    float3 foot = TransformObjectToWorld(input.positionOS.xyz);
+                    half low = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, foot.xz * (1.0 / 13.0), 1.0).g * 0.55h
+                             + SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, foot.xz * (1.0 / 61.0), 1.0).g * 0.45h;
+                    foot.y -= 0.19 * (1.0 - smoothstep(0.42h, 0.60h, low));
+                    input.positionOS.xyz = TransformWorldToObject(foot);
+                }
                 o.lit = LitPassVertex(input);
                 o.tone = half3(1.0h, 1.0h, 1.0h);
                 o.at = float4(0.0, 0.0, 0.0, 0.0);
