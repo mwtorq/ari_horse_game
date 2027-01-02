@@ -8,6 +8,8 @@ Material names are the contract with RanchSceneBuilder.cs (it assigns URP materi
 """
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board_grain
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 ART = argv[-1]
@@ -96,6 +98,7 @@ class Mesh:
         self.bm.free()
         for m in self.mats:
             me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        board_grain.grain(me)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
         for p in me.polygons:
@@ -475,6 +478,9 @@ m = Mesh("FenceBoard")
 m.box("fence_white", (0, 0, 0.55), (0.13, 0.13, 1.6))
 for z in (0.45, 0.8, 1.15):
     m.box("fence_white", (SEG / 2, -0.085, z), (SEG + 0.06, 0.035, 0.14))
+for v in m.bm.verts:              # a rail starts 3 mm behind the end of the one before it, so the two never flicker at the post
+    if abs(v.co.x + 0.03) < 0.002 and v.co.y < -0.06:
+        v.co.y += 0.003
 export([m.finish()], "FenceBoard")
 clear()
 
@@ -488,7 +494,7 @@ GATE = 3.6
 m = Mesh("FenceGate")
 m.box("fence_white", (0, 0, 0.6), (0.16, 0.16, 1.7))
 for z in (0.3, 0.72, 1.14):
-    m.box("fence_white", (GATE / 2, -0.12, z), (GATE - 0.2, 0.04, 0.12))
+    m.box("fence_white", (GATE / 2, -0.12, z), (GATE - 0.21, 0.04, 0.12))
 for x in (0.15, GATE - 0.15):
     m.box("fence_white", (x, -0.12, 0.72), (0.1, 0.045, 1.0))
 m.beam("fence_white", (0.2, -0.15, 0.3), (GATE - 0.2, -0.15, 1.14), 0.04, 0.12)

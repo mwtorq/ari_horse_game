@@ -46,6 +46,8 @@ namespace CityLife
 
         public CityCar[] cars = new CityCar[0];
         public CityWalker[] walkers = new CityWalker[0];
+        /// <summary>People on bicycles, by day and in dry weather (B2392). As many walkers fewer are out, so the street is no heavier to draw.</summary>
+        public CityCar[] bikes = new CityCar[0];
 
         // ------------------------------------------------------------------ rules
         /// <summary>Cars keep this far right of the street's center line; riders a little nearer the curb, between the
@@ -108,7 +110,7 @@ namespace CityLife
         }
         readonly System.Random rng = new System.Random();
         float tickAt, horsesAt;
-        int carCap, walkerCap;
+        int carCap, walkerCap, bikeCap;
         bool inCity;
 
         void Awake()
@@ -122,6 +124,8 @@ namespace CityLife
             walkerCap = Mathf.Min(walkers.Length, low ? 22 : 32);   // a quarter of them children (B1416)
             if (GetComponent<BusRide>() == null) gameObject.AddComponent<BusRide>();       // riding the bus (B1547)
             foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
+            bikeCap = Mathf.Min(bikes.Length, low ? 2 : 3);
+            foreach (var b in bikes) if (b != null) { b.life = this; b.gameObject.SetActive(false); }
             foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
         }
 
@@ -352,9 +356,11 @@ namespace CityLife
         }
 
         /// <summary>A moving car within <paramref name="reach"/> of the line a to b.</summary>
-        public bool CarClose(Vector3 a, Vector3 b, float reach)
+        public bool CarClose(Vector3 a, Vector3 b, float reach) => Close(cars, a, b, reach) || Close(bikes, a, b, reach);
+
+        static bool Close(CityCar[] some, Vector3 a, Vector3 b, float reach)
         {
-            foreach (var c in cars)
+            foreach (var c in some)
             {
                 if (c == null || !c.gameObject.activeSelf) continue;
                 Vector3 p = c.transform.position;
@@ -511,6 +517,9 @@ namespace CityLife
                 if (w != null && w.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = w.transform.position, r = 0.4f, who = w });
             foreach (var c in cars)
                 if (c != null && c.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = c.transform.position, r = c.halfWidth, who = c });
+            int riding = 0;
+            foreach (var b in bikes)
+                if (b != null && b.gameObject.activeSelf) { riding++; Obstacles.Add(new Obstacle { pos = b.transform.position, r = b.halfWidth, who = b }); }
 
             if (Time.time < tickAt) return;
             tickAt = Time.time + 0.5f;
@@ -531,7 +540,9 @@ namespace CityLife
             var cam = Camera.main;
             float hour = Hour;
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
-            Tend<CityWalker>(walkers, walkerCap, Busy(hour, false) * WalkerShare, WalkGone, cam, me, SpawnWalker);
+            bool cycling = hour >= 7f && hour < 19f && RanchClock.Overcast < 0.6f;
+            Tend<CityCar>(bikes, bikeCap, cycling ? 1f : 0f, CarGone, cam, me, SpawnCar);
+            Tend<CityWalker>(walkers, walkerCap, Mathf.Max(0f, Busy(hour, false) * WalkerShare - riding / Mathf.Max(1f, walkerCap)), WalkGone, cam, me, SpawnWalker);
             // The people in the far streets (B2196, CityLife/FarWalkers): as many of them out as the hour has here. 1 is nobody, 2 everybody.
             Shader.SetGlobalFloat(FarCrowdId, 1f + Mathf.Clamp01(Busy(hour, false)));
             TendRiders(cam, me, hour);
@@ -558,6 +569,7 @@ namespace CityLife
         void ClearAll()
         {
             foreach (var c in cars) if (c != null) c.gameObject.SetActive(false);
+            foreach (var b in bikes) if (b != null) b.gameObject.SetActive(false);
             foreach (var w in walkers) if (w != null) w.gameObject.SetActive(false);
             for (int i = riders.Count - 1; i >= 0; i--) Release(i);
         }
@@ -610,7 +622,7 @@ namespace CityLife
                 Vector3 dir = (pb - pa).normalized, right = new Vector3(dir.z, 0f, -dir.x);
                 float len = Vector3.Distance(pa, pb) - 2f * StopBack;
                 float along = (float)rng.NextDouble() * len;
-                Vector3 p = pa + dir * (StopBack + along) + right * LaneOff;
+                Vector3 p = pa + dir * (StopBack + along) + right * (car.bike ? RideOff : LaneOff);
                 float d = Flat(p - me).magnitude;
                 if (d < CarNear || d > CarFar) continue;
                 // First a street you can look along, out of your view; then anywhere a building stands between (B2168).
@@ -698,12 +710,14 @@ namespace CityLife
         public bool CarWithin(Vector3 p, float r, CityCar not)
         {
             foreach (var c in cars) if (c != null && c != not && c.gameObject.activeSelf && Flat(c.transform.position - p).sqrMagnitude < r * r) return true;
+            foreach (var b in bikes) if (b != null && b != not && b.gameObject.activeSelf && Flat(b.transform.position - p).sqrMagnitude < r * r) return true;
             return false;
         }
 
         bool Crowded(Vector3 p, float r)
         {
             foreach (var c in cars) if (c != null && c.gameObject.activeSelf && Flat(c.transform.position - p).sqrMagnitude < r * r) return true;
+            foreach (var b in bikes) if (b != null && b.gameObject.activeSelf && Flat(b.transform.position - p).sqrMagnitude < r * r) return true;
             return false;
         }
 
@@ -720,7 +734,7 @@ namespace CityLife
             foreach (var w in walkers)
             {
                 if (on >= wantOn) break;
-                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip) continue;
+                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip || w.push != null) continue;      // a stroller (B2387) goes past the bus
                 if (Flat(w.transform.position - mid).magnitude > (w.WaitingForBus ? 11f : 8f)) continue;
                 // Not through the shelter: someone with a solid between them and the door lets this one go (B2198).
                 Vector3 door = on % 2 == 0 ? front : rear;
@@ -749,7 +763,7 @@ namespace CityLife
             for (int k = 0, n = 0; k < walkers.Length && n < off && k < walkerCap; k++)
             {
                 var w = walkers[k];
-                if (w == null || w.gameObject.activeSelf || w.child) continue;
+                if (w == null || w.gameObject.activeSelf || w.child || w.push != null) continue;
                 w.gameObject.SetActive(true);
                 // From the back door away behind the shelter, from the front door away ahead of it, never through it (B2198).
                 bool atFront = n % 2 == 1;

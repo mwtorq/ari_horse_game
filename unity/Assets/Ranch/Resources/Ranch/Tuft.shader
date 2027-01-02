@@ -152,7 +152,7 @@ Shader "Ranch/Tuft"
                     // shows the same clumps there as light and dark alone (StyleTerrainPasses), so its tufts do too.
                     o.at = float4(p - _WorldSpaceCameraPos, WorldLeafFall(p.xz));
                     look = lerp(look, dot(look, half3(0.3h, 0.59h, 0.11h)).xxx, _TuftDrawn);
-                    o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(0.7h, 1.0h, past));
+                    o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(0.7h, 1.0h, past)) * WorldHorseShade(p);
                 }
                 return o;
             }
