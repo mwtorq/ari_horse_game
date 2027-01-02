@@ -82,13 +82,14 @@ namespace CityLife
                 Vector3 f = seat.forward, u = seat.up, r = seat.right;
                 Vector3 foot = seat.position + f * Mathf.Lerp(0.27f, 0.6f, (v + 1f) * 0.5f) - u * Mathf.Lerp(0.40f, 0.18f, (v + 1f) * 0.5f);
                 // Lean back with the legs out going forward, sit up and tuck in coming back (how a child pumps a swing).
-                float lean = Mathf.Lerp(6f, -20f, (v + 1f) * 0.5f);
+                float lean = Mathf.Lerp(-3f, -20f, (v + 1f) * 0.5f);
+                const float grasp = 0.70f;                             // at the ears, elbows bent down in front: held at shoulder height they stuck out behind (B2434)
                 Sit(k, seat.position, seat.rotation,
                     foot - r * 0.09f, foot + r * 0.09f, f,
-                    seat.position + u * 0.46f - r * 0.22f, seat.position + u * 0.46f + r * 0.22f, -f - u, lean, r);
+                    seat.position + u * grasp - r * 0.22f, seat.position + u * grasp + r * 0.22f, f * 0.9f - u, lean, r);
                 // A fist round each chain, thumb up and knuckles forward.
                 for (int s = 0; s < 2; s++)
-                    Hold(k, s == 0, seat.position + u * 0.46f + r * (s == 0 ? -0.22f : 0.22f), f, -u, -f - u, 0.022f, 50f, 120f, 175f);
+                    Hold(k, s == 0, seat.position + u * grasp + r * (s == 0 ? -0.22f : 0.22f), f, -u, f * 0.9f - u + r * (s == 0 ? 0.12f : -0.12f), 0.022f, 50f, 120f, 175f);
             }
             for (int i = 0; i < seesawKids.Length && i < seesawSeats.Length; i++)
             {
