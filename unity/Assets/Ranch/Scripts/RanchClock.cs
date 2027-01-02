@@ -29,6 +29,9 @@ namespace Ranch
         /// <summary>0 in open country, 1 among the city's buildings (eased by CityLife.CityLife, B2132): by day the light that
         /// sunlit walls, glass and pavement throw into a street's shade, and an eye that has got used to it.</summary>
         public static float StreetDay;
+        /// <summary>0 in open country, 1 in the red canyon country (eased by World.HallLight, B1984): by day the light its sunlit
+        /// sand and walls throw into the shade.</summary>
+        public static float RedDay;
         /// <summary>0 under a clear sky to 1 under a gray one: rain and snow bring their own clouds (set by Rider.SeasonFall, B2336).</summary>
         public static float Overcast;
         static readonly int OvercastId = Shader.PropertyToID("_Overcast");
@@ -76,6 +79,21 @@ namespace Ranch
         /// its sunny side bright. With the fill above, sunlit pavement has about 2.5 times the light of pavement in shade, and the
         /// shade is as light as it was.</summary>
         public const float StreetDaySun = 1.58f;          // times open country's, which is 1.2 itself (B2314)
+        /// <summary>How much more fill light the red canyon country has by day (B1984, screen values). Its shade took the light of green
+        /// country, blue from above and olive from the sides, which red rock hardly throws back: it came out near black, a tenth as
+        /// bright as the sun beside it (build 3770, world-new-canyon-shade). Real canyon shade glows, lit by the sunny sand and the
+        /// wall across the way.</summary>
+        public static readonly Color RedDaySky = new Color(1.16f, 1.04f, 0.95f), RedDaySide = new Color(1.46f, 1.19f, 1.04f), RedDayGround = new Color(2.0f, 1.42f, 1.30f);
+
+        /// <summary>How far into the red canyon country a spot lies: 0 outside, 1 well inside. The land's red rock paint reaches from
+        /// x 150 to 1500 and z -4350 to -2650.</summary>
+        public static float RedLand(Vector3 at)
+        {
+            if (at.y < -50f) return 0f;                                  // the sea's and the opening's own stages
+            float x = Mathf.Max(Mathf.Abs(at.x - 825f) - 560f, 0f), z = Mathf.Max(Mathf.Abs(at.z + 3500f) - 740f, 0f);
+            return Mathf.SmoothStep(1f, 0f, Mathf.Sqrt(x * x + z * z) / 220f);
+        }
+
         /// <summary>The same after dark, where the street lamps are (B2116). What comes down on a street is lamplight and a lit-up
         /// sky, twice what it was (B2406): halfway along a block the roadway was darker than the night sky above it.</summary>
         static readonly int CityGlowId = Shader.PropertyToID("_CityGlow");
@@ -323,6 +341,14 @@ namespace Ranch
                     sun.intensity *= Mathf.Lerp(1f, StreetDaySun, fill);
                     sun.shadowStrength = Mathf.Lerp(DayShadow, StreetShadow, fill);
                 }
+            }
+            if (RedDay > 0f && !Style.StyleLook.On)
+            {
+                // The low sun leaves the sand itself in shade, and snow is not red.
+                float red = Mathf.Clamp01(RedDay) * (1f - inside) * day01 * (1f - 0.5f * lowSun) * (1f - 0.7f * Overcast) * (season == 3 ? 0.6f : 1f);
+                RenderSettings.ambientSkyColor *= Color.Lerp(Color.white, RedDaySky, red);
+                RenderSettings.ambientEquatorColor *= Color.Lerp(Color.white, RedDaySide, red);
+                RenderSettings.ambientGroundColor *= Color.Lerp(Color.white, RedDayGround, red);
             }
             float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
             Shader.SetGlobalFloat(CityGlowId, street);                       // both skies: a warm haze and few stars over the city (B2432)

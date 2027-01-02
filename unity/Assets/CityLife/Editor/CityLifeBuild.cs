@@ -7336,6 +7336,14 @@ namespace CityLife.EditorTools
             float k = cl != null && cl.nodes.Length > 0 ? cl.DayFill(cam.transform.position) : 0f;
             bool day = RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight && !global::Style.StyleLook.On
                        && Mathf.Abs(sky.r - Ranch.RanchClock.DaySky.r) + Mathf.Abs(sky.g - Ranch.RanchClock.DaySky.g) + Mathf.Abs(sky.b - Ranch.RanchClock.DaySky.b) < 0.02f;      // RanchSceneBuilder's day
+            float red = cam != null ? Ranch.RanchClock.RedLand(cam.transform.position) : 0f;       // the red canyon's own day light (B1984)
+            if (day && k <= 0f && red > 0f)
+            {
+                RenderSettings.ambientSkyColor = sky * Color.Lerp(Color.white, Ranch.RanchClock.RedDaySky, red);
+                RenderSettings.ambientEquatorColor = side * Color.Lerp(Color.white, Ranch.RanchClock.RedDaySide, red);
+                RenderSettings.ambientGroundColor = ground * Color.Lerp(Color.white, Ranch.RanchClock.RedDayGround, red);
+                return () => { RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = side; RenderSettings.ambientGroundColor = ground; };
+            }
             if (k <= 0f || !day) return () => { };
             RenderSettings.ambientSkyColor = sky * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySky, k);
             RenderSettings.ambientEquatorColor = side * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySide, k);
