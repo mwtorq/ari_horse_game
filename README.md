@@ -2090,6 +2090,8 @@ Use those only for testing a branch.
   - The Western saddle's belly straps lie on the coat and move with it as the horse walks, turns or grazes.
   - Its stirrup flaps lie whole over the woven blanket on every breed, where the blanket used to cut through the back edge of the right one.
   - The edge of the saddle pad stands just clear of the coat all the way around.
+  - The rope halter is a real one: braided rope, doubled over the nose and up the cheeks, tied in knots at the nose, the cheeks, the throat and the chin, with a loop for the lead and a loose end on the near side.
+    - It lies on the head of every breed and turns with it when the horse grazes.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
@@ -2391,6 +2393,8 @@ Use those only for testing a branch.
     - A tour stop counts only when your tourists have reached it too.
     - When fewer horses are free, the tour starts with a smaller group and the rest join behind you as you ride.
   - As a **horse cart driver** you sit on the front bench of your own two-wheeled cart with the reins in your hands, and your horse pulls it in harness.
+    - The harness is black leather with stitched edges and steel buckles: a breast collar, a padded back strap with rings for the reins, a girth, a strap along the spine to the tail, and a wide strap behind the thighs that holds the cart back.
+    - Its straps lie on the coat of a pony or a draft horse at a walk and a trot, and leather loops hold the cart's shafts.
     - Buy the cart at Mark's Equipment for 300 coins, and the job is unlocked.
     - Each shift has four rides: help your passenger up onto the back bench, drive to where they are going, and help them down; the next one waits by that door.
     - A ride pays 2 coins for every 100 yards along the streets, and at least 5, on top of the shift's pay.

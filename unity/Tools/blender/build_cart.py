@@ -20,7 +20,7 @@ if HORSE: bpy.ops.wm.open_mainfile(filepath=HORSE)
 else: bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 MATS = {"cart_wood": ((.30, .17, .085), .5, 0), "cart_paint": ((.045, .115, .075), .38, 0), "cart_iron": ((.05, .05, .055), .45, .6),
-        "cart_tire": ((.16, .155, .15), .7, .3), "cart_leather": ((.20, .095, .045), .5, 0), "cart_brass": ((.70, .50, .20), .3, .9), "cart_glass": ((.85, .80, .62), .15, 0)}
+        "cart_tire": ((.16, .155, .15), .7, .3), "cart_leather": ((.20, .095, .045), .5, 0), "cart_strap": ((.022, .017, .014), .7, 0), "cart_brass": ((.70, .50, .20), .3, .9), "cart_glass": ((.85, .80, .62), .15, 0)}
 mats = {}
 for n, (c, r, m_) in MATS.items():
     m = bpy.data.materials.new(n); m.use_nodes = True; p = m.node_tree.nodes["Principled BSDF"]
@@ -121,7 +121,10 @@ for sg in (-1, 1):
     lathe(BODY, "cart_brass", [(.0, -.026), (.012, -.024), (.021, -.012), (.022, .03)], (sg * .375, -2.80, .925), "Y", 12)
     tube(BODY, "cart_iron", [(sg * .49, -1.98, .945), (sg * .505, -2.02, .97), (sg * .50, -2.10, .955)], .006, 6)       # the hook that stops the tug
     # trace: from the bar to the horse's collar, inside the shaft
-    tube(BODY, "cart_leather", curve([(sg * .34, -.74, FL - .01), (sg * .375, -1.35, .89), (sg * .395, -2.05, .97), (sg * .40, -2.42, .99)], 5), 0, flat=(.034, .008), up=(1, 0, 0))
+    tube(BODY, "cart_strap", curve([(sg * .34, -.74, FL - .01), (sg * .375, -1.35, .89), (sg * .395, -2.05, .97), (sg * .40, -2.42, .99)], 5), 0, flat=(.034, .008), up=(1, 0, 0))
+    # the breeching strap's loop around the shaft (B1984): two turns and the end tucked through
+    at_ = min(c, key=lambda p: abs(p[1] + 2.20))
+    for k in (-.019, .019): lathe(BODY, "cart_strap", [(.021, k - .014), (.0265, k - .013), (.0275, k), (.0265, k + .013), (.021, k + .014)], tuple(at_), "Y", 16)
     # step
     tube(BODY, "cart_iron", [(sg * .46, -.42, FL), (sg * .58, -.44, .70), (sg * .60, -.44, .47), (sg * .62, -.44, .45)], .011, 6)
     box(BODY, "cart_iron", (sg * .62, -.44, .45), (.15, .13, .014), bevel=.004)

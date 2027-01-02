@@ -1809,16 +1809,33 @@
   },
   {
    "name": "tack_halter_red",
-   "base": "",
-   "normal": "",
+   "base": "Textures/tack_rope_diff.png",
+   "normal": "Textures/tack_rope_nor.png",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.55,
-    0.07,
-    0.06
+    0.74,
+    0.09,
+    0.075
    ],
-   "smoothness": 0.25,
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_strap",
+   "base": "Textures/tack_strap_diff.png",
+   "normal": "Textures/tack_strap_nor.png",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.24,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.0,
