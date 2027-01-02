@@ -260,6 +260,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] gardens and street trees far off: {FarGreen(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window displays: {WindowDisplays(cl, life.transform, data.props)}");
             ParkedCars(cl, life.transform, world);
+            Debug.Log($"[CityLife] parking signs: {CurbSigns(cl, life.transform)}");
 
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
@@ -2040,6 +2041,99 @@ namespace CityLife.EditorTools
                 mr.receiveShadows = false;
             }
             Debug.Log($"[CityLife] parked cars far off: {spots.Length - unpainted} cards in {chunks.Count} meshes, {looks.Count} different cars");
+        }
+
+        /// <summary>
+        /// Parking signs along the curbs (B2521, Tools/city/build_curb_signs.py): two steel posts to a sidewalk, just behind the
+        /// curb and outside the walkers' line, their plates turned toward the traffic that comes. Where cars park, a post allows two
+        /// hours, or keeps the curb clear for the street sweeper; where none may, it says so or keeps the place for trucks. Every
+        /// place has its own sign, out of a pool that a <see cref="CityParking"/> moves to the posts round you.
+        /// </summary>
+        static string CurbSigns(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/Curb_Signs";
+            const float Shown = 50f, Out = 7.22f;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var kinds = model != null ? Enumerable.Range(0, 4).Select(k => model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Curb_Sign_" + k)).ToArray() : new MeshFilter[1];
+            if (kinds.Any(k => k == null) || col == null || lit == null) { Debug.LogWarning("[CityLife] parking signs FAIL: Curb_Signs files missing"); return "none"; }
+            var parked = cl.GetComponentsInChildren<CityParking>(true).FirstOrDefault(q => q.farCopies && q.anySort);
+            if (parked == null) { Debug.LogWarning("[CityLife] parking signs FAIL: no parked cars to go by"); return "none"; }
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
+            var rnd = new System.Random(2521);
+            int left = 0;
+            Physics.SyncTransforms();
+            for (int s = 0; s < cl.segA.Length; s++)
+                foreach (int side in new[] { -1, 1 })
+                    foreach (int half in new[] { -1, 1 })
+                    {
+                        double along = rnd.NextDouble(), pick = rnd.NextDouble(), turn = rnd.NextDouble();
+                        Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                        Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                        if (Beside(cl, s, r) != Walk.Wide) continue;                     // on a narrow one people walk nearer the curb
+                        bool put = false;
+                        for (int k = 0; k < 4 && !put; k++)
+                        {
+                            Vector3 c = (pa + pb) * 0.5f + d * (half * (float)(7.0 + (along * 12.0 + k * 3.0) % 12.0)) + r * Out;
+                            c.y = cl.walkY;
+                            if (!Clear(c + Vector3.up * 1.45f, new Vector3(0.18f, 1.2f, 0.18f), Quaternion.LookRotation(d))) continue;
+                            if (!Physics.Raycast(c + Vector3.up * 0.2f, Vector3.down, out RaycastHit floor, 1f, ~(1 << 2), QueryTriggerInteraction.Ignore) || Mathf.Abs(floor.point.y - cl.walkY) > 0.04f) continue;
+                            if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 100f)) continue;
+                            if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 1.5f)) continue;
+                            bool cars = parked.spots.Any(q => CityLife.Flat(q - c).sqrMagnitude < 25f);
+                            // The traffic on this side goes along d * side: the plates face it, turned a third of the way to the street.
+                            Vector3 face = -d * (side * 0.82f) - r * 0.57f;
+                            spots.Add(c);
+                            yaws.Add(Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg + (float)(turn * 16.0 - 8.0));
+                            sorts.Add(cars ? (pick < 0.6 ? 0 : 1) : pick < 0.7 ? 2 : 3);
+                            put = true;
+                        }
+                        if (!put) left++;
+                    }
+            if (spots.Count < 40) Debug.LogWarning($"[CityLife] parking signs FAIL: room for only {spots.Count}");
+            if (spots.Count == 0) return "none";
+
+            var mat = new Material(lit) { name = "Curb_Signs" };
+            mat.SetTexture("_BaseMap", col); mat.SetFloat("_Smoothness", 0.42f);
+            var holder = new GameObject("Parking signs").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            // the sorts mixed through the pool, as a 3 GB device uses only its first half
+            int[] pattern = { 0, 1, 2, 0, 1, 2, 0, 3 };
+            var pool = new List<GameObject>(); var poolSorts = new List<int>();
+            float view = 2f * Mathf.Tan(30f * Mathf.Deg2Rad), size = 0f;
+            for (int k = 0; k < 24; k++)
+            {
+                int kind = pattern[k % pattern.Length];
+                var at = new GameObject("ParkingSign_" + k).transform;
+                at.SetParent(holder, false);
+                var go = UnityEngine.Object.Instantiate(kinds[kind].gameObject, at);
+                go.name = kinds[kind].name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                var post = at.gameObject.AddComponent<CapsuleCollider>();
+                post.center = new Vector3(0f, 1.38f, 0f); post.height = 2.76f; post.radius = 0.04f;
+                var lods = at.gameObject.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.05f, new Renderer[] { mr }) });
+                lods.RecalculateBounds();
+                lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, lods.size / (Shown * view)), new Renderer[] { mr }) });
+                size = Mathf.Max(size, lods.size);
+                at.gameObject.SetActive(false);
+                pool.Add(at.gameObject); poolSorts.Add(kind);
+            }
+            var mover = holder.gameObject.AddComponent<CityParking>();
+            mover.life = cl;
+            mover.spots = spots.ToArray(); mover.yaws = yaws.ToArray();
+            mover.cars = pool.ToArray();
+            mover.halves = Enumerable.Repeat(new Vector3(0.1f, 1.1f, 0.1f), pool.Count).ToArray();
+            mover.placeSorts = sorts.ToArray(); mover.poolSorts = poolSorts.ToArray();
+            mover.lodSize = size; mover.lodEnd = size / (Shown * view);
+            return $"{spots.Count} posts ({string.Join(", ", Enumerable.Range(0, 4).Select(k => sorts.Count(q => q == k)))} of the four kinds), {left} places had no room, a pool of {pool.Count}";
         }
 
         /// <summary>
