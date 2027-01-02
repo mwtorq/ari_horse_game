@@ -448,6 +448,8 @@ class Mesh:
         bpy.context.scene.collection.objects.link(ob)
         dg = bpy.context.evaluated_depsgraph_get()
         me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        while me.uv_layers:                 # the words bring an empty picture layer of their own, which became the whole model's first (B2445)
+            me.uv_layers.remove(me.uv_layers[0])
         old = set(self.bm.faces)
         oldv = set(self.bm.verts)
         self.bm.from_mesh(me)
