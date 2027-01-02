@@ -36,6 +36,9 @@ def material(name, base_override=None, tint=(1,1,1)):
         mix.inputs["Factor"].default_value = 1; mix.inputs[7].default_value = (*(c ** 2.2 for c in tint), 1)      # Unity reads a tint as sRGB
         nt.links.new(t.outputs["Color"], mix.inputs[6]); nt.links.new(mix.outputs[2], p.inputs["Base Color"])
         if spec.get("alphaClip", 0) > 0: nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
+        if spec.get("occlusion") and not spec.get("tile"):       # as in the game, a hollow mirrors no sky
+            o = nt.nodes.new("ShaderNodeTexImage"); o.image = img(spec["occlusion"], True); half = nt.nodes.new("ShaderNodeMath"); half.operation = 'MULTIPLY'; half.inputs[1].default_value = 0.5
+            nt.links.new(o.outputs["Color"], half.inputs[0]); nt.links.new(half.outputs[0], p.inputs["Specular IOR Level"])
         if spec.get("tile", 0) > 0:
             at = nt.nodes.new("ShaderNodeUVMap"); big = nt.nodes.new("ShaderNodeMapping"); big.inputs["Scale"].default_value = (spec["tile"],) * 3
             nt.links.new(at.outputs[0], big.inputs[0]); nt.links.new(big.outputs[0], t.inputs[0])
@@ -716,6 +719,68 @@ def lie(arm, foal, lift, breed={}):
     return max(-elbow * (1 - gap), ground - min(z(pb) for pb in low))
 
 
+HARD = ("_Toe_",)          # the sole keeps its edge
+
+
+def soft_normals(o):
+    """The model's file keeps hard creases at some 480 points (down the throat, over the hocks and knees, round the brow, cheek and nostrils),
+    which drew a sharp line of shade across a round horse (B1984). Every point gets one normal, the middle of those that meet there,
+    except the edge of the sole. Sides that face away from each other, such as the two faces of an ear's rim, stay apart. Same as
+    RanchImportRules.SoftCreases."""
+    me = o.data; names = {g.index: g.name for g in o.vertex_groups}; at = {}; out = [tuple(l.normal) for l in me.loops]; made = 0
+    for l in me.loops: at.setdefault(tuple(round(c, 4) for c in o.matrix_world @ me.vertices[l.vertex_index].co), []).append(l.index)
+    for ls in at.values():
+        v = me.vertices[me.loops[ls[0]].vertex_index]
+        if not v.groups or any(h in names[max(v.groups, key=lambda g: g.weight).group] for h in HARD): continue
+        own = []
+        for i in ls:
+            n = Vector(out[i]).normalized()
+            if not any(n.dot(m) > .999 for m in own): own.append(n)
+        if len(own) < 2: continue
+        made += 1; new = [sum((m for m in own if m.dot(n) > SOFT), Vector()).normalized() for n in own]
+        for i in ls:
+            n = Vector(out[i]).normalized(); out[i] = tuple(new[max(range(len(own)), key=lambda k: own[k].dot(n))])
+    me.normals_split_custom_set(out); print("soft creases", o.name, made)
+
+
+SOFT = -0.17
+
+
+def face_hairs(o):
+    """Eyelashes and feelers on the coat's own mesh, from horse_face_hairs.json. Same as BreedSetup.FaceHairs."""
+    import bmesh
+    F = json.load(open(os.path.join(ART, "..", "Data", "horse_face_hairs.json"))); me = o.data; uv = me.uv_layers[0].data; S = F["steps"]
+    at = {}
+    for l in me.loops: at.setdefault((round(uv[l.index].uv.x, 4), round(uv[l.index].uv.y, 4)), l.vertex_index)
+    def find(u, v):
+        for a in (0, 1e-4, -1e-4):
+            for b in (0, 1e-4, -1e-4):
+                k = at.get((round(u + a, 4), round(v + b, 4)))
+                if k is not None: return k
+    keep = [tuple(l.normal) for l in me.loops]; V, B, N = [], [], []; missing = 0
+    for h in F["hairs"]:
+        c = h["corners"]; ids = [find(c[i], c[i + 1]) for i in (0, 2, 4)]
+        if None in ids: missing += 1; continue
+        a, b, d = (me.vertices[i].co for i in ids); e1, e2 = b - a, d - a; n = e1.cross(e2); size = math.sqrt(n.length); n.normalize()
+        out = sum((me.vertices[i].normal for i in ids), Vector())
+        if n.dot(out) < 0: n = -n
+        q = h["points"]; L = [a + e1 * q[i] + e2 * q[i + 1] + n * (q[i + 2] * size) for i in range(0, 3 * S, 3)]
+        for s in range(S):
+            d = (L[min(S - 1, s + 1)] - L[max(0, s - 1)]).normalized(); w = d.cross(n); w = (w.normalized() if w.length > .05 else d.cross(e1).normalized()) * h["half"] * size * (1, .95, .7, .12)[s]
+            V += [L[s] - w, L[s] + w]; B += [ids[h["root"]]] * 2; N += [(L[-1] - L[0]).normalized()] * 2       # lit as the lid or lip they stand out from, toward whoever looks at them
+    k0 = len(me.vertices); groups = [[(g.group, g.weight) for g in me.vertices[i].groups] for i in B]
+    bm = bmesh.new(); bm.from_mesh(me); lay = bm.loops.layers.uv.active; vs = [bm.verts.new(p) for p in V]; 
+    for i in range(0, len(V), 2 * S):
+        for s in range(S - 1):
+            j = i + 2 * s; f = bm.faces.new((vs[j], vs[j + 1], vs[j + 3], vs[j + 2])); f.smooth = True
+            for l, (du, dv) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[lay].uv = (F["dark"][0] + du * 5e-4, F["dark"][1] + dv * 5e-4)    # a little spread, or Blender has no tangent
+    bm.to_mesh(me); bm.free()
+    for i, gs in enumerate(groups):
+        for g, w in gs: o.vertex_groups[g].add([k0 + i], w, 'REPLACE')
+    me.normals_split_custom_set([keep[i] if i < len(keep) else tuple(N[me.loops[i].vertex_index - k0]) for i in range(len(me.loops))])
+    print("face hairs", len(V) // (2 * S), "missing", missing)
+
+
 def seat_eyes(new):
     """The glass of each eye is a whole ball, and as the eye turns its upper front edge came out through the brow as a brown patch
     (B1984). The points that never show between the lids in any of the horse's moves lie a little deeper. Same as BreedSetup.SeatEyes."""
@@ -729,7 +794,7 @@ def seat_eyes(new):
         if f: v.co = v.co - d.normalized() * f * (sum((w.co - mid[k]).length for w, t in zip(eye.data.vertices, side) if t == k) / side.count(k))
 
 
-EYE_DEEP = [[0.9412, 0.1421, 0.2], [0.9251, 0.1506, 0.18], [0.9404, 0.1384, 0.17], [0.9307, 0.1419, 0.2], [0.9192, 0.1578, 0.118], [0.9208, 0.1463, 0.118], [0.9223, 0.1479, 0.118], [0.9158, 0.1559, 0.118], [0.9138, 0.1547, 0.118], [0.9505, 0.1376, 0.118], [0.9507, 0.1354, 0.118], [0.9297, 0.14, 0.118], [0.9399, 0.1363, 0.118]]
+EYE_DEEP = [[0.9326, 0.1453, 0.15], [0.9412, 0.1421, 0.2], [0.9251, 0.1506, 0.18], [0.9404, 0.1384, 0.17], [0.9307, 0.1419, 0.2], [0.9192, 0.1578, 0.118], [0.9208, 0.1463, 0.118], [0.9223, 0.1479, 0.118], [0.9158, 0.1559, 0.118], [0.9138, 0.1547, 0.118], [0.9505, 0.1376, 0.118], [0.9507, 0.1354, 0.118], [0.9297, 0.14, 0.118], [0.9399, 0.1363, 0.118]]
 
 
 def place(spec_name, x, y=0.0):
@@ -760,6 +825,10 @@ def place(spec_name, x, y=0.0):
                 if n.endswith("_coat") or n == "horse_coat": s.material = material(n, coat, tint)
                 elif "hair" in n: s.material = material(n, None, hair)
                 else: s.material = material(n)
+    for o in new:
+        if o.type == "MESH" and o.data.materials and o.data.materials[0].name.startswith("horse_coat"):
+            soft_normals(o)
+            if model == "PaintHorse": face_hairs(o)
     seat_eyes(new)
     o_extra = []
     for o in new:
