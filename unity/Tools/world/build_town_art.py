@@ -7581,6 +7581,10 @@ def water_trough():
             m.box("t_iron", (x, sgn * (W / 2 - 0.006), 0.4), (0.05, 0.008, 0.42), rot=(sgn * lean, 0, 0))
         m.box("t_iron", (x, 0, 0.131), (0.05, W - 0.02, 0.008))
     m.box("t_water", (0, 0, H - 0.1), (L - 0.16, W - 0.08, 0.02))
+    for sgn in (-1, 1):                                                                   # a green line where the water sits
+        m.box("t_moss", (0, sgn * (W / 2 - 0.051), H - 0.085), (L - 0.16, 0.004, 0.03))
+        m.box("t_moss", (sgn * (L / 2 - 0.096), 0, H - 0.085), (0.004, W - 0.16, 0.03))
+    m.cyl("t_wood", (L / 2 - 0.02, 0, 0.27), 0.025, 0.05, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))   # the drain bung in one end
     return m.finish()
 
 
