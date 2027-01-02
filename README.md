@@ -1575,6 +1575,8 @@ Use those only for testing a branch.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
   - A building more than about 700 yards away (500 on Cooler or a warm device; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
   - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m.
+  - There, small things such as red stones, barrels and benches are drawn to about half as far as on other devices, where they are still about a hundredth of the screen high, and the far woods give their memory back when it runs short (B2531).
+  - The faces of background people move only near you and in front of you, and on a 3 GB device within about 13 yards.
   - On those, real buildings stand within about 220 yards (big landmarks up to 350), with simple shapes beyond, because the middle of the city held more buildings than a 9th-gen iPad has room for and closed the game at the Pet Adoption Center.
   - When memory still runs short, real buildings give way to simple shapes closer in, down to 120 yards, and come back once there is room.
   - The Windows PC version keeps its own frame limit on its Settings page.

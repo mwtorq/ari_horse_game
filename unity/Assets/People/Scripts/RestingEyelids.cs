@@ -33,7 +33,12 @@ namespace People
         float side = 1f;
         float untilBlink, blink;
 
-        void Start() { Init(); untilBlink = Random.Range(0f, 5f); }
+        void Start()
+        {
+            Init();
+            untilBlink = Random.Range(0f, 5f);
+            if (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200) activeDistance = Mathf.Min(activeDistance, 15f);      // the 9th gen iPad (B2042)
+        }
 
         /// <summary>Lowers the lids once now, at any distance (editor stills: PeopleShots poses people without the
         /// player loop, so LateUpdate never runs). Call after posing the animator.</summary>
@@ -66,7 +71,12 @@ namespace People
         {
             if (lids == null || lids.Length == 0 || lower <= 0f) return;
             var cam = Camera.main;
-            if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
+            if (cam != null)
+            {
+                Vector3 to = transform.position - cam.transform.position;
+                float d = to.sqrMagnitude;
+                if (d > activeDistance * activeDistance || d > 9f && Vector3.Dot(to, cam.transform.forward) < 0f) return;       // too far off, or behind the camera
+            }
             untilBlink -= Time.deltaTime;
             float into = -untilBlink / BlinkSeconds;                       // 0 as the lids start down, 1 when they are open again
             if (into >= 1f) { untilBlink = Random.value < 0.15f ? 0.12f : Random.Range(2f, 6.5f); into = 0f; }      // now and then twice in a row
