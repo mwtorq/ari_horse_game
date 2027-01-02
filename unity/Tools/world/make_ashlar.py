@@ -16,7 +16,7 @@ from scipy.ndimage import gaussian_filter
 
 SRC, OUT = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "Assets/World/Art/Textures/Town/town_ashlar_"
 N, METERS, COURSES, BLOCKS = 1024, 2.4, 4, (2, 3, 2, 3)
-MEAN = np.array((190, 175, 150), np.float32) / 255                            # B2303: limestone as it is; B1469's (210, 184, 145) was yellow in true color
+MEAN = np.array((191, 175, 153), np.float32) / 255                            # limestone as it is; (190, 175, 150) turned olive green in the shade (B2397)
 old = np.random.default_rng(1466)                                            # B1466's draws: its joints and block tones
 rng = np.random.default_rng(2247)
 
