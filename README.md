@@ -1027,6 +1027,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 - City walkers in office and everyday clothes go around the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
   - People of all ages can be seen walking in the far streets too, down the length of an avenue and from the top of a tower, with fewer of them late at night (B2196).
+    - They fill the sidewalks from about 60 m away, and stand in the shade of the buildings like everyone else (B2353).
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
@@ -2417,6 +2418,7 @@ Use those only for testing a branch.
   - People rest on the city's benches during the same hours: along the sidewalks, in the parks and around the Central Park fountain (B2351).
     - Some lean back, some lean forward with their hands together, and some lay an arm along the top of the bench.
     - Each sits at one end, so the other end is free for you.
+    - Nobody new sits down on a bench or at a sidewalk cafe while it rains or snows (B2356).
   - Two benches on a brick strip face the city playground, where grown-ups sit and watch the children (B2351).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
