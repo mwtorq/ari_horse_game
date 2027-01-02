@@ -300,6 +300,7 @@ Each sport has a venue out in the countryside, with a host:
   - Shoulder-length hair ends in loose, uneven locks that float a little in the water.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
   - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
+  - The long loose hair of five of them ends in single wet tips of different lengths.
   - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
   - No pale skin shows through the crown of their hair, and they float with a calm, slight smile.
   - Floating in place, a merperson bends the elbows so the forearms drift forward, sculls with one hand a beat behind the other and turns the head a little.
@@ -629,6 +630,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Post Office has a loading dock at the back with three roller doors, steps and canopies, and the parking garage and the City Stadium's piers are clean gray concrete (B2469).
   - At the City Horse Market, the stable barns have green shingle roofs and the bunkhouse a red one (B2480).
   - The City Horse Market's sale hall and barns shut their doors after hours, and its bunkhouse stays open (B2485).
+  - Lamps in the city's halls throw a soft pool of light that fades out smoothly on the wall, floor or carpet beside them (B2496).
+  - Ceilings in the Tavern, Crown Hotel, Riverside Apartments, Post Office and Majestic Cinema are white plaster, and the Cinema's walls are rose (B2497).
   - The flags at the Post Office, the Police Station and the observation tower ripple, and the City Zoo's wall has printed banners of its zebras, penguins, macaws and bison (B2464).
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
@@ -789,6 +792,7 @@ Each sport has a venue out in the countryside, with a host:
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Driftwood Cove's sand holds what the last high tide left, curving, broken lines of drying kelp, with scattered cockles, scallops, razor shells and pebbles between them and beach grass thick where the sand meets the lawn.
   - Every beach is trodden dry sand with fine grain, small hollows and a few shell chips.
+  - Old footsteps, worn and half blown full, lie all over the dry sand.
   - Small waves wash in along the sea's beaches with thin lines of foam, and the sand is damp and darker up to the tide line.
   - The logs on the beaches are whole gray, sea-worn trees with their root ends and broken limbs, lying along the shore as the sea leaves them.
   - Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
@@ -843,7 +847,7 @@ Each sport has a venue out in the countryside, with a host:
   - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
-  - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a tufted tail.
+  - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a short tail that hangs close down the rump and ends in a switch of long dark hair.
   - Their wool lies in soft curls over the hump and hangs in long fringes from the chest and forelegs.
   - Up close they have dark open eyes, a bare black nose pad and nostrils.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
@@ -1692,6 +1696,10 @@ Use those only for testing a branch.
   - An open house door keeps you far enough off that a backpack never goes into it (B1970).
   - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
+  - The kitchen has painted cabinets with paneled doors and drawers, a deep white sink with a bridge faucet and a towel over its front, and a bread board, a jug of spoons, a kettle and a potted plant on the worktop (B2505).
+  - A brass pan hangs on the kitchen wall, and the woven rugs have knotted fringes.
+  - The living room bookshelf is filled with cloth and leather books beside a framed photo.
+  - A long wool coat and a hat hang in the hall, and a barn coat and a lead rope hang in the mudroom.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
   - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2002).
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
@@ -2081,10 +2089,12 @@ Use those only for testing a branch.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - The blanket is hand-woven wool: ribs you can see, yarns dyed a little unevenly, and edges that step by whole yarns.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
+    - Its stirrup irons, bit, bit rings and buckles are brushed steel against the black leather.
   - The English saddle is worn brown leather, a little darker and lighter where it is handled, with waxed stitching around the flaps, the skirts, the knee rolls and the seat.
   - Its seat sweeps up into a thin curved cantle, and two stuffed panels show under it with a gap along the horse's spine.
   - Saddles and bridles take the shape of the horse under them, so a wide Quarter Horse or draft horse no longer shows through the Western saddle's leg pieces.
   - The Western saddle's belly straps lie on the coat and move with it as the horse walks, turns or grazes.
+  - Its stirrup flaps lie whole over the woven blanket on every breed, where the blanket used to cut through the back edge of the right one.
   - The edge of the saddle pad stands just clear of the coat all the way around.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
@@ -2106,6 +2116,8 @@ Use those only for testing a branch.
   - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
   - The tube sponges are soft ochre pipes with rolled lips, tall ones in the middle of each clump and small buds at its foot.
   - A school of painted reef fish circles each coral head, silver jacks pass overhead, and the seaweed you gather grows in clumps of olive, frilled ribbons.
+  - Each buoy's rope is tied to an old concrete block on the sea floor, with a rusty ring, a few links of chain, barnacles and sea grass.
+  - The big rocks stand in broken reef and grass.
   - Close to each buoy rope rise three coral heads, big rocks with staghorn, table and brain coral, sponges, sea fans and patches of colored coral growing all over them.
   - The table corals are thin, dished plates with ragged rims, and little branches stand up all over them.
   - The reef rocks wear a living skin of pink crust, olive algae and pale stone, with lumpy bush corals, brain corals, sea fans and tufts of weed growing close together on them.
@@ -2974,7 +2986,8 @@ Use those only for testing a branch.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Broad kelp leaves hang on the walls of its rooms, and the shrine's pearl lies in an open scallop shell (B2382).
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
-    - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
+    - One great ribbed scallop, with pearls along its chipped rim, curves behind the Shell Theater's stage, and a wall of worn stone blocks steps up with the seats at each end.
+    - Kelp and barnacles grow on the back of the shell.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
     - The pearls that hang over the stalls light them from inside.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.

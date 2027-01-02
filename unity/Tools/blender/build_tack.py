@@ -676,6 +676,9 @@ for m, W in sets:
         "subs": [{"mat": k, "t": [int(x) for x in t]} for k, t in m.t.items()]})
     print("RESULT", m.name, len(m.v), "points", {k: len(t) // 3 for k, t in m.t.items()})
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bridle_steel
+bridle_steel.main(OUT, os.path.join(ART, "Textures", "horse_tack_diff.jpg"))
 print("RESULT wrote", OUT, os.path.getsize(OUT) // 1024, "KB")
 
 # ------------------------------------------------------------------ textures (tileable): 1 repeat = QUILT m, BLANKET m

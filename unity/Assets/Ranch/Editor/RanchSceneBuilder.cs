@@ -426,7 +426,7 @@ namespace Ranch.EditorTools
             }
             // Hair and leather mirror no sky (B1984, build 3769): inside a barn the sky showed as a blue and purple rim along the
             // edges of a horse, and as a blue sheen on a black saddle seat. People's skin and hair have had it off all along.
-            if (s.name.StartsWith("horse_coat") || s.name.StartsWith("akhal_coat") || s.name.EndsWith("_hair") || s.name == "horse_tack")
+            if (s.name.StartsWith("horse_coat") || s.name.StartsWith("akhal_coat") || s.name.EndsWith("_hair") || s.name == "horse_tack" || (s.name.StartsWith("tack_") && s.metallic < 0.1f))
             {
                 m.SetFloat("_EnvironmentReflections", 0f);
                 m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");

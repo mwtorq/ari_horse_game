@@ -14,7 +14,8 @@ namespace World
         static readonly int Grain = Shader.PropertyToID("_WorldFarGrain"), On = Shader.PropertyToID("_WorldFarGrainOn"),
             SkyNoHDR = Shader.PropertyToID("_SkyNoHDR"), TuftDrawn = Shader.PropertyToID("_TuftDrawn"),
             Under = Shader.PropertyToID("_WorldHorseUnder"), UnderOn = Shader.PropertyToID("_WorldHorseUnderOn"),
-            Shade = Shader.PropertyToID("_WorldTreeShade"), ShadeOn = Shader.PropertyToID("_WorldTreeShadeOn");
+            Shade = Shader.PropertyToID("_WorldTreeShade"), ShadeOn = Shader.PropertyToID("_WorldTreeShadeOn"),
+            TreesEnd = Shader.PropertyToID("_WorldTreesEnd");
         static Texture2D grain, shade;
         static bool missing;
 
@@ -35,6 +36,7 @@ namespace World
             Shader.SetGlobalFloat(SkyNoHDR, pipe != null && !pipe.supportsHDR ? 1f : 0f);
             Shader.SetGlobalFloat(TuftDrawn, Style.StyleLook.On ? 1f : 0f);          // the grass tufts' clumps (Ranch/Tuft.shader)
             UnderHorses(cameras);
+            FarWoods();
             // In the editor the first thing drawn is the ranch house, minutes before the world and its shade picture are made, so the
             // picture is asked for again until it is there: every still up to build 3770 had no shade under far trees (B2312).
             if (grain != null && shade == null && Application.isEditor && !Application.isPlaying) TreeShade(false);
@@ -59,6 +61,21 @@ namespace World
             Shader.SetGlobalTexture(Shade, shade);
             Shader.SetGlobalFloat(ShadeOn, 1f);
             if (!say) Debug.Log("[World] far ground: tree shade picture found");
+        }
+
+        static float treesAt = -1f;
+
+        /// <summary>Tells the far ground where the last trees are drawn, so woods past that show as treetops on the ground
+        /// (WorldFarWoods in WorldTerrainFar.hlsl, B1984). Looked up once a second: a warm or full device draws them nearer.</summary>
+        static void FarWoods()
+        {
+            float now = Time.realtimeSinceStartup;
+            if (Application.isPlaying && treesAt >= 0f && now - treesAt < 1f) return;
+            treesAt = now;
+            float end = 0f;
+            foreach (var t in Terrain.activeTerrains)
+                if (t != null) end = Mathf.Max(end, t.treeDistance);
+            Shader.SetGlobalFloat(TreesEnd, end);
         }
 
         /// <summary>The ground and grass under a horse's body are shaded (WorldHorseShade in WorldTerrainFar.hlsl, B2391): hands
