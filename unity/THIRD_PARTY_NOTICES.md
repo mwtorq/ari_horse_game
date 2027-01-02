@@ -92,7 +92,7 @@ No attribution is required. It is recorded here for provenance.
 | sunset_jhbcentral (tonemapped HDRI) | the opening apartment's old city view (replaced Dec 23, 2026 by the rendered New York view below; `Tools/opening/make_backplate.py` kept) | [polyhaven.com/a/sunset_jhbcentral](https://polyhaven.com/a/sunset_jhbcentral) |
 | belfast_sunset_puresky (2k HDRI), red_brick_03, brick_wall_10, concrete_wall_006, beige_wall_001 (1k diffuse) | sky and building walls of the New York city view outside the opening apartment window (and its black-and-white crop, the skyline print `Opening/Resources/Opening/skyline.jpg`), rendered by `Tools/opening/build_nyc_view.py` (the buildings themselves are our own simple models) | [polyhaven.com/a/belfast_sunset_puresky](https://polyhaven.com/a/belfast_sunset_puresky), [polyhaven.com/textures](https://polyhaven.com/textures) |
 | sand_01 | world terrain (desert) | [polyhaven.com/a/sand_01](https://polyhaven.com/a/sand_01) |
-| coast_sand_01 | world terrain (coast) | [polyhaven.com/a/coast_sand_01](https://polyhaven.com/a/coast_sand_01) |
+| playground_sand | world terrain (beaches, `world_beach_*`, made by `Tools/world/make_beach_sand.py`) | [polyhaven.com/a/playground_sand](https://polyhaven.com/a/playground_sand) |
 | aerial_rocks_02 | world terrain (rock) | [polyhaven.com/a/aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
 | snow_02 | world terrain (tundra) | [polyhaven.com/a/snow_02](https://polyhaven.com/a/snow_02) |
 | castle_wall_slates | world town walls; the Castle Ruins use mossy and rain-stained copies of it (Tools/world/ruin_tex.py) | [polyhaven.com/a/castle_wall_slates](https://polyhaven.com/a/castle_wall_slates) |
@@ -338,6 +338,8 @@ The goods on the shelves, walls, tables and counters of every shop (`Assets/Worl
 The saddles on the racks and stands are cut from the paint horse's Western saddle (CC BY 4.0, credited above). Everything else (bridles, blankets, garments, hats, helmets, boots, books, feed sacks, jars, tins, seed packets, rosettes, jewelry, the painted trade boards and the cloth, leather and metal textures they use) is original procedural work in the script; the sack and board lettering is drawn with DejaVu Sans Bold and Caladea Bold (no font files in this repository). The leather, wool, hessian, hay and tack textures are the ranch's own (see above).
 
 The sea city's column and wall pictures (`mer_column_diff.jpg`, `mer_column_nor.jpg`, `mer_wall_diff.jpg`, `mer_wall_nor.jpg`) are original procedural work made by `Tools/world/mer_growth.py`.
+
+The sunflowers' picture (`town_sunflower_diff.png`) is original procedural work made by `Tools/world/make_sunflower_sheet.py`.
 
 ## Game font (B700)
 
