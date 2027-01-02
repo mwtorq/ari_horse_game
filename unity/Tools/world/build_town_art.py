@@ -6843,9 +6843,18 @@ def c_fairtent():
             m.box(("t_red", "t_blue", "t_paint_yellow", "t_green")[k % 4], (x, -2.56, z - 0.1), (0.16, 0.012, 0.2), rot=(0, math.radians(45), 0))
     for k in range(6):                                                            # jars of preserves in a row, cloth caps tied on
         x = -2.4 + 0.24 * k
-        m.cyl(("t_red", "t_paint_yellow", "g_orange")[k % 3], (x, -2.2, 1.045), 0.075, 0.17, sides=28, smooth=True)       # round, not eight-sided (build 3757)
-        m.cyl("t_canvas", (x, -2.2, 1.215), 0.085, 0.025, sides=28, smooth=True)
-        m.cyl("t_canvas", (x, -2.2, 1.19), 0.089, 0.03, sides=28, r1=0.078, smooth=True)           # the cloth's skirt, tied under the rim
+        # (build 3766: straight-sided tubs with flat white lids read as paint pots.) A preserve jar: a body that rounds in
+        # at the shoulder to a threaded neck, a paper label round its middle, and a gingham-like cloth cap puffed over the
+        # lid, tied on with string, its skirt hanging loose.
+        col_ = ("t_red", "t_paint_yellow", "g_orange")[k % 3]
+        m.cyl(col_, (x, -2.2, 1.045), 0.062, 0.012, sides=28, r1=0.066, smooth=True)                # the rounded foot
+        m.cyl(col_, (x, -2.2, 1.057), 0.066, 0.118, sides=28, smooth=True)                          # round, not eight-sided (build 3757)
+        m.cyl(col_, (x, -2.2, 1.175), 0.066, 0.022, sides=28, r1=0.052, smooth=True)                # the shoulder
+        m.cyl(col_, (x, -2.2, 1.197), 0.052, 0.012, sides=28, smooth=True)                          # the neck
+        m.cyl("g_tan", (x, -2.2, 1.085), 0.0672, 0.042, sides=28, cap=False, smooth=True)           # the brown paper label
+        m.cyl("t_canvas", (x, -2.2, 1.214), 0.058, 0.01, sides=28, r1=0.046, smooth=True)          # the cloth puffed over the lid
+        m.cyl("t_canvas", (x, -2.2, 1.19), 0.074, 0.025, sides=28, r1=0.058, cap=False, smooth=True)  # its short skirt
+        m.cyl("t_rope", (x, -2.2, 1.203), 0.0545, 0.006, sides=28, smooth=True)                     # tied on with string
     for k in range(3):                                                            # pies cooling on the counter
         x = -0.6 + 0.55 * k
         m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=32, r1=0.23, smooth=True)
