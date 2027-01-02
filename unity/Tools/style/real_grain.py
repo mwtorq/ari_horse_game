@@ -55,7 +55,7 @@ LIST = {
     "shutter_worn_diff.jpg": ((91, 108, 96), 0.9, 0.95),
     "siding_worn_diff.jpg": ((180, 172, 155), 0.9, 0.95),
     "stone_base_diff.jpg": ((71, 53, 36), 0.9, 0.95),
-    "town_brick_diff.jpg": ((168, 116, 86), 0.9, 0.95),
+    "town_brick_diff.jpg": ((152, 108, 87), 0.9, 0.95),
     "town_cobble_diff.jpg": ((126, 114, 97), 0.9, 0.95),
     "town_wood_diff.jpg": ((121, 88, 57), 0.8, 0.9),
     "town_roof_clay_diff.jpg": ((145, 84, 54), 0.9, 0.95),
@@ -65,7 +65,7 @@ LIST = {
     "trim_worn_diff.jpg": ((173, 167, 149), 0.9, 0.95),
     "barn_red_worn_diff.jpg": ((132, 54, 45), 0.7, 0.5),
     "paint_white_diff.jpg": ((206, 203, 196), 1, 1),
-    "city_asphalt_diff.jpg": ((86, 87, 91), 0.6, 1),
+    "city_asphalt_diff.jpg": ((89, 88, 87), 0.6, 1),
     "tree02_bark_diff.jpg": ((104, 88, 72), 0.85, 0.75),
     # the sea city's walls, paving and pale stone: drawn soft-cornered blocks until now, which also missed the photo's relief
     "mer_stone.png": ((138, 128, 107), 0.7, 0.8),

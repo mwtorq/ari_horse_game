@@ -791,6 +791,7 @@ Each sport has a venue out in the countryside, with a host:
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
 - **city walls with real windows**: the windows of the city's apartment houses and office towers sit back in the wall, with frames, stone sills and a course of bricks on end above them (B2117)
   - Brick walls in the city and the towns have sound, even courses, with no rows of pits that come back every few steps (B2166).
+  - The towns' and shops' brick is the red-brown of real fired brick instead of orange (B2360).
   - Curtains, blinds, plants and ceiling lights show behind the glass, and the glass mirrors the sky and the roofs across the street.
   - Blinds hang at different heights from window to window and stay pale by day, so neighboring windows rarely look alike (B2269).
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
@@ -2486,6 +2487,7 @@ Use those only for testing a branch.
   - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
     - They are about a meter wide with soft edges, and oil darkens the middle of the lane where cars wait at a crossing (B2335).
+    - The asphalt is a plain weathered gray, no longer bluish (B2357).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
     - It wears off in fine flecks that follow the stones of the road, most in the wheel paths, and the street's own asphalt shows through (B2278).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
@@ -2505,6 +2507,7 @@ Use those only for testing a branch.
     - The grab bars and the corners of the seats are smoothly rounded, even the ones right in front of you in the window seat (B2149).
     - The seats' gray shells curve smoothly over the top, lit evenly all the way around (B2266).
     - The seat cloth's woven diamonds are sharp up close, and the poles and grab handles are shaded smoothly all the way around (B2202).
+    - The seat cloth's woven diamonds keep their shape on the sides of the cushions too (B2362).
   - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
   - At night the inside is lit by its warm ceiling lights alone.
