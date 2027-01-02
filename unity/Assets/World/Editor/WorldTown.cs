@@ -125,7 +125,7 @@ namespace World.EditorTools
             { "t_veneer", new Spec(Tex + "town_veneer_diff.jpg", null, C(0.76f, 0.70f, 0.66f), 0.3f) },
             { "t_veneer_dark", new Spec(Tex + "town_veneer_diff.jpg", null, C(0.60f, 0.53f, 0.49f), 0.3f) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.92f, 0.90f, 0.88f)) },
-            { "t_wood_gray", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.0f, 0.97f, 0.92f), 0.02f) },   // sun-grayed barn boards (Ridge winery's upper story)
+            { "t_wood_gray", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.02f) },   // B1984: sun-silvered boards (piers, boardwalks, boats, mine sheds, the winery's upper story); they drew the orange floor boards (make_gray_planks.py)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
             { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
@@ -150,6 +150,7 @@ namespace World.EditorTools
             { "t_sea_chart", new Spec(Tex + "town_sea_chart_diff.jpg", null, Color.white, 0.06f) },   // the lighthouse keeper's chart of the coast (make_sea_chart.py)
             { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.25f, 0.42f, 0.45f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
+            { "t_chimneysmoke", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.80f, 0.82f, 0.86f, 0.72f), 0.0f) },   // smoke from a chimney: the World/ChimneySmoke shader (B1984)
             { "t_fallwater", new Spec(Tex + "falls_mask.png", null, C(0.93f, 0.96f, 0.97f)) },                                     // the hidden waterfall's sheet, mist and foam: the World/FallWater shader (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
@@ -165,6 +166,7 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
             { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
@@ -467,6 +469,15 @@ namespace World.EditorTools
             { "x_coat", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
             { "x_coatswatch", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
             { "x_hair", new Spec(RanchTex + "horse_hair_cut.png", null, Color.white, 0.08f) },
+            // the saddle shops' saddles (B2425): the leather, quilting and woven blanket the horses wear
+            { "x_hide", new Spec(RanchTex + "tack_saddle_diff.jpg", null, Color.white, 0.34f) },
+            { "x_hidetan", new Spec(RanchTex + "tack_saddle_diff.jpg", null, C(1.55f, 1.6f, 1.6f), 0.3f) },
+            { "x_hideblack", new Spec(RanchTex + "tack_saddle_diff.jpg", null, C(0.36f, 0.46f, 0.62f), 0.36f) },
+            { "x_quilt", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", Color.white, 0.05f) },
+            { "x_quiltblue", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.17f, 0.26f, 0.42f), 0.05f) },
+            { "x_quiltred", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.47f, 0.16f, 0.17f), 0.05f) },
+            { "x_quiltgreen", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.18f, 0.32f, 0.22f), 0.05f) },
+            { "x_blanket", new Spec(RanchTex + "tack_blanket_diff.png", RanchTex + "tack_blanket_nor.png", Color.white, 0.03f) },
             { "x_tack", new Spec(RanchTex + "horse_tack_diff.jpg", RanchTex + "horse_tack_nor.jpg", Color.white, 0.25f) },
             { "x_shoe", new Spec(RanchTex + "horse_shoe_diff.jpg", null, Color.white, 0.4f) },
             { "x_eye", new Spec(null, null, C(0.06f, 0.045f, 0.035f), 0.85f) },
@@ -1109,6 +1120,7 @@ namespace World.EditorTools
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
             string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "t_glowwash" ? "World/LampWash" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
+                : key == "t_chimneysmoke" ? "World/ChimneySmoke"
                 : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "desert_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
             if (key == "c_shopglass" && (Shader.Find(look) == null || !Shader.Find(look).isSupported))
             {

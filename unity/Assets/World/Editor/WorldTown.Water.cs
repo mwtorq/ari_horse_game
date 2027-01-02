@@ -62,6 +62,7 @@ namespace World.EditorTools
         /// <summary>Nothing collides with a pool's water or with the skate that is waiting to be rented.</summary>
         static bool NotSolid(Transform t) => t.name.StartsWith("PoolWater", StringComparison.Ordinal) || t.name.StartsWith("SkateBoot", StringComparison.Ordinal)
             || t.name.StartsWith("CavePool", StringComparison.Ordinal)       // cave pools: you wade through the water and its wet brim (B1924)
+            || t.name.StartsWith("ChimneySmoke", StringComparison.Ordinal)   // smoke; its cards move, so it also stays out of the joined still meshes
             || t.name.StartsWith("FallWater", StringComparison.Ordinal);     // the hidden waterfall: you go through it (B1984)
 
         [Serializable] class SpotAt { public string m; public float x, z, r; }
