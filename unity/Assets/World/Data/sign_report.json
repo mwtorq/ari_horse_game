@@ -343,6 +343,16 @@
   },
   {
    "model": "LM_Cinema",
+   "text": "GALLOP",
+   "ink": "g_gold",
+   "back": "t_velvet_red",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.64
+  },
+  {
+   "model": "LM_Cinema",
    "text": "MAJESTIC",
    "ink": "lamp_bulb",
    "back": "t_red",
@@ -668,7 +678,7 @@
    "hgt": 1.1,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_DeptStore",
