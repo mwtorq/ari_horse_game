@@ -14919,7 +14919,7 @@ def mer_stable():
     # wall, bridles on pegs, and a lantern over each stall's front.
     lived = random.Random("mer stable stalls")
     for x in (-4.95, -1.65, 1.65, 4.95):
-        for _ in range(230):                                                                  # cut weed strewn over the tiles, deeper at the back
+        for _ in range(190):                                                                  # cut weed strewn over the tiles, deeper at the back
             px, py = x + lived.uniform(-1.42, 1.42), 2.1 - 2.6 * lived.random() ** 1.7
             a, ln, w = lived.uniform(0, math.tau), lived.uniform(0.14, 0.34), lived.uniform(0.016, 0.032)
             f, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
@@ -14964,10 +14964,10 @@ def mer_stable():
     for k in range(70):                                                                       # weed rooted between the roof tiles, thick near the ribs
         x = wild.choice((-6.9, -3.3, 0.0, 3.3, 6.9)) + wild.gauss(0, 0.5) if k % 3 else wild.uniform(-6.7, 6.7)
         x, a = max(-6.8, min(6.8, x)), math.pi * min(0.97, max(0.04, wild.gauss(0.34, 0.2)))
-        soft.grass(m, "m_seagrass", (x, 0.35 - 3.24 * math.cos(a), 3.59 + 1.75 * math.sin(a)), wild, n=12, h=wild.uniform(0.1, 0.34), spread=wild.uniform(0.06, 0.16), wide=0.014)
+        soft.grass(m, "m_seagrass", (x, 0.35 - 3.24 * math.cos(a), 3.59 + 1.75 * math.sin(a)), wild, n=7, h=wild.uniform(0.1, 0.34), spread=wild.uniform(0.06, 0.16), wide=0.018)
     for k in range(60):                                                                       # and along the plinth, all around
         x, y = (wild.uniform(-7.0, 7.0), wild.choice((-3.05, 3.65, 3.5))) if k % 4 else (wild.choice((-7.05, 7.05)), wild.uniform(-3.0, 3.5))
-        soft.grass(m, "m_seagrass", (x, y, 0.0), wild, n=14, h=wild.uniform(0.16, 0.6), spread=wild.uniform(0.08, 0.2), wide=0.016)
+        soft.grass(m, "m_seagrass", (x, y, 0.0), wild, n=9, h=wild.uniform(0.16, 0.6), spread=wild.uniform(0.08, 0.2), wide=0.021)
     for k in range(12):                                                                       # stones fallen from it
         x, y, r = wild.uniform(-7.4, 7.4), wild.choice((-3.4, 4.0)) + wild.uniform(-0.3, 0.3), wild.uniform(0.09, 0.26)
         if y > 0 or abs(abs(x) % 3.3) < 0.75 or abs(abs(x) % 3.3) > 2.55:                      # never in a stall's way in
