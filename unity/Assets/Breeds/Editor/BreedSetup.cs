@@ -58,6 +58,7 @@ namespace Breeds.EditorTools
             foreach (var smr in skins)
             {
                 var mesh = BreedMesh(smr, rig, horse.model, skin);
+                if (mesh != null && skin != null) mesh = HairStyle(mesh, smr, horse.model, LongMane, skin, BreedMesh(skin, rig, horse.model));
                 if (mesh != null) smr.sharedMesh = mesh;
             }
         }
@@ -504,6 +505,7 @@ namespace Breeds.EditorTools
             return mesh;
         }
 
+        static readonly BreedCatalog.Breed LongMane = new BreedCatalog.Breed { name = "No breed" };
         static readonly BreedCatalog.Breed FoalCut = new BreedCatalog.Breed { name = "Young foal", mane = "foal", tail = "foal" };
 
         /// <summary>
