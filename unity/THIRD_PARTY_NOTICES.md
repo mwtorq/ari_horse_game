@@ -480,3 +480,5 @@ The painted siding on town houses (`Assets/World/Art/Textures/Town/town_siding_d
 
 The sand in the city playground's sandbox (`Assets/CityLife/Art/Play_Tile_Sand.jpg`) is made by `Tools/city/make_play_tiles.py` from Poly Haven's [playground_sand](https://polyhaven.com/a/playground_sand) (CC0 1.0, no attribution required; the download is not in this repository). The other `Play_Tile_*` pictures are original, drawn by the same script.
 The playground's weathered timbers (`Assets/CityLife/Art/Play_Tile_Timber.jpg`) are made by the same script from Poly Haven's [rough_wood](https://polyhaven.com/a/rough_wood) (CC0 1.0, no attribution required; the download is not in this repository).
+
+The rock of the sea's reefs (`Assets/Economy/Art/Textures/dive_reefrock_diff.jpg` and `dive_reefrock_nor.jpg`) is made by `Tools/world/make_reefrock_tex.py` from Poly Haven's [rock_wall_02](https://polyhaven.com/a/rock_wall_02) and [coast_land_rocks_01](https://polyhaven.com/a/coast_land_rocks_01) (CC0 1.0, no attribution required; the downloads are not in this repository).
