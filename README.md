@@ -672,6 +672,9 @@ Each sport has a venue out in the countryside, with a host:
   - Checkered floors in the diner, the shops and the city halls are honed cream and black marble with fine veins (B2567).
   - The feed and treat shops sell crates of carrots with their tops on, and pressed red and white salt blocks (B2568).
   - Shop walls hang small oil paintings of a show ribbon, fresh bread and a vase of garden flowers (B2569).
+  - The mall's stores sell denim in three washes, grained leather boots and felt hats (B2573).
+  - The city's office towers and apartments hang brushed modern paintings, one of a blue horse (B2574).
+  - The arena cafe has a paneled oak counter (B2575).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).

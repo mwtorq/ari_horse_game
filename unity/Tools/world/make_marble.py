@@ -112,24 +112,18 @@ def paper(col, seed):
     return Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))
 
 
-HORSE = [(-1.0, 0.62), (-0.86, 0.9), (-0.4, 0.96), (0.1, 0.9), (0.42, 1.06), (0.66, 1.42), (0.78, 1.62), (0.86, 1.6), (0.92, 1.44), (1.2, 1.2), (1.26, 1.08), (1.14, 1.02), (0.92, 1.14),
-         (0.82, 0.92), (0.66, 0.66), (0.6, 0.5), (0.62, 0.0), (0.5, 0.0), (0.44, 0.42), (0.2, 0.46), (-0.4, 0.44), (-0.66, 0.4), (-0.72, 0.0), (-0.86, 0.0), (-0.86, 0.4)]
-
-
 def horses():
-    im = paper((236, 178, 84), 1)
-    d = ImageDraw.Draw(im)
-    for P, c in (([(0, 0), (520, 0), (240, 330), (0, 280)], (214, 92, 66)), ([(520, 0), (1024, 0), (1024, 260), (700, 330)], (240, 206, 120)), ([(0, 280), (240, 330), (420, 640), (0, 640)], (84, 132, 98)),
-                 ([(700, 330), (1024, 260), (1024, 640), (560, 640)], (150, 176, 92)), ([(240, 330), (700, 330), (560, 640), (420, 640)], (222, 134, 72))):
-        d.polygon(P, fill=c)
-    for x, y, s, f, c in ((330, 520, 210, 1, (52, 84, 156)), (760, 560, 235, -1, (72, 118, 184)), (520, 612, 250, 1, (38, 62, 124))):
-        P = [(x + f * u * s, y - v * s) for u, v in HORSE]
-        d.polygon(M.curve(P), fill=c)
-        lite = tuple(min(255, int(q * 1.35 + 16)) for q in c)
-        d.polygon(M.curve([(x + f * u * s, y - v * s) for u, v in ((-0.84, 0.86), (-0.4, 0.93), (0.1, 0.87), (0.3, 0.93), (0.05, 0.72), (-0.45, 0.74))]), fill=lite)
-        d.polygon(M.curve([(x + f * u * s, y - v * s) for u, v in ((0.1, 0.9), (0.4, 1.12), (0.64, 1.5), (0.78, 1.62), (0.6, 1.3), (0.44, 1.0))]), fill=(28, 36, 72))
-        d.polygon(M.curve([(x + f * u * s, y - v * s) for u, v in ((-0.96, 0.84), (-1.14, 0.7), (-1.12, 0.24), (-1.0, 0.4))]), fill=(28, 36, 72))
-    return im
+    """A horse in blues and ochres, from our own still of one (B2574: three flat blue cut-outs)."""
+    im = Image.open(os.path.join(HERE, "art_sources", "04_chestnut.jpg")).convert("RGB")
+    w = im.width
+    im = im.crop((0, int(w * 0.12), w, int(w * 0.12) + int(w * H / W))).resize((W, H), Image.LANCZOS).filter(ImageFilter.MedianFilter(7))
+    a = np.asarray(im, np.float32) / 255
+    lum, leaf = a @ np.float32([0.3, 0.59, 0.11]), np.clip((a[..., 1] - np.maximum(a[..., 0], a[..., 2])) * 7, 0, 1)[..., None]
+    lum = np.clip((lum - np.percentile(lum, 2)) / (np.percentile(lum, 98) - np.percentile(lum, 2)), 0, 1)
+    tone = lambda cols: np.stack([np.interp(lum, np.linspace(0, 1, len(cols)), [c[q] for c in cols]) for q in range(3)], -1)
+    body = tone(((30, 38, 66), (54, 84, 130), (112, 146, 178), (206, 208, 200), (242, 234, 212)))
+    ground = tone(((62, 46, 48), (150, 78, 50), (206, 142, 70), (226, 184, 110), (238, 214, 160)))
+    return Image.fromarray((body * (1 - leaf) + ground * leaf).astype(np.uint8))
 
 
 def circles():
@@ -178,13 +172,36 @@ def hills():
     return im
 
 
+def modern():
+    """The four paintings in the office towers and the apartment lobby, gone over with a brush (B2574: they were flat shapes with hard edges)."""
+    import sys
+    sys.path.insert(0, HERE)
+    import make_art_atlas as art
+    from scipy import ndimage as nd
+    im = Image.new("RGB", (2 * W, 2 * H))
+    for k, f in enumerate((horses, circles, city, hills)):
+        a = np.asarray(f().convert("RGB"), np.float32) / 255
+        rng = np.random.default_rng(30 + k)
+        unit = lambda q: (q - q.mean()) / q.std()
+        # edges wander as a hand does; every shape gets lighter and darker strokes, and the ground shows through thin paint
+        dy, dx = (unit(nd.gaussian_filter(rng.standard_normal((H, W)), 9)) * 3.0 for _ in range(2))
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        a = np.stack([nd.map_coordinates(a[..., c], [yy + dy, xx + dx], order=1, mode="nearest") for c in range(3)], -1)
+        strokes = unit(nd.gaussian_filter(rng.standard_normal((H, W)), (2.2, 26))) * 0.6 + unit(nd.gaussian_filter(rng.standard_normal((H, W)), (30, 60)))
+        dry = np.clip(unit(nd.gaussian_filter(rng.standard_normal((H, W)), (1.2, 16))) - 1.35, 0, 1)[..., None] * 0.35
+        a = a * (1 + 0.085 * strokes)[..., None]
+        a = a * (1 - dry) + np.float32([0.80, 0.74, 0.62]) * dry
+        lum = a.mean(-1, keepdims=True)
+        a = np.clip(lum + (a - lum) * 0.82, 0, 1) * np.float32([0.95, 0.93, 0.87])        # aged a little
+        a = art.paint(a.astype(np.float32), 40 + k, r=3, ridge_k=0.17)
+        im.paste(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)), (k % 2 * W, k // 2 * H))
+    im.save(os.path.join(T.OUT, "town_modern_diff.jpg"), quality=90)
+
+
 def main():
     for name, f in (("green", green), ("rose", rose), ("slate", slate), ("cream", cream), ("blue", blue), ("bank", bank)):
         Image.fromarray(np.clip(f(), 0, 255).astype(np.uint8)).save(os.path.join(T.OUT, f"town_marble_{name}_diff.jpg"), quality=89)
-    im = Image.new("RGB", (2 * W, 2 * H))
-    for k, f in enumerate((horses, circles, city, hills)):
-        im.paste(f(), (k % 2 * W, k // 2 * H))
-    im.save(os.path.join(T.OUT, "town_modern_diff.jpg"), quality=90)
+    modern()
 
 
 if __name__ == "__main__":

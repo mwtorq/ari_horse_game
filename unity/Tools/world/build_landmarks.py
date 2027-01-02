@@ -4811,7 +4811,7 @@ def aquarium(m):
         pts = [(-w / 2 + 3, WH + 0.1), (w / 2 - 3, WH + 0.1), (w / 2 - 3, zz(0.55))]
         pts += [(w / 2 - 3 - (w - 6) * q / 10, zz(0.55 + 0.45 * math.sin(math.pi * q / 10))) for q in range(1, 10)]
         pts += [(-w / 2 + 3, zz(0.55))]
-        m.prism("c_fac_glass" if k % 3 else "t_white", pts, 'y', y0_, y1_)
+        m.prism("c_fac_glass" if k % 3 else "t_white", pts, 'y', y0_ + 0.004, y1_ - 0.004)      # B2576: a hair apart, or their ends fight
     # the back and sides (B1622: a plain glass box): a tiled foot, white fins, a wave band and the keepers' doors
     for s_ in (-1, 1):
         m.box("m_mosaic", (s_ * 23.1, 0.7, 1.35), (0.24, 36.6, 1.1))
@@ -5704,8 +5704,9 @@ def _rings(m, mat, loops, smooth=True):
 
 
 GARMENT = {n: k for k, n in enumerate(("t_red", "t_blue", "t_plaster_rose", "t_green", "g_tan", "g_cream", "t_white", "g_black"))}
+GARMENT.update({"t_denim": 5, "t_denim_dark": 5, "t_denim_pale": 5, "t_felt_brown": 5, "t_felt_wine": 5})      # B2573: the cream column dyed
 GARMENT.update({"t_velvet_red": 0, "t_velvet_blue": 1, "t_wall_blue": 5, "t_wall_sage": 5})          # B2524: curtains
-GARMENT_SLOT = {"t_wall_blue": "t_cloth_sky", "t_wall_sage": "t_cloth_sage",          # pale hospital cloth: the cream column, tinted
+GARMENT_SLOT = {**{q: q for q in ("t_denim", "t_denim_dark", "t_denim_pale", "t_felt_brown", "t_felt_wine")}, "t_wall_blue": "t_cloth_sky", "t_wall_sage": "t_cloth_sage",          # pale hospital cloth: the cream column, tinted
                 "t_velvet_red": "t_cloth_velvet", "t_velvet_blue": "t_cloth_velvet"}
 
 
@@ -14570,7 +14571,7 @@ def ranch_boot(m, x, y, z, yaw, mat, shaft, trim):
 def mall_boots(S):
     prints(S, (4.0, 8.0, 12.0), z=3.3)
     S.room("t_wood", "g_cream", dado="t_wood_old")
-    cols = ("g_leather", "g_tan", "t_wood_old", "g_black", "t_red")
+    cols = ("g_leather", "t_hide", "t_leather", "t_leather_black", "t_oxblood")       # B2573: grained leathers (they were house paint)
     for side in (-1, 1):
         zs = (0.55, 1.15, 1.75)
         S.planks(side, 2.2, 13.8, zs)
@@ -14579,7 +14580,7 @@ def mall_boots(S):
                 mt = cols[(k // 2 + 2 * j + side) % 5]
                 for e in (-0.09, 0.09):                                     # a pair, toes to the room (B1660)
                     ranch_boot(S.m, *S.at(u + e, v, z + 0.02), 0 if side > 0 else math.pi, mt, 0.27 if j < 2 else 0.13,
-                               "g_tan" if mt != "g_tan" else "g_leather")
+                               "t_hide" if mt != "t_hide" else "g_leather")
     for u in (4.6, 8.8):                                                     # try-on benches on a rug, with mirrors
         carpet(S.m, *S.at(u, 0, 0.0), 3.2, 1.7)                             # B2506: woven (it was a red sheet)
         slab_bench(S.m, *S.at(u, 0), 2.2, fy=-1, mat="t_wood_old")
@@ -15062,12 +15063,13 @@ def shop_jeans(S, u, v, z, mat, h=1.0, worn=False):
     """A pair of jeans hung by the waist, or standing as if worn: tapered legs, hips, belt loops, hems (B1660). z is the hem."""
     x, y, z0 = S.at(u, v, z)
     d = 0.085 if worn else 0.032
+    fade = lambda a, h_, co: 0.22 + 0.55 * abs(math.cos(2 * math.pi * a)) ** 2 + 0.2 * math.sin(math.pi * h_)      # B2573: dark at the seams, worn pale on the thighs
     for e in (-1, 1):
         w = 0.098
-        loft(S.m, mat, x, y + e * w, z0, 0, [(0, 0, 0.0, d * 0.95, 0.082), (0, 0, h * 0.4, d * 0.9, 0.08), (0, 0, h * 0.74, d * 1.15, 0.098)], 8)
-        loft(S.m, "t_canvas", x, y + e * w, z0, 0, [(0, 0, 0.004, d * 0.95 + 0.004, 0.086), (0, 0, 0.045, d * 0.95 + 0.004, 0.086)], 8)
+        in_cloth(S.m, loft(S.m, mat, x, y + e * w, z0, 0, [(0, 0, 0.0, d * 0.95, 0.082), (0, 0, h * 0.4, d * 0.9, 0.08), (0, 0, h * 0.74, d * 1.15, 0.098)], 8), mat, fade)
+        in_cloth(S.m, loft(S.m, "t_denim_pale", x, y + e * w, z0, 0, [(0, 0, 0.004, d * 0.95 + 0.004, 0.086), (0, 0, 0.03, d * 0.95 + 0.004, 0.086)], 8), "t_denim_pale", lambda a, h_, co: 0.5)
         S.beam("g_gold", (u - d * 1.05, v + e * 0.17, z + h * 0.93), (u - d * 1.15, v + e * 0.1, z + h * 0.86), 0.006)   # pocket stitching
-    loft(S.m, mat, x, y, z0, 0, [(0, 0, h * 0.71, d * 1.1, 0.188), (0, 0, h * 0.8, d * 1.2, 0.196), (0, 0, h, d, 0.168)], 10)
+    in_cloth(S.m, loft(S.m, mat, x, y, z0, 0, [(0, 0, h * 0.71, d * 1.1, 0.188), (0, 0, h * 0.8, d * 1.2, 0.196), (0, 0, h, d, 0.168)], 10), mat, lambda a, h_, co: 0.3 + 0.4 * h_)
     loft(S.m, "g_leather", x, y, z0, 0, [(0, 0, h - 0.05, d + 0.008, 0.177), (0, 0, h - 0.012, d + 0.006, 0.174)], 10)
 
 
@@ -15105,7 +15107,7 @@ def mall_shirts(S):
 
 def mall_jeans(S):
     S.room("c_concrete", "t_brick", trim="t_iron")
-    blues = ("t_blue", "t_drum", "t_blue", "g_black", "t_drum")
+    blues = ("t_denim", "t_denim_pale", "t_denim_dark", "g_black", "t_denim")        # B2573: two of these wore a rusty drum's paint
     S.box("t_wood", 6.0, 0, 0.78, 4.2, 1.3, 0.08)                                # a long workbench of folded jeans
     for u in (4.1, 7.9):
         for v in (-0.5, 0.5):
@@ -15370,16 +15372,17 @@ def shop_hat(S, u, v, z, mat, band, western=True):
             c, q = math.cos(a), math.sin(a)
             out.append((x + rx * r * fx * c, y + ry * r * q, z0 + h + lift * c * c - dent * abs(q) ** 3))
         return out
-    _rings(S.m, mat, [ring(0.55, 0.0), ring(0.8, 0.004, lift=0.2 * curl), ring(1.0, 0.012, lift=curl), ring(1.0, 0.02, lift=curl), ring(0.8, 0.012, lift=0.2 * curl),
+    felt = (0.15, 0.3, 0.62, 0.92, 0.66, 0.3, 0.55, 0.9, 0.55, 0.2)            # B2573: felt, dark in the crease and under the band, light on the rims
+    in_cloth(S.m, _rings(S.m, mat, [ring(0.55, 0.0), ring(0.8, 0.004, lift=0.2 * curl), ring(1.0, 0.012, lift=curl), ring(1.0, 0.02, lift=curl), ring(0.8, 0.012, lift=0.2 * curl),
                       ring(0.57, 0.012), ring(0.54, 0.07), ring(0.47, 0.125, fx=0.8 if western else 1.0, dent=0.02 if western else 0.0),
-                      ring(0.3, 0.13 if western else 0.135, fx=0.5 if western else 1.0, dent=0.02 if western else 0.0), ring(0.12, 0.112, fx=0.5)])
+                      ring(0.3, 0.13 if western else 0.135, fx=0.5 if western else 1.0, dent=0.02 if western else 0.0), ring(0.12, 0.112, fx=0.5)]), mat, lambda a, q_, co: felt[round(q_ * 9)])
     _rings(S.m, band, [ring(0.59, 0.013), ring(0.575, 0.04)])
 
 
 def mall_hats(S):
     prints(S, (4.4, 9.4), z=3.7, seed=980)
     S.room("t_wood_old", "t_wall_court", dado="t_white")
-    cols = ("g_tan", "g_black", "g_cream", "t_wood_old", "t_red", "g_leather")
+    cols = ("g_tan", "g_black", "g_cream", "t_felt_brown", "t_felt_wine", "t_felt_brown")
     for side in (-1, 1):                                                       # hats on little shelves all the way up
         for j in range(3):
             z = 1.3 + j * 0.48
@@ -20575,7 +20578,11 @@ def arena_cafe(m, xa, xb, y0, y1, HH):
         cushion(m, "g_leather", (xa + 0.42, 0.72 + 1.48 * q, fl + 0.485), (0.42, 1.4, 0.045))
     # the counter: red boarded front, a kick, an espresso machine and three cakes on stands
     cy, top = y1 - 1.0, 1.16
-    m.box("t_siding_red", (8.5, cy - 0.415, 0.62), (5.9, 0.03, 0.8))
+    m.box("t_wood", (8.5, cy - 0.415, 0.62), (5.9, 0.03, 0.8))                # B2575: oak panels (it was boards of pure red)
+    for q in range(8):
+        m.box("t_wood_old", (5.59 + q * 0.831, cy - 0.437, 0.62), (0.09, 0.03, 0.8))
+    for zz in (0.265, 0.975):
+        m.box("t_wood_old", (8.5, cy - 0.436, zz), (5.9, 0.028, 0.09))
     m.box("t_white", (8.5, cy - 0.42, 1.05), (6.0, 0.05, 0.07))
     m.box("t_wood_old", (8.5, cy - 0.42, 0.14), (6.0, 0.05, 0.18))
     espresso_machine(m, 6.6, cy - 0.1, top)
@@ -21542,7 +21549,7 @@ def market_awning(m, x, y, sg, a, b):
             t = j / 7                                                       # 0 at the aisle, 1 at the back
             top.append((y - sg * 1.42 + sg * 2.84 * t, 2.36 + 0.48 * t - 0.09 * math.sin(math.pi * t)))
         top.sort()
-        m.prism(mt, [(u, v - 0.02) for u, v in top] + top[::-1], 'x', xc - 0.3, xc + 0.3)
+        m.prism(mt, [(u, v - 0.02) for u, v in top] + top[::-1], 'x', xc - 0.297, xc + 0.297)
         yy = y - sg * 1.43
         m.prism(mt, [(xc + 0.298 * -math.cos(math.pi * j / 8), 2.19 - 0.1 * math.sin(math.pi * j / 8)) for j in range(9)] + [(xc + 0.298, 2.37), (xc - 0.298, 2.37)], 'y', yy - 0.012, yy + 0.012)
     for yy, zz in ((y - sg * 1.38, 2.34), (y + sg * 1.38, 2.81)):
