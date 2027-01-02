@@ -4345,7 +4345,7 @@ def cave_system(k):
                             far_ = min(far_, (p_ - c_).length / high_)
                     elif f.material_index == 1:
                         far_ = 0.0
-                    l[tone] = (far_, far_, far_, 1.0)
+                    l[tone] = (far_, far_, 1.0, 1.0)            # blue: 1 is bare rock, less is flowstone (flowstone() below)
             me = bpy.data.meshes.new("CaveRock%d" % len(obs))
             bm.to_mesh(me)
             bm.free()
@@ -4647,94 +4647,100 @@ def cave_system(k):
             return max(hits) if hits else guess
 
         def flowstone(x, y, tx, ty, nx, ny, w, fz, hgt):
-            wide_, tall_ = rf.uniform(2.4, 4.6), min(hgt * 0.74, rf.uniform(4.0, 7.0))
-            nc, nr = max(9, int(wide_ / 0.2)), max(11, int(tall_ / 0.19))
-            seed, tier, u0 = Vector((rf.uniform(0, 90), rf.uniform(0, 90), rf.uniform(0, 90))), rf.uniform(0.5, 0.8), rf.uniform(0, 1)
-            # tongues side by side, each from its own crack at its own height: (middle, half width at the floor, top, lean)
-            tongues = [(rf.uniform(-0.12, 0.12) * wide_, wide_ * rf.uniform(0.24, 0.34), 1.0, rf.uniform(-0.25, 0.25))]
+            """Flowstone is a skin on the wall, so it is the wall (B1984, Jan 2, 2027: as a sheet of its own it read as torn cloth
+            hung on the rock). The wall's own faces are cut finer here and swell out in rounded steps, one below the other, and
+            their vertex color says how much of World/CaveRock's pale picture they wear (blue 1 = bare rock, 0 = flowstone)."""
+            wide_, tall_ = rf.uniform(2.6, 4.6), min(hgt * 0.62, rf.uniform(2.6, 4.6))
+            seed, tier = Vector((rf.uniform(0, 90), rf.uniform(0, 90), rf.uniform(0, 90))), rf.uniform(0.55, 0.85)
+            # streams side by side, each from a crack at its own height: (middle, half width, height)
+            streams = [(rf.uniform(-0.1, 0.1) * wide_, wide_ * rf.uniform(0.2, 0.28), tall_)]
             for side_ in (-1, 1):
-                for q_ in range(rf.randint(1, 2)):
-                    tongues.append((side_ * wide_ * rf.uniform(0.16, 0.36), wide_ * rf.uniform(0.09, 0.19), rf.uniform(0.35, 0.9), rf.uniform(-0.3, 0.3)))
-
-            def sheet(al, v_):
-                e_ = 0.0
-                for (mid_, hw_, top_, lean_) in tongues:
-                    f_ = v_ / top_
-                    if f_ < 1:
-                        reach = hw_ * (0.07 + 0.93 * (1 - f_) ** 1.25 + 0.5 * math.exp(-f_ * 9)) * (1 + 0.5 * noise.noise(seed + Vector((mid_ * 3, v_ * 5.0, 2.0))))
-                        u_ = (al - mid_ - lean_ * hw_ * 2.0 * f_) / max(0.08, reach)
-                        if abs(u_) < 1:
-                            e_ = max(e_, (1 - u_ * u_) ** 0.55 * min(1.0, (1 - f_) * 2.2) ** 0.8)
-                return e_
-            start = 0.3 * w                                        # w: how far off the wall is
-            grid = []
-            for r_ in range(nr + 1):
-                v_ = r_ / nr                                       # 0 at the floor, 1 at the top
-                z_ = fz - 0.12 + tall_ * v_
-                row = []
-                for c_ in range(nc + 1):
-                    a_ = -1 + 2 * c_ / nc
-                    al = a_ * wide_ / 2 + 0.06 * noise.noise(seed + Vector((a_ * 9, v_ * 20, 0)))
-                    ox, oy = x + tx * al + nx * start, y + ty * al + ny * start
-                    d_ = wall_hit(ox, oy, max(z_, fz + 0.3), nx, ny)          # from over the floor: lower, it ran into the floor or under it
-                    if d_ is None and sheet(al, v_) <= 0:
-                        d_ = w
-                    if d_ is None or d_ > w * 0.7 + 2.4:
-                        return False                               # a side passage or a hole: no wall to run down
-                    row.append([ox, oy, z_, d_, sheet(al, v_), al, v_])
-                grid.append(row)
-            for r_ in range(1, nr + 1):                            # never under a step of the rock that leaps out or back
-                for c_ in range(nc + 1):
-                    if abs(grid[r_][c_][3] - grid[r_ - 1][c_][3]) > 1.5 and grid[r_][c_][4] > 0:
-                        return False
-            smooth = [[sum(grid[i][j][3] for i in range(max(0, r_ - 2), min(nr, r_ + 2) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1)) /
-                       ((min(nr, r_ + 2) - max(0, r_ - 2) + 1) * (min(nc, c_ + 1) - max(0, c_ - 1) + 1)) for c_ in range(nc + 1)] for r_ in range(nr + 1)]
-            bm, V = t.bm, []
-            for r_ in range(nr + 1):
-                row = []
-                for c_ in range(nc + 1):
-                    ox, oy, z_, d_, env, al, v_ = grid[r_][c_]
-                    rib = abs(math.sin(al * 5.2 + 2.2 * noise.noise(seed + Vector((al * 0.8, z_ * 0.35, 4.0))))) ** 0.7
-                    w_ = (z_ + 0.45 * noise.noise(seed + Vector((al * 0.7, 0, 7.0)))) / tier
-                    lip = (1 - w_ % 1.0) ** 0.7 * min(1.0, (w_ % 1.0) * 5.0)
-                    out_ = env * (0.10 + 0.20 * rib + 0.17 * lip + 0.13 * noise.noise(seed + Vector((al * 1.3, z_ * 1.1, 0))) + 0.42 * math.exp(-max(0.0, z_ - fz) / 0.28))
-                    d_ = min(d_, smooth[r_][c_]) + 0.07 * (1 - env) - out_ if env > 0.05 else d_ + 0.1
-                    seen = any(grid[i][j][4] > 0 for i in range(max(0, r_ - 1), min(nr, r_ + 1) + 1) for j in range(max(0, c_ - 1), min(nc, c_ + 1) + 1))
-                    grid[r_][c_].append(d_)
-                    row.append(bm.verts.new((ox + nx * d_, oy + ny * d_, z_)) if seen else None)
-                V.append(row)
-            if min(start + q_[7] for row in grid for q_ in row if q_[4] > 0.05 and q_[2] < fz + 3.0) < 1.5:       # a rider's room in the middle of the passage
-                for v_ in [v_ for row in V for v_ in row if v_]:
-                    bm.verts.remove(v_)
+                streams.append((side_ * wide_ * rf.uniform(0.2, 0.34), wide_ * rf.uniform(0.11, 0.18), tall_ * rf.uniform(0.45, 0.85)))
+            px, py = x + nx * w, y + ny * w
+            if w < 2.3 or any(abs((cx_ - px) * tx + (cy_ - py) * ty) < a_ + b_ + 1.0 and math.hypot(cx_ - px, cy_ - py) < a_ + b_ + wide_ / 2 for (cx_, cy_, a_, b_, _t, _d) in POOLS):
                 return False
-            far_out = []                                           # how far off the wall each row stands on the whole: column by column the picture ran aslant
-            for row in grid:
-                own = [q_[7] for q_ in row if q_[4] > 0.05]
-                far_out.append(sum(own) / len(own) if own else far_out[-1] if far_out else 0.0)
-            faces = []
-            flip = (tx * ny - ty * nx) > 0                       # so that it faces the passage
-            for r_ in range(nr):
-                for c_ in range(nc):
-                    if max(grid[i][j][4] for i in (r_, r_ + 1) for j in (c_, c_ + 1)) <= 0:
-                        continue                                   # bare rock between the tongues
-                    q_ = [(r_, c_), (r_, c_ + 1), (r_ + 1, c_ + 1), (r_ + 1, c_)]
-                    f = bm.faces.new([V[i][j] for i, j in (q_ if flip else q_[::-1])])
-                    f.smooth = True
-                    # measured along the stone: by height alone its foot, which runs out flat, drew the picture out like planks
-                    t.own_uv[f] = {V[i][j]: (u0 + grid[i][j][5] * 0.75, u0 + (grid[i][j][2] + far_out[i]) * 0.5) for i, j in q_}
-                    faces.append(f)
-            hem = [None if v_ is None else bm.verts.new((v_.co.x - nx * 0.06, v_.co.y - ny * 0.06, v_.co.z - 0.75)) for v_ in V[0]]      # on down into the floor, which dips out there: daylight showed under it
-            for c_ in range(nc):
-                if max(grid[0][c_][4], grid[0][c_ + 1][4]) <= 0 or None in (hem[c_], hem[c_ + 1], V[0][c_], V[0][c_ + 1]):
+
+            def depth(c):
+                """How far point c lies inside the streams, in meters: under 0 outside."""
+                al, z_ = (c.x - px) * tx + (c.y - py) * ty, c.z - fz
+                best = -9.0
+                for (mid_, hw_, top_) in streams:
+                    reach = hw_ * (1.3 - 0.5 * min(1.0, max(0.0, z_ / top_))) * (1 + 0.35 * noise.noise(seed + Vector((mid_ * 3, z_ * 0.9, 2.0))))
+                    top = top_ + 0.35 * noise.noise(seed + Vector((al * 1.6, 5.0, 1.0)))
+                    best = max(best, min(reach - abs(al - mid_ - 0.12 * noise.noise(seed + Vector((mid_, z_ * 0.8, 8.0)))), (top - z_) * 0.8))
+                return best
+
+            done, lips = False, []
+            for ob_ in obs:
+                if not ob_.name.startswith("CaveRock"):
                     continue
-                ring_ = [hem[c_], hem[c_ + 1], V[0][c_ + 1], V[0][c_]]
-                f = bm.faces.new(ring_ if flip else ring_[::-1])
-                f.smooth = True
-                v0 = [u0 + (grid[0][j][2] + far_out[0]) * 0.5 for j in (c_, c_ + 1)]
-                t.own_uv[f] = dict(zip(ring_, [(u0 + grid[0][j][5] * 0.75, v0[j - c_] - 0.38 * (k_ < 2)) for k_, j in enumerate((c_, c_ + 1, c_ + 1, c_))]))
-                faces.append(f)
-            t._tag(faces, DRIP)
-            return True
+                me_ = ob_.data
+                if not any(abs(v.co.x - px) < 3.5 and abs(v.co.y - py) < 3.5 for v in me_.vertices):
+                    continue
+                bm = bmesh.new()
+                bm.from_mesh(me_)
+                tone = bm.loops.layers.color["Foot"]
+                bm.normal_update()
+
+                def mine(f):
+                    c_ = f.calc_center_median()
+                    off = (c_.x - px) * nx + (c_.y - py) * ny
+                    return f.material_index == 1 and -1.6 < off < 1.3 and f.normal.x * nx + f.normal.y * ny < 0.15 and \
+                        max([depth(c_)] + [depth(v.co) for v in f.verts] + [depth((a.co + b.co) / 2) for a, b in zip(f.verts, list(f.verts)[1:] + [f.verts[0]])]) > -0.3
+                under = [f for f in bm.faces if mine(f)]
+                if not under:
+                    bm.free()
+                    continue
+                bmesh.ops.subdivide_edges(bm, edges=list({e for f in under for e in f.edges}), cuts=2, use_grid_fill=True)
+                bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+                bm.normal_update()
+                rim = [v.co.copy() for v in bm.verts if v.is_boundary and abs(v.co.x - px) < 4 and abs(v.co.y - py) < 4]
+                moved, wet = [], {}
+                for v in bm.verts:
+                    c_ = v.co
+                    if abs(c_.x - px) > 4 or abs(c_.y - py) > 4 or not any(f.material_index == 1 for f in v.link_faces):
+                        continue
+                    off = (c_.x - px) * nx + (c_.y - py) * ny
+                    if not -1.9 < off < 1.6 or v.normal.x * nx + v.normal.y * ny > 0.3:
+                        continue
+                    d_ = depth(c_)
+                    if d_ < -0.15:
+                        continue
+                    wet[v] = min(1.0, (d_ + 0.15) / 0.42)
+                    if any(f.material_index == 0 for f in v.link_faces):
+                        continue                                       # the floor's own edge stays
+                    hold = min([1.0] + [(q_ - c_).length / 0.5 for q_ in rim])
+                    e_ = max(0.0, min(1.0, d_ / 0.38))
+                    e_ = e_ * e_ * (3 - 2 * e_) * hold
+                    al = (c_.x - px) * tx + (c_.y - py) * ty
+                    fr = ((c_.z + 0.4 * noise.noise(seed + Vector((al * 0.7, 0, 7.0)))) / tier) % 1.0
+                    step = (1 - fr) ** 0.75 * min(1.0, fr * 4.5)               # swells toward each step's foot and curls back under it
+                    rib = 0.5 + 0.5 * math.sin(al * 11 + 2.5 * noise.noise(seed + Vector((al * 0.8, c_.z * 0.35, 4.0))))
+                    out_ = e_ * (0.05 + 0.25 * step + 0.05 * rib + 0.22 * math.exp(-max(0.0, c_.z - fz) / 0.35))
+                    moved.append((v, Vector((-nx * out_ * 0.85, -ny * out_ * 0.85, 0)) + v.normal * (out_ * 0.15)))
+                    if e_ > 0.6 and fr < 0.35 and c_.z > fz + 0.7:
+                        lips.append((v, out_))
+                for v, by_ in moved:
+                    v.co += by_
+                for f in bm.faces:
+                    if f.material_index == 1:
+                        for l in f.loops:
+                            if l.vert in wet:
+                                was = l[tone]
+                                l[tone] = (was[0], was[1], min(was[2], 1.0 - wet[l.vert]), 1.0)
+                bm.normal_update()
+                hung = []
+                for v, out_ in lips:                                    # a fringe of little drips under each step
+                    if len(hung) < 7 and v.normal.z < -0.3 and rf.random() < 0.6 and all((v.co - q_).length > 0.13 for q_ in hung):
+                        hung.append(v.co.copy())
+                lips = []
+                for q_ in hung:
+                    long_ = rf.uniform(0.12, 0.42)
+                    spire("cave_wall", (q_.x + nx * 0.015, q_.y + ny * 0.015, q_.z + 0.09), 0.022 + 0.075 * long_, long_ + 0.09, down=True, lump=0.1, n=3, sides=6)
+                bm.to_mesh(me_)
+                bm.free()
+                done = True
+            return done
 
         for i in range(8, len(ALL) - 1):
             (x0, y0), (x1, y1) = ALL[i - 1][:2], ALL[i + 1][:2]
@@ -4755,7 +4761,7 @@ def cave_system(k):
                 if not free(px, py, 0.9):
                     continue
                 here = floor_at(px - nx * 0.5, py - ny * 0.5, here)
-                if n_flow < 11 and dice < (0.44 if w > 9.0 else 0.16):
+                if n_flow < 9 and dice < (0.44 if w > 9.0 else 0.16):
                     if flowstone(x, y, tx, ty, nx, ny, far_, here, hgt):
                         taken.append((px, py, 1.5))
                         n_flow += 1

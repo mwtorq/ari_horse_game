@@ -1214,6 +1214,9 @@ namespace World.EditorTools
                 // What a roof shows: the underside of a bed, no beds on edge (Tools/world/make_cave_roof.py).
                 m.SetTexture("_RoofMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + (key == "cave_wall" ? "cave_roof_diff.jpg" : "quarry_roof_diff.jpg")));
                 m.SetTexture("_RoofBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "rock_boulder_dry_nor.jpg"));
+                // Where water has run down the wall (vertex color, Tools/world/build_town_art.py flowstone).
+                m.SetTexture("_FlowMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "town_dripstone_diff.jpg"));
+                m.SetTexture("_FlowBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "town_dripstone_nor.jpg"));
             }
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
