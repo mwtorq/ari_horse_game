@@ -11,6 +11,8 @@ namespace CityLife
     {
         [Tooltip("The one with the shovel, and the one who talks with them.")]
         public Animator digger, other;
+        [Tooltip("What is out only while they work: a delivery truck's cartons and hazard lights.")]
+        public GameObject[] things = new GameObject[0];
         const float From = 7f, Until = 17f, Near = 55f;
         static readonly int Talking = Animator.StringToHash("Talking"), TalkVar = Animator.StringToHash("TalkVar");
         float lookAt;
@@ -43,6 +45,10 @@ namespace CityLife
                     other.SetBool(Talking, true); other.SetInteger(TalkVar, 0);
                 }
             }
+            bool working = hour >= From && hour < Until && Ranch.RanchClock.Overcast < 0.6f;
+            if (things.Length > 0 && things[0] != null && things[0].activeSelf != working
+                && (fresh || d2 > 145f * 145f || !CityLife.Seen(cam, transform.position + Vector3.up, 150f)))
+                foreach (var t in things) if (t != null) t.SetActive(working);
             fresh = false;
             // Farther off they stand still: nobody can see them breathe.
             bool moves = d2 < Near * Near;
