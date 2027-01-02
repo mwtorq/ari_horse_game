@@ -59,7 +59,7 @@ namespace Jobs.EditorTools
                 {
                     Add(p.key, Holder(Person(p.prefab)), true, p.stride);
                     // The pickers cut grapes at the vine until you come over (B1984: they stood idle in build 3766).
-                    if (p.key.StartsWith("picker")) { var a = actors[actors.Count - 1].GetComponent<JobActor>(); a.work = "counter"; a.workHeight = 1.05f; }
+                    if (p.key.StartsWith("picker")) { var a = actors[actors.Count - 1].GetComponent<JobActor>(); a.work = "high"; a.workHeight = 1.2f;      // hands up in the vine, elbows bent, as you cut (build 3769: "counter" held the arms out straight) }
                 }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] actor {p.key}: {e.Message}"); }
             }
