@@ -6,7 +6,7 @@ Only grass, meadow and woodland floor change. Paths, fields, rock, water and the
 canyon grass stand in the belt; their mark (-16 in "c") stops a second run.
 python3 -I dry_line.py <Assets/World/Data>
 """
-import json, os, sys, zlib
+import json, os, re, sys, zlib
 import numpy as np
 from scipy import ndimage as ni
 from scipy.spatial import cKDTree
@@ -117,6 +117,9 @@ ti, tj = np.clip(ti, 0, r1 - r0 - 1), np.clip(tj, 0, c1 - c0 - 1)
 groves = noise(85, 17)[ti, tj] * 0.8 + np.random.default_rng(3783).random(len(T)) * 0.2
 thin = np.clip(1.02 - np.maximum(far[ti, tj], 0) / 640, 0, 1) * (1 - damp[ti, tj])
 turn = inside & (T[:, 3] >= 0.3) & change[ti, tj] & (far[ti, tj] > -20) & ((cover[ti, tj] > 0.4) | (groves < thin))
+# The shade trees around a house stay.
+homes = [(q["x"], q["z"]) for q in data["props"] if re.search("House|Barn|Cabin|Home|Shed|Shop|Store|Tent|Mission|Well|Stand|Silo|Bunk|Depot|Hut", q["m"])]
+turn &= cKDTree(homes).query(T[:, :2])[0] >= 28
 rng = np.random.default_rng(3784)
 T[turn, 2] = rng.integers(0, 5, turn.sum())
 T[turn, 3] = rng.uniform(0.07, 0.15, turn.sum())
