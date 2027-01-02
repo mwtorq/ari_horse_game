@@ -359,7 +359,7 @@ namespace World.EditorTools
                 for (int side = 0; side < 4; side++)
                 {
                     snowy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 220f, 300f, 400f }, white, white, false);
-                    ruddy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 300f, 450f, 600f, 750f, 900f }, red, sand, true, 110);
+                    ruddy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 300f, 450f, 600f, 750f, 900f }, red, sand, true, 170);
                 }
                 int snowCells = 0, redCells = 0, wide = Mathf.CeilToInt(350f / d), trail = Array.IndexOf(meta.layers, "path");
                 for (int r = 0; r < S; r++)
@@ -386,17 +386,19 @@ namespace World.EditorTools
                         float snow = (ws * snowy[0][c] + wn * snowy[1][c] + ww * snowy[2][r] + we * snowy[3][r]) / all;
                         float ruddyHere = (ws * ruddy[0][c] + wn * ruddy[1][c] + ww * ruddy[2][r] + we * ruddy[3][r]) / all;
                         snow = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.28f, snow));
-                        // Where red rock country gives way to gray, the two meet as beds of stone do: level layers of one run out
-                        // into the other, high and low, over some 350 m. Decided by the place along the edge the border was a
-                        // ruler line straight up the mountains (B1984, build 3743); as tongues on the map it still ran straight
-                        // up a cliff, and stood a bare pale patch on a red peak (build 3756, behind the oasis). The wander only
-                        // acts where the country behind is part red, part not.
+                        // Where red rock country gives way to gray, the gray lies on the red as a cap, and the seam between them
+                        // tilts: over some 800 m along the edge it climbs from the foot to above the peaks, a few beds of each
+                        // running into the other along it. Decided by the place along the edge the border was a ruler line
+                        // straight up the mountains (B1984, build 3743); with beds of both mixed at random it still read as one
+                        // upright seam, red to its left and gray to its right (build 3770, world-west-line-camp).
                         float ax = (c + 0.5f) * cell - meta.half, az = (r + 0.5f) * cell - meta.half;
-                        float bed = H(hr, hc) + 16f * (Mathf.PerlinNoise(hc * 0.021f + 5.1f, hr * 0.021f + 9.7f) - 0.5f) + 0.02f * (ax - az);
-                        float wander = 3.0f * (Mathf.PerlinNoise(bed * 0.075f + 233.3f, (ax + az) * 0.0011f + 71.9f) - 0.5f)
-                                     + 0.7f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
+                        rimLift.TryGetValue(hr * N + hc, out float aloft);
                         ruddyHere = Mathf.Clamp01(ruddyHere);
-                        ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, ruddyHere + wander * 4f * ruddyHere * (1f - ruddyHere))) * (1f - snow);
+                        float seam = Mathf.Lerp(-14f, 165f, ruddyHere) + 300f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.88f, 1f, ruddyHere));
+                        float bed = aloft + 0.02f * (ax - az);
+                        seam += 44f * (Mathf.PerlinNoise(bed * 0.16f + 233.3f, (ax + az) * 0.0017f + 71.9f) - 0.5f)
+                              + 14f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
+                        ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-4f, 4f, seam - aloft)) * (1f - snow);
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
                         float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t));
                         float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
