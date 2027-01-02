@@ -229,6 +229,8 @@ def build_fluke(z_root, cx, cy, span, drop, back):
                 t = k / along
                 x, z = start * (1 - t) ** 3 + neck * 3 * t * (1 - t) ** 2 + bend * 3 * t * t * (1 - t) + end * t ** 3
                 thick = dp * math.cos(s * math.pi / 2) * (1 - t) ** 1.3 + 0.0012
+                tuck = 0.84 + 0.16 * min(1.0, t / 0.11)          # the sleeve starts inside the tail and comes out between its scales: its open rim stood off like a cuff
+                if t < 0.11: x *= tuck; thick *= tuck
                 ripple = t ** 3 * (0.011 * math.sin(s * 19 + 0.6) + 0.006 * math.sin(s * 37 + 2.0))
                 y = (sy - cy) * (1 - t) ** 2 + t * t * 0.06 * s * s + ripple
                 if k == along or i in (0, across): thick = 0.0      # the sheets meet, each with its own shading
