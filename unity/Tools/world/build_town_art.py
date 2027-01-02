@@ -7338,12 +7338,18 @@ def town_street_end(road_half, walk):
 def hitch_rail():
     """A hitching rail for tying horses outside a shop (B520): two turned posts and a round rail, 2.6 m."""
     m = Mesh("HitchRail")
+    # (B1984: eight-sided posts and rail, flat caps and coin-like rings read as a toy.) Round posts swelling a little
+    # at the foot, rounded caps, a smooth rail, and iron tie rings hanging from eye bolts under the rail.
     for x in (-1.2, 1.2):
-        m.cyl("t_wood_old", (x, 0, 0), 0.07, 1.05, sides=8)
-        m.cyl("t_wood_old", (x, 0, 1.05), 0.085, 0.06, sides=8)
-    m.cyl("t_wood_old", (-1.3, 0, 0.98), 0.045, 2.6, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.cyl("t_wood_old", (x, 0, 0), 0.078, 0.12, sides=18, r1=0.07, smooth=True)
+        m.cyl("t_wood_old", (x, 0, 0.12), 0.07, 0.93, sides=18, r1=0.066, smooth=True)
+        m.cyl("t_wood_old", (x, 0, 1.05), 0.082, 0.04, sides=18, smooth=True)
+        m.cyl("t_wood_old", (x, 0, 1.09), 0.082, 0.035, sides=18, r1=0.05, smooth=True)
+    m.cyl("t_wood_old", (-1.3, 0, 0.98), 0.045, 2.6, sides=16, smooth=True, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     for x in (-0.7, 0.4):
-        m.cyl("t_iron", (x, 0.02, 0.92), 0.035, 0.012, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+        m.cyl("t_iron", (x, 0, 0.915), 0.008, 0.03, sides=8)                             # the eye bolt
+        m.cyl("t_iron", (x, 0.006, 0.855), 0.038, 0.012, sides=16, cap=False, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+        m.cyl("t_iron", (x, 0.006, 0.855), 0.03, 0.012, sides=16, cap=False, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
     return m.finish()
 
 
