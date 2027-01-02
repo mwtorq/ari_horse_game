@@ -643,6 +643,7 @@ def place(spec_name, x, y=0.0):
     c = b.get("coats", [{}])[int(os.environ.get("COAT", "0")) % max(1, len(b.get("coats", [{}])))] if b else {}
     coat = os.path.join(ASSETS, c["texture"]) if c.get("texture") else None
     tint = tuple(c.get("tint", (1,1,1))); hair = tuple(c.get("hair", (1,1,1)))
+    up = 0.17 * math.exp(-(max(hair) / 0.32) ** 2); hair = (hair[0] + up, hair[1] + up * .95, hair[2] + up * .92)   # RanchHorse.BlackHair
     if foal:
         b = dict(b, mane="foal", tail="foal", feather=0)
         for k in ("wide", "deep", "neck", "legs"): b[k] = 1 + (b.get(k, 1.0) - 1) * FOAL["breed"]

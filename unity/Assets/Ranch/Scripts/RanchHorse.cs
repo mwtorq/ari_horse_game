@@ -565,6 +565,17 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>
+        /// Black manes and tails with shape in true color (B1984, build 3769: a buckskin's tail was a flat black cut-out).
+        /// The tints were picked while the stills were drawn in gamma; drawn in linear color, as on a device, they left half
+        /// a percent of the light, and black hair gives back about three. Lifts a dark tint and leaves a pale one alone.
+        /// </summary>
+        public static Color BlackHair(Color tint)
+        {
+            float v = tint.maxColorComponent, up = 0.17f * Mathf.Exp(-(v * v) / (0.32f * 0.32f));
+            return new Color(tint.r + up, tint.g + up * 0.95f, tint.b + up * 0.92f, tint.a);
+        }
+
         /// <summary>Tints the coat materials of this horse only (herd horses share models and materials).</summary>
         public void ApplyCoat()
         {
@@ -575,7 +586,7 @@ namespace Ranch
             {
                 if (coatTextures != null && coatIndex < coatTextures.Length) tex = coatTextures[coatIndex];
                 if (coatTints != null && coatIndex < coatTints.Length) coatTint = coatTints[coatIndex];
-                if (hairTints != null && coatIndex < hairTints.Length) hair = hairTints[coatIndex];
+                if (hairTints != null && coatIndex < hairTints.Length) hair = BlackHair(hairTints[coatIndex]);
             }
             if (coatTint != Color.white || tex != null || hair != Color.white)
             {
