@@ -203,6 +203,7 @@ namespace Rider
         {
             static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
             static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+            static readonly int FallGreen = Shader.PropertyToID("_WorldFallGreen");
 
             class MatKeep { public Texture map; public Color color; }
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
@@ -593,6 +594,7 @@ namespace Rider
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
+                Shader.SetGlobalFloat(FallGreen, s == Season.Fall ? 1f : 0f);                  // green patches left in the straw (WorldTerrainFar.hlsl)
                 World.WorldGrass.SetGrain(s == Season.Spring || s == Season.Summer);          // cut before fall (B1984)
                 foreach (var m in flowers)
                 {
@@ -717,6 +719,7 @@ namespace Rider
             {
                 Unswap();
                 variantSeason = -1;
+                Shader.SetGlobalFloat(FallGreen, 0f);
                 seenLand.Clear(); seenKinds.Clear(); seen.Clear(); seenLayers.Clear();
                 foreach (var kv in variantMats)
                     if (kv.Value != null) Object.DestroyImmediate(kv.Value);
