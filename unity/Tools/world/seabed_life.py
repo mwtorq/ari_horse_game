@@ -560,8 +560,14 @@ if main is not None:
         if far[-1] < 400 or sorted(q[3] for q in pts)[len(pts) // 2] < 7.5:
             continue
         run = rt_.uniform(60, 140)
+        # one is always where a rider comes down to Fern River, so the first try goes there
+        k = min(range(len(pts)), key=lambda q: math.hypot(pts[q][0] + 920, pts[q][2] - 2896))
+        first = far[k] if math.hypot(pts[k][0] + 920, pts[k][2] - 2896) < 15 else None
         while run < far[-1] - 40:
             side, done = rt_.choice((-1, 1)), False
+            if first is not None:
+                keep, run, side = run, first - 8, -1 if (at_bank(first, -1) or (0, 1e9))[1] < (at_bank(first, 1) or (0, 1e9))[1] else 1
+            old = first is None and len(snags) % 5 in (1, 3)                                         # two in five are old trunks, smaller and bare, half under water
             for step in range(24):                                                # walks on along the river until the bank suits
                 spot = at_bank(run + 4 * step, side)
                 if spot is None:
@@ -569,19 +575,23 @@ if main is not None:
                 x, z, wy, tx, tz, nx, nz = spot
                 lie = [ground(x + nx * u, z + nz * u) - wy for u in (2.0, 2.9, -2.5, -5.5)]
                 mx, mz = x - 2 * nx, z - 2 * nz
-                if (not 0.30 < lie[0] < 0.85 or not 0.45 < lie[1] < 1.15 or lie[2] > -0.25 or lie[3] > -0.55 or np.hypot(firm[:, 0] - mx, firm[:, 1] - mz).min() < 9
-                        or np.hypot(lanes[:, 0] - mx, lanes[:, 1] - mz).min() < 16 or any(math.hypot(mx - q[0], mz - q[1]) < 120 for q in snags)
+                if ((not 0.12 < ground(x + nx * 1.9, z + nz * 1.9) - wy < 0.55 or lie[2] > -0.15 or lie[3] > -0.25 if old else not 0.30 < lie[0] < 0.85 or not 0.45 < lie[1] < 1.15 or lie[2] > -0.25 or lie[3] > -0.55) or np.hypot(firm[:, 0] - mx, firm[:, 1] - mz).min() < 9
+                        or np.hypot(lanes[:, 0] - mx, lanes[:, 1] - mz).min() < 16 or any(math.hypot(mx - q[0], mz - q[1]) < 75 for q in snags)
                         or any(np.hypot(stand_[:, 0] - x - nx * u, stand_[:, 1] - z - nz * u).min() < 2.4 for u in (-2, 0, 2, 4))):
                     continue
                 big = round(rt_.uniform(0.88, 1.12), 2)
                 # a few degrees downstream: the current has swung its top
-                props.append({"m": "RiverSnag", "x": round(x, 3), "y": round(wy + min(0.0, lie[1] - 0.73 * big), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(nz, nx)) + rt_.uniform(-18, 18)) % 360, 1),
+                up_ = ground(x + nx * 1.9, z + nz * 1.9) - wy - 0.30 if old else lie[1] - 0.73 * big
+                props.append({"m": "PondLog" if old else "RiverSnag", "x": round(x, 3), "y": round(wy + min(0.0, up_), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(nz, nx)) + rt_.uniform(-18, 18)) % 360, 1),
                               "s": [big, big, big], "col": 1, "c": -1, "life": "seabed"})
                 snags.append((mx, mz)); done = True
                 # nothing else of the bank's growth stands in it
                 props[:] = [p for p in props if p.get("life") != "seabed" or p["m"] not in growth and p["m"] != "BankGravel" or abs((p["x"] - x) * tx + (p["z"] - z) * tz) > 1.6 or not -7 < (p["x"] - x) * nx + (p["z"] - z) * nz < 4]
                 break
-            run += (4 * step if done else 0) + rt_.uniform(170, 380)
+            if first is not None:
+                run, first = keep, None
+                continue
+            run += (4 * step if done else 0) + rt_.uniform(85, 250)
 print(f"seabed_life: {len(snags)} fallen trees along the wide rivers", snags[:40])
 # The rodeo's chutes at the arena's west end, their gates to the dirt and their walk along its fence (B1984).
 if "rodeo" in P:
