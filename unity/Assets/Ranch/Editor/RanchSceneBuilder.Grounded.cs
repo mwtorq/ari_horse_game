@@ -126,6 +126,7 @@ namespace Ranch.EditorTools
                 string[] turns = { "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
                 for (int i = 0; i < 4; i++)
                     AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(path, typeof(Transform), turns[i]), turn[i]);
+                CloseStride(key, name, clip, hooves.ConvertAll(h => h.t), len, rate, Sample);
                 // One folder a model, so the clip keeps its own name ("Walk"), which the horse and the stills look it up by.
                 string folder = $"{Gen}/{model}_Clips", file = $"{folder}/{name}.anim";
                 if (!AssetDatabase.IsValidFolder(Gen)) AssetDatabase.CreateFolder("Assets/Ranch", "Generated");
@@ -139,6 +140,57 @@ namespace Ranch.EditorTools
                 return clip;
             }
             finally { Object.DestroyImmediate(inst); }
+        }
+
+        /// <summary>The model's Gallop ends one frame before its stride does: the last frame and the first lie a whole
+        /// step apart (hooves 7 to 22 cm), so played round and round the legs jumped once a stride. A gait whose ends
+        /// lie a step apart gets its first pose again one frame after the last. Walk, Trot and Canter close already.</summary>
+        static void CloseStride(string key, string name, AnimationClip clip, List<Transform> hooves, float len, float rate, System.Action<float> sample)
+        {
+            if (name != "Walk" && name != "Trot" && name != "Canter" && name != "Gallop") return;
+            Vector3[] At(float time) { sample(time); return hooves.ConvertAll(h => h.position).ToArray(); }
+            Vector3[] first = At(0f), last = At(len), near = At(len - 1f / rate);
+            float gap = 0f, step = 0f;
+            for (int i = 0; i < first.Length; i++)
+            {
+                gap += Vector3.Distance(first[i], last[i]) / first.Length;
+                step += Vector3.Distance(last[i], near[i]) / first.Length;
+            }
+            if (gap < 0.03f || gap > step * 2.5f)
+            {
+                Debug.Log($"[Ranch] stride: {key} first and last pose {gap:0.000} m apart (a frame's step is {step:0.000}), left as it is");
+                return;
+            }
+            float end = len + 1f / rate;
+            var turns = new Dictionary<string, float>();                  // which bones come round on the other sign of their turn
+            var curves = new List<(EditorCurveBinding at, AnimationCurve c)>();
+            foreach (var at in AnimationUtility.GetCurveBindings(clip))
+            {
+                var c = AnimationUtility.GetEditorCurve(clip, at);
+                if (c == null || c.length == 0) continue;
+                curves.Add((at, c));
+                if (!at.propertyName.StartsWith("m_LocalRotation")) continue;
+                turns.TryGetValue(at.path, out float dot);
+                turns[at.path] = dot + c.Evaluate(0f) * c.Evaluate(len);
+            }
+            foreach (var (at, c) in curves)
+            {
+                float sign = at.propertyName.StartsWith("m_LocalRotation") && turns[at.path] < 0f ? -1f : 1f;
+                float start = c.Evaluate(0f) * sign, before = c.Evaluate(len), slope = (start - before) * rate;
+                float away = (c.Evaluate(1f / rate) - c.Evaluate(0f)) * rate * sign, into = (before - c.Evaluate(len - 1f / rate)) * rate;
+                if (c.keys[c.length - 1].time < len - 0.25f / rate) c.AddKey(new Keyframe(len, before, into, into));
+                // The speed at each join is the middle of the steps on its two sides, so no joint stops or snaps there.
+                var tail = c.keys[c.length - 1];
+                tail.outTangent = (into + slope) / 2f;
+                c.MoveKey(c.length - 1, tail);
+                c.AddKey(new Keyframe(end, start, (slope + away) / 2f, (slope + away) / 2f));
+                AnimationUtility.SetEditorCurve(clip, at, c);
+            }
+            var s = AnimationUtility.GetAnimationClipSettings(clip);
+            s.stopTime = end;
+            s.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, s);
+            Debug.Log($"[Ranch] stride: {key} first and last pose lay {gap:0.000} m apart (a frame's step is {step:0.000}); first pose added again, {clip.length:0.000} s");
         }
     }
 }

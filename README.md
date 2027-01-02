@@ -226,6 +226,10 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Black and white horses have clean white hair with no dark smudges.
   - Palominos, duns and buckskins are a warm gold with no green tint.
   - On the Saddlebred and Tennessee Walking Horse pintos, the brown of the thigh runs down to a ragged edge at the hock.
+  - Up close the short hair of the coat lies along the body and legs and catches the light.
+  - Hoof walls show faint growth rings, one even color and a soft edge where the hair meets the horn.
+  - Draft breeds' feathering is fine, tapered hair from the back of the leg that leaves the front of the hoof clear.
+  - A gallop runs on smoothly from stride to stride, with no skip where one ends and the next begins.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
   - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
@@ -430,6 +434,10 @@ Each sport has a venue out in the countryside, with a host:
   - The mall's toy store has stuffed ponies, teddy bears and a toy train on its track.
   - Its shelves hold printed puzzle, train, paint and telescope boxes, beach balls and ring towers.
   - The mall's saddlery, the Police Station and the Convention Center show the same English and Western saddles your horses wear, on wooden stands.
+  - So do the racks in the City Arena's stables.
+  - Cafe tables in the city are set with coffee, cake, a menu and flowers.
+  - The Sports Center's court has a blue apron, lit boards behind the hoops and a stand at each end.
+  - The Science Center has a walk of the planets, from the sun to Neptune, inlaid in its floor.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
@@ -784,6 +792,7 @@ Each sport has a venue out in the countryside, with a host:
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
   - Ponds and rivers mirror the trees and banks that really stand around them.
+  - The water of every pond runs up under its bank.
   - Willows, ferns, stones and fallen trunks line the brooks' banks, and the two marshes have drifts of sedge and low willows on tawny wet ground.
   - Wheat stands to the hip in fields beside the country roads: green in spring, gold in summer, and cut for fall and winter.
   - Other fields are stubble with hay stacks, and hedgerows run between them.
@@ -868,6 +877,9 @@ Each sport has a venue out in the countryside, with a host:
 - The canyon country's cliffs are bedded rock walls.
   - The cliffs, rock spires and fallen blocks are layered sandstone with thick and thin beds, ledges and joints, and cave roofs are bare rock.
   - Gray rock caps the red mountains along a tilted seam.
+  - Pale sandy washes cross the floor of the red canyons.
+  - At Hidden Falls moss follows the wet ledges and ferns hang beside the water.
+  - Mesa Tank is a working stock pond with a windpump, a stone tank, a salt lick and ground trampled by stock.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
@@ -902,6 +914,7 @@ Each sport has a venue out in the countryside, with a host:
   - Leafy bushes grow along the back and end walls of the farm buildings.
   - Bushes also grow along the side walls of the winery and the Hillside Chapel, a creeper climbs the chapel's back corner, and brambles have grown up against the Standing Stones.
   - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
+  - Lichen in pale and orange patches and cushions of moss grow on the Standing Stones' own rock, and the fallen stone has the most.
   - Long grass grows against the headstones and the Standing Stones, which are wedged with packing stones; one grave has a jar of flowers, and the churchyard cross is a wheel cross on worn steps.
   - The headstones have worn, rounded edges, the old round-topped ones lean back where the ground has settled, and clipped bushes grow along the churchyard fence.
   - A roofed lych gate on four oak posts stands in the churchyard fence toward the lane, high enough to ride through, with a low stone wall each side.
@@ -915,6 +928,10 @@ Each sport has a venue out in the countryside, with a host:
   - The farm buildings have gutters and downspouts; the barn's back has battens, a cross-braced sliding hay door and louvered vents, and the tin roofs have standing seams with a few rusty sheets.
   - Behind the winery a lean-to shelters stacked barrels and picking bins, with a rain barrel under the downspout and a weathervane on the ridge.
   - Inside the Hillside Chapel the pews face the altar and you can sit in them, with hymnals in the racks; the chancel has a rail with turned balusters, a paneled reredos, an open Bible and flowers on the altar, tall candle stands, a rug and wall sconces.
+  - Each of the chapel's side windows is one leaded picture with a cross, a vine leaf and a star in a ruby and blue border, in an oak casing.
+  - The pews have ends cut in a curve from upright boards, the hymnals have cloth covers and cream pages, and the spire is laid in twenty courses of slate with lead on its edges.
+  - In the winery and the wine cellar the oak barrels have heads set down inside raised rims, and the winery has open shelves of bottles behind its counter.
+  - The winery's upper story is upright boards weathered to silver gray, like the vineyard's posts, fence and gate.
   - The vines follow the year: small bright leaves in spring, full green rows with dark bunches in summer, gold and rust leaves in fall, and bare trunks and wires in winter.
   - Pick grapes along the rows in summer and fall; a picked vine bears again a game week later, and the farm shop, the Market Hall's fruit stand, Frank, Mary and Gus buy them.
   - The farm shop sells grape juice, cheese and grapes, bread with grape jelly, a grapevine wreath and a little oak barrel.
@@ -2258,6 +2275,7 @@ Use those only for testing a branch.
   - The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
   - Those marks show only inside the map picture, never on the gray bar below it (B2006).
   - Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, a patient stands tied outside Vera's Vet Clinic, a big Percheron police horse waits at the Police Station's rail, a Morgan waits for the next delivery at Ida's Horse Feed, and a Thoroughbred and a Hanoverian stand tied ready for lessons at the Equestrian Center.
+    - The horses waiting to be ridden wait saddled and bridled (the pony for rides, the police horse, the delivery horse, the warmblood and Dale's horse), while the patients, the horse being shod and the lesson horse you brush stand bare.
   - A workplace that is closed offers no job: its button gives way to "Jobs open at 8 AM" (that place's own opening time), and the Jobs page shows the same hour in place of Take job.
   - Hold up to three jobs and quit any time, and work as many shifts a day as fit in their hours.
   - Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
@@ -2470,6 +2488,7 @@ Use those only for testing a branch.
   - The slide tower's blue panel holds a tic-tac-toe game of nine yellow blocks on steel rods.
   - A pail, a shovel and two sand castles lie in the sandbox.
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
+  - On the lawn beside the playground, two children throw a red ball to each other.
     - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
   - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
   - Its edge is of weathered gray timbers, and the chips are scuffed down to bare packed earth under the swings and at the foot of the slide (B1984).
@@ -2572,6 +2591,7 @@ Use those only for testing a branch.
   - Horse-drawn carriages wait at the curb beside Central Park from 9 AM to 9 PM in dry weather, their lamps lit after dark, each with a horse in harness and a driver in a top hat (B2430).
   - You can sit on a carriage's passenger seats from the sidewalk (B2430).
   - After dark the city's lights glow in the haze over its streets, and only the brightest stars show there (B2432).
+  - After dark, three small lamps on curved arms light the name board over each shop window on the city's side streets.
     - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, and the wheel paths down each lane are worn darker (B2048).
   - Worn white lines mark the parking places along the curbs, and every bus stop has a painted box with BUS STOP in it.
