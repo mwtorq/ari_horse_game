@@ -2733,6 +2733,7 @@ Use those only for testing a branch.
     - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+  - Sand has drifted over the barrels, crates and cannons that fell from her, and sea grass, broken shell and small corals grow along her sides.
     - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.
     - Her planks are crusted with barnacles, stony growth and turf weed.
     - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
