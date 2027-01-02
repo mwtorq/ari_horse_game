@@ -11,14 +11,15 @@ namespace CityLife.EditorTools
     /// on straight tube legs, linked chains, sagging rubber belt seats, a slide tower with a molded roof, a side panel, upright
     /// bars and a vinyl deck, a molded chute with a flanged seam and rolled rims, a ladder with flat treads, a seesaw on a tube
     /// A-frame with a rounded plank, saddle seats, bent handles and half-buried tire bumpers, a sandbox of lapped timbers with
-    /// uneven sand, a pail, a shovel and sand castles, and a wood-chip surface inside two courses of landscape timbers. Each
-    /// material is one mesh; the swings and the seesaw plank are separate so <see cref="CityPlay"/> can move them. No colliders.
+    /// uneven sand, a pail, a shovel and sand castles, a spring horse, and a wood-chip surface inside two courses of landscape timbers. Each
+    /// material is one mesh; the swings and the seesaw plank are separate so <see cref="CityPlay"/> can move them. Solid() adds the colliders.
     /// </summary>
     static class CityPlayground
     {
         // Local layout (meters, +Z is the direction the swings face and the slide runs).
         public static readonly Vector3 SwingAt = new Vector3(-3.3f, 0f, -0.6f), SlideAt = new Vector3(2.8f, 0f, -0.4f),
-            SeesawAt = new Vector3(0.2f, 0f, 3.1f), SandAt = new Vector3(-0.6f, 0f, -3.1f);
+            SeesawAt = new Vector3(0.2f, 0f, 3.1f), SandAt = new Vector3(-0.6f, 0f, -3.1f), HorseAt = new Vector3(-3.6f, 0f, 3.1f);
+        const float HorseYaw = 35f;
         const float Top = 2.4f, Deck = 1.5f, SeatY = 0.5f;
         const string GenDir = "Assets/CityLife/Generated";
 
@@ -707,8 +708,188 @@ namespace CityLife.EditorTools
             }
             kit.Add(plank, "SeesawSeats", rubber);
             play.seesaw = plank; play.seesawSeats = sseats.ToArray(); play.seesawHandles = handles.ToArray();
+            SpringHorse(kit, root, Chips, rubber, galv, worn);
             GroundShade(root, Chips);
             return play;
+        }
+
+        /// <summary>A spring horse to rock on, and what the children put down by the timbers (B2468): two schoolbags and a kick scooter.
+        /// Sizes in meters, each part round its own middle with its front toward +Z, then turned and set in its place.</summary>
+        static void SpringHorse(Kit kit, Transform root, System.Func<float, float, float> chips, Material rubber, Material galv, Texture2D worn)
+        {
+            Vector3 at = HorseAt + Vector3.up * (0.02f + chips(HorseAt.x, HorseAt.z));
+            var turn = Quaternion.Euler(0f, HorseYaw, 0f);
+            void Done(string name, Material mat, Vector3 p, Quaternion q)
+            {
+                for (int i = 0; i < kit.v.Count; i++) { kit.v[i] = p + q * kit.v[i]; kit.n[i] = q * kit.n[i]; }
+                kit.Add(root, name, mat);
+            }
+            // Two boards cut to a horse's outline, from rump (-z) to nose: the height of their upper and lower edge along the way.
+            Vector2[] over = { new Vector2(-0.43f, 0.47f), new Vector2(-0.41f, 0.55f), new Vector2(-0.34f, 0.60f), new Vector2(-0.25f, 0.57f), new Vector2(-0.20f, 0.555f), new Vector2(0.05f, 0.555f), new Vector2(0.10f, 0.575f),
+                new Vector2(0.16f, 0.68f), new Vector2(0.22f, 0.79f), new Vector2(0.27f, 0.855f), new Vector2(0.292f, 0.935f), new Vector2(0.318f, 0.93f), new Vector2(0.335f, 0.855f), new Vector2(0.40f, 0.81f), new Vector2(0.47f, 0.74f), new Vector2(0.52f, 0.69f), new Vector2(0.54f, 0.645f) };
+            Vector2[] under = { new Vector2(-0.43f, 0.47f), new Vector2(-0.425f, 0.37f), new Vector2(-0.40f, 0.27f), new Vector2(-0.34f, 0.235f), new Vector2(-0.27f, 0.25f), new Vector2(-0.235f, 0.33f), new Vector2(-0.10f, 0.345f), new Vector2(0.02f, 0.335f),
+                new Vector2(0.045f, 0.25f), new Vector2(0.10f, 0.235f), new Vector2(0.165f, 0.26f), new Vector2(0.19f, 0.36f), new Vector2(0.235f, 0.47f), new Vector2(0.27f, 0.60f), new Vector2(0.305f, 0.665f), new Vector2(0.37f, 0.665f), new Vector2(0.43f, 0.625f),
+                new Vector2(0.49f, 0.595f), new Vector2(0.53f, 0.605f), new Vector2(0.54f, 0.645f) };
+            Vector2[] hi = Soft(over, 3), lo = Soft(under, 3);
+            const int N = 72;
+            float Edge(Vector2[] line, float z)
+            {
+                for (int i = 1; i < line.Length; i++) if (z <= line[i].x) return Mathf.Lerp(line[i - 1].y, line[i].y, Mathf.InverseLerp(line[i - 1].x, line[i].x, z));
+                return line[line.Length - 1].y;
+            }
+            var zs = Enumerable.Range(0, N + 1).Select(i => Mathf.Lerp(-0.43f, 0.54f, i / (float)N)).ToArray();
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd)
+            {
+                int s = kit.v.Count;
+                foreach (var (p, nn) in new[] { (a, na), (b, nb), (c, nc), (d, nd) }) { kit.v.Add(p); kit.n.Add(nn.normalized); kit.uv.Add(new Vector2(p.z + p.x, p.y)); }
+                bool first = Vector3.Dot(Vector3.Cross(b - a, c - a) + Vector3.Cross(c - a, d - a), na + nb + nc + nd) > 0f;
+                kit.t.AddRange(first ? new[] { s, s + 1, s + 2, s, s + 2, s + 3 } : new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
+            }
+            foreach (float x in new[] { -0.115f, 0.115f })
+                for (int i = 0; i < N; i++)
+                {
+                    float za = zs[i], zb = zs[i + 1];
+                    float[] top = { Edge(hi, za), Edge(hi, zb) }, low = { Edge(lo, za), Edge(lo, zb) };
+                    Vector3 Slope(Vector2[] line, int k, float sign)
+                    {
+                        int p = Mathf.Max(k - 1, 0), q = Mathf.Min(k + 1, N);
+                        return new Vector3(0f, zs[q] - zs[p], Edge(line, zs[p]) - Edge(line, zs[q])).normalized * sign;
+                    }
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        Vector3 o = Vector3.right * s;
+                        float ia = Mathf.Min(0.004f, (top[0] - low[0]) * 0.4f), ib = Mathf.Min(0.004f, (top[1] - low[1]) * 0.4f);
+                        Vector3 P(float y, float z) => new Vector3(x + s * 0.011f, y, z);
+                        Quad(P(low[0] + ia, za), P(low[1] + ib, zb), P(top[1] - ib, zb), P(top[0] - ia, za), o, o, o, o);
+                        Vector3 ua = Slope(hi, i, 1f), ub = Slope(hi, i + 1, 1f), da = Slope(lo, i, -1f), db = Slope(lo, i + 1, -1f);
+                        Quad(P(top[0] - ia, za), P(top[1] - ib, zb), new Vector3(x, top[1], zb), new Vector3(x, top[0], za), ua + o * 0.5f, ub + o * 0.5f, ub, ua);          // the rounded rim
+                        Quad(P(low[0] + ia, za), P(low[1] + ib, zb), new Vector3(x, low[1], zb), new Vector3(x, low[0], za), da + o * 0.5f, db + o * 0.5f, db, da);
+                    }
+                }
+            Done("PonyBoards", Mat("PlasticBrown", new Color(0.47f, 0.25f, 0.13f), 0.45f, 0f, worn), at, turn);
+            List<Vector3> Side(float x, float dy, params float[] zy) => Enumerable.Range(0, zy.Length / 2).Select(i => new Vector3(x, zy[i * 2 + 1] + dy, zy[i * 2])).ToList();
+            foreach (float x in new[] { -0.115f, 0.115f })
+            {
+                kit.Sweep(Side(x, -0.012f, 0.085f, 0.565f, 0.13f, 0.62f, 0.17f, 0.70f, 0.21f, 0.775f, 0.25f, 0.835f, 0.28f, 0.865f), RoundRect(0.030f, 0.050f, 0.008f, 2), Vector3.right, true);      // mane
+                kit.Sweep(Side(x, 0f, -0.385f, 0.56f, -0.43f, 0.55f, -0.465f, 0.50f, -0.48f, 0.43f, -0.475f, 0.37f), RoundRect(0.030f, 0.045f, 0.008f, 2), Vector3.right, true);                        // tail
+            }
+            kit.Sweep(Line(new Vector3(0f, 0.5675f, -0.20f), new Vector3(0f, 0.5675f, 0.055f)), RoundRect(0.30f, 0.024f, 0.010f, 3), Vector3.up, true);                                     // seat and its back
+            kit.Sweep(new List<Vector3> { new Vector3(0f, 0.575f, -0.205f), new Vector3(0f, 0.66f, -0.222f), new Vector3(0f, 0.735f, -0.250f) }, RoundRect(0.24f, 0.022f, 0.009f, 3), Vector3.forward, true);
+            Done("PonySeat", Mat("PlasticCream", new Color(0.84f, 0.77f, 0.62f), 0.45f, 0f, worn), at, turn);
+            kit.Tube(Enumerable.Range(0, 81).Select(i => new Vector3(0.072f * Mathf.Cos(i * Mathf.PI / 8f), 0.028f + 0.292f * i / 80f, 0.072f * Mathf.Sin(i * Mathf.PI / 8f))).ToList(), 0.0095f, 8);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                kit.Tube(Line(new Vector3(s * 0.135f, 0.715f, 0.175f), new Vector3(s * 0.245f, 0.715f, 0.175f)), 0.0175f);
+                kit.Tube(Line(new Vector3(s * 0.135f, 0.30f, 0.10f), new Vector3(s * 0.265f, 0.30f, 0.10f)), 0.021f);
+                kit.Tube(Line(new Vector3(s * 0.126f, 0.79f, 0.345f), new Vector3(s * 0.1285f, 0.79f, 0.345f)), 0.014f);                     // an eye
+            }
+            Done("PonySpring", rubber, at, turn);
+            kit.Box(new Vector3(0f, 0.335f, 0f), new Vector3(0.208f, 0.014f, 0.20f), Quaternion.identity);
+            kit.Box(new Vector3(0f, 0.012f, 0f), new Vector3(0.25f, 0.014f, 0.25f), Quaternion.identity);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                kit.Box(new Vector3(s * 0.099f, 0.365f, 0f), new Vector3(0.008f, 0.07f, 0.18f), Quaternion.identity);
+                foreach (float z in new[] { -0.06f, 0.06f }) Bolt(kit, new Vector3(s * 0.126f, 0.375f, z), Vector3.right * s);
+                foreach (float z in new[] { -0.1f, 0.1f }) Bolt(kit, new Vector3(s * 0.1f, 0.019f, z), Vector3.up);
+            }
+            kit.Tube(Line(new Vector3(-0.23f, 0.715f, 0.175f), new Vector3(0.23f, 0.715f, 0.175f)), 0.0125f);
+            kit.Tube(Line(new Vector3(-0.25f, 0.30f, 0.10f), new Vector3(0.25f, 0.30f, 0.10f)), 0.0125f);
+            Done("PonySteel", galv, at, turn);
+
+            // A soft shape of level rounded rectangles one over the other: x, y, z of each one's middle, its width and its depth.
+            void Loft(float round, int per, params float[] r)
+            {
+                int s = kit.v.Count, rows = r.Length / 5, m = 0;
+                for (int i = 0; i < rows; i++)
+                {
+                    float w = r[i * 5 + 3], d = r[i * 5 + 4];
+                    var ring = RoundRect(w, d, Mathf.Min(round, Mathf.Min(w, d) * 0.49f), per);
+                    m = ring.Count;
+                    foreach (var p in ring) { kit.v.Add(new Vector3(r[i * 5] + p.x, r[i * 5 + 1], r[i * 5 + 2] + p.y)); kit.n.Add(Vector3.zero); kit.uv.Add(new Vector2(p.x + p.y, r[i * 5 + 1])); }
+                }
+                Vector3 mid = new Vector3(r[0], (r[1] + r[(rows - 1) * 5 + 1]) * 0.5f, r[2]);
+                void Tri(int a, int b, int c)
+                {
+                    Vector3 nn = Vector3.Cross(kit.v[b] - kit.v[a], kit.v[c] - kit.v[a]);
+                    if (Vector3.Dot(nn, (kit.v[a] + kit.v[b] + kit.v[c]) / 3f - mid) < 0f) { (b, c) = (c, b); nn = -nn; }
+                    kit.t.Add(a); kit.t.Add(b); kit.t.Add(c);
+                    kit.n[a] += nn; kit.n[b] += nn; kit.n[c] += nn;
+                }
+                for (int i = 0; i < rows - 1; i++)
+                    for (int j = 0; j < m; j++)
+                    {
+                        int a = s + i * m + j, b = s + i * m + (j + 1) % m;
+                        Tri(a, b, b + m); Tri(a, b + m, a + m);
+                    }
+                for (int j = 1; j < m - 1; j++) { Tri(s, s + j, s + j + 1); int e = s + (rows - 1) * m; Tri(e, e + j, e + j + 1); }
+                for (int i = s; i < kit.n.Count; i++) kit.n[i] = kit.n[i].normalized;
+            }
+            var web = Mat("Webbing", new Color(0.12f, 0.12f, 0.13f), 0.12f);
+            // The bags stand on the chips and lean back against the timbers on the north side.
+            foreach (var (x, yaw, name, color) in new[] { (-2.35f, 176f, "Blue", new Color(0.13f, 0.19f, 0.34f)), (-1.90f, 187f, "Red", new Color(0.52f, 0.12f, 0.17f)) })
+            {
+                Vector3 foot = new Vector3(x, 0.02f + chips(x, 4.56f), 4.56f);
+                var q = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-14f, 0f, 0f);
+                Loft(0.055f, 4, 0f, 0f, 0f, 0.24f, 0.10f, 0f, 0.012f, 0f, 0.275f, 0.135f, 0f, 0.06f, 0.004f, 0.295f, 0.155f, 0f, 0.16f, 0.006f, 0.30f, 0.16f, 0f, 0.27f, 0.002f, 0.29f, 0.15f,
+                     0f, 0.335f, -0.006f, 0.265f, 0.125f, 0f, 0.38f, -0.016f, 0.215f, 0.09f, 0f, 0.402f, -0.024f, 0.14f, 0.05f, 0f, 0.408f, -0.026f, 0.07f, 0.02f);
+                Loft(0.025f, 3, 0f, 0.035f, 0.082f, 0.17f, 0.03f, 0f, 0.045f, 0.088f, 0.20f, 0.055f, 0f, 0.11f, 0.094f, 0.21f, 0.066f, 0f, 0.165f, 0.09f, 0.205f, 0.055f, 0f, 0.195f, 0.082f, 0.18f, 0.03f, 0f, 0.202f, 0.078f, 0.15f, 0.012f);
+                Done("Bag" + name, Mat("Bag" + name, color, 0.12f), foot, q);
+                kit.Sweep(new List<Vector3> { new Vector3(-0.145f, 0.10f, 0.030f), new Vector3(-0.144f, 0.24f, 0.026f), new Vector3(-0.128f, 0.325f, 0.018f), new Vector3(-0.09f, 0.376f, 0.004f), new Vector3(0f, 0.393f, -0.008f),
+                    new Vector3(0.09f, 0.376f, 0.004f), new Vector3(0.128f, 0.325f, 0.018f), new Vector3(0.144f, 0.24f, 0.026f), new Vector3(0.145f, 0.10f, 0.030f) }, RoundRect(0.008f, 0.008f, 0.002f, 1), Vector3.forward, true);       // zippers
+                kit.Sweep(new List<Vector3> { new Vector3(-0.095f, 0.168f, 0.116f), new Vector3(0f, 0.170f, 0.121f), new Vector3(0.095f, 0.168f, 0.116f) }, RoundRect(0.006f, 0.008f, 0.002f, 1), Vector3.up, true);
+                kit.Sweep(Bend(0.02f, new Vector3(-0.035f, 0.392f, -0.03f), new Vector3(-0.03f, 0.435f, -0.034f), new Vector3(0.03f, 0.435f, -0.034f), new Vector3(0.035f, 0.392f, -0.03f)), RoundRect(0.022f, 0.005f, 0.002f, 1), Vector3.forward, true);
+                foreach (float s in new[] { -1f, 1f })
+                    kit.Sweep(new List<Vector3> { new Vector3(s * 0.07f, 0.375f, -0.055f), new Vector3(s * 0.085f, 0.33f, -0.090f), new Vector3(s * 0.095f, 0.22f, -0.100f), new Vector3(s * 0.11f, 0.10f, -0.092f), new Vector3(s * 0.12f, 0.045f, -0.060f) },
+                        RoundRect(0.055f, 0.010f, 0.004f, 2), Vector3.back, true);
+                Done("Straps" + name, web, foot, q);
+            }
+            // The scooter stands on its kickstand.
+            Vector3 sc = new Vector3(-0.75f, 0.032f + chips(-0.75f, 4.2f), 4.2f);
+            var lean = Quaternion.Euler(0f, 78f, 0f) * Quaternion.Euler(0f, 0f, -7f);
+            kit.Sweep(new List<Vector3> { new Vector3(0f, 0.088f, -0.235f), new Vector3(0f, 0.088f, 0.16f), new Vector3(0f, 0.115f, 0.215f) }, RoundRect(0.115f, 0.026f, 0.010f, 3), Vector3.up, true);
+            kit.Sweep(Line(new Vector3(0f, 0.10f, 0.19f), new Vector3(0f, 0.205f, 0.288f)), RoundRect(0.045f, 0.03f, 0.008f, 2), Vector3.forward, true);
+            kit.Sweep(new List<Vector3> { new Vector3(0f, 0.135f, -0.21f), new Vector3(0f, 0.152f, -0.28f), new Vector3(0f, 0.135f, -0.345f) }, RoundRect(0.045f, 0.006f, 0.002f, 1), Vector3.up, true);      // the brake over the back wheel
+            Done("ScooterDeck", Mat("PaintTeal", new Color(0.12f, 0.44f, 0.46f), 0.5f, 0f, worn), sc, lean);
+            Vector3 Stem(float k) => new Vector3(0f, 0.10f + 0.74f * k, 0.305f - 0.075f * k);
+            Vector3 bar = Stem(1f);
+            kit.Tube(Line(Stem(0.10f), Stem(0.62f)), 0.0175f); kit.Tube(Line(Stem(0.60f), bar), 0.0135f, 10); kit.Tube(Line(Stem(0.56f), Stem(0.63f)), 0.0225f);
+            kit.Tube(Line(bar - Vector3.right * 0.10f, bar + Vector3.right * 0.10f), 0.0125f, 10);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                kit.Box(new Vector3(s * 0.022f, 0.10f, 0.305f), new Vector3(0.006f, 0.11f, 0.030f), Quaternion.identity);
+                kit.Box(new Vector3(s * 0.022f, 0.075f, -0.265f), new Vector3(0.006f, 0.030f, 0.10f), Quaternion.identity);
+            }
+            foreach (float z in new[] { 0.305f, -0.30f }) kit.Tube(Line(new Vector3(-0.03f, 0.06f, z), new Vector3(0.03f, 0.06f, z)), 0.008f, 8);
+            kit.Tube(Line(new Vector3(0.05f, 0.08f, -0.05f), new Vector3(0.085f, 0f, -0.03f)), 0.006f, 8);
+            Done("ScooterSteel", galv, sc, lean);
+            foreach (float s in new[] { -1f, 1f }) kit.Tube(Line(bar + Vector3.right * (s * 0.085f), bar + Vector3.right * (s * 0.185f)), 0.018f);
+            foreach (float z in new[] { 0.305f, -0.30f }) kit.Tube(Line(new Vector3(-0.014f, 0.06f, z), new Vector3(0.014f, 0.06f, z)), 0.060f, 28);
+            kit.Box(new Vector3(0f, 0.1015f, -0.04f), new Vector3(0.095f, 0.002f, 0.33f), Quaternion.identity);
+            Done("ScooterRubber", rubber, sc, lean);
+        }
+
+        /// <summary>Makes the big pieces solid (B2468): the player and the horse walked straight through the tower, the slide and the swings'
+        /// legs. Called once the children stand in their places. The seats and the plank, which the children move with, stay open.</summary>
+        internal static void Solid(Transform root)
+        {
+            void Box(Vector3 mid, Vector3 size, Quaternion turn)
+            {
+                var go = new GameObject("Play_Solid");
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = mid; go.transform.localRotation = turn;
+                go.AddComponent<BoxCollider>().size = size;
+            }
+            foreach (float x in new[] { -1.75f, 1.75f })
+                foreach (float z in new[] { -0.85f, 0.85f })
+                {
+                    Vector3 foot = SwingAt + new Vector3(x, 0f, z), head = SwingAt + new Vector3(x, Top, 0f);
+                    Box((foot + head) * 0.5f, new Vector3(0.09f, 0.09f, Vector3.Distance(foot, head)), Quaternion.LookRotation(head - foot, Vector3.right));
+                }
+            Box(SlideAt + Vector3.up * 1.6f, new Vector3(1.1f, 3.2f, 1.1f), Quaternion.identity);
+            Vector3 up = SlideAt + new Vector3(0f, Deck, 0.6f), down = SlideAt + new Vector3(0f, 0.3f, 2.7f);
+            Box((up + down) * 0.5f, new Vector3(0.6f, 0.2f, Vector3.Distance(up, down)), Quaternion.LookRotation(down - up, Vector3.up));
+            Box(SeesawAt + Vector3.up * 0.27f, new Vector3(0.9f, 0.54f, 0.4f), Quaternion.identity);
+            Box(HorseAt + Vector3.up * 0.45f, new Vector3(0.3f, 0.9f, 0.96f), Quaternion.Euler(0f, HorseYaw, 0f));
         }
 
         /// <summary>The same line with its corners cut round, twice as many points each time.</summary>

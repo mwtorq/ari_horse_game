@@ -1633,6 +1633,7 @@ Use those only for testing a branch.
   - A horse stands well back in its stall, and one too long for it turns its head aside, so its nose stays behind the boards (B1877).
   - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
+  - Hay bales on the ranch and at Rosa's and Juan's barns are packed straw with soft corners, held by two sunk strings, with stalks sticking out of the ends (B1984).
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
   - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
@@ -1905,6 +1906,8 @@ Use those only for testing a branch.
   - Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
+  - Rosa's barn is white with a green metal roof whose ribs run down the slope, and Juan's has flat stained boards under clay tiles (B1984).
+  - Your farm stand has a rusty corrugated tin roof (B1984).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, where it is now, the day it became yours, what you paid and what it could be sold for.
   - A mare in foal says so under her name, with how far along she is and the days to go, and her family page says it too (B1796).
   - A pregnant mare can't be sold: the list says so where her Sell button would be (B1817).
@@ -2533,6 +2536,8 @@ Use those only for testing a branch.
     - The swing seats hang in a deep curve from steel triangles on the chains and close around the children's hips.
   - The slide tower's blue panel holds a tic-tac-toe game of nine yellow blocks on steel rods.
   - A pail, a shovel and two sand castles lie in the sandbox.
+  - A brown spring horse with a cream mane stands by the swings, and two schoolbags and a kick scooter are left along the timbers (B2468).
+  - The slide tower, the slide, the seesaw's frame, the spring horse and the swings' legs are solid, so you ride and walk around them (B2468).
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
   - On the lawn beside the playground, two children throw a red ball to each other.
     - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
@@ -2801,6 +2806,7 @@ Use those only for testing a branch.
   - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
   - Each face shows broad split planes, level beds, drill lines and dark cracks (B2454).
   - The pit's walls stand clean from top to bottom, with no points of ground poking through the stone (B2460).
+  - Every haul ramp is edged with cut stone whose top runs down with the ramp, and the ramps into the pit are at least 11 ft wide (B2465).
   - The top of the quarry's wall runs down evenly with the hill, and the edge of the pit is bare dusty stone (B2429).
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.

@@ -6216,6 +6216,7 @@ namespace CityLife.EditorTools
                     placed++;
                 }
             }
+            if (play != null) CityPlayground.Solid(play.transform);
             if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
             if (play != null && catchKids.Count == 2)
             {
