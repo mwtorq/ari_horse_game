@@ -26,6 +26,9 @@ namespace Rider
         // Each head's place in its breath and how winded it is, kept by bone across the 2 s re-finds.
         readonly System.Collections.Generic.Dictionary<Transform, float> cycles = new System.Collections.Generic.Dictionary<Transform, float>();
         readonly System.Collections.Generic.Dictionary<Transform, float> blown = new System.Collections.Generic.Dictionary<Transform, float>();
+        /// <summary>The plume's underside, its start at the nostrils and its bright top. A mesh's colors reach the shader as they are,
+        /// so they are turned into linear light here.</summary>
+        static readonly Color32 Under = new Color32(152, 164, 190, 255).Lit(), Jet = new Color32(176, 186, 204, 255).Lit(), Cloud = new Color32(240, 244, 250, 255).Lit();
         readonly Head[] heads = new Head[Sources];
         int headCount;
         float findAt;
@@ -54,8 +57,9 @@ namespace Rider
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mat = new Material(shader) { name = "Season breath" };
             // Over 1, because the shader dims the color by the winter light: at 1 the puff came out as a gray smudge,
-            // darker than the snow behind it (build 3708). Vapor in daylight is brighter than what is behind it.
-            mat.SetColor("_Color", new Color(1.3f, 1.3f, 1.34f, 1f));
+            // darker than the snow behind it (build 3708). Vapor in daylight is brighter than what is behind it. 1.3 until the
+            // pictures were drawn in linear color, as phones draw them: there it was a solid white bar (B1984, build 3769).
+            mat.SetColor("_Color", new Color(1.1f, 1.1f, 1.13f, 1f));
             mat.SetFloat("_Soft", 1f);     // soft to the middle: at 0.7 each spot was a disc with an edge, and a plume read as a string of beads
             mat.SetFloat("_Wisp", 0.55f);  // torn into billows: with only soft spots the cone was an even haze (third pass, B1984)
             var mr = go.AddComponent<MeshRenderer>();
@@ -258,8 +262,9 @@ namespace Rider
                         // Build 3713: the material's 1.3 gain turned the gray underside white again, so over snow the plume showed
                         // only where it crossed the dark barn. The underside is a clear blue-gray now (about 0.65 of the snow's
                         // brightness after the gain), and the two jets at the nostrils are a mid gray, so it reads on white too.
-                        var c = under ? new Color32(152, 164, 190, (byte)(a * 0.7f))
-                            : j < 2 ? new Color32(176, 186, 204, (byte)a) : new Color32(240, 244, 250, (byte)a);
+                        var c = under ? Under
+                            : j < 2 ? Jet : Cloud;
+                        c.a = (byte)(under ? a * 0.7f : a);
                         if (under) w += Vector3.down * (half * 0.45f);
                         // the wisp's long axis: the breath's own direction as the camera sees it
                         Vector3 axis = right * Vector3.Dot(ahead, right) + up * Vector3.Dot(ahead, up);

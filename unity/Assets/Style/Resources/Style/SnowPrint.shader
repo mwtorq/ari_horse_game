@@ -106,6 +106,12 @@ Shader "Style/SnowPrint"
                     float grain = sin(at.x + 2.1 * sin(at.y * 0.63)) * sin(at.y * 1.13 + 1.7 * sin(at.x * 0.57));
                     light *= 1.0h + 0.06h * (half)(grain * saturate(1.5 - 0.6 * length(fwidth(at))));
                 }
+                else
+                {
+                    // Breath, snowflakes and spray scatter the whole sky's light: in linear color the sun's cream alone made them
+                    // pink against the snow (B1984, build 3769).
+                    light = lerp(light, max(light.r, max(light.g, light.b)).xxx, 0.85h);
+                }
                 half spot = saturate((1.0h - dot(d, d)) / _Soft);
                 if (_Wisp > 0.0h) spot *= 1.0h - _Wisp + _Wisp * 1.5h * Billow(input.positionWS);
                 half seen = _Color.a * input.color.a * spot;
@@ -113,6 +119,8 @@ Shader "Style/SnowPrint"
                 // A shade's strength is how much darker the eye sees the ground. Laid over in linear color, 0.6 took off only a
                 // third of that, and shoes and hooves seemed to hang over the ground again (B1984, build 3769).
                 if (_Shade > 0.5h) seen = 1.0h - pow(saturate(1.0h - seen), 2.2h);
+                // A pale veil goes the other way: in linear color it covers more than its strength says, and a plume closed to a bar.
+                if (_Wisp > 0.0h) seen = pow(saturate(seen), 1.3h);
                 #endif
                 return half4(_Color.rgb * input.color.rgb * light, seen);
             }
