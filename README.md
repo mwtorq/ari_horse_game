@@ -177,6 +177,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
   - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
+  - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -255,6 +256,7 @@ Each sport has a venue out in the countryside, with a host:
   - Their hands float loosely, with the fingers curled and the thumb beside the hand.
   - Their tail scales run on over the root of the tail fin, growing smaller and fainter, and the fin spreads into fine branching rays with see-through skin between them and a frayed edge.
   - Dark-haired merfolk have soft black-brown hair whose locks show, and eyebrows to match.
+  - Shoulder-length hair ends in loose, uneven locks that float a little in the water.
   - Long hair flows in smooth, rounded locks over the shoulders and down the back.
   - Their long hair and braids drift in the water in slow waves, instead of hanging straight down.
   - Each of them rests in their own way, arms hanging loosely with the fingers curled, and Nereus, Proteus and Finn wear their hair long.
@@ -1557,6 +1559,7 @@ Use those only for testing a branch.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   - In winter snow lies in uneven caps on fence rails, gates, posts and hitching rails.
+  - The flowering bushes by the porch turn gold in fall, stand bare in winter and flower again in spring.
   - The flakes are 2 to 4 cm across, white against the trees and barns and smaller the farther off they fall.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
   - Falling leaves drift down only beyond you, never right in front of the camera (B2009).
@@ -1705,6 +1708,7 @@ Use those only for testing a branch.
   - June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
   - The rails around the tracks and rings run with the slope of the ground and meet on their posts.
   - Both tracks and the training farm's rings are harrowed dirt with hoof prints, and each track has an open gate, striped marker poles and a bench to sit on.
+  - The jump ring's rails meet on their corner posts, with an open gate at its way in.
   - Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
   - Each lesson adds a little less than the one before, up to 100.

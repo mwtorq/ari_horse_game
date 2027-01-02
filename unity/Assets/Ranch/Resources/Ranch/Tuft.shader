@@ -97,16 +97,18 @@ Shader "Ranch/Tuft"
 
             half _TuftDrawn;            // 1 in the bright look (World.WorldFarGround)
             static half3 tuftTone = half3(1.0h, 1.0h, 1.0h);
-            static half tuftBare = 0.0h;             // 1 where a lawn tuft has no fallen leaf in it
-
+            static half tuftLeaf = 1.0h;             // the place's chance, 0 to 1: under 0.67 its lawn has no fallen leaf
 
             half4 TuftPBR(InputData inputData, SurfaceData surfaceData)
             {
                 // Fall's tufts have leaves painted among the blades (leaves_in_grass.py, B2334), nearly twice as red as green, which
-                // grass never is. Every tuft with one looked like confetti, so most places get it back as straw.
-                half leaf = tuftBare * step(1.5h * surfaceData.albedo.g, surfaceData.albedo.r);
+                // grass never is. Every tuft with one looked like confetti, so two places in three go without (repainted as straw it
+                // showed as dark spots on a frosty morning), and the others have it from dry brown to gold.
+                half leaf = step(tuftLeaf, 0.995h) * step(1.5h * surfaceData.albedo.g, surfaceData.albedo.r);
+                clip(tuftLeaf < 0.67h ? 0.5h - leaf : 1.0h);
                 half level = dot(surfaceData.albedo, half3(0.3h, 0.59h, 0.11h));
-                surfaceData.albedo = lerp(surfaceData.albedo, level * half3(1.20h, 1.02h, 0.45h), leaf) * tuftTone;
+                surfaceData.albedo = lerp(surfaceData.albedo, level * lerp(half3(1.55h, 0.85h, 0.42h), half3(2.8h, 1.7h, 0.45h),
+                    saturate((tuftLeaf - 0.67h) * 3.0h)), leaf) * tuftTone;
                 return UniversalFragmentPBR(inputData, surfaceData);
             }
             #define UniversalFragmentPBR TuftPBR
@@ -165,7 +167,7 @@ Shader "Ranch/Tuft"
                 half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
                 tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
                 float2 place = floor(i.at.xy / 1.3);
-                tuftBare = _Cutoff > 0.01h && i.lit.uv.y > 0.5 ? half(step(0.4, frac(sin(dot(place, float2(12.99, 78.23))) * 437.58))) : 0.0h;
+                tuftLeaf = _Cutoff > 0.01h && i.lit.uv.y > 0.5 ? half(0.99 * frac(sin(dot(place, float2(12.99, 78.23))) * 437.58)) : 1.0h;
                 LitPassFragment(i.lit, outColor
             #ifdef _WRITE_RENDERING_LAYERS
                     , outRenderingLayers
