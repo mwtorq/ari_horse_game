@@ -50,11 +50,11 @@ namespace Jobs.EditorTools
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3073f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
                     ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("TrashCan", 4f, 10.5f, 0f),
-                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("RoadSignHorse", 5f, 4.5f, 0f) },
+                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f) },      // no horse-crossing road sign in the middle of a plaza (build 3743)
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f),
-                    ("R:H_wooden_crate_01", 1.2f, -2.2f, 5f), ("R:H_wooden_crate_01", 1.25f, -1.4f, -10f), ("R:H_wicker_basket_02", 1.1f, 4.3f, 0f),
+                    ("J:FeedSacks", 1.0f, -2.2f, 4f), ("R:H_wicker_basket_02", 1.1f, 4.3f, 0f),      // a pallet of feed sacks where two crates stood: the front read bare (build 3743)
                     ("R:Wheelbarrow", 1.5f, -6.8f, 80f) },
                 coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 1.8f, 1.2f) },
             // Finn's Farrier (B1422), next door to Ida's: an anvil and the shoeing kit on the sidewalk, the rail for the horse.
@@ -136,6 +136,26 @@ namespace Jobs.EditorTools
                         else if (k.model.StartsWith("Banner"))
                         {
                             if (JobsBanners.Make(t, At(t, k.o, k.s), site.face + k.turn, k.model == "Banner1" ? 1 : 0) != null) props++;
+                        }
+                        else if (k.model.StartsWith("J:"))
+                        {
+                            // A model of the job tools (build_job_tools.py) set out as kit, with a box to bump into.
+                            string m = k.model.Substring(2);
+                            var at = At(t, k.o, k.s);
+                            var go = JobsModels.Place(m, t, t.InverseTransformPoint(at), Quaternion.Inverse(t.rotation) * Quaternion.Euler(0f, site.face + k.turn, 0f));
+                            if (go != null)
+                            {
+                                var rs = go.GetComponentsInChildren<Renderer>();
+                                if (rs.Length > 0)
+                                {
+                                    var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds);
+                                    var box = go.AddComponent<BoxCollider>();
+                                    box.center = go.transform.InverseTransformPoint(bb.center);
+                                    box.size = Quaternion.Inverse(go.transform.rotation) * bb.size;
+                                    box.size = new Vector3(Mathf.Abs(box.size.x), Mathf.Abs(box.size.y), Mathf.Abs(box.size.z));
+                                }
+                                props++;
+                            }
                         }
                         else if (k.model.StartsWith("R:"))
                         {

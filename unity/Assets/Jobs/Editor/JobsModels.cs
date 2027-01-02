@@ -36,6 +36,9 @@ namespace Jobs.EditorTools
             ("endgrain", "wood_handle", new Color(0.8f, 0.72f, 0.6f), 0.1f, 0f),
             ("bark", "bark", new Color(0.5f, 0.38f, 0.27f), 0.04f, 0f),          // the fallen branch (Poly Haven bark_brown_02, as on the generated trees)
             ("leaf_dry", null, new Color(0.3f, 0.19f, 0.08f), 0.06f, 0f),
+            ("sack_print", "cloth", new Color(0.18f, 0.34f, 0.18f), 0.12f, 0f),   // the feed sacks' printed band (before "sack", which it contains)
+            ("sack", "cloth", new Color(0.78f, 0.75f, 0.66f), 0.14f, 0f),        // woven plastic feed sacks
+            ("pallet", "wood_crate", new Color(0.85f, 0.78f, 0.66f), 0.08f, 0f),
         };
 
         static Material Stuff(string name)
