@@ -183,6 +183,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Spring rain falls in thin, faint streaks (B2358).
   - Trees in full flower are white and pale pink, up close and on the far hills (B2359).
   - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
+  - Frost lies on the grit and the leaves' rims of the ranch's dirt lanes too (B2373).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
