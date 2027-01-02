@@ -7152,6 +7152,76 @@ def c_boxcar():
     return m.finish()
 
 
+def _stump(m, x, y, r, high, seed):
+    """A sawn stump: bark that flares into roots at the ground, a hinge of torn wood left across the cut."""
+    from mathutils import noise
+    n, rows = 26, 7
+    lean = Vector((noise.noise(Vector((seed, 1, 2))), noise.noise(Vector((seed, 5, 2))), 0)) * 0.1
+    ring = []
+    for i in range(rows):
+        t = i / (rows - 1)
+        flare = (1 - t) ** 2.6
+        loop = []
+        for k in range(n):
+            a = math.tau * k / n
+            root = max(0.0, noise.noise(Vector((math.cos(a) * 1.7 + seed * 3.1, math.sin(a) * 1.7, 0.5)))) * 1.5 + 0.12
+            q = r * (1 + 0.95 * flare * root + 0.07 * noise.noise(Vector((math.cos(a) * 3, math.sin(a) * 3, t * 2 + seed))))
+            loop.append(m.bm.verts.new((x + q * math.cos(a) + lean.x * t, y + q * math.sin(a) + lean.y * t, -0.12 + (high + 0.12) * t + (0.035 * math.sin(a + seed) if i == rows - 1 else 0))))
+        ring.append(loop)
+    fs = []
+    for i, (a_, b_) in enumerate(zip(ring, ring[1:])):
+        for k in range(n):
+            q = (k + 1) % n
+            f = m.bm.faces.new((a_[k], a_[q], b_[q], b_[k]))
+            f.smooth = True
+            m.own_uv[f] = {a_[k]: (2.0 * k / n, i * 0.12), a_[q]: (2.0 * (k + 1) / n, i * 0.12), b_[q]: (2.0 * (k + 1) / n, (i + 1) * 0.12), b_[k]: (2.0 * k / n, (i + 1) * 0.12)}
+            fs.append(f)
+    m._tag(fs, "t_bark")
+    cap = m.bm.faces.new([m.bm.verts.new(v.co + Vector((0, 0, 0.002))) for v in ring[-1]])
+    c = sum((v.co for v in ring[-1]), Vector()) / n
+    m.own_uv[cap] = {v: (0.5 + 0.47 * (v.co.x - c.x) / r / 1.1, 0.5 + 0.47 * (v.co.y - c.y) / r / 1.1) for v in cap.verts}
+    m._tag([cap], "t_logend")
+    for k in range(7):                                                            # the hinge, splintered
+        u = -0.75 + 0.25 * k
+        h_ = 0.05 + 0.07 * abs(math.sin(k * 2.7 + seed))
+        m.beam("t_sawn", (c.x + u * r, c.y + 0.1 * r, c.z - 0.01), (c.x + u * r + 0.01, c.y + 0.12 * r, c.z + h_), 0.035 * r / 0.3, 0.02)
+
+
+def c_stumps():
+    """Three stumps of a felled stand, wood chips around the newest (B1984, the logging camp)."""
+    import random as _r
+    rnd = _r.Random(12)
+    m = Mesh("Stumps")
+    for x, y, r, h_, s_ in ((0, 0, 0.36, 0.5, 1), (2.9, 1.5, 0.27, 0.38, 4), (-1.7, 2.7, 0.31, 0.62, 7)):
+        _stump(m, x, y, r, h_, s_)
+    for k in range(46):
+        a, d = rnd.uniform(0, math.tau), 0.5 + abs(rnd.gauss(0, 0.45))
+        m.box("t_sawn" if k % 3 else "t_sawn_old", (d * math.cos(a), d * math.sin(a), 0.015), (rnd.uniform(0.05, 0.11), rnd.uniform(0.025, 0.05), 0.012), rot=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), a * 2))
+    return m.finish()
+
+
+def c_slashpile():
+    """A heap of limbs and tops dragged together where trees were felled (B1984, the logging camp)."""
+    import random as _r
+    rnd = _r.Random(29)
+    m = Mesh("SlashPile")
+    for k in range(58):
+        a, d = rnd.uniform(0, math.tau), rnd.uniform(0, 1.9)
+        z = max(0.03, 0.95 * (1 - (d / 2.3) ** 2) * rnd.uniform(0.25, 1.0))
+        L, g, r = rnd.uniform(1.1, 3.1), rnd.uniform(0, math.pi), rnd.uniform(0.018, 0.06)
+        c = Vector((d * math.cos(a), 0.75 * d * math.sin(a), z))
+        u = Vector((math.cos(g), math.sin(g), rnd.uniform(-0.16, 0.16)))
+        e0, e1 = c - u * L / 2, c + u * L / 2
+        e0.z, e1.z = max(0.02, e0.z), max(0.02, e1.z)
+        _log(m, e0, e1, r, seed=k, sides=7, taper=0.35, wander=0.07, rough=0.06)
+        for q in range(rnd.randint(0, 2)):                                       # side twigs
+            t = rnd.uniform(0.35, 0.95)
+            p_ = e0 + (e1 - e0) * t
+            g2 = g + rnd.choice((-1, 1)) * rnd.uniform(0.5, 1.0)
+            _log(m, p_, p_ + Vector((math.cos(g2), math.sin(g2), rnd.uniform(0, 0.7))) * rnd.uniform(0.3, 0.7), r * 0.35, seed=k + q, sides=5, taper=0.3, wander=0.03, ends=False)
+    return m.finish()
+
+
 def c_fairwagon():
     """A concession wagon at the County Fair (B1984), its open side to -y: a cream and red board body on two rubber tires under
     a curved tin roof, its serving hatch propped up as a striped awning over the counter, a popcorn machine, a glass crock of
@@ -8917,7 +8987,7 @@ def c_wagonwreck():
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
-                  ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar),
+                  ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
                   ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("PalmYoung", c_palmyoung), ("StoneWell", c_stonewell),
