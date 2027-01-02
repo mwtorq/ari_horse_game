@@ -136,6 +136,10 @@ namespace Jobs
             box.center = new Vector3(0f, 1.15f, 0.1f);
             box.size = new Vector3(0.75f, 1.6f, 2.3f);
             WearHalter(go);
+            // Horses waiting to be ridden wait saddled: the pony for rides, the police horse, the delivery horse, the
+            // warmblood to warm up and Dale's horse (build 3743: every workplace horse stood bare, like one for sale).
+            // The patients, the horse being shod and the lesson horse you brush stay bare.
+            if (sp.job == "ponyrides" || sp.job == "police" || sp.job == "delivery" || sp.job == "instructor" || sp.job == "ranger") WearTack(go);
             return go;
         }
 

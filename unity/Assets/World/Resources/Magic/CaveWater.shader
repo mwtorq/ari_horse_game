@@ -70,6 +70,14 @@ Shader "World/CaveWater"
                 return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
             }
 
+            // Uneven rock, 0 to 1, in lumps about a unit across.
+            half Lumps(float2 p)
+            {
+                float2 c = floor(p), f = p - c;
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash(c), Hash(c + float2(1, 0)), f.x), lerp(Hash(c + float2(0, 1)), Hash(c + 1.0), f.x), f.y);
+            }
+
             // The slope of the water's surface at a point (x and z), from two slow crossing swells and one drip.
             float2 Slope(float2 p, float t)
             {
@@ -96,6 +104,12 @@ Shader "World/CaveWater"
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lit = ambient;
                 half3 glint = 0;
+                // the rock that the surface mirrors: follow the mirrored line to the roof or the far wall and ask how the
+                // lanterns light it there. With the pool's own light a pool in a dark hall was a black hole in the floor (B1984).
+                float3 R = reflect(-V, N);
+                R.y = abs(R.y);
+                float3 Q = i.positionWS + R * min(7.0, 3.4 / max(R.y, 0.05));
+                half3 seen = ambient;
                 half shine = lerp(48.0h, 260.0h, water);
             #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;                 // the light loop reads these two fields
@@ -106,24 +120,27 @@ Shader "World/CaveWater"
                     Light lamp = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
                     half3 c = lamp.color * lamp.distanceAttenuation;
                     lit += c * saturate(dot(N, lamp.direction));
+                    Light there = GetAdditionalLight(lightIndex, Q, half4(1, 1, 1, 1));
+                    seen += there.color * min(there.distanceAttenuation, 1.0) * 0.6h;
                     half3 H = normalize(lamp.direction + V);
                     glint += c * pow(saturate(dot(N, H)), shine);
                 LIGHT_LOOP_END
             #endif
 
                 half ndv = saturate(dot(N, V));
-                half fres = 0.03h + 0.97h * pow(1.0h - ndv, 5.0h);
+                half fres = 0.03h + 0.97h * pow(1.0h - ndv, 3.6h);
                 // water: its own color by depth, the dim roof mirrored more at a low angle, glints on top
                 half deep = saturate(depth / 0.26);
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, deep) * lit;
-                half3 mirror = _Roof.rgb * lit;
+                float2 rock = float2(Q.x + 0.7 * Q.z, Q.y * 2.2 + 0.4 * Q.z);
+                half3 mirror = _Roof.rgb * seen * 2.4h * (0.55h + 0.6h * Lumps(rock * 0.9) + 0.35h * Lumps(rock * 2.7));
                 half3 wcol = lerp(body, mirror, fres) + glint * 1.4h;
                 // clear cave water: the gravel shows through it, dimmer with depth (at 94% a pool was a black hole in the floor, B1984)
                 half walpha = max(lerp(0.30h, 0.72h, deep), fres);
                 // wet rock: darker and a little shiny, fading to dry
                 half wet = saturate(i.kind.y);
-                half3 rcol = _Wet.rgb * lit + glint * 0.22h * wet;
-                half ralpha = wet * 0.62h;
+                half3 rcol = _Wet.rgb * lit + mirror * (0.2h * fres) + glint * 0.22h * wet;
+                half ralpha = wet * 0.58h;
 
                 half3 col = lerp(rcol, wcol, water);
                 half alpha = lerp(ralpha, walpha, water);

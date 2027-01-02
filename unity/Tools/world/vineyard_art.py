@@ -312,23 +312,13 @@ class Build:
             self.m.beam("t_wood_old", (x + 0.2 * math.cos(q), y + 0.2 * math.sin(q), F), (x + 0.1 * math.cos(q), y + 0.1 * math.sin(q), F + h - 0.05), 0.035)
         self.G["seat_at"](x, y, F + h, fx, fy, 0.36, 0.36, h, back=False)
 
-    def barrel(self, base, rot=None, L=0.92, r=0.29, R=0.355, wood="t_wood", sides=16):
+    def barrel(self, base, rot=None, L=0.92, r=0.29, R=0.355, wood="t_wood", sides=20):
         """An oak barrel from its lower head at `base` along +Z (turned by rot): bulging staves, six iron hoops."""
         rot = rot or Matrix.Identity(4)
         off = lambda z: rot @ Matrix.Translation((0, 0, z))
-        prof = [(0.0, r), (0.18, r + (R - r) * 0.62), (0.38, R), (0.62, R), (0.82, r + (R - r) * 0.62), (1.0, r)]
-        for (a, ra), (b, rb) in zip(prof, prof[1:]):
-            self.kegs.cyl(wood, base, ra, (b - a) * L, sides=sides, r1=rb, cap=False, rot=off(a * L))
-        for a, s in ((0.03, 1), (0.955, -1)):                                          # heads, a little inside the rim
-            self.kegs.cyl("t_wood_old", base, r - 0.012, 0.012, sides=sides, rot=off(a * L))
-        for a in (0.0, 0.17, 0.33, 0.63, 0.79, 0.955):
-            def rad(u):
-                for (p, rp), (q, rq) in zip(prof, prof[1:]):
-                    if u <= q:
-                        return rp + (rq - rp) * (u - p) / (q - p)
-                return r
-            u1 = min(1.0, a + 0.045)
-            self.kegs.cyl("t_iron", base, rad(a) + 0.006, 0.045 * L, sides=sides, r1=rad(u1) + 0.006, cap=False, rot=off(a * L))
+        from ridge_art import keg
+        q = Vector(base)
+        keg(self.kegs, base, rot, L, r, R, wood=wood, head="t_wood_old" if wood == "t_wood" else "t_wood", sides=sides, k=(q.x * 3.7 + q.y * 1.9 + q.z * 5.3) % 2)
         M = off(L * 0.5)
         p = Vector(base) + (M @ Vector((0, 0, 0)))
         return p
@@ -336,7 +326,7 @@ class Build:
     def lying_barrel(self, x, y, z, toward, **k):
         """A barrel on its side, its axis along x, the head at x facing `toward` (+1 or -1); z is its middle height."""
         self.barrel((x, y, z), RY(-90 * toward), **k)
-        self.m.cyl("t_wood", (x - toward * 0.46, y, z + 0.35), 0.035, 0.03, sides=8)      # the bung on top
+        self.m.cyl("t_wood", (x - toward * 0.46, y, z + 0.345), 0.035, 0.03, sides=8)      # the bung on top
 
     def crate(self, x, y, z, w=0.6, d=0.42, h=0.3, yaw=0.0, grapes=True, mat="t_wood", fine=False):
         """A slatted crate, full of grapes or empty. fine: whole bunches on top and berries 4 cm across, for the crates a player
@@ -1115,7 +1105,7 @@ def cellar(G):
         B.wall_lantern(s * 1.75, fy0, 2.45, 0, -0.26)
     B.col((0, (fy0 + fy1) / 2, 3.3), (2 * DR, 0.55, 1.0))
     # the end wall and the grassed mound over everything
-    strips("t_stone", -R - 0.02, R + 0.02, 16, lambda x, e: -0.1, lambda x: SP + math.sqrt(max(0.0, R * R - min(abs(x), R) ** 2)) + 0.05, Y1 - 0.02, Y1 + 0.3)
+    strips("t_stone", -R - 0.3, R + 0.3, 20, lambda x, e: -0.1, lambda x: SP + math.sqrt(max(0.0, (R + 0.3) ** 2 - x * x)) + 0.05, Y1 - 0.02, Y1 + 0.3)   # past the vault all around: grass showed in both corners (B2437)
     B.col((0, Y1 + 1.4, 1.9), (2 * R + 0.6, 2.8, 3.9))
     gx = sorted([-HW + 2 * HW * i / 24 for i in range(25) if abs(abs(-HW + 2 * HW * i / 24) - FW) > 0.45] + [-FW - 0.15, -FW + 0.15, FW - 0.15, FW + 0.15])
     gy = [fy0 - 3.0, fy0 - 2.0, fy0 - 1.0, fy0 + 0.1, fy0 + 0.42, fy1 + 0.8] + [fy1 + 0.8 + (13.0 - fy1 - 0.8) * j / 15 for j in range(1, 16)]
@@ -1170,7 +1160,7 @@ def cellar(G):
             p.flip()
         for li in p.loop_indices:
             c = me.vertices[me.loops[li].vertex_index].co
-            uvs[li].uv = (c.y / sc, R * math.atan2(c.z - SP, c.x) / sc)
+            uvs[li].uv = (c.y / sc, R * math.atan2(max(0.0, c.z - SP), c.x) / sc)               # a hair under the spring wrapped to -180 degrees and smeared the left wall (B2437)
     spots = []                                                                         # (toward 88%) creeper trailing over the coping
     for _ in range(150):
         x_ = B.rng.choice((-1, 1)) * B.rng.uniform(2.0, 4.7)
