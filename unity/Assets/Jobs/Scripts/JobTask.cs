@@ -859,6 +859,9 @@ namespace Jobs
                 Vector3 mid = (handL.position + handR.position) * 0.5f;
                 if (move == "pour") prop.SetPositionAndRotation(TwoHands(propName) ? mid : handR.position, Quaternion.AngleAxis(Mathf.Clamp01(t * 0.8f) * 55f, R) * Quaternion.LookRotation(F, U));
                 else if (move == "give" || move == "counter" && TwoHands(propName)) prop.SetPositionAndRotation(TwoHands(propName) ? mid + F * 0.04f : handR.position - U * 0.03f, Quaternion.LookRotation(F, U));
+                // The pail you dip hangs from your right hand, tipped toward the water (build 3770: it stood on the ground
+                // in the trough's footprint while your hands dipped nothing).
+                else if (move == "scoop" && propName == "bucket") prop.SetPositionAndRotation(handR.position + F * 0.1f - U * 0.03f, Quaternion.AngleAxis(30f, R) * Quaternion.LookRotation(F, U));
                 else
                 {
                     // A load you are lifting lies under your hands; one you set down to work waits beside you.

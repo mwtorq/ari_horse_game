@@ -428,7 +428,7 @@ namespace Jobs.EditorTools
                                 fwd.Normalize();
                                 Stand(where, fwd);
                                 // What the work picks up shows in your hands (a box, a crate, a flake of hay), as it does in the game.
-                                bool picks = !string.IsNullOrEmpty(g.hold) && (g.move == "low" || g.move == "give");
+                                bool picks = !string.IsNullOrEmpty(g.hold) && (g.move == "low" || g.move == "give" || g.move == "scoop");      // the bucket you dip shows too (build 3770)
                                 // Handing over or loading what you brought (build 3765: the grape crate was missing from your hands at the cart).
                                 bool brings = !picks && g.move == "give" && g.hold == "" && !string.IsNullOrEmpty(had);
                                 var bits = JobTask.StillPose(fig, g.move, 0.4f, g.height, g.tool, picks ? g.hold : brings ? had : null, picks && g.move == "low");

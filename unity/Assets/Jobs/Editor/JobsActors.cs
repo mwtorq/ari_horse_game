@@ -722,13 +722,39 @@ namespace Jobs.EditorTools
                 // in the middle, and the pitchfork lying along the front.
                 Vector3 mid = Vector3.zero, smallMid = Vector3.zero;
                 int smalls = 0;
+                // Along the sidewalk to a clear stretch: a mailbox and a trash can came to stand here (build 3770: the hay
+                // flakes stood through the mailbox's legs). Tried at the old place first, then farther each way.
+                float ds = 0f;
+                {
+                    var props = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+                    foreach (float tryS in new[] { 0f, 1.5f, -1.5f, 3f, 4.5f, -3f, 6f })
+                    {
+                        Vector3 c0 = j.at.At(1.65f, 4.2f + tryS);
+                        Vector3 p0 = j.at.At(1.0f, 2.8f + tryS), p1 = j.at.At(2.3f, 5.6f + tryS);
+                        p0.y = p1.y = 0f;
+                        var area = new Bounds(p0, Vector3.zero);
+                        area.Encapsulate(p1);
+                        area.center = new Vector3(area.center.x, JobHorses.Ground(c0) + 0.5f, area.center.z);
+                        area.size = new Vector3(area.size.x, 0.8f, area.size.z);
+                        bool clear = true;
+                        foreach (var r in props)
+                        {
+                            if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                            var b = r.bounds;
+                            if (b.size.y < 0.08f || b.size.y > 6f || b.size.x > 8f || b.size.z > 8f) continue;
+                            if (b.Intersects(area)) { clear = false; break; }
+                        }
+                        if (clear) { ds = tryS; break; }
+                    }
+                    Debug.Log($"[Jobs] tools still: laid out {ds:0.0} m along the sidewalk");
+                }
                 for (int i = 0; i < lay.Length; i++)
                 {
                     var go = JobTask.Model(lay[i].name);
                     if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
                     made.Add(go);
                     bool fork = i == 0, small = i > 0 && i < 5;
-                    Vector3 at = fork ? j.at.At(2.08f, 3.5f) : small ? j.at.At(1.75f, 3.5f + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
+                    Vector3 at = fork ? j.at.At(2.08f, 3.5f + ds) : small ? j.at.At(1.75f, 3.5f + ds + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + ds + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
                     float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
                     if (lay[i].name == "bandage")
