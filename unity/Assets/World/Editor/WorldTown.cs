@@ -500,6 +500,7 @@ namespace World.EditorTools
             { "t_shrubcore", new Spec(null, null, C(0.18f, 0.28f, 0.12f), 0.05f) },                  // the dark inside them
             { "t_vineleaf_grape", new Spec(Tex + "vine_leaf_grape_atlas.png", null, C(1.14f, 1.14f, 0.86f), 0.12f) },          // the vine rows: real five-lobed grape leaves (B2452, Tools/world/grape_leaves.py); the creepers and bushes keep the sheet above
             { "t_vinebunch", new Spec(Tex + "vine_bunch_atlas.png", null, C(0.86f, 0.84f, 0.88f), 0.25f) },           // bunches of grapes on the rows, cut out (B2452)
+            { "t_ridgebloom", new Spec(Tex + "ridge_bloom_atlas.png", null, C(1f, 1f, 1f), 0.10f) },           // the lavender field and the roses at the ends of the vine rows, cut out (B2560, Tools/world/make_bloom_sheet.py)
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_ground_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
             { "t_vinealley", new Spec(Tex + "vine_alley_atlas.png", null, C(1f, 1f, 1f), 0.03f) },     // the alley between two vine rows: wheel rut and mowed strip, cut out (Tools/world/vine_alley.py)
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
@@ -969,6 +970,10 @@ namespace World.EditorTools
             vines.fallen = Mat("t_vinefall");
             vines.grapeLeaf = Mat("t_vineleaf_grape");
             vines.bunch = Mat("t_vinebunch");
+            vines.bloom = Mat("t_ridgebloom");
+            vines.bloomGreen = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "ridge_bloom_green_atlas.png");
+            vines.bloomBare = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "ridge_bloom_bare_atlas.png");
+            if (vines.bloomGreen == null || vines.bloomBare == null) Debug.LogWarning("[World] town texture missing: the lavender's green and bare sheets");
             vines.grapeFall = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_grape_atlas.png");
             vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
 
@@ -1274,7 +1279,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_vineleaf_grape" || key == "t_vinebunch" || key == "t_shrubleaf" || key == "t_willowleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
+            if (key == "t_vineleaf" || key == "t_vineleaf_grape" || key == "t_ridgebloom" || key == "t_vinebunch" || key == "t_shrubleaf" || key == "t_willowleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1285,7 +1290,7 @@ namespace World.EditorTools
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "c_awning") { m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; }         // one sheet of cloth, seen from below too
-            if (key == "t_vineleaf" || key == "t_vineleaf_grape")
+            if (key == "t_vineleaf" || key == "t_vineleaf_grape" || key == "t_ridgebloom")
             {
                 // The trees' leaf shader (B1984): a spray seen edge on fades out near the eye. In URP Lit the rows were full of
                 // long green blades (build 3757). Same property names, so World.VineSeasons dresses the vines as before.
@@ -1558,6 +1563,7 @@ namespace World.EditorTools
                     // Willow bushes and blackberry thickets (the 3 GB iPad, Jan 2, 2027: 69 bare willows round one winter brook were
                     // 180,000 triangles): the full bush over 10% of the screen high, about 21 m on a phone, then the light copy.
                     if (model == "BankWillow" || model == "BankWillowBare") KelpFar(inst, 0.10f, SmallCull(model));
+                    if (model == "LavenderRow" || model.StartsWith("Rose")) KelpFar(inst, model == "LavenderRow" ? 0.16f : 0.07f, model == "LavenderRow" ? 0.010f : 0.008f);      // 8 m of lavender, a rose bush (B2560): the full plants to about 45 m and 15 m, the light copy to 700 m and 130 m
                     if (model == "Bramble") KelpFar(inst, 0.11f, SmallCull(model));
                     // The Shell Theater (69,000 triangles) and the Kelp Stables (71,000): all their growth and carving to about 50 m, then
                     // the same shells at about a sixth of that (build_town_art.py sea_far).
@@ -2840,19 +2846,29 @@ namespace World.EditorTools
                     lamp.shadows = LightShadows.None;
                 }
             }
-            if (model.StartsWith("VineRow"))
+            if (model.StartsWith("Rose"))
             {
+                // A rose bush at the end of a vine row (B2560): solid like the garden beds, and no wider than the trellis it stands against.
+                var bush = inst.AddComponent<BoxCollider>();
+                bush.center = new Vector3(0f, 0.6f, 0f);
+                bush.size = new Vector3(0.6f, 1.3f, 0.5f);
+                return;
+            }
+            if (model.StartsWith("VineRow") || model == "LavenderRow")
+            {
+                bool lavender = model == "LavenderRow";        // 8 m rows 2.8 m apart (B2560): solid like the garden beds, every plant laid onto the ground
                 // B1778 (user, Dec 27, 2026: "Able to run through vine rows at ridge vineyard"): one box along each 20 m of trellis,
                 // from below the lowest ground to above the leaves, too high to jump. The lanes between rows stay 2.4 m wide.
                 var row = inst.AddComponent<BoxCollider>();
                 row.center = new Vector3(0f, 0.6f, 0f);
                 row.size = new Vector3(0.6f, 3.6f, 20f);
+                if (lavender) { row.center = new Vector3(0f, 0.5f, 0f); row.size = new Vector3(0.6f, 1.6f, 8f); }
                 // The alley ground beside the row (mown strip, wheel ruts, fallen leaves; ridge_art.py `_Alley`): the ground
                 // dips up to 45 cm along a 20 m row, so every point is laid onto the ground where this row stands and keeps
                 // its few centimeters above it. Each row gets its own copy of the small mesh (about 600 triangles).
                 foreach (var af in inst.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    if (!af.name.EndsWith("_Alley") || af.sharedMesh == null) continue;
+                    if (!(lavender || af.name.EndsWith("_Alley")) || af.sharedMesh == null) continue;
                     var laid = UnityEngine.Object.Instantiate(af.sharedMesh);
                     laid.name = af.sharedMesh.name + " laid";
                     var pts = laid.vertices;
