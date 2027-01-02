@@ -162,6 +162,27 @@ Shader "Style/Sky"
                 return best;
             }
 
+            float Hash3(float3 p)
+            {
+                p = frac(p * float3(0.1031, 0.1030, 0.0973));
+                p += dot(p, p.yzx + 33.33);
+                return frac((p.x + p.y) * p.z);
+            }
+
+            // One size of star: a grid of little boxes, and where the sky's sphere passes close to a box's star it shows.
+            // Few are bright and most are faint, as in a real sky, and none sit on a visible grid.
+            half Stars(float3 d, float cells, float share, float size)
+            {
+                float3 p = d * cells, cell = floor(p);
+                float pick = Hash3(cell + 11.0);
+                if (pick > share) return 0.0;
+                float3 at = cell + 0.25 + 0.5 * float3(Hash3(cell + 3.0), Hash3(cell + 57.0), Hash3(cell + 91.0));
+                float3 star = normalize(at);
+                float away = length(star - d) / size;
+                float power = Hash3(cell + 29.0);
+                return saturate(1.0 - away * away) * (0.06 + 0.94 * power * power * power * power);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 float3 d = normalize(i.dir);
@@ -219,14 +240,9 @@ Shader "Style/Sky"
                 sky = lerp(sky, max(sky, nightSky), night * smoothstep(-0.02, 0.02, d.y));
                 if (night > 0.01 && d.y > 0.02)
                 {
-                    float2 sp = float2(az * 40.0, el * 40.0);
-                    float2 cell = floor(sp);
-                    float pick = Hash(cell + 91.0);
-                    float2 at = float2(Hash(cell + 3.0), Hash(cell + 57.0)) * 0.7 + 0.15;
-                    // build 3738: the stars were even fat dots; they are smaller now, more of them, and each has its own brightness
-                    float star = 1.0 - smoothstep(0.015, 0.045 + 0.05 * pick * pick, length(frac(sp) - at));
-                    star *= step(0.58, pick) * (0.3 + 0.7 * Hash(cell + 17.0)) * (1.0 - max(e1, e2));
-                    sky += half3(0.85, 0.90, 1.0) * (star * night * 0.55);
+                    // Build 3769: one star to a square of a grid read as rows of even dots. The same stars as the everyday sky now.
+                    half star = Stars(d, 46.0, 0.30, 0.0019) + 0.55 * Stars(d.zxy + 0.37, 90.0, 0.22, 0.0014);
+                    sky += half3(0.85, 0.90, 1.0) * (star * night * (1.0 - max(e1, e2)) * 1.1);
                 }
                 // The land and sea fade into the haze, so the sky does too at the horizon: it stayed pale cream behind blue
                 // haze, a hard line right across every wide view (build 3756). Same step as the everyday sky (PhotoSky).
