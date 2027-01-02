@@ -432,6 +432,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Police Station's cell has a striped mattress, a soft pillow and blanket, and a high barred window of glass blocks.
   - The Majestic Cinema has dark red and blue seats and a framed film board by its doors.
   - The Art Gallery hangs pictures on its front wall too, the department store's columns have oak casings, and a porter's cart waits by the Crown Hotel's reception.
+  - The office tower lobbies have raised plaster frames above their paneling, and the Riverside Apartments' front walls are paneled and hung with paintings.
   - Cafe tables in the city are set with coffee, cake, a menu and flowers.
   - The Sports Center's court has a blue apron, lit boards behind the hoops and a stand at each end.
   - The Science Center has a walk of the planets, from the sun to Neptune, inlaid in its floor.

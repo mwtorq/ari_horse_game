@@ -2166,6 +2166,18 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                     for dq in (-1.7, 1.7):
                         m.box("g_gold", (sx * (RX - 0.18), py + dq, 3.7), (0.1, 0.1, 0.34))
                         m.cyl("lamp_bulb", (sx * (RX - 0.3), py + dq, 3.82), 0.08, 0.2, sides=10)
+    if HH > 5.0 and not hotel:                                            # B2450: raised plaster frames over the paneling (bare from there to the ceiling)
+        zt = HH - 0.85
+        for sx in (-1, 1):
+            hung = [py for py in (cy - D * 0.05, cy + D * 0.32) if y0 + 2.0 < py < y1 - 2.0]
+            fr = [(py - 2.2, py + 2.2, 2.98, zt) for py in hung]
+            for ua, ub in spans(y0 + 0.2, y1 - 0.2, [(py, 4.8) for py in hung]):
+                n = max(1, round((ub - ua) / 3.6))
+                if ub - ua > 1.4:
+                    fr += [(ua + q * (ub - ua) / n + 0.1, ua + (q + 1) * (ub - ua) / n - 0.1, 2.98, zt) for q in range(n)]
+            tall_wall(m, 'y', sx * (RX - 0.125), y0, y1, 2.9, zt, -sx, frames=fr)
+        tall_wall(m, 'x', y0 + 0.045, -RX, RX, 2.9, zt, 1,
+                  frames=[(ua + 0.25, ub - 0.25, 2.98, zt) for ua, ub in spans(-RX + 0.13, RX - 0.13, wall_doors('x', y0 + 0.045)) if ub - ua > 1.4])
     if not hotel:                                                         # B2393: the front wall paneled like the sides (separate plank sheets)
         wainscot(m, 'x', y0 + 0.045, -RX + 0.13, RX - 0.13, 0.0, h=2.62, sgn=1, panel=1.25)
         for ua, ub in spans(-RX + 0.13, RX - 0.13, wall_doors('x', y0 + 0.045)):
@@ -7948,6 +7960,9 @@ def apartment_towers(m):
                 m.box("t_wood", (xw + sx_ * 0.04, ay0 + 0.8 + q * 1.2, 0.62), (0.025, 0.84, 0.58))
             m.box("t_trim", (xw + sx_ * 0.08, (ay0 + ay1) / 2, 4.4 - 0.12), (0.14, ay1 - ay0 - 0.1, 0.24))
         m.box("t_trim", (x, ay0 + 0.1, 4.4 - 0.12), (ax1 - ax0 - 0.1, 0.14, 0.24))
+        wainscot(m, 'x', ay0 + 0.02, ax0 + 0.1, ax1 - 0.1, 0.0, h=1.05, sgn=1, panel=1.1)     # B2450: the front wall had wallpaper to the floor and no pictures
+        for q, e in enumerate((-1, 1)):
+            painting(m, x + e * (ax1 - ax0) * 0.28, ay0, 2.35, 1.7, 1.1, axis='x', sgn=1, seed=720 + k * 4 + q * 2, frame="t_wood_old")
         sofa(m, ax0 + 0.9, -1.5, 0.0, rot=math.pi / 2, w=2.0, mat=("g_leather", "t_oxblood")[k])
     forecourt(m, 46.0, -12.0, benches=0, planters=0)
     for x in (-21.0, -3.4, 3.4, 21.0):                                    # B1559: planters and benches clear of both front doors
