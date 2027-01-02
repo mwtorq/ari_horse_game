@@ -17,7 +17,7 @@ namespace CityLife
         public Transform player, guitar;
         public AudioSource tune;
 
-        const float From = 10f, Until = 20f, Beat = 0.56f;
+        const float From = 10f, Until = 20f, Beat = 0.56f, Loud = 0.55f;
         /// <summary>Where the fretting hand is in each bar of the tune (G, G, Em, Em, C, C, D, D, G, Bm, C, G, Am, C, D, G): meters along the neck.</summary>
         static readonly float[] Frets = { 0.40f, 0.40f, 0.42f, 0.42f, 0.385f, 0.385f, 0.365f, 0.365f, 0.40f, 0.33f, 0.385f, 0.40f, 0.41f, 0.385f, 0.365f, 0.40f };
         static readonly Vector3 Hole = new Vector3(0.055f, 1.085f, 0.235f);
@@ -117,7 +117,11 @@ namespace CityLife
                 fresh = false;
             }
             if (!act.activeSelf) return;
-            if (tune != null && !tune.isPlaying) tune.Play();
+            if (tune != null)
+            {
+                tune.volume = Loud * GameSound.SoundOut.BusVolume(GameSound.Bus.Actions);        // the player's own sound setting
+                if (!tune.isPlaying) tune.Play();
+            }
             // Past 35 m the hands are a few pixels: every fourth frame there.
             if (d2 > 1225f && (Time.frameCount + GetInstanceID()) % 4 != 0) return;
             float at = tune != null && tune.isPlaying ? tune.time : Time.time;
