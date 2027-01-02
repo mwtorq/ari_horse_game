@@ -105,7 +105,7 @@ Shader "Style/Leaf"
             // would square on, so the span decides.
             float span = max(length(ddx(fromEye)), length(ddy(fromEye)));
             facing = min(facing, away * 2.0 / (_ScaledScreenParams.y * abs(UNITY_MATRIX_P._m11)) / max(span, 1e-9));
-            float least = lerp(0.34, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
+            float least = lerp(0.50, 0.18, saturate(away / 14.0));       // stricter right at the eye: a card there still drew as a long streak (build 3765, style-fall-cave)
             float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
             float n = LeafPatch(uv);
             clip(max(keep, step(0.5, _Flat)) - 0.98 * n - 0.01);
@@ -183,11 +183,14 @@ Shader "Style/Leaf"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
-                half3 normalWS : TEXCOORD2;
-                half fogFactor : TEXCOORD3;
-                half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
+                // centroid: where several samples are drawn to a pixel, a corner of a tiny far leaf card can cover one without its
+                // middle, and these were then carried on past the card's edge: sky light many times too strong, glowing white
+                // squares among far crowns by day (B2400, build 3770, world-ridge-air-style).
+                centroid half3 normalWS : TEXCOORD2;
+                centroid half fogFactor : TEXCOORD3;
+                centroid half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
                 float3 fromEye : TEXCOORD5;
-                half mass : TEXCOORD6;           // light and dark from one bough to the next
+                centroid half mass : TEXCOORD6;           // light and dark from one bough to the next
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 

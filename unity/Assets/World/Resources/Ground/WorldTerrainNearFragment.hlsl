@@ -40,11 +40,13 @@ void WorldSplatFragment(
         float size = length(facet);
         if (size > 1e-10) lie = half3(facet * ((facet.y < 0.0 ? -1.0 : 1.0) / size));
     }
-    if (lie.y < 0.62h)
+    bool quarry = WorldQuarryWall(p, lie.y);
+    if (quarry || lie.y < 0.62h)
     {
         // The quarry is cut at exactly 45 degrees to the map, where "the wider side" came out by chance from one pixel to the
         // next and the face drew as specks (build 3769): the turn from one side to the other lies at 52 degrees instead.
         float2 side = abs(lie.x) > abs(lie.z) * 1.27h ? p.zy : p.xy;
+        if (quarry) side = float2(WorldQuarryAlong(p.xz), p.y);
         side = side / 600.0 + push;
         IN.uvSplat01 = side.xyxy * float4(_Splat0_ST.xy, _Splat1_ST.xy);
         IN.uvSplat23 = side.xyxy * float4(_Splat2_ST.xy, _Splat3_ST.xy);
@@ -101,6 +103,7 @@ void WorldSplatFragment(
     InitializeInputData(IN, normalTS, inputData);
 #ifdef ENABLE_TERRAIN_PERPIXEL_NORMAL
     inputData.normalWS = WorldGroundNormal(IN.uvMainAndLM.xy, IN.normal.xyz, normalTS);
+    if (quarry) inputData.normalWS = WorldQuarryNormal(p, inputData.normalWS);
 #endif
     SetupTerrainDebugTextureData(inputData, IN.uvMainAndLM.xy);
 
