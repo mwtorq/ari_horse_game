@@ -207,6 +207,10 @@ class Mesh:
 
 def export(ob, name=None):
     name = name or ob.name
+    if name.startswith("FenceBoardBroken"):      # a rail starts 3 mm behind the end of the one before it (build_env.py)
+        for v in ob.data.vertices:
+            if abs(v.co.x + 0.03) < 0.002 and v.co.y < -0.06:
+                v.co.y += 0.003
     bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
