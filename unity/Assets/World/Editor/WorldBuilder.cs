@@ -2046,7 +2046,7 @@ namespace World.EditorTools
                     ("world-new-orchard", new Vector2(2703.75f, -474.0f), new Vector2(2702.5f, -520.0f), 2.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // far woods as the 3 GB iPad draws them: real trees to 350 m, World.WorldFarTrees past that, land to 900 m (B1984)
-                    ("world-farwoods-ipad", new Vector2(900.0f, 700.0f), new Vector2(1300.0f, 1300.0f), 2.4f),
+                    ("world-farwoods-ipad", new Vector2(440.0f, 200.0f), new Vector2(440.0f, 3000.0f), 30.0f),
                     ("world-farwoods-ipad-hill", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),

@@ -275,6 +275,7 @@ namespace World
             p.sub = sub.ToArray();
             p.box = new Bounds((lo + hi) / 2f, hi - lo);
             p.mesh = new Mesh { name = "Far trees " + land.name, hideFlags = HideFlags.DontSave };
+            p.mesh.MarkDynamic();
             p.mesh.SetVertexBufferParams(corners.Count, Layout);
             p.mesh.SetVertexBufferData(corners, 0, 0, corners.Count, 0, Quiet);
             p.mesh.SetIndexBufferParams(indices, IndexFormat.UInt16);
