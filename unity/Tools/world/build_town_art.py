@@ -5021,6 +5021,47 @@ def _city_trim(m, facade, w, d, z0, floors, low, mid=False):
                     k += 1
 
 
+def _window_units(m, facade, w, d, z0, floors, low, seed, stairs, mid=False, sides=("-y", "y", "-x", "x")):
+    """Air conditioners in some of the windows over the shops (B2388; the walls above the third floor were flat from end to end):
+    a gray metal box on the sill with a dark grille and a bracket under it, in clusters as people buy them. More of them on the
+    brick and tile apartment houses than in the concrete blocks; none in glass. stairs: a fire escape climbs the +x side.
+    Far copies leave them out; the middle one has the boxes alone."""
+    if facade == "c_fac_glass":
+        return
+    import random
+    rnd = random.Random(seed * 31 + floors)
+    wf, hf = CITY_WINDOW[facade]
+    ww, foot = wf * BAY, BAY * (1 - (1 - hf) * 0.42 - hf)
+    share = 0.07 if facade == "c_fac_concrete" else 0.15
+    for side, L in [(s, w if s.endswith("y") else d) for s in sides]:
+        sg, n = -1 if side.startswith("-") else 1, int(round(L / BAY))
+        column = [rnd.uniform(0.3, 2.0) for _ in range(n)]                     # one line of flats has more of them than the next
+        for f in range(floors):
+            for k in range(n):
+                hit, off, deep = rnd.random() < share * column[k], rnd.choice((-1, 1, 1)), rnd.uniform(0.30, 0.44)
+                a = -L / 2 + (k + 0.5) * BAY
+                if not hit or (stairs and side == "x" and abs(a) < 1.6 * BAY):
+                    continue
+                a += off * (ww / 2 - 0.40)
+                z = z0 + f * BAY + foot + (0.02 if low and f < 2 else 0.0)
+
+                def put(mat, along, out0, out1, zc, sa, h):
+                    o, t = (out0 + out1) / 2, out1 - out0
+                    if side in ("-x", "x"):
+                        m.box(mat, (sg * (w / 2 + o), a + along, zc), (t, sa, h))
+                    else:
+                        m.box(mat, (a + along, sg * (d / 2 + o), zc), (sa, t, h))
+
+                put("t_corr", 0, -0.02, deep, z + 0.20, 0.62, 0.39)
+                if mid:
+                    continue
+                put("g_black", 0, deep, deep + 0.008, z + 0.20, 0.50, 0.27)
+                put("t_iron", 0, 0.0, deep - 0.06, z - 0.02, 0.06, 0.05)
+                if f < 4:                                                       # the grille's bars, where they can be told apart
+                    for j in range(3):
+                        put("t_corr", 0, deep, deep + 0.016, z + 0.12 + j * 0.08, 0.50, 0.018)
+
+
 def _city_parapet(m, w, d, z, far):
     """A flat roof behind a stone parapet with a coping (B2188): the deck lies 50 cm below the top of the wall, and the roofing
     turns up against the wall's foot. It was a bare slab laid over the walls."""
@@ -5222,6 +5263,8 @@ def city_building(name, tiers, facade, crown=None, boards=False, mid=False):
         _city_parapet(m, w, d, z, boards)
         if not boards:
             _city_trim(m, facade, w, d, z - h, fl, z - h < BAY + 0.1, mid)
+            _window_units(m, facade, w, d, z - h, fl, z - h < BAY + 0.1, sum(map(ord, name)), facade in ("c_fac_brick", "c_fac_tile"), mid,
+                          ("-y", "y") if name == "CityLow3" else ("-y", "y", "-x", "x"))         # CityLow3 stands wall to wall with its neighbors
         elif facade == "c_fac_brick":                                    # far off, the corner stones read as one strip
             for sx in (-1, 1):
                 for sy in (-1, 1):

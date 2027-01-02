@@ -152,6 +152,35 @@ half WorldSeam(float at, float wide, float pixel)
     return saturate((wide + 0.5 * pixel - abs(frac(at + 0.5) - 0.5)) / pixel) * min(1.0, 2.0 * wide / pixel + 0.15);
 }
 
+// The ground and grass right under a horse's body get little of the sky's light, and nothing showed it: with the sun's shadow
+// off to one side, a standing horse looked set on top of the lawn (B2391, build 3769, season-horse-summer). The four horses
+// nearest the camera, each as its place (x, z) and the way it faces, as long as its size (WorldFarGround.cs).
+float4 _WorldHorseUnder[4];
+half _WorldHorseUnderOn;
+half WorldHorseShade(float3 p)
+{
+    half light = 1.0h;
+    UNITY_BRANCH
+    if (_WorldHorseUnderOn > 0.5h)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            float2 d = p.xz - _WorldHorseUnder[i].xy, way = _WorldHorseUnder[i].zw;
+            float2 q = float2(dot(d, way) / 1.25, dot(d, float2(way.y, -way.x)) / 0.58) / max(dot(way, way), 0.01);
+            half under = half(saturate(1.0 - dot(q, q)));
+            light *= 1.0h - 0.42h * under * under * (3.0h - 2.0h * under);
+        }
+    }
+    return light;
+}
+
+// The bare ground already has the soft spot under the belly (StallShade.cs, 30%): with half of this on top, ground and tufts
+// come out equally dark, and a horse on a dirt yard stands in no dark pit.
+half WorldHorseShadeGround(float3 p)
+{
+    return 0.5h + 0.5h * WorldHorseShade(p);
+}
+
 // Winter: old snow lies on the dirt lanes and yards in loose patches with ragged rims, and the trodden ground between them
 // is bare (B2380, build 3769, season-yard-winter: an even brown-and-white speckle from fence to fence). Laid by the place
 // in the world, so no patch comes back with the picture's tile. Only the snowy middle of the world: the desert and the far

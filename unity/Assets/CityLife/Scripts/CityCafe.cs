@@ -14,7 +14,7 @@ namespace CityLife
     /// The same pool rests on the city's benches (B2351; every one stood empty): along the sidewalks, in the parks, around
     /// the Central Park fountain and beside the playground, where they watch the children. One sits at an end of a bench,
     /// so the other end is free for you.
-    /// It waits for the bus on the shelters' benches too (B2383).
+    /// It waits for the bus on the shelters' benches too (B2383), and sells and buys at the pretzel carts (B2384).
     /// And it picnics on the parks' lawns (B2377), two to a blanket: the blanket is there while somebody is on it. A place on a
     /// blanket is no seat, so its SeatSpot stays switched off and the Sit button never offers it.
     /// </summary>
@@ -28,10 +28,12 @@ namespace CityLife
         public Animator[] guests = new Animator[0];
         [Tooltip("For a place on a bench: how far behind it, and over it, a hand lies on the top of the bench's back; below zero for a bus shelter's bench, with the glass right behind. Zero for a cafe chair.")]
         public Vector2[] benchBack = new Vector2[0];
-        [Tooltip("For a place on a picnic blanket: 1 sits with the knees drawn up, 2 leans back on the hands; minus when the blanket's middle is on the sitter's left. Zero for a seat.")]
+        [Tooltip("For a place on a picnic blanket: 1 sits with the knees drawn up, 2 leans back on the hands; minus when the blanket's middle is on the sitter's left. 3 sells at a pretzel cart and 4 buys there, both on their feet. Zero for a seat.")]
         public int[] picnic = new int[0];
         [Tooltip("The guests in skirts, who take the cafe chairs only: a stiff skirt hangs through a bench's slats.")]
         public bool[] skirts = new bool[0];
+        [Tooltip("The guests in business clothes, who do not sell pretzels.")]
+        public bool[] suits = new bool[0];
 
         public const float Shown = 46f, Open = 7.5f, Close = 21.5f;
         const float Tick = 0.5f;
@@ -93,41 +95,45 @@ namespace CityLife
             for (int k = 0; k < cap; k++)
             {
                 if (chairOf[k] >= 0 || guests[k] == null) continue;
-                bool skirt = k < skirts.Length && skirts[k];
-                int c = Nearest(me, cam, fresh, skirt);
-                if (c < 0 && skirt) continue;                                                  // a bench may still have room for the next one
-                if (c < 0) break;
+                int c = Nearest(me, cam, fresh, k);
+                if (c < 0) continue;                                                           // there may still be a place that suits the next one
                 Seat(k, c);
             }
         }
 
         /// <summary>The free chair nearest you where nobody would see a guest appear.</summary>
-        int Nearest(Vector3 me, Camera cam, bool fresh, bool skirt)
+        int Nearest(Vector3 me, Camera cam, bool fresh, int k)
         {
-            int best = -1; float bestD = (Shown + 10f) * (Shown + 10f);
+            int best = -1; float most = (Shown + 10f) * (Shown + 10f), bestD = most;
             for (int i = 0; i < chairs.Length; i++)
             {
                 var c = chairs[i];
-                if (!There(i) || c.takenBy != null || (skirt && (OnBench(i) || OnLawn(i)))) continue;
+                if (!There(i) || c.takenBy != null || !Suits(k, i)) continue;
                 Vector3 p = c.transform.position;
                 float d2 = CityLife.Flat(p - me).sqrMagnitude;
-                if (d2 >= bestD || d2 < 9f) continue;                                          // never beside you, or onto the chair you sit on
+                if (d2 >= most || d2 * First(i) >= bestD || d2 < 9f) continue;                                          // never beside you, or onto the chair you sit on
                 if (!fresh && d2 < Shown * Shown && CityLife.Seen(cam, p, Shown + 10f)) continue;
-                best = i; bestD = d2;
+                best = i; bestD = d2 * First(i);
             }
             return best;
         }
 
         bool OnBench(int c) => c < benchBack.Length && benchBack[c] != Vector2.zero;
-        bool OnLawn(int c) => c < picnic.Length && picnic[c] != 0;
-        /// <summary>The place is loaded and showing (a picnic's SeatSpot is always switched off).</summary>
-        bool There(int c) => chairs[c] != null && (OnLawn(c) ? chairs[c].gameObject.activeInHierarchy : chairs[c].isActiveAndEnabled);
+        bool OnLawn(int c) => c < picnic.Length && picnic[c] != 0 && picnic[c] < 3;
+        bool AtCart(int c) => c < picnic.Length && picnic[c] >= 3;
+        /// <summary>Whether this guest may take this place. A customer comes only to a cart with its seller, whose place is the one before.</summary>
+        bool Suits(int k, int c) => !(k < skirts.Length && skirts[k] && (OnBench(c) || OnLawn(c))) && !(k < suits.Length && suits[k] && AtCart(c) && picnic[c] == 3) && !(c > 0 && AtCart(c) && picnic[c] == 4 && (chairs[c - 1] == null || chairs[c - 1].takenBy == null));
+        /// <summary>A pretzel cart's seller comes before guests who only sit about, so that few carts stand alone.</summary>
+        float First(int c) => AtCart(c) && picnic[c] == 3 ? 0.2f : 1f;
+        /// <summary>The place is loaded and showing (the SeatSpot of a picnic or a pretzel cart is always switched off).</summary>
+        bool There(int c) => chairs[c] != null && (OnLawn(c) || AtCart(c) ? chairs[c].gameObject.activeInHierarchy : chairs[c].isActiveAndEnabled);
 
         /// <summary>A blanket lies on the lawn while somebody sits on it, and whoever sits there can't be walked through.</summary>
         void Spread(int c, bool taken)
         {
-            if (!OnLawn(c) || chairs[c] == null) return;
+            if (!OnLawn(c) && !AtCart(c) || chairs[c] == null) return;
             if (chairs[c].TryGetComponent(out Collider solid)) solid.enabled = taken;
+            if (AtCart(c)) return;
             var cloth = chairs[c].model;
             if (cloth == null || !cloth.TryGetComponent(out Renderer shown)) return;
             bool any = taken;
@@ -178,6 +184,7 @@ namespace CityLife
         {
             if (OnBench(chairOf[k])) { Rest(k, chairOf[k], t); return; }
             if (OnLawn(chairOf[k])) { Picnic(k, chairOf[k], t); return; }
+            if (AtCart(chairOf[k])) { Stand(k, chairOf[k], t); return; }
             var a = guests[k]; var chair = chairs[chairOf[k]].transform;
             Transform tr = a.transform;
             Vector3 f = chair.forward, r = chair.right, up = Vector3.up, seat = chair.position;
@@ -281,6 +288,18 @@ namespace CityLife
             head[k].rotation = Quaternion.AngleAxis(turn * (c % 2 == 0 ? 36f : -36f) + 6f * Mathf.Sin(t * 0.39f + k), up) * Quaternion.AngleAxis(-lean * 0.75f, r) * head[k].rotation;
         }
 
+        /// <summary>At a pretzel cart (B2384), selling or buying: on their feet in the usual idle, looking at each other, and the seller now
+        /// and then along the street.</summary>
+        void Stand(int k, int c, float t)
+        {
+            guests[k].transform.SetPositionAndRotation(chairs[c].transform.position, chairs[c].transform.rotation);
+            if (head == null || head.Length != guests.Length) head = new Transform[guests.Length];
+            if (head[k] == null) head[k] = guests[k].GetBoneTransform(HumanBodyBones.Head);
+            if (head[k] == null) return;
+            float away = picnic[c] == 3 ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.8f, Mathf.Sin(t * 0.23f + c * 1.7f))) : 0f;
+            head[k].rotation = Quaternion.AngleAxis(away * (c % 2 == 0 ? 42f : -42f) + 4f * Mathf.Sin(t * 0.41f + k), Vector3.up) * head[k].rotation;
+        }
+
         /// <summary>On a blanket (B2377): the knees drawn up and the arms around them, or leaning back on both hands with one leg
         /// stretched out. They look at each other, and away now and then. Worked out in Blender on these bodies.</summary>
         void Picnic(int k, int c, float t)
@@ -352,9 +371,9 @@ namespace CityLife
                 int best = -1; float d = 30f * 30f;
                 for (int i = 0; i < chairs.Length; i++)
                 {
-                    if (chairs[i] == null || chairs[i].takenBy != null || ((OnBench(i) || OnLawn(i)) && k < skirts.Length && skirts[k])) continue;
+                    if (chairs[i] == null || chairs[i].takenBy != null || !Suits(k, i)) continue;
                     float q = (chairs[i].transform.position - at).sqrMagnitude;
-                    if (q < d) { d = q; best = i; }
+                    if (q < 30f * 30f && q * First(i) < d) { d = q * First(i); best = i; }
                 }
                 if (best < 0 || guests[k] == null) continue;
                 guests[k].gameObject.SetActive(true);

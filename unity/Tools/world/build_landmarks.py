@@ -5010,6 +5010,16 @@ def tv_tower(m):
     m.cyl("t_wood", (0, 0, 1.0), 4.34, 0.16, sides=20)
     m.cyl("t_trim", (0, 0, 4.5), 4.36, 0.14, sides=20)
     m.cyl("g_gold", (0, 0, 4.62), 4.38, 0.04, sides=20)
+    # B2385: the shaft between the elevators and the monitors was bare plaster: oak slats on a dark backing, up to the band
+    for q in range(4):
+        for k in range(2):
+            a = 2 * math.pi * (q * 5 + 1.5 + k) / 20                          # the shaft's own flat sides, away from the doors
+            r_ = 4.3 * math.cos(math.pi / 20)
+            ux, uy, tx, ty = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+            m.box("t_wood_old", (ux * (r_ + 0.015), uy * (r_ + 0.015), 2.83), (0.03, 1.34, 3.34), rot=(0, 0, a))
+            for j in range(9):
+                o = -0.6 + j * 0.15
+                m.box("t_wood", (ux * (r_ + 0.05) + tx * o, uy * (r_ + 0.05) + ty * o, 2.83), (0.05, 0.085, 3.3), rot=(0, 0, a))
     desk(m, -6.0, -3.0, 1.0, w=3.0, d=0.8, h=1.1, mat="t_red", top="t_white", screens=2)
     m.box("t_red", (6.2, 1.0, 1.55), (0.6, 5.0, 1.1))                     # souvenir shop counter and shelves
     # B1287: the two red counters read as plain boxes in Unity run 51701679494: a steel kick plinth, white-framed
@@ -19786,7 +19796,7 @@ def city_hall_in(m):
     rug(m, x1 - 2.4, 4.5, F + 0.03, 3.4, 3.0, "g_leather", "t_wood_old")
     parade_flag(m, RX + 1.0, y1 - 1.0, F, "t_blue", h=2.6)
     for k, sx_ in enumerate((RX + 1.5, RX + 7.3, RX + 10.0)):            # B1452: clear of the side door at x 12
-        shelves(m, sx_, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5)
+        shelves(m, sx_, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5, plain=True, mat="t_wood_old")     # B2386: bound records (it was shop goods)
     table(m, (RX + x1) / 2, -6.0, F, w=3.0, d=1.2)
     # B1039: the side rooms get the lobby's finish too: panelled walls and a raised dais with flags in the council
     # chamber, a bookcase wall, banker's lamp and portrait in the mayor's office, steel filing cabinets and a
@@ -19877,17 +19887,38 @@ def city_hall_in(m):
         m.box("t_wood_old", (wx, y1 - 0.2, F + 4.85), (2.6, 0.45, 0.05))
         glow(m, wx, y1 - 0.06, F + 3.3, 1.6, axis='y', sgn=-1, layers=6)       # the window's light on the wall
     # records room: filing cabinets along the wall and a map table under a lamp
-    for k in range(6):
-        fx_ = RX + 1.0 + k * 0.75
-        m.box("t_iron", (fx_, -3.0 + 0.0, F + 0.7), (0.7, 0.7, 1.4))
+    # B2386: the cabinets were black blocks in the middle of a bare room; they stand along the back wall now, in gray steel
+    YB = 0.9                                                              # the back wall's face
+    for fx_ in [RX + 0.65 + k * 0.56 for k in range(5)] + [11.95 + k * 0.56 for k in range(9)]:
+        m.box("t_wall_gray", (fx_, YB - 0.36, F + 0.72), (0.54, 0.62, 1.4))
         for q in range(4):
-            m.box("t_wall_gray", (fx_, -3.0 - 0.36, F + 0.22 + q * 0.33), (0.62, 0.02, 0.28))
-            m.box("g_gold", (fx_, -3.0 - 0.38, F + 0.3 + q * 0.33), (0.14, 0.02, 0.03))
+            m.box("t_steel", (fx_, YB - 0.68, F + 0.21 + q * 0.335), (0.49, 0.025, 0.305))
+            m.box("t_iron", (fx_, YB - 0.7, F + 0.25 + q * 0.335), (0.13, 0.025, 0.025))
+            m.box("t_white", (fx_, YB - 0.695, F + 0.31 + q * 0.335), (0.1, 0.006, 0.045))
+    m.box("t_wood_floor", ((RX + x1) / 2 + 0.04, (y0 + 0.9) / 2, F + 0.04), (x1 - RX - 0.17, 0.9 - y0 - 0.04, 0.02))
+    runner(m, (RX + x1) / 2, -6.0, F + 0.05, 5.6, 3.6, field="t_blue", motif=False)
+    wainscot(m, 'y', x1 - 0.04, y0 + 0.05, 0.85, F, h=1.3, sgn=-1)
+    wainscot(m, 'y', RX + 0.125, y0 + 0.05, 0.85, F, h=1.3, sgn=1, gaps=[(-6.0, 2.6)])
+    for a_, xw, sg in ((-9.2, x1 - 0.06, -1), (-2.8, x1 - 0.06, -1), (-9.2, RX + 0.145, 1), (-2.2, RX + 0.145, 1)):
+        tall_wall(m, 'y', xw, y0, 0.9, F + 1.35, F + HH - 0.7, sg, frames=((a_ - 1.7, a_ + 1.7, F + 1.7, F + HH - 1.1),))
+    tall_wall(m, 'x', YB, RX + 0.13, x1, F + 1.5, F + HH - 0.7, -1, frames=((RX + 0.5, 9.7, F + 1.8, F + HH - 1.1), (12.1, 17.9, F + 1.8, F + HH - 1.1)))
+    for k, (a_, xw, sg) in enumerate(((-9.2, x1 - 0.06, -1), (-2.8, x1 - 0.06, -1), (-9.2, RX + 0.145, 1))):
+        painting(m, xw, a_, F + 3.3, 1.9, 1.2, axis='y', sgn=sg, seed=(0, 6, 12)[k], frame="t_wood_old")
+    for k in range(3):                                                    # three old portraits over the cabinets
+        painting(m, 13.0 + k * 2.0, YB, F + 3.3, 0.95, 1.2, axis='x', sgn=-1, seed=(2, 5, 8)[k], frame="t_wood_old")
+    for yy in (y0 + 0.12, YB - 0.12):
+        m.box("t_trim", ((RX + x1) / 2, yy, F + HH - 0.55), (x1 - RX - 0.16, 0.24, 0.18))
+    for xx in (RX + 0.24, x1 - 0.12):
+        m.box("t_trim", (xx, (y0 + 0.9) / 2, F + HH - 0.55), (0.24, 0.9 - y0, 0.18))
+    for e in (-1, 1):                                                     # two readers' chairs at the map table, a lamp at each end
+        chair(m, (RX + x1) / 2 + e * 0.75, -5.05, F + 0.05, rot=0.0)
+        chair(m, (RX + x1) / 2 + e * 0.75, -6.95, F + 0.05, rot=math.pi)
+        bankers_lamp(m, (RX + x1) / 2 + e * 1.3, -6.0, F + 0.75, rot=math.pi / 2)
     m.box("t_canvas", ((RX + x1) / 2, -6.0, F + 0.76), (2.4, 0.9, 0.01))
     pendant(m, (RX + x1) / 2, -6.0, F + HH, drop=3.4, shade="t_green")    # B1038: a green lamp over the map table
     m.cyl("lamp_bulb", ((RX + x1) / 2, -6.0, F + HH - 3.62), 0.3, 0.02, sides=14)
     glow_rect(m, (RX + x1) / 2, -6.0, F + 0.762, 2.4, 0.9, layers=4)
-    glow(m, (RX + x1) / 2, -6.0, F + 0.08, 2.2, layers=6)
+    glow(m, (RX + x1) / 2, -6.0, F + 0.11, 2.2, layers=6)
     fx_, fy_ = x1 - 1.0, 6.3                                              # a standard lamp at the end of the sofa
     m.cyl("g_gold", (fx_, fy_, F), 0.16, 0.04, sides=12)
     m.cyl("g_gold", (fx_, fy_, F + 0.04), 0.015, 1.45, sides=6)
