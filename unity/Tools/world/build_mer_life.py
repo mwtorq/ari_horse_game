@@ -313,8 +313,8 @@ def meadow():
     for k in range(54):                                     # shoots in tufts, as the real plant sends them up
         a, d = r.uniform(0, math.tau), 1.75 * r.random() ** 0.58
         mid, tall = Vector((math.cos(a) * d, math.sin(a) * d, 0)), r.uniform(0.34, 0.66) * (1.15 - 0.28 * d)
-        for j in range(5):
-            yaw, H, w = r.uniform(0, math.tau), tall * r.uniform(0.65, 1.1), r.uniform(0.016, 0.026)
+        for j in range(7):
+            yaw, H, w = r.uniform(0, math.tau), tall * r.uniform(0.65, 1.25), r.uniform(0.0075, 0.013)       # a blade is a ribbon 2 cm wide (5 cm read as paper wedges, build 3770)
             lean = Vector((0.55 + r.uniform(-0.35, 0.35), 0.2 + r.uniform(-0.35, 0.35), 0))
             side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
             at = mid + Vector((r.uniform(-0.09, 0.09), r.uniform(-0.09, 0.09), 0))
