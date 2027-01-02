@@ -177,6 +177,10 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
   - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
+  - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
+  - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
+  - Spring rain falls in thin, faint streaks (B2358).
+  - Trees in full flower are white and pale pink, up close and on the far hills (B2359).
   - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
 
 **The ranch, from rundown to restored**
@@ -196,6 +200,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
+  - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
+  - Along the top of the neck the mane is one even line of fine hair combed over to its side, so it also looks right from the far side.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
@@ -808,6 +814,7 @@ Each sport has a venue out in the countryside, with a host:
   - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - Fern River's banks are grown over with beds of reeds and cattails, mossy stones and willow bushes, with open shore between them and at every crossing.
   - Trees grow in groups along the rivers and brooks where they cross open country, old ones and saplings together.
+  - Small groves and lone field trees stand in the open country, along its roads, and on the steep green bluffs (B2355).
   - Rivers, brooks and ponds are a silty olive over their beds, with the sky and the outline of the bank's trees broken up in their ripples.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
@@ -868,6 +875,7 @@ Each sport has a venue out in the countryside, with a host:
   - The evening before, a line on the screen tells you what the old folks say about sunrise at the stones.
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
   - The stone arch and the hidden waterfall’s cliff are built in bedded ledges with fallen blocks at their feet, and the fall has side strands, white streaks, spray and moss at its wet lip (B1984).
+  - Red rock walls in beds and fallen rocks cover the canyon's long slopes, the overlook and the Stone Arch (B2355).
   - The logging camp’s sawmill has a log deck, a log on the carriage, a belt from the engine house to the saw, stickered stacks of boards, a slab pile and sawdust (B1984).
   - Its log piles are round, bark-on logs with ringed sawn ends, its saw has a toothed blade, and the engine house walls are weathered iron.
   - The harbor’s lobster pots are lath traps with netting, rope and buoys, and its rowboats are built of lapped planks in worn blue paint.
@@ -926,6 +934,7 @@ Each sport has a venue out in the countryside, with a host:
   - In front of it a trodden walk leads to the porch, wild blackberry thickets with red and black berries grow along the yard, and sheets, shirts and a patchwork quilt hang on the line.
   - Its front yard has a stone well, a bench under a shade tree, and flower pots by the steps.
 - Every pier (Westport, Gull Harbor, the Beach and Mirror Lake) has rope rails at two heights along both sides, an open end over the water and a ladder there.
+  - At the three sea harbors fishing sloops lie alongside the pier and at their moorings, with heaps of net, rope, fish boxes and oars on the shore (B2355).
 - Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 - Signposts mark the road forks and road signs line the town streets.
   - Their words stay sharp up close on every phone and tablet, even when a low-memory device shrinks other textures to save room (they used to blur on Android).
@@ -1023,6 +1032,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 - City walkers in office and everyday clothes go around the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
   - People of all ages can be seen walking in the far streets too, down the length of an avenue and from the top of a tower, with fewer of them late at night (B2196).
+    - They fill the sidewalks from about 60 m away, and stand in the shade of the buildings like everyone else (B2353).
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
@@ -1078,6 +1088,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Grass ends in loose, uneven blades beside paths and yards.
   - In the ranch yard the grass starts right at the dirt, first as single tufts and then as full lawn.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
+  - Near your feet grass clumps thin out blade by blade as they turn side-on, so none stands in the lawn as a flat green plank (B2361).
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
@@ -1123,6 +1134,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.
 - With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins.
 - The sea city's columns are carved like real stone: a molded round base, a fluted shaft that narrows toward the top, and a flared capital.
+  - A worn paved way runs under the arches, past fallen columns (B2355).
   - They have stood under the sea for ages: green and brown algae climb them from the foot, with mauve crusts, clumps of barnacles, sea grass around the base and kelp hanging from the capitals, and the arches, lamp posts and the Kelp Stables' columns match.
   - The dome houses sit under a carved cornice, with barnacles low on their walls, sea grass around the footing and kelp hanging under the eaves.
   - The Shell Theater's great shell and the three towers are crusted and mossy in the same way, and each tower's door posts hold up a stone lintel with a shell on it.
@@ -1138,6 +1150,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea floor shows soft sand ripples.
 - Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
 - The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
+  - The rooms' walls, benches and stair treads are of lime with broken oyster shell in it, rubbed smooth, as old seaside houses were built.
   - Inside every dome, strings of small pearls loop under the cornice, kelp garlands hang beside the windows and a branching coral stands in a stone urn each side of the door (B1984).
   - The garlands are strands of real kelp shape, with long ruffled blades that curl off a swaying stem.
   - The shell bed has a ribbed scallop headboard, a filled mattress, two soft pillows and a woven blanket that hangs over its sides in folds.
@@ -2409,6 +2422,11 @@ Use those only for testing a branch.
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
   - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
+  - People rest on the city's benches during the same hours: along the sidewalks, in the parks and around the Central Park fountain (B2351).
+    - Some lean back, some lean forward with their hands together, and some lay an arm along the top of the bench.
+    - Each sits at one end, so the other end is free for you.
+    - Nobody new sits down on a bench or at a sidewalk cafe while it rains or snows (B2356).
+  - Two benches on a brick strip face the city playground, where grown-ups sit and watch the children (B2351).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).
@@ -2604,6 +2622,7 @@ Use those only for testing a branch.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
 - **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
   - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
+  - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.

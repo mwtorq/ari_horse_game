@@ -18,8 +18,28 @@ namespace World.EditorTools
         // crown radius (m) at scale 1, by kind: TreeA, TreeB, TreeC, TreeFarA, TreeFarB, PineA, PineB, AutumnA (wood_shade.py)
         static readonly float[] Radius = { 3.6f, 3.6f, 3.6f, 3.6f, 3.6f, 2.4f, 2.4f, 3.6f };
 
+        [System.Serializable] class RanchTree { public string model; public float[] pos; public float scale; }
+        [System.Serializable] class RanchLayout { public RanchTree[] trees; }
+
+        /// <summary>The ranch's own trees in the land's form (x, z, kind, scale, turn; the layout's axes
+        /// run the other way, as in RanchSceneBuilder.B2U). They stand as objects, not in the land's
+        /// list, so past the real shadows nothing lay under them, and in fall no leaves (B2352).</summary>
+        static float[] WithRanch(float[] trees)
+        {
+            const string file = "Assets/Ranch/Data/layout.json";
+            if (!System.IO.File.Exists(file)) return trees;
+            var ranch = JsonUtility.FromJson<RanchLayout>(System.IO.File.ReadAllText(file))?.trees;
+            if (ranch == null) return trees;
+            var all = new System.Collections.Generic.List<float>(trees);
+            foreach (var t in ranch)
+                if (t.pos != null && t.pos.Length >= 2)
+                    all.AddRange(new[] { -t.pos[0], -t.pos[1], 0f, t.model == "TreeHero" ? t.scale * 1.4f : t.scale, 0f });
+            return all.ToArray();
+        }
+
         public static void Draw(float[] trees, float half)
         {
+            trees = WithRanch(trees);
             var light = new float[Size * Size];
             for (int i = 0; i < light.Length; i++) light[i] = 1f;
             float cell = 2f * half / Size;

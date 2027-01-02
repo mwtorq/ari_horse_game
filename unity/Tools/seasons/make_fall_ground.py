@@ -39,8 +39,10 @@ TONE = {
     "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (129, 119, 80), (124, 114, 69)),
     "world_forest_fall": (os.path.join(W, "world_forest_diff.png"), 4.0, 230, (104, 72, 41), (122, 88, 48)),
     # The ranch's dirt lane (B1984, build 3756): a few leaves blown over the photo dirt. The game multiplies the lane's
+    # Nine a square meter, evenly strewn and as bright as on the tree, peppered every lane with the same spots every 3 m
+    # (build 3769, style-fall-lane, season-yard-fall): now four, most in loose drifts, walked on and dried brown (B2363).
     # everyday picture by a tan (RanchSceneBuilder, B789) but not a season's, so TAN is baked in here, as in winter's.
-    "ranch_path_fall": (os.path.join(R, "terrain_path_matte.png"), 3.0, 9, (143, 119, 86), (141, 117, 87)),
+    "ranch_path_fall": (os.path.join(R, "terrain_path_matte.png"), 3.0, 4, (143, 119, 86), (141, 117, 87)),
 }
 TAN = np.array([0.58, 0.49, 0.41], np.float32) ** (1 / 2.2)
 LW = np.array([0.3, 0.59, 0.11], np.float32)
@@ -49,13 +51,14 @@ CELL = atlas.width // 8
 LEAVES = [atlas.crop((c * CELL, r * CELL, (c + 1) * CELL, (r + 1) * CELL)) for r in range(4) for c in range(8)]
 
 
-def litter(rgb, meters, per_m2, seed):
+def litter(rgb, meters, per_m2, seed, worn=False):
     """Lays leaves over rgb (h, w, 3 in 0..1). Deep litter goes down in layers, the lower ones darker and browner."""
     rng = np.random.default_rng(seed)
     n = rgb.shape[0]
     px = n / meters
     canvas = np.tile(rgb, (1, 1, 1)).copy()
     total = int(per_m2 * meters * meters)
+    drifts = rng.uniform(0, n, (5, 2))                               # worn: a lane's leaves gather in hollows and ruts
     for i in range(total):
         depth = i / max(total - 1, 1)                                # 0 the first down, 1 the last
         size = rng.uniform(0.075, 0.13) * px / 0.8                   # the leaf fills about 0.8 of its cell
@@ -66,9 +69,13 @@ def litter(rgb, meters, per_m2, seed):
         a = np.asarray(im, np.float32) / 255
         col, al = a[..., :3], a[..., 3:4]
         old = rng.uniform(0, 0.55) if per_m2 < 50 else rng.uniform(0.0, 0.35) + 0.45 * (1 - depth)    # dried toward brown
+        if worn:
+            old = rng.uniform(0.45, 0.95) if rng.random() < 0.85 else 0.25
         brown = (col * LW).sum(-1, keepdims=True) * np.array([1.30, 0.95, 0.60], np.float32)
-        col = (col * (1 - old) + brown * old) * (rng.uniform(0.8, 1.1) if per_m2 < 50 else 0.62 + 0.42 * depth)
+        col = (col * (1 - old) + brown * old) * (rng.uniform(0.55, 0.85) if worn else rng.uniform(0.8, 1.1) if per_m2 < 50 else 0.62 + 0.42 * depth)
         x, y = rng.integers(n), rng.integers(n)
+        if worn and rng.random() < 0.7:
+            x, y = (drifts[rng.integers(len(drifts))] + rng.normal(0, 0.16 * px, 2)).astype(int)
         ys, xs = (np.arange(a.shape[0]) + y) % n, (np.arange(a.shape[1]) + x) % n
         # its shadow first, a centimeter down and to the right
         o = max(1, int(round(0.010 * px)))
@@ -117,7 +124,7 @@ for name, (src, meters, per_m2, classic, bright) in TONE.items():
     base = np.asarray(Image.open(src).convert("RGB").resize((1024, 1024), Image.LANCZOS), np.float32) / 255
     ground = base * TAN if "path" in name else base if "forest" in name else straw(base, seed)
     ground = flatten(toned(ground, classic))
-    out = litter(ground, meters, per_m2, seed)
+    out = litter(ground, meters, per_m2, seed, "path" in name)
     save(toned(flatten(out, 0.8), classic), name, SEAS)
     b = os.path.join(BRIGHT, name + ".png")
     if os.path.exists(b) or "path" in name:

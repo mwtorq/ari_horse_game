@@ -1,7 +1,7 @@
 """The last touch on a horse's coat picture (B1984, build 3769: a pale line ran round a white neck behind the ears). The
 steps before it even the color where two pieces of the picture meet on the horse, and then add shape, strokes and light, which
 bring back a small step of 2 to 5% there. On a white coat that step shows. This evens it once more, measured inside the
-pieces only. A finished picture carries "+even" in its note and is skipped. Run after coat_lift.py, from unity/:
+pieces only. A finished picture carries "+even" in its note and is skipped. Run after coat_lift.py and before coat_white.py, from unity/:
 python3 Tools/blender/coat_joins.py [picture ...]"""
 import glob, json, os, sys
 import numpy as np

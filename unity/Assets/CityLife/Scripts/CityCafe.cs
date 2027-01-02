@@ -11,6 +11,9 @@ namespace CityLife
     /// A chair with a guest is taken (World.SeatSpot.takenBy), so the Sit button skips it; every other chair is free.
     /// Cafes are open from 7:30 AM to 9:30 PM. Devices with 3 GB or less, and any device while the heat guard runs the
     /// lighter setting, have half the guests. Someone out of view costs nothing: no animation and no posing.
+    /// The same pool rests on the city's benches (B2351; every one stood empty): along the sidewalks, in the parks, around
+    /// the Central Park fountain and beside the playground, where they watch the children. One sits at an end of a bench,
+    /// so the other end is free for you.
     /// </summary>
     [DefaultExecutionOrder(50)]           // after RelaxedPose, which loosens the fingers
     public class CityCafe : MonoBehaviour
@@ -20,6 +23,10 @@ namespace CityLife
         public global::World.SeatSpot[] chairs = new global::World.SeatSpot[0];
         [Tooltip("The pool, switched off until a chair near you takes one.")]
         public Animator[] guests = new Animator[0];
+        [Tooltip("For a place on a bench: how far behind it, and over it, a hand lies on the top of the bench's back. Zero for a cafe chair.")]
+        public Vector2[] benchBack = new Vector2[0];
+        [Tooltip("The guests in skirts, who take the cafe chairs only: a stiff skirt hangs through a bench's slats.")]
+        public bool[] skirts = new bool[0];
 
         public const float Shown = 46f, Open = 7.5f, Close = 21.5f;
         const float Tick = 0.5f;
@@ -63,14 +70,14 @@ namespace CityLife
             first = false;
             lastMe = me;
             float hour = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 12f;
-            bool open = hour >= Open && hour < Close;
+            bool open = hour >= Open && hour < Close && Ranch.RanchClock.Overcast < 0.4f;          // nobody sits out in the rain or snow (B2356)
             int cap = lowMemory || DeviceFit.HeatGuard.Lighter ? (guests.Length + 1) / 2 : guests.Length;
             int free = 0;
             for (int k = 0; k < guests.Length; k++)
             {
                 if (chairOf[k] >= 0)
                 {
-                    Vector3 at = chairs[chairOf[k]] != null ? chairs[chairOf[k]].transform.position : me + Vector3.one * 999f;
+                    Vector3 at = chairs[chairOf[k]] != null && chairs[chairOf[k]].isActiveAndEnabled ? chairs[chairOf[k]].transform.position : me + Vector3.one * 999f;
                     float d2 = (at - me).sqrMagnitude;
                     bool unseen = d2 > Shown * Shown || !CityLife.Seen(cam, at, Shown + 10f);
                     if (d2 > (Shown + 14f) * (Shown + 14f) || ((!open || k >= cap) && unseen)) Leave(k);
@@ -81,20 +88,22 @@ namespace CityLife
             for (int k = 0; k < cap; k++)
             {
                 if (chairOf[k] >= 0 || guests[k] == null) continue;
-                int c = Nearest(me, cam, fresh);
+                bool skirt = k < skirts.Length && skirts[k];
+                int c = Nearest(me, cam, fresh, skirt);
+                if (c < 0 && skirt) continue;                                                  // a bench may still have room for the next one
                 if (c < 0) break;
                 Seat(k, c);
             }
         }
 
         /// <summary>The free chair nearest you where nobody would see a guest appear.</summary>
-        int Nearest(Vector3 me, Camera cam, bool fresh)
+        int Nearest(Vector3 me, Camera cam, bool fresh, bool skirt)
         {
             int best = -1; float bestD = (Shown + 10f) * (Shown + 10f);
             for (int i = 0; i < chairs.Length; i++)
             {
                 var c = chairs[i];
-                if (c == null || c.takenBy != null) continue;
+                if (c == null || c.takenBy != null || (skirt && OnBench(i)) || !c.isActiveAndEnabled) continue;
                 Vector3 p = c.transform.position;
                 float d2 = CityLife.Flat(p - me).sqrMagnitude;
                 if (d2 >= bestD || d2 < 9f) continue;                                          // never beside you, or onto the chair you sit on
@@ -104,11 +113,13 @@ namespace CityLife
             return best;
         }
 
+        bool OnBench(int c) => c < benchBack.Length && benchBack[c] != Vector2.zero;
+
         void Seat(int k, int c)
         {
             chairOf[k] = c;
             chairs[c].takenBy = guests[k].gameObject;
-            guests[k].transform.SetPositionAndRotation(chairs[c].transform.position - Vector3.up * 0.46f, chairs[c].transform.rotation);
+            guests[k].transform.SetPositionAndRotation(chairs[c].transform.position - Vector3.up * chairs[c].height, chairs[c].transform.rotation);
             guests[k].enabled = true;
             guests[k].gameObject.SetActive(true);
             guests[k].Update(0f);
@@ -140,6 +151,7 @@ namespace CityLife
         /// forearm on the table's edge, or both hands in the lap; now and then a look along the street.</summary>
         void Pose(int k, float t)
         {
+            if (OnBench(chairOf[k])) { Rest(k, chairOf[k], t); return; }
             var a = guests[k]; var chair = chairs[chairOf[k]].transform;
             Transform tr = a.transform;
             Vector3 f = chair.forward, r = chair.right, up = Vector3.up, seat = chair.position;
@@ -183,6 +195,65 @@ namespace CityLife
             head[k].rotation = Quaternion.AngleAxis(turn * (k % 2 == 0 ? 38f : -34f) + 5f * Mathf.Sin(t * 0.47f + k), up) * Quaternion.AngleAxis(cup ? 4f : 0f, r) * head[k].rotation;
         }
 
+        /// <summary>Resting on a bench (B2351), in one of three ways that go with the place: leaning back with the hands on the
+        /// legs, leaning forward with the forearms on the legs and the hands together, or an arm along the top of the bench's
+        /// back and a foot stretched out. Worked out in Blender on these bodies and both kinds of bench.</summary>
+        void Rest(int k, int c, float t)
+        {
+            var a = guests[k]; var place = chairs[c].transform;
+            Transform tr = a.transform;
+            tr.rotation = place.rotation;
+            Vector3 f = place.forward, r = place.right, up = Vector3.up, seat = place.position;
+            float s = tr.lossyScale.y, walk = seat.y - chairs[c].height;
+            Transform thigh = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg), other = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            Transform shin = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg), spine = a.GetBoneTransform(HumanBodyBones.Spine), chest = a.GetBoneTransform(HumanBodyBones.Chest);
+            if (thigh == null || other == null || shin == null) return;
+            int way = c % 3;
+            // The free end of the bench, where the arm lies along the back: +1 on the sitter's right.
+            var bench = chairs[c].model;
+            float free = bench != null && Vector3.Dot(bench.position - seat, r) < 0f ? -1f : 1f;
+            Vector3 hip = seat + up * (0.095f * s) - f * 0.05f;
+            tr.position += hip - (thigh.position + other.position) * 0.5f;
+            float lean = way == 1 ? 24f : way == 0 ? -8f : -9f;                                     // + is forward
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(chest != null ? lean * 0.6f : lean, r) * spine.rotation;
+            if (chest != null) chest.rotation = Quaternion.AngleAxis(lean * 0.4f, r) * chest.rotation;
+            float thighLong = Vector3.Distance(thigh.position, shin.position);
+            for (int i = 0; i < 2; i++)
+            {
+                bool left = i == 0;
+                float sd = left ? -1f : 1f;
+                bool inner = sd == free;                                                            // the side toward the free end
+                float ahead = way == 0 ? (inner ? 0.10f : 0.03f) : way == 1 ? (inner ? -0.08f : -0.03f) : (inner ? 0.20f : 0f);
+                float wide = way == 0 ? 0.115f : way == 1 ? 0.17f : 0.13f;
+                Vector3 to = hip + f * (thighLong * 0.99f + ahead) + r * (sd * wide * s);
+                to.y = walk + 0.095f * s;
+                var foot = a.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                CityPlay.IK(a.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg),
+                            a.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg), foot, to, f + up * 0.9f + r * (sd * (way == 1 ? 0.25f : 0.05f)));
+                var toe = a.GetBoneTransform(left ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                if (toe != null && foot != null) foot.rotation = Quaternion.FromToRotation(toe.position - foot.position, f * 0.13f + r * (sd * 0.03f) - up * (0.098f * s)) * foot.rotation;
+                if (way == 1)
+                {
+                    BusInside.Arm(a, left, hip + f * (thighLong * 0.84f) + r * (sd * 0.075f * s) + up * (0.125f * s), -up * 0.6f - f * 0.3f + r * (sd * 0.8f),
+                                  f * 0.75f - up * 0.45f - r * (sd * 0.55f), r * (sd * 0.3f) - up);
+                    BusInside.Grip(a, left, 25f, 45f, 40f);
+                }
+                else if (way == 2 && inner)
+                {
+                    BusInside.Arm(a, left, seat - f * benchBack[c].x + up * benchBack[c].y + r * (sd * 0.63f * s), -up * 0.5f - f, r * sd - up * 0.25f + f * 0.12f, -f - up * 0.3f);
+                    BusInside.Grip(a, left, 20f, 30f, 25f);
+                }
+                else BusInside.Arm(a, left, hip + f * (thighLong * (way == 2 ? 0.55f : 0.5f)) + r * (sd * 0.085f * s) + up * (0.105f * s), -up * 0.4f - f + r * (sd * 0.7f),
+                                   f + up * 0.05f - r * (sd * (way == 2 ? 0.25f : 0.4f)), r * sd);
+            }
+            if (head == null || head.Length != guests.Length) head = new Transform[guests.Length];
+            if (head[k] == null) head[k] = a.GetBoneTransform(HumanBodyBones.Head);
+            if (head[k] == null) return;
+            // Looks straight ahead most of the time, level whichever way they lean, and to one side for some seconds now and then.
+            float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.8f, Mathf.Sin(t * 0.17f + c * 1.3f)));
+            head[k].rotation = Quaternion.AngleAxis(turn * (c % 2 == 0 ? 36f : -36f) + 6f * Mathf.Sin(t * 0.39f + k), up) * Quaternion.AngleAxis(-lean * 0.75f, r) * head[k].rotation;
+        }
+
         /// <summary>For the build's stills (nothing runs in the editor): the chairs nearest a point take the pool.</summary>
         public void FillAround(Vector3 at)
         {
@@ -193,11 +264,11 @@ namespace CityLife
                 int best = -1; float d = 30f * 30f;
                 for (int i = 0; i < chairs.Length; i++)
                 {
-                    if (chairs[i] == null || chairs[i].takenBy != null) continue;
+                    if (chairs[i] == null || chairs[i].takenBy != null || (OnBench(i) && k < skirts.Length && skirts[k])) continue;
                     float q = (chairs[i].transform.position - at).sqrMagnitude;
                     if (q < d) { d = q; best = i; }
                 }
-                if (best < 0 || guests[k] == null) return;
+                if (best < 0 || guests[k] == null) continue;
                 guests[k].gameObject.SetActive(true);
                 guests[k].Rebind();
                 guests[k].Update(0f);

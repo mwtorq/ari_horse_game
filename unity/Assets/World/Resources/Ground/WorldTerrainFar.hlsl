@@ -54,6 +54,19 @@ half WorldPastTufts(float3 p)
 // In fall (`_WorldFallGreen` 1, set by Rider.Seasons) low and damp spots stay green while the rest has dried: one even straw from fence to
 // fence read as a carpet (build 3769, season-overlook-fall).
 half _WorldFallGreen;
+TEXTURE2D(_WorldTreeShade); SAMPLER(sampler_WorldTreeShade);       // every crown of the land from above (WorldTreeShade)
+half _WorldTreeShadeOn;
+
+// 0 out in the open, 1 where fall's leaves have come down: under the crowns and a few meters around them (B2352; build 3769's
+// fall overlook had trees in full color on grass as clean as in June).
+half WorldLeafFall(float2 at)
+{
+    if (_WorldFallGreen * _WorldTreeShadeOn < 0.5h) return 0.0h;
+    return smoothstep(0.02h, 0.34h, SAMPLE_TEXTURE2D_LOD(_WorldTreeShade, sampler_WorldTreeShade, at / 9000.0 + 0.5, 2.5).r);   // the wind carries them a little past the crown
+}
+
+static half worldLeafShare = 1.0h;        // how much of their color the grass takes: real tufts at your feet little, as the leaves lie between the blades
+
 half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
 {
     // Seen from a rider's height a far field is so foreshortened that the picture blurred to one flat color (build 3765,
@@ -69,14 +82,14 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
     half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.5h, -0.45h, 0.45h);
     half3 hue = n < 0.0h ? 1.0h - n * half3(-0.12h, 0.03h, -0.06h) : 1.0h + n * half3(0.10h, 0.0h, -0.06h);
     hue *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.82h, 1.0h, 0.82h), _WorldFallGreen * smoothstep(-0.1h, 0.28h, (0.5h - wide) * 1.4h - clump * 0.5h));
+    half leaves = WorldLeafFall(p.xz);                                       // straw turns rust and gold under them, more here, less there
+    hue *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.30h, 0.90h, 0.60h), worldLeafShare * leaves * saturate(0.62h + 0.5h * tuft + 0.3h * clump));
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
 }
 
 // The shade of trees past the reach of the real shadows (B2312): WorldTreeShade.cs draws every crown of the land into one
 // picture. It is read toward the sun at two heights of a crown, so the shade falls away from the sun and grows longer as
 // the sun sinks, and it takes over just where the real shadows fade out. Returns what to multiply the ground by.
-TEXTURE2D(_WorldTreeShade); SAMPLER(sampler_WorldTreeShade);
-half _WorldTreeShadeOn;
 half3 WorldTreeShade(float3 p)
 {
     half past = _WorldTreeShadeOn * GetMainLightShadowFade(p);

@@ -5,7 +5,7 @@
 The leaves of make_fall_ground.py lie on the soil, and the blades hide the soil, so a fall lawn under orange trees had not one
 leaf on it (build 3769, season-horse-fall). This lays three leaves into two of the four lawn tufts of the fall and the
 frost atlas, at their real size beside the blades, with a few blades crossing in front. Ranch/Tuft.shader
-knows them by their red and cuts two in three out again, place by place, and gives the
+knows them by their red and cuts most out again away from trees, place by place, and gives the
 rest their own hue from brown to gold. Run once after either atlas
 is redrawn: a picture that has them says so in its own text, and is left alone.
 """

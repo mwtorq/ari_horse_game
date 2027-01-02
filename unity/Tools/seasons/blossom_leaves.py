@@ -1,6 +1,6 @@
 """Spring leaves with real blossom (B437, B1984).
 
-  python3 -I blossom_leaves.py <unity/Assets>
+  python3 -I blossom_leaves.py <unity/Assets> [blossom]      (blossom: only the trees in full flower; the other sheet needs spray_shade.py after it)
 
 Writes Rider/Resources/Seasons/leaf_spring_atlas.png (every near broadleaf tree in spring: fresh leaves, a few flower
 clusters) and leaf_blossom_atlas.png (the trees in full flower). Both start from the game's leaf picture
@@ -45,7 +45,7 @@ def flowers(size, solid, clusters, spread, rng):
                         t = turn + p * 2 * math.pi / 5
                         px, py = x + math.cos(t) * q * 0.55, y + math.sin(t) * q * 0.55 * squash
                         s = shade * rng.uniform(0.93, 1.03)
-                        col = tuple(int(min(255, 255 * s * c)) for c in (0.97, 0.94 - 0.13 * pink, 0.92 - 0.06 * pink))
+                        col = tuple(int(min(255, 255 * s * c)) for c in (0.97, 0.95 - 0.15 * pink, 0.965 - 0.06 * pink))
                         d.ellipse([px - q * 0.46, py - q * 0.46 * squash, px + q * 0.46, py + q * 0.46 * squash], fill=col + (255,))
                     d.ellipse([x - q * 0.2, y - q * 0.2, x + q * 0.2, y + q * 0.2], fill=(196, 150, 110, 255))
     return sheet
@@ -72,5 +72,6 @@ def make(name, clusters, spread, size, seed):
     print(name, 'flowers %.2f' % share, 'mean', (mean * 255).round(), 'leaves', (green * 255).round())
 
 
-make('leaf_spring_atlas.png', 7, 15, 6.0, 51)
-make('leaf_blossom_atlas.png', 62, 22, 6.5, 52)
+if 'blossom' not in sys.argv[2:]:
+    make('leaf_spring_atlas.png', 7, 15, 6.0, 51)
+make('leaf_blossom_atlas.png', 120, 22, 6.5, 52)           # 62 before: a tree in full flower drew half green, and brown from far off (build 3769, season-overlook-spring)
