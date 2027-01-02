@@ -3063,6 +3063,7 @@ Use those only for testing a branch.
   - Broad kelp leaves hang on the walls of its rooms, and the shrine's pearl lies in an open scallop shell (B2382).
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
     - One great ribbed scallop, with pearls along its chipped rim, curves behind the Shell Theater's stage, and a wall of worn stone blocks steps up with the seats at each end.
+    - Its seats and the step around the stage are laid from separate worn slabs, some of them mossy, with sea grass in the corners and a few shells left behind.
     - Kelp and barnacles grow on the back of the shell.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
     - The pearls that hang over the stalls light them from inside.

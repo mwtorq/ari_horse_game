@@ -15279,25 +15279,35 @@ def mer_theater():
     m = Mesh("MerTheater")
     m.cyl("m_mosaic_old", (0, 0, 0), 4.2, 0.5, sides=40)                                         # the stage
     m.cyl("m_growth", (0, 0, 0), 4.45, 0.36, sides=40)
-    m.cyl("m_stone", (0, 0, 0), 4.75, 0.2, sides=40)                                         # B1984: a lower step around the stage
     half = (math.radians(270), math.radians(70))                                               # seats round the back (+y)
+    import random
+    import mer_room_art as soft
+    cut = random.Random("theater seats")
     for k in range(4):
-        _ring(m, "m_stone" if k % 2 == 0 else "m_shell", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1),
-              gap=half, segs=28)
-        _ring(m, "m_mosaic_old", (0, 0, 0), 5.97 + 1.3 * k, 6.12 + 1.3 * k, 0.45 * (k + 1) - 0.09, 0.45 * (k + 1) + 0.015,   # B1984: a tiled nosing along
-              gap=half, segs=28)                                                               # each tier's front edge
+        _ring(m, "m_growth", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1) - 0.1, gap=half, segs=28)
+        a, e = half[0] + half[1], half[0] - half[1] + 2 * math.pi                              # B1984: each tier's seats are worn slabs side by side,
+        while a < e - 0.001:                                                                   # standing a little over its front (one smooth ring, before)
+            b = a + cut.uniform(0.75, 1.5) / (6.6 + 1.3 * k)
+            b = e if e - b < 0.6 / (6.6 + 1.3 * k) else b
+            soft.wedge(m, "m_shell" if cut.random() < 0.78 else "m_growth", 5.95 + 1.3 * k + cut.uniform(-0.02, 0.02), 7.31 + 1.3 * k,
+                       a + 0.0008, b - 0.0008, 0.45 * (k + 1) - 0.12, 0.45 * (k + 1) + cut.uniform(-0.012, 0.008), nose=0.024, n=2)
+            a = b
         r_ = 6.35 + 1.3 * k                                                                    # B1444: places along each tier
         n_ = int((2 * math.pi - 2 * half[1]) * r_ / 1.1)
         for i in range(n_):
             a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
             seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
-    import mer_room_art as soft
+    a = 0.0                                                                                    # B1984: a lower step of the same slabs around the stage
+    while a < 2 * math.pi - 0.001:
+        b = a + cut.uniform(0.18, 0.34)
+        b = 2 * math.pi if 2 * math.pi - b < 0.15 else b
+        soft.wedge(m, "m_shell" if cut.random() < 0.7 else "m_growth", 4.2, 4.78 + cut.uniform(-0.02, 0.02), a + 0.001, b - 0.001, -0.1, 0.2 + cut.uniform(-0.012, 0.01), nose=0.024, n=2)
+        a = b
     rim = soft.shell_wall(m, ("m_growth",) * 3, 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7, ribs=17, deep=0.30, foot=0.60)   # one great scallop behind the stage
     for k in range(7):                                                                         # pearls along its rim
         p = rim((k + 0.5) / 7)
         m.cyl("m_shell", (p.x, p.y, p.z - 0.12), 0.07, 0.16, sides=10, r1=0.15)
         _ball(m, "m_glow", (p.x, p.y, p.z + 0.17), 0.17)
-    import random
     stone = random.Random("theater ends")
     for sgn in (-1, 1):                                                                        # B1984: the tiers end in a wall of worn blocks that steps up with them
         a = half[0] + sgn * half[1]                                                            # (one straight ramp with a pipe along it, before)
@@ -15330,6 +15340,25 @@ def mer_theater():
         for q in range(wild.randint(4, 11)):
             p = rim.back(min(0.99, max(0.01, u + wild.gauss(0, 0.016))), min(0.97, max(0.01, v + wild.gauss(0, 0.022))))
             mer_growth.barnacle(m, wild, p - p.normalized() * 0.004, Vector((p.x, p.y, 0)).normalized(), wild.uniform(0.016, 0.046))
+    for k in range(6):                                                                         # and a few on its hollow side, toward the audience
+        u, v = wild.uniform(0.03, 0.97), 0.03 + 0.8 * wild.random() ** 1.7
+        for q in range(wild.randint(3, 6)):
+            p = rim.front(min(0.99, max(0.01, u + wild.gauss(0, 0.016))), min(0.96, max(0.01, v + wild.gauss(0, 0.02))))
+            mer_growth.barnacle(m, wild, p + p.normalized() * 0.004, -Vector((p.x, p.y, 0)).normalized(), wild.uniform(0.016, 0.044))
+    for k in range(6):
+        p = rim.front(wild.choice((0.07, 0.15, 0.24, 0.76, 0.86, 0.94)) + wild.uniform(-0.02, 0.02), wild.uniform(0.6, 0.93))
+        face = -Vector((p.x, p.y, 0)).normalized()
+        for q in range(2):
+            soft.strand(m, p + Vector((-face.y, face.x, 0)) * wild.gauss(0, 0.1) + face * 0.03, face, wild.uniform(0.4, 0.95), wild, blades=6, size=0.85)
+    for k in range(4):                                                                         # sea grass in tufts where the tiers meet, thicker at the back
+        for q in range(4):
+            a = half[0] + half[1] + 0.08 + (2 * math.pi - 2 * half[1] - 0.16) * wild.random()
+            r = 5.9 if k == 0 else 5.9 + 1.3 * k
+            soft.grass(m, "m_seagrass", (r * math.cos(a), r * math.sin(a), 0.45 * k - 0.02), wild, n=wild.randint(6, 11), h=wild.uniform(0.16, 0.36), spread=wild.uniform(0.05, 0.13), wide=0.016)
+    for k in range(3):                                                                         # shells left on the stage and on the seats
+        a, t = math.radians(wild.uniform(200, 340)), wild.randint(0, 3)
+        at = (3.1 * math.cos(a), 3.1 * math.sin(a), 0.5) if k < 1 else ((6.9 + 1.3 * t) * math.cos(-a), (6.9 + 1.3 * t) * math.sin(-a), 0.45 * (t + 1))
+        soft.scallop(m, "m_seashell", at, (math.cos(a * 3), math.sin(a * 3), 0.9), wild.uniform(0.07, 0.12), thick=0.02, ribs=7)
     for k in range(13):                                                                        # kelp that took hold on its steps and hangs down its back
         p = rim.back(wild.uniform(0.06, 0.94), wild.choice((0.47, 0.66, 0.82, 0.94)) - 0.01)
         face = Vector((p.x, p.y, 0)).normalized()
@@ -15338,13 +15367,13 @@ def mer_theater():
     for k in range(46):
         a = half[0] + half[1] + 0.1 + (2 * math.pi - 2 * half[1] - 0.2) * (k + wild.uniform(0, 0.9)) / 46
         if wild.random() < 0.75:
-            soft.grass(m, "m_seagrass", (11.4 * math.cos(a), 11.4 * math.sin(a), 0.0), wild, n=10, h=wild.uniform(0.35, 0.75), spread=0.16)
+            soft.grass(m, "m_seagrass", (11.4 * math.cos(a), 11.4 * math.sin(a), 0.0), wild, n=8, h=wild.uniform(0.35, 0.75), spread=0.16)
     for sgn in (-1, 1):                                                                        # weed and fallen stones along the foot of the end walls
         a = half[0] + sgn * half[1]
         t, n = Vector((math.cos(a), math.sin(a), 0)), Vector((math.sin(a), -math.cos(a), 0)) * sgn * -1
         for k in range(26):
             p = t * wild.uniform(5.7, 11.3) - n * wild.choice((0.24, 0.3, 0.42))
-            soft.grass(m, "m_seagrass", (p.x, p.y, 0.0), wild, n=13, h=wild.uniform(0.2, 0.62), spread=wild.uniform(0.08, 0.2), wide=0.016)
+            soft.grass(m, "m_seagrass", (p.x, p.y, 0.0), wild, n=10, h=wild.uniform(0.2, 0.62), spread=wild.uniform(0.08, 0.2), wide=0.016)
         for k in range(7):
             p, r = t * wild.uniform(6.0, 11.2) - n * wild.uniform(0.35, 0.95), wild.uniform(0.1, 0.27)
             _slab(m, "m_reefrock", (p.x, p.y, r * 0.3), (r * 1.3, r, r * 0.7), 700 + k + 20 * sgn, sub=3, rough=0.26, freq=1.3)
