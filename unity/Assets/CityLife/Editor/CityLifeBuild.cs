@@ -4776,6 +4776,9 @@ namespace CityLife.EditorTools
             mat.enableInstancing = true;
             var lampMat = new Material(lampShader) { name = "City_Signal_Lamps" };
             if (icons != null) lampMat.SetTexture("_Icons", icons);
+            var glareShader = Shader.Find("CityLife/SignalGlare");
+            Material signalGlare = glareShader != null && glareShader.isSupported ? new Material(glareShader) { name = "City_Signal_Glare" } : null;
+            if (signalGlare == null) Debug.LogWarning("[CityLife] signal glare FAIL: the CityLife/SignalGlare shader did not compile");
             // Street name blades on the mast arms, naming the street the drivers are about to cross (B2056).
             var nameSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Street_Names.png");
             var nameText = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/CityLife/Data/street_names.json");
@@ -4815,7 +4818,7 @@ namespace CityLife.EditorTools
                 group.SetPositionAndRotation(c, Quaternion.identity);
                 var v = new List<Vector3>(); var uv = new List<Vector2>(); var cyc = new List<Vector2>(); var t = new List<int>();
                 var bv = new List<Vector3>(); var bn = new List<Vector3>(); var buv = new List<Vector2>(); var bt = new List<int>();
-                var near = new List<Renderer>(); var farOff = new List<Renderer>();
+                var near = new List<Renderer>(); var farOff = new List<Renderer>(); var glare = new GlareParts();
                 var outs = streets.Select(s => CityLife.Flat(cl.NodePos(cl.Other(s, node)) - c).normalized).ToList();
                 foreach (var o in outs)
                 {
@@ -4846,7 +4849,7 @@ namespace CityLife.EditorTools
                             under.y = cl.roadY;
                             bulbs.Add(under);
                         }
-                        AddLamps(lenses, cl.Phase(node), alongX, rot, p - c, v, uv, cyc, t);
+                        AddLamps(lenses, cl.Phase(node), alongX, rot, p - c, v, uv, cyc, t, glare);
                         if (bladeMat != null)
                         {
                             // the cross street: an avenue (north-south) by the crossing's column, a street (east-west) by its row
@@ -4875,6 +4878,8 @@ namespace CityLife.EditorTools
                 lr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 lr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 near.Add(lr); farOff.Add(lr);
+                var halo = glare.Make(group, signalGlare, "City_Signal_Glare_" + node);
+                if (halo != null) { near.Add(halo); farOff.Add(halo); }
                 if (bv.Count > 0)
                 {
                     var bm = new Mesh { name = "City_Street_Names_" + node };
@@ -4973,12 +4978,47 @@ namespace CityLife.EditorTools
             Quad(P(hw, -hh, -ht), P(hw, hh, -ht), P(hw, hh, ht), P(hw, -hh, ht), Vector3.right, edge, edge, edge, edge);
         }
 
+        /// <summary>One crossing's lamp halos (B2408): four points at each round lamp, spread out by SignalGlare.shader.</summary>
+        sealed class GlareParts
+        {
+            static readonly Vector2[] Corners = { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) };
+            readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
+            readonly List<Vector2> uv = new List<Vector2>(), cyc = new List<Vector2>();
+            readonly List<int> t = new List<int>();
+
+            public void Add(Vector3 at, Vector3 faces, Vector2 code)
+            {
+                int k = v.Count;
+                foreach (var c in Corners) { v.Add(at); n.Add(faces); uv.Add(c); cyc.Add(code); }
+                t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+            }
+
+            public MeshRenderer Make(Transform group, Material mat, string name)
+            {
+                if (v.Count == 0 || mat == null) return null;
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, cyc); mesh.SetTriangles(t, 0);
+                mesh.RecalculateBounds();
+                var box = mesh.bounds; box.Expand(2f); mesh.bounds = box;
+                var go = new GameObject("LampGlare") { layer = 2 };
+                go.transform.SetParent(group, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                return r;
+            }
+        }
+
         /// <summary>The lamps of one pole, added to its crossing's lamp mesh: a disc for each signal lamp and a square for
         /// each walk head, facing out of the head, each vertex carrying the crossing's place in the light cycle and which
         /// lamp it is (see Signal.shader). In the pole's own space z is the way its traffic comes in and x is across it;
         /// <paramref name="rot"/> and <paramref name="off"/> place the pole in the crossing's space.</summary>
         static void AddLamps(SignalLens[] lenses, float phase, bool comesAlongX, Quaternion rot, Vector3 off,
-            List<Vector3> v, List<Vector2> uv, List<Vector2> cyc, List<int> t)
+            List<Vector3> v, List<Vector2> uv, List<Vector2> cyc, List<int> t, GlareParts glare = null)
         {
             foreach (var l in lenses)
             {
@@ -4993,6 +5033,7 @@ namespace CityLife.EditorTools
                 Vector3 P(Vector2 e) => off + rot * (c + (side * e.x + Vector3.up * e.y) * l.r);
                 if (l.kind <= 2)
                 {
+                    glare?.Add(off + rot * c, rot * n, code);
                     const int seg = 16;
                     v.Add(off + rot * c); uv.Add(Vector2.zero); cyc.Add(code);
                     for (int k = 0; k < seg; k++)
@@ -6002,6 +6043,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
+            var lawns = new List<Terrain>();
             string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png", "city-life-swings.png",
                 "city-life-ride-before.png", "city-life-ride-button.png", "city-life-ride-list.png", "city-life-ride-outside.png", "city-life-ride-window.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
@@ -6310,6 +6352,7 @@ namespace CityLife.EditorTools
                     cam.fieldOfView = 50f;
                     cam.transform.position = at + new Vector3(-9.5f, 2.2f, 8f);
                     cam.transform.LookAt(at + Vector3.up * 0.8f);
+                    if (new[] { 5, 6, 7 }.Any(q => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, names[q])))) lawns = GrassAround(at);
                     kids.SetActive(false);
                     PoseCast(at, baked, hidden);          // the park cafe's people, who stood with their arms held out (build 3765)
                     Render(render, cam, dir, names[6]);
@@ -6352,6 +6395,7 @@ namespace CityLife.EditorTools
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
             finally
             {
+                foreach (var t in lawns) if (t != null) global::World.WorldGrass.Clear(t);
                 CityLife.ClearPolice();
                 ClearStreet(cl);
                 foreach (var lit in braked) if (lit != null) lit.SetActive(false);
@@ -6576,6 +6620,25 @@ namespace CityLife.EditorTools
                 hidden.Add(smr);
                 baked.Add(go);
             }
+        }
+
+        /// <summary>The lawn's blades for a still (B2412): grass grows round the player, and a still has none, so the park's
+        /// pictures showed its bare ground picture alone. Give the tiles back with WorldGrass.Clear when they are taken.</summary>
+        static List<Terrain> GrassAround(Vector3 at)
+        {
+            var grown = new List<Terrain>();
+            var grower = UnityEngine.Object.FindFirstObjectByType<global::World.WorldGrass>();
+            if (grower == null) { Debug.LogWarning("[CityLife] park grass FAIL: no WorldGrass for the stills"); return grown; }
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null || t.GetComponentInParent<global::World.WorldGrass>() == null) continue;
+                Vector3 o = t.transform.position, size = t.terrainData.size;
+                if (!new Rect(o.x - 100f, o.z - 100f, size.x + 200f, size.z + 200f).Contains(new Vector2(at.x, at.z))) continue;
+                grower.Grow(t);
+                grown.Add(t);
+            }
+            Debug.Log($"[CityLife] park grass: {grown.Count} tiles grown for the stills");
+            return grown;
         }
 
         static void Render(Action<Camera, string> render, Camera cam, string dir, string name)
