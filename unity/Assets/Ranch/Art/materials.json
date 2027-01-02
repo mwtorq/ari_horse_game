@@ -1809,16 +1809,101 @@
   },
   {
    "name": "tack_halter_red",
+   "base": "Textures/tack_rope_diff.png",
+   "normal": "Textures/tack_rope_nor.png",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.74,
+    0.09,
+    0.075
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "rope_blue",
+   "base": "Textures/tack_rope_diff.png",
+   "normal": "Textures/tack_rope_nor.png",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.16,
+    0.27,
+    0.52
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "lead_rope",
+   "base": "Textures/tack_rope_diff.png",
+   "normal": "Textures/tack_rope_nor.png",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    0.92,
+    0.74
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "rope_brass",
    "base": "",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.55,
-    0.07,
-    0.06
+    0.72,
+    0.6,
+    0.36
    ],
-   "smoothness": 0.25,
+   "smoothness": 0.55,
+   "metallic": 0.8,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "broom_corn",
+   "base": "Textures/broom_corn_diff.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "tack_strap",
+   "base": "Textures/tack_strap_diff.png",
+   "normal": "Textures/tack_strap_nor.png",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.24,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.0,

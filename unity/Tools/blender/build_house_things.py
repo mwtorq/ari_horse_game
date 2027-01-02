@@ -21,12 +21,14 @@ TEX, MODELS = os.path.join(ART, "House", "Textures"), os.path.join(ART, "Models"
 T = lambda n: os.path.join(TEX, n)
 sys.path.insert(0, WORLD)
 import make_books
-sys.argv = ["build_town_art.py", "--", "/tmp", "/tmp", "/tmp"]                            # its Mesh, tubes and hanging coat, without building the town
+sys.argv = ["build_town_art.py", "--", "/tmp", "/tmp", "/tmp"]                            # its Mesh and tubes, without building the town
 src = open(os.path.join(WORLD, "build_town_art.py")).read()
 town = {"__name__": "town", "__file__": os.path.join(WORLD, "build_town_art.py")}
 exec(compile(src[:src.rindex("\nmain()")], "build_town_art.py", "exec"), town)
 import vineyard_art
-Mesh, _tube, _hung_coat = town["Mesh"], town["_tube"], town["_hung_coat"]
+sys.path.insert(0, HERE)
+from hanging_coat import hung_coat
+Mesh, _tube = town["Mesh"], town["_tube"]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # ------------------------------------------------------------------ pictures
@@ -34,7 +36,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = np.random.default_rng(2505)
 W, H, COLS = 64, 256, 16
 sheet = np.zeros((2 * H, COLS * W, 3), np.float32)
-SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"                                 # Apache 2.0, as the shop goods use
+GAME = os.path.join(HERE, "../../Assets/Fonts/Resources/GameFont/Signika-Bold.ttf")          # the one game font (B700)
 TITLES = ("HORSES OF THE WEST", "THE GARDEN YEAR", "A PRAIRIE HOME", "FARM & FIELD", "THE RED BARN", "WILD RIVERS", "POEMS", "THE LONG TRAIL", "BIRDS OF THE PLAINS", "HOME BAKING",
           "THE BLUE MARE", "STORM COUNTRY", "HYMNS", "THE QUIET HILLS", "ATLAS", "WINTER WHEAT", "THE OLD ORCHARD", "ROPES & KNOTS", "A GIRL AND HER PONY", "THE STARS ABOVE", "SADDLE & BRIDLE",
           "LETTERS HOME", "THE COPPER KETTLE", "TREES", "MY ANTELOPE SUMMER", "THE FERRYMAN", "CARE OF THE HORSE", "LANTERN LIGHT", "DUSTY ROADS", "THE MILLER'S TALE", "QUILTS")
@@ -54,7 +56,7 @@ for i in range(2 * COLS):
     pasted = small[40:120].mean() > 150
     size = 30
     while True:                                                                            # the title runs down the back, as large as fits
-        fo = ImageFont.truetype(SERIF, size)
+        fo = ImageFont.truetype(GAME, size)
         box = fo.getbbox(TITLES[i % len(TITLES)])
         if box[2] - box[0] < (84 if kind != "leather" else 100) or size < 11:
             break
@@ -109,6 +111,7 @@ def spec(name, base, smooth, color=(1.0, 1.0, 1.0), normal="", **more):
 spec("hp_books", "house_books_diff.jpg", 0.2)
 spec("hp_coat_tan", "coat_cloth_diff.jpg", 0.12, (0.52, 0.40, 0.25))
 spec("hp_coat_green", "coat_cloth_diff.jpg", 0.16, (0.24, 0.27, 0.17))
+spec("hp_lining", "coat_cloth_diff.jpg", 0.2, (0.20, 0.14, 0.10))
 spec("hp_boot_leather", "house_leather_diff.jpg", 0.24, (0.30, 0.175, 0.095), "house_leather_nor.jpg")
 spec("hp_boot_dark", "house_leather_diff.jpg", 0.28, (0.15, 0.12, 0.10), "house_leather_nor.jpg")
 spec("hp_sole", "", 0.06, (0.05, 0.045, 0.04))
@@ -246,15 +249,12 @@ out([b, bk, fr_], "H_shelf_books")
 
 # --- coats: the peg is the big hook's tip, 7.7 cm out from the board; +y is the wall
 swap = {"t_iron": "hp_button"}
-m = Mesh("coats")
-_hung_coat(m, "hp_coat_tan", (-0.25, -0.02, 0.055), 0.04, long=1.10, wide=0.46, seed=3)
-c1 = m.finish()
+c1 = hung_coat("coat", "hp_coat_tan", "hp_lining", "hp_button", long=1.10, chest=0.27, seed=3)
+c1.data.transform(Matrix.Translation((-0.25, 0, 0)))
 hat = bring("H_fishermans_hat")
 hat.data.transform(Matrix.Translation((0.25, -0.02, 0.035)) @ Matrix.Rotation(math.radians(78), 4, 'X') @ Matrix.Rotation(0.3, 4, 'Z') @ Matrix.Translation((0, 0, -0.085)))
 out([c1, hat], "H_hall_coats", swap)
-m = Mesh("coats")
-_hung_coat(m, "hp_coat_green", (0.0, -0.02, 0.055), -0.05, long=0.92, wide=0.50, seed=8)
-out([m.finish()], "H_mud_coat", swap)
+out([hung_coat("coat", "hp_coat_green", "hp_lining", "hp_button", long=0.88, chest=0.28, seed=8)], "H_mud_coat", swap)
 m = Mesh("rope")
 for q in range(4):                                                                        # a cotton lead rope in loose loops over a hook, its snap hanging
     R, L = 0.085 + 0.008 * q, 0.34 + 0.025 * q

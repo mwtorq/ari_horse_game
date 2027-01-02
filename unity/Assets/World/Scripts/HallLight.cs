@@ -19,7 +19,9 @@ namespace World
             new Vector3(0f, 0.3f, 1f).normalized, new Vector3(0f, 0.3f, -1f).normalized,
         };
 
-        float nextLook, want;
+        float nextLook, want, red, wood;
+        ForestMist mist;
+        bool seen;
 
         // With every scene that has the player in it: made once at the start, it went away with the loading scene
         // (RanchBootLoader), so halls never got their light on a device.
@@ -36,7 +38,7 @@ namespace World
             new GameObject("Hall Light").AddComponent<HallLight>();
         }
 
-        void OnDisable() { Ranch.RanchClock.Hall = 0f; Mirror(false); }
+        void OnDisable() { Ranch.RanchClock.Hall = 0f; Ranch.RanchClock.RedDay = Ranch.RanchClock.WoodDay = 0f; seen = false; Mirror(false); }
 
         void Update()
         {
@@ -45,7 +47,17 @@ namespace World
                 nextLook = Time.unscaledTime + LookEvery;
                 var cam = Camera.main;
                 want = cam != null ? Measure(cam.transform.position) : 0f;
+                float land = cam != null ? Ranch.RanchClock.RedLand(cam.transform.position) : 0f;
+                if (!seen || Mathf.Abs(land - red) > 0.5f) Ranch.RanchClock.RedDay = land;             // just arrived from somewhere else
+                if (mist == null) mist = FindFirstObjectByType<ForestMist>();
+                float pines = cam != null && mist != null ? mist.Under(cam.transform.position) : 0f;
+                if (!seen || Mathf.Abs(pines - wood) > 0.5f) Ranch.RanchClock.WoodDay = pines;
+                wood = pines;
+                seen = true;
+                red = land;
             }
+            Ranch.RanchClock.RedDay = Mathf.MoveTowards(Ranch.RanchClock.RedDay, red, 0.35f * Time.unscaledDeltaTime);
+            Ranch.RanchClock.WoodDay = Mathf.MoveTowards(Ranch.RanchClock.WoodDay, wood, 0.2f * Time.unscaledDeltaTime);       // as an eye gets used to it
             float rate = want > Ranch.RanchClock.Hall ? EaseIn : EaseOut;
             Ranch.RanchClock.Hall = Mathf.MoveTowards(Ranch.RanchClock.Hall, want, rate * Time.unscaledDeltaTime);
             Mirror(Ranch.RanchClock.Hall > 0.5f);

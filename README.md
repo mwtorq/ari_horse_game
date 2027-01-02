@@ -312,6 +312,7 @@ Each sport has a venue out in the countryside, with a host:
   - Kelp and coral grow around the Kelp Stables and the theater, and the domes sit on carved stone cornices.
   - The Kelp Stables' columns stand on stone bases under a lintel, and the theater's seat tiers have tiled edges and a step around the stage.
   - The Kelp Stables' walls and floor and the dome rooms' paving are old gray stone.
+  - In front of the stalls is a yard of worn stone slabs half under the sand, with two mooring posts and baskets of freshly cut kelp.
   - Each of its stalls has cut weed on the floor, a rope net of kelp, a bridle on a shell peg and a pearl lantern.
   - The plaza's mosaic is laid out in rings and spokes of pale shell around the giant clam.
   - The shells behind the theater's stage are ribbed like scallops.
@@ -330,6 +331,16 @@ Each sport has a venue out in the countryside, with a host:
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
   - The three lanes from your ranch have soft grassy edges and a strip of worn grass down the middle between the wheel tracks (B2162).
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
+  - Its fallen trunks lie across the slopes, flat on the ground from end to end and beside the standing trees (B2515).
+  - Brook stones, boulders, fallen branches, ferns and bank willows all over the country lean with the slope they stand on, with no air under their low side (B2519).
+  - Far woods stand up as trees on a 3 GB iPad, where past 350 m they were flat paint on the ground.
+  - The desert's floor is strewn with broken stone and clumps of dry grass, and its canyon walls, spires, arch and hidden falls are weathered, bedded sandstone up close.
+  - Pale flowstone runs down the cave walls in rounded, dripping steps.
+  - Shade in the red canyon glows with light from the sunny sand and walls.
+  - Mountainsides keep the same stone from near to far.
+  - The Dark Forest is dim, but you can make out the bark and the needles underfoot by day.
+  - Winding dry washes cross the desert flats, with the brush along their banks.
+  - Hills carry straw-colored grass on their tops and sunny slopes and long green grass in the hollows.
   - The air under its boughs is damp and gray-green, so each row of trunks fades behind the one before.
   - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
     - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
@@ -633,6 +644,27 @@ Each sport has a venue out in the countryside, with a host:
   - The City Horse Market's sale hall and barns shut their doors after hours, and its bunkhouse stays open (B2485).
   - Lamps in the city's halls throw a soft pool of light that fades out smoothly on the wall, floor or carpet beside them (B2496).
   - Ceilings in the Tavern, Crown Hotel, Riverside Apartments, Post Office and Majestic Cinema are white plaster, and the Cinema's walls are rose (B2497).
+  - The Sports Center's lobby and locker rooms and the Science Center's halls have glazed blue or red tile on their lower walls (B2506).
+  - The Sports Center's lobby has a speckled stone floor with the City Gallopers' crest set in it inside a blue and brass ring (B2506).
+  - Clothes in the department store and the mall are woven cloth with shaded folds, and the shop dresses have a collar, buttons and a belt buckle (B2507).
+  - Folded clothes on the stores' tables and shelves lie in soft piles with rolled edges (B2508).
+  - Small framed pictures in the shops are oil paintings of horses, hills and a cabin, and the cash registers are aged brass (B2516).
+  - Shirts, jackets and jeans in the clothing, tack and general stores hang full and round, and folded ones keep the true size of their plaid (B2517).
+  - The fish markets lay out mackerel, trout, snapper, cod, striped bass and sea bream, each with its own scales, markings and fins (B2532).
+  - Jars, tins, bottles and cartons on every shop's shelves wear printed paper labels, and candies, pickles and peaches show through the glass (B2533).
+  - Bread has a browned crust (B2534).
+  - Cafe and diner tables in town have wooden tops on painted legs (B2535).
+  - The glass cases in the jeweler's, the bakery and the cafe in the city stand on framed wooden cabinets (B2537).
+  - The city farrier store stacks its horseshoes in printed cartons by size (B2538).
+  - The gift shop and the jeweler's sell hand-thrown pots in green, blue and white, oxblood and ochre glazes (B2539).
+  - The Market Hall's stalls have worn painted boards, sagging striped canvas and slates with prices, and sell real-looking fruit, vegetables, bread, cheese, fish, meat, spices and honey (B2544).
+  - The tavern, the Crown Hotel's bar and the Concert Hall's bar pour from glass bottles with paper labels (B2545).
+  - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
+  - Both side galleries of the aquarium have the same fins, tile and floor waves (B2555).
+  - The park cafe's shelves hold glass syrup bottles and jars of stacked cookies (B2556).
+  - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
+  - The parking garage has a pale, board-marked concrete ceiling (B2525).
+  - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
   - The flags at the Post Office, the Police Station and the observation tower ripple, and the City Zoo's wall has printed banners of its zebras, penguins, macaws and bison (B2464).
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
@@ -792,6 +824,7 @@ Each sport has a venue out in the countryside, with a host:
   - The tower is chipped, rain-streaked painted brick with a railed gallery and a glazed lantern room that holds its lens.
   - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Driftwood Cove's sand holds what the last high tide left, curving, broken lines of drying kelp, with scattered cockles, scallops, razor shells and pebbles between them and beach grass thick where the sand meets the lawn.
+  - The beach grass is fine and arching, dried at the tips, with straw flower spikes over it, and the silver driftwood comes as long logs, crooked poles and root stumps.
   - Every beach is trodden dry sand with fine grain, small hollows and a few shell chips.
   - Old footsteps, worn and half blown full, lie all over the dry sand.
   - Small waves wash in along the sea's beaches with thin lines of foam, and the sand is damp and darker up to the tide line.
@@ -820,6 +853,7 @@ Each sport has a venue out in the countryside, with a host:
   - The red and white flags at the trail's start and on the Cross Country Course are cloth that hangs in folds from its staff.
   - Hawk Ridge has a ledge of bare rock breaking out of the grass beside its tower, with blackberry bushes growing against it.
   - Ponds and brooks have reed beds, cattails, mossy stones and willows along parts of their banks, with open shore between them where horses come down to drink.
+  - Reeds and cattails come up in fans of leaves from a mat of last year's straw, with a few leaves folded over.
   - Brooks climb to meet the lake or river they run into, and no pond rim hangs over empty ground (B2378).
   - Ponds and rivers mirror the trees and banks that really stand around them.
   - The water of every pond runs up under its bank.
@@ -837,6 +871,7 @@ Each sport has a venue out in the countryside, with a host:
   - On the polo field a few people stand along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
   - By day people sit on all five benches of the polo and rodeo stands, turning their heads to follow the field, a different crowd on each rodeo stand.
   - The polo ponies wait saddled and bridled between chukkers.
+  - A rack of cane mallets with helmets, a pail of balls, a tack trunk and water buckets stands by the ponies behind the north goal, and another by the east benches.
   - The polo field is marked out in chalk: back lines, a center line and the 30, 40 and 60 yard lines.
   - The field is mowed in bands, one a little darker and the next a little paler.
   - Two green scoreboards stand outside its east rail, each with a rack of mallets.
@@ -845,10 +880,14 @@ Each sport has a venue out in the countryside, with a host:
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
   - Three of the drovers' horses stand and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
   - Every campfire in the open country has an iron tripod with a stew pot over it, and a coffee pot and tin cups on a block beside the stones (B1984).
+  - The fires burn on a heap of gray ash, with bark-covered sticks charred to black where they meet and coals glowing between them (B2541).
+  - Tents are sagging canvas with gathered door flaps, and you can see the bedroll inside (B2541).
+  - The log by each tent and the log at the cow camp are seats you can sit on (B2541).
   - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
   - The bison have woolly fur, tan over the hump and nearly black on the head and legs, a big low head with curved horns, and a short tail that hangs close down the rump and ends in a switch of long dark hair.
+  - Their beards, chests and forelegs hang in separate locks of matted wool, each its own length.
   - Their wool lies in soft curls over the hump and hangs in long fringes from the chest and forelegs.
   - Up close they have dark open eyes, a bare black nose pad and nostrils.
   - Willowmere's green is kept short, with worn earth paths from the lane to the well, the two shops and each house door.
@@ -905,7 +944,9 @@ Each sport has a venue out in the countryside, with a host:
   - Pools in the caves, the Old Quarry and the Gem Mine mirror the lantern-lit rock around them (B1984).
   - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
+  - Here and there along the wide rivers a bank tree has come down, its root plate torn up with the soil still in it, its trunk in the current and its bare limbs above the water.
   - Fern River glides in long smooth reaches that mirror the trees, between banks of dark earth and sedge with sand bars here and there.
+  - Damp, dark earth lies around the ponds at the waterline, with the grass thinning out toward it.
   - The brooks have the same dark earth banks.
   - Groups of old and young trees stand on the banks of Copper Pond, which lay bare in its meadow.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
@@ -923,6 +964,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Polo Field is mowed in bands, and its chalk lines run uneven, as a line marker leaves them.
   - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
   - Line Camp's saddle shed is gray boards, with Western saddles and woven blankets on its racks and a tin bucket (B2490).
+  - The log cabin at Mountain Hut, the Ranger Station, Line Camp and Trapper's Cabin has weathered logs with drying cracks, a porch of gray boards, plank steps on laid stone and a half-log bench (B2512).
+  - Inside it, a plank door stands on ledges and strap hinges, a boarded bunk and a strapped chest line the walls, and split firewood fills the wood box.
   - The chuck wagons have iron-tired wheels, canvas laced over bent bows, a cook's box of drawers and shelves with tins and cups, a water barrel on a shelf, and a coffee pot and dutch oven on the let-down table (B2500).
   - Barn lanterns with a flame behind glass light the Gem Mine, the caves, the desert homes, the rail station and the camp tents.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
@@ -1007,8 +1050,9 @@ Each sport has a venue out in the countryside, with a host:
     - Their shutters are upright boards with battens and worn paint, and the brick in each bare patch lies in courses behind a broken lip of plaster (B2492).
     - Each has an adobe bench along the porch wall that you can sit on, a clay water jar and a tin lantern by the door, and a beehive oven and a woodpile out back.
     - Their walls are hand-troweled mud plaster, with overlapping trowel swaths, hairline cracks, small pits and bits of straw, instead of smooth flat plaster.
-  - The lighthouse room’s stone dado is laid in three courses of blocks and its iron stair has ribbed treads on brackets, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
+  - The lighthouse room’s stone dado is laid in three courses of blocks, and packed earth lies under the Trapper’s Cabin so no grass comes up through its floor (B1984).
   - The lighthouse keeper's desk has a drawer, an open log book and a stool to sit on, and barn lanterns light the lighthouse, the huts, Trapper’s Cabin and the sawmill (B2382).
+  - The lighthouse stair is cast iron, with patterned wedge treads, slim balusters and one curved handrail, and oil cans and labeled tins stand on the shelf (B2542).
   - The Gem Mine’s spoil heaps are rough, lobed mounds of broken rock, and Ridge Vineyard’s yard is bare worn dirt, its vines stand in dark tilled earth, and drifts of meadow and dry grass run through its lawns (B1984).
   - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
   - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
@@ -1059,10 +1103,12 @@ Each sport has a venue out in the countryside, with a host:
   - Snow has drifted against Winter Village's houses and lies on their window sills.
   - In the classic look the dirt has no weeds repeating in rows (B2101).
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
+  - Two white rocking chairs stand on its front porch, and you can sit in them.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
   - They are solid: nobody walks through the flowers or stands on a pot (B1896, B1897).
   - In front of it a trodden walk leads to the porch, wild blackberry thickets with red and black berries grow along the yard, and sheets, shirts and a patchwork quilt hang on the line.
   - Its front yard has a stone well, a bench under a shade tree, and flower pots by the steps.
+  - The drive up to its porch is two wheels wide, with tall grass coming in from both sides.
 - Every pier (Westport, Gull Harbor, the Beach and Mirror Lake) has rope rails at two heights along both sides, an open end over the water and a ladder there.
   - At the three sea harbors fishing sloops lie alongside the pier and at their moorings, with heaps of net, rope, fish boxes and oars on the shore (B2355).
   - The harbors' drying racks are lashed gray poles hung with dried cod, tails up in pairs, and a net with cork floats (B2489).
@@ -1104,7 +1150,7 @@ Each sport has a venue out in the countryside, with a host:
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
-| Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian, Nerissa, Proteus, Naia, Galene | Underwater city | Merfolk: up to three at a time swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian, Nerissa, Proteus, Naia, Galene | Underwater city | Merfolk: up to three at a time swim over and hover face to face in front of you when you come near, each in their own place and their own pose, one hand moving with the water |
 | Melia, Glaucus, Lorelei, Finn, Isla, Morgan | The six dive reefs | Merfolk visiting the reefs, one at each, once you have found the sea city |
 
 - Each named person has a favor for you every day.
@@ -1144,6 +1190,7 @@ Each sport has a venue out in the countryside, with a host:
   - Skin takes a little less direct sun, so the sunlit side of a pale face keeps its color, and the light along a person's outline is fainter, so a dark jacket no longer sparkles.
   - Your rider's and the merfolk's light skin is warmer and less pale, so a face in sunlight no longer looks chalk white.
   - Under water the merfolk keep a warm skin and clear brown eyes.
+  - Each of the eight merfolk bodies floats in its own way, with one arm moving with the water, the other hanging by the hip, and the chest turned a little over the tail.
   - The 18 named townsfolk (the shopkeepers, show hosts, farm owners and stablehands) now stand on the same photo-scanned models as the city people, each on a model nobody else in the game wears, so their faces and hair look as real as a passer-by's.
   - Each keeps their name, role, place and hours, and some wear different clothes than before.
   - Long and bobbed hair falls in separate locks with darker gaps between them.
@@ -1151,6 +1198,7 @@ Each sport has a venue out in the countryside, with a host:
   - Merfolk blink, look calm on their own, and smile when they swim over to you.
   - A merman or mermaid at rest floats in a long, lazy S, the tail out to one side and trailing behind, and no two rest quite alike.
   - The tail's scales run on over the root of the tail fin and thin out into its rays.
+  - Every tail is marked like a living fish's, with a dark back, darker clouds and freckles down its sides, a paler front and a pearly scale here and there.
   - The mermaids' tops are soft cloth that drapes loosely in fine gathers, with a stitched hem and a row of small shell beads along the upper edge.
   - Their fingers curl loosely, and their tail fins are thin and softly ruffled.
   - They swim with their arms along their hips, each at their own rhythm.
@@ -1333,6 +1381,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Pebbles, ribbed shells and broken coral lie scattered over the open sand.
   - Stones, tube sponges, small corals and weed gather at the feet of the big rocks, columns and arches, and here and there on the open sand.
   - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
+  - The rock it grows on, and the rock of the dive reefs, is weathered stone with olive turf, ragged patches of pink crust algae and a little orange crust sponge.
+  - The dive reefs' table corals have finely pitted plates with a fringe of small fingers, and round-lobed bush corals and ragged-edged crusts grow between them.
   - Its kelp is giant kelp, with a long narrow blade on a small float at every joint of the stem, all streaming with the same current.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
 - The sea city is full of sea life: schools of painted reef fish, each school one kind, swim over the Coral Garden, around the plaza's giant clam, between the domes and over the coral and kelp fields.
@@ -1502,6 +1552,10 @@ Use those only for testing a branch.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
   - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
+  - Each has a made bed with a patchwork quilt, a table with a woven runner, ladder-back chairs with rush seats, a paneled wardrobe, an open shelf of books and crocks, and a striped or braided rag rug (B2522).
+  - A lantern hangs under each village porch where the porch light shines at night, and lit windows show a room with a lamp, a picture and furniture behind the curtains (B2541).
+  - The fireplace is a real recess with logs on irons, beside a woven basket of split wood.
+  - You can sit on the bench by the door.
   - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.
   - Homesteads and the six big farms have yards: worn paths from the porch to the lane and the barn, shrubs along the walls, shade trees at the back and a clothesline behind about half of them.
     - The run-in sheds have the same lighter copy for far views.
@@ -1561,6 +1615,8 @@ Use those only for testing a branch.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
   - A building more than about 700 yards away (500 on Cooler or a warm device; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
   - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m.
+  - There, small things such as red stones, barrels and benches are drawn to about half as far as on other devices, where they are still about a hundredth of the screen high, and the far woods give their memory back when it runs short (B2531).
+  - The faces of background people move only near you and in front of you, and on a 3 GB device within about 13 yards.
   - On those, real buildings stand within about 220 yards (big landmarks up to 350), with simple shapes beyond, because the middle of the city held more buildings than a 9th-gen iPad has room for and closed the game at the Pet Adoption Center.
   - When memory still runs short, real buildings give way to simple shapes closer in, down to 120 yards, and come back once there is room.
   - The Windows PC version keeps its own frame limit on its Settings page.
@@ -1662,6 +1718,13 @@ Use those only for testing a branch.
   - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
   - Hay bales on the ranch and at Rosa's and Juan's barns are packed straw with soft corners, held by two sunk strings, with stalks sticking out of the ends (B1984).
+  - Rope halters and coiled cotton lead ropes hang on wire hooks in the barn, on both barn wings and in the tack room, and a four-tined hay fork and a stitched corn broom lean in the barn's corner (B1984).
+  - Every stall gate in your barns is a joined frame with upright boards, a diagonal brace, black strap hinges on pins and a sliding bolt (B1984).
+  - The stall doors of the City Horse Market, the Equestrian Center and the City Arena are welded steel frames around upright boards with round bars and a card holder, and the stall beside a place to stay has a braced timber gate (B1984).
+  - The box stalls of those city stables have straw on the floor, a rope hay net, a bucket of water on a hook and string-tied bales, and folded wool blankets hang over bars on some stall fronts (B1984).
+  - The hay barn and hay wagons of the City Horse Market carry soft-cornered bales tied with string, each a little different from the next (B1984).
+  - The market's paddocks have half-eaten round bales in galvanized ring feeders with hay dropped around them, and a lumpy muck heap of damp straw with a fork in it stands by the farrier's shed (B1984).
+  - The wooden water troughs in the towns, at the barns and in the desert are built from separate weathered boards with corner posts, bolted iron straps, dark still water and a ragged green line where it sits (B1984).
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
   - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
@@ -1678,6 +1741,7 @@ Use those only for testing a branch.
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
   - The two galvanized cans in the food room stand clear of the barn wall, and the saddles in the tack room sit on longer racks instead of reaching into the wall.
+  - Those saddles hang whole, with their stirrups and their cinch straps undone, on racks of two sloping boards that fit under them (B1984).
   - The build fails if anything in either room, on the floor or hung on a wall, passes through a wall.
   - The grain sacks are solid, and both rooms have clear glass windows with bars (B1871).
   - The lamps light each room from the moment you step up to its door (B1872).
@@ -2100,6 +2164,8 @@ Use those only for testing a branch.
   - The Western saddle's belly straps lie on the coat and move with it as the horse walks, turns or grazes.
   - Its stirrup flaps lie whole over the woven blanket on every breed, where the blanket used to cut through the back edge of the right one.
   - The edge of the saddle pad stands just clear of the coat all the way around.
+  - The rope halter is a real one: braided rope, doubled over the nose and up the cheeks, tied in knots at the nose, the cheeks, the throat and the chin, with a loop for the lead and a loose end on the near side.
+    - It lies on the head of every breed and turns with it when the horse grazes.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
   - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
@@ -2403,6 +2469,8 @@ Use those only for testing a branch.
     - A tour stop counts only when your tourists have reached it too.
     - When fewer horses are free, the tour starts with a smaller group and the rest join behind you as you ride.
   - As a **horse cart driver** you sit on the front bench of your own two-wheeled cart with the reins in your hands, and your horse pulls it in harness.
+    - The harness is black leather with stitched edges and steel buckles: a breast collar, a padded back strap with rings for the reins, a girth, a strap along the spine to the tail, and a wide strap behind the thighs that holds the cart back.
+    - Its straps lie on the coat of a pony or a draft horse at a walk and a trot, and leather loops hold the cart's shafts.
     - Buy the cart at Mark's Equipment for 300 coins, and the job is unlocked.
     - Each shift has four rides: help your passenger up onto the back bench, drive to where they are going, and help them down; the next one waits by that door.
     - A ride pays 2 coins for every 100 yards along the streets, and at least 5, on top of the shift's pay.
@@ -3009,6 +3077,7 @@ Use those only for testing a branch.
   - Broad kelp leaves hang on the walls of its rooms, and the shrine's pearl lies in an open scallop shell (B2382).
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
     - One great ribbed scallop, with pearls along its chipped rim, curves behind the Shell Theater's stage, and a wall of worn stone blocks steps up with the seats at each end.
+    - Its seats and the step around the stage are laid from separate worn slabs, some of them mossy, with sea grass in the corners and a few shells left behind.
     - Kelp and barnacles grow on the back of the shell.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
     - The pearls that hang over the stalls light them from inside.

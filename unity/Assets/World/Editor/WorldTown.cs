@@ -129,6 +129,12 @@ namespace World.EditorTools
             { "t_veneer_dark", new Spec(Tex + "town_veneer_diff.jpg", null, C(0.60f, 0.53f, 0.49f), 0.3f) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.92f, 0.90f, 0.88f)) },
             { "t_wood_gray", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.02f) },   // B1984: sun-silvered boards (piers, boardwalks, boats, mine sheds, the winery's upper story); they drew the orange floor boards (make_gray_planks.py)
+            { "t_logpeel", new Spec(Tex + "town_peeled_log_diff.jpg", Tex + "town_peeled_log_nor.jpg", Color.white, 0.03f) },   // a log cabin's weathered logs, no board joints on them (B2512, make_peeled_log.py)
+            { "t_wood_aged", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(1.00f, 0.80f, 0.61f), 0.06f) },   // boards gone brown indoors with smoke and hands (B2512)
+            { "t_wicker", new Spec(Tex + "town_wicker_diff.jpg", null, Color.white, 0.05f) },   // woven rush and wicker: chair seats, baskets (B2522, make_wicker.py)
+            { "t_quilt", new Spec("Assets/Ranch/Art/House/Textures/quilt_diff.jpg", null, C(0.96f, 0.95f, 0.93f), 0.03f) },   // the ranch bed's patchwork, on the village beds (B2522)
+            { "t_ragstripe", new Spec("Assets/Ranch/Art/House/Textures/rag_rug_diff.jpg", null, C(0.94f, 0.93f, 0.91f), 0.03f) },   // the ranch house's striped rag rugs (B2522)
+            { "t_soot", new Spec(Tex + "town_brick_diff.jpg", null, C(0.20f, 0.18f, 0.17f), 0.02f) },   // bricks black with smoke inside a fireplace (B2522)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
             { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
@@ -171,6 +177,10 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_garment", new Spec(Tex + "town_garment_diff.jpg", null, Color.white, 0.03f) },          // B2507: woven cloth with shaded folds on the stores' clothes (Tools/world/make_garment_tex.py)
+            { "t_cloth_sage", new Spec(Tex + "town_garment_diff.jpg", null, C(0.70f, 0.83f, 0.76f), 0.03f) },   // B2524: hospital curtains, the pale column tinted
+            { "t_cloth_sky", new Spec(Tex + "town_garment_diff.jpg", null, C(0.62f, 0.77f, 0.95f), 0.03f) },
+            { "t_cloth_velvet", new Spec(Tex + "town_garment_diff.jpg", null, C(0.74f, 0.58f, 0.66f), 0.05f) },   // and the cinema's, as deep as its padded walls
             { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
@@ -193,6 +203,10 @@ namespace World.EditorTools
             { "t_concrete_floor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, Color.white, 0.4f) },    // B2115: the expo hall's and the fire station's polished concrete
             { "t_tile_green", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.44f, 0.37f), 0.6f) },    // B2115: glazed tiles of the bus hall's lower walls (they were the sea city's mosaic)
             { "t_tile_white", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(1f, 0.99f, 0.95f), 0.6f) },    // and the fire station's
+            { "t_tile_blue", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.30f, 0.47f), 0.55f) },    // B2506: the lower walls of the Sports Center and the Science Center
+            { "t_tile_red", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.58f, 0.18f, 0.155f), 0.55f) },
+            { "t_tile_sage", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.56f, 0.64f, 0.545f), 0.5f) },    // B2526: the hospital's lower walls
+            { "t_concrete_pale", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(1.58f, 1.62f, 1.84f), 0.08f) },    // B2525: the parking garage's painted decks and beams
             { "t_granite", new Spec(Tex + "town_granite_diff.jpg", null, Color.white, 0.6f) },    // B2110: a bar's polished top (make_surface_tex.py; 1 m to a tile)
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },
@@ -225,6 +239,8 @@ namespace World.EditorTools
             { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.20f, 0.345f, 0.235f), 0.16f) },
             { "t_drum", new Spec(Tex + "town_drum_diff.jpg", null, C(1f, 1f, 1f), 0.25f, 0.15f) },   // dull blue paint chipped to rust (Tools/world/make_plain_surfaces.py, B1984)
             { "t_boatpaint", new Spec(Tex + "boat_paint_diff.jpg", null, C(1f, 1f, 1f), 0.14f) },   // the beach boats' lapped planks (Tools/world/make_boat_paint.py, B1984)
+            { "t_char", new Spec(RanchTex + "tree02_bark_diff.jpg", RanchTex + "tree02_bark_nor.jpg", C(0.115f, 0.10f, 0.095f), 0.03f) },   // burnt wood and dead coals (B2541)
+            { "t_ash", new Spec(Tex + "town_plaster_diff.jpg", null, C(0.60f, 0.59f, 0.575f), 0.01f) },   // wood ash (B2541)
             { "t_logend", new Spec(Tex + "log_end_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },   // the sawn ends of logs (Tools/world/make_log_end.py, B1984)
             { "t_galv_old", new Spec(Tex + "town_galv_old_diff.jpg", null, C(1f, 1f, 1f), 0.22f, 0.3f) },   // the silos' weathered sheets
             { "t_ballast", new Spec(Tex + "town_ballast_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },   // the railroad's broken stone
@@ -324,8 +340,17 @@ namespace World.EditorTools
             { "t_driedfish", new Spec(Tex + "town_driedfish_diff.jpg", null, Color.white, 0.08f) },   // split cod on the harbors' racks (B2489, make_dried_fish.py)
             { "t_adobe_bricks", new Spec(Tex + "town_adobe_bricks_diff.jpg", Tex + "town_adobe_bricks_nor.jpg", Color.white, 0.03f) },   // mud bricks where a desert home's plaster fell (B2492, make_adobe_wear.py)
             { "t_wallstain", new Spec(Tex + "town_wallstain.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // rain runs and splashed earth on its walls, see-through
-            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.57f, 0.10f, 0.095f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
+            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.56f, 0.165f, 0.145f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
             { "t_lumber", new Spec(Tex + "town_lumber_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.05f) },   // fresh-sawn pine (B2481, make_mill_tex.py)
+            { "t_canvas_green", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.24f, 0.40f, 0.28f), 0.05f) },   // B2544: the Market Hall's striped awnings
+            { "t_canvas_blue", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.25f, 0.36f, 0.54f), 0.05f) },
+            { "t_canvas_gold", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.86f, 0.68f, 0.42f), 0.05f) },
+            { "t_stall_red", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.58f, 0.25f, 0.21f), 0.10f) },   // B2544: painted boards, worn at the edges
+            { "t_stall_green", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.30f, 0.46f, 0.34f), 0.10f) },
+            { "t_stall_yellow", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.86f, 0.73f, 0.48f), 0.10f) },
+            { "t_stall_blue", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.32f, 0.46f, 0.60f), 0.10f) },
+            { "t_market", new Spec(Tex + "town_market_diff.jpg", null, Color.white, 0.22f) },     // B2544: fruit, bread, cheese and fish (Tools/world/make_market_tex.py)
+            { "t_bottles", new Spec(Tex + "town_bottles_diff.jpg", null, Color.white, 0.72f) },   // B2545: the bars' bottles, glass and label in one picture
             { "t_canvas", new Spec(Tex + "town_canvas_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "t_canvas_old", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.95f, 0.87f, 0.73f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
@@ -336,6 +361,7 @@ namespace World.EditorTools
             { "t_menhir", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.95f, 0.94f, 0.91f), 0.06f) },
             { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
+            { "t_rootsoil", new Spec(RanchTex + "garden_soil_diff.jpg", RanchTex + "garden_soil_nor.jpg", C(0.86f, 0.80f, 0.74f), 0.03f) },   // soil held in the roots of a fallen bank tree (B1984)
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "c_driftwood", new Spec(Tex + "driftwood_diff.jpg", Tex + "driftwood_nor.jpg", C(0.94f, 0.92f, 0.88f), 0.06f) },   // B1984: the beaches' logs, sea-worn gray (build_driftwood.py)
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
@@ -372,6 +398,7 @@ namespace World.EditorTools
             { "t_jam_peach", new Spec(null, null, C(0.66f, 0.30f, 0.09f), 0.78f) },
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
             { "t_bale", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(1.12f, 1.03f, 0.76f), 0.04f) },   // the stacked hay bales (B1984)
+            { "t_muck", new Spec(RanchTex + "straw_bed_diff.jpg", RanchTex + "straw_bed_nor.jpg", C(0.50f, 0.40f, 0.29f), 0.10f) },   // the City Horse Market's muck heap: damp, dark straw (B1984)
             { "t_laundryblue", new Spec(null, null, C(0.36f, 0.45f, 0.58f), 0.05f) },   // washed blue cotton on the homestead's line (B1984)
             { "t_cane", new Spec(null, null, C(0.36f, 0.24f, 0.18f), 0.10f) },       // blackberry canes
             { "t_brambleleaf", new Spec(null, null, C(0.30f, 0.43f, 0.19f), 0.12f) },   // blackberry leaves, single sheets that show both sides
@@ -458,6 +485,8 @@ namespace World.EditorTools
             { "t_rune_worn", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(0.34f, 0.33f, 0.31f), 0.03f) },   // words cut in the churchyard's stones, in their own shade (B2445)
             { "t_hoop", new Spec(Tex + "town_iron_diff.jpg", null, C(1.0f, 0.90f, 0.80f), 0.06f) },     // barrel hoops and cellar fittings: dull, a little rusty, no sky shine indoors (B2437)
             { "t_hose", new Spec(null, null, C(0.13f, 0.20f, 0.14f), 0.2f) },                      // the winery's rubber hose (B2437)
+            { "t_stable_red", new Spec(RanchTex + "br_wool_red_diff.jpg", RanchTex + "br_wool_red_nor.jpg", Color.white, 0.04f) },   // folded wool blankets on the city stall fronts (B1984)
+            { "t_stable_navy", new Spec(RanchTex + "br_wool_navy_diff.jpg", RanchTex + "br_wool_navy_nor.jpg", Color.white, 0.04f) },
             { "t_sack", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.74f, 0.71f, 0.63f), 0.04f) },   // filled cloth sacks (B2437)
             { "t_lead", new Spec(null, null, C(0.36f, 0.37f, 0.38f), 0.15f) },                     // lead rolls on the chapel spire's hips (B2435)
             { "t_lichen_rust", new Spec(Tex + "rock_boulder_dry_diff.jpg", null, C(1.22f, 0.92f, 0.50f), 0.04f) },   // orange lichen on the Standing Stones (B2436)
@@ -599,7 +628,7 @@ namespace World.EditorTools
         // B1715: cinema screens (landmarks.json "filmsFlat" = x, y, z of the picture's middle, its width, the hall's min x, min z, max x, max z)
         static readonly Dictionary<string, float[]> ModelFilms = new Dictionary<string, float[]>();
         static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; public float[] kitFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         /// <summary>How far across a river's strip (-1 to 1, 0 in the middle) the water is still at least `deep` meters deep,
@@ -805,6 +834,7 @@ namespace World.EditorTools
             LoadSeats(true);
             ModelLamps.Clear();
             ModelGates.Clear();
+            ModelKits.Clear();
             ModelDoors.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
@@ -819,6 +849,7 @@ namespace World.EditorTools
                 {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.gatesFlat != null && lm.gatesFlat.Length >= 8) ModelGates[lm.m] = lm.gatesFlat;     // B2018
+                    if (lm.kitFlat != null && lm.kitFlat.Length >= 6) ModelKits[lm.m] = lm.kitFlat;            // B1984
                     if (lm.doorsFlat != null && lm.doorsFlat.Length >= 7) ModelDoors[lm.m] = lm.doorsFlat;     // B2022
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
                     if (lm.filmsFlat != null && lm.filmsFlat.Length >= 8) ModelFilms[lm.m] = lm.filmsFlat;
@@ -833,6 +864,7 @@ namespace World.EditorTools
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
             int placed = 0, missing = 0;
+            leaned = airBefore = airAfter = 0;
             var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector3(q.x, q.r, q.z)).ToList();
             foreach (var p in file.props)
             {
@@ -846,6 +878,7 @@ namespace World.EditorTools
                 if (p.s != null && p.s.Length == 3) h.localScale = new Vector3(p.s[0], p.s[1], p.s[2]);
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;
+                LieOnSlope(h, p.m, prefab);                              // B2519: stones and plants follow the slope
                 if (p.c >= 0) ApplySign(inst, p.c);
                 if (p.m == "Grandstand") AddStandCrowd(inst, p, file.props);     // B1984: people on the benches at polo and the rodeo
                 AddColliders(inst, p.col, p.m);
@@ -871,6 +904,8 @@ namespace World.EditorTools
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
+
+            Debug.Log($"[World] lying with the slope: {leaned} stones and plants; with more than 0.3 m of air under one side: {airBefore} before, {airAfter} now");
 
             try { PlaceStreetTrees(holder); }
             catch (Exception e) { Debug.LogError("[World] street trees failed: " + e); }
@@ -1191,6 +1226,9 @@ namespace World.EditorTools
                 // What a roof shows: the underside of a bed, no beds on edge (Tools/world/make_cave_roof.py).
                 m.SetTexture("_RoofMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + (key == "cave_wall" ? "cave_roof_diff.jpg" : "quarry_roof_diff.jpg")));
                 m.SetTexture("_RoofBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "rock_boulder_dry_nor.jpg"));
+                // Where water has run down the wall (vertex color, Tools/world/build_town_art.py flowstone).
+                m.SetTexture("_FlowMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "town_dripstone_diff.jpg"));
+                m.SetTexture("_FlowBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "town_dripstone_nor.jpg"));
             }
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
@@ -1438,7 +1476,7 @@ namespace World.EditorTools
                     // screen high (about 50 to 75 m for a downtown landmark), instead of piece by piece.
                     // The village homes, the run-in shed and the desert homes have them too (Android frame rate, Jan 1, 2027;
                     // build_town_art.split_room and far_copy): 113 homes were 20 draw calls each from any distance. A home's
-                    // furniture shows while the house is over 20% of the screen high (about 45 m), its shell down to 10%.
+                    // furniture shows while the house is over 30% of the screen high (about 30 m; B2522, its rooms are finer now), its shell down to 10%.
                     // The seven Ridge farm buildings too (B2069): shell, creepers, barrels and rooms over 10% of the screen
                     // high (about 75 m), without the rooms down to 7% (about 110 m), then the far copy alone.
                     bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm") || LightFar.Contains(model);
@@ -1517,6 +1555,14 @@ namespace World.EditorTools
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
+                    // Willow bushes and blackberry thickets (the 3 GB iPad, Jan 2, 2027: 69 bare willows round one winter brook were
+                    // 180,000 triangles): the full bush over 10% of the screen high, about 21 m on a phone, then the light copy.
+                    if (model == "BankWillow" || model == "BankWillowBare") KelpFar(inst, 0.10f, SmallCull(model));
+                    if (model == "Bramble") KelpFar(inst, 0.11f, SmallCull(model));
+                    // The Shell Theater (69,000 triangles) and the Kelp Stables (71,000): all their growth and carving to about 50 m, then
+                    // the same shells at about a sixth of that (build_town_art.py sea_far).
+                    if (model == "MerTheater") KelpFar(inst, 0.25f, 0.01f);
+                    if (model == "MerStable") KelpFar(inst, 0.18f, 0.01f);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 617 stretches of bedded rock. The near copy (27,000 triangles) is drawn while a
                     // wall is over half the screen high, the same rock thinned (CanyonWall_Mid, 7,000) down to 15%, its light
@@ -1563,7 +1609,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm" || model == "CampTent" || model == "CampKit" || model == "CampYardKit" || model == "RedBoulders" || model == "RedSlab") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -2096,7 +2142,7 @@ namespace World.EditorTools
             var all = inst.GetComponentsInChildren<MeshRenderer>(true);
             var far = all.FirstOrDefault(r => r.name.EndsWith("_Far"));
             if (far == null || inst.GetComponent<LODGroup>() != null) return;
-            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump";
+            bool fire = model == "Campfire", flower = model == "Sunflower", reeds = model == "ReedBelt", salt = model == "SaltPatch", marram = model == "MarramClump", red = model == "RedBoulders" || model == "RedSlab";
             var farSet = new List<Renderer> { far };
             if (fire)
             {
@@ -2109,14 +2155,15 @@ namespace World.EditorTools
             // A stretch of reed bed (4.4 m, B1984): the full bed over 7% of the screen high, about 35 m on a phone, then a few broad blades, nothing under 0.8%.
             // A patch of salt plants (3 m, ankle to knee high, B1984): every sprig over 9% of the screen high, about 28 m, then the light copy, nothing under 2.5%.
             // A clump of marram (2 m, B1984): every blade over 11% of the screen high, about 18 m, then the light copy, nothing under 0.9%.
+            // Fallen red blocks (5 m across, 2,400 of them, B1984): every bed and crack over 14% of the screen high, about 35 m on a phone, then the light copy, nothing under 0.6%.
             if (flower || reeds || salt || marram) far.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : 0.002f, farSet.ToArray()) });
+            lg.SetLODs(new[] { new LOD(fire ? 0.05f : flower ? 0.22f : reeds ? 0.07f : salt ? 0.09f : marram ? 0.11f : red ? 0.14f : 0.12f, all.Where(r => r != far).Cast<Renderer>().ToArray()), new LOD(fire ? 0.004f : flower ? 0.003f : reeds ? 0.008f : salt ? 0.025f : marram ? 0.009f : red ? 0.006f : 0.002f, farSet.ToArray()) });
             lg.RecalculateBounds();
         }
 
-        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%
+        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 30%
         /// (a generic city building has no inside: the first step only has to be above ShellShare).</summary>
-        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : CityGround(model) ? 0.95f : model.StartsWith("City") ? 0.50f : RidgeFar.Contains(model) ? 0.10f : 0.20f;
+        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : CityGround(model) ? 0.95f : model.StartsWith("City") ? 0.50f : RidgeFar.Contains(model) ? 0.10f : 0.30f;
 
         /// <summary>The city's flat ground blocks, 74 m across: their curb, cobble band and center line show to half the screen wide, about 130 m.</summary>
         static bool CityGround(string model) => model == "CityBlock" || model == "CityRoadSide" || model.StartsWith("CityLawn") || model.StartsWith("CityCanal");
@@ -2140,8 +2187,8 @@ namespace World.EditorTools
 
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
-            model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : 
+            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" || model == "RiverSnag" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
         /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>
@@ -2739,6 +2786,7 @@ namespace World.EditorTools
             AddSaleCrowd(inst, model);                               // B1388: people watching the sale from the stands
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             AddStallGates(inst, model);                              // B2018: stall doors that open
+            AddStallKit(inst, model);                                // B1984: hay nets, buckets, blankets and bales in the stalls
             AddShutDoors(inst, model);                               // B2022: shut doors while it is closed
             TakeSeats(inst);                                         // B1806: the cinema's audience has some of them
             if (ModelLamps.TryGetValue(model, out var hallLamps))

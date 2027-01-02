@@ -103,6 +103,8 @@ namespace World.EditorTools
         /// poolsAt: x, turn and z of each landmark with a pool.</summary>
         static string BlockFor(string model, float x, float z, List<Vector3> poolsAt, ref float turn)
         {
+            if (model == "Driftwood")                            // three shapes of driftwood, picked by place (B1984, build 3770)
+                return new[] { "Driftwood", "DriftwoodB", "DriftwoodC", "DriftwoodB" }[Mathf.Abs(Mathf.FloorToInt(x * 7.3f) + Mathf.FloorToInt(z * 3.1f)) % 4];
             if (model != "CityBlock") return model;
             foreach (var p in poolsAt)
                 if (Mathf.Abs(p.x - x) < 1f && Mathf.Abs(p.z - z) < 1f) { turn = p.y; return "CityBlockPool"; }

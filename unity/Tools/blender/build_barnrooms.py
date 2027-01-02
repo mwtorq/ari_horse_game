@@ -17,7 +17,7 @@ Run: python3 -I build_barnrooms.py -- <polyhaven_dir> <PaintHorse.fbx> <unity_ar
   leather_cleaner_can, metal_jug, wooden_bucket_02, wooden_stool_01, rusted_spade_01, power_box_01,
   garden_hose_wall_mounted_01) and tex/ the 1k textures (brown_leather, brown_mud_02, green_metal_rust,
   hessian_230, poly_wool_herringbone), all CC0 from polyhaven.com.
-  The saddles on the racks are the paint horse's own saddle (henrysteve973, CC BY 4.0), its girth loop cut away.
+  The saddles on the racks are the paint horse's own saddle (henrysteve973, CC BY 4.0), its straps undone (hung_saddles.py).
 Material names are the contract with materials.json (RanchSceneBuilder assigns URP materials by name).
 Barn frame: x right (lean-to at +x), y back, z up; barn floor at 0.2, lean-to floor at 0.12 (see barn_leanto.json).
 """
@@ -277,56 +277,6 @@ def lump(name, material, c, size, noise=0.15, subdiv=2, seed=0):
 
 
 # ====================================================================== tack room
-def saddle_mesh():
-    """The paint horse's Western saddle in its bind pose, girth loop below the flaps cut away; returns it with the
-    seat's underside at the origin and the pommel facing +x (out from the wall it hangs on)."""
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=HORSE)
-    new = [o for o in bpy.data.objects if o not in before]
-    sad = None
-    for o in new:
-        if o.type == 'MESH' and [m.name for m in o.data.materials] == ["horse_tack"]:
-            if sad is None or len(o.data.vertices) > len(sad.data.vertices):
-                sad = o
-    sad.parent = None
-    sad.modifiers.clear()
-    for o in new:
-        if o is not sad:
-            bpy.data.objects.remove(o, do_unlink=True)
-    sad.matrix_world = sad.matrix_world.copy()
-    apply(sad)
-    while len(sad.data.uv_layers) > 1:
-        sad.data.uv_layers.remove(sad.data.uv_layers[-1])
-    lo, hi = bounds(sad)
-    cut = hi.z - 0.62
-    bm = bmesh.new()
-    bm.from_mesh(sad.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < cut], context='VERTS')
-    bm.to_mesh(sad.data)
-    bm.free()
-    # The underside of the seat along the spine: the lowest point near the middle.
-    vs = [v.co for v in sad.data.vertices]
-    cx = sum(v.x for v in vs) / len(vs)
-    cy = sum(v.y for v in vs) / len(vs)
-    mid = [v for v in vs if abs(v.x - cx) < 0.05 and abs(v.y - cy) < 0.12]
-    seat = min(v.z for v in mid) if mid else lo.z
-    for v in sad.data.vertices:
-        v.co = Matrix.Rotation(math.pi / 2, 3, 'Z') @ (v.co - Vector((cx, cy, seat)))
-    sad.name = "Saddle"
-    smooth(sad)
-    return sad
-
-
-def saddle_rack(at_y, z, objs_solid):
-    """A wall-mounted wooden saddle rack: a back board, two arms and a rounded top bar the saddle sits on."""
-    x0 = IN_X0
-    objs_solid.append(box("RackBoard", "porch_wood", (x0 + 0.015, at_y, z - 0.05), (0.03, 0.42, 0.34), bevel=0.006, uv=1.5))
-    for dy in (-0.15, 0.15):
-        objs_solid.append(beam("RackArm", "porch_wood", (x0 + 0.03, at_y + dy, z - 0.2), (x0 + 0.87, at_y + dy * 0.6, z - 0.03), 0.04, 0.05, uv=1.5))
-    objs_solid.append(cyl("RackBar", "porch_wood", (x0 + 0.51, at_y, z - 0.01), 0.05, 0.05, 0.87, sides=10, ry=math.pi / 2))
-    objs_solid.append(box("RackRidge", "porch_wood", (x0 + 0.51, at_y, z - 0.035), (0.87, 0.2, 0.05), bevel=0.012, uv=1.5))
-
-
 def bridle(x, y, z, face_y, objs):
     """A bridle worn by a horse's head on a wall board (Tools/world/build_bridle_bust.py): bare bridles with a loop of
     reins hanging below read as rude (B1727). z is the poll; the room is on the face_y side of the partition."""
@@ -397,14 +347,7 @@ def shelf_levels(ob):
 reset()
 solid, detail = [], []
 # --- tack room (front, y IN_Y0 .. partition) -------------------------------------------------------------
-sad = saddle_mesh()
-for i, ry in enumerate((-5.1, -3.65, -2.2)):
-    z = LFL + 1.12
-    saddle_rack(ry, z, solid)
-    # The saddle is 0.96 m long: on the old 0.56 m rack its back end reached 27 cm into the barn wall (B1939).
-    s = copy(sad, (IN_X0 + 0.63, ry, z + 0.02), 0.0)
-    detail.append(s)
-bpy.data.objects.remove(sad, do_unlink=True)
+# (the saddles and their racks: hung_saddles.py, below)
 # bridle holders on the partition, facing the tack room, either side of its doorway
 for x in (LX0 + 0.55, LX0 + 1.05, LX0 + 1.55, DOORX + 1.0, DOORX + 1.5):
     bridle(x, LPY - 0.03, LFL + 1.78, -1, detail)
@@ -584,9 +527,11 @@ solid = [o for o in solid if o is not None]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hay_bales
 rooms = [join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")]
-import yard_props, ranch_gear
+import yard_props, ranch_gear, hung_gear, hung_saddles
 hay_bales.litter(rooms[1])
 yard_props.dress("BarnRooms", rooms)
+hung_gear.dress(rooms[1], "BarnRooms")                    # a knotted halter and a coiled lead rope (B1984)
+hung_saddles.dress(rooms[0], rooms[1], HORSE)              # three whole saddles on racks that fit them (B1984)
 for b in bales:
     hay_bales.bales(b)                                     # packed straw in place of the boxes (B1984)
 export(rooms + bales, "BarnRooms")
@@ -746,7 +691,12 @@ spec("tack_iron", color=(0.78, 0.78, 0.76), smooth_=0.7, metal=0.9, cull="off")
 spec("tack_pad_white", base="Textures/br_hessian_diff.jpg", color=(1.25, 1.25, 1.2), smooth_=0.08, cull="off")
 spec("tack_pad_navy", base="Textures/br_hessian_diff.jpg", color=(0.16, 0.19, 0.38), smooth_=0.08, cull="off")
 spec("tack_pad_burgundy", base="Textures/br_hessian_diff.jpg", color=(0.55, 0.1, 0.14), smooth_=0.08, cull="off")
-spec("tack_halter_red", color=(0.55, 0.07, 0.06), smooth_=0.25, cull="off")
+spec("tack_halter_red", "Textures/tack_rope_diff.png", "Textures/tack_rope_nor.png", color=(0.74, 0.09, 0.075), smooth_=0.08, cull="off")
+spec("tack_strap", "Textures/tack_strap_diff.png", "Textures/tack_strap_nor.png", smooth_=0.24, cull="off")
+spec("rope_blue", "Textures/tack_rope_diff.png", "Textures/tack_rope_nor.png", color=(0.16, 0.27, 0.52), smooth_=0.08)
+spec("lead_rope", "Textures/tack_rope_diff.png", "Textures/tack_rope_nor.png", color=(1.0, 0.92, 0.74), smooth_=0.08)
+spec("rope_brass", color=(0.72, 0.6, 0.36), smooth_=0.55, metal=0.8)
+spec("broom_corn", "Textures/broom_corn_diff.png", smooth_=0.08)             # hung_gear.py texture
 mj["materials"] = list(M.values())
 json.dump(mj, open(mj_path, "w"), indent=1)
 print("RESULT materials", len(M))

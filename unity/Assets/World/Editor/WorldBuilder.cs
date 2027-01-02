@@ -312,12 +312,9 @@ namespace World.EditorTools
                     float keep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 14f, H(r, c) - meta.seaLevel));
                     float city = Mathf.Max(2400f - x, 2350f - z);   // meters outside the city's corner
                     keep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 150f, city));
-                    foreach (var p in rivers)
-                    {
-                        if (keep <= 0f) break;
-                        float away = Vector2.Distance(p, new Vector2(x, z));
-                        if (away < 50f) keep = Mathf.Min(keep, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 50f, away)));
-                    }
+                    float away = 1000f;
+                    if (keep > 0f) foreach (var p in rivers) away = Mathf.Min(away, Vector2.Distance(p, new Vector2(x, z)));
+                    if (away < 50f) keep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 50f, away));
                     if (keep <= 0f) continue;
                     float t = 1f - edge / foot;
                     float up = t * t * (3f - 2f * t);
@@ -340,6 +337,16 @@ namespace World.EditorTools
                     float ledge = (whole + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.85f, level - whole)) - level) * step;
                     float ledgy = 0.75f * Mathf.InverseLerp(0.3f, 0.6f, Mathf.PerlinNoise(x * 0.02f + 150.3f, z * 0.02f + 61.9f));
                     float add = Mathf.Max(0f, up * (tall + crag) + ledge * ledgy) * keep;
+                    // The river has worn itself a valley through the mountains, with spurs down to the water on both sides.
+                    // Opened only 50 m out, the peaks stood 120 m high on either hand of it and the gap was a slot, as if cut
+                    // with a knife (B1984, build 3770, world-new-pass).
+                    if (away < 400f)
+                    {
+                        float side = Mathf.Max(0f, away - 14f) * (0.62f + 0.34f * Mathf.PerlinNoise(x * 0.017f + 31.7f, z * 0.017f + 171.3f)) + 9f * rib;
+                        side = Mathf.Max(0f, side);
+                        float blend = Mathf.Clamp01(0.5f + (add - side) / 36f);         // rounded where the valley's side meets the old slope
+                        add = Mathf.Max(0f, Mathf.Lerp(add, side, blend) - 9f * blend * (1f - blend));
+                    }
                     top = Mathf.Max(top, add);
                     int i = r * N + c;
                     hq[i] = (ushort)Mathf.Clamp(hq[i] + Mathf.RoundToInt(add / meta.heightScale * 65535f), 0, 65535);
@@ -858,7 +865,29 @@ namespace World.EditorTools
                     g.sizes = g.sizes.Append(new Vector4(0.9f, 1.15f, 0.68f, 0.8f)).ToArray();          // StyleLook draws it a third taller, as it does the grass: to the hip
                 }
             }
+            var stones = Stones();
+            if (stones != null)
+            {
+                g.stones = g.prototypes.Length;
+                g.prototypes = g.prototypes.Append(stones).ToArray();
+                g.sizes = g.sizes.Append(new Vector4(0.7f, 1.8f, 0.55f, 1.4f)).ToArray();          // StyleLook draws everything here a third taller
+            }
             return g;
+        }
+
+        /// <summary>A handful of loose stones, strewn over dry ground by WorldGrass (Tools/world/make_ground_stones.py, B1984).</summary>
+        static GameObject Stones()
+        {
+            var mesh = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/GroundStones.fbx")?.GetComponentInChildren<MeshFilter>(true);
+            if (mesh == null) { Debug.LogError("[World] GroundStones is missing: the desert's floor stays bare"); return null; }
+            var go = new GameObject("GroundStones");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Cutout("ground_stones", Art + "/Textures/world_stones_red.png", 0f, Color.white, false);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Gen}/Prefabs/GroundStones.prefab");
+            UnityEngine.Object.DestroyImmediate(go);
+            return prefab;
         }
 
         /// <summary>The wheat fields as Tools/world/farm_fields.py lays them: x, z, half length, half width and angle of each.</summary>
@@ -1038,6 +1067,11 @@ namespace World.EditorTools
             return t;
         }
 
+        /// <summary>A whole number of repeats in a 600 m tile. Unity counts a layer's repeats from each tile's own corner: at 16 m the
+        /// rock came out at 37 and a half, so its picture jumped by half along every tile's edge, a straight line across the
+        /// mountains (B1984, build 3770, world-new-ice-lake). Grass and meadow were a third to a half off as well.</summary>
+        static Vector2 LayerTile(float tile) => Vector2.one * (600f / Mathf.Round(600f / tile));
+
         static TerrainLayer MakeLayer(string key)
         {
             var art = LayerArt[key];
@@ -1045,7 +1079,7 @@ namespace World.EditorTools
             {
                 diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.diff),
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
-                tileSize = new Vector2(art.tile, art.tile),
+                tileSize = LayerTile(art.tile),
                 normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == SeaBed ? 0.35f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
                 // Matte ground. In URP a diffuse texture with an alpha channel locks this to 1 and takes the smoothness
                 // from that alpha (prep_world_textures.py writes 0.03 to 0.12 there), so this value only matters without alpha.
@@ -1328,6 +1362,17 @@ namespace World.EditorTools
             return prefab;
         }
 
+        /// <summary>World.WorldFarTrees copies the far cards while the game runs. A model imported before WorldImportRules
+        /// said so is still in the build machine's kept library as it was, so it is imported again.</summary>
+        static void ReadableCard(string path)
+        {
+            var mf = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponentInChildren<MeshFilter>(true);
+            if (mf == null || mf.sharedMesh == null || mf.sharedMesh.isReadable) return;
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            mf = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponentInChildren<MeshFilter>(true);
+            if (mf == null || !mf.sharedMesh.isReadable) Debug.LogError("[World] far trees FAIL: can't read " + path);
+        }
+
         /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
@@ -1374,6 +1419,7 @@ namespace World.EditorTools
                 mid.name = "LODMid";
                 mid.transform.SetParent(root.transform, false);
             }
+            ReadableCard($"{Art}/Models/Imp_{kind}.fbx");
             var far = Model($"{Art}/Models/Imp_{kind}.fbx", false);
             far.name = "LOD1";
             far.transform.SetParent(root.transform, false);
@@ -1713,6 +1759,7 @@ namespace World.EditorTools
                     ("world-mer-spire-inside", new Vector2(-2300.0f, 2550.4f), new Vector2(-2300.0f, 2554.0f), 1.6f),
                     ("world-mer-spire-upstairs", new Vector2(-2300.0f, 2550.9f), new Vector2(-2300.0f, 2553.6f), 5.7f),
                     ("world-mer-dome-door", new Vector2(-2316.5f, 2490.5f), new Vector2(-2326.0f, 2485.0f), 1.8f),
+                    ("world-mer-theater-seats", new Vector2(-2234.6f, 2565.4f), new Vector2(-2243.4f, 2556.6f), 4.2f),   // from the audience: the one below sees only the shell's back
                     ("world-mer-theater", new Vector2(-2257.6f, 2542.4f), new Vector2(-2243.4f, 2556.6f), 4f),
                     ("world-mer-stables", new Vector2(-2345.3f, 2454.7f), new Vector2(-2356.6f, 2443.4f), 2.5f),
                     ("world-mer-wreck", new Vector2(-2248.4f, 2448.4f), new Vector2(-2237.8f, 2437.8f), 3f),
@@ -1964,7 +2011,7 @@ namespace World.EditorTools
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
                     ("world-new-canyon-camp", new Vector2(514.5f, -3556.0f), new Vector2(507.0f, -3543.0f), 1.7f),   // from the road beside the camp, looking across the fire to the three tents on their terrace (B1984: the old spot had the fire's flame in front of the middle tent). Build 3737 looked down on the camp from a rim 25 m above; an earlier spot looked into a rock wall
-                    ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
+                    ("world-new-canyon-shade", new Vector2(342.2f, -3466.4f), new Vector2(283.0f, -3482.0f), 2.0f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
                     ("world-new-falls", new Vector2(1118.5f, -3951.5f), new Vector2(1138.0f, -3975.0f), 1.7f),   // from the bank, over the reeds (B1984, build 3756); from the pool's far shore, facing the fall, where a rider arrives: it looked down on the rock from a slope beside it (build 3738). Was:   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
                     ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)
@@ -2026,6 +2073,9 @@ namespace World.EditorTools
                     ("world-new-fairground", new Vector2(1294.0f, -409.0f), new Vector2(1256.0f, -386.0f), 2.2f),
                     ("world-new-orchard", new Vector2(2703.75f, -474.0f), new Vector2(2702.5f, -520.0f), 2.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
+                    // far woods as the 3 GB iPad draws them: real trees to 350 m, World.WorldFarTrees past that, land to 900 m (B1984)
+                    ("world-farwoods-ipad", new Vector2(440.0f, 200.0f), new Vector2(440.0f, 3000.0f), 30.0f),
+                    ("world-farwoods-ipad-hill", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
                     // from beside the tower at Hilltop Lookout, at its deck height, north to the farm and the vines (B1984)
@@ -2073,7 +2123,7 @@ namespace World.EditorTools
                     ("world-farm-fields", new Vector2(961f, -537f), new Vector2(1020f, -470f), 2.2f),        // over the wheat beside the road (B1984)
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1560f, 1700f), new Vector2(-1760f, 1990f), 26f),
-                    ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),
+                    ("world-desert", new Vector2(-2850.0f, -3205.0f), new Vector2(-2770.0f, -2960.0f), 2.5f),
                     ("world-tundra", new Vector2(2400.0f, -2400.0f), new Vector2(3200.0f, -3200.0f), 1.7f),
                     // the edge of the world (B1553): snow, desert, green country and the coast
                     ("world-edge-south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
@@ -2202,13 +2252,23 @@ namespace World.EditorTools
                             screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
                     if (v.name.StartsWith("world-lm-inside-cinema") && CinemaScreen.Missing().Length > 0)     // B1982: all six films are in the build
                         Debug.LogError("[World] cinema film FAIL: missing " + CinemaScreen.Missing());
+                    bool small = v.name.StartsWith("world-farwoods-ipad");
+                    WorldFarTrees farTrees = null;
+                    var reach = small ? UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(t => (t, t.treeDistance)).ToArray() : null;
                     try
                     {
+                        if (small)
+                        {
+                            global::Ranch.RanchMemory.CheckBegin();
+                            global::Ranch.RanchMemory.CheckStart(p);
+                            foreach (var (t, _) in reach) t.treeDistance = 350f;
+                            farTrees = WorldFarTrees.StillShow(p, 350f);
+                        }
                         Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
                         // The views from the air are also drawn in the look the game starts in (StyleLook, on by
                         // default), so its tree crowns (Style/Leaf.shader's top lift, B1984) are judged as players see
                         // them: the stills above use the classic look, whose leaves are plain URP Lit.
-                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over"))
+                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over") || small)
                         {
                             global::Style.StyleLook.Apply();
                             try { Render(cam, Path.Combine(dir, v.name + "-style.png"), 1600, 900); }
@@ -2217,6 +2277,12 @@ namespace World.EditorTools
                     }
                     finally
                     {
+                        if (small)
+                        {
+                            WorldFarTrees.StillHide(farTrees);
+                            global::Ranch.RanchMemory.CheckEnd();
+                            foreach (var (t, far) in reach) t.treeDistance = far;
+                        }
                         Jobs.EditorTools.JobsBuild.Unbake(posed);
                         RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; HallLight.Mirror(false);
                     }
