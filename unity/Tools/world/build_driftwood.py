@@ -3,7 +3,7 @@ The first one was three ten-sided pipes in red barn timber.
 
     python3 -I build_driftwood.py -- <world_art_dir>        (pip bpy, numpy, pillow)
 
-Writes Models/Town/Driftwood.fbx and Textures/Town/driftwood_{diff,nor}.jpg. The pictures are original procedural work.
+Writes Models/Town/Driftwood.fbx, DriftwoodB.fbx and DriftwoodC.fbx (WorldTown.BlockFor picks one for each place) and Textures/Town/driftwood_{diff,nor}.jpg. The pictures are original procedural work.
 It keeps the old log's size and place, so nothing that stands on the beaches moves.
 """
 import bpy                    # first: the pip package brings bmesh and mathutils with it
@@ -85,46 +85,81 @@ def limb(bm, uv, path, seed, sides, flute=0.14):
                 l[uv].uv = (a, b + seed * 0.1)
 
 
-def log():
-    r = random.Random(12)
+def roots(bm, uv, r, at, back, n, ln, thick, seed):
+    """A root end the sea has worked on: roots of uneven length that wander out, some forked, none of them alike."""
+    side = back.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(back).normalized()
+    for k in range(n):
+        a = (k + r.uniform(-0.35, 0.35)) / n * math.tau
+        d = (side * math.cos(a) + up * math.sin(a) + back * r.uniform(0.15, 0.9)).normalized()
+        if d.z < -0.45:
+            continue
+        L = ln * r.uniform(0.45, 1.0) * (0.7 if d.z > 0.6 else 1.0)
+        w = thick * r.uniform(0.6, 1.0)
+        p, q = at - back * 0.04 + d * thick * 0.4, d.copy()
+        path = [(*(p - d * 0.10), w * 1.25)]
+        for j in range(5):
+            path.append((*p, w * (1 - 0.16 * j)))
+            q = (q + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1.0, 0.6))) * 0.38).normalized()
+            p = p + q * L / 5
+        path.append((*p, w * 0.12))
+        limb(bm, uv, path, seed + k, 7)
+        if r.random() < 0.5:
+            c = Vector(path[3][:3])
+            f = (q + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.4, 0.8)))).normalized()
+            limb(bm, uv, [(*c, w * 0.55), (*(c + f * L * 0.2), w * 0.42), (*(c + f * L * 0.38 + Vector((0, 0, -0.02))), w * 0.10)], seed + k + 40, 5)
+
+
+def log(name):
+    """Driftwood: a trunk with its root end and the stubs of three limbs. DriftwoodB: a bare pole, long and crooked, half in
+    the sand. DriftwoodC: a root plate on a short, thick stump. One shape 86 times over read as a school of dolphins
+    from across the beach (B1984, build 3770)."""
+    r = random.Random({"Driftwood": 12, "DriftwoodB": 31, "DriftwoodC": 58}[name])
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
-    body = []
-    for i in range(13):
-        t = i / 12
-        rad = 0.150 - 0.085 * t + 0.075 * max(0, 1 - t * 7) + 0.012 * math.sin(t * 19)
-        body.append((-1.32 + 2.82 * t, 0.10 * math.sin(t * 3.4 + 0.5) - 0.03, rad * 0.78 - 0.03 + 0.05 * t * math.sin(t * 5), rad))
+    body, stubs = [], []
+    if name == "Driftwood":
+        for i in range(13):
+            t = i / 12
+            body.append((-1.32 + 2.82 * t, 0.13 * math.sin(t * 3.4 + 0.5) - 0.03, 0.06 - 0.05 * t + 0.05 * t * math.sin(t * 5), 0.150 - 0.075 * t + 0.05 * max(0, 1 - t * 7) + 0.014 * math.sin(t * 19)))
+        roots(bm, uv, r, Vector(body[0][:3]), Vector((-1, 0.1, 0.05)).normalized(), 11, 0.46, 0.088, 3)
+        stubs = [(0.62, (0.75, 0.62, 0.20), 0.55, 0.050), (0.36, (0.45, -0.85, 0.10), 0.42, 0.052), (0.84, (0.80, -0.38, 0.28), 0.30, 0.030)]
+    elif name == "DriftwoodB":
+        for i in range(15):
+            t = i / 14
+            body.append((-1.5 + 3.1 * t, 0.20 * math.sin(t * 4.6 + 1.1) + 0.05 * math.sin(t * 13), 0.085 + 0.05 * math.sin(t * 6.0) - 0.07 * t * t, 0.088 - 0.050 * t + 0.008 * math.sin(t * 23)))
+        stubs = [(0.30, (0.55, 0.85, 0.22), 0.34, 0.034), (0.55, (0.62, -0.78, 0.12), 0.72, 0.034), (0.78, (0.7, 0.6, 0.15), 0.46, 0.024)]
+    else:
+        for i in range(8):
+            t = i / 7
+            body.append((-0.62 + 1.25 * t, 0.05 * math.sin(t * 4), 0.13 - 0.06 * t, 0.205 - 0.055 * t + 0.02 * math.sin(t * 11)))
+        roots(bm, uv, r, Vector(body[0][:3]), Vector((-1, -0.15, 0.1)).normalized(), 14, 0.78, 0.078, 5)
+    if name != "DriftwoodB":                                      # the root end closes in to a worn knob among its roots, not a saw cut
+        x, y, z, w = body[0]
+        body = [(x - 0.13, y + 0.01, z - 0.01, w * 0.30), (x - 0.08, y, z, w * 0.72)] + body
     limb(bm, uv, body, 1, 14)
-    for k in range(7):                                            # the root end: stubby roots worn to points
-        a = k / 7 * math.tau + r.uniform(-0.25, 0.25)
-        up, out = math.sin(a), math.cos(a)
-        if up < -0.55:
-            continue
-        ln = r.uniform(0.20, 0.36)
-        b = Vector((-1.24, body[0][1] + out * 0.10, body[0][2] + up * 0.10))
-        d = Vector((-0.45 + r.uniform(-0.2, 0.2), out, up * 0.85 + 0.05)).normalized()
-        pts = [b + d * ln * t + Vector((-0.10 * t * t, 0, -0.10 * t * t)) for t in (-0.25, 0.3, 0.65, 1.0)]
-        limb(bm, uv, [(*p, q) for p, q in zip(pts, (0.085, 0.060, 0.038, 0.016))], 3 + k, 7)
-    for s, t, d, ln, q in ((20, 0.58, (0.55, 0.62, 0.42), 0.62, 0.062), (21, 0.36, (0.35, -0.72, 0.28), 0.50, 0.058), (22, 0.80, (0.62, -0.38, 0.45), 0.34, 0.036)):
-        c = body[round(t * 12)]
+    for s, (t, d, ln, q) in enumerate(stubs, 20):
+        c = body[round(t * (len(body) - 1))]
         b, d = Vector(c[:3]), Vector(d).normalized()
-        pts = [b + d * ln * e + Vector((0.07 * e * e, 0.05 * math.sin(4 * e + s), 0.05 * math.sin(3 * e + s) * e)) for e in (0.0, 0.25, 0.5, 0.78, 1.0)]
+        pts = [b + d * ln * e + Vector((0.07 * e * e, 0.05 * math.sin(4 * e + s), 0.04 * math.sin(3 * e + s) * e - 0.05 * e * e)) for e in (0.0, 0.25, 0.5, 0.78, 1.0)]
         limb(bm, uv, [(*p, q * g) for p, g in zip(pts, (1.35, 1.0, 0.82, 0.62, 0.30))], s, 8)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new("Driftwood")
+    me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     me.materials.append(bpy.data.materials.new("c_driftwood"))
-    o = bpy.data.objects.new("Driftwood", me)
+    o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)
     return o
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-paint()
-o = log()
-o.select_set(True)
-bpy.context.view_layer.objects.active = o
-bpy.ops.export_scene.fbx(filepath=os.path.join(ART, "Models", "Town", "Driftwood.fbx"), use_selection=True, apply_scale_options='FBX_SCALE_ALL',
-                         bake_space_transform=True, object_types={'MESH'}, mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
-lo, hi = ([f(v.co[k] for v in o.data.vertices) for k in range(3)] for f in (min, max))
-print("RESULT model Driftwood tris", sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 2) for v in lo], [round(v, 2) for v in hi])
+for name in ("Driftwood", "DriftwoodB", "DriftwoodC"):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if name == "Driftwood":
+        paint()
+    o = log(name)
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.export_scene.fbx(filepath=os.path.join(ART, "Models", "Town", name + ".fbx"), use_selection=True, apply_scale_options='FBX_SCALE_ALL',
+                             bake_space_transform=True, object_types={'MESH'}, mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    lo, hi = ([f(v.co[k] for v in o.data.vertices) for k in range(3)] for f in (min, max))
+    print("RESULT model", name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 2) for v in lo], [round(v, 2) for v in hi])

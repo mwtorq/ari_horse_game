@@ -52,8 +52,8 @@ Shader "CityLife/LampGround"
             // a street lamp's lens throws light to the sides too
             float s = 1.0 + d2 / (_Pool.y * _Pool.y);
             float whole = max(_Pool.x / (s * sqrt(s)), point_) * end;
-            float real = point_ * _Lamp.w;
-            float3 more = _Color.rgb * (max(0.0, whole - real) * _Pool.w) / (_Under.rgb + _Color.rgb * real);
+            float drawn = point_ * _Lamp.w;
+            float3 more = _Color.rgb * (max(0.0, whole - drawn) * _Pool.w) / (_Under.rgb + _Color.rgb * drawn);
             more = min(more, 24.0);
             // An 8-bit picture (3 GB devices) can at most double what is there in one pass, so there it is drawn twice.
             if (_Passes > 1.5) more = min(sqrt(1.0 + more), 2.0) - 1.0;

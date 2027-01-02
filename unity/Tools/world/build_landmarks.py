@@ -22,7 +22,7 @@ exec(compile(_src, "build_town_art.py", "exec"), _ns)
 _ns["ROUND"] = True            # B2169: posts, stools, cups and plinths with ten sides or more are shaded round
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_tile_blue": 1.6, "t_tile_sage": 1.6, "t_concrete_pale": 5.0, "t_tile_red": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.6, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
+_ns["UVS"].update({"t_stall_red": 1.3, "t_stall_green": 1.3, "t_stall_yellow": 1.3, "t_stall_blue": 1.3, "t_brick_worn": 2.4, "t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_limestone": 3.2, "t_tile_green": 1.6, "t_tile_white": 1.6, "t_tile_blue": 1.6, "t_tile_sage": 1.6, "t_concrete_pale": 5.0, "t_tile_red": 1.6, "t_concrete_floor": 6.0, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.6, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 6.0, "t_damask": 0.7, "t_acoustic": 1.2, "t_paper_gold": 0.62, "t_paper_blue": 0.56, "t_linen": 1.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 _ns["UVS"].update({"c_concrete_worn": 4.0})        # weathered concrete on landmarks, at the plain concrete's scale
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
@@ -1918,14 +1918,8 @@ def back_bar(m, x, y, w, sgn, seed=0, z0=0.0):
             v = y - w / 2 + 0.16 + q * 0.19
             if rb.random() < 0.1:
                 continue
-            bm_ = rb.choice(("t_litglass_green", "t_litglass_green", "t_litglass_gold", "t_litglass_pale", "g_leather", "g_leather"))
-            hh, rr = rb.uniform(0.17, 0.3), rb.uniform(0.032, 0.047)
-            bx, v = x + sgn * rb.uniform(0.1, 0.19), v + rb.uniform(-0.03, 0.03)          # not one straight row (B2150)
-            m.cyl(bm_, (bx, v, z), rr, hh * 0.66, sides=10)
-            m.cyl(bm_, (bx, v, z + hh * 0.66), rr, hh * 0.14, sides=10, r1=0.014)
-            m.cyl(bm_, (bx, v, z + hh * 0.8), 0.014, hh * 0.3, sides=6)
-            m.cyl(rb.choice(("g_black", "g_gold", "t_red")), (bx, v, z + hh * 1.06), 0.016, 0.035, sides=6)
-            m.box(rb.choice(("t_white", "g_cream", "g_cream", "g_black")), (bx + sgn * rr * 0.95, v, z + hh * 0.33), (0.008, rr * 1.1, hh * rb.uniform(0.2, 0.36)))
+            hh, rr = rb.uniform(0.22, 0.34), rb.uniform(0.034, 0.045)
+            bottle(m, x + sgn * rb.uniform(0.1, 0.19), v + rb.uniform(-0.03, 0.03), z, rr, hh, (0.0 if sgn > 0 else math.pi) + rb.uniform(-0.5, 0.5), rb)      # not one straight row (B2150), glass with a paper label (B2545)
 
 
 def hotel_lobby(m, y0, yl, RX, HH, dx, dy, side_doors, y1):
@@ -4591,7 +4585,42 @@ def aquarium_inside(m, x0, x1, y0, y1, Z, WH):
             f = lambda q: -17.0 + k * 1.5 + 0.35 * math.sin(q * 0.62 + k * 0.9)
             xa, xb = -13.0 + q, -12.0 + q
             pts = [(xa, f(q)), (xb, f(q + 1)), (xb, f(q + 1) + 0.09), (xa, f(q) + 0.09)]
-            plate(m, "t_plaster", pts, Z + 0.002, Z + 0.012)
+            plate(m, "t_plaster", pts, Z + 0.002, Z + 0.034)                   # B2546: the floor's own skin had covered them
+    for axis, at, sgn, a0, a1, gaps in (("x", -4.15, -1, x0 + 2.6, x1, ((-14.0, 3.5), (0.0, 3.9), (14.0, 3.5))), ("x", y0, 1, x0, x1, [(g, w_ + 0.3) for g, w_ in wall_doors("x", y0)]),
+                                        ("y", x1, -1, y0, -4.2, ()), ("x", -3.85, 1, x0 + 1.9, -8.2, ((-14.0, 3.5),)), ("x", -3.85, 1, 8.2, x1 - 1.9, ((14.0, 3.5),))):
+        for a, b in spans(a0, a1, gaps):                                       # B2546: glazed tile on the lower walls, as public aquariums have (they were bare paint)
+            for mat, zc, hz, dep in (("t_tile_blue", 0.62, 1.24, 0.04), ("t_steel", 1.26, 0.04, 0.055)):
+                c, s_ = (a + b) / 2, at + sgn * dep / 2
+                m.box(mat, (c, s_, Z + zc) if axis == "x" else (s_, c, Z + zc), (b - a, dep, hz) if axis == "x" else (dep, b - a, hz))
+    for k in range(20):                                                    # B2546: white fins under the dark ceiling, their lower edges rolling like the sea
+        yy = -17.7 + k * 0.66
+        cut = [(lx, 1.3) for lx, ly in ((-10.0, -10.5), (12.5, -11.5)) if abs(yy - ly) < 0.62]
+        for a, b in spans(x0 + 2.75, x1 - 0.15, cut):
+            n_ = max(6, int((b - a) / 0.9))
+            edge = [(a + (b - a) * q / n_, WH - 0.33 - 0.17 * math.sin((a + (b - a) * q / n_) * 0.55 + k * 0.33)) for q in range(n_ + 1)]
+            m.prism("t_trim", edge + [(b, WH - 0.01), (a, WH - 0.01)], "y", yy - 0.03, yy + 0.03)
+    for sx in (-1, 1):                                                     # B2555: the two galleries get the hall's fins, tile and floor waves
+        lo, hi = sorted((sx * 8.2, sx * (x1 - 0.1)))
+        for k in range(26):
+            yy = -3.4 + k * 0.66
+            cut = [(sx * 15.0, 1.3)] if min(abs(yy), abs(yy - 9.0)) < 0.62 else []
+            for a, b in spans(lo, hi, cut):
+                n_ = max(6, int((b - a) / 0.9))
+                edge = [(a + (b - a) * q / n_, WH - 0.33 - 0.17 * math.sin((a + (b - a) * q / n_) * 0.55 + k * 0.33)) for q in range(n_ + 1)]
+                m.prism("t_trim", edge + [(b, WH - 0.01), (a, WH - 0.01)], "y", yy - 0.03, yy + 0.03)
+        for a, b, h_ in ((-3.85, W0 - 0.12, 1.24), (W0 - 0.12, W1 + 0.12, 0.6), (W1 + 0.12, 13.9 if sx > 0 else y1 - 2.7, 1.24)):
+            m.box("t_tile_blue", (sx * 8.17, (a + b) / 2, Z + h_ / 2), (0.04, b - a, h_))
+            if h_ > 1:
+                m.box("t_steel", (sx * 8.177, (a + b) / 2, Z + 1.26), (0.055, b - a, 0.04))
+        cx, cy, cr = (-14.6, 4.6, 2.85) if sx < 0 else (15.0, 3.6, 3.25)
+        for k in range(8):
+            f = lambda u: -2.3 + k * 2.1 + 0.35 * math.sin(u * 0.62 + k * 0.9)
+            for q in range(25):
+                xa, xb = sx * (8.5 + q * 0.5), sx * (9.0 + q * 0.5)
+                xa, xb = min(xa, xb), max(xa, xb)
+                if max(f(xa), f(xb)) > 13.6 or math.hypot((xa + xb) / 2 - cx, f((xa + xb) / 2) - cy) < cr:
+                    continue
+                plate(m, "t_plaster", [(xa, f(xa)), (xb, f(xb)), (xb, f(xb) + 0.09), (xa, f(xa) + 0.09)], Z + 0.002, Z + 0.034)
     X0 = x0 + 0.8                                                         # waves of three blues over the doors
     nq = 60
     for mat, yo, base, amp, waves, ph in (("t_blue", -4.18, 1.35, 0.32, 3.5, 0.0), ("m_mosaic", -4.22, 1.0, 0.26, 5.0, 1.3), ("t_white", -4.26, 0.62, 0.16, 7.0, 2.4)):
@@ -4630,7 +4659,7 @@ def aquarium_inside(m, x0, x1, y0, y1, Z, WH):
         fish(m, 16.75 + i * 0.34, -11.56 + j * 0.36, Z + 0.77 + 0.082, 0.62, ("g_orange", "t_blue", "g_gold", "t_porch_red", "m_mosaic", "t_plaster_rose")[i], 'y', 1)
     shelves(m, 17.6, y0 + 0.3, Z, w=5.0, h=2.2, axis='x', seed=142)
     desk(m, 18.6, -6.6, Z, w=3.2, d=0.8, h=1.05, mat="t_wood_old", top="t_wood", screens=1)
-    annulus(m, "m_mosaic", 17.6, -12.6, 4.1, 4.4, Z + 0.004, Z + 0.016, n=48)
+    annulus(m, "m_mosaic", 17.6, -12.6, 4.1, 4.4, Z + 0.004, Z + 0.036, n=48)
     for k in range(3):                                                     # a stand of toy sharks and rays by the till
         m.box("t_wood", (15.2, -8.1, Z + 0.45 + k * 0.5), (1.1, 0.42, 0.04))
         for q in range(3):
@@ -4647,7 +4676,7 @@ def aquarium_inside(m, x0, x1, y0, y1, Z, WH):
     wall_tank(m, "y1", y1, -20.2, -9.4, Z, h=3.7, depth=2.6, sill=0.6, seed=15, name="KELP FOREST", fish=18, size=0.95, kelps=17, density=0.7, top=WH - 0.02)
     m.box(case, (-21.6, y1 - 1.3, (Z + WH) / 2), (2.1, 2.58, WH - Z - 0.03))
     round_tank(m, -14.6, 4.6, Z, 1.5, 2.3, seed=6, fish=12, size=0.62)
-    annulus(m, "m_mosaic", -14.6, 4.6, 2.3, 2.7, Z + 0.004, Z + 0.016, n=40)
+    annulus(m, "m_mosaic", -14.6, 4.6, 2.3, 2.7, Z + 0.004, Z + 0.036, n=40)
     slab_bench(m, -14.8, 11.6, Z, 3.2, fx=0, fy=1)
     slab_bench(m, -10.4, 6.6, Z, 3.2, axis='y', fx=1, fy=0)
     # ---- the touch pool gallery (right): jellyfish and tanks down the wall, penguins at the end
@@ -4662,7 +4691,7 @@ def aquarium_inside(m, x0, x1, y0, y1, Z, WH):
     annulus(m, "t_ashlar", px, py, 2.0, 2.35, Z, Z + 0.72, n=40)
     m.cyl("t_reefsand", (px, py, Z), 2.02, 0.5, sides=40)
     m.cyl("t_poolwater", (px, py, Z + 0.63), 2.01, 0.02, sides=40)
-    annulus(m, "m_mosaic", px, py, 2.75, 3.1, Z + 0.004, Z + 0.016, n=40)
+    annulus(m, "m_mosaic", px, py, 2.75, 3.1, Z + 0.004, Z + 0.036, n=40)
     for v in list(m.bm.verts)[n0:]:
         v.co.y = py + (v.co.y - py) * 0.8
     for k in range(15):
@@ -16160,6 +16189,75 @@ def ball(m, mat, x, y, z, r, sides=16):
     smooth_lathe(m, mat, rings, sides=sides)
 
 
+def wrapped(m, mat, at, way, rings, cell, sides=12, spin=0.0):
+    """A round body through (distance along way, radius) rings that wears one cell (u0, v0, u1, v1) of a picture all the way
+    around and from end to end: fruit, loaves, sausages, cheeses and bottles (B2544, B2545)."""
+    o, w = Vector(at), Vector(way).normalized()
+    a = w.cross(Vector((0, 0, 1)))
+    a = Vector((0, 1, 0)) if a.length < 1e-3 else a.normalized()
+    b = w.cross(a)
+    run = [0.0]
+    for (p0, r0), (p1, r1) in zip(rings, rings[1:]):
+        run.append(run[-1] + math.hypot(p1 - p0, r1 - r0))
+    U = lambda i: cell[0] + (cell[2] - cell[0]) * (0.01 + 0.98 * i / sides)
+    W = [cell[1] + (cell[3] - cell[1]) * (0.01 + 0.98 * t / run[-1]) for t in run]
+    vs = [[m.bm.verts.new(o + w * p + (a * math.cos(spin + 2 * math.pi * i / sides) + b * math.sin(spin + 2 * math.pi * i / sides)) * r) for i in range(sides)] for p, r in rings]
+    slot = m.slot(mat)
+    for j, (lo, hi) in enumerate(zip(vs, vs[1:])):
+        for i in range(sides):
+            k = (i + 1) % sides
+            f = m.bm.faces.new([lo[i], lo[k], hi[k], hi[i]])
+            f.material_index, f.smooth = slot, True
+            f.normal_update()
+            m.own_uv[f] = {lo[i]: (U(i), W[j]), lo[k]: (U(i + 1), W[j]), hi[k]: (U(i + 1), W[j + 1]), hi[i]: (U(i), W[j + 1])}
+    for lp, v in ((vs[0][::-1], W[0]), (vs[-1], W[-1])):
+        f = m.bm.faces.new(lp)
+        f.material_index = slot
+        f.normal_update()
+        m.own_uv[f] = {q: ((cell[0] + cell[2]) / 2, v) for q in lp}
+    return [v for lp in vs for v in lp]
+
+
+def market_cell(k):
+    return (k % 4) / 4, 1 - (k // 4 + 1) / 4, (k % 4 + 1) / 4, 1 - (k // 4) / 4
+
+
+# what each thing is shaped like: its cell in town_market_diff.jpg, then (share of its length, share of its radius) from foot to crown
+PRODUCE = {"orange": (0, 0.95, ((0, 0.1), (0.06, 0.5), (0.25, 0.9), (0.5, 1), (0.75, 0.9), (0.94, 0.5), (0.97, 0.14))),
+           "apple": (1, 0.92, ((0.06, 0.1), (0, 0.42), (0.22, 0.8), (0.55, 1), (0.84, 0.86), (1, 0.45), (0.88, 0.06))),
+           "lemon": (2, 1.35, ((0, 0.08), (0.06, 0.3), (0.25, 0.85), (0.5, 1), (0.75, 0.85), (0.93, 0.34), (1, 0.16))),
+           "pear": (3, 1.3, ((0.03, 0.1), (0, 0.45), (0.17, 0.92), (0.36, 1), (0.62, 0.68), (0.85, 0.44), (1, 0.12))),
+           "tomato": (4, 0.78, ((0.04, 0.1), (0, 0.5), (0.25, 0.93), (0.55, 1), (0.86, 0.8), (1, 0.42), (0.9, 0.06))),
+           "cabbage": (5, 0.9, ((0, 0.2), (0.08, 0.62), (0.3, 0.96), (0.55, 1), (0.8, 0.82), (0.95, 0.46), (1, 0.08))),
+           "potato": (6, 1.45, ((0, 0.12), (0.06, 0.5), (0.25, 0.93), (0.5, 1), (0.78, 0.86), (0.94, 0.5), (1, 0.1)))}
+
+
+def produce(m, kind, x, y, z, r, rnd):
+    """One fruit or vegetable of radius r with its middle at (x, y, z), turned its own way."""
+    k, tall, prof = PRODUCE[kind]
+    r *= rnd.uniform(0.9, 1.08)
+    t, a = (rnd.uniform(1.2, 1.57) if kind in ("lemon", "potato") else rnd.uniform(0.0, 0.5)), rnd.uniform(0, 6.28)
+    way = Vector((math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)))
+    h = 2 * r * tall
+    wrapped(m, "t_market", Vector((x, y, z)) - way * h / 2, way, [(p * h, q * r) for p, q in prof], market_cell(k), sides=8, spin=a)
+
+
+def carrots(m, x, y, z, rnd):
+    """A tied bunch lying on its side, tops toward +y."""
+    for q in range(5):
+        dx, up = (q % 3 - 1) * 0.05 + (0.025 if q > 2 else 0), 0.035 + (0.05 if q > 2 else 0)
+        wrapped(m, "t_market", (x + dx * 0.75, y - 0.26, z + up), (dx * 0.25, 0.35, 0), [(0, 0.003), (0.08, 0.011), (0.25, 0.02), (0.33, 0.026), (0.35, 0.01)], market_cell(7), sides=8, spin=rnd.uniform(0, 6))
+    fronds(m, x, y + 0.1, z + 0.05, 0.2, tiers=((5, 30, 0.9),))
+
+
+def bottle(m, x, y, z, r, h, face, rnd, k=None):
+    """A bar bottle of its own shape: foot, shoulder, neck and cap in one turning, its label toward face (radians)."""
+    k = rnd.randrange(8) if k is None else k
+    lo, hi = ((0.56, 0.72), (0.60, 0.68), (0.64, 0.70), (0.52, 0.74))[k % 4]
+    wrapped(m, "t_bottles", (x, y, z), (0, 0, 1), [(0, r * 0.9), (0.02 * h, r), (lo * h, r), ((lo * 0.45 + hi * 0.55) * h, r * 0.78), (hi * h, r * 0.36), (0.9 * h, r * 0.32), (0.91 * h, r * 0.4), (h, r * 0.4)],
+            (k / 8, 0, (k + 1) / 8, 1), sides=12, spin=face - math.pi / 2 - math.pi)
+
+
 def draped(m, mat, rings, at, sides=60, ex=1.0, ey=1.0, fold=None, hem=None):
     """Hanging cloth (B2293): a smooth lathe through [(height, radius)] pulled into folds. fold(a, h) scales the radius and
     hem(a) lifts the lowest ring, a = the angle around the body."""
@@ -20835,15 +20933,15 @@ def park_pavilion_in(m):
                     m.box("g_cream", (px + 0.08 + q * 0.17, SY - 0.046, zz + 0.13), (0.09, 0.004, 0.07))
                 u += 0.38
             elif kind == 2:                                        # a glass cookie jar
-                m.cyl("g_tan", (px + 0.1, SY, zz), 0.075, 0.12, sides=10)
+                for q in range(6):                                                          # B2556: cookies, in place of one tan drum
+                    wrapped(m, "t_market", (px + 0.1 + rc.uniform(-0.01, 0.01), SY + rc.uniform(-0.01, 0.01), zz + 0.008 + q * 0.024), (0, 0, 1),
+                            [(0, 0.02), (0.002, 0.062), (0.011, 0.07), (0.02, 0.06), (0.023, 0.02)], market_cell(8), sides=10, spin=q)
                 m.cyl("t_pane", (px + 0.1, SY, zz), 0.09, 0.2, sides=10)
                 m.cyl("g_black", (px + 0.1, SY, zz + 0.2), 0.07, 0.03, sides=10)
                 u += 0.26
             else:                                                  # syrup bottles
                 for q in range(3):
-                    bm_ = rc.choice(("t_red", "g_tan", "t_green", "g_orange"))
-                    m.cyl(bm_, (px + 0.04 + q * 0.08, SY, zz), 0.03, 0.2, sides=6)
-                    m.cyl("g_black", (px + 0.04 + q * 0.08, SY, zz + 0.2), 0.012, 0.06, sides=6)
+                    bottle(m, px + 0.04 + q * 0.085, SY, zz, 0.034, 0.27, -math.pi / 2 + rc.uniform(-0.4, 0.4), rc)      # B2556
                 u += 0.28
             u += 0.06
     espresso_machine(m, 3.9, y1 - 1.15, 0.6 + 1.16)
@@ -21168,14 +21266,8 @@ def old_town_in(m):
         zz = F + 1.2 + 0.12 + j * (1.8 - 0.1) / 3
         u = -2.85
         while u < 2.8:
-            bm_ = rb.choice(("t_green", "t_green", "g_tan", "g_tan", "t_pane", "t_red", "g_black"))
-            r_, bh = rb.uniform(0.035, 0.05), rb.uniform(0.22, 0.32)
-            px = 3.0 + u + r_
-            m.cyl(bm_, (px, y1 - 0.3, zz), r_, bh * 0.66, sides=10)
-            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.66), r_, bh * 0.14, sides=10, r1=r_ * 0.35)
-            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.8), r_ * 0.35, bh * 0.2, sides=10)
-            if rb.random() < 0.5:
-                m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.3, 0.004, bh * 0.25))   # a label
+            r_, bh = rb.uniform(0.035, 0.046), rb.uniform(0.24, 0.34)
+            bottle(m, 3.0 + u + r_, y1 - 0.3, zz, r_, bh, -math.pi / 2 + rb.uniform(-0.5, 0.5), rb)       # B2545
             u += 2 * r_ + rb.uniform(0.02, 0.06)
     # B1285: a real fireplace (it was a stone box with a black panel and an orange cone): a coursed stone
     # surround round the opening with a sooty firebox, a raised stone hearth, an iron grate with burning
@@ -21302,55 +21394,71 @@ def old_town_in(m):
 
 
 def _market_crate(m, x, y, z, word, k, sg, cols):
-    """What one tipped crate on a market stall holds (B1522: every stall sold the same colored drums): round fruit and
-    vegetables, cheese wheels, loaves, fish on ice, honey jars, eggs, sacks of spice, cuts of meat, or pots of flowers."""
+    """What one tray on a market stall holds (B1522: every stall sold the same colored drums; B2544: real fruit, fish and
+    bread in place of plain balls): z = the top of the tray's floor."""
+    import random as _r
+    rnd = _r.Random(k * 7 + len(word) * 31)
     c = lambda q: cols[q % len(cols)]
-    if word in ("FRUIT", "VEGGIES", "EGGS"):
-        rr = {"FRUIT": 0.115, "VEGGIES": 0.125, "EGGS": 0.075}[word]
-        nx, ny = (4, 3) if word != "EGGS" else (6, 4)
+    def heap(kind, r, nx, ny, top):
         for q in range(nx * ny):
-            ball(m, c(k) if word != "EGGS" else c(q // nx), x - 0.38 + 0.76 * (q % nx) / (nx - 1), y - 0.28 + 0.56 * (q // nx) / (ny - 1), z + rr * 0.8, rr, sides=8)
-        if word != "EGGS":
-            for q in range(4):
-                ball(m, c(k), x - 0.22 + 0.44 * (q % 2), y - 0.13 + 0.26 * (q // 2), z + rr * 2.2, rr, sides=8)
+            produce(m, kind, x - 0.47 + 0.94 * (q % nx + 0.5) / nx + rnd.uniform(-0.01, 0.01), y - 0.42 + 0.84 * (q // nx + 0.5) / ny + rnd.uniform(-0.01, 0.01), z + r * 0.86, r, rnd)
+        for q in range(top):
+            produce(m, kind, x - 0.24 + 0.24 * (q % 3), y - 0.15 + 0.28 * (q // 3) + rnd.uniform(-0.02, 0.02), z + r * 2.25, r, rnd)
+    if word == "FRUIT":
+        heap(("orange", "apple", "lemon", "pear")[k], (0.085, 0.085, 0.07, 0.072)[k], 5, 4, 6)
+    elif word == "VEGGIES":
+        if k == 2:
+            for q in range(8):
+                carrots(m, x - 0.36 + 0.24 * (q % 4) + (0.05 if q > 3 else 0), y - 0.08 + (0.14 if q > 3 else -0.05), z + (0.085 if q > 3 else 0.0), rnd)
+        else:
+            heap(("tomato", "cabbage", "", "potato")[k], (0.08, 0.14, 0, 0.072)[k], *((3, 2, 0) if k == 1 else (5, 4, 6)))
+    elif word == "EGGS":
+        for q in range(24):
+            ball(m, c(q // 6), x - 0.38 + 0.76 * (q % 6) / 5, y - 0.28 + 0.56 * (q // 6) / 3, z + 0.045, 0.055, sides=10)
     elif word == "CHEESE":
         for q in range(4):
-            xx, yy = x - 0.22 + 0.44 * (q % 2), y - 0.2 + 0.4 * (q // 2)
+            xx, yy = x - 0.23 + 0.46 * (q % 2), y - 0.2 + 0.4 * (q // 2)
             for t in range(1 + (q + k) % 3):
-                m.cyl(c(q + t), (xx, yy, z + t * 0.105), 0.19, 0.1, sides=16)
+                r = 0.185 - 0.012 * t
+                wrapped(m, "t_market", (xx, yy, z + t * 0.1), (0, 0, 1), [(0, 0.02), (0, r - 0.02), (0.02, r), (0.078, r), (0.098, r - 0.02), (0.098, 0.02)], market_cell(9 + (q + t + k) % 2), sides=18, spin=q)
     elif word == "BREAD":
-        for q in range(5):
-            xx, e = x - 0.36 + 0.18 * q, 0.32 if k % 2 else 0.2
-            rod(m, c(q % 2), (xx, y, z + 0.07), (xx, y + e, z + 0.07), 0.085, 0.035, sides=10)
-            rod(m, c(q % 2), (xx, y, z + 0.07), (xx, y - e, z + 0.07), 0.085, 0.035, sides=10)
+        for q in range(8 if k % 2 else 5):
+            xx, yy, e, r = (x - 0.33 + 0.22 * (q % 4), y - 0.2 + 0.4 * (q // 4), 0.18, 0.085) if k % 2 else (x - 0.38 + 0.19 * q, y, 0.36, 0.06)
+            for v in wrapped(m, "t_market", (xx, yy - e, z), (rnd.uniform(-0.08, 0.08), 1, 0), [(p * 2 * e, w * r) for p, w in ((0, 0.1), (0.03, 0.5), (0.14, 0.9), (0.4, 1), (0.7, 0.98), (0.9, 0.78), (0.97, 0.45), (1, 0.1))], market_cell(8), sides=12, spin=math.pi / 2):
+                v.co.z = z + max(0.0, (v.co.z - z) * 0.85 + 0.6 * r)
     elif word == "FISH":
         m.box("t_white", (x, y, z + 0.03), (0.94, 0.84, 0.08))                    # crushed ice
-        for q in range(4):
-            xx, yy = x - 0.33 + 0.22 * q, y - 0.05
-            rod(m, "t_steel", (xx, yy, z + 0.1), (xx, yy + 0.22, z + 0.1), 0.065, 0.02, sides=10)
-            rod(m, "t_steel", (xx, yy, z + 0.1), (xx, yy - 0.3, z + 0.1), 0.065, 0.018, sides=10)
-            m.box("t_wall_gray", (xx, yy - 0.34, z + 0.1), (0.13, 0.1, 0.015))
+        for q in range(5):
+            xx = x - 0.36 + 0.18 * q
+            vs = wrapped(m, "t_market", (xx, y - sg * 0.34, z + 0.1), (0, sg, 0), [(0.62 - p, w) for p, w in ((0.62, 0.008), (0.58, 0.034), (0.5, 0.06), (0.38, 0.074), (0.22, 0.056), (0.08, 0.022), (0.03, 0.02))],
+                         (0.75, 0.0, 1.0, 0.125), sides=12, spin=-math.pi)
+            for v in vs:
+                v.co.z = z + 0.1 + (v.co.z - z - 0.1) * 0.5
+            tail = [(xx - 0.016, y + sg * 0.24), (xx + 0.016, y + sg * 0.24), (xx + 0.075, y + sg * 0.34), (xx, y + sg * 0.31), (xx - 0.075, y + sg * 0.34)]
+            plate(m, "t_aquafloor", tail if sg > 0 else tail[::-1], z + 0.093, z + 0.105)
     elif word == "HONEY":
         for q in range(12):
             xx, yy = x - 0.36 + 0.24 * (q % 4), y - 0.26 + 0.26 * (q // 4)
-            m.cyl(("g_orange", "t_petal", "g_clay")[(q + k) % 3], (xx, yy, z), 0.075, 0.17, sides=12)
-            m.cyl("t_white", (xx, yy, z + 0.17), 0.078, 0.03, sides=12)
+            wrapped(m, "t_bottles", (xx, yy, z), (0, 0, 1), [(0, 0.06), (0.012, 0.07), (0.13, 0.07), (0.155, 0.055), (0.165, 0.055)],
+                    (5 / 8, 0.0, 6 / 8, 0.7), sides=14, spin=(-sg * math.pi / 2) - 1.5 * math.pi)
+            m.cyl("t_brass", (xx, yy, z + 0.155), 0.062, 0.03, sides=14)
     elif word == "SPICES":
         for q in range(4):
-            xx, yy = x - 0.22 + 0.44 * (q % 2), y - 0.2 + 0.4 * (q // 2)
-            m.cyl("g_tan", (xx, yy, z), 0.16, 0.18, sides=14, r1=0.19)
-            m.cyl(c(q + k), (xx, yy, z + 0.17), 0.175, 0.13, sides=14, r1=0.02)
+            xx, yy = x - 0.23 + 0.46 * (q % 2), y - 0.2 + 0.4 * (q // 2)
+            smooth_lathe(m, "t_sack", [((xx, yy, z + h), r) for h, r in ((0, 0.15), (0.03, 0.18), (0.12, 0.185), (0.19, 0.17), (0.215, 0.185), (0.225, 0.175), (0.2, 0.155))], sides=16)
+            wrapped(m, "t_market", (xx, yy, z + 0.19), (0, 0, 1), [(0, 0.16), (0.035, 0.12), (0.075, 0.06), (0.095, 0.01)], market_cell(13 + (q + k) % 2), sides=14)
     elif word == "MEAT":
         for q in range(4):
             if k % 2:
-                rod(m, "g_leather", (x - 0.36, y - 0.27 + 0.18 * q, z + 0.05), (x + 0.36, y - 0.27 + 0.18 * q, z + 0.05), 0.05, sides=10)
+                for e in range(6):                                                  # a string of six links
+                    wrapped(m, "t_market", (x - 0.42 + 0.14 * e, y - 0.3 + 0.2 * q, z + 0.036), (1, 0.16 * (-1) ** e, 0), [(0, 0.006), (0.012, 0.022), (0.035, 0.034), (0.1, 0.034), (0.125, 0.022), (0.137, 0.006)], market_cell(11), sides=8)
             else:
-                m.box("t_red", (x - 0.3 + 0.2 * q, y, z + 0.05), (0.13, 0.55, 0.1))
-                m.box("g_cream", (x - 0.235 + 0.2 * q, y, z + 0.05), (0.02, 0.55, 0.102))
+                for v in wrapped(m, "t_market", (x - 0.33 + 0.22 * q, y - 0.3, z + 0.045), (0, 1, 0), [(0, 0.02), (0.03, 0.07), (0.12, 0.1), (0.34, 0.095), (0.52, 0.07), (0.58, 0.02)], market_cell(12), sides=14, spin=math.pi / 2):
+                    v.co.z = z + max(0.0, 0.045 + (v.co.z - z - 0.045) * 0.55)
     else:                                                                         # flowers: tin pots of leaves and blooms
         for q in range(2):
             xx = x - 0.24 + 0.48 * q
-            m.cyl("t_steel", (xx, y, z), 0.15, 0.26, sides=14, r1=0.18)
+            m.cyl("t_galv", (xx, y, z), 0.15, 0.26, sides=14, r1=0.18)
             fronds(m, xx, y, z + 0.22, 0.34, tiers=((7, 40, 0.9),))
             for t in range(6):
                 a = t * 1.05 + q
@@ -21360,7 +21468,8 @@ def _market_crate(m, x, y, z, word, k, sg, cols):
 
 
 def slat_crate(m, x, y, z, w=0.9, d=0.6, h=0.42, fill=None):
-    """An open wooden produce crate: corner posts, slatted sides with gaps, a floor, and a heap of round goods in it."""
+    """An open wooden produce crate: corner posts, slatted sides with gaps, a floor, and a heap of one kind of PRODUCE in it."""
+    import random as _r
     m.box("t_wood", (x, y, z + 0.02), (w - 0.04, d - 0.04, 0.03))
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -21371,28 +21480,61 @@ def slat_crate(m, x, y, z, w=0.9, d=0.6, h=0.42, fill=None):
             m.box("t_wood", (x, y + e * (d / 2 - 0.005), zz), (w, 0.02, 0.1))
             m.box("t_wood", (x + e * (w / 2 - 0.005), y, zz), (0.02, d - 0.03, 0.1))
     if fill:
-        m.box("g_tan", (x, y, z + h * 0.55), (w - 0.08, d - 0.08, 0.04))
+        rnd = _r.Random(int(100 * abs(x)) + int(10 * z))
+        m.box("t_sack", (x, y, z + h * 0.55), (w - 0.08, d - 0.08, 0.04))
         for q in range(12):
-            ball(m, fill, x - 0.3 * w + 0.2 * w * (q % 4), y - 0.27 * d + 0.27 * d * (q // 4), z + h * 0.72, 0.1, sides=8)
+            produce(m, fill, x - w / 2 + 0.12 + (w - 0.24) * (q % 4) / 3, y - d / 2 + 0.12 + (d - 0.24) * (q // 4) / 2, z + h * 0.72 + rnd.uniform(0, 0.02), 0.098, rnd)
 
 
-def market_stall(m, x, y, sg, col, fill):
-    """The carpentry of one stall: a boarded counter with a painted front, a kick board, a scalloped price rail, front
-    posts under the awning, a hanging lamp and slatted crates behind. sg = the side away from the aisle."""
+def price_card(m, x, y, z, sg, k, w=0.2):
+    """A little slate with a chalked price, facing the aisle (-sg along y)."""
+    m.box("t_wood_old", (x, y, z), (w, 0.012, w))
+    yy, e = y - sg * 0.0075, w / 2
+    q = [(x - sg * e, z - e, 0), (x + sg * e, z - e, 1), (x + sg * e, z + e, 1), (x - sg * e, z + e, 0)]
+    vs = [m.bm.verts.new((a, yy, b)) for a, b, u in q]
+    f = m.bm.faces.new(vs)
+    f.material_index = m.slot("t_market")
+    f.normal_update()
+    m.faced[f] = f.normal.copy()
+    m.own_uv[f] = {v: (0.75 + 0.125 * (k % 2 + u), 0.125 if b < z else 0.25) for v, (a, b, u) in zip(vs, q)}
+
+
+def market_awning(m, x, y, sg, a, b):
+    """Nine stripes of canvas in two colors, sagging a little between its rails, with a scalloped edge over the aisle (B2544)."""
+    for q in range(9):
+        mt, xc = (a, b)[q % 2], x - 2.4 + 0.6 * q
+        top = []
+        for j in range(8):
+            t = j / 7                                                       # 0 at the aisle, 1 at the back
+            top.append((y - sg * 1.42 + sg * 2.84 * t, 2.36 + 0.48 * t - 0.09 * math.sin(math.pi * t)))
+        top.sort()
+        m.prism(mt, [(u, v - 0.02) for u, v in top] + top[::-1], 'x', xc - 0.3, xc + 0.3)
+        yy = y - sg * 1.43
+        m.prism(mt, [(xc + 0.298 * -math.cos(math.pi * j / 8), 2.19 - 0.1 * math.sin(math.pi * j / 8)) for j in range(9)] + [(xc + 0.298, 2.37), (xc - 0.298, 2.37)], 'y', yy - 0.012, yy + 0.012)
+    for yy, zz in ((y - sg * 1.38, 2.34), (y + sg * 1.38, 2.81)):
+        m.box("t_wood_old", (x, yy, zz - 0.03), (5.3, 0.06, 0.06))
+
+
+def market_stall(m, x, y, sg, col, fill, threes=True):
+    """The carpentry of one stall: painted boards between stiles, a kick board, a counter rail, front posts under the awning,
+    a slate with the price in every tray and slatted crates behind. sg = the side away from the aisle."""
     f = y - sg * 1.1
-    for k in range(10):                                                   # boards with shadow gaps, painted
-        m.box(col, (x - 2.25 + 0.5 * k, f - sg * 0.02, 0.56), (0.46, 0.05, 0.72))
-    m.box("t_wood_old", (x, f - sg * 0.03, 0.12), (5.04, 0.06, 0.16))
+    for k in range(5):
+        m.box(col, (x - 2.0 + 1.0 * k, f - sg * 0.02, 0.56), (0.9, 0.05, 0.72))
+    for k in range(6):
+        m.box("t_wood", (x - 2.49 + 0.996 * k, f - sg * 0.03, 0.56), (0.09, 0.07, 0.74))
+    m.box("t_wood_old", (x, f - sg * 0.03, 0.12), (5.04, 0.08, 0.16))
     m.box("t_wood", (x, f - sg * 0.05, 0.97), (5.12, 0.12, 0.08))
     for sx in (-1, 1):
         m.box(col, (x + sx * 2.52, y, 0.56), (0.05, 2.1, 0.72))
-        m.box("t_wood", (x + sx * 2.42, f - sg * 0.16, 1.2), (0.09, 0.09, 2.4))
-        m.beam("t_wood", (x + sx * 2.42, f - sg * 0.16, 2.0), (x + sx * 2.42, f + sg * 0.42, 2.42), 0.05)
-    for k in range(4):                                                    # a price card on a stick in every crate
+        for e in (-1.02, 0, 1.02):
+            m.box("t_wood", (x + sx * 2.53, y + e, 0.56), (0.06, 0.08, 0.74))
+        m.box("t_wood", (x + sx * 2.42, f - sg * 0.16, 1.17), (0.09, 0.09, 2.34))
+        m.beam("t_wood", (x + sx * 2.42, f - sg * 0.16, 2.0), (x + sx * 2.42, f + sg * 0.3, 2.34), 0.05)
+    for k in range(4):                                                    # a price on a stick in every tray
         cx = x - 1.8 + 1.2 * k
         m.box("t_steel", (cx + 0.36, y - sg * 0.72, 1.38), (0.015, 0.015, 0.3))
-        m.box("t_white", (cx + 0.36, y - sg * 0.735, 1.54), (0.22, 0.012, 0.15))
-        m.box("t_red", (cx + 0.36, y - sg * 0.745, 1.54), (0.12, 0.01, 0.035))
+        price_card(m, cx + 0.36, y - sg * 0.735, 1.56, sg, k if threes is True else threes)
     for k in range(3):
         slat_crate(m, x - 1.5 + k * 1.5, y + sg * 1.62, 0.04, fill=fill if k != 1 else None)
     slat_crate(m, x - 1.5, y + sg * 1.62, 0.46, fill=fill)
@@ -21415,7 +21557,6 @@ def lm_markethall_in(m):
     m.box("t_iron", (0, 0, 13.75), (50, 0.4, 0.3))
     # the stalls (B760 realism): produce in crates, hanging name boards, scales, a flower stall, a cheese counter,
     # a bakery stall, and a cafe corner with tables under the glass roof
-    cols = ["t_red", "t_green", "t_canvas", "t_blue"]
     names = ["FRUIT", "VEGGIES", "FLOWERS", "CHEESE", "BREAD", "FISH", "HONEY", "EGGS", "SPICES", "MEAT"]
     goods = (("g_orange", "g_leaf", "t_petal", "t_red"), ("t_green", "g_leaf", "g_orange", "g_tan"),
              ("t_red", "t_plaster_rose", "t_petal", "t_white"), ("t_petal", "t_white", "t_petal", "g_orange"),
@@ -21429,24 +21570,22 @@ def lm_markethall_in(m):
                 continue
             sg = -1 if y < 0 else 1
             m.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))
-            tip = math.radians(10 if y < 0 else -10)
-            for q in range(9):                                      # a striped canvas awning with a hanging edge
-                mt = cols[(i + j) % 4] if q % 2 == 0 or cols[(i + j) % 4] == "t_canvas" and q % 4 == 1 else "t_white"
-                if cols[(i + j) % 4] == "t_canvas":
-                    mt = ("t_canvas", "g_orange")[q % 2]
-                m.box(mt, (x - 2.4 + 0.6 * q, y, 2.6), (0.6, 2.8, 0.05), rot=(tip, 0, 0))
-                m.box(mt, (x - 2.4 + 0.6 * q, y - sg * 1.38, 2.6 - 0.24 - 0.1), (0.58, 0.03, 0.22 + 0.05 * (q % 2)))
+            market_awning(m, x, y, sg, *(("t_canvas_red", "t_canvas"), ("t_canvas_green", "t_canvas"), ("t_canvas", "t_canvas_gold"), ("t_canvas_blue", "t_canvas"))[(i + j) % 4])
             g = goods[n % len(goods)]
             for k in range(4):                                      # crates of goods, tipped toward the aisle
-                m.box("t_wood_old", (x - 1.8 + 1.2 * k, y - sg * 0.35, 1.08), (1.0, 0.9, 0.16))
+                cx, cy = x - 1.8 + 1.2 * k, y - sg * 0.35
+                m.box("t_wood_old", (cx, cy, 1.08), (1.0, 0.9, 0.16))
+                for e in (-1, 1):                                       # the tray's raised rim
+                    m.box("t_wood", (cx, cy + e * 0.46, 1.13), (1.06, 0.025, 0.2))
+                    m.box("t_wood", (cx + e * 0.515, cy, 1.13), (0.025, 0.9, 0.2))
                 _market_crate(m, x - 1.8 + 1.2 * k, y - sg * 0.35, 1.16, names[n % len(names)], k, sg, g)
-            m.cyl("t_wood", (x - 2.4, y + sg * 1.2, 0), 0.06, 2.6, sides=6)
-            m.cyl("t_wood", (x + 2.4, y + sg * 1.2, 0), 0.06, 2.6, sides=6)
+            for e in (-1, 1):
+                m.cyl("t_wood", (x + e * 2.4, y + sg * 1.25, 0), 0.06, 2.74, sides=10)
             m.box("t_wood_old", (x, y - sg * 1.25, 1.98), (2.6, 0.05, 0.42))     # the stall's name board
             text(m, names[n % len(names)], x, y - sg * 1.28, 1.98, 0.26, "t_white", depth=0.02)
             m.box("t_iron", (x + 1.8, y + sg * 0.5, 1.15), (0.5, 0.35, 0.3))  # scales
             m.cyl("t_iron", (x + 1.8, y + sg * 0.5, 1.3), 0.22, 0.03, sides=12)
-            market_stall(m, x, y, sg, ("t_red", "t_green", "t_siding_yellow", "t_blue")[(i + j) % 4], g[0] if names[n % len(names)] in ("FRUIT", "VEGGIES") else None)
+            market_stall(m, x, y, sg, ("t_stall_red", "t_stall_green", "t_stall_yellow", "t_stall_blue")[(i + j) % 4], {"FRUIT": "apple", "VEGGIES": "potato"}.get(names[n % len(names)]), {"FRUIT": True, "VEGGIES": True, "FLOWERS": 1, "BREAD": 1}.get(names[n % len(names)], 0))
             n += 1
     for k in range(4):                                              # the cafe at the east end
         cafe_set(m, 19.0 + (k % 2) * 3.0, -4.0 + (k // 2) * 4.0, 0.0)
@@ -22348,10 +22487,11 @@ def main():
                     o.name = o.data.name = o.name.replace("_Inside_R", "_R") + "_Inside"
                 parts.append(o)
         if name == "LM_HorseMarket":                       # B1984: its stacked hay blocks become soft, tied bales
-            import town_bales
+            import town_bales, town_muck
             for o in parts:
                 if "_Far" not in o.name:
                     town_bales.soften(o)
+                    town_muck.yard(o)                          # the muck heap and the round hay feeders
         export(parts + list(res[3]() if len(res) > 3 else []), name)
         if name.startswith("Lm"):                         # the world thread's own models: only their hall lamps
             out[name] = {"m": name}
