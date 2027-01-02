@@ -449,10 +449,11 @@ barn = m.finish()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import straw_bed
 straw_bed.lay(barn, straw_bed.barn_beds())
-import stall_boards, barn_shell, hay_bales
+import stall_boards, barn_shell, hay_bales, hung_gear
 stall_boards.dress(barn)
 barn_shell.shell(barn)
 hay_bales.bales(barn)
+hung_gear.dress(barn, "Barn")                            # halters, lead ropes, hay fork and broom (B1984)
 export([barn], "Barn")
 with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
     _json.dump(_lean, f, indent=1)
