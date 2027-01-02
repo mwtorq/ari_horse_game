@@ -88,7 +88,7 @@ namespace World.EditorTools
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
             { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1f, 0.985f, 0.95f), 0.06f, 0f, 0.68f) },      // B2214: white plaster (it read tan)
-            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.75f, 0.71f, 0.63f)) },     // B2182: painted plaster (it read as brown board)
+            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.85f, 0.84f, 0.815f)) },     // B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
@@ -97,9 +97,9 @@ namespace World.EditorTools
             // under counters (build_landmarks shade/room_shade). Each sheet darkens about 10%; overlaps stack in soft steps.
             { "t_corner", new Spec(Tex + "town_corner_diff.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // B2150: the soft shade in a room's corners (make_surface_tex.corner)
             { "t_palmleaf", new Spec(Tex + "town_palmleaf_diff.jpg", null, Color.white, 0.25f) },   // B2150: the potted palms' leaves
-            { "t_paper_gold", new Spec(Tex + "town_paper_gold_diff.jpg", null, Color.white, 0.08f) },       // B2169: wallpaper in the Crown Hotel
+            { "t_paper_gold", new Spec(Tex + "town_paper_gold_diff.jpg", null, C(0.94f, 0.95f, 1f), 0.08f) },       // B2169: wallpaper in the Crown Hotel
             { "t_paper_blue", new Spec(Tex + "town_paper_blue_diff.jpg", null, Color.white, 0.08f) },       // and in the Riverside Apartments
-            { "t_acoustic", new Spec(Tex + "town_acoustic_diff.jpg", null, C(0.80f, 0.79f, 0.75f)) },       // B2169: ceiling tiles, drawn unlit like t_hall_ceiling
+            { "t_acoustic", new Spec(Tex + "town_acoustic_diff.jpg", null, C(0.84f, 0.84f, 0.83f)) },       // B2169: ceiling tiles, drawn unlit like t_hall_ceiling
             { "t_damask", new Spec(Tex + "town_damask_diff.jpg", null, C(0.82f, 0.74f, 0.74f), 0.12f) },       // B2150: silk on the opera foyer's wall
             { "t_linen", new Spec(Tex + "town_paint_diff.jpg", null, C(0.93f, 0.92f, 0.88f), 0.03f) },   // B2150: tablecloths
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
@@ -2542,6 +2542,26 @@ namespace World.EditorTools
             }
         }
 
+        // Lamps under an open roof, in the barns of the City Horse Market or on a ride: these still shine all round (B2306).
+        static readonly HashSet<string> OpenLamps = new HashSet<string>
+        {
+            "LM_HorseMarket", "LM_FerrisWheel", "LM_Carousel", "LM_Zoo", "LmBandshell", "LmLanternGate", "LmMonument", "LmStadium", "LmWaterTower",
+        };
+
+        /// <summary>How strong a hall's lamp is (B2306): what it takes to light the floor under it from its own height, a little less
+        /// under a low ceiling (people stand close to those lamps), and shared with the lamps near it.</summary>
+        static float HallLampPower(float[] lamps, int i)
+        {
+            float h = Mathf.Max(lamps[i + 1], 2.5f), shared = 0f;
+            for (int j = 0; j + 4 < lamps.Length; j += 5)
+            {
+                float dx = lamps[i] - lamps[j], dz = lamps[i + 2] - lamps[j + 2], hj = Mathf.Max(lamps[j + 1], 2.5f);
+                float part = hj * hj / (hj * hj + dx * dx + dz * dz);
+                shared += part * part;
+            }
+            return Mathf.Lerp(0.55f, 0.95f, (h - 3f) / 3f) * h * h / shared;
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
@@ -2570,11 +2590,25 @@ namespace World.EditorTools
                     hall.color = panels ? new Color(1f, 0.95f, 0.85f) : new Color(1f, 0.90f, 0.74f);
                     hall.intensity = hallLamps[i + 3] * (panels ? 0.83f : 0.92f);
                     hall.range = hallLamps[i + 4];
+                    if (!OpenLamps.Contains(model) && !model.StartsWith("Ridge"))
+                    {
+                        // B2306: a hall's lamps shine down, as strong as their height needs. In true color (B2268) a bare point of light
+                        // gave the floor a tenth of what the fill light did, so every wall, floor and column had one flat tone, with a
+                        // hot spot on the ceiling. Tried out on copies of 18 halls whose match was checked against build 3769's stills.
+                        hall.type = LightType.Spot;
+                        hallGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        hall.spotAngle = 155f;
+                        hall.innerSpotAngle = 40f;
+                        hall.color = panels ? new Color(1f, 0.97f, 0.92f) : new Color(1f, 0.93f, 0.82f);
+                        hall.intensity = HallLampPower(hallLamps, i);
+                        hall.range = Mathf.Max(hallLamps[i + 4], 2.6f * hallLamps[i + 1]);
+                    }
                     // The first lamp of a city hall casts soft shadows (B1038), so its columns, desks and counters
-                    // ground the room; URP draws them only on 4 GB+ devices and within the shadow distance.
+                    // ground the room; URP draws them only on 4 GB+ devices and within the shadow distance. They start
+                    // 1.2 m below the lamp, so a chandelier's own arms throw none (B2306).
                     bool shadowed = i == 0 && ShadowLampModels.Contains(model);
                     hall.shadows = shadowed ? LightShadows.Soft : LightShadows.None;
-                    if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
+                    if (shadowed) { hall.shadowStrength = 0.65f; hall.shadowNearPlane = 1.2f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
             if (RoomLamps.TryGetValue(model, out var roomLamps))
