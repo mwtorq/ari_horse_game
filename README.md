@@ -330,7 +330,7 @@ Each sport has a venue out in the countryside, with a host:
   - Roads and lanes that run through thick forest, like those through the Dark Forest, are paler dirt across their full width so they stand out under the trees (B1978).
   - The three lanes from your ranch have soft grassy edges and a strip of worn grass down the middle between the wheel tracks (B2162).
   - The Dark Forest's pines have rough brown bark and bare lower trunks, so you can see between them.
-  - Its fallen trunks lie across the slopes, flat on the ground from end to end (B2515).
+  - Its fallen trunks lie across the slopes, flat on the ground from end to end and beside the standing trees (B2515).
   - Brook stones, boulders, fallen branches, ferns and bank willows all over the country lean with the slope they stand on, with no air under their low side (B2519).
   - The air under its boughs is damp and gray-green, so each row of trunks fades behind the one before.
   - Every pine's trunk is round and spreads into uneven root ridges at the ground, and its boughs show from below.
@@ -638,6 +638,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Sports Center's lobby has a speckled stone floor with the City Gallopers' crest set in it inside a blue and brass ring (B2506).
   - Clothes in the department store and the mall are woven cloth with shaded folds, and the shop dresses have a collar, buttons and a belt buckle (B2507).
   - Folded clothes on the stores' tables and shelves lie in soft piles with rolled edges (B2508).
+  - Small framed pictures in the shops are oil paintings of horses, hills and a cabin, and the cash registers are aged brass (B2516).
+  - Shirts, jackets and jeans in the clothing, tack and general stores hang full and round, and folded ones keep the true size of their plaid (B2517).
   - The flags at the Post Office, the Police Station and the observation tower ripple, and the City Zoo's wall has printed banners of its zebras, penguins, macaws and bison (B2464).
   - Its cast-iron columns are painted cream with molded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug around an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
@@ -930,6 +932,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Polo Field is mowed in bands, and its chalk lines run uneven, as a line marker leaves them.
   - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
   - Line Camp's saddle shed is gray boards, with Western saddles and woven blankets on its racks and a tin bucket (B2490).
+  - The log cabin at Mountain Hut, the Ranger Station, Line Camp and Trapper's Cabin has weathered logs with drying cracks, a porch of gray boards, plank steps on laid stone and a half-log bench (B2512).
+  - Inside it, a plank door stands on ledges and strap hinges, a boarded bunk and a strapped chest line the walls, and split firewood fills the wood box.
   - The chuck wagons have iron-tired wheels, canvas laced over bent bows, a cook's box of drawers and shelves with tins and cups, a water barrel on a shelf, and a coffee pot and dutch oven on the let-down table (B2500).
   - Barn lanterns with a flame behind glass light the Gem Mine, the caves, the desert homes, the rail station and the camp tents.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.

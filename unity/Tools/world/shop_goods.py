@@ -267,50 +267,20 @@ TRADE_PRINTS = {"tack": (0, 1), "feed": (0, 1), "treats": (0, 1), "sales": (0, 1
                 "fish": (3,)}
 
 
-def _paintings():
-    """Four small framed landscapes, 2 x 2 (original, procedural): meadow with a fence, mountains, red barn, sunset."""
-    S, h = 512, 256
-    im = Image.new("RGB", (S, S))
-    d = ImageDraw.Draw(im)
-    rnd = random.Random(31)
-    def sky(x0, y0, top, bot):
-        for y in range(h):
-            t = y / h
-            d.line([(x0, y0 + y), (x0 + h, y0 + y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bot)))
-    for k in range(4):
-        x0, y0 = (k % 2) * h, (k // 2) * h
-        if k == 3:
-            sky(x0, y0, (250, 150, 70), (120, 60, 90))
-            d.ellipse([x0 + 100, y0 + 120, x0 + 156, y0 + 176], fill=(255, 210, 120))
-        else:
-            sky(x0, y0, (110, 160, 215), (215, 230, 240))
-        if k == 1:
-            for j in range(3):
-                cx = x0 + 40 + j * 80 + rnd.randint(-10, 10)
-                d.polygon([(cx - 70, y0 + 170), (cx, y0 + 70 + rnd.randint(0, 30)), (cx + 70, y0 + 170)], fill=(95, 100, 120))
-                d.polygon([(cx - 16, y0 + 100), (cx, y0 + 78), (cx + 16, y0 + 100)], fill=(240, 240, 245))
-        ground = (110, 140, 60) if k != 3 else (70, 60, 45)
-        d.polygon([(x0, y0 + 170), (x0 + 90, y0 + 150), (x0 + 180, y0 + 165), (x0 + h, y0 + 150), (x0 + h, y0 + h), (x0, y0 + h)], fill=ground)
-        if k == 0:
-            for j in range(9):
-                fx = x0 + 10 + j * 30
-                d.rectangle([fx, y0 + 175, fx + 5, y0 + 215], fill=(240, 235, 225))
-            for fy in (183, 200):
-                d.rectangle([x0, y0 + fy, x0 + h, y0 + fy + 4], fill=(240, 235, 225))
-        if k == 2:
-            d.rectangle([x0 + 80, y0 + 120, x0 + 180, y0 + 190], fill=(150, 35, 30))
-            d.polygon([(x0 + 72, y0 + 122), (x0 + 130, y0 + 85), (x0 + 188, y0 + 122)], fill=(80, 75, 70))
-            d.rectangle([x0 + 115, y0 + 145, x0 + 145, y0 + 190], fill=(235, 225, 210))
-        if k == 3:
-            # a horse and rider seen against the sunset
-            hx, hy = x0 + 150, y0 + 190
-            d.ellipse([hx - 30, hy - 22, hx + 26, hy + 2], fill=(25, 20, 25))
-            d.polygon([(hx + 20, hy - 18), (hx + 42, hy - 44), (hx + 52, hy - 38), (hx + 30, hy - 8)], fill=(25, 20, 25))
-            for lx in (-24, -12, 10, 20):
-                d.rectangle([hx + lx, hy - 4, hx + lx + 4, hy + 26], fill=(25, 20, 25))
-            d.rectangle([hx - 6, hy - 46, hx + 4, hy - 18], fill=(25, 20, 25))
-            d.ellipse([hx - 8, hy - 58, hx + 6, hy - 44], fill=(25, 20, 25))
-    return im.filter(ImageFilter.GaussianBlur(1.2))
+def _town_art(tex_dir, col, row, box=(0.0, 0.0, 1.0, 1.0), size=256):
+    """Part of one of the game's own oil paintings (town_art_diff.png, 4 x 4), as the halls and homes hang."""
+    im = Image.open(os.path.join(tex_dir, "town_art_diff.png")).convert("RGB")
+    t = im.width / 4
+    a, b, c, d = box
+    return im.crop((int((col + a) * t), int((row + b) * t), int((col + c) * t), int((row + d) * t))).resize((size, size), Image.LANCZOS)
+
+
+def _paintings(tex_dir):
+    """Four small framed pictures, 2 x 2: a gray horse, hills, a log cabin and a pinto's head (B2516: they were flat cartoons)."""
+    im = Image.new("RGB", (512, 512))
+    for k, (col, row) in enumerate(((0, 0), (1, 2), (2, 2), (3, 2))):
+        im.paste(_town_art(tex_dir, col, row, (0.02, 0.02, 0.98, 0.98)), ((k % 2) * 256, (k // 2) * 256))
+    return im
 
 
 # Chalkboard price lists, by kind of shop (4 boards, 2 x 2 in one block).
@@ -629,7 +599,7 @@ class Library:
         at.add("bread", _noise(128, (175, 110, 50), 16, 16), bump=1.0, smooth=0.25)
         at.add("iron", _noise(128, (58, 58, 60), 14, 17), metal=0.9, smooth=0.35)
         at.add("steel", _noise(128, (175, 178, 182), 6, 18), metal=1.0, smooth=0.6)
-        at.add("gold", _noise(128, (215, 170, 70), 6, 19), metal=1.0, smooth=0.8)
+        at.add("gold", _noise(128, (190, 148, 84), 7, 19), metal=1.0, smooth=0.68)             # B2516: aged brass (it read as yellow plastic)
         at.add("silver", _noise(128, (210, 210, 215), 4, 20), metal=1.0, smooth=0.85)
         at.add("gem", _columns([(c,) for c in ((180, 20, 40), (30, 60, 190), (30, 150, 80), (240, 240, 250))],
                                lambda d, b, it: d.rectangle(b, fill=it[0])), smooth=0.95)
@@ -643,10 +613,12 @@ class Library:
         at.add("rack_wood", Image.open(os.path.join(tex_dir, "town_wood_diff.jpg")), Image.open(os.path.join(tex_dir, "town_wood_nor.jpg")),
                smooth=0.2)
         at.add("tack", rimg("horse_tack_diff.jpg"), rimg("horse_tack_nor.jpg"), smooth=0.4, span=2)
-        at.add("paintings", _paintings(), smooth=0.4)
+        at.add("paintings", _paintings(tex_dir), smooth=0.25)
         at.add("chalk", _chalkboards(), smooth=0.1, span=2)
         at.add("signs", _signs(), smooth=0.3, span=2)
-        at.add("prints", _trade_prints(), smooth=0.35)
+        prints = _trade_prints()
+        prints.paste(_town_art(tex_dir, 0, 1, (0.1, 0.06, 1.0, 0.96)), (0, 0))                # B2516: a painted chestnut in place of a cartoon horse
+        at.add("prints", prints, smooth=0.35)
         for b in range(0, len(SIGN_ORDER), BOARD_ROWS):
             sheet = _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS])
             if "trade%d" % (b // BOARD_ROWS) == _aisle_cell()[0]:             # B1961: the grocery's aisle boards on its unused strips
@@ -1188,8 +1160,19 @@ class Goods:
             out = [(-0.2, -0.02), (-0.05, 0.02), (0.05, 0.02), (0.2, -0.02), (0.29, -0.1), (0.34, -0.42), (0.26, -0.44), (0.21, -0.2),
                    (0.2, -0.72), (-0.2, -0.72), (-0.21, -0.2), (-0.26, -0.44), (-0.34, -0.42), (-0.29, -0.1)]
         out = [(a * s, b * s) for a, b in out]
-        # hung side-on: its flat face looks along the rail
-        self.slab(out, 0.05, (x, y, z - 0.05), along + math.pi / 2, cell)
+        # hung side-on: its flat face looks along the rail; full in the middle and thin at the seams (B2517: it was a flat board)
+        c, R = Vector((x, y, z - 0.05)), Matrix.Rotation(along + math.pi / 2, 3, 'Z')
+        my = sum(b for a, b in out) / len(out)
+        rows = [(-0.026, 0.9), (0.0, 1.0), (0.026, 0.9)]
+        V = [[self.bm.verts.new(c + R @ Vector((a * k, d, my + (b - my) * (0.5 + 0.5 * k)))) for a, b in out] for d, k in rows]
+        uv = [(0.5 + a / 0.8, 1.0 + b / 1.05) for a, b in out]
+        n = len(out)
+        for lo, hi in zip(V, V[1:]):
+            for q in range(n):
+                e = (q + 1) % n
+                self._face([lo[q], hi[q], hi[e], lo[e]], cell, [uv[q], uv[q], uv[e], uv[e]], smooth=True)
+        self._face(V[0], cell, uv, smooth=True)
+        self._face(V[-1][::-1], cell, uv[::-1], smooth=True)
         self.tube([(x, y, z - 0.04), (x, y, z + 0.04)], 0.004, "steel", sides=4)       # hanger hook
 
     def folded(self, x, y, z, rz, cells, n=None, w=0.34, d=0.28):
@@ -1198,8 +1181,27 @@ class Goods:
         h = 0
         for k in range(n):
             t = 0.06 + self.rnd.uniform(-0.01, 0.01)
-            self.box((x + self.rnd.uniform(-0.01, 0.01), y, z + h + t / 2), (w, d, t), rz + self.rnd.uniform(-0.05, 0.05),
-                     cells[self.rnd.randrange(len(cells))])
+            c, R = Vector((x + self.rnd.uniform(-0.01, 0.01), y, z + h)), Matrix.Rotation(rz + self.rnd.uniform(-0.05, 0.05), 3, 'Z')
+            cell = cells[self.rnd.randrange(len(cells))]
+            if k:                                                # the dark crease under each garment (B2517: they were sharp blocks)
+                a, b = w / 2 - 0.015, d / 2 - 0.015
+                E = [[self.bm.verts.new(c + R @ Vector((px, py, zz))) for px, py in ((-a, -b), (a, -b), (a, b), (-a, b))] for zz in (-0.006, 0.006)]
+                for i in range(4):
+                    e = (i + 1) % 4
+                    self._face([E[0][i], E[0][e], E[1][e], E[1][i]], "felt_black", [(0.2, 0.2), (0.8, 0.2), (0.8, 0.8), (0.2, 0.8)])
+            V = []
+            for zz, g in ((0.005, 0.014), (t * 0.55, 0.0), (t, 0.014)):
+                a, b, q = w / 2 - g, d / 2 - g, 0.035
+                V.append([(px, py, zz) for px, py in ((a, -b), (a, b), (-a, b), (-a, -b))] if k < n - 1 else          # only the top one shows its round corners
+                         [(px, py, zz) for px, py in ((a, q - b), (a, b - q), (a - q, b), (q - a, b), (-a, b - q), (-a, q - b), (q - a, -b), (a - q, -b))])
+            W = [[self.bm.verts.new(c + R @ Vector(p)) for p in lp] for lp in V]
+            for lo in range(2):
+                for i in range(len(V[0])):
+                    e = (i + 1) % len(V[0])
+                    ax = 0 if abs(V[lo][e][0] - V[lo][i][0]) > abs(V[lo][e][1] - V[lo][i][1]) else 1      # the cloth's own size on every side, so a plaid keeps its squares
+                    self._face([W[lo][i], W[lo][e], W[lo + 1][e], W[lo + 1][i]], cell,
+                               [(0.5 + V[j][m][ax] / w, V[j][m][2] / w) for j, m in ((lo, i), (lo, e), (lo + 1, e), (lo + 1, i))], smooth=True)
+            self._face(W[-1], cell, [(0.5 + px / w, 0.5 + py / w) for px, py, _ in V[-1]])
             h += t
         return h
 

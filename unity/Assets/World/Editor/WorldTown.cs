@@ -129,6 +129,8 @@ namespace World.EditorTools
             { "t_veneer_dark", new Spec(Tex + "town_veneer_diff.jpg", null, C(0.60f, 0.53f, 0.49f), 0.3f) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.92f, 0.90f, 0.88f)) },
             { "t_wood_gray", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.02f) },   // B1984: sun-silvered boards (piers, boardwalks, boats, mine sheds, the winery's upper story); they drew the orange floor boards (make_gray_planks.py)
+            { "t_logpeel", new Spec(Tex + "town_peeled_log_diff.jpg", Tex + "town_peeled_log_nor.jpg", Color.white, 0.03f) },   // a log cabin's weathered logs, no board joints on them (B2512, make_peeled_log.py)
+            { "t_wood_aged", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(1.00f, 0.80f, 0.61f), 0.06f) },   // boards gone brown indoors with smoke and hands (B2512)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
             { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
