@@ -524,30 +524,29 @@ def hay_wad():
 
 # ---------------------------------------------------------------- lunch bag: the folded top at the origin, the bag hanging below
 def lunch_bag():
+    """A brown paper lunch sack, 20 x 12 cm and 25 cm tall, origin at its top: the sides pleated in by their gussets,
+    soft creases, and the top rolled down twice toward the front (build 3766: a pinched, torn-looking fold)."""
     m = Model("LunchBag")
     Wd, Dp, Hh = 0.1, 0.06, 0.25
     rings = []
-    for i in range(15):
-        t = i / 14                     # 0 the bottom, 1 the fold
-        z = -Hh + Hh * t
-        close = max(0.0, (t - 0.55) / 0.45) ** 1.6          # the top comes together
-        d = Dp * (1 - 0.86 * close)
-        w = Wd * (1 + 0.02 * math.sin(t * 9) + 0.05 * close)
-        gus = Dp * 0.55 * close + 0.004 * (1 if t > 0.05 else 0)      # the side gussets fold in
-        wob = 0.003 * math.sin(t * 13)
-        rings.append([Vector((-w, -d, z)), Vector((0, -d - 0.004 * (1 - close) + wob, z)), Vector((w, -d, z)), Vector((w - gus, 0, z)),
-                      Vector((w, d, z)), Vector((0, d + 0.004 * (1 - close) - wob, z)), Vector((-w, d, z)), Vector((-w + gus, 0, z))])
-    # The top is pressed flat and folded over toward the front.
-    last = rings[-1]
-    for ang, rise in ((35, 0.012), (80, 0.02), (130, 0.022), (165, 0.016)):
-        ra = math.radians(ang)
-        c = Vector((0, -0.016 * (1 - math.cos(ra)) - 0.003, rise * math.sin(ra) * 0.6 + 0.004 * math.sin(ra)))
-        ring = []
-        for p in last:
-            thick = p.y                      # which sheet of the flattened top this point is on
-            ring.append(Vector((p.x, c.y + thick * math.cos(ra) * 0.5, c.z + thick * math.sin(ra) * 0.5 - 0.0)))
-        rings.append(ring)
-    m.loft(rings, "paper")
+    for i in range(13):
+        t = i / 12                     # 0 the bottom, 1 the top
+        z = -Hh + (Hh - 0.03) * t
+        gus = 0.004 + 0.012 * min(1.0, t * 3)                   # the side gussets fold in
+        wob = 0.0025 * math.sin(t * 11 + 0.6)
+        w = Wd * (1 + 0.012 * math.sin(t * 7))
+        rings.append([Vector((-w, -Dp, z)), Vector((0, -Dp - 0.003 + wob, z)), Vector((w, -Dp, z)), Vector((w - gus, 0, z)),
+                      Vector((w, Dp, z)), Vector((0, Dp + 0.003 - wob, z)), Vector((-w, Dp, z)), Vector((-w + gus, 0, z))])
+    # the top pressed flat: the sheets come together over 3 cm
+    for k, t in enumerate((0.35, 0.7, 1.0)):
+        z = -0.03 + 0.03 * t
+        d = Dp * (1 - 0.82 * t)
+        rings.append([Vector((-Wd, -d, z)), Vector((0, -d, z)), Vector((Wd, -d, z)), Vector((Wd - 0.016 * (1 - t), 0, z)),
+                      Vector((Wd, d, z)), Vector((0, d, z)), Vector((-Wd, d, z)), Vector((-Wd + 0.016 * (1 - t), 0, z))])
+    m.loft(rings, "paper", caps=True)
+    # rolled down twice toward the front, lying on the front face under the flat top
+    for k, (y, z, r) in enumerate(((-0.014, -0.004, 0.011), (-0.026, -0.022, 0.0115))):
+        m.tube([Vector((x, y, z)) for x in (-Wd * 1.01, -Wd * 0.5, 0.0, Wd * 0.5, Wd * 1.01)], r, "paper", 10, caps=True)
     return m.done()
 
 

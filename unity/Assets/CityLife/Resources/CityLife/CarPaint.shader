@@ -6,7 +6,8 @@
 // The mirrored street is worked out, not looked up: open sky over an uneven line of roofs, walls below it, the road
 // under that, each lit by the game's own sun and sky, so it follows the hour, the weather and the night. That costs a
 // few lines of arithmetic and no picture, for the phones' sake. _MetallicGlossMap (metal in red, gloss in alpha) keeps
-// the tires' rubber and the black trim dull.
+// the tires' rubber and the black trim dull. _Glass is for the windows: see-through, tinted by the color's alpha, with both
+// faces of the pane mirroring.
 Shader "CityLife/CarPaint"
 {
     Properties
@@ -18,6 +19,10 @@ Shader "CityLife/CarPaint"
         _Metallic ("Metal where there is no picture of it", Range(0, 1)) = 0
         _HasMap ("The picture of metal and gloss is there", Float) = 0
         _Lacquer ("Strength of the mirrored street", Range(0, 2)) = 0.85
+        _Glass ("See-through (car windows)", Float) = 0
+        _SrcBlend ("Source blend", Float) = 1
+        _DstBlend ("Destination blend", Float) = 0
+        _ZWrite ("Depth write", Float) = 1
     }
     SubShader
     {
@@ -37,6 +42,10 @@ Shader "CityLife/CarPaint"
             half _Metallic;
             half _HasMap;
             half _Lacquer;
+            half _Glass;
+            half _SrcBlend;
+            half _DstBlend;
+            half _ZWrite;
         CBUFFER_END
         ENDHLSL
 
@@ -45,7 +54,8 @@ Shader "CityLife/CarPaint"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Cull Back
-            ZWrite On
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite]
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -146,12 +156,20 @@ Shader "CityLife/CarPaint"
                 half facing = saturate(dot(N, V));
                 half edge = 1.0h - facing;
                 half bounce = 0.04h + 0.96h * (edge * edge * edge * edge * edge);
+                half clear_ = 1.0h;
+                if (_Glass > 0.5h)
+                {
+                    bounce = 1.0h - (1.0h - bounce) * (1.0h - bounce);
+                    light *= _BaseColor.a;
+                    clear_ = saturate(_BaseColor.a + bounce);
+                }
                 half3 mirror = lerp(bounce.xxx, max(albedo, bounce.xxx), metal) * (coat * _Lacquer);
                 half3 seen = Street(reflect(-V, N), i.positionWS, saturate(0.8h - gloss) * 0.3h, sun.direction, sun.color);
 
                 half3 col = albedo * light * (1.0h - 0.85h * metal) * (1.0h - bounce * coat * 0.8h);
                 col += seen * mirror + glint * (mirror * 8.0h);
-                return half4(MixFog(col, i.fogAndVertexLight.x), 1.0h);
+                // colors are already weighed by how much of the glass is there, so the haze is too
+                return half4(MixFog(col / max(clear_, 0.01h), i.fogAndVertexLight.x) * clear_, clear_);
             }
             ENDHLSL
         }

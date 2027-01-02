@@ -1647,7 +1647,10 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             for sx in (-1, 1):
                 for sy in (-1, 1):
                     m.box("t_wood_old", (cx_ + sx * 0.18, cy_ + sy * 0.18, FLOOR + 0.21), (0.045, 0.045, 0.42))
-            m.box("t_wood_old", (cx_, cy_ + back * 0.2, FLOOR + 0.72), (0.42, 0.04, 0.5))            # chair back
+            for sx in (-1, 1):                                                                       # chair back: posts and three rails (B2370: a slab)
+                m.box("t_wood_old", (cx_ + sx * 0.19, cy_ + back * 0.2, FLOOR + 0.72), (0.04, 0.04, 0.52))
+            for z_, h_ in ((0.94, 0.1), (0.78, 0.06), (0.63, 0.06)):
+                m.box("t_wood_old", (cx_, cy_ + back * 0.2, FLOOR + z_), (0.36, 0.022, h_))
             seat_at(cx_, cy_ - back * 0.03, FLOOR + 0.465, 0.0, -back, 0.42, 0.42, 0.465)       # B1444: facing the table
         m.cyl("g_clay", (tx, ty, FLOOR + 0.77), 0.13, 0.1, sides=12, r1=0.16)                         # bowl
         m.cyl("g_cream", (tx + 0.45, ty + 0.1, FLOOR + 0.77), 0.05, 0.16, sides=10)                   # jug
@@ -1656,7 +1659,10 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         solid("t_wood_old", (bx, by, FLOOR + 0.2), (1.4, 2.0, 0.4))
         m.box("g_cream", (bx, by, FLOOR + 0.47), (1.32, 1.92, 0.16))
         m.box(quilt, (bx, by - 0.3, FLOOR + 0.56), (1.36, 1.3, 0.06))
-        m.box("t_white", (bx, by + 0.72, FLOOR + 0.6), (0.9, 0.36, 0.12))
+        for e in (-1, 1):
+            _cushion(m, "t_white", (bx + e * 0.32, by + 0.7, FLOOR + 0.61), (0.58, 0.42, 0.17))       # B2370: stuffed pillows, a fold of sheet, a blanket at the foot
+        m.box("t_white", (bx, by + 0.36, FLOOR + 0.575), (1.37, 0.24, 0.045))
+        m.box("g_cream", (bx, by - 0.74, FLOOR + 0.6), (1.39, 0.34, 0.05))
         m.box("t_wood_old", (bx, by + 1.0, FLOOR + 0.55), (1.4, 0.06, 1.1))                           # headboard
         solid("t_wood_old", (-hw + WT + 0.35, hd - WT - 0.75, FLOOR + 1.0), (0.6, 1.2, 2.0))          # wardrobe
         m.box("t_wood", (-hw + WT + 0.66, hd - WT - 0.75, FLOOR + 1.0), (0.02, 0.02, 1.8))
@@ -1666,7 +1672,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         m.box("c_dark", (-0.3, hy - 0.31, FLOOR + 0.45), (0.9, 0.04, 0.8))
         m.box("t_wood", (-0.3, hy - 0.36, FLOOR + 1.25), (1.9, 0.22, 0.07))
         m.cyl("g_gold", (-0.8, hy - 0.36, FLOOR + 1.29), 0.04, 0.2, sides=8)                          # candlestick
-        m.box("g_black", (0.1, hy - 0.36, FLOOR + 1.38), (0.3, 0.03, 0.22))                           # framed picture
+        del HOME_ART[:]
+        if theme == "home":
+            _home_room(m, hw, hd, seed, adobe, solid, cols, quilt)                                    # B2370
         # a low shelf with jars by the side wall, a bench by the door
         sx_ = hw - WT - 0.22
         solid("t_wood_old", (sx_, -1.6, FLOOR + 0.45), (0.4, 1.8, 0.9))
@@ -1818,7 +1826,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     else:
         # a lantern under the middle beam
         m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
-        m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
+        m.cyl("g_cream", (0, -0.6, CEIL - 0.76), 0.24, 0.24, sides=24, r1=0.15)                       # B2370: a cloth shade (it was a white block)
     if store and theme != "hotel":
         # B511 wear: a soft trail of foot traffic on the floor from the door to the counter (see-through decal)
         y0, y1 = -hd + WT + 0.02, 2.3 + BK - 0.33
@@ -1832,6 +1840,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         room_finish.room_corners(m, *inner[0][:4], FLOOR - 0.028, CEIL, skin=0.06, edges="new", drop=0.042)
         room_finish.floor_shade(m, name, [(*inner[0][:4], FLOOR - 0.045, CEIL)])
     ob = m.finish()
+    if theme == "home":
+        _home_art_uvs(ob)
     if shop:
         room_finish.corner_uvs(ob)
         # counters, tables and shelves take one grain along each piece; the wainscot keeps its boards
@@ -1860,6 +1870,163 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         cols = [(c[0], c[1] + BK) + tuple(c[2:]) for c in cols]
         _SEAT_LOG[seat0:] = [(t[0], t[1] + BK) + tuple(t[2:]) for t in _SEAT_LOG[seat0:]]
     return ob, cols
+
+
+HOME_ART = []     # (x, y, z, tile of town_art_diff) of each picture in the home being built
+
+
+def _home_picture(m, x, y, z, w, h, tile, axis, sgn, frame="t_wood_old"):
+    """A framed picture on a home's wall (B2370). axis 'x' hangs on a wall along x, sgn is the way it faces."""
+    if axis == 'x':
+        m.box(frame, (x, y + sgn * 0.02, z), (w + 0.1, 0.04, h + 0.1))
+        m.box("t_art", (x, y + sgn * 0.045, z), (w, 0.012, h))
+    else:
+        m.box(frame, (x + sgn * 0.02, y, z), (0.04, w + 0.1, h + 0.1))
+        m.box("t_art", (x + sgn * 0.045, y, z), (0.012, w, h))
+    HOME_ART.append((x, y, z, tile))
+
+
+def _home_art_uvs(ob):
+    """Each picture shows its own square of the painting atlas, cropped to its shape (as build_landmarks.fix_posters)."""
+    me = ob.data
+    ids = [i for i, mm in enumerate(me.materials) if mm and mm.name == "t_art"]
+    if not ids or not HOME_ART:
+        return
+    uvl = me.uv_layers.active.data
+    for p in me.polygons:
+        if p.material_index != ids[0]:
+            continue
+        n, vs = p.normal, [me.vertices[me.loops[li].vertex_index].co for li in p.loop_indices]
+        tile = min(HOME_ART, key=lambda q: (Vector(q[:3]) - p.center).length)[3]
+        us, zs = [-n.y * v.x + n.x * v.y for v in vs], [v.z for v in vs]
+        wide, tall = max(us) - min(us), max(zs) - min(zs)
+        for li, u, zz in zip(p.loop_indices, us, zs):
+            if wide < 0.05 or tall < 0.05:
+                uvl[li].uv = (0.8, 0.1)                                   # its edges are dark
+                continue
+            a, b = (u - min(us)) / wide, (zz - min(zs)) / tall
+            a, b = (a, 0.5 + (b - 0.5) * tall / wide) if wide >= tall else (0.5 + (a - 0.5) * wide / tall, b)
+            row, col = divmod(tile, 4)
+            uvl[li].uv = ((col + 0.004 + a * 0.992) / 4, (3 - row + 0.004 + b * 0.992) / 4)
+
+
+def _home_window(m, x, y, axis, sgn, cloth, ww=0.9, wh=1.3, z=1.75):
+    """The room side of a home's window (B2370: the walls had windows outside and were blank inside): a painted casing, panes, a sill,
+    and a pair of gathered curtains on a rod. axis and sgn as in _home_picture."""
+    def b(mat, a_, o_, z_, sa, so, sz):
+        m.box(mat, (x + a_, y + sgn * o_, z_) if axis == 'x' else (x + sgn * o_, y + a_, z_), (sa, so, sz) if axis == 'x' else (so, sa, sz))
+    b("t_glass", 0, 0.012, z, ww, 0.016, wh)
+    for e in (-1, 1):
+        b("t_trim", e * (ww / 2 + 0.05), 0.02, z, 0.1, 0.04, wh + 0.2)
+    b("t_trim", 0, 0.02, z + wh / 2 + 0.05, ww + 0.2, 0.04, 0.1)
+    b("t_trim", 0, 0.03, z, ww, 0.022, 0.05)
+    b("t_trim", 0, 0.028, z, 0.035, 0.018, wh)
+    b("t_trim", 0, 0.06, z - wh / 2 - 0.02, ww + 0.34, 0.12, 0.04)
+    b("t_trim", 0, 0.02, z - wh / 2 - 0.09, ww + 0.2, 0.03, 0.09)
+    zr = z + wh / 2 + 0.16
+    b("t_wood_old", 0, 0.11, zr, ww + 0.66, 0.026, 0.026)
+    for e in (-1, 1):
+        b("t_wood_old", e * (ww / 2 + 0.34), 0.11, zr, 0.05, 0.05, 0.05)
+        b("t_wood_old", e * (ww / 2 + 0.24), 0.06, zr, 0.025, 0.1, 0.025)
+        for k in range(5):                                               # folds: close together at the rod, wider at the hem
+            a_ = e * (ww / 2 + 0.24 - k * 0.062)
+            o_ = 0.1 + 0.018 * (k % 2)
+            m.cyl(cloth, (x + a_, y + sgn * o_, z - wh / 2 - 0.16) if axis == 'x' else (x + sgn * o_, y + a_, z - wh / 2 - 0.16), 0.042, wh + 0.31, sides=8, r1=0.03)
+
+
+def _home_armchair(m, x, y, rot, mat):
+    """A stuffed armchair on turned feet with a knitted cushion, facing local -y (B2370)."""
+    R = Matrix.Rotation(rot, 4, 'Z')
+    def at(u, v, w_):
+        q = R @ Vector((u, v, 0))
+        return (x + q.x, y + q.y, FLOOR + w_)
+    m.box(mat, at(0, 0.02, 0.24), (0.66, 0.66, 0.2), rot=(0, 0, rot))
+    _cushion(m, mat, at(0, -0.05, 0.42), (0.58, 0.64, 0.2), rot=R)
+    _cushion(m, mat, at(0, 0.3, 0.68), (0.74, 0.72, 0.24), rot=R @ Matrix.Rotation(math.radians(78), 4, 'X'))
+    for e in (-1, 1):
+        _cushion(m, mat, at(e * 0.37, -0.02, 0.46), (0.2, 0.74, 0.34), rot=R)
+        for v in (-0.26, 0.28):
+            m.cyl("t_wood_old", at(e * 0.28, v, 0.0), 0.022, 0.15, sides=8, r1=0.032)
+    _cushion(m, "g_cream", at(0.08, 0.13, 0.64), (0.38, 0.36, 0.13), rot=R @ Matrix.Rotation(math.radians(72), 4, 'X') @ Matrix.Rotation(0.2, 4, 'Z'))
+    f = R @ Vector((0, -1, 0))
+    seat_at(at(0, -0.08, 0)[0], at(0, -0.08, 0)[1], FLOOR + 0.5, f.x, f.y, 0.55, 0.5, 0.5)
+
+
+def _home_room(m, hw, hd, seed, adobe, solid, cols, quilt):
+    """What makes a village home lived in (B2370: bare walls round four sticks of furniture): curtained windows where the outside has them,
+    pictures, a dresser of plates, an armchair and a log basket by the hearth, and a kettle, clock and plates on the mantel."""
+    xl, xr, yb = -hw + WT + 0.012, hw - WT - 0.012, hd - WT - 0.012
+    cloth = "g_cream" if seed % 8 in (1, 3, 4, 7) or adobe else ("t_wall_blue", "t_wall_sage")[seed // 2 % 2]
+    for wx, e in ((xl, 1), (xr, -1)):
+        for wy in ((-hd * 0.45, hd * 0.3) if adobe else (-hd * 0.5, hd * 0.5)):       # as adobe_shell and house() cut them outside
+            _home_window(m, wx, wy, 'y', e, cloth, *((0.85, 1.05, 2.0) if adobe else ()))
+    _home_window(m, -2.72 if not adobe else -2.5, yb, 'x', -1, cloth, ww=0.8)
+    _home_window(m, 2.95, yb, 'x', -1, cloth, ww=0.8, wh=1.05 if adobe else 1.1, z=2.0 if adobe else 1.9)     # over the bed's headboard
+    # the dresser on the left wall: a cupboard with two doors, and two shelves of plates and cups over it
+    dx, dy = xl + 0.24, -0.36 if adobe else 0.35
+    solid("t_wood_old", (dx, dy, FLOOR + 0.44), (0.46, 1.5, 0.86))
+    m.box("t_wood", (dx + 0.01, dy, FLOOR + 0.89), (0.52, 1.58, 0.045))
+    for e in (-1, 1):
+        m.box("t_wood", (dx + 0.236, dy + e * 0.36, FLOOR + 0.36), (0.02, 0.62, 0.56))
+        m.box("t_wood_old", (dx + 0.248, dy + e * 0.36, FLOOR + 0.36), (0.012, 0.44, 0.38))
+        m.box("t_wood", (dx + 0.236, dy + e * 0.36, FLOOR + 0.75), (0.02, 0.62, 0.14))
+        for z_ in (0.42, 0.75):
+            m.cyl("g_gold", (dx + 0.262, dy + e * (0.13 if z_ < 0.5 else 0.36), FLOOR + z_ - 0.012), 0.014, 0.024, sides=8)
+        m.box("t_wood_old", (dx - 0.1, dy + e * 0.74, FLOOR + 1.4), (0.24, 0.035, 1.0))
+    m.box("t_wood_old", (dx - 0.215, dy, FLOOR + 1.4), (0.02, 1.48, 1.0))
+    m.box("t_wood", (dx - 0.08, dy, FLOOR + 1.92), (0.32, 1.62, 0.05))
+    for k, z_ in enumerate((1.24, 1.58)):
+        m.box("t_wood", (dx - 0.1, dy, FLOOR + z_), (0.24, 1.45, 0.03))
+        for q in range(5):
+            py = dy - 0.56 + q * 0.28
+            mt = ("t_white", "g_cream", "t_blue", "t_white")[(q + k + seed) % 4]
+            m.cyl(mt, (dx - 0.17, py, FLOOR + z_ + 0.135), 0.115, 0.014, sides=20, rot=Matrix.Rotation(math.radians(80), 4, 'Y'))
+            m.cyl("g_cream" if mt == "t_blue" else "t_wall_blue", (dx - 0.155, py, FLOOR + z_ + 0.138), 0.07, 0.006, sides=16, rot=Matrix.Rotation(math.radians(80), 4, 'Y'))
+    for q in range(4):                                                    # jars, a bread box and a bowl of apples on the top
+        m.cyl(("g_clay", "g_cream", "g_tan", "t_white")[q], (dx - 0.02, dy - 0.6 + q * 0.17, FLOOR + 0.912), 0.06 - 0.006 * q, 0.2 - 0.025 * q, sides=14, r1=0.05 - 0.006 * q)
+        m.cyl("t_wood_old", (dx - 0.02, dy - 0.6 + q * 0.17, FLOOR + 1.112 - 0.025 * q), 0.048 - 0.006 * q, 0.02, sides=12)
+    m.cyl("g_cream", (dx + 0.02, dy + 0.42, FLOOR + 0.912), 0.08, 0.08, sides=18, r1=0.15)
+    for q in range(6):
+        a_ = q * 1.05
+        _cushion(m, ("t_red", "t_red", "t_green")[q % 3], (dx + 0.02 + 0.075 * math.cos(a_), dy + 0.42 + 0.075 * math.sin(a_), FLOOR + 1.0), (0.085, 0.085, 0.08), nu=10, nv=6)
+    # pictures: over the mantel, beside the bed and over the low shelf
+    L, O = (0, 1, 2, 3, 4), (8, 9, 10, 11)
+    _home_picture(m, -0.3, yb - 0.6, 2.22, 1.0, 0.72, L[seed % 5], 'x', -1, "g_gold" if seed % 2 else "t_wood_old")
+    _home_picture(m, xr, -0.05 if adobe else 0.15, 1.78, 0.62, 0.5, O[seed % 4], 'y', -1)
+    _home_picture(m, xr, -0.85 if adobe else -0.75, 1.72, 0.42, 0.52, (5, 6, 7)[seed % 3], 'y', -1)
+    if not adobe:
+        _home_picture(m, xl, -1.22, 1.82, 0.74, 0.56, L[(seed + 2) % 5], 'y', 1)
+    # the hearth: a slab, logs on irons in the firebox, a basket of logs, and things on the mantel
+    hy = hd - WT - 0.3
+    m.box("t_brick", (-0.3, hy - 0.52, FLOOR + 0.03), (1.7, 0.44, 0.06))
+    for k, (u, z_, r_) in enumerate(((-0.16, 0.15, 0.06), (0.1, 0.16, 0.055), (-0.02, 0.26, 0.05))):
+        _tube(m, ("t_wood_old", "t_timber", "t_wood")[k], [(-0.66 + 0.03 * k, hy - 0.43 + u * 0.5, FLOOR + z_), (-0.3, hy - 0.43 + u * 0.35, FLOOR + z_ + 0.01), (0.05 - 0.03 * k, hy - 0.43 + u * 0.5, FLOOR + z_)], r_, sides=10)
+    for e in (-1, 1):
+        m.box("g_black", (-0.3 + e * 0.24, hy - 0.46, FLOOR + 0.085), (0.03, 0.26, 0.03))
+        m.cyl("g_black", (-0.3 + e * 0.24, hy - 0.57, FLOOR + 0.06), 0.014, 0.3, sides=8)
+    m.cyl("g_tan", (-1.48, hy + 0.0, FLOOR), 0.2, 0.3, sides=18, r1=0.25)
+    for k in range(5):
+        a_ = 1.3 * k
+        m.cyl("t_wood_old", (-1.48 + 0.1 * math.cos(a_), hy + 0.1 * math.sin(a_), FLOOR + 0.06), 0.045, 0.42 + 0.04 * (k % 3), sides=8)
+    m.cyl("g_gold", (0.35, hy - 0.36, FLOOR + 1.285), 0.032, 0.016, sides=12)
+    m.cyl("g_gold", (0.35, hy - 0.36, FLOOR + 1.3), 0.012, 0.16, sides=8)
+    m.cyl("g_cream", (0.35, hy - 0.36, FLOOR + 1.46), 0.014, 0.13, sides=8)
+    m.cyl("g_cream", (-0.8, hy - 0.36, FLOOR + 1.49), 0.014, 0.13, sides=8)
+    m.box("t_wood_old", (-0.3, hy - 0.37, FLOOR + 1.385), (0.24, 0.1, 0.2))           # the mantel clock
+    m.cyl("t_wood_old", (-0.3, hy - 0.32, FLOOR + 1.485), 0.12, 0.1, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.cyl("t_white", (-0.3, hy - 0.42, FLOOR + 1.44), 0.075, 0.006, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.box("g_black", (-0.3, hy - 0.4285, FLOOR + 1.46), (0.008, 0.003, 0.05))
+    m.box("g_black", (-0.28, hy - 0.4285, FLOOR + 1.44), (0.045, 0.003, 0.008))
+    # an armchair turned to the fire, and a small table with a book and a mug
+    ax_, ay_ = 1.5, 2.35
+    _home_armchair(m, ax_, ay_, math.pi - 0.75, ("g_leather", "g_tan")[seed % 2])
+    cols.append((ax_, ay_, FLOOR + 0.4, 0.85, 0.85, 0.8))
+    m.cyl("t_wood", (0.78, 1.75, FLOOR + 0.5), 0.23, 0.03, sides=20)
+    m.cyl("t_wood_old", (0.78, 1.75, FLOOR + 0.03), 0.025, 0.47, sides=10)
+    m.cyl("t_wood_old", (0.78, 1.75, FLOOR), 0.15, 0.03, sides=16)
+    cols.append((0.78, 1.75, FLOOR + 0.26, 0.4, 0.4, 0.52))
+    m.box("t_blue" if seed % 2 else "t_red", (0.74, 1.72, FLOOR + 0.548), (0.16, 0.22, 0.035), rot=(0, 0, 0.3))
+    m.cyl("t_white", (0.9, 1.86, FLOOR + 0.53), 0.036, 0.085, sides=14)
 
 
 def _back_door(m, x, hd, cols):

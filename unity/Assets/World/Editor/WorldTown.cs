@@ -399,6 +399,7 @@ namespace World.EditorTools
             { "t_litglass_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },  // the stadium's lit scoreboard (B1695)
             { "t_litglass_polar", new Spec(Tex + "town_polar_diff.jpg", null, Color.white, 0.1f) },  // the ice shore behind the penguins
             { "t_kelpblade", new Spec(null, null, C(0.4f, 0.42f, 0.13f), 0.35f) },
+            { "c_shopglass", new Spec(null, null, new Color(0.72f, 0.88f, 0.94f, 0.05f), 0.35f) },  // the city's shop windows, CityLife/ShopGlass (B2375)
             { "t_tankglass", new Spec(null, null, new Color(0.72f, 0.88f, 0.94f, 0.07f), 0.35f) },  // tank glass: nearly clear, with no hard lamp spots on it
             { "t_pooltile", new Spec(Tex + "town_pooltile_diff.jpg", null, Color.white, 0.55f) },  // B1809: the City Pool's small blue tiles
             { "t_poolwater", new Spec(null, null, new Color(0.42f, 0.72f, 0.78f, 0.2f), 0.8f) },  // shallow clear water
@@ -1086,8 +1087,13 @@ namespace World.EditorTools
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling" || key == "t_acoustic"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
-            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
                 : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
+            if (key == "c_shopglass" && (Shader.Find(look) == null || !Shader.Find(look).isSupported))
+            {
+                Debug.LogWarning("[World] shop glass FAIL: the CityLife/ShopGlass shader did not compile, plain clear glass instead");
+                look = "Universal Render Pipeline/Lit";
+            }
             var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
             if (key == "Garden_Lawn_turf" || key == "weeds_dry_turf") m.name = key;      // for Rider.Seasons, see the list above
             m.SetColor("_BaseColor", s.tint);
@@ -1296,6 +1302,7 @@ namespace World.EditorTools
                             if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
                             if (key == "t_glass" && TownHouse(model)) key = "t_houseglass";   // B2218
                             if (key == "c_fac_glass" && CityStone(model)) key = "c_fac_mirror";
+                            if (key == "t_tankglass" && CityStone(model)) key = "c_shopglass";   // B2375: shop windows mirror the street, an aquarium's tanks don't
                             if (key == "c_fac_brick" && model == "CityMid2") key = "c_fac_brown";
                             if (key == "c_concrete" && CityStone(model)) key = "c_stone";   // B2187: cut stone on the city's shop floors and trim
                             if (key == "c_concrete" && (CityGround(model) || model == "CityBlockPool")) key = "c_curb";   // B2154: the curb, not the shops' wall concrete
@@ -1526,9 +1533,9 @@ namespace World.EditorTools
                 string key = "Veh_" + (city && (sp.name.EndsWith("_Optics") || sp.name.EndsWith("_Glass")) ? "Car" : kind) + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
                 if (!Mats.TryGetValue(key, out var m))
                 {
-                    // Painted bodies mirror the street in their lacquer (B2371); the bright look drew them as it draws a horse's coat.
-                    var lacquer = sp.name.EndsWith("_Body") && !sp.transparent ? Shader.Find("CityLife/CarPaint") : null;
-                    if (sp.name.EndsWith("_Body") && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
+                    // Painted bodies, wheel rims and lamps mirror the street (B2371); the bright look drew them as it draws a horse's coat.
+                    var lacquer = !sp.transparent || sp.name.EndsWith("_Glass") ? Shader.Find("CityLife/CarPaint") : null;
+                    if ((!sp.transparent || sp.name.EndsWith("_Glass")) && (lacquer == null || !lacquer.isSupported)) { Debug.LogWarning("[World] car paint FAIL: the CityLife/CarPaint shader did not compile"); lacquer = null; }
                     m = new Material(lacquer != null ? lacquer : Shader.Find("Universal Render Pipeline/Lit")) { name = key };
                     var c = sp.color != null && sp.color.Length >= 3 ? new Color(sp.color[0], sp.color[1], sp.color[2], sp.color.Length > 3 ? sp.color[3] : 1f) : Color.white;
                     m.SetColor("_BaseColor", c);
@@ -1543,9 +1550,10 @@ namespace World.EditorTools
                     if (sp.transparent)
                     {
                         m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
-                        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        m.SetFloat("_SrcBlend", (float)(lacquer != null ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.SrcAlpha));
                         m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                        m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                        m.SetFloat("_ZWrite", 0f);
+                        if (lacquer != null) m.SetFloat("_Glass", 1f); else m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                         m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
                     }
                     m.enableInstancing = true;

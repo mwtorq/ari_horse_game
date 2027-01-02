@@ -1985,8 +1985,8 @@ namespace World.EditorTools
                     ("world-gem-mine", new Vector2(2722.7f, 2674.4f), new Vector2(2701.0f, 2689.8f), 1.8f),
                     ("world-gem-mine-inside", new Vector2(2695.4f, 2696.9f), new Vector2(2683.4f, 2709.0f), 1041.95f),
                     ("world-gem-mine-stope", new Vector2(2686.7f, 2707.9f), new Vector2(2673.5f, 2716.2f), 1041.65f),
-                    ("world-homestead", new Vector2(53.5f, 1209.1f), new Vector2(25.8f, 1181.2f), 2.2f),
-                    ("world-homestead-air", new Vector2(60.9f, 1241.8f), new Vector2(25.8f, 1181.2f), 30f),
+                    ("world-homestead", new Vector2(50.0f, 1238.0f), new Vector2(61.0f, 1268.0f), 2.2f),   // Miller Homestead; the old spot looked at a brook where a homestead stood before the map moved (B1984)
+                    ("world-homestead-air", new Vector2(28.0f, 1212.0f), new Vector2(61.0f, 1268.0f), 30f),
                     ("world-village-winter", new Vector2(2486.8f, -2463.2f), new Vector2(2450.0f, -2500.0f), 2.5f),
                     ("world-village-winter-air", new Vector2(2506.6f, -2443.4f), new Vector2(2450.0f, -2500.0f), 35f),
                     ("world-village-desert", new Vector2(-2710.2f, -2916.6f), new Vector2(-2750.0f, -2950.0f), 2.5f),
@@ -3040,6 +3040,15 @@ namespace World.EditorTools
                         cam.transform.rotation = Quaternion.LookRotation(qh - ph);
                         Indoors(cam, Path.Combine(dir, "world-shop-inside-hotel.png"), 1600, 900);
                     }
+                }
+                foreach (var home in new[] { "House2", "WinterHouse2", "DesertHouse2" })       // B2370: a village home's room, from just inside its door
+                {
+                    var at = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith(home) && (t.parent == null || !t.parent.name.StartsWith(home)));
+                    if (at == null) { Debug.LogWarning("[World] no home for the still: " + home); continue; }
+                    cam.transform.position = at.position + at.forward * 3.7f + at.right * 0.5f + Vector3.up * 1.8f;
+                    cam.transform.rotation = Quaternion.LookRotation(at.position - at.forward * 3f - at.right * 0.6f + Vector3.up * 1.1f - cam.transform.position);
+                    Indoors(cam, Path.Combine(dir, "world-home-inside-" + home.ToLowerInvariant() + ".png"), 1600, 900);
                 }
             }
             finally
